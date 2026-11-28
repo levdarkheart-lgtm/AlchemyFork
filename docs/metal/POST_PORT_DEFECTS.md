@@ -15607,17 +15607,19 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-634 — Temporal reconstruction uses fixed exposure while display exposure changes
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Native temporal reconstruction inputs
 - Discovered: 2026-11-28
 - Original reference: `97d0b8a20e`, `LLPipeline::generateExposure` and `class1/alchemy/colorCorrectF.glsl` use an adapted texture and a static multiplier once during tone mapping. Temporal reconstruction is native work added later.
 - Evidence: [Issue #17 exposure contract](work/active/issue-17-temporal-exposure.md), [GitHub #17](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/17). Both native reconstructors use a unit exposure hint while the display consumes the configured static and adapted scalars.
-- Next action: Feed the current submitted world's effective display exposure to both reconstructors, preserve the unpreexposed HDR domain and verify actual GPU consumption and transaction behavior.
-- Verification: Confirmed in the post-#16 baseline `e9d8fa5a5c`. Visible severity and contribution to earlier reported artifacts are unmeasured.
+- Next action: Independent review on `codex/issue-17-temporal-exposure`. Owner visual acceptance is pending.
+- Verification: Build 69546/source `6fb5888547` passes 13 focused suites. The 333,324 exposure assertions cover current GPU adaptation, direct MetalFX parity, Aurora GPU parameter readback, single display exposure, resize and cancellation. The live full-screen switch joined 140 MetalFX and 126 Aurora worlds with HDR, automatic exposure and static 1.25 enabled. Apple debugger overlay was not corroborated in the offscreen classic-scaler check. Owner visual impact remains unmeasured.
 - Owner verification: pending
 - Push approval: granted
 
 ### History
 
 - 2026-11-28: Registered the source-confirmed missing contract before implementation. Scope is #17 on its review branch. Existing exposure production, presentation, and user settings are authoritative.
+
+- 2026-11-28: Shared, GPU-written display exposure hint reaches both reconstructors; HDR output and pre-exposure stay in the original domain. The follow-up keeps pending exposure writer receipts across mode changes and preserves fail-closed cancellation. Native tests, release checks and live publication pass. See the issue ledger for exact scope and resource cost.

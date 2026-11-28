@@ -37,9 +37,9 @@ reference.69531corrects that validity problem and is now owner-accepted only
 within the reported scene. The separate shared minimum-four-ray tile correction
 remains accepted; actual-view GPU cost was not measured.
 
-**Renderer code checkpoint:** `89261ac278ae175ecc55ba8e6820e62ab1353775` —
-issue #16 DoF review build 69542. Rendered footprint and nine suites pass.
-See the [issue ledger](../work/active/issue-16-dof-resolution.md).
+**Renderer code checkpoint:** `6fb5888547e17ff0c53599fb7210591304a240ea` —
+issue #17 exposure review build 69546. GPU readbacks and live publication pass.
+See the [issue ledger](../work/active/issue-17-temporal-exposure.md).
 
 **Accepted water checkpoint:** `f971d11de29daf60233f9f5875cf957ca069e95c` —owner-accepted69531water receiver-validity reference; Release,21API/GPU modules, login-onlysmoke, mountedpackage and allthreeiCloud uploads pass22:22:18UTC. Preserved69527/source5d44,69525/source0a94 and69523/sourcec72fafcd3b remain unchanged.
 Preserved glass69520 source `2af7ebba82b6bfd15886069f1eb9613f34fcef18` remains owner-accepted.
@@ -143,8 +143,8 @@ Required independent build/review evidence and release gates remain open.
 
 ## Exact next actions
 
-Owner approved #16 for integration on `codex/apple-silicon-metal`.
-PPD-633 is verified at the reviewed scope. Next issue is #17.
+#16 is merged at `e9d8fa5a5c`. PPD-634 is ready for independent review
+on `codex/issue-17-temporal-exposure`. Stop at this issue boundary.
 
 Prior release-dispatch checkpoint:
 The owner-requested Alpha9build has been triggered exactly once:
