@@ -1,5 +1,13 @@
 # Active Metal work — optional native Aurora review prototype
 
+## Issue #15 review checkpoint
+
+Commit `4425c4bf752ca5f297b3dc5c7e3471fefeaff517` is application source for
+Lens Dirt review build 69537. PPD-607 is ready for independent review on
+`codex/issue-15-lens-dirt`. The [issue ledger](issue-15-lens-dirt.md) records
+the rendered tests, live publisher joins and exact identities. Await review
+before taking up the next issue.
+
 Accepted feature `codex/aurora-native-temporal-20261126`, parent318f0ac8b6. Owner explicitly
 authorizes implementation, offline tests, packaging and feature-branch push. Owner now authorizes merging
 this retained chain into codex/apple-silicon-metal and triggering Alpha9. Evaluation,

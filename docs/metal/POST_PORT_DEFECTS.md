@@ -14923,14 +14923,14 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-607 — Temporal display post retains a reduced-size lens dirt plate
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Temporal independent-view and post contracts
 - Discovered: 2026-11-25
 - Original reference: Existing native capture admission and display-post auxiliary-texture contracts are retained by the new Temporal mode.
-- Evidence: [Temporal integration verification](research/metalfx-temporal-20261125.md). lensDirtConfig sizes its plate from mainScreen scene extent; after Temporal the display-post source has output extent and its strict lens-dirt validation requires that extent. Positive dirt strength would reject every frame.
-- Next action: Resolve GitHub #15 on its issue branch. Use the actual display source for lens dirt preparation and final admission, with an early scheduling gate that can run before the plate exists. Keep missing-resource cancellation and retained presentation ownership.
-- Verification: Temporal-requested post processing generates/selects its dirt plate from the actual successful post_source descriptor, including early linear fallback, and avoids reduced/output pre-generation ping-pong. The positive lens-dirt fixture verifies reduced plate rejection, output-sized plate execution and changed bloom response in integrated03. Full69494 build and existing postchain/exposure/finalization regressions pass.
+- Evidence: [Issue #15 repair and verification](work/active/issue-15-lens-dirt.md), [earlier Temporal integration](research/metalfx-temporal-20261125.md).
+- Next action: Independent review on `codex/issue-15-lens-dirt`, then owner verification. Stop at this issue boundary before implementing the next graphics issue.
+- Verification: Build 69537/source `4425c4bf75`. Eight focused suites pass, including rendered MetalFX/Aurora Lens Dirt, Linear fallback, stale-plate rejection, cache reuse, current-world scopes and missing-resource cancellation/recovery. With strength 1.0, live Home joins contain 122 successful MetalFX and 129 successful Aurora worlds selected by UI in separate five-second windows. Owner verification pending.
 - Owner verification: pending
 - Push approval: granted
 
@@ -14942,6 +14942,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-28: Reopened for [GitHub #15](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/15). On `3dcf1bd1a3`, the downstream plate-sizing repair prepares the correct output-sized plate, but viewer presentation admission recomputes a scene-sized configuration and vetoes it. The same early gate can also suppress bloom before preparation. Original `f77024a20a^` used the current frame's post source size with a cached procedural plate. Temporal reconstruction is new, and its effective display source supersedes the reduced scene after successful encode. The renderer's real plate generation uses its own submission. No new owner-scene reproduction is claimed.
 
+- 2026-11-28 corrective verification: Split early preparation from final display admission. The actual display descriptor drives plate preparation and lookup. Retained the earlier 69494/integrated03 local positive-render and wrong-extent rejection evidence. The new 69537 tests and live joins exercise the later admission problem. Owner authorizes publishing the isolated issue branch for independent review.
 
 ## PPD-608 — Temporal opaque encoding prevents downstream post-target reuse
 
