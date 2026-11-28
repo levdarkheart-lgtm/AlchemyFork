@@ -14409,11 +14409,11 @@ kernel void almetal_world_temporal_exposure(
     texture2d<float, access::write> hint [[texture(1)]],
     constant float& static_exposure [[buffer(0)]])
 {
-    const float effective = static_exposure * adapted_exposure.read(uint2(0)).r;
-    // Extreme or malformed debug settings must not send a nonpositive or
-    // nonfinite R16Float hint to a reconstruction API.
-    const float valid = isfinite(effective) && effective > 0.0
-        ? clamp(effective, 0x1p-14f, 65504.0) : 1.0;
+    const float adapted = adapted_exposure.read(uint2(0)).r;
+    // Classify the float bits even when MSL assumes finite arithmetic.
+    const uint bits = as_type<uint>(adapted);
+    const float valid = bits > 0u && bits < 0x7f800000u
+        ? clamp(static_exposure * adapted, 0x1p-14f, 65504.0) : 1.0;
     hint.write(float4(valid), uint2(0));
 }
 

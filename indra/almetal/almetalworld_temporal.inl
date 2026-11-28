@@ -92,6 +92,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::prepareTempora
     {
         const auto& adapted = adapted_exposure->descriptor();
         if (adapted.width != 1 || adapted.height != 1 ||
+            adapted.sample_count != 1 || adapted.array_length != 1 || adapted.mipmap_level_count != 1 ||
             adapted.format != ALMetalPixelFormat::rgba16_float || !sampleableTexture(adapted_exposure))
         {
             setError(error, "Temporal adapted exposure texture is incompatible");

@@ -86,8 +86,8 @@ kernel void aurora_exposure_parameters(constant uint* source [[buffer(0)]],
 {
     if (word == exposure_word)
     {
-        const float value = exposure.read(uint2(0)).r;
-        destination[word] = as_type<uint>(isfinite(value) && value > 0.f ? value : 1.f);
+        const uint bits = as_type<uint>(exposure.read(uint2(0)).r);
+        destination[word] = bits > 0u && bits < 0x7f800000u ? bits : as_type<uint>(1.f);
     }
     else
     {

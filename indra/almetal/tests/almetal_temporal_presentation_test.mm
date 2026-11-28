@@ -419,6 +419,7 @@ TEST_CASE("Temporal and display use the same physical exposure across GPU adapta
             __fp16 hint_texel{};
             REQUIRE(hint->colorTexture(0)->readback(*f.device, 0, 0, {},
                 &hint_texel, sizeof(hint_texel), &f.error));
+            CAPTURE(target, expected_ev, float(adapted_texel[1]), effective, float(hint_texel));
             CHECK(hint_texel == static_cast<__fp16>(effective));
             const auto center = f.desc.output_width * (f.desc.output_height / 2) + f.desc.output_width / 2;
             const auto linear = f.readHDR(*f.resolved)[center][0];

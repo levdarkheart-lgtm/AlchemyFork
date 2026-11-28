@@ -798,6 +798,7 @@ struct LLPipeline::MetalWorldSimpleCapture
     U32 bloom_frame = std::numeric_limits<U32>::max();
     std::unique_ptr<ALMetalRenderTarget> exposure_target;
     std::unique_ptr<ALMetalRenderTarget> exposure_meter_target;
+    std::vector<std::shared_ptr<const ALMetalCommandCompletion>> pending_exposure_completions;
     U32 exposure_frame = std::numeric_limits<U32>::max();
     U64 exposure_epoch = 0;
     std::unique_ptr<ALMetalRenderTarget> lens_flare_state_target;
@@ -4033,15 +4034,9 @@ void LLPipeline::beginMetalWorldGBufferCapture()
                  (no_post_setting() && gFloaterTools && gFloaterTools->isAvailable()))
             temporal_ineligible="No-post or legacy sky uses unjittered linear reconstruction";
     }
-    const auto previous_temporal_gpu_failures = capture.temporal_gpu_failures;
     std::string temporal_error;
     capture.prepareTemporalFrame(mResourceInputs,mResourcePlan.mainViewDimensions(),ordinary_material_view,
         temporal_ineligible,*LLViewerCamera::getInstance(),&temporal_error);
-    if (capture.temporal_gpu_failures > previous_temporal_gpu_failures)
-    {
-        // The adapted texel was written by the same required-world batch.
-        resetExposureHistory();
-    }
     // Freeze one method-specific material policy BEFORE any world rasterization.
     const auto sampling_method = capture.temporal_effective ? mResourceInputs.mainResolutionPolicy().method :
         mResourceInputs.mainResolutionPolicy().usesTemporal() ? ALRenderResourceInputs::MainResolutionMethod::Linear :
@@ -9053,6 +9048,30 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
             capture.bloom_frame =
                 std::numeric_limits<U32>::max();
 
+            // Check all pending borrowed exposure writers. A later world
+            // can inherit a pending adaptation before its failure is known,
+            // even across reconstruction-mode changes.
+            bool exposure_history_failed = false;
+            if (!capture.exposure_target)
+            {
+                capture.pending_exposure_completions.clear();
+            }
+            else
+            {
+                std::erase_if(capture.pending_exposure_completions, [&](const auto& completion)
+                {
+                    if (!completion->isComplete())
+                    {
+                        return false;
+                    }
+                    exposure_history_failed |= completion->status() != ALMetalCommandStatus::completed;
+                    return true;
+                });
+            }
+            if (exposure_history_failed)
+            {
+                resetExposureHistory();
+            }
             #include "pipeline_exposure_policy_native.inl"
             if (ALWarningDiagnostics::enabled())
             {
@@ -9112,6 +9131,13 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                 }
             }
             #include "pipeline_exposure_publication_native.inl"
+            if (main_exposure_meter && capture.exposure_target)
+            {
+                if (auto completion = capture.renderer->commandBatchCompletion())
+                {
+                    capture.pending_exposure_completions.push_back(std::move(completion));
+                }
+            }
             if (main_lens_flare)
             {
                 ALMetalWorldLensFlareStateScene state;

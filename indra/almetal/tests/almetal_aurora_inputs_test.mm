@@ -30,7 +30,8 @@ std::vector<std::uint32_t> auroraPresentationBytes(const ALMetalTexture& texture
     return bytes;
 }
 
-TEST_CASE("Aurora borrowed main transaction cancels before display and resets on recovery", "[metal][aurora-inputs]")
+TEST_CASE("Aurora borrowed main transaction cancels before display and resets on recovery",
+          "[metal][aurora-inputs][temporal-exposure]")
 {
     Fixture            f;
     constexpr unsigned output_side = 48;
@@ -289,6 +290,7 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
             float consumed = 0.f;
             REQUIRE(diagnostic.exposure_parameters->readback(*f.device, diagnostic.exposure_parameter_offset,
                 &consumed, sizeof(consumed), &f.error));
+            CAPTURE(id, float(effective), consumed);
             CHECK(consumed == float(effective));
             // Flat blue and green plateaus let us detect accidental HDR
             // multiplication even as the exposure varies and history grows.
