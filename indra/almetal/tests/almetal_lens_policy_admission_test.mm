@@ -5,9 +5,12 @@
  * Licensed under the GNU Lesser General Public License version 2.1 only.
  */
 #include "../almetalworld.h"
+#include "../almetaltemporalworldhistory.h"
+#include "../../alrender/alrenderresourceinputs.h"
 #include <catch2/catch_test_macros.hpp>
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <vector>
 
@@ -250,6 +253,172 @@ TEST_CASE("almetal: non-HDR viewer lens inputs retain flare dirt and source alph
             // exercised through the actual CPU method in allens_policy_test.
             scene.lens_flare_strength = 0.f; scene.lens_dirt_strength = 0.f;
             CHECK(f.display(scene) == baseline);
+        }
+    }
+}
+
+TEST_CASE("almetal: lens flare samples the current raster through the Temporal jitter cycle",
+          "[almetal][native-lens-policy][lens-flare-jitter]")
+{
+    @autoreleasepool
+    {
+        using Mode = ALRenderResourceInputs::MainResolutionMode;
+        using HalfPixel = std::array<__fp16, 4>;
+        struct View
+        {
+            unsigned width, height;
+            Mode requested;
+            bool temporal, reverse_z, moon;
+        };
+        constexpr View views[] = {
+            {72, 48, Mode::Temporal67, true, false, false},
+            {72, 48, Mode::Temporal67, true, true, false},
+            {72, 48, Mode::Aurora67, true, true, true},
+            {73, 49, Mode::Aurora67, true, true, true},
+            {73, 49, Mode::Temporal67, false, true, false}, // Scaled early fallback.
+            {73, 49, Mode::MetalFX67, false, false, true},
+            {73, 49, Mode::Native, false, true, false},
+        };
+        LensFixture f;
+        ALMetalTemporalWorldHistory phases;
+        std::uint64_t world = 0;
+        for (const auto& view : views)
+        {
+            ALRenderResourceInputs inputs;
+            inputs.mWidth = view.width;
+            inputs.mHeight = view.height;
+            inputs.mMainResolutionMode = view.requested;
+            const auto size = inputs.mainViewDimensions();
+            const auto width = size.mSceneWidth, height = size.mSceneHeight;
+            CAPTURE(view.width, view.height, static_cast<unsigned>(view.requested),
+                    width, height, view.temporal, view.reverse_z, view.moon);
+
+            ALMetalRenderTargetDescriptor color_desc;
+            color_desc.width = width;
+            color_desc.height = height;
+            color_desc.colors[0].format = ALMetalPixelFormat::rgba16_float;
+            auto color = ALMetalRenderTarget::create(*f.device, color_desc, &f.error);
+            ALMetalTextureDescriptor depth_desc;
+            depth_desc.width = width;
+            depth_desc.height = height;
+            depth_desc.format = ALMetalPixelFormat::depth32_float;
+            depth_desc.storage = ALMetalStorageMode::private_gpu;
+            depth_desc.usage = ALMetalTextureUsage::shader_read;
+            auto depth = ALMetalTexture::create(*f.device, depth_desc, &f.error);
+            INFO(f.error); REQUIRE(color); REQUIRE(depth);
+
+            ALMetalTemporalWorldHistory::FrameInput frame;
+            frame.input_width = width;
+            frame.input_height = height;
+            frame.output_width = size.mOutputWidth;
+            frame.output_height = size.mOutputHeight;
+            frame.mode = static_cast<unsigned>(view.requested);
+            frame.reverse_z = view.reverse_z;
+            for (unsigned i = 0; i < 4; ++i) frame.camera_mvp[i * 5] = 1.f;
+            if (inputs.mainResolutionPolicy().usesAurora())
+            {
+                const float ratio = float(frame.output_width) / width;
+                frame.jitter_phase_count = std::clamp(unsigned(8.f * ratio * ratio), 1u, 128u);
+            }
+            const unsigned cycle = !view.temporal ? 1 : (frame.jitter_phase_count
+                ? frame.jitter_phase_count : ALMetalTemporalWorldHistory::recommendedJitterPhaseCount(
+                    width, height, frame.output_width, frame.output_height));
+            std::vector<HalfPixel> colors(width * height);
+            std::vector<float> depths(width * height);
+            // Resolve two clipped celestial positions, with an asymmetric diagonal occluder.
+            // The emitter and occluder move together in input pixels, like stationary world draws.
+            const float center_x = view.moon ? width * .62f - .21f : .12f;
+            const float center_y = view.moon ? height - .13f : height * .36f + .11f;
+            const std::array<float, 2> anchor{center_x / width, center_y / height};
+            std::unique_ptr<ALMetalRenderTarget> previous;
+            unsigned stale_mismatches = 0;
+            for (unsigned phase = 0; phase < cycle; ++phase)
+            {
+                CAPTURE(phase, cycle);
+                std::array<float, 2> jitter{};
+                if (view.temporal)
+                {
+                    frame.world_id = ++world;
+                    REQUIRE(phases.beginFrame(frame, &f.error));
+                    CHECK(phases.resetRequired() == (phase == 0));
+                    CHECK(phases.jitterPhaseCount() == cycle);
+                    jitter = phases.jitterPixels();
+                }
+                std::array<float, 16> projection{};
+                std::copy_n(frame.camera_mvp, projection.size(), projection.begin());
+                alMetalApplyTemporalJitter(projection.data(), jitter[0], jitter[1], width, height);
+                // Calculate the location of the authored emitter from the raster projection.
+                // Stored row zero corresponds to negative viewer clip Y after the native flip.
+                const float raster_x = center_x + projection[12] * .5f * width;
+                const float raster_y = center_y + projection[13] * .5f * height;
+                for (unsigned y = 0; y < height; ++y)
+                    for (unsigned x = 0; x < width; ++x)
+                    {
+                        const float dx = x + .5f - raster_x, dy = y + .5f - raster_y;
+                        const __fp16 light = dx * dx + dy * dy <= 1.6f * 1.6f ? 4.f : .125f;
+                        const bool visible_sky = dx * .55f + dy * .83f > -.35f;
+                        const auto index = y * width + x;
+                        colors[index] = {light, light, light, 1.f};
+                        depths[index] = visible_sky ? (view.reverse_z ? 0.f : 1.f) : .5f;
+                    }
+                auto upload = f.device->makeCommandBuffer("Authored clipped flare HDR and depth", &f.error);
+                REQUIRE(upload);
+                REQUIRE(const_cast<ALMetalTexture*>(color->colorTexture(0))->upload(*upload,
+                    0, 0, {}, colors.data(), width * sizeof(HalfPixel), &f.error));
+                REQUIRE(depth->upload(*upload, 0, 0, {}, depths.data(), width * sizeof(float), &f.error));
+                REQUIRE(upload->commitAndWait(&f.error));
+
+                ALMetalWorldLensFlareStateScene state;
+                state.source = color.get();
+                state.depth_texture = depth.get();
+                state.previous = previous ? previous->colorTexture(0) : nullptr;
+                state.sun_uv[0] = anchor[0]; state.sun_uv[1] = anchor[1];
+                state.edge_visibility = .8f;
+                state.occlusion_radius = 1.55f / height;
+                state.delta_seconds = 1.f / 30.f;
+                state.reverse_z = view.reverse_z;
+                const auto read = [&](const ALMetalRenderTarget& target)
+                {
+                    std::array<__fp16, 8> values{};
+                    REQUIRE(target.colorTexture(0)->readback(*f.device, 0, 0, {}, values.data(),
+                                                           sizeof(values), &f.error));
+                    return values;
+                };
+
+                auto reference = state;
+                reference.sun_uv[0] = raster_x / width;
+                reference.sun_uv[1] = raster_y / height;
+                auto aligned = f.renderer->renderLensFlareState(reference, &f.error);
+                INFO(f.error); REQUIRE(aligned);
+                const auto expected = read(*aligned);
+
+                auto stale = f.renderer->renderLensFlareState(state, &f.error);
+                INFO(f.error); REQUIRE(stale);
+                const auto unaligned = read(*stale);
+                stale_mismatches += std::abs(float(unaligned[4]) - float(expected[4])) > .025f;
+
+                state.raster_jitter_pixels[0] = jitter[0];
+                state.raster_jitter_pixels[1] = jitter[1];
+                auto current = f.renderer->renderLensFlareState(state, &f.error);
+                INFO(f.error); REQUIRE(current);
+                const auto observed = read(*current);
+                // Check both target luminance and smoothed history. The point sampler may see
+                // legitimate coverage variation between phases, so each has its own reference.
+                CHECK(observed == expected);
+                CHECK(float(observed[4]) > 0.f);
+                if (!view.temporal) CHECK(observed == unaligned);
+                previous = std::move(current);
+                if (view.temporal)
+                {
+                    ALMetalWorldGBufferScene opaque;
+                    opaque.width = width; opaque.height = height;
+                    REQUIRE(phases.stage(opaque, nullptr, &f.error));
+                    REQUIRE(phases.commit(world, &f.error));
+                }
+            }
+            CAPTURE(stale_mismatches);
+            if (view.temporal) CHECK(stale_mismatches > cycle / 3);
+            else CHECK(stale_mismatches == 0);
         }
     }
 }

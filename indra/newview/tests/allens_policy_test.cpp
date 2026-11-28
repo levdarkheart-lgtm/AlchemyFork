@@ -215,6 +215,7 @@ TEST_CASE("Native viewer flare CPU inputs retain projection fade clamps and body
     state = f.pipeline.lensFlareStateConfig();
     CHECK(state.sun_uv[0] == Catch::Approx(1.1f));
     CHECK(state.edge_visibility == Catch::Approx(.5f));
+    CHECK(f.pipeline.lensFlareConfig(true).sun_uv == state.sun_uv);
     f.pipeline.mSunDir = LLVector4(0.f, 0.f, 1.f, 0.f);
     state = f.pipeline.lensFlareStateConfig();
     CHECK(state.edge_visibility == 0.f);
@@ -241,6 +242,7 @@ TEST_CASE("Native viewer flare CPU inputs retain projection fade clamps and body
     CHECK(capture->lens_flare_state_frame == std::numeric_limits<U32>::max());
     CHECK(capture->lens_flare_state_epoch == 0);
     CHECK(state.sun_uv[0] == Catch::Approx(.75f));
+    CHECK(f.pipeline.lensFlareConfig(true).sun_uv == state.sun_uv);
     f.pipeline.lensFlareStateConfig();
     CHECK(f.pipeline.mMetalLensFlareHistoryEpoch == 2); // No repeated invalidation.
 }
