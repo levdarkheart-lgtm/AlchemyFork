@@ -9260,6 +9260,9 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
             // optical order: depth of field, bloom, then display mapping.
             // The same cached focus state feeds both encoders and advances
             // only once for this viewer frame.
+            const LLRect& final_viewport = gViewerWindow->getWorldViewRectRaw();
+            const U32 output_width = llmax(final_viewport.getWidth(), 0);
+            const U32 output_height = llmax(final_viewport.getHeight(), 0);
             const DepthOfFieldConfig dof = depthOfFieldConfig();
             const bool cutout_snapshot =
                 sCutoutRender && mMetalWorldSnapshotRequested;
@@ -9274,9 +9277,11 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                 native_dof.source = target.get();
                 native_dof.depth_texture = capture.target
                     ? capture.target->depthStencilTexture() : nullptr;
+                const auto& camera = *LLViewerCamera::getInstance();
+                native_dof.output_width = output_width;
+                native_dof.output_height = output_height;
                 LLMatrix4a inverse_projection;
-                inverse_projection.setInverse(
-                    metalWorldProjection(LLViewerCamera::getInstance()->getProjection()));
+                inverse_projection.setInverse(metalWorldProjection(camera.getProjection()));
                 std::memcpy(native_dof.inverse_projection,
                             inverse_projection.getF32ptr(),
                             sizeof(native_dof.inverse_projection));
@@ -9284,8 +9289,10 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                     mDepthOfFieldFocus.focal_distance;
                 native_dof.blur_constant =
                     mDepthOfFieldFocus.blur_constant;
-                native_dof.tan_pixel_angle =
-                    mDepthOfFieldFocus.tan_pixel_angle;
+                // Preserve the optical convention in output pixels. Scene
+                // sizing and the gather resolution affect sampling density.
+                native_dof.tan_pixel_angle = output_height
+                    ? tanf(camera.getView() / static_cast<F32>(output_height)) : 0.f;
                 native_dof.magnification =
                     mDepthOfFieldFocus.magnification;
                 native_dof.max_cof = CameraMaxCoF;
@@ -9461,12 +9468,11 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
             if (capture.temporal_effective)
             {
                 const auto& source = capture.temporal_resolved_output->descriptor();
-                const auto& viewport = gViewerWindow->getWorldViewRectRaw();
                 ALMetalWorldTemporalPostConfig config;
                 config.width = source.width;
                 config.height = source.height;
-                config.presentation_width = llmax(viewport.getWidth(), 0);
-                config.presentation_height = llmax(viewport.getHeight(), 0);
+                config.presentation_width = output_width;
+                config.presentation_height = output_height;
                 config.hdr = capture.hdr;
                 config.bloom_mip_count = wants_native_bloom ? requested_bloom_mips : 0;
                 config.bloom_resolution_scale = bloom.resolution_scale;
@@ -10058,7 +10064,6 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                     const auto dimensions = mResourcePlan.mainViewDimensions();
                     const auto requested_resolution = mResourceInputs.mMainResolutionMode;
                     const auto& display_desc = display_target->descriptor();
-                    const auto& raw_view = gViewerWindow->getWorldViewRectRaw();
                     const bool fixed_scaled_scene =
                         isMainWorldPass() && mRT == &mMainRT &&
                         requested_resolution != ALRenderResourceInputs::MainResolutionMode::Native &&
@@ -10066,8 +10071,8 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                           display_desc.height == dimensions.mSceneHeight) ||
                          (capture.temporal_effective && display_desc.width == dimensions.mOutputWidth &&
                           display_desc.height == dimensions.mOutputHeight)) &&
-                        dimensions.mOutputWidth == static_cast<U32>(llmax(raw_view.getWidth(), 0)) &&
-                        dimensions.mOutputHeight == static_cast<U32>(llmax(raw_view.getHeight(), 0));
+                        dimensions.mOutputWidth == output_width &&
+                        dimensions.mOutputHeight == output_height;
                     const bool ordinary_scaled_view = fixed_scaled_scene &&
                         !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive &&
                         !gSnapshot && !gCubeSnapshot && !sRenderingHUDs && !cutout_snapshot &&
@@ -10351,9 +10356,8 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                             cutout_snapshot ? target->colorTexture(0) : nullptr;
                         // Original final blit evaluates screen-space effects
                         // at the final viewport, including snapshot overrides.
-                        const LLRect& final_viewport = gViewerWindow->getWorldViewRectRaw();
-                        presentation.output_width = llmax(final_viewport.getWidth(), 0);
-                        presentation.output_height = llmax(final_viewport.getHeight(), 0);
+                        presentation.output_width = output_width;
+                        presentation.output_height = output_height;
                         presentation.viewport_origin[0] = final_viewport.mLeft;
                         presentation.viewport_origin[1] = final_viewport.mBottom;
                         const bool suppress_effects =
@@ -26135,7 +26139,6 @@ void LLPipeline::updateDepthOfFieldFocus()
     focus.blur_constant /= 1000.f;
     focus.magnification =
         focal_length / (subject_distance - focal_length);
-    focus.tan_pixel_angle = tanf(1.f / LLDrawable::sCurPixelAngle);
 }
 
 

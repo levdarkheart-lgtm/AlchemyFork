@@ -734,7 +734,6 @@ public:
         LLVector3 last_focus_point;
         F32 focal_distance = -16.f;
         F32 blur_constant = 0.f;
-        F32 tan_pixel_angle = 0.f;
         F32 magnification = 0.f;
         U32 frame = std::numeric_limits<U32>::max();
         bool computed = false;

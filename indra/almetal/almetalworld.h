@@ -2147,15 +2147,18 @@ struct ALMetalWorldLensDirtScene
 
 // Pre-tonemap HDR depth of field. The gather runs at resolution_scale and
 // the combine restores the same-size RGBA16F scene while preserving alpha.
+// Optical CoC and its cap are in final output pixels. Two zero output
+// dimensions select the source extent for callers with no later scaling.
 // inverse_projection uses the viewer's existing column-major convention.
 struct ALMetalWorldDepthOfFieldScene
 {
     const ALMetalRenderTarget* source = nullptr;
     const ALMetalTexture* depth_texture = nullptr;
+    std::uint32_t output_width = 0, output_height = 0;
     float inverse_projection[16]{};
     float focal_distance = -16.f;
     float blur_constant = 0.f;
-    float tan_pixel_angle = 0.f;
+    float tan_pixel_angle = 0.f; // Tangent of the vertical angle per output pixel.
     float magnification = 0.f;
     float max_cof = 0.f;
     float resolution_scale = 1.f;

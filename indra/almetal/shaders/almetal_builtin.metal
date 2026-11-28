@@ -14414,6 +14414,7 @@ struct ALMetalWorldDepthOfFieldConstants
     float4 anamorphic;
     float4 fringe_near;
     float4 fringe_far;
+    float4 output_size;
     uint4 config;
 };
 
@@ -14432,6 +14433,7 @@ static float almetal_world_dof_cof(
     const float defocus = constants.focus.x *
         max(position.w, 0.000001) / position.z - 1.0;
     const float pixel_length = constants.focus.z * -constants.focus.x;
+    // Circle of confusion, cap and shape thresholds are in output pixels.
     const float circle = defocus *
         (constants.focus.y * 1.414 /
          (constants.focus.w * pixel_length));
@@ -14569,6 +14571,7 @@ static float4 almetal_world_dof_gather(
     bool front_blur, bool shaped)
 {
     const float2 texcoord = input.texcoord;
+    const float2 output_size = constants.output_size.xy;
     float4 sum = source.sample(
         point_mirror_sampler, texcoord, level(0.0));
     float circle = almetal_world_dof_cof(
@@ -14584,9 +14587,7 @@ static float4 almetal_world_dof_gather(
     float ring_density = 1.0;
     if (shaped && abs(circle) > 0.5)
     {
-        const float2 screen_size = float2(
-            source.get_width(), source.get_height());
-        const float aspect = screen_size.x / max(screen_size.y, 1.0);
+        const float aspect = output_size.x / output_size.y;
         const float2 aspect_scale = max(
             float2(aspect, 1.0 / max(aspect, 0.0001)), float2(1.0));
         const float2 field = (texcoord - 0.5) * aspect_scale;
@@ -14646,8 +14647,6 @@ static float4 almetal_world_dof_gather(
             0.0, float2(0.0), apodization, coma)
         : 1.0;
     sum *= sum_weight;
-    const float2 screen_size = float2(
-        source.get_width(), source.get_height());
 
     if (front_blur && circle > 0.5)
     {
@@ -14683,7 +14682,7 @@ static float4 almetal_world_dof_gather(
                 almetal_world_dof_accumulate(
                     sum, sum_weight,
                     source.sample(point_mirror_sampler,
-                        texcoord + sample_offset / screen_size,
+                        texcoord + sample_offset / output_size,
                         level(0.0)),
                     radius, circle_sign, shape_weight, shaped, constants);
             }
@@ -14725,7 +14724,7 @@ static float4 almetal_world_dof_gather(
                 almetal_world_dof_sample_far(
                     sum, sum_weight, source, depth_texture,
                     point_mirror_sampler, circle,
-                    texcoord + sample_offset / screen_size,
+                    texcoord + sample_offset / output_size,
                     radius, circle_sign, shape_weight,
                     front_blur, shaped, constants);
             }
@@ -14854,23 +14853,22 @@ static float4 almetal_world_dof_combine(
     if (amount > 0.25 && amount < 0.75)
     {
         const float transition_circle = amount / constants.limits.y;
-        const float2 screen_size = float2(
-            sharp_source.get_width(), sharp_source.get_height());
+        const float2 output_size = constants.output_size.xy;
         float3 transition = sharp_source.sample(
             point_mirror_sampler,
-            texcoord + float2(transition_circle) / screen_size,
+            texcoord + float2(transition_circle) / output_size,
             level(0.0)).rgb;
         transition += sharp_source.sample(
             point_mirror_sampler,
             texcoord + float2(-transition_circle, transition_circle) /
-                screen_size, level(0.0)).rgb;
+                output_size, level(0.0)).rgb;
         transition += sharp_source.sample(
             point_mirror_sampler,
             texcoord + float2(transition_circle, -transition_circle) /
-                screen_size, level(0.0)).rgb;
+                output_size, level(0.0)).rgb;
         transition += sharp_source.sample(
             point_mirror_sampler,
-            texcoord - float2(transition_circle) / screen_size,
+            texcoord - float2(transition_circle) / output_size,
             level(0.0)).rgb;
         result = mix(result, transition * 0.25, amount);
     }

@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-633 -->
+<!-- next-defect-id: PPD-634 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -15581,3 +15581,21 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-28: Owner requests the review corrections on the already authorized issue branch. Preparation and early admission share the display-owner decision. Preserve actual-source sizing, fail-closed publication and snapshot behavior. Live 69539 reflects equal probe extents; the unequal-extent counterexample and no-submit result are fixture evidence.
 
 - 2026-11-28: Owner approves the reviewed #15 fix for merge to `codex/apple-silicon-metal`. Acceptance covers the source correction and retained 69539 verification. No additional owner scene test was reported.
+
+
+## PPD-633 — Optical blur uses scene-pixel offsets for output-pixel radii
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Native depth-of-field post processing
+- Discovered: 2026-11-28
+- Original reference: `97d0b8a20e4a6cdfb6f72ac5ba76622bcf6ee545`, `dofCoFUtilF.glsl` defines screen-pixel CoC and clamp. The original gather's separate blur-resolution scale governs its intermediate and combine.
+- Evidence: [Issue #16 optics and verification](work/active/issue-16-dof-resolution.md), [GitHub #16](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/16). The viewer's raw-window angle and CoC cap were consumed as offsets divided by reduced scene extents before reconstruction. This magnifies the displayed footprint as world scale decreases.
+- Next action: Define the CoC and cap in final viewport pixels, convert sample offsets to UV once, and verify the rendered footprints across resolution modes.
+- Verification: Source chain confirmed at the post-#15 integrated baseline `e7b82c2360`. No live FPS or blur footprint measurement yet.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-28: Registered before the #16 source change. Owner approves #15 merge and continuation of the next issue on a separate review branch. Keep DoF before reconstruction.

@@ -622,10 +622,12 @@ namespace
         float anamorphic[4] = {1.f, 1.f, 0.f, 0.f};
         float fringe_near[4] = {1.f, 0.85f, 1.f, 0.f};
         float fringe_far[4] = {0.85f, 1.f, 0.9f, 0.f};
+        // The viewport to which the scene will be presented.
+        float output_size[4]{};
         // reverse Z, near blur, shaped gather, aperture blades.
         std::uint32_t config[4]{};
     };
-    static_assert(sizeof(WorldDepthOfFieldConstants) == 208);
+    static_assert(sizeof(WorldDepthOfFieldConstants) == 224);
 
     struct alignas(16) WorldBloomExtractConstants
     {
@@ -15407,6 +15409,12 @@ ALMetalWorldGBufferRenderer::renderDepthOfField(
         return nullptr;
     }
 
+    if ((scene.output_width == 0) != (scene.output_height == 0))
+    {
+        setError(error, "Metal world depth-of-field output extent is incomplete");
+        return nullptr;
+    }
+
     constexpr float pi = 3.14159265358979323846f;
     if (!finiteValues(scene.inverse_projection, 16) ||
         !std::isfinite(scene.focal_distance) ||
@@ -15535,6 +15543,8 @@ ALMetalWorldGBufferRenderer::renderDepthOfField(
                 sizeof(scene.fringe_near_tint));
     std::memcpy(constants.fringe_far, scene.fringe_far_tint,
                 sizeof(scene.fringe_far_tint));
+    constants.output_size[0] = static_cast<float>(scene.output_width ? scene.output_width : source.width);
+    constants.output_size[1] = static_cast<float>(scene.output_height ? scene.output_height : source.height);
     constants.config[0] = scene.reverse_z ? 1u : 0u;
     constants.config[1] = scene.near_blur ? 1u : 0u;
     constants.config[2] = shaped ? 1u : 0u;
