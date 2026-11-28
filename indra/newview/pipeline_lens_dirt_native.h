@@ -68,3 +68,42 @@ private:
     ALMetalWorldLensDirtScene mDescription;
     std::unique_ptr<ALMetalRenderTarget> mPlate;
 };
+
+// The display source is chosen after reconstruction preflight. Probes can
+// produce color without owning a display consumer. Prepare only for an owner,
+// then validate the plate against the actual source after reconstruction.
+struct ALMetalDisplayPostInputs
+{
+    ALMetalDisplayPostInputs(const ALMetalRenderTarget* scene,
+                            const ALMetalRenderTarget* reconstructed,
+                            bool owns_display, bool lens_dirt_enabled)
+        : source(alMetalDisplayPostSource(scene, reconstructed)),
+          lens_dirt_required(owns_display && lens_dirt_enabled)
+    {}
+
+    bool prepareLensDirt(ALMetalLensDirtPlate& cache, ALMetalWorldGBufferRenderer& renderer,
+                         const ALMetalWorldLensDirtScene& settings, bool hold,
+                         bool retry_missing, std::string* error) const
+    {
+        if (!lens_dirt_required || !source || hold)
+        {
+            return true;
+        }
+        return cache.prepare(renderer, settings, *source, error, retry_missing);
+    }
+
+    const ALMetalTexture* lensDirtTexture(const ALMetalLensDirtPlate& cache,
+                                         const ALMetalWorldLensDirtScene& settings,
+                                         const ALMetalRenderTarget* actual_source) const
+    {
+        return lens_dirt_required && actual_source ? cache.textureFor(settings, *actual_source) : nullptr;
+    }
+
+    bool lensDirtReady(const ALMetalTexture* texture) const
+    {
+        return !lens_dirt_required || texture;
+    }
+
+    const ALMetalRenderTarget* source;
+    bool lens_dirt_required;
+};

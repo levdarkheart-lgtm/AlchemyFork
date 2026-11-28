@@ -683,8 +683,8 @@ TEST_CASE("Temporal display post prepares and reuses dirt for the effective outp
         REQUIRE(cache.prepare(*f.renderer, plate, *f.source, &f.error));
         const auto* stale = cache.textureFor(plate, *f.source);
         REQUIRE(stale);
-        // The old global gate classified a reduced plate as ready and rejected
-        // the output-sized plate, because it keyed both checks on the G-buffer.
+        // A retained scene-sized plate is incompatible with Temporal's output.
+        // The viewer's former admission gate used the reduced scene extent.
         REQUIRE_FALSE(cache.textureFor(plate, *f.resolved));
         const auto submitted = ALMetalDevice::committedCommandBufferCount();
         REQUIRE(f.renderer->beginMainFrameBatch(1, "Temporal stale auxiliary extent", &f.error));
@@ -717,26 +717,27 @@ TEST_CASE("Temporal display post prepares and reuses dirt for the effective outp
         const auto present_with_dirt = [&](unsigned frame_id, bool compare_clean)
         {
             f.frame_data->beginFrame(frame_id);
-            const auto* source = alMetalDisplayPostSource(f.source.get(), f.resolved.get());
-            REQUIRE(source == f.resolved.get());
-            const bool warm = cache.textureFor(plate, *source) != nullptr;
+            const ALMetalDisplayPostInputs inputs{f.source.get(), f.resolved.get(), true, true};
+            REQUIRE(inputs.source == f.resolved.get());
+            REQUIRE(inputs.lens_dirt_required);
+            const bool warm = inputs.lensDirtTexture(cache, plate, inputs.source) != nullptr;
             const auto before_prepare = ALMetalDevice::committedCommandBufferCount();
-            REQUIRE(cache.prepare(*f.renderer, plate, *source, &f.error));
+            REQUIRE(inputs.prepareLensDirt(cache, *f.renderer, plate, false, true, &f.error));
             INFO(f.error);
             REQUIRE(ALMetalDevice::committedCommandBufferCount() == before_prepare + (warm ? 0 : 1));
-            const auto* dirt = cache.textureFor(plate, *source);
-            REQUIRE(dirt);
-            CHECK(dirt->width() == f.desc.output_width);
-            CHECK(dirt->height() == f.desc.output_height);
-            CHECK_FALSE(cache.textureFor(plate, *f.source));
 
             REQUIRE(f.renderer->beginMainFrameBatch(frame_id, "Temporal presentation with lens dirt", &f.error));
             const auto world_ticket = f.temporal(*f.source);
             const auto world_settlement = f.observe(world_ticket);
-            ALMetalMainPostDisplayEligibility exact{true, true, true, true, true, true, true,
-                cache.textureFor(plate, *f.resolved) == dirt, true, true};
-            REQUIRE(exact.ready());
-            display.source = f.resolved.get();
+            const auto* dirt = inputs.lensDirtTexture(cache, plate, f.resolved.get());
+            REQUIRE(dirt);
+            CHECK(dirt->width() == f.desc.output_width);
+            CHECK(dirt->height() == f.desc.output_height);
+            CHECK_FALSE(inputs.lensDirtReady(inputs.lensDirtTexture(cache, plate, f.source.get())));
+            ALMetalMainPostDisplayEligibility readiness{true, true, true, true, true, true, true,
+                inputs.lensDirtReady(dirt), true, true};
+            REQUIRE(readiness.ready());
+            display.source = inputs.source;
             display.lens_dirt_texture = dirt;
             display.lens_dirt_strength = 1.f;
             auto dirty = f.renderer->renderDisplayPost(display, &f.error);
@@ -793,27 +794,31 @@ TEST_CASE("Temporal display post prepares and reuses dirt for the effective outp
     }
 }
 
-TEST_CASE("Dirt for Native, Spatial and Temporal fallback matches display input, not presentation extent",
-          "[metal][temporal-presentation][lens-dirt]")
+TEST_CASE("Dirt follows display ownership and effective source in Native, Spatial, snapshots and Temporal fallback",
+          "[metal][temporal-presentation][lens-dirt][lens-dirt-ownership]")
 {
     @autoreleasepool
     {
         Fixture f;
         ALMetalLensDirtPlate cache;
         ALMetalWorldLensDirtScene plate;
-        const auto* source = alMetalDisplayPostSource(f.source.get(), nullptr);
-        REQUIRE(source == f.source.get());
 
-        const auto display = [&]
+        const auto display = [&](const ALMetalDisplayPostInputs& inputs)
         {
-            REQUIRE(cache.prepare(*f.renderer, plate, *source, &f.error));
+            REQUIRE(inputs.source);
+            REQUIRE(inputs.lens_dirt_required);
+            const bool warm = inputs.lensDirtTexture(cache, plate, inputs.source) != nullptr;
+            const auto before_prepare = ALMetalDevice::committedCommandBufferCount();
+            REQUIRE(inputs.prepareLensDirt(cache, *f.renderer, plate, false, false, &f.error));
+            CHECK(ALMetalDevice::committedCommandBufferCount() == before_prepare + (warm ? 0 : 1));
             ALMetalWorldDisplayPostScene post;
-            post.source = source;
+            post.source = inputs.source;
             post.hdr = true;
-            post.lens_dirt_texture = cache.textureFor(plate, *source);
+            post.lens_dirt_texture = inputs.lensDirtTexture(cache, plate, post.source);
             REQUIRE(post.lens_dirt_texture);
-            CHECK(post.lens_dirt_texture->width() == source->descriptor().width);
-            CHECK(post.lens_dirt_texture->height() == source->descriptor().height);
+            REQUIRE(inputs.lensDirtReady(post.lens_dirt_texture));
+            CHECK(post.lens_dirt_texture->width() == post.source->descriptor().width);
+            CHECK(post.lens_dirt_texture->height() == post.source->descriptor().height);
             post.lens_dirt_strength = 1.f;
             auto out = f.renderer->renderDisplayPost(post, &f.error);
             INFO(f.error);
@@ -840,21 +845,61 @@ TEST_CASE("Dirt for Native, Spatial and Temporal fallback matches display input,
             CHECK(output->descriptor().width == width);
             CHECK(output->descriptor().height == height);
         };
-        auto native = display();
+        const ALMetalDisplayPostInputs main_view{f.source.get(), nullptr, true, true};
+        auto native = display(main_view);
         present(*native, IW, IH, false);
-        auto spatial = display();
+        auto spatial = display(main_view);
         present(*spatial, OW, OH, true);
 
-        // Deterministically decline a requested scaler at preflight. The
-        // unjittered scene still supplies post color to Linear presentation.
+        // Interleave the two non-display owners at distinct capture extents.
+        // The renderer's only call here is the production plate producer, so
+        // any commit between these counts would be unused Lens Dirt work.
+        ALMetalLensDirtPlate probe_cache;
+        auto reflection = f.target(32, 32, ALMetalPixelFormat::rgba16_float);
+        auto hero = f.target(48, 48, ALMetalPixelFormat::rgba16_float);
+        const auto before_probe_views = ALMetalDevice::committedCommandBufferCount();
+        for (const auto* probe_source : {reflection.get(), hero.get(), reflection.get(), hero.get()})
+        {
+            const ALMetalDisplayPostInputs probe_view{probe_source, nullptr, false, true};
+            CHECK_FALSE(probe_view.lens_dirt_required);
+            REQUIRE(probe_view.prepareLensDirt(probe_cache, *f.renderer, plate, false, true, &f.error));
+            CHECK_FALSE(probe_cache.hasPlate());
+            CHECK_FALSE(probe_view.lensDirtTexture(probe_cache, plate, probe_source));
+            CHECK(ALMetalDevice::committedCommandBufferCount() == before_probe_views);
+        }
+
+        // A failed real scaler preparation leaves the scene as the display
+        // input. Give that path a cold cache so the scene-sized plate must be
+        // generated while Linear presentation still targets the full extent.
         auto invalid = f.desc;
         invalid.output_width = invalid.input_width - 1;
         ALMetalTemporalScalerRequirements requirements;
-        REQUIRE_FALSE(f.scaler->prepare(invalid, requirements, &f.error));
-        auto linear = display();
+        const bool temporal_prepared = f.scaler->prepare(invalid, requirements, &f.error);
+        REQUIRE_FALSE(temporal_prepared);
+        const ALMetalDisplayPostInputs fallback_view{f.source.get(),
+            temporal_prepared ? f.resolved.get() : nullptr, true, true};
+        CHECK(fallback_view.source == f.source.get());
+        cache.reset();
+        CHECK_FALSE(fallback_view.lensDirtReady(
+            fallback_view.lensDirtTexture(cache, plate, fallback_view.source)));
+        auto linear = display(fallback_view);
         CHECK(linear->descriptor().width == IW);
         CHECK(linear->descriptor().height == IH);
         present(*linear, OW, OH, false);
+
+        // Ordinary snapshots own display post and use their independent scene
+        // extent. A clean snapshot of that same view requests no dirt plate.
+        constexpr unsigned SW = 78, SH = 54;
+        f.configure(SW, SH, SW * 2, SH * 2);
+        const ALMetalDisplayPostInputs snapshot{f.source.get(), nullptr, true, true};
+        auto captured = display(snapshot);
+        present(*captured, SW, SH, false);
+        const ALMetalDisplayPostInputs clean_snapshot{f.source.get(), nullptr, true, false};
+        const auto before_clean_snapshot = ALMetalDevice::committedCommandBufferCount();
+        CHECK_FALSE(clean_snapshot.lens_dirt_required);
+        REQUIRE(clean_snapshot.prepareLensDirt(cache, *f.renderer, plate, false, false, &f.error));
+        CHECK_FALSE(clean_snapshot.lensDirtTexture(cache, plate, clean_snapshot.source));
+        CHECK(ALMetalDevice::committedCommandBufferCount() == before_clean_snapshot);
         CHECK(f.scaler->stats().submitted_calls == 0);
     }
 }

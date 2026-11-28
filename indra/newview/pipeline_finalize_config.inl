@@ -39,6 +39,147 @@ void LLPipeline::prepareCutoutAlphaStream()
 // Production method bodies are also compiled by the focused CPU policy test.
 // No viewer instance or Metal resource is constructed by that test.
 
+#if LL_DARWIN
+struct LLPipeline::LensDirtConfig
+{
+    bool requested = false;
+    bool enabled = false;
+    F32 strength = 0.f;
+    F32 bloom_response = 1.f;
+    F32 flare_response = 1.f;
+    ALMetalWorldLensDirtScene plate;
+};
+
+LLPipeline::LensDirtConfig LLPipeline::lensDirtConfig() const
+{
+    static LLCachedControl<F32> strength_setting(
+        gSavedSettings, "RenderLensDirtStrength", 0.f);
+    static LLCachedControl<F32> bloom_setting(
+        gSavedSettings, "RenderLensDirtBloomResponse", 1.f);
+    static LLCachedControl<F32> flare_setting(
+        gSavedSettings, "RenderLensDirtFlareResponse", 1.f);
+    static LLCachedControl<S32> seed_setting(
+        gSavedSettings, "RenderLensDirtSeed", 7);
+    static LLCachedControl<F32> grime_setting(
+        gSavedSettings, "RenderLensDirtGrime", 1.f);
+    static LLCachedControl<F32> mote_scale_setting(
+        gSavedSettings, "RenderLensDirtMoteScale", 1.f);
+    static LLCachedControl<F32> smudge_setting(
+        gSavedSettings, "RenderLensDirtSmudge", 1.f);
+    static LLCachedControl<S32> scratches_setting(
+        gSavedSettings, "RenderLensDirtScratches", 0);
+    static LLCachedControl<F32> toe_setting(
+        gSavedSettings, "RenderLensDirtToe", 1.6f);
+    static LLCachedControl<F32> gain_setting(
+        gSavedSettings, "RenderLensDirtGain", 1.f);
+
+    LensDirtConfig config;
+    config.strength = llclamp(strength_setting(), 0.f, 2.f);
+    config.bloom_response = llclamp(bloom_setting(), 0.f, 2.f);
+    config.flare_response = llclamp(flare_setting(), 0.f, 2.f);
+    config.requested = config.strength > 0.f;
+    config.enabled = config.requested && !suppressesLensAndPrintEffects();
+    config.plate.seed = static_cast<F32>(
+        llclamp(seed_setting(), 0, 999));
+    config.plate.grime = llclamp(grime_setting(), 0.f, 2.f);
+    config.plate.mote_scale = llclamp(
+        mote_scale_setting(), 0.5f, 2.f);
+    config.plate.smudge = llclamp(smudge_setting(), 0.f, 2.f);
+    config.plate.scratches = static_cast<U32>(llclamp(
+        scratches_setting(), 0, LENS_DIRT_MAX_LINES));
+    config.plate.toe = llclamp(toe_setting(), 0.6f, 4.f);
+    config.plate.gain = llclamp(gain_setting(), 0.5f, 2.5f);
+    return config;
+}
+
+bool LLPipeline::ownsMetalWorldPresentation() const
+{
+    return isMainWorldPass() && mRT == &mMainRT &&
+        !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive;
+}
+
+bool LLPipeline::canPrepareMetalWorldPresentation(std::string* error) const
+{
+    // Early scheduling, bloom and snapshot preflight run before the current
+    // display source and its lens-dirt plate exist. The display consumer
+    // validates that auxiliary against its actual source before encoding.
+    static LLCachedControl<std::string> sample_path(
+        gSavedSettings, "SamplePath", "");
+    const bool use_smaa_sample = mResourceInputs.mSMAAUseSample;
+    const bool native_smaa_sample = !use_smaa_sample ||
+        (mMetalSMAASampleTexture &&
+         mMetalSMAASampleDevice == getViewerMetalDevice() &&
+         !mMetalSMAASamplePath.empty() &&
+         mMetalSMAASamplePath == sample_path());
+
+    LLSettingsSky::ptr_t sky =
+        LLEnvironment::instance().getCurrentSky();
+    const bool hdr = hdrEnabled();
+    // Exposure and flare bootstrap from their defined native fixed/black
+    // values when no native history exists. They are encoded inside the
+    // transaction being admitted here, so their temporal histories are not
+    // preflight predicates for a snapshot.
+    const bool snapshot_cutout =
+        sCutoutRender && mMetalWorldSnapshotRequested;
+    const bool wants_legacy_glow = !hdr && !snapshot_cutout &&
+        sRenderGlow && RenderGlowIterations > 0;
+    constexpr std::size_t true_noise_values =
+        static_cast<std::size_t>(ALRenderResourcePlan::NOISE_SIZE) *
+        ALRenderResourcePlan::NOISE_SIZE * 4;
+    const bool native_legacy_glow = !wants_legacy_glow ||
+        (RenderGlowIterations <= 64 &&
+         (!shaderInputs().mLocal.mGlowNoise ||
+          mMetalTrueNoiseMapRGBA16.size() == true_noise_values));
+    const ColorGradeConfig grade = colorGradeConfig(true);
+    // Darwin's FXAA/SMAA programs and intermediates are wholly native. Metal
+    // pipeline creation and renderFXAA/renderSMAA execution remain fail-closed
+    // authority; legacy GLSL completeness must not gate either transaction.
+    const bool exact_antialiasing = snapshot_cutout ||
+        mResourceInputs.mFSAAType == 0 ||
+        mResourceInputs.mFSAAType == 1 ||
+        (mResourceInputs.mFSAAType == 2 && native_smaa_sample);
+    // Startup renders a partially ordered world while region state, water,
+    // and alpha environment ownership are still settling. Do not consume the
+    // bounded presentation probe on those transitional frames: its exact
+    // post-deferred ordering contract only applies to the started world.
+    const bool started = LLStartUp::getStartupState() >= STATE_STARTED;
+    const bool main_world = ownsMetalWorldPresentation();
+    const bool cutout_allowed = !sCutoutRender || snapshot_cutout;
+    // A no-post snapshot is still a display conversion: it bypasses the look
+    // owners but must clamp and encode the retained HDR scene before readback.
+    // Admit that variant only after the explicit one-shot request is armed;
+    // scopes and ordinary window publication remain on the full post chain.
+    const bool snapshot_clean_plate =
+        gSnapshotNoPost && mMetalWorldSnapshotRequested;
+    // The Build floater's no-post option is a native display variant, with
+    // the original availability gate applied by the post owner below.
+    const bool post_enabled = !gSnapshotNoPost || snapshot_clean_plate;
+    // Hero mirrors are native-owned even while their authored-scene parity
+    // defect remains in the owner-attended visual queue. Falling back to GL at
+    // this boundary hid that missing Metal implementation and mixed backend
+    // authority inside otherwise complete native frames.
+    const bool eligible = mShadersLoaded && started && main_world && cutout_allowed &&
+        native_legacy_glow &&
+        grade.native_resources_ready && post_enabled && sky &&
+        exact_antialiasing;
+    if (!eligible && error)
+    {
+        *error = fmt::format(
+            "Metal world presentation is ineligible: started={}, hdr={}, "
+            "main_display_owner={}, cutout_allowed={}, legacy_glow={}, "
+            "color_grade={}, post={}, sky={}, "
+            "antialiasing={}, smaa_sample={}",
+            started, hdr, main_world, cutout_allowed,
+            native_legacy_glow,
+            grade.native_resources_ready, post_enabled,
+            static_cast<bool>(sky), exact_antialiasing,
+            native_smaa_sample);
+    }
+    return eligible;
+}
+
+#endif
+
 bool LLPipeline::consumeReferenceStillRequest()
 {
     // Called only after the native post source is valid. A cutout or probe

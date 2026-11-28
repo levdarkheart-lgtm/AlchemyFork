@@ -6,10 +6,13 @@
  */
 #include "linden_common.h"
 #include "../pipeline.h"
-#include "../../almetal/almetalworld.h"
+#include "../llstartup.h"
+#include "../llviewershadermgr.h"
+#include "../pipeline_lens_dirt_native.h"
 #include "llcontrol.h"
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
+#include <fmt/format.h>
 
 namespace
 {
@@ -26,7 +29,27 @@ template<typename T> void set(const char* name, const T& value)
     finalize_settings.getControl(std::string("FinalizePolicyTest.") + name)->setValue(LLSD(value));
 }
 bool finalize_cube_snapshot = false;
+bool finalize_snapshot_no_post = false;
 U32 finalize_frame = 7;
+
+struct FinalizeSky
+{
+    using ptr_t = const FinalizeSky*;
+};
+struct FinalizeEnvironment
+{
+    static const FinalizeEnvironment& instance()
+    {
+        static const FinalizeEnvironment environment;
+        return environment;
+    }
+    FinalizeSky::ptr_t getCurrentSky() const { return &sky; }
+    FinalizeSky sky;
+};
+struct FinalizeStartup
+{
+    static EStartupState getStartupState() { return STATE_STARTED; }
+};
 struct FinalizeWindow
 {
     LLRect scaled{100, 230, 260, 110};
@@ -118,6 +141,7 @@ struct FinalizePolicyPipeline
 {
     using LensDistortFit = LLPipeline::LensDistortFit;
     using DepthOfFieldConfig = LLPipeline::DepthOfFieldConfig;
+    using ColorGradeConfig = LLPipeline::ColorGradeConfig;
     using scene_pixel_cb_t = LLPipeline::scene_pixel_cb_t;
     struct MetalWorldSimpleCapture
     {
@@ -144,6 +168,7 @@ struct FinalizePolicyPipeline
         std::unique_ptr<int> exposure_target;
         std::unique_ptr<FinalizeSource> reference_still_target;
         std::unique_ptr<int> lens_flare_state_target;
+        ALMetalLensDirtPlate lens_dirt;
         U32 exposure_frame = 7, continuous_world_frame = 7;
         U64 exposure_epoch = 7;
         U32 lens_flare_state_frame = 7;
@@ -161,7 +186,14 @@ struct FinalizePolicyPipeline
     LensDistortFit mLensDistortFit;
     bool mReferenceStillWanted = false;
     bool sCutoutRender = false, main = true, hdr = true, suppress = false, scope_eligible = true;
-    bool scopes_open = true, presentation_eligible = true, mMetalWorldSnapshotRequested = false;
+    bool scopes_open = true, mShadersLoaded = true, mMetalWorldSnapshotRequested = false;
+    bool sRenderGlow = false;
+    S32 RenderGlowIterations = 0;
+    ALShaderInputs shader_inputs;
+    std::vector<U16> mMetalTrueNoiseMapRGBA16;
+    bool mMetalSMAASampleTexture = false;
+    const ALMetalDevice* mMetalSMAASampleDevice = nullptr;
+    std::string mMetalSMAASamplePath;
     bool mMetalHeroWorldCaptureActive = false, mMetalReflectionWorldCaptureActive = false;
     bool mMetalExposureHistoryReady = false;
     U64 mMetalExposureHistoryEpoch = 7;
@@ -172,11 +204,20 @@ struct FinalizePolicyPipeline
     scene_pixel_cb_t mScenePixelCallback;
     S32 mScenePixelX = 0, mScenePixelY = 0;
     bool mScenePixelPending = false;
-    bool isMainWorldPass() const { return main; }
+    bool isMainWorldPass() const { return main && !finalize_cube_snapshot; }
     bool hdrEnabled() const { return hdr; }
-    bool suppressesLensAndPrintEffects() const { return suppress; }
-    bool canPrepareMetalWorldPresentation() const { return presentation_eligible; }
-    bool canCaptureMetalScopeSample(bool) const { return scopes_open && scope_eligible && presentation_eligible; }
+    bool suppressesLensAndPrintEffects() const { return suppress || finalize_snapshot_no_post || sCutoutRender; }
+    const ALShaderInputs& shaderInputs() const { return shader_inputs; }
+    const ALMetalDevice* getViewerMetalDevice() const { return nullptr; }
+    ColorGradeConfig colorGradeConfig(bool) const { return {}; }
+    struct LensDirtConfig;
+    LensDirtConfig lensDirtConfig() const;
+    bool ownsMetalWorldPresentation() const;
+    bool canPrepareMetalWorldPresentation(std::string* error = nullptr) const;
+    bool canCaptureMetalScopeSample(bool) const
+    {
+        return scopes_open && scope_eligible && canPrepareMetalWorldPresentation();
+    }
     bool consumeReferenceStillRequest();
     std::unique_ptr<FinalizeSource> captureReferenceStill(const FinalizeSource& source,
         std::unique_ptr<FinalizeSource> prepared_output = {});
@@ -205,6 +246,10 @@ struct FinalizePolicyPipeline
 #pragma push_macro("LLCachedControl")
 #pragma push_macro("gSavedSettings")
 #pragma push_macro("gCubeSnapshot")
+#pragma push_macro("gSnapshotNoPost")
+#pragma push_macro("LLSettingsSky")
+#pragma push_macro("LLEnvironment")
+#pragma push_macro("LLStartUp")
 #pragma push_macro("gFrameCount")
 #pragma push_macro("gViewerWindow")
 #pragma push_macro("ALMetalRenderTarget")
@@ -214,6 +259,10 @@ struct FinalizePolicyPipeline
 #define LLCachedControl FinalizeCachedControl
 #define gSavedSettings finalize_settings
 #define gCubeSnapshot finalize_cube_snapshot
+#define gSnapshotNoPost finalize_snapshot_no_post
+#define LLSettingsSky FinalizeSky
+#define LLEnvironment FinalizeEnvironment
+#define LLStartUp FinalizeStartup
 #define gFrameCount finalize_frame
 #define gViewerWindow (&finalize_window)
 #define ALMetalRenderTarget FinalizeSource
@@ -225,6 +274,10 @@ struct FinalizePolicyPipeline
 #pragma pop_macro("ALMetalRenderTarget")
 #pragma pop_macro("gViewerWindow")
 #pragma pop_macro("gFrameCount")
+#pragma pop_macro("LLStartUp")
+#pragma pop_macro("LLEnvironment")
+#pragma pop_macro("LLSettingsSky")
+#pragma pop_macro("gSnapshotNoPost")
 #pragma pop_macro("gCubeSnapshot")
 #pragma pop_macro("gSavedSettings")
 #pragma pop_macro("LLCachedControl")
@@ -238,13 +291,15 @@ struct FinalizeCase
     {
         LLRender::sClassicMode = false;
         finalize_flush = {};
-        finalize_cube_snapshot = false; finalize_frame = 7;
+        finalize_cube_snapshot = finalize_snapshot_no_post = false;
+        finalize_frame = 7;
         finalize_window = FinalizeWindow{};
         // Instantiate the real static control caches before resetting them.
         ALMetalWorldPresentationScene presentation;
         presentation.output_width = presentation.output_height = 32;
         pipeline.configureMetalPresentationLens(presentation);
         pipeline.updateNativeExposureReadiness();
+        pipeline.lensDirtConfig();
         for (const auto& name : control_names)
             finalize_settings.getControl(name)->resetToDefault(true);
     }
@@ -252,7 +307,7 @@ struct FinalizeCase
     {
         finalize_flush = {};
         LLRender::sClassicMode = classic;
-        finalize_cube_snapshot = false;
+        finalize_cube_snapshot = finalize_snapshot_no_post = false;
         for (const auto& name : control_names)
             finalize_settings.getControl(name)->resetToDefault(true);
     }
@@ -472,8 +527,8 @@ TEST_CASE("Native HDR bloom follows presentation readiness independently of scop
     CHECK(p.requestedMetalBloomMipCount(true, 0.f, 1.f, 8, 6));
     CHECK_FALSE(p.requestedMetalBloomMipCount(true, 0.f, 0.f, 8, 6));
     CHECK_FALSE(p.requestedMetalBloomMipCount(false, 1.f, 1.f, 8, 6));
-    p.presentation_eligible = false;
-    CHECK_FALSE(p.requestedMetalBloomMipCount(true, 1.f, 1.f, 8, 6)); p.presentation_eligible = true;
+    p.mShadersLoaded = false;
+    CHECK_FALSE(p.requestedMetalBloomMipCount(true, 1.f, 1.f, 8, 6)); p.mShadersLoaded = true;
     p.scopes_open = true;
     CHECK(p.requestedMetalBloomMipCount(true, 1.f, 0.f, 8, 6));
     CHECK_FALSE(p.requestedMetalBloomMipCount(true, 1.f, 1.f, 2, 2));
@@ -486,6 +541,76 @@ TEST_CASE("Native HDR bloom follows presentation readiness independently of scop
     CHECK_FALSE(p.requestedMetalBloomMipCount(true, 1.f, 1.f, 8, 6));
     p.sCutoutRender = p.mMetalWorldSnapshotRequested = false;
     p.mMetalWorldSimpleCapture.reset(); CHECK_FALSE(p.requestedMetalBloomMipCount(true, 1.f, 1.f, 8, 6));
+}
+
+TEST_CASE("Lens Dirt preparation admits a cold main world before choosing the display extent",
+          "[native-finalize-policy][lens-dirt-admission]")
+{
+    FinalizeCase f;
+    auto& p = f.pipeline;
+    set("RenderLensDirtStrength", 1.f);
+    p.mResourceInputs.mWidth = 97;
+    p.mResourceInputs.mHeight = 73;
+    p.mResourceInputs.mMainResolutionMode = ALRenderResourceInputs::MainResolutionMode::Temporal67;
+    const auto sizes = p.mResourceInputs.mainViewDimensions();
+    REQUIRE(sizes.mSceneWidth == 65);
+    REQUIRE(sizes.mSceneHeight == 49);
+    REQUIRE(sizes.mOutputWidth == 97);
+    REQUIRE(sizes.mOutputHeight == 73);
+    p.mMetalWorldSimpleCapture->display_post_target.reset();
+    const auto dirt = p.lensDirtConfig();
+    REQUIRE(dirt.enabled);
+    REQUIRE(dirt.strength == 1.f);
+    REQUIRE_FALSE(p.mMetalWorldSimpleCapture->lens_dirt.hasPlate());
+
+    REQUIRE(p.ownsMetalWorldPresentation());
+    std::string error;
+    const bool can_prepare = p.canPrepareMetalWorldPresentation(&error);
+    INFO(error);
+    CHECK(can_prepare);
+    // Admission and bloom planning precede preparation of the plate for
+    // the reconstructed display source.
+    CHECK(p.requestedMetalBloomMipCount(true, 1.f, 0.f, sizes.mOutputWidth, sizes.mOutputHeight) >= 3);
+
+    SECTION("Ordinary post-processing snapshots use the same presentation owner")
+    {
+        p.mMetalWorldSnapshotRequested = true;
+        CHECK(p.ownsMetalWorldPresentation());
+        CHECK(p.lensDirtConfig().enabled);
+        CHECK(p.canPrepareMetalWorldPresentation());
+    }
+    SECTION("Probe and mirror views do not own presentation")
+    {
+        finalize_cube_snapshot = true;
+        p.mRT = &p.other_rt;
+        CHECK_FALSE(p.ownsMetalWorldPresentation());
+        CHECK_FALSE(p.canPrepareMetalWorldPresentation());
+        // The capture markers also guard the boundary independently of target and camera state.
+        finalize_cube_snapshot = false;
+        p.mRT = &p.mMainRT;
+        p.mMetalReflectionWorldCaptureActive = true;
+        CHECK_FALSE(p.ownsMetalWorldPresentation());
+        CHECK_FALSE(p.canPrepareMetalWorldPresentation());
+        p.mMetalReflectionWorldCaptureActive = false;
+        p.mMetalHeroWorldCaptureActive = true;
+        CHECK_FALSE(p.ownsMetalWorldPresentation());
+        CHECK_FALSE(p.canPrepareMetalWorldPresentation());
+    }
+    SECTION("Cutout and no-post conversions need an explicit snapshot request")
+    {
+        p.sCutoutRender = true;
+        CHECK_FALSE(p.lensDirtConfig().enabled);
+        CHECK_FALSE(p.canPrepareMetalWorldPresentation());
+        p.mMetalWorldSnapshotRequested = true;
+        CHECK(p.canPrepareMetalWorldPresentation());
+        p.sCutoutRender = p.mMetalWorldSnapshotRequested = false;
+
+        finalize_snapshot_no_post = true;
+        CHECK_FALSE(p.lensDirtConfig().enabled);
+        CHECK_FALSE(p.canPrepareMetalWorldPresentation());
+        p.mMetalWorldSnapshotRequested = true;
+        CHECK(p.canPrepareMetalWorldPresentation());
+    }
 }
 
 TEST_CASE("Native SSR isolation retires warm history until a new ordinary publication",

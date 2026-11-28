@@ -1642,98 +1642,6 @@ void LLPipeline::refreshMetalSMAASampleTexture()
         << height << " RGBA8 edge-detection texture" << LL_ENDL;
 }
 
-struct LLPipeline::LensDirtConfig
-{
-    bool requested = false;
-    bool enabled = false;
-    F32 strength = 0.f;
-    F32 bloom_response = 1.f;
-    F32 flare_response = 1.f;
-    ALMetalWorldLensDirtScene plate;
-};
-
-bool LLPipeline::canPrepareMetalWorldPresentation(std::string* error) const
-{
-    // Early scheduling, bloom and snapshot preflight run before the current
-    // display source and its lens-dirt plate exist. The display consumer
-    // validates that auxiliary against its actual source before encoding.
-    static LLCachedControl<std::string> sample_path(
-        gSavedSettings, "SamplePath", "");
-    const bool use_smaa_sample = mResourceInputs.mSMAAUseSample;
-    const bool native_smaa_sample = !use_smaa_sample ||
-        (mMetalSMAASampleTexture &&
-         mMetalSMAASampleDevice == getViewerMetalDevice() &&
-         !mMetalSMAASamplePath.empty() &&
-         mMetalSMAASamplePath == sample_path());
-
-    LLSettingsSky::ptr_t sky =
-        LLEnvironment::instance().getCurrentSky();
-    const bool hdr = hdrEnabled();
-    // Exposure and flare bootstrap from their defined native fixed/black
-    // values when no native history exists. They are encoded inside the
-    // transaction being admitted here, so their temporal histories are not
-    // preflight predicates for a snapshot.
-    const bool snapshot_cutout =
-        sCutoutRender && mMetalWorldSnapshotRequested;
-    const bool wants_legacy_glow = !hdr && !snapshot_cutout &&
-        sRenderGlow && RenderGlowIterations > 0;
-    constexpr std::size_t true_noise_values =
-        static_cast<std::size_t>(ALRenderResourcePlan::NOISE_SIZE) *
-        ALRenderResourcePlan::NOISE_SIZE * 4;
-    const bool native_legacy_glow = !wants_legacy_glow ||
-        (RenderGlowIterations <= 64 &&
-         (!shaderInputs().mLocal.mGlowNoise ||
-          mMetalTrueNoiseMapRGBA16.size() == true_noise_values));
-    const ColorGradeConfig grade = colorGradeConfig(true);
-    // Darwin's FXAA/SMAA programs and intermediates are wholly native. Metal
-    // pipeline creation and renderFXAA/renderSMAA execution remain fail-closed
-    // authority; legacy GLSL completeness must not gate either transaction.
-    const bool exact_antialiasing = snapshot_cutout ||
-        mResourceInputs.mFSAAType == 0 ||
-        mResourceInputs.mFSAAType == 1 ||
-        (mResourceInputs.mFSAAType == 2 && native_smaa_sample);
-    // Startup renders a partially ordered world while region state, water,
-    // and alpha environment ownership are still settling. Do not consume the
-    // bounded presentation probe on those transitional frames: its exact
-    // post-deferred ordering contract only applies to the started world.
-    const bool started = LLStartUp::getStartupState() >= STATE_STARTED;
-    const bool main_world = isMainWorldPass() && mRT == &mMainRT;
-    const bool ordinary_world = !mMetalHeroWorldCaptureActive &&
-        !mMetalReflectionWorldCaptureActive &&
-        (!sCutoutRender || snapshot_cutout);
-    // A no-post snapshot is still a display conversion: it bypasses the look
-    // owners but must clamp and encode the retained HDR scene before readback.
-    // Admit that variant only after the explicit one-shot request is armed;
-    // scopes and ordinary window publication remain on the full post chain.
-    const bool snapshot_clean_plate =
-        gSnapshotNoPost && mMetalWorldSnapshotRequested;
-    // The Build floater's no-post option is a native display variant, with
-    // the original availability gate applied by the post owner below.
-    const bool post_enabled = !gSnapshotNoPost || snapshot_clean_plate;
-    // Hero mirrors are native-owned even while their authored-scene parity
-    // defect remains in the owner-attended visual queue. Falling back to GL at
-    // this boundary hid that missing Metal implementation and mixed backend
-    // authority inside otherwise complete native frames.
-    const bool eligible = mShadersLoaded && started && main_world && ordinary_world &&
-        native_legacy_glow &&
-        grade.native_resources_ready && post_enabled && sky &&
-        exact_antialiasing;
-    if (!eligible && error)
-    {
-        *error = fmt::format(
-            "Metal world presentation is ineligible: started={}, hdr={}, "
-            "main_world={}, ordinary_world={}, legacy_glow={}, "
-            "color_grade={}, post={}, sky={}, "
-            "antialiasing={}, smaa_sample={}",
-            started, hdr, main_world, ordinary_world,
-            native_legacy_glow,
-            grade.native_resources_ready, post_enabled,
-            static_cast<bool>(sky), exact_antialiasing,
-            native_smaa_sample);
-    }
-    return eligible;
-}
-
 bool LLPipeline::canCaptureMetalScopeSample(bool require_due) const
 {
     static LLCachedControl<F32> interval(
@@ -3984,8 +3892,7 @@ void LLPipeline::beginMetalWorldGBufferCapture()
         mLensDirtSliderHeld && gFocusMgr.getMouseCapture() != nullptr;
     const bool refresh_lens_dirt = native_dirt.enabled &&
         capture.lens_dirt.needsRefresh(native_dirt.plate) &&
-        !lens_dirt_drag_held &&
-        isMainWorldPass() && mRT == &mMainRT;
+        !lens_dirt_drag_held && ownsMetalWorldPresentation();
 
     // Count a prior mandatory native transaction that did not reach the
     // drawable. This is telemetry only: native authority retains the previous
@@ -9488,8 +9395,11 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                     : 0.f;
             // DoF preserves the scene extent. Only effective reconstruction
             // replaces it here; Spatial upscales after display processing.
-            const auto* display_source = alMetalDisplayPostSource(post_source,
-                capture.temporal_effective ? capture.temporal_resolved_output.get() : nullptr);
+            const auto dirt = lensDirtConfig();
+            const ALMetalDisplayPostInputs display_inputs{
+                post_source, capture.temporal_effective ? capture.temporal_resolved_output.get() : nullptr,
+                ownsMetalWorldPresentation(), dirt.enabled};
+            const auto* display_source = display_inputs.source;
             const U32 requested_bloom_mips = requestedMetalBloomMipCount(
                 exact_dof, native_bloom_strength, native_halation_strength,
                 display_source ? display_source->descriptor().width : 0,
@@ -9532,21 +9442,17 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                     cross_filter_chromatic(), 0.f, 1.f);
             }
 
-            const auto dirt = lensDirtConfig();
-            const bool wants_lens_dirt = dirt.enabled && !cutout_snapshot;
             const bool requested_temporal = mResourceInputs.mainResolutionPolicy().usesTemporal();
             const bool hold_dirt = !requested_temporal && mLensDirtSliderHeld &&
                 gFocusMgr.getMouseCapture() != nullptr;
-            if (wants_lens_dirt && display_source && !hold_dirt)
+            // Requested Temporal can retry next world. Native and Spatial
+            // retain the descriptor-change debounce after a failed attempt.
+            std::string dirt_error;
+            if (!display_inputs.prepareLensDirt(capture.lens_dirt, *capture.renderer, dirt.plate,
+                    hold_dirt, requested_temporal, &dirt_error))
             {
-                std::string dirt_error;
-                // Preserve the existing retry policy: requested Temporal can
-                // recover on the next world, while Native/Spatial wait for a
-                // descriptor change after a failed generation attempt.
-                if (!capture.lens_dirt.prepare(*capture.renderer, dirt.plate, *display_source,
-                        &dirt_error, requested_temporal))
-                    LL_WARNS_ONCE("Metal") << "Native display-post lens dirt plate unavailable: "
-                        << dirt_error << LL_ENDL;
+                LL_WARNS_ONCE("Metal") << "Native display-post lens dirt plate unavailable: "
+                    << dirt_error << LL_ENDL;
             }
 
             // Acquire every active downstream pooled owner before MetalFX exposes the native command.
@@ -9678,9 +9584,9 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                  capture.lens_flare_state_epoch ==
                      mMetalLensFlareHistoryEpoch &&
                  capture.lens_flare_state_frame == gFrameCount);
-            const auto* lens_dirt_texture = wants_lens_dirt && post_source
-                ? capture.lens_dirt.textureFor(dirt.plate, *post_source) : nullptr;
-            const bool exact_lens_dirt = !wants_lens_dirt || lens_dirt_texture;
+            const auto* lens_dirt_texture =
+                display_inputs.lensDirtTexture(capture.lens_dirt, dirt.plate, post_source);
+            const bool exact_lens_dirt = display_inputs.lensDirtReady(lens_dirt_texture);
             std::string presentation_error;
             const bool exact_presentation =
                 canPrepareMetalWorldPresentation(&presentation_error);
@@ -19818,48 +19724,6 @@ F32 lerpf(F32 a, F32 b, F32 w)
 }
 
 
-
-LLPipeline::LensDirtConfig LLPipeline::lensDirtConfig() const
-{
-    static LLCachedControl<F32> strength_setting(
-        gSavedSettings, "RenderLensDirtStrength", 0.f);
-    static LLCachedControl<F32> bloom_setting(
-        gSavedSettings, "RenderLensDirtBloomResponse", 1.f);
-    static LLCachedControl<F32> flare_setting(
-        gSavedSettings, "RenderLensDirtFlareResponse", 1.f);
-    static LLCachedControl<S32> seed_setting(
-        gSavedSettings, "RenderLensDirtSeed", 7);
-    static LLCachedControl<F32> grime_setting(
-        gSavedSettings, "RenderLensDirtGrime", 1.f);
-    static LLCachedControl<F32> mote_scale_setting(
-        gSavedSettings, "RenderLensDirtMoteScale", 1.f);
-    static LLCachedControl<F32> smudge_setting(
-        gSavedSettings, "RenderLensDirtSmudge", 1.f);
-    static LLCachedControl<S32> scratches_setting(
-        gSavedSettings, "RenderLensDirtScratches", 0);
-    static LLCachedControl<F32> toe_setting(
-        gSavedSettings, "RenderLensDirtToe", 1.6f);
-    static LLCachedControl<F32> gain_setting(
-        gSavedSettings, "RenderLensDirtGain", 1.f);
-
-    LensDirtConfig config;
-    config.strength = llclamp(strength_setting(), 0.f, 2.f);
-    config.bloom_response = llclamp(bloom_setting(), 0.f, 2.f);
-    config.flare_response = llclamp(flare_setting(), 0.f, 2.f);
-    config.requested = config.strength > 0.f;
-    config.enabled = config.requested && !suppressesLensAndPrintEffects();
-    config.plate.seed = static_cast<F32>(
-        llclamp(seed_setting(), 0, 999));
-    config.plate.grime = llclamp(grime_setting(), 0.f, 2.f);
-    config.plate.mote_scale = llclamp(
-        mote_scale_setting(), 0.5f, 2.f);
-    config.plate.smudge = llclamp(smudge_setting(), 0.f, 2.f);
-    config.plate.scratches = static_cast<U32>(llclamp(
-        scratches_setting(), 0, LENS_DIRT_MAX_LINES));
-    config.plate.toe = llclamp(toe_setting(), 0.6f, 4.f);
-    config.plate.gain = llclamp(gain_setting(), 0.5f, 2.5f);
-    return config;
-}
 
 #if LL_DARWIN
 namespace

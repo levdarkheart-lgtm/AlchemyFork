@@ -1378,6 +1378,7 @@ private:
     void skipRenderingShadows();
 #if LL_DARWIN
     bool isMetalWorldCapturePass() const;
+    bool ownsMetalWorldPresentation() const;
     bool canPrepareMetalWorldPresentation(std::string* error = nullptr) const;
     struct LensDirtConfig;
     LensDirtConfig lensDirtConfig() const;
