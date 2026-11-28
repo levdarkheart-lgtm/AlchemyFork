@@ -14923,13 +14923,13 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-607 — Temporal display post retains a reduced-size lens dirt plate
 
-- Status: ready_for_owner
+- Status: investigating
 - Confirmation: source_confirmed
 - Owner: Temporal independent-view and post contracts
 - Discovered: 2026-11-25
 - Original reference: Existing native capture admission and display-post auxiliary-texture contracts are retained by the new Temporal mode.
 - Evidence: [Temporal integration verification](research/metalfx-temporal-20261125.md). lensDirtConfig sizes its plate from mainScreen scene extent; after Temporal the display-post source has output extent and its strict lens-dirt validation requires that extent. Positive dirt strength would reject every frame.
-- Next action: Retain actual-post-source lens-dirt sizing/cache selection and positive dirt-response coverage. Owner reviews enabled lens effects and mode/fallback transitions; Native and Spatial behavior remain the existing path.
+- Next action: Resolve GitHub #15 on its issue branch. Use the actual display source for lens dirt preparation and final admission, with an early scheduling gate that can run before the plate exists. Keep missing-resource cancellation and retained presentation ownership.
 - Verification: Temporal-requested post processing generates/selects its dirt plate from the actual successful post_source descriptor, including early linear fallback, and avoids reduced/output pre-generation ping-pong. The positive lens-dirt fixture verifies reduced plate rejection, output-sized plate execution and changed bloom response in integrated03. Full69494 build and existing postchain/exposure/finalization regressions pass.
 - Owner verification: pending
 - Push approval: granted
@@ -14939,6 +14939,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-25: Registered before repair from independent source review during offline qualification. No live quality or FPS attribution.
 
 - 2026-11-25 final corrective disposition: Implemented downstream actual-dimension plate selection while preserving normal settings and Native/Spatial sizing. Added a real enabled-dirt post test with strict incompatible-size rejection and a positive output response. No quality reduction or additional scheduling mechanism was used.
+
+- 2026-11-28: Reopened for [GitHub #15](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/15). On `3dcf1bd1a3`, the downstream plate-sizing repair prepares the correct output-sized plate, but viewer presentation admission recomputes a scene-sized configuration and vetoes it. The same early gate can also suppress bloom before preparation. Original `f77024a20a^` used the current frame's post source size with a cached procedural plate. Temporal reconstruction is new, and its effective display source supersedes the reduced scene after successful encode. The renderer's real plate generation uses its own submission. No new owner-scene reproduction is claimed.
 
 
 ## PPD-608 — Temporal opaque encoding prevents downstream post-target reuse

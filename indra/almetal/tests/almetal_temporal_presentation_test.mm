@@ -5,6 +5,8 @@
  * Licensed under the GNU Lesser General Public License version 2.1 only.
  */
 #include "../almetalworld.h"
+#include "../../newview/pipeline_lens_dirt_native.h"
+#include "../../newview/pipeline_main_post_transaction_native.h"
 #import <Metal/Metal.h>
 #include <catch2/catch_test_macros.hpp>
 #include <dispatch/dispatch.h>
@@ -39,33 +41,38 @@ struct Fixture
         frame_data = ALMetalWorldFrameData::create(*device, &error); REQUIRE(frame_data);
         frame_data->beginFrame(1); renderer->setFrameData(frame_data);
         scaler = ALMetalTemporalScaler::create(*device, &error); REQUIRE(scaler); INFO(error);
-        desc.input_width = IW; desc.input_height = IH; desc.output_width = OW; desc.output_height = OH;
+        configure(IW, IH, OW, OH);
+    }
+    void configure(unsigned width, unsigned height, unsigned output_width, unsigned output_height)
+    {
+        desc.input_width = width; desc.input_height = height;
+        desc.output_width = output_width; desc.output_height = output_height;
         ALMetalTemporalScalerRequirements req;
         REQUIRE(scaler->prepare(desc, req, &error)); INFO(error);
-        source = target(IW, IH, ALMetalPixelFormat::rgba16_float);
+        source = target(width, height, ALMetalPixelFormat::rgba16_float);
         ALMetalRenderTargetDescriptor dd;
-        dd.width = IW; dd.height = IH; dd.color_attachment_count = 0;
+        dd.width = width; dd.height = height; dd.color_attachment_count = 0;
         dd.depth_stencil_format = ALMetalPixelFormat::depth32_float; dd.depth_stencil_shader_read = true;
         depth = ALMetalRenderTarget::create(*device, dd, &error); REQUIRE(depth);
-        motion = renderer->prepareTemporalMotionTarget(IW, IH, &error); REQUIRE(motion);
-        reconstructed = renderer->prepareTemporalTarget(OW, OH, true, &error); REQUIRE(reconstructed); INFO(error);
-        resolved = renderer->prepareTemporalTarget(OW, OH, false, &error); REQUIRE(resolved); INFO(error);
+        motion = renderer->prepareTemporalMotionTarget(width, height, &error); REQUIRE(motion);
+        reconstructed = renderer->prepareTemporalTarget(output_width, output_height, true, &error); REQUIRE(reconstructed); INFO(error);
+        resolved = renderer->prepareTemporalTarget(output_width, output_height, false, &error); REQUIRE(resolved); INFO(error);
         auto upload = device->makeCommandBuffer("Temporal presentation authored HDR inputs", &error); REQUIRE(upload);
-        std::vector<__fp16> pixels(IW * IH * 4), vectors(IW * IH * 2, 0.f);
-        std::vector<float> devices(IW * IH, .75f);
-        std::vector<std::uint8_t> masks(IW * IH, 0);
-        for (unsigned y = 0; y < IH; ++y) for (unsigned x = 0; x < IW; ++x)
+        std::vector<__fp16> pixels(width * height * 4), vectors(width * height * 2, 0.f);
+        std::vector<float> devices(width * height, .75f);
+        std::vector<std::uint8_t> masks(width * height, 0);
+        for (unsigned y = 0; y < height; ++y) for (unsigned x = 0; x < width; ++x)
         {
-            auto* p = pixels.data() + (y * IW + x) * 4;
-            p[0] = x < IW / 2 ? .125f : 4.f;
-            p[1] = y < IH / 2 ? .25f : 2.f;
+            auto* p = pixels.data() + (y * width + x) * 4;
+            p[0] = x < width / 2 ? .125f : 4.f;
+            p[1] = y < height / 2 ? .25f : 2.f;
             p[2] = (x + y) % 3 ? .5f : 1.5f;
-            p[3] = .125f + .75f * float(y) / float(IH - 1);
+            p[3] = .125f + .75f * float(y) / float(height - 1);
         }
-        REQUIRE(const_cast<ALMetalTexture*>(source->colorTexture(0))->upload(*upload, 0, 0, {}, pixels.data(), IW * 8, &error));
-        REQUIRE(const_cast<ALMetalTexture*>(motion->colorTexture(0))->upload(*upload, 0, 0, {}, vectors.data(), IW * 4, &error));
-        REQUIRE(const_cast<ALMetalTexture*>(motion->colorTexture(1))->upload(*upload, 0, 0, {}, masks.data(), IW, &error));
-        REQUIRE(const_cast<ALMetalTexture*>(motion->colorTexture(2))->upload(*upload, 0, 0, {}, devices.data(), IW * 4, &error));
+        REQUIRE(const_cast<ALMetalTexture*>(source->colorTexture(0))->upload(*upload, 0, 0, {}, pixels.data(), width * 8, &error));
+        REQUIRE(const_cast<ALMetalTexture*>(motion->colorTexture(0))->upload(*upload, 0, 0, {}, vectors.data(), width * 4, &error));
+        REQUIRE(const_cast<ALMetalTexture*>(motion->colorTexture(1))->upload(*upload, 0, 0, {}, masks.data(), width, &error));
+        REQUIRE(const_cast<ALMetalTexture*>(motion->colorTexture(2))->upload(*upload, 0, 0, {}, devices.data(), width * 4, &error));
         ALMetalRenderPassConfig clear; clear.clear_depth = 0.; clear.depth_store = ALMetalStoreAction::store;
         auto pass = depth->makeRenderPass(clear, &error); REQUIRE(pass);
         auto encoder = ALMetalRenderEncoder::begin(*upload, *pass, "Temporal authored reversed far depth", &error); REQUIRE(encoder);
@@ -187,7 +194,8 @@ struct Fixture
     std::unique_ptr<ALMetalRenderTarget> present(const ALMetalRenderTarget& input, bool invalid = false,
         std::unique_ptr<ALMetalRenderTarget> prepared = {})
     {
-        ALMetalWorldPresentationScene scene; scene.source = &input; scene.output_width = OW; scene.output_height = OH;
+        ALMetalWorldPresentationScene scene; scene.source = &input;
+        scene.output_width = desc.output_width; scene.output_height = desc.output_height;
         if (invalid) scene.lens_distortion_amount = -1.f;
         return renderer->renderPresentationPost(scene, &error, std::move(prepared));
     }
@@ -665,51 +673,188 @@ TEST_CASE("Temporal glow alpha returns from jittered input to unjittered output 
     }
 }
 
-TEST_CASE("Temporal display post requires an output-size dirt plate and executes its bloom response", "[metal][temporal-presentation]")
+TEST_CASE("Temporal display post prepares and reuses dirt for the effective output", "[metal][temporal-presentation][lens-dirt]")
 {
     @autoreleasepool
     {
         Fixture f;
-        ALMetalWorldLensDirtScene plate; plate.width=IW; plate.height=IH;
-        auto stale=f.renderer->renderLensDirt(plate,&f.error); REQUIRE(stale); INFO(f.error);
-        plate.width=OW; plate.height=OH;
-        auto current=f.renderer->renderLensDirt(plate,&f.error); REQUIRE(current); INFO(f.error);
-        auto bloom=f.target(1,1,ALMetalPixelFormat::rgba16_float);
-        auto upload=f.device->makeCommandBuffer("Temporal auxiliary bloom input",&f.error); REQUIRE(upload);
-        const std::array<__fp16,4> bloom_value{.25f,.5f,.75f,0.f};
-        REQUIRE(const_cast<ALMetalTexture*>(bloom->colorTexture(0))->upload(*upload,0,0,{},bloom_value.data(),8,&f.error));
-        REQUIRE(upload->commitAndWait(&f.error));
-        const auto submitted=ALMetalDevice::committedCommandBufferCount();
-        REQUIRE(f.renderer->beginMainFrameBatch(1,"Temporal stale auxiliary extent",&f.error));
-        auto ticket=f.temporal(*f.source);
-        auto settlement=f.observe(ticket);
+        ALMetalLensDirtPlate cache;
+        ALMetalWorldLensDirtScene plate;
+        REQUIRE(cache.prepare(*f.renderer, plate, *f.source, &f.error));
+        const auto* stale = cache.textureFor(plate, *f.source);
+        REQUIRE(stale);
+        // The old global gate classified a reduced plate as ready and rejected
+        // the output-sized plate, because it keyed both checks on the G-buffer.
+        REQUIRE_FALSE(cache.textureFor(plate, *f.resolved));
+        const auto submitted = ALMetalDevice::committedCommandBufferCount();
+        REQUIRE(f.renderer->beginMainFrameBatch(1, "Temporal stale auxiliary extent", &f.error));
+        auto ticket = f.temporal(*f.source);
+        auto settlement = f.observe(ticket);
+        auto bloom = f.target(1, 1, ALMetalPixelFormat::rgba16_float);
         ALMetalWorldDisplayPostScene display;
-        display.source=f.resolved.get(); display.hdr=true; display.adapted_exposure=.25f;
-        display.bloom_texture=bloom->colorTexture(0); display.bloom_strength=.5f;
-        display.lens_dirt_texture=stale->colorTexture(0); display.lens_dirt_strength=1.f;
-        REQUIRE_FALSE(f.renderer->renderDisplayPost(display,&f.error));
+        display.source = f.resolved.get();
+        display.hdr = true;
+        display.lens_dirt_texture = stale;
+        display.lens_dirt_strength = 1.f;
+        REQUIRE_FALSE(f.renderer->renderDisplayPost(display, &f.error));
         REQUIRE(f.error.find("dirt is incompatible") != std::string::npos);
         REQUIRE_FALSE(f.renderer->commitCommandBatch(&f.error));
         REQUIRE(ALMetalDevice::committedCommandBufferCount() == submitted);
-        REQUIRE(settlement->rejected == 1); REQUIRE(settlement->published == 0);
+        REQUIRE(settlement->rejected == 1);
+        REQUIRE(settlement->published == 0);
         REQUIRE_FALSE(f.scaler->stats().history_valid);
-        f.frame_data->beginFrame(2);
-        REQUIRE(f.renderer->beginMainFrameBatch(1,"Temporal correctly sized auxiliary extent",&f.error));
-        ticket=f.temporal(*f.source); settlement=f.observe(ticket);
-        display.lens_dirt_texture=current->colorTexture(0);
-        auto dirty=f.renderer->renderDisplayPost(display,&f.error); REQUIRE(dirty); INFO(f.error);
-        display.lens_dirt_texture=nullptr; display.lens_dirt_strength=0.f;
-        auto clean=f.renderer->renderDisplayPost(display,&f.error); REQUIRE(clean); INFO(f.error);
-        REQUIRE(dirty->descriptor().width == OW); REQUIRE(dirty->descriptor().height == OH);
-        auto dirty_final=f.present(*dirty); REQUIRE(dirty_final); INFO(f.error);
-        auto clean_final=f.present(*clean); REQUIRE(clean_final); INFO(f.error);
-        REQUIRE(f.renderer->commitCommandBatch(&f.error)); REQUIRE(settlement->history_submitted);
-        const auto dirty_pixels=f.readBytes(*dirty_final), clean_pixels=f.readBytes(*clean_final);
-        unsigned changed=0;
-        for (std::size_t i=0;i<dirty_pixels.size();++i)
-            changed += dirty_pixels[i][0] != clean_pixels[i][0] || dirty_pixels[i][1] != clean_pixels[i][1] ||
-                       dirty_pixels[i][2] != clean_pixels[i][2];
-        REQUIRE(changed > 0);
-        REQUIRE(f.scaler->stats().submitted_calls == 1);
+
+        auto upload = f.device->makeCommandBuffer("Temporal auxiliary bloom input", &f.error);
+        REQUIRE(upload);
+        const std::array<__fp16, 4> bloom_value{.25f, .5f, .75f, 0.f};
+        REQUIRE(const_cast<ALMetalTexture*>(bloom->colorTexture(0))->upload(
+            *upload, 0, 0, {}, bloom_value.data(), 8, &f.error));
+        REQUIRE(upload->commitAndWait(&f.error));
+        display.adapted_exposure = .25f;
+        display.bloom_texture = bloom->colorTexture(0);
+        display.bloom_strength = .5f;
+
+        const auto present_with_dirt = [&](unsigned frame_id, bool compare_clean)
+        {
+            f.frame_data->beginFrame(frame_id);
+            const auto* source = alMetalDisplayPostSource(f.source.get(), f.resolved.get());
+            REQUIRE(source == f.resolved.get());
+            const bool warm = cache.textureFor(plate, *source) != nullptr;
+            const auto before_prepare = ALMetalDevice::committedCommandBufferCount();
+            REQUIRE(cache.prepare(*f.renderer, plate, *source, &f.error));
+            INFO(f.error);
+            REQUIRE(ALMetalDevice::committedCommandBufferCount() == before_prepare + (warm ? 0 : 1));
+            const auto* dirt = cache.textureFor(plate, *source);
+            REQUIRE(dirt);
+            CHECK(dirt->width() == f.desc.output_width);
+            CHECK(dirt->height() == f.desc.output_height);
+            CHECK_FALSE(cache.textureFor(plate, *f.source));
+
+            REQUIRE(f.renderer->beginMainFrameBatch(frame_id, "Temporal presentation with lens dirt", &f.error));
+            const auto world_ticket = f.temporal(*f.source);
+            const auto world_settlement = f.observe(world_ticket);
+            ALMetalMainPostDisplayEligibility exact{true, true, true, true, true, true, true,
+                cache.textureFor(plate, *f.resolved) == dirt, true, true};
+            REQUIRE(exact.ready());
+            display.source = f.resolved.get();
+            display.lens_dirt_texture = dirt;
+            display.lens_dirt_strength = 1.f;
+            auto dirty = f.renderer->renderDisplayPost(display, &f.error);
+            INFO(f.error);
+            REQUIRE(dirty);
+            auto dirty_final = f.present(*dirty);
+            INFO(f.error);
+            REQUIRE(dirty_final);
+            std::unique_ptr<ALMetalRenderTarget> clean_final;
+            if (compare_clean)
+            {
+                display.lens_dirt_texture = nullptr;
+                display.lens_dirt_strength = 0.f;
+                auto clean = f.renderer->renderDisplayPost(display, &f.error);
+                REQUIRE(clean);
+                clean_final = f.present(*clean);
+                REQUIRE(clean_final);
+            }
+            const auto done = f.renderer->commandBatchCompletion();
+            REQUIRE(done);
+            REQUIRE(f.renderer->commitCommandBatch(&f.error));
+            REQUIRE(world_settlement->history_submitted);
+            REQUIRE(done->waitUntilCompleted(&f.error));
+            CHECK(dirty_final->descriptor().width == f.desc.output_width);
+            CHECK(dirty_final->descriptor().height == f.desc.output_height);
+            if (clean_final)
+            {
+                const auto dirty_pixels = f.readBytes(*dirty_final);
+                const auto clean_pixels = f.readBytes(*clean_final);
+                REQUIRE(dirty_pixels.size() == clean_pixels.size());
+                unsigned changed = 0;
+                for (std::size_t i = 0; i < dirty_pixels.size(); ++i)
+                {
+                    changed += dirty_pixels[i][0] != clean_pixels[i][0] ||
+                        dirty_pixels[i][1] != clean_pixels[i][1] || dirty_pixels[i][2] != clean_pixels[i][2];
+                }
+                CHECK(changed > 0);
+            }
+        };
+        present_with_dirt(2, true); // Recover after the mismatched plate.
+        present_with_dirt(3, false);
+        CHECK(f.scaler->stats().submitted_calls == 2);
+
+        f.configure(65, 49, 97, 73); // Resize to odd render and output extents (approximately 67%).
+        present_with_dirt(4, true);
+        present_with_dirt(5, false);
+        f.configure(73, 55, 97, 73); // Change to approximately 75% at the same output extent.
+        present_with_dirt(6, false);
+        ++plate.seed;
+        CHECK(cache.needsRefresh(plate));
+        present_with_dirt(7, true);
+        CHECK_FALSE(cache.needsRefresh(plate));
+        CHECK(f.scaler->stats().submitted_calls == 6);
+    }
+}
+
+TEST_CASE("Dirt for Native, Spatial and Temporal fallback matches display input, not presentation extent",
+          "[metal][temporal-presentation][lens-dirt]")
+{
+    @autoreleasepool
+    {
+        Fixture f;
+        ALMetalLensDirtPlate cache;
+        ALMetalWorldLensDirtScene plate;
+        const auto* source = alMetalDisplayPostSource(f.source.get(), nullptr);
+        REQUIRE(source == f.source.get());
+
+        const auto display = [&]
+        {
+            REQUIRE(cache.prepare(*f.renderer, plate, *source, &f.error));
+            ALMetalWorldDisplayPostScene post;
+            post.source = source;
+            post.hdr = true;
+            post.lens_dirt_texture = cache.textureFor(plate, *source);
+            REQUIRE(post.lens_dirt_texture);
+            CHECK(post.lens_dirt_texture->width() == source->descriptor().width);
+            CHECK(post.lens_dirt_texture->height() == source->descriptor().height);
+            post.lens_dirt_strength = 1.f;
+            auto out = f.renderer->renderDisplayPost(post, &f.error);
+            INFO(f.error);
+            REQUIRE(out);
+            return out;
+        };
+        const auto present = [&](const ALMetalRenderTarget& input, unsigned width, unsigned height, bool spatial)
+        {
+            ALMetalWorldPresentationScene final;
+            final.source = &input;
+            final.output_width = width;
+            final.output_height = height;
+            ALMetalWorldSpatialUpscaleResult scaled;
+            if (spatial)
+            {
+                scaled = f.renderer->renderSpatialUpscale(input, width, height, &f.error);
+                INFO(f.error);
+                REQUIRE(scaled.color);
+                final.upscaled_color = scaled.color->colorTexture(0);
+            }
+            auto output = f.renderer->renderPresentationPost(final, &f.error, std::move(scaled.presentation));
+            INFO(f.error);
+            REQUIRE(output);
+            CHECK(output->descriptor().width == width);
+            CHECK(output->descriptor().height == height);
+        };
+        auto native = display();
+        present(*native, IW, IH, false);
+        auto spatial = display();
+        present(*spatial, OW, OH, true);
+
+        // Deterministically decline a requested scaler at preflight. The
+        // unjittered scene still supplies post color to Linear presentation.
+        auto invalid = f.desc;
+        invalid.output_width = invalid.input_width - 1;
+        ALMetalTemporalScalerRequirements requirements;
+        REQUIRE_FALSE(f.scaler->prepare(invalid, requirements, &f.error));
+        auto linear = display();
+        CHECK(linear->descriptor().width == IW);
+        CHECK(linear->descriptor().height == IH);
+        present(*linear, OW, OH, false);
+        CHECK(f.scaler->stats().submitted_calls == 0);
     }
 }

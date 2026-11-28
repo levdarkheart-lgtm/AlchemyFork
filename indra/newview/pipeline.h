@@ -665,30 +665,6 @@ public:
         F32 starburst_falloff = 13.333333f;
     };
     LensFlareConfig lensFlareConfig(bool world_frame) const;
-    struct LensDirtPlateParams
-    {
-        U32 width = 0;
-        U32 height = 0;
-        F32 seed = -1.f;
-        F32 grime = -1.f;
-        F32 mote_scale = -1.f;
-        F32 smudge = -1.f;
-        S32 scratches = -1;
-        F32 toe = -1.f;
-        F32 gain = -1.f;
-
-        bool operator==(const LensDirtPlateParams&) const = default;
-    };
-    struct LensDirtConfig
-    {
-        bool requested = false;
-        bool enabled = false;
-        F32 strength = 0.f;
-        F32 bloom_response = 1.f;
-        F32 flare_response = 1.f;
-        LensDirtPlateParams plate;
-    };
-    LensDirtConfig lensDirtConfig(bool world_frame) const;
     // One already-clamped grade state for both colorCorrect's GLSL uniforms
     // and the native display-post owner. Resource activation is resolved here
     // too, so either backend sees the same bypass and identity decisions.
@@ -1402,7 +1378,9 @@ private:
     void skipRenderingShadows();
 #if LL_DARWIN
     bool isMetalWorldCapturePass() const;
-    bool canCaptureMetalWorldPresentation(std::string* error = nullptr) const;
+    bool canPrepareMetalWorldPresentation(std::string* error = nullptr) const;
+    struct LensDirtConfig;
+    LensDirtConfig lensDirtConfig() const;
     bool canCaptureMetalScopeSample(bool require_due = true) const;
 #endif
 public:
@@ -1858,7 +1836,7 @@ private:
                                     U32 source_width, U32 source_height) const;
     bool wantsMetalScreenSpaceReflections() const;
     bool hasMetalScreenSpaceReflectionHistory() const;
-    bool metalScopeSourceCurrent(U32 width, U32 height) const;
+    bool metalScopeSourceCurrent() const;
     void updateNativeExposureReadiness();
 public:
     LensDistortFit      mLensDistortFit;

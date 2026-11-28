@@ -2141,6 +2141,8 @@ struct ALMetalWorldLensDirtScene
     std::uint32_t scratches = 0;
     float toe = 1.6f;
     float gain = 1.f;
+
+    bool operator==(const ALMetalWorldLensDirtScene&) const = default;
 };
 
 // Pre-tonemap HDR depth of field. The gather runs at resolution_scale and

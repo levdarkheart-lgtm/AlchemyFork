@@ -295,11 +295,11 @@ U32 LLPipeline::requestedMetalBloomMipCount(
         !cutout_snapshot && exact_dof &&
         (bloom_strength > 0.f || halation_strength > 0.f) &&
         isMainWorldPass() && mRT == &mMainRT &&
-        requested.mMipCount >= 3 && canCaptureMetalWorldPresentation();
+        requested.mMipCount >= 3 && canPrepareMetalWorldPresentation();
     return eligible ? requested.mMipCount : 0;
 }
 
-bool LLPipeline::metalScopeSourceCurrent(U32 width, U32 height) const
+bool LLPipeline::metalScopeSourceCurrent() const
 {
     const MetalWorldSimpleCapture* capture = mMetalWorldSimpleCapture.get();
     return capture && capture->renderer && capture->device &&
@@ -307,8 +307,8 @@ bool LLPipeline::metalScopeSourceCurrent(U32 width, U32 height) const
         capture->display_post_frame == gFrameCount &&
         capture->depth_of_field_frame == gFrameCount &&
         canCaptureMetalScopeSample(false) &&
-        capture->display_post_target->descriptor().width == width &&
-        capture->display_post_target->descriptor().height == height;
+        capture->display_post_target->descriptor().width > 0 &&
+        capture->display_post_target->descriptor().height > 0;
 }
 
 void LLPipeline::updateNativeExposureReadiness()

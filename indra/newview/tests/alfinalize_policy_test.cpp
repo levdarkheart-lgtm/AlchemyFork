@@ -175,7 +175,7 @@ struct FinalizePolicyPipeline
     bool isMainWorldPass() const { return main; }
     bool hdrEnabled() const { return hdr; }
     bool suppressesLensAndPrintEffects() const { return suppress; }
-    bool canCaptureMetalWorldPresentation() const { return presentation_eligible; }
+    bool canPrepareMetalWorldPresentation() const { return presentation_eligible; }
     bool canCaptureMetalScopeSample(bool) const { return scopes_open && scope_eligible && presentation_eligible; }
     bool consumeReferenceStillRequest();
     std::unique_ptr<FinalizeSource> captureReferenceStill(const FinalizeSource& source,
@@ -192,7 +192,7 @@ struct FinalizePolicyPipeline
     void prepareCutoutAlphaStream();
     void clearSceneMap();
     void reconcileNativeHistoryState(const ALRenderResourcePlan& plan, bool hdr, bool render_sized_recreated);
-    bool metalScopeSourceCurrent(U32, U32) const;
+    bool metalScopeSourceCurrent() const;
     void updateNativeExposureReadiness();
     void resetExposureHistory();
     void clearLensFlareState();
@@ -604,15 +604,21 @@ TEST_CASE("Native scope source admission keeps SDR and HDR with exact geometry a
     for (bool hdr : {false, true})
     {
         c.hdr = hdr;
-        CHECK(p.metalScopeSourceCurrent(8, 6));
-        CHECK_FALSE(p.metalScopeSourceCurrent(16, 12));
-        c.display_post_frame = 6; CHECK_FALSE(p.metalScopeSourceCurrent(8, 6)); c.display_post_frame = 7;
-        c.depth_of_field_frame = 6; CHECK_FALSE(p.metalScopeSourceCurrent(8, 6)); c.depth_of_field_frame = 7;
-        c.device = false; CHECK_FALSE(p.metalScopeSourceCurrent(8, 6)); c.device = true;
-        p.scope_eligible = false; CHECK_FALSE(p.metalScopeSourceCurrent(8, 6)); p.scope_eligible = true;
+        CHECK(p.metalScopeSourceCurrent());
+        // Reconstruction may publish an output extent unlike the base scene.
+        c.display_post_target->dimensions.width = 17;
+        c.display_post_target->dimensions.height = 13;
+        CHECK(p.metalScopeSourceCurrent());
+        c.display_post_target->dimensions.width = 0;
+        CHECK_FALSE(p.metalScopeSourceCurrent());
+        c.display_post_target->dimensions.width = 17;
+        c.display_post_frame = 6; CHECK_FALSE(p.metalScopeSourceCurrent()); c.display_post_frame = 7;
+        c.depth_of_field_frame = 6; CHECK_FALSE(p.metalScopeSourceCurrent()); c.depth_of_field_frame = 7;
+        c.device = false; CHECK_FALSE(p.metalScopeSourceCurrent()); c.device = true;
+        p.scope_eligible = false; CHECK_FALSE(p.metalScopeSourceCurrent()); p.scope_eligible = true;
     }
-    c.display_post_target.reset(); CHECK_FALSE(p.metalScopeSourceCurrent(8, 6));
-    p.mMetalWorldSimpleCapture.reset(); CHECK_FALSE(p.metalScopeSourceCurrent(8, 6));
+    c.display_post_target.reset(); CHECK_FALSE(p.metalScopeSourceCurrent());
+    p.mMetalWorldSimpleCapture.reset(); CHECK_FALSE(p.metalScopeSourceCurrent());
 }
 
 TEST_CASE("Native exposure cleanup keeps fixed EV and original HDR cutout boundaries",

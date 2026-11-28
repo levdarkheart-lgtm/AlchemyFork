@@ -3,6 +3,7 @@
  */
 #include "almetal_world_inputs_fixture.h"
 #include "../almetaltemporalworldhistory.h"
+#include "../../newview/pipeline_lens_dirt_native.h"
 #include "../../newview/pipeline_main_post_transaction_native.h"
 
 namespace
@@ -68,7 +69,9 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
     std::shared_ptr<const ALMetalRenderTarget> last_presentation;
     std::unique_ptr<ALMetalRenderTarget>       latest_bloom;
     unsigned                                   settled_true = 0, settled_false = 0, advanced = 0, canceled = 0;
-    const auto                                 world = [&](std::uint64_t id, bool display_eligible)
+    ALMetalLensDirtPlate                        dirt_cache;
+    ALMetalWorldLensDirtScene                   dirt;
+    const auto                                 world = [&](std::uint64_t id, bool prepare_dirt)
     {
         ALMetalTemporalWorldHistory::FrameInput input;
         input.world_id    = id;
@@ -80,6 +83,22 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
         REQUIRE(history.beginFrame(input, &f.error));
         REQUIRE(history.stage(scene, nullptr, &f.error));
         f.data->beginFrame(id);
+        const auto* display_source = alMetalDisplayPostSource(source.get(), output.get());
+        REQUIRE(display_source == output.get());
+        if (prepare_dirt)
+        {
+            const bool warm = dirt_cache.textureFor(dirt, *display_source) != nullptr;
+            const auto before_prepare = ALMetalDevice::committedCommandBufferCount();
+            REQUIRE(dirt_cache.prepare(*f.renderer, dirt, *display_source, &f.error));
+            INFO(f.error);
+            REQUIRE(ALMetalDevice::committedCommandBufferCount() == before_prepare + (warm ? 0 : 1));
+        }
+        else
+        {
+            // Lose a required plate before the display consumer; the retained
+            // previous image and submitted history below must survive this.
+            dirt_cache.reset();
+        }
         ALMetalWorldTemporalPostConfig config;
         config.width = config.height = output_side;
         config.presentation_width = config.presentation_height = output_side;
@@ -125,7 +144,8 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
                 ticket = 0;
             },
             &f.error));
-        ALMetalMainPostDisplayEligibility eligibility{ true, true, true, true, true, true, true, display_eligible, true, true };
+        const auto* plate = dirt_cache.textureFor(dirt, *output);
+        ALMetalMainPostDisplayEligibility eligibility{ true, true, true, true, true, true, true, plate != nullptr, true, true };
         if (eligibility.ready())
         {
             ALMetalWorldBloomScene bloom;
@@ -141,6 +161,10 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
             display.hdr            = true;
             display.bloom_texture  = latest_bloom->colorTexture(0);
             display.bloom_strength = .325f;
+            display.lens_dirt_texture = plate;
+            display.lens_dirt_strength = 1.f;
+            REQUIRE(plate->width() == output_side);
+            REQUIRE(plate->height() == output_side);
             auto displayed         = f.renderer->renderDisplayPost(display, &f.error, std::move(targets->display));
             INFO(f.error);
             REQUIRE(displayed);
@@ -167,11 +191,11 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
             }
         };
         const bool rejected = alMetalCancelIncompleteTemporalPost(true, current_presentation, post, opaque_active, cancel);
-        REQUIRE(rejected == !display_eligible);
+        REQUIRE(rejected == !prepare_dirt);
         REQUIRE_FALSE(alMetalCancelIncompleteTemporalPost(true, current_presentation, post, opaque_active, cancel));
         if (post)
             REQUIRE(f.renderer->commitCommandBatch(&f.error));
-        if (!display_eligible)
+        if (!prepare_dirt)
         {
             REQUIRE(completion->status() == ALMetalCommandStatus::unknown);
             REQUIRE(completion->isComplete());
@@ -211,6 +235,13 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
     REQUIRE(advanced == 2);
     REQUIRE(aurora->stats().submitted_calls == 2);
     REQUIRE(aurora->stats().abandoned_calls == 1);
+    const auto recovered = last_presentation;
+    REQUIRE_FALSE(world(4, true));
+    REQUIRE(last_presentation != recovered);
+    REQUIRE(history.stats().submitted_worlds == 3);
+    REQUIRE(aurora->stats().submitted_calls == 3);
+    REQUIRE(settled_true == 3);
+    REQUIRE(settled_false == 1);
 }
 } // namespace
 
