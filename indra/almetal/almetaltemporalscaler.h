@@ -52,6 +52,9 @@ struct ALMetalTemporalScalerInputs
     // R8Unorm at input resolution; zero uses history normally, one rejects it.
     const ALMetalTexture* reactive = nullptr;
     const ALMetalTexture* output = nullptr;
+    // Optional 1x1 R16Float final-exposure hint for unexposed HDR. The
+    // scaler returns linear color. A missing hint uses immutable unit exposure.
+    const ALMetalTexture* exposure = nullptr;
 };
 
 struct ALMetalTemporalScalerFrame
@@ -59,6 +62,7 @@ struct ALMetalTemporalScalerFrame
     // Input pixels, top-left framebuffer origin, Y down. Motion is unjittered
     // previous minus current pixel position, so both native motion scales are 1.
     float jitter_x = 0.f, jitter_y = 0.f;
+    // Input color divisor; leave at one for the viewer's unpreexposed HDR.
     float pre_exposure = 1.f;
     bool depth_reversed = true;
     bool reset = false;

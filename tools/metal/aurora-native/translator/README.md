@@ -54,15 +54,24 @@ The reflection/embedding tests retain this actual counterexample:
 python3 -m unittest discover -s tools/metal/aurora-native/translator -p 'test_*.py' -v
 ```
 
-The only handwritten shaders are the small convention adapter and glow-alpha
-resolve in `almetalaurora.mm`. Adapter: reverse-Z depth is preserved, Alchemy's
-RG previous-minus-current input pixels become Aurora's ZW current-minus-previous
-UV, and a nonzero composition flag becomes Aurora's documented normal-X marker
-2. The reconstruction still generates its own reactive mask from **genuine**
+The handwritten integration shaders live in `almetalaurora.mm`. The convention
+adapter preserves reverse-Z depth, converts Alchemy's RG previous-minus-current
+input pixels to Aurora's ZW current-minus-previous UV, and maps a nonzero
+composition flag to Aurora's documented normal-X marker 2. The reconstruction
+still generates its own reactive mask from **genuine**
 opaque-before-transparency versus final HDR color. Glow resolve preserves the
 reconstructed RGB and samples the original alpha linearly at the jitter-adjusted
 UV, matching Alchemy's existing glow convention. These integration passes are
 included in measured component cost.
+
+With a viewer exposure texture, one small compute dispatch copies the
+208-byte parameter block into GPU storage and writes the current effective
+exposure into that block. In-flight worlds use distinct completion-owned
+buffers. The generated code applies the same current exposure to current
+samples and unexposed history, then removes it before writing scene-linear
+RGB and luma history. Pre-exposure and its frame-to-frame ratio remain unity.
+The no-texture component path uses unit exposure. Both paths use the same
+pinned generated shaders and parameter ABI.
 
 The runtime graph and fixed constants follow pinned `fsr.rs`. The only host
 lifecycle adaptation stages parity/frame index/previous jitter until successful

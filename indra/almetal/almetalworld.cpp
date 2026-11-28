@@ -3295,6 +3295,7 @@ struct ALMetalWorldGBufferRenderer::Impl
     std::unique_ptr<ALMetalComputePipeline> depth_exposure_meter_pipeline;
     std::array<std::unique_ptr<ALMetalComputePipeline>, 2>
         exposure_pipelines;
+    std::unique_ptr<ALMetalComputePipeline> temporal_exposure_pipeline;
     std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>
         ssr_history_pipelines;
     std::unique_ptr<ALMetalRenderPipeline> temporal_water_inputs_pipeline;
@@ -5552,6 +5553,15 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
         {
             return nullptr;
         }
+    }
+
+    exposure_descriptor.function = "almetal_world_temporal_exposure";
+    exposure_descriptor.label = "Alchemy temporal exposure hint pipeline";
+    impl->temporal_exposure_pipeline = ALMetalComputePipeline::create(
+        device, exposure_descriptor, error);
+    if (!impl->temporal_exposure_pipeline)
+    {
+        return nullptr;
     }
 
     ALMetalRenderPipelineDescriptor flare_state_descriptor;

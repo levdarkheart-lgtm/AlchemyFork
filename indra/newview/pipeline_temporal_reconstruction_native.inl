@@ -1,6 +1,21 @@
 /** HDR Temporal reconstructs after reduced-resolution DoF, before bloom/display transfer. */
             if (capture.temporal_effective)
             {
+                const F32 exposure_scale = tone_exposure_active ? static_exposure : 1.f;
+                const bool needs_exposure_hint = exposure_scale != 1.f || adapted_exposure;
+                std::string temporal_error;
+                std::unique_ptr<ALMetalRenderTarget> exposure_hint;
+                if (!exact_dynamic_exposure)
+                {
+                    temporal_error = "Current display exposure is unavailable";
+                }
+                else if (needs_exposure_hint)
+                {
+                    exposure_hint = capture.renderer->prepareTemporalExposure(
+                        exposure_scale, adapted_exposure, &temporal_error);
+                }
+                const auto* exposure_texture = exposure_hint ? exposure_hint->colorTexture(0) : nullptr;
+
                 ALMetalWorldTemporalMotionScene motion;
                 motion.opaque_scene = capture.temporal_opaque_inputs ? &capture.temporal_opaque_inputs->scene() : nullptr;
                 motion.forward_scene = &scene;
@@ -30,8 +45,8 @@
                     motion.water_rejection_margin=scene.water_surface->waves ?
                         std::abs(scene.water_surface->wave_reach_amplitude[1]) : 0.f;
                 }
-                std::string temporal_error;
-                capture.temporal_motion = exact_dof && motion.opaque_scene
+                capture.temporal_motion = exact_dof && motion.opaque_scene &&
+                    exact_dynamic_exposure && (!needs_exposure_hint || exposure_texture)
                     ? capture.renderer->renderTemporalMotion(motion,&temporal_error,std::move(capture.temporal_motion)) : nullptr;
                 ALMetalTemporalScalerFrame temporal_frame;
                 temporal_frame.jitter_x=capture.temporal_jitter[0]; temporal_frame.jitter_y=capture.temporal_jitter[1];
@@ -53,7 +68,7 @@
                         capture.renderer->encodeAuroraUpscale(*capture.aurora_reconstructor,capture.aurora_descriptor,
                             *post_source->colorTexture(0),*capture.aurora_opaque_color->colorTexture(0),
                             *capture.temporal_motion,*capture.temporal_resolved_output,aurora_frame,
-                            capture.aurora_ticket,&temporal_error);
+                            capture.aurora_ticket,&temporal_error,exposure_texture);
                 }
                 else
                 {
@@ -61,17 +76,13 @@
                         capture.temporal_resolved_output &&
                         capture.renderer->encodeTemporalUpscale(*capture.temporal_scaler,capture.temporal_descriptor,
                             *post_source->colorTexture(0),*capture.temporal_motion,*capture.temporal_raw_output,
-                            temporal_frame,capture.temporal_ticket,&temporal_error) &&
+                            temporal_frame,capture.temporal_ticket,&temporal_error,exposure_texture) &&
                         capture.renderer->resolveTemporalColor(*post_source,*capture.temporal_raw_output,
                             *capture.temporal_resolved_output,&temporal_error,capture.temporal_jitter.data());
                 }
                 if (!reconstructed)
                 {
-                    capture.renderer->cancelCommandBatch();
-                    capture.abandonTemporalFrame();
-                    capture.temporal_history.invalidate();
-                    capture.invalidateReconstruction();
-                    capture.markIncomplete(__LINE__);
+                    cancel_incomplete_temporal_post();
                     LL_WARNS("Metal") << "Temporal world publication canceled; retaining the previous display: "
                         << temporal_error << LL_ENDL;
                     return;

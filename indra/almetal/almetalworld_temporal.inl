@@ -78,11 +78,72 @@ ALMetalWorldGBufferRenderer::prepareTemporalTarget(std::uint32_t width,
     return mImpl->makeRenderTarget(*mImpl->device, descriptor, error);
 }
 
+std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::prepareTemporalExposure(
+    float static_exposure, const ALMetalTexture* adapted_exposure, std::string* error)
+{
+    Impl::GBufferFailureScope transaction(mImpl.get(), error);
+    if (!mImpl || !mImpl->command_batch || !mImpl->command_batch_valid ||
+        !std::isfinite(static_exposure) || static_exposure < 0x1p-14f || static_exposure > 65504.f)
+    {
+        setError(error, "Temporal exposure requires a valid batch and representable positive static exposure");
+        return nullptr;
+    }
+    if (adapted_exposure)
+    {
+        const auto& adapted = adapted_exposure->descriptor();
+        if (adapted.width != 1 || adapted.height != 1 ||
+            adapted.format != ALMetalPixelFormat::rgba16_float || !sampleableTexture(adapted_exposure))
+        {
+            setError(error, "Temporal adapted exposure texture is incompatible");
+            return nullptr;
+        }
+    }
+
+    ALMetalRenderTargetDescriptor descriptor;
+    descriptor.width = descriptor.height = 1;
+    descriptor.colors[0].format = ALMetalPixelFormat::r16_float;
+    // Use one descriptor across static/dynamic transitions to reuse the pool.
+    descriptor.colors[0].shader_write = true;
+    descriptor.colors[0].label = "Alchemy temporal exposure hint";
+    descriptor.label = "Alchemy temporal exposure input";
+    auto output = mImpl->makeRenderTarget(*mImpl->device, descriptor, error);
+    if (!output)
+    {
+        return nullptr;
+    }
+    auto& command = *mImpl->command_batch;
+    if (adapted_exposure)
+    {
+        auto encoder = ALMetalComputeEncoder::begin(command, "Alchemy pack adapted temporal exposure", error);
+        transaction.succeeded = encoder &&
+            encoder->setPipeline(*mImpl->temporal_exposure_pipeline, error) &&
+            encoder->setTexture(0, adapted_exposure, error) &&
+            encoder->setTexture(1, output->colorTexture(0), error) &&
+            encoder->setBytes(0, &static_exposure, sizeof(static_exposure), error) &&
+            encoder->dispatch(1, 1, 1, 1, 1, 1, error) &&
+            encoder->end(error);
+    }
+    else
+    {
+        ALMetalRenderPassConfig config;
+        config.colors[0].clear = {static_exposure, 0., 0., 0.};
+        auto pass = output->makeRenderPass(config, error);
+        auto encoder = pass ? ALMetalRenderEncoder::begin(command, *pass, "Alchemy static temporal exposure", error)
+                            : nullptr;
+        transaction.succeeded = encoder && encoder->end(error);
+    }
+    if (!transaction.succeeded)
+    {
+        return nullptr;
+    }
+    return output;
+}
+
 bool ALMetalWorldGBufferRenderer::encodeTemporalUpscale(ALMetalTemporalScaler& scaler,
     const ALMetalTemporalScalerDescriptor& descriptor, const ALMetalTexture& color,
     const ALMetalRenderTarget& motion, ALMetalRenderTarget& output,
     const ALMetalTemporalScalerFrame& frame, ALMetalTemporalScaler::Ticket& ticket,
-    std::string* error)
+    std::string* error, const ALMetalTexture* exposure)
 {
     Impl::GBufferFailureScope transaction(mImpl.get(), error);
     // Main Temporal always joins the enclosing required-world post transaction.
@@ -98,6 +159,7 @@ bool ALMetalWorldGBufferRenderer::encodeTemporalUpscale(ALMetalTemporalScaler& s
     inputs.reactive = motion.colorTexture(1);
     inputs.depth = motion.colorTexture(2);
     inputs.output = output.colorTexture(0);
+    inputs.exposure = exposure;
     const bool encoded = scaler.encode(*mImpl->command_batch, descriptor, inputs, frame, ticket, error);
     if (encoded) mImpl->command_batch_temporal_encoded=true;
     transaction.succeeded = encoded;
@@ -108,7 +170,7 @@ bool ALMetalWorldGBufferRenderer::encodeAuroraUpscale(ALMetalAuroraReconstructor
     const ALMetalAuroraDescriptor& descriptor, const ALMetalTexture& color,
     const ALMetalTexture& opaque, const ALMetalRenderTarget& motion,
     ALMetalRenderTarget& output, const ALMetalAuroraFrame& frame,
-    ALMetalAuroraReconstructor::Ticket& ticket, std::string* error)
+    ALMetalAuroraReconstructor::Ticket& ticket, std::string* error, const ALMetalTexture* exposure)
 {
     Impl::GBufferFailureScope transaction(mImpl.get(), error);
     if (!mImpl || !mImpl->command_batch || !mImpl->command_batch_valid)
@@ -120,6 +182,7 @@ bool ALMetalWorldGBufferRenderer::encodeAuroraUpscale(ALMetalAuroraReconstructor
     inputs.history_unsafe = motion.colorTexture(1);
     inputs.depth = motion.colorTexture(2);
     inputs.output = output.colorTexture(0);
+    inputs.exposure = exposure;
     reconstructor.setFrameData(mImpl->frame_data);
     const bool encoded = reconstructor.encode(*mImpl->command_batch, descriptor, inputs, frame, ticket, error);
     if (encoded) mImpl->command_batch_temporal_encoded = true;

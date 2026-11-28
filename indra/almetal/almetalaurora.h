@@ -31,6 +31,9 @@ struct ALMetalAuroraInputs
     // composition marker, separately from its opaque/final transparency reactivity.
     const ALMetalTexture* history_unsafe = nullptr;
     const ALMetalTexture* output      = nullptr; // RGBA16F output; RGB reconstructed, glow resolved
+    // Optional 1×1 R16F effective display exposure from this world. Color inputs
+    // and history remain unpreexposed. A null texture uses unit exposure.
+    const ALMetalTexture* exposure = nullptr;
 };
 struct ALMetalAuroraFrame
 {
@@ -69,6 +72,10 @@ struct ALMetalAuroraDiagnosticSnapshot
     const ALMetalTexture* luma_history = nullptr;           // RGBA16F, encoded write parity
     const ALMetalTexture* internal_history = nullptr;       // RGBA16F, output size/write parity
     const ALMetalTexture* immediate_output = nullptr;       // RGBA16F, output size
+    // Borrowed GPU constants actually bound to the generated fragment shaders.
+    // The offset identifies the encoded exposure float. Null for unit exposure.
+    const ALMetalBuffer* exposure_parameters = nullptr;
+    std::size_t exposure_parameter_offset = 0;
     std::shared_ptr<const ALMetalCommandCompletion> completion;
     std::uint64_t ticket = 0;
     float frame_index = 0.f;

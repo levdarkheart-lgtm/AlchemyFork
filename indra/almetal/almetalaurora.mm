@@ -11,6 +11,7 @@
 #include "shaders/aurora/sources.h"
 #import <Metal/Metal.h>
 #include <algorithm>
+#include <cstddef>
 #include <cmath>
 #include <cstring>
 #include <limits>
@@ -30,6 +31,8 @@ struct FsrU
     float        view_to_meters, motion_on, reactive_on, composition_on, pad[2];
 };
 static_assert(sizeof(FsrU) == 208);
+constexpr std::uint32_t exposure_parameter_word = offsetof(FsrU, exposure) / sizeof(std::uint32_t);
+static_assert(offsetof(FsrU, exposure) % sizeof(std::uint32_t) == 0);
 using T = std::unique_ptr<ALMetalTexture>;
 using B = std::unique_ptr<ALMetalBuffer>;
 id<MTLTexture> tex(const ALMetalTexture* t)
@@ -46,8 +49,8 @@ bool fail(std::string* error, const std::string& message)
         *error = message;
     return false;
 }
-// These two small integration adapters are not changes to the reconstruction.
-// They convert Alchemy's public input conventions and preserve its glow contract.
+// The integration shaders convert Alchemy's public inputs, supply the current
+// exposure parameter and preserve the glow contract.
 // The producer's history-unsafe signal is deliberately converted to the pinned
 // algorithm's binary composition marker (normal.x > 1.5). This is a conservative
 // invalid-history policy, NOT a direct copy of material opacity or MetalFX's
@@ -71,6 +74,25 @@ fragment A aurora_adapter_depth(V v [[stage_in]], depth2d<float,access::read> d 
 }
 fragment float4 aurora_glow(V v [[stage_in]],texture2d<float> reconstructed [[texture(0)]],texture2d<float> original [[texture(1)]],sampler lin [[sampler(0)]],constant U& u [[buffer(0)]]) {
  float2 uv=v.pos.xy/float2(u.out_size); return float4(reconstructed.sample(lin,uv).rgb,original.sample(lin,uv+u.jitter/float2(u.size)).a);
+}
+
+// Copy the existing constant ABI one word per thread and set its exposure
+// from the current world's GPU texture. The host derives the word offset.
+kernel void aurora_exposure_parameters(constant uint* source [[buffer(0)]],
+                                       device uint* destination [[buffer(1)]],
+                                       constant uint& exposure_word [[buffer(2)]],
+                                       texture2d<float, access::read> exposure [[texture(0)]],
+                                       uint word [[thread_position_in_grid]])
+{
+    if (word == exposure_word)
+    {
+        const float value = exposure.read(uint2(0)).r;
+        destination[word] = as_type<uint>(isfinite(value) && value > 0.f ? value : 1.f);
+    }
+    else
+    {
+        destination[word] = source[word];
+    }
 }
 )MSL";
 struct ResourceScope
@@ -99,6 +121,11 @@ struct ResourceScope
 
 struct ALMetalAuroraReconstructor::Impl
 {
+    struct ExposureParameters
+    {
+        B buffer;
+        std::shared_ptr<const ALMetalCommandCompletion> completion;
+    };
     struct Entry
     {
         ALMetalAuroraDescriptor      d;
@@ -107,6 +134,7 @@ struct ALMetalAuroraReconstructor::Impl
         T                            internal[2], output, display_depth;
         std::vector<id<MTLTexture>>  spd_views;
         B                            reconstructed, new_locks;
+        std::vector<ExposureParameters> exposure_parameters;
         bool                         initialized   = false;
         std::uint64_t                texture_bytes = 0, buffer_bytes = 0;
         std::array<ALMetalTexture*, 22> textures() const
@@ -140,6 +168,7 @@ struct ALMetalAuroraReconstructor::Impl
     id<MTLCommandQueue>                    queue       = nil;
     id<MTLSamplerState>                    sampler     = nil;
     id<MTLDepthStencilState>               depth_state = nil;
+    id<MTLComputePipelineState>            exposure_parameters = nil;
     id<MTLRenderPipelineState>             adapter_r32 = nil, adapter_depth = nil, glow = nil;
     id<MTLRenderPipelineState>             autogen = nil, prepare = nil, farthest = nil, change0 = nil, downsample = nil, change = nil;
     id<MTLRenderPipelineState>             reactivity = nil, instability = nil, accumulate = nil, display = nil;
@@ -201,6 +230,14 @@ struct ALMetalAuroraReconstructor::Impl
         auto a = library(adapter_source, error);
         if (!a)
             return false;
+        auto exposure_function = [a newFunctionWithName:@"aurora_exposure_parameters"];
+        if (!exposure_function)
+            return fail(error, "Aurora exposure parameter function is missing");
+        NSError* exposure_error = nil;
+        exposure_parameters = [native newComputePipelineStateWithFunction:exposure_function error:&exposure_error];
+        if (!exposure_parameters)
+            return fail(error, "Aurora exposure parameter pipeline: " +
+                std::string(exposure_error.localizedDescription.UTF8String ?: "unknown error"));
         adapter_r32   = pipeline(a, "aurora_adapter_r32", { MTLPixelFormatRGBA16Float }, true, error, "aurora_vertex");
         adapter_depth = pipeline(a, "aurora_adapter_depth", { MTLPixelFormatRGBA16Float }, true, error, "aurora_vertex");
         glow          = pipeline(a, "aurora_glow", { MTLPixelFormatRGBA16Float }, false, error, "aurora_vertex");
@@ -238,6 +275,45 @@ struct ALMetalAuroraReconstructor::Impl
                               error, alAuroraShaders::accumulate_vs_fsr);
         return adapter_r32 && adapter_depth && glow && prepare && display && autogen && farthest && change0 && downsample && change &&
                reactivity && instability && accumulate;
+    }
+    bool addExposureParameters(Entry& entry, std::string* error)
+    {
+        ALMetalBufferDescriptor descriptor;
+        descriptor.length = sizeof(FsrU);
+        descriptor.storage = ALMetalStorageMode::private_gpu;
+        descriptor.label = "Aurora exposed reconstruction parameters";
+        auto buffer = ALMetalBuffer::create(*device, descriptor, error);
+        if (!buffer)
+            return false;
+        entry.exposure_parameters.push_back({std::move(buffer), {}});
+        entry.buffer_bytes += descriptor.length;
+        return true;
+    }
+    const ALMetalBuffer* acquireExposureParameters(Entry& entry,
+        const std::shared_ptr<const ALMetalCommandCompletion>& completion, std::string* error)
+    {
+        // In-flight worlds carry disjoint GPU-written parameters. Retain
+        // their allocations through the existing command lease on the entry.
+        for (auto& slot : entry.exposure_parameters)
+            if (!slot.completion || slot.completion->isComplete())
+            {
+                slot.completion = completion;
+                return slot.buffer.get();
+            }
+        try
+        {
+            if (addExposureParameters(entry, error))
+            {
+                auto& slot = entry.exposure_parameters.back();
+                slot.completion = completion;
+                return slot.buffer.get();
+            }
+        }
+        catch (const std::exception& e)
+        {
+            fail(error, std::string("Aurora exposure parameter allocation: ") + e.what());
+        }
+        return nullptr;
     }
     void invalidate()
     {
@@ -396,7 +472,8 @@ bool ALMetalAuroraReconstructor::prepare(const ALMetalAuroraDescriptor& d, std::
                 return bool(b);
             };
             if (!buffer(e->reconstructed, std::size_t(w) * h * 4, "Aurora reconstructed previous depth") ||
-                !buffer(e->new_locks, std::size_t(ow) * oh * 4, "Aurora new locks"))
+                !buffer(e->new_locks, std::size_t(ow) * oh * 4, "Aurora new locks") ||
+                !impl.addExposureParameters(*e, error))
                 return false;
             impl.current        = std::move(e);
             impl.parity         = 0;
@@ -458,6 +535,8 @@ bool ALMetalAuroraReconstructor::encode(ALMetalCommandBuffer& command, const ALM
         return fail(error, "Aurora requires compatible HDR opaque/final, reverse depth, pixel motion, history confidence and output textures");
     if (input.output->nativeHandle() == input.color->nativeHandle() || input.output->nativeHandle() == input.opaque->nativeHandle())
         return fail(error, "Aurora reconstruction output must not alias its scene inputs");
+    if (input.exposure && !compatible(input.exposure, 1, 1, ALMetalPixelFormat::r16_float))
+        return fail(error, "Aurora needs a tracked, shader-readable 1×1 R16F exposure texture");
     if (command.isCommitted() || command.nativeDevice() != (__bridge void*)impl.native)
         return fail(error, "Aurora needs the owner's uncommitted native main-queue command");
     const auto completion = command.completionToken();
@@ -495,6 +574,9 @@ bool ALMetalAuroraReconstructor::encode(ALMetalCommandBuffer& command, const ALM
     u.downscale[1]           = float(d.input_height) / d.output_height;
     const float ratio        = float(d.output_width) / d.input_width;
     u.jitter_sequence_length = float(frame.jitter_phase_count ? frame.jitter_phase_count : std::max(1u, std::uint32_t(8 * ratio * ratio)));
+    // Aurora compares current and previous scene-linear color/luma after
+    // applying the same current exposure. It divides that exposure out before
+    // storing history and output, so pre-exposure and its delta stay unity.
     u.delta_pre_exposure     = 1;
     u.frame_index            = reset ? 0 : impl.frame_index;
     u.velocity_factor        = 1;
@@ -509,6 +591,13 @@ bool ALMetalAuroraReconstructor::encode(ALMetalCommandBuffer& command, const ALM
     ALMetalWorldDataSlice constants;
     if (!impl.frame_data->publish(command, &u, sizeof(u), constants, error, false))
         return false;
+    const ALMetalBuffer* exposed_parameters = nullptr;
+    if (input.exposure)
+    {
+        exposed_parameters = impl.acquireExposureParameters(*e, completion, error);
+        if (!exposed_parameters)
+            return false;
+    }
     ResourceScope scope(command, error);
     if (!scope.active)
         return false;
@@ -516,6 +605,10 @@ bool ALMetalAuroraReconstructor::encode(ALMetalCommandBuffer& command, const ALM
         if (!command.useResource(t->resourceView(), RP::Access::read, error))
             return false;
     if (input.history_unsafe && !command.useResource(input.history_unsafe->resourceView(), RP::Access::read, error))
+        return false;
+    if (exposed_parameters &&
+        (!command.useResource(input.exposure->resourceView(), RP::Access::read, error) ||
+         !command.useResource(exposed_parameters->resourceView(), RP::Access::read_write, error)))
         return false;
     if (!command.useResource(input.output->resourceView(), RP::Access::write, error) ||
         !command.useResource(constants.buffer->resourceView(), RP::Access::read, error))
@@ -591,7 +684,8 @@ bool ALMetalAuroraReconstructor::encode(ALMetalCommandBuffer& command, const ALM
         [enc setScissorRect:MTLScissorRect{ 0, 0, target.width, target.height }];
         if (depth)
             [enc setDepthStencilState:impl.depth_state];
-        [enc setFragmentBuffer:buf(constants.buffer) offset:constants.offset atIndex:0];
+        [enc setFragmentBuffer:buf(exposed_parameters ? exposed_parameters : constants.buffer)
+                        offset:exposed_parameters ? 0 : constants.offset atIndex:0];
         [enc setFragmentSamplerState:impl.sampler atIndex:0];
         for (auto [binding, t] : textures)
             [enc setFragmentTexture:t atIndex:binding];
@@ -608,6 +702,24 @@ bool ALMetalAuroraReconstructor::encode(ALMetalCommandBuffer& command, const ALM
     };
     @try
     {
+        if (exposed_parameters)
+        {
+            auto encoder = [native computeCommandEncoder];
+            if (!encoder)
+            {
+                impl.invalidate();
+                return fail(error, "Aurora exposure parameter encoder failed");
+            }
+            encoder.label = @"Aurora current-world exposure parameters";
+            [encoder setComputePipelineState:impl.exposure_parameters];
+            [encoder setBuffer:buf(constants.buffer) offset:constants.offset atIndex:0];
+            [encoder setBuffer:buf(exposed_parameters) offset:0 atIndex:1];
+            [encoder setBytes:&exposure_parameter_word length:sizeof(exposure_parameter_word) atIndex:2];
+            [encoder setTexture:tex(input.exposure) atIndex:0];
+            [encoder dispatchThreads:MTLSizeMake(sizeof(FsrU) / sizeof(std::uint32_t), 1, 1)
+                threadsPerThreadgroup:MTLSizeMake(impl.exposure_parameters.threadExecutionWidth, 1, 1)];
+            [encoder endEncoding];
+        }
         if (!e->initialized)
         {
             for (auto t : e->textures())
@@ -711,6 +823,8 @@ bool ALMetalAuroraReconstructor::encode(ALMetalCommandBuffer& command, const ALM
     ticket                        = impl.encoded_ticket;
     auto& diagnostic              = impl.last_diagnostics;
     diagnostic.descriptor         = d;
+    diagnostic.exposure_parameters = exposed_parameters;
+    diagnostic.exposure_parameter_offset = offsetof(FsrU, exposure);
     diagnostic.generated_reactive = e->reactive.get();
     diagnostic.dilated_motion     = e->dilated_motion.get();
     diagnostic.shading_change     = e->shading_change.get();

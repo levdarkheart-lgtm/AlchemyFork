@@ -167,12 +167,13 @@ struct Fixture
         motion = renderer->renderTemporalMotion(scene, &error, std::move(motion));
         INFO(error); REQUIRE(motion);
     }
-    ALMetalTemporalScaler::Ticket temporal(const ALMetalRenderTarget& input, float jitter = 0.f)
+    ALMetalTemporalScaler::Ticket temporal(const ALMetalRenderTarget& input, float jitter = 0.f,
+        const ALMetalTexture* exposure = nullptr)
     {
         ALMetalTemporalScalerFrame frame; frame.jitter_x = jitter;
         ALMetalTemporalScaler::Ticket ticket = 0;
         const bool encoded = renderer->encodeTemporalUpscale(*scaler, desc, *input.colorTexture(0), *motion,
-            *reconstructed, frame, ticket, &error);
+            *reconstructed, frame, ticket, &error, exposure);
         INFO(error); REQUIRE(encoded); REQUIRE(ticket);
         REQUIRE(renderer->resolveTemporalColor(input, *reconstructed, *resolved, &error)); INFO(error);
         return ticket;
@@ -261,7 +262,9 @@ TEST_CASE("Temporal preserves HDR glow alpha and native post dimensions after ou
         REQUIRE(f.renderer->beginMainFrameBatch(1, "Temporal HDR and downstream post", &f.error));
         auto defocused = f.dof();
         REQUIRE(defocused->descriptor().width == iw); REQUIRE(defocused->descriptor().height == ih);
-        auto ticket = f.temporal(*defocused);
+        auto hint = f.renderer->prepareTemporalExposure(1.f, exposure->colorTexture(0), &f.error);
+        INFO(f.error); REQUIRE(hint);
+        auto ticket = f.temporal(*defocused, 0.f, hint->colorTexture(0));
         auto scalar_post = f.display(); auto gpu_post = f.display(exposure->colorTexture(0));
         REQUIRE(scalar_post->descriptor().width == OW); REQUIRE(scalar_post->descriptor().height == OH);
         auto final = f.present(*gpu_post); REQUIRE(final); INFO(f.error);
@@ -305,6 +308,134 @@ TEST_CASE("Temporal preserves HDR glow alpha and native post dimensions after ou
         for (std::size_t p = 0; p < scalar.size(); ++p) for (unsigned c = 0; c < 4; ++c)
             REQUIRE(std::abs(int(scalar[p][c]) - int(gpu[p][c])) <= 1);
         REQUIRE(f.scaler->stats().submitted_calls == 1);
+    }
+}
+
+TEST_CASE("Temporal and display use the same physical exposure across GPU adaptation",
+          "[metal][temporal-presentation][temporal-exposure]")
+{
+    @autoreleasepool
+    {
+        Fixture f;
+        auto normals = f.target(IW, IH, ALMetalPixelFormat::rgb10a2_unorm);
+        struct Step
+        {
+            float radiance, static_exposure, compensation, delta;
+            std::uint32_t meter;
+            bool automatic;
+        };
+        // First establish static exposure, then adapt one bright scene under
+        // two compensation/meter settings. Darkening the light changes the
+        // measured target. The last step disables adaptation and resizes.
+        constexpr std::array steps{
+            Step{.25f, .5f, 0.f, 0.f, 0, false},
+            Step{2.f, .5f, 0.f, .25f, 1, true},
+            Step{2.f, .5f, 1.f, .25f, 2, true},
+            Step{.125f, 2.f, 1.f, .5f, 2, true},
+            Step{.25f, 2.f, 0.f, 0.f, 0, false},
+        };
+        std::unique_ptr<ALMetalRenderTarget> previous;
+        float previous_ev = 0.f;
+        std::uint64_t id = 0;
+        for (const auto& step : steps)
+        {
+            ++id;
+            CAPTURE(id, step.radiance, step.static_exposure, step.compensation, step.meter);
+            f.frame_data->beginFrame(id);
+            if (id == steps.size())
+            {
+                f.configure(65, 49, 97, 73);
+                normals = f.target(f.desc.input_width, f.desc.input_height, ALMetalPixelFormat::rgb10a2_unorm);
+            }
+            auto clear = f.device->makeCommandBuffer("Exposure fixture flat linear HDR and normals", &f.error);
+            REQUIRE(clear);
+            for (auto* target : {f.source.get(), normals.get()})
+            {
+                ALMetalRenderPassConfig config;
+                config.colors[0].clear = target == f.source.get()
+                    ? ALMetalClearColor{step.radiance, step.radiance, step.radiance, .25}
+                    : ALMetalClearColor{.5, .5, 0., 0.};
+                auto pass = target->makeRenderPass(config, &f.error);
+                REQUIRE(pass);
+                auto encoder = ALMetalRenderEncoder::begin(*clear, *pass, "Exposure fixture clear", &f.error);
+                REQUIRE(encoder); REQUIRE(encoder->end(&f.error));
+            }
+            REQUIRE(clear->commitAndWait(&f.error));
+
+            const auto submissions = ALMetalDevice::committedCommandBufferCount();
+            REQUIRE(f.renderer->beginMainFrameBatch(id, "Temporal exposure and display", &f.error));
+            ALMetalWorldExposureScene exposure;
+            exposure.source = f.source.get();
+            exposure.normal = normals->colorTexture(0);
+            exposure.previous = step.automatic && previous ? previous->colorTexture(0) : nullptr;
+            exposure.delta_seconds = step.delta;
+            exposure.compensation = step.compensation;
+            exposure.metering_mode = step.meter;
+            exposure.min_ev = step.automatic ? -3.f : 0.f;
+            exposure.max_ev = step.automatic ? 4.f : 0.f;
+            auto adapted = f.renderer->renderExposure(exposure, &f.error);
+            INFO(f.error); REQUIRE(adapted);
+            const auto* published_scale = step.automatic ? adapted->colorTexture(0) : nullptr;
+            auto hint = f.renderer->prepareTemporalExposure(step.static_exposure, published_scale, &f.error);
+            INFO(f.error); REQUIRE(hint);
+            REQUIRE(hint->descriptor().width == 1);
+            REQUIRE(hint->descriptor().height == 1);
+            REQUIRE(hint->colorTexture(0)->descriptor().format == ALMetalPixelFormat::r16_float);
+            const auto ticket = f.temporal(*f.source, 0.f, hint->colorTexture(0));
+
+            ALMetalWorldDisplayPostScene display;
+            display.source = f.resolved.get();
+            display.hdr = true;
+            display.static_exposure = step.static_exposure;
+            display.adapted_exposure_texture = published_scale;
+            display.tonemap_mix = 0.f; // Compare against the clamped linear-to-sRGB reference.
+            auto displayed = f.renderer->renderDisplayPost(display, &f.error);
+            INFO(f.error); REQUIRE(displayed);
+            auto final = f.present(*displayed);
+            INFO(f.error); REQUIRE(final);
+            auto settled = f.observe(ticket);
+            REQUIRE(ALMetalDevice::committedCommandBufferCount() == submissions);
+            REQUIRE(f.renderer->commitCommandBatch(&f.error));
+            REQUIRE(settled->history_submitted);
+            REQUIRE(ALMetalDevice::committedCommandBufferCount() == submissions + 1);
+
+            std::array<__fp16, 4> adapted_texel{};
+            REQUIRE(adapted->colorTexture(0)->readback(*f.device, 0, 0, {},
+                adapted_texel.data(), sizeof(adapted_texel), &f.error));
+            const float target = step.automatic
+                ? std::clamp(std::log2(step.radiance / .18f) - step.compensation, -3.f, 4.f)
+                : 0.f;
+            const float rate = target > previous_ev ? exposure.speed_up : exposure.speed_down;
+            const float expected_ev = step.automatic
+                ? std::lerp(previous_ev, target, 1.f - std::exp(-rate * step.delta))
+                : 0.f;
+            // The production histogram reduces half-precision meter cells
+            // through many weighted bins. Keep its rounding allowance tight.
+            CHECK(std::abs(float(adapted_texel[2]) - target) < .006f);
+            CHECK(std::abs(float(adapted_texel[1]) - expected_ev) < .006f);
+            previous_ev = adapted_texel[1];
+
+            const float effective = step.static_exposure * (step.automatic ? float(adapted_texel[0]) : 1.f);
+            __fp16 hint_texel{};
+            REQUIRE(hint->colorTexture(0)->readback(*f.device, 0, 0, {},
+                &hint_texel, sizeof(hint_texel), &f.error));
+            CHECK(hint_texel == static_cast<__fp16>(effective));
+            const auto center = f.desc.output_width * (f.desc.output_height / 2) + f.desc.output_width / 2;
+            const auto linear = f.readHDR(*f.resolved)[center][0];
+            const auto packed = f.readBytes(*displayed)[center];
+            // The HDR display target stores R in the low ten packed bits.
+            const auto display_red = unsigned(packed[0]) | ((unsigned(packed[1]) & 3u) << 8u);
+            REQUIRE(std::isfinite(linear));
+            if (!step.automatic)
+                CHECK(std::abs(linear - step.radiance) < .01f);
+            const auto exposed = std::clamp(linear * effective, 0.f, 1.f);
+            const auto srgb = exposed <= .0031308f ? exposed * 12.92f
+                : 1.055f * std::pow(exposed, 1.f / 2.4f) - .055f;
+            CHECK(std::abs(int(display_red) - int(std::lround(1023.f * srgb))) <= 1);
+            previous = std::move(adapted);
+        }
+        CHECK(f.scaler->stats().submitted_calls == steps.size());
+        CHECK(f.scaler->stats().reset_calls == 2); // First world and resize only.
     }
 }
 

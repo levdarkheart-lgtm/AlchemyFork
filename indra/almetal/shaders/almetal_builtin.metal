@@ -14403,6 +14403,20 @@ kernel void almetal_world_exposure_history(
             histogram, constants, previous.read(uint2(0)).g), uint2(0));
 }
 
+// Pack the current display multiplier for both temporal reconstructors.
+kernel void almetal_world_temporal_exposure(
+    texture2d<float, access::read> adapted_exposure [[texture(0)]],
+    texture2d<float, access::write> hint [[texture(1)]],
+    constant float& static_exposure [[buffer(0)]])
+{
+    const float effective = static_exposure * adapted_exposure.read(uint2(0)).r;
+    // Extreme or malformed debug settings must not send a nonpositive or
+    // nonfinite R16Float hint to a reconstruction API.
+    const float valid = isfinite(effective) && effective > 0.0
+        ? clamp(effective, 0x1p-14f, 65504.0) : 1.0;
+    hint.write(float4(valid), uint2(0));
+}
+
 struct ALMetalWorldDepthOfFieldConstants
 {
     float4x4 inverse_projection;

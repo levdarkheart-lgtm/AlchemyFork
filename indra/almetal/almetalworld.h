@@ -3203,15 +3203,20 @@ public:
         const ALMetalTemporalScalerDescriptor& descriptor, const ALMetalTexture& color,
         const ALMetalRenderTarget& motion_inputs, ALMetalRenderTarget& output,
         const ALMetalTemporalScalerFrame& frame, ALMetalTemporalScaler::Ticket& ticket,
-        std::string* error = nullptr);
+        std::string* error = nullptr, const ALMetalTexture* exposure = nullptr);
     bool encodeAuroraUpscale(ALMetalAuroraReconstructor& reconstructor,
         const ALMetalAuroraDescriptor& descriptor, const ALMetalTexture& color,
         const ALMetalTexture& opaque, const ALMetalRenderTarget& motion_inputs,
         ALMetalRenderTarget& output, const ALMetalAuroraFrame& frame,
-        ALMetalAuroraReconstructor::Ticket& ticket, std::string* error = nullptr);
+        ALMetalAuroraReconstructor::Ticket& ticket, std::string* error = nullptr, const ALMetalTexture* exposure = nullptr);
     bool resolveTemporalColor(const ALMetalRenderTarget& original,
         const ALMetalRenderTarget& reconstructed, ALMetalRenderTarget& preallocated_output,
         std::string* error = nullptr, const float* jitter_pixels = nullptr);
+    // Pack the display's static scale and optional GPU adaptation into
+    // the R16Float exposure hint required by classic MetalFX. Aurora reads
+    // the same hint. Encoding joins the active pre-reconstruction batch.
+    std::unique_ptr<ALMetalRenderTarget> prepareTemporalExposure(float static_exposure,
+        const ALMetalTexture* adapted_exposure, std::string* error = nullptr);
     std::unique_ptr<ALMetalRenderTarget> prepareTemporalTarget(std::uint32_t width,
         std::uint32_t height, bool shader_write, std::string* error = nullptr);
     // Prepare only the active downstream resources, while generation reuse is

@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-634 -->
+<!-- next-defect-id: PPD-635 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -15603,3 +15603,21 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-28: Retained optical CoC, cap, tap policy and blend in output pixels. Actual scene descriptors still control the gather resources. See the issue ledger for camera geometry, both temporal integrations and the validation boundary.
 
 - 2026-11-28: Owner approved the reviewed #16 fix for merge to `codex/apple-silicon-metal`. The accepted evidence is source review, the 69542 offscreen fixtures and login-screen smoke. No additional owner scene test was reported.
+
+
+## PPD-634 — Temporal reconstruction uses fixed exposure while display exposure changes
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Native temporal reconstruction inputs
+- Discovered: 2026-11-28
+- Original reference: `97d0b8a20e`, `LLPipeline::generateExposure` and `class1/alchemy/colorCorrectF.glsl` use an adapted texture and a static multiplier once during tone mapping. Temporal reconstruction is native work added later.
+- Evidence: [Issue #17 exposure contract](work/active/issue-17-temporal-exposure.md), [GitHub #17](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/17). Both native reconstructors use a unit exposure hint while the display consumes the configured static and adapted scalars.
+- Next action: Feed the current submitted world's effective display exposure to both reconstructors, preserve the unpreexposed HDR domain and verify actual GPU consumption and transaction behavior.
+- Verification: Confirmed in the post-#16 baseline `e9d8fa5a5c`. Visible severity and contribution to earlier reported artifacts are unmeasured.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-28: Registered the source-confirmed missing contract before implementation. Scope is #17 on its review branch. Existing exposure production, presentation, and user settings are authoritative.

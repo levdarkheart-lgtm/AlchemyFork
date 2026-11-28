@@ -9,6 +9,7 @@
 #import <MetalFX/MetalFX.h>
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstring>
@@ -116,10 +117,12 @@ TEST_CASE("Temporal preflight reuses one scaler and validates this device's scal
     REQUIRE_FALSE(f.scaler->stats().history_valid);
 }
 
-TEST_CASE("Temporal wrapper matches independent native linear HDR encoding", "[metal][temporal-scaler]")
+TEST_CASE("Temporal wrapper matches independent native encoding with frame exposure",
+          "[metal][temporal-scaler][temporal-exposure]")
 {
     Fixture f;
     auto control_output = f.texture(f.desc.output_format, f.req.output_usage, true);
+    auto unit_output = f.texture(f.desc.output_format, f.req.output_usage, true);
     auto native_desc = [MTLFXTemporalScalerDescriptor new];
     native_desc.inputWidth = f.desc.input_width; native_desc.inputHeight = f.desc.input_height;
     native_desc.outputWidth = f.desc.output_width; native_desc.outputHeight = f.desc.output_height;
@@ -133,43 +136,82 @@ TEST_CASE("Temporal wrapper matches independent native linear HDR encoding", "[m
     native_desc.reactiveMaskTextureFormat = MTLPixelFormatR8Unorm;
     auto native_device = (__bridge id<MTLDevice>)f.device->nativeHandle();
     auto control = [native_desc newTemporalScalerWithDevice:native_device];
+    auto fixed_unit = [native_desc newTemporalScalerWithDevice:native_device];
     REQUIRE(control != nil);
-    auto exposure_desc = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatR16Float width:1 height:1 mipmapped:NO];
-    exposure_desc.storageMode = MTLStorageModeShared;
-    exposure_desc.usage = MTLTextureUsageShaderRead;
-    auto exposure = [native_device newTextureWithDescriptor:exposure_desc];
+    REQUIRE(fixed_unit != nil);
+    auto unit_desc = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatR16Float width:1 height:1 mipmapped:NO];
+    unit_desc.storageMode = MTLStorageModeShared;
+    unit_desc.usage = MTLTextureUsageShaderRead;
+    auto native_unit = [native_device newTextureWithDescriptor:unit_desc];
+    REQUIRE(native_unit != nil);
     const __fp16 one = 1.f;
-    [exposure replaceRegion:MTLRegionMake2D(0, 0, 1, 1) mipmapLevel:0 withBytes:&one bytesPerRow:sizeof(one)];
-    for (unsigned frame_index = 0; frame_index < 4; ++frame_index)
+    [native_unit replaceRegion:MTLRegionMake2D(0, 0, 1, 1) mipmapLevel:0 withBytes:&one bytesPerRow:sizeof(one)];
+    ALMetalTextureDescriptor exposure_desc;
+    exposure_desc.width = exposure_desc.height = 1;
+    exposure_desc.format = ALMetalPixelFormat::r16_float;
+    exposure_desc.usage = ALMetalTextureUsage::shader_read;
+    constexpr std::array<__fp16, 4> scales{1.f, 4.f, .125f, 2.f};
+    constexpr Pixel linear_color{.2f, .4f, .7f, 1.f};
+    float max_unit_difference = 0.f;
+    for (unsigned frame_index = 0; frame_index < scales.size(); ++frame_index)
     {
-        auto command = f.device->makeCommandBuffer("Temporal wrapper/native parity", &f.error);
+        CAPTURE(frame_index, static_cast<float>(scales[frame_index]));
+        auto exposure = ALMetalTexture::create(*f.device, exposure_desc, &f.error);
+        REQUIRE(exposure);
+        auto command = f.device->makeCommandBuffer("Temporal wrapper/native exposure parity", &f.error);
         REQUIRE(command);
+        // Populate the exact texture in this queue command before native encode.
+        REQUIRE(exposure->upload(*command, 0, 0, {}, &scales[frame_index], sizeof(__fp16), &f.error));
         const float jitter_x = frame_index % 2 ? .25f : -.25f;
         const float jitter_y = float(frame_index % 3) / 3.f - .3333f;
-        f.fill(*command, {}, jitter_x, jitter_y, true);
+        const bool isolated_color = frame_index + 1 == scales.size();
+        f.fill(*command, linear_color, jitter_x, jitter_y, !isolated_color, isolated_color ? 255 : 0);
         ALMetalTemporalScalerFrame frame; frame.jitter_x = jitter_x; frame.jitter_y = jitter_y;
         ALMetalTemporalScaler::Ticket ticket = 0;
         const auto committed = ALMetalDevice::committedCommandBufferCount();
-        REQUIRE(f.scaler->encode(*command, f.desc, f.inputs(), frame, ticket, &f.error)); INFO(f.error);
+        auto input = f.inputs();
+        input.exposure = exposure.get();
+        const auto before_resources = command->resourceUsePlan()->stats().resources;
+        REQUIRE(f.scaler->encode(*command, f.desc, input, frame, ticket, &f.error)); INFO(f.error);
         REQUIRE(ALMetalDevice::committedCommandBufferCount() == committed);
-        control.colorTexture = (__bridge id<MTLTexture>)f.color->nativeHandle();
-        control.depthTexture = (__bridge id<MTLTexture>)f.depth->nativeHandle();
-        control.motionTexture = (__bridge id<MTLTexture>)f.motion->nativeHandle();
-        control.reactiveMaskTexture = (__bridge id<MTLTexture>)f.reactive->nativeHandle();
-        control.outputTexture = (__bridge id<MTLTexture>)control_output->nativeHandle();
-        control.exposureTexture = exposure;
-        control.inputContentWidth = f.desc.input_width; control.inputContentHeight = f.desc.input_height;
-        control.jitterOffsetX = jitter_x; control.jitterOffsetY = jitter_y;
-        control.motionVectorScaleX = 1.f; control.motionVectorScaleY = 1.f;
-        control.preExposure = 1.f; control.depthReversed = YES; control.reset = frame_index == 0;
-        [control encodeToCommandBuffer:(__bridge id<MTLCommandBuffer>)command->nativeHandle()];
+        // Four geometry/color textures and the exposure were already written
+        // by this command. Only its output adds a new tracked backing.
+        REQUIRE(command->resourceUsePlan()->stats().resources == before_resources + 1);
+        const auto encode_native = [&](id<MTLFXTemporalScaler> scaler, const ALMetalTexture& output,
+                                       id<MTLTexture> native_exposure)
+        {
+            scaler.colorTexture = (__bridge id<MTLTexture>)f.color->nativeHandle();
+            scaler.depthTexture = (__bridge id<MTLTexture>)f.depth->nativeHandle();
+            scaler.motionTexture = (__bridge id<MTLTexture>)f.motion->nativeHandle();
+            scaler.reactiveMaskTexture = (__bridge id<MTLTexture>)f.reactive->nativeHandle();
+            scaler.outputTexture = (__bridge id<MTLTexture>)output.nativeHandle();
+            scaler.exposureTexture = native_exposure;
+            scaler.inputContentWidth = f.desc.input_width; scaler.inputContentHeight = f.desc.input_height;
+            scaler.jitterOffsetX = jitter_x; scaler.jitterOffsetY = jitter_y;
+            scaler.motionVectorScaleX = 1.f; scaler.motionVectorScaleY = 1.f;
+            scaler.preExposure = 1.f; scaler.depthReversed = YES; scaler.reset = frame_index == 0;
+            [scaler encodeToCommandBuffer:(__bridge id<MTLCommandBuffer>)command->nativeHandle()];
+            scaler.exposureTexture = nil;
+        };
+        encode_native(control, *control_output, (__bridge id<MTLTexture>)exposure->nativeHandle());
+        encode_native(fixed_unit, *unit_output, native_unit);
+        // The producer wrapper can retire before the command submits.
+        exposure.reset();
         REQUIRE(command->commit(&f.error)); REQUIRE(f.scaler->submitted(ticket, &f.error));
         REQUIRE(command->waitUntilCompleted(&f.error)); INFO(f.error);
         const auto actual = f.read(*f.output), expected = f.read(*control_output);
+        const auto unit = f.read(*unit_output);
         for (std::size_t p = 0; p < actual.size(); ++p) for (unsigned c = 0; c < 3; ++c)
-        { REQUIRE(std::isfinite(actual[p][c])); REQUIRE(std::abs(actual[p][c] - expected[p][c]) < .001f); }
+        {
+            REQUIRE(std::isfinite(actual[p][c]));
+            REQUIRE(std::abs(actual[p][c] - expected[p][c]) < .001f);
+            max_unit_difference = std::max(max_unit_difference, std::abs(actual[p][c] - unit[p][c]));
+            if (isolated_color)
+                REQUIRE(std::abs(actual[p][c] - linear_color[c]) < .008f);
+        }
     }
-    REQUIRE(f.scaler->stats().submitted_calls == 4);
+    std::cout << "Temporal exposure hint versus unit maximum RGB difference=" << max_unit_difference << '\n';
+    REQUIRE(f.scaler->stats().submitted_calls == scales.size());
     REQUIRE(f.scaler->stats().reset_calls == 1);
     REQUIRE(f.scaler->stats().history_valid);
 }
@@ -216,8 +258,18 @@ TEST_CASE("Temporal validates complete inputs before encoding and retains ordere
     REQUIRE(ticket == 0);
     REQUIRE(f.scaler->lastFailure() == ALMetalTemporalScalerFailure::incompatible_texture);
     REQUIRE(f.scaler->stats().encoded_calls == 0);
-    // Rejected native escape commands conservatively own an opaque scope.
-    // Abandon it before this independent valid sequence and its CPU readback.
+    ALMetalTextureDescriptor invalid_exposure_desc;
+    invalid_exposure_desc.format = ALMetalPixelFormat::r32_float;
+    invalid_exposure_desc.usage = ALMetalTextureUsage::shader_read;
+    auto invalid_exposure = ALMetalTexture::create(*f.device, invalid_exposure_desc, &f.error);
+    REQUIRE(invalid_exposure);
+    bad_inputs = f.inputs();
+    bad_inputs.exposure = invalid_exposure.get();
+    REQUIRE_FALSE(f.scaler->encode(*invalid_command, f.desc, bad_inputs, {}, ticket, &f.error));
+    REQUIRE(ticket == 0);
+    REQUIRE(f.scaler->lastFailure() == ALMetalTemporalScalerFailure::incompatible_texture);
+    REQUIRE(f.scaler->stats().encoded_calls == 0);
+    REQUIRE_FALSE(invalid_command->resourceUsePlan()->stats().opaque);
     invalid_command.reset();
     std::array<std::unique_ptr<ALMetalCommandBuffer>, 3> commands;
     std::array<std::unique_ptr<ALMetalTexture>, 3> outputs;

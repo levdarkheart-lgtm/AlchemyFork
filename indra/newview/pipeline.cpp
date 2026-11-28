@@ -4033,9 +4033,15 @@ void LLPipeline::beginMetalWorldGBufferCapture()
                  (no_post_setting() && gFloaterTools && gFloaterTools->isAvailable()))
             temporal_ineligible="No-post or legacy sky uses unjittered linear reconstruction";
     }
+    const auto previous_temporal_gpu_failures = capture.temporal_gpu_failures;
     std::string temporal_error;
     capture.prepareTemporalFrame(mResourceInputs,mResourcePlan.mainViewDimensions(),ordinary_material_view,
         temporal_ineligible,*LLViewerCamera::getInstance(),&temporal_error);
+    if (capture.temporal_gpu_failures > previous_temporal_gpu_failures)
+    {
+        // The adapted texel was written by the same required-world batch.
+        resetExposureHistory();
+    }
     // Freeze one method-specific material policy BEFORE any world rasterization.
     const auto sampling_method = capture.temporal_effective ? mResourceInputs.mainResolutionPolicy().method :
         mResourceInputs.mainResolutionPolicy().usesTemporal() ? ALRenderResourceInputs::MainResolutionMethod::Linear :
@@ -9483,17 +9489,20 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                 auto prepared = capture.renderer->prepareTemporalPostTargets(config, &prepare_error);
                 if (!prepared)
                 {
-                    capture.renderer->cancelCommandBatch();
-                    capture.abandonTemporalFrame();
-                    capture.temporal_history.invalidate();
-                    capture.invalidateReconstruction();
-                    capture.markIncomplete(__LINE__);
+                    cancel_incomplete_temporal_post();
                     LL_WARNS("Metal") << "Temporal post resource preparation canceled this world: "
                         << prepare_error << LL_ENDL;
                     return;
                 }
                 temporal_post_targets = std::move(*prepared);
             }
+
+            #include "pipeline_exposure_admission_native.inl"
+            static LLCachedControl<F32> exposure(gSavedSettings, "RenderExposure", 1.f);
+            const F32 static_exposure = llclamp(exposure(), 0.5f, 4.f);
+            const bool tone_exposure_active = capture.hdr && !no_post;
+            const auto* adapted_exposure = tone_exposure_active && dynamic_exposure &&
+                exact_dynamic_exposure ? capture.exposure_target->colorTexture(0) : nullptr;
 
             #include "pipeline_temporal_reconstruction_native.inl"
 
@@ -9521,7 +9530,6 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
             // modern or legacy-gamma base permutation. This is intentionally stricter
             // than the GL renderer: every omitted upstream owner must be
             // inactive, or native-only scopes skip this frame.
-            #include "pipeline_exposure_admission_native.inl"
             const bool exact_bloom = !wants_native_bloom ||
                 (capture.bloom_target &&
                  capture.bloom_frame == gFrameCount);
@@ -9624,9 +9632,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
             {
                 ALMetalWorldDisplayPostScene display;
                 display.source = post_source;
-                display.adapted_exposure_texture =
-                    capture.hdr && dynamic_exposure && !no_post
-                    ? capture.exposure_target->colorTexture(0) : nullptr;
+                display.adapted_exposure_texture = adapted_exposure;
                 display.bloom_texture = capture.bloom_target
                     ? capture.bloom_target->colorTexture(0) : nullptr;
                 display.bloom_strength = capture.bloom_target
@@ -9646,12 +9652,9 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                 display.cutout_premultiplied = cutout_snapshot;
                 display.legacy_gamma = legacy_gamma;
                 display.legacy_gamma_exponent = sky->getGamma();
-                static LLCachedControl<F32> exposure(
-                    gSavedSettings, "RenderExposure", 1.f);
                 static LLCachedControl<S32> tonemap_type(
                     gSavedSettings, "AlchemyRenderTonemapType", 0);
-                display.static_exposure =
-                    llclamp(exposure(), 0.5f, 4.f);
+                display.static_exposure = static_exposure;
                 display.adapted_exposure = 1.f;
                 display.tonemap_mix = sky->getTonemapMix(auto_adjust());
                 display.tonemap_type = tonemap_type() >= 0
@@ -10666,6 +10669,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                     pending_reference_still.reset();
                     final_presentation_available=false; pending_resolution_status.reset();
                     capture.temporal_history.invalidate(); capture.invalidateReconstruction();
+                    resetExposureHistory();
                     capture.markIncomplete(__LINE__);
                 }
                 // Standalone capture committed itself; a failed batch has

@@ -91,8 +91,8 @@ struct ALMetalTemporalScaler::Impl
         ALMetalTemporalScalerDescriptor descriptor;
         ALMetalTemporalScalerRequirements requirements;
         id<MTLFXTemporalScaler> scaler = nil;
-        // Scene is linear HDR, not pre-exposed by the renderer. An explicit
-        // immutable one avoids depending on nil-exposure vendor behavior.
+        // Internal callers without a display-exposure policy use an explicit
+        // unity hint. Scene color stays in its original HDR domain either way.
         std::unique_ptr<ALMetalTexture> unit_exposure;
     };
     id<MTLDevice> device = nil;
@@ -306,9 +306,7 @@ bool ALMetalTemporalScaler::encode(ALMetalCommandBuffer& command,
         std::abs(frame.jitter_x) > .5f || std::abs(frame.jitter_y) > .5f ||
         !std::isfinite(frame.pre_exposure) || frame.pre_exposure <= 0.f)
         return impl.fail(Failure::invalid_descriptor, "Temporal jitter/exposure inputs must be finite and within their documented range", error);
-    auto native_command = (__bridge id<MTLCommandBuffer>)command.nativeHandle();
-    if (command.isCommitted() || command.nativeDevice() != (__bridge void*)impl.device ||
-        !native_command || native_command.commandQueue != impl.queue || !native_command.retainedReferences)
+    if (command.isCommitted() || command.nativeDevice() != (__bridge void*)impl.device)
         return impl.fail(Failure::incompatible_command, "Temporal requires the owner's uncommitted retained-resource queue command", error);
     const auto& req = requirements;
     if (!compatible(input.color, impl.device, desc.input_width, desc.input_height, desc.color_format, req.native_color_usage) ||
@@ -322,6 +320,9 @@ bool ALMetalTemporalScaler::encode(ALMetalCommandBuffer& command,
     if (output_handle == input.color->nativeHandle() || output_handle == input.depth->nativeHandle() ||
         output_handle == input.motion->nativeHandle() || (input.reactive && output_handle == input.reactive->nativeHandle()))
         return impl.fail(Failure::incompatible_texture, "Temporal input/output textures must not alias", error);
+    const auto* exposure = input.exposure ? input.exposure : entry->unit_exposure.get();
+    if (!compatible(exposure, impl.device, 1, 1, ALMetalPixelFormat::r16_float, MTLTextureUsageShaderRead))
+        return impl.fail(Failure::incompatible_texture, "Temporal exposure must be a shader-readable 1x1 R16Float texture on the scaler device", error);
     const auto completion = command.completionToken();
     if (!completion || !command.retainUntilCompletion(entry, error))
         return impl.fail(Failure::retention_failed, "Could not retain the Temporal scaler and completion identity", error);
@@ -334,10 +335,13 @@ bool ALMetalTemporalScaler::encode(ALMetalCommandBuffer& command,
         !command.useResource(input.color->resourceView(), RP::Access::read, error) ||
         !command.useResource(input.depth->resourceView(), RP::Access::read, error) ||
         !command.useResource(input.motion->resourceView(), RP::Access::read, error) ||
-        !command.useResource(entry->unit_exposure->resourceView(), RP::Access::read, error) ||
+        !command.useResource(exposure->resourceView(), RP::Access::read, error) ||
         (desc.reactive_mask && !command.useResource(input.reactive->resourceView(), RP::Access::read, error)) ||
         !command.useResource(input.output->resourceView(), RP::Access::write, error))
         return impl.fail(Failure::resource_tracking_failed, "Could not declare Temporal external resource accesses", error);
+    auto native_command = (__bridge id<MTLCommandBuffer>)command.nativeHandle();
+    if (!native_command || native_command.commandQueue != impl.queue || !native_command.retainedReferences)
+        return impl.fail(Failure::incompatible_command, "Temporal requires the owner's uncommitted retained-resource queue command", error);
     const bool reset = frame.reset || impl.needs_reset || !impl.counters.history_valid;
     @try
     {
@@ -345,7 +349,7 @@ bool ALMetalTemporalScaler::encode(ALMetalCommandBuffer& command,
         entry->scaler.depthTexture = (__bridge id<MTLTexture>)input.depth->nativeHandle();
         entry->scaler.motionTexture = (__bridge id<MTLTexture>)input.motion->nativeHandle();
         entry->scaler.outputTexture = (__bridge id<MTLTexture>)input.output->nativeHandle();
-        entry->scaler.exposureTexture = (__bridge id<MTLTexture>)entry->unit_exposure->nativeHandle();
+        entry->scaler.exposureTexture = (__bridge id<MTLTexture>)exposure->nativeHandle();
         if (desc.reactive_mask) entry->scaler.reactiveMaskTexture = (__bridge id<MTLTexture>)input.reactive->nativeHandle();
         entry->scaler.inputContentWidth = desc.input_width; entry->scaler.inputContentHeight = desc.input_height;
         entry->scaler.preExposure = frame.pre_exposure;

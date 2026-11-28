@@ -56,6 +56,11 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
     auto scene_depth = ALMetalRenderTarget::create(*f.device, depth_descriptor, &f.error);
     INFO(f.error);
     REQUIRE(scene_depth);
+    ALMetalRenderTargetDescriptor normals_descriptor;
+    normals_descriptor.width = normals_descriptor.height = side;
+    normals_descriptor.colors[0].format = ALMetalPixelFormat::rgb10a2_unorm;
+    auto normals = ALMetalRenderTarget::create(*f.device, normals_descriptor, &f.error);
+    INFO(f.error); REQUIRE(normals);
     auto upload = f.device->makeCommandBuffer("Aurora orchestration fixed HDR and motion inputs", &f.error);
     REQUIRE(upload);
     const std::array<__fp16, 4>        hdr{ .1f, .4f, .8f, .25f };
@@ -80,6 +85,13 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
     auto depth_encoder = ALMetalRenderEncoder::begin(*upload, *depth_pass, "Aurora authored reversed scene depth", &f.error);
     REQUIRE(depth_encoder);
     REQUIRE(depth_encoder->end(&f.error));
+    ALMetalRenderPassConfig clear_normals;
+    clear_normals.colors[0].clear = {.5, .5, 0., 0.};
+    auto normal_pass = normals->makeRenderPass(clear_normals, &f.error);
+    REQUIRE(normal_pass);
+    auto normal_encoder = ALMetalRenderEncoder::begin(*upload, *normal_pass,
+        "Aurora exposure fixture normals", &f.error);
+    REQUIRE(normal_encoder); REQUIRE(normal_encoder->end(&f.error));
     REQUIRE(upload->commitAndWait(&f.error));
     ALMetalWorldDepthOfFieldScene dof;
     dof.source = source.get();
@@ -107,6 +119,8 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
     std::shared_ptr<const ALMetalRenderTarget> last_presentation;
     std::unique_ptr<ALMetalRenderTarget>       latest_bloom;
     std::unique_ptr<ALMetalRenderTarget>       latest_dof;
+    std::unique_ptr<ALMetalRenderTarget>       exposure_history;
+    float first_adapted_ev = 0.f;
     unsigned                                   settled_true = 0, settled_false = 0, advanced = 0, canceled = 0;
     ALMetalLensDirtPlate                        dirt_cache;
     ALMetalWorldLensDirtScene                   dirt;
@@ -146,6 +160,27 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
         INFO(f.error);
         REQUIRE(targets);
         REQUIRE(f.renderer->beginMainFrameBatch(id, "Aurora main transaction fixture", &f.error));
+        const bool automatic = id != 1;
+        const float static_exposure = automatic ? 2.f : .5f;
+        ALMetalWorldExposureScene exposure;
+        exposure.source = source.get();
+        exposure.normal = normals->colorTexture(0);
+        exposure.depth = scene_depth->depthStencilTexture();
+        exposure.reverse_z = true;
+        exposure.previous = automatic && exposure_history ? exposure_history->colorTexture(0) : nullptr;
+        exposure.delta_seconds = automatic ? .25f : 0.f;
+        exposure.compensation = id == 2 ? -1.f : id == 4 ? 1.f : 0.f;
+        if (!automatic)
+            exposure.min_ev = exposure.max_ev = 0.f;
+        if (id == 3)
+            CHECK_FALSE(exposure.previous);
+        if (id == 4)
+            REQUIRE(exposure.previous);
+        auto adapted = f.renderer->renderExposure(exposure, &f.error);
+        INFO(f.error); REQUIRE(adapted);
+        const auto* adapted_scale = automatic ? adapted->colorTexture(0) : nullptr;
+        auto hint = f.renderer->prepareTemporalExposure(static_exposure, adapted_scale, &f.error);
+        INFO(f.error); REQUIRE(hint);
         latest_dof = f.renderer->renderDepthOfField(dof, &f.error);
         INFO(f.error);
         REQUIRE(latest_dof);
@@ -162,7 +197,7 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
         bool                               current_presentation = false, post = true, opaque_active = true;
         // Keep the sharp opaque input used by Aurora's reactive comparison.
         REQUIRE(f.renderer->encodeAuroraUpscale(*aurora, descriptor, *latest_dof->colorTexture(0), *opaque->colorTexture(0), *motion, *output,
-                                                frame, ticket, &f.error));
+                                                frame, ticket, &f.error, hint->colorTexture(0)));
         INFO(f.error);
         REQUIRE(ticket);
         auto completion = f.renderer->commandBatchCompletion();
@@ -204,6 +239,8 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
             ALMetalWorldDisplayPostScene display;
             display.source         = output.get();
             display.hdr            = true;
+            display.static_exposure = static_exposure;
+            display.adapted_exposure_texture = adapted_scale;
             display.bloom_texture  = latest_bloom->colorTexture(0);
             display.bloom_strength = .325f;
             display.lens_dirt_texture = plate;
@@ -239,11 +276,48 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
         REQUIRE(rejected == !prepare_dirt);
         REQUIRE_FALSE(alMetalCancelIncompleteTemporalPost(true, current_presentation, post, opaque_active, cancel));
         if (post)
+        {
             REQUIRE(f.renderer->commitCommandBatch(&f.error));
+            const auto metered = auroraPixels(*adapted->colorTexture(0), *f.device, f.error).front();
+            __fp16 effective{};
+            REQUIRE(hint->colorTexture(0)->readback(*f.device, 0, 0, {},
+                &effective, sizeof(effective), &f.error));
+            CHECK(effective == static_cast<__fp16>(static_exposure * (automatic ? metered[0] : 1.f)));
+            const auto diagnostic = aurora->diagnostics();
+            REQUIRE(diagnostic.submitted);
+            REQUIRE(diagnostic.exposure_parameters);
+            float consumed = 0.f;
+            REQUIRE(diagnostic.exposure_parameters->readback(*f.device, diagnostic.exposure_parameter_offset,
+                &consumed, sizeof(consumed), &f.error));
+            CHECK(consumed == float(effective));
+            // Flat blue and green plateaus let us detect accidental HDR
+            // multiplication even as the exposure varies and history grows.
+            const auto hdr_output = auroraPixels(*output->colorTexture(0), *f.device, f.error);
+            const auto& plateau = hdr_output[output_side * (output_side / 2) + output_side / 4];
+            CHECK(std::abs(plateau[1] - float(hdr[1])) < .015f);
+            CHECK(std::abs(plateau[2] - float(hdr[2])) < .015f);
+            if (id == 3)
+            {
+                const auto expected = metered[2] * (1.f - std::exp(-exposure.speed_up * exposure.delta_seconds));
+                CHECK(std::abs(metered[1] - expected) < .008f);
+                first_adapted_ev = metered[1];
+            }
+            if (id == 4)
+            {
+                const auto rate = metered[2] > first_adapted_ev ? exposure.speed_up : exposure.speed_down;
+                const auto expected = std::lerp(first_adapted_ev, metered[2],
+                    1.f - std::exp(-rate * exposure.delta_seconds));
+                CHECK(std::abs(metered[1] - expected) < .008f);
+            }
+            exposure_history = std::move(adapted);
+        }
         if (!prepare_dirt)
         {
             REQUIRE(completion->status() == ALMetalCommandStatus::unknown);
             REQUIRE(completion->isComplete());
+            // The viewer discards the abandoned exposure publication and
+            // reboots from EV 0 rather than binding an unsubmitted texture.
+            exposure_history.reset();
         }
         return frame.reset;
     };
