@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-636 -->
+<!-- next-defect-id: PPD-637 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -15647,3 +15647,21 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-28: Offset only the pre-reconstruction HDR/depth visibility sample using the effective raster jitter and source descriptor. Preserved the angular footprint, edge fade, appearance, history identity and submission. Focused evidence and exact app identifiers are in the issue ledger.
 
 - 2026-11-28: Owner approved reviewed head `061712662f` for integration. The accepted evidence covers source review, build 69550, and offscreen results. No new scene observation was reported.
+
+
+## PPD-636 — AA and CAS controls can appear active while reconstruction bypasses them
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Advanced Graphics and Lightbox control state
+- Discovered: 2026-11-28
+- Original reference: `1eb44bbd`, `LLFloaterPreferenceGraphicsAdvanced::postBuild` gates AA by shader availability, and `refreshEnabledState` gates CAS by vintage mode. The unscaled post chain owns FXAA/SMAA and CAS. The original Lightbox binds CAS directly.
+- Evidence: [Issue #19 review](work/active/issue-19-reconstruction-controls.md), [GitHub #19](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/19). The existing committed-world status distinguishes active reconstruction from Linear fallback. The two panels do not use that status for AA and CAS availability.
+- Next action: Use the same effective-world interpretation in both panels. Keep saved settings and render pass selection unchanged.
+- Verification: Source-confirmed at `a542a70075`. Implementation verification pending.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-28: Registered the source-confirmed UI mismatch before implementation of #19 on a dedicated review branch.
