@@ -38,9 +38,9 @@ within the reported scene. The separate shared minimum-four-ray tile correction
 remains accepted; actual-view GPU cost was not measured.
 
 **Renderer code checkpoint:** `e679df57c52f2894c08895685c4933bff1841c3c` —
-issue #18 flare visibility review build 69550. PPD-635 rendered verification
-passes. #17 is approved, [merged](../work/active/issue-17-temporal-exposure.md)
-and closed. See the [#18 review](../work/active/issue-18-flare-visibility.md).
+issue #18 flare visibility review build 69550. PPD-635 owner-approved and
+merged with [rendered verification](../work/active/issue-18-flare-visibility.md).
+Continue with #19 control availability on an isolated review branch.
 
 **Accepted water checkpoint:** `f971d11de29daf60233f9f5875cf957ca069e95c` —owner-accepted69531water receiver-validity reference; Release,21API/GPU modules, login-onlysmoke, mountedpackage and allthreeiCloud uploads pass22:22:18UTC. Preserved69527/source5d44,69525/source0a94 and69523/sourcec72fafcd3b remain unchanged.
 Preserved glass69520 source `2af7ebba82b6bfd15886069f1eb9613f34fcef18` remains owner-accepted.

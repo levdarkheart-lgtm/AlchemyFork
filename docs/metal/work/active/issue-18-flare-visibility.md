@@ -65,3 +65,7 @@ oracle covers the authored flare appearance and temporal response.
 - Private verification receipts are under `artifacts/metal/issue-18-flare-visibility`.
   Ready for independent source review. In-world perceptual severity remains
   unmeasured.
+
+The owner approved reviewed head `061712662f` on 2026-11-28. Integrated into
+`codex/apple-silicon-metal` and closed GitHub #18. The retained 69550 results
+are the verification basis.

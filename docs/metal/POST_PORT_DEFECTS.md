@@ -15629,15 +15629,15 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-635 — Lens-flare visibility samples with the unjittered anchor
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Native lens-flare state
 - Discovered: 2026-11-28
 - Original reference: `1eb44bbd`, `LLPipeline::generateLensFlareState` and `colorCorrect` share the same anchor for unjittered depth/HDR sampling and display.
 - Evidence: [Issue #18 lens-flare visibility](work/active/issue-18-flare-visibility.md), [GitHub #18](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/18). Both temporal backends rasterize source HDR/depth with a separate jittered projection while the flare state samples at the unjittered light anchor.
-- Next action: Independent review of #18. Preserve the unjittered display anchor and the actual raster-to-source mapping.
+- Next action: Retain the unjittered display anchor and the raster-to-source coordinate regression.
 - Verification: Release 69550/source `e679df57c5`. Corrected flare state matches the phase-specific GPU reference across all 71 jittered worlds. The old coordinate exceeds 0.025 target-luminance error on 58 worlds. Native/Spatial/early Linear controls, 11 focused suites, the original flare oracle, app verification and full-screen login-only smoke pass. Live flare appearance remains unmeasured.
-- Owner verification: pending
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -15645,3 +15645,5 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-28: Registered before the source change. The coordinate mismatch is established. Live visibility severity is unmeasured.
 
 - 2026-11-28: Offset only the pre-reconstruction HDR/depth visibility sample using the effective raster jitter and source descriptor. Preserved the angular footprint, edge fade, appearance, history identity and submission. Focused evidence and exact app identifiers are in the issue ledger.
+
+- 2026-11-28: Owner approved reviewed head `061712662f` for integration. The accepted evidence covers source review, build 69550, and offscreen results. No new scene observation was reported.

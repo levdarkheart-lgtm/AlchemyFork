@@ -5,7 +5,7 @@
 Commit `e679df57c52f2894c08895685c4933bff1841c3c` is application source for
 flare visibility review build 69550. PPD-635 passes the
 [rendered jitter regression and focused checks](issue-18-flare-visibility.md).
-#17 was approved and merged at `f545f449af`. Await #18 review before #19.
+#18 is owner-approved and merged. Continue #19 on its isolated review branch.
 
 Accepted feature `codex/aurora-native-temporal-20261126`, parent318f0ac8b6. Owner explicitly
 authorizes implementation, offline tests, packaging and feature-branch push. Owner now authorizes merging
