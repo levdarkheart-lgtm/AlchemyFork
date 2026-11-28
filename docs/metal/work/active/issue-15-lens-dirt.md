@@ -159,3 +159,8 @@ establish a performance or owner image-quality result.
 The viewer was closed, and original settings bytes and restorable metadata
 were verified. Raw evidence stays private. PPD-607 and PPD-632 are ready for
 another independent review on this branch.
+
+On 2026-11-28 the owner approved the reviewed fix for integration. The usual
+Metal branch includes the approved issue head `d4696bbc3400d689f29b98fc1a58fcd09b7a6827`.
+This records the review decision alongside the automated and live 69539
+evidence. There was no additional owner scene test.

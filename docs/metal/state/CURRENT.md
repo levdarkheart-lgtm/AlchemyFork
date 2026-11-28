@@ -143,8 +143,8 @@ Required independent build/review evidence and release gates remain open.
 
 ## Exact next actions
 
-Issue #15 review fixes qualify for independent re-review on the issue branch.
-PPD-607/632 owner verification is pending. Stop at this issue boundary.
+Owner approved #15 for integration on `codex/apple-silicon-metal`.
+PPD-607/632 are verified at the reviewed scope. Next graphics issue is #16.
 
 Prior release-dispatch checkpoint:
 The owner-requested Alpha9build has been triggered exactly once:

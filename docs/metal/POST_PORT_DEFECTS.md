@@ -14923,15 +14923,15 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-607 — Temporal display post retains a reduced-size lens dirt plate
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Temporal independent-view and post contracts
 - Discovered: 2026-11-25
 - Original reference: Existing native capture admission and display-post auxiliary-texture contracts are retained by the new Temporal mode.
 - Evidence: [Issue #15 repair and verification](work/active/issue-15-lens-dirt.md), [earlier Temporal integration](research/metalfx-temporal-20261125.md).
-- Next action: Independent re-review and owner verification on `codex/issue-15-lens-dirt`. Remain on issue #15.
+- Next action: Retain the reviewed display-owner and actual-source guards and their regressions.
 - Verification: Build 69539/source `4aa4fa12ed` passes ten focused suites. Reintroducing the early prepared-plate veto fails cold-cache admission and bloom assertions. Real viewer early Linear fallback with positive dirt strength joins 196 successful new worlds and matching UI selections at 2304×1446 → 3456×2168. The 69537 live effective-MetalFX/Aurora evidence remains recorded in the issue ledger.
-- Owner verification: pending
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -14947,6 +14947,9 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-28: Independent review of `b3daeb6d9e` confirmed the remaining test gap. MetalFX and Aurora fixtures supply a successful viewer prerequisite, the CPU harness substitutes a boolean, and the Linear fixture selects fallback itself. The two live 69537 arms exercised the real gate with effective Temporal, but the automated fixtures can miss a reintroduced scene-sized veto. Track probe producer scope separately in PPD-632.
 
 - 2026-11-28 review correction: Automated admission now compiles the viewer's production predicate and configuration. Rendered fixtures share production dirt preparation and final-source binding. Both original regressions fail under targeted mutations. The unmutated 69539 Release, snapshot/readback and live fallback checks pass.
+
+- 2026-11-28: Owner approves the reviewed #15 fix for merge to `codex/apple-silicon-metal`. Acceptance covers the source correction and retained 69539 verification. No additional owner scene test was reported.
+
 
 ## PPD-608 — Temporal opaque encoding prevents downstream post-target reuse
 
@@ -15560,15 +15563,15 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-632 — Lens Dirt preparation can run for probe views
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Native display-post ownership
 - Discovered: 2026-11-28
 - Original reference: GitHub #15 baseline `3dcf1bd1a3`, `LLPipeline::beginMetalWorldGBufferCapture` restricts Native/Spatial plate preparation to the main-world render pack. The baseline late requested-Temporal path already lacks this restriction.
 - Evidence: [Issue #15 review findings](work/active/issue-15-lens-dirt.md#independent-review-findings). The relocated producer checks strength/source/slider state and can run on successfully rendered cube faces. Final display admission excludes those views. Ordinary and hero probes share the probe cache owner and different extents can replace its plate key.
-- Next action: Independent re-review and owner verification on the issue branch. Keep the main display owner guard and the alternating-size zero-submit regression.
+- Next action: Retain the reviewed display-owner and actual-source guards and their regressions.
 - Verification: Build 69539/source `4aa4fa12ed`. Real Metal producer submits zero commands across four alternating 32×32 and 48×48 non-display visits. Removing the owner restriction produces four submissions and 16 assertion failures. The actual owner predicate rejects both probe kinds. Positive ordinary snapshot, cache reuse and early Linear cases pass.
-- Owner verification: pending
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -15576,3 +15579,5 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-28: Registered after confirming the independent review against baseline and issue-branch source. No renderer change was made during review.
 
 - 2026-11-28: Owner requests the review corrections on the already authorized issue branch. Preparation and early admission share the display-owner decision. Preserve actual-source sizing, fail-closed publication and snapshot behavior. Live 69539 reflects equal probe extents; the unequal-extent counterexample and no-submit result are fixture evidence.
+
+- 2026-11-28: Owner approves the reviewed #15 fix for merge to `codex/apple-silicon-metal`. Acceptance covers the source correction and retained 69539 verification. No additional owner scene test was reported.

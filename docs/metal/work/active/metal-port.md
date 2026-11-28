@@ -5,7 +5,7 @@
 Commit `4aa4fa12edb1d548b1b601b25555f774f1b6a72c` is application source for
 Lens Dirt review build 69539. PPD-607/632 review repairs pass the ten suites,
 two regression mutations and live fallback check. See the [issue ledger](issue-15-lens-dirt.md).
-Publish to `codex/issue-15-lens-dirt` and stop for independent re-review.
+Owner approved integration of #15. Continue issue #16 on its own review branch.
 
 Accepted feature `codex/aurora-native-temporal-20261126`, parent318f0ac8b6. Owner explicitly
 authorizes implementation, offline tests, packaging and feature-branch push. Owner now authorizes merging
