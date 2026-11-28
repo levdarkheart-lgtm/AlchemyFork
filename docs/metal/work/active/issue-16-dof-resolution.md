@@ -94,3 +94,7 @@ The test bundle used those same shader bytes.
 
 Ready for independent review on `codex/issue-16-dof-resolution`. The app
 source commit precedes the test and documentation handoff.
+
+On 2026-11-28 the owner approved integration of reviewed head
+`15826159a3cc6f5cc05ec160ebf9cdecaebaeb72` into the usual Metal branch.
+This records review acceptance alongside the retained 69542 evidence.

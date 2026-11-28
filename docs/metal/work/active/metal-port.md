@@ -5,7 +5,7 @@
 Commit `89261ac278ae175ecc55ba8e6820e62ab1353775` is application source for
 DoF review build 69542. PPD-633 passes the [footprint and integration checks](issue-16-dof-resolution.md).
 #15 is [approved and merged](issue-15-lens-dirt.md) at `e7b82c2360`.
-Stop on the #16 branch for independent review.
+Owner approved integration of #16. Continue #17 on its own review branch.
 
 Accepted feature `codex/aurora-native-temporal-20261126`, parent318f0ac8b6. Owner explicitly
 authorizes implementation, offline tests, packaging and feature-branch push. Owner now authorizes merging

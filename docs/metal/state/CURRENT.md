@@ -143,8 +143,8 @@ Required independent build/review evidence and release gates remain open.
 
 ## Exact next actions
 
-#15 is merged at `e7b82c2360`. PPD-633 is ready for independent review
-on `codex/issue-16-dof-resolution`. Stop at this issue boundary.
+Owner approved #16 for integration on `codex/apple-silicon-metal`.
+PPD-633 is verified at the reviewed scope. Next issue is #17.
 
 Prior release-dispatch checkpoint:
 The owner-requested Alpha9build has been triggered exactly once:
