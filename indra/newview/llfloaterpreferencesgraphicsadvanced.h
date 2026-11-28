@@ -29,6 +29,7 @@
 #include "llcontrol.h"
 #include "llfloater.h"
 
+class LLComboBox;
 class LLSliderCtrl;
 class LLTextBox;
 
@@ -70,6 +71,9 @@ protected:
     boost::signals2::connection mLODFactorChangedSignal;
     boost::signals2::connection mNumImpostorsChangedSignal;
     LLTextBox* mMainResolutionStatus = nullptr;
+    LLComboBox* mAntialiasing = nullptr;
+    LLComboBox* mAntialiasingQuality = nullptr;
+    LLSliderCtrl* mSharpening = nullptr;
 };
 
 #endif //LLFLOATERPREFERENCEGRAPHICSADVANCED_H

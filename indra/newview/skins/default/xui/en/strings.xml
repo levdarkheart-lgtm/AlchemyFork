@@ -12,6 +12,9 @@
 	<string name="CAPITALIZED_APP_NAME">ALCHEMY</string>
 	<string name="SECOND_LIFE_GRID">Second Life Grid</string>
 	<string name="SUPPORT_SITE">Second Life Support Portal</string>
+	<string name="ReconstructionCASSpatial">Spatial reconstruction supplies sharpening.</string>
+	<string name="ReconstructionCASTemporal">CAS is bypassed during temporal reconstruction.</string>
+	<string name="ReconstructionControlsPending">Waiting for the next world frame.</string>
 
 	<!-- starting up -->
 	<string name="StartupLoading">Loading [APP_NAME]...</string>

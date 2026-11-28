@@ -62,6 +62,7 @@ class LLSettingsWater;
 class LLSliderCtrl;
 class LLSpinCtrl;
 class LLTabContainer;
+class LLTextBox;
 
 class ALFloaterLightBox final : public ALStudioFloater
 {
@@ -80,8 +81,7 @@ public:
     /// through undo() and redo(), and Ctrl+F is this floater's own.
     bool undo() override { return applyHistory(false); }
     bool redo() override { return applyHistory(true); }
-    /// Only to notice the reference still appearing or going away, which is
-    /// render state and so has no signal to hang on. See refreshReferenceRow.
+    /// Refresh presentation state which has no setting-change signal.
     void draw() override;
     /// A popover still up is closed as settled first: whatever it was showing
     /// was chosen, and it must not outlive the floater its callbacks reach.
@@ -215,6 +215,7 @@ public:
     /// running, and hide the other side: it does nothing until HDR is
     /// switched the other way, and HDR is not switched from here.
     void refreshBloomSections();
+    void refreshSharpeningControls();
     /// Freeze the frame about to be presented, and switch the wipe on so the
     /// grab is visibly a grab.
     void onClickReferenceGrab();
@@ -312,6 +313,9 @@ public:
 
     boost::signals2::scoped_connection mTonemapConnection;
     boost::signals2::scoped_connection mHDRConnection;
+    ALSettingRow* mSharpenRow = nullptr;
+    LLButton* mSharpenReset = nullptr;
+    LLTextBox* mSharpenStatus = nullptr;
     boost::signals2::scoped_connection mLooksListConnection;
     boost::signals2::scoped_connection mLooksActiveConnection;
     LLComboBox* mLooksCombo = nullptr;

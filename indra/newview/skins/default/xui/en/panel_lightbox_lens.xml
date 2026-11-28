@@ -3081,7 +3081,7 @@ wired.)
 		<accordion_tab
 		 expanded="false"
 		 layout="topleft"
-		 height="90"
+		 height="117"
 		 name="atab_sec_sharp"
 		 title="Sharpen"
 		 header_tool_tip="Sharpen fine detail with contrast adaptive sharpening, which sharpens soft areas more than edges that are already crisp."
@@ -3089,7 +3089,7 @@ wired.)
 			<panel
 			 follows="all"
 			 layout="topleft"
-			 height="61"
+			 height="88"
 			 left="0"
 			 top="0"
 			 right="-1"
@@ -3109,13 +3109,23 @@ wired.)
 				 name="sharp_cas"
 				 tool_tip="Contrast Adaptive Sharpening strength"
 				 control_name="RenderCASSharpness" />
+				<text
+				 follows="left|top|right"
+				 layout="topleft"
+				 left="8"
+				 top="31"
+				 right="-8"
+				 height="26"
+				 font="SansSerifSmall"
+				 name="sharp_cas_status"
+				 word_wrap="true" />
 				<button
 				 follows="top|right"
 				 layout="topleft"
 				 height="18"
 				 width="100"
 				 right="-8"
-				 top_pad="10"
+				 top="62"
 				 label="Reset All"
 				 halign="left"
 				 scale_image="true"

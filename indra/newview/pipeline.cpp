@@ -10379,7 +10379,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                         {
                             pending_resolution_status = MetalMainResolutionStatus{
                                 static_cast<S32>(requested_resolution),
-                                static_cast<S32>(capture.presentation_resolution_mode), true, std::move(spatial_fallback),
+                                static_cast<S32>(capture.presentation_resolution_mode), true,
                                 capture.width, capture.height, dimensions.mOutputWidth, dimensions.mOutputHeight,
                                 capture.material_mip_bias};
                         }
@@ -18580,6 +18580,14 @@ void LLPipeline::cleanup()
 void LLPipeline::markRenderInputsDirty(ALRenderInputRequests::Change change)
 {
     mRenderInputRequests.mark(change);
+}
+
+ALMainResolutionControls LLPipeline::getMetalMainResolutionControls() const
+{
+    static LLCachedControl<S32> selected(gSavedSettings, "RenderMetalMainResolutionMode");
+    return mMetalMainResolutionStatus.controlsFor(
+        ALRenderResourceInputs::mainResolutionModeFromSetting(selected()),
+        mRenderInputRequests.pending());
 }
 
 bool LLPipeline::reloadMetalShaders(std::string* error)

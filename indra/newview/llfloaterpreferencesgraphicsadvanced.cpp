@@ -72,6 +72,9 @@ LLFloaterPreferenceGraphicsAdvanced::~LLFloaterPreferenceGraphicsAdvanced()
 bool LLFloaterPreferenceGraphicsAdvanced::postBuild()
 {
     mMainResolutionStatus = getChild<LLTextBox>("main resolution status");
+    mAntialiasing = getChild<LLComboBox>("fsaa");
+    mAntialiasingQuality = getChild<LLComboBox>("fsaa quality");
+    mSharpening = getChild<LLSliderCtrl>("RenderSharpness");
     refreshMainResolutionStatus();
 
     mComplexityChangedSignal = gSavedSettings.getControl("RenderAvatarMaxComplexity")->getCommitSignal()->connect(
@@ -108,13 +111,33 @@ void LLFloaterPreferenceGraphicsAdvanced::refreshMainResolutionStatus()
     // Rendering publishes the last successfully committed ordinary world view.
     // Reading this status must never prepare a scaler or alter saved settings.
     const auto& status = gPipeline.getMetalMainResolutionStatus();
+    const auto controls = gPipeline.getMetalMainResolutionControls();
     const auto choice = ALRenderResourceInputs::mainResolutionModeFromSetting(
         gSavedSettings.getS32("RenderMetalMainResolutionMode"));
-    const S32 requested = static_cast<S32>(choice);
     const auto policy = ALRenderResourceInputs::mainResolutionPolicy(choice);
+    const U32 aa = gSavedSettings.getU32("RenderFSAAType");
+    const bool post_aa_selected = aa == 1 || aa == 2;
+    const bool spatial_requires_aa = policy.usesSpatial() && !post_aa_selected;
+    static LLCachedControl<bool> is_not_vintage(gSavedSettings, "RenderDisableVintageMode");
+    const bool post_aa_available = controls.allowsPostAA();
+    const bool cas_available = controls.allowsCAS();
+    mAntialiasing->setEnabled(post_aa_available);
+    mAntialiasingQuality->setEnabled(post_aa_available && post_aa_selected);
+    mSharpening->setEnabled(is_not_vintage && cas_available);
+
+    const std::string aa_tooltip = !post_aa_available ? getString("main_resolution_temporal_aa") :
+        spatial_requires_aa ? getString("main_resolution_spatial_aa_required") : std::string{};
+    const std::string cas_tooltip = !cas_available
+        ? LLTrans::getString(post_aa_available ? "ReconstructionCASSpatial" : "ReconstructionCASTemporal")
+        : !is_not_vintage ? getString("main_resolution_vintage_cas") : std::string{};
+    mAntialiasing->setToolTip(aa_tooltip);
+    mAntialiasingQuality->setToolTip(!aa_tooltip.empty() || post_aa_selected
+        ? aa_tooltip : getString("main_resolution_aa_quality_disabled"));
+    mSharpening->setToolTip(cas_tooltip);
+
     std::string text;
     std::string tooltip;
-    if (!status.known || status.requested != requested)
+    if (!controls.effective)
     {
         text = getString("main_resolution_pending");
     }
@@ -122,38 +145,36 @@ void LLFloaterPreferenceGraphicsAdvanced::refreshMainResolutionStatus()
     {
         LLStringUtil::format_map_t args;
         args["[SCALE]"] = std::to_string(policy.percentage());
-        switch (status.effective)
+        using Method = ALMainResolutionControls::Method;
+        switch (*controls.effective)
         {
-            case 0: args["[MODE]"] = getString("main_resolution_standard"); break;
-            case 1: args["[MODE]"] = getString("main_resolution_linear", args); break;
-            case 2: args["[MODE]"] = getString("main_resolution_metalfx", args); break;
-            case 3: args["[MODE]"] = getString("main_resolution_temporal", args); break;
-            case 4: args["[MODE]"] = getString("main_resolution_aurora", args); break;
-            default:
-                // An unrecognized producer state cannot establish an active mode.
-                text = getString("main_resolution_pending");
-                break;
+            case Method::Native: args["[MODE]"] = getString("main_resolution_standard"); break;
+            case Method::Linear: args["[MODE]"] = getString("main_resolution_linear", args); break;
+            case Method::MetalFX: args["[MODE]"] = getString("main_resolution_metalfx", args); break;
+            case Method::Temporal: args["[MODE]"] = getString("main_resolution_temporal", args); break;
+            case Method::Aurora: args["[MODE]"] = getString("main_resolution_aurora", args); break;
         }
-        if (text.empty())
+        if (*controls.effective != policy.method)
         {
-            if (status.effective != static_cast<S32>(policy.method))
-            {
-                args["[REASON]"] = status.reason.empty()
-                    ? getString("main_resolution_unavailable") : status.reason;
-                text = getString("main_resolution_fallback", args);
-            }
-            else
-            {
-                text = getString("main_resolution_active", args);
-            }
-            if (status.scene_width && status.scene_height && status.output_width && status.output_height)
-            {
-                args["[SCENE]"] = std::to_string(status.scene_width) + "×" + std::to_string(status.scene_height);
-                args["[OUTPUT]"] = std::to_string(status.output_width) + "×" + std::to_string(status.output_height);
-                text += "\n" + getString("main_resolution_dimensions", args);
-                args["[BIAS]"] = llformat("%.2f", status.material_mip_bias);
-                tooltip = text + "\n" + getString("main_resolution_mip_adjustment", args);
-            }
+            args["[REASON]"] = spatial_requires_aa ? getString("main_resolution_spatial_aa_required")
+                                                  : getString("main_resolution_unavailable");
+            text = getString("main_resolution_fallback", args);
+        }
+        else
+        {
+            text = getString("main_resolution_active", args);
+        }
+        if (!post_aa_available)
+            text += "\n" + getString("main_resolution_temporal_controls");
+        else if (!cas_available)
+            text += "\n" + cas_tooltip;
+        if (status.scene_width && status.scene_height && status.output_width && status.output_height)
+        {
+            args["[SCENE]"] = std::to_string(status.scene_width) + "×" + std::to_string(status.scene_height);
+            args["[OUTPUT]"] = std::to_string(status.output_width) + "×" + std::to_string(status.output_height);
+            text += "\n" + getString("main_resolution_dimensions", args);
+            args["[BIAS]"] = llformat("%.2f", status.material_mip_bias);
+            tooltip = text + "\n" + getString("main_resolution_mip_adjustment", args);
         }
     }
     if (tooltip.empty()) tooltip = text;
@@ -225,6 +246,7 @@ void LLFloaterPreferenceGraphicsAdvanced::refresh()
 
 void LLFloaterPreferenceGraphicsAdvanced::refreshEnabledGraphics()
 {
+    refreshMainResolutionStatus();
     refreshEnabledState();
 }
 
@@ -343,7 +365,6 @@ void LLFloaterPreferenceGraphicsAdvanced::refreshEnabledState()
     getChild<LLTextBox>("TonemapTypeText")->setEnabled(is_not_vintage);
     getChild<LLSliderCtrl>("TonemapMix")->setEnabled(is_not_vintage);
     getChild<LLSliderCtrl>("RenderExposure")->setEnabled(is_not_vintage);
-    getChild<LLSliderCtrl>("RenderSharpness")->setEnabled(is_not_vintage);
 
     LLComboBox* af_combo = getChild<LLComboBox>("anisotropic_filter");
     const F32 max_anisotropy = gRenderCapabilities.maxAnisotropy();

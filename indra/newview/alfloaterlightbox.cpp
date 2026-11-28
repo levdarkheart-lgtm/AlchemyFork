@@ -63,6 +63,7 @@
 #include "lltabcontainer.h"
 #include "lltimer.h"
 #include "lltoolmgr.h"
+#include "lltrans.h"
 #include "llviewercontrol.h"
 #include "pipeline.h"
 #include "rlvactions.h"
@@ -72,6 +73,7 @@
 #include <algorithm>
 #include <map>
 #include <set>
+#include <string_view>
 #include <utility>
 
 namespace
@@ -235,6 +237,11 @@ bool ALFloaterLightBox::postBuild()
         [this](LLControlVariable*, const LLSD&, const LLSD&) { refreshBloomSections(); });
     refreshBloomSections();
 
+    mSharpenRow = findChild<ALSettingRow>("sharp_cas");
+    mSharpenReset = findChild<LLButton>("sec_sharp_reset");
+    mSharpenStatus = findChild<LLTextBox>("sharp_cas_status");
+    refreshSharpeningControls();
+
     mLookSave = findChild<LLUICtrl>("look_save");
     mLookDelete = findChild<LLUICtrl>("look_delete");
     mLookRevert = findChild<LLUICtrl>("look_revert");
@@ -389,6 +396,7 @@ void ALFloaterLightBox::onOpen(const LLSD& key)
     {
         cap_draw_distance_control(row->getSlider(), row);
     }
+    refreshSharpeningControls();
     ALStudioFloater::onOpen(key);
 }
 
@@ -764,6 +772,7 @@ void ALFloaterLightBox::draw()
     refreshHistoryButtons();
     refreshDayCycleRow();
     refreshPaneRow();
+    refreshSharpeningControls();
 
     if (LLView* lit = mLitCaption.get())
     {
@@ -2261,6 +2270,39 @@ void ALFloaterLightBox::updateTonemapperRows()
         if (row.mCtrl)
         {
             row.mCtrl->setEnabled(type == row.mType);
+        }
+    }
+}
+
+void ALFloaterLightBox::refreshSharpeningControls()
+{
+    const auto state = gPipeline.getMetalMainResolutionControls();
+    const bool enabled = state.allowsCAS();
+    if (mSharpenRow && mSharpenRow->getEnabled() != enabled)
+    {
+        mSharpenRow->setEnabled(enabled);
+    }
+    if (mSharpenReset && mSharpenReset->getEnabled() != enabled)
+    {
+        mSharpenReset->setEnabled(enabled);
+    }
+    if (mSharpenStatus)
+    {
+        static const std::string pending = LLTrans::getString("ReconstructionControlsPending");
+        static const std::string spatial = LLTrans::getString("ReconstructionCASSpatial");
+        static const std::string temporal = LLTrans::getString("ReconstructionCASTemporal");
+        std::string_view text;
+        if (!state.effective)
+        {
+            text = pending;
+        }
+        else if (!enabled)
+        {
+            text = state.allowsPostAA() ? spatial : temporal;
+        }
+        if (mSharpenStatus->getText() != text)
+        {
+            mSharpenStatus->setText(text);
         }
     }
 }
