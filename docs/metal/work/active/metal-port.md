@@ -1,11 +1,11 @@
 # Active Metal work — optional native Aurora review prototype
 
-## Issue #15 review checkpoint
+## Issue #16 review checkpoint
 
-Commit `4aa4fa12edb1d548b1b601b25555f774f1b6a72c` is application source for
-Lens Dirt review build 69539. PPD-607/632 review repairs pass the ten suites,
-two regression mutations and live fallback check. See the [issue ledger](issue-15-lens-dirt.md).
-Owner approved integration of #15. Continue issue #16 on its own review branch.
+Commit `89261ac278ae175ecc55ba8e6820e62ab1353775` is application source for
+DoF review build 69542. PPD-633 passes the [footprint and integration checks](issue-16-dof-resolution.md).
+#15 is [approved and merged](issue-15-lens-dirt.md) at `e7b82c2360`.
+Stop on the #16 branch for independent review.
 
 Accepted feature `codex/aurora-native-temporal-20261126`, parent318f0ac8b6. Owner explicitly
 authorizes implementation, offline tests, packaging and feature-branch push. Owner now authorizes merging

@@ -7,11 +7,13 @@
  * $/LicenseInfo$
  */
 #include "../almetalworld.h"
+#include "../../alrender/alrenderresourceinputs.h"
 #include <catch2/catch_test_macros.hpp>
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <iostream>
 #include <vector>
 
 namespace
@@ -239,6 +241,36 @@ double half_value(std::uint16_t word)
         std::ldexp(double(mantissa + 1024), int(exponent) - 25);
     return word & 0x8000u ? -magnitude : magnitude;
 }
+
+// Read the actual threshold crossings of a vertical red and a horizontal
+// green edge. Compare in output pixels without involving a reconstruction
+// filter. Interpolation removes most of the quantization of the last texel.
+double dofEdgeWidth(const std::vector<std::uint16_t>& pixels,
+                    unsigned width, unsigned height, unsigned axis)
+{
+    const auto sample = [&](unsigned position)
+    {
+        const unsigned x = axis == 0 ? position : width / 2;
+        const unsigned y = axis == 1 ? position : height / 2;
+        return half_value(pixels[(y * width + x) * 4 + axis]);
+    };
+    const auto crossing = [&](double level)
+    {
+        const unsigned count = axis == 0 ? width : height;
+        double left = sample(0);
+        REQUIRE(left < level);
+        for (unsigned i = 1; i < count; ++i)
+        {
+            const double right = sample(i);
+            if (right >= level)
+                return i - 1 + (level - left) / (right - left);
+            left = right;
+        }
+        FAIL("Depth of field edge does not reach its expected plateau");
+        return 0.0;
+    };
+    return crossing(.9) - crossing(.1);
+}
 }
 
 TEST_CASE("Native CAS reaches the window through every original source size and lens case",
@@ -397,5 +429,187 @@ TEST_CASE("Native DoF circular and shaped gathers retain the original analytic i
                         }
                         CHECK(actual[center + 3] == input.pixels[center + 3]);
                     }
+    }
+}
+
+TEST_CASE("Native DoF preserves output-space blur across world resolution modes",
+          "[almetal][postchain-legacy][dof-world-resolution]")
+{
+    Fixture f;
+    using Mode = ALRenderResourceInputs::MainResolutionMode;
+    constexpr std::array modes = {Mode::Native, Mode::Half, Mode::MetalFX,
+        Mode::MetalFX67, Mode::MetalFX75, Mode::Temporal50, Mode::Temporal67,
+        Mode::Temporal75, Mode::Aurora67};
+    constexpr std::array viewports = {
+        std::array<unsigned, 2>{157, 121}, std::array<unsigned, 2>{177, 139}};
+
+    // An authored, constant camera and lens in each view. An infinite
+    // reversed projection with near = 1 gives z=-1/depth. Distances 8/3 and
+    // 8 around focus at 4 give signed defocus +/- 0.5. The lens produces
+    // approximately 18 to 21 unclamped output pixels as the viewport grows.
+    constexpr float fov = .2617994f; // 15 degrees
+    constexpr float focal_length_mm = 220.f;
+    constexpr float focal_distance = -4.f;
+    for (const auto& viewport : viewports)
+    {
+        ALRenderResourceInputs inputs;
+        inputs.mWidth = viewport[0];
+        inputs.mHeight = viewport[1];
+        // Store the Native width for every matching depth, cap and gather
+        // setting. All reconstruction modes share this same optical target.
+        std::array<std::array<double, 2>, 8> reference{};
+        for (const auto mode : modes)
+        {
+            // The first viewport covers the full matrix. The resize covers
+            // Native and reduced scenes at each of the three scale ratios.
+            if (viewport != viewports.front() && mode != Mode::Native &&
+                mode != Mode::Half && mode != Mode::MetalFX75 && mode != Mode::Aurora67)
+                continue;
+            inputs.mMainResolutionMode = mode;
+            const auto size = inputs.mainViewDimensions();
+            const unsigned width = size.mSceneWidth, height = size.mSceneHeight;
+            CAPTURE(viewport[0], viewport[1], static_cast<unsigned>(mode), width, height);
+            std::vector<std::uint16_t> colors(width * height * 4);
+            for (unsigned y = 0; y < height; ++y)
+                for (unsigned x = 0; x < width; ++x)
+                {
+                    auto* color = colors.data() + (y * width + x) * 4;
+                    color[0] = x >= width / 2 ? 0x3c00 : 0;
+                    color[1] = y >= height / 2 ? 0x3c00 : 0;
+                    color[2] = 0x3400;
+                    color[3] = 0x3800;
+                }
+            auto source = f.source(width, height, ALMetalPixelFormat::rgba16_float, colors, 8);
+            ALMetalTextureDescriptor depth_desc;
+            depth_desc.width = width;
+            depth_desc.height = height;
+            depth_desc.format = ALMetalPixelFormat::depth32_float;
+            depth_desc.storage = ALMetalStorageMode::private_gpu;
+            depth_desc.usage = ALMetalTextureUsage::shader_read;
+            auto depth = ALMetalTexture::create(*f.device, depth_desc, &f.error);
+            INFO(f.error); REQUIRE(depth);
+
+            ALMetalWorldDepthOfFieldScene scene;
+            scene.source = source.get();
+            scene.depth_texture = depth.get();
+            scene.output_width = size.mOutputWidth;
+            scene.output_height = size.mOutputHeight;
+            const float output_height = static_cast<float>(size.mOutputHeight);
+            scene.tan_pixel_angle = std::tan(fov / output_height);
+            scene.inverse_projection[5] = std::tan(fov / 2.f);
+            scene.inverse_projection[0] = scene.inverse_projection[5] *
+                static_cast<float>(size.mOutputWidth) / output_height;
+            scene.inverse_projection[11] = 1.f;
+            scene.inverse_projection[14] = -1.f;
+            scene.reverse_z = true;
+            scene.rgba16_blur = true;
+            const auto focus = [&](float distance)
+            {
+                const float subject_distance_mm = -distance * 1000.f;
+                scene.focal_distance = distance;
+                scene.blur_constant = focal_length_mm * focal_length_mm /
+                    (1000.f * (subject_distance_mm - focal_length_mm)); // f/1
+                scene.magnification = focal_length_mm /
+                    (subject_distance_mm - focal_length_mm);
+            };
+            focus(focal_distance);
+            if (viewport == viewports.front() && mode == Mode::Native)
+            {
+                auto invalid = scene;
+                invalid.output_height = 0;
+                std::string error;
+                CHECK_FALSE(f.renderer->renderDepthOfField(invalid, &error));
+                CHECK(error == "Metal world depth-of-field output extent is incomplete");
+            }
+            const auto render = [&](const ALMetalWorldDepthOfFieldScene& state)
+            {
+                auto output = f.renderer->renderDepthOfField(state, &f.error);
+                INFO(f.error); REQUIRE(output);
+                CHECK(output->descriptor().width == width);
+                CHECK(output->descriptor().height == height);
+                return f.read<std::uint16_t>(*output, 4);
+            };
+            const auto spread = [&](const ALMetalWorldDepthOfFieldScene& state)
+            {
+                const auto pixels = render(state);
+                return std::array {
+                    dofEdgeWidth(pixels, width, height, 0) * size.mOutputWidth / width,
+                    dofEdgeWidth(pixels, width, height, 1) * size.mOutputHeight / height};
+            };
+
+            unsigned profile = 0;
+            for (bool foreground : {false, true})
+            {
+                const float device_depth = foreground ? .375f : .125f;
+                const std::vector<float> values(width * height, device_depth);
+                auto upload = f.device->makeCommandBuffer("DoF footprint authored depth", &f.error);
+                REQUIRE(upload);
+                REQUIRE(depth->upload(*upload, 0, 0, {}, values.data(), width * sizeof(float), &f.error));
+                REQUIRE(upload->commitAndWait(&f.error));
+                scene.near_blur = foreground;
+                for (const float scale : {1.f, .7f})
+                    for (const float cap : {32.f, 12.f})
+                    {
+                        CAPTURE(foreground, scale, cap);
+                        scene.max_cof = cap;
+                        scene.resolution_scale = scale;
+                        const auto measured = spread(scene);
+                        const bool native = mode == Mode::Native;
+                        if (native)
+                            reference[profile] = measured;
+
+                        // Authored edges snap to scene pixel centers and the
+                        // downsampled gather is interpolated before readback.
+                        // Two source texels in output space bound the expected
+                        // raster/ring phase differences per axis.
+                        for (unsigned axis = 0; axis < 2; ++axis)
+                        {
+                            const double scene_texel = axis == 0 ?
+                                double(size.mOutputWidth) / width : double(size.mOutputHeight) / height;
+                            CAPTURE(axis, measured[axis], reference[profile][axis]);
+                            CHECK(measured[axis] > 10.0);
+                            CHECK(std::abs(measured[axis] - reference[profile][axis]) <= 2 * scene_texel);
+                            if (native && cap == 12.f)
+                                CHECK(reference[profile - 1][axis] - measured[axis] > 5.0);
+                        }
+
+                        // At fixed optics, using the scene as the offset
+                        // extent reproduces the old shader. Report one
+                        // unfixed comparison at each distinct reduced scale.
+                        std::array<double, 2> before{};
+                        const bool compare_old = viewport == viewports.front() && cap == 32.f &&
+                            scale == .7f && (mode == Mode::Half || mode == Mode::Aurora67 || mode == Mode::MetalFX75);
+                        if (compare_old)
+                        {
+                            auto previous = scene;
+                            previous.output_width = width;
+                            previous.output_height = height;
+                            before = spread(previous);
+                            CHECK(before[0] > 1.2 * measured[0]);
+                            CHECK(before[1] > 1.2 * measured[1]);
+                        }
+                        std::cout << "dof-footprint output=" << viewport[0] << 'x' << viewport[1]
+                            << " mode=" << static_cast<unsigned>(mode)
+                            << " scene=" << width << 'x' << height << " near=" << foreground
+                            << " gather=" << scale << " cap=" << cap
+                            << " native-x=" << reference[profile][0] << " after-x=" << measured[0]
+                            << " native-y=" << reference[profile][1] << " after-y=" << measured[1];
+                        if (compare_old)
+                            std::cout << " before-x=" << before[0] << " before-y=" << before[1];
+                        std::cout << '\n';
+                        ++profile;
+                    }
+
+                if (foreground)
+                {
+                    scene.near_blur = false;
+                    CHECK(render(scene) == colors);
+                    scene.near_blur = true;
+                }
+                focus(-1.f / device_depth);
+                CHECK(render(scene) == colors);
+                focus(focal_distance);
+            }
+        }
     }
 }

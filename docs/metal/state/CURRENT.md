@@ -37,9 +37,9 @@ reference.69531corrects that validity problem and is now owner-accepted only
 within the reported scene. The separate shared minimum-four-ray tile correction
 remains accepted; actual-view GPU cost was not measured.
 
-**Renderer code checkpoint:** `4aa4fa12edb1d548b1b601b25555f774f1b6a72c` —
-issue #15 review build 69539. Ten suites, two targeted regression mutations,
-live Linear fallback and snapshot pass. See the [issue ledger](../work/active/issue-15-lens-dirt.md).
+**Renderer code checkpoint:** `89261ac278ae175ecc55ba8e6820e62ab1353775` —
+issue #16 DoF review build 69542. Rendered footprint and nine suites pass.
+See the [issue ledger](../work/active/issue-16-dof-resolution.md).
 
 **Accepted water checkpoint:** `f971d11de29daf60233f9f5875cf957ca069e95c` —owner-accepted69531water receiver-validity reference; Release,21API/GPU modules, login-onlysmoke, mountedpackage and allthreeiCloud uploads pass22:22:18UTC. Preserved69527/source5d44,69525/source0a94 and69523/sourcec72fafcd3b remain unchanged.
 Preserved glass69520 source `2af7ebba82b6bfd15886069f1eb9613f34fcef18` remains owner-accepted.
@@ -143,8 +143,8 @@ Required independent build/review evidence and release gates remain open.
 
 ## Exact next actions
 
-Owner approved #15 for integration on `codex/apple-silicon-metal`.
-PPD-607/632 are verified at the reviewed scope. Next graphics issue is #16.
+#15 is merged at `e7b82c2360`. PPD-633 is ready for independent review
+on `codex/issue-16-dof-resolution`. Stop at this issue boundary.
 
 Prior release-dispatch checkpoint:
 The owner-requested Alpha9build has been triggered exactly once:

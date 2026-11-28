@@ -15585,17 +15585,19 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-633 — Optical blur uses scene-pixel offsets for output-pixel radii
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Native depth-of-field post processing
 - Discovered: 2026-11-28
 - Original reference: `97d0b8a20e4a6cdfb6f72ac5ba76622bcf6ee545`, `dofCoFUtilF.glsl` defines screen-pixel CoC and clamp. The original gather's separate blur-resolution scale governs its intermediate and combine.
 - Evidence: [Issue #16 optics and verification](work/active/issue-16-dof-resolution.md), [GitHub #16](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/16). The viewer's raw-window angle and CoC cap were consumed as offsets divided by reduced scene extents before reconstruction. This magnifies the displayed footprint as world scale decreases.
-- Next action: Define the CoC and cap in final viewport pixels, convert sample offsets to UV once, and verify the rendered footprints across resolution modes.
-- Verification: Source chain confirmed at the post-#15 integrated baseline `e7b82c2360`. No live FPS or blur footprint measurement yet.
+- Next action: Independent review on `codex/issue-16-dof-resolution`. Owner live appearance review remains pending.
+- Verification: Build 69542/source `89261ac278`. Metal shader/API validation passes 104 rendered footprint profiles (1,667 assertions), with worst corrected deviation 0.4352 output px from Native. Two temporal backend suites, the original DoF oracle (2,493 assertions), nine focused suites, Release verification and login-screen smoke pass. The original offset control widens the 67% far edge to 35.96 px versus 24.09 px corrected and 24.09 px Native. Measurements are pre-reconstruction.
 - Owner verification: pending
 - Push approval: granted
 
 ### History
 
 - 2026-11-28: Registered before the #16 source change. Owner approves #15 merge and continuation of the next issue on a separate review branch. Keep DoF before reconstruction.
+
+- 2026-11-28: Retained optical CoC, cap, tap policy and blend in output pixels. Actual scene descriptors still control the gather resources. See the issue ledger for camera geometry, both temporal integrations and the validation boundary.

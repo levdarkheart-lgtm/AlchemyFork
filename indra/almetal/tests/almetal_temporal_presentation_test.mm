@@ -5,10 +5,12 @@
  * Licensed under the GNU Lesser General Public License version 2.1 only.
  */
 #include "../almetalworld.h"
+#include "../../alrender/alrenderresourceinputs.h"
 #include "../../newview/pipeline_lens_dirt_native.h"
 #include "../../newview/pipeline_main_post_transaction_native.h"
 #import <Metal/Metal.h>
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 #include <dispatch/dispatch.h>
 
 #include <algorithm>
@@ -34,14 +36,14 @@ struct Fixture
     std::shared_ptr<ALMetalWorldFrameData> frame_data;
     ALMetalTemporalScalerDescriptor desc;
     std::unique_ptr<ALMetalRenderTarget> source, depth, motion, reconstructed, resolved, opaque_source_depth;
-    Fixture()
+    explicit Fixture(unsigned input_width = IW, unsigned input_height = IH)
     {
         device = ALMetalDevice::create(&error, ALMetalResourcePlanMode::enabled); REQUIRE(device); INFO(error);
         renderer = ALMetalWorldGBufferRenderer::create(*device, &error); REQUIRE(renderer); INFO(error);
         frame_data = ALMetalWorldFrameData::create(*device, &error); REQUIRE(frame_data);
         frame_data->beginFrame(1); renderer->setFrameData(frame_data);
         scaler = ALMetalTemporalScaler::create(*device, &error); REQUIRE(scaler); INFO(error);
-        configure(IW, IH, OW, OH);
+        configure(input_width, input_height, OW, OH);
     }
     void configure(unsigned width, unsigned height, unsigned output_width, unsigned output_height)
     {
@@ -108,10 +110,13 @@ struct Fixture
     {
         ALMetalWorldDepthOfFieldScene scene;
         scene.source = source.get(); scene.depth_texture = depth->depthStencilTexture();
+        scene.output_width = desc.output_width; scene.output_height = desc.output_height;
         scene.inverse_projection[0] = scene.inverse_projection[5] = scene.inverse_projection[15] = 1.f;
         scene.inverse_projection[10] = 2.f; scene.inverse_projection[14] = -3.f;
-        scene.focal_distance = -.5f; scene.blur_constant = 24.f / 1.414f;
-        scene.tan_pixel_angle = scene.magnification = 1.f; scene.max_cof = 4.f;
+        scene.focal_distance = -.5f;
+        scene.tan_pixel_angle = std::tan(1.f / float(scene.output_height));
+        scene.blur_constant = 4.f * scene.tan_pixel_angle / 1.414f;
+        scene.magnification = 1.f; scene.max_cof = 4.f;
         scene.rgba16_blur = true; scene.reverse_z = true;
         auto result = renderer->renderDepthOfField(scene, &error); REQUIRE(result); INFO(error); return result;
     }
@@ -234,11 +239,19 @@ struct PendingGate
 };
 }
 
-TEST_CASE("Temporal preserves HDR glow alpha and native post dimensions after reduced-depth DoF", "[metal][temporal-presentation]")
+TEST_CASE("Temporal preserves HDR glow alpha and native post dimensions after output-pixel DoF", "[metal][temporal-presentation]")
 {
     @autoreleasepool
     {
-        Fixture f;
+        using Mode = ALRenderResourceInputs::MainResolutionMode;
+        ALRenderResourceInputs inputs;
+        inputs.mMainResolutionMode = GENERATE(Mode::Temporal50, Mode::Temporal67, Mode::Temporal75);
+        inputs.mWidth = OW;
+        inputs.mHeight = OH;
+        const auto size = inputs.mainViewDimensions();
+        const auto iw = size.mSceneWidth, ih = size.mSceneHeight;
+        CAPTURE(iw, ih);
+        Fixture f(iw, ih);
         auto exposure = f.target(1, 1, ALMetalPixelFormat::rgba16_float);
         auto upload = f.device->makeCommandBuffer("Temporal downstream exposure", &f.error); REQUIRE(upload);
         const std::array<__fp16, 4> scale{.25f,0.f,0.f,0.f};
@@ -247,7 +260,7 @@ TEST_CASE("Temporal preserves HDR glow alpha and native post dimensions after re
         const auto submissions = ALMetalDevice::committedCommandBufferCount();
         REQUIRE(f.renderer->beginMainFrameBatch(1, "Temporal HDR and downstream post", &f.error));
         auto defocused = f.dof();
-        REQUIRE(defocused->descriptor().width == IW); REQUIRE(defocused->descriptor().height == IH);
+        REQUIRE(defocused->descriptor().width == iw); REQUIRE(defocused->descriptor().height == ih);
         auto ticket = f.temporal(*defocused);
         auto scalar_post = f.display(); auto gpu_post = f.display(exposure->colorTexture(0));
         REQUIRE(scalar_post->descriptor().width == OW); REQUIRE(scalar_post->descriptor().height == OH);
@@ -262,7 +275,16 @@ TEST_CASE("Temporal preserves HDR glow alpha and native post dimensions after re
         auto scope = f.renderer->renderDisplaySample(*gpu_post, OW / 4, OH / 4, &f.error); REQUIRE(scope); INFO(f.error);
         REQUIRE(scope->descriptor().width == OW / 4); REQUIRE(scope->descriptor().height == OH / 4);
         const auto resolved = f.readHDR(*f.resolved), reconstructed = f.readHDR(*f.reconstructed);
+        const auto sharp = f.readHDR(*f.source);
         const auto original_alpha = f.readHDR(*defocused);
+        REQUIRE(original_alpha.size() == sharp.size());
+        unsigned defocused_pixels = 0;
+        for (std::size_t i = 0; i < sharp.size(); ++i)
+        {
+            REQUIRE(original_alpha[i][3] == sharp[i][3]);
+            defocused_pixels += original_alpha[i][0] != sharp[i][0];
+        }
+        REQUIRE(defocused_pixels > 0);
         unsigned hdr_values = 0;
         for (unsigned y = 0; y < OH; ++y) for (unsigned x = 0; x < OW; ++x)
         {
@@ -270,11 +292,11 @@ TEST_CASE("Temporal preserves HDR glow alpha and native post dimensions after re
             for (unsigned c = 0; c < 3; ++c)
             { REQUIRE(std::isfinite(pixel[c])); REQUIRE(std::abs(pixel[c] - reconstructed[y * OW + x][c]) < .005f); }
             hdr_values += pixel[0] > 1.f;
-            const float sy = (float(y) + .5f) * float(IH) / float(OH) - .5f;
-            const int low = std::clamp(int(std::floor(sy)), 0, int(IH) - 1);
-            const int high = std::clamp(int(std::floor(sy)) + 1, 0, int(IH) - 1);
+            const float sy = (float(y) + .5f) * float(ih) / float(OH) - .5f;
+            const int low = std::clamp(int(std::floor(sy)), 0, int(ih) - 1);
+            const int high = std::clamp(int(std::floor(sy)) + 1, 0, int(ih) - 1);
             const float t = sy - std::floor(sy);
-            const float expected_alpha = original_alpha[low * IW][3] * (1.f - t) + original_alpha[high * IW][3] * t;
+            const float expected_alpha = original_alpha[low * iw][3] * (1.f - t) + original_alpha[high * iw][3] * t;
             REQUIRE(std::abs(pixel[3] - expected_alpha) < .002f);
         }
         REQUIRE(hdr_values > OW * OH / 8);

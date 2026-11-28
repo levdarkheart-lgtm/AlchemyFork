@@ -6,6 +6,8 @@
 #include "../../newview/pipeline_lens_dirt_native.h"
 #include "../../newview/pipeline_main_post_transaction_native.h"
 
+#include <cmath>
+
 namespace
 {
 using Pixel = std::array<float, 4>;
@@ -46,19 +48,55 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
     REQUIRE(motion);
     auto output = f.renderer->prepareTemporalTarget(output_side, output_side, false, &f.error);
     REQUIRE(output);
+    ALMetalRenderTargetDescriptor depth_descriptor;
+    depth_descriptor.width = depth_descriptor.height = side;
+    depth_descriptor.color_attachment_count = 0;
+    depth_descriptor.depth_stencil_format = ALMetalPixelFormat::depth32_float;
+    depth_descriptor.depth_stencil_shader_read = true;
+    auto scene_depth = ALMetalRenderTarget::create(*f.device, depth_descriptor, &f.error);
+    INFO(f.error);
+    REQUIRE(scene_depth);
     auto upload = f.device->makeCommandBuffer("Aurora orchestration fixed HDR and motion inputs", &f.error);
     REQUIRE(upload);
     const std::array<__fp16, 4>        hdr{ .1f, .4f, .8f, .25f };
     std::vector<std::array<__fp16, 4>> colors(side * side, hdr);
+    for (unsigned y = 0; y < side; ++y)
+        for (unsigned x = side / 2; x < side; ++x)
+            colors[y * side + x][0] = 1.2f;
     std::vector<std::array<__fp16, 2>> vectors(side * side);
     std::vector<std::uint8_t>          rejection(side * side, 0);
-    std::vector<float>                 depth(side * side, .05f);
+    constexpr float                    device_depth = .05f;
+    std::vector<float>                 depth(side * side, device_depth);
     for (const auto* target : { source.get(), opaque.get() })
         REQUIRE(const_cast<ALMetalTexture*>(target->colorTexture(0))->upload(*upload, 0, 0, {}, colors.data(), side * 8, &f.error));
     REQUIRE(const_cast<ALMetalTexture*>(motion->colorTexture(0))->upload(*upload, 0, 0, {}, vectors.data(), side * 4, &f.error));
     REQUIRE(const_cast<ALMetalTexture*>(motion->colorTexture(1))->upload(*upload, 0, 0, {}, rejection.data(), side, &f.error));
     REQUIRE(const_cast<ALMetalTexture*>(motion->colorTexture(2))->upload(*upload, 0, 0, {}, depth.data(), side * 4, &f.error));
+    ALMetalRenderPassConfig clear_depth;
+    clear_depth.clear_depth = device_depth;
+    clear_depth.depth_store = ALMetalStoreAction::store;
+    auto depth_pass = scene_depth->makeRenderPass(clear_depth, &f.error);
+    REQUIRE(depth_pass);
+    auto depth_encoder = ALMetalRenderEncoder::begin(*upload, *depth_pass, "Aurora authored reversed scene depth", &f.error);
+    REQUIRE(depth_encoder);
+    REQUIRE(depth_encoder->end(&f.error));
     REQUIRE(upload->commitAndWait(&f.error));
+    ALMetalWorldDepthOfFieldScene dof;
+    dof.source = source.get();
+    dof.depth_texture = scene_depth->depthStencilTexture();
+    dof.output_width = dof.output_height = output_side;
+    // Inverse of the fixed reverse-Z perspective projection below. A depth
+    // of .05 is 2 m from the camera, behind the .5 m focal plane.
+    dof.inverse_projection[0] = 2.f;
+    dof.inverse_projection[5] = 1.f;
+    dof.inverse_projection[11] = 10.f;
+    dof.inverse_projection[14] = -1.f;
+    dof.focal_distance = -.5f;
+    dof.tan_pixel_angle = std::tan(1.f / float(output_side));
+    dof.blur_constant = 4.f * dof.tan_pixel_angle / 1.414f;
+    dof.magnification = 1.f;
+    dof.max_cof = 4.f;
+    dof.reverse_z = true;
     ALMetalTemporalWorldHistory history;
     auto                        pose = f.batch(0);
     pose.temporal_instance_id        = 917;
@@ -68,6 +106,7 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
     scene.batch_count                = 1;
     std::shared_ptr<const ALMetalRenderTarget> last_presentation;
     std::unique_ptr<ALMetalRenderTarget>       latest_bloom;
+    std::unique_ptr<ALMetalRenderTarget>       latest_dof;
     unsigned                                   settled_true = 0, settled_false = 0, advanced = 0, canceled = 0;
     ALMetalLensDirtPlate                        dirt_cache;
     ALMetalWorldLensDirtScene                   dirt;
@@ -107,6 +146,11 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
         INFO(f.error);
         REQUIRE(targets);
         REQUIRE(f.renderer->beginMainFrameBatch(id, "Aurora main transaction fixture", &f.error));
+        latest_dof = f.renderer->renderDepthOfField(dof, &f.error);
+        INFO(f.error);
+        REQUIRE(latest_dof);
+        REQUIRE(latest_dof->descriptor().width == side);
+        REQUIRE(latest_dof->descriptor().height == side);
         ALMetalAuroraFrame frame;
         const auto         jitter                               = history.jitterPixels();
         frame.jitter_x                                          = jitter[0];
@@ -116,7 +160,8 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
         frame.projection                                        = { .5f, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, -1, 0, 0, .1f, 0 };
         ALMetalAuroraReconstructor::Ticket ticket               = 0;
         bool                               current_presentation = false, post = true, opaque_active = true;
-        REQUIRE(f.renderer->encodeAuroraUpscale(*aurora, descriptor, *source->colorTexture(0), *opaque->colorTexture(0), *motion, *output,
+        // Keep the sharp opaque input used by Aurora's reactive comparison.
+        REQUIRE(f.renderer->encodeAuroraUpscale(*aurora, descriptor, *latest_dof->colorTexture(0), *opaque->colorTexture(0), *motion, *output,
                                                 frame, ticket, &f.error));
         INFO(f.error);
         REQUIRE(ticket);
@@ -204,6 +249,18 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
     };
     REQUIRE(world(1, true));
     REQUIRE(last_presentation);
+    REQUIRE(last_presentation->descriptor().width == output_side);
+    REQUIRE(last_presentation->descriptor().height == output_side);
+    const auto sharp = auroraPixels(*source->colorTexture(0), *f.device, f.error);
+    const auto defocused = auroraPixels(*latest_dof->colorTexture(0), *f.device, f.error);
+    REQUIRE(defocused.size() == sharp.size());
+    unsigned defocused_pixels = 0;
+    for (std::size_t i = 0; i < sharp.size(); ++i)
+    {
+        REQUIRE(defocused[i][3] == sharp[i][3]);
+        defocused_pixels += defocused[i][0] != sharp[i][0];
+    }
+    REQUIRE(defocused_pixels > 0);
     const auto previous = last_presentation;
     REQUIRE(latest_bloom);
     const auto* bloom_texture = latest_bloom->colorTexture(0);
