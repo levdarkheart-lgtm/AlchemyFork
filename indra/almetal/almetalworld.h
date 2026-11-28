@@ -2121,7 +2121,9 @@ struct ALMetalWorldLensFlareStateScene
     const ALMetalTexture* depth_texture = nullptr;
     const ALMetalTexture* previous = nullptr;
     float delta_seconds = 0.f;
+    // Unjittered presentation anchor. Only HDR/depth sampling follows the raster.
     float sun_uv[2] = {0.5f, 0.5f};
+    float raster_jitter_pixels[2]{};
     float edge_visibility = 0.f;
     float occlusion_radius = 0.f;
     float fade_time = 0.35f;

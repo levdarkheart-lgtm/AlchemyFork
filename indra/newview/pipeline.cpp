@@ -9151,6 +9151,12 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                 std::copy(native_flare_state.sun_uv.begin(),
                           native_flare_state.sun_uv.end(),
                           state.sun_uv);
+                if (capture.temporal_effective)
+                {
+                    std::copy(capture.temporal_jitter.begin(),
+                              capture.temporal_jitter.end(),
+                              state.raster_jitter_pixels);
+                }
                 state.edge_visibility =
                     native_flare_state.edge_visibility;
                 state.occlusion_radius = native_flare_state.occlusion_radius;

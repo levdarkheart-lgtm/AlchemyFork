@@ -13988,6 +13988,7 @@ ALMetalWorldGBufferRenderer::renderLensFlareState(
 
     if (!std::isfinite(scene.delta_seconds) ||
         !finiteValues(scene.sun_uv, 2) ||
+        !finiteValues(scene.raster_jitter_pixels, 2) ||
         !std::isfinite(scene.edge_visibility) ||
         !std::isfinite(scene.occlusion_radius) ||
         !std::isfinite(scene.fade_time) ||
@@ -14036,8 +14037,12 @@ ALMetalWorldGBufferRenderer::renderLensFlareState(
     constants.screen_time[1] = static_cast<float>(source.height);
     constants.screen_time[2] = std::min(scene.delta_seconds, 0.25f);
     constants.screen_time[3] = scene.fade_time;
-    constants.sun_visibility_radius[0] = scene.sun_uv[0];
-    constants.sun_visibility_radius[1] = scene.sun_uv[1];
+    // Source UV is 0.5 + 0.5 * clip.xy / clip.w in the world image.
+    // alMetalApplyTemporalJitter adds 2 * jitter / extent to clip.xy / clip.w.
+    constants.sun_visibility_radius[0] = scene.sun_uv[0] +
+        scene.raster_jitter_pixels[0] / constants.screen_time[0];
+    constants.sun_visibility_radius[1] = scene.sun_uv[1] +
+        scene.raster_jitter_pixels[1] / constants.screen_time[1];
     constants.sun_visibility_radius[2] = scene.edge_visibility;
     constants.sun_visibility_radius[3] = scene.occlusion_radius;
     constants.config[0] = scene.reverse_z ? 1u : 0u;
