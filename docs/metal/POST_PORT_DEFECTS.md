@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-635 -->
+<!-- next-defect-id: PPD-636 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -15625,3 +15625,21 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-28: Shared, GPU-written display exposure hint reaches both reconstructors; HDR output and pre-exposure stay in the original domain. The follow-up keeps pending exposure writer receipts across mode changes and preserves fail-closed cancellation. Native tests, release checks and live publication pass. See the issue ledger for exact scope and resource cost.
 
 - 2026-11-28: Owner approved the reviewed #17 fix for merge into `codex/apple-silicon-metal`. Acceptance covers the retained 69546 evidence and source review. No additional owner scene test was reported.
+
+
+## PPD-635 — Lens-flare visibility samples with the unjittered anchor
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Native lens-flare state
+- Discovered: 2026-11-28
+- Original reference: `1eb44bbd`, `LLPipeline::generateLensFlareState` and `colorCorrect` share the same anchor for unjittered depth/HDR sampling and display.
+- Evidence: [Issue #18 lens-flare visibility](work/active/issue-18-flare-visibility.md), [GitHub #18](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/18). Both temporal backends rasterize source HDR/depth with a separate jittered projection while the flare state samples at the unjittered light anchor.
+- Next action: Align the visibility probe with the rasterized inputs and retain the unjittered presentation anchor.
+- Verification: Source-confirmed at `f545f449af`. Rendered verification pending.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-28: Registered before the source change. The coordinate mismatch is established. Live visibility severity is unmeasured.
