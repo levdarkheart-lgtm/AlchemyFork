@@ -37,9 +37,9 @@ reference.69531corrects that validity problem and is now owner-accepted only
 within the reported scene. The separate shared minimum-four-ray tile correction
 remains accepted; actual-view GPU cost was not measured.
 
-**Renderer code checkpoint:** `4425c4bf752ca5f297b3dc5c7e3471fefeaff517` —
-issue #15 Lens Dirt review build 69537. Eight suites and live enabled-dirt
-publication in both Temporal modes pass. See the [issue ledger](../work/active/issue-15-lens-dirt.md).
+**Renderer code checkpoint:** `4aa4fa12edb1d548b1b601b25555f774f1b6a72c` —
+issue #15 review build 69539. Ten suites, two targeted regression mutations,
+live Linear fallback and snapshot pass. See the [issue ledger](../work/active/issue-15-lens-dirt.md).
 
 **Accepted water checkpoint:** `f971d11de29daf60233f9f5875cf957ca069e95c` —owner-accepted69531water receiver-validity reference; Release,21API/GPU modules, login-onlysmoke, mountedpackage and allthreeiCloud uploads pass22:22:18UTC. Preserved69527/source5d44,69525/source0a94 and69523/sourcec72fafcd3b remain unchanged.
 Preserved glass69520 source `2af7ebba82b6bfd15886069f1eb9613f34fcef18` remains owner-accepted.
@@ -143,8 +143,8 @@ Required independent build/review evidence and release gates remain open.
 
 ## Exact next actions
 
-Stop after publishing `codex/issue-15-lens-dirt` for independent review.
-PPD-607 owner verification and integration are pending.
+Issue #15 review fixes qualify for independent re-review on the issue branch.
+PPD-607/632 owner verification is pending. Stop at this issue boundary.
 
 Prior release-dispatch checkpoint:
 The owner-requested Alpha9build has been triggered exactly once:

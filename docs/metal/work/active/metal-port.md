@@ -2,11 +2,10 @@
 
 ## Issue #15 review checkpoint
 
-Commit `4425c4bf752ca5f297b3dc5c7e3471fefeaff517` is application source for
-Lens Dirt review build 69537. PPD-607 is ready for independent review on
-`codex/issue-15-lens-dirt`. The [issue ledger](issue-15-lens-dirt.md) records
-the rendered tests, live publisher joins and exact identities. Await review
-before taking up the next issue.
+Commit `4aa4fa12edb1d548b1b601b25555f774f1b6a72c` is application source for
+Lens Dirt review build 69539. PPD-607/632 review repairs pass the ten suites,
+two regression mutations and live fallback check. See the [issue ledger](issue-15-lens-dirt.md).
+Publish to `codex/issue-15-lens-dirt` and stop for independent re-review.
 
 Accepted feature `codex/aurora-native-temporal-20261126`, parent318f0ac8b6. Owner explicitly
 authorizes implementation, offline tests, packaging and feature-branch push. Owner now authorizes merging

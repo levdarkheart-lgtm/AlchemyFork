@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-632 -->
+<!-- next-defect-id: PPD-633 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -14929,8 +14929,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Discovered: 2026-11-25
 - Original reference: Existing native capture admission and display-post auxiliary-texture contracts are retained by the new Temporal mode.
 - Evidence: [Issue #15 repair and verification](work/active/issue-15-lens-dirt.md), [earlier Temporal integration](research/metalfx-temporal-20261125.md).
-- Next action: Independent review on `codex/issue-15-lens-dirt`, then owner verification. Stop at this issue boundary before implementing the next graphics issue.
-- Verification: Build 69537/source `4425c4bf75`. Eight focused suites pass, including rendered MetalFX/Aurora Lens Dirt, Linear fallback, stale-plate rejection, cache reuse, current-world scopes and missing-resource cancellation/recovery. With strength 1.0, live Home joins contain 122 successful MetalFX and 129 successful Aurora worlds selected by UI in separate five-second windows. Owner verification pending.
+- Next action: Independent re-review and owner verification on `codex/issue-15-lens-dirt`. Remain on issue #15.
+- Verification: Build 69539/source `4aa4fa12ed` passes ten focused suites. Reintroducing the early prepared-plate veto fails cold-cache admission and bloom assertions. Real viewer early Linear fallback with positive dirt strength joins 196 successful new worlds and matching UI selections at 2304×1446 → 3456×2168. The 69537 live effective-MetalFX/Aurora evidence remains recorded in the issue ledger.
 - Owner verification: pending
 - Push approval: granted
 
@@ -14943,6 +14943,10 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-28: Reopened for [GitHub #15](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/15). On `3dcf1bd1a3`, the downstream plate-sizing repair prepares the correct output-sized plate, but viewer presentation admission recomputes a scene-sized configuration and vetoes it. The same early gate can also suppress bloom before preparation. Original `f77024a20a^` used the current frame's post source size with a cached procedural plate. Temporal reconstruction is new, and its effective display source supersedes the reduced scene after successful encode. The renderer's real plate generation uses its own submission. No new owner-scene reproduction is claimed.
 
 - 2026-11-28 corrective verification: Split early preparation from final display admission. The actual display descriptor drives plate preparation and lookup. Retained the earlier 69494/integrated03 local positive-render and wrong-extent rejection evidence. The new 69537 tests and live joins exercise the later admission problem. Owner authorizes publishing the isolated issue branch for independent review.
+
+- 2026-11-28: Independent review of `b3daeb6d9e` confirmed the remaining test gap. MetalFX and Aurora fixtures supply a successful viewer prerequisite, the CPU harness substitutes a boolean, and the Linear fixture selects fallback itself. The two live 69537 arms exercised the real gate with effective Temporal, but the automated fixtures can miss a reintroduced scene-sized veto. Track probe producer scope separately in PPD-632.
+
+- 2026-11-28 review correction: Automated admission now compiles the viewer's production predicate and configuration. Rendered fixtures share production dirt preparation and final-source binding. Both original regressions fail under targeted mutations. The unmutated 69539 Release, snapshot/readback and live fallback checks pass.
 
 ## PPD-608 — Temporal opaque encoding prevents downstream post-target reuse
 
@@ -15552,3 +15556,23 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-27 corrective qualification: focused newtest fails before the two-entry manifest refresh and passes afterward; original3translation checks unchanged. Initial standardtool run cannot import PyYAML in the base interpreter (196tests/error1); isolated qualification environment provides the same required CIdependency and passes198tests/1skip. This environment repair changes no runtime or shader.
 
 - 2026-11-27 release preflight now invokes the real manifest verifier and the existing translation/provenance suite, preventing future releases from silently carrying stale host hashes. No renderer inputs change.
+
+
+## PPD-632 — Lens Dirt preparation can run for probe views
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Native display-post ownership
+- Discovered: 2026-11-28
+- Original reference: GitHub #15 baseline `3dcf1bd1a3`, `LLPipeline::beginMetalWorldGBufferCapture` restricts Native/Spatial plate preparation to the main-world render pack. The baseline late requested-Temporal path already lacks this restriction.
+- Evidence: [Issue #15 review findings](work/active/issue-15-lens-dirt.md#independent-review-findings). The relocated producer checks strength/source/slider state and can run on successfully rendered cube faces. Final display admission excludes those views. Ordinary and hero probes share the probe cache owner and different extents can replace its plate key.
+- Next action: Independent re-review and owner verification on the issue branch. Keep the main display owner guard and the alternating-size zero-submit regression.
+- Verification: Build 69539/source `4aa4fa12ed`. Real Metal producer submits zero commands across four alternating 32×32 and 48×48 non-display visits. Removing the owner restriction produces four submissions and 16 assertion failures. The actual owner predicate rejects both probe kinds. Positive ordinary snapshot, cache reuse and early Linear cases pass.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-28: Registered after confirming the independent review against baseline and issue-branch source. No renderer change was made during review.
+
+- 2026-11-28: Owner requests the review corrections on the already authorized issue branch. Preparation and early admission share the display-owner decision. Preserve actual-source sizing, fail-closed publication and snapshot behavior. Live 69539 reflects equal probe extents; the unequal-extent counterexample and no-submit result are fixture evidence.

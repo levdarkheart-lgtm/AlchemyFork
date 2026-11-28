@@ -88,3 +88,74 @@ were verified. Raw receipts, logs and configuration backups remain private
 under `artifacts/metal/issue-15-lens-dirt`.
 
 Issue branch is ready for independent review. Owner verification is pending.
+
+## Independent review findings
+
+Review of `b3daeb6d9e` confirms PPD-632. The producer lost its main-world
+guard for Native/Spatial. The earlier requested-Temporal path already allowed
+this work on probes. Their shared cache can regenerate on extent changes.
+The source establishes the redundant work path. Its runtime cost is unmeasured.
+
+PPD-607 also lacks automated coverage of the viewer's real admission wiring.
+The live check passed for effective MetalFX and Aurora; the tests supply the
+viewer prerequisite or manually choose Linear. Review should remain open
+until a production-path regression fails on the original scene-sized veto and
+passes with the effective post source, including early Linear fallback.
+
+## Review corrections
+
+Application source `4aa4fa12edb1d548b1b601b25555f774f1b6a72c` uses one
+main-display ownership decision for early admission and Lens Dirt preparation.
+Ordinary post-processed snapshots use their own display source. Regular and hero
+probe captures do not prepare a plate. Suppression for clean and cutout captures
+remains explicit in the Lens Dirt configuration. Preparation runs before the
+Temporal command becomes opaque, and final lookup uses the actual consumed
+source. The implementation keeps existing retry and cancellation behavior.
+
+The CPU regression invokes the viewer's production Lens Dirt configuration,
+display-owner decision, preparation predicate and bloom planning. It uses a
+cold cache and a 65×49 scene with a 97×73 output. The Metal fixture calls the
+same preparation and final dirt binding as the viewer, draws through the real
+display and presentation passes, and covers Temporal, Native, Spatial,
+a declined scaler followed by Linear, and ordinary and clean snapshot policy.
+Four alternating non-display 32×32 and 48×48 visits submit zero dirt commands.
+
+Two temporary mutations confirmed the tests fail on the original mechanisms.
+Requiring a prepared plate at the early gate failed 7 of 45 CPU assertions,
+including admission and bloom scheduling. Removing the display-owner restriction
+failed 16 Metal assertions and submitted four unnecessary producer commands.
+The restored implementation passed all 45 CPU and 337 focused Metal assertions.
+These offscreen tests cover the production policy and renderer without driving
+the full viewer's login, probe capture manager or snapshot UI.
+
+### Corrected build and live fallback
+
+Release build 26.4.0.69539 passed the eight Metal suites (GPU and API
+validation) and two CPU suites. This includes the original eight suites
+plus native finalization admission and CPU lens policy. Strict OpenGL source
+audit found zero blocking uses across 3,655 files. Application verification
+checked 346 ARM64 slices and its deep, strict ad-hoc signature. Executable
+SHA-256 is `cb7fa32ee8d759d11dac50e6619a8c7b71fe8b3aff6e39265026df9fadb9f255`.
+The shipped built-in metallib is byte-identical to 69537. The earlier app is
+preserved privately.
+
+One full-screen Home session requested 67% MetalFX Temporal and enabled
+Lens Dirt at strength 1.0 with HDR disabled in cloned session settings.
+The viewer reported early Linear fallback because Temporal requires the
+linear HDR path. Runtime records confirm zero material mip bias, 2304×1446
+scene and 3456×2168 output. A five-second window joined 196 current worlds
+(frames 351–546) to successful post completion and matching UI selection,
+with zero join exclusions. The new main-view plate producer completed once
+during startup. The shutdown snapshot read back successfully at 3456×2168;
+two additional plate submissions occurred in the snapshot/return sequence.
+
+Quiet telemetry observed 492 regular probe and 229 hero lighting observations
+at 256×256, with no Lens Dirt producer tagged as either probe kind. Live probe
+sizes were equal. The alternating-size no-submit proof is the Metal fixture.
+The observer dropped 145 records to contention across the session. Full
+viewer live fallback, GPU fixture behavior and logged selection do not
+establish a performance or owner image-quality result.
+
+The viewer was closed, and original settings bytes and restorable metadata
+were verified. Raw evidence stays private. PPD-607 and PPD-632 are ready for
+another independent review on this branch.
