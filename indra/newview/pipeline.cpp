@@ -741,6 +741,7 @@ struct LLPipeline::MetalWorldSimpleCapture
     std::shared_ptr<ALMetalRenderTarget> presentation_target;
     U32 presentation_frame = std::numeric_limits<U32>::max();
     U32 presentation_resolution_mode = 0;
+    ALMainResolutionStatus::Fallback temporal_fallback_cause = ALMainResolutionStatus::Fallback::Unavailable;
     std::optional<std::array<U32, 7>> reported_resolution_state;
     // Optional diagnostic policy facts, stamped where the actual owners
     // decide them. They never participate in rendering or admission.
@@ -4020,19 +4021,31 @@ void LLPipeline::beginMetalWorldGBufferCapture()
     const bool ordinary_material_view = main_world_capture && !snapshot_request && !gSnapshot &&
         !gCubeSnapshot && !sRenderingHUDs && !sCutoutRender && !capture.world_ui_chain_snapshot &&
         !capture.world_ui_chain_debug_color && RenderBufferVisualization < 0;
+    using Fallback = ALMainResolutionStatus::Fallback;
     std::string temporal_ineligible;
+    capture.temporal_fallback_cause = Fallback::Unavailable;
     if (mResourceInputs.mainResolutionPolicy().usesTemporal())
     {
         static LLCachedControl<bool> auto_adjust(gSavedSettings,"RenderSkyAutoAdjustLegacy",false);
         static LLCachedControl<bool> no_post_setting(gSavedSettings,"RenderDisablePostProcessing",false);
         const auto sky = LLEnvironment::instance().getCurrentSky();
-        if (!hdrEnabled() || !RenderDeferredAtmospheric) temporal_ineligible="Temporal requires the linear HDR main-world path";
-        else if (sUnderWaterRender) temporal_ineligible="Underwater rendering uses unjittered linear reconstruction";
-        else if (RlvActions::hasBehaviour(RLV_BHVR_SETSPHERE)) temporal_ineligible="RLVa vision effects use the existing unjittered depth/color path";
-        else if (gUseWireframe) temporal_ineligible="Wireframe uses unjittered linear reconstruction";
+        const auto ineligible = [&](Fallback cause, const char* detail)
+        {
+            temporal_ineligible = detail;
+            capture.temporal_fallback_cause = cause;
+        };
+        if (!hdrEnabled() || !RenderDeferredAtmospheric)
+            ineligible(hdrEnabled() ? Fallback::LegacyOrNoPost : Fallback::TemporalHDRRequired,
+                       "Temporal requires the linear HDR main-world path");
+        else if (sUnderWaterRender)
+            ineligible(Fallback::Underwater, "Underwater rendering uses unjittered linear reconstruction");
+        else if (RlvActions::hasBehaviour(RLV_BHVR_SETSPHERE))
+            ineligible(Fallback::RestrictedVision, "RLVa vision effects use the existing unjittered depth/color path");
+        else if (gUseWireframe)
+            ineligible(Fallback::Wireframe, "Wireframe uses unjittered linear reconstruction");
         else if (!sky || sky->getReflectionProbeAmbiance(auto_adjust()) == 0.f || gSnapshotNoPost ||
                  (no_post_setting() && gFloaterTools && gFloaterTools->isAvailable()))
-            temporal_ineligible="No-post or legacy sky uses unjittered linear reconstruction";
+            ineligible(Fallback::LegacyOrNoPost, "No-post or legacy sky uses unjittered linear reconstruction");
     }
     std::string temporal_error;
     capture.prepareTemporalFrame(mResourceInputs,mResourcePlan.mainViewDimensions(),ordinary_material_view,
@@ -10114,6 +10127,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                         !capture.world_ui_chain_snapshot && !capture.world_ui_chain_debug_color &&
                         RenderBufferVisualization < 0 && !no_post;
                     std::string spatial_fallback=capture.temporal_fallback;
+                    auto fallback_cause = capture.temporal_fallback_cause;
                     const bool wants_metalfx = ordinary_scaled_view &&
                         ALRenderResourceInputs::mainResolutionPolicy(requested_resolution).usesSpatial();
                     // Classic spatial upscaling consumes the completed antialiased,
@@ -10124,10 +10138,18 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                             dimensions.mOutputWidth, dimensions.mOutputHeight,
                             &spatial_fallback);
                     if (wants_metalfx && !metalfx_ready && spatial_fallback.empty())
-                        spatial_fallback = !wants_native_fxaa && !wants_native_smaa
-                            ? (mResourceInputs.mFSAAType == 0
-                                ? "Antialiasing is off" : "FXAA or SMAA is required")
-                            : "Antialiasing did not produce a complete image";
+                    {
+                        if (!wants_native_fxaa && !wants_native_smaa)
+                        {
+                            fallback_cause = ALMainResolutionStatus::Fallback::SpatialAARequired;
+                            spatial_fallback = mResourceInputs.mFSAAType == 0
+                                ? "Antialiasing is off" : "FXAA or SMAA is required";
+                        }
+                        else
+                        {
+                            spatial_fallback = "Antialiasing did not produce a complete image";
+                        }
+                    }
                     if (ALRenderResourceInputs::mainResolutionPolicy(requested_resolution).usesSpatial() &&
                         !ordinary_scaled_view)
                         spatial_fallback = "This view does not support MetalFX reconstruction";
@@ -10381,7 +10403,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                                 static_cast<S32>(requested_resolution),
                                 static_cast<S32>(capture.presentation_resolution_mode), true,
                                 capture.width, capture.height, dimensions.mOutputWidth, dimensions.mOutputHeight,
-                                capture.material_mip_bias};
+                                capture.material_mip_bias, fallback_cause};
                         }
                         ALMetalWorldPresentationScene presentation;
                         presentation.source = capture.display_post_target.get();

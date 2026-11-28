@@ -29,11 +29,23 @@ struct ALMainResolutionControls
 
 struct ALMainResolutionStatus
 {
+    enum class Fallback
+    {
+        Unavailable,
+        SpatialAARequired,
+        TemporalHDRRequired,
+        Underwater,
+        RestrictedVision,
+        Wireframe,
+        LegacyOrNoPost
+    };
+
     S32 requested = 0;
     S32 effective = 0;
     bool known = false;
     U32 scene_width = 0, scene_height = 0, output_width = 0, output_height = 0;
     F32 material_mip_bias = 0.f;
+    Fallback fallback = Fallback::Unavailable;
 
     ALMainResolutionControls controlsFor(ALRenderResourceInputs::MainResolutionMode selected,
                                         bool inputs_pending) const

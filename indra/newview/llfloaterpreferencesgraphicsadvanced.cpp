@@ -156,8 +156,19 @@ void LLFloaterPreferenceGraphicsAdvanced::refreshMainResolutionStatus()
         }
         if (*controls.effective != policy.method)
         {
-            args["[REASON]"] = spatial_requires_aa ? getString("main_resolution_spatial_aa_required")
-                                                  : getString("main_resolution_unavailable");
+            using Fallback = ALMainResolutionStatus::Fallback;
+            const char* reason = "main_resolution_unavailable";
+            switch (status.fallback)
+            {
+                case Fallback::Unavailable: break;
+                case Fallback::SpatialAARequired: reason = "main_resolution_spatial_aa_required"; break;
+                case Fallback::TemporalHDRRequired: reason = "main_resolution_temporal_hdr_required"; break;
+                case Fallback::Underwater: reason = "main_resolution_underwater"; break;
+                case Fallback::RestrictedVision: reason = "main_resolution_restricted_vision"; break;
+                case Fallback::Wireframe: reason = "main_resolution_wireframe"; break;
+                case Fallback::LegacyOrNoPost: reason = "main_resolution_legacy_or_no_post"; break;
+            }
+            args["[REASON]"] = getString(reason);
             text = getString("main_resolution_fallback", args);
         }
         else
