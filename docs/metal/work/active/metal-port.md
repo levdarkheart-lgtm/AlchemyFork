@@ -5,7 +5,7 @@
 Commit `6fb5888547e17ff0c53599fb7210591304a240ea` is application source for
 exposure review build 69546. PPD-634 passes the [GPU and live checks](issue-17-temporal-exposure.md).
 #16 is [approved and merged](issue-16-dof-resolution.md) at `e9d8fa5a5c`.
-Stop on the #17 branch for independent review.
+Owner approved integration of #17. Continue #18 on its own review branch.
 
 Accepted feature `codex/aurora-native-temporal-20261126`, parent318f0ac8b6. Owner explicitly
 authorizes implementation, offline tests, packaging and feature-branch push. Owner now authorizes merging

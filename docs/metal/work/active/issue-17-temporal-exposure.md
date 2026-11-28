@@ -119,3 +119,7 @@ and restorable metadata were verified. Raw evidence stays private in
 
 Ready for independent review on `codex/issue-17-temporal-exposure`.
 The application source commit precedes this documentation handoff.
+
+On 2026-11-28 the owner approved integration of reviewed head
+`2c1a5b72f8656faab3675ca85cc78be005fadd9f` into the usual Metal branch.
+This records review acceptance alongside the retained 69546 evidence.

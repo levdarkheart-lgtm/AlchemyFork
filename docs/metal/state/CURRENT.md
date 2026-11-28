@@ -143,8 +143,8 @@ Required independent build/review evidence and release gates remain open.
 
 ## Exact next actions
 
-#16 is merged at `e9d8fa5a5c`. PPD-634 is ready for independent review
-on `codex/issue-17-temporal-exposure`. Stop at this issue boundary.
+Owner approved #17 for integration on `codex/apple-silicon-metal`.
+PPD-634 is verified at the reviewed scope. Next issue is #18.
 
 Prior release-dispatch checkpoint:
 The owner-requested Alpha9build has been triggered exactly once:
