@@ -171,3 +171,13 @@ The [baseline identity file](baseline.json) also pins the separate owner-reviewe
 acceptance scope. It is preserved on its original local branch; the earlier
 cache/quit repairs retain their own owner boundaries. Those runtime fixes are
 not silently included in this7f-based workflow transition or claimed retested.
+
+Existing-recording workflow exercised without new collection: the retained native
+serializer utility stream (`cost-native-0.jsonl`,133,353bytes, SHA256
+`123d016dc3632d0363bf3b52011efa9a9c882f461864b43da05272063b154359`)
+enables the normally optional source-format integration fixture. All28summary
+tests pass, including actual96command completions/paired waits, expected partial
+classification with frame telemetry unavailable, and byte-for-byte input
+preservation. This proves retained-format analysis, not live current-viewer GPU
+activity, FPS or rendered acceptance. The raw stream remains private; the
+standalone portable suite still reports its optional private-input skip.
