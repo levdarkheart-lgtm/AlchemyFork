@@ -40,10 +40,10 @@ reference.69531corrects that validity problem and is now owner-accepted only
 within the reported scene. The separate shared minimum-four-ray tile correction
 remains accepted; actual-view GPU cost was not measured.
 
-**Renderer code checkpoint:** `8e9c3406d09a4a5705dff99db003b7d00d2ce565` —
-issue #12 build 69573, with v22 cache and explicit-null split-face binding.
-The [review ledger](../work/active/issue-12-gltf-overrides.md) preserves test evidence.
-Issue #9 and #11 are approved prerequisites. Issue #19 remains merged.
+**Renderer code checkpoint:** `fa1213788db8ce880c28babe8bc932fda2f3d30a` —
+[issue #13 review](../work/active/issue-13-cache-visibility.md), PPD-642. Cached
+visibility follows actual front culls. Awaiting external source and live review.
+Issues #9, #11, [#12](../work/active/issue-12-gltf-overrides.md) and #19 are merged.
 
 **Accepted water checkpoint:** `f971d11de29daf60233f9f5875cf957ca069e95c` —owner-accepted69531water receiver-validity reference; Release,21API/GPU modules, login-onlysmoke, mountedpackage and allthreeiCloud uploads pass22:22:18UTC. Preserved69527/source5d44,69525/source0a94 and69523/sourcec72fafcd3b remain unchanged.
 Preserved glass69520 source `2af7ebba82b6bfd15886069f1eb9613f34fcef18` remains owner-accepted.

@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-642 -->
+<!-- next-defect-id: PPD-643 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -15780,3 +15780,22 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: Shared lookup preserves the distinction between an omitted face and an explicitly null material. Effective lookup, parameter equality and counted-face edits use presence. Signed build 69573 is ready for review.
 
 - 2026-11-29: Owner approved the explicit-null correction at `80d459d479` for integration. The source review and build 69573 offline checks are the basis for closure.
+
+## PPD-642 — Quiet front culls can stall cached group and child admission
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Object-cache front cull and creation history
+- Discovered: 2026-11-29
+- Original reference: Alchemy `092f20df360a`, `3749104d522c`, `5605b2ee8bba` and `cee10e24ca16`. The camera-containing descendant follow-up is `8db279c90a`.
+- Evidence: [GitHub #13](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/13). The fork checks a two-frame window against a less frequent front cull, can defer completed results on retest frames, and records refused creation attempts as progress.
+- Next action: External review of the issue branch. Confirm cached objects continue loading during a stationary-camera revisit before closing the defect.
+- Verification: The ASan/UBSan admission fixture goes from 21 failures to zero across 5,887 checks. The recovery fixture goes from one failure to zero across 89 checks. See the [issue ledger](work/active/issue-13-cache-visibility.md) for native validation and build provenance.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered before implementation. Scope covers stationary front-cull progress and native cache visibility after approved issues #11 and #12. The earlier unresolved Club floor attribution remains outside this source finding.
+
+- 2026-11-29: Application source `fa1213788d` tracks the actual last front cull, consumes ready answers before refresh, releases stale parent suppression on a retest, and bounds producer retries. Entry into a group's bounds releases obsolete tickets and consumes the local discard. Successful creation alone drives cull-history progress.
