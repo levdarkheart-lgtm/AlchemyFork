@@ -15,6 +15,23 @@ their regression fixtures and approved045 CEF behavior. Native acceptance record
 are retained verbatim. Earlier transition f1 omitted the local repair chain;
 that was an integration error, not a revoked owner acceptance.
 
+## Latest clean test build
+
+Clean Review26.4.0.69659 is freshly built from pushed transition source
+`5c769640f8be21401203ebb5d729564cc625e5f7` in a new independent checkout and
+CMake build directory. Every viewer object is freshly compiled; no compiler cache
+or old application objects are reused. Verified public third-party libraries use
+a private copy-on-write dependency copy; OpenHTJ2K is bootstrapped afresh.
+
+App/package/DMG source,346ARM64, decoder/import, checksum, strict signature and
+matching UUIDCAB2818C-7545-3C3E-B9AA-BC901DF61BCB checks pass. Ad-hoc/not notarized;
+Gatekeeper rejects3. Actual isolated login-wait startup verifies OpenHTJ2K0.27.0
+and M1Max Metal; workflow-owned SIGTERM closure is verified without post-exit UI
+calls. No account login/world test or normal-UI-Quit acceptance is claimed here.
+Delivery is clean-viewer-5c769640f8-20261129 under local Alchemy-candidates;
+DELIVERY.json retains all paths, command/failure/parallelism-adjustment receipts,
+identities and matching symbols. No repository viewer code changed for this build.
+
 ## Validation
 
 - Owner confirms 69654 world load, then 69660 “Tiles/glass and exit both fixed”.

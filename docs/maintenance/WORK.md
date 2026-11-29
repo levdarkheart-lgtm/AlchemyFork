@@ -24,6 +24,12 @@ No remote push, main promotion or release publication is authorized yet.
 
 | complete | Work from owner-pushed fa12 | First parent fa12; entire viewer tree retained byte-for-byte; maintenance history integrated separately. Owner acceptance records for652/653/654 come from fa12. |
 
+Clean build handoff: pushed source5c769640f8 produced Clean Review69659 from
+a fresh checkout/build directory, with fresh decoder and copied verified public
+third-party dependencies. App/DMG/package/source/ARM64/signatures/symbols and
+actual isolated login-wait/owned-close checks pass. See CURRENT and the private
+clean-viewer-5c769640f8-20261129 DELIVERY.json. No new viewer source change.
+
 ## Next actions
 
 Use pushed fa12 as the authoritative baseline and publish the updated existing
