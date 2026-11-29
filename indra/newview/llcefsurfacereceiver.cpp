@@ -137,7 +137,8 @@ namespace
                 if (rcv.msg.header.msgh_size != sizeof(CefSurfaceSendMsg) ||
                     !(rcv.msg.header.msgh_bits & MACH_MSGH_BITS_COMPLEX) ||
                     rcv.msg.body.msgh_descriptor_count != 1 ||
-                    rcv.msg.surface.type != MACH_MSG_PORT_DESCRIPTOR)
+                    rcv.msg.surface.type != MACH_MSG_PORT_DESCRIPTOR ||
+                    rcv.msg.surface.disposition != MACH_MSG_TYPE_PORT_SEND)
                 {
                     mach_msg_destroy(&rcv.msg.header);
                     continue;
