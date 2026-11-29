@@ -2,8 +2,8 @@
 
 Actual native scan: source `f6bd94bdd21d699bc0ad69f933b3d586e1a12be9`,
 `indra` tree `7dc85d8b8a0763f88df5d1b059dbb83a5ddb9c26` (identical to accepted
-7f5668579b), clean source. LLVM23.1.6,149/149TUs,9selected inherited findings,
-0parse/timeout failures. [Baseline](../../tools/quality/baseline.json) retains exact
+7f5668579b), clean source. LLVM 23.1.6,149/149 TUs,9 selected inherited findings,
+0 parse/timeout failures. [Baseline](../../tools/quality/baseline.json) retains exact
 paths/lines, messages, fingerprints, scope/check hashes and coverage.
 
 An initial inventory saw LLVM23.1.3; the actual scan used23.1.6. The baseline and
@@ -17,7 +17,7 @@ current quality guide pin the actual tool, not that earlier assumption.
 |2 | `llcond.h:151/246`, predicate forwarding | `std::forward` itself does not move. Current scalar wrappers use non-consuming lambdas; no failing current caller was identified. Destructive rvalue-qualified callable support is a separate contract question. | Multi-wakeup/timeout stable-capture fixture; explicitly decide supported callable contract before changing invocation semantics. |
 |1 | `llcorehttp/examples/http_texture_load.cpp:323`, request leak | Nonshipping compiled example, selected by the HTTP owner-family prefix. Potential leak remains unproved; do not describe it as a viewer leak. | Inspect example request/callback teardown and reproduce in its own bounded example test before selecting repair. |
 
-The9findings are visible baseline debt, not9confirmed viewer defects. PPD-668 is
+The9 findings are visible baseline debt, not9confirmed viewer defects. PPD-668 is
 normal open maintenance work; other findings retain their proof gaps here instead
 of speculative mass tracker issues. No warning is suppressed and no runtime fix,
 formatting sweep or modernization is included in the transition.

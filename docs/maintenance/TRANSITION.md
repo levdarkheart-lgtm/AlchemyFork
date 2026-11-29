@@ -44,9 +44,9 @@ credential, saved account/profile or iCloud configuration is added to Git.
 
 ## Available integration checks
 
-On M1 Max/64GiB/macOS27.2.1/Xcode26.6(17F113)/SDK26.5, doctor exits0. Strict owned-source GL audit exits0:3,657first-party files,925informational rows,0blocking/scan errors. This is lexical source proof, not runtime/foreign-process GL qualification. Official skill-creator validation passes all10shared skills. Actionlint1.7.12.25 exits0 for the integrated workflows. Temporary virtual environments use the shared pinned requirements; the first direct actionlint invocation failed because that optional executable was not yet installed there, then installation of the workflow's pinned package and rerun passed.
+On M1 Max/64GiB/macOS27.2.1/Xcode26.6(17F113)/SDK26.5, doctor exits0. Strict owned-source GL audit exits0:3,657 first-party files,925 informational rows,0 blocking/scan errors. This is lexical source proof, not runtime/foreign-process GL qualification. Official skill-creator validation passes all10 shared skills. Actionlint1.7.12.25 exits0 for the integrated workflows. Temporary virtual environments use the shared pinned requirements; the first direct actionlint invocation failed because that optional executable was not yet installed there, then installation of the workflow's pinned package and rerun passed.
 
-The intermediate full tool suite ran239tests with1optional skip and1known harness failure while the real quality baseline was absent. No placeholder baseline was substituted. Final integrated checks follow after the actual native analysis receipt.
+The intermediate full tool suite ran239tests with1 optional skip and1known harness failure while the real quality baseline was absent. No placeholder baseline was substituted. Final integrated checks follow after the actual native analysis receipt.
 
 PPD-666: integration review reproduced `bash -n valid.sh invalid.sh` returning0 while the second file has syntax errors (checked alone:2). Both tooling and manual-package workflows now explicitly run `bash -n` per script; no meaningful syntax gate was removed.
 
@@ -122,17 +122,17 @@ PPD-667: the relocated upstream build guide retained twelve source-relative file
 Committed receipt: [tools/quality/baseline.json](../../tools/quality/baseline.json),
 source `f6bd94bdd21d699bc0ad69f933b3d586e1a12be9`, clean `indra`, tree
 `7dc85d8b8a0763f88df5d1b059dbb83a5ddb9c26` equal to accepted baseline. Actual
-HomebrewLLVM23.1.6:149/149TUs analyzed from9,968database entries;9selected
-inherited findings;0parse/timeout failures. Exclusions count entries (including
-other configurations), not unique source coverage:7,476other-configuration,
-1,593outside scope,722vendor/generated/test,27non-CFamily.
+Homebrew LLVM 23.1.6:149/149 TUs analyzed from9,968 database entries;9 selected
+inherited findings;0 parse/timeout failures. Exclusions count entries (including
+other configurations), not unique source coverage:7,476 other-configuration,
+1,593 outside scope,722 vendor/generated/test,27 non-CFamily.
 
 [Independent triage](QUALITY_TRIAGE.md) records asynchronous ownership/model limits,
 current caller proof gaps, the nonshipping example and source-confirmed PPD-668.
 No runtime defect is repaired, warning suppressed or historical result relabeled
 by accepting the inherited baseline. A normal non-writing gate repeat is running.
 
-Integrated tooling suite passes240tests with1optional skip; the final added archive
+Integrated tooling suite passes240 tests with1 optional skip; the final added archive
 link fixture passes separately. Final stable-source suite count follows below.
 
 PPD-669: CI source review found the native compile job required a live Metal device
@@ -143,7 +143,7 @@ M1 Max. Toolchain/Metal compiler checks remain required. This is not a claimed
 hosted headless run; compiled source remains the pinned f6 checkpoint.
 
 Final independent onboarding at2a1e2fd606 passes the48-file harness, safe command
-helps, both doctor modes and11synthetic log workflow assertions. It caught a
+helps, both doctor modes and11 synthetic log workflow assertions. It caught a
 wording overclaim within PPD-669: doctor locates the Metal compiler, while the
 actual native build executes it. TESTING now states that exact boundary.
 

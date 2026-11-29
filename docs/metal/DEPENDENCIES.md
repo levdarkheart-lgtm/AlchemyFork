@@ -4,7 +4,7 @@ The maintained [build guide](../../doc/BUILD.md) owns prerequisites, public sour
 bootstrap, presets and local/CI commands. The old bare-preset/decoder inventory is
 [archived](../maintenance/archive/port-dependencies.md).
 
-- **OpenHTJ2K0.27 is the sole texture pixel decoder.** The canonical bootstrap
+- **OpenHTJ2K 0.27 is the sole texture pixel decoder.** The canonical bootstrap
   pins source `72ea0450d2b522a88e7dbb9c1a9c164fb029c1f2`, builds the ARM64 archive
   and records provenance that CMake checks. Verify the actual executable's decoder
   before runtime collection; a source SHA alone is insufficient.

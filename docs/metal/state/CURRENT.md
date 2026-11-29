@@ -16,16 +16,16 @@ separately and not imported by this workflow transition. Previous
 
 ## Validation
 
-- Canonical docs,10validated shared skills, archive identities and compact PPD
+- Canonical docs,10 validated shared skills, archive identities and compact PPD
   index integrated. Fresh onboarding passes at2a1e2fd, with corrected doctor wording.
-- Integrated242Python tests pass/1optional skip; actionlint, shell syntax,
+- Integrated242 Python tests pass/1 optional skip; actionlint, shell syntax,
   strict GL source audit and physical/toolchain-only doctor pass. GPU execution
   and rendered acceptance are not established by these checks.
-- Disposable clone public bootstrap +169ports configured from an empty build
-  with package binary cache disabled; initial configure1134.9s, tests reconfigure
- 19.9s. Viewer/selectedCPU compilation at f6bd94b is still running.
-- Real LLVM23.1.6 baseline149/149TUs,9inherited findings,0parse errors and normal
-  repeat0new. PPD-670 subsequently found one test-target compilation context;
+- Disposable clone public bootstrap +169 ports configured from an empty build
+  with package binary cache disabled; initial configure1134.9 s, tests reconfigure
+ 19.9 s. Viewer/selectedCPU compilation at f6bd94b is still running.
+- Real LLVM 23.1.6 baseline149/149 TUs,9 inherited findings,0 parse errors and normal
+  repeat0 new. PPD-670 subsequently found one test-target compilation context;
   selector repaired and corrected production-context scan is pending after build.
 - PPD-668 is a confirmed short-width sysctl conversion defect, retained open for
   a separate maintenance task. No current-M1 symptom or runtime repair is claimed.

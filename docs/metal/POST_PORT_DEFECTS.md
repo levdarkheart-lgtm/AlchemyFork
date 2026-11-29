@@ -1,8 +1,11 @@
 # Post-port defect register
 
 This is the mandatory, authoritative record of defects discovered in the ported
-viewer and reported regressions, including inherited issues. Read it at session start. Register a discovery or owner
-report here before a repair attempt or handoff, even when its cause is unknown.
+viewer and reported regressions, including inherited issues. At session start use
+[the compact issue index](../ISSUES.md) and the maintenance contract below, then
+read the selected records before repair. Reading the entire chronological history
+is not a prerequisite for an unrelated task. Register a discovery or owner report
+here before a repair attempt or handoff, even when its cause is unknown.
 Other notes, the feature matrix and work ledger link to these IDs; they do not
 replace this register. This register also applies while broader port work remains.
 
