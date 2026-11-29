@@ -7,6 +7,7 @@
 #include <list>
 #include <map>
 #include <set>
+#include <unordered_set>
 #include <vector>
 
 using S32 = int;
@@ -257,6 +258,52 @@ void removeNullIndexedNode()
     check(LLSelectNode::destroyed == before + 1, "Cleanup must reclaim the retired null-indexed node");
 }
 
+void cleanupDeadObjects()
+{
+    for (bool dead_is_primary : {false, true})
+    {
+        LLViewerObject first, dead, precleared, last;
+        LLSelectMgr manager;
+        auto* first_node = select(manager.selected, first);
+        select(manager.selected, dead, true);
+        auto* precleared_node = select(manager.selected, precleared, true);
+        auto* last_node = select(manager.selected, last, true);
+        manager.selected.mPrimaryObject = dead_is_primary ? &dead : &last;
+        manager.selected.mSelectNodeMap.emplace(nullptr, nullptr);
+        const int before = LLSelectNode::destroyed;
+        dead.dead = true;
+        precleared.dead = true;
+        check(!precleared_node->getObject(), "A reader must be able to clear a dead node before cleanup");
+
+        if (dead_is_primary)
+        {
+            manager.update();
+        }
+        else
+        {
+            check(manager.selected.getObjectCount() == 2, "Counting must clean up dead nodes before reporting the selection");
+        }
+        check(!manager.selected.mSelectNodeMap.contains(&dead) &&
+              !manager.selected.mSelectNodeMap.contains(&precleared), "Cleanup must remove the dead object keys");
+        check(manager.selected.mPrimaryObject == (dead_is_primary ? nullptr : &last),
+              "Cleanup must clear a dead primary and preserve a live primary");
+        check(manager.selected.mList == LLObjectSelection::list_t{first_node, last_node},
+              "Cleanup must preserve live selection order");
+        check(manager.selected.findNode(&first) == first_node && manager.selected.findNode(&last) == last_node,
+              "Cleanup must preserve live index entries");
+        check(manager.selected.mSelectNodeMap.contains(nullptr), "Cleanup must preserve an unrelated null placeholder");
+        check(LLSelectNode::destroyed == before + 2, "Cleanup must reclaim both dead nodes");
+        manager.update();
+        check(LLSelectNode::destroyed == before + 2, "Repeated cleanup must preserve the remaining nodes");
+    }
+
+    LLViewerObject unindexed_primary;
+    LLObjectSelection owner;
+    owner.mPrimaryObject = &unindexed_primary;
+    unindexed_primary.dead = true;
+    check(owner.getObjectCount() == 0 && !owner.mPrimaryObject, "Cleanup must clear a dead primary with no node");
+}
+
 void removeHighlights()
 {
     LLViewerObject removed, kept;
@@ -320,6 +367,7 @@ int main()
     removeLastFace();
     removeDeadObjects();
     removeNullIndexedNode();
+    cleanupDeadObjects();
     removeHighlights();
     deleteWithoutCleanup();
     repeatDeselect();

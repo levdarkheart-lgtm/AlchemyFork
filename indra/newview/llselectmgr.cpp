@@ -107,6 +107,8 @@
 #include "lllocalmesh.h"
 #include "llscripteditorws.h"
 
+#include <unordered_set>
+
 LLViewerObject* getSelectedParentObject(LLViewerObject *object) ;
 
 // Local mesh preview objects are client-only (no sim object), so all selection
@@ -7828,16 +7830,43 @@ void LLObjectSelection::cleanupNodes()
 {
     deleteRemovedNodes();
 
-    for (list_t::iterator iter = mList.begin(); iter != mList.end(); )
+    std::unordered_set<LLSelectNode*> invalid_nodes;
+    for (LLSelectNode* node : mList)
     {
-        list_t::iterator curiter = iter++;
-        LLSelectNode* node = *curiter;
-        if (node->getObject() == NULL || node->getObject()->isDead())
+        if (!node->getObject())
         {
-            mList.erase(curiter);
-            delete node;
+            invalid_nodes.insert(node);
         }
     }
+
+    // Keep the object keys alive until the selection no longer exposes these nodes.
+    std::vector<LLPointer<LLViewerObject>> removed_objects;
+    if (!invalid_nodes.empty())
+    {
+        removed_objects.reserve(invalid_nodes.size());
+        for (auto indexed = mSelectNodeMap.begin(); indexed != mSelectNodeMap.end();)
+        {
+            if (!invalid_nodes.contains(indexed->second))
+            {
+                ++indexed;
+                continue;
+            }
+            removed_objects.push_back(indexed->first);
+            if (indexed->first == mPrimaryObject)
+            {
+                mPrimaryObject = nullptr;
+            }
+            indexed = mSelectNodeMap.erase(indexed);
+        }
+        mList.remove_if([&invalid_nodes](LLSelectNode* node) { return invalid_nodes.contains(node); });
+    }
+
+    // A primary object can be set independently of the node index.
+    if (mPrimaryObject && mPrimaryObject->isDead())
+    {
+        mPrimaryObject = nullptr;
+    }
+    std::for_each(invalid_nodes.begin(), invalid_nodes.end(), DeletePointer());
 }
 
 void LLObjectSelection::updateEffects()
