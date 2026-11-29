@@ -642,6 +642,34 @@ namespace
         CHECK(three.getMaterialFor(3, 2) == pot);
     }
 
+    TEST_CASE("LLRenderMaterialParams: packed explicit null prevents split-face inheritance", "[LLRenderMaterialParams]")
+    {
+        const LLUUID material = LLUUID::generateNewID();
+        LLRenderMaterialParams original;
+        original.setMaterial(0, material);
+        original.setMaterial(2, LLUUID::null);
+
+        U8 data[1 + 2 * (1 + UUID_BYTES)]{};
+        LLDataPackerBinaryBuffer writer(data, sizeof(data));
+        REQUIRE(original.pack(writer));
+        REQUIRE(writer.getCurrentSize() == static_cast<S32>(sizeof(data)));
+        LLDataPackerBinaryBuffer reader(data, sizeof(data));
+        LLRenderMaterialParams decoded;
+        REQUIRE(decoded.unpack(reader));
+        CHECK_FALSE(reader.hasNext());
+
+        CHECK(decoded.operator==(original));
+        CHECK(decoded.getMaterialFor(0, 1) == material);
+        CHECK(decoded.getMaterialFor(1, 1) == material);
+        CHECK(decoded.getMaterialFor(2, 1).isNull());
+
+        LLRenderMaterialParams relocated;
+        relocated.setMaterial(0, material);
+        relocated.setMaterial(1, LLUUID::null);
+        CHECK_FALSE(decoded.operator==(relocated));
+        CHECK_FALSE(relocated.operator==(decoded));
+    }
+
     TEST_CASE("LLPrimitive: the last counted face and the faces past it are one group", "[LLPrimitive]")
     {
         using Group = std::pair<S32, S32>;

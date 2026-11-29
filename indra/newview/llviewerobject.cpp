@@ -7994,7 +7994,7 @@ void LLViewerObject::setRenderMaterialID(S32 te_in, const LLUUID& id, bool updat
         {
             for (S32 te = llmax(end_idx, static_cast<S32>(region_faces)); te < getNumTEs(); ++te)
             {
-                if (param_block->getMaterial(te).notNull())
+                if (param_block->hasMaterial(te))
                 {
                     continue;
                 }

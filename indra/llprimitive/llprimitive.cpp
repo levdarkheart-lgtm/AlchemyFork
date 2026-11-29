@@ -2338,9 +2338,10 @@ bool LLRenderMaterialParams::operator==(const LLNetworkData& data) const
         return false;
     }
 
-    for (auto& entry : mEntries)
+    for (const auto& entry : mEntries)
     {
-        if (param.getMaterial(entry.te_idx) != entry.id)
+        const LLUUID* id = param.findMaterial(entry.te_idx);
+        if (!id || *id != entry.id)
         {
             return false;
         }
@@ -2378,26 +2379,34 @@ void LLRenderMaterialParams::setMaterial(U8 te, const LLUUID& id)
     mEntries.push_back({ te, id });
 }
 
-const LLUUID& LLRenderMaterialParams::getMaterial(U8 te) const
+const LLUUID* LLRenderMaterialParams::findMaterial(U8 te) const
 {
-    for (int i = 0; i < mEntries.size(); ++i)
+    for (const auto& entry : mEntries)
     {
-        if (mEntries[i].te_idx == te)
+        if (entry.te_idx == te)
         {
-            return mEntries[i].id;
+            return &entry.id;
         }
     }
-
-    return LLUUID::null;
+    return nullptr;
 }
 
+bool LLRenderMaterialParams::hasMaterial(U8 te) const
+{
+    return findMaterial(te) != nullptr;
+}
+
+const LLUUID& LLRenderMaterialParams::getMaterial(U8 te) const
+{
+    const LLUUID* id = findMaterial(te);
+    return id ? *id : LLUUID::null;
+}
 
 const LLUUID& LLRenderMaterialParams::getMaterialFor(U8 te, U8 region_faces) const
 {
-    const LLUUID& id = getMaterial(te);
-    if (id.isNull() && region_faces > 0 && te >= region_faces)
+    if (const LLUUID* id = findMaterial(te))
     {
-        return getMaterial(region_faces - 1);
+        return *id;
     }
-    return id;
+    return region_faces > 0 && te >= region_faces ? getMaterial(region_faces - 1) : LLUUID::null;
 }

@@ -413,6 +413,7 @@ private:
         LLUUID id;
     };
     std::vector< Entry > mEntries;
+    const LLUUID* findMaterial(U8 te_idx) const;
 
 public:
     LLRenderMaterialParams();
@@ -422,6 +423,7 @@ public:
     void copy(const LLNetworkData& data) override;
 
     void setMaterial(U8 te_idx, const LLUUID& id);
+    bool hasMaterial(U8 te_idx) const;
     const LLUUID& getMaterial(U8 te_idx) const;
     // Additional asset faces inherit the last simulator-counted face unless explicitly named.
     const LLUUID& getMaterialFor(U8 te_idx, U8 region_faces) const;

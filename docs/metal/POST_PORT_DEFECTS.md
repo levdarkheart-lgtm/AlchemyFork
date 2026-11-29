@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-641 -->
+<!-- next-defect-id: PPD-642 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -15757,3 +15757,20 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: Integration review found that preserving children of a killed parent with no retained entry would leave only its local ID. A later UUID at that slot could claim stale children. Retain linkset associations only where the cache still anchors the parent's identity.
 
 - 2026-11-29: Verified same-UUID retention, new-UUID retirement, unified v22 persistence and upgrade, delayed reconciliation, and split-face edits. The original integration base fails six region and six split-face checks. The uncached-parent red control fails on the earlier port checkpoint and passes with its follow-up fix.
+
+## PPD-641 — A named split mesh face with a null material incorrectly inherits PBR
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Render material parameter lookup and viewer face binding
+- Discovered: 2026-11-29
+- Original reference: Alchemy split-face rule `912171ef0c7e` gives unnamed asset faces the last simulator-counted material. Packed face-index/UUID pairs can carry an explicit null.
+- Evidence: [Issue #12 review](work/active/issue-12-gltf-overrides.md). At `633e9f9e36`, effective lookup and follower propagation use UUID nullness as a presence test. Block equality also misses a null entry moved to an absent face.
+- Next action: Preserve explicit nulls through effective lookup, equality and counted-face edit propagation, with wire and viewer regressions.
+- Verification: Source path confirmed. Compiled regression in progress.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered the issue #12 P2 review finding before changing material binding. The affected record is an explicit face-to-null pair in an otherwise valid material block.
