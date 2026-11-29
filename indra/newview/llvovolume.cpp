@@ -84,7 +84,6 @@
 #include "llvoavatar.h"
 #include "llcontrolavatar.h"
 #include "llvoavatarself.h"
-#include "llvocache.h"
 #include "llmaterialmgr.h"
 #include "llanimationstates.h"
 #include "llinventorytype.h"
@@ -450,25 +449,17 @@ U32 LLVOVolume::processUpdateMessage(LLMessageSystem *mesgsys,
             {
                 if (cut != ALCompressedVolume::ECut::TEXTURE_ANIM)
                 {
-                    // An update that ends before the end of its texture
-                    // entry is bogus data, which flushes the region's cache
-                    // once the update is done with: the flush lets go of the
-                    // region's cached objects, and the update may be read
-                    // from one of them.
                     dp->dumpBufferToLog();
-                    LL_WARNS() << "Flushing cache files" << LL_ENDL;
-
-                    if(LLVOCache::instanceExists() && getRegion())
-                    {
-                        LLVOCache::getInstance()->requestRemoval(getRegion()->getHandle());
-                    }
                 }
                 LL_WARNS("UpdateFail") << (cut == ALCompressedVolume::ECut::VOLUME_PARAMS ? "Volume parameters"
                                            : cut == ALCompressedVolume::ECut::TEXTURE_ENTRY ? "Texture entry"
                                                                                              : "Texture animation")
                                        << " past the end of the compressed update for " << getID() << ", refusing the update"
                                        << LL_ENDL;
-                mRegionp->addCacheMissFull(getLocalID());
+                if (update_type != OUT_FULL_CACHED)
+                {
+                    mRegionp->addCacheMissFull(getLocalID());
+                }
                 gObjectList.killObject(this);
                 return retval;
             }

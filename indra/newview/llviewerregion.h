@@ -261,6 +261,8 @@ public:
     void addActiveCacheEntry(LLVOCacheEntry* entry);
     void removeActiveCacheEntry(LLVOCacheEntry* entry, LLDrawable* drawablep);
     void killCacheEntry(U32 local_id); //physically delete the cache entry
+    void refuseCachedUpdate(LLVOCacheEntry* entry);
+    void retireCacheIdentity(U32 local_id, const LLUUID& object_id);
 
     // Like idleUpdate, but forces everything to complete regardless of
     // how long it takes.
@@ -397,7 +399,7 @@ public:
 
     void cacheFullUpdateGLTFOverride(LLGLTFOverrideCacheEntry override_data);
 
-    LLVOCacheEntry* getCacheEntryForOctree(U32 local_id);
+    LLVOCacheEntry* getCacheEntryForOctree(U32 local_id, const LLUUID& object_id);
     LLVOCacheEntry* getCacheEntry(U32 local_id, bool valid = true);
     bool probeCache(U32 local_id, U32 crc, U32 flags, U8 &cache_miss_type);
     U64 getRegionCacheHitCount() const { return mRegionCacheHitCount; }
@@ -408,7 +410,7 @@ public:
     // update_id is the UUID the update names, null for a terse update, which names none and is taken to be the object
     // of the entry under its local ID. An entry for another object is left unmade.
     LLViewerObject* updateCacheEntry(U32 local_id, LLViewerObject* objectp, const LLUUID& update_id);
-    void findOrphans(U32 parent_id);
+    void findOrphans(U32 parent_id, const LLUUID& object_id);
     void dumpCache  ();
     void clearVOCacheFromMemory();
 
@@ -449,8 +451,6 @@ public:
 
     U32 getMaxMaterialsPerTransaction() const;
 
-    void removeFromCreatedList(U32 local_id);
-    void addToCreatedList(U32 local_id);
 
     bool isPaused() const {return mPaused;}
     S32  getLastUpdate() const {return mLastUpdate;}
@@ -475,14 +475,18 @@ private:
     LLViewerObject* addNewObject(LLVOCacheEntry* entry);
     void killObject(LLVOCacheEntry* entry, std::vector<LLDrawable*>& delete_list); //adds entry into list if it is safe to move into cache
     void removeFromVOCacheTree(LLVOCacheEntry* entry);
-    void killCacheEntry(LLVOCacheEntry* entry, bool for_rendering = false); //physically delete the cache entry
+    void releaseCacheEntry(LLVOCacheEntry* entry);
+    void killCacheEntry(LLVOCacheEntry* entry, const LLUUID& replacement_id = LLUUID::null);
     void killInvisibleObjects(F32 max_time);
     void createVisibleObjects(F32 max_time);
     void updateVisibleEntries(F32 max_time); //update visible entries
 
     void addCacheMiss(U32 id, LLViewerRegion::eCacheMissType miss_type);
     void decodeBoundingInfo(LLVOCacheEntry* entry);
-    bool isNonCacheableObjectCreated(U32 local_id);
+    const LLViewerObject* findLiveCacheObject(U32 local_id) const;
+    void attachCachedChild(LLVOCacheEntry* child, LLVOCacheEntry* parent);
+    void detachCachedChild(LLVOCacheEntry* entry);
+    void killOrphanCacheChildren(U32 parent_id);
     // Whether the region's object cache is to be removed, letting go of its
     // entries, before anything made from them would be.
     bool cacheRemovalRequested() const;
@@ -629,7 +633,7 @@ public:
     eCababilitiesState  mCapabilitiesState;
     bool                mTerrainQueryOnCaps = false; // terrain query deferred until caps arrive
 
-    typedef std::map<U32, std::vector<U32> > orphan_list_t;
+    typedef std::map<U32, std::set<U32>> orphan_list_t;
     orphan_list_t mOrphanMap;
 
     class CacheMissItem

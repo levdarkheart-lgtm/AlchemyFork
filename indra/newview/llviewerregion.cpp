@@ -223,7 +223,6 @@ public:
     LLVOCachePartition*                   mVOCachePartition;
     LLVOCacheEntry::vocache_entry_set_t   mVisibleEntries; //must-be-created visible entries wait for objects creation.
     LLVOCacheEntry::vocache_entry_priority_list_t mWaitingList; //transient list storing sorted visible entries waiting for object creation.
-    std::set<U32>                          mNonCacheableCreatedList; //list of local ids of all non-cacheable objects
     LLVOCacheEntry::vocache_gltf_overrides_map_t mGLTFOverridesLLSD; // for materials
 
     // time?
@@ -1190,75 +1189,165 @@ void LLViewerRegion::dirtyAllPatches()
     getLand().dirtyAllPatches();
 }
 
-//physically delete the cache entry
-void LLViewerRegion::killCacheEntry(LLVOCacheEntry* entry, bool for_rendering)
+void LLViewerRegion::attachCachedChild(LLVOCacheEntry* child, LLVOCacheEntry* parent)
 {
-    if(!entry || !entry->isValid())
+    const U32 parent_id = child->getParentID();
+    if (!parent)
     {
+        mOrphanMap[parent_id].insert(child->getLocalID());
         return;
     }
 
-    if(for_rendering && !entry->isState(LLVOCacheEntry::ACTIVE))
+    const auto waiting = mOrphanMap.find(parent_id);
+    if (waiting != mOrphanMap.end())
     {
-        addNewObject(entry); //force to add to rendering pipeline
-    }
-
-    //remove from active list and waiting list
-    if(entry->isState(LLVOCacheEntry::ACTIVE))
-    {
-        mImpl->mActiveSet.erase(entry);
-    }
-    else
-    {
-        if(entry->isState(LLVOCacheEntry::WAITING))
+        waiting->second.erase(child->getLocalID());
+        if (waiting->second.empty())
         {
-            mImpl->mWaitingSet.erase(entry);
+            mOrphanMap.erase(waiting);
         }
-
-        //remove from mVOCachePartition
-        removeFromVOCacheTree(entry);
     }
+    parent->addChild(child);
+}
 
-    //remove from the forced visible list
+void LLViewerRegion::detachCachedChild(LLVOCacheEntry* entry)
+{
+    const U32 parent_id = entry->getParentID();
+    entry->leaveParent(mImpl->mCacheMap);
+    const auto waiting = mOrphanMap.find(parent_id);
+    if (waiting != mOrphanMap.end())
+    {
+        waiting->second.erase(entry->getLocalID());
+        if (waiting->second.empty())
+        {
+            mOrphanMap.erase(waiting);
+        }
+    }
+    entry->setParentID(0);
+}
+
+void LLViewerRegion::killOrphanCacheChildren(U32 parent_id)
+{
+    auto waiting = mOrphanMap.extract(parent_id);
+    if (!waiting.empty())
+    {
+        for (U32 child_id : waiting.mapped())
+        {
+            LLVOCacheEntry* child = getCacheEntry(child_id, false);
+            if (child && child->getParentID() == parent_id)
+            {
+                killCacheEntry(child);
+            }
+        }
+    }
+}
+
+void LLViewerRegion::releaseCacheEntry(LLVOCacheEntry* entry)
+{
+    mImpl->mActiveSet.erase(entry);
+    mImpl->mWaitingSet.erase(entry);
     mImpl->mVisibleEntries.erase(entry);
-
-    //disconnect from parent if it is a child
-    if(entry->getParentID() > 0)
-    {
-        LLVOCacheEntry* parent = getCacheEntry(entry->getParentID());
-        if(parent)
-        {
-            parent->removeChild(entry);
-        }
-    }
-    else if(entry->getNumOfChildren() > 0)//remove children from cache if has any
-    {
-        LLVOCacheEntry* child = entry->getChild();
-        while(child != NULL)
-        {
-            killCacheEntry(child, for_rendering);
-            child = entry->getChild();
-        }
-    }
-    // Kill the assocaited overrides
-    if (mImpl->mGLTFOverridesLLSD.erase(entry->getLocalID()))
-    {
-        mGLTFOverridesDirty = true;
-    }
-    //will remove it from the object cache, real deletion
+    removeFromVOCacheTree(entry);
+    detachCachedChild(entry);
     entry->setState(LLVOCacheEntry::INACTIVE);
     entry->removeOctreeEntry();
     entry->setValid(false);
-
+    entry->forgetRefusal();
 }
 
-//physically delete the cache entry
+void LLViewerRegion::killCacheEntry(LLVOCacheEntry* entry, const LLUUID& replacement_id)
+{
+    if (!entry)
+    {
+        return;
+    }
+    mCacheDirty = true;
+    if (!entry->isKillable())
+    {
+        entry->discardUpdate();
+        return;
+    }
+
+    releaseCacheEntry(entry);
+    entry->discardUpdate();
+    auto override_data = mImpl->mGLTFOverridesLLSD.find(entry->getLocalID());
+    if (override_data != mImpl->mGLTFOverridesLLSD.end() &&
+        (replacement_id.isNull() || override_data->second.mObjectId != replacement_id))
+    {
+        mImpl->mGLTFOverridesLLSD.erase(override_data);
+        mGLTFOverridesDirty = true;
+    }
+
+    while (LLVOCacheEntry* child = entry->getChild())
+    {
+        if (child->getParentID() == entry->getLocalID())
+        {
+            killCacheEntry(child);
+        }
+    }
+    killOrphanCacheChildren(entry->getLocalID());
+}
+
 void LLViewerRegion::killCacheEntry(U32 local_id)
 {
     if (LLVOCacheEntry::killLocalID(local_id, mImpl->mCacheMap, mImpl->mGLTFOverridesLLSD,
                                     [this](LLVOCacheEntry* entry) { killCacheEntry(entry); }))
     {
         mGLTFOverridesDirty = true;
+    }
+    if (LLVOCacheEntry* entry = getCacheEntry(local_id, false))
+    {
+        entry->discardUpdate();
+        mCacheDirty = true;
+    }
+    killOrphanCacheChildren(local_id);
+}
+
+void LLViewerRegion::retireCacheIdentity(U32 local_id, const LLUUID& object_id)
+{
+    LLVOCacheEntry* entry = getCacheEntry(local_id, false);
+    if (entry)
+    {
+        if (!entry->isObject(object_id))
+        {
+            killCacheEntry(entry, object_id);
+            killOrphanCacheChildren(local_id);
+        }
+    }
+    else if (const LLViewerObject* old = findLiveCacheObject(local_id); old && old->getID() != object_id)
+    {
+        killOrphanCacheChildren(local_id);
+    }
+}
+
+void LLViewerRegion::refuseCachedUpdate(LLVOCacheEntry* entry)
+{
+    if (mDead || !entry || entry->hasRefusedBytes())
+    {
+        return;
+    }
+
+    mImpl->mActiveSet.erase(entry);
+    mImpl->mWaitingSet.erase(entry);
+    mImpl->mVisibleEntries.erase(entry);
+    // The transient priority list may be the caller. Its invalid entries
+    // are skipped by addNewObject until the list clears at the end of update.
+    removeFromVOCacheTree(entry);
+    entry->setState(LLVOCacheEntry::INACTIVE);
+    entry->removeOctreeEntry();
+    entry->refuseUpdate();
+    for (auto child = entry->getChildrenBegin(); child != entry->getChildrenEnd(); ++child)
+    {
+        if ((*child)->isState(LLVOCacheEntry::IN_QUEUE))
+        {
+            mImpl->mVisibleEntries.erase(*child);
+            (*child)->setState(LLVOCacheEntry::INACTIVE);
+        }
+    }
+    mCacheDirty = true;
+    if (entry->needsFullUpdate())
+    {
+        addCacheMissFull(entry->getLocalID());
     }
 }
 
@@ -1336,18 +1425,10 @@ void LLViewerRegion::removeActiveCacheEntry(LLVOCacheEntry* entry, LLDrawable* d
         entry->shift(shift);
     }
 
-    if(entry->getParentID() > 0) //is a child
+    if (entry->isChild())
     {
-        LLVOCacheEntry* parent = getCacheEntry(entry->getParentID());
-        if(parent)
-        {
-            parent->addChild(entry);
-        }
-        else //parent not in cache.
-        {
-            //this happens only when parent is not cacheable.
-            mOrphanMap[entry->getParentID()].push_back(entry->getLocalID());
-        }
+        LLVOCacheEntry* parent = getCacheEntry(entry->getParentID(), false);
+        attachCachedChild(entry, parent && parent->isKillable() ? parent : nullptr);
     }
     else //insert to vo cache tree.
     {
@@ -1495,13 +1576,16 @@ void LLViewerRegion::addVisibleChildCacheEntry(LLVOCacheEntry* parent, LLVOCache
         child->setState(LLVOCacheEntry::IN_QUEUE);
         mImpl->mVisibleEntries.insert(child);
     }
-    else if(parent && parent->getNumOfChildren() > 0) //add all children
+    else if (parent)
     {
-        child = parent->getChild();
-        while(child != NULL)
+        // Keep the membership even when queued. A kill or an identity change
+        // can arrive before the child is constructed.
+        for (auto it = parent->getChildrenBegin(); it != parent->getChildrenEnd(); ++it)
         {
-            addVisibleChildCacheEntry(NULL, child);
-            child = parent->getChild();
+            if ((*it)->getParentID() == parent->getLocalID())
+            {
+                addVisibleChildCacheEntry(nullptr, *it);
+            }
         }
     }
 }
@@ -1624,7 +1708,8 @@ void LLViewerRegion::createVisibleObjects(F32 max_time)
     {
         LLVOCacheEntry* vo_entry = *iter;
 
-        if(vo_entry->getState() < LLVOCacheEntry::WAITING)
+        if (vo_entry->isValid() && vo_entry->getState() < LLVOCacheEntry::WAITING &&
+            (!vo_entry->isChild() || vo_entry->isState(LLVOCacheEntry::IN_QUEUE)))
         {
             addNewObject(vo_entry);
             has_new_obj = true;
@@ -1947,7 +2032,11 @@ void LLViewerRegion::killObject(LLVOCacheEntry* entry, std::vector<LLDrawable*>&
 
 LLViewerObject* LLViewerRegion::addNewObject(LLVOCacheEntry* entry)
 {
-    if(!entry || !entry->getEntry())
+    if (!entry || !entry->isValid())
+    {
+        return nullptr;
+    }
+    if(!entry->getEntry())
     {
         if(entry)
         {
@@ -1979,6 +2068,7 @@ LLViewerObject* LLViewerRegion::addNewObject(LLVOCacheEntry* entry)
         {
             LL_WARNS() << "Entry: " << entry->getLocalID() << " has a dead or invalid drawable; resetting to inactive." << LL_ENDL;
             mImpl->mVisibleEntries.erase(entry);
+            mImpl->mWaitingSet.erase(entry);
             entry->setState(LLVOCacheEntry::INACTIVE);
             return NULL;
         }
@@ -1998,6 +2088,7 @@ LLViewerObject* LLViewerRegion::addNewObject(LLVOCacheEntry* entry)
 
         //should not hit here any more, but does not hurt either, just put it back to active list
         addActiveCacheEntry(entry);
+        addVisibleChildCacheEntry(entry, nullptr);
     }
 
     return obj;
@@ -2007,20 +2098,40 @@ LLViewerObject* LLViewerRegion::addNewObject(LLVOCacheEntry* entry)
 //update_type == EObjectUpdateType::OUT_TERSE_IMPROVED or EObjectUpdateType::OUT_FULL
 LLViewerObject* LLViewerRegion::updateCacheEntry(U32 local_id, LLViewerObject* objectp, const LLUUID& update_id)
 {
-    LLVOCacheEntry* entry = getCacheEntry(local_id);
-    if (!entry)
+    if (update_id.notNull())
     {
-        return objectp; //not in the cache, do nothing.
+        retireCacheIdentity(local_id, update_id);
     }
-    const bool same_object = update_id.isNull() || entry->isObject(update_id);
-    if(!objectp && same_object) //object not created
+    LLVOCacheEntry* entry = getCacheEntry(local_id, false);
+    if (!entry || !entry->isKillable())
     {
-        //create a new object from cache.
+        return objectp;
+    }
+    if (!objectp && entry->isValid())
+    {
         objectp = addNewObject(entry);
     }
+    if (entry->hasRefusedBytes())
+    {
+        // The same live identity can take its children in findOrphans even
+        // when the uncompressed update leaves the refused bytes in place.
+        return objectp;
+    }
 
-    //remove from cache.
-    killCacheEntry(entry, same_object);
+    // A normal network update takes over this object, not its children.
+    // Keep their cache entries and overrides attached to its live local ID.
+    releaseCacheEntry(entry);
+    if (mImpl->mGLTFOverridesLLSD.erase(local_id))
+    {
+        mGLTFOverridesDirty = true;
+    }
+    while (LLVOCacheEntry* child = entry->getChild())
+    {
+        if (child->getParentID() == local_id)
+        {
+            mOrphanMap[local_id].insert(child->getLocalID());
+        }
+    }
 
     return objectp;
 }
@@ -2669,21 +2780,31 @@ void LLViewerRegion::setSimulatorFeatures(const LLSD& sim_features)
     LLAppViewer::instance()->postToMainCoro(work);
 }
 
-//this is called when the parent is not cacheable.
-//move all orphan children out of cache and insert to rendering octree.
-void LLViewerRegion::findOrphans(U32 parent_id)
+void LLViewerRegion::findOrphans(U32 parent_id, const LLUUID& object_id)
 {
-    orphan_list_t::iterator iter = mOrphanMap.find(parent_id);
-    if(iter != mOrphanMap.end())
+    LLVOCacheEntry* parent = getCacheEntry(parent_id, false);
+    if (parent && parent->hasRefusedBytes() && parent->isObject(object_id))
     {
-        std::vector<U32>* children = &mOrphanMap[parent_id];
-        for(S32 i = 0; i < children->size(); i++)
+        for (auto it = parent->getChildrenBegin(); it != parent->getChildrenEnd(); ++it)
         {
-            //parent is visible, so is the child.
-            addVisibleChildCacheEntry(NULL, getCacheEntry((*children)[i]));
+            if ((*it)->getParentID() == parent_id)
+            {
+                addVisibleChildCacheEntry(nullptr, *it);
+            }
         }
-        children->clear();
-        mOrphanMap.erase(parent_id);
+    }
+
+    const auto waiting = mOrphanMap.find(parent_id);
+    if (waiting != mOrphanMap.end())
+    {
+        for (U32 child_id : waiting->second)
+        {
+            LLVOCacheEntry* child = getCacheEntry(child_id);
+            if (child && child->getParentID() == parent_id)
+            {
+                addVisibleChildCacheEntry(nullptr, child);
+            }
+        }
     }
 }
 
@@ -2728,9 +2849,15 @@ void LLViewerRegion::decodeBoundingInfo(LLVOCacheEntry* entry)
         {
             LLViewerObject::unpackParentID(entry->getDP(), parent_id);
         }
-        if(parent_id != entry->getParentID())
+        if (parent_id != entry->getParentID())
         {
-            entry->setParentID(parent_id);
+            detachCachedChild(entry);
+            if (parent_id && parent_id != entry->getLocalID())
+            {
+                entry->setParentID(parent_id);
+                LLVOCacheEntry* parent = getCacheEntry(parent_id, false);
+                attachCachedChild(entry, parent && parent->isKillable() ? parent : nullptr);
+            }
         }
 
         //update the object
@@ -2749,103 +2876,59 @@ void LLViewerRegion::decodeBoundingInfo(LLVOCacheEntry* entry)
     //decode spatial info and parent info
     U32 parent_id = entry->getDP() ? LLViewerObject::extractSpatialExtents(entry->getDP(), pos, scale, rot) : entry->getParentID();
 
-    U32 old_parent_id = entry->getParentID();
-    bool same_old_parent = false;
-    if(parent_id != old_parent_id) //parent changed.
+    if (parent_id == entry->getLocalID())
     {
-        if(old_parent_id > 0) //has an old parent, disconnect it
-        {
-            LLVOCacheEntry* old_parent = getCacheEntry(old_parent_id);
-            if(old_parent)
-            {
-                old_parent->removeChild(entry);
-                if(!old_parent->isState(LLVOCacheEntry::INACTIVE))
-                {
-                    mImpl->mVisibleEntries.erase(entry);
-                    entry->setState(LLVOCacheEntry::INACTIVE);
-                }
-            }
-        }
-        entry->setParentID(parent_id);
+        // A malformed self-parent must not queue itself through the cache.
+        parent_id = 0;
     }
-    else
+    if (parent_id != entry->getParentID())
     {
-        same_old_parent = true;
+        detachCachedChild(entry);
+        mImpl->mVisibleEntries.erase(entry);
+        mImpl->mWaitingSet.erase(entry);
+        entry->setState(LLVOCacheEntry::INACTIVE);
     }
 
-    if(parent_id > 0) //has a new parent
+    LLVOCacheEntry* parent = parent_id ? getCacheEntry(parent_id, false) : nullptr;
+    if (parent && !parent->isKillable())
     {
-        //1, find the parent in cache
-        LLVOCacheEntry* parent = getCacheEntry(parent_id);
-
-        //2, parent is not in the cache, put into the orphan list.
-        if(!parent)
-        {
-            if(!same_old_parent)
-            {
-                //check if parent is non-cacheable and already created
-                if(isNonCacheableObjectCreated(parent_id))
-                {
-                    //parent is visible, so is the child.
-                    addVisibleChildCacheEntry(NULL, entry);
-                }
-                else
-                {
-                    entry->setBoundingInfo(pos, scale);
-                    mOrphanMap[parent_id].push_back(entry->getLocalID());
-                }
-            }
-            else
-            {
-                entry->setBoundingInfo(pos, scale);
-            }
-        }
-        else //parent in cache.
-        {
-            if(!parent->isState(LLVOCacheEntry::INACTIVE))
-            {
-                //parent is visible, so is the child.
-                addVisibleChildCacheEntry(parent, entry);
-            }
-            else
-            {
-                entry->setBoundingInfo(pos, scale);
-                parent->addChild(entry);
-
-                if(parent->getGroup()) //re-insert parent to vo-cache tree because its bounding info changed.
-                {
-                    removeFromVOCacheTree(parent);
-                    addToVOCacheTree(parent);
-                }
-            }
-        }
-
-        return;
+        parent = nullptr;
     }
-
-    //
-    //no parent
-    //
+    const LLViewerObject* live_parent = parent_id && (!parent || !parent->isValid())
+                                            ? findLiveCacheObject(parent_id)
+                                            : nullptr;
+    const bool parent_made = live_parent && (!parent || parent->isObject(live_parent->getID()));
+    const auto placement = entry->takeParent(parent_id, parent, parent_made);
     entry->setBoundingInfo(pos, scale);
 
-    if(!parent_id) //a potential parent
+    // A cached parent supersedes the orphan bucket. Adopt only children that
+    // still name this local ID.
+    auto waiting = mOrphanMap.extract(entry->getLocalID());
+    if (!waiting.empty())
     {
-        //find all children and update their bounding info
-        orphan_list_t::iterator iter = mOrphanMap.find(entry->getLocalID());
-        if(iter != mOrphanMap.end())
+        for (U32 child_id : waiting.mapped())
         {
-            std::vector<U32>* orphans = &mOrphanMap[entry->getLocalID()];
-            for (U32 orphan : *orphans)
+            LLVOCacheEntry* child = getCacheEntry(child_id, false);
+            if (child && child->isKillable() && child->getParentID() == entry->getLocalID())
             {
-                LLVOCacheEntry* child = getCacheEntry(orphan);
-                if(child)
-                {
-                    entry->addChild(child);
-                }
+                entry->addChild(child);
             }
-            orphans->clear();
-            mOrphanMap.erase(entry->getLocalID());
         }
+    }
+
+    if (placement != LLVOCacheEntry::EChildPlace::ROOT)
+    {
+        attachCachedChild(entry, parent);
+        if (parent && parent->getGroup())
+        {
+            removeFromVOCacheTree(parent);
+            addToVOCacheTree(parent);
+        }
+        if (placement == LLVOCacheEntry::EChildPlace::MADE)
+        {
+            addVisibleChildCacheEntry(nullptr, entry);
+        }
+        return;
     }
 
     if(!entry->getGroup() && entry->isState(LLVOCacheEntry::INACTIVE))
@@ -2857,73 +2940,62 @@ void LLViewerRegion::decodeBoundingInfo(LLVOCacheEntry* entry)
 
 LLViewerRegion::eCacheUpdateResult LLViewerRegion::cacheFullUpdate(LLDataPackerBinaryBuffer &dp, U32 flags)
 {
-    eCacheUpdateResult result;
-    U32 crc;
-    U32 local_id;
+    LLUUID object_id;
+    U32 local_id = 0;
+    U32 crc = 0;
+    dp.reset();
+    U8 pcode = 0;
+    U8 state = 0;
+    if (!dp.unpackUUID(object_id, "ID") || object_id.isNull() ||
+        !dp.unpackU32(local_id, "LocalID") || local_id == 0 ||
+        !dp.unpackU8(pcode, "PCode") || !dp.unpackU8(state, "State") || !dp.unpackU32(crc, "CRC"))
+    {
+        return CACHE_UPDATE_DUPE;
+    }
+    dp.reset();
 
-    LLViewerObject::unpackU32(&dp, local_id, "LocalID");
-    LLViewerObject::unpackU32(&dp, crc, "CRC");
-
-    // Nor is one sent whole kept in it, to be let go before it is made: it is
-    // asked for again, to come once the cache has been removed.
+    // Nor is one sent whole kept in a cache that is already being removed.
     if (cacheRemovalRequested())
     {
         addCacheMissFull(local_id);
         return CACHE_UPDATE_DUPE;
     }
 
+    retireCacheIdentity(local_id, object_id);
     LLVOCacheEntry* entry = getCacheEntry(local_id, false);
-
     if (entry)
     {
-// [SL:KB] - Patch: World-Derender | Checked: 2014-08-10 (Catznip-3.7)
-        // If the entry isn't currently valid then we shouldn't just assume everything's in perfect working order
-        bool fUpdateObj = (!entry->isValid()) || (entry->getCRC() != crc);
-// [/SL:KB]
-        entry->setValid();
-
-        // we've seen this object before
-        if (entry->getCRC() == crc)
+        const bool same_object = entry->isObject(object_id);
+        if (same_object && entry->isRefused(crc))
         {
-            LL_DEBUGS("AnimatedObjects") << " got dupe for local_id " << local_id << LL_ENDL;
-
-            result = CACHE_UPDATE_DUPE;
+            return CACHE_UPDATE_DUPE;
         }
-        else //CRC changed
-        {
-            LL_DEBUGS("AnimatedObjects") << " got update for local_id " << local_id << LL_ENDL;
 
-            // Update the cache entry
+        const bool replace = !same_object || entry->needsReplacement() || entry->getCRC() != crc;
+        const bool decode = replace || !entry->isValid();
+        if (replace)
+        {
             entry->updateEntry(crc, dp);
-
-//          decodeBoundingInfo(entry);
-
-            result = CACHE_UPDATE_CHANGED;
+            mCacheDirty = true;
         }
-
-// [SL:KB] - Patch: World-Derender | Checked: 2014-08-10 (Catznip-3.7)
-        if (fUpdateObj)
+        entry->setValid();
+        entry->setUpdateFlags(flags);
+        if (decode)
+        {
             decodeBoundingInfo(entry);
-// [/SL:KB]
+        }
+        return replace ? CACHE_UPDATE_CHANGED : CACHE_UPDATE_DUPE;
     }
-    else
-    {
-        LL_DEBUGS("AnimatedObjects") << " got first notification for local_id " << local_id << LL_ENDL;
 
-        // we haven't seen this object before
-        // Create new entry and add to map
-        result = CACHE_UPDATE_ADDED;
-        entry = new LLVOCacheEntry(local_id, crc, dp);
-        record(LLStatViewer::OBJECT_CACHE_HIT_RATE, LLUnits::Ratio::fromValue(0));
+    entry = new LLVOCacheEntry(local_id, crc, dp);
+    record(LLStatViewer::OBJECT_CACHE_HIT_RATE, LLUnits::Ratio::fromValue(0));
+    mImpl->mCacheMap[local_id] = entry;
+    mCacheDirty = true;
 
-        mImpl->mCacheMap[local_id] = entry;
-
-        decodeBoundingInfo(entry);
-    }
     entry->setUpdateFlags(flags);
-
-    return result;
-    }
+    decodeBoundingInfo(entry);
+    return CACHE_UPDATE_ADDED;
+}
 
 LLViewerRegion::eCacheUpdateResult LLViewerRegion::cacheFullUpdate(LLViewerObject* objectp, LLDataPackerBinaryBuffer &dp, U32 flags)
 {
@@ -2946,7 +3018,7 @@ void LLViewerRegion::cacheFullUpdateGLTFOverride(LLGLTFOverrideCacheEntry overri
     }
 }
 
-LLVOCacheEntry* LLViewerRegion::getCacheEntryForOctree(U32 local_id)
+LLVOCacheEntry* LLViewerRegion::getCacheEntryForOctree(U32 local_id, const LLUUID& object_id)
 {
     if(!sVOCacheCullingEnabled)
     {
@@ -2954,6 +3026,10 @@ LLVOCacheEntry* LLViewerRegion::getCacheEntryForOctree(U32 local_id)
     }
 
     LLVOCacheEntry* entry = getCacheEntry(local_id);
+    if (!entry || !entry->isObject(object_id))
+    {
+        return nullptr;
+    }
     removeFromVOCacheTree(entry);
 
     return entry;
@@ -2978,34 +3054,13 @@ void LLViewerRegion::addCacheMiss(U32 id, LLViewerRegion::eCacheMissType cache_m
     mCacheMissList.push_back(CacheMissItem(id, cache_miss_type));
 }
 
-//check if a non-cacheable object is already created.
-bool LLViewerRegion::isNonCacheableObjectCreated(U32 local_id)
+const LLViewerObject* LLViewerRegion::findLiveCacheObject(U32 local_id) const
 {
-    if(mImpl && local_id > 0 && mImpl->mNonCacheableCreatedList.find(local_id) != mImpl->mNonCacheableCreatedList.end())
-    {
-        return true;
-    }
-    return false;
-}
-
-void LLViewerRegion::removeFromCreatedList(U32 local_id)
-{
-    if(mImpl && local_id > 0)
-    {
-        std::set<U32>::iterator iter = mImpl->mNonCacheableCreatedList.find(local_id);
-        if(iter != mImpl->mNonCacheableCreatedList.end())
-        {
-            mImpl->mNonCacheableCreatedList.erase(iter);
-        }
-    }
-    }
-
-void LLViewerRegion::addToCreatedList(U32 local_id)
-{
-    if(mImpl && local_id > 0)
-    {
-        mImpl->mNonCacheableCreatedList.insert(local_id);
-    }
+    LLUUID object_id;
+    gObjectList.getUUIDFromLocal(object_id, local_id, getHost().getAddress(), getHost().getPort());
+    const LLViewerObject* object = gObjectList.findObject(object_id);
+    return object && !object->isDead() && object->getRegion() == this &&
+           object->getLocalID() == local_id ? object : nullptr;
 }
 
 // Get data packer for this object, if we have cached data
@@ -3032,8 +3087,14 @@ bool LLViewerRegion::probeCache(U32 local_id, U32 crc, U32 flags, U8 &cache_miss
 
     if (entry)
     {
-        // we've seen this object before
-        if (entry->getCRC() == crc)
+        if (entry->getCRC() == crc && (entry->needsFullUpdate() || entry->isRefused(crc)))
+        {
+            // The first refusal already scheduled a full request. A second
+            // refusal waits for changed data.
+            cache_miss_type = CACHE_MISS_TYPE_NONE;
+            return true;
+        }
+        if (!entry->needsReplacement() && entry->getCRC() == crc)
         {
             // Record a hit
             mRegionCacheHitCount++;
@@ -3188,6 +3249,7 @@ void LLViewerRegion::clearVOCacheFromMemory()
                                [this](LLVOCacheEntry* entry) { removeFromVOCacheTree(entry); },
                                LLAppViewer::instance()->isQuitting() ? released : sRegionCacheCleanup);
     mImpl->mWaitingList.clear();
+    mOrphanMap.clear();
     mLastVisitedEntry = NULL;
 }
 

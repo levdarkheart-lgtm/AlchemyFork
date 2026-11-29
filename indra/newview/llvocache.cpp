@@ -279,7 +279,7 @@ bool LLVOCacheEntry::killLocalID(U32 local_id, vocache_entry_map_t& entries, voc
                                  const std::function<void(LLVOCacheEntry*)>& kill_entry)
 {
     const auto iter = entries.find(local_id);
-    if (iter != entries.end() && iter->second->isValid())
+    if (iter != entries.end() && iter->second->isKillable())
     {
         kill_entry(iter->second);
     }
@@ -300,6 +300,8 @@ void LLVOCacheEntry::releaseAll(vocache_entry_map_t& entries, std::initializer_l
         leave_tree(entry);
         entry->removeOctreeEntry();
         entry->setValid(false);
+        entry->mChildrenList.clear();
+        entry->setParentID(0);
         keep.push_back(std::move(entry));
     }
     entries.clear();
@@ -317,7 +319,9 @@ void LLVOCacheEntry::updateEntry(U32 crc, LLDataPackerBinaryBuffer &dp)
     {
         mCRC = crc;
         mCRCChangeCount++;
+        forgetRefusal();
     }
+    mNeedsReplacement = false;
 
     mDP.freeBuffer();
 
@@ -327,29 +331,48 @@ void LLVOCacheEntry::updateEntry(U32 crc, LLDataPackerBinaryBuffer &dp)
     mDP = dp;
 }
 
-void LLVOCacheEntry::setParentID(U32 id)
+void LLVOCacheEntry::refuseUpdate()
 {
-    if(mParentID != id)
+    mValid = false;
+    if (!mNeedsReplacement)
     {
-        removeAllChildren();
-        mParentID = id;
+        mNeedsReplacement = true;
+        mRefusals = mRefusals == 0 ? 1 : 2;
     }
 }
 
-void LLVOCacheEntry::removeAllChildren()
+void LLVOCacheEntry::setParentID(U32 id)
 {
-    if(mChildrenList.empty())
-    {
-        return;
-    }
+    mParentID = id;
+}
 
-    for(vocache_entry_set_t::iterator iter = mChildrenList.begin(); iter != mChildrenList.end(); ++iter)
+LLVOCacheEntry::EChildPlace LLVOCacheEntry::takeParent(U32 parent_id, const LLVOCacheEntry* parent, bool parent_made)
+{
+    setParentID(parent_id);
+    if (!parent_id)
     {
-        (*iter)->setParentID(0);
+        return EChildPlace::ROOT;
     }
-    mChildrenList.clear();
+    if (parent)
+    {
+        const bool active = parent->isValid() && parent->getState() == ACTIVE;
+        return active || (!parent->isValid() && parent_made) ? EChildPlace::MADE : EChildPlace::WITH_PARENT;
+    }
+    return parent_made ? EChildPlace::MADE : EChildPlace::ORPHAN;
+}
 
-    return;
+LLVOCacheEntry* LLVOCacheEntry::leaveParent(const vocache_entry_map_t& entries)
+{
+    if (!mParentID)
+    {
+        return nullptr;
+    }
+    const auto parent = entries.find(mParentID);
+    if (parent != entries.end() && parent->second->removeChild(this))
+    {
+        return parent->second.get();
+    }
+    return nullptr;
 }
 
 //virtual
@@ -425,15 +448,17 @@ void LLVOCacheEntry::addChild(LLVOCacheEntry* entry)
     }
 }
 
-void LLVOCacheEntry::removeChild(LLVOCacheEntry* entry)
+bool LLVOCacheEntry::removeChild(LLVOCacheEntry* entry)
 {
-    entry->setParentID(0);
-
-    vocache_entry_set_t::iterator iter = mChildrenList.find(entry);
-    if(iter != mChildrenList.end())
+    if (mChildrenList.erase(entry) == 0)
     {
-        mChildrenList.erase(iter);
+        return false;
     }
+    if (entry->getParentID() == mLocalID)
+    {
+        entry->setParentID(0);
+    }
+    return true;
 }
 
 //remove the first child, and return it.
@@ -2133,7 +2158,7 @@ void LLVOCache::writeToCache(U64 handle, const LLUUID& id, const LLVOCacheEntry:
         S32 num_entries = 0;
         for (LLVOCacheEntry::vocache_entry_map_t::const_iterator iter = cache_entry_map.begin(); success && iter != cache_entry_map.end(); ++iter)
         {
-            if (!removal_enabled || iter->second->isValid())
+            if (!iter->second->needsReplacement() && (!removal_enabled || iter->second->isValid()))
             {
                 const LLDataPackerBinaryBuffer* dp = iter->second->getDP();
                 const S32 body = dp ? dp->getBufferSize() : 0;

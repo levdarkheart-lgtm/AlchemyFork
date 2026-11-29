@@ -1,0 +1,716 @@
+// PPD-638: controlled boundaries for the actual region/cache/object-list bodies.
+// The packed-data parser, drawable work and simulator are outside this fixture.
+#include <algorithm>
+#include <array>
+#include <cassert>
+#include <cstdint>
+#include <cstring>
+#include <functional>
+#include <iostream>
+#include <map>
+#include <memory>
+#include <set>
+#include <string>
+#include <vector>
+
+using U8 = std::uint8_t;
+using U32 = std::uint32_t;
+using S32 = std::int32_t;
+using F32 = float;
+using LLPCode = U8;
+#define LL_PROFILE_ZONE_SCOPED_CATEGORY_NETWORK
+#define LL_WARNS(...) std::clog
+#define LL_INFOS(...) std::clog
+#define LL_DEBUGS(...) std::clog
+#define LL_ENDL '\n'
+#define llassert assert
+#define llassert_always assert
+
+struct LLUUID
+{
+    static const LLUUID null;
+    unsigned char mData[16]{};
+    auto operator<=>(const LLUUID&) const = default;
+    bool isNull() const { return *this == LLUUID{}; }
+    bool notNull() const { return !isNull(); }
+};
+const LLUUID LLUUID::null{};
+constexpr U32 UUID_BYTES = 16;
+std::ostream& operator<<(std::ostream& out, const LLUUID& id) { return out << unsigned(id.mData[0]); }
+LLUUID uuid(U8 first) { return {{first}}; }
+
+struct LLVector3 {};
+struct LLQuaternion {};
+struct Packet
+{
+    LLUUID id;
+    U32 local = 0;
+    U32 crc = 0;
+    U32 parent = 0;
+    U8 pcode = 1;
+    bool malformed = false;
+};
+struct LLDataPackerBinaryBuffer
+{
+    LLDataPackerBinaryBuffer() = default;
+    explicit LLDataPackerBinaryBuffer(Packet& input)
+        : bytes(reinterpret_cast<U8*>(&input)), size(sizeof(input)) {}
+    void assignBuffer(U8* buffer, S32 count) { bytes = buffer; size = count; }
+    void freeBuffer() { delete[] bytes; bytes = nullptr; size = 0; }
+    S32 getBufferSize() const { return size; }
+    U8* getBuffer() const { return bytes; }
+    Packet packet() const
+    {
+        Packet value;
+        assert(size == sizeof(value));
+        std::memcpy(&value, bytes, size);
+        return value;
+    }
+    void operator=(const LLDataPackerBinaryBuffer& source)
+    {
+        assert(size == source.size);
+        std::memcpy(bytes, source.bytes, size);
+    }
+    void reset() {}
+    bool unpackUUID(LLUUID& value, const char*) { value = packet().id; return true; }
+    bool unpackU32(U32& value, const char* label)
+    {
+        value = std::strcmp(label, "CRC") == 0 ? packet().crc : packet().local;
+        return true;
+    }
+    bool unpackU8(U8& value, const char*) { value = packet().pcode; return true; }
+    void dumpBufferToLog() {}
+    U8* bytes = nullptr;
+    S32 size = 0;
+};
+using LLDataPacker = LLDataPackerBinaryBuffer;
+
+template<class T>
+struct LLPointer
+{
+    LLPointer() = default;
+    LLPointer(T* pointer) : owner(pointer) {}
+    operator T*() const { return get(); }
+    T* get() const { return owner.get(); }
+    T* operator->() const { return get(); }
+    bool isNull() const { return !owner; }
+    bool notNull() const { return !isNull(); }
+    std::shared_ptr<T> owner;
+};
+
+struct LLViewerRegion;
+struct LLViewerObject;
+struct DrawableRef
+{
+    LLViewerObject* object = nullptr;
+    LLViewerObject* operator->() const { return object; }
+    operator LLViewerObject*() const { return object; }
+    bool isNull() const { return !object; }
+};
+struct LLDrawable
+{
+    bool isDead() const;
+    LLViewerRegion* getRegion() const;
+    DrawableRef getVObj() const { return {object}; }
+    LLViewerObject* object = nullptr;
+};
+struct LLViewerOctreeEntry
+{
+    bool hasDrawable() const { return drawable != nullptr; }
+    LLDrawable* getDrawable() const { return drawable; }
+    LLDrawable* drawable = nullptr;
+};
+
+struct LLVOCacheEntry
+{
+    enum State : U32 { INACTIVE, IN_QUEUE, WAITING, ACTIVE };
+    enum class EChildPlace { ROOT, MADE, WITH_PARENT, ORPHAN };
+    using vocache_entry_map_t = std::map<U32, LLPointer<LLVOCacheEntry>>;
+    using vocache_entry_set_t = std::set<LLVOCacheEntry*>;
+    using vocache_entry_priority_list_t = vocache_entry_set_t;
+    struct Override { LLUUID mObjectId; };
+    using vocache_gltf_overrides_map_t = std::map<U32, Override>;
+
+    LLVOCacheEntry(U32 local, U32 crc, LLDataPackerBinaryBuffer& packer)
+        : mLocalID(local), mCRC(crc)
+    {
+        updateEntry(crc, packer);
+    }
+    ~LLVOCacheEntry() { mDP.freeBuffer(); }
+    U32 getLocalID() const { return mLocalID; }
+    U32 getParentID() const { return mParentID; }
+    bool isChild() const { return mParentID != 0; }
+    U32 getCRC() const { return mCRC; }
+    S32 getNumOfChildren() const { return static_cast<S32>(mChildrenList.size()); }
+    auto getChildrenBegin() const { return mChildrenList.begin(); }
+    auto getChildrenEnd() const { return mChildrenList.end(); }
+    void setState(U32 state) { mState = state; }
+    U32 getState() const { return mState; }
+    bool isState(U32 state) const { return state == mState; }
+    bool isValid() const { return mValid; }
+    void setValid(bool value = true) { mValid = value; }
+    LLDataPackerBinaryBuffer* getDP() { return &mDP; }
+    LLViewerOctreeEntry* getEntry() const { return octree; }
+    void setOctreeEntry(LLViewerOctreeEntry* entry) { octree = entry ? entry : &ownOctree; }
+    void removeOctreeEntry() { octree = nullptr; }
+    const void* getGroup() const { return inTree ? this : nullptr; }
+    void setBoundingInfo(const LLVector3&, const LLVector3&) {}
+    void updateParentBoundingInfo(const LLVOCacheEntry*) {}
+    void resetVisible() {}
+    void setVisible() {}
+    void recordHit() { ++mHitCount; }
+    S32 getHitCount() const { return mHitCount; }
+    U32 getUpdateFlags() const { return flags; }
+    void setUpdateFlags(U32 value) { flags = value; }
+
+    bool isObject(const LLUUID& id) const;
+    void updateEntry(U32 crc, LLDataPackerBinaryBuffer& packer);
+    void setParentID(U32 id);
+    void removeAllChildren();
+    void addChild(LLVOCacheEntry* entry);
+#if RECOVERY_HAS_UUID_HANDOFF
+    bool removeChild(LLVOCacheEntry* entry);
+#else
+    void removeChild(LLVOCacheEntry* entry);
+#endif
+    LLVOCacheEntry* getChild();
+    void refuseUpdate();
+    // @REFUSAL_QUERIES@
+    EChildPlace takeParent(U32 parent_id, const LLVOCacheEntry* parent, bool parent_made);
+    LLVOCacheEntry* leaveParent(const vocache_entry_map_t& entries);
+    static bool killLocalID(U32, vocache_entry_map_t&, vocache_gltf_overrides_map_t&,
+                            const std::function<void(LLVOCacheEntry*)>&);
+    static void releaseAll(vocache_entry_map_t&, std::initializer_list<vocache_entry_set_t*>,
+                            const std::function<void(LLVOCacheEntry*)>&, std::vector<LLPointer<LLVOCacheEntry>>&);
+
+    bool inTree = false;
+    U32 mLocalID, mCRC, mParentID = 0, mState = INACTIVE, flags = 0;
+    U8 mRefusals = 0;
+    bool mNeedsReplacement = false;
+    S32 mCRCChangeCount = 0, mHitCount = 0;
+    U8* mBuffer = nullptr;
+    LLDataPackerBinaryBuffer mDP;
+    LLViewerOctreeEntry ownOctree;
+    LLViewerOctreeEntry* octree = &ownOctree;
+    vocache_entry_set_t mChildrenList;
+    bool mValid = true;
+};
+
+struct ALCompressedVolume
+{
+    enum class ECut { NONE, VOLUME_PARAMS, TEXTURE_ENTRY, TEXTURE_ANIM };
+};
+enum EObjectUpdateType { OUT_FULL_CACHED, OUT_FULL_COMPRESSED, OUT_FULL, OUT_TERSE_IMPROVED };
+struct LLMessageSystem
+{
+    U32 getSenderIP() const { return 1; }
+    U32 getSenderPort() const { return 2; }
+};
+LLMessageSystem messageSystem;
+LLMessageSystem* gMessageSystem = &messageSystem;
+const int gAgent = 0;
+
+struct LLToolPie { static LLToolPie* getInstance() { return nullptr; } };
+struct LLToolMgr
+{
+    static LLToolMgr* getInstance() { static LLToolMgr manager; return &manager; }
+    LLToolPie* getCurrentTool() const { return nullptr; }
+};
+struct LLSelectMgr
+{
+    static LLSelectMgr* getInstance() { static LLSelectMgr manager; return &manager; }
+    void selectObjectAndFamily(LLViewerObject*) {}
+};
+void dialog_refresh_all() {}
+struct LLViewerWindow
+{
+    LLViewerWindow* getWindow() { return this; }
+    void decBusyCount() {}
+    void setCursor(int) {}
+};
+LLViewerWindow viewerWindow;
+LLViewerWindow* gViewerWindow = &viewerWindow;
+constexpr int UI_CURSOR_ARROW = 0;
+struct LLViewerObject
+{
+    LLViewerObject(LLUUID id, LLViewerRegion* region) : mID(id), mRegionp(region) {}
+    static LLViewerObject* createObject(const LLUUID& id, LLPCode, LLViewerRegion* region)
+    {
+        return new LLViewerObject(id, region);
+    }
+    static void unpackUUID(LLDataPackerBinaryBuffer* packer, LLUUID& id, const char*) { id = packer->packet().id; }
+    static void unpackU32(LLDataPackerBinaryBuffer* packer, U32& value, const std::string& label)
+    {
+        value = label == "LocalID" ? packer->packet().local : packer->packet().crc;
+    }
+    static U32 unpackParentID(LLDataPackerBinaryBuffer* packer, U32& parent)
+    {
+        return parent = packer->packet().parent;
+    }
+    static U32 extractSpatialExtents(LLDataPackerBinaryBuffer* packer, LLVector3&, LLVector3&, LLQuaternion&)
+    {
+        return packer->packet().parent;
+    }
+    bool reject(LLDataPacker* dp, ALCompressedVolume::ECut cut, EObjectUpdateType update_type);
+    bool isDead() const { return dead; }
+    LLViewerRegion* getRegion() const { return mRegionp; }
+    void setRegion(LLViewerRegion* region) { mRegionp = region; }
+    void updateRegion(LLViewerRegion* region) { mRegionp = region; }
+    void loadFlags(U32 flags) { lastFlags = flags; }
+    void setLastUpdateType(EObjectUpdateType) {}
+    void setPixelAreaAndAngle(int) {}
+    void processUpdateMessage(LLMessageSystem*, void**, U32, EObjectUpdateType update_type, LLDataPacker* data)
+    {
+        if (data && data->packet().malformed)
+        {
+            reject(data, ALCompressedVolume::ECut::TEXTURE_ENTRY, update_type);
+        }
+    }
+    void setLastUpdateCached(bool) {}
+    U32 getLocalID() const { return mLocalID; }
+    const LLUUID& getID() const { return mID; }
+
+    bool dead = false, mCreateSelected = false;
+    U32 mLocalID = 0, lastFlags = 0;
+    LLUUID mID;
+    LLViewerRegion* mRegionp;
+    LLDrawable drawable{this};
+};
+bool LLDrawable::isDead() const { return object->isDead(); }
+LLViewerRegion* LLDrawable::getRegion() const { return object->getRegion(); }
+
+struct LLHost
+{
+    U32 getAddress() const { return 1; }
+    U32 getPort() const { return 2; }
+};
+struct LLTimer { F32 getElapsedTimeF32() const { return 0.f; } };
+struct CachePartition { void setCullHistory(bool) {} };
+struct LLViewerRegion
+{
+    enum eCacheUpdateResult { CACHE_UPDATE_DUPE, CACHE_UPDATE_CHANGED, CACHE_UPDATE_ADDED };
+    enum eCacheMissType : U8 { CACHE_MISS_TYPE_NONE, CACHE_MISS_TYPE_TOTAL, CACHE_MISS_TYPE_CRC };
+    struct Impl
+    {
+        LLVOCacheEntry::vocache_entry_map_t mCacheMap;
+        LLVOCacheEntry::vocache_entry_set_t mVisibleEntries, mWaitingSet, mActiveSet, mWaitingList;
+        CachePartition partition;
+        CachePartition* mVOCachePartition = &partition;
+        LLVOCacheEntry::vocache_gltf_overrides_map_t mGLTFOverridesLLSD;
+        std::set<U32> mNonCacheableCreatedList;
+    } impl;
+#if RECOVERY_HAS_UUID_HANDOFF
+    using orphan_list_t = std::map<U32, std::set<U32>>;
+#else
+    using orphan_list_t = std::map<U32, std::vector<U32>>;
+#endif
+    Impl* mImpl = &impl;
+    bool mDead = false, mCacheDirty = false, mGLTFOverridesDirty = false;
+    bool removeAllRequested = false;
+    S32 mObjectsBuiltFromCache = 0, mRegionCacheHitCount = 0;
+    std::vector<U32> misses;
+    orphan_list_t mOrphanMap;
+    LLVOCacheEntry* mLastVisitedEntry = nullptr;
+    inline static std::vector<LLPointer<LLVOCacheEntry>> sRegionCacheCleanup;
+    inline static bool sVOCacheCullingEnabled = true;
+    static constexpr S32 sNewObjectCreationThrottle = 10;
+
+    LLHost getHost() const { return {}; }
+    U32 getHandle() const { return 1; }
+    bool cacheRemovalRequested() const { return removeAllRequested; }
+    LLViewerObject* addNewObject(LLVOCacheEntry* entry);
+    LLViewerObject* updateCacheEntry(U32 local_id, LLViewerObject* object, const LLUUID& id);
+    eCacheUpdateResult cacheFullUpdate(LLDataPackerBinaryBuffer& packer, U32 flags);
+    LLVOCacheEntry* getCacheEntry(U32 local_id, bool valid = true);
+    bool probeCache(U32 local_id, U32 crc, U32 flags, U8& cache_miss_type);
+    void refuseCachedUpdate(LLVOCacheEntry* entry);
+    void detachCachedChild(LLVOCacheEntry* entry);
+    void killOrphanCacheChildren(U32 parent_id);
+    void releaseCacheEntry(LLVOCacheEntry* entry);
+    const LLViewerObject* findLiveCacheObject(U32 local_id) const;
+    void retireCacheIdentity(U32 local_id, const LLUUID& id);
+    void attachCachedChild(LLVOCacheEntry* child, LLVOCacheEntry* parent);
+#if RECOVERY_HAS_UUID_HANDOFF
+    void killCacheEntry(LLVOCacheEntry* entry, const LLUUID& replacement_id = LLUUID::null);
+    LLVOCacheEntry* getCacheEntryForOctree(U32 local_id, const LLUUID& id);
+#else
+    void killCacheEntry(LLVOCacheEntry* entry, bool for_rendering = false);
+    LLVOCacheEntry* getCacheEntryForOctree(U32 local_id);
+#endif
+
+    LLVOCacheEntry* drawableEntry(U32 local_id, const LLUUID& id)
+    {
+#if RECOVERY_HAS_UUID_HANDOFF
+        return getCacheEntryForOctree(local_id, id);
+#else
+        return getCacheEntryForOctree(local_id);
+#endif
+    }
+    void killCacheEntry(U32 local_id);
+    void findOrphans(U32 parent_id);
+    void findOrphans(U32 parent_id, const LLUUID& id);
+    void clearVOCacheFromMemory();
+    void addVisibleChildCacheEntry(LLVOCacheEntry* parent, LLVOCacheEntry* child);
+    void createVisibleObjects(F32 max_time);
+    void decodeBoundingInfo(LLVOCacheEntry* entry);
+    void removeFromVOCacheTree(LLVOCacheEntry* entry)
+    {
+        if (entry && entry->getEntry())
+        {
+            entry->inTree = false;
+        }
+    }
+    void addToVOCacheTree(LLVOCacheEntry* entry) { entry->inTree = true; }
+    void addCacheMiss(U32 id, eCacheMissType) { misses.push_back(id); }
+    void addCacheMissFull(U32 id) { addCacheMiss(id, CACHE_MISS_TYPE_TOTAL); }
+    void addActiveCacheEntry(LLVOCacheEntry* entry);
+    void addToCreatedList(U32 local) { mImpl->mNonCacheableCreatedList.insert(local); }
+    void removeFromCreatedList(U32 local) { mImpl->mNonCacheableCreatedList.erase(local); }
+    bool isNonCacheableObjectCreated(U32 local) const { return mImpl->mNonCacheableCreatedList.contains(local); }
+};
+struct LLVOCache
+{
+    static bool instanceExists() { return true; }
+    static LLVOCache* getInstance() { static LLVOCache cache; return &cache; }
+    void requestRemoval(U32) { ++regionFlushes; }
+    int regionFlushes = 0;
+};
+struct LLAppViewer
+{
+    static LLAppViewer* instance() { static LLAppViewer viewer; return &viewer; }
+    bool isQuitting() const { return true; }
+};
+struct LLViewerStatsRecorder
+{
+    static LLViewerStatsRecorder& instance() { static LLViewerStatsRecorder recorder; return recorder; }
+    void objectUpdateFailure() { ++failureCount; }
+    int failureCount = 0;
+};
+struct LLVOAvatar { static void setCullNeedsUpdate() {} };
+struct ALObjectUpdate { static bool makesObject(LLPCode pcode) { return pcode == 1; } };
+struct ALDerenderList
+{
+    static ALDerenderList& instance() { static ALDerenderList list; return list; }
+    bool processObjectUpdate(U32, const LLUUID&, const LLVOCacheEntry*) { return false; }
+};
+struct LLStatViewer { static constexpr int OBJECT_CACHE_HIT_RATE = 0; };
+namespace LLUnits
+{
+struct Ratio { static double fromValue(double value) { return value; } };
+}
+void record(int, double) {}
+bool gNonInteractive = false;
+struct LLViewerObjectList
+{
+    LLViewerObject* processObjectUpdateFromCache(LLVOCacheEntry* entry, LLViewerRegion* region);
+    LLViewerObject* createObjectFromCache(LLPCode pcode, LLViewerRegion* region, const LLUUID& id, U32 local);
+    void processUpdateCore(LLViewerObject* object, void**, U32, EObjectUpdateType, LLDataPacker* data, bool, bool);
+    LLViewerObject* findObject(const LLUUID& id)
+    {
+        const auto found = mUUIDObjectMap.find(id);
+        return found == mUUIDObjectMap.end() ? nullptr : found->second;
+    }
+    void setUUIDAndLocal(const LLUUID&, U32 local, U32, U32, LLViewerObject* object) { locals[local] = object; }
+    void removeFromLocalIDTable(LLViewerObject* object) { locals.erase(object->getLocalID()); }
+    bool claimLocalID(const LLUUID&, U32, U32, U32) { return true; }
+    void getUUIDFromLocal(LLUUID& id, U32 local, U32, U32) const
+    {
+        const auto found = locals.find(local);
+        id = found == locals.end() ? LLUUID{} : found->second->getID();
+    }
+    void killObject(LLViewerObject* object)
+    {
+        object->dead = true;
+        mUUIDObjectMap.erase(object->getID());
+        removeFromLocalIDTable(object);
+    }
+    void reset()
+    {
+        locals.clear();
+        mUUIDObjectMap.clear();
+        for (auto* object : mObjects)
+        {
+            delete object;
+        }
+        mObjects.clear();
+    }
+    void findOrphans(LLViewerObject* object, U32, U32)
+    {
+#if RECOVERY_HAS_UUID_HANDOFF
+        object->getRegion()->findOrphans(object->getLocalID(), object->getID());
+#else
+        object->getRegion()->findOrphans(object->getLocalID());
+#endif
+    }
+    void mPresenceSignal(const LLUUID&, bool) {}
+    void updateActive(LLViewerObject*) {}
+
+    S32 mNumNewObjects = 0;
+    std::map<LLUUID, LLViewerObject*> mUUIDObjectMap;
+    std::map<U32, LLViewerObject*> locals;
+    std::vector<LLViewerObject*> mObjects;
+};
+LLViewerObjectList gObjectList;
+
+bool LLViewerObject::reject(LLDataPacker* dp, ALCompressedVolume::ECut cut, EObjectUpdateType update_type)
+{
+    bool retval = true;
+    // @VOLUME_REFUSAL@
+    return false;
+}
+
+struct Pipeline
+{
+    void addObject(LLViewerObject* object)
+    {
+        auto* region = object->getRegion();
+        if (auto* entry = region->drawableEntry(object->getLocalID(), object->getID()))
+        {
+            entry->getEntry()->drawable = &object->drawable;
+            region->addActiveCacheEntry(entry);
+            region->addVisibleChildCacheEntry(entry, nullptr);
+        }
+    }
+};
+Pipeline gPipeline;
+
+// @PRODUCTION_BODIES@
+
+int checks = 0;
+int failures = 0;
+void check(bool condition, const char* message)
+{
+    ++checks;
+    if (!condition)
+    {
+        std::cerr << "FAIL: " << message << '\n';
+        ++failures;
+    }
+}
+
+struct Fixture
+{
+    ~Fixture()
+    {
+        region.clearVOCacheFromMemory();
+        gObjectList.reset();
+        check(region.impl.mCacheMap.empty() && region.impl.mWaitingSet.empty() &&
+              region.impl.mVisibleEntries.empty() && region.impl.mWaitingList.empty() &&
+              region.impl.mActiveSet.empty() && region.mOrphanMap.empty(),
+              "teardown removes cached owners and queue pointers");
+    }
+    LLViewerRegion::eCacheUpdateResult full(Packet input)
+    {
+        LLDataPackerBinaryBuffer packed(input);
+        return region.cacheFullUpdate(packed, 0);
+    }
+    LLVOCacheEntry* entry(U32 local)
+    {
+        auto* found = region.getCacheEntry(local, false);
+        assert(found);
+        return found;
+    }
+    LLViewerObject* reconstruct(U32 local) { return region.addNewObject(entry(local)); }
+    bool probe(U32 local, U32 crc)
+    {
+        U8 miss = LLViewerRegion::CACHE_MISS_TYPE_NONE;
+        return region.probeCache(local, crc, 0, miss);
+    }
+    LLViewerRegion region;
+};
+
+void replacement_preserves_region()
+{
+    Fixture f;
+    Packet bad{uuid(10), 1, 17, 0, 1, true};
+    f.full(bad);
+    f.full(Packet{uuid(20), 2, 23, 1});
+    f.full(Packet{uuid(30), 3, 29});
+    f.region.impl.mWaitingList.insert(f.entry(1));
+    const auto flushes = LLVOCache::getInstance()->regionFlushes;
+    check(!f.reconstruct(1), "a cached update that kills its object reports failure");
+    check(!f.entry(1)->isValid() && f.entry(1)->isState(LLVOCacheEntry::INACTIVE),
+          "a refused entry leaves WAITING and becomes invalid");
+    check(!f.region.impl.mWaitingSet.contains(f.entry(1)), "refusal leaves no cached WAITING ownership");
+    check(f.region.misses == std::vector<U32>{1}, "only the refused ID is requested");
+    check(LLVOCache::getInstance()->regionFlushes == flushes, "a truncated texture entry never flushes the region");
+    check(f.entry(3)->isValid() && f.entry(3)->getCRC() == 29, "the unrelated cache entry survives");
+
+    bad.malformed = false;
+    f.full(bad);
+    check(!f.entry(1)->getDP()->packet().malformed, "same-CRC full data replaces the previously refused bytes");
+    auto* parent = f.reconstruct(1);
+    check(parent && !parent->isDead(), "the replacement parent is reconstructed");
+    check(parent && gObjectList.locals[1] == parent, "cached parent is registered in live local-ID lookup");
+    check(f.entry(2)->isState(LLVOCacheEntry::IN_QUEUE), "the refused parent's child is queued after parent recovery");
+}
+
+void repeated_refusal_stops_and_changed_crc_recovers()
+{
+    Fixture f;
+    Packet bad{uuid(10), 1, 19, 0, 1, true};
+    f.full(bad);
+    f.reconstruct(1);
+    f.full(bad);
+    f.reconstruct(1);
+    const auto attempts = f.region.misses.size();
+    check(attempts == 1, "the second refusal does not generate another full request");
+    for (int repeat = 0; repeat != 3; ++repeat)
+    {
+        f.probe(1, 19);
+        f.full(bad);
+        check(!f.entry(1)->isValid(), "identical bad full data stays excluded after the bounded attempt");
+    }
+    check(f.region.misses.size() == attempts, "identical bad data does not keep requesting the same CRC");
+    // The complement catches an implementation that mutates the refused CRC as a sentinel.
+    bad.crc = ~bad.crc;
+    check(!f.probe(1, bad.crc), "a changed CRC is requested");
+    bad.malformed = false;
+    f.full(bad);
+    auto* recovered = f.reconstruct(1);
+    check(recovered && !recovered->isDead(), "changed bytes admit the object afresh");
+}
+
+void kill_and_reparent_do_not_inherit()
+{
+    Fixture f;
+    Packet bad{uuid(10), 1, 17, 0, 1, true};
+    f.full(bad);
+    f.full(Packet{uuid(20), 2, 23, 1});
+    f.full(Packet{uuid(30), 3, 29, 1});
+    f.full(Packet{uuid(40), 4, 31});
+    f.full(Packet{uuid(60), 5, 41, 1});
+    f.reconstruct(1);
+
+    f.full(Packet{uuid(20), 2, 37, 4});
+    f.region.killCacheEntry(3);
+    check(f.entry(1)->getNumOfChildren() == 1, "reparent and kill both remove children from the refused entry");
+    f.region.impl.mGLTFOverridesLLSD[1] = {uuid(50)};
+    f.full(Packet{uuid(50), 1, 17});
+    auto* replacement = f.reconstruct(1);
+    check(replacement && replacement->getID() == uuid(50) && !replacement->isDead(),
+          "a new UUID at the refused local ID is reconstructed even at the same CRC");
+    check(f.entry(2)->getParentID() == 4 && f.entry(2)->isState(LLVOCacheEntry::INACTIVE),
+          "the former child waits only for the new parent");
+    check(!f.entry(3)->isValid(), "a killed child stays invalid after unrelated local-ID reuse");
+    check(!f.entry(5)->isValid(), "the new UUID does not inherit waiting children from the refused entry");
+    const auto& overrides = f.region.impl.mGLTFOverridesLLSD;
+    const auto preserved = overrides.find(1);
+    check(preserved != overrides.end() && preserved->second.mObjectId == uuid(50),
+          "retiring the old slot preserves the incoming UUID's already identified override");
+    check(!f.probe(5, 41) && !f.entry(5)->isValid(),
+          "a late same-CRC probe cannot revive the discarded child's old bytes");
+    f.full(Packet{uuid(60), 5, 41, 1});
+    check(f.entry(5)->isValid() && f.entry(5)->isState(LLVOCacheEntry::IN_QUEUE),
+          "fresh full bytes at that CRC can explicitly attach the child to the replacement parent");
+    f.reconstruct(4);
+    check(f.entry(2)->isState(LLVOCacheEntry::IN_QUEUE), "the child is queued when its actual parent is active");
+}
+
+void ordinary_full_update_hands_over_children()
+{
+    Fixture f;
+    Packet bad{uuid(10), 1, 17, 0, 1, true};
+    f.full(bad);
+    f.full(Packet{uuid(20), 2, 23, 1});
+    f.reconstruct(1);
+    check(f.region.updateCacheEntry(1, nullptr, bad.id) == nullptr,
+          "an ordinary full update skips the refused packed bytes");
+    auto* parent = gObjectList.createObjectFromCache(1, &f.region, bad.id, bad.local);
+    assert(parent);
+    bad.malformed = false;
+    LLDataPackerBinaryBuffer packed(bad);
+    gObjectList.processUpdateCore(parent, nullptr, 0, OUT_FULL, &packed, true, false);
+    check(f.entry(2)->isState(LLVOCacheEntry::IN_QUEUE),
+          "an ordinary full update of the same identity recovers its cached child");
+    f.full(Packet{uuid(30), 3, 29, 1});
+    check(f.entry(3)->isState(LLVOCacheEntry::IN_QUEUE),
+          "a child arriving later can find the live parent behind a refused cache entry");
+}
+
+void valid_cache_handoff_preserves_children()
+{
+    Fixture f;
+    Packet parentData{uuid(10), 1, 17};
+    f.full(parentData);
+    f.full(Packet{uuid(20), 2, 23, 1});
+    check(!f.region.drawableEntry(1, uuid(30)), "a reused local ID cannot lend the prior UUID's octree entry");
+    auto* parent = gObjectList.createObjectFromCache(1, &f.region, parentData.id, parentData.local);
+    assert(parent);
+    check(f.region.updateCacheEntry(1, parent, parentData.id) == parent,
+          "the ordinary update retains the current live parent");
+    LLDataPackerBinaryBuffer packed(parentData);
+    gObjectList.processUpdateCore(parent, nullptr, 0, OUT_FULL, &packed, true, false);
+    check(f.entry(2)->isValid() && f.entry(2)->isState(LLVOCacheEntry::IN_QUEUE),
+          "releasing a valid cache entry for the same network object preserves and queues its child");
+}
+
+void orphan_membership_follows_reparent_and_kill()
+{
+    Fixture f;
+    f.full(Packet{uuid(20), 2, 23, 1});
+    f.full(Packet{uuid(20), 2, 29, 3});
+    const auto& waiting = f.region.mOrphanMap[3];
+    check(!f.region.mOrphanMap.contains(1) && waiting.size() == 1 && *waiting.begin() == 2,
+          "an orphan waits under its new parent only");
+    f.region.killCacheEntry(2);
+    check(!f.region.mOrphanMap.contains(3), "a killed orphan is detached from its absent parent");
+    f.full(Packet{uuid(40), 2, 29, 4});
+    f.full(Packet{uuid(30), 3, 19});
+    f.reconstruct(3);
+    check(f.entry(2)->getParentID() == 4 && f.entry(2)->isState(LLVOCacheEntry::INACTIVE),
+          "local-ID reuse does not make an unrelated prior parent activate the replacement");
+}
+
+void pending_child_is_withdrawn_on_parent_refusal()
+{
+    Fixture f;
+    Packet parentData{uuid(10), 1, 17};
+    f.full(parentData);
+    f.full(Packet{uuid(20), 2, 23, 1});
+    f.reconstruct(1);
+    auto* child = f.entry(2);
+    f.region.impl.mWaitingList.insert(child);
+    parentData.crc = 21;
+    parentData.malformed = true;
+    f.full(parentData);
+    check(child->isState(LLVOCacheEntry::INACTIVE) && f.entry(1)->getNumOfChildren() == 1,
+          "refusal withdraws the queued child while preserving its membership");
+    f.region.createVisibleObjects(0.f);
+    check(!gObjectList.findObject(uuid(20)), "a stale priority-list child waits for the replacement parent");
+}
+
+void children_wait_until_parent_is_active()
+{
+    Fixture f;
+    f.full(Packet{uuid(10), 1, 17});
+    auto* parent = f.entry(1);
+    for (const auto state : {LLVOCacheEntry::INACTIVE, LLVOCacheEntry::IN_QUEUE, LLVOCacheEntry::WAITING})
+    {
+        const U32 child_local = 2 + state;
+        parent->setState(state);
+        f.full(Packet{uuid(static_cast<U8>(child_local + 10)), child_local, 23, 1});
+    }
+    check(parent->getNumOfChildren() == 3, "children join inactive, queued and waiting parents");
+    f.reconstruct(1);
+    for (U32 local : {2, 3, 4})
+    {
+        check(f.entry(local)->isState(LLVOCacheEntry::IN_QUEUE), "parent activation queues each waiting child");
+    }
+    f.full(Packet{uuid(20), 5, 29, 1});
+    check(f.entry(5)->isState(LLVOCacheEntry::IN_QUEUE), "a child discovered after activation queues directly");
+}
+
+int main()
+{
+    replacement_preserves_region();
+    repeated_refusal_stops_and_changed_crc_recovers();
+    kill_and_reparent_do_not_inherit();
+    ordinary_full_update_hands_over_children();
+    valid_cache_handoff_preserves_children();
+    orphan_membership_follows_reparent_and_kill();
+    pending_child_is_withdrawn_on_parent_refusal();
+    children_wait_until_parent_is_active();
+    std::cout << "Production cache recovery: " << failures << " failures in " << checks << " checks\n";
+    return failures == 0 ? 0 : 1;
+}

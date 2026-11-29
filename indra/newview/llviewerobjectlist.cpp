@@ -347,9 +347,14 @@ LLViewerObject* LLViewerObjectList::processObjectUpdateFromCache(LLVOCacheEntry*
     record(LLStatViewer::OBJECT_CACHE_HIT_RATE, LLUnits::Ratio::fromValue(1));
 
     cached_dpp->reset();
-    cached_dpp->unpackUUID(fullid, "ID");
-    cached_dpp->unpackU32(local_id, "LocalID");
-    cached_dpp->unpackU8(pcode, "PCode");
+    if (!cached_dpp->unpackUUID(fullid, "ID") || fullid.isNull() ||
+        !cached_dpp->unpackU32(local_id, "LocalID") || local_id != entry->getLocalID() ||
+        !cached_dpp->unpackU8(pcode, "PCode") || !ALObjectUpdate::makesObject(pcode))
+    {
+        regionp->refuseCachedUpdate(entry);
+        recorder.objectUpdateFailure();
+        return nullptr;
+    }
 
     objectp = findObject(fullid);
 
@@ -417,9 +422,16 @@ LLViewerObject* LLViewerObjectList::processObjectUpdateFromCache(LLVOCacheEntry*
     if (objectp->isDead())
     {
         LL_WARNS() << "Dead object " << objectp->mID << " in UUID map 1!" << LL_ENDL;
+        return nullptr;
     }
 
     processUpdateCore(objectp, NULL, 0, OUT_FULL_CACHED, cached_dpp, justCreated, true);
+    if (objectp->isDead())
+    {
+        regionp->refuseCachedUpdate(entry);
+        recorder.objectUpdateFailure();
+        return nullptr;
+    }
     objectp->loadFlags(entry->getUpdateFlags()); //just in case, reload update flags from cache.
 
     if(entry->getHitCount() > 0)
@@ -561,6 +573,8 @@ void LLViewerObjectList::processObjectUpdate(LLMessageSystem *mesgsys,
                     regionp->cacheFullUpdate(compressed_dp, flags);
                     continue;
                 }
+                // Temporary objects bypass cacheFullUpdate.
+                regionp->retireCacheIdentity(local_id, fullid);
             }
             else //OUT_TERSE_IMPROVED
             {
@@ -2191,11 +2205,6 @@ LLViewerObject *LLViewerObjectList::createObject(const LLPCode pcode, LLViewerRe
 //      LL_WARNS() << "Couldn't create object of type " << LLPrimitive::pCodeToString(pcode) << " id:" << fullid << LL_ENDL;
         return NULL;
     }
-    if(regionp)
-    {
-        regionp->addToCreatedList(local_id);
-    }
-
     mUUIDObjectMap[fullid] = objectp;
     mPresenceSignal(fullid, true);
     setUUIDAndLocal(fullid,
@@ -2306,7 +2315,7 @@ void LLViewerObjectList::findOrphans(LLViewerObject* objectp, U32 ip, U32 port)
     //search object cache to get orphans
     if(objectp->getRegion())
     {
-        objectp->getRegion()->findOrphans(objectp->getLocalID());
+        objectp->getRegion()->findOrphans(objectp->getLocalID(), objectp->getID());
     }
 
     // See if we are a parent of an orphan.

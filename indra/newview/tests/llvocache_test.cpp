@@ -80,11 +80,30 @@ const LLHost& LLViewerRegion::getHost() const { static const LLHost host; return
 // No world exists in the test; the cache checks for one before asking it.
 LLViewerRegion* LLWorld::getRegionFromHandle(const U64&) { return nullptr; }
 
+// A cache child needs an octree entry before it can join a parent's list.
+LLViewerOctreeEntry::LLViewerOctreeEntry()
+    : mData{}, mGroup(nullptr), mBinRadius(0.f), mBinIndex(-1), mVisible(0)
+{
+    mPositionGroup.clear();
+    mExtents[0].clear();
+    mExtents[1].clear();
+}
+LLViewerOctreeEntry::~LLViewerOctreeEntry() = default;
+
 // -------------------------------------------------------------------------------------------
 // Tests
 // -------------------------------------------------------------------------------------------
 namespace
 {
+    struct CacheChild : LLVOCacheEntry
+    {
+        CacheChild(U32 local_id, U32 crc, LLDataPackerBinaryBuffer& dp)
+            : LLVOCacheEntry(local_id, crc, dp)
+        {
+            mEntry = new LLViewerOctreeEntry;
+        }
+    };
+
     // Each test gets a fresh cache singleton with the real LLDir's cache
     // directory pointed at a temporary directory of its own, so tests neither
     // see each other's files nor the user's.
@@ -867,6 +886,161 @@ namespace
         killed.clear();
         CHECK_FALSE(LLVOCacheEntry::killLocalID(99, entries, overrides, kill_entry));
         CHECK(killed.empty());
+    }
+
+    TEST_CASE_METHOD(vocacheTest, "LLVOCache: a refused object is dropped without discarding its neighbors", "[LLVOCache][cache-recovery]")
+    {
+        const U64 handle = to_region_handle(1000 * 256, 1000 * 256);
+        const LLUUID region_id = LLUUID::generateNewID();
+        LLVOCacheEntry::vocache_entry_map_t entries = makeEntries(3);
+        entries.at(2)->refuseUpdate();
+        REQUIRE_FALSE(entries.at(2)->isValid());
+
+        // Disabling removal of unprobed cache entries must not keep refused bytes.
+        entries.at(3)->setValid(false);
+        LLVOCache::instance().writeToCache(handle, region_id, entries, true, false);
+
+        LLVOCacheEntry::vocache_entry_map_t read;
+        REQUIRE(LLVOCache::instance().readFromCache(handle, region_id, read));
+        REQUIRE(read.size() == 2);
+        CHECK_FALSE(read.contains(2));
+        requireSameEntry(*entries.at(1), *read.at(1));
+        requireSameEntry(*entries.at(3), *read.at(3));
+    }
+
+    TEST_CASE("LLVOCacheEntry: one full replacement is allowed at a refused CRC", "[LLVOCache][cache-recovery]")
+    {
+        constexpr U32 CRC = 0x1234;
+        LLPointer<LLVOCacheEntry> entry = vocacheTest::makeEntry(7, CRC, 16);
+        CHECK_FALSE(entry->wasRefused());
+        CHECK_FALSE(entry->needsFullUpdate());
+
+        entry->refuseUpdate();
+        CHECK_FALSE(entry->isValid());
+        CHECK(entry->wasRefused());
+        CHECK(entry->isKillable());
+        CHECK(entry->needsFullUpdate());
+        CHECK_FALSE(entry->isRefused(CRC));
+
+        // Refusing the same cached bytes twice does not spend the full-update attempt.
+        entry->refuseUpdate();
+        CHECK(entry->needsFullUpdate());
+        CHECK_FALSE(entry->isRefused(CRC));
+
+        std::vector<U8> body(32, 0xCD);
+        LLDataPackerBinaryBuffer full(body.data(), static_cast<S32>(body.size()));
+        entry->updateEntry(CRC, full);
+        entry->setValid();
+        CHECK(entry->getCRC() == CRC);
+        CHECK_FALSE(entry->needsFullUpdate());
+        REQUIRE(entry->getDP());
+        REQUIRE(entry->getDP()->getBufferSize() == static_cast<S32>(body.size()));
+        CHECK(memcmp(entry->getDP()->getBuffer(), body.data(), body.size()) == 0);
+
+        entry->refuseUpdate();
+        CHECK_FALSE(entry->isValid());
+        CHECK(entry->isRefused(CRC));
+        CHECK_FALSE(entry->isRefused(~CRC));
+
+        entry->refuseUpdate();
+        CHECK(entry->isRefused(CRC));
+
+        // The changed CRC must work even when it equals upstream's old sentinel.
+        entry->updateEntry(~CRC, full);
+        entry->setValid();
+        CHECK_FALSE(entry->needsFullUpdate());
+        CHECK_FALSE(entry->isRefused(CRC));
+        CHECK_FALSE(entry->isRefused(~CRC));
+        entry->refuseUpdate();
+        CHECK(entry->needsFullUpdate());
+        CHECK_FALSE(entry->isRefused(~CRC));
+
+        entry->forgetRefusal();
+        CHECK_FALSE(entry->wasRefused());
+        CHECK_FALSE(entry->isKillable());
+    }
+
+    TEST_CASE("LLVOCacheEntry: a child waits for its cached parent's drawable", "[LLVOCache][cache-recovery]")
+    {
+        using EChildPlace = LLVOCacheEntry::EChildPlace;
+        constexpr U32 PARENT = 10;
+        LLPointer<LLVOCacheEntry> parent = vocacheTest::makeEntry(PARENT, 1, 16);
+        LLPointer<LLVOCacheEntry> child = vocacheTest::makeEntry(20, 2, 16);
+
+        CHECK(child->takeParent(PARENT, nullptr, false) == EChildPlace::ORPHAN);
+        CHECK(child->getParentID() == PARENT);
+        CHECK(child->takeParent(PARENT, nullptr, false) == EChildPlace::ORPHAN);
+        CHECK(child->takeParent(PARENT, nullptr, true) == EChildPlace::MADE);
+
+        for (U32 state : { LLVOCacheEntry::INACTIVE, LLVOCacheEntry::IN_QUEUE, LLVOCacheEntry::WAITING })
+        {
+            CAPTURE(state);
+            parent->setState(state);
+            CHECK(child->takeParent(PARENT, parent, false) == EChildPlace::WITH_PARENT);
+            CHECK(child->takeParent(PARENT, parent, true) == EChildPlace::WITH_PARENT);
+        }
+        parent->setState(LLVOCacheEntry::ACTIVE);
+        CHECK(child->takeParent(PARENT, parent, true) == EChildPlace::MADE);
+        parent->setState(LLVOCacheEntry::INACTIVE);
+        parent->refuseUpdate();
+        CHECK(child->takeParent(PARENT, parent, false) == EChildPlace::WITH_PARENT);
+        CHECK(child->takeParent(PARENT, parent, true) == EChildPlace::MADE);
+        CHECK(child->takeParent(0, nullptr, false) == EChildPlace::ROOT);
+        CHECK_FALSE(child->isChild());
+    }
+
+    TEST_CASE("LLVOCacheEntry: a refused parent lets a child detach before local-ID reuse", "[LLVOCache][cache-recovery]")
+    {
+        constexpr U32 PARENT = 10;
+        constexpr U32 OTHER_PARENT = 11;
+        constexpr U32 CHILD = 20;
+        LLVOCacheEntry::vocache_entry_map_t entries;
+        auto parent = vocacheTest::makeEntry(PARENT, 1, 16);
+        auto other = vocacheTest::makeEntry(OTHER_PARENT, 1, 16);
+        entries[PARENT] = parent;
+        entries[OTHER_PARENT] = other;
+        const LLUUID child_id("44444444-4444-4444-4444-444444444444");
+        const LLUUID replacement_id("55555555-5555-5555-5555-555555555555");
+        std::vector<U8> original(child_id.mData, child_id.mData + UUID_BYTES);
+        LLDataPackerBinaryBuffer original_dp(original.data(), static_cast<S32>(original.size()));
+        LLPointer<LLVOCacheEntry> child = new CacheChild(CHILD, 2, original_dp);
+        entries[CHILD] = child;
+
+        child->setParentID(PARENT);
+        CHECK(child->leaveParent(entries) == nullptr);
+        CHECK(child->getParentID() == PARENT);
+        parent->addChild(child);
+        REQUIRE(parent->getNumOfChildren() == 1);
+
+        parent->refuseUpdate();
+        CHECK(child->leaveParent(entries) == parent.get());
+        CHECK_FALSE(child->isChild());
+        CHECK(parent->getNumOfChildren() == 0);
+        child->setParentID(OTHER_PARENT);
+        other->addChild(child);
+
+        SECTION("id reuse after kill leaves neither parent holding the replacement")
+        {
+            CHECK(child->leaveParent(entries) == other.get());
+            child->setValid(false);
+            std::vector<U8> replacement(replacement_id.mData, replacement_id.mData + UUID_BYTES);
+            LLDataPackerBinaryBuffer replacement_dp(replacement.data(), static_cast<S32>(replacement.size()));
+            child->updateEntry(3, replacement_dp);
+            child->setValid();
+            CHECK(child->isObject(replacement_id));
+            CHECK(other->getChild() == nullptr);
+            CHECK_FALSE(child->isChild());
+        }
+        SECTION("a refused parent can still reach the kill cleanup")
+        {
+            LLVOCacheEntry::vocache_gltf_overrides_map_t overrides;
+            LLVOCacheEntry* killed = nullptr;
+            CHECK_FALSE(LLVOCacheEntry::killLocalID(PARENT, entries, overrides,
+                                                   [&](LLVOCacheEntry* entry) { killed = entry; }));
+            CHECK(killed == parent.get());
+            CHECK(other->getChild() == child.get());
+        }
+        CHECK(parent->getChild() == nullptr);
     }
 
     TEST_CASE("LLVOCacheEntry: releaseAll leaves no set holding an entry it let go", "[LLVOCache]")

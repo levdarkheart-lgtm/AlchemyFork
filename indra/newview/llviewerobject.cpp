@@ -447,10 +447,6 @@ void LLViewerObject::markDead()
 
         // Mark itself as dead
         mDead = true;
-        if(mRegionp)
-        {
-            mRegionp->removeFromCreatedList(getLocalID());
-        }
         gObjectList.cleanupReferences(this);
 
         LLViewerObject *childp;
@@ -1303,17 +1299,6 @@ U32 LLViewerObject::processUpdateMessage(LLMessageSystem *mesgsys,
         }
         else
         {
-            if(regionp != mRegionp)
-            {
-                if(mRegionp)
-                {
-                    mRegionp->removeFromCreatedList(getLocalID());
-                }
-                if(regionp)
-                {
-                    regionp->addToCreatedList(getLocalID());
-                }
-            }
             mRegionp = regionp ;
         }
     }
@@ -1886,7 +1871,10 @@ U32 LLViewerObject::processUpdateMessage(LLMessageSystem *mesgsys,
                 {
                     LL_WARNS("UpdateFail") << "Extra parameter past the end of the compressed update for " << getID()
                                            << ", refusing the update" << LL_ENDL;
-                    mRegionp->addCacheMissFull(getLocalID());
+                    if (update_type != OUT_FULL_CACHED)
+                    {
+                        mRegionp->addCacheMissFull(getLocalID());
+                    }
                     gObjectList.killObject(this);
                     return retval;
                 }
@@ -1898,7 +1886,10 @@ U32 LLViewerObject::processUpdateMessage(LLMessageSystem *mesgsys,
                 {
                     LL_WARNS("UpdateFail") << "Sound or name values past the end of the compressed update for " << getID()
                                            << ", refusing the update" << LL_ENDL;
-                    mRegionp->addCacheMissFull(getLocalID());
+                    if (update_type != OUT_FULL_CACHED)
+                    {
+                        mRegionp->addCacheMissFull(getLocalID());
+                    }
                     gObjectList.killObject(this);
                     return retval;
                 }
@@ -7280,18 +7271,6 @@ void LLViewerObject::setRegion(LLViewerRegion *regionp)
     {
         LL_WARNS() << "viewer object set region to NULL" << LL_ENDL;
     }
-    if(regionp != mRegionp)
-    {
-        if(mRegionp)
-        {
-            mRegionp->removeFromCreatedList(getLocalID());
-        }
-        if(regionp)
-        {
-            regionp->addToCreatedList(getLocalID());
-        }
-    }
-
     mLatestRecvPacketID = 0;
     mRegionp = regionp;
 

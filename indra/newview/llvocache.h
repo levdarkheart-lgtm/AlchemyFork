@@ -147,9 +147,11 @@ public:
     U32  getParentID() const {return mParentID;}
     bool isChild() const {return mParentID > 0;}
 
+    enum class EChildPlace { ROOT, MADE, WITH_PARENT, ORPHAN };
+    EChildPlace takeParent(U32 parent_id, const LLVOCacheEntry* parent, bool parent_made);
+
     void addChild(LLVOCacheEntry* entry);
-    void removeChild(LLVOCacheEntry* entry);
-    void removeAllChildren();
+    bool removeChild(LLVOCacheEntry* entry);
     LLVOCacheEntry* getChild(); //remove the first child, and return it.
     S32  getNumOfChildren() const { return static_cast<S32>(mChildrenList.size()); }
 
@@ -159,6 +161,18 @@ public:
 
     void setValid(bool valid = true) {mValid = valid;}
     bool isValid() const {return mValid;}
+
+    // Retry the first refusal with fresh server bytes, even for the same CRC.
+    // A second refusal of that CRC waits for changed data or an object kill.
+    void refuseUpdate();
+    bool hasRefusedBytes() const { return mNeedsReplacement && wasRefused(); }
+    bool needsReplacement() const { return mNeedsReplacement; }
+    void discardUpdate() { mNeedsReplacement = true; forgetRefusal(); }
+    bool needsFullUpdate() const { return mNeedsReplacement && mRefusals == 1; }
+    bool isRefused(U32 crc) const { return mNeedsReplacement && mRefusals == 2 && crc == mCRC; }
+    bool wasRefused() const { return mRefusals != 0; }
+    bool isKillable() const { return mValid || wasRefused(); }
+    void forgetRefusal() { mRefusals = 0; }
 
     void setUpdateFlags(U32 flags) {mUpdateFlags = flags;}
     U32  getUpdateFlags() const    {return mUpdateFlags;}
@@ -211,6 +225,7 @@ public:
     // after a handshake. A node map keeps each entry's slot at a stable address
     // across rehash, which callers holding the raw entry pointer rely on.
     typedef boost::unordered_node_map<U32, LLPointer<LLVOCacheEntry>> vocache_entry_map_t;
+    LLVOCacheEntry* leaveParent(const vocache_entry_map_t& entries);
     typedef std::set<LLVOCacheEntry*>                      vocache_entry_set_t;
     typedef std::set<LLVOCacheEntry*, CompareVOCacheEntry> vocache_entry_priority_list_t;
 
@@ -222,7 +237,7 @@ public:
     static void releaseAll(vocache_entry_map_t& entries, std::initializer_list<vocache_entry_set_t*> sets,
                            const std::function<void(LLVOCacheEntry*)>& leave_tree, std::vector<LLPointer<LLVOCacheEntry>>& keep);
 
-    // What a kill of local_id takes from a region's cache: its entry, through `kill_entry`, where it has a valid one,
+    // What a kill of local_id takes from a region's cache: its entry, through `kill_entry`, where it has a valid or refused one,
     // and its glTF overrides whether or not it has, since an object given the local ID later would take them. True
     // where it took any overrides.
     static bool killLocalID(U32 local_id, vocache_entry_map_t& entries, vocache_gltf_overrides_map_t& overrides,
@@ -241,6 +256,8 @@ protected:
     U32                         mUpdateFlags; //receive from sim
     S32                         mHitCount;
     S32                         mCRCChangeCount;    // in memory only, for dumpCache
+    U8                          mRefusals = 0;
+    bool                        mNeedsReplacement = false;
     mutable LLDataPackerBinaryBuffer    mDP;
     U8                          *mBuffer;
 

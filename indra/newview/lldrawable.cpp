@@ -116,7 +116,7 @@ void LLDrawable::init(bool new_entry)
     LLVOCacheEntry* vo_entry = NULL;
     if(!new_entry && mVObjp && getRegion() != NULL)
     {
-        vo_entry = getRegion()->getCacheEntryForOctree(mVObjp->getLocalID());
+        vo_entry = getRegion()->getCacheEntryForOctree(mVObjp->getLocalID(), mVObjp->getID());
         if(vo_entry)
         {
             entry = vo_entry->getEntry();

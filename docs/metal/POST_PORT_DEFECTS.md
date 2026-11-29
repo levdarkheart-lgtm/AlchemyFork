@@ -15691,3 +15691,19 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: Ported the 5/30/120-second schedule and rejected stale completions by request identity. Corrected the inactive-entry sweep cursor. Review caught an override deferred during a retry of equivalent material data; retrying materials now accept overrides against their fallback. Verified native publication and local 69560 delivery.
 
 - 2026-11-29: Owner approved reviewed head `867e576879` for integration into `codex/apple-silicon-metal`. The 69560 verification remains the basis for closure. Live network recovery and in-world preview checks remain unverified.
+
+## PPD-638 — Refused cached objects can stall reconstruction and flush unrelated entries
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Region object cache and live object identity
+- Discovered: 2026-11-29
+- Original reference: Alchemy's refused-entry recovery series `2b58c46722` through `79388d5ed2` and integrated state `a2d4a9eb02`.
+- Evidence: [GitHub #11](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/11). Cached reconstruction can return a dead object, and a truncated volume update can request whole-region cache removal.
+- Next action: Port object-scoped recovery and test replacement, refusal bounds, child membership and teardown.
+- Owner verification: pending
+- Push approval: review branch only
+
+### History
+
+- 2026-11-29: Registered against `ed653715e5` before implementation. The upstream recovery runs in region-cache and object-list code. The fork retains native drawable ownership, strict packed-data checks and its existing material-override kill policy.
