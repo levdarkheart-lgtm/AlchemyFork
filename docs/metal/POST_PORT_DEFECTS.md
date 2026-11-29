@@ -15739,14 +15739,14 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-640 — glTF overrides can disappear or cross object identities during cache recovery
 
-- Status: open
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Region object cache and glTF material publication
 - Discovered: 2026-11-29
 - Original reference: Alchemy `a2d4a9eb028e831c89da1ee96021d12342dd1f04`, final behavior from PRs #689, #693, #696 and #706.
 - Evidence: [GitHub #12](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/12). Cache kills and updates can erase face overrides for the retained UUID, while independent extras loading does not make object and material records one validated unit.
-- Next action: Port identity-aware preservation, post-fetch reconciliation, split-face lookup and a validated unified cache format.
-- Verification: Source path confirmed at integration base `5918ddb33d`. Production-path qualification pending.
+- Next action: Review [build 69571 and its evidence](work/active/issue-12-gltf-overrides.md) before integration.
+- Verification: 82 region and 14 split-face sanitizer checks pass. All 18 focused suites, including five Metal validation suites, pass. Build 69571 passes ARM64 and signing checks. Live relog and appearance review remain pending.
 - Owner verification: pending
 - Push approval: granted
 
@@ -15755,3 +15755,5 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: Registered before implementation. The owner authorized a separate review branch. Keep the #9 retry and #11 refused-entry behavior and preserve native material ownership.
 
 - 2026-11-29: Integration review found that preserving children of a killed parent with no retained entry would leave only its local ID. A later UUID at that slot could claim stale children. Retain linkset associations only where the cache still anchors the parent's identity.
+
+- 2026-11-29: Verified same-UUID retention, new-UUID retirement, unified v22 persistence and upgrade, delayed reconciliation, and split-face edits. The original integration base fails six region and six split-face checks. The uncached-parent red control fails on the earlier port checkpoint and passes with its follow-up fix.

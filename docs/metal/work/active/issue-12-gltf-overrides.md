@@ -1,0 +1,81 @@
+# Issue #12 — glTF override recovery and cache identity
+
+[GitHub #12](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/12) · PPD-640.
+Review branch `codex/issue-12-gltf-overrides` starts at
+`5918ddb33d2bd9ee7656d3f5119911fdb95a7261`, after approved issues #9 and #11.
+
+## Upstream mapping
+
+The reference is Alchemy `a2d4a9eb028e831c89da1ee96021d12342dd1f04`.
+
+| Source | Behavior in this fork |
+| --- | --- |
+| [#689](https://github.com/AlchemyViewer/Alchemy/pull/689), `a50badbfb4d7`, `18e309dee9da`, `b762dfe48d` | Validate a complete incoming face snapshot before any mutation. A later base-material completion reconciles the affected face through the existing setter. A local edit temporarily holds that face until the simulator supplies a new snapshot. An empty snapshot removes earlier overrides even when base material arrives later. |
+| [#693](https://github.com/AlchemyViewer/Alchemy/pull/693), `7e4144d21e28` | Store packed objects and UUID-bound overrides in one framed region file. The existing #9 retry path supplies the completion and fallback semantics. |
+| [#696](https://github.com/AlchemyViewer/Alchemy/pull/696), `912171ef0c7e`, `7cd514e3e5`, `e8733eb911` and the later edit/preview fixes | Unnamed extra mesh faces inherit the last simulator-counted material and override. Explicit faces retain precedence. Lookup leaves the simulator block intact. Apply grouped edits and activate a local-only preview's block without an echo. Give each editable face its own override value before mutation. |
+| [#706](https://github.com/AlchemyViewer/Alchemy/pull/706), `3b66a57e4458`, `09e500c031dc`, with `90799cdb9e82` | Keep overrides with retained entries for their actual UUID. A different UUID retires old data and its dependent children even when the CRC matches. Apply the version 22 transition. |
+
+The final #706 kill rule supersedes the intermediate `1809691101ed` rule.
+The upstream inspector counters and Refresh Textures action are separate from
+PPD-640. Material publication still goes through the existing face setter and
+native semantic comparison. Inherited binding updates the effective faces
+directly when the outgoing parameter block is still waiting for its simulator
+echo. That avoids recursively replacing the block.
+
+An interest-list kill clears render admission while retaining bytes, UUIDs
+and dormant linkset associations. A matching probe can readmit the retained
+object. A proven UUID replacement discards obsolete bytes and overrides,
+including dormant descendants. An unchecked message header cannot reach
+retirement. A snapshot arriving before verified local identity waits for a
+named update or confirmed cached probe. Only a confirmed UUID matching an
+eligible packed entry can persist.
+
+## Cache format
+
+Version 22 causes a one-time region object-cache refill when upgrading from
+v20 or v21. The new record pairs each region's object section with a count
+and length-framed LLSD override section. Readers stage the entire file before
+publication. Missing, truncated, trailing or otherwise invalid framing
+rejects the pair. Individual well-framed entries with the wrong object
+identity are discarded. The upstream allowance for up to 16 unreadable but
+well-framed override records is retained and logged. Limits include 512 MiB
+per file, 10,000 bytes per packed object, depth 16 for persisted LLSD and at
+most 45 material faces.
+
+## Controlled results
+
+- The ASan/UBSan production region fixture passes 82 checks. Against
+  `5918ddb33d`, six of the 80 checks available on the old API fail. They
+  cover interest exit, same-CRC re-entry, terse takeover, UUID isolation
+  and authoritative clearing. A retained parent must anchor dormant children
+  by UUID. The earlier integration checkpoint `9d48f770a9` fails the
+  uncached-parent kill and reuse case. The final candidate passes it.
+- The ASan/UBSan split-face fixture passes all 14 checks. The exact integration
+  base fails six, including already-loaded material arrival and first-edit
+  follower propagation.
+- An isolated Release run of the cache suite passed all 33 cases and 4,228
+  assertions. A private control with only the disk UUID association guards
+  removed failed five assertions in the reused-slot case.
+- The material dispatch fixture passes with real fetch and retry method bodies.
+  Removing the equal-array-length guard makes malformed input reach mutation.
+  The copy-on-edit case passes nine assertions and fails three when linked
+  against the prior texture-entry implementation.
+
+The production-path sanitizer fixtures control transport and drawable inputs.
+Actual relog, interest exit and visual review in-world remain for owner review.
+
+## Release verification
+
+All 18 focused CTest suites passed on Apple M1 Max. They cover compressed
+parsing, UUID claims, orphans, mesh decode, glTF and baked materials, retries,
+cache persistence and admission, and the split-face fixture. The five Metal
+suites ran with API and shader validation enabled and cover material source
+publication, sampling, resource ownership, Temporal motion and history.
+The strict GL source audit and documentation harness pass.
+
+- Build 69571 uses application source `4fb770d5bb3bd438dc1566aa57c28d3cfc1a5926`.
+- Executable SHA-256 `f304d637e81b116cd8a85dc026089b91580b189cfdfd599659731917ac795c61`.
+- Builtin metallib SHA-256 `e8dbb23be140015875b36164f7c5e6ede8f2c7b0d39e80d6920c6bdc8196ef0b`.
+- Release build, 346 ARM64 checks and deep strict ad-hoc signature verification
+  pass. The executable links the OpenHTJ2K decoder. Local receipts are under
+  `artifacts/metal/issue-12-gltf-overrides`.

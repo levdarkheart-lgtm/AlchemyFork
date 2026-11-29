@@ -1,17 +1,15 @@
 # Active Metal work — optional native Aurora review prototype
 
-## Issue #11 integration checkpoint
+## Issue #12 review checkpoint
 
-[PPD-638 and PPD-639 verification](issue-11-cache-recovery.md) covers bounded
-refusal recovery, child handoff, UUID reuse and per-block compressed identity validation.
-The owner-approved head `2922993223` is merged into `codex/apple-silicon-metal`.
+Commit `4fb770d5bb3bd438dc1566aa57c28d3cfc1a5926` is the application source.
+[PPD-640](issue-12-gltf-overrides.md) covers glTF override identity, material
+completion, split-face inheritance and unified cache version 22. Review the
+separate issue branch before starting the dependent cache-visibility work.
 
-## Issue #9 review checkpoint
+## Approved cache prerequisites
 
-Commit `07d01fd0c0ad91a2086000ebac2b3ae9117505eb` is application source for
-material-retry build 69560. [PPD-637 verification](issue-9-gltf-material-retry.md)
-covers corrupt cache, retry, callbacks, overrides and native publication.
-#9 and #19 are owner-approved and merged. Retain their review evidence.
+[Issue #11](issue-11-cache-recovery.md) at `2922993223` and [issue #9](issue-9-gltf-material-retry.md) are merged. Their retained ledgers hold source identities and verification. Issue #19 also remains merged.
 
 Accepted feature `codex/aurora-native-temporal-20261126`, parent318f0ac8b6. Owner explicitly
 authorizes implementation, offline tests, packaging and feature-branch push. Owner now authorizes merging

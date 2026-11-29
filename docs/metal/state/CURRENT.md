@@ -10,8 +10,8 @@ Native remains default; combined lighting OFF.
 
 ## Active implementation and qualification
 
-**Issue #11 merged:** [PPD-638 and PPD-639](../work/active/issue-11-cache-recovery.md) are
-owner-approved at `2922993223` on `codex/apple-silicon-metal`. Live region recovery remains unverified.
+**Issue #12 review:** [PPD-640](../work/active/issue-12-gltf-overrides.md) on
+`codex/issue-12-gltf-overrides` preserves glTF overrides and uses region cache version 22.
 
 **Owner-accepted water reference69531:** sourcef971; exact executable/builtin
 identities are retained in the water report. PPD624and630are verified after owner
@@ -40,10 +40,10 @@ reference.69531corrects that validity problem and is now owner-accepted only
 within the reported scene. The separate shared minimum-four-ray tile correction
 remains accepted; actual-view GPU cost was not measured.
 
-**Renderer code checkpoint:** `07d01fd0c0ad91a2086000ebac2b3ae9117505eb` —
-issue #9 review build 69560 on `codex/issue-9-gltf-material-retry`.
-PPD-637 passes [deterministic recovery and native regressions](../work/active/issue-9-gltf-material-retry.md).
-#9 is owner-approved and merged. #19 remains merged at `8e3e70619c`.
+**Renderer code checkpoint:** `4fb770d5bb3bd438dc1566aa57c28d3cfc1a5926` —
+issue #12 on `codex/issue-12-gltf-overrides`, with v22 cache and per-face material reconciliation.
+The [review ledger](../work/active/issue-12-gltf-overrides.md) preserves test evidence.
+Issue #9 and #11 are approved prerequisites. Issue #19 remains merged.
 
 **Accepted water checkpoint:** `f971d11de29daf60233f9f5875cf957ca069e95c` —owner-accepted69531water receiver-validity reference; Release,21API/GPU modules, login-onlysmoke, mountedpackage and allthreeiCloud uploads pass22:22:18UTC. Preserved69527/source5d44,69525/source0a94 and69523/sourcec72fafcd3b remain unchanged.
 Preserved glass69520 source `2af7ebba82b6bfd15886069f1eb9613f34fcef18` remains owner-accepted.
@@ -147,7 +147,7 @@ Required independent build/review evidence and release gates remain open.
 
 ## Exact next actions
 
-The dependent cache work starts with issue #12 after the approved #11 merge.
+Review issue #12 before the dependent cache-visibility work in issue #13.
 
 Prior release-dispatch checkpoint:
 The owner-requested Alpha9build has been triggered exactly once:
