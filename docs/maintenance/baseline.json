@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "observed_date": "2026-11-29",
+  "native_branch": "codex/apple-silicon-metal",
+  "native_source": "7f5668579b31c97e573bf9f12f522954b1da53f5",
+  "native_tag": "native-baseline-20261129",
+  "previous_main": "65c39b7bad928e165f1acdc0cbf39478e017ef1d",
+  "previous_main_tag": "pre-native-main-20261129",
+  "limitations": [
+    "Scene-scoped owner acceptance of water/glass/foliage does not establish complete product parity or representative performance.",
+    "PPD-652/653/654 local runtime repairs are preserved as separate task evidence and not imported.",
+    "Original Home causal investigation remains uncommitted in its original checkout."
+  ],
+  "owner_reference_builds": [
+    {
+      "build": "69531",
+      "source": "f971d11de29daf60233f9f5875cf957ca069e95c",
+      "scope": "Owner-accepted water receiver validity; preserve accepted tile/glass/foliage chain",
+      "evidence": "docs/metal/research/temporal-water-history-20261126.md"
+    },
+    {
+      "build": "69601",
+      "source": "fc23c1e090c3f88ded8114c764b2ed2c55f2a861",
+      "scope": "Integrated upstream fixes; CPU/build/package proof; live acceptance remains separately scoped",
+      "evidence": "docs/metal/state/archive/CURRENT-pre-maintenance-transition-20261129.md"
+    }
+  ]
+}

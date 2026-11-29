@@ -202,3 +202,5 @@ erratum or a new current observation; do not silently rewrite historical claims.
 - [Failed owner-driven travel on 68633](CURRENT-failed-travel-68633-2026-11-10.md) — retained exact build/GPU evidence plus the failed live UI/name/geometry test and CPU trace limits, before the subsequent correctness repairs.
 
 - [Classic-avatar/music and display audit before Rotate repair](CURRENT-classic-avatar-music-display-audit-2026-11-11.md) — prior68643 live observations and unresolved display/turn findings; superseded by the closed-viewer68648 checkpoint.
+
+- [Pre-maintenance checkpoint, 2026-11-29](CURRENT-pre-maintenance-transition-20261129.md).

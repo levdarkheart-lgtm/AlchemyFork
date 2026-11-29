@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-660 -->
+<!-- next-defect-id: PPD-663 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16141,3 +16141,60 @@ The helper requires Development or Diagnostic in the executable filename in addi
 ### History
 
 - 2026-11-29: Registered before repair in isolated transition workstreams. No remote publication or viewer acceptance is implied.
+
+## PPD-660 — Analysis baseline can silently lose selected source coverage
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Maintenance transition static analysis
+- Discovered: 2026-11-29
+- Original reference: Initial uncommitted tools/quality/analyze.py, independent review.
+- Evidence: [Transition quality review](../maintenance/TRANSITION.md).
+- Next action: Repair with a focused negative fixture and verify the real native scan.
+- Verification: Independent source review confirms the mismatch; no passing analysis baseline has been published.
+- Owner verification: pending
+- Push approval: not_granted
+
+The first transition runner compared tool/check identity but omitted scope configuration and selected unit identity. Removing a file could reduce coverage without invalidating its baseline.
+
+### History
+
+- 2026-11-29: Registered independent review before correction; local tooling only.
+
+## PPD-661 — Analysis receipts can attribute dirty source to the committed tree
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Maintenance transition static analysis
+- Discovered: 2026-11-29
+- Original reference: Initial uncommitted tools/quality/analyze.py, independent review.
+- Evidence: [Transition quality review](../maintenance/TRANSITION.md).
+- Next action: Repair with a focused negative fixture and verify the real native scan.
+- Verification: Independent source review confirms the mismatch; no passing analysis baseline has been published.
+- Owner verification: pending
+- Push approval: not_granted
+
+The first transition runner labeled HEAD and HEAD:indra without recording dirty source. A precommit local run could therefore misidentify analyzed contents.
+
+### History
+
+- 2026-11-29: Registered independent review before correction; local tooling only.
+
+## PPD-662 — Analysis vendor exclusion does not match nested path components
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Maintenance transition static analysis
+- Discovered: 2026-11-29
+- Original reference: Initial uncommitted tools/quality/analyze.py, independent review.
+- Evidence: [Transition quality review](../maintenance/TRANSITION.md).
+- Next action: Repair with a focused negative fixture and verify the real native scan.
+- Verification: Independent source review confirms the mismatch; no passing analysis baseline has been published.
+- Owner verification: pending
+- Push approval: not_granted
+
+The first transition runner tested llprimitive/third_party as one Path.parts component. A synthetic --all selection reproduces inclusion of that intended exclusion; header findings need the same exclusion policy.
+
+### History
+
+- 2026-11-29: Registered independent review before correction; local tooling only.

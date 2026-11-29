@@ -1,0 +1,150 @@
+{
+  "observed_date": "2026-11-29",
+  "repository": "levdarkheart-lgtm/AlchemyFork",
+  "source": "GitHub connector issue search is:issue and is:issue is:open (20 total; 3 open)",
+  "issues": [
+    {
+      "number": 20,
+      "title": "Fix macOS accelerated CEF frame lifetime and browser texture sizing",
+      "state": "open",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/20",
+      "explicit_ppds": [
+        "PPD-656",
+        "PPD-657"
+      ]
+    },
+    {
+      "number": 19,
+      "title": "[Graphics UI] Show effective AA and sharpening availability for reconstruction modes",
+      "state": "closed",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/19",
+      "explicit_ppds": []
+    },
+    {
+      "number": 18,
+      "title": "[Rendering settings] Align lens-flare visibility sampling with temporal jitter",
+      "state": "closed",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/18",
+      "explicit_ppds": []
+    },
+    {
+      "number": 17,
+      "title": "[Rendering settings] Feed effective exposure to MetalFX Temporal and Aurora",
+      "state": "closed",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/17",
+      "explicit_ppds": []
+    },
+    {
+      "number": 16,
+      "title": "[Rendering settings] Preserve DoF blur size across World resolution modes",
+      "state": "closed",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/16",
+      "explicit_ppds": []
+    },
+    {
+      "number": 15,
+      "title": "[Rendering settings] Fix Lens Dirt extent mismatch that rejects temporal world presentation",
+      "state": "closed",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/15",
+      "explicit_ppds": []
+    },
+    {
+      "number": 14,
+      "title": "Evaluate upstream shadow-bias and filter corrections in an isolated native-Metal prototype",
+      "state": "open",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/14",
+      "explicit_ppds": []
+    },
+    {
+      "number": 13,
+      "title": "[Upstream] Make cached-object visibility progress with a stationary camera while preserving Metal query ownership",
+      "state": "closed",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/13",
+      "explicit_ppds": []
+    },
+    {
+      "number": 12,
+      "title": "[Upstream] Preserve glTF overrides through object updates, cache persistence and local-ID reuse",
+      "state": "closed",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/12",
+      "explicit_ppds": []
+    },
+    {
+      "number": 11,
+      "title": "[Upstream] Recover refused cached objects without flushing the entire region",
+      "state": "closed",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/11",
+      "explicit_ppds": []
+    },
+    {
+      "number": 10,
+      "title": "Reduce UI sound hitches with bounded pinning and asynchronous sound-file loading",
+      "state": "closed",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/10",
+      "explicit_ppds": []
+    },
+    {
+      "number": 9,
+      "title": "[Upstream] Recover failed glTF materials with truthful completion and bounded retries",
+      "state": "closed",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/9",
+      "explicit_ppds": []
+    },
+    {
+      "number": 8,
+      "title": "[Upstream] Fix ViewerAsset capability ownership and waits across teleports",
+      "state": "closed",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/8",
+      "explicit_ppds": []
+    },
+    {
+      "number": 7,
+      "title": "Upstream: unregister floaters by object identity during teardown",
+      "state": "closed",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/7",
+      "explicit_ppds": []
+    },
+    {
+      "number": 6,
+      "title": "Upstream: reclaim selection nodes removed during deselection",
+      "state": "closed",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/6",
+      "explicit_ppds": []
+    },
+    {
+      "number": 5,
+      "title": "Upstream: update scaled world-view coordinates when UI scale changes",
+      "state": "closed",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/5",
+      "explicit_ppds": []
+    },
+    {
+      "number": 4,
+      "title": "Upstream: reduce chat append overhead and preserve cached XML ordering",
+      "state": "closed",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/4",
+      "explicit_ppds": []
+    },
+    {
+      "number": 3,
+      "title": "Upstream: harden legacy Xfer cache-filename validation",
+      "state": "closed",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/3",
+      "explicit_ppds": []
+    },
+    {
+      "number": 2,
+      "title": "Upstream: correct official-domain and application-link trust handling",
+      "state": "closed",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/2",
+      "explicit_ppds": []
+    },
+    {
+      "number": 1,
+      "title": "Upstream intake 2026-11-28: autonomous implementation queue and owner-review build",
+      "state": "open",
+      "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/1",
+      "explicit_ppds": []
+    }
+  ]
+}

@@ -16,3 +16,7 @@ PPD-659: preflight rejects review/release executable names despite exact identit
 ## Verification
 
 Pending integration. Build, harness, analysis, packaging and fresh onboarding evidence will be recorded here. Build or fixture success does not establish owner visual acceptance, feature parity or release readiness.
+
+## Independent quality review
+
+Before the initial baseline was generated, an independent agent found PPD-660 scope drift, PPD-661 dirty-source attribution and PPD-662 vendor-path exclusion mismatches in the new runner. These were registered before correction; negative fixtures and real-scan results follow below.

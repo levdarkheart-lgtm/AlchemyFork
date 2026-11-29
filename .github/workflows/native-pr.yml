@@ -79,6 +79,13 @@ jobs:
           set -euo pipefail
           brew install llvm
           python3 tools/quality/analyze.py --build-dir build-Darwin-ninja-os-arm64-tests --clang-tidy "$(brew --prefix llvm)/bin/clang-tidy"
+      - name: Retain static analysis coverage and failure receipts
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: native-static-analysis
+          path: artifacts/quality/
+          if-no-files-found: ignore
       - name: Upload explicitly requested SonarQube Cloud analysis
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.sonar }}
         # v8.5.1, resolved from the official upstream tag on 2026-11-29.
