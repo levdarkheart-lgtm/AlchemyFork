@@ -15931,17 +15931,19 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-650 — Floater teardown unregisters by a mutable key
 
-- Status: open
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Floater registry lifetime
 - Discovered: 2026-11-29
 - Original reference: Second Life `02edbb4a55a5`.
 - Evidence: [GitHub #7](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/7). Immediate and deferred teardown find the registration using its current name and key.
-- Next action: Implement and verify the focused correction on its own review branch.
-- Verification: Source checked at integration base `748fd4c0b2`.
+- Next action: Review the registry and deferred teardown. Keep the retained IM session and keyed lookup checks.
+- Verification: The rebuilt ARM64 Release LLUI suite passed 50 assertions in seven cases. The integration-base control failed four assertions. See the [review evidence](work/active/issue-7-floater-registry.md).
 - Owner verification: pending
 - Push approval: granted
 
 ### History
 
 - 2026-11-29: Registered before implementation. The independent review branches share this defect-number checkpoint.
+
+- 2026-11-29: Review implementation `7258507fca` recorded on `codex/issue-7-floater-registry`.
