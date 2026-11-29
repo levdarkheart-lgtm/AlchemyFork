@@ -506,6 +506,83 @@ void validateOverrideSnapshots()
     gObjectList.object = nullptr;
     LLWorld::instance().region = nullptr;
 }
+
+bool preserveTerminatedOverride()
+{
+    LLMessageSystem message;
+    LLViewerRegion region;
+    LLViewerObject object;
+    object.region = &region;
+    LLWorld::instance().region = &region;
+    gObjectList.object = &object;
+
+    const auto slot = LLGLTFMaterial::GLTF_TEXTURE_INFO_BASE_COLOR;
+    LLPointer<LLGLTFMaterial> base = new LLGLTFMaterial();
+    LLGLTFMaterial glass;
+    glass.setAlphaMode(LLGLTFMaterial::ALPHA_MODE_BLEND);
+    glass.mBaseColor.set(0.75f, 0.875f, 1.f, 0.375f);
+    glass.mTextureTransform[slot].mScale.set(2.f, 0.5f);
+    LLSD override;
+    base->getOverrideLLSD(glass, override);
+    LLSD packet;
+    packet["id"] = 42;
+    packet["te"][0] = 1;
+    packet["od"][0] = override;
+    std::ostringstream wire;
+    LLSDSerialize::toNotation(packet, wire);
+    const auto plain = wire.str();
+    const auto terminated = plain + '\0';
+    bool passed = true;
+    const auto expect = [&passed](bool condition, const char* description)
+    {
+        if (!condition)
+        {
+            passed = false;
+            std::cerr << description << '\n';
+        }
+    };
+
+    gGLTFMaterialList.applyOverrideMessage(&message, terminated);
+    expect(region.writes == 1 && region.reconciles == 1 && region.last_face == -1 &&
+           region.entry.mObjectId == object.id && region.entry.mLocalId == 42,
+           "A single transport terminator must reach the correct live object's override snapshot");
+    LLPointer<LLGLTFMaterial> snapshot = new LLGLTFMaterial();
+    if (const auto side = region.entry.mSides.find(1); side != region.entry.mSides.end())
+    {
+        snapshot->applyOverrideLLSD(side->second);
+    }
+    LLGLTFMaterial render(*base);
+    render.applyOverride(*snapshot);
+    expect(render.mAlphaMode == LLGLTFMaterial::ALPHA_MODE_BLEND && render.mBaseColor.mV[3] == 0.375f &&
+           render.mTextureTransform[slot].mScale == LLVector2(2.f, 0.5f),
+           "The received glass override must bind BLEND, fractional alpha and authored UV scale");
+
+    auto& face = object.faces[1];
+    face.setGLTFMaterial(base);
+    face.setGLTFMaterialOverride(snapshot);
+    face.setBaseMaterial();
+    expect(snapshot->mAlphaMode == LLGLTFMaterial::ALPHA_MODE_BLEND && snapshot->mBaseColor.mV[3] == 0.375f &&
+           snapshot->mTextureTransform[slot].mScale == LLVector2(2.f, 0.5f),
+           "Resetting a bound face must leave the materialized snapshot unchanged");
+
+    auto embedded = terminated;
+    embedded.insert(1, 1, '\0');
+    const std::pair<std::string, const char*> malformed_cases[] = {
+        {embedded, "An embedded NUL must leave the prior snapshot untouched"},
+        {terminated + '\0', "Two trailing NULs must leave the prior snapshot untouched"},
+        {plain + " trailing" + '\0', "A final NUL must not hide trailing garbage"},
+    };
+    for (const auto& [malformed, description] : malformed_cases)
+    {
+        const auto writes = region.writes;
+        const auto reconciles = region.reconciles;
+        gGLTFMaterialList.applyOverrideMessage(&message, malformed);
+        expect(region.writes == writes && region.reconciles == reconciles, description);
+    }
+    gObjectList.object = nullptr;
+    LLWorld::instance().region = nullptr;
+    return passed;
+}
 } // namespace fixture
 
 int main()
@@ -516,5 +593,9 @@ int main()
     fixture::retryRelevanceAndQueueRefusal();
     fixture::equivalentRecoveryRetainsPublication();
     fixture::validateOverrideSnapshots();
+    if (!fixture::preserveTerminatedOverride())
+    {
+        return 1;
+    }
     std::cout << "glTF material fetch, retry and override dispatch contracts passed\n";
 }
