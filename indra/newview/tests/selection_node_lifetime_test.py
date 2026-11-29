@@ -18,6 +18,8 @@ def main() -> None:
 
     source = (HERE.parent / "llselectmgr.cpp").read_text()
     methods = [
+        "LLViewerObject* LLSelectNode::getObject() const",
+        "void LLSelectNode::setObject(",
         "LLObjectSelection::LLObjectSelection()",
         "LLObjectSelection::~LLObjectSelection()",
         "void LLObjectSelection::deleteRemovedNodes()",

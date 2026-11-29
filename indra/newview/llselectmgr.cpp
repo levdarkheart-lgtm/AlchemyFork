@@ -1634,14 +1634,16 @@ void LLSelectMgr::remove(LLViewerObject *objectp, S32 te, bool undoable)
     {
         return;
     }
+    // Keep the object alive when removing its selection releases the index key.
+    const LLPointer<LLViewerObject> object = objectp;
 
     // if face = all, remove object from list
-    if ((objectp->getNumTEs() <= 0) || (te == SELECT_ALL_TES))
+    if ((object->getNumTEs() <= 0) || (te == SELECT_ALL_TES))
     {
         // Remove all faces (or the object doesn't have faces) so remove the node
         mSelectedObjects->removeNode(nodep);
         nodep = NULL;
-        objectp->setSelected( false );
+        object->setSelected( false );
     }
     else if (0 <= te && te < SELECT_MAX_TES)
     {
@@ -1649,7 +1651,7 @@ void LLSelectMgr::remove(LLViewerObject *objectp, S32 te, bool undoable)
         if (nodep->isTESelected(te))
         {
             nodep->selectTE(te, false);
-            objectp->setTESelected(te, false);
+            object->setTESelected(te, false);
         }
         else
         {
@@ -1669,7 +1671,7 @@ void LLSelectMgr::remove(LLViewerObject *objectp, S32 te, bool undoable)
         {
             mSelectedObjects->removeNode(nodep);
             nodep = NULL;
-            objectp->setSelected( false );
+            object->setSelected( false );
             // *FIXME: Doesn't update simulator that object is no longer selected
         }
     }
@@ -7875,11 +7877,24 @@ void LLObjectSelection::removeNode(LLSelectNode *nodep)
         return;
     }
 
-    LLViewerObject* objectp = nodep->getObject();
-    mSelectNodeMap.erase(objectp);
-    if (objectp == mPrimaryObject)
+    auto indexed = mSelectNodeMap.end();
+    if (LLViewerObject* objectp = nodep->getObject())
     {
-        mPrimaryObject = NULL;
+        indexed = mSelectNodeMap.find(objectp);
+    }
+    else
+    {
+        // getObject() can clear a dead object while the index still owns its key.
+        indexed = std::find_if(mSelectNodeMap.begin(), mSelectNodeMap.end(),
+                               [nodep](const auto& entry) { return entry.second == nodep; });
+    }
+    if (indexed != mSelectNodeMap.end() && indexed->second == nodep)
+    {
+        if (indexed->first == mPrimaryObject)
+        {
+            mPrimaryObject = NULL;
+        }
+        mSelectNodeMap.erase(indexed);
     }
     nodep->setObject(NULL);
     // Keep the node alive for existing borrowers until selection cleanup.

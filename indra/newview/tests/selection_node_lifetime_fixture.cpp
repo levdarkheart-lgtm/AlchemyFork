@@ -25,7 +25,7 @@ struct LLViewerObject
     using child_list_t = std::vector<LLViewerObject*>;
     using const_child_list_t = const child_list_t;
 
-    bool isDead() const { return false; }
+    bool isDead() const { return dead; }
     bool isRoot() const { return true; }
     LLViewerObject* getRoot() { return this; }
     const_child_list_t& getChildren() const { return children; }
@@ -34,6 +34,7 @@ struct LLViewerObject
     void setTESelected(S32 face, bool value) { faces[face] = value; }
 
     bool selected = true;
+    bool dead = false;
     bool faces[2] = {true, true};
     child_list_t children;
 };
@@ -42,11 +43,11 @@ struct LLSelectNode
 {
     static inline std::set<LLSelectNode*> live;
     static inline int destroyed = 0;
-    LLViewerObject* object;
+    mutable LLViewerObject* mObject;
     std::uint32_t face_mask = 0;
     bool mIndividualSelection = false;
 
-    LLSelectNode(LLViewerObject* object, bool) : object(object) { live.insert(this); }
+    LLSelectNode(LLViewerObject* object, bool) : mObject(object) { live.insert(this); }
     ~LLSelectNode()
     {
         if (live.erase(this) != 1)
@@ -55,8 +56,8 @@ struct LLSelectNode
         }
         ++destroyed;
     }
-    LLViewerObject* getObject() const { return object; }
-    void setObject(LLViewerObject* value) { object = value; }
+    LLViewerObject* getObject() const;
+    void setObject(LLViewerObject* value);
     void selectAllTEs(bool value) { face_mask = value ? 0xffffffffU : 0U; }
     bool isTESelected(S32 face) const { return face_mask & (1U << face); }
     void selectTE(S32 face, bool value)
@@ -208,6 +209,54 @@ void removeLastFace()
     check(LLSelectNode::destroyed == before + 1, "The selection-center cleanup may reclaim a removed node");
 }
 
+void removeDeadObjects()
+{
+    for (bool precleared : {false, true})
+    {
+        LLViewerObject removed, kept;
+        LLSelectMgr manager;
+        auto* node = select(manager.selected, removed);
+        auto* kept_node = select(manager.selected, kept, true);
+        manager.selected.mPrimaryObject = precleared ? &kept : &removed;
+        const int before = LLSelectNode::destroyed;
+        removed.dead = true;
+        if (precleared)
+        {
+            check(!node->getObject(), "Reading a dead node must clear its object");
+        }
+
+        manager.remove(&removed, SELECT_ALL_TES, false);
+        check(!removed.selected && kept.selected, "Removing a dead object must deselect only that object");
+        check(!manager.selected.mSelectNodeMap.contains(&removed), "Retiring a dead node must remove its index entry before cleanup");
+        check(manager.selected.mPrimaryObject == (precleared ? &kept : nullptr),
+              "Retiring a dead node must clear only its own primary state");
+        check(manager.selected.mList == LLObjectSelection::list_t{kept_node} &&
+              manager.selected.findNode(&kept) == kept_node, "Dead-node retirement must preserve the live selection");
+        check(LLSelectNode::destroyed == before, "A dead node must remain alive until cleanup");
+
+        manager.update();
+        check(LLSelectNode::destroyed == before + 1, "Cleanup must reclaim an explicitly retired dead node");
+        check(!manager.selected.mSelectNodeMap.contains(&removed), "Cleanup must leave no index entry for the reclaimed dead node");
+    }
+}
+
+void removeNullIndexedNode()
+{
+    LLViewerObject object;
+    LLObjectSelection owner;
+    auto* node = select(owner, object);
+    const int before = LLSelectNode::destroyed;
+    // Model an already-cleared node with an exact nullable-key association.
+    node->setObject(nullptr);
+    owner.mSelectNodeMap.erase(&object);
+    owner.mSelectNodeMap.emplace(nullptr, node);
+
+    owner.removeNode(node);
+    check(!owner.mSelectNodeMap.contains(nullptr), "Retirement must erase an exact null-key association");
+    owner.cleanupNodes();
+    check(LLSelectNode::destroyed == before + 1, "Cleanup must reclaim the retired null-indexed node");
+}
+
 void removeHighlights()
 {
     LLViewerObject removed, kept;
@@ -269,6 +318,8 @@ int main()
 {
     removeObjects();
     removeLastFace();
+    removeDeadObjects();
+    removeNullIndexedNode();
     removeHighlights();
     deleteWithoutCleanup();
     repeatDeselect();
