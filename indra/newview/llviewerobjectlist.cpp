@@ -455,18 +455,11 @@ void LLViewerObjectList::processObjectUpdate(LLMessageSystem *mesgsys,
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_NETWORK;
 
-    LLViewerObject *objectp;
-    S32         num_objects;
-    U32         local_id = 0;
-    LLPCode     pcode = 0;
-    LLUUID      fullid;
-    S32         i;
-
     // figure out which simulator these are from and get it's index
     // Coordinates in simulators are region-local
     // Until we get region-locality working on viewer we
     // have to transform to absolute coordinates.
-    num_objects = mesgsys->getNumberOfBlocksFast(_PREHASH_ObjectData);
+    const S32 num_objects = mesgsys->getNumberOfBlocksFast(_PREHASH_ObjectData);
 
     // I don't think this case is ever hit.  TODO* Test this.
     if (!compressed && update_type != OUT_FULL)
@@ -521,8 +514,11 @@ void LLViewerObjectList::processObjectUpdate(LLMessageSystem *mesgsys,
     LLDataPackerBinaryBuffer compressed_dp(compressed_dpbuffer, sizeof(compressed_dpbuffer));
     LLViewerStatsRecorder& recorder = LLViewerStatsRecorder::instance();
 
-    for (i = 0; i < num_objects; i++)
+    for (S32 i = 0; i < num_objects; i++)
     {
+        LLUUID fullid;
+        U32 local_id = 0;
+        LLPCode pcode = 0;
         bool justCreated = false;
         bool update_cache = false; //update object cache if it is a full-update or terse update
 
@@ -552,22 +548,16 @@ void LLViewerObjectList::processObjectUpdate(LLMessageSystem *mesgsys,
                 U32 flags = 0;
                 mesgsys->getU32Fast(_PREHASH_ObjectData, _PREHASH_UpdateFlags, flags, i);
 
-                compressed_dp.unpackUUID(fullid, "ID");
-                compressed_dp.unpackU32(local_id, "LocalID");
-                compressed_dp.unpackU8(pcode, "PCode");
-
-                if (pcode == 0)
+                if (!compressed_dp.unpackUUID(fullid, "ID") || fullid.isNull() ||
+                    !compressed_dp.unpackU32(local_id, "LocalID") || local_id == 0 ||
+                    !compressed_dp.unpackU8(pcode, "PCode") || !ALObjectUpdate::makesObject(pcode))
                 {
-                    // object creation will fail, LLViewerObject::createObject()
-                    LL_WARNS() << "Received object " << fullid
-                        << " with 0 PCode. Local id: " << local_id
-                        << " Flags: " << flags
-                        << " Region: " << regionp->getName()
-                        << " Region id: " << regionp->getRegionID() << LL_ENDL;
+                    LL_WARNS("UpdateFail") << "Invalid compressed object identity in block " << i
+                                           << " from " << mesgsys->getSender() << LL_ENDL;
                     recorder.objectUpdateFailure();
                     continue;
                 }
-                else if ((flags & FLAGS_TEMPORARY_ON_REZ) == 0)
+                if ((flags & FLAGS_TEMPORARY_ON_REZ) == 0)
                 {
                     //send to object cache
                     regionp->cacheFullUpdate(compressed_dp, flags);
@@ -578,8 +568,14 @@ void LLViewerObjectList::processObjectUpdate(LLMessageSystem *mesgsys,
             }
             else //OUT_TERSE_IMPROVED
             {
+                if (!compressed_dp.unpackU32(local_id, "LocalID") || local_id == 0)
+                {
+                    LL_WARNS("UpdateFail") << "Invalid compressed terse local ID in block " << i
+                                           << " from " << mesgsys->getSender() << LL_ENDL;
+                    recorder.objectUpdateFailure();
+                    continue;
+                }
                 update_cache = true;
-                compressed_dp.unpackU32(local_id, "LocalID");
                 getUUIDFromLocal(fullid,
                                  local_id,
                                  gMessageSystem->getSenderIP(),
@@ -616,7 +612,7 @@ void LLViewerObjectList::processObjectUpdate(LLMessageSystem *mesgsys,
             mesgsys->getU32Fast(_PREHASH_ObjectData, _PREHASH_ID, local_id, i);
             LL_DEBUGS("ObjectUpdate") << "Full Update, obj " << local_id << ", global ID " << fullid << " from " << mesgsys->getSender() << LL_ENDL;
         }
-        objectp = findObject(fullid);
+        LLViewerObject* objectp = findObject(fullid);
 
         if (compressed)
         {

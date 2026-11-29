@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-639 -->
+<!-- next-defect-id: PPD-640 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -15713,3 +15713,20 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: Scoped refusal to the affected entry and retained waiting children through a matching UUID handoff. A genuine kill/UUID replacement discards obsolete packed bytes. The strict parser and native drawable ownership remain in place.
 
 - 2026-11-29: Owner authorized publication on the separate issue branch for code review. Merge approval and live region confirmation are pending.
+
+## PPD-639 — An incomplete temporary update can retire the preceding object's cache identity
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Compressed object-update dispatch
+- Discovered: 2026-11-29
+- Original reference: Integration base `ed653715e5` shared the unchecked reads across message blocks. Issue #11 review head `8e876db47a` added a cache retirement between those reads and later payload validation.
+- Evidence: [Issue #11 review and reproduction](work/active/issue-11-cache-recovery.md). An incomplete identity can retain a preceding block's local ID and PCode, then retire a different UUID's cached parent, children and overrides.
+- Next action: Validate the per-block identity before using it and exercise malformed and valid replacements through compressed dispatch.
+- Verification: Checked production field lifetimes, unpack failures and the temporary retirement call. Regression verification in progress.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Issue #11 review reports a reproducible two-block failure before the preceding cached parent is instantiated. Registered before correction. The review-branch publication authorization for issue #11 remains scoped to code review.
