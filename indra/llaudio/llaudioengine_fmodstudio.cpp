@@ -36,8 +36,8 @@
 #include "llerror.h"
 #include "llmath.h"
 #include "llrand.h"
-#include "lldir.h"
 #include "llapr.h"
+#include "llwavfile.h"
 
 #include "sound_ids.h"
 
@@ -1066,52 +1066,32 @@ LLAudioBufferFMODSTUDIO::~LLAudioBufferFMODSTUDIO()
 }
 
 
-bool LLAudioBufferFMODSTUDIO::loadWAV(const std::string& filename)
+bool LLAudioBufferFMODSTUDIO::loadWAV(std::vector<U8> bytes)
 {
-    // Try to open a wav file from disk.  This will eventually go away, as we don't
-    // really want to block doing this.
-    if (filename.empty())
+    if (bytes.empty() || bytes.size() > LLAudio::MAX_WAV_BYTES)
     {
-        // invalid filename, abort.
-        return false;
-    }
-
-    if (!gDirUtilp->fileExists(filename))
-    {
-        // File not found, abort.
         return false;
     }
 
     if (mSoundp)
     {
-        // If there's already something loaded in this buffer, clean it up.
         mSoundp->release();
         mSoundp = nullptr;
     }
 
-    FMOD_MODE base_mode = FMOD_LOOP_NORMAL;
-    FMOD_CREATESOUNDEXINFO exinfo;
-    memset(&exinfo, 0, sizeof(exinfo));
-    exinfo.cbsize = sizeof(exinfo);
-    exinfo.suggestedsoundtype = FMOD_SOUND_TYPE_WAV;    //Hint to speed up loading.
-    // Load up the wav file into an fmod sample (since 1.05 fmod studio expects everything in UTF-8)
-    FMOD_RESULT result = getSystem()->createSound(filename.c_str(), base_mode, &exinfo, &mSoundp);
-
+    // FMOD copies an OPENMEMORY sample before createSound returns.
+    const FMOD_MODE mode = FMOD_LOOP_NORMAL | FMOD_OPENMEMORY | FMOD_CREATESAMPLE;
+    FMOD_CREATESOUNDEXINFO info{};
+    info.cbsize = sizeof(info);
+    info.length = static_cast<unsigned int>(bytes.size());
+    info.suggestedsoundtype = FMOD_SOUND_TYPE_WAV;
+    const FMOD_RESULT result = getSystem()->createSound(
+        reinterpret_cast<const char*>(bytes.data()), mode, &info, &mSoundp);
     if (result != FMOD_OK)
     {
-        // We failed to load the file for some reason.
-        LL_WARNS() << "Could not load data '" << filename << "': " << FMOD_ErrorString(result) << LL_ENDL;
-
-        //
-        // If we EVER want to load wav files provided by end users, we need
-        // to rethink this!
-        //
-        // file is probably corrupt - remove it.
-        LLFile::remove(filename);
+        LL_WARNS() << "Could not load WAV data: " << FMOD_ErrorString(result) << LL_ENDL;
         return false;
     }
-
-    // Everything went well, return true
     return true;
 }
 

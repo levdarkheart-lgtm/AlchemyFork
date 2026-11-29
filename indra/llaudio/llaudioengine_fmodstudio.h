@@ -187,7 +187,7 @@ public:
     LLAudioBufferFMODSTUDIO(FMOD::System *audioengine);
     ~LLAudioBufferFMODSTUDIO() override;
 
-    bool loadWAV(const std::string& filename) override;
+    bool loadWAV(std::vector<U8> bytes) override;
     U32 getLength() override;
     friend class LLAudioChannelFMODSTUDIO;
 protected:

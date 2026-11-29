@@ -46,3 +46,10 @@ documentation harness passed.
 - Builtin metallib SHA-256 `e8dbb23be140015875b36164f7c5e6ede8f2c7b0d39e80d6920c6bdc8196ef0b`.
 - The executable links OpenHTJ2K 0.27.0. All 346 Mach-O slices are arm64.
   The app passed deep, strict verification of its ad-hoc signature.
+
+## Integration
+
+The owner approved `2bde5c3362aedd5620c9e7ed4710399e3d3a17a9` on 2026-11-29. The approved
+change joined `codex/apple-silicon-metal` through a fast-forward. Live verification remains pending.
+The merged source passed all 83 ViewerAsset sanitizer checks. The four
+source-pinned Release suites passed again.

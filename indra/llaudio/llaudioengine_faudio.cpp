@@ -2046,7 +2046,7 @@ void LLAudioChannelFAudio::updateLoop()
 // ─── Buffer ──────────────────────────────────────────────────────────────
 //
 
-bool LLAudioBufferFAudio::loadWAV(const std::string& filename)
+bool LLAudioBufferFAudio::loadWAV(std::vector<U8> bytes)
 {
     mPcm.reset();
     mFormat = FAudioWaveFormatEx{};
@@ -2054,7 +2054,7 @@ bool LLAudioBufferFAudio::loadWAV(const std::string& filename)
     mBytesPerFrame = 0;
 
     LLAudio::WavInfo wav;
-    if (!LLAudio::parseWav(filename, wav))
+    if (!LLAudio::parseWav(bytes, wav))
     {
         return false;
     }
@@ -2065,8 +2065,7 @@ bool LLAudioBufferFAudio::loadWAV(const std::string& filename)
     else
     {
         LL_WARNS() << "LLAudioBufferFAudio::loadWAV() Unsupported WAV format 0x"
-                   << std::hex << wav.format_tag << std::dec
-                   << " in " << filename << LL_ENDL;
+                   << std::hex << wav.format_tag << std::dec << LL_ENDL;
         return false;
     }
 
@@ -2075,24 +2074,20 @@ bool LLAudioBufferFAudio::loadWAV(const std::string& filename)
             && wav.bits_per_sample != 32))
     {
         LL_WARNS() << "LLAudioBufferFAudio::loadWAV() Unsupported PCM layout: "
-                   << wav.channels << "ch " << wav.bits_per_sample << "-bit in "
-                   << filename << LL_ENDL;
+                   << wav.channels << "ch " << wav.bits_per_sample << "-bit" << LL_ENDL;
         return false;
     }
 
-    // Heap-allocate the PCM in a shared_ptr so channels can capture
-    // ownership at submit time. Keeps the underlying allocation alive
-    // for the FAudio mixer thread even after this LLAudioBufferFAudio
-    // object is destroyed by the engine's eviction sweep — the raw
-    // pAudioData pointer cached in mBuffer (and in FAudio's internal
-    // queue copy) stays valid because std::vector's allocation address
-    // doesn't change after construction.
-    mPcm = std::make_shared<std::vector<U8>>(std::move(wav.pcm));
+    // Transfer the read allocation so voices can share its lifetime.
+    // FAudio reads only the PCM chunk of this allocation.
+    const size_t pcm_offset = wav.pcm.data() - bytes.data();
+    const size_t pcm_size = wav.pcm.size();
+    mPcm = std::make_shared<std::vector<U8>>(std::move(bytes));
     mFormat = make_format(fmt_tag, wav.channels, wav.sample_rate, wav.bits_per_sample);
     mBytesPerFrame = mFormat.nBlockAlign;
 
-    mBuffer.AudioBytes = static_cast<uint32_t>(mPcm->size());
-    mBuffer.pAudioData = mPcm->data();
+    mBuffer.AudioBytes = static_cast<uint32_t>(pcm_size);
+    mBuffer.pAudioData = mPcm->data() + pcm_offset;
     mBuffer.Flags      = FAUDIO_END_OF_STREAM;
     mBuffer.LoopCount  = 0;
     mBuffer.PlayBegin  = 0;
@@ -2107,7 +2102,7 @@ bool LLAudioBufferFAudio::loadWAV(const std::string& filename)
 U32 LLAudioBufferFAudio::getLength()
 {
     if (mBytesPerFrame == 0 || !mPcm) return 0;
-    return static_cast<U32>(mPcm->size() / mBytesPerFrame);
+    return mBuffer.AudioBytes / mBytesPerFrame;
 }
 
 LLAudioBufferFAudio::~LLAudioBufferFAudio()

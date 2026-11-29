@@ -31,6 +31,8 @@
 #include <list>
 #include <map>
 #include <array>
+#include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -64,7 +66,7 @@ struct LLAudioOutputDevice
 };
 
 #define LL_MAX_AUDIO_CHANNELS 120
-#define LL_MAX_AUDIO_BUFFERS 140 // Some extra for preloading, maybe?
+#define LL_MAX_AUDIO_BUFFERS 140 // Ordinary effects pool. Selected UI sounds have separate storage.
 
 class LLAudioSource;
 class LLAudioData;
@@ -74,6 +76,7 @@ class LLAudioBuffer;
 class LLStreamingAudioInterface;
 struct SoundData;
 struct LLSoundHistoryItem;
+namespace LLAudio { struct WavFileRead; }
 
 //
 //  LLAudioEngine definition
@@ -212,6 +215,7 @@ public:
     void triggerSound(const SoundData& soundData);
 
     bool preloadSound(const LLUUID &id);
+    void setPreloadedUISounds(std::set<LLUUID> ids);
 
     void addAudioSource(LLAudioSource *asp);
     void cleanupAudioSource(LLAudioSource *asp);
@@ -235,9 +239,7 @@ public:
     // For debugging usage
     virtual LLVector3 getListenerPos();
 
-    LLAudioBuffer *getFreeBuffer(); // Get a free buffer, or flush an existing one if you have to.
     LLAudioChannel *getFreeChannel(const F32 priority); // Get a free channel or flush an existing one if your priority is higher
-    void cleanupBuffer(LLAudioBuffer *bufferp);
 
     bool hasDecodedFile(const LLUUID &uuid);
     bool hasLocalFile(const LLUUID &uuid);
@@ -387,6 +389,22 @@ private:
     using sound_history_map = boost::unordered_map<LLUUID, std::unique_ptr<LLSoundHistoryItem>>;
     sound_history_map mSoundHistory;
 private:
+    struct BufferLoadOwner;
+    struct BufferLoadTicket;
+    void requestBufferLoad(const LLUUID& id, bool preload_only = false);
+    void finishBufferLoad(const LLUUID& id, const std::shared_ptr<BufferLoadTicket>& ticket,
+                          LLAudio::WavFileRead result);
+    void releaseUnpinnedBuffers();
+    void loadPreloadedUISounds();
+
+    LLAudioBuffer** getFreeBufferSlot();
+    bool isBufferHeld(const LLAudioBuffer* buffer) const;
+
+    std::set<LLUUID> mPreloadedUISounds;
+    std::map<LLUUID, std::unique_ptr<LLAudioBuffer>> mPinnedBuffers;
+    std::shared_ptr<BufferLoadOwner> mBufferLoadOwner;
+    std::map<LLUUID, std::weak_ptr<BufferLoadTicket>> mPendingBufferLoads;
+
     void setDefaults();
     LLStreamingAudioInterface *mStreamingAudioImpl;
 
@@ -474,6 +492,7 @@ public:
     friend class LLAudioEngine;
     friend class LLAudioChannel;
 protected:
+    bool playCurrent();
     void setChannel(LLAudioChannel *channelp);
     LLAudioChannel *getChannel() const                      { return mChannelp; }
 
@@ -522,7 +541,6 @@ class LLAudioData
 {
   public:
     LLAudioData(const LLUUID &uuid);
-    bool load();
 
     LLUUID         getID() const { return mID; }
     LLAudioBuffer *getBuffer() const { return mBufferp; }
@@ -605,15 +623,15 @@ class LLAudioBuffer
 {
 public:
     virtual ~LLAudioBuffer() {};
-    virtual bool loadWAV(const std::string& filename) = 0;
+    virtual bool loadWAV(std::vector<U8> bytes) = 0;
     virtual U32 getLength() = 0;
 
     friend class LLAudioEngine;
     friend class LLAudioChannel;
     friend class LLAudioData;
 protected:
-    bool mInUse;
-    LLAudioData *mAudioDatap;
+    bool mInUse = false;
+    LLAudioData *mAudioDatap = nullptr;
     LLFrameTimer mLastUseTimer;
 };
 

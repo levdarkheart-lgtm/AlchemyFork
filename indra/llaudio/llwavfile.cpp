@@ -30,6 +30,7 @@
 #include "llfile.h"
 
 #include <cstring>
+#include <new>
 
 namespace
 {
@@ -40,114 +41,106 @@ namespace
     }
 }
 
-bool LLAudio::parseWav(const std::string& filename, WavInfo& out)
+LLAudio::WavFileRead LLAudio::readWavFile(const std::string& filename)
 {
-    out = WavInfo{};
+    std::error_code error;
+    LLFile file(filename, LLFile::in | LLFile::binary, error);
+    if (!file)
+    {
+        return {{}, error == std::errc::no_such_file_or_directory || error == std::errc::not_a_directory};
+    }
 
-    if (filename.empty())
+    const S64 size = file.size(error);
+    if (error || size <= 0 || size > static_cast<S64>(MAX_WAV_BYTES))
+    {
+        return {};
+    }
+
+    WavFileRead result;
+    try
+    {
+        result.bytes.resize(static_cast<size_t>(size));
+    }
+    catch (const std::bad_alloc&)
+    {
+        return {};
+    }
+
+    S64 offset = 0;
+    while (offset < size)
+    {
+        const S64 got = file.read(result.bytes.data() + offset, size - offset, error);
+        if (error == std::errc::interrupted)
+        {
+            continue;
+        }
+        if (got <= 0 || error)
+        {
+            return {};
+        }
+        offset += got;
+    }
+
+    return result;
+}
+
+bool LLAudio::parseWav(std::span<const U8> bytes, WavInfo& out)
+{
+    out = {};
+    if (bytes.size() < 12 || bytes.size() > MAX_WAV_BYTES ||
+        std::memcmp(bytes.data(), "RIFF", 4) != 0 ||
+        std::memcmp(bytes.data() + 8, "WAVE", 4) != 0)
     {
         return false;
     }
 
-    llifstream infile(filename, std::ios::in | std::ios::binary);
-    if (!infile)
+    const size_t riff_size = read_u32_le(bytes.data() + 4);
+    if (riff_size < 4 || riff_size > bytes.size() - 8)
     {
-        if (LLFile::isfile(filename))
-        {
-            LL_WARNS() << "LLAudio::parseWav() Unable to open "
-                << filename << LL_ENDL;
-        }
-        else
-        {
-            LL_DEBUGS() << "LLAudio::parseWav() File missing "
-                << filename << LL_ENDL;
-        }
         return false;
     }
 
-    U8 riff[12];
-    infile.read(reinterpret_cast<char*>(riff), sizeof(riff));
-    if (!infile || static_cast<size_t>(infile.gcount()) != sizeof(riff)
-        || memcmp(riff, "RIFF", 4) != 0
-        || memcmp(riff + 8, "WAVE", 4) != 0)
+    WavInfo wav;
+    auto chunks = bytes.subspan(12, riff_size - 4);
+    while (chunks.size() >= 8)
     {
-        LL_WARNS() << "LLAudio::parseWav() Not a RIFF/WAVE file: "
-            << filename << LL_ENDL;
-        return false;
-    }
-
-    bool have_fmt = false;
-    bool have_data = false;
-
-    while (infile)
-    {
-        U8 chunk_hdr[8];
-        infile.read(reinterpret_cast<char*>(chunk_hdr), sizeof(chunk_hdr));
-        if (static_cast<size_t>(infile.gcount()) != sizeof(chunk_hdr))
+        const U8* header = chunks.data();
+        const size_t size = read_u32_le(header + 4);
+        chunks = chunks.subspan(8);
+        if (size > chunks.size())
         {
-            break;
+            return false;
         }
-        U32 chunk_size = read_u32_le(chunk_hdr + 4);
 
-        if (memcmp(chunk_hdr, "fmt ", 4) == 0)
+        if (std::memcmp(header, "fmt ", 4) == 0)
         {
-            if (chunk_size < 16)
+            if (size < 16)
             {
-                LL_WARNS() << "LLAudio::parseWav() Malformed fmt chunk in "
-                    << filename << LL_ENDL;
                 return false;
             }
-            std::vector<U8> fmt(chunk_size);
-            infile.read(reinterpret_cast<char*>(fmt.data()), chunk_size);
-            if (static_cast<U32>(infile.gcount()) != chunk_size)
+            wav.format_tag      = read_u16_le(chunks.data());
+            wav.channels        = read_u16_le(chunks.data() + 2);
+            wav.sample_rate     = read_u32_le(chunks.data() + 4);
+            wav.bits_per_sample = read_u16_le(chunks.data() + 14);
+        }
+        else if (std::memcmp(header, "data", 4) == 0)
+        {
+            if (size == 0 || wav.channels == 0 || wav.sample_rate == 0)
             {
-                LL_WARNS() << "LLAudio::parseWav() Truncated fmt chunk in "
-                    << filename << LL_ENDL;
                 return false;
             }
-            out.format_tag      = read_u16_le(fmt.data() + 0);
-            out.channels        = read_u16_le(fmt.data() + 2);
-            out.sample_rate     = read_u32_le(fmt.data() + 4);
-            out.bits_per_sample = read_u16_le(fmt.data() + 14);
-            have_fmt = true;
+
+            wav.pcm = chunks.first(size);
+            out = wav;
+            return true;
         }
-        else if (memcmp(chunk_hdr, "data", 4) == 0)
+
+        const size_t padded_size = size + (size & 1);
+        if (padded_size > chunks.size())
         {
-            out.pcm.resize(chunk_size);
-            if (chunk_size > 0)
-            {
-                infile.read(reinterpret_cast<char*>(out.pcm.data()), chunk_size);
-                if (static_cast<U32>(infile.gcount()) != chunk_size)
-                {
-                    LL_WARNS() << "LLAudio::parseWav() Truncated data chunk in "
-                        << filename << LL_ENDL;
-                    return false;
-                }
-            }
-            have_data = true;
-            break;
+            return false;
         }
-        else
-        {
-            U32 padded = chunk_size + (chunk_size & 1);
-            infile.seekg(padded, std::ios::cur);
-        }
+        chunks = chunks.subspan(padded_size);
     }
-
-    if (!have_fmt || !have_data)
-    {
-        LL_WARNS() << "LLAudio::parseWav() Missing fmt or data chunk in "
-            << filename << LL_ENDL;
-        return false;
-    }
-
-    if (out.channels == 0 || out.sample_rate == 0)
-    {
-        LL_WARNS() << "LLAudio::parseWav() Invalid fmt chunk ("
-            << out.channels << "ch @ " << out.sample_rate << "Hz) in "
-            << filename << LL_ENDL;
-        return false;
-    }
-
-    return true;
+    return false;
 }

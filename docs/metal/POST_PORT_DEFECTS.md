@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-644 -->
+<!-- next-defect-id: PPD-645 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -15810,7 +15810,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Discovered: 2026-11-29
 - Original reference: Official Second Life `841a177141d76abaa178a5c16b2c061497e97650`.
 - Evidence: [GitHub #8](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/8). The coroutine can wait on a region left by the agent and can reuse its cached ViewerAsset endpoint.
-- Next action: Review the source. Confirm asset requests finish during a live teleport or region crossing.
+- Next action: Confirm asset requests finish during a live teleport or region crossing.
 - Verification: The production-method ASan/UBSan fixture passed all 83 checks. The retained baseline missed the current-region wake and endpoint assertions. See the [review evidence](work/active/issue-8-viewerasset-region.md).
 - Owner verification: pending
 - Push approval: granted
@@ -15820,3 +15820,26 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: Registered before implementation on the isolated issue branch from `7d0a05a05d`.
 
 - 2026-11-29: Application source `bc216cc876` is the review candidate. Current-region endpoint selection, a shared capability-wait deadline and scoped flight cancellation are implemented.
+
+- 2026-11-29: The owner approved review head `2bde5c3362` for integration into `codex/apple-silicon-metal` and closure of GitHub issue #8. Live verification remains pending.
+
+## PPD-644 — Decoded sound-file loading blocks the viewer thread
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Sound-effect loading and UI preload lifecycle
+- Discovered: 2026-11-29
+- Original reference: Official Second Life `7cf392c34cba`, `33c6024432da` and `9a5b7942a9ea`.
+- Evidence: [GitHub #10](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/10). Sound-effect playback loads and parses a decoded WAV synchronously and notification sounds share ordinary eviction.
+- Next action: Check live notification playback and assess any audible first-use delay.
+- Verification: The audio and WAV fixtures passed 561 sanitizer assertions. The optional OpenAL build and 271-assertion native CoreAudio loopback suite passed. See the [review evidence](work/active/issue-10-async-ui-sounds.md).
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered before implementation on the isolated issue branch from `7d0a05a05d`.
+
+- 2026-11-29: Application source `604f5fd5fe` is the review candidate. Owned WAV reads run on the General WorkQueue. Pending request checks guard viewer-thread upload, and chosen notification settings own bounded buffer residency.
+
+- 2026-11-29: The owner approved review head `f2644ad362` for integration into `codex/apple-silicon-metal` and closure of GitHub issue #10. Live verification remains pending.

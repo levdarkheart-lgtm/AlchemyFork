@@ -10,8 +10,8 @@ Native remains default; combined lighting OFF.
 
 ## Active implementation and qualification
 
-**Issue #8 review:** [ViewerAsset region ownership](../work/active/issue-8-viewerasset-region.md) is at
-`bc216cc876` (PPD-643). Awaiting external and live review.
+**Approved integrations:** [#8 ViewerAsset](../work/active/issue-8-viewerasset-region.md) and
+[#10 asynchronous sound](../work/active/issue-10-async-ui-sounds.md). Live checks for PPD-643/644 are pending.
 
 **Owner-accepted water reference69531:** sourcef971; exact executable/builtin
 identities are retained in the water report. PPD624and630are verified after owner

@@ -500,7 +500,7 @@ public:
     LLAudioBufferFAudio() = default;
     ~LLAudioBufferFAudio() override;
 
-    bool loadWAV(const std::string& filename) override;
+    bool loadWAV(std::vector<U8> bytes) override;
     U32  getLength() override;
 
     friend class LLAudioChannelFAudio;
@@ -512,8 +512,8 @@ public:
 private:
     // shared_ptr so a channel can keep the PCM alive after this buffer
     // object is destroyed by the engine's eviction sweep. FAudio's
-    // submitted FAudioBuffer descriptor caches pAudioData = mPcm->data()
-    // (which is allocation-pointer-preserving as long as mPcm is alive);
+    // submitted FAudioBuffer descriptor points into the PCM chunk of the
+    // shared WAV allocation;
     // channels capture this shared_ptr on submit, transfer it on retire,
     // and drop it when the dying voice is destroyed. See
     // LLAudioChannelFAudio::mVoicePcm / mDyingVoicePcm.
