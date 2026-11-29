@@ -26,6 +26,7 @@
 
 #include "alxuidiagnostics.h"
 #include "../llfloater.h"
+#include "../llfloaterreg.h"
 #include "../lluictrlfactory.h"
 
 #include "alheadlessui_fixture.h"
@@ -38,6 +39,8 @@ namespace
         struct TestFloater : public LLFloater
         {
             TestFloater(const LLFloater::Params& p) : LLFloater(LLSD(), p) {}
+            using LLFloater::setInstanceName;
+            using LLFloater::setKey;
         };
 
         struct TestView : public LLView
@@ -86,6 +89,134 @@ namespace
         CHECK(fv->getChildCount() == 1);
         delete v;
 
+        fv.reset();
+    }
+
+    void registerTestFloater(const std::string& name, const std::string& group)
+    {
+        LLFloaterReg::add(name, "floater_test_spinner.xml", [](const LLSD&)
+        {
+            LLFloater::Params params;
+            params.name = "registry_test_floater";
+            params.rect = LLRect(0, 100, 200, 0);
+            return new TestFloater(params);
+        }, group);
+    }
+
+    TEST_CASE_METHOD(llfloater_data, "llfloater: teardown keeps another group member with the same key", "[llfloater][floater_registry]")
+    {
+        if (!ui.ok())
+        {
+            SKIP("no UI: LLUI_TEST_APP_DIR does not point at the source tree");
+        }
+
+        std::unique_ptr<LLFloaterView> fv(floaterView());
+        ll_test::FloaterViewScope floater_view(fv.get());
+        registerTestFloater("registry_test_survivor", "registry_test_group");
+        registerTestFloater("registry_test_closing", "registry_test_group");
+
+        const LLSD key("session");
+        auto* survivor = LLFloaterReg::getInstance("registry_test_survivor", key);
+        auto* closing = LLFloaterReg::getInstance("registry_test_closing", LLSD("temporary"));
+        REQUIRE(survivor);
+        REQUIRE(closing);
+        REQUIRE(closing != survivor);
+        static_cast<TestFloater*>(closing)->setKey(key);
+
+        const auto graveyard_before = LLMortician::graveyardCount();
+        closing->closeFloater();
+
+        CHECK(closing->isDead());
+        CHECK(LLMortician::graveyardCount() == graveyard_before + 1);
+        CHECK(LLFloaterReg::findInstance("registry_test_group", key) == survivor);
+        CHECK(LLFloaterReg::getFloaterList("registry_test_group") == LLFloaterReg::instance_list_t{survivor});
+
+        // Discard the test registrations before closing the fixture view.
+        while (LLFloaterReg::removeInstance("registry_test_group", key))
+        {
+        }
+        fv.reset();
+        CHECK(LLMortician::graveyardCount() == graveyard_before);
+    }
+
+    TEST_CASE_METHOD(llfloater_data, "llfloater: deferred destruction keeps a new instance with the old key", "[llfloater][floater_registry]")
+    {
+        if (!ui.ok())
+        {
+            SKIP("no UI: LLUI_TEST_APP_DIR does not point at the source tree");
+        }
+
+        std::unique_ptr<LLFloaterView> fv(floaterView());
+        ll_test::FloaterViewScope floater_view(fv.get());
+        registerTestFloater("registry_test_replacement", "registry_test_replacement");
+        const LLSD key("session");
+        auto* closing = LLFloaterReg::getInstance("registry_test_replacement", key);
+        REQUIRE(closing);
+
+        closing->closeFloater();
+        REQUIRE(closing->isDead());
+        REQUIRE(LLFloaterReg::findInstance("registry_test_replacement", key) == nullptr);
+        auto* replacement = LLFloaterReg::getInstance("registry_test_replacement", key);
+        REQUIRE(replacement);
+        REQUIRE(replacement != closing);
+        LLMortician::updateClass();
+
+        CHECK(LLFloaterReg::findInstance("registry_test_replacement", key) == replacement);
+        CHECK(LLFloaterReg::destroyInstance("registry_test_replacement", key));
+        CHECK_FALSE(LLFloaterReg::destroyInstance("registry_test_replacement", key));
+        fv.reset();
+    }
+
+    TEST_CASE_METHOD(llfloater_data, "llfloater: keyed destruction keeps other instances sharing the key", "[llfloater][floater_registry]")
+    {
+        if (!ui.ok())
+        {
+            SKIP("no UI: LLUI_TEST_APP_DIR does not point at the source tree");
+        }
+
+        std::unique_ptr<LLFloaterView> fv(floaterView());
+        ll_test::FloaterViewScope floater_view(fv.get());
+        registerTestFloater("registry_test_keyed", "registry_test_keyed");
+        const LLSD key("session");
+        auto* closing = LLFloaterReg::getInstance("registry_test_keyed", key);
+        auto* survivor = LLFloaterReg::getInstance("registry_test_keyed", LLSD("temporary"));
+        REQUIRE(closing);
+        REQUIRE(survivor);
+        REQUIRE(survivor != closing);
+        static_cast<TestFloater*>(survivor)->setKey(key);
+
+        CHECK(LLFloaterReg::destroyInstance("registry_test_keyed", key));
+        CHECK(LLFloaterReg::findInstance("registry_test_keyed", key) == survivor);
+        CHECK(LLFloaterReg::getInstance("registry_test_keyed", key) == survivor);
+        CHECK(LLFloaterReg::destroyInstance("registry_test_keyed", key));
+        CHECK_FALSE(LLFloaterReg::destroyInstance("registry_test_keyed", key));
+        fv.reset();
+    }
+
+    TEST_CASE_METHOD(llfloater_data, "llfloater: unregistered teardown does not create a list", "[llfloater][floater_registry]")
+    {
+        if (!ui.ok())
+        {
+            SKIP("no UI: LLUI_TEST_APP_DIR does not point at the source tree");
+        }
+
+        std::unique_ptr<LLFloaterView> fv(floaterView());
+        ll_test::FloaterViewScope floater_view(fv.get());
+        registerTestFloater("registry_test_uncreated", "registry_test_unused_group");
+
+        const auto& absent = LLFloaterReg::getFloaterList("registry_test_unknown");
+        REQUIRE(&LLFloaterReg::getFloaterList("registry_test_unused_group") == &absent);
+
+        LLFloater::Params params;
+        params.name = "test_unregistered_floater";
+        params.rect = LLRect(0, 100, 200, 0);
+        auto unregistered = std::make_unique<TestFloater>(params);
+        unregistered->setInstanceName("registry_test_uncreated");
+        LLFloaterReg::removeInstance(nullptr);
+        LLFloaterReg::removeInstance(unregistered.get());
+        CHECK(&LLFloaterReg::getFloaterList("registry_test_unused_group") == &absent);
+        unregistered.reset();
+        CHECK(&LLFloaterReg::getFloaterList("registry_test_unused_group") == &absent);
         fv.reset();
     }
 
