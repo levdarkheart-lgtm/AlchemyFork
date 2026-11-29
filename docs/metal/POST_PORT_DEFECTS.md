@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-651 -->
+<!-- next-defect-id: PPD-652 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -15914,20 +15914,22 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-649 — Removed selection nodes are lost before deferred cleanup
 
-- Status: open
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Object selection ownership
 - Discovered: 2026-11-29
 - Original reference: Second Life `fba3e9b0d04e`.
 - Evidence: [GitHub #6](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/6). Deselection removes a node from the list drained by cleanup while callers still borrow it.
-- Next action: Implement and verify the focused correction on its own review branch.
-- Verification: Source checked at integration base `748fd4c0b2`.
+- Next action: Review the selection borrow and reclamation boundaries. PPD-651 tracks the independent dead-object fallback.
+- Verification: All 56 ASan/UBSan checks and the ARM64 Release selection compile passed. The baseline fails 38 checks. See the [review evidence](work/active/issue-6-selection-lifetime.md).
 - Owner verification: pending
 - Push approval: granted
 
 ### History
 
 - 2026-11-29: Registered before implementation. The independent review branches share this defect-number checkpoint.
+
+- 2026-11-29: Review implementation `6ee197107a` recorded on `codex/issue-6-selection-lifetime`.
 
 ## PPD-650 — Floater teardown unregisters by a mutable key
 
@@ -15945,3 +15947,20 @@ or claim a runtime speedup from correcting conservative accounting alone.
 ### History
 
 - 2026-11-29: Registered before implementation. The independent review branches share this defect-number checkpoint.
+
+## PPD-651 — Dead selection-node cleanup can leave a stale lookup entry
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Object selection ownership
+- Discovered: 2026-11-29
+- Original reference: Integration base `748fd4c0b2`.
+- Evidence: [Object identity claim](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/748fd4c0b23df7607d2ad4a0f2cc8910bb148625/indra/newview/llviewerobjectlist.cpp#L244) can retire an object before selection cleanup. `LLSelectNode::getObject()` clears the dead object, and `LLObjectSelection::cleanupNodes()` then reclaims the node through its existing dead-object path. That path leaves its active lookup entry behind.
+- Next action: Preserve and remove the dead node's lookup identity during reclamation. Cover the existing dead-object cleanup route with a focused ownership fixture.
+- Verification: Source path traced during issue #6. Runtime incidence remains unknown.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered while auditing issue #6. The reviewed implementation addresses explicit live-node removal (PPD-649).

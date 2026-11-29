@@ -10,8 +10,8 @@ Native remains default; combined lighting OFF.
 
 ## Active implementation and qualification
 
-**Approved integrations:** [#8 ViewerAsset](../work/active/issue-8-viewerasset-region.md) and
-[#10 asynchronous sound](../work/active/issue-10-async-ui-sounds.md). Live checks for PPD-643/644 are pending.
+**Issue #6 review:** [Deferred selection-node reclamation](../work/active/issue-6-selection-lifetime.md) at `6ee197107a` (PPD-649).
+The base includes approved issues [#8](../work/active/issue-8-viewerasset-region.md) and [#10](../work/active/issue-10-async-ui-sounds.md).
 
 **Owner-accepted water reference69531:** sourcef971; exact executable/builtin
 identities are retained in the water report. PPD624and630are verified after owner

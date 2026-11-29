@@ -7,7 +7,7 @@ Commit `fa1213788db8ce880c28babe8bc932fda2f3d30a` is the application source.
 `codex/apple-silicon-metal`, regression evidence and pending live verification.
 [PPD-640 and PPD-641](issue-12-gltf-overrides.md) cover the approved issue #12
 integration and its cache/material verification.
-[Issue #8](issue-8-viewerasset-region.md) and [issue #10](issue-10-async-ui-sounds.md) are owner-approved and integrated.
+[Issue #6 review](issue-6-selection-lifetime.md) records PPD-649. Approved [#8](issue-8-viewerasset-region.md) and [#10](issue-10-async-ui-sounds.md) are integrated.
 
 ## Approved cache prerequisites
 
