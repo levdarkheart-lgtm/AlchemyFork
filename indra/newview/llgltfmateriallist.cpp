@@ -171,9 +171,16 @@ namespace
 
 void LLGLTFMaterialList::applyOverrideMessage(LLMessageSystem* msg, const std::string& data_in)
 {
-    boost::iostreams::stream<boost::iostreams::array_source> str(data_in.data(), data_in.size());
+    // Streaming string fields can include their terminating NUL in the
+    // counted payload. It is transport framing, outside the LLSD document.
+    std::string_view payload(data_in);
+    if (!payload.empty() && payload.back() == '\0')
+    {
+        payload.remove_suffix(1);
+    }
+    boost::iostreams::stream<boost::iostreams::array_source> str(payload.data(), payload.size());
     LLSD data;
-    if (LLSDSerialize::fromNotation(data, str, data_in.size()) == LLSDParser::PARSE_FAILURE ||
+    if (LLSDSerialize::fromNotation(data, str, payload.size()) == LLSDParser::PARSE_FAILURE ||
         !data.isMap() || (str >> std::ws).peek() != std::char_traits<char>::eof())
     {
         LL_WARNS_ONCE("GLTF") << "Dropping a malformed material override message" << LL_ENDL;
