@@ -1,11 +1,11 @@
 # Active Metal work — optional native Aurora review prototype
 
-## Issue #18 review checkpoint
+## Issue #19 review checkpoint
 
-Commit `e679df57c52f2894c08895685c4933bff1841c3c` is application source for
-flare visibility review build 69550. PPD-635 passes the
-[rendered jitter regression and focused checks](issue-18-flare-visibility.md).
-#18 is owner-approved and merged. Continue #19 on its isolated review branch.
+Commit `17e78af928e718fc265c67f867d8e293355e50b8` is application source for
+controls review build 69555. PPD-636 passes the
+[focused and live checks](issue-19-reconstruction-controls.md).
+#18 is merged. Await independent #19 review.
 
 Accepted feature `codex/aurora-native-temporal-20261126`, parent318f0ac8b6. Owner explicitly
 authorizes implementation, offline tests, packaging and feature-branch push. Owner now authorizes merging

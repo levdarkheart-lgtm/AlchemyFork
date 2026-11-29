@@ -7,6 +7,7 @@
 #include <iostream>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <sstream>
 #include <stdexcept>
@@ -35,10 +36,11 @@ struct LLControlVariable
 struct Control
 {
     bool enabled = true, visible = true;
-    int value = 1;
+    double value = 1;
     std::set<std::string> items{"2x", "4x", "8x", "16x"};
     std::string text, tooltip;
     unsigned text_writes = 0;
+    bool getEnabled() const { return enabled; }
     void setEnabled(bool state) { enabled = state; }
     void setVisible(bool state) { visible = state; }
     void setValue(int state) { value = state; }
@@ -58,12 +60,19 @@ struct Settings
     LLControlVariable impostors;
     mutable unsigned reads = 0;
     S32 resolution_mode = 0;
+    U32 aa_type = 2;
     bool getBOOL(const std::string& name) const { ++reads; return values.at(name); }
     S32 getS32(const std::string& name) const
     {
         ++reads;
         if (name != "RenderMetalMainResolutionMode") throw std::runtime_error("unexpected integer setting");
         return resolution_mode;
+    }
+    U32 getU32(const std::string& name) const
+    {
+        ++reads;
+        if (name != "RenderFSAAType") throw std::runtime_error("unexpected unsigned setting");
+        return aa_type;
     }
     LLControlVariable* getControl(const std::string& name)
     {
@@ -106,8 +115,20 @@ struct Capabilities
     F32 maxAnisotropy() const { return max_anisotropy; }
 } gRenderCapabilities;
 struct { F32 mMaxAnisotropy = 16.f; } gGLManager;
+// @RESOLUTION_CONTROL_TYPES@
 struct
 {
+#if HAS_RECONSTRUCTION_CONTROLS
+    ALMainResolutionStatus status;
+    bool inputs_pending = false;
+    const ALMainResolutionStatus& getMetalMainResolutionStatus() const { return status; }
+    ALMainResolutionControls getMetalMainResolutionControls() const
+    {
+        const auto requested = ALRenderResourceInputs::mainResolutionModeFromSetting(
+            gSavedSettings.getS32("RenderMetalMainResolutionMode"));
+        return status.controlsFor(requested, inputs_pending);
+    }
+#else
     struct Status
     {
         S32 requested = 0, effective = 0;
@@ -117,7 +138,32 @@ struct
         float material_mip_bias = 0.f;
     } status;
     const Status& getMetalMainResolutionStatus() const { return status; }
+#endif
 } gPipeline;
+void setResolutionStatus(S32 requested, S32 effective, bool known, [[maybe_unused]] const std::string& reason,
+                         U32 scene_width = 0, U32 scene_height = 0, U32 output_width = 0,
+                         U32 output_height = 0, F32 material_mip_bias = 0.f)
+{
+#if HAS_RECONSTRUCTION_CONTROLS
+    gPipeline.status = {requested, effective, known, scene_width, scene_height,
+                        output_width, output_height, material_mip_bias};
+#else
+    gPipeline.status = {requested, effective, known, reason, scene_width, scene_height,
+                        output_width, output_height, material_mip_bias};
+#endif
+}
+#if HAS_RECONSTRUCTION_CONTROLS
+struct LLTrans
+{
+    static std::string getString(const std::string& name)
+    {
+        static const std::map<std::string, std::string> strings{
+            // @SHARED_RECONSTRUCTION_STRINGS@
+        };
+        return strings.at(name);
+    }
+};
+#endif
 class LLFloater
 {
 public:
@@ -136,6 +182,11 @@ public:
         mComplexityModeChangedSignal, mLODFactorChangedSignal, mNumImpostorsChangedSignal;
     unsigned callbacks = 0;
     LLTextBox* mMainResolutionStatus = nullptr;
+#if HAS_RECONSTRUCTION_CONTROLS
+    LLComboBox* mAntialiasing = getChild<LLComboBox>("fsaa");
+    LLComboBox* mAntialiasingQuality = getChild<LLComboBox>("fsaa quality");
+    LLSliderCtrl* mSharpening = getChild<LLSliderCtrl>("RenderSharpness");
+#endif
     std::string getString(const std::string& name, const LLStringUtil::format_map_t& args = {}) const
     {
         const std::map<std::string, std::string> strings{
@@ -177,9 +228,18 @@ void checkResolutionStatus()
     LLFloaterPreferenceGraphicsAdvanced floater;
     auto& text = floater.controls.at("main resolution status");
     floater.mMainResolutionStatus = &text;
+#if HAS_RECONSTRUCTION_CONTROLS
+    gSavedSettings.values = {{"RenderDisableVintageMode", true}};
+    const std::string spatial_notice = "\n" + LLTrans::getString("ReconstructionCASSpatial");
+    const std::string temporal_notice = "\nTemporal supplies AA. CAS is off.";
+    const auto fallback_reason = [](const std::string&) { return "Reconstruction is unavailable for this view"; };
+#else
+    const std::string spatial_notice, temporal_notice;
+    const auto fallback_reason = [](const std::string& reason) { return reason; };
+#endif
     const auto saved = gSavedSettings.values;
     gSavedSettings.resolution_mode = 2;
-    gPipeline.status = {2, 0, false, ""};
+    setResolutionStatus(2, 0, false, "");
     floater.draw();
     CHECK(text.text == "Pending next world frame");
     CHECK(floater.draws == 1);
@@ -187,14 +247,14 @@ void checkResolutionStatus()
     floater.draw();
     CHECK(text.text_writes == writes);
     CHECK(floater.draws == 2);
-    gPipeline.status = {0, 0, true, ""};
+    setResolutionStatus(0, 0, true, "");
     floater.draw(); // A newly selected mode must not show the previous mode as active.
     CHECK(text.text == "Pending next world frame");
     for (const auto& [mode, expected] : std::map<S32, std::string>{
-        {0, "Active: Standard"}, {1, "Active: 50% Linear"}, {2, "Active: 50% MetalFX Spatial"}})
+        {0, "Active: Standard"}, {1, "Active: 50% Linear"}, {2, "Active: 50% MetalFX Spatial" + spatial_notice}})
     {
         gSavedSettings.resolution_mode = mode;
-        gPipeline.status = {mode, mode, true, "Old fallback reason"};
+        setResolutionStatus(mode, mode, true, "Old fallback reason");
         floater.draw();
         CHECK(text.text == expected);
         CHECK(text.tooltip == expected);
@@ -202,20 +262,20 @@ void checkResolutionStatus()
     gSavedSettings.resolution_mode = 2;
     for (const auto& reason : {"Antialiasing is off", "MetalFX preparation failed", "This view uses linear scaling"})
     {
-        gPipeline.status = {2, 1, true, reason};
+        setResolutionStatus(2, 1, true, reason);
         floater.draw();
-        CHECK(text.text == std::string("Active: 50% Linear — ") + reason);
+        CHECK(text.text == std::string("Active: 50% Linear — ") + fallback_reason(reason));
         CHECK(text.tooltip == text.text);
     }
-    gPipeline.status = {2, 1, true, ""};
+    setResolutionStatus(2, 1, true, "");
     floater.draw();
     CHECK(text.text == "Active: 50% Linear — Reconstruction is unavailable for this view");
-    gPipeline.status = {2, 9, true, ""};
+    setResolutionStatus(2, 9, true, "");
     floater.draw();
     CHECK(text.text == "Pending next world frame");
-    gPipeline.status = {2, 2, true, ""};
+    setResolutionStatus(2, 2, true, "");
     floater.draw();
-    CHECK(text.text == "Active: 50% MetalFX Spatial");
+    CHECK(text.text == "Active: 50% MetalFX Spatial" + spatial_notice);
     CHECK(text.tooltip == text.text);
 #if HAS_SCALED_RESOLUTION
     for (const auto& [choice, percentage] : std::map<S32, std::string>{{3, "67"}, {4, "75"}})
@@ -223,17 +283,17 @@ void checkResolutionStatus()
         gSavedSettings.resolution_mode = choice;
         floater.draw();
         CHECK(text.text == "Pending next world frame");
-        gPipeline.status = {choice, 2, true, ""};
+        setResolutionStatus(choice, 2, true, "");
         floater.draw();
-        CHECK(text.text == "Active: " + percentage + "% MetalFX Spatial");
-        gPipeline.status = {choice, 1, true, "Antialiasing is off"};
+        CHECK(text.text == "Active: " + percentage + "% MetalFX Spatial" + spatial_notice);
+        setResolutionStatus(choice, 1, true, "Antialiasing is off");
         floater.draw();
-        CHECK(text.text == "Active: " + percentage + "% Linear — Antialiasing is off");
+        CHECK(text.text == "Active: " + percentage + "% Linear — " + fallback_reason("Antialiasing is off"));
     }
     gSavedSettings.resolution_mode = 3;
-    gPipeline.status = {3, 2, true, "", 2305, 1446, 3457, 2169, -0.58f};
+    setResolutionStatus(3, 2, true, "", 2305, 1446, 3457, 2169, -0.58f);
     floater.draw();
-    CHECK(text.text == "Active: 67% MetalFX Spatial\nScene 2305×1446 → 3457×2169");
+    CHECK(text.text == "Active: 67% MetalFX Spatial" + spatial_notice + "\nScene 2305×1446 → 3457×2169");
     CHECK(text.tooltip == text.text + "\nWorld material mip adjustment: -0.58");
     const auto dimension_writes = text.text_writes;
     gPipeline.status.material_mip_bias = -0.42f;
@@ -241,46 +301,47 @@ void checkResolutionStatus()
     CHECK(text.text_writes == dimension_writes);
     CHECK(text.tooltip == text.text + "\nWorld material mip adjustment: -0.42");
     gSavedSettings.resolution_mode = 4;
-    gPipeline.status = {4, 2, true, "", 2593, 1627, 3457, 2169};
+    setResolutionStatus(4, 2, true, "", 2593, 1627, 3457, 2169);
     floater.draw();
-    CHECK(text.text == "Active: 75% MetalFX Spatial\nScene 2593×1627 → 3457×2169");
+    CHECK(text.text == "Active: 75% MetalFX Spatial" + spatial_notice + "\nScene 2593×1627 → 3457×2169");
 #if HAS_TEMPORAL_RESOLUTION
     for (const auto& [choice, percentage] : std::map<S32, std::string>{{5, "50"}, {6, "67"}, {7, "75"}})
     {
         gSavedSettings.resolution_mode = choice;
         floater.draw();
         CHECK(text.text == "Pending next world frame");
-        gPipeline.status = {choice, 3, true, ""};
+        setResolutionStatus(choice, 3, true, "");
         floater.draw();
-        CHECK(text.text == "Active: " + percentage + "% MetalFX Temporal");
-        gPipeline.status = {choice, 1, true, "Temporal is unavailable on this device"};
+        CHECK(text.text == "Active: " + percentage + "% MetalFX Temporal" + temporal_notice);
+        setResolutionStatus(choice, 1, true, "Temporal is unavailable on this device");
         floater.draw();
-        CHECK(text.text == "Active: " + percentage + "% Linear — Temporal is unavailable on this device");
-        gPipeline.status = {choice, 2, true, "This view uses Spatial reconstruction"};
+        CHECK(text.text == "Active: " + percentage + "% Linear — " + fallback_reason("Temporal is unavailable on this device"));
+        setResolutionStatus(choice, 2, true, "This view uses Spatial reconstruction");
         floater.draw();
-        CHECK(text.text == "Active: " + percentage + "% MetalFX Spatial — This view uses Spatial reconstruction");
+        CHECK(text.text == "Active: " + percentage + "% MetalFX Spatial — " +
+              fallback_reason("This view uses Spatial reconstruction") + spatial_notice);
     }
     gSavedSettings.resolution_mode = 6;
-    gPipeline.status = {6, 3, true, "", 2305, 1446, 3457, 2169, -1.58f};
+    setResolutionStatus(6, 3, true, "", 2305, 1446, 3457, 2169, -1.58f);
     floater.draw();
-    CHECK(text.text == "Active: 67% MetalFX Temporal\nScene 2305×1446 → 3457×2169");
+    CHECK(text.text == "Active: 67% MetalFX Temporal" + temporal_notice + "\nScene 2305×1446 → 3457×2169");
 
 #if HAS_AURORA_RESOLUTION
     gSavedSettings.resolution_mode = 8;
-    gPipeline.status = {8, 4, true, "", 2305, 1446, 3457, 2169, -1.5845f};
+    setResolutionStatus(8, 4, true, "", 2305, 1446, 3457, 2169, -1.5845f);
     floater.refreshMainResolutionStatus();
-    CHECK(text.text == "Active: 67% Aurora Temporal (Experimental)\nScene 2305×1446 → 3457×2169");
-    gPipeline.status.effective = 1;
-    gPipeline.status.reason = "Aurora preparation failed";
+    CHECK(text.text == "Active: 67% Aurora Temporal (Experimental)" + temporal_notice + "\nScene 2305×1446 → 3457×2169");
+    setResolutionStatus(8, 1, true, "Aurora preparation failed", 2305, 1446, 3457, 2169, -1.5845f);
     floater.refreshMainResolutionStatus();
-    CHECK(text.text == "Active: 67% Linear — Aurora preparation failed\nScene 2305×1446 → 3457×2169");
+    CHECK(text.text == std::string("Active: 67% Linear — ") + fallback_reason("Aurora preparation failed") +
+          "\nScene 2305×1446 → 3457×2169");
 #endif
     CHECK(text.tooltip == text.text + "\nWorld material mip adjustment: -1.58");
 #endif
     for (S32 invalid : {-1, 9, 99})
     {
         gSavedSettings.resolution_mode = invalid;
-        gPipeline.status = {0, 0, true, ""};
+        setResolutionStatus(0, 0, true, "");
         floater.draw();
         CHECK(text.text == "Active: Standard");
         CHECK(text.tooltip == text.text);
@@ -291,9 +352,96 @@ void checkResolutionStatus()
     CHECK(gSavedSettings.values == saved);
 }
 #endif
+#if HAS_RECONSTRUCTION_CONTROLS
+void checkReconstructionControlAvailability()
+{
+    LLFloaterPreferenceGraphicsAdvanced floater;
+    auto& status_text = floater.controls.at("main resolution status");
+    floater.mMainResolutionStatus = &status_text;
+    auto& aa = floater.controls.at("fsaa");
+    auto& quality = floater.controls.at("fsaa quality");
+    auto& cas = floater.controls.at("RenderSharpness");
+    aa.value = 2;
+    quality.value = 3;
+    cas.value = .43;
+    gSavedSettings.values = {{"RenderDisableVintageMode", true}};
+    gSavedSettings.aa_type = 2;
+
+    const auto check_controls = [&](bool aa_enabled, bool quality_enabled, bool cas_enabled)
+    {
+        const auto saved = gSavedSettings.values;
+        const auto selected = gSavedSettings.resolution_mode;
+        const auto aa_type = gSavedSettings.aa_type;
+        const auto aa_value = aa.value;
+        floater.draw();
+        CHECK(aa.enabled == aa_enabled);
+        CHECK(quality.enabled == quality_enabled);
+        CHECK(cas.enabled == cas_enabled);
+        CHECK(aa.value == aa_value);
+        CHECK(quality.value == 3);
+        CHECK(cas.value == .43);
+        CHECK(gSavedSettings.values == saved);
+        CHECK(gSavedSettings.resolution_mode == selected);
+        CHECK(gSavedSettings.aa_type == aa_type);
+    };
+    struct Case
+    {
+        S32 choice, method;
+        bool post_aa, cas;
+        std::string cas_tooltip;
+    };
+    const Case cases[]{
+        {0, 0, true, true, ""},
+        {3, 2, true, false, LLTrans::getString("ReconstructionCASSpatial")},
+        {6, 3, false, false, LLTrans::getString("ReconstructionCASTemporal")},
+        {8, 4, false, false, LLTrans::getString("ReconstructionCASTemporal")},
+    };
+    for (const auto& current : cases)
+    {
+        gSavedSettings.resolution_mode = current.choice;
+        setResolutionStatus(current.choice, current.method, true, "");
+        check_controls(current.post_aa, current.post_aa, current.cas);
+        CHECK(cas.tooltip == current.cas_tooltip);
+    }
+    gPipeline.inputs_pending = true; // Same requested mode, but its previous frame is stale.
+    check_controls(true, true, true);
+    CHECK(status_text.text == "Pending next world frame");
+    gPipeline.inputs_pending = false;
+    setResolutionStatus(8, 1, true, "Temporal is unavailable");
+    gPipeline.status.fallback = ALMainResolutionStatus::Fallback::TemporalHDRRequired;
+    check_controls(true, true, true);
+    CHECK(status_text.text == "Active: 67% Linear — Temporal requires HDR and Emissive.");
+
+    gSavedSettings.resolution_mode = 3;
+    check_controls(true, true, true); // Previous mode's resolution status does not gate the new choice.
+    CHECK(status_text.text == "Pending next world frame");
+    gSavedSettings.aa_type = 0;
+    aa.value = 0;
+    setResolutionStatus(3, 1, true, "Antialiasing is off");
+    check_controls(true, false, true);
+    CHECK(status_text.text == "Active: 67% Linear — Reconstruction is unavailable for this view");
+    gPipeline.status.fallback = ALMainResolutionStatus::Fallback::SpatialAARequired;
+    check_controls(true, false, true); // The AA selector must still allow Spatial recovery.
+    CHECK(status_text.text == "Active: 67% Linear — Enable FXAA or SMAA to use Spatial.");
+    CHECK(aa.tooltip == "Enable FXAA or SMAA to use Spatial.");
+    gSavedSettings.aa_type = 2;
+    aa.value = 2;
+    setResolutionStatus(3, 2, true, "");
+    check_controls(true, true, false);
+    CHECK(aa.tooltip.empty());
+    gSavedSettings.resolution_mode = 0;
+    setResolutionStatus(0, 0, true, "");
+    gSavedSettings.values["RenderDisableVintageMode"] = false;
+    check_controls(true, true, false);
+    CHECK(cas.tooltip == "This control is disabled in Vintage mode.");
+}
+#endif
 int main()
 {
     // @RESOLUTION_STATUS_TESTS@
+#if HAS_RECONSTRUCTION_CONTROLS
+    checkReconstructionControlAvailability();
+#endif
     // Startup classification uses the initialized native identity, not an
     // automatic bandwidth workload or saved benchmark/workaround state.
     auto& manager = LLFeatureManager::instance();
@@ -347,8 +495,11 @@ int main()
         CHECK(floater.controls.at("RenderShadowDetailText").enabled == shadows);
         CHECK(floater.controls.at("UseSSAO").value == (ssao ? 1 : 0));
         CHECK(floater.controls.at("ShadowDetail").value == (shadows ? 1 : 0));
-        for (const auto& name : {"TonemapType", "TonemapTypeText", "TonemapMix", "RenderExposure", "RenderSharpness"})
+        for (const auto& name : {"TonemapType", "TonemapTypeText", "TonemapMix", "RenderExposure"})
             CHECK(floater.controls.at(name).enabled == modern);
+#if !HAS_RECONSTRUCTION_CONTROLS
+        CHECK(floater.controls.at("RenderSharpness").enabled == modern);
+#endif
         LLFloaterPerformance performance;
         performance.onClickShadows();
         CHECK(performance.prompts == (shadows ? 0u : 1u));

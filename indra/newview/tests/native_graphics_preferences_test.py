@@ -140,6 +140,11 @@ def main():
     methods = block(source, "void LLFloaterPreferenceGraphicsAdvanced::refreshEnabledState()")
     methods += "\n" + block(source, "LLFloaterPreferenceGraphicsAdvanced::~LLFloaterPreferenceGraphicsAdvanced()")
     has_resolution_status = "void LLFloaterPreferenceGraphicsAdvanced::refreshMainResolutionStatus()" in source
+    has_reconstruction_controls = "getMetalMainResolutionControls()" in source
+    if has_reconstruction_controls and not args.runtime_only:
+        lens = ET.fromstring(read("indra/newview/skins/default/xui/en/panel_lightbox_lens.xml"))
+        assert lens.find(".//setting_row[@name='sharp_cas']").get("control_name") == "RenderCASSharpness"
+        assert not lens.find(".//text[@name='sharp_cas_status']").get("control_name")
     if has_resolution_status:
         methods += "\n" + block(source, "void LLFloaterPreferenceGraphicsAdvanced::refreshMainResolutionStatus()")
         methods += "\n" + block(source, "void LLFloaterPreferenceGraphicsAdvanced::draw()")
@@ -156,11 +161,22 @@ def main():
     literals = ",\n".join("{" + json.dumps(name) + ", {}}" for name in names)
     generated = (HERE.joinpath("native_graphics_preferences_fixture.cpp").read_text()
                  .replace("// @PACKAGED_NAMES@", literals).replace("// @PRODUCTION_METHODS@", methods))
+    if has_reconstruction_controls:
+        status_header = read("indra/newview/almainresolutionstatus.h")
+        generated = generated.replace("// @RESOLUTION_CONTROL_TYPES@", "\n\n".join(
+            statement(status_header, "struct " + name)
+            for name in ("ALMainResolutionControls", "ALMainResolutionStatus")))
+        shared_strings = {node.get("name"): (node.text or "").strip() for node in
+                          ET.fromstring(read("indra/newview/skins/default/xui/en/strings.xml")).findall("string")
+                          if node.get("name", "").startswith("Reconstruction")}
+        generated = generated.replace("// @SHARED_RECONSTRUCTION_STRINGS@", ",\n".join(
+            "{" + json.dumps(key) + ", " + json.dumps(value) + "}" for key, value in shared_strings.items()))
     strings = {node.get("name"): (node.text or "").strip() for node in advanced.findall("string")}
     generated = generated.replace("// @STATUS_STRINGS@", ",\n".join(
         "{" + json.dumps(key) + ", " + json.dumps(value) + "}" for key, value in strings.items()))
     generated = generated.replace("// @RESOLUTION_STATUS_TESTS@", "checkResolutionStatus();" if has_resolution_status else "")
     generated = "#define HAS_RESOLUTION_STATUS " + str(int(has_resolution_status)) + "\n" + generated
+    generated = "#define HAS_RECONSTRUCTION_CONTROLS " + str(int(has_reconstruction_controls)) + "\n" + generated
     generated = "#define HAS_AURORA_RESOLUTION " + str(int("main_resolution_aurora" in strings)) + "\n" + generated
     generated = "#define HAS_TEMPORAL_RESOLUTION " + str(int("main_resolution_temporal" in strings)) + "\n" + generated
     generated = "#define HAS_SCALED_RESOLUTION " + str(int("ALRenderResourceInputs::mainResolutionPolicy(choice)" in source)) + "\n" + generated

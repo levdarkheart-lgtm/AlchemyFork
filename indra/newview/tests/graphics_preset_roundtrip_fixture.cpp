@@ -141,6 +141,7 @@ void run()
     TemporaryRoot root;
     gSavedSettings.declareS32(MODE, 0, "Optional main-world resolution mode");
     gSavedSettings.declareU32("RenderFSAAType", 0, "AA fixture");
+    gSavedSettings.declareU32("RenderFSAASamples", 0, "AA quality fixture");
     gSavedSettings.declareF32("RenderCASSharpness", .4f, "CAS fixture");
     gSavedSettings.declareU32("RenderAvatarMaxComplexity", 100000, "Complexity fixture");
     gSavedSettings.declareU32("CameraPresetType", 0, "Camera fixture");
@@ -154,17 +155,24 @@ void run()
     // Owner request: actual manager saves MetalFX2, Standard0 is selected,
     // and loading the file must restore2 through the real control/XML loader.
     gSavedSettings.setS32(MODE, 2);
-    gSavedSettings.setU32("RenderFSAAType", 3);
+    gSavedSettings.setU32("RenderFSAAType", 2);
+    gSavedSettings.setU32("RenderFSAASamples", 3);
+    gSavedSettings.setF32("RenderCASSharpness", .35f);
     CHECK(manager.savePreset(PRESETS_GRAPHIC, "MetalFX roundtrip"));
     LLSD saved = read(PRESETS_GRAPHIC, "MetalFX roundtrip");
     CHECK(saved.has(MODE));
     CHECK(saved[MODE]["Type"].asString() == "S32");
     CHECK(saved[MODE]["Value"].asInteger() == 2);
     gSavedSettings.setS32(MODE, 0);
+    gSavedSettings.setU32("RenderFSAAType", 1);
+    gSavedSettings.setU32("RenderFSAASamples", 1);
+    gSavedSettings.setF32("RenderCASSharpness", .5f);
     CHECK(gSavedSettings.getString("PresetGraphicActive").empty());
     manager.loadPreset(PRESETS_GRAPHIC, "MetalFX roundtrip");
     CHECK(gSavedSettings.getS32(MODE) == 2);
-    CHECK(gSavedSettings.getU32("RenderFSAAType") == 3);
+    CHECK(gSavedSettings.getU32("RenderFSAAType") == 2);
+    CHECK(gSavedSettings.getU32("RenderFSAASamples") == 3);
+    CHECK(std::abs(gSavedSettings.getF32("RenderCASSharpness") - .35f) < 1.e-6f);
     CHECK(gSavedSettings.getString("PresetGraphicActive") == "MetalFX roundtrip");
     CHECK(!manager.mIgnoreChangedSignal);
 

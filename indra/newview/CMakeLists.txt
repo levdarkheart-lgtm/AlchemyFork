@@ -1050,6 +1050,7 @@ if(AL_BUILD_VIEWER)
     alfloatergenerictext.h
     alfloatergroupprofile.h
     alfloaterlightbox.h
+    almainresolutionstatus.h
     alfloaterparticleeditor.h
     alfloaterprofilelegacy.h
     alfloaterprogressview.h
@@ -2984,13 +2985,16 @@ if(AL_BUILD_TESTS)
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/native_graphics_preferences_test.py"
         --emit-source "${native_graphics_preferences_source}"
       DEPENDS llfeaturemanager.cpp llfeaturemanager.h app_settings/cmd_line.xml
+        almainresolutionstatus.h
         llfloaterpreferencesgraphicsadvanced.cpp llfloaterpreferencesgraphicsadvanced.h pipeline.h llfloaterpreference.cpp
         llfloaterperformance.cpp llpresetsmanager.cpp app_settings/settings.xml
         app_settings/settings_alchemy.xml featuretable.txt featuretable_mac.txt featuretable_linux.txt
         skins/default/xui/en/panel_preferences_graphics1.xml
         skins/default/xui/en/panel_performance_preferences.xml
         skins/default/xui/en/floater_preferences_graphics_advanced.xml
+        skins/default/xui/en/panel_lightbox_lens.xml
         skins/default/xui/en/panel_lightbox_scene.xml
+        skins/default/xui/en/strings.xml
         ${native_graphics_localized_resources}
         tests/native_graphics_preferences_test.py tests/native_graphics_preferences_fixture.cpp
       VERBATIM)
