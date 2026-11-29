@@ -50,14 +50,14 @@
 
 #if LL_DARWIN
 #include "slplugin-objc.h"   // LLCocoaPlugin: pump NSApp so macOS sees us alive
+#include <unistd.h>
 #endif
 
 #include <vector>
 #include <fstream>
 #include <cstdio>
 
-// Idle this many seconds with zero live tabs before the daemon exits, so a brief
-// gap between the last tab closing and the next opening keeps the warm runtime.
+// Keep the runtime warm between tabs while the owning viewer is still running.
 static const F64 DAEMON_IDLE_TIMEOUT = 10.0;
 
 // Hard ceiling on concurrent tabs in one daemon. The viewer is the primary cap
@@ -69,6 +69,17 @@ static const size_t DAEMON_MAX_TABS = 64;
 
 namespace
 {
+    bool viewerHasExited()
+    {
+#if LL_DARWIN
+        // LLProcess launches this host directly. Darwin reparents it to
+        // launchd when its viewer exits, even if it has no tab sockets left.
+        return getppid() == 1;
+#else
+        return false;
+#endif
+    }
+
     // Create a non-blocking TCP listen socket on the loopback for parents to
     // register tabs on. Returns the socket (and its bound port) or nullptr.
     apr_socket_t* createControlListener(U32& out_port)
@@ -172,7 +183,8 @@ LLPluginInstance::pluginInitFunction ll_get_static_plugin_init();
 
 // Run the daemon: serve the first tab (first_port) plus any later tabs that
 // register on the control port (written to rendezvous_path). Returns when no
-// tab has been live for DAEMON_IDLE_TIMEOUT.
+// tab has been live for DAEMON_IDLE_TIMEOUT, or when the viewer has exited
+// and its tabs have finished unloading.
 int slplugin_daemon_run(U32 first_port, const std::string& rendezvous_path_str)
 {
     // Register the statically-linked plugin so every tab's LLPluginInstance::load
@@ -181,6 +193,15 @@ int slplugin_daemon_run(U32 first_port, const std::string& rendezvous_path_str)
     // the host's sandbox info (the cause of the daemon running unsandboxed).
     // slplugin_run() does the same for the single-tab host.
     LLPluginInstance::setStaticInitFunction(ll_get_static_plugin_init());
+
+    const std::filesystem::path rendezvous_path = fsyspath(rendezvous_path_str);
+    const std::filesystem::path rendezvous_lock_path = fsyspath(rendezvous_path_str + ".lock");
+    if (viewerHasExited())
+    {
+        // The viewer exited during launch; it will never connect to a tab.
+        LLFile::remove(rendezvous_lock_path);
+        return 0;
+    }
 
     U32 control_port = 0;
     apr_socket_t* control = createControlListener(control_port);
@@ -191,9 +212,6 @@ int slplugin_daemon_run(U32 first_port, const std::string& rendezvous_path_str)
         LL_WARNS("slplugin") << "daemon: control listener failed; serving a single tab" << LL_ENDL;
         return slplugin_run(first_port);
     }
-
-    std::filesystem::path rendezvous_path = fsyspath(rendezvous_path_str);
-    std::filesystem::path rendezvous_lock_path = fsyspath(rendezvous_path_str + ".lock");
 
     // Publish the control port for discover-or-spawn. Write then flush+close so a
     // racing parent reads a complete value.
@@ -248,7 +266,11 @@ int slplugin_daemon_run(U32 first_port, const std::string& rendezvous_path_str)
 #if LL_DARWIN
         cocoa_interface.createAutoReleasePool();
 #endif
-        acceptRegistration(control, tabs);
+        const bool viewer_exited = viewerHasExited();
+        if (!viewer_exited)
+        {
+            acceptRegistration(control, tabs);
+        }
 
 #if LL_DARWIN
         cocoa_interface.processEvents();
@@ -272,26 +294,22 @@ int slplugin_daemon_run(U32 first_port, const std::string& rendezvous_path_str)
             }
         }
 
-        if (tabs.empty())
+        if (tabs.empty() && !idle_running)
         {
-            if (!idle_running)
-            {
-                idle_timer.reset();
-                idle_running = true;
-            }
-            else if (idle_timer.getElapsedTimeF64() > DAEMON_IDLE_TIMEOUT)
-            {
-                break;
-            }
+            idle_timer.reset();
         }
-        else
-        {
-            idle_running = false;
-        }
+        idle_running = tabs.empty();
 
 #if LL_DARWIN
         cocoa_interface.deleteAutoReleasePool();
 #endif
+
+        // After the viewer exits, drain its existing tabs and go straight to
+        // the host's normal CEF shutdown instead of waiting for a replacement tab.
+        if (idle_running && (viewer_exited || idle_timer.getElapsedTimeF64() > DAEMON_IDLE_TIMEOUT))
+        {
+            break;
+        }
 
         ms_sleep(10);
     }

@@ -229,14 +229,14 @@ static bool sViewerMediaMuteListObserverInitialized = false;
 
 namespace
 {
-    // Per-viewer-instance CEF daemon rendezvous file: user-writable logs dir
-    // (never the read-only install dir) plus this viewer's PID so separate
-    // viewer instances don't share a daemon. newSourceFromMediaType() hands this
-    // exact path to setUseDaemon(); the cleanup in ~LLViewerMedia() recomputes
-    // it to remove the file the (force-killed) daemon cannot remove itself.
+    // All tabs in this viewer share one rendezvous in the writable logs dir.
+    // A per-launch identifier keeps an exiting daemon from touching files
+    // belonging to a later viewer that is assigned the same PID.
     std::string cefDaemonRendezvousPath()
     {
-        return gDirUtilp->getExpandedFilename(LL_PATH_LOGS, llformat("SLPluginCEF_%d.daemon", LLApp::getPid()));
+        static const std::string filename = llformat("SLPluginCEF_%d_%s.daemon",
+                                                    LLApp::getPid(), LLUUID::generateNewID().asString().c_str());
+        return gDirUtilp->getExpandedFilename(LL_PATH_LOGS, filename);
     }
 }
 
@@ -263,10 +263,8 @@ LLViewerMedia::~LLViewerMedia()
         mSpareBrowserMediaSource = NULL;
     }
 
-    // The shared CEF daemon lives in this viewer's job object, so it is
-    // force-killed on exit and never reaches its own rendezvous cleanup. Remove
-    // the rendezvous (and any stale spawn lock) here. No-op if daemon mode was
-    // never used or the files are already gone.
+    // Remove this viewer's rendezvous and any stale spawn lock even if the
+    // helper cannot finish cleaning them up itself.
     if (gDirUtilp)
     {
         const std::string rv = cefDaemonRendezvousPath();
@@ -1894,8 +1892,7 @@ LLPluginClassMedia* LLViewerMediaImpl::newSourceFromMediaType(std::string media_
             // Route CEF media through the shared daemon host when enabled. The
             // rendezvous file lives in a user-writable runtime dir (the logs
             // dir) - never the install/plugin dir, which may be read-only - and
-            // carries this viewer's PID so separate viewer instances do not
-            // share a daemon. Computed once and used by every CEF tab here.
+            // is unique to this viewer launch and used by every CEF tab here.
             const bool use_daemon = (plugin_basename == "media_plugin_cef" &&
                                      gSavedSettings.getBOOL("ALCefDaemonEnabled"));
             media_source->setUseDaemon(use_daemon, use_daemon ? cefDaemonRendezvousPath() : std::string());
