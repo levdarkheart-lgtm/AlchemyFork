@@ -90,3 +90,7 @@ queried only the required panels. Private receipts remain in
 - Built-in metallib SHA-256 `e8dbb23be140015875b36164f7c5e6ede8f2c7b0d39e80d6920c6bdc8196ef0b`.
 - Review branch `codex/issue-19-reconstruction-controls`. Test registration,
   test fixtures and documentation follow the application source checkpoint.
+
+The owner approved reviewed head `66617e2251` on 2026-11-29. The correction
+is integrated into `codex/apple-silicon-metal`. The 69555 evidence remains the
+verification basis, with the expanded Lightbox note layout still unverified live.

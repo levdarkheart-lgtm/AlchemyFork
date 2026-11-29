@@ -15651,15 +15651,15 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-636 — AA and CAS controls can appear active while reconstruction bypasses them
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Advanced Graphics and Lightbox control state
 - Discovered: 2026-11-28
 - Original reference: `1eb44bbd`, `LLFloaterPreferenceGraphicsAdvanced::postBuild` gates AA by shader availability, and `refreshEnabledState` gates CAS by vintage mode. The unscaled post chain owns FXAA/SMAA and CAS. The original Lightbox binds CAS directly.
 - Evidence: [Issue #19 review](work/active/issue-19-reconstruction-controls.md), [GitHub #19](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/19). The existing committed-world status distinguishes active reconstruction from Linear fallback. The two panels do not use that status for AA and CAS availability.
-- Next action: Independent review of #19. Confirm Lightbox Lens explanatory label layout during owner review.
+- Next action: Retain the effective-mode and preference-retention regressions. The expanded Lightbox note layout remains a visual follow-up.
 - Verification: Release 69555/source `17e78af928`. Nine focused CTest suites and nine live mode arms pass. Actual widget states, fallbacks, preference cancel, preset round-trip, original preference restoration and signed ARM64 app checks verified. Lightbox enabled state was observed via its widget API with the Sharpen section unopened. The expanded note layout remains for visual review.
-- Owner verification: pending
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -15667,3 +15667,5 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-28: Registered the source-confirmed UI mismatch before implementation of #19 on a dedicated review branch.
 
 - 2026-11-29: Both panels follow committed world availability. Localized fallback reasons reflect actual renderer eligibility, and a Spatial AA-off fallback leaves the picker editable. See the review ledger for live transitions and exact build identities.
+
+- 2026-11-29: Owner approved reviewed head `66617e2251` for integration into `codex/apple-silicon-metal`. Approval covers the reviewed change and retained 69555 evidence. The expanded Lightbox note layout remains unverified live.

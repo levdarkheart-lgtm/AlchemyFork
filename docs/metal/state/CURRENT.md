@@ -38,9 +38,9 @@ within the reported scene. The separate shared minimum-four-ray tile correction
 remains accepted; actual-view GPU cost was not measured.
 
 **Renderer code checkpoint:** `17e78af928e718fc265c67f867d8e293355e50b8` —
-issue #19 controls review build 69555. PPD-636 state transitions, preset
-round trip and live cancel pass. #18 is approved and merged at `a542a70075`.
-See the [#19 review](../work/active/issue-19-reconstruction-controls.md).
+issue #19 controls review build 69555. PPD-636 is owner-approved and merged.
+The [review record](../work/active/issue-19-reconstruction-controls.md) retains
+live transition, preset and Cancel evidence and the Lightbox layout limit.
 
 **Accepted water checkpoint:** `f971d11de29daf60233f9f5875cf957ca069e95c` —owner-accepted69531water receiver-validity reference; Release,21API/GPU modules, login-onlysmoke, mountedpackage and allthreeiCloud uploads pass22:22:18UTC. Preserved69527/source5d44,69525/source0a94 and69523/sourcec72fafcd3b remain unchanged.
 Preserved glass69520 source `2af7ebba82b6bfd15886069f1eb9613f34fcef18` remains owner-accepted.
