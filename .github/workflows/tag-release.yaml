@@ -5,10 +5,10 @@ on:
   workflow_dispatch:
     inputs:
       source_ref:
-        description: Source branch, tag or full commit SHA (main after maintenance promotion)
+        description: Source branch, tag or full commit SHA (transition before promotion; main afterward)
         required: true
         type: string
-        default: main
+        default: codex/maintenance-transition-20261129
       alpha_number:
         description: Alpha release number; choose a new number for a new release
         required: true

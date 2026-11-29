@@ -29,24 +29,28 @@ Upstream Alchemy downloads contain the upstream renderer and are a different pro
 
 ## Build, test and run
 
-Start with [doc/BUILD.md](doc/BUILD.md), including its prerequisites and dependency
-bootstrap. Obtain the explicit reviewed source through the guide and
-[transition record](docs/maintenance/TRANSITION.md), then run these entry points
-from that checkout:
+Start with [doc/BUILD.md](doc/BUILD.md) for prerequisites and dependency bootstrap.
+The transition branch is public. Before main promotion, check it out explicitly:
 
 ```sh
+git clone --branch codex/maintenance-transition-20261129 --recurse-submodules \
+  https://github.com/levdarkheart-lgtm/AlchemyFork.git alchemy
+cd alchemy
+git rev-parse HEAD
 tools/metal/doctor.sh
 tools/metal/build.sh bootstrap
 tools/metal/build.sh configure
 tools/metal/build.sh build
 ```
 
-Before default-branch promotion, explicitly check out the source ref selected in
-the [transition record](docs/maintenance/TRANSITION.md); the remote `main` still
-represents the former upstream baseline. After promotion, a normal clone uses the
-maintained native default branch. The build guide defines app discovery, launch,
-tests mode and package preparation; [viewer-session](.agents/skills/viewer-session/SKILL.md)
-verifies the intended executable and profile before a smoke run or attended login.
+Record the source SHA, or select the exact reviewed commit before configuring.
+The remote `main` still represents the former upstream baseline. After approved
+promotion, the normal checkout uses `--branch main` instead; the build guide has
+that onboarding block ready for promotion. Do not infer that promotion has occurred.
+
+The build guide defines app discovery, launch, tests mode and package preparation;
+[viewer-session](.agents/skills/viewer-session/SKILL.md) verifies the intended
+executable and profile before a smoke run or attended login.
 
 ## Contributor map
 

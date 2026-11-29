@@ -4,6 +4,14 @@
 
 This document defines the evidence contract and the implemented development-viewer collection route. The harness and analyzer do not fabricate GPU telemetry or authenticate a Second Life client.
 
+Choose the reference for the question: ordinary native renderer/history/resource
+work uses the accepted native implementation and current contracts. Use the
+original viewer for inherited semantics, upstream parity or a specific upstream
+adaptation. Product qualification and existing owner-required comparisons retain
+their original scope. A routine fix does not automatically require a broad capture,
+profiling study or visual-quality investigation.
+
+
 ## Implemented per-frame collector
 
 ### Quiet startup diagnosis (separate from the strict benchmark)
@@ -282,7 +290,9 @@ effects: do not add them into GPU busy time or treat these diagnostic frames
 as formal FPS measurements. Keep logs private with the other runtime evidence.
 
 ## Automated quality checks
-Create a reference/candidate image comparison mechanism over deterministic camera/scene captures; report color-space/format/scale, pixel diff distributions and screenshots with sensitive content redacted. Do not use a single global pixel-equality test for temporal rendering; define local tolerances for stochastic/animated effects. Validate asset/UI editing flows separately.
+For a selected image-comparison task, use the accepted native reference unless
+upstream parity, an inherited adaptation or an owner requirement calls for the
+original viewer. Create a reference/candidate image comparison mechanism over deterministic camera/scene captures; report color-space/format/scale, pixel diff distributions and screenshots with sensitive content redacted. Do not use a single global pixel-equality test for temporal rendering; define local tolerances for stochastic/animated effects. Validate asset/UI editing flows separately.
 
 Capture the effective graphics contract after each isolated viewer exits, using
 the shipped settings files in viewer load order followed by that run's profile:

@@ -1,7 +1,7 @@
 name: Native pull request validation
 on:
   pull_request:
-    branches: [main, codex/apple-silicon-metal]
+    branches: [main, codex/apple-silicon-metal, 'codex/maintenance-*']
     paths:
       - 'indra/**'
       - 'scripts/**'
@@ -11,6 +11,7 @@ on:
       - '.github/actions/setup-native/**'
       - '.github/workflows/native-pr.yml'
       - '.gitmodules'
+      - 'vcpkg'
   workflow_dispatch:
     inputs:
       sonar:
@@ -33,6 +34,7 @@ jobs:
       VCPKG_MAX_CONCURRENCY: '3'
       AL_METAL_JOBS: '3'
       AL_METAL_MODE: tests
+      AL_METAL_INCLUDE_MANUAL: '0'
       AL_METAL_DEPS_DIR: ${{ github.workspace }}/.cache/alchemy-deps
       VCPKG_BINARY_SOURCES: clear;files,${{ github.workspace }}/.cache/vcpkg-binaries,readwrite
     steps:
@@ -53,12 +55,19 @@ jobs:
             echo '::error::Set SONAR_TOKEN secret and SONAR_ORGANIZATION/SONAR_PROJECT_KEY variables for the imported SonarQube Cloud OSS project'; exit 1;
           }
       - uses: ./.github/actions/setup-native
+      - name: Provision and verify the exact analyzer toolchain
+        id: llvm
+        run: |
+          set -euo pipefail
+          clang_tidy="$(python3 tools/quality/provision_llvm.py --install)"
+          python3 tools/quality/analyze.py --check-toolchain --clang-tidy "$clang_tidy"
+          printf 'clang_tidy=%s\n' "$clang_tidy" >> "$GITHUB_OUTPUT"
       - name: Identify dependency toolchain
         id: toolchain
         run: |
           set -euo pipefail
           xcode="$(xcodebuild -version | shasum -a 256 | cut -c 1-16)"
-          echo "identity=$xcode-$(xcrun --sdk macosx --show-sdk-version)" >> "$GITHUB_OUTPUT"
+          echo "identity=$xcode-$(xcrun --sdk macosx --show-sdk-version)-$(git -C vcpkg rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Restore native dependency cache
         uses: actions/cache@v6
         with:
@@ -75,10 +84,11 @@ jobs:
       - name: Run selected CPU tests
         run: tools/metal/build.sh test -R '^(llcommon_tests|llcorehttp_tests)/'
       - name: Static analysis against native compilation database
+        env:
+          CLANG_TIDY: ${{ steps.llvm.outputs.clang_tidy }}
         run: |
           set -euo pipefail
-          brew install llvm
-          python3 tools/quality/analyze.py --build-dir build-Darwin-ninja-os-arm64-tests --clang-tidy "$(brew --prefix llvm)/bin/clang-tidy"
+          python3 tools/quality/analyze.py --build-dir build-Darwin-ninja-os-arm64-tests --clang-tidy "$CLANG_TIDY"
       - name: Retain static analysis coverage and failure receipts
         if: always()
         uses: actions/upload-artifact@v6

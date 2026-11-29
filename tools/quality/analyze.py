@@ -28,6 +28,19 @@ def baseline_compatible(baseline, result):
                ('tool_version', 'config_sha256', 'scope_sha256', 'scope', 'selected_paths'))
 
 
+def check_tool_version(executable, baseline, scope, allow_upgrade=False):
+    """Reject tool drift before reading a database, creating output or running TUs."""
+    version = subprocess.check_output([str(executable), '--version'], text=True).strip()
+    if not re.search(rf'LLVM version {scope["llvm_major"]}\.', version):
+        raise ValueError(f'Expected LLVM {scope["llvm_major"]}.x clang-tidy; got {version}')
+    expected = baseline.get('tool_version')
+    if not allow_upgrade and version != expected:
+        raise ValueError(f'Exact analyzer baseline requires {expected!r}; got {version!r}. '
+                         'Use the pinned toolchain; a deliberate upgrade requires '
+                         '--write-baseline --allow-tool-upgrade and review of the new evidence.')
+    return version
+
+
 def source_provenance(root):
     dirty = subprocess.check_output(['git', '-C', str(root), 'status', '--porcelain',
                                      '--untracked-files=all', '--', 'indra'], text=True).splitlines()
@@ -149,11 +162,15 @@ def new_findings(findings, baseline):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--build-dir', type=Path, required=True)
+    parser.add_argument('--build-dir', type=Path)
     parser.add_argument('--clang-tidy', default=os.environ.get('CLANG_TIDY', 'clang-tidy'))
     parser.add_argument('--output', type=Path, default=ROOT / 'artifacts/quality')
     parser.add_argument('--baseline', type=Path, default=ROOT / 'tools/quality/baseline.json')
     parser.add_argument('--write-baseline', action='store_true', help='explicit intentional baseline update; review the diff')
+    parser.add_argument('--allow-tool-upgrade', action='store_true',
+                        help='deliberate reviewed upgrade only; requires --write-baseline')
+    parser.add_argument('--check-toolchain', action='store_true',
+                        help='check exact analyzer identity only, before configure/build/scan')
     parser.add_argument('--all', action='store_true', help='analyze all first-party Release TUs in database; broader than initial baseline')
     parser.add_argument('--jobs', type=int, default=2)
     parser.add_argument('--timeout', type=int, default=300, help='per-TU seconds; timeout is an error')
@@ -162,12 +179,18 @@ def main():
         parser.error('Analysis requires native Apple Silicon macOS and its real compilation database')
     if args.jobs < 1 or args.timeout < 1:
         parser.error('jobs and timeout must be positive')
+    if args.allow_tool_upgrade and not args.write_baseline:
+        parser.error('--allow-tool-upgrade requires --write-baseline')
+    if not args.check_toolchain and args.build_dir is None:
+        parser.error('--build-dir is required unless --check-toolchain is selected')
     try:
-        import yaml
         scope = json.loads((ROOT / 'tools/quality/scope.json').read_text())
-        version = subprocess.check_output([args.clang_tidy, '--version'], text=True).strip()
-        if not re.search(rf'LLVM version {scope["llvm_major"]}\.', version):
-            raise ValueError(f'Expected LLVM {scope["llvm_major"]}.x clang-tidy; got {version}')
+        baseline = json.loads(args.baseline.read_text()) if args.baseline.exists() else {}
+        version = check_tool_version(args.clang_tidy, baseline, scope, args.allow_tool_upgrade)
+        if args.check_toolchain:
+            print(f'Analyzer toolchain preflight passed: {version.splitlines()[0]}')
+            return 0
+        import yaml
         database = json.loads((args.build_dir / 'compile_commands.json').read_text())
         selected, excluded = select_commands(database, ROOT, scope, args.all)
         provenance = source_provenance(ROOT)
@@ -227,7 +250,7 @@ def main():
         for item in added:
             print(f'{item["path"]}:{item["line"]}: {item["check"]}: {item["message"]}')
         return 1 if failures or added else 0
-    except (OSError, ValueError, KeyError, ImportError) as exc:
+    except (OSError, ValueError, KeyError, ImportError, subprocess.CalledProcessError) as exc:
         print(f'Analysis unavailable: {exc}', file=sys.stderr)
         return 2
 

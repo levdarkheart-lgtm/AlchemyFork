@@ -1,4 +1,10 @@
 import importlib.util
+import contextlib
+import io
+import json
+import os
+import sys
+from unittest import mock
 from pathlib import Path
 import tempfile
 import unittest
@@ -91,3 +97,89 @@ class QualityTests(unittest.TestCase):
         findings = [dict(fingerprint='old', line=99), dict(fingerprint='old', line=100),
                     dict(fingerprint='new', line=1)]
         self.assertEqual(findings[1:], quality.new_findings(findings, baseline))
+
+
+class ExactToolchainPreflightTests(unittest.TestCase):
+    def exercise(self, version, extra):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            baseline = root / 'baseline.json'
+            expected = 'Homebrew LLVM version 23.1.6\n  Optimized build.'
+            baseline.write_text(json.dumps({'tool_version': expected}) + '\n')
+            original = baseline.read_bytes()
+            trace = root / 'invocations.jsonl'
+            executable = root / 'clang-tidy'
+            executable.write_text('#!' + sys.executable + '\n'
+                                  'import json,sys\nfrom pathlib import Path\n'
+                                  f'path=Path({str(trace)!r})\n'
+                                  'with path.open("a") as out: out.write(json.dumps(sys.argv[1:])+"\\n")\n'
+                                  f'print({version!r})\n')
+            executable.chmod(0o755)
+            output = root / 'scan-output'
+            argv = ['analyze.py', '--build-dir', str(root / 'missing-build'),
+                    '--baseline', str(baseline), '--clang-tidy', str(executable),
+                    '--output', str(output)] + extra
+            with mock.patch.object(sys, 'argv', argv), \
+                 mock.patch.object(quality.platform, 'system', return_value='Darwin'), \
+                 mock.patch.object(quality.platform, 'machine', return_value='arm64'), \
+                 contextlib.redirect_stdout(io.StringIO()), \
+                 contextlib.redirect_stderr(io.StringIO()) as errors:
+                code = quality.main()
+            self.assertEqual(original, baseline.read_bytes())
+            self.assertFalse(output.exists(), 'Preflight must not create scan output')
+            self.assertEqual([['--version']], [json.loads(line) for line in trace.read_text().splitlines()])
+            return code, errors.getvalue()
+
+    def test_full_version_drift_rejected_before_database_even_when_writing_baseline(self):
+        for version in ('Homebrew LLVM version 23.1.7\n  Optimized build.',
+                        'Homebrew LLVM version 23.1.6\n  Different build.'):
+            for extra in ([], ['--write-baseline']):
+                with self.subTest(version=version, extra=extra):
+                    code, errors = self.exercise(version, extra)
+                    self.assertEqual(2, code)
+                    self.assertIn('Exact analyzer baseline requires', errors)
+                    self.assertNotIn('compile_commands.json', errors)
+
+    def test_matching_full_version_passes_preflight_without_database_or_output(self):
+        code, errors = self.exercise('Homebrew LLVM version 23.1.6\n  Optimized build.', ['--check-toolchain'])
+        self.assertEqual(0, code, errors)
+
+    def test_tool_upgrade_requires_deliberate_paired_switches(self):
+        code, errors = self.exercise('Homebrew LLVM version 23.1.7\n  Optimized build.',
+                                     ['--check-toolchain', '--write-baseline', '--allow-tool-upgrade'])
+        self.assertEqual(0, code, errors)
+
+
+provision_path = Path(__file__).resolve().parents[2] / 'quality/provision_llvm.py'
+provision_spec = importlib.util.spec_from_file_location('quality_provision', provision_path)
+provision = importlib.util.module_from_spec(provision_spec)
+provision_spec.loader.exec_module(provision)
+
+
+class PinnedProvisionTests(unittest.TestCase):
+    def test_platform_bottles_do_not_substitute_newer_macos(self):
+        pin = json.loads(provision.PIN.read_text())
+        self.assertEqual('arm64_tahoe', provision.platform_spec(pin, '26.5.2', 'arm64')['tag'])
+        self.assertEqual('arm64_golden_gate', provision.platform_spec(pin, '27.2.1', 'arm64')['tag'])
+        with self.assertRaisesRegex(ValueError, 'No reviewed analyzer bottle'):
+            provision.platform_spec(pin, '28.0', 'arm64')
+        with self.assertRaisesRegex(ValueError, 'native Apple Silicon'):
+            provision.platform_spec(pin, '26.5.2', 'x86_64')
+
+    def test_pin_drift_is_not_an_automatic_baseline_upgrade(self):
+        pin = {'tool_version': 'new'}
+        with self.assertRaisesRegex(ValueError, 'pin and analyzer baseline differ'):
+            provision.expected_version({'tool_version': 'old'}, pin)
+        self.assertEqual('new', provision.expected_version({'tool_version': 'old'}, pin, allow_upgrade=True))
+
+    def test_changed_cached_analyzer_is_rejected_before_execution(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'clang-tidy').write_text('original')
+            receipt = {'pin_sha256': 'pin', 'files': provision.file_receipts(root)}
+            (root / 'receipt.json').write_text(json.dumps(receipt))
+            (root / 'clang-tidy').write_text('altered')
+            with mock.patch.object(provision, 'check_version') as execute:
+                with self.assertRaisesRegex(ValueError, 'cache contents'):
+                    provision.verify_cache(root, 'pin', 'expected')
+                execute.assert_not_called()

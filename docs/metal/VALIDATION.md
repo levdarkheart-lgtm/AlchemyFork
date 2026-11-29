@@ -1,10 +1,23 @@
 # Validation, parity and release gates
 
 ## Reference definition
-The comparison is **Alchemy's same-source ARM64 open-source-only build**, not an unbuildable proprietary configuration or a different graphics-quality preset. Record source revision, toolchain, dependency set and scene/quality settings. Run the reference separately; the Metal fork itself never needs a GL fallback.
+Ordinary native renderer, history and resource fixes use the **accepted native
+implementation and current contracts** as their baseline. Select focused native
+compiler, CPU, API/GPU or rendered evidence for the affected behavior. Consult the
+original viewer when resolving inherited semantics, upstream parity or adapting
+a particular upstream change; native-only work has no automatic upstream/GLSL
+or reference-frame requirement.
+
+For inherited parity and the product's upstream qualification gates, the
+comparison remains **Alchemy's same-source ARM64 open-source-only build**.
+Record source revision, toolchain, dependency set and equivalent scene/quality
+settings; an unbuildable proprietary configuration or mismatched preset is not
+that reference. Run it separately; this fork never retains a GL fallback.
+Existing owner-required comparisons, accepted foliage/glass/water regression
+cases and the release gates below remain required where applicable.
 
 ## Quality and functionality
-The versioned `feature-matrix.csv` is the functional contract. For each critical item, capture reference behavior, Metal result and an evidence pointer. A successful login is necessary but insufficient. Include cold/warm texture loading, UI/fonts, avatar/attachments and alpha geometry, PBR/glTF, transparent water, terrain, reflection probes/mirrors, HUD, editing, selection, mesh asset upload using the open-source physics path, voice and media display, scripts/interaction, camera, teleport, region transition and shutdown/restart.
+The versioned `feature-matrix.csv` is the functional contract. For each critical qualification item, capture the applicable reference behavior, native Metal result and an evidence pointer. Native regression checks use the accepted native control; inherited parity claims use the original contract defined above. A successful login is necessary but insufficient. Include cold/warm texture loading, UI/fonts, avatar/attachments and alpha geometry, PBR/glTF, transparent water, terrain, reflection probes/mirrors, HUD, editing, selection, mesh asset upload using the open-source physics path, voice and media display, scripts/interaction, camera, teleport, region transition and shutdown/restart.
 
 `unverified` means untested, not passing. New functionality discovered from source must be added to the matrix. An agent must not mark a missing feature `not_applicable` without an actual reference behavior check; only owner can explicitly waive a regression.
 

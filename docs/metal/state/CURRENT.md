@@ -15,6 +15,23 @@ their regression fixtures and approved045 CEF behavior. Native acceptance record
 are retained verbatim. Earlier transition f1 omitted the local repair chain;
 that was an integration error, not a revoked owner acceptance.
 
+## Latest clean test build
+
+Clean Review26.4.0.69659 is freshly built from pushed transition source
+`5c769640f8be21401203ebb5d729564cc625e5f7` in a new independent checkout and
+CMake build directory. Every viewer object is freshly compiled; no compiler cache
+or old application objects are reused. Verified public third-party libraries use
+a private copy-on-write dependency copy; OpenHTJ2K is bootstrapped afresh.
+
+App/package/DMG source,346ARM64, decoder/import, checksum, strict signature and
+matching UUIDCAB2818C-7545-3C3E-B9AA-BC901DF61BCB checks pass. Ad-hoc/not notarized;
+Gatekeeper rejects3. Actual isolated login-wait startup verifies OpenHTJ2K0.27.0
+and M1Max Metal; workflow-owned SIGTERM closure is verified without post-exit UI
+calls. No account login/world test or normal-UI-Quit acceptance is claimed here.
+Delivery is clean-viewer-5c769640f8-20261129 under local Alchemy-candidates;
+DELIVERY.json retains all paths, command/failure/parallelism-adjustment receipts,
+identities and matching symbols. No repository viewer code changed for this build.
+
 ## Validation
 
 - Owner confirms 69654 world load, then 69660 “Tiles/glass and exit both fixed”.
@@ -38,13 +55,30 @@ that was an integration error, not a revoked owner acceptance.
 [repair/test history](../work/active/ppd652-live-parent-crash-20261129.md)
 retain exact identities, original failures and owner decisions.
 
+## Focused review corrections
+
+The owner confirms Clean Review69659 works, including tiles. PPD-678–682 now
+implement the requested instruction/test/CI/onboarding corrections without any
+change to the accepted fa12 viewer or submodule tree. Integrated local checks
+pass: 267 Python tests/one optional skip, 51-file harness, actionlint, shell syntax,
+exact LLVM23.1.6 provision/preflight and unchanged analyzer baseline. Native
+analysis remains an initial149-C++-file scope excluding almetal, llrender and
+Objective-C++; expansion is subsequent maintenance, not coverage claimed here.
+
+The public transition is `codex/maintenance-transition-20261129`; active BUILD
+documents its actual HTTPS checkout before main promotion. Historical local-only
+observations remain labeled in the transition report. Current package attended
+GUI/skill checks and precise qualification evidence are retained in
+[REVIEW_CORRECTIONS](../../maintenance/REVIEW_CORRECTIONS.md).
+
 ## Next actions
 
-Publish the updated existing transition review branch as previously authorized,
-with fa12 as an ancestor and zero viewer/submodule diff from that pushed baseline.
-Main, annotated tags, CI settings and release publication remain separate and
-unchanged. Keep all earlier milestone tags immutable; preserve fa12 under a new
-local annotated milestone. Future work follows the selected issue.
+Push the focused correction review branch, open its PR against the public
+transition, and qualify maintained hosted checks plus an unmerged dependency-only
+probe and artifact-only package (`publish=false`). The owner authorizes this
+review/CI scope, including necessary maintained workflow activation. Capture
+actual run results/source identities in the review PR and durable local receipts.
+Main, annotated tags and release publication remain separately controlled.
 
 Scoped checks/owner acceptance do not establish whole-product feature parity,
 prolonged stability, representative performance, strict no-GL runtime qualification

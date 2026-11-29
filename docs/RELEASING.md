@@ -43,8 +43,9 @@ the complete review identity/cleanup contract.
 `.github/workflows/tag-release.yaml` is **workflow_dispatch only**. It accepts:
 
 - `source_ref`: branch/tag/full source SHA; use an immutable SHA for review.
-  Its default becomes `main` with this transition; until promotion, explicitly
-  select the transition branch both as the workflow ref and source ref.
+  Its current default is the public `codex/maintenance-transition-20261129` branch.
+  Select an exact reviewed commit for qualification. After approved main promotion,
+  change the default to `main` as part of that promotion; do not build old main now.
 - `alpha_number`: positive release number; default 10 is a suggestion, never an
   instruction to overwrite a prior tag.
 - `release_tag`: optional `VERSION.REVISION-alphaN`, checked against source version.
@@ -79,7 +80,8 @@ package checks; it did **not** execute C++/GPU regression suites.
 
 ## CI and acceptance boundaries
 
-Pull requests to `main` (or the preserved native branch during transition) run:
+Pull requests to `main`, the preserved native branch or `codex/maintenance-*`
+review branches are eligible for:
 
 | Check/job | Environment | What it establishes |
 | --- | --- | --- |
@@ -87,9 +89,14 @@ Pull requests to `main` (or the preserved native branch during transition) run:
 | Native compile and CPU tests | `macos-26` ARM64 | Viewer/Metal library compilation, selected llcommon/HTTP CPU tests, selected C++ static analysis |
 | actionlint | Ubuntu, changed workflows | Workflow syntax/expressions and embedded shell diagnostics |
 
-The native job is path-filtered to source/build/tooling changes to control cost;
-therefore it must not be a globally required check for docs-only PRs without an
-additional always-present aggregator. API/GPU execution, screenshot/recording
+The native job is path-filtered to source/build/tooling changes, including the
+root `vcpkg` gitlink. It must not be a globally required check for docs-only PRs
+without an additional always-present aggregator. Ordinary CPU selection uses
+the canonical wrapper's manual/`combined_pending` exclusions; the documented
+`AL_METAL_INCLUDE_MANUAL=1` opt-in is reserved for deliberate qualification.
+The selected 149-file analyzer scope excludes `almetal`, `llrender` and
+Objective-C++; expanding native-renderer coverage is subsequent maintenance.
+API/GPU execution, screenshot/recording
 comparison, live login/teleport and owner visual/performance acceptance remain
 explicit hardware or attended checks in [TESTING.md](../doc/TESTING.md). A skipped
 hardware test is unverified, not passed. Release publication has no automatic
@@ -103,12 +110,15 @@ never receive that token or upload to the dashboard. The official
 [scan action](https://github.com/SonarSource/sonarqube-scan-action) is pinned to
 v8.5.1 commit `70bad232163b09d998ea0707ee80c0ec80798c16`; follow
 [QUALITY.md](QUALITY.md) for scope and external setup. This path has not been
-remotely exercised during the local transition.
+remotely exercised until the separate Cloud setup and an explicitly requested run.
 
 Before branch protection is enabled, run these new jobs on an actual PR, inspect
 actual names/results and runner availability, then select checks that reliably
-run. The manual tag-release workflow is active. Maintained harness/lint checks
-are disabled manually, and the new native PR workflow is not yet published;
-enabling and remotely running those checks is an owner-controlled setup step.
+run. The workflow files are public on the transition branch. At the start of this
+review correction, manual tag-release is active, harness/lint are disabled
+manually, and the native PR definition is not yet registered. The owner has now
+authorized review/CI qualification, including artifact-only packaging. Actual
+runs and any remaining activation step are recorded in
+[REVIEW_CORRECTIONS](maintenance/REVIEW_CORRECTIONS.md).
 Do not require a new job based only on its YAML name. The transition records local
 validation separately from hosted results.

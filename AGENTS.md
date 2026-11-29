@@ -74,7 +74,8 @@ Use `.agents/skills/` when the task needs its workflow:
 - `upstream-intake`: source lineage, applicability and native adaptations.
 - `agent-continuity`: substantial handoff or parallel integration.
 - `metal-port`: edits to native renderer/window/resource/shader owners.
-- `original-viewer-reference`: trace reference semantics for rendering regressions.
+- `original-viewer-reference`: inherited semantics, upstream parity or specific
+  upstream adaptations; ordinary native fixes use accepted native contracts.
 - `gpu-validation`: physical GPU correctness or a requested measured comparison.
 
 Use separate worktrees for independent edits. Assign exclusive paths; serialize

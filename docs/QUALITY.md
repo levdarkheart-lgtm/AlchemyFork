@@ -7,19 +7,54 @@ rendered quality, GPU lifetime correctness or owner acceptance.
 
 ## Local and CI command
 
-Install Homebrew `llvm` and the Python dependencies in `tools/metal/requirements.txt`.
-The initial baseline uses LLVM **23.1.6** clang-tidy. The runner requires LLVM 23
-and rejects baseline comparison across a different full tool version or check/scope
-configuration. This makes a tool upgrade an intentional reviewed baseline change.
+The committed baseline requires the exact output
+`Homebrew LLVM version 23.1.6` followed by `Optimized build.` (including the
+recorded formatting), not merely LLVM major 23. Ordinary runs reject a different
+full banner **before reading the compilation database, creating scan output or
+running any translation unit**. `--write-baseline` alone does not bypass that check.
+
+Use the shared isolated provisioner locally and in native CI:
 
 ```sh
+CLANG_TIDY="$(python3 tools/quality/provision_llvm.py --install)"
+export CLANG_TIDY
+python3 tools/quality/analyze.py --check-toolchain
 AL_METAL_MODE=tests tools/metal/build.sh bootstrap
 AL_METAL_MODE=tests tools/metal/build.sh configure
 python3 tools/quality/analyze.py \
   --build-dir build-Darwin-ninja-os-arm64-tests \
-  --clang-tidy "$(brew --prefix llvm)/bin/clang-tidy" \
   --output artifacts/quality
 ```
+
+[llvm-toolchain.json](../tools/quality/llvm-toolchain.json) pins the exact public
+Homebrew LLVM, Z3 and zstd bottles for Apple Silicon macOS 26 and 27. The hashes
+come from immutable [Homebrew-core revision 6c76933](https://github.com/Homebrew/homebrew-core/blob/6c76933cc5b41d93be850cd8642e5e40fe4416ce/Formula/l/llvm.rb),
+not the current floating `llvm` formula. Homebrew's
+[bottle format and platform/checksum rules](https://docs.brew.sh/Bottles) describe
+these archives. A macOS 27 bottle must not be substituted on macOS 26; unreviewed
+OS versions fail closed until their tool artifact is deliberately qualified.
+
+The provisioner verifies the public archive SHA-256, extracts only clang-tidy,
+its LLVM/Clang libraries and resource headers, and the exact Z3/zstd libraries
+into `.cache/quality-llvm`. Its launcher selects those private libraries for that
+process. It does not pour a Homebrew keg, change an `opt` link, modify the shipped
+binaries, or replace another installed LLVM. Every cached selected file is checked
+against its receipt before reuse. The command prints only the explicit analyzer
+path on stdout; preparation progress goes to stderr. The first install downloads
+large public bottles; later runs can reuse the verified cache.
+
+An explicitly selected existing tool can be checked without installation:
+
+```sh
+python3 tools/quality/provision_llvm.py --clang-tidy /absolute/path/to/clang-tidy
+python3 tools/quality/analyze.py --check-toolchain \
+  --clang-tidy /absolute/path/to/clang-tidy
+```
+
+These commands verify full version compatibility; the isolated installation also
+records the pinned archive/file identities. Native CI runs preparation and this
+cheap guard before the expensive dependency configure, native build and 149-unit
+scan. It never installs a floating `brew install llvm` or refreshes the baseline.
 
 For each selected source the runner uses a shipping Release command, excluding
 explicit CMake `_test`/`_tests` targets so a later unit variant cannot replace its
@@ -48,9 +83,10 @@ avoids mass formatting and modernization changes.
 ## Baseline and coverage
 
 [baseline.json](../tools/quality/baseline.json) is the inherited-finding and coverage
-receipt. Its selected C++ owner families (common, HTTP, filesystem and image) plus explicit
-message/viewer/window/decoder files are the initial enforced scope, **not full
-repository coverage**. Header findings reached by those TUs are included; shared locations
+receipt. The current **149-file initial baseline** selects C++ owner families (common,
+HTTP, filesystem and image) plus explicit message/viewer/window/decoder files.
+That is the initial enforced scope, **not full repository coverage**. It does not enforce `indra/almetal`, `indra/llrender` or
+Objective-C++ coverage. Header findings reached by those TUs are included; shared locations
 are deduplicated. The initial owner-family selection also includes one compiled HTTP example; its
 finding is labeled nonshipping in [initial triage](maintenance/QUALITY_TRIAGE.md).
 Other TUs, generated/vendor/test code, Objective-C++ outside the
@@ -65,11 +101,58 @@ content, retaining occurrence counts while tolerating line-number movement. New
 findings fail. A changed source line at an inherited finding requires review.
 Compiler diagnostics stay in the per-TU logs; ordinary compilation governs them.
 
-For an intentional baseline update, first review every added finding and scope or
-tool change. Reproduce significant findings in production source, record confirmed
-defects or unproved reports under stable PPD IDs and select a maintenance issue.
-Then rerun the exact command with `--write-baseline`, inspect the JSON diff and
-commit it with the rationale and original proof. Do not baseline a parse failure. Baseline writes require clean `indra` source.
+For an intentional baseline update with the existing compatible analyzer, first
+review every added finding and scope/check change. Reproduce significant findings
+in production source and retain confirmed defects or unproved reports under PPD
+IDs. Then use `--write-baseline`, inspect the actual JSON diff and commit the
+rationale/proof. Baseline writes require clean `indra` source and no parsing failure.
+
+### Controlled LLVM upgrade
+
+An incompatible runner is a failed/unavailable check, not permission to rewrite
+inherited debt. Tool upgrades happen on a dedicated reviewed maintenance branch:
+
+1. Select the new exact public bottles and all required runtime libraries; update
+   their immutable provenance/hashes in `llvm-toolchain.json`. Qualify every
+   supported macOS/ARM64 artifact. For a new major, update the provisioner's
+   selected library/resource names and tests, and the scope's LLVM major if required.
+2. Provision that reviewed pin explicitly with
+   `python3 tools/quality/provision_llvm.py --install --allow-tool-upgrade`.
+   This flag only permits preparing the new pin before its baseline is adopted.
+3. Copy the old baseline to an ignored review path and run a real native scan into
+   that candidate receipt, leaving the committed baseline unchanged:
+
+   ```sh
+   mkdir -p artifacts/quality/upgrade
+   cp tools/quality/baseline.json artifacts/quality/upgrade/baseline-review.json
+   CLANG_TIDY="$(python3 tools/quality/provision_llvm.py --install --allow-tool-upgrade)"
+   python3 tools/quality/analyze.py --build-dir /absolute/native/build \
+     --clang-tidy "$CLANG_TIDY" --output artifacts/quality/upgrade \
+     --baseline artifacts/quality/upgrade/baseline-review.json \
+     --write-baseline --allow-tool-upgrade
+   ```
+
+4. Compare the candidate and original tool identities, selected coverage, findings,
+   occurrence counts and parsing receipts. Triage new findings before review; do
+   not suppress errors or treat the candidate export as normal CI qualification.
+5. Only after review, adopt the approved candidate baseline together with the pin,
+   scope/check changes and rationale. Repeat the ordinary non-writing gate.
+
+Neither upgrade switch appears in ordinary CI. `--allow-tool-upgrade` on the
+analyzer requires `--write-baseline`; ordinary `--write-baseline` still rejects
+an incompatible full version before scanning.
+
+### Subsequent native-renderer coverage work
+
+Coverage expansion is a separate maintenance item. Survey the real shipping
+`llrender` and `almetal` C++ owners first, then Objective-C++ owners, recording
+selected-unit/exclusion counts and SDK/PCH parsing failures. Choose a bounded
+first shipping scope, triage inherited findings and establish its receipt with an
+actual native scan before extending the enforced baseline. Keep Metal compiler,
+API/GPU and rendered checks as independent evidence; C++ analysis does not prove
+GPU lifetime or image correctness. This correction keeps the initial 149-file
+scope unchanged and makes no native-renderer static-coverage claim.
+
 Use a narrowly scoped `NOLINT(check-name)` only with a source comment explaining the
 actual invariant and a reviewable proof; avoid file-wide wildcard suppressions.
 
