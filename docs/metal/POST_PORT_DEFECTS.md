@@ -16620,7 +16620,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-29
 - Original reference: Owner-supplied external review of transition5365982e9e / pushed5c769640f8.
 - Evidence: [Review correction ledger](../maintenance/REVIEW_CORRECTIONS.md).
-- Next action: Use the actual public transition checkout until separately approved main promotion, then apply the prepared main wording/defaults. Preserve labeled historical evidence.
+- Next action: Use main as the maintained checkout/package default after the owner-authorized promotion. Preserve the transition branch and historical evidence.
 - Verification: README/BUILD/CONTRIBUTING and active state/CI/release guidance now document public codex/maintenance-transition-20261129 plus conditional main onboarding. Historical local-only observations remain labeled, not rewritten. Shell blocks,26local issue-guide links,51-file harness,267 Python tests and hosted docs/lint pass; public branch availability is verified.
 - Owner verification: passed
 - Push approval: granted
@@ -16635,17 +16635,19 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-29: Owner accepted substantive PR21 at code-review level, conditional on final checks. Final candidate native46308165659 and artifact-only package46308174280 both conclude success; docs/lint also pass. This verifies the focused policy/tooling/documentation correction, not product-wide or attended GUI qualification. Superseded cancellations are excluded from qualification. Main/tags/releases remain separately controlled.
 
+- 2026-11-29: Owner explicitly requests merge into main after qualified transition9cd0c904c5. Promotion applies the prepared main checkout/default-source wording; viewer/tool implementation and retained qualification stay unchanged. Tags/releases are not authorized by this main-merge instruction.
+
 ## PPD-683 — Active issue guide excludes already accepted and pushed viewer repairs
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Maintenance review documentation
 - Discovered: 2026-11-29
 - Original reference: Owner code review of PR21 at abaf899699 identifies stale PPD-652/653/654 current-status paragraphs in docs/ISSUES.md.
 - Evidence: [Authoritative baseline and correction ledger](../maintenance/REVIEW_CORRECTIONS.md), [accepted native checkpoint](https://github.com/levdarkheart-lgtm/AlchemyFork/commit/fa12e198ba992ebfbbf43f8577f51e214c0a61f6).
-- Next action: Retain corrected accepted-baseline wording and historical links; owner reviews this narrow documentation follow-up with subsequent promotion. Do not reopen the already verified viewer repairs.
+- Next action: Retain the accepted-baseline wording and original historical evidence in main. Preserve already verified viewer repairs; reopen only on an actual recurrence.
 - Verification: Active issue paragraphs and tracker map now reflect verified, owner-accepted and pushed fa12 repairs PPD-652/653/654. Historical material/cache/helper/combined links and distinct package identities are preserved. All 26 local links, source/status assertions, 51-file harness and whitespace checks pass; this follow-up changes documentation only, preserving the fully qualified native/tool/workflow source.
-- Owner verification: pending
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -16657,3 +16659,5 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-29: Existing candidate native/package jobs finished successfully without interruption. Prepare the requested issue-status correction as a documentation-only follow-up to that qualified source; preserve exact qualification/source and artifact identities.
 
 - 2026-11-29: Historical initial observation retained: docs/ISSUES.md still calls the cache/helper repairs outside the transition baseline and material repair unpushed, contradicting retained verified records and the complete accepted fa12 viewer tree. Documentation correction is not yet verified; no new viewer failure is attributed.
+
+- 2026-11-29: Owner authorizes merge of corrected9cd0c904c5 into main, accepting the requested documentation follow-up for promotion. Corrective source/status/link/harness proof is retained; no new viewer runtime or broad qualification is inferred.

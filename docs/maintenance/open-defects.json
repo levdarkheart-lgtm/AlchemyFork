@@ -3343,12 +3343,6 @@
       "title": "Post-Quit UI observation can relaunch the viewer and confuse shutdown evidence",
       "status": "ready_for_owner",
       "next_action": "Retain CLI-only post-Quit cleanup and the corrected69654 evidence scope. Do not attribute unowned launches without start/path evidence; tool-specific owner review remains pending."
-    },
-    {
-      "id": "PPD-683",
-      "title": "Active issue guide excludes already accepted and pushed viewer repairs",
-      "status": "ready_for_owner",
-      "next_action": "Retain corrected accepted-baseline wording and historical links; owner reviews this narrow documentation follow-up with subsequent promotion. Do not reopen the already verified viewer repairs."
     }
   ]
 }

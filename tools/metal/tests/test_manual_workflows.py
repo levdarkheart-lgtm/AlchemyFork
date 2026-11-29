@@ -17,7 +17,7 @@ class ManualWorkflowTests(unittest.TestCase):
         self.assertEqual(set(release['on']), {'workflow_dispatch'})
         inputs = release['on']['workflow_dispatch']['inputs']
         self.assertEqual(inputs['publish']['default'], 'false')
-        self.assertEqual(inputs['source_ref']['default'], 'codex/maintenance-transition-20261129')
+        self.assertEqual(inputs['source_ref']['default'], 'main')
         self.assertIn('channel', inputs)
         publisher = next(step for step in release['jobs']['release']['steps']
                          if 'gh release create' in step.get('run', ''))

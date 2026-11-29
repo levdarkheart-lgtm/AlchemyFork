@@ -7,8 +7,8 @@
 Follow the owner's 2026-11-29 maintenance-transition request. Preserve native viewer
 behavior, history, engineering evidence, unrelated worktrees and private data.
 The transition review branch is public. The owner now authorizes focused review/CI
-qualification, including artifact-only packaging. Main promotion, milestone tags
-and release publication still require separate approval.
+qualification, including artifact-only packaging. The owner subsequently explicitly
+authorizes merge into main. Milestone tags and release publication remain separate.
 
 ## Work
 
@@ -72,13 +72,21 @@ compilation/test/analysis qualification.
 
 These are subsequent scoped tasks, not a new broad performance or visual study.
 
+## Main promotion
+
+The owner explicitly requests merge into main after corrected9cd0c904c5 and its
+qualified implementation. The promotion applies already prepared main onboarding
+and the manual-package source default, preserving viewer/tool implementation and
+all source-pinned CI/package proofs. See [MAIN_PROMOTION](MAIN_PROMOTION.md) for
+commands/checks and exact prior/source identities. PPD-683's requested wording is
+accepted for this promotion; its original history remains retained.
+
 ## Next actions
 
-Retain the corrected maintenance transition. Prepare the exact main-promotion
-checkpoint using the documented main wording/defaults, then obtain explicit owner
-approval for main, tags and release publication. Keep renderer-analysis expansion
-and attended checks as the separate scoped follow-ups above. Owner 69659 viewer/
-tile acceptance and earlier 69660 tile/glass/exit acceptance remain tied to their
+Use main as the maintained base and continue the selected task. Keep native-renderer
+analysis expansion and attended checks as the separate follow-ups above. Tags,
+release publication and branch protection remain explicit separate operations.
+Owner69659 viewer/tile and earlier69660 tile/glass/exit acceptance retain their
 original package identities and the same accepted fa12 viewer tree.
 
 Build/test success does not establish feature parity. Owner acceptance and

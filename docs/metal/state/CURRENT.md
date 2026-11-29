@@ -103,14 +103,24 @@ validation and passed exact LLVM preflight. Its deliberately canceled duplicate
 build is trigger proof only. Superseded canceled runs are not qualification.
 Renderer-analysis expansion and current-package attended gates remain in WORK.
 
+## Main promotion
+
+The owner explicitly authorized merging corrected transition
+`9cd0c904c5d3d3644daa70f3ae456fc26ee02556` into main. This promotion commit makes
+main the canonical native checkout and manual-package default. It retains the
+entire accepted fa12 viewer tree and qualified D implementation; changes from
+9cd0 are onboarding, publication-default metadata, its assertion and current state.
+[MAIN_PROMOTION](../../maintenance/MAIN_PROMOTION.md) records exact prior/source
+identities, checks and the normal fast-forward command. Historic PR/package
+sources above remain their actual identities, not builds of the promotion commit.
+
 ## Next actions
 
-Retain the corrected public maintenance transition and exact qualification record
-in PR21. Prepare the main-promotion checkpoint with the documented main wording/
-defaults, then obtain separate owner approval before updating main. Tags and
-release publication also remain separate. Do not broaden this maintenance task
-into a new performance or visual investigation; native-renderer analysis expansion
-and attended GUI/skill checks remain explicit subsequent work.
+Continue selected maintenance from main. Native-renderer analysis expansion and
+current-package attended GUI/skill gates remain explicit subsequent work; no broad
+new performance or visual investigation is assigned by this promotion. Tags,
+release publication and repository protection/settings changes still require
+separate explicit owner authorization.
 
 These results do not establish whole-product feature parity, prolonged stability,
 representative performance or strict no-GL runtime qualification. Hosted build and

@@ -1,5 +1,10 @@
 # Focused external-review corrections — 2026-11-29
 
+> Historical pre-main qualification record: the owner subsequently authorized
+> [main promotion](MAIN_PROMOTION.md). Sources, outcomes, failures and remaining
+> promotion statements below retain their original checkpoint meaning.
+
+
 Starting source `5365982e9e`, following pushed `5c769640f8` and authoritative native
 `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`. Owner confirms the fresh clean viewer
 works, including tiles. Viewer tree `f2a6e493bdff89fe3d337a53dee0278e386578f5` must

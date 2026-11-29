@@ -38,11 +38,11 @@ selected registry recipes.
 
 ## Clone, bootstrap, configure and build
 
-Choose the source **before** installing or building. The transition branch is
-public. Until the native viewer is promoted to `main`, use its explicit branch:
+Choose the source **before** installing or building. `main` is the maintained
+native viewer branch:
 
 ```sh
-git clone --branch codex/maintenance-transition-20261129 --recurse-submodules \
+git clone --branch main --recurse-submodules \
   https://github.com/levdarkheart-lgtm/AlchemyFork.git alchemy
 cd alchemy
 git rev-parse HEAD
@@ -55,20 +55,9 @@ use `git switch --detach` with its full reviewed SHA before configuring. The
 Use a new clone/build directory for a clean-checkout proof; do not copy an old
 CMake cache or application objects.
 
-After approved promotion into `main`, normal main-based onboarding becomes:
-
-```sh
-git clone --branch main --recurse-submodules \
-  https://github.com/levdarkheart-lgtm/AlchemyFork.git alchemy
-cd alchemy
-```
-
-At promotion, make that main-based block the default entry point. Keep the former
-transition branch/history available as a reference. The branch/default change is
-an owner-approved operation, not a prerequisite that contributors should infer
-has already occurred.
-
-From either selected source checkout, install the prerequisites above, then:
+The public `codex/maintenance-transition-20261129` branch remains available as a
+historical reference. From the selected checkout, install the prerequisites above,
+then:
 
 ```sh
 tools/metal/doctor.sh
@@ -77,8 +66,7 @@ tools/metal/build.sh configure
 tools/metal/build.sh build
 ```
 
-The source's submodule pins select vcpkg and Dullahan. Do not build the old remote
-`main` as this native viewer before the promotion has actually occurred.
+The source's submodule pins select vcpkg and Dullahan.
 
 `bootstrap` downloads public source inputs and builds the accepted decoder in
 `.cache/alchemy-deps/`. It uses the existing provenance-producing

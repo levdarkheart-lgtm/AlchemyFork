@@ -2,8 +2,9 @@
 
 Only the owner authorizes public release publication. Local builds, source checks,
 package validation and automated success do not grant push or publication approval.
-The former port branch remains a source reference during promotion; follow the
-[exact transition refs and promotion plan](maintenance/TRANSITION.md).
+The former port and transition branches remain historical source references.
+[Main promotion](maintenance/MAIN_PROMOTION.md) records the accepted source and
+[transition history](maintenance/TRANSITION.md) retains earlier evidence.
 
 ## Validate a package locally
 
@@ -43,9 +44,8 @@ the complete review identity/cleanup contract.
 `.github/workflows/tag-release.yaml` is **workflow_dispatch only**. It accepts:
 
 - `source_ref`: branch/tag/full source SHA; use an immutable SHA for review.
-  Its current default is the public `codex/maintenance-transition-20261129` branch.
-  Select an exact reviewed commit for qualification. After approved main promotion,
-  change the default to `main` as part of that promotion; do not build old main now.
+  Its default is `main`, the maintained native baseline after owner-approved
+  promotion. Select an exact reviewed commit for package qualification.
 - `alpha_number`: positive release number; default 10 is a suggestion, never an
   instruction to overwrite a prior tag.
 - `release_tag`: optional `VERSION.REVISION-alphaN`, checked against source version.
@@ -112,13 +112,11 @@ v8.5.1 commit `70bad232163b09d998ea0707ee80c0ec80798c16`; follow
 [QUALITY.md](QUALITY.md) for scope and external setup. This path has not been
 remotely exercised until the separate Cloud setup and an explicitly requested run.
 
-Before branch protection is enabled, run these new jobs on an actual PR, inspect
-actual names/results and runner availability, then select checks that reliably
-run. The workflow files are public on the transition branch. At the start of this
-review correction, manual tag-release is active, harness/lint are disabled
-manually, and the native PR definition is not yet registered. The owner has now
-authorized review/CI qualification, including artifact-only packaging. Actual
-runs and any remaining activation step are recorded in
-[REVIEW_CORRECTIONS](maintenance/REVIEW_CORRECTIONS.md).
-Do not require a new job based only on its YAML name. The transition records local
-validation separately from hosted results.
+The maintained jobs were qualified on an actual PR before main promotion. Native
+run46308165659 and artifact-only package46308174280 pass on the exact sources in
+[REVIEW_CORRECTIONS](maintenance/REVIEW_CORRECTIONS.md); package publication was
+skipped. Those records distinguish hosted proof, local checks and retained limits.
+The default branch now carries the native workflow. Branch-protection changes
+remain a separate owner-controlled setup step: use actual job names/results and
+preserve the path-filtered native check boundary above. Do not globally require a
+path-filtered check for docs-only PRs without an always-present aggregator.

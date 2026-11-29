@@ -23,11 +23,11 @@ installing an unrelated viewer or disclosing private session information.
 
 ## Prepare a change
 
-Use a focused branch from the maintained native baseline. Before default-branch
-promotion, clone the public `codex/maintenance-transition-20261129` branch with
+Use a focused branch from `main`, the maintained native viewer base. Clone with
 the command in [BUILD](doc/BUILD.md), then record/select the reviewed source SHA.
-After approved promotion, use `main` as the maintained base. The
-[transition record](docs/maintenance/TRANSITION.md) preserves source history.
+The public `codex/maintenance-transition-20261129` branch remains a historical
+reference; the [transition record](docs/maintenance/TRANSITION.md) preserves source
+history.
 Preserve others' work and use independent worktrees for disjoint changes. Coordinate
 shared rendering files and avoid simultaneous builds in one build directory.
 

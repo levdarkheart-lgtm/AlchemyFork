@@ -17,17 +17,12 @@ configuration aligned. The unused upstream cross-platform/private-registry setup
 composites were retired during the transition and remain in Git history before
 this change. They are not a supported way to build this fork.
 
-Pre-qualification observation2026-11-29: repository-level Actions are enabled (`allowed_actions: all`),
-but the harness and workflow-lint definitions are individually disabled manually.
-The manual tag-release workflow is active; the public native PR definition is not
-yet registered remotely at that checkpoint. The owner has authorized review/CI
-qualification before main promotion, including package artifacts with `publish=false`.
-Enable only maintained jobs, inspect actual results, then consider branch protection
-under its separate approval. [Qualification receipts](../../docs/maintenance/REVIEW_CORRECTIONS.md)
-record current outcomes. Do not re-enable the former upstream
-scheduled/release workflows on old `main`. No workflow here automatically releases
-on push, tag push or a timer. See the transition report for observed hosted runs;
-local syntax/test results are not hosted CI success.
+The owner-approved main promotion makes `main` the maintained native base.
+Maintained documentation/tooling, actionlint and native PR jobs are active and
+qualified in [PR21](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/21).
+The manual package workflow defaults to `main`, while an exact reviewed SHA
+remains the package qualification input. Artifact-only run46308174280 succeeded
+with `publish=false`; tags and releases still require explicit publication approval.
 
 PR filters cover main, the native reference branch and `codex/maintenance-*`
 review branches. The native path filter includes the exact root `vcpkg` gitlink,
@@ -35,3 +30,9 @@ and ordinary CPU tests exclude manual and `combined_pending` suites. Native
 LLVM provisioning must match the committed exact analyzer baseline before build/
 scan work; it does not auto-refresh that baseline. See
 [QUALITY](../../docs/QUALITY.md) for the limited analysis scope.
+
+Initial disabled/unregistered workflow observations remain historical evidence in
+[REVIEW_CORRECTIONS](../../docs/maintenance/REVIEW_CORRECTIONS.md). Former upstream
+scheduled/release definitions stay retired; no maintained workflow automatically
+releases on push, tag or timer. Branch-protection changes require their own owner
+approval and must use actual check behavior, including native path filtering.
