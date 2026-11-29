@@ -24,9 +24,12 @@ python3 -m pip install -r tools/metal/build-requirements.txt
 ```
 
 The tested frontend versions are CMake 4.4.4, Ninja 1.13.2 and Python 3.14.6;
-Python dependencies are pinned in the requirements files. Homebrew tools are
-listed by package name because their exact patch versions vary; the compiler,
-SDK and dependency inputs are recorded with each build. Rust, .NET, private
+Python dependencies are pinned in the requirements files. Ordinary Homebrew
+build tools are listed by package name; record the actual compiler, SDK and
+dependency inputs with each build. Static analysis has a separate exact LLVM
+version contract: use [QUALITY](../docs/QUALITY.md) for its provisioning and
+controlled upgrade procedure rather than assuming a floating LLVM package is
+baseline-compatible. Rust, .NET, private
 vcpkg registry credentials and proprietary SDKs are unnecessary for this path.
 Allow substantial disk space and time for the first build: vcpkg prepares pinned
 public ports. It compiles many from source and extracts vendor ARM64 binaries
@@ -35,29 +38,35 @@ selected registry recipes.
 
 ## Clone, bootstrap, configure and build
 
-Choose the source **before** installing or building. While the transition remains
-local, start in its reviewed checkout and create a disposable clone without copying
-ignored caches or using hardlinked Git objects:
+Choose the source **before** installing or building. The transition branch is
+public. Until the native viewer is promoted to `main`, use its explicit branch:
 
 ```sh
-ALCHEMY_REVIEW_SOURCE="$(git rev-parse --show-toplevel)"
-ALCHEMY_REVIEW_SHA="$(git rev-parse HEAD)"
-git clone --no-local --recurse-submodules "$ALCHEMY_REVIEW_SOURCE" ../alchemy-clean
-git -C ../alchemy-clean switch --detach "$ALCHEMY_REVIEW_SHA"
-cd ../alchemy-clean
+git clone --branch codex/maintenance-transition-20261129 --recurse-submodules \
+  https://github.com/levdarkheart-lgtm/AlchemyFork.git alchemy
+cd alchemy
+git rev-parse HEAD
 ```
 
-Use a new destination. The reviewed checkout must be on the transition branch or
-its exact reviewed commit with the desired changes committed. This local clone is
-the supported pre-publication proof; it does not claim an unpushed ref is available
-from GitHub. [TRANSITION](../docs/maintenance/TRANSITION.md) records exact refs.
+Record the returned source SHA with the build. For an exact review candidate,
+use `git switch --detach` with its full reviewed SHA before configuring. The
+[transition record](../docs/maintenance/TRANSITION.md) retains source history and
+[CURRENT](../docs/metal/state/CURRENT.md) identifies the current baseline.
+Use a new clone/build directory for a clean-checkout proof; do not copy an old
+CMake cache or application objects.
 
-After approved promotion into `main`, a new contributor can instead start with:
+After approved promotion into `main`, normal main-based onboarding becomes:
 
 ```sh
-git clone --recurse-submodules https://github.com/levdarkheart-lgtm/AlchemyFork.git alchemy
+git clone --branch main --recurse-submodules \
+  https://github.com/levdarkheart-lgtm/AlchemyFork.git alchemy
 cd alchemy
 ```
+
+At promotion, make that main-based block the default entry point. Keep the former
+transition branch/history available as a reference. The branch/default change is
+an owner-approved operation, not a prerequisite that contributors should infer
+has already occurred.
 
 From either selected source checkout, install the prerequisites above, then:
 
