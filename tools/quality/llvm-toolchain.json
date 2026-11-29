@@ -1,0 +1,24 @@
+{
+  "version": "23.1.6",
+  "tool_version": "Homebrew LLVM version 23.1.6\n  Optimized build.",
+  "formula_revision": "6c76933cc5b41d93be850cd8642e5e40fe4416ce",
+  "formula_source": "https://github.com/Homebrew/homebrew-core/blob/6c76933cc5b41d93be850cd8642e5e40fe4416ce/Formula/l/llvm.rb",
+  "platforms": {
+    "26": {
+      "tag": "arm64_tahoe",
+      "packages": {
+        "llvm": {"version": "23.1.6", "sha256": "e8479b14cf92f2c1092ef31531a89b8c9b88e97207e3b80e330f2037e594963b"},
+        "z3": {"version": "5.4.1", "sha256": "0a1edb2cc2d6a9d6a0cab646e75f5ea8ce909f2ea80f0f38c96ab57ebd429a3d"},
+        "zstd": {"version": "1.6.0", "sha256": "406c93bb4ed7d09e857ba4d00e30fb72c2f6e7d610bd5e888a498b9269c957c4"}
+      }
+    },
+    "27": {
+      "tag": "arm64_golden_gate",
+      "packages": {
+        "llvm": {"version": "23.1.6", "sha256": "a649443f745f103eeb1b3c59255bf9dcefd7287ec91ce45afcadc2976ca8541e"},
+        "z3": {"version": "5.4.1", "sha256": "1bb351ad59044730ab9088dfaa9e64cc9f2370cd05f5fad97dd743ad2c1ba867"},
+        "zstd": {"version": "1.6.0", "sha256": "78df508100eba34ed911f4e3ced121d5d001f1a340ae800f38f2325df56bfe2a"}
+      }
+    }
+  }
+}
