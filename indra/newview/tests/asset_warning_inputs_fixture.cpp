@@ -146,6 +146,7 @@ struct MaterialPointer
 struct Data{MaterialPointer mMaterial;};
 void materialFailure(ID id,int asset_type,int status,U32 ext_status,Data*asset_data)
 {
+    [[maybe_unused]] const auto* material = asset_data ? asset_data->mMaterial.get() : nullptr;
     // @MATERIAL_FAILURE_DIAGNOSTIC@
 }
 int checks=0;

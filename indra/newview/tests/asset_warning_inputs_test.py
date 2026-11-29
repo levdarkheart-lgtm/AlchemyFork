@@ -21,7 +21,10 @@ def asset_fixture(root):
     material = (root / "indra/newview/llgltfmateriallist.cpp").read_text()
     function = material.index("void LLGLTFMaterialList::onAssetLoadComplete(")
     begin = material.index("        if (ALWarningDiagnostics::enabled())", function)
-    end = material.index("        asset_data->mMaterial->materialComplete(false);", begin)
+    completion = "        gGLTFMaterialList.onFetchComplete(id, request);"
+    if completion not in material[begin:]:
+        completion = "        asset_data->mMaterial->materialComplete(false);"
+    end = material.index(completion, begin)
     material_body = material[begin:end]
     fixture = (Path(__file__).with_name("asset_warning_inputs_fixture.cpp")).read_text()
     fixture = fixture.replace("// @TEXTURE_FAILURE_BODY@", texture_body)

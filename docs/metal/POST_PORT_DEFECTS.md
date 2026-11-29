@@ -15673,17 +15673,19 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-637 — Failed glTF material assets stop loading and can report success
 
-- Status: open
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: glTF material asset loading
 - Discovered: 2026-11-29
 - Original reference: Alchemy `7263c2dc0343e76f42c1f3d2e819787c7f328ad4` schedules 5/30/120-second retries and distinguishes successful decode from failure. The fork's earlier owner path uses a single fetch.
 - Evidence: [Issue #9 implementation and verification](work/active/issue-9-gltf-material-retry.md), [GitHub #9](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/9). The decode reply unconditionally reports success and the list never retries an existing failed entry.
-- Next action: Port bounded recovery while preserving main-thread material publication, immutable render captures and consumer identity.
-- Verification: Source-confirmed at `8e3e70619c`. Focused verification pending.
+- Next action: Review build 69560 and approve publication. Keep the focused fetch, override and native-history regressions.
+- Verification: Build 69560/source `07d01fd0c0`. Nine focused suites, ASan/UBSan recovery, Metal API/GPU validation, the negative false-success control, Release app verification and full-screen login smoke pass. No live fetch-failure injection.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-11-29: Registered before implementation. The detected failure can leave faces or previews using default state after a temporary asset error. No scene incidence or FPS effect was measured.
+
+- 2026-11-29: Ported the 5/30/120-second schedule and rejected stale completions by request identity. Corrected the inactive-entry sweep cursor. Review caught an override deferred during a retry of equivalent material data; retrying materials now accept overrides against their fallback. Verified native publication and local 69560 delivery.

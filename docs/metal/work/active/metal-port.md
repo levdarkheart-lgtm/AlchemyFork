@@ -1,11 +1,11 @@
 # Active Metal work — optional native Aurora review prototype
 
-## Issue #19 review checkpoint
+## Issue #9 review checkpoint
 
-Commit `17e78af928e718fc265c67f867d8e293355e50b8` is application source for
-controls review build 69555. PPD-636 passes the
-[focused and live checks](issue-19-reconstruction-controls.md).
-#19 is owner-approved and merged. Preserve the paired state and preference checks.
+Commit `07d01fd0c0ad91a2086000ebac2b3ae9117505eb` is application source for
+material-retry build 69560. [PPD-637 verification](issue-9-gltf-material-retry.md)
+covers corrupt cache, retry, callbacks, overrides and native publication.
+Review the local issue branch. #19 remains owner-approved and merged.
 
 Accepted feature `codex/aurora-native-temporal-20261126`, parent318f0ac8b6. Owner explicitly
 authorizes implementation, offline tests, packaging and feature-branch push. Owner now authorizes merging

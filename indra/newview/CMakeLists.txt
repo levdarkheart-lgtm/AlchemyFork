@@ -1157,6 +1157,7 @@ if(AL_BUILD_VIEWER)
     alfloaterxuilibrary.h
     alfloaterxuistudio.h
     alviewcapture.h
+    algltfmaterialretry.h
     algradehistory.h
     alhoverglow.h
     allegacynotificationwellwindow.h
@@ -2655,6 +2656,7 @@ if(AL_BUILD_TESTS)
       tests/allens_policy_test.cpp
       tests/alreflection_policy_test.cpp
       tests/alfinalize_policy_test.cpp
+      tests/algltfmaterialretry_test.cpp
       tests/algradehistory_test.cpp
       tests/almetalbenchmark_test.cpp
       tests/almetalbenchmark_provenance_test.cpp
@@ -2976,6 +2978,21 @@ if(AL_BUILD_TESTS)
     add_test(NAME newview/asset_admission COMMAND alasset_admission_tests)
     set_tests_properties(newview/asset_admission PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
 
+    set(gltf_material_fetch_source "${CMAKE_CURRENT_BINARY_DIR}/gltf_material_fetch_generated.cpp")
+    add_custom_command(OUTPUT "${gltf_material_fetch_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/algltfmaterialfetch_test.py"
+        --emit-source "${gltf_material_fetch_source}"
+      DEPENDS algltfmaterialretry.h llfetchedgltfmaterial.cpp llfetchedgltfmaterial.h
+        llgltfmateriallist.cpp llgltfmateriallist.h tests/algltfmaterialfetch_test.py
+        tests/algltfmaterialfetch_fixture.cpp
+      VERBATIM)
+    add_executable(algltfmaterialfetch_test "${gltf_material_fetch_source}")
+    target_include_directories(algltfmaterialfetch_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(algltfmaterialfetch_test PRIVATE al::flags llprimitive)
+    add_test(NAME newview/gltf_material_fetch COMMAND algltfmaterialfetch_test)
+    set_tests_properties(newview/gltf_material_fetch PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+
     file(GLOB native_graphics_localized_resources CONFIGURE_DEPENDS
       "skins/default/xui/*/floater_preferences_graphics_advanced.xml"
       "skins/default/xui/*/settings_comments.xml")
@@ -3016,7 +3033,7 @@ if(AL_BUILD_TESTS)
     add_test(NAME newview/graphics_preset_roundtrip COMMAND algraphics_preset_roundtrip_tests)
     set_tests_properties(newview/graphics_preset_roundtrip PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
 
-    foreach(contract_target altexture_scheduling_tests alnative_graphics_preferences_tests alasset_admission_tests algraphics_preset_roundtrip_tests)
+    foreach(contract_target altexture_scheduling_tests alnative_graphics_preferences_tests alasset_admission_tests algraphics_preset_roundtrip_tests algltfmaterialfetch_test)
       target_compile_options(${contract_target} PRIVATE
         -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
       target_link_options(${contract_target} PRIVATE -fsanitize=address,undefined)

@@ -37,10 +37,10 @@ reference.69531corrects that validity problem and is now owner-accepted only
 within the reported scene. The separate shared minimum-four-ray tile correction
 remains accepted; actual-view GPU cost was not measured.
 
-**Renderer code checkpoint:** `17e78af928e718fc265c67f867d8e293355e50b8` —
-issue #19 controls review build 69555. PPD-636 is owner-approved and merged.
-The [review record](../work/active/issue-19-reconstruction-controls.md) retains
-live transition, preset and Cancel evidence and the Lightbox layout limit.
+**Renderer code checkpoint:** `07d01fd0c0ad91a2086000ebac2b3ae9117505eb` —
+issue #9 review build 69560 on `codex/issue-9-gltf-material-retry`.
+PPD-637 passes [deterministic recovery and native regressions](../work/active/issue-9-gltf-material-retry.md).
+The review is local pending approval. #19 remains merged at `8e3e70619c`.
 
 **Accepted water checkpoint:** `f971d11de29daf60233f9f5875cf957ca069e95c` —owner-accepted69531water receiver-validity reference; Release,21API/GPU modules, login-onlysmoke, mountedpackage and allthreeiCloud uploads pass22:22:18UTC. Preserved69527/source5d44,69525/source0a94 and69523/sourcec72fafcd3b remain unchanged.
 Preserved glass69520 source `2af7ebba82b6bfd15886069f1eb9613f34fcef18` remains owner-accepted.
