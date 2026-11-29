@@ -83,7 +83,7 @@ Pull requests to `main` (or the preserved native branch during transition) run:
 
 | Check/job | Environment | What it establishes |
 | --- | --- | --- |
-| Documentation and tooling | Ubuntu | Harness/retained evidence, Python tests, shell syntax and source checks |
+| Documentation and tooling | Ubuntu | Harness/retained evidence, Python tests, shell syntax and strict owned-GL source policy |
 | Native compile and CPU tests | `macos-26` ARM64 | Viewer/Metal library compilation, selected llcommon/HTTP CPU tests, selected C++ static analysis |
 | actionlint | Ubuntu, changed workflows | Workflow syntax/expressions and embedded shell diagnostics |
 

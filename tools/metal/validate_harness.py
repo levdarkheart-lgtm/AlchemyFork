@@ -17,7 +17,8 @@ MAINTAINED_GUIDES = [
     "docs/RELEASING.md", "docs/DIAGNOSTICS.md", "docs/QUALITY.md", "docs/ISSUES.md",
     "docs/maintenance/INVENTORY.md", "docs/maintenance/ARCHIVE.md",
     "docs/maintenance/WORK.md", "docs/maintenance/TRANSITION.md",
-    "docs/maintenance/QUALITY_TRIAGE.md",
+    "docs/maintenance/QUALITY_TRIAGE.md", "docs/maintenance/LOCAL_TOOLS.md",
+    "docs/maintenance/LOCAL_EVIDENCE.md", "docs/metal/DEPENDENCIES.md",
     "docs/metal/state/CURRENT.md",
 ]
 SKILLS = ["agent-continuity", "metal-port", "gpu-validation", "original-viewer-reference",

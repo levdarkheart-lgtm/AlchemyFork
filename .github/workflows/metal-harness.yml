@@ -27,5 +27,5 @@ jobs:
           python3 -m py_compile tools/metal/*.py
           for script in tools/metal/*.sh; do bash -n "$script"; done
           git diff --check
-      - name: Check GL audit tooling only (not a release gate)
-        run: python3 tools/metal/audit_gl.py --mode inventory --output "$RUNNER_TEMP/metal-gl-inventory.json"
+      - name: Enforce owned graphics source policy (runtime proof is separate)
+        run: python3 tools/metal/audit_gl.py --mode strict --output "$RUNNER_TEMP/metal-gl-source-policy.json"

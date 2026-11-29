@@ -160,3 +160,8 @@ DEPENDENCIES still described OpenJPEG decode/bare-preset setup and BACKLOG still
 assigned the whole port. Original bodies are archived and active replacements
 now require sole OpenHTJ2K/bootstrap and the selected task. Other dated top-level
 source/reference/instrumentation documents have explicit routing banners.
+
+The maintained portable PR job now enforces the existing strict owned-graphics
+source policy instead of port-era inventory-only mode. The current3,657-file
+probe has0blocking calls/scan errors. This lexical gate prevents reintroduced
+owned GL source and does not replace runtime/foreign-process/API/GPU evidence.
