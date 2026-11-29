@@ -7816,8 +7816,16 @@ LLObjectSelection::~LLObjectSelection()
     deleteAllNodes();
 }
 
+void LLObjectSelection::deleteRemovedNodes()
+{
+    std::for_each(mRemovedNodes.begin(), mRemovedNodes.end(), DeletePointer());
+    mRemovedNodes.clear();
+}
+
 void LLObjectSelection::cleanupNodes()
 {
+    deleteRemovedNodes();
+
     for (list_t::iterator iter = mList.begin(); iter != mList.end(); )
     {
         list_t::iterator curiter = iter++;
@@ -7861,13 +7869,21 @@ void LLObjectSelection::moveNodeToFront(LLSelectNode *nodep)
 
 void LLObjectSelection::removeNode(LLSelectNode *nodep)
 {
-    mSelectNodeMap.erase(nodep->getObject());
-    if (nodep->getObject() == mPrimaryObject)
+    auto iter = std::find(mList.begin(), mList.end(), nodep);
+    if (iter == mList.end())
+    {
+        return;
+    }
+
+    LLViewerObject* objectp = nodep->getObject();
+    mSelectNodeMap.erase(objectp);
+    if (objectp == mPrimaryObject)
     {
         mPrimaryObject = NULL;
     }
-    nodep->setObject(NULL); // Will get erased in cleanupNodes()
-    mList.remove(nodep);
+    nodep->setObject(NULL);
+    // Keep the node alive for existing borrowers until selection cleanup.
+    mRemovedNodes.splice(mRemovedNodes.end(), mList, iter);
 }
 
 void LLObjectSelection::deleteAllNodes()
@@ -7876,6 +7892,7 @@ void LLObjectSelection::deleteAllNodes()
     mList.clear();
     mSelectNodeMap.clear();
     mPrimaryObject = NULL;
+    deleteRemovedNodes();
 }
 
 LLSelectNode* LLObjectSelection::findNode(LLViewerObject* objectp)
