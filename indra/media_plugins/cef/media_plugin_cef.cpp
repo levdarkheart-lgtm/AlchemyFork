@@ -493,10 +493,8 @@ namespace
             msg.height = height;
             msg.format = format;
 
-            // A suspended or slow viewer can fill the receive queue. Drop the
-            // current frame instead of blocking all browsers on CEF's UI thread.
             kern_return_t kr = mach_msg(&msg.header, MACH_SEND_MSG | MACH_SEND_TIMEOUT,
-                                        sizeof(msg), 0, MACH_PORT_NULL, 0, MACH_PORT_NULL);
+                                        sizeof(msg), 0, MACH_PORT_NULL, 100 /*ms*/, MACH_PORT_NULL);
             mach_port_deallocate(mach_task_self(), surf_port);
 
             if (kr != KERN_SUCCESS)
