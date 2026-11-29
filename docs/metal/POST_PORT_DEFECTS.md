@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-651 -->
+<!-- next-defect-id: PPD-652 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -15863,6 +15863,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-29: Review implementation `e3af0940e4` recorded on `codex/issue-2-link-trust`.
 
+- 2026-11-29: The owner approved review head `2b1490643d` for integration and GitHub issue closure. Merge `c7036ec181` integrates it into `codex/apple-silicon-metal`. Live verification remains pending.
+
 ## PPD-646 — Legacy Xfer cache names need bounded ASCII validation
 
 - Status: ready_for_owner
@@ -15881,6 +15883,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: Registered before implementation. The independent review branches share this defect-number checkpoint.
 
 - 2026-11-29: Review implementation `d70af58398` recorded on `codex/issue-3-xfer-cache-names`.
+
+- 2026-11-29: The owner approved review head `9a23f33c87` for integration and GitHub issue closure. Merge `9c916a81ce` integrates it into `codex/apple-silicon-metal`. Live verification remains pending.
 
 ## PPD-647 — Chat append reparses templates and XML copies can reorder children
 
@@ -15901,6 +15905,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-29: Review implementation `43b926cf6a` recorded on `codex/issue-4-chat-template-cache`.
 
+- 2026-11-29: The owner approved review head `24371110ea` for integration and GitHub issue closure. Merge `e18517a3ed` integrates it into `codex/apple-silicon-metal`. Live verification remains pending.
+
 ## PPD-648 — UI scale changes can leave stale world-view coordinates
 
 - Status: ready_for_owner
@@ -15920,6 +15926,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-29: Review implementation `cfe8613b0a` recorded on `codex/issue-5-world-view-scale`.
 
+- 2026-11-29: The owner approved review head `83b08bc7d5` for integration and GitHub issue closure. Merge `9cdb195301` integrates it into `codex/apple-silicon-metal`. Live verification remains pending.
+
 ## PPD-649 — Removed selection nodes are lost before deferred cleanup
 
 - Status: open
@@ -15928,7 +15936,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Discovered: 2026-11-29
 - Original reference: Second Life `fba3e9b0d04e`.
 - Evidence: [GitHub #6](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/6). Deselection removes a node from the list drained by cleanup while callers still borrow it.
-- Next action: Implement and verify the focused correction on its own review branch.
+- Next action: Keep issue #6 on its review branch while the PPD-651 follow-up is verified.
 - Verification: Source checked at integration base `748fd4c0b2`.
 - Owner verification: pending
 - Push approval: granted
@@ -15936,6 +15944,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 ### History
 
 - 2026-11-29: Registered before implementation. The independent review branches share this defect-number checkpoint.
+
+- 2026-11-29: Review head `6cfafbac8a` stays on the issue branch while the automatic cleanup follow-up is addressed.
 
 ## PPD-650 — Floater teardown unregisters by a mutable key
 
@@ -15955,3 +15965,22 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: Registered before implementation. The independent review branches share this defect-number checkpoint.
 
 - 2026-11-29: Review implementation `7258507fca` recorded on `codex/issue-7-floater-registry`.
+
+- 2026-11-29: The owner approved review head `59561ed042` for integration and GitHub issue closure. Merge `fc23c1e090` integrates it into `codex/apple-silicon-metal`. Live verification remains pending.
+
+## PPD-651 — Dead selection-node cleanup can leave a stale lookup entry
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Object selection ownership
+- Discovered: 2026-11-29
+- Original reference: Integration base `748fd4c0b2`.
+- Evidence: [Object identity claim](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/748fd4c0b23df7607d2ad4a0f2cc8910bb148625/indra/newview/llviewerobjectlist.cpp#L244) can retire an object before selection cleanup. `LLSelectNode::getObject()` clears the dead object, and `LLObjectSelection::cleanupNodes()` then reclaims the node through its existing dead-object path. That path leaves its active lookup entry behind.
+- Next action: Review the automatic cleanup follow-up with issue #6. The integration branch still contains the original path.
+- Verification: Source path traced during issue #6. Runtime incidence remains unknown.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered while auditing issue #6. The reviewed implementation addresses explicit live-node removal (PPD-649).

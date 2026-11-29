@@ -10,8 +10,8 @@ Native remains default; combined lighting OFF.
 
 ## Active implementation and qualification
 
-**Issue #2 review:** [Official-host and notification trust](../work/active/issue-2-link-trust.md) at `e3af0940e4` (PPD-645).
-The base includes approved issues [#8](../work/active/issue-8-viewerasset-region.md) and [#10](../work/active/issue-10-async-ui-sounds.md).
+**Approved integration — 2026-11-29:** [#2](../work/active/issue-2-link-trust.md), [#3](../work/active/issue-3-xfer-cache-names.md), [#4](../work/active/issue-4-chat-template-cache.md), [#5](../work/active/issue-5-world-view-scale.md), [#7](../work/active/issue-7-floater-registry.md).
+Application source `fc23c1e090` (local ARM64 Release 69601): 12 focused CTests, strict source audit and app architecture/signature checks passed. Issue #6 (PPD-649 and PPD-651) is on its review branch. Approved issues [#8](../work/active/issue-8-viewerasset-region.md) and [#10](../work/active/issue-10-async-ui-sounds.md) are included.
 
 **Owner-accepted water reference69531:** sourcef971; exact executable/builtin
 identities are retained in the water report. PPD624and630are verified after owner
