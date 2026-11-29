@@ -15846,20 +15846,22 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-645 — Official host and application-link trust checks are incomplete
 
-- Status: open
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Viewer URL and notification trust handling
 - Discovered: 2026-11-29
 - Original reference: Second Life `f382906653e2` and `4beff889286c0`.
 - Evidence: [GitHub #2](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/2). Official host labels lack exact boundary matching, and script-authored notifications need the shared trust policy.
-- Next action: Implement and verify the focused correction on its own review branch.
-- Verification: Source checked at integration base `748fd4c0b2`.
+- Next action: Review the policy and verify ordinary UI behavior with the existing browser preferences.
+- Verification: All 54 controlled trust checks and all five ARM64 Release translation-unit checks passed. See the [review evidence](work/active/issue-2-link-trust.md).
 - Owner verification: pending
 - Push approval: granted
 
 ### History
 
 - 2026-11-29: Registered before implementation. The independent review branches share this defect-number checkpoint.
+
+- 2026-11-29: Review implementation `e3af0940e4` recorded on `codex/issue-2-link-trust`.
 
 ## PPD-646 — Legacy Xfer cache names need bounded ASCII validation
 
