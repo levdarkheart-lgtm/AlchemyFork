@@ -1,0 +1,3 @@
+interface:
+  display_name: "Visual Regression"
+  short_description: "Compare matched displayed output and scene state"

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Upstream Intake"
+  short_description: "Adapt upstream fixes to the native viewer architecture"

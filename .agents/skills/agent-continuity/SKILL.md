@@ -1,17 +1,35 @@
 ---
 name: agent-continuity
-description: Resume, coordinate and persist long-running Codex implementation work on the Alchemy Apple Silicon Metal fork. Use at task/session start, context handoff, parallel worktree assignment, integration, blocked work or preparing a coherent commit/PR.
+description: Resume, coordinate and hand off a specific Alchemy maintenance task across sessions or independent worktrees. Use for continuity, integration and coherent commits; do not start unrelated port or performance work.
 ---
 
-# Persistent implementation continuity
+# Maintenance continuity
 
-Read `AGENTS.md`, `docs/metal/OPERATING_MODEL.md`, `docs/metal/POST_PORT_DEFECTS.md`, `state/CURRENT.md`, and `work/active/metal-port.md`. Confirm branch, source SHA, worktree and uncommitted files before edits.
+Read root `AGENTS.md`, [operating model](../../../docs/metal/OPERATING_MODEL.md),
+[current issues](../../../docs/ISSUES.md) and current state/selected task evidence.
+Confirm branch/SHA, host, worktree ownership and uncommitted files before edits.
+Inputs are the current user task or selected issue, existing acceptance constraints
+and evidence. Prerequisites are Git and the applicable tools from the build guide.
 
-- Choose the highest-impact unblocked *implementation* item; action is preferred to another abstract plan.
-- If parallel agents are available, assign disjoint source paths and concrete acceptance tests; the integrator alone modifies shared renderer execution files and canonical work ledger. Cross-worktree changes require validation before integration.
-- Track status `todo`, `doing`, `blocked`, `verified` with actual commands, exit codes, hardware, changed paths and evidence links. A compile-only result cannot verify a GPU/rendering feature.
-- If unable to finish in current context, update `state/CURRENT.md` with exact next command, impacted paths, source SHA, current ownership, active branch and unresolved effects. Do not strand work with a generic 'continue porting' note.
-- Enter every defect/report in the mandatory register before repair or handoff; use stable PPD IDs and retain failed, closed and reverted history. Carry open IDs and next actions across sessions; automated success alone cannot close a record.
-- Commit coherent non-destructive changes locally when allowed. Keep proposed fixes local until owner testing, agreement and explicit push approval; merging main/force pushes/releases also require owner approval.
-- Re-evaluate source assumptions against fork HEAD; update stale knowledge. Never quietly alter `PRODUCT.md` immutable constraints to close a blocker.
-- Continue autonomously through the product release gates during the active Codex task. If an external decision/permission is indispensable, log its exact scope and continue independent engineering.
+- Keep work within that task. Select the next unblocked implementation or proof
+  it needs; do not resume the full historical port plan by default.
+- Assign independent changes exclusive paths/worktrees and concrete checks.
+  The integrator owns shared renderer files and canonical state/ledger updates.
+  Review diffs and executed proof before integrating another worktree.
+- Track actual commands, exit codes, platform, source/artifact identity and evidence.
+  Builds cannot establish rendering, performance or owner visual acceptance.
+- Register discovered defects/reports before repair under retained PPD IDs. Keep
+  original failed tests/reverts and owner decisions. Read relevant register records,
+  rather than treating every old investigation as current priority.
+- At a substantial handoff update the current state and task ledger with scope,
+  exact source, owned paths, completed evidence, failures and executable next step.
+  Use `not_run`/`blocked` explicitly. Keep private captures and credentials private.
+- Commit coherent non-destructive local work. Owner testing/agreement and explicit
+  push approval remain required; default-branch promotion and publication are
+  separate operations. Existing scope-specific approvals do not cover new work.
+
+Success: a new session can continue the selected task from repository evidence
+without previous chat context. Failure: record the specific external blocker and
+continue independent in-scope work. Cleanup means a clean or explained worktree,
+reviewable commits, retained evidence and no orphan workflow-owned processes;
+do not erase someone else's branch, profile or investigation.

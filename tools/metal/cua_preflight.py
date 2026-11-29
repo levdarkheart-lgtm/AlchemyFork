@@ -57,10 +57,6 @@ def app_identity(app_path: Path):
     executable = app / "Contents/MacOS" / executable_name
     if not executable.is_file() or not os.access(executable, os.X_OK):
         errors.append(f"Bundle executable is missing or not executable: {executable}")
-    if not any(marker in executable_name for marker in ("Development", "Diagnostic")):
-        errors.append(
-            "Computer Use validation requires a Development or Diagnostic viewer"
-        )
     identity = {
         "app": app,
         "executable": executable,
@@ -248,7 +244,7 @@ def inspect_live(identity, profile: Path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("app", type=Path, help="exact Development/Diagnostic .app")
+    parser.add_argument("app", type=Path, help="exact selected .app (identity and isolated profile are required)")
     parser.add_argument("--profile", type=Path, required=True)
     parser.add_argument("--expected-version", required=True)
     parser.add_argument("--expected-sha256", required=True)

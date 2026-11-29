@@ -1,0 +1,3 @@
+interface:
+  display_name: "Metal Capture"
+  short_description: "Answer a bounded Metal timing or ownership question"

@@ -1,0 +1,3 @@
+interface:
+  display_name: "Viewer Session"
+  short_description: "Identify and manage an exact isolated viewer session"
