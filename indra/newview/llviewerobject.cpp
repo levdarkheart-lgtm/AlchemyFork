@@ -5465,14 +5465,15 @@ void LLViewerObject::updateTEMaterialTextures(U8 te)
     LLUUID mat_id = getRenderMaterialID(te);
     if (mat == nullptr && mat_id.notNull())
     {
-        mat = (LLFetchedGLTFMaterial*) gGLTFMaterialList.getMaterial(mat_id);
-        llassert(mat == nullptr || dynamic_cast<LLFetchedGLTFMaterial*>(gGLTFMaterialList.getMaterial(mat_id)) != nullptr);
-        if (mat->isFetching())
+        mat = gGLTFMaterialList.getMaterial(mat_id);
+        if (mat->hasPendingAsset())
         { // material is not loaded yet, rebuild draw info when the object finishes loading
-            mat->onMaterialComplete([id=getID(), te]
+            mat->onRenderMaterialComplete([id = getID(), te, expected = mat]
                 {
                     LLViewerObject* obj = gObjectList.findObject(id);
-                    if (obj)
+                    if (!obj) { return; }
+                    const LLTextureEntry* entry = obj->getTE(te);
+                    if (entry && entry->getGLTFMaterial() == expected)
                     {
                         obj->onRenderMaterialFetched(te);
                         obj->markForUpdate();
@@ -7908,11 +7909,14 @@ void LLViewerObject::setRenderMaterialID(S32 te_in, const LLUUID& id, bool updat
             // Also, sometimes, the material has baked textures, which requires
             // a copy unique to this object.
             // Currently, we do not deduplicate render materials.
-            new_material->onMaterialComplete([obj_id = getID(), te, fetching = new_material->isFetching()]()
+            new_material->onRenderMaterialComplete([obj_id = getID(), te, expected = new_material,
+                                              pending = new_material->hasPendingAsset()]()
             {
                 LLViewerObject* obj = gObjectList.findObject(obj_id);
                 if (!obj) { return; }
-                if (fetching)
+                const LLTextureEntry* entry = obj->getTE(te);
+                if (!entry || entry->getGLTFMaterial() != expected) { return; }
+                if (pending)
                 {
                     obj->onRenderMaterialFetched((U8)te);
                 }
@@ -7931,12 +7935,18 @@ void LLViewerObject::setRenderMaterialID(S32 te_in, const LLUUID& id, bool updat
     }
     else
     {
-        new_material->onMaterialComplete([obj_id = getID()]()
+        new_material->onRenderMaterialComplete([obj_id = getID(), start_idx, end_idx, expected = new_material]()
             {
                 LLViewerObject* obj = gObjectList.findObject(obj_id);
-                if (obj)
+                if (!obj) { return; }
+                for (S32 te = start_idx; te < end_idx; ++te)
                 {
-                    obj->rebuildMaterial();
+                    const LLTextureEntry* entry = obj->getTE(te);
+                    if (entry && entry->getGLTFMaterial() == expected)
+                    {
+                        obj->rebuildMaterial();
+                        break;
+                    }
                 }
             });
     }

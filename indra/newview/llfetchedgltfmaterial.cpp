@@ -49,6 +49,12 @@ LLFetchedGLTFMaterial::~LLFetchedGLTFMaterial()
 
 }
 
+LLFetchedGLTFMaterial::LLFetchedGLTFMaterial(const LLFetchedGLTFMaterial& rhs)
+    : LLFetchedGLTFMaterial()
+{
+    *this = rhs;
+}
+
 LLFetchedGLTFMaterial& LLFetchedGLTFMaterial::operator=(const LLFetchedGLTFMaterial& rhs)
 {
     LLGLTFMaterial::operator =(rhs);
@@ -299,13 +305,39 @@ void LLFetchedGLTFMaterial::onMaterialComplete(std::function<void()> material_co
 {
     if (!material_complete) { return; }
 
-    if (!mFetching)
+    if (mFetching)
     {
-        material_complete();
+        materialCompleteCallbacks.push_back(std::move(material_complete));
         return;
     }
 
-    materialCompleteCallbacks.push_back(material_complete);
+    if (mFetchRetry.isPending())
+    {
+        LLPointer<LLFetchedGLTFMaterial> keep_alive(this);
+        material_complete();
+        if (hasPendingAsset())
+        {
+            materialCompleteCallbacks.push_back(std::move(material_complete));
+        }
+        return;
+    }
+    material_complete();
+}
+
+void LLFetchedGLTFMaterial::onRenderMaterialComplete(std::function<void()> material_complete)
+{
+    if (!material_complete) { return; }
+
+    onMaterialComplete([this, complete = std::move(material_complete),
+                        previous = std::optional<ALNativePublication::Revision>{}]() mutable
+    {
+        const auto revision = nativePublication().publishedRevision();
+        if (previous != revision)
+        {
+            previous = revision;
+            complete();
+        }
+    });
 }
 
 void LLFetchedGLTFMaterial::materialComplete(bool success)
@@ -314,10 +346,24 @@ void LLFetchedGLTFMaterial::materialComplete(bool success)
     mFetching = false;
     mFetchSuccess = success;
 
-    for (std::function<void()> material_complete : materialCompleteCallbacks)
+    // Detach the waiters before calling consumers: they can register new
+    // callbacks or remove this material while handling the result.
+    const U64 request = mFetchRequest;
+    std::vector<std::function<void()>> callbacks;
+    callbacks.swap(materialCompleteCallbacks);
+    for (const auto& material_complete : callbacks)
     {
         material_complete();
+        if (request && mFetchRequest != request)
+        {
+            return; // The list canceled this fetch during the callback.
+        }
     }
-    materialCompleteCallbacks.clear();
-    materialCompleteCallbacks.shrink_to_fit();
+    if (request && mFetchRetry.isPending())
+    {
+        callbacks.insert(callbacks.end(),
+                         std::make_move_iterator(materialCompleteCallbacks.begin()),
+                         std::make_move_iterator(materialCompleteCallbacks.end()));
+        callbacks.swap(materialCompleteCallbacks);
+    }
 }

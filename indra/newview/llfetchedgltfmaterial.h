@@ -26,6 +26,7 @@
 
 #pragma once
 
+#include "algltfmaterialretry.h"
 #include "llgltfmaterial.h"
 #include "llpointer.h"
 #include "llviewertexture.h"
@@ -41,14 +42,19 @@ class LLFetchedGLTFMaterial: public LLGLTFMaterial
     friend class LLTerrainMaterials;
 public:
     LLFetchedGLTFMaterial();
+    LLFetchedGLTFMaterial(const LLFetchedGLTFMaterial& rhs);
     virtual ~LLFetchedGLTFMaterial();
 
     LLFetchedGLTFMaterial& operator=(const LLFetchedGLTFMaterial& rhs);
     // LLGLTFMaterial::operator== is defined, but LLFetchedGLTFMaterial::operator== is not.
     bool operator==(const LLGLTFMaterial& rhs) const = delete;
 
-    // If this material is loaded, fire the given function
+    // Run immediately when idle. During retry backoff also keep the callback
+    // so the consumer can rebuild when the outstanding asset is resolved.
     void onMaterialComplete(std::function<void()> material_complete);
+    // Render consumers need the first completion and later changes to the
+    // published material, rather than rebuilding draws after every retry.
+    void onRenderMaterialComplete(std::function<void()> material_complete);
 
     // bind this material for rendering
     //   media_tex - optional media texture that may override the base color texture
@@ -59,6 +65,7 @@ public:
     F32 getStreamedBaseAlpha() const { return (F32)llclampb(ll_round(mBaseColor.mV[VALPHA] * 255.f)) / 255.f; }
 
     bool isFetching() const { return mFetching; }
+    bool hasPendingAsset() const { return mFetching || mFetchRetry.isPending(); }
     bool isLoaded() const { return !mFetching && mFetchSuccess; }
 
     void addTextureEntry(LLTextureEntry* te) override;
@@ -116,6 +123,8 @@ protected:
     bool mActive = true;
     bool mFetching = false;
     bool mFetchSuccess = false;
+    U64 mFetchRequest = 0;
+    ALGLTFMaterialRetry mFetchRetry;
     std::vector<std::function<void()>> materialCompleteCallbacks;
 };
 

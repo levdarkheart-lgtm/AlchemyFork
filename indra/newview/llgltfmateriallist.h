@@ -34,6 +34,8 @@
 
 #include <boost/unordered_map.hpp>
 
+#include <set>
+
 class LLFetchedGLTFMaterial;
 class LLGLTFOverrideCacheEntry;
 
@@ -134,14 +136,24 @@ protected:
         S32 status,
         LLExtStat ext_status);
 
+    void fetchAsset(const LLUUID& id, LLFetchedGLTFMaterial* material);
+    LLFetchedGLTFMaterial* findFetchingMaterial(const LLUUID& id, U64 request) const;
+    void onFetchComplete(const LLUUID& id, U64 request, const tinygltf::Model* model = nullptr,
+                         bool invalidate_cache = false);
+    void retryFailedMaterials(F64 now);
+    void cancelFetch(const LLUUID& id, LLFetchedGLTFMaterial& material);
+
     typedef boost::unordered_map<LLUUID, LLPointer<LLFetchedGLTFMaterial>> uuid_mat_map_t;
     uuid_mat_map_t mList;
+    U64 mNextFetchRequest = 0;
+    // Ordered deadlines do not keep inactive materials alive.
+    std::set<std::pair<F64, LLUUID>> mPendingRetries;
 
     typedef std::vector<LLPointer<LLGLTFMaterial> > override_list_t;
     typedef boost::unordered_map<LLUUID, override_list_t> queued_override_map_t;
     queued_override_map_t mQueuedOverrides;
 
-    LLUUID mLastUpdateKey;
+    LLUUID mNextUpdateKey;
 
     struct ModifyMaterialData
     {

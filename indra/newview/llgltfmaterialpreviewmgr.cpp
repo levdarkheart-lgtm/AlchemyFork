@@ -223,7 +223,7 @@ namespace
 
     LLGLTFPreviewTexture::MaterialLoadLevels get_material_load_levels(LLFetchedGLTFMaterial& material)
     {
-        llassert(!material.isFetching());
+        llassert(!material.hasPendingAsset());
 
         using MaterialTextures = LLPointer<LLViewerFetchedTexture>*[LLGLTFMaterial::GLTF_TEXTURE_INFO_COUNT];
 
@@ -248,7 +248,7 @@ namespace
     // Is the material loaded enough to start rendering a preview?
     bool is_material_loaded_enough_for_ui(LLFetchedGLTFMaterial& material)
     {
-        if (material.isFetching())
+        if (material.hasPendingAsset())
         {
             return false;
         }
@@ -292,6 +292,7 @@ bool LLGLTFPreviewTexture::needsRender()
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_UI;
 
+    if (mGLTFMaterial->hasPendingAsset()) { return false; }
     if (!mShouldRender && mBestLoad.isFullyLoaded()) { return false; }
     MaterialLoadLevels current_load = get_material_load_levels(*mGLTFMaterial.get());
     if (current_load < mBestLoad)

@@ -540,18 +540,83 @@ void LLGLTFMaterialList::addSelectionUpdateCallback(void(*update_callback)(const
     handle_gltf_override_message.addCallback(update_callback);
 }
 
-class AssetLoadUserData
+namespace
 {
-public:
-    AssetLoadUserData() {}
-    tinygltf::Model mModelIn;
-    LLPointer<LLFetchedGLTFMaterial> mMaterial;
+struct AssetLoadUserData
+{
+    U64 mRequest;
 };
+
+struct MaterialDecode
+{
+    tinygltf::Model model;
+    bool success = false;
+    bool invalid_cache = false;
+};
+
+MaterialDecode readMaterialAsset(const LLUUID& id, LLAssetType::EType asset_type)
+{
+    try
+    {
+        std::vector<char> buffer;
+        {
+            LL_PROFILE_ZONE_NAMED("gltf read asset");
+            LLFileSystem file(id, asset_type, LLFileSystem::READ);
+            const S32 size = file.getSize();
+            if (size <= 0)
+            {
+                return {};
+            }
+            buffer.resize(size);
+            if (!file.read(reinterpret_cast<U8*>(buffer.data()), size) || file.getLastBytesRead() != size)
+            {
+                LL_WARNS("GLTF") << "Failed to read material asset " << id << LL_ENDL;
+                return {};
+            }
+        }
+
+        LL_PROFILE_ZONE_NAMED("gltf deserialize asset");
+        LLSD asset;
+        boost::iostreams::stream<boost::iostreams::array_source> stream(buffer.data(), buffer.size());
+        MaterialDecode decoded;
+        if (LLSDSerialize::deserialize(asset, stream, buffer.size()) &&
+            LLGLTFMaterial::isAcceptedVersion(asset["version"].asString()) &&
+            asset["type"].asString() == LLGLTFMaterial::ASSET_TYPE &&
+            asset["data"].isString())
+        {
+            const std::string data = asset["data"].asString();
+            std::string warning, error;
+            tinygltf::TinyGLTF gltf;
+            decoded.success = gltf.LoadASCIIFromString(&decoded.model, &error, &warning, data.data(),
+                                                       static_cast<U32>(data.size()), "") &&
+                !decoded.model.materials.empty();
+            if (!decoded.success)
+            {
+                LL_DEBUGS("GLTF") << "Material decode rejected " << id << ": " << warning << " " << error << LL_ENDL;
+            }
+        }
+        decoded.invalid_cache = !decoded.success;
+        return decoded;
+    }
+    catch (const std::exception& e)
+    {
+        // A worker/IO exception alone does not identify corrupt cache bytes.
+        LL_WARNS("GLTF") << "Could not process material asset " << id << ": " << e.what() << LL_ENDL;
+        return {};
+    }
+}
+}
 
 void LLGLTFMaterialList::onAssetLoadComplete(const LLUUID& id, LLAssetType::EType asset_type, void* user_data, S32 status, LLExtStat ext_status)
 {
     LL_PROFILE_ZONE_NAMED("gltf asset callback");
-    AssetLoadUserData* asset_data = (AssetLoadUserData*)user_data;
+    const std::unique_ptr<AssetLoadUserData> asset_data(static_cast<AssetLoadUserData*>(user_data));
+    const U64 request = asset_data->mRequest;
+    auto* material = gGLTFMaterialList.findFetchingMaterial(id, request);
+    if (!material)
+    {
+        return;
+    }
 
     if (status != LL_ERR_NOERR)
     {
@@ -565,15 +630,14 @@ void LLGLTFMaterialList::onAssetLoadComplete(const LLUUID& id, LLAssetType::ETyp
                     + ":" + std::to_string(extended);
                 if (ALWarningDiagnostics::take(ALWarningDiagnostics::Kind::material, key))
                 {
-                    const LLFetchedGLTFMaterial* material = asset_data ? asset_data->mMaterial.get() : nullptr;
                     LL_INFOS("WarningInputs") << "material_asset_failure asset=" << id
                         << " asset_type=" << static_cast<S32>(asset_type) << " status=" << status
                         << " extended_status=" << extended
                         << " callback_data_present=" << static_cast<bool>(asset_data)
                         << " material_present=" << static_cast<bool>(material)
-                        << " fetching=" << (material && material->mFetching)
-                        << " previous_fetch_success=" << (material && material->mFetchSuccess)
-                        << " waiting_callbacks=" << (material ? material->materialCompleteCallbacks.size() : 0)
+                        << " fetching=" << material->mFetching
+                        << " previous_fetch_success=" << material->mFetchSuccess
+                        << " waiting_callbacks=" << material->materialCompleteCallbacks.size()
                         << " completion_action=failed" << LL_ENDL;
                 }
             }
@@ -582,135 +646,176 @@ void LLGLTFMaterialList::onAssetLoadComplete(const LLUUID& id, LLAssetType::ETyp
                 // Optional evidence must not skip material failure completion.
             }
         }
-        asset_data->mMaterial->materialComplete(false);
-        delete asset_data;
+        gGLTFMaterialList.onFetchComplete(id, request);
+        return;
+    }
+
+    // Queue payloads contain only the request ID and parsed data. Viewer
+    // material pointers and their refcounts remain on the main thread,
+    // including when either queue drops its work during shutdown.
+    const auto main_queue = LL::WorkQueue::getInstance("mainloop");
+    const auto general_queue = LL::WorkQueue::getInstance("General");
+    if (!main_queue || !main_queue->postTo(general_queue,
+        [id, asset_type]() { return readMaterialAsset(id, asset_type); },
+        [id, request](MaterialDecode decoded)
+        {
+            gGLTFMaterialList.onFetchComplete(id, request, decoded.success ? &decoded.model : nullptr,
+                                             decoded.invalid_cache);
+        }))
+    {
+        gGLTFMaterialList.onFetchComplete(id, request);
+    }
+}
+
+void LLGLTFMaterialList::fetchAsset(const LLUUID& id, LLFetchedGLTFMaterial* material)
+{
+    material->materialBegin();
+    const U64 request = material->mFetchRequest = ++mNextFetchRequest;
+    if (!gAssetStorage)
+    {
+        onFetchComplete(id, request);
+        return;
+    }
+    gAssetStorage->getAssetData(id, LLAssetType::AT_MATERIAL, onAssetLoadComplete,
+                                new AssetLoadUserData{request});
+}
+
+LLFetchedGLTFMaterial* LLGLTFMaterialList::findFetchingMaterial(const LLUUID& id, U64 request) const
+{
+    const auto iter = mList.find(id);
+    if (iter != mList.end() && iter->second->isFetching() && iter->second->mFetchRequest == request)
+    {
+        return iter->second.get();
+    }
+    return nullptr;
+}
+
+void LLGLTFMaterialList::onFetchComplete(const LLUUID& id, U64 request, const tinygltf::Model* model,
+                                         bool invalidate_cache)
+{
+    LLPointer<LLFetchedGLTFMaterial> material = findFetchingMaterial(id, request);
+    if (!material)
+    {
+        return; // This completion belongs to a removed or replaced entry.
+    }
+    if (LLApp::isExiting())
+    {
+        cancelFetch(id, *material);
+        return;
+    }
+
+    if (model)
+    {
+        material->mFetchRetry.reset();
+        auto& current = static_cast<LLGLTFMaterial&>(*material);
+        LLGLTFMaterial decoded(current);
+        decoded.setFromModel(*model, 0);
+        if (decoded != current)
+        {
+            current = decoded; // Publishes changed authored data on the main thread.
+        }
     }
     else
     {
-
-        LL::WorkQueue::ptr_t main_queue = LL::WorkQueue::getInstance("mainloop");
-        LL::WorkQueue::ptr_t general_queue = LL::WorkQueue::getInstance("General");
-
-        // Owned by both halves of the work, so it goes with the last of them to go, run or
-        // not: queues closed at shutdown drop the work they still hold unrun. The work lets
-        // its share go before the reply can run, so the material it holds, whose count is
-        // the main thread's, is never let go of on the general queue's thread.
-        std::shared_ptr<AssetLoadUserData> owned_data(asset_data);
-        main_queue->postTo(
-            general_queue,
-            [id, asset_type, owned = owned_data]() mutable // Work done on general queue
+        if (invalidate_cache)
         {
-            const std::shared_ptr<AssetLoadUserData> asset_data = std::move(owned);
-            std::vector<char> buffer;
-            {
-                LL_PROFILE_ZONE_NAMED("gltf read asset");
-                LLFileSystem file(id, asset_type, LLFileSystem::READ);
-                auto size = file.getSize();
-                if (!size)
-                {
-                    return false;
-                }
+            LLFileSystem::removeFile(id, LLAssetType::AT_MATERIAL);
+        }
+        if (const auto due = material->mFetchRetry.recordFailure(LLFrameTimer::getTotalSeconds()))
+        {
+            mPendingRetries.emplace(*due, id);
+        }
+        else
+        {
+            LL_WARNS("GLTF") << "Material asset retries exhausted for " << id << LL_ENDL;
+        }
+    }
 
-                buffer.resize(size);
-                file.read((U8*)&buffer[0], static_cast<S32>(buffer.size()));
-            }
+    if (findFetchingMaterial(id, request))
+    {
+        material->materialComplete(model != nullptr);
+    }
+}
 
-            {
-                LL_PROFILE_ZONE_NAMED("gltf deserialize asset");
-
-                LLSD asset;
-
-                // read file into buffer
-                boost::iostreams::stream<boost::iostreams::array_source> str(buffer.data(), buffer.size());
-                if (LLSDSerialize::deserialize(asset, str, buffer.size()))
-                {
-                    if (asset.has("version") && LLGLTFMaterial::isAcceptedVersion(asset["version"].asString()))
-                    {
-                        if (asset.has("type") && asset["type"].asString() == LLGLTFMaterial::ASSET_TYPE)
-                        {
-                            if (asset.has("data") && asset["data"].isString())
-                            {
-                                std::string data = asset["data"];
-
-                                std::string warn_msg, error_msg;
-
-                                LL_PROFILE_ZONE_SCOPED;
-                                tinygltf::TinyGLTF gltf;
-
-                                if (!gltf.LoadASCIIFromString(&asset_data->mModelIn, &error_msg, &warn_msg, data.c_str(), static_cast<U32>(data.length()), ""))
-                                {
-                                    LL_WARNS("GLTF") << "Failed to decode material asset: "
-                                        << LL_NEWLINE
-                                        << warn_msg
-                                        << LL_NEWLINE
-                                        << error_msg
-                                        << LL_ENDL;
-                                    return false;
-                                }
-                                return true;
-                            }
-                        }
-                    }
-                }
-                else
-                {
-                    LL_WARNS("GLTF") << "Failed to deserialize material LLSD" << LL_ENDL;
-                }
-            }
-
-            return false;
-        },
-            [id, asset_data = owned_data](bool result) // Callback to main thread
-            {
-
-            if (result)
-            {
-                asset_data->mMaterial->setFromModel(asset_data->mModelIn, 0/*only one index*/);
-            }
-            else
-            {
-                LL_DEBUGS("GLTF") << "Failed to get material " << id << LL_ENDL;
-            }
-
-            asset_data->mMaterial->materialComplete(true);
-        });
+void LLGLTFMaterialList::retryFailedMaterials(F64 now)
+{
+    while (!mPendingRetries.empty() && mPendingRetries.begin()->first <= now)
+    {
+        // Remove before entering asset storage, which can complete inline.
+        const auto [deadline, id] = *mPendingRetries.begin();
+        mPendingRetries.erase(mPendingRetries.begin());
+        const auto iter = mList.find(id);
+        if (iter == mList.end())
+        {
+            continue;
+        }
+        auto* material = iter->second.get();
+        if (material->getNumRefs() > 1 && !material->isFetching() &&
+            material->mFetchRetry.isPending() && material->mFetchRetry.dueTime() == deadline)
+        {
+            fetchAsset(id, material);
+        }
     }
 }
 
 LLFetchedGLTFMaterial* LLGLTFMaterialList::getMaterial(const LLUUID& id)
 {
     LL_PROFILE_ZONE_SCOPED;
-    uuid_mat_map_t::iterator iter = mList.find(id);
-    if (iter == mList.end())
+    const auto iter = mList.find(id);
+    if (iter != mList.end())
     {
-        LL_PROFILE_ZONE_NAMED("gltf fetch")
-        LLFetchedGLTFMaterial* mat = new LLFetchedGLTFMaterial();
-        mList[id] = mat;
-
-        if (!mat->mFetching)
+        auto* material = iter->second.get();
+        // A due entry with no consumers was skipped. A fresh lookup can
+        // resume its schedule at the next material update.
+        if (!material->isFetching() && material->mFetchRetry.isDue(LLFrameTimer::getTotalSeconds()))
         {
-            mat->materialBegin();
-
-            AssetLoadUserData *user_data = new AssetLoadUserData();
-            user_data->mMaterial = mat;
-
-            gAssetStorage->getAssetData(id, LLAssetType::AT_MATERIAL, onAssetLoadComplete, (void*)user_data);
+            mPendingRetries.emplace(material->mFetchRetry.dueTime(), id);
         }
-
-        return mat;
+        return material;
     }
 
-    return iter->second;
+    LL_PROFILE_ZONE_NAMED("gltf fetch");
+    auto* material = new LLFetchedGLTFMaterial();
+    mList.emplace(id, material);
+    fetchAsset(id, material);
+    return material;
+}
+
+void LLGLTFMaterialList::cancelFetch(const LLUUID& id, LLFetchedGLTFMaterial& material)
+{
+    if (material.mFetchRetry.isPending())
+    {
+        mPendingRetries.erase({material.mFetchRetry.dueTime(), id});
+    }
+    material.mFetchRequest = 0;
+    material.mFetching = false;
+    material.mFetchRetry.giveUp();
+    material.materialCompleteCallbacks.clear();
 }
 
 void LLGLTFMaterialList::addMaterial(const LLUUID& id, LLFetchedGLTFMaterial* material)
 {
-    mList[id] = material;
+    auto& entry = mList[id];
+    if (entry.get() != material)
+    {
+        auto previous = std::move(entry);
+        entry = material;
+        if (previous)
+        {
+            cancelFetch(id, *previous);
+        }
+    }
 }
 
 void LLGLTFMaterialList::removeMaterial(const LLUUID& id)
 {
-    mList.erase(id);
+    const auto iter = mList.find(id);
+    if (iter != mList.end())
+    {
+        auto material = std::move(iter->second);
+        mList.erase(iter);
+        cancelFetch(id, *material);
+    }
 }
 
 void LLGLTFMaterialList::flushMaterials()
@@ -724,11 +829,8 @@ void LLGLTFMaterialList::flushMaterials()
     const F64 MAX_INACTIVE_TIME = 30.f;
     F64 cur_time = LLTimer::getTotalSeconds();
 
-    // advance iter one past the last key we updated
-    uuid_mat_map_t::iterator iter = mList.find(mLastUpdateKey);
-    if (iter != mList.end()) {
-        ++iter;
-    }
+    // Resume at the first unvisited key from the previous pass.
+    uuid_mat_map_t::iterator iter = mList.find(mNextUpdateKey);
 
     while (update_count-- > 0)
     {
@@ -744,6 +846,10 @@ void LLGLTFMaterialList::flushMaterials()
             if (!material->mActive
                 && cur_time > material->mExpectedFlusTime)
             {
+                if (material->mFetchRetry.isPending())
+                {
+                    mPendingRetries.erase({material->mFetchRetry.dueTime(), iter->first});
+                }
                 iter = mList.erase(iter);
             }
             else
@@ -765,12 +871,14 @@ void LLGLTFMaterialList::flushMaterials()
 
     if (iter != mList.end())
     {
-        mLastUpdateKey = iter->first;
+        mNextUpdateKey = iter->first;
     }
     else
     {
-        mLastUpdateKey.setNull();
+        mNextUpdateKey.setNull();
     }
+
+    retryFailedMaterials(LLFrameTimer::getTotalSeconds());
 
     {
         using namespace LLStatViewer;
