@@ -1,23 +1,75 @@
-# Testing
+# Testing the maintained viewer
+
+This guide applies to native ARM64 macOS. See [building](BUILD.md) for the shared
+local/CI configuration and [code quality](../docs/QUALITY.md) for static analysis.
+Upstream Linux/GL sanitizer, fuzzing and CI claims are preserved in the
+[historical test guide](../docs/maintenance/archive/upstream-testing.md); they do
+not describe checks that currently run for this fork.
 
 The viewer's tests are [Catch2](https://github.com/catchorg/Catch2) v3, from vcpkg. They live beside the library they test, in `indra/<library>/tests/`, and are built only when the build is configured with `-DAL_BUILD_TESTS=ON`.
 
 A library's test files build into one executable, a *test binary*, declared with `al_add_test_binary` (`indra/cmake/ALAddTestBinary.cmake`). Each file is still a CTest entry of its own, run in a process of its own. The harness every binary links is in `indra/test/`: the main, the state guard, the teardown, the matchers and what an `LL_ERRS` does.
 
+## Choose checks for the change
+
+| Change | Available proof | Separate remaining proof |
+| --- | --- | --- |
+| Documentation/register/harness | `python3 tools/metal/validate_harness.py` | Evidence truth and owner decisions require review |
+| Python/shell tools | `python3 -m unittest discover -s tools/metal/tests -v`, representative workflow/failure cleanup | A mocked fixture does not prove a live viewer procedure |
+| C++ application/policy | Native compile and relevant CPU CTests | GPU/rendered behavior when affected |
+| MSL/backend ownership | Offline Metal compile, focused native Metal tests, API/GPU Validation | Actual displayed scene/feature coverage |
+| Visual rendering | Matched dimensions/settings/camera and effective reconstruction, stationary/motion/settling cases | Owner scene acceptance recorded separately |
+| Performance | A bounded question, source/build identity and comparable retained measurement | Component/replay time alone is not whole-viewer FPS |
+| Distribution | Architecture, content, signing, provenance and checksums | Login/live stability and explicit publication approval |
+
+Do not trigger a performance campaign for every bugfix. Tests unavailable on a
+host are **not run**, never passing. Preserve original failures and report exactly
+which targets/populations were checked. [Release gates](../docs/metal/VALIDATION.md)
+remain distinct from routine PR validation; the [release guide](../docs/RELEASING.md)
+identifies the checks actually run by each workflow.
+
 ## Running
 
-```
-ctest --test-dir build-<OS>-<preset> --output-on-failure -LE manual
+Configure the canonical tests mode, then build it before CTest:
+
+```sh
+AL_METAL_MODE=tests tools/metal/build.sh configure
+AL_METAL_MODE=tests tools/metal/build.sh build
+AL_METAL_MODE=tests tools/metal/build.sh test
 ```
 
-`-LE manual` is the default run, the one `BUILD_AND_RUN_TESTS` makes. It leaves out the benchmarks and each binary's run of all its files in one process while that run is labelled `combined_pending`.
+The wrapper's build guide documents its default output and overrides. To inspect
+and select tests directly, use the configured build directory, for example:
 
-- **Some of them:** each entry is labelled with its library, and with `gl`, `python`, `isa`, `slow`, `combined`, `combined_pending` or `benchmark` where it is one. `ctest -L llui`, `ctest -LE gl`.
-- **One file:** its entry is `<binary>/<file stem>`, as `ctest -R '^llui_tests/altextview_test$'`. Or run the binary yourself, from the binary's build folder, with the tag the main gives every case from its file's name: `llui_tests "[#altextview_test]~[.]"`. The `~[.]` leaves out the file's hidden cases, such as its benchmarks, which a tag alone would choose.
-- **One case:** by its name, `llui_tests "altextview: a squiggle covers what its wave works out to pixel for pixel"`. A comma in a test spec means "or", so a case name never has one.
-- **In another order:** `--order rand --rng-seed <n>`. Cases run in declared order by default.
-- **Every case in a process of its own:** configure with `-DAL_TEST_PER_CASE=ON`. Each case is then its own entry, found when CTest runs. It is for chasing a case that passes alone and fails with the others.
-- **The log:** `LOGTEST=DEBUG` logs everything at that level as it happens. `LOGFAIL=DEBUG` keeps it and prints a failing case's log only. `--al-log` also writes the log to `<binary>.<pid>.log`.
+```sh
+ctest --test-dir build-Darwin-ninja-os-arm64-tests -C Release -N
+ctest --test-dir build-Darwin-ninja-os-arm64-tests -C Release --output-on-failure -LE manual
+ctest --test-dir build-Darwin-ninja-os-arm64-tests -C Release -R '^llcommon_tests/' --output-on-failure
+ctest --test-dir build-Darwin-ninja-os-arm64-tests -C Release -L almetal --output-on-failure
+```
+
+`-LE manual` excludes benchmarks and unfinished combined-process qualification.
+The `almetal` label selects native backend tests; it requires an available physical
+Metal device for GPU cases. Select relevant CPU entries from `ctest -N`; the tree
+has no universal label that proves every selected entry is CPU-only. Existing `gl`
+tags may be inherited names and do not establish a live GL backend. Review test
+source and prerequisites rather than treating a tag as capability proof.
+
+- **One file:** each entry is `<binary>/<file stem>`, such as `llui_tests/altextview_test`.
+  Run it through `ctest -R '^llui_tests/altextview_test$'`, or its binary with
+  `"[#altextview_test]~[.]"`; `~[.]` excludes hidden cases.
+- **One case:** give the binary its exact case name. A comma in a Catch2 spec
+  means “or”, so names avoid commas.
+- **Order:** `--order rand --rng-seed <n>`; declared order is the default.
+- **Isolation:** `-DAL_TEST_PER_CASE=ON` configures per-case CTest entries for
+  investigating shared-process state failures.
+- **Logging:** `LOGTEST=DEBUG` logs as tests run; `LOGFAIL=DEBUG` retains logs for
+  a failing case. `--al-log` also writes `<binary>.<pid>.log`.
+
+Metal API/Shader Validation environment and target-specific setup belong to
+[GPU validation](../.agents/skills/gpu-validation/SKILL.md). An ordinary almetal
+CTest invocation does not itself assert that those validation layers were enabled.
+Do not run builds, static analysis or unrelated tests during performance collection.
 
 ## Writing a test
 
@@ -106,7 +158,8 @@ A binary is a link set. Its files share their libraries, their fakes and their d
 - **`UNIT`** compiles the library's own files into the binary in place of linking the library, for a test that stubs what they call. Such a test is a binary of its own.
 - **`SUPPORT`** names object libraries linked whole: fakes and checks. A case or listener in a static archive would be dropped by the linker.
 - **`PYTHON`** gives entries the interpreter, and registers them disabled without one that has `llsd`.
-- **`ISA_TIER`** builds the binary at an x86-64 tier, and it skips on a host below it.
+- **`ISA_TIER`** is an inherited helper for x86-64 tier variants; it does not add
+  Intel/Rosetta support to this ARM64-only product.
 - **`RERUN`** runs some files a second time with more environment. alscript's SLua tests run again under Luau's new solver, as `alscript_tests_newsolver/<file stem>`, with `AL_TEST_LUAU_SOLVER=new`.
 - **`<binary>/stray_cases`** fails when a case belongs to no file's entry, such as one written in a header.
 - **`<binary>/combined`** runs every file in one process. It is labelled `combined_pending`, outside the default run, until the binary's files are known to share a process; `COMBINED` then adds it to the default run.
@@ -140,77 +193,25 @@ namespace
 - **Keep the measured code's surroundings as the real code has them.** A kernel run over arrays in a static reloads their bounds for every element, since any store might have moved them. Give each call local views.
 - **Name each benchmark** for what one call covers: `"setAllDot3, 4,096 elements, cached"`. The comma rule is for case names; benchmark names are not test specs.
 
-## Sanitizers
+## Sanitizers and hostile-input tests
 
-The tests also run under AddressSanitizer with UndefinedBehaviorSanitizer, and under ThreadSanitizer, on Linux with Clang. A tree is built for one or the other:
+Use focused ASan/UBSan tests on the supported native compiler when investigating
+memory/undefined behavior, with the actual target's supported configuration and
+runtime dependencies recorded. Source labels and archived Linux presets do not
+prove a macOS sanitizer job exists. Do not claim ThreadSanitizer, fuzzing or
+whole-viewer sanitizer qualification without an executed native configuration.
 
-```
-cmake -S indra --preset ninja-os-asan          # or ninja-os-tsan
-cmake --build build-Linux-ninja-os-asan --config RelWithDebInfo --target BUILD_TESTS
-ctest --test-dir build-Linux-ninja-os-asan -C RelWithDebInfo -LE benchmark --output-on-failure
-```
-
-- **CI:** the Sanitizers workflow runs every entry but the benchmarks, the combined runs included: ASan and UBSan on every pull request, ThreadSanitizer as well every night. It reports and never fails the run.
-- **A report fails its entry,** whatever the process's exit code. UBSan reports and carries on, and the process exits 0. Every sanitizer ends a report with a `SUMMARY:` line, which the entry fails on. A child process's report counts where its output is the entry's.
-- **Options:** each entry puts the build's `ASAN_OPTIONS`, `UBSAN_OPTIONS` or `TSAN_OPTIONS` before what the shell holds, so the shell's win: `ASAN_OPTIONS=detect_leaks=0 ctest ...` leaves leaks out. Timeouts are three times as long under ASan, ten times under ThreadSanitizer.
-- **Coroutines:** Boost.Context switches the coroutines' stacks, and tells ASan and ThreadSanitizer of each switch only when built for `ucontext` with `BOOST_USE_ASAN` or `BOOST_USE_TSAN`. The `-asan` and `-tsan` triplets build their ports so ([`alchemy-sanitizer.cmake`](../indra/cmake/triplets/alchemy-sanitizer.cmake)), and `llcoros.cpp` will not compile against any other. ASan still warns, once a process, that it does not fully support `swapcontext`; with the switches told it, the warning is expected.
-- **Leaks:** LeakSanitizer, ASan's own, looks for leaks as each process ends, and a leak fails the entry as any report does. What a library keeps for the process in its globals is not a leak. The viewer's sanitizer diagnostics keep loaded libraries available until the end (`LL::pinLoadedLibraries`, [`alsanitizer.h`](../indra/llcommon/alsanitizer.h)).
-- **Left out:** the SIMD assembly probe (`alsimd_asm_probe`), whose listing the sanitizers' checks fill past every ceiling. The harness's own entries whose case crashes on purpose (`CRASHES` in [`indra/test/CMakeLists.txt`](../indra/test/CMakeLists.txt)) leave the crash to Catch2's handler, whose replay they check: there the sanitizers do not take `SIGSEGV`, and ThreadSanitizer does not report the handler's allocations. Those options come after the shell's.
-- **Turned off:** Tracy, which replaces `operator new` and `delete`, Sentry, whose handler takes the signals a sanitizer reports through, WebRTC, and the CEF plugin: CEF's prebuilt Chromium frees through glibc's own `__libc_free` what glibc allocated through the sanitizer's `malloc`, and its process falls over at start.
-- **Suppressions** are in [`indra/test/sanitizers/`](../indra/test/sanitizers/), for code that is not ours: a port's headers or a system library. Each says what it hides and why it cannot be fixed here. A report in our own code is fixed, not suppressed, and one in a port the Alchemy registry carries is patched there, unless it is no fault, as SDL's PipeWire lock order is not. LL's LSL compiler in `indra/lscript` is the exception: it is a reference, never shipped, and may be suppressed where a fix would change what it does.
-- **The viewer** goes from start to a world, logs out and shuts down with no report under either, headless on software GL and in a window on the GPU's own driver. A sanitized tree builds it with `-DAL_BUILD_VIEWER=ON`, and it runs from the staged tree, in a profile of its own, quitting itself after a time (`QuitAfterSeconds`); give it the options and suppressions the tests have:
-
-  ```
-  cd build-Linux-ninja-os-asan/newview/RelWithDebInfo
-  env -u DISPLAY -u WAYLAND_DISPLAY SDL_VIDEO_DRIVER=offscreen LIBGL_ALWAYS_SOFTWARE=1 \
-      ALCHEMYNEXT_USER_DIR=/tmp/viewer-asan \
-      ASAN_OPTIONS=detect_leaks=1:check_initialization_order=1 \
-      LSAN_OPTIONS=suppressions=$PWD/../../../indra/test/sanitizers/lsan.supp \
-      UBSAN_OPTIONS=print_stacktrace=1:suppressions=$PWD/../../../indra/test/sanitizers/ubsan.supp \
-      bin/alchemy-bin --quitafter 30
-  ```
-
-  It reaches the login screen in seconds under ASan, a minute or two under ThreadSanitizer, whose run wants `TSAN_OPTIONS=suppressions=...tsan.supp` and a longer `--quitafter`. A viewer LeakSanitizer checks keeps its libraries loaded once its window is made. UBSan shares ASan's runtime, and a `log_path` in `UBSAN_OPTIONS` takes ASan's and LeakSanitizer's reports too.
-
-  - **Into a world:** the run logs in with the login a profile remembers. Copy `bin_conf.dat` into the run's `user_settings` from a profile that logged in with its password and its multi-factor token remembered; its key is the machine's, so the copy opens on that machine only. `--autologin` alone stops at the login screen, which RLVa always shows, so a LEAP plugin presses Log In through the panel's event API, given as `--leap "bash click-login.sh $ALCHEMYNEXT_USER_DIR/logs/Alchemy.log"`:
-
-    ```
-    # click-login.sh <Alchemy.log>: drain what the viewer sends, wait for the login
-    # panel, post LLPanelLogin's onClickConnect, and live until the viewer goes.
-    cat > /dev/null &
-    until grep -aq STATE_LOGIN_WAIT "$1"; do sleep 1; done
-    msg="{'pump':'LLPanelLogin','data':{'op':'onClickConnect'}}"
-    printf '%d:%s' "${#msg}" "$msg"
-    wait
-    ```
-
-    `--quitafter` counts from the start until the world is reached, and from there again; in world it quits as File > Quit does, logging out first. The logout waits on any modal dialog and on a floater asking to save, so a run whose logout has not finished a minute later quits without it.
-  - **On the GPU:** keep `WAYLAND_DISPLAY` and give `SDL_VIDEO_DRIVER=wayland` for the offscreen driver and `LIBGL_ALWAYS_SOFTWARE`. The window is drawn by the system's Mesa driver, which the sanitizers do not see into. Where the compositor leaves a window's frame to the client, as GNOME's does, SDL draws it through libdecor's GTK plugin, which brings GTK, Pango and the system's fontconfig into the process; `SDL_VIDEO_WAYLAND_ALLOW_LIBDECOR=0` leaves them out.
-
-## Fuzzing
-
-LL's LSL compiler and LSO VM (`indra/lscript`), and Script Studio's analysis of an LSL script (`indra/alscript`), take a script's source from whoever wrote it, pasted from anywhere, so they are fuzzed with libFuzzer from that source, in an ASan tree:
-
-```
-cmake -S indra --preset ninja-os-asan -DAL_BUILD_TESTS=ON -DAL_BUILD_FUZZERS=ON
-cmake --build build-Linux-ninja-os-asan --config RelWithDebInfo --target lscript_fuzz_source lscript_fuzz_program alscript_fuzz_lsl
-```
-
-- **`lscript_fuzz_source`** takes the bytes as LSL as they come, with the words and operators of [`lsl.dict`](../indra/lscript/fuzz/lsl.dict): the lexer, the parser and the type checker take most of what it makes. **`lscript_fuzz_program`** takes them as a run of choices that build a well-typed script, its operators drawn from LL's type checker and its calls from LL's library table, so nearly every input compiles and runs. Each compiles the script to LSO and to CIL and runs the LSO with the test library (`tests/allsolibrary.h`), `state_entry` and then an event of each kind its state handles, each capped in steps. `ALLSO_FUZZ_PRINT=1` prints each generated script and how its run ended. **`alscript_fuzz_lsl`** takes the bytes as LSL pasted into the editor and runs what the editor does with it, on the stack its analysis has: the preprocessor, the check and what a check asks besides (outline, semantic tokens, hints, the weights), the questions asked at a place, the formatter and the conversion to SLua.
-- **Built** only with Clang and `address` in `AL_SANITIZERS`: lscript and alscript get libFuzzer's coverage, whose hooks the sanitizer runtime answers in their test binaries (alscript then leaves out the shared precompiled header, which was not built with the coverage). Short runs are CTest entries (label `fuzz`): the program fuzzer over three thousand inputs from a fixed seed, and the source fuzzers over Tailslide's test scripts and the regression scripts, each given a scratch directory under the build tree as its first corpus, the one libFuzzer writes new inputs into, so the scripts stay as other tests expect them. The Sanitizers workflow's `fuzz` row builds the drivers and runs these entries on every pull request, so a driver that stops compiling is found there.
-- **A longer run** needs UBSan to stop on its first report, which the build's recovery would otherwise let pass unrecorded, and ASan's quarantine kept small, since the compiler's long operator chains churn enough freed memory for a quarantine to read as running out. Keep it bounded, a few workers whose memory limits together stay well under the machine's, and in one process group:
-
-  ```
-  cd <a scratch directory with corpus/ and artifacts/>
-  UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1 ASAN_OPTIONS=halt_on_error=1:quarantine_size_mb=64 TMPDIR=/dev/shm \
-    timeout -k 30 1800 <tree>/lscript/RelWithDebInfo/lscript_fuzz_source -dict=<source>/indra/lscript/fuzz/lsl.dict \
-    -jobs=6 -workers=6 -rss_limit_mb=8192 -malloc_limit_mb=2048 -max_len=262144 -timeout=20 -close_fd_mask=1 -artifact_prefix=artifacts/ corpus
-  ```
-
-  `-fork` is not used: libFuzzer's fork-mode parent crashes merging a job's results. Under ASan a fuzzer's resident memory climbs over a long run while its live heap does not: the allocator keeps the pages of every large script it was given. Give the RSS limit room, `-rss_limit_mb=8192`, and hold each input to its own with `-malloc_limit_mb=2048`. `ALSCRIPT_FUZZ_STAGES`, a mask, runs only some of `alscript_fuzz_lsl`'s stages, in the order its source lists them, to find which a finding is in.
-- **A finding** is fixed in LL's code, keeping what LSO does, and its script kept in [`indra/lscript/tests/regressions/`](../indra/lscript/tests/regressions/), one `.lsl` file each, whose header says what the bug was and what comes of the script now: a `// expect fault: <fault>` line if its run ends in one, and a `// expect said: <text>` line for each thing it says, in order. An `// expect refused: <words>` line instead says LL's compiler refuses it with those words in what it says, and an `// expect spins` line that its run never settles, so that the VM's step cap ends it. `allsovm_test` runs every script there and holds it to its header: a run that hits the cap fails unless the header says it spins, and a comment line that begins `// expect` with any other wording fails the script, so a misspelt expectation cannot hold it to nothing. `alscripthostile_test` runs each through the editor's analysis.
-- **Depth:** LL's compiler, Tailslide and the studio's passes walk a script's tree by recursion, and a chain of operators is as deep as it is long. LL's compiler runs on a thread whose stack holds the deepest script the grid takes, about 256 KiB of source (`allslreference.cpp`); the studio walks no tree deeper than `ALLSLDepth::LIMIT`, a thousand levels as Luau's parser has it, and says so of a script that goes deeper (`allsldepth.h`).
+Keep the test harness's `SUMMARY:` failure detection, state guards and meaningful
+regression assertions. A justified third-party suppression needs its cause, scope
+and version in the suppression record; do not hide an owned-code defect.
+`indra/lscript/tests/regressions/` retains hostile scripts and expected outcomes;
+its compiler/VM is a test-only reference. The archived test guide explains the
+inherited libFuzzer procedures and their limits for adapting a focused native run.
 
 ## Upstream tests
 
-Linden Lab's own tests are TUT. One that arrives in a merge is converted by hand, to the rules above. `scripts/testing/tut2catch.py` did the bulk conversion, but it reads each file through clang with its build flags and TUT's headers, so it runs only in a checkout from before TUT was removed.
+Linden Lab's inherited TUT tests are converted to the current Catch2 harness when
+selected for intake. `scripts/testing/tut2catch.py` needs the old TUT headers and
+an old checkout's compile flags; it is a historical migration helper, not the
+maintained native test runner. Preserve source lineage and focused validation via
+[upstream-intake](../.agents/skills/upstream-intake/SKILL.md).

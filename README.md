@@ -3,50 +3,80 @@
   <img alt="Alchemy Viewer Logo" src="doc/alchemy_logo.png">
 </picture>
 
-# Alchemy Viewer
+# Alchemy — Apple Silicon viewer
 
 [![License: LGPL 2.1](https://img.shields.io/badge/License-LGPL_2.1-blue.svg)](LICENSE)
-[![Latest Release](https://img.shields.io/github/v/release/AlchemyViewer/Alchemy)](https://github.com/AlchemyViewer/Alchemy/releases)
-[![Discord](https://img.shields.io/badge/Discord-Join-7289da?logo=discord&logoColor=white)][discord]
 
-[Alchemy Viewer](https://www.alchemyviewer.org) is a third-party client for [Second Life](https://secondlife.com), forked from the official [Linden Lab viewer](https://github.com/secondlife/viewer). We focus on a cohesive, modern experience built on thoughtful defaults — while staying on the bleeding edge of new platform features.
+This is an independent fork of [Alchemy Viewer](https://www.alchemyviewer.org),
+a third-party client for [Second Life](https://secondlife.com). It retains
+Alchemy's open-source viewer functionality and uses native Metal for application-owned
+rendering. Alchemy itself derives from the [Linden Lab viewer](https://github.com/secondlife/viewer).
+This fork is not affiliated with Linden Lab or the upstream Alchemy team.
 
-## 📥 Download
+The supported product is **Apple Silicon (ARM64) on macOS 26.0 or later**.
+Intel Macs, Rosetta, Windows and Linux are outside this fork's supported build.
+M1 Max is the first physical validation target; additional Apple Silicon features
+are selected by runtime capability checks. Build-time Xcode and dependency
+requirements are listed separately in [the build guide](doc/BUILD.md).
 
-Most users install a [pre-built release][releasesgh] for Windows, macOS, or Linux. Release candidates and project viewers are announced on our [Discord server][discord].
+## Obtain a build
 
-## 🔨 Building from source
+Use this fork's [Releases](https://github.com/levdarkheart-lgtm/AlchemyFork/releases)
+for published packages and their checksums. Follow the identity and signing notes
+for the selected release. Private owner-review candidates are separately identified
+and do not imply a public release or complete feature qualification.
+Upstream Alchemy downloads contain the upstream renderer and are a different product.
 
-Alchemy uses CMake with vcpkg for dependency management. Platform setup, presets, build options, tests, packaging, and troubleshooting all live in [**doc/BUILD.md**](doc/BUILD.md).
+## Build, test and run
 
+Start with [doc/BUILD.md](doc/BUILD.md), including its prerequisites and dependency
+bootstrap. Obtain the explicit reviewed source through the guide and
+[transition record](docs/maintenance/TRANSITION.md), then run these entry points
+from that checkout:
+
+```sh
+tools/metal/doctor.sh
+tools/metal/build.sh bootstrap
+tools/metal/build.sh configure
+tools/metal/build.sh build
 ```
-git clone --recurse-submodules https://github.com/AlchemyViewer/Alchemy.git alchemy
-cd alchemy
-cmake -S indra --preset <preset>                     # see BUILD.md for presets
-cmake --build build-<OS>-<preset> --config Release
-```
 
-## 🤝 Contribute
+Before default-branch promotion, explicitly check out the source ref selected in
+the [transition record](docs/maintenance/TRANSITION.md); the remote `main` still
+represents the former upstream baseline. After promotion, a normal clone uses the
+maintained native default branch. The build guide defines app discovery, launch,
+tests mode and package preparation; [viewer-session](.agents/skills/viewer-session/SKILL.md)
+verifies the intended executable and profile before a smoke run or attended login.
 
-File bug reports, suggest enhancements, or open a pull request — see [CONTRIBUTING](CONTRIBUTING.md) for guidelines.
+## Contributor map
 
-## 🙏 Acknowledgements
+| Subject | Canonical guide |
+| --- | --- |
+| Build prerequisites, configuration and running | [Building](doc/BUILD.md) |
+| Test selection and limits | [Testing](doc/TESTING.md) |
+| Native renderer and application ownership | [Architecture](doc/ARCHITECTURE.md) |
+| Changes, bug reports and review policy | [Contributing](CONTRIBUTING.md) |
+| Manual release and package verification | [Releases](docs/RELEASING.md) |
+| Logs, captures and visual review | [Diagnostics](docs/DIAGNOSTICS.md) |
+| Local and CI static analysis | [Code quality](docs/QUALITY.md) |
+| Current issues and retained PPD identities | [Issue index](docs/ISSUES.md) |
+| Known qualification limits | [Validation gates](docs/metal/VALIDATION.md), [defect register](docs/metal/POST_PORT_DEFECTS.md) |
+| Porting decisions, unsuccessful work and evidence | [Indexed archive](docs/maintenance/ARCHIVE.md) |
+| Codex task routing | [AGENTS.md](AGENTS.md) |
 
-Alchemy stands on the work of:
+Native rendering is the baseline. Optional reconstruction paths have their own
+quality and scene-specific acceptance limits; component tests do not establish
+all-scene visual parity or a viewer FPS improvement. See the architecture and issue
+guides before changing accepted foliage, glass or water behavior.
 
-- [Linden Lab](https://www.lindenlab.com/) and the [Second Life Viewer](https://github.com/secondlife/viewer) contributors
-- The many open-source libraries that power the viewer (see [`indra/vcpkg.json`](indra/vcpkg.json))
+## Acknowledgements and license
 
-## 🔗 Resources
+This work builds on Alchemy Viewer, Linden Lab and the Second Life Viewer
+contributors, and the open-source dependencies in [indra/vcpkg.json](indra/vcpkg.json).
+The upstream [Alchemy website](https://www.alchemyviewer.org) and
+[community Discord](https://discordapp.com/invite/KugCgs6) remain useful upstream
+resources. Report defects in this fork to [this fork's issue tracker](https://github.com/levdarkheart-lgtm/AlchemyFork/issues).
 
-- [Website](https://www.alchemyviewer.org)
-- [Downloads][releasesgh]
-- [Issue tracker](https://github.com/AlchemyViewer/Alchemy/issues)
-- [Discord][discord]
-
-## 📜 License
-
-Alchemy is licensed under the [GNU Lesser General Public License v2.1](LICENSE), inherited from the upstream Linden Lab viewer.
-
-[releasesgh]: https://github.com/AlchemyViewer/Alchemy/releases
-[discord]: https://discordapp.com/invite/KugCgs6
+Alchemy is licensed under the [GNU Lesser General Public License v2.1](LICENSE),
+inherited from the Linden Lab viewer. Retain source notices, dependency licenses
+and [native third-party notices](indra/almetal/THIRD_PARTY_NOTICES.txt) when distributing builds.

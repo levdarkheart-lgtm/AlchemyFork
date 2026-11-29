@@ -7,13 +7,13 @@ body:
   attributes:
     value: |
       - Write a descriptive bug title above.
-      - Search [open](https://github.com/AlchemyViewer/Alchemy/issues?q=is%3Aopen+label%3Abug+is%3Aissue) bugs to ensure that the issue has not already been identified.
+      - Search [open](https://github.com/levdarkheart-lgtm/AlchemyFork/issues?q=is%3Aopen+label%3Abug+is%3Aissue) bugs to ensure that the issue has not already been identified.
 
 - type: textarea
   attributes:
     label: Environment
-    description: "Please copy the info from the viewer's 'About Alchemy' window and paste it here:"
-    placeholder: 'ex. Alchemy Test 7.1.3.240191747 (64bit) ...'
+    description: "Include app version/source, Apple chip, macOS and effective rendering mode; remove account names and session data."
+    placeholder: 'App version/source, Apple chip, macOS version and effective rendering mode'
   validations:
     required: true
 

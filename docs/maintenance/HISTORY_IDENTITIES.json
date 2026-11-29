@@ -1,0 +1,2162 @@
+{
+  "source_commit": "7f5668579b31c97e573bf9f12f522954b1da53f5",
+  "purpose": "Preserved pre-transition knowledge identities; not a current task queue. Private artifacts excluded.",
+  "files": [
+    {
+      "path": "docs/metal/APPLE_SILICON.md",
+      "sha256": "9e33de1e1509ae2e084b89578e28875828f2994b995837e150a24d4377413d77"
+    },
+    {
+      "path": "docs/metal/ARCHITECTURE.md",
+      "sha256": "33d7664b6eefb13acf424a8037a64a7631c352df78c88b36cdfb4140c8ac8c66"
+    },
+    {
+      "path": "docs/metal/BACKLOG.md",
+      "sha256": "aa17afef0e085bc42b116b631e2088ece57788ca70a00622d9ba0ea2f066c95c"
+    },
+    {
+      "path": "docs/metal/DEPENDENCIES.md",
+      "sha256": "404cdf7683867bd3c865c17c8d7df81d63c4d8f92fdbaa94640948a06ee19f82"
+    },
+    {
+      "path": "docs/metal/INSTRUMENTATION.md",
+      "sha256": "c5f279b5de1651af8f566691053f94dd6f886c2246b4b62c5f72f6e51dfa3059"
+    },
+    {
+      "path": "docs/metal/OPERATING_MODEL.md",
+      "sha256": "a8482b4108a3e4b2765db3e8ee3e62527623aefdf981765e927035dfd1e44e57"
+    },
+    {
+      "path": "docs/metal/PERFORMANCE.md",
+      "sha256": "bde4d9bf73e6ece2657fc4c93d116de3a16f56fe16dc4f019513a64f6a522df0"
+    },
+    {
+      "path": "docs/metal/POST_PORT_DEFECTS.md",
+      "sha256": "5d8877ce861035626bff6a66525473f81aa592e4b63df8a13c5296786116b9bd"
+    },
+    {
+      "path": "docs/metal/PRODUCT.md",
+      "sha256": "ed02daba162db271379bcfd3a361ebcf812a68647ed3186d66cfafa840808478"
+    },
+    {
+      "path": "docs/metal/README.md",
+      "sha256": "729a0a3d96ec8d7fd5ea4332fad8f248828c42723961fe3df78d4d35cea9b1c5"
+    },
+    {
+      "path": "docs/metal/REFERENCES.md",
+      "sha256": "0259f0f7b2c5c4158e1de44e24079326f8a9dae462bd25ed6bf723eeaf331c13"
+    },
+    {
+      "path": "docs/metal/REPO_FACTS.md",
+      "sha256": "ab8b37deb85f22a2af0a4a6ca774032a9c24774aee6fcffa92ff65eb0effe952"
+    },
+    {
+      "path": "docs/metal/START_CODEX.md",
+      "sha256": "f8e712d65bc682fb783b9b4e2c64cb49923ee15e1b0079a6fe86c1fd7d81161b"
+    },
+    {
+      "path": "docs/metal/VALIDATION.md",
+      "sha256": "74c3ec71d81f2f39ab0b307e95658b3956a27583648bb1e56630d4e43d4a363b"
+    },
+    {
+      "path": "docs/metal/benchmarks/scenarios.json",
+      "sha256": "5cf111c7b54d36e64ff6305875c29dfed5f1a834b9d7c575d71b3adad15160a5"
+    },
+    {
+      "path": "docs/metal/decisions/README.md",
+      "sha256": "d86cd9395de6453aa1ccd27566a279ed979972e2c80748d3a797ea7ee050c956"
+    },
+    {
+      "path": "docs/metal/feature-matrix.csv",
+      "sha256": "e0efb58325c847bea09a6ebd379b3500c66edb84ef933ba09d00c7064f4b7a97"
+    },
+    {
+      "path": "docs/metal/release-invariants.json",
+      "sha256": "85c7f46f681120b127c2862f5987f3f12941dce681cb694db994aac2378942c3"
+    },
+    {
+      "path": "docs/metal/research/adaptive-decoder-profiles-2026-11-12.md",
+      "sha256": "03c8ef85ace0e0041799a6ddb1febf13ca94879adde19e2d5aef4b2235000e26"
+    },
+    {
+      "path": "docs/metal/research/alchemy-cpu-dependencies-2026-11-11.md",
+      "sha256": "1996404bdc895cbc841165b757a95e5dbfe3cb45cc855255f1b14b62f9d0f4f3"
+    },
+    {
+      "path": "docs/metal/research/appearance-warning-investigation-69258-20261118.md",
+      "sha256": "ad3cf9c89195c846015a0e2b2251f3299e993eaee53960851afe589016b95eb9"
+    },
+    {
+      "path": "docs/metal/research/apple-first-architecture-audit-2026-11-14.md",
+      "sha256": "f4ff27b88cedb2eedc9cb1074965f60d7e9499b9839a73dafb2b4f09f2d9c1cd"
+    },
+    {
+      "path": "docs/metal/research/apple-first-architecture-g2-g5-results.md",
+      "sha256": "2e87996866a22f386fce3530c62f21b7312afb9e5e922730032d95755a7d6009"
+    },
+    {
+      "path": "docs/metal/research/apple-first-checkpoint-69277-20261118.md",
+      "sha256": "28f593214961b75e52fd13ff11a038417fba20e47ecb559bb04fb96fc0fda154"
+    },
+    {
+      "path": "docs/metal/research/apple-first-engineering-delivery-20261115.md",
+      "sha256": "bd458c748a6856419aabd759f4d22e140fc31b81ca559ee781484c956ed45725"
+    },
+    {
+      "path": "docs/metal/research/apple-first-implementation-route.md",
+      "sha256": "0f7e4162f1912019dc15878b9fd20a72e95faea6b2d8ba1b0a486f99d5f21a92"
+    },
+    {
+      "path": "docs/metal/research/apple-first-renderer-architecture-2026-11-12.md",
+      "sha256": "9568ff0f34679c8db75c031ac6a978fa955e503579ba375858ea5f8139d8acf2"
+    },
+    {
+      "path": "docs/metal/research/apple-first-retest-profile-2026-11-14.md",
+      "sha256": "def17182518a36b1d426eb11b0e723c0af46bc3ce405b5c22330fbbf9cc09c4b"
+    },
+    {
+      "path": "docs/metal/research/apple-first-whole-engine-integration-2026-11-14.md",
+      "sha256": "72a3adf956ffa43c9936362ff77faf5059e2705c50bdb044ed6ee905c906da20"
+    },
+    {
+      "path": "docs/metal/research/apple-native-parcel-music-2026-11-12.md",
+      "sha256": "eec25bf7735183c909f74c9f522d695d96d3a093bb170d55417e9999963978ea"
+    },
+    {
+      "path": "docs/metal/research/apple-shadow-records-goal1-results.md",
+      "sha256": "f0695a2a2c58b3f868a5d56f8b233127cd92bcf1bbd0f956905d2b915f641b00"
+    },
+    {
+      "path": "docs/metal/research/apple-silicon-rearchitecture-plan-2026-11-11.md",
+      "sha256": "35acabc9d3323e2172d3cfc84e8f873d21634f04ff509ccd5af04bdae6c58478"
+    },
+    {
+      "path": "docs/metal/research/aurora-native-temporal-20261126.md",
+      "sha256": "fbf6d403262b2d82161ebee2d7b3f67e70fb80202ebb0e5a1bf07e8b945e832e"
+    },
+    {
+      "path": "docs/metal/research/aurora-reconstruction-evaluation-20261126.md",
+      "sha256": "0ec738773b3bc3880743eecb8e7f90281ed254cc74bbbcb34250db84cd42117c"
+    },
+    {
+      "path": "docs/metal/research/aurora-render-ownership-2026-11-11.md",
+      "sha256": "5d5b3d842ac95e2b2a41d0037687f655c8deb32451adbc7ae484923aad4859d5"
+    },
+    {
+      "path": "docs/metal/research/aurora-source-inspiration-20261119.md",
+      "sha256": "97bee09e14e6b3b1b31ada2b6fda66cd79f2451798511f2f3c240a1864be3f75"
+    },
+    {
+      "path": "docs/metal/research/aurora-temporal-glass-20261126.md",
+      "sha256": "e1ce3bdbcf3d7223a7f5f709947e6744943b041b18b984123421aeb290b72506"
+    },
+    {
+      "path": "docs/metal/research/aurora-workers-and-streaming-2026-11-11.md",
+      "sha256": "6e8e128551a1436b789f0e6559f81d1b373a7b3f6e10e8d262e00daeaa83e6e0"
+    },
+    {
+      "path": "docs/metal/research/busy-region-profile-2026-11-12.md",
+      "sha256": "476ddf386ab44c8c6d7d1852c779d582944acd5a3f8d9daa17fbbdf0859c433e"
+    },
+    {
+      "path": "docs/metal/research/decoder-queue-wait-forensics-2026-11-12.md",
+      "sha256": "02c3b0f1ff13b9b34ebe2e26fc5519aa592d5ff81e4fb65a660e6a5af3057853"
+    },
+    {
+      "path": "docs/metal/research/engine-checkpoint-69187-findings-20261116.md",
+      "sha256": "d8faac7b2b31993a2de09ed342b79b66da5db4bcea44e88dfe46f5b0e716d9c9"
+    },
+    {
+      "path": "docs/metal/research/engine-checkpoint-69277-findings-20261118.md",
+      "sha256": "323e9b615be3a532cd01908a6658bac670932c27e7da4dc2db59177e2c466ddb"
+    },
+    {
+      "path": "docs/metal/research/engine-takeover-20261116.md",
+      "sha256": "e54a5c310ec6664181888ff1ec72016648296e357fa69259c4b74cab9c57b06c"
+    },
+    {
+      "path": "docs/metal/research/exposure-simd-histogram-20261117.md",
+      "sha256": "c55264daddc9a783a9651afb7cb28ff4880c782aba2caccff9666e066e82d296"
+    },
+    {
+      "path": "docs/metal/research/font-position-cache-audit-2026-11-12.md",
+      "sha256": "bfe84c869159b8c41514f7139f02e289c12b6debf04b04b59f584897240677a3"
+    },
+    {
+      "path": "docs/metal/research/g2g5-busy-club-profile-2026-11-14.md",
+      "sha256": "7b8ad7b6c325ab3bc40c55757aa871c53774ac66a89be1e9302f7c83121d1ba5"
+    },
+    {
+      "path": "docs/metal/research/home-checkpoint-69224-20261116.md",
+      "sha256": "5f7f9d92c38ec38a7a051060e2682aad45369a95d7ebfe7e265bc178464e0b72"
+    },
+    {
+      "path": "docs/metal/research/home-checkpoint-69228-20261117.md",
+      "sha256": "1b0c65106cb1514205583f03df92e30640e6f9c677fb3b679ee37f381f73fb60"
+    },
+    {
+      "path": "docs/metal/research/home-club-replay-checkpoint-69241-20261117.md",
+      "sha256": "21c237f9674ed3d8fe8fb88a85bba5c0e74209bc6ff9a81df6c25afccfb14390"
+    },
+    {
+      "path": "docs/metal/research/home-club-replay-checkpoint-69264-20261118.md",
+      "sha256": "79ee6bcb41ed21a3f7fe9c9a45c6353be5e9679cc7d149c6990954f4e44e6c96"
+    },
+    {
+      "path": "docs/metal/research/home-gpu-phases-69228-20261117.md",
+      "sha256": "668fb6f4b5733a9d2f574b393c40a74a2d8a0143880559ecbe302c59825a725a"
+    },
+    {
+      "path": "docs/metal/research/home-pcf-control-20261116.md",
+      "sha256": "a1fdad3b8c245212d49ca76536086c1d704eaa545d985db2d7fce8dfaa3175f3"
+    },
+    {
+      "path": "docs/metal/research/home-probe-followup-20261116.md",
+      "sha256": "cffced809aab9c891bb0fff01fa3f5fa9c41a5a986096094dcf47abbde62d55e"
+    },
+    {
+      "path": "docs/metal/research/home-producer-sh-qualification-20261117.md",
+      "sha256": "f3f4438b21c216978c3b546124f85f7248f428d840d12191341980739817db7d"
+    },
+    {
+      "path": "docs/metal/research/home-replay-checkpoint-69238-20261117.md",
+      "sha256": "99afb02ee07a51e5e4997fd9c8d9a744b357e499f420daa1f78d6a368f3dd4e8"
+    },
+    {
+      "path": "docs/metal/research/home-shader-bisection-20261116.md",
+      "sha256": "f560dd95154d75eb822877a312439db811b879959a202bcdc6294b9cb7c668d4"
+    },
+    {
+      "path": "docs/metal/research/home-texture-selector-20261117.md",
+      "sha256": "ef1cbd1a105d57bfcf4a62dc87562a4dc7be6b36e1bad41fc9dbc2328f8e78cc"
+    },
+    {
+      "path": "docs/metal/research/home-whole-shader-map-20261117.md",
+      "sha256": "2bb88021120ee65ad46bbda60b28cd4ca1fcf9e4a176f0b864b851334272cb74"
+    },
+    {
+      "path": "docs/metal/research/integrated-build-69122-quiet-club-20261115.md",
+      "sha256": "f1cfd06cfb399203fc9d0d1301b535c41600b6b4a16725c87cc643232cc79ec7"
+    },
+    {
+      "path": "docs/metal/research/integrated-build-69172-overview-quiet-club-20261116.md",
+      "sha256": "80a8f1382c10e1a53fe4b3054a8baa7687ac253b04ef55780b33797d57aeefe8"
+    },
+    {
+      "path": "docs/metal/research/integrated-build-69172-quiet-club-20261116.md",
+      "sha256": "426857db096dacaf09155f6d4f44c9deb17fc6731f8276058571efcd8eefd38e"
+    },
+    {
+      "path": "docs/metal/research/lighting-rejection-qualification-20261117.md",
+      "sha256": "f3f3eb1f265d1b7cbab8f49703e929380ec4e4e5c09bdd5aad9f8b2f0b1d9842"
+    },
+    {
+      "path": "docs/metal/research/log-warning-port-audit-20261118.json",
+      "sha256": "252adb6302003a524bc3977448651a7e29d92af0b06d3a793d94f5d03f6f1895"
+    },
+    {
+      "path": "docs/metal/research/log-warning-port-audit-20261118.md",
+      "sha256": "ca0caea9703622809399062f1ae464af2122cdd9a0e56f563736a9d6e9aafa00"
+    },
+    {
+      "path": "docs/metal/research/maintenance-candidate-69445-20261121.md",
+      "sha256": "20d452200c726b5582884f5e38ccd6d1ba7c5269b7dee1a45148bbf23e312a2a"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-glass-20261126/baseline-fixture-identity.json",
+      "sha256": "b65b3ab0ef29461980ddb09c232cc5cebc29cf198a81c6c74771549f8d098db8"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-glass-20261126/final-linked-identities.json",
+      "sha256": "76071f9fcc26723b83b98e20d8700adf1bd3d7b217fc1c1f1c63c9c74bb4cbbc"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-glass-20261126/glass-comparison.json",
+      "sha256": "e13e96d9032d3cb78ccff6ea1ee9d8dceb47bfff0891d83cc8afda762a7d0691"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-glass-20261126/input-difference-scope.json",
+      "sha256": "bbf8d5d45dc329ec6533bf5266e1eadb90f278ed3d6ad80b16687ae0b2721a19"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-glass-20261126/manifest.json",
+      "sha256": "92a6aceedc0126ee4789f2eafbafd557c82718c1f706babb9a08313939fd4b0e"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-glass-20261126/output-control-parity.json",
+      "sha256": "742f9c1eaa7fe7e629ad9b40866d50da4a1a32e311467b1edb0cbcf2ead77c2c"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-glass-20261126/sky-retest-fixture-identity.json",
+      "sha256": "dc44f6f68ff79d60228e6bdfe2d9fee99be55792db3e6b9b31dc60a18bbf6bc6"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-glass-20261126/static-motion-fixture-identity.json",
+      "sha256": "b9e198d0a35424812ed2bb53d2e65c1c727e499df12131cbed0bf0ce5db8127e"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-native-20261126/metrics/component-checks.json",
+      "sha256": "d0e5825d7b7c8ed554dc5e1c4e8c9ddf4468ef70758ba90a9f37ca0f1554bc2b"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-native-20261126/metrics/component-teardown.json",
+      "sha256": "881c1c1aae6311e3fdb4baefcdd6c558c9ffe2c8928986e5e69e5704466c47b8"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-native-20261126/metrics/native-cost-raw.json",
+      "sha256": "3d27a61c0f1c44564cd978ae6731358d126c90b5a550bf5fbd342e367aa37e67"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-native-20261126/metrics/native-cost-summary.json",
+      "sha256": "52778ef6cfba22ad7d4e83e1806536aaa56b536f3a089cf1858ae888c623e108"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-native-20261126/metrics/native-quality.json",
+      "sha256": "139964ec8305c8603e72cfa49839e8cf7b968e574e4db9f3bec98c5adcb90b4f"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-native-20261126/metrics/package-verification.json",
+      "sha256": "c5c2f26422995d8c969e06a1d5866617ccd047eaa949b26e05d9425e95d0a3b8"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-native-20261126/metrics/port-verification.json",
+      "sha256": "82b224a068467c59ab6bd0c7f7af8a9b5194a07524c6fbc329341a1a5fa45b5b"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-native-20261126/metrics/review-verification.json",
+      "sha256": "c11697b7daf0db869b4a2af3b5315056da9f828ee739e6c5ea05323635b087e0"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-native-20261126/visuals/manifest.json",
+      "sha256": "4db4d91d7fa51f4f89f5cde7d2acb001f74f4a3cd7fbf8cd10df8a654ff2367d"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-reconstruction-20261126/metrics/activation.json",
+      "sha256": "d47598582661ef768e52f81f1557177a054ed2ae5cca7eae26a3364f577ce36e"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-reconstruction-20261126/metrics/actual-raster-xy-check.json",
+      "sha256": "cfb981e1668d36b4a509e1af39da4d384462bdaffcd4d193779d639e45b7815a"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-reconstruction-20261126/metrics/aurora-none.json",
+      "sha256": "cd329e17836c3c9fa28c5cdb266eb2b86fdcccbbd94120ed705269ad5c58b193"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-reconstruction-20261126/metrics/aurora-ordinary08.json",
+      "sha256": "6e3459f871758461e9c969a1d2f447cf2daa44ef05cf10ad3c7c50699cf07f2e"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-reconstruction-20261126/metrics/comparison.json",
+      "sha256": "4255d3b2711dd21f30e730b79b782fb4b2e6b8e5aeeaaada912174adb0b3c879"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-reconstruction-20261126/metrics/cost-samples.csv",
+      "sha256": "0838ba24f98a5d2be281ead2fa03a29aeaa03f709d5c7ca2f900517e770d25f1"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-reconstruction-20261126/metrics/cost-summary.json",
+      "sha256": "b71b63a70b2c9825db08d4d1b977bbd970509f505d8a854cb5895eb8e1136341"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-reconstruction-20261126/metrics/cost-verification.json",
+      "sha256": "eeba6a3265b50129e458b82d54e385a3b0f875f5a4c8a79829ec783b77f39a71"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-reconstruction-20261126/metrics/metalfx-cpp-corrective.json",
+      "sha256": "03e7bd417d45ff8ea5dda8e555fa003663752713cb472e1bf235a5f13cd1a83a"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-reconstruction-20261126/metrics/metalfx-cpp-preliminary.json",
+      "sha256": "efde1778b7723cf12a7fbe9b0324c19b31f1c55c3e179e08e442fbe0338d106b"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-reconstruction-20261126/metrics/metalfx.json",
+      "sha256": "8a88bf744fc70b1659d04d5d1d214942c2ddd88de95338aaa161548ea53d7866"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-reconstruction-20261126/metrics/post-stop-response.json",
+      "sha256": "ba01f3272f460ec55b5c938b217b18125c7216153d83bf42c4959229965fc47a"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-reconstruction-20261126/metrics/setup-only-orthographic-perspective.json",
+      "sha256": "ff330905293020a333178eeaf0908b69f69e6b8f11f1c970ff22eca93641cbfd"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-reconstruction-20261126/metrics/shared-input-audit-publishable.json",
+      "sha256": "44f3cc353429d5f78cf0dd0c1f0777002c0f24529025236f97a755101826b162"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-reconstruction-20261126/metrics/warm360-input-and-metalfx-maturity.json",
+      "sha256": "0d26d41a62887d9b3ffdf29220bebd938c8d23b68196fff858e1aaaebf817b0e"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-reconstruction-20261126/metrics/warm360-reference-maturity.json",
+      "sha256": "f3bbc6982f5cf059bbc161c4f0598cc7a21c65808c956b5fbdc26b6279a6072d"
+    },
+    {
+      "path": "docs/metal/research/media/aurora-reconstruction-20261126/visuals/source-receipt.json",
+      "sha256": "6c507888e3ae347db4f3acc482ad9491165fd0c3fc7ca2fea38ac00d6dec0c8e"
+    },
+    {
+      "path": "docs/metal/research/metalfx-quality-20261124.md",
+      "sha256": "a1852d263be32bb55e567b69b2f37632addd95b7dc203755d2bbb76f5d800a24"
+    },
+    {
+      "path": "docs/metal/research/metalfx-spatial-20261124.md",
+      "sha256": "afcc49f5a5ae58f153ca865d2c5c3d13ec88ac4e5d00b9a7defe2f41b8657e96"
+    },
+    {
+      "path": "docs/metal/research/metalfx-temporal-20261125.md",
+      "sha256": "3a837f343c0b4cffab5a855d7783352ae0979d144b917889d8e0c2e31b40dd79"
+    },
+    {
+      "path": "docs/metal/research/native-lighting-raster-tiles-20261118.md",
+      "sha256": "f3de36ffbcbf8e3da4a00e27013589ff558f3466451c09fb793de5b4493c0e94"
+    },
+    {
+      "path": "docs/metal/research/openhtj2k-profile-2026-11-12.md",
+      "sha256": "3a76f0940f75354c8f1c02bd2948d8b8c392a9ea5f8e25c2ee7b523fc177a2d1"
+    },
+    {
+      "path": "docs/metal/research/performance-investigation-20261122.md",
+      "sha256": "c1383888a4c77d8dc007180a497d3e8da0405314a6366a7d6e4d10eb049a2f7f"
+    },
+    {
+      "path": "docs/metal/research/ppd003-retained-world-inputs-20261119.md",
+      "sha256": "d0293863754197ef073979980b369e49c44e284035dd80db4d7566e41de83f47"
+    },
+    {
+      "path": "docs/metal/research/ppd082-exposure-transition-20261119.md",
+      "sha256": "3e847ea0439435ebfb9e7d56f8977729dc08c2bcd8f60945f49ac9a26e7b649a"
+    },
+    {
+      "path": "docs/metal/research/ppd125-startup-warning-cause-20261118.md",
+      "sha256": "4a31b9add33977c0638ec358c48a03efc32eb8bb6315ebabed43900ab12fd560"
+    },
+    {
+      "path": "docs/metal/research/ppd480-481-482-qualification-20261119.md",
+      "sha256": "0bc55bbf94249c3edad958bab87822c2ae2f80bd6f37da8c2006865658614ad4"
+    },
+    {
+      "path": "docs/metal/research/ppd567-performance-20261122.md",
+      "sha256": "a1be3b9197afcd4cf543c39d2b27b0cf29768297d0eae480566d16a6a181a209"
+    },
+    {
+      "path": "docs/metal/research/probe-candidate-home-checkpoint-69233-20261117.md",
+      "sha256": "9d87a918cc8efa09241d6c98737229136a0d5499bf0a7ea9c314c5c6ac9ea325"
+    },
+    {
+      "path": "docs/metal/research/probe-transparency-checkpoint-69236-20261117.md",
+      "sha256": "52fd521d18e926edbd123effbf3ec412d7c4b2b22dd328f949d3374fa35db39c"
+    },
+    {
+      "path": "docs/metal/research/production-maintenance-20261122.md",
+      "sha256": "258b3317fa3f1988c37cce5e0bd6417ec47daa3326088dfa5e7acdbe1b98bf30"
+    },
+    {
+      "path": "docs/metal/research/projector-teleport-profile-2026-11-12.md",
+      "sha256": "3cc4bc0fa29970c7494f0fbec8992df6c93950e9e5652a642385c08e76092502"
+    },
+    {
+      "path": "docs/metal/research/quiet-gpu-frame-findings-20261116.md",
+      "sha256": "b047cc6a1aaba3d79680694c8d6b07f6507409e20845f3f10fe0874a7b75732d"
+    },
+    {
+      "path": "docs/metal/research/quiet-home-shadow-specialization-20261116.md",
+      "sha256": "80a7f0e870a4bcdf58b92a906cde7387dae3431017efb05e0680f9b4fdc33a6c"
+    },
+    {
+      "path": "docs/metal/research/quiet-terminal-findings-20261116.md",
+      "sha256": "e4a753ac256aa4576616856705bd69547fb79c50fc6902d5849338320e259ffe"
+    },
+    {
+      "path": "docs/metal/research/register-truth-audit-20261122.md",
+      "sha256": "a9ac694497ae61f778ce2b3c8790505ee4f35492eafe32f4ea52d950427afde5"
+    },
+    {
+      "path": "docs/metal/research/retest-whole-session-warnings-2026-11-14.md",
+      "sha256": "208c49f41a5ae19a226b88896868ff0feceaad174cf4be1734889b68bb918dc7"
+    },
+    {
+      "path": "docs/metal/research/scheduling-candidate-69450-20261121.md",
+      "sha256": "d084591b7b8757d111d0c911b9265e35a578bb9b82654f1f74f9c82f63bf201d"
+    },
+    {
+      "path": "docs/metal/research/scheduling-source-assessment-20261121.md",
+      "sha256": "139dee635efa58ceb6a6bc76765f26d8af649984cac7d7519c11f775160fbcb5"
+    },
+    {
+      "path": "docs/metal/research/shadow-occlusion-enabled-profile-2026-11-12.md",
+      "sha256": "95f7accde52ac70bd1acd0daaa016543f9793adec1511ba81ea359b7cf367c46"
+    },
+    {
+      "path": "docs/metal/research/shadow-preparation-audit-2026-11-12.md",
+      "sha256": "a9feceaf5a4645513855203af6c04c4c3b97a1ef462b1a3b0b15b5209da8e920"
+    },
+    {
+      "path": "docs/metal/research/shared-shadow-main-admission-checkpoint-69258-20261118.md",
+      "sha256": "45c9ef8c7e71aa394989275c21b6d94adfaad236bf2c90d34c090a9504ce1d26"
+    },
+    {
+      "path": "docs/metal/research/six-decoder-cold-profile-2026-11-12.md",
+      "sha256": "b5bfea430f328d2cfedd3e0656cb2e7ac8b1b6e700a497df3366b3b3ce1aad22"
+    },
+    {
+      "path": "docs/metal/research/six-decoder-unvisited-cold-profile-2026-11-12.md",
+      "sha256": "fc9e21c577324361aa6a26131756732a9c4832172e87e7777a166c4ad0a2a775"
+    },
+    {
+      "path": "docs/metal/research/temporal-foliage-69507-review.md",
+      "sha256": "baffc5be621d7c7573af9d38cf9483470c95c0c3d4d0dc952dc73594352cbb82"
+    },
+    {
+      "path": "docs/metal/research/temporal-foliage-quality-69506-baseline.md",
+      "sha256": "f250d66487ccf9920d0be63a5e2a036e87fd0bf534ec11e5889332f1810998eb"
+    },
+    {
+      "path": "docs/metal/research/temporal-palm-75-quality-20261126.json",
+      "sha256": "6d178a9c2080587b3c1e0839212372dbd8f4e5c45b3839fc1431b20d13fe7dd3"
+    },
+    {
+      "path": "docs/metal/research/temporal-palm-75-quality-20261126.md",
+      "sha256": "3c59a6c5f924ac48e22670db6062a60eb05d976f23221fd414c9a275cd8e799d"
+    },
+    {
+      "path": "docs/metal/research/temporal-palm-native-isolation-20261126.json",
+      "sha256": "b3fffbb38ce69878e48ea0fa5176dbd8794e5110a5746cb270e95dee6ad0b170"
+    },
+    {
+      "path": "docs/metal/research/temporal-palm-native-isolation-20261126.md",
+      "sha256": "05c0d8c3cbbe66cfbc3fa0a9e9c8800232280e4c3486ffa788d0d7d60d3a709f"
+    },
+    {
+      "path": "docs/metal/research/temporal-water-history-20261126.md",
+      "sha256": "06e4b1db3456c91f83d983972a9f3dec99800c6199e88b419cd871940ab530d3"
+    },
+    {
+      "path": "docs/metal/research/terrain-shadow-startup-cause-69258-20261118.md",
+      "sha256": "39c17c7470c5fb8cc35adf5f93c7abc068fc2358c6de38c4d9b3ff8b14ae54f4"
+    },
+    {
+      "path": "docs/metal/research/threading-architecture-2026-11-11.md",
+      "sha256": "6db40a89f804323f6f39d51fe6a654bff2e975746895043918c9543ea45d79d0"
+    },
+    {
+      "path": "docs/metal/research/three-profile-hotspots-2026-11-12.md",
+      "sha256": "88ae752c3d1407a9d4d5f7b00740731f746c71546b408cb9544ad086433f40be"
+    },
+    {
+      "path": "docs/metal/research/upstream-first-batch-validation-2026-11-13.md",
+      "sha256": "c7d4007d714a08aa7441a8af0df2d00c0e82d0639691a7bd89ea97d362fff3cf"
+    },
+    {
+      "path": "docs/metal/research/upstream-first-foundation-validation-2026-11-13.md",
+      "sha256": "de7a4a5182e65bfe5a77292734fd985ece64f768cb4477b7c8e93b8cd50d6569"
+    },
+    {
+      "path": "docs/metal/research/upstream-first-object-validation-2026-11-13.md",
+      "sha256": "e8fbe2589f7e37f228bdd0992a1fec2848c84b64d83765435e6386d0953d7a0b"
+    },
+    {
+      "path": "docs/metal/research/upstream-first-peer-review-2026-11-13.md",
+      "sha256": "8d30097be3dff7eb0ad2bc6eac9b552e78fb547f6ef7820b433a1ffb35d606ba"
+    },
+    {
+      "path": "docs/metal/research/upstream-first-protocol-validation-2026-11-13.md",
+      "sha256": "6bf7ab6244c2b1d67c1b67685626c97a3d074e8a2d3a5ffa36f330f182b0ec5f"
+    },
+    {
+      "path": "docs/metal/research/upstream-general-review-2026-11-13.md",
+      "sha256": "077f81905f2bec53ace8855993a3ad67488f6d32b3a3474cd755a413eabba330"
+    },
+    {
+      "path": "docs/metal/research/upstream-geometry-avatar-validation-2026-11-13.md",
+      "sha256": "315a80495d3814def2eff0dc21f353c0ef5a9bfe8dc6e0fd9f32567e7b082b62"
+    },
+    {
+      "path": "docs/metal/research/upstream-geometry-clone-validation-2026-11-13.md",
+      "sha256": "e7c5aab94094bd28afd7d0d7af7267afeb0282cad374f51f5de1f750a6d99f0d"
+    },
+    {
+      "path": "docs/metal/research/upstream-geometry-core-validation-2026-11-13.md",
+      "sha256": "c87f9d48573df60309bfbc3bfd97689c9328008026d225f9d88d20ea8f690f8a"
+    },
+    {
+      "path": "docs/metal/research/upstream-geometry-infra-validation-2026-11-13.md",
+      "sha256": "2284e9f130398505d721a02326b609fa662f6a29b1657e23744851490eb1dec7"
+    },
+    {
+      "path": "docs/metal/research/upstream-geometry-partition-validation-2026-11-13.md",
+      "sha256": "553d1bf09978213ccdd3df680b90d2786938f906c594716032218443f6f8bff4"
+    },
+    {
+      "path": "docs/metal/research/upstream-geometry-review-2026-11-13.md",
+      "sha256": "eea92a0c21c05174fe825f034ed5fb6ce08ed19ea44bed64617bc3513063a23f"
+    },
+    {
+      "path": "docs/metal/research/upstream-geometry-slot-validation-2026-11-13.md",
+      "sha256": "1957dd4fe860f61de16c44f5c95e7ad00d0b16f819bba28f0a401f9a3e4b64d6"
+    },
+    {
+      "path": "docs/metal/research/upstream-geometry-uploader-validation-2026-11-13.md",
+      "sha256": "35c7af97c3f2448f91f8abc59432fcb8813697a7ea8565ae367a465e4772fda9"
+    },
+    {
+      "path": "docs/metal/research/upstream-landing-inventory-2026-11-13.md",
+      "sha256": "a45d9e56b61e326886ca83b97f7aa392ba683916a5a6ebdb3c6d77a16ea5e8b4"
+    },
+    {
+      "path": "docs/metal/research/upstream-port-review-2026-11-13.md",
+      "sha256": "41713dadf73dc47ce3568b1026d5d14836182e94bb5f0f04a0efe775058155c0"
+    },
+    {
+      "path": "docs/metal/research/upstream-remaining-batch-validation-2026-11-13.md",
+      "sha256": "b94d2f55792d6fa26c89ceb305495bca1de18c4d62accbfb5ac4c8f2394e8e6a"
+    },
+    {
+      "path": "docs/metal/research/upstream-remaining-common-validation-2026-11-13.md",
+      "sha256": "035f27553df9ff6d8e7c4804297bf9061a679cb880a04b5c2e8dcea297ab287d"
+    },
+    {
+      "path": "docs/metal/research/upstream-remaining-hdr-validation-2026-11-13.md",
+      "sha256": "61b713e6cd37e2901f7d70911c2615f47d98e95f0cc85b1664d549d7b96c418b"
+    },
+    {
+      "path": "docs/metal/research/upstream-remaining-legacy-normals-validation-2026-11-13.md",
+      "sha256": "bab55bd41772ed9011a17528cb289bb612d9864b71d6bccc7fca855ddbab080c"
+    },
+    {
+      "path": "docs/metal/research/upstream-remaining-material-review-2026-11-13.md",
+      "sha256": "87240b8c44bc7ac8c8904f2eda9aba370f1f471e54b1947005847bef3acd4ffc"
+    },
+    {
+      "path": "docs/metal/research/upstream-remaining-mesh-allocation-validation-2026-11-13.md",
+      "sha256": "331ca3322b2396d4e2f6a91783c749194dcd77525db2d790da1c98b09294af13"
+    },
+    {
+      "path": "docs/metal/research/upstream-remaining-sculpt-validation-2026-11-13.md",
+      "sha256": "9aa049e63ea830357aef7c9c742f09cf68cb6ccf0c1e0fba1e892ef9d19dff56"
+    },
+    {
+      "path": "docs/metal/research/upstream-remaining-texture-validation-2026-11-13.md",
+      "sha256": "446237bd75b454bdd89d753fc091d1ae55ac2d5c460df0714b910fe6d02343db"
+    },
+    {
+      "path": "docs/metal/research/upstream-remaining-viewer-validation-2026-11-13.md",
+      "sha256": "be275d5e953c403479a1ebb2bc46eab33fb028be5eaa31535d4fc0979800a745"
+    },
+    {
+      "path": "docs/metal/research/upstream-renderer-review-2026-11-13.md",
+      "sha256": "087ee1a4a50fae5ba2434e95ccc430c19c71283a40742f3c406203ee94045523"
+    },
+    {
+      "path": "docs/metal/research/upstream-sky-cpu-validation-2026-11-13.md",
+      "sha256": "e8f43a836fcca9fbcd1e112ea38b3f37292e37466ed1e4286fff472274f82142"
+    },
+    {
+      "path": "docs/metal/research/upstream-sky-shader-validation-2026-11-13.md",
+      "sha256": "adf36fccc9127e7b171dd18f54acbffbf481ad4c5b2f3af93b2703d3b9b0f199"
+    },
+    {
+      "path": "docs/metal/research/upstream-sky-tests-validation-2026-11-13.md",
+      "sha256": "3c171c1bb0aee7d178d3077f1463999f2df50ca0d42707f738f48a35d2fa46ba"
+    },
+    {
+      "path": "docs/metal/research/warm-cache-profile-analysis-2026-11-12.md",
+      "sha256": "b00e627285fe6f60df8a351b2d906d998a85b9d6ad06f623a24a79d71d80467a"
+    },
+    {
+      "path": "docs/metal/research/warning-followup-integration-20261119.md",
+      "sha256": "6e17f1ba4b7ce0e37955e942fc9d1de39d00f344fd85ff94f7a9d49e5fd5bd76"
+    },
+    {
+      "path": "docs/metal/research/warning-input-runtime-69331-20261119.md",
+      "sha256": "7679e994249078158ee4112f0654d9f13fa408c690bcf10aad8a918c76e33e14"
+    },
+    {
+      "path": "docs/metal/research/warning-runtime-69343-20261119.md",
+      "sha256": "f5476628566f056b02958a225ad95b82c684cc022d081a4c7694c0f1c40c54bc"
+    },
+    {
+      "path": "docs/metal/research/warning-runtime-69377-source-audit-20261119.md",
+      "sha256": "97066c2426dd2053171c4f181b58989f0d5b6f8d9012c9929dabe467797d3415"
+    },
+    {
+      "path": "docs/metal/research/warning-runtime-69384-source-audit-20261119.md",
+      "sha256": "17ca7d865250a3b66eed1e651d48eb9ebce6a189f3650c04e26c68c976863857"
+    },
+    {
+      "path": "docs/metal/research/warning-runtime-69388-source-audit-20261119.md",
+      "sha256": "083605d7aa4b9ac614a915de55b729a6f6966d5a2f80519cc97982527b840c76"
+    },
+    {
+      "path": "docs/metal/research/water-ssr-history-69388-20261119.md",
+      "sha256": "ecbd883d8c52e50afa3fef6a65e718d2e1f07485d4cb666b24322853d4a597db"
+    },
+    {
+      "path": "docs/metal/research/world-turn-capture-controls-20261119.md",
+      "sha256": "aa0d00921fdc8fa866c71dec0834d1353cc6fd69e4ec846a833f1efc6c594255"
+    },
+    {
+      "path": "docs/metal/research/world-turn-freeze-69377-20261119.md",
+      "sha256": "879b870d42ee0d55bd070df16919a0a2611d9ec6264bdb2e30d1eea381e475ff"
+    },
+    {
+      "path": "docs/metal/state/BLOCKERS.md",
+      "sha256": "54dfe1b403d4dcd496d80ef1039a1c8eed4212676389f21ec59e1a9af56b3e27"
+    },
+    {
+      "path": "docs/metal/state/CURRENT.md",
+      "sha256": "1050b61e702b7c0d5da943c5965e4377e1a916f0d8130acb3ae44ae7f7bda0fe"
+    },
+    {
+      "path": "docs/metal/state/NEXT_SESSION.md",
+      "sha256": "9bf4fec0447bed899066e0c2d741f3e366660c810477020730ae23cfac65373f"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-20fps-owner-stop-2026-11-10.md",
+      "sha256": "d0763eaea53b4fc77ec9adbd44201bdf11b4d020bc4fbde454415d44fe9ff6b7"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-67611-original-and-release-flags-2026-11-09.md",
+      "sha256": "52b2c96f4ee4fd7f2efa7f73296a8fb6158b21741a43b82f4b7637e8c901f84c"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-68537-texture-binding-runtime-checkpoint-2026-11-08.md",
+      "sha256": "df197313617d23bb1dcf30b5ebcac6516a2de2b329a570662ac196fe34f202af"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-68547-hero-cpu-runtime-2026-11-08.md",
+      "sha256": "75fbd2607fe93b67fcd4c1d653ebe97231ddb643c2e83750601706bf7a2a43bd"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-68550-draw-payload-runtime-2026-11-08.md",
+      "sha256": "41f565bf8404fdd3fe695891e9e6c966b2ff575cc7f7fbca1f232e0c29b475d9"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-68553-shadow-indirect-runtime-2026-11-08.md",
+      "sha256": "ad2988f619e7090fcc47fdbc98077ef8bed969527c81a36bcde59bdfc5349c30"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-68554-direct-shadow-runtime-2026-11-08.md",
+      "sha256": "a7762baf4a2e38651e9110f780759bbdeb4742c543aaeffefda14f81f1fadc50"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-68556-capture-runtime-2026-11-09.md",
+      "sha256": "faf9f8efba94c2396bf73a128fd40d09819430fdd4106013e366ed73ffcb99b3"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-68558-constants-and-probe-view-2026-11-09.md",
+      "sha256": "fbb306c58190d678bc8131816cfca292b02edec421a4ce80dcf1e397b3ae0d96"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-68559-probe-view-runtime-2026-11-09.md",
+      "sha256": "0e70997fee652d9cfbce97640faac27892c8d645c6465f8dcff0cf1111aa215b"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-68561-capture-inspection-2026-11-09.md",
+      "sha256": "932ba2b2dc7cc1c8f46da1b02353e6afcd6629abf19acab4dc3dd6d82f95705a"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-68563-shiny-runtime-2026-11-09.md",
+      "sha256": "1a4429b0a9caff5f6aff60ab63669a7ca87fad2ea5f896746d315dd99cdab57d"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-68564-settled-runtime-2026-11-09.md",
+      "sha256": "edb9fc94b5f942f785f6f31e021ba6a86b62c8644fa7f2124f52d19203c32dfa"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-68566-68568-performance-trial-2026-11-09.md",
+      "sha256": "ba1d0ac60933916b2c45be86aa513acc7aa27b99756581561836ce099584ff8a"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-agent-target-checkpoint-2026-11-01.md",
+      "sha256": "bbf547d44e70ff35a2beced11ae11274d187e42ba5813fe4ddc11ec6f01bb677"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-apple-metal-research-2026-11-10.md",
+      "sha256": "fbccb927f8101f1ea01b1e5c9c76aeb5b4fb0a6b9f1a11fd1c2588f995ebf758"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-authored-mirror-owner-confirmed-checkpoint-2026-11-02.md",
+      "sha256": "4c925e227d91db7c9f6ce7144874c4a54feb01473926f09d5d7eccfbfdf2222a"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-authored-mirror-unmatched-checkpoint-2026-11-01.md",
+      "sha256": "48676e569a5dca7e47478775237ef257acded27210abb7b56dca77c7eb733fe7"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-avatar-hud-upload-correctness-2026-11-10.md",
+      "sha256": "931decade4642ef23a7e44e773e9b4e6f18135613ad3927e83e7bb72a8ab1d7f"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-avatar-joints-debug-checkpoint-2026-11-02.md",
+      "sha256": "6fd3fc7d630fa7e9d888e88a3a5af5d64c2bd7c92b8c66f1956923838f711f2a"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-avatar-volume-debug-checkpoint-2026-11-02.md",
+      "sha256": "a8e2a89325e99c649bc413f899221dcf3b02764020ea803220628104f798ca5e"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-backend-neutral-probe-slot-checkpoint-2026-11-04.md",
+      "sha256": "1977e071051a6c9516282709ccc2c4c175fccd0a915aef9e4468b80a3fa95b65"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-base-light-depth-classification-2026-11-08.md",
+      "sha256": "f7ba99e0c30225122ea2ce3dccab0a92e9f770206f937bb1545c2e5ec9b2a51d"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-base-specialization-experiments-2026-11-09.md",
+      "sha256": "062179cb8657fab77f81deb69224ba633ac3f348351906c82dad556c8f553c70"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-batch-size-debug-checkpoint-2026-11-02.md",
+      "sha256": "6546d5103ef46147ea210a23b89e37fac99a79d5d2bf0fd124a643000d88affb"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-before-ultra-goal-2026-11-08.md",
+      "sha256": "9c2e45743fe28a6393bb5db98304c367e339284063a826dff31405a5b1eb487e"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-bounded-local-point-lights-checkpoint-2026-11-08.md",
+      "sha256": "4be9c941ad156fbb91ff04528e20635b8c06ec89008adcb0bee7073847dda018"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-bounding-box-debug-checkpoint-2026-11-02.md",
+      "sha256": "1fae6038b64027da2ae656e63aeb0d40a1fc77bd828ca4688f631f9090cc05ee"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-classic-avatar-music-display-audit-2026-11-11.md",
+      "sha256": "b780947ab2c80e7c8f8ccd364505351b262d7cae4863403201a1f9032180469b"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-cold-start-environment-repairs-2026-11-10.md",
+      "sha256": "059efd68bbe475544fad4cd2f164ae7bb99813a1599bf98eeeea4a02d74e6c86"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-composition-debug-grid-checkpoint-2026-11-01.md",
+      "sha256": "2646313a96d6dcf60bd691e149051d20344e635a96ecc43192355705a3bc327d"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-continuous-avatar-corruption-68638-2026-11-10.md",
+      "sha256": "533f4718ef3a7d4a7881fecb99195e044b4dcba3357c839719ec5eeb6399eabe"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-dead-gl-restore-lifecycle-removal-checkpoint-2026-11-03.md",
+      "sha256": "439a794254fe4e0ab42f8edb7baa976912e15df0d625f40bb1911af8cc214773"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-dead-gl-shutdown-cleanup-chain-removal-checkpoint-2026-11-03.md",
+      "sha256": "416b4fd6d517f02c343c877f523a42dc80bc8cf0c07cb7ed3dd152b133ef16d9"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-debug-color-readback-cutover-checkpoint-2026-11-02.md",
+      "sha256": "d7b067f4349a112665f1783c7617c7ddf18d0b4dda4bb18404971639fba14119"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-default-probe-deferred-publication-checkpoint-2026-11-01.md",
+      "sha256": "5446d420a627c787861b13ccb77effb2ca6b96591df9d5361793d6c6527b49d0"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-direct-probe-bump-enumeration-checkpoint-2026-11-04.md",
+      "sha256": "d3f7b137ec5819d36d724a45ab256d841abd6c00669069aa1e339902d916d809"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-direct-probe-deferred-avatar-enumeration-checkpoint-2026-11-04.md",
+      "sha256": "5a20dc196e6cd15235dbf7a752612003a8ad1a9fa1834f76947613490f28833d"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-direct-probe-opaque-enumeration-checkpoint-2026-11-04.md",
+      "sha256": "49d75824ec655527c18ae69dfd453833216c6ebc908bf89dabe21ef69a27aeb2"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-direct-probe-sky-enumeration-checkpoint-2026-11-04.md",
+      "sha256": "9d74cf3ca55e645123b946b3e70f613cd42f9eba90ab05eb82b86cd4be90e9dd"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-direct-probe-terrain-enumeration-checkpoint-2026-11-04.md",
+      "sha256": "6472e0e8f976dfe9a5754c157767313bc8db3df003cf25cb501e22d18cc7adec"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-direct-probe-transparent-avatar-enumeration-checkpoint-2026-11-04.md",
+      "sha256": "1b02c00f1d6c03c30e65b4fd1c41ed84edf7292a166f3b994fcb7da2d9aaa6cd"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-direct-probe-tree-enumeration-checkpoint-2026-11-04.md",
+      "sha256": "b3a451ffdfc2806234af91afee2610b4f5f52096269f04be3daeb9983b4e62b5"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-direct-probe-water-enumeration-checkpoint-2026-11-04.md",
+      "sha256": "51a53593c7f296f320622d4e06aa1aa7de3928e2314b89a15c6c65d12c305933"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-direct-shadow-texture-checkpoint-2026-11-08.md",
+      "sha256": "c55339bd7ed3c16941bab37f4d34f1a59eda79c80ef8851ac8da8a97aa37fd48"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-draw-payload-depth-reuse-checkpoint-2026-11-08.md",
+      "sha256": "91b336398042f012c1691c09a8d074fe5b745834b6161a2d20605709267f3692"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-drawable-centre-points-checkpoint-2026-11-01.md",
+      "sha256": "7aa287ba26bbaf221222aabec007f116454955385a25af2c5ccf5cb59a150351"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-empty-ui-clip-checkpoint-2026-11-07.md",
+      "sha256": "d3b4a4ff39730fd6469f30b09384ed0b9a127ee4494744e25cf657d0eb6a888a"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-exposure-warmup-mirror-checkpoint-2026-11-01.md",
+      "sha256": "985e54e086937dafae595636763a7549e886406b971add3e1dbc87b0f112870d"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-failed-travel-68633-2026-11-10.md",
+      "sha256": "7c49d14157bf7c7b2a77c1cee8341932d38d76e82504f0753f2a1e9cf4a73f1a"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-far-plane-overlay-checkpoint-2026-11-01.md",
+      "sha256": "5ceaa3c09ed793eed8feee7d46fcd0a1b93adcdb31040bdf70bde8c1cf72068b"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-gl-independent-native-world-transforms-checkpoint-2026-11-04.md",
+      "sha256": "6f4640cd9c6de7e65ae6f349c3d512014d24dc2a607976e039e7bdadde89fcab"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-hero-cpu-encoding-checkpoint-2026-11-08.md",
+      "sha256": "ee12a1854e26c1696473610a6a3e2a8035cfdec819358c0f713bbb760351ead0"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-hero-cube-camera-orientation-checkpoint-2026-11-02.md",
+      "sha256": "633b185a022cd4efa0e9c94e3ffe887fafedff121a0e353f46b78ad0185c576d"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-hero-mirror-release-gate-and-divergence-checkpoint-2026-11-02.md",
+      "sha256": "73c9908bc2b587fa382eace740338c7f35cc9fe3f71ce99ceb9dad406c6e812d"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-hero-mirror-validation-hang-checkpoint-2026-11-02.md",
+      "sha256": "cd844c7c44b50178db9a91ed27f314a23ce2ef6144cedd254cd0542cf2197394"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-hero-overwrite-validation-2026-11-09.md",
+      "sha256": "0cdaf6bc7aea31a9fab3dd49f769a499b6f78a77b0f5579334757e4419a0841c"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-impostor-debug-checkpoint-2026-11-02.md",
+      "sha256": "1d57fc60baf08a2120ffc5f6555833822c453ff31e0a98ac2ba0623ade813008"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-indexed-draw-joining-2026-11-10.md",
+      "sha256": "f65335df19761bb703e0bfb0d076c581c7396b8c291d1131b821eb7681a9d22f"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-indexed-draw-joining-live-2026-11-10.md",
+      "sha256": "2606bccffa3093fbe4108694e8f65923951ac5214d6cfa3fb151fdb6d96897b0"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-legacy-normal-checkpoint-2026-11-01.md",
+      "sha256": "3639e07f8a40c7ebe38607e07f561ce85d161ed7f17c75d6ffcfdd211e38bf9b"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-lights-debug-checkpoint-2026-11-02.md",
+      "sha256": "7454d5256b951492bb1d05ff7e55a9bceb620dc3643bfadaf886dfba0acf697a"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-manipulator-grid-metal-authored-mip-checkpoint-2026-11-03.md",
+      "sha256": "28e3ae76486398ce229a03f6f58f8b41f1501dabdab2eba60816a9cb53f1f258"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-matched-mirror-and-reference-still-2026-11-01.md",
+      "sha256": "d4c132f7c6e6114bfd4c82b81f9ddad0024546170b5aed7471a6918cf46e5919"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-material-argument-buffers-2026-11-10.md",
+      "sha256": "4aa696d65308766fb2ff8f0ee16ad73354ae13d77fa0031d73a9ec79deb97f82"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-metal-first-presentation-default-checkpoint-2026-11-03.md",
+      "sha256": "529ea66b3b4added5010d4d744017e42668a74dd27d4c35bfedcae7806f05660"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-metal-presentation-census-checkpoint-2026-11-03.md",
+      "sha256": "314332a51c18926c07caea16da9313eb39e8aa37e1dcdc149294fb2eb2284ad1"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-mirror-resource-lifecycle-checkpoint-2026-11-07.md",
+      "sha256": "4ff173d16c84c5ca9029045f078a009739ba84ec03b3f11c4057b0029ebbdd0e"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-360-snapshot-cutover-checkpoint-2026-11-02.md",
+      "sha256": "7ec33f337f8a0ffe903215e20cf2632cb7fc61c90a80fe59ee177572dbb0b76d"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-animation-preview-checkpoint-2026-11-03.md",
+      "sha256": "7ccdc25dfe1a6cc6168530be029427fbc9e83fb2b072f24b4d3c82f3da813337"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-antialiasing-owner-checkpoint-2026-11-03.md",
+      "sha256": "466fbc986aa32ac843815eaa45923ce9c4dfa45f4b9ae35084b4fd0d6a829b3d"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-appearance-readback-cutover-checkpoint-2026-11-02.md",
+      "sha256": "c5f87e91397084162f475fe3a31074b2f975bcd1a86ac8b4f3c3eb3b1cca13c5"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-avatar-composite-checkpoint-2026-11-03.md",
+      "sha256": "4f4453665e7c1e92e174513438937981a1fbc532c40607388c029732cbde367c"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-brdf-gl-owner-removal-checkpoint-2026-11-03.md",
+      "sha256": "ea3e8a1516845c1facc6cf4e10613b35ded7e352dc850efe005ee3bb1811185a"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-brdf-lut-checkpoint-2026-11-03.md",
+      "sha256": "3c2e86ce8b4e414f37b9574a1af930084ec69b13b0b74225fb0bd7839313ff2b"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-cas-and-post-aa-shader-checkpoint-2026-11-03.md",
+      "sha256": "097076e5c9d1deaf8a62dcb5c5031446baaf9fa008809ba08194da814152f50f"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-cef-ingress-cutover-checkpoint-2026-11-03.md",
+      "sha256": "67b3bf64aa2b3d8261a858f1a9b3001adb8a1caefe6e879b776c1a6348b05a4d"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-classic-preview-and-readiness-checkpoint-2026-11-03.md",
+      "sha256": "c716cd84e62388fcc4916d7e1b3526081cd1f5b70d9b398c4295e59cbd7cdfbc"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-color-lut-checkpoint-2026-11-03.md",
+      "sha256": "7dc64983f786f98f64ac1b6f365a73bb0c6761a6c40bdf5873ef186293fa8638"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-color-lut-gl-owner-removal-checkpoint-2026-11-03.md",
+      "sha256": "49dd336c8c68cdff7f3450bd34d4df63124a6c2212d0597e8b00af6a11ec5699"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-cpu-media-upload-checkpoint-2026-11-03.md",
+      "sha256": "362e06ee1de07b68697bf4b95442cb48924d23648c4e0b317c4489963d01904c"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-cubemap-gl-owner-removal-checkpoint-2026-11-04.md",
+      "sha256": "dc5514c2d76396a28dc497024bbf4e2c095c12474785b41b24c44e621fd7ea37"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-diagnostic-readback-cutover-checkpoint-2026-11-02.md",
+      "sha256": "44af9689f4bc3653b6f03058ce1d4aef2b2e0336a88f7a62c238da6fc9206205"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-dof-owner-checkpoint-2026-11-03.md",
+      "sha256": "24ccb39c6b02b7cba42f077112fa5bb873f8889e5c2d728d41320ed09bf63c5b"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-fetched-texture-publication-checkpoint-2026-11-04.md",
+      "sha256": "4fe6267170c7da6a999577190925d6029bcd2fb791674dc32658c31b9f968503"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-font-atlas-checkpoint-2026-11-03.md",
+      "sha256": "c825e80dd2037d3597c87d123fec9597922084a1a96bea96080aa560c72b61c4"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-hdri-publication-checkpoint-2026-11-04.md",
+      "sha256": "86f79afdf30cfda915e7868adef617d1f213b1414d38d9c74e3936ae68c16897"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-image-preview-checkpoint-2026-11-03.md",
+      "sha256": "1802a6b855206da26f480450140d32f8cfc10bb6ac5284f68613897ae02d6e49"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-image-readback-cutover-checkpoint-2026-11-03.md",
+      "sha256": "20048c7d6404ddf04ee825e28c3f845f54d8988f11b80b41a2624d87ecd8e511"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-legacy-bump-checkpoint-2026-11-03.md",
+      "sha256": "f4fbd31355f0e7c799c632a995043d3f084bd95f9b9dc6df7000cb4deb3e16c8"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-legacy-sky-cube-checkpoint-2026-11-03.md",
+      "sha256": "02d9b5e334a3386beaeb6f74392ba0f57037baa8cb887d38a71c037e3f591697"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-local-bitmap-publication-checkpoint-2026-11-04.md",
+      "sha256": "3b475dae750098283a32535f8a47c3cbaefc0c283922a33e5ae79fdfcaf0b8cc"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-material-preview-cpu-matrices-checkpoint-2026-11-03.md",
+      "sha256": "853cb1adcab3f3dd68f842ee552f34932305d695a2c5ebc663a682e8c9859927"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-material-preview-demand-checkpoint-2026-11-03.md",
+      "sha256": "c4276c30462e57407580377f39746ef23109fe494515c7d227165a563ae6b215"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-material-preview-geometry-checkpoint-2026-11-03.md",
+      "sha256": "209dad7b155e422b44a4f01291819a0b9ff2221d7f95c3a674f32cabfba7dc1f"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-material-preview-light-state-checkpoint-2026-11-03.md",
+      "sha256": "cc176862e8a9bba53fb3b22940dd76c17c4d6bc4af14daaf7a2bc4b66d407e3a"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-material-preview-post-checkpoint-2026-11-03.md",
+      "sha256": "4e8131bd1f8858db7047bafa067e68df800f5246d77a5e80766937b07a280b9c"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-material-preview-readiness-checkpoint-2026-11-03.md",
+      "sha256": "3afa2a9ba0d71a21dc1e76e84d4ca8276a73f7eca9a3cdf2d0ad18cac8738b03"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-material-preview-targetless-checkpoint-2026-11-03.md",
+      "sha256": "525347b0ef9cd15611a9d5e31bd58b4b85cbb088ba84d2be3a1c1a42314c6518"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-media-placeholder-checkpoint-2026-11-03.md",
+      "sha256": "9514cc87687f6ccec7969e9378d8409cdc0239a4bc0541c72735dbf22cefef86"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-minimap-layers-checkpoint-2026-11-03.md",
+      "sha256": "b9e425924d88819098b7b573ee3ae4fb6016e3c76cce31bac991b5edd379b9bb"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-model-preview-checkpoint-2026-11-03.md",
+      "sha256": "c3de46d2332925e311962b24b5f1a7574cbef08fa8da8d99d848bb99c7b1593c"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-non-hdr-legacy-glow-checkpoint-2026-11-03.md",
+      "sha256": "b42b59b56f913b36b36d8b22313117ae67019470fc0b07b9abae0f30d0101c12"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-occlusion-anisotropy-performance-2026-11-08.md",
+      "sha256": "3b25c2f58c4f90d318c34ac3bc93e151c2f4b380a9e31a265b6cc7bdb2bbfafc"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-only-dynamic-texture-framework-checkpoint-2026-11-03.md",
+      "sha256": "892e7d88417bd1ce915b3b30303f402aaaa9cbee9a8c914d5a47cf8cbf45f826"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-parcel-overlay-checkpoint-2026-11-03.md",
+      "sha256": "baccc3d251af1335d3ec41c2f2fcce19e1f57a079d939d6f1e7d9c06a396509d"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-pressure-gl-disabled-checkpoint-2026-11-04.md",
+      "sha256": "c9f43523877fedf680a241cbe6ecba150c0b72917bed062ddc80e3fd31f17f17"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-preview-backing-cutover-checkpoint-2026-11-03.md",
+      "sha256": "db2ef92d883b1379c4e9979d09899b412d1c624f09d89da9360bc10b5dc01797"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-preview-gl-recovery-removal-checkpoint-2026-11-03.md",
+      "sha256": "8dd3f35ffe2230cf02f485392dfed8f7259115614eebaeb1b6c62c0e4724e67c"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-preview-post-modes-cutover-checkpoint-2026-11-03.md",
+      "sha256": "c83ab83373cd7faeec4fea986b19f8fdae02bbcfb1db554f37bc904ba45d417c"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-report-screenshot-preview-checkpoint-2026-11-04.md",
+      "sha256": "0db396c5bcfd42a3b77339b48ab181e25386722dc5e96252f9b1c1904bf4ce68"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-sky-faces-checkpoint-2026-11-03.md",
+      "sha256": "e0ee96b3282a277fedda2a4a70ac2bb4cc8cde332ae9f3579a2191a1fba04ab0"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-smaa-lookups-checkpoint-2026-11-03.md",
+      "sha256": "8b261cf9fc245a56df83a242cc1f764710a50451945ce217f3b4fc01e44241a8"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-smaa-sample-checkpoint-2026-11-03.md",
+      "sha256": "3476dbfa61037afe2557d529c7c6e1481a6f5fa8f9c61c12c891a4a5df4185bb"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-snapshot-readback-cutover-checkpoint-2026-11-02.md",
+      "sha256": "ebed1c6e6794efcc6ad043e92e43e384dc160a2368cb9f34fa1e210586f97dbe"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-ssr-cutover-checkpoint-2026-11-02.md",
+      "sha256": "2abfda4d7cf03b00c88231ed89a5279ae097cd512e9886204c4c5d9a209a1699"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-startup-texture-state-checkpoint-2026-11-04.md",
+      "sha256": "7c45879957dd5949b0bc029f431a74e632cead8dad9239976e1fe5790824b0df"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-system-and-memory-texture-bootstrap-checkpoint-2026-11-04.md",
+      "sha256": "c77a7506d05a97fe809c9001dfb2b57dccfc0dc37a9d099e64cc4b1bf1ccd32c"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-terrain-maps-checkpoint-2026-11-03.md",
+      "sha256": "6643453e09c6cb5eaa9e8e8d29167dc99896019a1db6535cebcc38e2ed8cb7f3"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-terrain-paint-bake-checkpoint-2026-11-04.md",
+      "sha256": "7190da3791b256bbc0019450d96f23201bf719d6927abd567075665e471988f0"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-texture-eviction-checkpoint-2026-11-04.md",
+      "sha256": "29f312bc7ab82bdc786ac25f9366b22d3d59f44c724903f7492e0488f80c56da"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-texture-pressure-accounting-checkpoint-2026-11-08.md",
+      "sha256": "71eadb7730b080da1cb15030e2ce55d6f3448b475c378cdba88fca6c9185b137"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-texture-pressure-scheduler-checkpoint-2026-11-04.md",
+      "sha256": "1e529b1aaa278454c3525067486e0662c696ecf361812da2df7aa7fd08836b44"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-texture-residency-accounting-checkpoint-2026-11-04.md",
+      "sha256": "9bd8283205c7d1db041b9a648232bf7eda0a789fd8271e616758252864c9ca78"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-texture-scale-down-checkpoint-2026-11-03.md",
+      "sha256": "7f88339ebbd8e7fc9504c15c0ef67f0cd816285e7d26c8f04cc1503689a2d0b8"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-tone-curve-checkpoint-2026-11-03.md",
+      "sha256": "df42bd0d3a8e060d8084c3170dd842ceccd9381a43728c0cbb428abfbd450f8a"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-tone-curve-gl-owner-removal-checkpoint-2026-11-03.md",
+      "sha256": "c8b6ab87e52f8f0a1c6f00c12c0bc26ffdbf7806e64ad114946cf4b260ef0c85"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-vertex-buffer-generations-checkpoint-2026-11-08.md",
+      "sha256": "1f8aa9b382a70bd23bf12a4d5f9416c092f8ca3e8242b0aaba35bb2b5315a959"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-visual-param-hint-checkpoint-2026-11-03.md",
+      "sha256": "2d919bbe4e150ecc8ce1af2fda7e93a1b180f4f6631b30414ab29ecdf5c31fff"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-water-maps-checkpoint-2026-11-03.md",
+      "sha256": "80b9f2c090879743313c0a208f88545444a7127fbcb03f994373aca678fc7425"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-world-bloom-owner-checkpoint-2026-11-03.md",
+      "sha256": "0a2549a2b75a4354570825e847f6e7f8cd25d54341ade3b830bad698eff00af7"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-world-resource-churn-checkpoint-2026-11-08.md",
+      "sha256": "e8adfecae7914aae1d060724b964ce5f7e17b72e4d288491745802b895e88212"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-native-world-runtime-measurement-checkpoint-2026-11-08.md",
+      "sha256": "2fc59595927232e56065b7df5acc3ca79e4e8cd54c9422643918487fcf27c83f"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-normals-debug-checkpoint-2026-11-02.md",
+      "sha256": "cbbe082747df90a0888665b29e859676f081205d59ae4211b621c482f22ec42b"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-object-update-blips-checkpoint-2026-11-01.md",
+      "sha256": "f5b6accc9e0ea8c66709f138e0375da89e8ee2ce8e500e96efa7db00758ed905"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-occlusion-debug-checkpoint-2026-11-02.md",
+      "sha256": "9f622903b4e4e07a3c72a727bd9cdcfdfed60ccf9a0f4d374d5ff1c4ff7ae646"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-octree-debug-checkpoint-2026-11-02.md",
+      "sha256": "4115cddb93a6ceb4fa621e9872ab78f4dfb9b805a5b937e94a788fcd9f234b59"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-opaque-fullbright-parity-checkpoint-2026-11-02.md",
+      "sha256": "ab1fd9728c67cf1a0f57652cb6ac47514d8fb3fa87c7a541ea71bee25ed55fae"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-parallel-shadow-encoding-2026-11-10.md",
+      "sha256": "12e3eebe266f605ea7f6bf9ca9d3150fa2751a90856cafeda5a5045d90a3b39a"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-pbr-probe-specialization-2026-11-10.md",
+      "sha256": "66bf651c79d84b55e0e3b590c2685b9d40365fee4881f123bdc2f0d049ae473f"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-physics-shapes-debug-checkpoint-2026-11-02.md",
+      "sha256": "ba0b0df75d48e4a6d38be4fe184d151c6c2f59a42b5e3e4771c71a7fb577a4a1"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-pipeline-pixel-ingress-cutover-checkpoint-2026-11-02.md",
+      "sha256": "739c71b95cad3350f0171477532386344c9e8d6d2acb3a724da82289d42c62c4"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-post-history-snapshot-checkpoint-2026-11-01.md",
+      "sha256": "edb5069b47e3fa772fc635b751ccbf6b6b7906561a574e79349d93d3fa3197b7"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-pre-production-convergence-20261121.md",
+      "sha256": "5968de7dc50986736ab089b64fb568c6535b70bf6d3fd81d5d9d4bfe5e7f7f72"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-probe-address-space-rejection-2026-11-10.md",
+      "sha256": "6e81e86f198ebe8f339513c909775140c3c07bbb719a4d11f85b3a077e497e42"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-probe-and-constants-experiments-2026-11-09.md",
+      "sha256": "89e5bfc8c3a1f910e35a3de6ab798af3587e0b1c0126d38d583a65b992e8c3f1"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-probe-neighbor-selection-checkpoint-2026-11-01.md",
+      "sha256": "1439c28146254e7c708024382205d80ab6d645331d033b80674887a8d56574c0"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-probe-projector-sharing-checkpoint-2026-11-08.md",
+      "sha256": "24a2e690c6897553daf8da7507161091fb85574b048bec40de4bafae57e74023"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-probe-ssao-and-shadow-gather-2026-11-09.md",
+      "sha256": "612b74a0e6495b79bd9d30fc145e8553227b5bfda8cc822ae370bbf03b15110a"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-projector-per-view-checkpoint-2026-11-01.md",
+      "sha256": "5d930a66d66879a73f644c2b0c8ec2d7163e792df089dd7ee614c49852b1eb09"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-raycast-debug-checkpoint-2026-11-02.md",
+      "sha256": "f3c78f4bbed83c4f17550ce964e33dbdb9770368eb69698f4b5555a156cf2465"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-reflection-probe-links-checkpoint-2026-11-01.md",
+      "sha256": "0482e92ba7e59c36ff276799832b7fac36e454a5b73b2b1d1e76982ec4752a2b"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-reflection-probe-native-cutover-checkpoint-2026-11-02.md",
+      "sha256": "cd6323c716bf5f704c26c65a25c4e6e869c670ef251a85fd3f626100b4c7e249"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-reflection-probe-volume-checkpoint-2026-11-01.md",
+      "sha256": "83726b3d621413ecb3b1853f42c12f74b6872328695e094e3f3c23caf6757658"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-render-debug-eligibility-checkpoint-2026-11-01.md",
+      "sha256": "92d9a2aa360f2c942d4bf46e189c9ebeb90d6b914c5c4da7de7c909c8f8de0cc"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-resource-aware-texture-budget-2026-11-09.md",
+      "sha256": "0a5dbff5244644309dbb9abeae045f17a04ff992dad2ed604f81d219fa578699"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-retained-animation-preview-routing-removal-checkpoint-2026-11-03.md",
+      "sha256": "bcdf77b073c893f2fcf3e95e0a9455acf39158cb08cc57684456bcab06a4a90a"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-retained-model-preview-source-removal-checkpoint-2026-11-03.md",
+      "sha256": "063fff78ba9b0ca25b10b7465edc9ef043eb7a7910b841ef2edfc22f141630f4"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-retained-preview-source-removal-checkpoint-2026-11-03.md",
+      "sha256": "b84dc981980c24a2da14213faa881e5aa28609a353aac37c3ddd9657a85f3d40"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-rlva-minimum-cutover-checkpoint-2026-11-01.md",
+      "sha256": "373d1cc1cfa33cab541d06409f8f27d95bc08fd19def4c2aad306f26995e6862"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-sculpt-metadata-gl-independent-checkpoint-2026-11-04.md",
+      "sha256": "7944fbf890c359f0d4b104170415ee2927cba453086cc798c0b371da7b403b04"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-selected-base-capture-2026-11-09.md",
+      "sha256": "9794c990e6bc22777b288b9063a685deadbd915434518e16fde0f696ae60345e"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-shader-registers-and-neighbor64-2026-11-09.md",
+      "sha256": "08bda178f4072904b54e1e46fa06be1f658ec1980f5d8565209fe2a4a1420fac"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-shadow-frusta-debug-checkpoint-2026-11-02.md",
+      "sha256": "8223ba8daa71e6ca0983b27a5e7206311df4ed9712b9f1f5e4786110d804bedd"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-shadow-indirect-checkpoint-2026-11-08.md",
+      "sha256": "261e97d77050afcb02056ad3d198eb4854600fe770661d76e1e2b7a370d8c898"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-shadow-preference-qualified-checkpoint-2026-11-02.md",
+      "sha256": "f8e7e917d6096a50e45d66c0ce773050ca9aac38932db38d426b97c66f3907e2"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-stage-timing-runtime-2026-11-10.md",
+      "sha256": "fe1f7a788c448f1c3c2c07ae02d1119045b98ae08926fb99928128be4c1a1625"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-targetless-scheduler-cutover-checkpoint-2026-11-03.md",
+      "sha256": "b5137584a4c59bb64c7eaa667c367520005efe6ea364721f720b5ab5c972c214"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-texel-density-debug-checkpoint-2026-11-02.md",
+      "sha256": "c8528ddfdddfae5c96c3a3815b21d4c8a5bd5c7e8405aac4b673e1741a845149"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-texture-animation-debug-checkpoint-2026-11-01.md",
+      "sha256": "80c9425b28558ffe277110b3fe78a3ac76713067b5056cb625cfa29b3b8de8ad"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-texture-image-readback-elimination-checkpoint-2026-11-03.md",
+      "sha256": "5b5a4fb25afbdad57c0ab32339d3f9d6128bdbca1227a90206574e55a3d1cd70"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-through-2026-11-01.md",
+      "sha256": "ecc009dbe7e39b1d61300d04571c0b3e4644cc5ec6f526bcd210cbfdccaf9bac"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-transparent-highlight-checkpoint-2026-11-01.md",
+      "sha256": "b8692056c19f7116049d0d10251889f0bd925258ef8d4d9cdad9966e28d9f076"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-ultra-goal-experiments-2026-11-08.md",
+      "sha256": "8d37ece623d7d3a8c8839bf6aba264266ed9d48bb73e8594713744540e0ab19b"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-ultra-mirror-performance-diagnosis-2026-11-07.md",
+      "sha256": "ca75ed7bc25ab9a336f8534ad1939217ee5036b37fef38beba3ee32f811fa298"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-unreferenced-gl-restore-method-removal-checkpoint-2026-11-03.md",
+      "sha256": "1ce2ab17755205c3b456adb1690e842c367f1c6c023253764b51e90d8473ddee"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-update-type-debug-checkpoint-2026-11-02.md",
+      "sha256": "e66f9fce916acde0ed2ff196f2d685a448d4c7c9f9ad35ed67d52d9a35a01f23"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-water-default-probe-parallax-checkpoint-2026-11-01.md",
+      "sha256": "407293ad3cca5046f3b3a6b89c59649b78390618a3084d12c73fc037e9f60b4c"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-water-live-pair-checkpoint-2026-11-01.md",
+      "sha256": "d563f7133928adf05f0d836b47e10024efd6ac9dba5d52228aeb68780afdf01a"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-water-probe-specialization-2026-11-10.md",
+      "sha256": "0f4a3ade4973db76f07d6515db3f6f12c6f54b3b74504fb20a85dc76c757de0b"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-wind-vectors-checkpoint-2026-11-01.md",
+      "sha256": "b58c18635ca6640a3868e45968d78c7c52a0aad72e315b0060231f9f82455f00"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-wireframe-checkpoint-2026-11-01.md",
+      "sha256": "a52cc906c63f2021c621d73a9840e55a140d3bb0def61ab76bbd33f926408e02"
+    },
+    {
+      "path": "docs/metal/state/archive/CURRENT-world-overlay-eligibility-checkpoint-2026-11-01.md",
+      "sha256": "ddf9afa5fb33d37e488edb4005c1ce645eee2dc2ee4969b301862d2015502c24"
+    },
+    {
+      "path": "docs/metal/state/archive/INDEX.md",
+      "sha256": "29cf8fe313048f1feeb8b7740da041b7ca0ea5d0e622389634947b153c7045d4"
+    },
+    {
+      "path": "docs/metal/state/archive/NEXT_SESSION-before-ultra-goal-2026-11-08.md",
+      "sha256": "139c10ab0b8bbcec293fa34272f8ea82c4542ee16a01b51c8a4b294c897f7c9e"
+    },
+    {
+      "path": "docs/metal/state/reference-baseline-2026-10-24.md",
+      "sha256": "ca268b37969a8935a2d284dfc4c837fabd6865a15b9f92574caa714978da4bd9"
+    },
+    {
+      "path": "docs/metal/work/M-012-macos-computer-use-llui-accessibility.md",
+      "sha256": "314d3fa34006701e84abdbaf88c323e3a54c2524d133294a31d9794678f5856e"
+    },
+    {
+      "path": "docs/metal/work/TEMPLATE.md",
+      "sha256": "a932a9ae5f01b3b432c4b4cee7f96cffab41f6781c1a46f4c73763a774f7174a"
+    },
+    {
+      "path": "docs/metal/work/active/accepted-probe-lighting-20261118.md",
+      "sha256": "56efb5021193ff536b08105c1620e9dcb6371f417a1a7ba40c9459d8ff8812ab"
+    },
+    {
+      "path": "docs/metal/work/active/adaptive-decoder-concurrency.md",
+      "sha256": "51834609eb008cf55eb3d14d9a0699eb0800870478b7371781a2214b45cffac0"
+    },
+    {
+      "path": "docs/metal/work/active/appearance-native-loader.md",
+      "sha256": "d9d82393799be1819b3404b8dc824cd0eb13b584c377035f413c3c094d636c5c"
+    },
+    {
+      "path": "docs/metal/work/active/apple-first-architecture-g2-g5.md",
+      "sha256": "b6714a3f8af8ae7b3b953d0c19b32d10cd557e5df5fdc800c4a15121ac23c52d"
+    },
+    {
+      "path": "docs/metal/work/active/apple-first-architecture-status.md",
+      "sha256": "b1448d0289526eae864343972b030817ad7981825fc22096e089f4ce0ef643fe"
+    },
+    {
+      "path": "docs/metal/work/active/apple-first-architecture-study.md",
+      "sha256": "e4243bd7594fc34729f4d245e4d53dfa9a18c154c874ea4ba828472c654679c0"
+    },
+    {
+      "path": "docs/metal/work/active/apple-first-compact-source-instances-20261114.md",
+      "sha256": "f67d317f44a91262d8138216f3815a81fade053cb7d35df009ed25a45f2ed8bb"
+    },
+    {
+      "path": "docs/metal/work/active/apple-first-direct-cohorts-20261114.md",
+      "sha256": "49aef3ea16e1cf158780d50e4b134bac3dd198fcac6b2f3cd7a4c1f81a1000c9"
+    },
+    {
+      "path": "docs/metal/work/active/apple-first-engine-completion-20261118.md",
+      "sha256": "80fed9fc1ec87a07478313684a62ccb6ccb544acaa375d1365484cd2df4e8165"
+    },
+    {
+      "path": "docs/metal/work/active/apple-first-engine-goal-20261117.md",
+      "sha256": "504c7ca9d2ff40bff118638c2435d347886044a2e130e2a571601f1c32e964b8"
+    },
+    {
+      "path": "docs/metal/work/active/apple-first-engine-integration-20261114.md",
+      "sha256": "470e337f2418887b217c9121319aed76ad74a3a7bd6d44a513c35f7a8bc1a82b"
+    },
+    {
+      "path": "docs/metal/work/active/apple-first-gpu-source-rows-20261114.md",
+      "sha256": "65ea4e4440208ffb09369e56cf99da0bada4d7f103cba78257fcc139ef1d4092"
+    },
+    {
+      "path": "docs/metal/work/active/apple-first-owner-evaluation-69122.md",
+      "sha256": "39ccf22d4f803f49c5f0a500f8530a3a4a25b6a0ff5dc4b58ac14aad7fb6ef81"
+    },
+    {
+      "path": "docs/metal/work/active/apple-first-persistent-native-scene-20261114.md",
+      "sha256": "a55a56acdb196b1d781b2d6d0809ae332a0e67be390d23c59ab01340d3ed423f"
+    },
+    {
+      "path": "docs/metal/work/active/apple-first-retest-20261114.md",
+      "sha256": "c0440321e3e4ecd91dde7818bb3c5f0d8c3f458172072bf0c91054a55416af82"
+    },
+    {
+      "path": "docs/metal/work/active/apple-shadow-records-goal1.md",
+      "sha256": "ad687acebc80e0f615c6fc7099e9967812f46afc06083f16cd5dfa976b282293"
+    },
+    {
+      "path": "docs/metal/work/active/avatar-alpha-water-clip.md",
+      "sha256": "944d6bdc1e4d32a468b5ad8b11e99452348ba05c31f2b50c81a342998a8504fa"
+    },
+    {
+      "path": "docs/metal/work/active/avatar-crowd-parity.md",
+      "sha256": "04d0679f8d0d60946c797d25c8fdbe9743ee7ca4d025969ea5fb22c5f93f2d8d"
+    },
+    {
+      "path": "docs/metal/work/active/bom-overlay-rendering-20261121.md",
+      "sha256": "c467abb7b55ee22a92741d9cb64026a4b81dc64633e077a31edf637686812929"
+    },
+    {
+      "path": "docs/metal/work/active/busy-turn-local-investigation.md",
+      "sha256": "45e3b8b8513c5f4377d6d31bdc4384638c11f9ff37fee8d3566f1f95452b5234"
+    },
+    {
+      "path": "docs/metal/work/active/classic-avatar-position-w.md",
+      "sha256": "21aad9b1cc17c68d19dd691e3c99da41b45473a05699678edd87af98561e75f2"
+    },
+    {
+      "path": "docs/metal/work/active/crowd-live-68643.md",
+      "sha256": "118b09f3e3b01cdc62d7e1cf80021da54899121d0d54a3c738ea8da1537b30af"
+    },
+    {
+      "path": "docs/metal/work/active/debug-buffer-visualization.md",
+      "sha256": "68e4ea773f5387f1d4d436dbed62ac37f4418cc3b12ddf5f723b11f0103ffd16"
+    },
+    {
+      "path": "docs/metal/work/active/developer-menu-admission.md",
+      "sha256": "b9ade6881d4b35080bbc1a20441dfcb8b0e4e408cc721195c6266acd8c94878e"
+    },
+    {
+      "path": "docs/metal/work/active/developer-metal-diagnostics.md",
+      "sha256": "ccc8c854e05ce4112fb693d141a7efb3a137c1f4acde94528df34b0851aec497"
+    },
+    {
+      "path": "docs/metal/work/active/display-settings-lighting-audit.md",
+      "sha256": "837b67e299322360c9c99c3bfc0c7396d7e4571909017d2feedd33003c95d0ba"
+    },
+    {
+      "path": "docs/metal/work/active/eight-burst-decoder-experiment.md",
+      "sha256": "35dc45ff578291dcf73343182298dae57093e25adaf3a6da4a84477250a8d119"
+    },
+    {
+      "path": "docs/metal/work/active/exception-abi-repair.md",
+      "sha256": "097097045f48401eacb07db81ad83154cf73105cec450767ecb6e90e871ef8b0"
+    },
+    {
+      "path": "docs/metal/work/active/exposure-reference-comparison.md",
+      "sha256": "b0be9e9560c6083564cd88867b61e258acbb4f51cada304434ffcdd39517f949"
+    },
+    {
+      "path": "docs/metal/work/active/facelight-light-coverage.md",
+      "sha256": "7978cc898c1d550fa4fcad4db902ce5b179fa7511fa3484016b64ad9ec735f0d"
+    },
+    {
+      "path": "docs/metal/work/active/font-position-cache-audit.md",
+      "sha256": "c14cb2a6dde3349a0e11d3c628e0d829880f48588e4aec177cfaa2b13715fd30"
+    },
+    {
+      "path": "docs/metal/work/active/g1-arrival-crash.md",
+      "sha256": "a1ce8c7a1e33b3108a9a37cebd135a2d50d6b550706406b93a580814ea827cf0"
+    },
+    {
+      "path": "docs/metal/work/active/hdr-probe-publication-format.md",
+      "sha256": "cbd5da6812a62d1a7988ac5607e37dd0fa56ee64f794402bddf0b0f029b283d9"
+    },
+    {
+      "path": "docs/metal/work/active/hdri-preview-exposure.md",
+      "sha256": "943f06b34cb012eade954aa06e2c34dcdb8444449fb72b0614c08068b34beaf1"
+    },
+    {
+      "path": "docs/metal/work/active/home-probe-cost-integration-20261117.md",
+      "sha256": "ef527458bebbadd0c3971fab8471a020e9abc8c04143bb93a870965460e6b15a"
+    },
+    {
+      "path": "docs/metal/work/active/hud-bottom-line-investigation.md",
+      "sha256": "bf833a24fcff9cdad1a8142b162d804a3478e9698c46d60177c24bbef8ef1e59"
+    },
+    {
+      "path": "docs/metal/work/active/issue-10-async-ui-sounds.md",
+      "sha256": "c64511c5ab97184850e39643b223fb76522bc3a6918230ece2fae799607610f1"
+    },
+    {
+      "path": "docs/metal/work/active/issue-11-cache-recovery.md",
+      "sha256": "0eed3f2507f5848e3dc81ff92ff6ef86def50f4cf751ec47f33547d749a51324"
+    },
+    {
+      "path": "docs/metal/work/active/issue-12-gltf-overrides.md",
+      "sha256": "f7c7029feb7bfa07cb499b50f824c5d213b9e15e715ffe1f230ae173f3079ff6"
+    },
+    {
+      "path": "docs/metal/work/active/issue-13-cache-visibility.md",
+      "sha256": "3649685994b1653f811ffdf527b0ad0d2f38cac809ef207b5fcae7c5c07f8d85"
+    },
+    {
+      "path": "docs/metal/work/active/issue-15-lens-dirt.md",
+      "sha256": "139ca94605470bea679a07960104fda65e405472cdbcc03d9152183bc0183017"
+    },
+    {
+      "path": "docs/metal/work/active/issue-16-dof-resolution.md",
+      "sha256": "e9691f471f7a7c5a77705f3aea6e15fe07fa7fe43459c9198e8e1d2058945c18"
+    },
+    {
+      "path": "docs/metal/work/active/issue-17-temporal-exposure.md",
+      "sha256": "101f7b349238a223d5a7cc34d92be9b13445dbe6131127b696bc201a7944e9ac"
+    },
+    {
+      "path": "docs/metal/work/active/issue-18-flare-visibility.md",
+      "sha256": "aa55857170eed7adf842ae499bc1e5eff974d8b82a0bbe201465420a236f3afc"
+    },
+    {
+      "path": "docs/metal/work/active/issue-19-reconstruction-controls.md",
+      "sha256": "b14553bd45e5fac89eaabaafacdd1e5b51b56c2922c0a53e154e9a807d8c9bfc"
+    },
+    {
+      "path": "docs/metal/work/active/issue-2-link-trust.md",
+      "sha256": "d746fb0d25f3bd588ab635c84940186351267088924ebdc21e369b85f1c1765b"
+    },
+    {
+      "path": "docs/metal/work/active/issue-3-xfer-cache-names.md",
+      "sha256": "8779b1f1661fbf38b588c2301d3e72cb415d822041572483c11ff3f0182f028e"
+    },
+    {
+      "path": "docs/metal/work/active/issue-4-chat-template-cache.md",
+      "sha256": "d729eb699c4172b075ddfcc5bf8ecfcc6e09e0072236e3772cfbc12cb16cba33"
+    },
+    {
+      "path": "docs/metal/work/active/issue-5-world-view-scale.md",
+      "sha256": "2de2a15aad8c62f8819dce39bda94b4fb2c077068632a054b0f51bbaa61f8249"
+    },
+    {
+      "path": "docs/metal/work/active/issue-6-selection-lifetime.md",
+      "sha256": "828276b8aeee29e30e2f268a84b0e0dd0a81e717d118d15fcc3b5d0be2b31496"
+    },
+    {
+      "path": "docs/metal/work/active/issue-7-floater-registry.md",
+      "sha256": "8c941e511d0f4e0f4418b16793f5ce1844dd40845e2f1214a1976acc5d208eea"
+    },
+    {
+      "path": "docs/metal/work/active/issue-8-viewerasset-region.md",
+      "sha256": "d5c7509bcaced2bde909fcfd40a4d5ecbcb2f418f03774f640d84c37654b8e7c"
+    },
+    {
+      "path": "docs/metal/work/active/issue-9-gltf-material-retry.md",
+      "sha256": "cc9ee7f4c4557e4209d38190b76b48b84da5e55f268a7a5867584f13d7e2cdc0"
+    },
+    {
+      "path": "docs/metal/work/active/log-warning-port-audit-20261118.md",
+      "sha256": "a4025d1c013e3ddf18127ee4004473e4df59d076fe5cda66121076a046749531"
+    },
+    {
+      "path": "docs/metal/work/active/login-black-world-investigation.md",
+      "sha256": "1229c0b2ff41e80907f252a157124c0fea9f250b88d4a1bff18e67be13c40b95"
+    },
+    {
+      "path": "docs/metal/work/active/manual-release-actions.md",
+      "sha256": "dcedc3d2b85d4c49acf514fb31ccf451dd909c106cf9f668f07b31b215936046"
+    },
+    {
+      "path": "docs/metal/work/active/metal-port.md",
+      "sha256": "1e88b709b377c66f8f8c831f902130632d8c6e8cc90d77aa475ef6ae20066082"
+    },
+    {
+      "path": "docs/metal/work/active/music-start-latency.md",
+      "sha256": "f52a09b3b9406e801f7b1083812573459c47a7b6cc2f135f94bc6467e51bcd4f"
+    },
+    {
+      "path": "docs/metal/work/active/music-startup-indicator.md",
+      "sha256": "1fafb501dd3d1ddf9dae5e89c81971a798bec330bc53870d775817410b2a9c8e"
+    },
+    {
+      "path": "docs/metal/work/active/native-feature-resource-completion.md",
+      "sha256": "4e8667f825b003697e0cc711a3421831181cfd964991a6d84bf68bc4db375898"
+    },
+    {
+      "path": "docs/metal/work/active/native-finalization-and-media-closure.md",
+      "sha256": "3a62040acf9ec19d9625ae843de674c18e7527cdbd053ce60f7dbc8cf7d7b717"
+    },
+    {
+      "path": "docs/metal/work/active/native-hud-selection-and-preview-retry.md",
+      "sha256": "cc71aa181e1d66098a4d7ddfdec472584b22440fffe612b19ae56f14353da740"
+    },
+    {
+      "path": "docs/metal/work/active/native-im-translation-experiment.md",
+      "sha256": "562c39b44aaad4d506c8df61bca9d059d69aaf0601cb9bdb17e90f257b777146"
+    },
+    {
+      "path": "docs/metal/work/active/native-opengl-tail-removal.md",
+      "sha256": "7d53ed432dbba1c0d559d9ec79e112949ed92967b67797b9d7ed7c0905f8da43"
+    },
+    {
+      "path": "docs/metal/work/active/native-parcel-music.md",
+      "sha256": "c98e8f50ad6da78ed634ae85ba4a48bd74618c7115ffbcc743961b3739bfbac1"
+    },
+    {
+      "path": "docs/metal/work/active/native-pipeline-cache-and-coverage.md",
+      "sha256": "d4824684a566c7560f699c12206c933e732229d507f2f050abe357c74f7467d7"
+    },
+    {
+      "path": "docs/metal/work/active/native-post-launch-corrections.md",
+      "sha256": "c8a98081d66ede7f746d6ed31f4892b89935a231a4627bfbb101481a4faa08a8"
+    },
+    {
+      "path": "docs/metal/work/active/native-raster-and-legacy-fixture-admission.md",
+      "sha256": "3ac0f0cb26cae01194fa0297d61e22065210527378536e2e65a2cc443f03cdb2"
+    },
+    {
+      "path": "docs/metal/work/active/native-scene-ui-and-render-info.md",
+      "sha256": "2b0a4e75a6cbcda65e4b7bc5cc615c614267704f371aea10d5a4e91ba0f1b214"
+    },
+    {
+      "path": "docs/metal/work/active/native-settings-and-resource-tail.md",
+      "sha256": "99e7a67c1f88d09f809085e8990fbf3edb29d2f98dae5b5320784305a9538f29"
+    },
+    {
+      "path": "docs/metal/work/active/native-shader-owner-cleanup.md",
+      "sha256": "38ae5f281088e7797ed0d70b52ef0dae5399c31efd4c2b27146473a122017afc"
+    },
+    {
+      "path": "docs/metal/work/active/native-target-query-invariants.md",
+      "sha256": "2b97f0d9580c3ace5f3acf5a027797b517e3085c7b37a0fe2992f5f3d50c129b"
+    },
+    {
+      "path": "docs/metal/work/active/neutral-surface-colour-investigation.md",
+      "sha256": "871a1d360328bbc9040bffdd82866ffcadf68dd0271d1bf55645555ad2dbbd97"
+    },
+    {
+      "path": "docs/metal/work/active/object-rotation-repair.md",
+      "sha256": "62ab3b455f5b5dbeeb00f03e48fd743e88afe8950f4e92a6c21fecbf23653567"
+    },
+    {
+      "path": "docs/metal/work/active/openhtj2k-accepted.md",
+      "sha256": "6524e8ac4fecf94b063f31ed918720d1b660205be8f38133fbb69a11ff02578d"
+    },
+    {
+      "path": "docs/metal/work/active/openhtj2k-local-experiment.md",
+      "sha256": "1f37e6059ef513d529e55a12d877faf7f94896c6f2e896d254cdbcc4885f2bb4"
+    },
+    {
+      "path": "docs/metal/work/active/overall-exposure-investigation.md",
+      "sha256": "9c6d7fc2ebef0c09b7ada9c8d45a214bac6db68154ca6a3a4a6a824f6e1076b1"
+    },
+    {
+      "path": "docs/metal/work/active/parcel-music-host-repair.md",
+      "sha256": "b21f44d2aecc3263c1c89afc755a54bf2fdac3ae1fbab8b21e720a212f2de6cc"
+    },
+    {
+      "path": "docs/metal/work/active/pbr-sun-contribution-cap.md",
+      "sha256": "8299d0d43539cbec8314f0db3f0170eea59ede790bcb3e7669038f54aa3b5059"
+    },
+    {
+      "path": "docs/metal/work/active/performance-investigation-20261122.md",
+      "sha256": "197eb0268f030d09c8229407f593ffe9731eb7a4604fa6397d05277da759631b"
+    },
+    {
+      "path": "docs/metal/work/active/ppd556-bounded-scheduling-20261121.md",
+      "sha256": "2108dca5236f8993fbf76d88e2e8233007f689598aa760c984c7d11181eadc5d"
+    },
+    {
+      "path": "docs/metal/work/active/ppd567-performance-20261122.md",
+      "sha256": "bc66f1cdd18377ffc2ba068d4000d102cc749164ee2021fed2a14e06d152f626"
+    },
+    {
+      "path": "docs/metal/work/active/probe-candidate-preparation-20261117.md",
+      "sha256": "04a73d66ac679fee0760dae51cdfe9749fca0eb97a5b4ba17f8f2ced9b54bb4b"
+    },
+    {
+      "path": "docs/metal/work/active/probe-transparency-post-water-repair-20261117.md",
+      "sha256": "c46ac497848f968bf6fa2077ee1b69b13d08aa34ce77a93f24b18af6bda77f55"
+    },
+    {
+      "path": "docs/metal/work/active/probe-transparency-preparation-20261117.md",
+      "sha256": "58c55d796f1e871d825101c0eafe30f81b8cd356f82d8bc8b5f2f315012f3e5b"
+    },
+    {
+      "path": "docs/metal/work/active/production-convergence-20261121.md",
+      "sha256": "92c86c8ca17a86db775175695ff34b358f5aa122cdeadef7301c9895cd069241"
+    },
+    {
+      "path": "docs/metal/work/active/projector-per-light-admission.md",
+      "sha256": "b5a3dbdd2e5408ede0a03087e54f2bc73ba27deb9821eff0ba54614b8f70ca82"
+    },
+    {
+      "path": "docs/metal/work/active/quiet-fps-diagnosis-20261116.md",
+      "sha256": "de807b4e8d0d792d852fae4b43f9fd95c99c58eb5179c72af89f49928c27c018"
+    },
+    {
+      "path": "docs/metal/work/active/quiet-home-performance-fix-20261116.md",
+      "sha256": "3d58a8bb7663ef8c857ed9bf2b8f669c6e9d22c19ed4cccb7b882953ab99ca7a"
+    },
+    {
+      "path": "docs/metal/work/active/release-alpha6-20261113.md",
+      "sha256": "c60805b14af31baddcf37fa6499eec31039ae3d4d2bcd0a0b211134125c07669"
+    },
+    {
+      "path": "docs/metal/work/active/release-alpha7-20261119.md",
+      "sha256": "11bbe2ba41d437f091c6f23d505238c02d84c387023224ad9a8bc52fa7d6e75b"
+    },
+    {
+      "path": "docs/metal/work/active/release-alpha8-20261121.md",
+      "sha256": "de2545d5265fcaeacffa9b587e895ab8cb35994520c34a7c12f5e1aa02f0003c"
+    },
+    {
+      "path": "docs/metal/work/active/release-alpha9-20261127.md",
+      "sha256": "67caa805b8a6baa9f4a7c91a60860fa89111ec4ad2298b49eee186ff84ecb6ff"
+    },
+    {
+      "path": "docs/metal/work/active/remaining-feature-port.md",
+      "sha256": "2c1fc865ebbae4ad77a20528906c844a2af336a826991719817a999dcee238f5"
+    },
+    {
+      "path": "docs/metal/work/active/rlva-native-owner-cleanup.md",
+      "sha256": "a804c397aeae77d3d9db1a0822ee41df5f16f0e06ec3a96d2920951101a062a9"
+    },
+    {
+      "path": "docs/metal/work/active/shadow-camera-occlusion.md",
+      "sha256": "7a364396f2a5a5945a26f0881e73f227a34876666a975e68b16c25a5da675826"
+    },
+    {
+      "path": "docs/metal/work/active/shared-shadow-and-main-gpu-admission-20261117.md",
+      "sha256": "812d82d4040294537e5b8a16f60a688a31b8ce9313ee49ef8738be941c67da87"
+    },
+    {
+      "path": "docs/metal/work/active/six-decoder-cold-warm-experiment.md",
+      "sha256": "f97f95ceb590022a506c6450c5fe6790a24cc9804d6da46364c068a2d72383ec"
+    },
+    {
+      "path": "docs/metal/work/active/teleport-camera-voice-audit.md",
+      "sha256": "5076ab8d0e9e3ceebbae7220ca02b1cb2940d96edf110e38e7264f9c6d5ae0c7"
+    },
+    {
+      "path": "docs/metal/work/active/texture-decoder-workers-and-codecs.md",
+      "sha256": "3800b19bca219206777a024179e563b253c6065d77296e081b58806c9f106e19"
+    },
+    {
+      "path": "docs/metal/work/active/travel-correctness-repair.md",
+      "sha256": "f94e93ef764a3c404bd04f2c5e9eb2fefdee7ff7558737f48770602dad97c04c"
+    },
+    {
+      "path": "docs/metal/work/active/travel-live-68633.md",
+      "sha256": "a3a0f7939fe7870f85c91be323251cc527bc48a83500cccbd98d4b1c84a35a87"
+    },
+    {
+      "path": "docs/metal/work/active/travel-live-68638.md",
+      "sha256": "438080cc8f5da980fe15611c755e04fcc4ef8639cc6eca18c806c8d054e68be5"
+    },
+    {
+      "path": "docs/metal/work/active/ultra-20fps.md",
+      "sha256": "9410611447eebbbd2643db495fc59824f43a504d1e3c788d26ee221f7fc29d99"
+    },
+    {
+      "path": "docs/metal/work/active/upstream-first-batch.md",
+      "sha256": "f4c77e1c78fd1d61d64052dd571d0b8440a2c8273cec81f5fc917934e1a9f160"
+    },
+    {
+      "path": "docs/metal/work/active/upstream-geometry-port.md",
+      "sha256": "d79de03db49eee5c633ba076739a461a58c53b41e0d9c18da70351a145535ac1"
+    },
+    {
+      "path": "docs/metal/work/active/upstream-port-publication-20261113.md",
+      "sha256": "feb5b54c26528b0dba3c0916a9c3a1939ef26624c93e2d8bfb00b6408a1c346c"
+    },
+    {
+      "path": "docs/metal/work/active/upstream-remaining-batch.md",
+      "sha256": "f8ef12910ec03c175d0d3c4b4a6206db351d0a0a1dcde9923f4ca8755d784b37"
+    },
+    {
+      "path": "docs/metal/work/active/upstream-sky-port.md",
+      "sha256": "17fa6c6e0f056d2ffebd26d449ad9b161015ff435fc3c9d281d2a0fead67d465"
+    },
+    {
+      "path": "docs/metal/work/active/visual-review-queue.md",
+      "sha256": "665c04e10ac41be47a98a84c0a2ecc36505c79a0a2df3e9375226bb14580332b"
+    },
+    {
+      "path": "docs/metal/work/active/warning-input-diagnostics-20261118.md",
+      "sha256": "c62fdfd2649f43b1d7dacbf799f39582f7482c2e0e255e91216ab54d7908c821"
+    },
+    {
+      "path": "docs/metal/work/active/water-angle-artifacts.md",
+      "sha256": "09c32701522ea3eaa0d179089ab9fccc13d1fead2deeefeaa93d7c7b0751cb11"
+    },
+    {
+      "path": "docs/metal/work/active/water-land-line-20261121.md",
+      "sha256": "2086fc93e6c5833abd4707c9ae93bb344cbdd776becb858fca047fe6893ae51e"
+    },
+    {
+      "path": "docs/metal/work/archive/INDEX.md",
+      "sha256": "3ec14554090c7ebd95934c6b898e4e72969e47e9e7adf6a704ddad1fdca2d6b3"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-agent-target-checkpoint-2026-11-01.md",
+      "sha256": "0c998fa512d5ce963943b664b64464587114a68fc45580c1a4ab02d59c2747d4"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-authored-mirror-owner-confirmed-checkpoint-2026-11-02.md",
+      "sha256": "9910939b8045b98264c1c4aa170a4291bd83c678f7be408b15277251bec0e7d0"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-authored-mirror-unmatched-checkpoint-2026-11-01.md",
+      "sha256": "cf210503436feb91919cd39a92aaa873e3a3d022b98ebbaafa214b63bcd7fa34"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-avatar-joints-debug-checkpoint-2026-11-02.md",
+      "sha256": "f00e2556184157378627379b0fd9892de6b51261d9b102a17977ddb50722eaea"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-avatar-volume-debug-checkpoint-2026-11-02.md",
+      "sha256": "f22a7fb7a4873dd813efee07f7229733144dc538f3ffd1438553c4ff58d56485"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-batch-size-debug-checkpoint-2026-11-02.md",
+      "sha256": "4577f2f2b9c03aa857cdcce568264fa26cdfea2bac57117d6fb07611bb539344"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-before-ultra-goal-2026-11-08.md",
+      "sha256": "c9a75acc3c87c06070977febf5bec19e9a00e007281f7144950453ae30efaa0c"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-bounding-box-debug-checkpoint-2026-11-02.md",
+      "sha256": "3da5d54fb782966805afd59f39bc7e4484db2d9896b758125b4986e6cd25d49e"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-composition-debug-grid-checkpoint-2026-11-01.md",
+      "sha256": "3bb7acd87ae41ac64a7e8d444760ee5bf1453e7532e2dc640022f079dc3b28ec"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-debug-color-readback-cutover-checkpoint-2026-11-02.md",
+      "sha256": "47054b42e01df0b3476191cf39c01e79bde58cf007018eff1caed15a600f2689"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-default-probe-deferred-publication-checkpoint-2026-11-01.md",
+      "sha256": "401824c751ea8936c024ea1b72e21f93e14f6dce02995a73b3b18cc152d25f33"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-drawable-centre-points-checkpoint-2026-11-01.md",
+      "sha256": "e9a30f850796a8462bcc450186149f16a4f82492a397b8546191f863e615ed3b"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-exposure-warmup-mirror-checkpoint-2026-11-01.md",
+      "sha256": "4ff922133f2da39f2dac56e771ad56e7f396ef1801e56cbf88a289b0820af3e4"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-far-plane-overlay-checkpoint-2026-11-01.md",
+      "sha256": "5bce5b6ba929087c4ea9e7b95837000144cfc4918c85bc6e4a98608275d8c251"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-hero-mirror-release-gate-and-divergence-checkpoint-2026-11-02.md",
+      "sha256": "acafff4576c1c13557f8562471c7e63a04f44a5a00d46202c807960745aaab4d"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-hero-mirror-validation-hang-checkpoint-2026-11-02.md",
+      "sha256": "63b6bee21b7ed87d9c5bac06f7df12e77f2bf08b0dd27fa298633ecf26f49a20"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-impostor-debug-checkpoint-2026-11-02.md",
+      "sha256": "deda70a7d0a33d2f5d5e2be1bc7d82ff8b9f4b697d8d0e078680985b83449200"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-legacy-normal-checkpoint-2026-11-01.md",
+      "sha256": "92d57a0988953fc586cbe2795278f5eaac307e55720e35b8c054e20552c0e95c"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-lights-debug-checkpoint-2026-11-02.md",
+      "sha256": "06ea80dec0048b6d8f05841514970dc456310cf8a72b4b2f5d7fadd42a789d39"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-matched-mirror-and-reference-still-2026-11-01.md",
+      "sha256": "fb885de5593c7a3f2fcabf900fc5b0707ae02dfeb7e57e11343f4606185ff119"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-native-360-snapshot-cutover-checkpoint-2026-11-02.md",
+      "sha256": "24f8c1d41805b553bf701fe1ea2d73d5b11776514f5e6fe7b6ae1439bb613bf0"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-native-animation-preview-checkpoint-2026-11-03.md",
+      "sha256": "ae082ebff389fd61f00703ef96a223a0d1fd9f56dfd0f27f25a641fead1e754f"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-native-avatar-composite-checkpoint-2026-11-03.md",
+      "sha256": "15a0b702112077f6d81bc10415d4c710b3ca15f9359059bf15fec78017a6ead0"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-native-diagnostic-readback-cutover-checkpoint-2026-11-02.md",
+      "sha256": "8b29e657e6f25be2bbe14cbe7dd09c0896a3f8cea05ba53bd3a4e76271269934"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-native-image-preview-checkpoint-2026-11-03.md",
+      "sha256": "e49bcd655314b7412a8e31a7b68fef709f02e648aa71eb2760e3b0094ab6432c"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-native-model-preview-checkpoint-2026-11-03.md",
+      "sha256": "cec5db68945c3fa11c8e32c0e4ace3e7b614c285f07fe70fd28ec3f0663f0791"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-native-snapshot-readback-cutover-checkpoint-2026-11-02.md",
+      "sha256": "fba492791ebbf21b4d010b681fc50a436dd6b8e51a1b4f7928c0ffb035fc72dd"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-native-ssr-cutover-checkpoint-2026-11-02.md",
+      "sha256": "46d49a7a75ed3b47aa1d3053de5b382ad26976e627ec1b043f480bf47be2f97d"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-native-visual-param-hint-checkpoint-2026-11-03.md",
+      "sha256": "caae3965f8281d0957817c6f35f3ed5db5439e6641ac0417b63b6bb00b6b1d26"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-normals-debug-checkpoint-2026-11-02.md",
+      "sha256": "119ab907ce18019322b40b4dcc09c32fcc4f883d9e36593d8c86775b50d9c882"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-object-update-blips-checkpoint-2026-11-01.md",
+      "sha256": "82a9f34f7baa7a33c7256772bbf24370df985f2395f15afd6717ab770c7de4ec"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-occlusion-debug-checkpoint-2026-11-02.md",
+      "sha256": "7b615ebbaa2e629379a1850c69464a5cf622223700b3e924428be836218c7c8d"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-octree-debug-checkpoint-2026-11-02.md",
+      "sha256": "1dde0576c4068ac9da1ccffa97a1e83be8ba05a873835c5065abe7d0ffaa3d1b"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-physics-shapes-debug-checkpoint-2026-11-02.md",
+      "sha256": "60894d1fd0440692c6f91516357399932756a8ba9561afd93a1150afd0e84e9a"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-pipeline-pixel-ingress-cutover-checkpoint-2026-11-02.md",
+      "sha256": "aecaa526714536afb6d13d56b6c055bf59a4c4b7b3c1fdf4b7dea1f21f7e1ad6"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-post-history-snapshot-checkpoint-2026-11-01.md",
+      "sha256": "b21bac0ce11864b20ba0c3823384a77b7fb27694937dd32d49cb1f80f03c7adf"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-pre-production-convergence-20261121.md",
+      "sha256": "9487960de6eff1a1f792d669babe8a65b873811a13cdc22bad740ee261d03f9f"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-probe-neighbor-selection-checkpoint-2026-11-01.md",
+      "sha256": "ef4ae1a98bcbe08d9eeac52cf8d74053661382fad88910a12690a539650a0bf2"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-projector-per-view-checkpoint-2026-11-01.md",
+      "sha256": "8ba6d7e8739e6ab6e85e7fe41208486ffcdff5b411d8243b044a7220afdf7ade"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-raycast-debug-checkpoint-2026-11-02.md",
+      "sha256": "0dfb0e5342be989d77d7a6b9c15223f9239475d55a656e288d89ea812236dcbf"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-reflection-probe-links-checkpoint-2026-11-01.md",
+      "sha256": "0483d6686accae41f13a0aecad4ada4dcd41e81d5ea313d1f6c181071a9a0bc6"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-reflection-probe-native-cutover-checkpoint-2026-11-02.md",
+      "sha256": "0cc4c3b8d817ca49242960c28dfbe5e1788e1f1ac4dcb92d2b3c98a4fd448efd"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-reflection-probe-volume-checkpoint-2026-11-01.md",
+      "sha256": "37ee132b6a55dda42cf738e5b8066fa0c1ed28e6144ebce00ebaae6a486d8663"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-render-debug-eligibility-checkpoint-2026-11-01.md",
+      "sha256": "4872371f8bdf57a45e0d171a40b4766d8bf047cf9ecb04a85baeb04309e88be9"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-retained-model-preview-source-removal-checkpoint-2026-11-03.md",
+      "sha256": "037afda1c0a8d358838d124d23e03b907848a5077efbdac2d9e0e5def6d11ec2"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-rlva-minimum-cutover-checkpoint-2026-11-01.md",
+      "sha256": "40f2d9c2b3034784939d08aea21e2312999d3de212c4daa1fe159767af868f86"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-shadow-frusta-debug-checkpoint-2026-11-02.md",
+      "sha256": "dae3d148b55a4b68e65ca7ab8bcc9ee911afebd4fa1dccaaed7fd673de7a83b8"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-shadow-preference-qualified-checkpoint-2026-11-02.md",
+      "sha256": "e8958361a3a35a60aeb25c05d7606db22f0dd62c599ee0334cfe24913269c96d"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-texel-density-debug-checkpoint-2026-11-02.md",
+      "sha256": "233d7316f0cbbe74ce523220508aa10ca6aac7c941078153c378e084d8542e85"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-texture-animation-debug-checkpoint-2026-11-01.md",
+      "sha256": "0c8ebe7fb2f4beb08d2888f1870c7ed4c744b014ef070515ebad49ae4c081e63"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-through-2026-11-01.md",
+      "sha256": "d87c6599d97aee4a5a2bda5d688d821ad6964c5f7e3b0952bdd9ce9cff135e20"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-transparent-highlight-checkpoint-2026-11-01.md",
+      "sha256": "efe98f299e0d856045e52ba79f73b4f377846cee2f506d32af100ed8d0a84673"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-update-type-debug-checkpoint-2026-11-02.md",
+      "sha256": "e3e7d8695285da001a3fb4d82ef0896e00454665de84ade5689525aeb2a2620e"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-water-default-probe-parallax-checkpoint-2026-11-01.md",
+      "sha256": "3264c77d766f37d55dccaf47b618ddba4114e0b2d0156c74ea280baf9e95d835"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-water-live-pair-checkpoint-2026-11-01.md",
+      "sha256": "70c5e0edf4895ef21cbff0f3079c942eaa73e8ffd0416bc3172e52d1db5d393c"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-wind-vectors-checkpoint-2026-11-01.md",
+      "sha256": "017d8a2dae8104dcbdd4f710f85a627aa2ee8e5a540e12f3a8885b116447367d"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-wireframe-checkpoint-2026-11-01.md",
+      "sha256": "b5e0381be2f8d2ea5633353c795a59ccf7ad59a34a5e6113c948c398822e5c7e"
+    },
+    {
+      "path": "docs/metal/work/archive/metal-port-world-overlay-eligibility-checkpoint-2026-11-01.md",
+      "sha256": "14ddbfc5cc697bbb7da25b1c1815088d8a1a35fabe9ef140d5ac0cfb6c1f0205"
+    },
+    {
+      "path": "docs/metal/work/deferred/rlva-parity.md",
+      "sha256": "24dc7a01b981af1c261a46a53fc5d657b5c644c9bab4302b48dc1c1ef2090690"
+    }
+  ]
+}
