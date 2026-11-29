@@ -105,3 +105,33 @@ from `ed653715e5` to the approved head. The integrated source passed the
 same 67 production-dispatch checks under ASan and UBSan. The signed Release
 69567 evidence remains the basis for acceptance. Live region recovery remains
 unverified.
+
+## World-entry cache assertion and prompt helper exit
+
+PPD-652 protects cached-child admission from rebinding a live parent into the
+cache octree. In the reproduced crash, the parent's existing group can belong
+to a render drawable. Only inactive parents with cache-tree membership are
+eligible to be rebinned. The production-method ASan/UBSan fixture passes
+102 checks. The owner confirmed world entry on build 69654.
+
+PPD-653 makes the Darwin CEF daemon end its warm grace after its viewer exits.
+The viewer's rendezvous identity includes a per-launch token. Live viewers
+retain warm reuse between tabs. IPC tests on the combined review build measured
+about 25 ms and 24 ms for active- and zero-tab helper exit after owner exit,
+compared with about 10 seconds on the control. The real Chromium host exited
+in about 0.83 seconds, with all five observed children gone at the subsequent
+bounded check. The owner confirmed that quit worked in build 69660.
+
+The approved 2026-11-29 integration keeps all three fixes from 69660 and the
+existing issue #20 accelerated CEF fixes. The entire integrated `indra` tree
+at `1216d8f79572b87d9ca6944a57f94dc8e96cc37c` matches the owner-accepted
+application source `9a52b7d209a2adae3620a8edf53f79906b3ea6f4`.
+
+The integrated source was rebuilt as ARM64 Release 69621. All six focused
+CTests passed for cache admission and recovery, material overrides and
+glTF, the helper handshake, and the macOS IOSurface snapshot. The built
+app passed the 346 ARM64-slice, strict ad-hoc signature and OpenHTJ2K checks.
+The actual bundled daemon also passed independent viewer ownership and
+warm tab reuse. In the real Chromium fixture the host exited about 0.64
+seconds after its owner, with its observed helpers gone by the fixture
+check. No owner viewer was used for these integration checks.

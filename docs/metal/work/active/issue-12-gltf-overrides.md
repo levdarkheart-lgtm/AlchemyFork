@@ -116,3 +116,22 @@ from `5918ddb33d` to the approved head. The integrated source passed the 82
 region cache and 18 split-face ASan/UBSan checks. The signed Release 69573
 evidence remains the basis for acceptance. Live relog, interest transitions
 and appearance remain unverified.
+
+## PPD-654 streamed texture scale and transparency
+
+The clean-load failure drops valid glTF notation overrides with a counted
+transport terminator. The strict whole-message gate added in issue #12
+expected the end of the LLSD map to coincide with the end of the field.
+An ignored override can lose authored UV scale, blend mode and opacity.
+
+The parser now recognizes one trailing NUL as transport framing and still
+rejects embedded or duplicate NULs, trailing garbage and invalid face arrays.
+The production-path regression verifies authored UV scale, alpha 0.375 and
+BLEND on the bound material. It fails for the corresponding valid update
+with the old parser and passes with the integrated code. The owner confirmed
+correct floor repetition and fence transparency on 69619 and again on 69660.
+
+This accepted repair is integrated on `codex/apple-silicon-metal` with the
+approved world-entry and helper-shutdown repairs. Integrated application source
+`1216d8f79572b87d9ca6944a57f94dc8e96cc37c` has the same `indra` tree as
+owner-accepted 69660 source `9a52b7d209a2adae3620a8edf53f79906b3ea6f4`.

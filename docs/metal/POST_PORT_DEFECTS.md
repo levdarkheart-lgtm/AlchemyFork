@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-652 -->
+<!-- next-defect-id: PPD-658 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -15993,3 +15993,131 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: Owner review confirmed the remaining risk. Follow-up `da572588f9` removes exact index entries and dead primary state before automatic reclamation. Pending renewed review.
 
 - 2026-11-29: The owner approved review head `fcefaba487` for integration into `codex/apple-silicon-metal` and closure of GitHub issue #6. Live verification remains pending.
+
+## PPD-652 — A live linkset parent can be submitted to the object-cache octree
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: Object cache membership and native drawable handoff
+- Discovered: 2026-11-29
+- Original reference: Build 69609, source `7f5668579b`.
+- Evidence: Owner reported the viewer window vanishing during entry into the world. Two local logs end at `LLViewerRegion::addToVOCacheTree` asserting that the entry has no group at 14:28:36 and 14:29:01 UTC. The source permits cached-child decode to rebin a parent with a live render spatial group but no cache membership. See [issue #11 evidence](work/active/issue-11-cache-recovery.md).
+- Next action: Preserve the verified cache-tree membership guard and production-method regression.
+- Verification: Both symbolicated 69640 crash stacks identify the cached-child decode path. The production-method fixture passes all 102 ASan/UBSan checks on the corrected source. The owner confirmed world entry on build 69654 and the same repair is in accepted build 69660.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Report and exact fatal assertion recorded before repair. The login-only smoke never reached the failing world-load path.
+
+- 2026-11-29: Application source `e221b57ff2` limits child-triggered rebins to inactive parents with cache-tree membership. The active render group and late-child queue are preserved. Release build 69611 and isolated native-fullscreen login smoke pass. Live scene retest is pending.
+
+- 2026-11-29: The owner authorized integrating and pushing all accepted repairs. The accepted combined build uses application source 9a52b7d209. The integrated indra tree at 1216d8f795 is byte-identical.
+
+## PPD-653 — macOS background notification at viewer exit
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: macOS viewer media helper lifecycle
+- Discovered: 2026-11-29
+- Original reference: Owner observation after 69611 isolated login smoke, source `e221b57ff2`.
+- Evidence: The owner saw macOS report the viewer as running in the background after its clean exit. A normal Quit ended the main process with exit code zero. The same run's Chromium media daemon and helpers disappeared about 10.4 seconds later. See the [exit observation](work/active/issue-11-cache-recovery.md#world-entry-cache-assertion-and-prompt-helper-exit).
+- Next action: Preserve prompt shutdown after viewer exit, live-tab warm reuse and viewer-local daemon ownership.
+- Verification: The owner confirmed prompt exit on 69660. In separately controlled bundled-helper IPC tests, active- and zero-tab shutdown after owner exit were about 25 and 24 ms versus about 10.0 s in the control. The real Chromium host exited in about 0.83 s. The five recorded child processes were gone at the subsequent check.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Recorded as a separate observation from PPD-652. The 69611 package contains the cache crash correction. The existing media shutdown policy is unchanged in this candidate.
+
+- 2026-11-29: The owner requested prompt exit and reported the same symptom in upstream on macOS 27.2.1. Application source `f9f09adbb1` (69615) observes Darwin process reparenting and starts normal CEF shutdown as soon as its tabs drain. Independent viewer ownership and the warm interval for live viewers were verified. Owner live acceptance of the fork candidate is pending.
+
+- 2026-11-29: The owner authorized integrating and pushing all accepted repairs. The accepted combined build uses application source 9a52b7d209. The integrated indra tree at 1216d8f795 is byte-identical.
+
+## PPD-654 — Streaming material overrides can lose texture scale and blending on clean load
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: glTF override parsing and material publication
+- Discovered: 2026-11-29
+- Original reference: 69611 (`e221b57ff2`) compared with installed upstream Quantum; #12 implementation `9d48f770a9`.
+- Evidence: The owner reports smaller repeating tiles and an opaque fence in clean-cache comparisons. The 69611 log reaches 7,100 malformed-override warnings in its throttled counter. A fixture reproduces the reject path with the optional string terminator. The streaming field carries all declared bytes, including its optional string terminator. The pinned original parses the notation prefix; the #12 port's whole-payload check rejects the terminal NUL. See [issue #12 material diagnostics](work/active/issue-12-gltf-overrides.md).
+- Next action: Preserve the owner-accepted handling of valid terminated overrides and the malformed framing guards.
+- Verification: The ARM64 Release ASan/UBSan fixture rejects the valid framed update with the old parser and passes with the corrected parser. It verifies authored UV scale, fractional alpha and BLEND alongside malformed framing rejection. The owner confirmed the floor and fence on 69619 and again on combined 69660.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered existing clean-cache screenshot report before implementation. The later clarification identifies tile repetition and transparency, separate from the older SSR peppering and Temporal glass stability reports.
+
+- 2026-11-29: Build 69619 at application source `b71799cfed` accepts one final transport terminator. It contains the earlier local startup and quit fixes. The owner-scene material comparison remains pending.
+
+- 2026-11-29: Owner confirms the tile scale and glass transparency are fixed. The running 69619 executable matches the verified release SHA-256. Its owner session through 15:26:03 GMT has no malformed-override or invalid-face/array warnings. See the issue #12 ledger for distinct asset/network warnings.
+
+- 2026-11-29: The owner authorized integrating and pushing all accepted repairs. The accepted combined build uses application source 9a52b7d209. The integrated indra tree at 1216d8f795 is byte-identical.
+
+## PPD-655 — Accelerated CEF paint help contradicts the shipped default
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Apple-first browser-media settings and native interop
+- Discovered: 2026-11-29
+- Original reference: Integrated Apple-first source 7f5668579b31c97e573bf9f12f522954b1da53f5 and installed 69619.
+- Evidence: The [fork setting](../../indra/newview/app_settings/settings_alchemy.xml) says on by default and declares 0. Upstream commit 43e3ae0c56143a952f53872916f857f9c4db156d switched the default off for Windows stalls. The installed Metal 69619 settings declare 0, and the normal saved profile has no override.
+- Next action: Correct the help text independently of any default change. Qualify moving browser content after addressing PPD-656 and PPD-657. Preserve the open PPD-092 and PPD-128 runtime validation.
+- Verification: On the M1 Max the Release IOSurface media-ingress test passes all 16 assertions with Metal API and GPU validation. This covers Metal import and copy. No live viewer browser session was started or measured.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: The [native preflight](../../indra/newview/llcefaccelinterop.cpp) caches the result of the Metal device and resampler probe. A failed preflight leaves CPU paint selected. An already-accelerated source's [update path](../../indra/newview/llviewermedia.cpp) does not automatically switch to CPU paint after delivery, import or copy failure. The path avoids CPU pixel staging and still submits a Metal copy to flip source rows. The current finding concerns misleading help. Neither a new runtime failure nor a macOS performance result was demonstrated.
+
+- 2026-11-29: The opt-in help is corrected in [Issue #20](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/20). The packaged default remains 0. Owner authorized publication of the dedicated issue branch at 8b492ebea9bbdcdcc908bdbb9e1efde949991ea8 for source review. Owner assessment is pending.
+
+- 2026-11-29: Owner approved the isolated code review. Merged into codex/apple-silicon-metal at 045df56bc39e5534463907300fc36cc7fc30df3e and closed [GitHub issue #20](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/20). Accelerated paint remains opt-in while live assessment is pending.
+
+## PPD-656 — Accelerated CEF frame contents can outlive their callback lease
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Darwin CEF media frame producer and IOSurface transport
+- Discovered: 2026-11-29
+- Original reference: Apple-first source 7f5668579b31c97e573bf9f12f522954b1da53f5 with Dullahan ba893db7aa and CEF 154.0.34.
+- Evidence: The [Darwin producer](../../indra/media_plugins/cef/media_plugin_cef.cpp) sends CEF's pooled IOSurface directly and returns. CEF's bundled cef_render_handler.h OnAcceleratedPaint contract (lines 151–167) requires copying the pixels into a client-owned texture before returning. The [viewer copy](../../indra/newview/llcefaccelinterop.cpp) occurs later on the receiving process's Metal queue.
+- Next action: Use a helper-owned frame copy that finishes before the callback returns and keep delivered storage stable until the viewer retires it. Qualify real moving CEF frames before enabling by default.
+- Verification: No copy or completion acknowledgement exists on the Darwin callback path. The Mach send right transfers surface access but does not prevent the CEF producer from reusing the callback's contents. The existing exact-size IOSurface fixture passes and does not execute a CEF callback.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Found during the CEF default review. Confirmed the callback contract in the exact build dependency and traced Dullahan's direct macOS handle forwarding. A visible frame error or timing impact has not been measured.
+
+- 2026-11-29: The callback-scoped Metal snapshot and tab retirement pass their focused tests. [Issue #20](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/20) Release 69613 passes the real Chromium loopback and IOSurface reuse regression. Owner authorized publication of the dedicated issue branch at 8b492ebea9bbdcdcc908bdbb9e1efde949991ea8 for source review. Owner assessment is pending.
+
+- 2026-11-29: Owner approved the isolated code review. Merged into codex/apple-silicon-metal at 045df56bc39e5534463907300fc36cc7fc30df3e and closed [GitHub issue #20](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/20). Accelerated paint remains opt-in while live assessment is pending.
+
+## PPD-657 — Accelerated CEF rejects unpadded browser frames against padded Metal targets
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Darwin CEF browser resize and native media texture sizing
+- Discovered: 2026-11-29
+- Original reference: Apple-first source 7f5668579b31c97e573bf9f12f522954b1da53f5 accelerated CEF path.
+- Evidence: [Media plugin sizing](../../indra/llplugin/llpluginclassmedia.cpp) keeps unrounded requested media dimensions where autoscaling is off. The CEF producer sizes the browser to those dimensions. The [viewer texture allocation](../../indra/newview/llviewermedia.cpp) uses texture getters that round both dimensions up to powers of two. Native import uses the actual IOSurface extent and the copier rejects any size mismatch.
+- Next action: Qualify an actual CEF non-power-of-two surface and resize. Reconcile native pixel extent and allocation while preserving the media texture's sampling and hit-test coordinate contracts.
+- Verification: An actual 1000 × 600 IOSurface paired with a 1024 × 1024 destination reaches the copier's explicit rejection. The example is a source-contract counterexample. A real CEF pane has not been run at that size.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Source audit found the padded destination mismatch while checking whether the default is safe to change. No app setting or implementation changed.
+
+- 2026-11-29: The padded viewer copy passes 154 assertions for two non-power-of-two extents and exact row and padding behavior. [Issue #20](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/20) also passes real Chromium at 301 × 193 and 417 × 231 with the final receiver. Owner authorized publication of the dedicated issue branch at 8b492ebea9bbdcdcc908bdbb9e1efde949991ea8 for source review. Owner assessment is pending.
+
+- 2026-11-29: Owner approved the isolated code review. Merged into codex/apple-silicon-metal at 045df56bc39e5534463907300fc36cc7fc30df3e and closed [GitHub issue #20](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/20). Accelerated paint remains opt-in while live assessment is pending.
