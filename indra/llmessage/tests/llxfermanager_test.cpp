@@ -40,6 +40,7 @@
 #include <catch2/generators/catch_generators.hpp>
 
 #include <cctype>
+#include <array>
 #include <clocale>
 #include <fstream>
 #include <functional>
@@ -501,6 +502,32 @@ namespace
         const std::vector<U8> answer = session.simulator().receive(1.f);
         REQUIRE(isAbortXfer(answer));
         CHECK(readLittleEndian<U64>(answer, 10) == TAKEN);
+        CHECK(readLittleEndian<S32>(answer, 18) == LL_ERR_FILE_NOT_FOUND);
+    }
+
+    TEST_CASE("LLXferManager: legacy cache requests still require a valid residual name", "[LLXferManager]")
+    {
+        XferSession session;
+        REQUIRE(session.isReady());
+
+        const std::array invalid_names{
+            std::string("data/"), std::string("data/.tmp"), std::string("data/sound.wav"),
+            "data/" + std::string(47, 'a') + ".tmp"
+        };
+        U64 id = 100;
+        for (const std::string& name : invalid_names)
+        {
+            CAPTURE(name);
+            REQUIRE(session.askFor(++id, name, LL_PATH_NONE));
+            CHECK(session.simulator().receive(0.05f).empty());
+            CHECK(session.manager().mSendList.empty());
+        }
+
+        const std::string missing_name = "data/missing_" + LLUUID::generateNewID().asString() + ".tmp";
+        REQUIRE(session.askFor(++id, missing_name, LL_PATH_NONE));
+        const auto answer = session.simulator().receive(1.f);
+        REQUIRE(isAbortXfer(answer));
+        CHECK(readLittleEndian<U64>(answer, 10) == id);
         CHECK(readLittleEndian<S32>(answer, 18) == LL_ERR_FILE_NOT_FOUND);
     }
 
