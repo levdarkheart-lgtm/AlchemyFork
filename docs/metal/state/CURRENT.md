@@ -10,8 +10,8 @@ Native remains default; combined lighting OFF.
 
 ## Active implementation and qualification
 
-**Issue #12 merged:** [PPD-640 and PPD-641](../work/active/issue-12-gltf-overrides.md) are
-owner-approved at `80d459d479` on `codex/apple-silicon-metal`. Live appearance remains unverified.
+**Issue #8 review:** [ViewerAsset region ownership](../work/active/issue-8-viewerasset-region.md) is at
+`bc216cc876` (PPD-643). Awaiting external and live review.
 
 **Owner-accepted water reference69531:** sourcef971; exact executable/builtin
 identities are retained in the water report. PPD624and630are verified after owner

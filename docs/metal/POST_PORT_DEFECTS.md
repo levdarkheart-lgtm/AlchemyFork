@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-643 -->
+<!-- next-defect-id: PPD-644 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -15801,3 +15801,22 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: Application source `fa1213788d` tracks the actual last front cull, consumes ready answers before refresh, releases stale parent suppression on a retest, and bounds producer retries. Entry into a group's bounds releases obsolete tickets and consumes the local discard. Successful creation alone drives cull-history progress.
 
 - 2026-11-29: The owner approved review head `1c5bce62c1` for integration into `codex/apple-silicon-metal`. The issue branch was fast-forwarded into the integration branch. In-world verification is pending.
+
+## PPD-643 — Suspended ViewerAsset requests can keep a stale capability
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: ViewerAsset coroutine capability ownership
+- Discovered: 2026-11-29
+- Original reference: Official Second Life `841a177141d76abaa178a5c16b2c061497e97650`.
+- Evidence: [GitHub #8](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/8). The coroutine can wait on a region left by the agent and can reuse its cached ViewerAsset endpoint.
+- Next action: Review the source. Confirm asset requests finish during a live teleport or region crossing.
+- Verification: The production-method ASan/UBSan fixture passed all 83 checks. The retained baseline missed the current-region wake and endpoint assertions. See the [review evidence](work/active/issue-8-viewerasset-region.md).
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered before implementation on the isolated issue branch from `7d0a05a05d`.
+
+- 2026-11-29: Application source `bc216cc876` is the review candidate. Current-region endpoint selection, a shared capability-wait deadline and scoped flight cancellation are implemented.
