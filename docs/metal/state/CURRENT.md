@@ -10,8 +10,8 @@ Native remains default; combined lighting OFF.
 
 ## Active implementation and qualification
 
-**Issue #12 review:** [PPD-640 and PPD-641](../work/active/issue-12-gltf-overrides.md) on
-`codex/issue-12-gltf-overrides` preserves glTF overrides and uses region cache version 22.
+**Issue #12 merged:** [PPD-640 and PPD-641](../work/active/issue-12-gltf-overrides.md) are
+owner-approved at `80d459d479` on `codex/apple-silicon-metal`. Live appearance remains unverified.
 
 **Owner-accepted water reference69531:** sourcef971; exact executable/builtin
 identities are retained in the water report. PPD624and630are verified after owner
@@ -41,7 +41,7 @@ within the reported scene. The separate shared minimum-four-ray tile correction
 remains accepted; actual-view GPU cost was not measured.
 
 **Renderer code checkpoint:** `8e9c3406d09a4a5705dff99db003b7d00d2ce565` —
-issue #12 on `codex/issue-12-gltf-overrides`, with v22 cache and per-face material reconciliation.
+issue #12 build 69573, with v22 cache and explicit-null split-face binding.
 The [review ledger](../work/active/issue-12-gltf-overrides.md) preserves test evidence.
 Issue #9 and #11 are approved prerequisites. Issue #19 remains merged.
 
@@ -147,7 +147,7 @@ Required independent build/review evidence and release gates remain open.
 
 ## Exact next actions
 
-Review issue #12 before the dependent cache-visibility work in issue #13.
+The approved #12 merge completes the prerequisites for issue #13.
 
 Prior release-dispatch checkpoint:
 The owner-requested Alpha9build has been triggered exactly once:

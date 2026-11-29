@@ -1,11 +1,11 @@
 # Active Metal work — optional native Aurora review prototype
 
-## Issue #12 review checkpoint
+## Issue #12 integration checkpoint
 
 Commit `8e9c3406d09a4a5705dff99db003b7d00d2ce565` is the application source.
-[PPD-640 and PPD-641](issue-12-gltf-overrides.md) covers glTF override identity, material
-completion, split-face inheritance and unified cache version 22. Review the
-separate issue branch before starting the dependent cache-visibility work.
+[PPD-640 and PPD-641 verification](issue-12-gltf-overrides.md) covers UUID-scoped overrides,
+material completion, explicit-null split-face binding and unified cache version 22.
+The owner-approved head `80d459d479` is merged into `codex/apple-silicon-metal`.
 
 ## Approved cache prerequisites
 

@@ -107,3 +107,12 @@ an explicit null to another face causes the network update to rebind.
 - Executable SHA-256 `1a9d27f13e782085ec9df44c327128d45f2e097778092f04eecaea7d1441ecf0`.
 - Builtin metallib SHA-256 `e8dbb23be140015875b36164f7c5e6ede8f2c7b0d39e80d6920c6bdc8196ef0b`.
 - Local receipts are under `artifacts/metal/issue-12-gltf-overrides/explicit-null-review`.
+
+## Integration
+
+On 2026-11-29 the owner approved `80d459d479988ef9e4cc260cceedbfab68a74322`
+for integration into `codex/apple-silicon-metal`. The branch fast-forwarded
+from `5918ddb33d` to the approved head. The integrated source passed the 82
+region cache and 18 split-face ASan/UBSan checks. The signed Release 69573
+evidence remains the basis for acceptance. Live relog, interest transitions
+and appearance remain unverified.

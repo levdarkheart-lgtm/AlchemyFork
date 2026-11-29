@@ -15739,15 +15739,15 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-640 — glTF overrides can disappear or cross object identities during cache recovery
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Region object cache and glTF material publication
 - Discovered: 2026-11-29
 - Original reference: Alchemy `a2d4a9eb028e831c89da1ee96021d12342dd1f04`, final behavior from PRs #689, #693, #696 and #706.
 - Evidence: [GitHub #12](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/12). Cache kills and updates can erase face overrides for the retained UUID, while independent extras loading does not make object and material records one validated unit.
-- Next action: Review [build 69573 and the PPD-641 follow-up](work/active/issue-12-gltf-overrides.md) before integration.
+- Next action: Retain the [UUID, persistence and material recovery regressions](work/active/issue-12-gltf-overrides.md) through cache-visibility changes.
 - Verification: 82 region and 14 split-face sanitizer checks pass. All 18 focused suites, including five Metal validation suites, pass. Build 69571 passes ARM64 and signing checks. Live relog and appearance review remain pending.
-- Owner verification: pending
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -15758,17 +15758,19 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-29: Verified same-UUID retention, new-UUID retirement, unified v22 persistence and upgrade, delayed reconciliation, and split-face edits. The original integration base fails six region and six split-face checks. The uncached-parent red control fails on the earlier port checkpoint and passes with its follow-up fix.
 
+- 2026-11-29: Owner approved `80d459d479` for integration into `codex/apple-silicon-metal` on the basis of the reviewed source and retained build evidence. Live relog and appearance verification remain pending.
+
 ## PPD-641 — A named split mesh face with a null material incorrectly inherits PBR
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Render material parameter lookup and viewer face binding
 - Discovered: 2026-11-29
 - Original reference: Alchemy split-face rule `912171ef0c7e` gives unnamed asset faces the last simulator-counted material. Packed face-index/UUID pairs can carry an explicit null.
 - Evidence: [Issue #12 review](work/active/issue-12-gltf-overrides.md). At `633e9f9e36`, effective lookup and follower propagation use UUID nullness as a presence test. Block equality also misses a null entry moved to an absent face.
-- Next action: Review the [explicit-null correction and evidence](work/active/issue-12-gltf-overrides.md#ppd-641-review-follow-up) before integrating issue #12.
+- Next action: Retain the [wire round-trip and viewer binding regressions](work/active/issue-12-gltf-overrides.md#ppd-641-review-follow-up) through subsequent material editing changes.
 - Verification: Reviewed source fails three binary-packer assertions and two viewer checks. The corrected viewer fixture passes all 18 checks, with 10 focused suites passing. ARM64 Release build 69573 passes signature validation.
-- Owner verification: pending
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -15776,3 +15778,5 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: Registered the issue #12 P2 review finding before changing material binding. The affected record is an explicit face-to-null pair in an otherwise valid material block.
 
 - 2026-11-29: Shared lookup preserves the distinction between an omitted face and an explicitly null material. Effective lookup, parameter equality and counted-face edits use presence. Signed build 69573 is ready for review.
+
+- 2026-11-29: Owner approved the explicit-null correction at `80d459d479` for integration. The source review and build 69573 offline checks are the basis for closure.
