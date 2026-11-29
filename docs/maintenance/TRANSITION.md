@@ -2,11 +2,139 @@
 
 Current accepted native source is `045df56bc39e5534463907300fc36cc7fc30df3e`,
 integrated locally by transition merge `9cdc33c00aeb94001c223ebab2f84e4e2cecbe63`.
-The original7f milestone and verified9fae package remain preserved; current-native
-focused verification/package refresh is in progress. No remote operation has been
+The original 7f milestone and verified 9fae package remain preserved. Current-native
+focused verification and 69650 packaging/symbols are complete; refreshed GUI smoke
+is explicitly not_run to preserve an existing owner session. No remote operation has been
 performed by this task. Earlier sections retain their explicitly scoped history.
 
-Work in progress on `codex/maintenance-transition-20261129`. No remote refs changed.
+Review branch: `codex/maintenance-transition-20261129`. No remote refs changed.
+
+## Final local result
+
+Review package source **R** is `3bd5235823cc35a7c2c867623a50998262519e6e`.
+Final evidence-only commits follow R; they do not change its runtime/build inputs.
+The delivery is `maintenance-transition-3bd5235823-20261129` under the owner's
+local `Alchemy-candidates` directory. `DELIVERY.json` links exact files and
+`evidence/COMMANDS.md` / `evidence/commands.json` retain commands, exits and logs.
+The final reply links these local artifacts directly. Nothing is uploaded.
+
+Final metadata checks pass: the 51-file harness, 245 Python tests (one optional
+private-input skip), actionlint, all six shell syntax checks and strict owned-GL
+source policy (3,659 files, zero blockers/scan errors). The integrator independently
+rehashes archive/executable/metallib/DWARF and confirms the matching dSYM UUID.
+The separate retained private-input run passes all 19 summary tests.
+
+| Final check / artifact | Observed result |
+| --- | --- |
+| Native source | `indra` tree `04000b8aefc9c36d8832422bb139ddf6105739ae`, exactly accepted 045; transition-authored runtime diff is empty |
+| Package | `Alchemy_Native_Review_26_4_0_69650_arm64.tar.xz`, SHA256 `e0d9a6a5c4acbe8aa86944fc147c55663dbe8b33705e3a679c8726fd92753c9b` |
+| Executable | SHA256 `fe85737feaf2a3c16ec3dbdc1b50f3e4ddb21862a466b098e38e1b7fbf98c16e` |
+| Builtin Metal library | SHA256 `e8dbb23be140015875b36164f7c5e6ede8f2c7b0d39e80d6920c6bdc8196ef0b` |
+| Symbols | Matching executable/dSYM UUID `798A97FB-E12A-37F9-89E5-F75268F1AB5A`; DWARF SHA256 `4517de76102e9f614cee89b60457011f858fe4b551d737e36298336ed5efed23`; dsymutil0 |
+| Verification | Default development and Review release builds/CPack/extraction/checksum0; source/import/sole OpenHTJ2K provenance0;346 Mach-O files ARM64 only |
+| Signing | Strict deep codesign0; ad-hoc+hardened runtime, no Team ID/notarization; Gatekeeper rejects, exit3 |
+| Current native tests | Source 9cdc, same runtime tree as R: 83/83 CTest entries pass,132,093 GPU assertions/66 unskipped cases; CPU skips disclosed below |
+| Current analysis | Normal gate at9cdc:149/149 selected TUs,9 identical inherited findings,0 new/parse/timeout failures; receipt then refreshed without adding findings |
+| Current GUI smoke | not_run: an existing viewer session was found and preserved; no 69650 launch/readiness/normal-quit claim. Historical 9fae smoke is separate |
+| Remote state | main 65c39/native 045 unchanged on final read-only recheck; all three proposed remote tag names absent. No remote mutation by this task |
+
+Final verbose CTest audit corrects the earlier partial two-HTTP-case note:
+**11 distinct existing source-internal cases were skipped**, observed 22 times
+because combined binaries repeat them. They comprise five disabled debug-message
+cases, one hang-prone main-thread task, two HTTP pthread-cancellation cases and
+three HTTP header assertions. All 83 CTest entries pass; that does not establish
+execution of these skipped cases. `test-case-skips.json` retains every observation.
+
+## Fresh checkout and exact build proof
+
+The independent checkout began at `02933f3480` and was updated only to committed
+transition sources. Its clone reflog and absent object alternates are retained;
+the original clone shell transcript and exact prerequisite source SHA were not
+separately retained. The clone command in the delivery table is explicitly a
+normalized reconstruction, not a claimed verbatim transcript. The actual
+bootstrap/configure/build/test receipts below are retained. Before promotion,
+[BUILD](../../doc/BUILD.md) intentionally clones reviewed local source because the
+transition branch is unpublished. Public submodules/dependency inputs are pinned.
+
+For this compact table, commands run from the fresh checkout with its `.venv`
+activated. `PUBLIC` means the actual environment
+`VCPKG_BINARY_SOURCES=clear VCPKG_DOWNLOADS="$PWD/.cache/isolated-downloads"`;
+configure also used `VCPKG_MAX_CONCURRENCY=4`. `TREE` means
+`build-Darwin-ninja-os-arm64-development`, a build directory created by this task.
+`REVIEW_ROOT` abbreviates the delivery directory above. These are documented path/
+environment substitutions; the delivery's machine receipt retains actual argv.
+All relative receipts below are under delivery `evidence/`.
+
+| Source / phase | Command (with substitutions above) | Exit | Receipt |
+| --- | --- | --- | --- |
+| 1abde61695 public decoder setup | `PUBLIC tools/metal/build.sh bootstrap` | 0 | `fresh-setup/fresh-bootstrap.log` |
+| 1abde61695 empty development configure | `PUBLIC tools/metal/build.sh configure` | 0 | `fresh-setup/fresh-configure.log` |
+| f6bd94bdd2 test configure | `PUBLIC AL_METAL_MODE=tests AL_METAL_BUILD_DIR=TREE tools/metal/build.sh configure` | 0 | `fresh-setup/integrated-tests-configure.log` |
+| f6bd94bdd2 first native compile | `AL_METAL_MODE=tests AL_METAL_BUILD_DIR=TREE AL_METAL_JOBS=3 tools/metal/build.sh build --target alchemy-bin llcommon_tests llcorehttp_tests` | 0 | `fresh-setup/integrated-native-build.log` (1,779 steps) |
+| f6bd94bdd2 CPU tests | `AL_METAL_MODE=tests AL_METAL_BUILD_DIR=TREE tools/metal/build.sh test -R '^(llcommon_tests\|llcorehttp_tests)/'` | 0 | `fresh-setup/integrated-cpu-tests.log` (80 entries) |
+| 9cdc33c00a accepted-native refresh | Exact configure/target list and API/GPU-enabled 83-entry regex in `COMMANDS.md` | 0 | `tests-configure.log`, `native-build.log`, `native-tests.log` |
+| R literal default development | Unset `AL_METAL_MODE`, build-dir/preset/config/channel/deps/jobs overrides; `PUBLIC tools/metal/build.sh configure`, then `tools/metal/build.sh build` | 0 / 0 | `default-development-configure.log`, `default-development-build.log` |
+| R Review release | `PUBLIC AL_METAL_MODE=release AL_METAL_BUILD_DIR=TREE AL_METAL_CHANNEL='Alchemy Native Review' tools/metal/build.sh configure`, then same mode/dir/channel `build` | 0 / 0 | `review-release-configure.log`, `review-release-build.log` |
+| R package | `AL_METAL_MODE=release AL_METAL_BUILD_DIR=TREE AL_METAL_CHANNEL='Alchemy Native Review' AL_METAL_PACKAGE_DIR=REVIEW_ROOT/package tools/metal/build.sh package` | 0 | `review-package.log` |
+
+The initial empty configure built/installed 169 public ports (1,134.9s plus 1.7s
+CMake generation); the test configure added Catch2. Public Git registry metadata
+was an optional acceleration. Binary package caching was disabled and downloads
+were isolated. Public vendor ARM64 archives, including CEF, are disclosed; this
+is not an all-dependencies-from-source claim. No private decoder archive, hidden
+configuration, original build tree or unpublished runtime patch was used.
+Later mode changes/current-native refresh reuse only this fresh checkout's own
+dependencies and objects. CMake cache checks found zero original-checkout paths.
+OpenHTJ2K source is pinned 72ea0450d2b522a88e7dbb9c1a9c164fb029c1f2; archive/source/
+build receipt and package provenance are verified, separately from the sole-decoder
+runtime observation in the earlier 9fae smoke.
+
+## Remaining concrete boundaries
+
+- Owner tests 69650 startup and any relevant world/visual behavior after their
+  existing session can be closed normally. No new login, teleport, displayed
+  comparison, performance or complete release-gate acceptance is claimed.
+- Owner approves exact transition source/three tags/fast-forward main and maintained
+  CI activation before any remote action. Changed hosted jobs are not yet run;
+  preserve manual package-only default and explicit release publication control.
+- SonarQube Cloud needs eligible organization/project import, Automatic Analysis
+  configuration, `SONAR_ORGANIZATION` / `SONAR_PROJECT_KEY` variables and
+  `SONAR_TOKEN` secret. None are configured by this task. Local quality works now.
+- Nine inherited selected findings remain visible; PPD-668/673 are separate normal
+  maintenance work. C++ analysis excludes unselected owners/Objective-C++/Metal;
+  dedicated compiler/API/GPU/rendered checks remain necessary.
+
+PPD-674/675 record final independent review corrections: guarded promotion now
+requires the exact approved SHA and fails on stale refs; four offline refusal
+cases and the all-matching fake-Git path pass without network. Release guidance
+now accurately distinguishes active manual releases from disabled/unpublished PR
+checks. No defect is closed or owner approval inferred.
+
+The checkpoints below preserve earlier failures, observations and superseded
+receipts. Their source labels are historical; the final results above own the
+current proposal.
+
+## Skill catalog and exercised scope
+
+All ten versioned skills passed the official skill-creator metadata validator.
+The table records workflow evidence, not blanket qualification of every procedure.
+
+| Shared skill | Actual exercise in this transition |
+| --- | --- |
+| [viewer-session](../../.agents/skills/viewer-session/SKILL.md) | Exact app/profile identity, isolated launch and owned close fixtures; actual source-pinned login-screen smoke. Login/teleport and final window dimensions need attended GUI observations. |
+| [viewer-diagnostics](../../.agents/skills/viewer-diagnostics/SKILL.md) | Synthetic bounded/redacted logs, overwrite refusal, startup/decoder log inspection; no new world-session diagnosis. |
+| [metal-capture](../../.agents/skills/metal-capture/SKILL.md) | Actual Xcode template preflight plus retained serializer reduction (19 tests); no new recording. |
+| [visual-regression](../../.agents/skills/visual-regression/SKILL.md) | Offline settings/location/freshness refusal fixtures and preserved accepted scene references; no new matched in-world comparison. |
+| [viewer-build](../../.agents/skills/viewer-build/SKILL.md) | Disposable public bootstrap, native builds/tests, package extraction, source/decoder/signature/checksum and matching dSYM verification. |
+| [upstream-intake](../../.agents/skills/upstream-intake/SKILL.md) | Instruction/source-lineage review; no new upstream change intake. The accepted native update is preserved as integration lineage. |
+| [agent-continuity](../../.agents/skills/agent-continuity/SKILL.md) | Isolated worktrees, exclusive agent ownership, coherent integration and fresh no-context onboarding. |
+| [metal-port](../../.agents/skills/metal-port/SKILL.md) | Source ownership/contract review; no transition-authored renderer refactor. |
+| [original-viewer-reference](../../.agents/skills/original-viewer-reference/SKILL.md) | Reference/evidence routing review; no new reference viewer run. |
+| [gpu-validation](../../.agents/skills/gpu-validation/SKILL.md) | Focused physical Metal API/GPU validation CTest; no representative performance or owner visual acceptance claim. |
+
+[Repository inventory](INVENTORY.md), [Mac tools](LOCAL_TOOLS.md),
+[archive](ARCHIVE.md) and [private evidence provenance](LOCAL_EVIDENCE.md)
+give the disposition of retained assets. No raw account/capture data is committed.
 
 ## Preserved source
 
@@ -92,7 +220,11 @@ advanced during this task; main promotion itself remains a fast-forward. Stop fo
 either observed remote head has changed. Never move/overwrite a milestone tag.
 
 ```sh
+bash <<'PROMOTE'
+set -euo pipefail
+: "${APPROVED_CANDIDATE:?Export the exact owner-approved full commit SHA first}"
 CANDIDATE="$(git rev-parse codex/maintenance-transition-20261129)"
+test "$CANDIDATE" = "$APPROVED_CANDIDATE"
 test "$(git ls-remote origin refs/heads/main | cut -f1)" = 65c39b7bad928e165f1acdc0cbf39478e017ef1d
 test "$(git ls-remote origin refs/heads/codex/apple-silicon-metal | cut -f1)" = 045df56bc39e5534463907300fc36cc7fc30df3e
 git merge-base --is-ancestor 65c39b7bad928e165f1acdc0cbf39478e017ef1d "$CANDIDATE"
@@ -105,10 +237,12 @@ git push --atomic origin \
   "$CANDIDATE:refs/heads/main" \
   refs/tags/native-baseline-20261129 refs/tags/native-baseline-20261129-r2 \
   refs/tags/pre-native-main-20261129
+PROMOTE
 ```
 
-The final response supplies the exact candidate SHA; verify CANDIDATE equals it
-before executing. The milestone describes accepted source and known limitations,
+The final response supplies the exact candidate SHA. Export that full SHA as
+`APPROVED_CANDIDATE` only after owner approval; the block refuses a different
+branch head and stops on every failed guard. The milestone describes accepted source and known limitations,
 not blanket product qualification. Contemporary local material/cache/CEF repair
 branches remain separate and require their existing owner/push decisions.
 
@@ -130,8 +264,9 @@ PPD-667: the relocated upstream build guide retained twelve source-relative file
 
 ## Actual initial code-quality baseline
 
-Committed receipt: [tools/quality/baseline.json](../../tools/quality/baseline.json),
-source `f6bd94bdd21d699bc0ad69f933b3d586e1a12be9`, clean `indra`, tree
+Initial receipt is retained in commit history/private evidence; the
+[current receipt](../../tools/quality/baseline.json) now pins the verified native
+refresh. The original source was `f6bd94bdd21d699bc0ad69f933b3d586e1a12be9`, clean `indra`, tree
 `7dc85d8b8a0763f88df5d1b059dbb83a5ddb9c26` equal to accepted baseline. Actual
 Homebrew LLVM 23.1.6:149/149 TUs analyzed from9,968 database entries;9 selected
 inherited findings;0 parse/timeout failures. Exclusions count entries (including
@@ -273,4 +408,4 @@ claimed covered. No new in-world/performance collection occurred.
 Root245-test Python suite/1optional skip,51-file harness, actionlint and strict
 GL source policy pass after integration. Strict scan now covers3,659first-party
 files with0blocking/scan errors. Old9fae package remains immutable; current-native
-final clean-source package/smoke/symbols follow this verified merge.
+final clean-source package/symbols and explicit GUI-smoke refusal are recorded above.

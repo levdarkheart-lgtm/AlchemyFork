@@ -3252,31 +3252,31 @@
       "id": "PPD-659",
       "title": "Viewer preflight rejects valid review and release app names",
       "status": "ready_for_owner",
-      "next_action": "Remove the obsolete name assumption while preserving exact executable, profile and live process verification; exercise positive and negative fixtures."
+      "next_action": "Owner reviews the corrected exact-build/profile gate and positive/negative fixture evidence; exercise attended session behavior only when selected."
     },
     {
       "id": "PPD-660",
       "title": "Analysis baseline can silently lose selected source coverage",
       "status": "ready_for_owner",
-      "next_action": "Repair with a focused negative fixture and verify the real native scan."
+      "next_action": "Owner reviews corrected runner/negative fixtures and final149-TU normal-gate evidence; retain clean-source, coverage and exclusion requirements."
     },
     {
       "id": "PPD-661",
       "title": "Analysis receipts can attribute dirty source to the committed tree",
       "status": "ready_for_owner",
-      "next_action": "Repair with a focused negative fixture and verify the real native scan."
+      "next_action": "Owner reviews corrected runner/negative fixtures and final149-TU normal-gate evidence; retain clean-source, coverage and exclusion requirements."
     },
     {
       "id": "PPD-662",
       "title": "Analysis vendor exclusion does not match nested path components",
       "status": "ready_for_owner",
-      "next_action": "Repair with a focused negative fixture and verify the real native scan."
+      "next_action": "Owner reviews corrected runner/negative fixtures and final149-TU normal-gate evidence; retain clean-source, coverage and exclusion requirements."
     },
     {
       "id": "PPD-663",
       "title": "Portable CI does not install the CMake required by its receipt fixtures",
       "status": "ready_for_owner",
-      "next_action": "Install the shared pinned build-tool requirements in the portable tooling job and verify policy tests/workflow syntax."
+      "next_action": "Owner reviews the shared pinned prerequisites and local workflow checks, then explicitly approves source publication/CI activation for hosted proof."
     },
     {
       "id": "PPD-664",
@@ -3312,7 +3312,7 @@
       "id": "PPD-669",
       "title": "Native compile CI requires a live Metal device through doctor",
       "status": "ready_for_owner",
-      "next_action": "Add an explicit toolchain-only doctor mode for compile CI, retain physical-device default, and verify unavailable-device fixtures plus current physical-host behavior."
+      "next_action": "Owner reviews the corrected toolchain-only/physical probe fixtures and activates approved native CI for actual hosted evidence; keep GPU unavailable distinct from pass."
     },
     {
       "id": "PPD-670",
@@ -3331,6 +3331,18 @@
       "title": "Unsupported sysctl-width warning omits the queried key and width",
       "status": "open",
       "next_action": "In a focused CPU-info maintenance task, include the available key/returned width in the warning and exercise an injected unsupported-width result. Keep separate from PPD-668 conversion semantics."
+    },
+    {
+      "id": "PPD-674",
+      "title": "Prepared promotion block does not stop after a failed guard",
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews the exact guarded promotion block and candidate SHA; keep all remote operations pending explicit approval."
+    },
+    {
+      "id": "PPD-675",
+      "title": "Release guide incorrectly says manual Actions are disabled",
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews corrected CI activation instructions; publish/enable only approved workflows and observe actual hosted results before requiring checks."
     }
   ]
 }

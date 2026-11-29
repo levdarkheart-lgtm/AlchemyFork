@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-674 -->
+<!-- next-defect-id: PPD-676 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16134,7 +16134,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Original reference: tools/metal/build.sh configure at accepted 7f5668579b.
 - Evidence: [Maintenance transition evidence](../maintenance/TRANSITION.md).
 - Next action: Owner reviews the canonical build/dependency workflow and exact final evidence packet; preserve actual signing/package and runtime limits.
-- Verification: Fresh no-package-cache public bootstrap/configure and1779-step native viewer/Metal/CPU compilation pass at f6bd94bdd21d699bc0ad69f933b3d586e1a12be9; all80selectedCPU CTest entries pass. No private decoder archive or preexisting build tree used. Final review packaging is still separate.
+- Verification: Fresh no-package-cache public bootstrap/configure and1779-step native viewer/Metal/CPU compilation pass at f6bd94bdd21d699bc0ad69f933b3d586e1a12be9; all80selectedCPU CTest entries pass. No private decoder archive or preexisting build tree used. Current-native source3bd52369650 development/Review builds,346ARM64/provenance/signature/checksum/extraction and matching dSYM pass; ad-hoc/not notarized, Gatekeeper3. Current focused83CTest entries pass with11distinct internally skipped CPU cases; GPU66cases unskipped. Refreshed GUI smoke not_run to preserve an existing owner session.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -16146,6 +16146,8 @@ The wrapper chooses the preset without AL_OPENHTJ2K_SOURCE_DIR, AL_OPENHTJ2K_LIB
 
 - 2026-11-29: Corrective native checks passed as scoped above. Owner verification/push approval remain pending; earlier evidence is retained.
 
+- 2026-11-29: Final current-native69650 package and matching symbols pass available verification. Existing viewer prevents refreshed startup smoke; full11-case CPU skip audit corrects the earlier partial note. Owner testing/approval remain pending.
+
 ## PPD-659 — Viewer preflight rejects valid review and release app names
 
 - Status: ready_for_owner
@@ -16154,7 +16156,7 @@ The wrapper chooses the preset without AL_OPENHTJ2K_SOURCE_DIR, AL_OPENHTJ2K_LIB
 - Discovered: 2026-11-29
 - Original reference: tools/metal/cua_preflight.py app_identity at accepted 7f5668579b.
 - Evidence: [Maintenance transition evidence](../maintenance/TRANSITION.md).
-- Next action: Remove the obsolete name assumption while preserving exact executable, profile and live process verification; exercise positive and negative fixtures.
+- Next action: Owner reviews the corrected exact-build/profile gate and positive/negative fixture evidence; exercise attended session behavior only when selected.
 - Verification: Source/name restriction repaired; exact review-app/profile/hash fixtures, owned-process closure and gate tests pass. Ten shared skills validate. No live viewer/world claim follows from the offline proof.
 - Owner verification: pending
 - Push approval: not_granted
@@ -16175,7 +16177,7 @@ The helper requires Development or Diagnostic in the executable filename in addi
 - Discovered: 2026-11-29
 - Original reference: Initial uncommitted tools/quality/analyze.py, independent review.
 - Evidence: [Transition quality review](../maintenance/TRANSITION.md).
-- Next action: Repair with a focused negative fixture and verify the real native scan.
+- Next action: Owner reviews corrected runner/negative fixtures and final149-TU normal-gate evidence; retain clean-source, coverage and exclusion requirements.
 - Verification: Scope/check/tool and selected-unit identities are now baseline compatibility fields. Negative scope/mode drift fixtures pass; real clean-source 149/149-TU scan has no parse/timeout failures.
 - Owner verification: pending
 - Push approval: not_granted
@@ -16196,7 +16198,7 @@ The first transition runner compared tool/check identity but omitted scope confi
 - Discovered: 2026-11-29
 - Original reference: Initial uncommitted tools/quality/analyze.py, independent review.
 - Evidence: [Transition quality review](../maintenance/TRANSITION.md).
-- Next action: Repair with a focused negative fixture and verify the real native scan.
+- Next action: Owner reviews corrected runner/negative fixtures and final149-TU normal-gate evidence; retain clean-source, coverage and exclusion requirements.
 - Verification: Real baseline records clean indra source at f6bd94bdd21d699bc0ad69f933b3d586e1a12be9 and tree7dc85d8b8a0763f88df5d1b059dbb83a5ddb9c26. Dirty tracked/untracked fixture proves distinct diff/content receipts; baseline writes reject dirty source.
 - Owner verification: pending
 - Push approval: not_granted
@@ -16217,7 +16219,7 @@ The first transition runner labeled HEAD and HEAD:indra without recording dirty 
 - Discovered: 2026-11-29
 - Original reference: Initial uncommitted tools/quality/analyze.py, independent review.
 - Evidence: [Transition quality review](../maintenance/TRANSITION.md).
-- Next action: Repair with a focused negative fixture and verify the real native scan.
+- Next action: Owner reviews corrected runner/negative fixtures and final149-TU normal-gate evidence; retain clean-source, coverage and exclusion requirements.
 - Verification: Nested vendor/header exclusion fixture passes; real scan reports exclusions and149 analyzed units. One HTTP example remains intentionally included and explicitly labeled nonshipping in quality triage.
 - Owner verification: pending
 - Push approval: not_granted
@@ -16238,7 +16240,7 @@ The first transition runner tested llprimitive/third_party as one Path.parts com
 - Discovered: 2026-11-29
 - Original reference: .github/workflows/metal-harness.yml and tools/metal receipt tests.
 - Evidence: [Transition CI verification](../maintenance/TRANSITION.md).
-- Next action: Install the shared pinned build-tool requirements in the portable tooling job and verify policy tests/workflow syntax.
+- Next action: Owner reviews the shared pinned prerequisites and local workflow checks, then explicitly approves source publication/CI activation for hosted proof.
 - Verification: Portable job installs shared pinned CMake/build requirements; four workflow policy tests and integrated actionlint pass. Changed hosted CI is not run before source publication approval.
 - Owner verification: pending
 - Push approval: not_granted
@@ -16345,7 +16347,7 @@ address-to-integer conversion, not a demonstrated dangling-pointer dereference.
 - Discovered: 2026-11-29
 - Original reference: native-pr.yml calls default doctor.sh; device.swift exits2 when MTLCreateSystemDefaultDevice is unavailable.
 - Evidence: [Transition CI verification](../maintenance/TRANSITION.md).
-- Next action: Add an explicit toolchain-only doctor mode for compile CI, retain physical-device default, and verify unavailable-device fixtures plus current physical-host behavior.
+- Next action: Owner reviews the corrected toolchain-only/physical probe fixtures and activates approved native CI for actual hosted evidence; keep GPU unavailable distinct from pass.
 - Verification: Unavailable-device fixture fails the default physical probe with exit2 and passes explicit toolchain-only mode with GPU marked unverified. Both modes pass on current M1 Max; actionlint passes. No hosted headless execution result is claimed.
 - Owner verification: pending
 - Push approval: not_granted
@@ -16431,3 +16433,41 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-11-29: Final fresh onboarding identified the missing diagnostic context while tracing a synthetic warning. Recorded for normal maintenance without changing runtime source.
+
+## PPD-674 — Prepared promotion block does not stop after a failed guard
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Maintenance transition
+- Discovered: 2026-11-29
+- Original reference: docs/maintenance/TRANSITION.md promotion block at3bd5235823.
+- Evidence: [Promotion and final review](../maintenance/TRANSITION.md).
+- Next action: Owner reviews the exact guarded promotion block and candidate SHA; keep all remote operations pending explicit approval.
+- Verification: Prepared block now uses bash with set -euo pipefail and an explicit APPROVED_CANDIDATE equality guard. Offline fake-Git checks pass: missing/wrong approval and stale main/native each exit1 before the fake push; matching guards alone reach fake push and exit0. Syntax passes; no network or remote mutation occurs.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Registered before repairing the review-only command block. A failed guard in an ordinary interactive shell would not itself stop a later copied push command.
+
+- 2026-11-29: Fail-fast shell and exact approval guard added. Syntax and five offline fake-Git cases pass, including four refusals before push. No remote command was executed.
+
+## PPD-675 — Release guide incorrectly says manual Actions are disabled
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Maintenance transition
+- Discovered: 2026-11-29
+- Original reference: docs/RELEASING.md final CI setup paragraph at3bd5235823.
+- Evidence: [Read-only remote CI observation](../maintenance/TRANSITION.md).
+- Next action: Owner reviews corrected CI activation instructions; publish/enable only approved workflows and observe actual hosted results before requiring checks.
+- Verification: Release guide now matches the read-only Actions API observation: manual tag-release active, harness/lint disabled_manually, new native PR job unpublished. No hosted candidate run or settings mutation is claimed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Registered before correcting the documentation; this is a description defect, not a failed manual release run.
+
+- 2026-11-29: Both documentation corrections and the offline promotion refusal checks pass. Owner verification/push approval remain pending; the original review findings are retained.

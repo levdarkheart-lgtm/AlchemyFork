@@ -107,7 +107,8 @@ remotely exercised during the local transition.
 
 Before branch protection is enabled, run these new jobs on an actual PR, inspect
 actual names/results and runner availability, then select checks that reliably
-run. Existing manual Actions are disabled in repository settings; enabling and
-remotely running the changed workflows is a concrete owner-controlled setup step.
+run. The manual tag-release workflow is active. Maintained harness/lint checks
+are disabled manually, and the new native PR workflow is not yet published;
+enabling and remotely running those checks is an owner-controlled setup step.
 Do not require a new job based only on its YAML name. The transition records local
 validation separately from hosted results.
