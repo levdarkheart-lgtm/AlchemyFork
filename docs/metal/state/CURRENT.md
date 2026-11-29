@@ -60,7 +60,7 @@ retain exact identities, original failures and owner decisions.
 The owner confirms Clean Review69659 works, including tiles. PPD-678–682 now
 implement the requested instruction/test/CI/onboarding corrections without any
 change to the accepted fa12 viewer or submodule tree. Integrated local checks
-pass: 265 Python tests/one optional skip, 51-file harness, actionlint, shell syntax,
+pass: 267 Python tests/one optional skip, 51-file harness, actionlint, shell syntax,
 exact LLVM23.1.6 provision/preflight and unchanged analyzer baseline. Native
 analysis remains an initial149-C++-file scope excluding almetal, llrender and
 Objective-C++; expansion is subsequent maintenance, not coverage claimed here.

@@ -65,7 +65,7 @@ milestone/public release publication require separate owner authorization.
 
 Commands run in the correction worktree on ARM64 macOS 27.2.1; all exit 0:
 
-- `/tmp/alchemy-transition-venv/bin/python -m unittest discover -s tools/metal/tests -v`: 265 tests, one optional private-input skip.
+- `/tmp/alchemy-transition-venv/bin/python -m unittest discover -s tools/metal/tests -v`: 267 tests, one optional private-input skip.
 - `python3 tools/metal/validate_harness.py`: 51-file harness.
 - `tools/metal/doctor.sh --toolchain-only`: M1 Max, ARM64, Xcode 26.6, CMake 4.4.4 and Metal compiler found; no GPU/runtime qualification implied.
 - `actionlint`, `git diff --check`, and `bash -n` for all six Metal shell scripts.
@@ -74,7 +74,7 @@ Commands run in the correction worktree on ARM64 macOS 27.2.1; all exit 0:
 - `provision_llvm.py --install` and `analyze.py --check-toolchain` with its isolated executable: exact Homebrew LLVM 23.1.6 accepted. Existing checksum-verified local package cache reused; no Homebrew keg/opt changes.
 
 Receipts are under `artifacts/metal/review-corrections-20261129/` (ignored local evidence).
-Agent receipts retain 11 real CTest fixture policy tests, four expected old-wrapper
+Agent receipts retain 13 real CTest fixture policy tests, four expected old-wrapper
 control failures, actual 80-to-78 native graph selection census (not execution),
 14 quality tests, both isolated bottle variants on macOS27, private-library loader
 trace and native SDK compile-command control. Hosted macOS26 remains separate.
@@ -87,3 +87,15 @@ workflows remain disabled. No main, tag or release mutation occurred. Candidate
 PR/native checks and manual artifact-only packaging are not yet claimed passed.
 Their final run URLs, tested source/merge SHA, job conclusions and artifacts will
 be retained in the review PR and local qualification receipts.
+
+## Superseded initial qualification
+
+Initial candidate `ac53deae383a15a4203846656cda25fed339f21c` passed hosted
+workflow lint and Linux harness (265 tests/five platform/private-input skips).
+Its native and probe runs passed exact LLVM preflight on hosted macOS26, but
+were canceled together with package run46307607549 after independent review
+reproduced script/build-and-test exclusion bypasses. These are partial results,
+not final native/package qualification. The follow-up rejects independent
+execution modes in ordinary runs, retains explicit opt-in, and adds two real
+manual-population control tests (13 total selection fixtures). Replacement
+source/run identities and final outcomes are recorded in the review PR/receipts.

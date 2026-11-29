@@ -16554,6 +16554,10 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-29: Context override bypass repaired by rejecting conflicting ordinary execution flags before discovery. Eleven real CTest fixture tests now pass, including alternate-tree and configuration-specific manual tests; documented environment selectors keep discovery/execution aligned.
 
+- 2026-11-29: Follow-up real CTest controls reproduce two more PPD-679 execution-mode bypasses: -S/--script runs an independent ctest_test graph, and --build-and-test runs another project. Ordinary exclusion discovery cannot govern those modes. Reject them in ordinary mode; retain explicit opt-in/raw CTest. --preset controls did not bypass the explicit wrapper context. Initial candidate ac53 hosted runs are superseded before qualification; retain their actual results, never call them final proof.
+
+- 2026-11-29: Script/build-and-test bypasses repaired. Thirteen real CTest policy fixtures pass; six supported script spellings and the build-and-test manual control are rejected in ordinary mode and execute only after explicit opt-in. Preset controls retain ordinary selection. The final integrated suite and replacement hosted runs must be observed on the follow-up source.
+
 ## PPD-680 — Native PR path coverage omits the root vcpkg gitlink
 
 - Status: ready_for_owner

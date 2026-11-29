@@ -40,7 +40,7 @@ clean-viewer-5c769640f8-20261129 DELIVERY.json. No new viewer source change.
 PPD-678–682 cover reference scope, ordinary test selection, the root dependency
 gitlink, exact LLVM provisioning/preflight and public onboarding. The accepted
 fa12 viewer tree and analyzer finding baseline are unchanged. Integrated local
-checks pass: 265 Python tests (one optional private-input skip), 51-file harness,
+checks pass: 267 Python tests (one optional private-input skip), 51-file harness,
 actionlint and shell syntax. Real CTest selection fixtures cover default exclusion
 and opt-in without removing or qualifying manual/combined suites. Exact LLVM
 23.1.6 provisioning and preflight pass on the local ARM64 macOS 27 host.
