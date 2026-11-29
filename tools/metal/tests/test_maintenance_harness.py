@@ -64,6 +64,18 @@ class MaintenanceHarnessTests(unittest.TestCase):
             self.assertTrue(any('Invalid historical SHA256' in e for e in errors))
             self.assertTrue(any('escapes' in e for e in errors))
 
+    def test_archive_links_are_checked_without_reviving_old_commands(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            guide = root / 'docs/old.md'
+            guide.parent.mkdir(parents=True)
+            guide.write_text('Historical `tools/metal/retired.sh`. [old](missing.md)')
+            errors = harness.validate_archive_links(root, ['docs/old.md'])
+            self.assertEqual(1, len(errors))
+            self.assertIn('missing.md', errors[0])
+            (root / 'docs/missing.md').write_text('retained evidence')
+            self.assertEqual([], harness.validate_archive_links(root, ['docs/old.md']))
+
     def test_new_guide_command_paths_are_checked(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

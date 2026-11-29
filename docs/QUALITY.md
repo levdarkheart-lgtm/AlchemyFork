@@ -8,7 +8,7 @@ rendered quality, GPU lifetime correctness or owner acceptance.
 ## Local and CI command
 
 Install Homebrew `llvm` and the Python dependencies in `tools/metal/requirements.txt`.
-The initial baseline uses LLVM **23.1.3** clang-tidy. The runner requires LLVM 23
+The initial baseline uses LLVM **23.1.6** clang-tidy. The runner requires LLVM 23
 and rejects baseline comparison across a different full tool version or check/scope
 configuration. This makes a tool upgrade an intentional reviewed baseline change.
 
@@ -44,7 +44,9 @@ avoids mass formatting and modernization changes.
 receipt. Its selected C++ owner families (common, HTTP, filesystem and image) plus explicit
 message/viewer/window/decoder files are the initial enforced scope, **not full
 repository coverage**. Header findings reached by those TUs are included; shared locations
-are deduplicated. Other TUs, generated/vendor/test code, Objective-C++ outside the
+are deduplicated. The initial owner-family selection also includes one compiled HTTP example; its
+finding is labeled nonshipping in [initial triage](maintenance/QUALITY_TRIAGE.md).
+Other TUs, generated/vendor/test code, Objective-C++ outside the
 selected scope, and Metal are excluded as reported. Use `--all` for a broader
 first-party C/C++/Objective-C++ survey and inspect the resulting failures and costs
 before expanding the enforced scope. Scope or selected-unit drift also requires

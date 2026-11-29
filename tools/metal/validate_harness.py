@@ -17,6 +17,7 @@ MAINTAINED_GUIDES = [
     "docs/RELEASING.md", "docs/DIAGNOSTICS.md", "docs/QUALITY.md", "docs/ISSUES.md",
     "docs/maintenance/INVENTORY.md", "docs/maintenance/ARCHIVE.md",
     "docs/maintenance/WORK.md", "docs/maintenance/TRANSITION.md",
+    "docs/maintenance/QUALITY_TRIAGE.md",
     "docs/metal/state/CURRENT.md",
 ]
 SKILLS = ["agent-continuity", "metal-port", "gpu-validation", "original-viewer-reference",
@@ -267,6 +268,28 @@ def validate_live_references(root: Path, documents=LIVE_DOCUMENTS):
     return errors
 
 
+def validate_archive_links(root: Path, documents=None):
+    """Check relocated guide links without enforcing their superseded commands."""
+    if documents is None:
+        documents = [path.relative_to(root).as_posix()
+                     for path in (root / "docs/maintenance/archive").glob("*.md")]
+        documents += ["docs/archive/upstream-build-20261129.md"]
+    errors = []
+    for relative in documents:
+        document = root / relative
+        if not document.is_file():
+            errors.append(f"Missing archived guide: {relative}")
+            continue
+        for target in MARKDOWN_LINK_RE.findall(document.read_text()):
+            target = target.strip().removeprefix("<").removesuffix(">")
+            if target.startswith(("http://", "https://", "mailto:", "#")):
+                continue
+            path = target.split("#", 1)[0]
+            if path and not (document.parent / path).resolve().exists():
+                errors.append(f"Stale archived guide link in {relative}: {target}")
+    return errors
+
+
 def validate_current_documents(root: Path):
     """Keep task recovery compact without imposing an automatic product agenda."""
     errors = []
@@ -486,6 +509,7 @@ def validate(root: Path, release: bool = False):
         except (KeyError, TypeError, ValueError, json.JSONDecodeError) as e:
             errors.append(f"Invalid benchmark specification: {e}")
     errors.extend(validate_live_references(root))
+    errors.extend(validate_archive_links(root))
     errors.extend(validate_current_documents(root))
     errors.extend(validate_defect_index(root))
     errors.extend(validate_historical_identities(root))

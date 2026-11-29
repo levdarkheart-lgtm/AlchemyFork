@@ -78,3 +78,10 @@ The following map links the retained per-issue source evidence.
 No GitHub issues were changed, closed or commented on by this transition. The
 reconciliation map and focused follow-up scopes are prepared for owner review
 with the source branch.
+
+## Initial code-quality maintenance
+
+[Selected inherited-finding triage](maintenance/QUALITY_TRIAGE.md) separates the
+9tool findings from confirmed viewer defects. PPD-668 is the source-confirmed
+Darwin short-width sysctl conversion issue selected for a future focused task;
+its current-M1 symptom is unproved. No rendering/runtime cleanup is bundled here.

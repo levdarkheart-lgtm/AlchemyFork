@@ -3251,31 +3251,31 @@
     {
       "id": "PPD-659",
       "title": "Viewer preflight rejects valid review and release app names",
-      "status": "investigating",
+      "status": "ready_for_owner",
       "next_action": "Remove the obsolete name assumption while preserving exact executable, profile and live process verification; exercise positive and negative fixtures."
     },
     {
       "id": "PPD-660",
       "title": "Analysis baseline can silently lose selected source coverage",
-      "status": "investigating",
+      "status": "ready_for_owner",
       "next_action": "Repair with a focused negative fixture and verify the real native scan."
     },
     {
       "id": "PPD-661",
       "title": "Analysis receipts can attribute dirty source to the committed tree",
-      "status": "investigating",
+      "status": "ready_for_owner",
       "next_action": "Repair with a focused negative fixture and verify the real native scan."
     },
     {
       "id": "PPD-662",
       "title": "Analysis vendor exclusion does not match nested path components",
-      "status": "investigating",
+      "status": "ready_for_owner",
       "next_action": "Repair with a focused negative fixture and verify the real native scan."
     },
     {
       "id": "PPD-663",
       "title": "Portable CI does not install the CMake required by its receipt fixtures",
-      "status": "investigating",
+      "status": "ready_for_owner",
       "next_action": "Install the shared pinned build-tool requirements in the portable tooling job and verify policy tests/workflow syntax."
     },
     {
@@ -3295,6 +3295,18 @@
       "title": "CI shell syntax glob checks only the first script",
       "status": "ready_for_owner",
       "next_action": "Review explicit per-script loops in both workflows with the final transition; keep shell syntax separate from runtime tests."
+    },
+    {
+      "id": "PPD-667",
+      "title": "Relocated historical build guide retains broken relative links",
+      "status": "ready_for_owner",
+      "next_action": "Review archive/source provenance and final link validation with the transition packet."
+    },
+    {
+      "id": "PPD-668",
+      "title": "Short-width Darwin sysctl reads return an address-derived integer",
+      "status": "open",
+      "next_action": "Select a focused maintenance task: inject successful 1/2/4/8-byte sysctl results and failures, reproduce the conversion, then repair and run the relevant processor test. Do not mix a runtime repair into this repository transition."
     }
   ]
 }

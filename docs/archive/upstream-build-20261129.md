@@ -1,4 +1,5 @@
 > Historical upstream build guide preserved on 2026-11-29 from `7f5668579b31c97e573bf9f12f522954b1da53f5`. Platform/preset/decoder instructions below are superseded for this fork. Use [current native build guide](../../doc/BUILD.md).
+> Original path: `doc/BUILD.md`; retained relative file links now point to immutable baseline objects.
 
 # Building Alchemy Viewer
 
@@ -180,7 +181,7 @@ After pulling upstream changes, run the same command to keep the submodule in sy
 
 ## Configure
 
-Build configuration is driven by CMake presets. [`indra/CMakePresets.json`](../indra/CMakePresets.json) includes one file per generator under [`indra/cmake/presets/`](../indra/cmake/presets/) (`vs2026.json`, `ninja.json`, `xcode.json`), each of which includes `base.json`, the hidden bases they are composed from. `generate.py` beside them writes all five; edit its tables, not the JSON. A preset selects the generator (Visual Studio, Ninja, Xcode), the target architecture, and whether proprietary components are enabled.
+Build configuration is driven by CMake presets. [`indra/CMakePresets.json`](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/7f5668579b31c97e573bf9f12f522954b1da53f5/indra/CMakePresets.json) includes one file per generator under [`indra/cmake/presets/`](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/7f5668579b31c97e573bf9f12f522954b1da53f5/indra/cmake/presets) (`vs2026.json`, `ninja.json`, `xcode.json`), each of which includes `base.json`, the hidden bases they are composed from. `generate.py` beside them writes all five; edit its tables, not the JSON. A preset selects the generator (Visual Studio, Ninja, Xcode), the target architecture, and whether proprietary components are enabled.
 
 List all available presets:
 
@@ -222,7 +223,7 @@ This creates a build tree at `build-<HostSystem>-<preset>/` next to the source �
 
 The first configure run downloads and builds every vcpkg dependency from source. Expect **30–60+ minutes** and several GB of disk; subsequent configures finish in seconds.
 
-An optional [R2 binary cache](VCPKG-R2.md) can restore matching dependencies.
+An optional [R2 binary cache](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/7f5668579b31c97e573bf9f12f522954b1da53f5/doc/VCPKG-R2.md) can restore matching dependencies.
 The setup guide covers pipeline environment variables, read-only developer
 access, retention, and rollout checks.
 
@@ -231,8 +232,8 @@ access, retention, and rollout checks.
 - **macOS** — `xcode-os` and `ninja-os` (no arch suffix) pick the host architecture. Use the explicit `-arm64` / `-x64` preset to cross-build (e.g. an arm64 bundle from an Intel Mac).
 - **Windows architecture** — `vs2026-os` (no arch suffix) builds for Visual Studio's default, the host. `vs2026[-os][-fullopt]-arm64` and `vs2026[-os][-fullopt]-x64` name the architecture, natively or cross from the other host; CI builds and tests arm64 natively on an arm64 runner. Cross-compiling for arm64 needs the Visual Studio component *MSVC ARM64 build tools*. Ninja builds for the architecture of the Developer Command Prompt it runs in (`VsDevCmd -arch=arm64`). The triplet follows the architecture the compiler targets, `arm64-windows-alchemy[-release]` with no ISA tier, and a configure whose compiler and triplet disagree stops with an error. NVAPI is x64-only and is left out of arm64 builds, as are the DirectX shader compiler DLLs, which CEF ships for x64 only. The `vlc-bin` port supports only x64 on Windows so far, so an arm64 configure stops at the vcpkg install until it gains an arm64 build.
 - **Linux linker** — `ninja[-os][-fullopt]-lld` and `ninja[-os][-fullopt]-mold` link with lld or mold instead of the toolchain's default, through `CMAKE_LINKER_TYPE`. LTO through lld needs Clang, because lld cannot read GCC's LTO objects; mold reads both.
-- **Linux with Clang** — `ninja[-os][-fullopt]-clang`, with `-lld` or `-mold` after it to pick the linker too. GCC and Clang builds of some ports are not interchangeable, so a viewer built with Clang takes the `-clang` triplets, whose ports Clang builds as well, through [`cmake/toolchains/linux-clang.cmake`](../indra/cmake/toolchains/linux-clang.cmake); the first configure builds that dependency tree from scratch. The triplet follows the compiler however it was chosen — a preset, `-DCMAKE_CXX_COMPILER=clang++`, `CXX=clang++`, or a `c++` that is Clang — and a configure whose compiler and triplet disagree stops with an error. The ports are built with the `clang` and `clang++` on `PATH`. The hidden `clang`, `lld` and `mold` presets set the compiler and `CMAKE_LINKER_TYPE`, and `ccache` and `sccache` set the compiler launcher, for a preset of your own in `CMakeUserPresets.json`, for example `{"name": "mine", "inherits": ["ninja-os", "clang", "mold", "ccache"]}`. A compiler cache needs `/Z7`-style debug info on MSVC, which this tree does not use, so the launcher presets are for Linux and macOS.
-- **Linux with the sanitizers** — `ninja-os-asan` builds the tests and the viewer with AddressSanitizer and UndefinedBehaviorSanitizer, `ninja-os-tsan` with ThreadSanitizer, both with Clang and lld. They take the `-asan` and `-tsan` triplets, whose ports are release builds made for that sanitizer (see [`doc/TESTING.md`](TESTING.md#sanitizers)); the first configure of each builds its dependency tree from scratch.
+- **Linux with Clang** — `ninja[-os][-fullopt]-clang`, with `-lld` or `-mold` after it to pick the linker too. GCC and Clang builds of some ports are not interchangeable, so a viewer built with Clang takes the `-clang` triplets, whose ports Clang builds as well, through [`cmake/toolchains/linux-clang.cmake`](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/7f5668579b31c97e573bf9f12f522954b1da53f5/indra/cmake/toolchains/linux-clang.cmake); the first configure builds that dependency tree from scratch. The triplet follows the compiler however it was chosen — a preset, `-DCMAKE_CXX_COMPILER=clang++`, `CXX=clang++`, or a `c++` that is Clang — and a configure whose compiler and triplet disagree stops with an error. The ports are built with the `clang` and `clang++` on `PATH`. The hidden `clang`, `lld` and `mold` presets set the compiler and `CMAKE_LINKER_TYPE`, and `ccache` and `sccache` set the compiler launcher, for a preset of your own in `CMakeUserPresets.json`, for example `{"name": "mine", "inherits": ["ninja-os", "clang", "mold", "ccache"]}`. A compiler cache needs `/Z7`-style debug info on MSVC, which this tree does not use, so the launcher presets are for Linux and macOS.
+- **Linux with the sanitizers** — `ninja-os-asan` builds the tests and the viewer with AddressSanitizer and UndefinedBehaviorSanitizer, `ninja-os-tsan` with ThreadSanitizer, both with Clang and lld. They take the `-asan` and `-tsan` triplets, whose ports are release builds made for that sanitizer (see [`doc/TESTING.md`](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/7f5668579b31c97e573bf9f12f522954b1da53f5/doc/TESTING.md#sanitizers)); the first configure of each builds its dependency tree from scratch.
 - **vcpkg triplet** — chosen from the generator, the architecture, `AL_ISA_TIER` and, on Linux, the compiler and `AL_SANITIZERS`: `<arch>-<os>-alchemy[-clang][-avx2|-avx512][-asan|-tsan|-release]`, where `-release` means a single-configuration tree that is not Debug and skips the debug ports, and `-asan` and `-tsan` are the sanitizers' release-only ports. Pass `-DVCPKG_TARGET_TRIPLET=<name>` to choose one yourself; CI does, to take release-only ports under a multi-config generator.
 
 ### Workflow presets (one-shot configure + build)
@@ -305,7 +306,7 @@ Override any option at configure time with `-D<NAME>=<VALUE>`. For example:
 cmake -S indra --preset ninja-os -DAL_BUILD_TESTS=ON -DAL_USE_OPENAL=ON
 ```
 
-Options are defined in [`indra/CMakeLists.txt`](../indra/CMakeLists.txt). The most commonly used:
+Options are defined in [`indra/CMakeLists.txt`](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/7f5668579b31c97e573bf9f12f522954b1da53f5/indra/CMakeLists.txt). The most commonly used:
 
 ### Build targets
 
@@ -315,7 +316,7 @@ Options are defined in [`indra/CMakeLists.txt`](../indra/CMakeLists.txt). The mo
 | `AL_BUILD_APPEARANCE_UTILITY` | OFF     | Build the appearance utility                                          |
 | `AL_BUILD_TESTS`         | OFF     | Build and run unit + integration tests                                |
 | `AL_REQUIRE_LSCRIPT`     | OFF     | Fail to configure when LL's LSL compiler (`indra/lscript`, a test-only reference needing bison 3, flex and Python with `yaml` and `llsd`) cannot be built, rather than leave it out; CI's test rows set it (needs `AL_BUILD_TESTS`) |
-| `AL_BUILD_FUZZERS`       | OFF     | Build the libFuzzer drivers on LL's LSL compiler and Script Studio's analysis: Clang with `address` in `AL_SANITIZERS`; see [`TESTING.md`](TESTING.md#fuzzing) (needs `AL_BUILD_TESTS`) |
+| `AL_BUILD_FUZZERS`       | OFF     | Build the libFuzzer drivers on LL's LSL compiler and Script Studio's analysis: Clang with `address` in `AL_SANITIZERS`; see [`TESTING.md`](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/7f5668579b31c97e573bf9f12f522954b1da53f5/doc/TESTING.md#fuzzing) (needs `AL_BUILD_TESTS`) |
 | `AL_BUILD_DOCS`          | OFF     | Add the `doc` target (API documentation with Doxygen)                 |
 | `AL_VCPKG_INSTALL`       | ON      | Let configure run `vcpkg install` when the manifest, the registry configuration, the triplets or the feature list changed; off leaves the ports to you |
 | `AL_BUILD_PACKAGE`       | ON      | Add the `package` target: the CPack archive of the installed tree (zip, tar.xz, dmg), and on Linux the .deb and .rpm |
@@ -371,7 +372,7 @@ The registry's README covers CI and adding ports.
 |:--------------------------------------------------|:--------|:-------------------------------------------------------------------|
 | `AL_USE_LTO`                     | OFF     | Link Time Optimization                                                      |
 | `AL_ISA_TIER`                    | `v3`    | x86-64 level for the viewer and its vcpkg ports: `baseline`, `v2` (SSE4.2), `v3` (AVX2), `v4` (AVX-512). Ignored on macOS |
-| `AL_SANITIZERS`                  | empty   | Any of `address`, `undefined`, `thread`, but not `address` with `thread` (GCC and Clang; `address` and `thread` need Clang on Linux). Turns off Tracy, Sentry and WebRTC. See [`TESTING.md`](TESTING.md#sanitizers) |
+| `AL_SANITIZERS`                  | empty   | Any of `address`, `undefined`, `thread`, but not `address` with `thread` (GCC and Clang; `address` and `thread` need Clang on Linux). Turns off Tracy, Sentry and WebRTC. See [`TESTING.md`](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/7f5668579b31c97e573bf9f12f522954b1da53f5/doc/TESTING.md#sanitizers) |
 | `AL_ENABLE_WARNINGS_AS_ERRORS`   | ON      | Treat compiler warnings as errors                                           |
 | `AL_ENABLE_RELEASE_DEBUG_LOGGING`| Test channel only | Keep debug-level logging in Release builds                        |
 | `AL_USE_WEBRTC`                  | ON      | WebRTC voice (off automatically in sanitized builds)                        |
@@ -407,7 +408,7 @@ in a dependency or picks a backend, `AL_ENABLE_<x>` switches a behaviour.
 Values are `AL_<NOUN>`. Configuring with a name from before this scheme
 prints a warning naming the replacement.
 
-See [`indra/CMakeLists.txt`](../indra/CMakeLists.txt) for the complete list.
+See [`indra/CMakeLists.txt`](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/7f5668579b31c97e573bf9f12f522954b1da53f5/indra/CMakeLists.txt) for the complete list.
 
 ## CMake style
 
@@ -442,7 +443,7 @@ ctest --test-dir <build-dir> --output-on-failure -LE manual
 
 `-LE manual` leaves out what the build's own test target leaves out: the benchmarks, and each Catch2 binary's run of all its files in one process while that run is still labelled `combined_pending` (`ctest -L combined_pending` runs those).
 
-Unit tests are Catch2 v3, and live alongside the library they cover in `indra/<library>/tests/`. A library builds its test files into one binary (`al_add_test_binary`, `indra/cmake/ALAddTestBinary.cmake`), each file still a CTest entry of its own, on the harness in `indra/test/`. [TESTING.md](TESTING.md) says how to run them, how to write one, and what a test binary asks of its files. Integration tests are in `indra/integration_tests/`.
+Unit tests are Catch2 v3, and live alongside the library they cover in `indra/<library>/tests/`. A library builds its test files into one binary (`al_add_test_binary`, `indra/cmake/ALAddTestBinary.cmake`), each file still a CTest entry of its own, on the harness in `indra/test/`. [TESTING.md](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/7f5668579b31c97e573bf9f12f522954b1da53f5/doc/TESTING.md) says how to run them, how to write one, and what a test binary asks of its files. Integration tests are in `indra/integration_tests/`.
 
 ## Editing XUI
 
@@ -591,5 +592,5 @@ Double-check the package list for your distro under [Platform setup → Linux](#
 
 ## See also
 
-- [Contributing](../CONTRIBUTING.md)
-- [Architecture](ARCHITECTURE.md)
+- [Contributing](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/7f5668579b31c97e573bf9f12f522954b1da53f5/CONTRIBUTING.md)
+- [Architecture](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/7f5668579b31c97e573bf9f12f522954b1da53f5/doc/ARCHITECTURE.md)

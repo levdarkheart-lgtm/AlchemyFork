@@ -50,7 +50,7 @@ The intermediate full tool suite ran239tests with1optional skip and1known harnes
 
 PPD-666: integration review reproduced `bash -n valid.sh invalid.sh` returning0 while the second file has syntax errors (checked alone:2). Both tooling and manual-package workflows now explicitly run `bash -n` per script; no meaningful syntax gate was removed.
 
-The real LLVM23.1.3 correctness control ran the configured checks on a disposable native ARM64 fixture: an injected null dereference produced one new `clang-analyzer-core.NullDereference` finding, while the corrected fixture produced zero, with no parse errors. Both clang-tidy invocations returned0, demonstrating why the runner gates its selected findings separately from tool exit status. This is synthetic gate verification, not a repository defect or viewer runtime claim.
+The real LLVM correctness control ran the configured checks on a disposable native ARM64 fixture: an injected null dereference produced one new `clang-analyzer-core.NullDereference` finding, while the corrected fixture produced zero, with no parse errors. Both clang-tidy invocations returned0, demonstrating why the runner gates its selected findings separately from tool exit status. This is synthetic gate verification, not a repository defect or viewer runtime claim.
 
 ## Remote CI state — read-only observation
 
@@ -66,3 +66,71 @@ names, not passing hosted check observations on this candidate. The native job i
 path-filtered and must not be a global required check without an always-present
 aggregator. Existing Alpha9 hosted success is a build/package/source/Python result,
 not C++/GPU regression proof. No new branch protection rule is installed.
+
+## Prepared history-preserving promotion — not executed
+
+Local annotated tags (created without replacing any existing tag):
+
+| Ref | Exact commit target | Annotated tag object |
+| --- | --- | --- |
+| `native-baseline-20261129` | `7f5668579b31c97e573bf9f12f522954b1da53f5` | `cf32e4227552b78c628d090b34567913bd2ae8ba` |
+| `pre-native-main-20261129` | `65c39b7bad928e165f1acdc0cbf39478e017ef1d` | `b6da29ca1f7a8d59e7f5047496098c3a1fe63718` |
+
+After reviewing the exact final candidate commit and receiving owner approval,
+recheck the remote refs and use a normal atomic fast-forward push. Preserve
+`codex/apple-silicon-metal` at its existing head as the former port reference.
+No history rewrite, force push or merge commit is necessary. Stop for review if
+either observed remote head has changed. Never move/overwrite a milestone tag.
+
+```sh
+CANDIDATE="$(git rev-parse codex/maintenance-transition-20261129)"
+test "$(git ls-remote origin refs/heads/main | cut -f1)" = 65c39b7bad928e165f1acdc0cbf39478e017ef1d
+test "$(git ls-remote origin refs/heads/codex/apple-silicon-metal | cut -f1)" = 7f5668579b31c97e573bf9f12f522954b1da53f5
+git merge-base --is-ancestor 65c39b7bad928e165f1acdc0cbf39478e017ef1d "$CANDIDATE"
+test "$(git rev-parse native-baseline-20261129^{commit})" = 7f5668579b31c97e573bf9f12f522954b1da53f5
+test "$(git rev-parse pre-native-main-20261129^{commit})" = 65c39b7bad928e165f1acdc0cbf39478e017ef1d
+# Execute only the exact candidate SHA approved by the owner:
+git push --atomic origin \
+  "$CANDIDATE:refs/heads/codex/maintenance-transition-20261129" \
+  "$CANDIDATE:refs/heads/main" \
+  refs/tags/native-baseline-20261129 refs/tags/pre-native-main-20261129
+```
+
+The final response supplies the exact candidate SHA; verify CANDIDATE equals it
+before executing. The milestone describes accepted source and known limitations,
+not blanket product qualification. Contemporary local material/cache/CEF repair
+branches remain separate and require their existing owner/push decisions.
+
+After approved source promotion, the separately identified CI activation steps are:
+
+```sh
+gh workflow enable metal-harness.yml --repo levdarkheart-lgtm/AlchemyFork
+gh workflow enable lint-workflows.yaml --repo levdarkheart-lgtm/AlchemyFork
+gh workflow enable native-pr.yml --repo levdarkheart-lgtm/AlchemyFork
+```
+
+Do not enable retired upstream jobs. Keep manual releases manual and their
+publication input false for package-only validation. Run and inspect the maintained
+checks on the approved source before setting protection recommendations. No
+publication, account/token setup or branch-protection mutation is part of these
+prepared commands.
+
+PPD-667: the relocated upstream build guide retained twelve source-relative file links that resolved from the wrong directory. They now point to the original baseline objects, with original-path provenance. Archive links are checked separately from current command guidance; historical failed/superseded instructions remain intact.
+
+## Actual initial code-quality baseline
+
+Committed receipt: [tools/quality/baseline.json](../../tools/quality/baseline.json),
+source `f6bd94bdd21d699bc0ad69f933b3d586e1a12be9`, clean `indra`, tree
+`7dc85d8b8a0763f88df5d1b059dbb83a5ddb9c26` equal to accepted baseline. Actual
+HomebrewLLVM23.1.6:149/149TUs analyzed from9,968database entries;9selected
+inherited findings;0parse/timeout failures. Exclusions count entries (including
+other configurations), not unique source coverage:7,476other-configuration,
+1,593outside scope,722vendor/generated/test,27non-CFamily.
+
+[Independent triage](QUALITY_TRIAGE.md) records asynchronous ownership/model limits,
+current caller proof gaps, the nonshipping example and source-confirmed PPD-668.
+No runtime defect is repaired, warning suppressed or historical result relabeled
+by accepting the inherited baseline. A normal non-writing gate repeat is running.
+
+Integrated tooling suite passes240tests with1optional skip; the final added archive
+link fixture passes separately. Final stable-source suite count follows below.

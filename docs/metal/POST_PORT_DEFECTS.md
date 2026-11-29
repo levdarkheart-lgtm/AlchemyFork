@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-667 -->
+<!-- next-defect-id: PPD-669 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16125,14 +16125,14 @@ The wrapper chooses the preset without AL_OPENHTJ2K_SOURCE_DIR, AL_OPENHTJ2K_LIB
 
 ## PPD-659 — Viewer preflight rejects valid review and release app names
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Maintenance transition
 - Discovered: 2026-11-29
 - Original reference: tools/metal/cua_preflight.py app_identity at accepted 7f5668579b.
 - Evidence: [Maintenance transition evidence](../maintenance/TRANSITION.md).
 - Next action: Remove the obsolete name assumption while preserving exact executable, profile and live process verification; exercise positive and negative fixtures.
-- Verification: Source audit establishes the mismatch; repair verification pending.
+- Verification: Source/name restriction repaired; exact review-app/profile/hash fixtures, owned-process closure and gate tests pass. Ten shared skills validate. No live viewer/world claim follows from the offline proof.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -16142,16 +16142,18 @@ The helper requires Development or Diagnostic in the executable filename in addi
 
 - 2026-11-29: Registered before repair in isolated transition workstreams. No remote publication or viewer acceptance is implied.
 
+- 2026-11-29: Local corrective checks passed; owner verification and push approval remain pending. Original finding and failed pre-integration states retained.
+
 ## PPD-660 — Analysis baseline can silently lose selected source coverage
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Maintenance transition static analysis
 - Discovered: 2026-11-29
 - Original reference: Initial uncommitted tools/quality/analyze.py, independent review.
 - Evidence: [Transition quality review](../maintenance/TRANSITION.md).
 - Next action: Repair with a focused negative fixture and verify the real native scan.
-- Verification: Independent source review confirms the mismatch; no passing analysis baseline has been published.
+- Verification: Scope/check/tool and selected-unit identities are now baseline compatibility fields. Negative scope/mode drift fixtures pass; real clean-source 149/149-TU scan has no parse/timeout failures.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -16161,16 +16163,18 @@ The first transition runner compared tool/check identity but omitted scope confi
 
 - 2026-11-29: Registered independent review before correction; local tooling only.
 
+- 2026-11-29: Local corrective checks passed; owner verification and push approval remain pending. Original finding and failed pre-integration states retained.
+
 ## PPD-661 — Analysis receipts can attribute dirty source to the committed tree
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Maintenance transition static analysis
 - Discovered: 2026-11-29
 - Original reference: Initial uncommitted tools/quality/analyze.py, independent review.
 - Evidence: [Transition quality review](../maintenance/TRANSITION.md).
 - Next action: Repair with a focused negative fixture and verify the real native scan.
-- Verification: Independent source review confirms the mismatch; no passing analysis baseline has been published.
+- Verification: Real baseline records clean indra source at f6bd94bdd21d699bc0ad69f933b3d586e1a12be9 and tree7dc85d8b8a0763f88df5d1b059dbb83a5ddb9c26. Dirty tracked/untracked fixture proves distinct diff/content receipts; baseline writes reject dirty source.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -16180,16 +16184,18 @@ The first transition runner labeled HEAD and HEAD:indra without recording dirty 
 
 - 2026-11-29: Registered independent review before correction; local tooling only.
 
+- 2026-11-29: Local corrective checks passed; owner verification and push approval remain pending. Original finding and failed pre-integration states retained.
+
 ## PPD-662 — Analysis vendor exclusion does not match nested path components
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Maintenance transition static analysis
 - Discovered: 2026-11-29
 - Original reference: Initial uncommitted tools/quality/analyze.py, independent review.
 - Evidence: [Transition quality review](../maintenance/TRANSITION.md).
 - Next action: Repair with a focused negative fixture and verify the real native scan.
-- Verification: Independent source review confirms the mismatch; no passing analysis baseline has been published.
+- Verification: Nested vendor/header exclusion fixture passes; real scan reports exclusions and149 analyzed units. One HTTP example remains intentionally included and explicitly labeled nonshipping in quality triage.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -16199,22 +16205,26 @@ The first transition runner tested llprimitive/third_party as one Path.parts com
 
 - 2026-11-29: Registered independent review before correction; local tooling only.
 
+- 2026-11-29: Local corrective checks passed; owner verification and push approval remain pending. Original finding and failed pre-integration states retained.
+
 ## PPD-663 — Portable CI does not install the CMake required by its receipt fixtures
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Maintenance transition CI
 - Discovered: 2026-11-29
 - Original reference: .github/workflows/metal-harness.yml and tools/metal receipt tests.
 - Evidence: [Transition CI verification](../maintenance/TRANSITION.md).
 - Next action: Install the shared pinned build-tool requirements in the portable tooling job and verify policy tests/workflow syntax.
-- Verification: Source audit finds only numerical requirements installed while receipt fixtures execute CMake requiring 4.0 or newer; hosted image version is not pinned by that job.
+- Verification: Portable job installs shared pinned CMake/build requirements; four workflow policy tests and integrated actionlint pass. Changed hosted CI is not run before source publication approval.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-11-29: Build agent registered prerequisite drift before changing the job; avoid depending on the runner image's incidental CMake.
+
+- 2026-11-29: Local corrective checks passed; owner verification and push approval remain pending. Original finding and failed pre-integration states retained.
 
 ## PPD-664 — Maintained build guidance overstates the app slice checker
 
@@ -16259,10 +16269,47 @@ The first transition runner tested llprimitive/third_party as one Path.parts com
 - Original reference: bash -n tools/metal/*.sh in metal-harness.yml and tag-release.yaml.
 - Evidence: [Transition CI verification](../maintenance/TRANSITION.md).
 - Next action: Review explicit per-script loops in both workflows with the final transition; keep shell syntax separate from runtime tests.
-- Verification: Real two-file fixture returns 0 for bash -n valid.sh invalid.sh despite invalid second file; checking invalid.sh alone returns 2. Both workflow checks now loop over every script. Integrated syntax and actionlint rerun required.
+- Verification: Real two-file fixture returns 0 for bash -n valid.sh invalid.sh despite invalid second file; checking invalid.sh alone returns 2. Both workflow checks now loop over every script. All current shell scripts pass individual syntax checks; integrated actionlint and four workflow tests pass. Hosted execution remains pending publication approval.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-11-29: Registered reproduced validation hole before repair. It is a CI command-scope issue, not a viewer defect.
+
+## PPD-667 — Relocated historical build guide retains broken relative links
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Maintenance knowledge archive
+- Discovered: 2026-11-29
+- Original reference: docs/archive/upstream-build-20261129.md copied from doc/BUILD.md at 7f5668579b.
+- Evidence: [Transition archive verification](../maintenance/TRANSITION.md).
+- Next action: Review archive/source provenance and final link validation with the transition packet.
+- Verification: Relocation makes ../indra and VCPKG-R2.md resolve under the wrong directory. Original local targets are repointed to their immutable baseline Git objects; current-guide banner remains live. Harness archive-link checks preserve historical command text without treating it as active instructions.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Source audit recorded broken relocated links before repair. No historical conclusion or failed result is rewritten.
+
+## PPD-668 — Short-width Darwin sysctl reads return an address-derived integer
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: CPU information maintenance
+- Discovered: 2026-11-29
+- Original reference: indra/llcommon/llprocessor.cpp getSysctlInt64, accepted 7f5668579b and transition f6bd94bdd2.
+- Evidence: [Initial analysis triage](../maintenance/QUALITY_TRIAGE.md), [baseline receipt](../../tools/quality/baseline.json).
+- Next action: Select a focused maintenance task: inject successful 1/2/4/8-byte sysctl results and failures, reproduce the conversion, then repair and run the relevant processor test. Do not mix a runtime repair into this repository transition.
+- Verification: Source confirms 1/2/4-byte branches cast addresses to uint64_t instead of reading their integer values. Read-only current-Mac queries returned 8-byte values for available inspected keys, so an owner-visible symptom is not demonstrated.
+- Owner verification: pending
+- Push approval: not_granted
+
+The analyzer labels this StackAddressEscape; the actual confirmed issue is the
+address-to-integer conversion, not a demonstrated dangling-pointer dereference.
+
+### History
+
+- 2026-11-29: Real 149-TU LLVM23.1.6 baseline emitted the finding; independent source/caller triage confirmed the narrow-width defect and retained the current-M1 coverage limit. No runtime source change or suppression made.
