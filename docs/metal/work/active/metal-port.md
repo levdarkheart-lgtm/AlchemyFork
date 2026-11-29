@@ -2,8 +2,8 @@
 
 ## Issue #12 review checkpoint
 
-Commit `4fb770d5bb3bd438dc1566aa57c28d3cfc1a5926` is the application source.
-[PPD-640](issue-12-gltf-overrides.md) covers glTF override identity, material
+Commit `8e9c3406d09a4a5705dff99db003b7d00d2ce565` is the application source.
+[PPD-640 and PPD-641](issue-12-gltf-overrides.md) covers glTF override identity, material
 completion, split-face inheritance and unified cache version 22. Review the
 separate issue branch before starting the dependent cache-visibility work.
 

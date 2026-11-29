@@ -10,7 +10,7 @@ Native remains default; combined lighting OFF.
 
 ## Active implementation and qualification
 
-**Issue #12 review:** [PPD-640](../work/active/issue-12-gltf-overrides.md) on
+**Issue #12 review:** [PPD-640 and PPD-641](../work/active/issue-12-gltf-overrides.md) on
 `codex/issue-12-gltf-overrides` preserves glTF overrides and uses region cache version 22.
 
 **Owner-accepted water reference69531:** sourcef971; exact executable/builtin
@@ -40,7 +40,7 @@ reference.69531corrects that validity problem and is now owner-accepted only
 within the reported scene. The separate shared minimum-four-ray tile correction
 remains accepted; actual-view GPU cost was not measured.
 
-**Renderer code checkpoint:** `4fb770d5bb3bd438dc1566aa57c28d3cfc1a5926` —
+**Renderer code checkpoint:** `8e9c3406d09a4a5705dff99db003b7d00d2ce565` —
 issue #12 on `codex/issue-12-gltf-overrides`, with v22 cache and per-face material reconciliation.
 The [review ledger](../work/active/issue-12-gltf-overrides.md) preserves test evidence.
 Issue #9 and #11 are approved prerequisites. Issue #19 remains merged.

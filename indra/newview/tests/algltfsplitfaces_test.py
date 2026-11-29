@@ -26,6 +26,8 @@ def main():
     primitive = read("indra/llprimitive/llprimitive.cpp")
     viewer = read("indra/newview/llviewerobject.cpp")
     bodies = [extract(primitive, signature) for signature in (
+        "bool LLRenderMaterialParams::pack(",
+        "bool LLRenderMaterialParams::unpack(",
         "void LLRenderMaterialParams::setMaterial(",
         "const LLUUID& LLRenderMaterialParams::getMaterial(",
     )]
@@ -37,6 +39,8 @@ def main():
     ))
     for source, signature in (
         (primitive, "const LLUUID& LLRenderMaterialParams::getMaterialFor("),
+        (primitive, "const LLUUID* LLRenderMaterialParams::findMaterial("),
+        (primitive, "bool LLRenderMaterialParams::hasMaterial("),
         (viewer, "U8 LLViewerObject::getRegionFaceCount("),
     ):
         if signature in source:  # These helpers do not exist in the negative control.

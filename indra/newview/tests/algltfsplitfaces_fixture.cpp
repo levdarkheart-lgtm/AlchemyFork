@@ -8,6 +8,7 @@
 #include <iostream>
 #include <memory>
 #include <utility>
+#include <variant>
 #include <vector>
 
 using S32 = int;
@@ -30,6 +31,18 @@ struct LLUUID
 };
 const LLUUID LLUUID::null;
 
+// Controlled field transport for the production pack/unpack methods.
+struct LLDataPacker
+{
+    std::vector<std::variant<U8, LLUUID>> fields;
+    size_t cursor = 0;
+
+    bool packU8(U8 value, const char*) { fields.emplace_back(value); return true; }
+    bool packUUID(const LLUUID& value, const char*) { fields.emplace_back(value); return true; }
+    bool unpackU8(U8& value, const char*) { value = std::get<U8>(fields.at(cursor++)); return true; }
+    bool unpackUUID(LLUUID& value, const char*) { value = std::get<LLUUID>(fields.at(cursor++)); return true; }
+};
+
 template<typename T>
 using LLPointer = T*;
 
@@ -37,8 +50,12 @@ class LLRenderMaterialParams
 {
     struct Entry { U8 te_idx; LLUUID id; };
     std::vector<Entry> mEntries;
+    const LLUUID* findMaterial(U8 te) const;
 public:
+    bool pack(LLDataPacker& dp) const;
+    bool unpack(LLDataPacker& dp);
     void setMaterial(U8 te, const LLUUID& id);
+    bool hasMaterial(U8 te) const;
     const LLUUID& getMaterial(U8 te) const;
     const LLUUID& getMaterialFor(U8 te, U8 region_faces) const;
 };
@@ -205,6 +222,34 @@ int main()
         check(mesh.getTE(3)->base == &gGLTFMaterialList.materials[2], "an explicitly named split face binds its own material");
         check(mesh.params->getMaterial(1).isNull() && mesh.params->getMaterial(2).isNull(), "incoming parameter block stays unchanged");
         check(mesh.getTE(1)->render_override == 9, "already loaded material reconciles its previously deferred override");
+    }
+    {
+        LLViewerObject mesh;
+        gObjectList.object = &mesh;
+        mesh.createNewParameterEntry(LLNetworkData::PARAMS_RENDER_MATERIAL);
+        mesh.active_block = true;
+
+        LLRenderMaterialParams incoming;
+        incoming.setMaterial(0, {1});
+        incoming.setMaterial(2, LLUUID::null);
+        LLDataPacker packet;
+        incoming.pack(packet);
+        mesh.params->unpack(packet);
+
+        auto* initial = &gGLTFMaterialList.materials[1];
+        mesh.getTE(2)->base = initial; // Replace an existing PBR binding with the received clear.
+        mesh.setRenderMaterialIDs(mesh.params.get(), false);
+        check(mesh.getTE(1)->base == initial, "unnamed face inherits the packed counted material");
+        check(mesh.getRenderMaterialID(2).isNull() && mesh.getTE(2)->base == nullptr,
+              "the packed explicit-null face clears its prior network binding");
+
+        // Start the edit with the explicit-null face empty even in the negative control.
+        mesh.getTE(2)->base = nullptr;
+        mesh.setRenderMaterialID(0, {2});
+        check(mesh.getTE(1)->base == &gGLTFMaterialList.materials[2], "the counted-face edit updates an unnamed follower");
+        check(mesh.getRenderMaterialID(2).isNull() && mesh.getTE(2)->base == nullptr && !mesh.region.held[2],
+              "the counted-face edit leaves the explicit-null follower empty and independent");
+        gGLTFMaterialList.sent.clear();
     }
     {
         LLViewerObject mesh;

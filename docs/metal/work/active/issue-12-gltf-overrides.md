@@ -79,3 +79,31 @@ The strict GL source audit and documentation harness pass.
 - Release build, 346 ARM64 checks and deep strict ad-hoc signature verification
   pass. The executable links the OpenHTJ2K decoder. Local receipts are under
   `artifacts/metal/issue-12-gltf-overrides`.
+
+## PPD-641 review follow-up
+
+The review of `633e9f9e36` found that effective split-face lookup collapsed
+an omitted face and a face explicitly named with a null UUID. Both read as
+null from the raw lookup. Packed face/UUID pairs preserve the distinction.
+
+A shared presence lookup now preserves the explicit clear when applying a
+network block and when editing the counted face. Unnamed followers still
+inherit its material. The block comparison checks face presence too, so moving
+an explicit null to another face causes the network update to rebind.
+
+- The actual binary-packer round trip fails three assertions on the reviewed
+  source. One covers inherited PBR on the cleared face and two cover equality
+  after moving the null entry.
+- The ASan/UBSan viewer fixture runs production pack/unpack and binding methods
+  with controlled transport and render inputs. It passes all 18 checks.
+  The same fixture against `633e9f9e36` fails the two new assertions for
+  applying a packed clear and preserving it through a counted-face edit.
+- The corrected primitive suite passes 643 assertions in 23 cases. All 10
+  focused suites pass, including the material-source, sampling and Temporal
+  history suites with Metal API and shader validation.
+- Release build 69573 uses application source
+  `8e9c3406d09a4a5705dff99db003b7d00d2ce565`. The ARM64 inspection and deep
+  strict ad-hoc signature verification pass for all 346 Mach-O files.
+- Executable SHA-256 `1a9d27f13e782085ec9df44c327128d45f2e097778092f04eecaea7d1441ecf0`.
+- Builtin metallib SHA-256 `e8dbb23be140015875b36164f7c5e6ede8f2c7b0d39e80d6920c6bdc8196ef0b`.
+- Local receipts are under `artifacts/metal/issue-12-gltf-overrides/explicit-null-review`.

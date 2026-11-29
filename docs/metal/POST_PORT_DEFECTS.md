@@ -15745,7 +15745,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Discovered: 2026-11-29
 - Original reference: Alchemy `a2d4a9eb028e831c89da1ee96021d12342dd1f04`, final behavior from PRs #689, #693, #696 and #706.
 - Evidence: [GitHub #12](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/12). Cache kills and updates can erase face overrides for the retained UUID, while independent extras loading does not make object and material records one validated unit.
-- Next action: Review [build 69571 and its evidence](work/active/issue-12-gltf-overrides.md) before integration.
+- Next action: Review [build 69573 and the PPD-641 follow-up](work/active/issue-12-gltf-overrides.md) before integration.
 - Verification: 82 region and 14 split-face sanitizer checks pass. All 18 focused suites, including five Metal validation suites, pass. Build 69571 passes ARM64 and signing checks. Live relog and appearance review remain pending.
 - Owner verification: pending
 - Push approval: granted
@@ -15760,17 +15760,19 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-641 — A named split mesh face with a null material incorrectly inherits PBR
 
-- Status: open
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Render material parameter lookup and viewer face binding
 - Discovered: 2026-11-29
 - Original reference: Alchemy split-face rule `912171ef0c7e` gives unnamed asset faces the last simulator-counted material. Packed face-index/UUID pairs can carry an explicit null.
 - Evidence: [Issue #12 review](work/active/issue-12-gltf-overrides.md). At `633e9f9e36`, effective lookup and follower propagation use UUID nullness as a presence test. Block equality also misses a null entry moved to an absent face.
-- Next action: Preserve explicit nulls through effective lookup, equality and counted-face edit propagation, with wire and viewer regressions.
-- Verification: Source path confirmed. Compiled regression in progress.
+- Next action: Review the [explicit-null correction and evidence](work/active/issue-12-gltf-overrides.md#ppd-641-review-follow-up) before integrating issue #12.
+- Verification: Reviewed source fails three binary-packer assertions and two viewer checks. The corrected viewer fixture passes all 18 checks, with 10 focused suites passing. ARM64 Release build 69573 passes signature validation.
 - Owner verification: pending
 - Push approval: granted
 
 ### History
 
 - 2026-11-29: Registered the issue #12 P2 review finding before changing material binding. The affected record is an explicit face-to-null pair in an otherwise valid material block.
+
+- 2026-11-29: Shared lookup preserves the distinction between an omitted face and an explicitly null material. Effective lookup, parameter equality and counted-face edits use presence. Signed build 69573 is ready for review.
