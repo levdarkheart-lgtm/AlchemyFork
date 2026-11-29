@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-637 -->
+<!-- next-defect-id: PPD-638 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -15669,3 +15669,21 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: Both panels follow committed world availability. Localized fallback reasons reflect actual renderer eligibility, and a Spatial AA-off fallback leaves the picker editable. See the review ledger for live transitions and exact build identities.
 
 - 2026-11-29: Owner approved reviewed head `66617e2251` for integration into `codex/apple-silicon-metal`. Approval covers the reviewed change and retained 69555 evidence. The expanded Lightbox note layout remains unverified live.
+
+
+## PPD-637 — Failed glTF material assets stop loading and can report success
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: glTF material asset loading
+- Discovered: 2026-11-29
+- Original reference: Alchemy `7263c2dc0343e76f42c1f3d2e819787c7f328ad4` schedules 5/30/120-second retries and distinguishes successful decode from failure. The fork's earlier owner path uses a single fetch.
+- Evidence: [Issue #9 implementation and verification](work/active/issue-9-gltf-material-retry.md), [GitHub #9](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/9). The decode reply unconditionally reports success and the list never retries an existing failed entry.
+- Next action: Port bounded recovery while preserving main-thread material publication, immutable render captures and consumer identity.
+- Verification: Source-confirmed at `8e3e70619c`. Focused verification pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Registered before implementation. The detected failure can leave faces or previews using default state after a temporary asset error. No scene incidence or FPS effect was measured.
