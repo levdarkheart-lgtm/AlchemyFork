@@ -3,7 +3,7 @@
   <img alt="Alchemy Viewer Logo" src="doc/alchemy_logo.png">
 </picture>
 
-# Alchemy — Apple Silicon viewer
+# AlchemyMetal — Apple Silicon viewer
 
 [![License: LGPL 2.1](https://img.shields.io/badge/License-LGPL_2.1-blue.svg)](LICENSE)
 
@@ -23,9 +23,7 @@ requirements are listed separately in [the build guide](doc/BUILD.md).
 
 Use this fork's [Releases](https://github.com/levdarkheart-lgtm/AlchemyFork/releases)
 for published packages and their checksums. Follow the identity and signing notes
-for the selected release. Private owner-review candidates are separately identified
-and do not imply a public release or complete feature qualification.
-Upstream Alchemy downloads contain the upstream renderer and are a different product.
+for the selected release. Upstream Alchemy downloads contain the upstream renderer and are a different product.
 
 ## Build, test and run
 
