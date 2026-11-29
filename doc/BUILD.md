@@ -163,3 +163,7 @@ logs. See [diagnostics](../docs/DIAGNOSTICS.md), [release guide](../docs/RELEASI
 and the [transition evidence](../docs/maintenance/TRANSITION.md) for the concrete
 fresh-checkout attempt and its result. Signing status is determined from the
 resulting app; a local ad-hoc signature is not Developer ID notarization.
+
+For a headless native compile host, `tools/metal/doctor.sh --toolchain-only`
+checks the toolchain and explicitly skips the physical-device probe. It does not
+replace the default physical-host doctor for GPU correctness evidence.

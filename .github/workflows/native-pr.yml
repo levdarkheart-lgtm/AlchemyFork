@@ -67,7 +67,7 @@ jobs:
       - name: Bootstrap and configure
         run: |
           set -euo pipefail
-          tools/metal/doctor.sh
+          tools/metal/doctor.sh --toolchain-only
           tools/metal/build.sh bootstrap
           tools/metal/build.sh configure
       - name: Compile viewer, Metal library and selected CPU tests

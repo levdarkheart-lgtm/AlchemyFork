@@ -134,3 +134,10 @@ by accepting the inherited baseline. A normal non-writing gate repeat is running
 
 Integrated tooling suite passes240tests with1optional skip; the final added archive
 link fixture passes separately. Final stable-source suite count follows below.
+
+PPD-669: CI source review found the native compile job required a live Metal device
+through default doctor. The new explicit `--toolchain-only` mode skips only that
+device probe and marks GPU validation unverified. The unavailable-device fixture
+proves default exit2 versus toolchain-only exit0; both modes pass on the actual
+M1 Max. Toolchain/Metal compiler checks remain required. This is not a claimed
+hosted headless run; compiled source remains the pinned f6 checkpoint.

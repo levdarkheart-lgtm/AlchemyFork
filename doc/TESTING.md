@@ -28,6 +28,11 @@ which targets/populations were checked. [Release gates](../docs/metal/VALIDATION
 remain distinct from routine PR validation; the [release guide](../docs/RELEASING.md)
 identifies the checks actually run by each workflow.
 
+Native compile CI uses `tools/metal/doctor.sh --toolchain-only`: it validates
+native tools and the offline Metal compiler without requiring a live GPU device.
+The default local doctor still probes a physical Metal device. A skipped device
+probe is explicitly unverified; neither mode establishes GPU test execution.
+
 ## Running
 
 Configure the canonical tests mode, then build it before CTest:

@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-669 -->
+<!-- next-defect-id: PPD-670 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16313,3 +16313,22 @@ address-to-integer conversion, not a demonstrated dangling-pointer dereference.
 ### History
 
 - 2026-11-29: Real 149-TU LLVM23.1.6 baseline emitted the finding; independent source/caller triage confirmed the narrow-width defect and retained the current-M1 coverage limit. No runtime source change or suppression made.
+
+## PPD-669 — Native compile CI requires a live Metal device through doctor
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Native CI capability separation
+- Discovered: 2026-11-29
+- Original reference: native-pr.yml calls default doctor.sh; device.swift exits2 when MTLCreateSystemDefaultDevice is unavailable.
+- Evidence: [Transition CI verification](../maintenance/TRANSITION.md).
+- Next action: Add an explicit toolchain-only doctor mode for compile CI, retain physical-device default, and verify unavailable-device fixtures plus current physical-host behavior.
+- Verification: Unavailable-device fixture fails the default physical probe with exit2 and passes explicit toolchain-only mode with GPU marked unverified. Both modes pass on current M1 Max; actionlint passes. No hosted headless execution result is claimed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Registered source-confirmed capability coupling before repair; do not silently convert unavailable GPU validation into a pass.
+
+- 2026-11-29: Corrective fixture and both current-host doctor modes pass; owner review/push and changed hosted CI remain pending.

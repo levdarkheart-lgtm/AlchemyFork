@@ -3307,6 +3307,12 @@
       "title": "Short-width Darwin sysctl reads return an address-derived integer",
       "status": "open",
       "next_action": "Select a focused maintenance task: inject successful 1/2/4/8-byte sysctl results and failures, reproduce the conversion, then repair and run the relevant processor test. Do not mix a runtime repair into this repository transition."
+    },
+    {
+      "id": "PPD-669",
+      "title": "Native compile CI requires a live Metal device through doctor",
+      "status": "ready_for_owner",
+      "next_action": "Add an explicit toolchain-only doctor mode for compile CI, retain physical-device default, and verify unavailable-device fixtures plus current physical-host behavior."
     }
   ]
 }
