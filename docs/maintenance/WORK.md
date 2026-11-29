@@ -13,11 +13,11 @@ No remote push, main promotion or release publication is authorized yet.
 | State | Work | Evidence / next boundary |
 | --- | --- | --- |
 | complete | Baseline/remote/worktree inspection | [Transition](TRANSITION.md); two annotated local tags, remote unchanged. |
-| doing | Canonical docs and scoped instructions | Independent docs worktree; integrator reviews. |
+| complete | Canonical docs and scoped instructions | Integrated, source map spot-reviewed; fresh onboarding corrections PPD-664/665 included. |
 | doing | PPD-658 public dependency/build/CI repair | Independent build worktree; fresh checkout build underway. |
-| doing | PPD-659 session checks and shared skills | Independent operational worktree; offline and safe preflight tests. |
+| complete | PPD-659 session checks and shared skills | Integrated10validated skills,29focused lifecycle/profile/log tests; no live viewer disturbed. |
 | doing | Harness, issue index, quality baseline | Integrator; maintain evidence IDs/owner boundaries. |
-| todo | Independent onboarding | Fresh agent without conversation context, fix observed problems. |
+| doing | Independent onboarding | First pass completed without chat context; corrected PPD-664/665, final baseline/harness retest pending. |
 | todo | Final review packet | Exact local refs, verification, limitations and fast-forward promotion. |
 
 ## Next actions

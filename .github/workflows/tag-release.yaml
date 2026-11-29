@@ -141,7 +141,7 @@ jobs:
           python -m unittest discover -s tools/metal/aurora-native/translator -p test_translation.py -v
           python -m unittest discover -s tools/metal/tests -v
           python -m py_compile tools/metal/*.py
-          bash -n tools/metal/*.sh
+          for script in tools/metal/*.sh; do bash -n "$script"; done
           python tools/metal/audit_gl.py --strict
           git diff --check
 

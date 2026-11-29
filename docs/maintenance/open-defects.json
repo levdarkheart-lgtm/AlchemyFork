@@ -3289,6 +3289,12 @@
       "title": "Build guide selects the transition source after its copyable build block",
       "status": "ready_for_owner",
       "next_action": "Review the distinct local-transition and post-promotion clone instructions; preserve source identity in each actual build receipt."
+    },
+    {
+      "id": "PPD-666",
+      "title": "CI shell syntax glob checks only the first script",
+      "status": "ready_for_owner",
+      "next_action": "Review explicit per-script loops in both workflows with the final transition; keep shell syntax separate from runtime tests."
     }
   ]
 }

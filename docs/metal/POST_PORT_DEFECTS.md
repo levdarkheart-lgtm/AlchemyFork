@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-666 -->
+<!-- next-defect-id: PPD-667 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16249,3 +16249,20 @@ The first transition runner tested llprimitive/third_party as one Path.parts com
 ### History
 
 - 2026-11-29: Independent agent registered copy/paste source-routing flaw; this is not an observed failed clone. Corrected before final onboarding retest.
+
+## PPD-666 — CI shell syntax glob checks only the first script
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Maintenance CI and manual package checks
+- Discovered: 2026-11-29
+- Original reference: bash -n tools/metal/*.sh in metal-harness.yml and tag-release.yaml.
+- Evidence: [Transition CI verification](../maintenance/TRANSITION.md).
+- Next action: Review explicit per-script loops in both workflows with the final transition; keep shell syntax separate from runtime tests.
+- Verification: Real two-file fixture returns 0 for bash -n valid.sh invalid.sh despite invalid second file; checking invalid.sh alone returns 2. Both workflow checks now loop over every script. Integrated syntax and actionlint rerun required.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Registered reproduced validation hole before repair. It is a CI command-scope issue, not a viewer defect.
