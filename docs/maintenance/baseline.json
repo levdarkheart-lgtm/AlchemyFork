@@ -24,5 +24,18 @@
       "scope": "Integrated upstream fixes; CPU/build/package proof; live acceptance remains separately scoped",
       "evidence": "docs/metal/state/archive/CURRENT-pre-maintenance-transition-20261129.md"
     }
-  ]
+  ],
+  "separate_local_owner_review": {
+    "build": "26.4.0.69619",
+    "source": "b71799cfed87accd3ed7dc30aa69de6b2e377f54",
+    "branch": "codex/fix-metal-material-parity-20261129",
+    "observed_branch_head": "ced0199e1638bbbd444a2a5952a71db80483bfea",
+    "executable_sha256": "f14ac5bda950ced769f0c4c6f1067ce8657629ec99923008208f95036a6c7b67",
+    "builtin_metallib_sha256": "e8dbb23be140015875b36164f7c5e6ede8f2c7b0d39e80d6920c6bdc8196ef0b",
+    "cef_helper_sha256": "04a3b601ec5374c2756596d7dbef8b6136f246204a5ee46f266037a5b5e65851",
+    "acceptance_scope": "PPD-654 tile scale/transparency accepted locally. Included earlier cache/quit repairs retain their own pending owner boundaries. Push approval not granted in observed records.",
+    "transition_disposition": "Preserved separately with exact identities and evidence; runtime changes are not imported into this repository/workflow transition.",
+    "evidence": "docs/metal/work/archive/transition-snapshot-issue-12-gltf-overrides.md",
+    "retested_by_transition": false
+  }
 }

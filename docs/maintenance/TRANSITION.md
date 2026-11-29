@@ -165,3 +165,9 @@ The maintained portable PR job now enforces the existing strict owned-graphics
 source policy instead of port-era inventory-only mode. The current3,657-file
 probe has0blocking calls/scan errors. This lexical gate prevents reintroduced
 owned GL source and does not replace runtime/foreign-process/API/GPU evidence.
+
+The [baseline identity file](baseline.json) also pins the separate owner-reviewed
+26.4.0.69619 source/executable/metallib/CEF identities and its exact PPD-654
+acceptance scope. It is preserved on its original local branch; the earlier
+cache/quit repairs retain their own owner boundaries. Those runtime fixes are
+not silently included in this7f-based workflow transition or claimed retested.
