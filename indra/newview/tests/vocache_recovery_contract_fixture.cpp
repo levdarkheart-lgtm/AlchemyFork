@@ -29,7 +29,11 @@ using LLPCode = U8;
 #define LL_DEBUGS(...) std::clog
 #define LL_ENDL '\n'
 #define llassert assert
-#define llassert_always assert
+struct FixtureAssertion
+{
+    const char* condition;
+};
+#define llassert_always(condition) do { if (!(condition)) throw FixtureAssertion{#condition}; } while (false)
 
 struct LLUUID
 {
@@ -160,11 +164,13 @@ struct LLDrawable
     DrawableRef getVObj() const { return {object}; }
     LLViewerObject* object = nullptr;
 };
+struct OctreeGroup {};
 struct LLViewerOctreeEntry
 {
     bool hasDrawable() const { return drawable != nullptr; }
     LLDrawable* getDrawable() const { return drawable; }
     LLDrawable* drawable = nullptr;
+    const OctreeGroup* group = nullptr;
 };
 
 struct LLGLTFMaterial
@@ -201,7 +207,11 @@ struct LLGLTFOverrideCacheEntry
 
 struct LLVOCacheEntry
 {
-    enum State : U32 { INACTIVE, IN_QUEUE, WAITING, ACTIVE };
+    enum State : U32
+    {
+        INACTIVE = 0, IN_QUEUE = 1, WAITING = 2, ACTIVE = 4,
+        IN_VO_TREE = 0x00010000, LOW_BITS = 0x0000ffff, HIGH_BITS = 0xffff0000
+    };
     enum class EChildPlace { ROOT, MADE, WITH_PARENT, ORPHAN };
     using vocache_entry_map_t = std::map<U32, LLPointer<LLVOCacheEntry>>;
     using vocache_entry_set_t = std::set<LLVOCacheEntry*>;
@@ -229,16 +239,28 @@ struct LLVOCacheEntry
     S32 getNumOfChildren() const { return static_cast<S32>(mChildrenList.size()); }
     auto getChildrenBegin() const { return mChildrenList.begin(); }
     auto getChildrenEnd() const { return mChildrenList.end(); }
-    void setState(U32 state) { mState = state; }
-    U32 getState() const { return mState; }
-    bool isState(U32 state) const { return state == mState; }
+    void setState(U32 state)
+    {
+        if (state > LOW_BITS)
+        {
+            mState |= state & HIGH_BITS;
+        }
+        else
+        {
+            mState = (mState & HIGH_BITS) | (state & LOW_BITS);
+        }
+    }
+    void clearState(U32 state) { mState &= ~state; }
+    bool hasState(U32 state) const { return (mState & state) != 0; }
+    U32 getState() const { return mState & LOW_BITS; }
+    bool isState(U32 state) const { return state == getState(); }
     bool isValid() const { return mValid; }
     void setValid(bool value = true) { mValid = value; }
     LLDataPackerBinaryBuffer* getDP() { return &mDP; }
     LLViewerOctreeEntry* getEntry() const { return octree; }
     void setOctreeEntry(LLViewerOctreeEntry* entry) { octree = entry ? entry : &ownOctree; }
     void removeOctreeEntry() { octree = nullptr; }
-    const void* getGroup() const { return inTree ? this : nullptr; }
+    const OctreeGroup* getGroup() const { return octree ? octree->group : nullptr; }
     void setBoundingInfo(const LLVector3&, const LLVector3&) {}
     void updateParentBoundingInfo(const LLVOCacheEntry*) {}
     void resetVisible() {}
@@ -270,7 +292,6 @@ struct LLVOCacheEntry
     static void releaseAll(vocache_entry_map_t&, std::initializer_list<vocache_entry_set_t*>,
                             const std::function<void(LLVOCacheEntry*)>&, std::vector<LLPointer<LLVOCacheEntry>>&);
 
-    bool inTree = false;
     U32 mLocalID, mCRC, mParentID = 0, mState = INACTIVE, flags = 0;
     U8 mRefusals = 0;
     bool mNeedsReplacement = false;
@@ -438,7 +459,23 @@ LLViewerRegion* LLDrawable::getRegion() const { return object->getRegion(); }
 struct LLTimer { F32 getElapsedTimeF32() const { return 0.f; } };
 struct CachePartition
 {
+    bool addEntry(LLViewerOctreeEntry* entry)
+    {
+        assert(!entry->group);
+        entry->group = &group;
+        ++insertions;
+        return true;
+    }
+    void removeEntry(LLViewerOctreeEntry* entry)
+    {
+        assert(entry->group == &group);
+        entry->group = nullptr;
+        ++removals;
+    }
     void setCullHistory(bool created) { lastPassCreatedObject = created; }
+    OctreeGroup group;
+    int insertions = 0;
+    int removals = 0;
     bool lastPassCreatedObject = false;
 };
 struct LLViewerRegion
@@ -524,14 +561,8 @@ struct LLViewerRegion
     void addVisibleChildCacheEntry(LLVOCacheEntry* parent, LLVOCacheEntry* child);
     void createVisibleObjects(F32 max_time);
     void decodeBoundingInfo(LLVOCacheEntry* entry);
-    void removeFromVOCacheTree(LLVOCacheEntry* entry)
-    {
-        if (entry && entry->getEntry())
-        {
-            entry->inTree = false;
-        }
-    }
-    void addToVOCacheTree(LLVOCacheEntry* entry) { entry->inTree = true; }
+    void removeFromVOCacheTree(LLVOCacheEntry* entry);
+    void addToVOCacheTree(LLVOCacheEntry* entry);
     void addCacheMiss(U32 id, eCacheMissType) { misses.push_back(id); }
     void addCacheMissFull(U32 id) { addCacheMiss(id, CACHE_MISS_TYPE_TOTAL); }
     void addActiveCacheEntry(LLVOCacheEntry* entry);
@@ -1068,14 +1099,28 @@ void creation_progress_requires_a_cached_object()
 
 void children_wait_until_parent_is_active()
 {
+    const OctreeGroup drawable_group;
     Fixture f;
     f.full(Packet{uuid(10), 1, 17});
     auto* parent = f.entry(1);
+    auto& partition = f.region.impl.partition;
+    check(parent->hasState(LLVOCacheEntry::IN_VO_TREE) && parent->getGroup() == &partition.group,
+          "the new inactive parent is owned by the cache partition");
+    U32 child_local = 2;
     for (const auto state : {LLVOCacheEntry::INACTIVE, LLVOCacheEntry::IN_QUEUE, LLVOCacheEntry::WAITING})
     {
-        const U32 child_local = 2 + state;
         parent->setState(state);
+        const int insertions = partition.insertions;
+        const int removals = partition.removals;
         f.full(Packet{uuid(static_cast<U8>(child_local + 10)), child_local, 23, 1});
+        const bool rebin = state == LLVOCacheEntry::INACTIVE;
+        check(partition.insertions == insertions + rebin && partition.removals == removals + rebin,
+              "only an inactive cached parent rebins after attaching a child");
+        check(parent->hasState(LLVOCacheEntry::IN_VO_TREE) && parent->getGroup() == &partition.group,
+              "attaching a child preserves the parent's cache partition ownership");
+        check(f.entry(child_local)->isState(LLVOCacheEntry::INACTIVE),
+              "a child waits while its parent is inactive, queued or waiting");
+        ++child_local;
     }
     check(parent->getNumOfChildren() == 3, "children join inactive, queued and waiting parents");
     f.reconstruct(1);
@@ -1083,7 +1128,24 @@ void children_wait_until_parent_is_active()
     {
         check(f.entry(local)->isState(LLVOCacheEntry::IN_QUEUE), "parent activation queues each waiting child");
     }
-    f.full(Packet{uuid(20), 5, 29, 1});
+    check(parent->getEntry()->hasDrawable() && !parent->hasState(LLVOCacheEntry::IN_VO_TREE) && !parent->getGroup(),
+          "drawable creation takes the parent out of the cache partition");
+    parent->getEntry()->group = &drawable_group;
+    const int insertions = partition.insertions;
+    const int removals = partition.removals;
+    try
+    {
+        f.full(Packet{uuid(20), 5, 29, 1});
+        check(true, "child attachment completes without a cache partition assertion");
+    }
+    catch (const FixtureAssertion& failure)
+    {
+        std::cerr << "Cache-tree assertion while attaching a child to an active parent: " << failure.condition << '\n';
+        check(false, "child attachment completes without a cache partition assertion");
+    }
+    check(partition.insertions == insertions && partition.removals == removals &&
+          !parent->hasState(LLVOCacheEntry::IN_VO_TREE) && parent->getGroup() == &drawable_group,
+          "the active parent keeps its drawable group without cache partition work");
     check(f.entry(5)->isState(LLVOCacheEntry::IN_QUEUE), "a child discovered after activation queues directly");
 }
 

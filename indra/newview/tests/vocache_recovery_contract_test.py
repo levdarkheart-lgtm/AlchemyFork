@@ -33,6 +33,8 @@ BODIES = {
         "void LLViewerRegion::clearVOCacheFromMemory(",
         "void LLViewerRegion::decodeBoundingInfo(",
         "void LLViewerRegion::addActiveCacheEntry(",
+        "void LLViewerRegion::addToVOCacheTree(",
+        "void LLViewerRegion::removeFromVOCacheTree(",
     ),
     "llviewerobjectlist.cpp": (
         "void LLViewerObjectList::processUpdateCore(",
