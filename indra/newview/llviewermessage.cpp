@@ -127,6 +127,7 @@
 #include "llpanelblockedlist.h"
 #include "llpanelplaceprofile.h"
 #include "llviewerregion.h"
+#include "llvocache.h"
 #include "llfloaterregionrestarting.h"
 // [RLVa:KB] - Checked: 2010-03-09 (RLVa-1.2.0a)
 #include "rlvactions.h"
@@ -4040,9 +4041,15 @@ void process_kill_object(LLMessageSystem *mesgsys, void **user_data)
             gObjectList.killObject(objectp);
         }
 
-        if (regionp && ALObjectUpdate::killReachesCache(id, gAgentID, delete_object))
+        if (regionp)
         {
-            regionp->killCacheEntry(local_id);
+            // Refusals are tracked even when cache visibility culling is off.
+            const LLVOCacheEntry* cached = delete_object ? nullptr : regionp->getCacheEntry(local_id, false);
+            const bool tracks_kill = delete_object || (cached && cached->hasRefusedBytes());
+            if (ALObjectUpdate::killReachesCache(id, gAgentID, tracks_kill))
+            {
+                regionp->killCacheEntry(local_id);
+            }
         }
 
         // We should remove the object from selection after it is marked dead by gObjectList to make LLToolGrab,
