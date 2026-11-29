@@ -44,9 +44,11 @@
 #include "lleventcoro.h"
 #include "llsdutil.h"
 #include "llstartup.h"
-#include "llworld.h"
+#include "lltimer.h"
 
 #include <fmt/format.h>
+
+#include <optional>
 
 ///----------------------------------------------------------------------------
 /// LLViewerAssetRequest
@@ -54,6 +56,23 @@
 
  // There is also PoolSizeAssetStorage value in setting that should mirror this name
 static const std::string VIEWER_ASSET_STORAGE_CORO_POOL = "AssetStorage";
+
+// All pending subscribers to one HTTP request own the same flight. The
+// coroutine keeps only a weak reference, so removing the last subscriber
+// also invalidates an old result when the asset is requested again.
+struct LLViewerAssetFlight
+{
+    ~LLViewerAssetFlight()
+    {
+        if (stop)
+        {
+            (*stop)();
+        }
+    }
+
+    // Ready regions don't need a wake signal.
+    std::optional<boost::signals2::signal<void()>> stop;
+};
 
 /**
  * @brief Local class to encapsulate asset fetch requests with a timestamp.
@@ -100,17 +119,26 @@ protected:
 public:
     LLViewerAssetStats::duration_t      mMetricsStartTime;
     bool mWithHTTP;
+    std::shared_ptr<LLViewerAssetFlight> mFlight;
 };
 
 ///----------------------------------------------------------------------------
 /// LLViewerAssetStorage
 ///----------------------------------------------------------------------------
 
+struct LLViewerAssetStorage::RequestLifetime
+{
+    explicit RequestLifetime(LLViewerAssetStorage* storage) : owner(storage) {}
+
+    LLViewerAssetStorage* owner;
+};
+
 S32 LLViewerAssetStorage::sAssetCoroCount = 0;
 
 // Unused?
 LLViewerAssetStorage::LLViewerAssetStorage(LLMessageSystem *msg, LLXferManager *xfer, const LLHost &upstream_host)
     : LLAssetStorage(msg, xfer, upstream_host),
+      mRequestLifetime(std::make_shared<RequestLifetime>(this)),
       mCountRequests(0),
       mCountStarted(0),
       mCountCompleted(0),
@@ -122,6 +150,7 @@ LLViewerAssetStorage::LLViewerAssetStorage(LLMessageSystem *msg, LLXferManager *
 
 LLViewerAssetStorage::LLViewerAssetStorage(LLMessageSystem *msg, LLXferManager *xfer)
     : LLAssetStorage(msg, xfer),
+      mRequestLifetime(std::make_shared<RequestLifetime>(this)),
       mCountRequests(0),
       mCountStarted(0),
       mCountCompleted(0),
@@ -133,6 +162,9 @@ LLViewerAssetStorage::LLViewerAssetStorage(LLMessageSystem *msg, LLXferManager *
 
 LLViewerAssetStorage::~LLViewerAssetStorage()
 {
+    mShutDown = true;
+    mRequestLifetime->owner = nullptr;
+
     if (!LLCoprocedureManager::wasDeleted())
     {
         // This class has dedicated coroutine pool, clean it up, otherwise coroutines will crash later.
@@ -383,50 +415,40 @@ void LLViewerAssetStorage::queueRequestHttp(
     LL_PROFILE_ZONE_SCOPED;
     LL_DEBUGS("ViewerAsset") << "Request asset via HTTP " << uuid << " type " << LLAssetType::lookup(atype) << LL_ENDL;
 
-    bool with_http = true;
-    LLViewerAssetRequest *req = new LLViewerAssetRequest(uuid, atype, with_http);
-    req->mDownCallback = callback;
-    req->mUserData = user_data;
-    req->mIsPriority = is_priority;
-    if (!duplicate)
-    {
-        // Only collect metrics for non-duplicate requests.  Others
-        // are piggy-backing and will artificially lower averages.
-        req->mMetricsStartTime = LLViewerAssetStatsFF::get_timestamp();
-    }
-    mPendingDownloads.push_back(req);
+    auto* existing = duplicate
+        ? static_cast<LLViewerAssetRequest*>(findRequest(&mPendingDownloads, atype, uuid))
+        : nullptr;
+    constexpr bool with_http = true;
+    auto request = std::make_unique<LLViewerAssetRequest>(uuid, atype, with_http);
+    request->mFlight = existing ? existing->mFlight : std::make_shared<LLViewerAssetFlight>();
+    request->mDownCallback = callback;
+    request->mUserData = user_data;
+    request->mIsPriority = is_priority;
+    mPendingDownloads.push_back(request.get());
+    auto* req = request.release();
 
-    // This is the same as the current UDP logic - don't re-request a duplicate.
-    if (!duplicate)
+    // Subscribers share one HTTP request. Record stats only for the request
+    // that actually dispatches.
+    if (existing)
     {
-        LLCoprocedureManager* manager = LLCoprocedureManager::getInstance();
-        bool with_http = true;
-        bool is_temp = false;
-        LLViewerAssetStatsFF::record_enqueue(atype, with_http, is_temp);
-        manager->enqueueCoprocedure(
+        return;
+    }
+
+    req->mMetricsStartTime = LLViewerAssetStatsFF::get_timestamp();
+    LLViewerAssetStatsFF::record_enqueue(atype, with_http, false);
+    LLCoprocedureManager* manager = LLCoprocedureManager::getInstance();
+    if (!manager || manager->enqueueCoprocedure(
             VIEWER_ASSET_STORAGE_CORO_POOL,
             "LLViewerAssetStorage::assetRequestCoro",
-            [this, uuid, atype, callback, user_data]
+            [lifetime = mRequestLifetime, flight = std::weak_ptr(req->mFlight), uuid, atype]
             (LLCoreHttpUtil::HttpCoroutineAdapter::ptr_t&, const LLUUID&)
             {
-                assetRequestCoro(uuid, atype, callback, user_data);
-            });
-    }
-}
-
-void LLViewerAssetStorage::capsRecvForRegion(const LLUUID& region_id, std::string pumpname)
-{
-    LLViewerRegion *regionp = LLWorld::instance().getRegionFromID(region_id);
-    if (!regionp)
+                assetRequestCoro(lifetime, flight, uuid, atype);
+            }).isNull())
     {
-        LL_WARNS("ViewerAsset") << "region not found for region_id " << region_id << LL_ENDL;
+        removeAndCallbackPendingDownloads(uuid, atype, uuid, atype,
+                                          LL_ERR_CIRCUIT_GONE, LLExtStat::NONE, 0);
     }
-    else
-    {
-        mViewerAssetUrl = regionp->getViewerAssetUrl();
-    }
-
-    LLEventPumps::instance().obtain(pumpname).post(LLSD());
 }
 
 struct LLScopedIncrement
@@ -444,114 +466,99 @@ struct LLScopedIncrement
 };
 
 void LLViewerAssetStorage::assetRequestCoro(
-    const LLUUID uuid,
-    LLAssetType::EType atype,
-    LLGetAssetCallback callback,
-    void *user_data)
+    const std::shared_ptr<RequestLifetime>& lifetime,
+    const std::weak_ptr<LLViewerAssetFlight>& flight,
+    LLUUID uuid, LLAssetType::EType atype)
 {
-    LLScopedIncrement coro_count_boost(sAssetCoroCount); // static counter since corotine can outlive LLViewerAssetStorage
+    LLScopedIncrement coro_count_boost(sAssetCoroCount);
 
-    S32 result_code = LL_ERR_NOERR;
-    LLExtStat ext_status = LLExtStat::NONE;
-
-    if (!gAssetStorage)
+    const auto active = [&]()
     {
-        LL_WARNS_ONCE("ViewerAsset") << "Asset request fails: asset storage no longer exists" << LL_ENDL;
+        return lifetime->owner && gAssetStorage == lifetime->owner &&
+               !LLApp::isExiting() && !flight.expired();
+    };
+    if (!active())
+    {
         return;
     }
 
-    mCountStarted++;
+    ++lifetime->owner->mCountStarted;
+    std::string viewer_asset_url;
+    LLTimer deadline;
+    deadline.setTimerExpirySec(F32Seconds(LL_ASSET_STORAGE_TIMEOUT));
 
-    if (!gAgent.getRegion())
+    while (active() && !deadline.hasExpired())
     {
-        if (STATE_WORLD_INIT <= LLStartUp::getStartupState())
+        std::optional<LLEventStream> wake;
+        boost::signals2::scoped_connection caps_connection;
         {
-            // Viewer isn't ready, wait for region to become available
-            LL_INFOS_ONCE("ViewerAsset") << "Waiting for agent region to be set" << LL_ENDL;
-
-            LLEventStream region_init("waitForRegion", true);
-            std::string pump_name = region_init.getName();
-
-            boost::signals2::connection region_conn =
-                gAgent.addRegionChangedCallback([pump_name]()
-                {
-                    LLEventPumps::instance().obtain(pump_name).post(LLSD());
-                });
-            F32Seconds timeout_seconds(LL_ASSET_STORAGE_TIMEOUT);
-            llcoro::suspendUntilEventOnWithTimeout(region_init, timeout_seconds, LLSDMap("timeout", LLSD::Boolean(true)));
-            gAgent.removeRegionChangedCallback(region_conn);
-            region_conn.disconnect();
-
-            if (LLApp::isExiting() || !gAssetStorage)
+            LLViewerRegion* region = gAgent.getRegion();
+            if (region && region->capabilitiesReceived())
             {
-                return;
+                viewer_asset_url = region->getViewerAssetUrl();
+                break;
+            }
+            if (!region && LLStartUp::getStartupState() < STATE_WORLD_INIT)
+            {
+                break;
             }
 
-            // recheck region whether suspend ended on timeout or not
-            if (!gAgent.getRegion())
+            wake.emplace("waitForViewerAsset", true);
+            if (region)
             {
-                LL_WARNS_ONCE("ViewerAsset") << "Asset request fails: timeout reached while waiting for region" << LL_ENDL;
-                result_code = LL_ERR_NO_CAP;
-                ext_status = LLExtStat::NONE;
-                removeAndCallbackPendingDownloads(uuid, atype, uuid, atype, result_code, ext_status, 0);
-                return;
+                caps_connection = region->setCapabilitiesReceivedCallback(
+                    [&wake](const LLUUID&, LLViewerRegion*) { wake->post(LLSD()); });
             }
         }
-        else
+
+        boost::signals2::scoped_connection region_connection(
+            gAgent.addRegionChangedCallback([&wake] { wake->post(LLSD()); }));
+        boost::signals2::scoped_connection stop_connection;
+        if (const auto pending = flight.lock())
         {
-            LL_WARNS_ONCE("ViewerAsset") << "Asset request fails: no region set" << LL_ENDL;
-            result_code = LL_ERR_NO_CAP;
-            ext_status = LLExtStat::NONE;
-            removeAndCallbackPendingDownloads(uuid, atype, uuid, atype, result_code, ext_status, 0);
-            return;
-        }
-    }
-
-    if (!gAgent.getRegion()->capabilitiesReceived())
-    {
-        LL_INFOS_ONCE("ViewerAsset") << "Waiting for capabilities" << LL_ENDL;
-
-        LLEventStream capsRecv("waitForCaps", true);
-
-        boost::signals2::connection caps_conn =
-            gAgent.getRegion()->setCapabilitiesReceivedCallback(
-                boost::bind(&LLViewerAssetStorage::capsRecvForRegion, this, _1, capsRecv.getName()));
-
-        F32Seconds timeout_seconds(LL_ASSET_STORAGE_TIMEOUT); // from minutes to seconds, by default 5 minutes
-        LLSD result = llcoro::suspendUntilEventOnWithTimeout(capsRecv, timeout_seconds, LLSDMap("timeout", LLSD::Boolean(true)));
-        caps_conn.disconnect();
-
-        if (LLApp::isExiting() || !gAssetStorage)
-        {
-            return;
+            if (!pending->stop)
+            {
+                pending->stop.emplace();
+            }
+            stop_connection = pending->stop->connect([&wake] { wake->post(LLSD()); });
         }
 
-        if (result.has("timeout"))
+        const F32 remaining = deadline.getRemainingTimeF32().value();
+        if (remaining <= 0.f ||
+            llcoro::suspendUntilEventOnWithTimeout(*wake, remaining, LLSDMap("timeout", true)).has("timeout"))
         {
-            // Caps failed to arrive in 5 minutes
-            LL_WARNS_ONCE("ViewerAsset") << "Asset " << uuid << " request fails : capabilities took too long to arrive" << LL_ENDL;
-            result_code = LL_ERR_NO_CAP;
-            ext_status = LLExtStat::NONE;
-            removeAndCallbackPendingDownloads(uuid, atype, uuid, atype, result_code, ext_status, 0);
-            return;
+            break;
         }
+        // A signal only announces a state change. Re-read the current region.
+    }
 
-        LL_INFOS_ONCE("ViewerAsset") << "capsRecv got event" << LL_ENDL;
-        LL_INFOS_ONCE("ViewerAsset") << "region " << gAgent.getRegion() << " mViewerAssetUrl " << mViewerAssetUrl << LL_ENDL;
-    }
-    if (mViewerAssetUrl.empty() && gAgent.getRegion())
+    // The base class detaches entries before calling and deleting them. Check
+    // the pending generation too, in case a callback queues the same UUID
+    // while a detached subscriber still owns the old token.
+    const auto current_flight = [&]()
     {
-        mViewerAssetUrl = gAgent.getRegion()->getViewerAssetUrl();
-    }
-    if (mViewerAssetUrl.empty())
+        if (!active())
+        {
+            return false;
+        }
+        const auto* pending = static_cast<LLViewerAssetRequest*>(
+            findRequest(&lifetime->owner->mPendingDownloads, atype, uuid));
+        return pending && pending->mFlight == flight.lock();
+    };
+    if (!current_flight())
     {
-        LL_WARNS_ONCE("ViewerAsset") << "asset request fails: caps received but no viewer asset cap found" << LL_ENDL;
-        result_code = LL_ERR_NO_CAP;
-        ext_status = LLExtStat::NONE;
-        removeAndCallbackPendingDownloads(uuid, atype, uuid, atype, result_code, ext_status, 0);
+        // Shutdown and cancellation settle pending subscribers separately.
         return;
     }
-    std::string url = getAssetURL(mViewerAssetUrl, uuid,atype);
+    if (viewer_asset_url.empty())
+    {
+        LL_WARNS_ONCE("ViewerAsset") << "No ViewerAsset capability available for " << uuid << LL_ENDL;
+        removeAndCallbackPendingDownloads(uuid, atype, uuid, atype,
+                                          LL_ERR_NO_CAP, LLExtStat::NONE, 0);
+        return;
+    }
+
+    const std::string url = getAssetURL(viewer_asset_url, uuid, atype);
     LL_DEBUGS("ViewerAsset") << "request url: " << url << LL_ENDL;
 
     LLCore::HttpRequest::policy_t httpPolicy(LLAppViewer::instance()->getAppCoreHttp().getPolicy(LLAppCoreHttp::AP_ASSET));
@@ -562,14 +569,15 @@ void LLViewerAssetStorage::assetRequestCoro(
 
     LLSD result = httpAdapter->getRawAndSuspend(httpRequest, url, httpOpts);
 
-    if (LLApp::isExiting() || !gAssetStorage)
+    if (!current_flight())
     {
-        // Bail out if result arrives after shutdown has been started.
         return;
     }
 
-    mCountCompleted++;
-
+    LLViewerAssetStorage* storage = lifetime->owner;
+    ++storage->mCountCompleted;
+    S32 result_code = LL_ERR_NOERR;
+    LLExtStat ext_status = LLExtStat::NONE;
     S32 bytes_fetched = 0;
     LLSD httpResults = result[LLCoreHttpUtil::HttpCoroutineAdapter::HTTP_RESULTS];
     LLCore::HttpStatus status = LLCoreHttpUtil::HttpCoroutineAdapter::getStatusFromLLSD(httpResults);
@@ -600,7 +608,7 @@ void LLViewerAssetStorage::assetRequestCoro(
         S32 size = static_cast<S32>(raw.size());
         if (size > 0)
         {
-            mTotalBytesFetched += size;
+            storage->mTotalBytesFetched += size;
 
             // This create-then-rename flow is modeled on
             // LLTransferTargetVFile, which is what was used in the UDP
@@ -624,7 +632,7 @@ void LLViewerAssetStorage::assetRequestCoro(
             }
             else
             {
-                mCountSucceeded++;
+                ++storage->mCountSucceeded;
             }
         }
         else

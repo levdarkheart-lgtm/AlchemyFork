@@ -3166,6 +3166,22 @@ if(AL_BUILD_TESTS)
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/llviewertexture_fetch_results_test.py")
     set_tests_properties("newview/texture_fetch_results_contract"
       PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+    set(viewerasset_region_source "${CMAKE_CURRENT_BINARY_DIR}/viewerasset_region_generated.cpp")
+    add_custom_command(OUTPUT "${viewerasset_region_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/viewerasset_region_contract_test.py"
+        --emit-source "${viewerasset_region_source}"
+      DEPENDS llviewerassetstorage.cpp ../llmessage/llassetstorage.cpp
+        tests/viewerasset_region_contract_test.py tests/viewerasset_region_contract_fixture.cpp
+      VERBATIM)
+    add_executable(viewerasset_region_contract_test "${viewerasset_region_source}")
+    target_compile_features(viewerasset_region_contract_test PRIVATE cxx_std_20)
+    target_link_libraries(viewerasset_region_contract_test PRIVATE al::flags Boost::headers ll::fmt)
+    target_compile_options(viewerasset_region_contract_test PRIVATE
+      -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+    target_link_options(viewerasset_region_contract_test PRIVATE -fsanitize=address,undefined)
+    add_test(NAME newview/viewerasset_region_contract COMMAND viewerasset_region_contract_test)
+    set_tests_properties(newview/viewerasset_region_contract PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
     add_test(NAME "newview/vocache_admission_contract"
       COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/vocache_admission_contract_test.py")

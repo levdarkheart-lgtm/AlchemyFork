@@ -30,9 +30,12 @@
 #include "llassetstorage.h"
 #include "llcorehttputil.h"
 
+#include <memory>
+
 class LLFileSystem;
 
 class LLViewerAssetRequest;
+struct LLViewerAssetFlight;
 
 class LLViewerAssetStorage : public LLAssetStorage
 {
@@ -80,14 +83,12 @@ protected:
                           bool duplicate,
                           bool is_priority);
 
-    void capsRecvForRegion(const LLUUID& region_id, std::string pumpname);
+    struct RequestLifetime;
+    static void assetRequestCoro(const std::shared_ptr<RequestLifetime>& lifetime,
+                                 const std::weak_ptr<LLViewerAssetFlight>& flight,
+                                 LLUUID uuid, LLAssetType::EType atype);
 
-    void assetRequestCoro(const LLUUID uuid,
-                          LLAssetType::EType atype,
-                          LLGetAssetCallback callback,
-                          void *user_data);
-
-    std::string getAssetURL(const std::string& cap_url, const LLUUID& uuid, LLAssetType::EType atype);
+    static std::string getAssetURL(const std::string& cap_url, const LLUUID& uuid, LLAssetType::EType atype);
 
     void logAssetStorageInfo() override;
 
@@ -116,7 +117,7 @@ protected:
         void *mUserData;
     };
 
-    std::string mViewerAssetUrl;
+    std::shared_ptr<RequestLifetime> mRequestLifetime;
     S32 mCountRequests;
     S32 mCountStarted;
     S32 mCountCompleted;
