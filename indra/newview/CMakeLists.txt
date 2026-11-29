@@ -3277,6 +3277,22 @@ if(AL_BUILD_TESTS)
     target_link_options(cinematic_mouselook_contract_test PRIVATE -fsanitize=address,undefined)
     add_test(NAME "newview/cinematic_mouselook_contract" COMMAND cinematic_mouselook_contract_test)
     set_tests_properties("newview/cinematic_mouselook_contract" PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+    set(world_view_scale_source "${CMAKE_CURRENT_BINARY_DIR}/world_view_scale_contract_generated.cpp")
+    add_custom_command(OUTPUT "${world_view_scale_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/world_view_scale_contract_test.py"
+        --emit-source "${world_view_scale_source}"
+      DEPENDS llviewerwindow.cpp tests/world_view_scale_contract_test.py tests/world_view_scale_contract_fixture.cpp
+      VERBATIM)
+    add_executable(world_view_scale_contract_test "${world_view_scale_source}")
+    target_link_libraries(world_view_scale_contract_test PRIVATE al::flags llmath)
+    target_include_directories(world_view_scale_contract_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../alrender")
+    target_compile_features(world_view_scale_contract_test PRIVATE cxx_std_20)
+    target_compile_options(world_view_scale_contract_test PRIVATE
+      -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+    target_link_options(world_view_scale_contract_test PRIVATE -fsanitize=address,undefined)
+    add_test(NAME "newview/world_view_scale_contract" COMMAND world_view_scale_contract_test)
+    set_tests_properties("newview/world_view_scale_contract" PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
     set(hud_texture_inputs_source "${CMAKE_CURRENT_BINARY_DIR}/hud_texture_inputs_generated.cpp")
     add_custom_command(OUTPUT "${hud_texture_inputs_source}"
       COMMAND "${Python3_EXECUTABLE}"
