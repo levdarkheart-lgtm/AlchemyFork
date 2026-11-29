@@ -96,3 +96,12 @@ pending.
   verification and the six affected data-packer, object, cache and material
   CTest suites pass. Local receipts are under
   `artifacts/metal/issue-11-cache-recovery/header-review`.
+
+## Integration
+
+On 2026-11-29 the owner approved `29229932239178be0906d207e7b94ad1a031b68f`
+for integration into `codex/apple-silicon-metal`. The branch fast-forwarded
+from `ed653715e5` to the approved head. The integrated source passed the
+same 67 production-dispatch checks under ASan and UBSan. The signed Release
+69567 evidence remains the basis for acceptance. Live region recovery remains
+unverified.

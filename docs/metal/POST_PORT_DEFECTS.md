@@ -15695,15 +15695,15 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-638 — Refused cached objects can stall reconstruction and flush unrelated entries
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Region object cache and live object identity
 - Discovered: 2026-11-29
 - Original reference: Alchemy's refused-entry recovery series `2b58c46722` through `79388d5ed2` and integrated state `a2d4a9eb02`.
 - Evidence: [GitHub #11](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/11). Cached reconstruction can return a dead object, and a truncated volume update can request whole-region cache removal.
-- Next action: Review the [object-scoped fix and validation](work/active/issue-11-cache-recovery.md) before integrating issue #12.
+- Next action: Retain the [cache recovery and handoff regressions](work/active/issue-11-cache-recovery.md) through the dependent cache work.
 - Verification: Exact pre-fix ASan/UBSan control fails 32 of 53 checks. Candidate passes all 53. Build 69565 passes the Release, ARM64 and signing checks, and nine focused CTest suites. One extra suite reproduces open PPD-629 in both builds. Live region confirmation remains pending.
-- Owner verification: pending
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -15714,17 +15714,19 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-29: Owner authorized publication on the separate issue branch for code review. Merge approval and live region confirmation are pending.
 
+- 2026-11-29: Owner approved reviewed head `2922993223` for integration into `codex/apple-silicon-metal`. Approval covers the reviewed recovery and build 69567 evidence. Live region recovery remains unverified.
+
 ## PPD-639 — An incomplete temporary update can retire the preceding object's cache identity
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Compressed object-update dispatch
 - Discovered: 2026-11-29
 - Original reference: Integration base `ed653715e5` shared the unchecked reads across message blocks. Issue #11 review head `8e876db47a` added a cache retirement between those reads and later payload validation.
 - Evidence: [Issue #11 review and reproduction](work/active/issue-11-cache-recovery.md). An incomplete identity can retain a preceding block's local ID and PCode, then retire a different UUID's cached parent, children and overrides.
-- Next action: Review build 69567 and the [focused dispatch regression](work/active/issue-11-cache-recovery.md#ppd-639-review-follow-up) before integrating issue #11.
+- Next action: Retain the [focused dispatch regression](work/active/issue-11-cache-recovery.md#ppd-639-review-follow-up) through subsequent object-cache changes.
 - Verification: ASan/UBSan production-dispatch fixture passes all 67 checks. Reviewed head `8e876db47a` fails seven malformed-identity checks. Valid temporary replacement works. Release build 69567, ARM64 and signatures pass.
-- Owner verification: pending
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -15732,3 +15734,5 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: Issue #11 review reports a reproducible two-block failure before the preceding cached parent is instantiated. Registered before correction. The review-branch publication authorization for issue #11 remains scoped to code review.
 
 - 2026-11-29: Validated block-local identity before compressed cache dispatch and rejected incomplete terse IDs before lookup. The tested UUID-only block preserves the cached parent, child and both overrides. Seven focused Release CTest suites pass.
+
+- 2026-11-29: Owner approved the header-validation correction in `2922993223` for integration. Acceptance covers the source review and offline dispatch regression.

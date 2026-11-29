@@ -10,8 +10,8 @@ Native remains default; combined lighting OFF.
 
 ## Active implementation and qualification
 
-**Issue #11 review:** [PPD-638 and PPD-639](../work/active/issue-11-cache-recovery.md) cover
-object-scoped recovery and compressed identity validation on `codex/issue-11-cache-recovery`.
+**Issue #11 merged:** [PPD-638 and PPD-639](../work/active/issue-11-cache-recovery.md) are
+owner-approved at `2922993223` on `codex/apple-silicon-metal`. Live region recovery remains unverified.
 
 **Owner-accepted water reference69531:** sourcef971; exact executable/builtin
 identities are retained in the water report. PPD624and630are verified after owner
@@ -147,7 +147,7 @@ Required independent build/review evidence and release gates remain open.
 
 ## Exact next actions
 
-Review issue #11 before starting dependent cache work (#12 and #13).
+The dependent cache work starts with issue #12 after the approved #11 merge.
 
 Prior release-dispatch checkpoint:
 The owner-requested Alpha9build has been triggered exactly once:

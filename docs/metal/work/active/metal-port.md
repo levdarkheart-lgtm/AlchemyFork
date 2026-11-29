@@ -1,10 +1,10 @@
 # Active Metal work — optional native Aurora review prototype
 
-## Issue #11 review checkpoint
+## Issue #11 integration checkpoint
 
 [PPD-638 and PPD-639 verification](issue-11-cache-recovery.md) covers bounded
-refusal recovery, child handoff, UUID reuse and per-block compressed identity validation. The issue branch
-is the review boundary. Merge only after owner approval.
+refusal recovery, child handoff, UUID reuse and per-block compressed identity validation.
+The owner-approved head `2922993223` is merged into `codex/apple-silicon-metal`.
 
 ## Issue #9 review checkpoint
 
