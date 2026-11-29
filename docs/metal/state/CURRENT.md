@@ -10,8 +10,8 @@ Native remains default; combined lighting OFF.
 
 ## Active implementation and qualification
 
-**Issue #11 review:** [PPD-638](../work/active/issue-11-cache-recovery.md) covers object-scoped
-refusal recovery and UUID-aware child handoff on `codex/issue-11-cache-recovery`.
+**Issue #11 review:** [PPD-638 and PPD-639](../work/active/issue-11-cache-recovery.md) cover
+object-scoped recovery and compressed identity validation on `codex/issue-11-cache-recovery`.
 
 **Owner-accepted water reference69531:** sourcef971; exact executable/builtin
 identities are retained in the water report. PPD624and630are verified after owner

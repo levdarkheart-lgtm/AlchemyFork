@@ -64,3 +64,35 @@ The viewer was not launched for this offline review.
 - Executable SHA-256 `9e8226add8536b62bb22d5951d21404f70fb1d63b22af4ef6eeec8bf96d6d6d5`.
 - Builtin metallib SHA-256 `e8dbb23be140015875b36164f7c5e6ede8f2c7b0d39e80d6920c6bdc8196ef0b`.
 - Local evidence: `artifacts/metal/issue-11-cache-recovery`.
+
+## PPD-639 review follow-up
+
+The review of `8e876db47a` identified an additional refusal path. In a
+multi-block compressed message, a UUID-only temporary update could supply a
+new UUID and keep the preceding block's local ID and PCode after the failed
+reads. Retirement could then invalidate the preceding cached parent, its
+children and their overrides before parsing the malformed payload.
+
+`LLViewerObjectList::processObjectUpdate` now keeps identity fields local to
+each block. A compressed full update requires successful UUID, local-ID and
+PCode reads, a non-null UUID, a nonzero local ID and a viewer-supported PCode
+before either cache dispatch. Compressed terse updates likewise require a
+successful nonzero local-ID read before lookup and cache mutation.
+
+The extended `newview/vocache_recovery_contract` runs the production
+`processObjectUpdate` dispatch, object creation and data-packer identity reads
+with controlled simulator and drawable inputs. The two-block cases verify
+that UUID-only truncation, a null UUID, a zero local ID and an unsupported
+PCode preserve the preceding cached parent, child and overrides. A valid
+temporary replacement still retires them. The ASan/UBSan fixture passes all
+67 checks. Running the same fixture against `8e876db47a` fails seven checks,
+all in the added malformed-identity cases. Live region verification remains
+pending.
+
+- Release build 69567, application source `9a4765de4be198a38e582050390f03207702eb30`.
+- Executable SHA-256 `de6bb252a96fde331aae600fcbaf20ef1517fe315184a1b9d5aa9d8fee333655`.
+- Builtin metallib SHA-256 `e8dbb23be140015875b36164f7c5e6ede8f2c7b0d39e80d6920c6bdc8196ef0b`.
+- The Release build, all 346 ARM64 slice checks, deep strict ad-hoc signature
+  verification and the six affected data-packer, object, cache and material
+  CTest suites pass. Local receipts are under
+  `artifacts/metal/issue-11-cache-recovery/header-review`.

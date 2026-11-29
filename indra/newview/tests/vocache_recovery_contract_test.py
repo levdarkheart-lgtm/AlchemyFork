@@ -37,8 +37,10 @@ BODIES = {
     ),
     "llviewerobjectlist.cpp": (
         "void LLViewerObjectList::processUpdateCore(",
+        "void LLViewerObjectList::processObjectUpdate(",
         "LLViewerObject* LLViewerObjectList::processObjectUpdateFromCache(",
         "LLViewerObject *LLViewerObjectList::createObjectFromCache(",
+        "LLViewerObject *LLViewerObjectList::createObject(",
     ),
 }
 RECOVERY_BODIES = {
@@ -76,34 +78,43 @@ def extract(source, signature):
                 return source[start:body + token.end()]
     raise ValueError(f"Unterminated production body: {signature}")
 
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--revision", help="Execute retained source as a negative control")
     args = parser.parse_args()
 
-    def read(name):
-        path = f"indra/newview/{name}"
+    def read(path):
         if args.revision:
             return subprocess.check_output(["git", "show", f"{args.revision}:{path}"], cwd=ROOT, text=True)
         return (ROOT / path).read_text()
 
     parts = []
     for name, signatures in BODIES.items():
-        source = read(name)
+        source = read(f"indra/newview/{name}")
         parts.extend(extract(source, signature) for signature in signatures)
         parts.extend(extract(source, signature) for signature in RECOVERY_BODIES.get(name, ()) if signature in source)
+
+    object_update = read("indra/llprimitive/alobjectupdate.cpp")
+    parts.append(extract(object_update, "bool ALObjectUpdate::makesObject("))
+
+    packer = read("indra/llmessage/lldatapacker.cpp")
+    for method in ("unpackUUID", "unpackU32", "unpackU8"):
+        parts.append(extract(packer, f"bool LLDataPackerBinaryBuffer::{method}("))
+    packer_header = read("indra/llmessage/lldatapacker.h")
+    parts.append(extract(packer_header, "inline bool LLDataPackerBinaryBuffer::verifyLength("))
 
     fields = ("bool hasRefusedBytes()", "bool needsFullUpdate()", "bool needsReplacement()",
               "void discardUpdate()", "bool isRefused(U32 crc)",
               "bool wasRefused()", "bool isKillable()", "void forgetRefusal()")
-    header = read("llvocache.h")
+    header = read("indra/newview/llvocache.h")
     methods = [extract(header, signature) for signature in fields if signature in header]
-    malformed = extract(read("llvovolume.cpp"), "if (cut != ALCompressedVolume::ECut::NONE)")
+    malformed = extract(read("indra/newview/llvovolume.cpp"), "if (cut != ALCompressedVolume::ECut::NONE)")
     fixture = (HERE / "vocache_recovery_contract_fixture.cpp").read_text()
     fixture = fixture.replace("// @PRODUCTION_BODIES@", "\n\n".join(parts))
     fixture = fixture.replace("// @VOLUME_REFUSAL@", malformed)
     fixture = fixture.replace("// @REFUSAL_QUERIES@", "\n    ".join(methods))
-    has_uuid_handoff = "void LLViewerRegion::findOrphans(U32 parent_id," in read("llviewerregion.cpp")
+    has_uuid_handoff = "void LLViewerRegion::findOrphans(U32 parent_id," in read("indra/newview/llviewerregion.cpp")
 
     with tempfile.TemporaryDirectory(prefix="alchemy-vocache-recovery-") as temporary:
         directory = Path(temporary)

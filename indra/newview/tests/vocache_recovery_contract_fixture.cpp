@@ -1,5 +1,5 @@
 // PPD-638: controlled boundaries for the actual region/cache/object-list bodies.
-// The packed-data parser, drawable work and simulator are outside this fixture.
+// The message transport and drawable work are controlled boundaries.
 #include <algorithm>
 #include <array>
 #include <cassert>
@@ -15,6 +15,7 @@
 
 using U8 = std::uint8_t;
 using U32 = std::uint32_t;
+using U64 = std::uint64_t;
 using S32 = std::int32_t;
 using F32 = float;
 using LLPCode = U8;
@@ -33,11 +34,17 @@ struct LLUUID
     auto operator<=>(const LLUUID&) const = default;
     bool isNull() const { return *this == LLUUID{}; }
     bool notNull() const { return !isNull(); }
+    void generate() { mData[0] = 255; }
 };
 const LLUUID LLUUID::null{};
 constexpr U32 UUID_BYTES = 16;
 std::ostream& operator<<(std::ostream& out, const LLUUID& id) { return out << unsigned(id.mData[0]); }
 LLUUID uuid(U8 first) { return {{first}}; }
+
+constexpr LLPCode LL_PCODE_VOLUME = 9;
+constexpr LLPCode LL_PCODE_LEGACY_AVATAR = 0x2f;
+constexpr LLPCode LL_PCODE_LEGACY_GRASS = 0x5f;
+constexpr LLPCode LL_PCODE_LEGACY_TREE = 0xff;
 
 struct LLVector3 {};
 struct LLQuaternion {};
@@ -47,41 +54,76 @@ struct Packet
     U32 local = 0;
     U32 crc = 0;
     U32 parent = 0;
-    U8 pcode = 1;
+    U8 pcode = LL_PCODE_VOLUME;
     bool malformed = false;
 };
+// The identity fields have the production packed layout. The remaining fields
+// drive the controlled spatial and drawable paths of this fixture.
+constexpr S32 PACKET_CRC_OFFSET = UUID_BYTES + sizeof(U32) + 2;
+constexpr S32 PACKET_PARENT_OFFSET = PACKET_CRC_OFFSET + sizeof(U32);
+constexpr S32 PACKET_SIZE = PACKET_PARENT_OFFSET + sizeof(U32) + 1;
+constexpr S32 MVT_U32 = 0;
+constexpr S32 MVT_LLUUID = 1;
+void htolememcpy(void* to, const void* from, S32, S32 size) { std::memcpy(to, from, size); }
+
+std::array<U8, PACKET_SIZE> encodePacket(const Packet& packet)
+{
+    std::array<U8, PACKET_SIZE> bytes{};
+    std::memcpy(bytes.data(), packet.id.mData, UUID_BYTES);
+    std::memcpy(bytes.data() + UUID_BYTES, &packet.local, sizeof(packet.local));
+    bytes[UUID_BYTES + sizeof(U32)] = packet.pcode;
+    std::memcpy(bytes.data() + PACKET_CRC_OFFSET, &packet.crc, sizeof(packet.crc));
+    std::memcpy(bytes.data() + PACKET_PARENT_OFFSET, &packet.parent, sizeof(packet.parent));
+    bytes.back() = packet.malformed;
+    return bytes;
+}
 struct LLDataPackerBinaryBuffer
 {
     LLDataPackerBinaryBuffer() = default;
-    explicit LLDataPackerBinaryBuffer(Packet& input)
-        : bytes(reinterpret_cast<U8*>(&input)), size(sizeof(input)) {}
-    void assignBuffer(U8* buffer, S32 count) { bytes = buffer; size = count; }
-    void freeBuffer() { delete[] bytes; bytes = nullptr; size = 0; }
-    S32 getBufferSize() const { return size; }
-    U8* getBuffer() const { return bytes; }
+    LLDataPackerBinaryBuffer(U8* buffer, S32 count) { assignBuffer(buffer, count); }
+    explicit LLDataPackerBinaryBuffer(const Packet& input) : storage(encodePacket(input))
+    {
+        assignBuffer(storage.data(), PACKET_SIZE);
+    }
+    void assignBuffer(U8* buffer, S32 count)
+    {
+        mBufferp = buffer;
+        mBufferSize = count;
+        reset();
+    }
+    void freeBuffer() { delete[] mBufferp; assignBuffer(nullptr, 0); }
+    S32 getBufferSize() const { return mBufferSize; }
+    U8* getBuffer() const { return mBufferp; }
     Packet packet() const
     {
+        assert(mBufferSize == PACKET_SIZE);
         Packet value;
-        assert(size == sizeof(value));
-        std::memcpy(&value, bytes, size);
+        std::memcpy(value.id.mData, mBufferp, UUID_BYTES);
+        std::memcpy(&value.local, mBufferp + UUID_BYTES, sizeof(value.local));
+        value.pcode = mBufferp[UUID_BYTES + sizeof(U32)];
+        std::memcpy(&value.crc, mBufferp + PACKET_CRC_OFFSET, sizeof(value.crc));
+        std::memcpy(&value.parent, mBufferp + PACKET_PARENT_OFFSET, sizeof(value.parent));
+        value.malformed = mBufferp[PACKET_SIZE - 1] != 0;
         return value;
     }
     void operator=(const LLDataPackerBinaryBuffer& source)
     {
-        assert(size == source.size);
-        std::memcpy(bytes, source.bytes, size);
+        assert(mBufferSize == source.mBufferSize);
+        std::memcpy(mBufferp, source.mBufferp, mBufferSize);
     }
-    void reset() {}
-    bool unpackUUID(LLUUID& value, const char*) { value = packet().id; return true; }
-    bool unpackU32(U32& value, const char* label)
-    {
-        value = std::strcmp(label, "CRC") == 0 ? packet().crc : packet().local;
-        return true;
-    }
-    bool unpackU8(U8& value, const char*) { value = packet().pcode; return true; }
+    void reset() { mCurBufferp = mBufferp; mWriteEnabled = mBufferp != nullptr; }
+    void advance(S32 size) { mCurBufferp += size; }
+    bool verifyLength(S32 data_size, const char* name);
+    bool unpackUUID(LLUUID& value, const char* name);
+    bool unpackU32(U32& value, const char* name);
+    bool unpackU8(U8& value, const char* name);
     void dumpBufferToLog() {}
-    U8* bytes = nullptr;
-    S32 size = 0;
+
+    std::array<U8, PACKET_SIZE> storage{};
+    U8* mBufferp = nullptr;
+    U8* mCurBufferp = nullptr;
+    S32 mBufferSize = 0;
+    bool mWriteEnabled = false;
 };
 using LLDataPacker = LLDataPackerBinaryBuffer;
 
@@ -201,11 +243,65 @@ struct ALCompressedVolume
     enum class ECut { NONE, VOLUME_PARAMS, TEXTURE_ENTRY, TEXTURE_ANIM };
 };
 enum EObjectUpdateType { OUT_FULL_CACHED, OUT_FULL_COMPRESSED, OUT_FULL, OUT_TERSE_IMPROVED };
+enum
+{
+    _PREHASH_ObjectData,
+    _PREHASH_RegionData,
+    _PREHASH_RegionHandle,
+    _PREHASH_Data,
+    _PREHASH_UpdateFlags,
+    _PREHASH_ID,
+    _PREHASH_FullID,
+    _PREHASH_PCode,
+    _PREHASH_ParentID
+};
+constexpr S32 MAX_BUFFER_SIZE = 1024;
+constexpr U32 FLAGS_TEMPORARY_ON_REZ = 1U << 29;
+
+struct MessageBlock
+{
+    Packet packet;
+    S32 size = PACKET_SIZE;
+    U32 flags = 0;
+};
+struct LLHost
+{
+    U32 getAddress() const { return 1; }
+    U32 getPort() const { return 2; }
+};
+std::ostream& operator<<(std::ostream& out, const LLHost& host) { return out << host.getAddress(); }
+
 struct LLMessageSystem
 {
+    S32 getNumberOfBlocksFast(int) const { return static_cast<S32>(blocks.size()); }
+    void getU64Fast(int, int, U64& handle) const { handle = 1; }
+    S32 getSizeFast(int, S32 index, int) const { return blocks.at(index).size; }
+    void getBinaryDataFast(int, int, U8* destination, S32, S32 index, S32 capacity) const
+    {
+        const auto& block = blocks.at(index);
+        const auto bytes = encodePacket(block.packet);
+        assert(block.size >= 0 && block.size <= PACKET_SIZE && block.size <= capacity);
+        std::memcpy(destination, bytes.data(), block.size);
+    }
+    void getU32Fast(int, int field, U32& value, S32 index) const
+    {
+        assert(field == _PREHASH_UpdateFlags);
+        value = blocks.at(index).flags;
+    }
+    void getUUIDFast(int, int, LLUUID&, S32) const { assert(false); }
+    void getU8Fast(int, int, U8&, S32) const { assert(false); }
+    LLHost getSender() const { return {}; }
     U32 getSenderIP() const { return 1; }
     U32 getSenderPort() const { return 2; }
+    std::vector<MessageBlock> blocks;
 };
+struct LLWorld
+{
+    static LLWorld* getInstance() { static LLWorld world; return &world; }
+    LLViewerRegion* getRegionFromHandle(U64 handle) const { return handle == 1 ? region : nullptr; }
+    LLViewerRegion* region = nullptr;
+};
+S32 gTerseObjectUpdates = 0, gFullObjectUpdates = 0;
 LLMessageSystem messageSystem;
 LLMessageSystem* gMessageSystem = &messageSystem;
 const int gAgent = 0;
@@ -261,7 +357,7 @@ struct LLViewerObject
     void setPixelAreaAndAngle(int) {}
     void processUpdateMessage(LLMessageSystem*, void**, U32, EObjectUpdateType update_type, LLDataPacker* data)
     {
-        if (data && data->packet().malformed)
+        if (data && (data->getBufferSize() != PACKET_SIZE || data->packet().malformed))
         {
             reject(data, ALCompressedVolume::ECut::TEXTURE_ENTRY, update_type);
         }
@@ -279,11 +375,6 @@ struct LLViewerObject
 bool LLDrawable::isDead() const { return object->isDead(); }
 LLViewerRegion* LLDrawable::getRegion() const { return object->getRegion(); }
 
-struct LLHost
-{
-    U32 getAddress() const { return 1; }
-    U32 getPort() const { return 2; }
-};
 struct LLTimer { F32 getElapsedTimeF32() const { return 0.f; } };
 struct CachePartition { void setCullHistory(bool) {} };
 struct LLViewerRegion
@@ -317,6 +408,8 @@ struct LLViewerRegion
 
     LLHost getHost() const { return {}; }
     U32 getHandle() const { return 1; }
+    const char* getName() const { return "fixture"; }
+    LLUUID getRegionID() const { return uuid(1); }
     bool cacheRemovalRequested() const { return removeAllRequested; }
     LLViewerObject* addNewObject(LLVOCacheEntry* entry);
     LLViewerObject* updateCacheEntry(U32 local_id, LLViewerObject* object, const LLUUID& id);
@@ -384,14 +477,17 @@ struct LLViewerStatsRecorder
 {
     static LLViewerStatsRecorder& instance() { static LLViewerStatsRecorder recorder; return recorder; }
     void objectUpdateFailure() { ++failureCount; }
+    void objectUpdateEvent(EObjectUpdateType) {}
     int failureCount = 0;
 };
 struct LLVOAvatar { static void setCullNeedsUpdate() {} };
-struct ALObjectUpdate { static bool makesObject(LLPCode pcode) { return pcode == 1; } };
+struct ALObjectUpdate { static bool makesObject(LLPCode pcode); };
 struct ALDerenderList
 {
     static ALDerenderList& instance() { static ALDerenderList list; return list; }
     bool processObjectUpdate(U32, const LLUUID&, const LLVOCacheEntry*) { return false; }
+    bool processObjectUpdate(U32, const LLUUID&, U32, U32) { return false; }
+    bool processObjectUpdate(U32, const LLUUID&, U32, U8*) { return false; }
 };
 struct LLStatViewer { static constexpr int OBJECT_CACHE_HIT_RATE = 0; };
 namespace LLUnits
@@ -402,9 +498,12 @@ void record(int, double) {}
 bool gNonInteractive = false;
 struct LLViewerObjectList
 {
+    void processObjectUpdate(LLMessageSystem* message, void** user_data, EObjectUpdateType update_type, bool compressed);
+    LLViewerObject* createObject(LLPCode pcode, LLViewerRegion* region, const LLUUID& id, U32 local,
+                                 const LLHost& sender);
     LLViewerObject* processObjectUpdateFromCache(LLVOCacheEntry* entry, LLViewerRegion* region);
     LLViewerObject* createObjectFromCache(LLPCode pcode, LLViewerRegion* region, const LLUUID& id, U32 local);
-    void processUpdateCore(LLViewerObject* object, void**, U32, EObjectUpdateType, LLDataPacker* data, bool, bool);
+    void processUpdateCore(LLViewerObject* object, void**, U32, EObjectUpdateType, LLDataPacker* data, bool, bool = false);
     LLViewerObject* findObject(const LLUUID& id)
     {
         const auto found = mUUIDObjectMap.find(id);
@@ -445,7 +544,7 @@ struct LLViewerObjectList
     void mPresenceSignal(const LLUUID&, bool) {}
     void updateActive(LLViewerObject*) {}
 
-    S32 mNumNewObjects = 0;
+    S32 mNumNewObjects = 0, mNumUnknownUpdates = 0;
     std::map<LLUUID, LLViewerObject*> mUUIDObjectMap;
     std::map<U32, LLViewerObject*> locals;
     std::vector<LLViewerObject*> mObjects;
@@ -516,13 +615,60 @@ struct Fixture
         U8 miss = LLViewerRegion::CACHE_MISS_TYPE_NONE;
         return region.probeCache(local, crc, 0, miss);
     }
+    void dispatch(std::initializer_list<MessageBlock> blocks)
+    {
+        LLWorld::getInstance()->region = &region;
+        messageSystem.blocks = blocks;
+        gObjectList.processObjectUpdate(&messageSystem, nullptr, OUT_FULL_COMPRESSED, true);
+        messageSystem.blocks.clear();
+        LLWorld::getInstance()->region = nullptr;
+    }
     LLViewerRegion region;
 };
+
+void temporary_replacement_requires_valid_packed_identity()
+{
+    for (const auto& replacement : {
+             MessageBlock{Packet{uuid(30), 1, 31}, UUID_BYTES, FLAGS_TEMPORARY_ON_REZ},
+             MessageBlock{Packet{LLUUID::null, 1, 31}, PACKET_SIZE, FLAGS_TEMPORARY_ON_REZ},
+             MessageBlock{Packet{uuid(30), 0, 31}, PACKET_SIZE, FLAGS_TEMPORARY_ON_REZ},
+             MessageBlock{Packet{uuid(30), 1, 31, 0, 254}, PACKET_SIZE, FLAGS_TEMPORARY_ON_REZ},
+             MessageBlock{Packet{uuid(30), 1, 31}, PACKET_SIZE, FLAGS_TEMPORARY_ON_REZ}})
+    {
+        Fixture f;
+        f.full(Packet{uuid(20), 2, 23, 1});
+        auto& overrides = f.region.impl.mGLTFOverridesLLSD;
+        overrides[1] = {uuid(10)};
+        overrides[2] = {uuid(20)};
+        const auto failures_before = LLViewerStatsRecorder::instance().failureCount;
+        f.dispatch({MessageBlock{Packet{uuid(10), 1, 17}}, replacement});
+
+        const auto* cached_parent = f.entry(1);
+        const auto* cached_child = f.entry(2);
+        const bool valid = replacement.size == PACKET_SIZE && replacement.packet.id.notNull() &&
+                           replacement.packet.local != 0 && replacement.packet.pcode == LL_PCODE_VOLUME;
+        if (valid)
+        {
+            const auto* object = gObjectList.findObject(replacement.packet.id);
+            check(object && object->getLocalID() == 1 && !cached_parent->isValid() && !cached_child->isValid() &&
+                  overrides.empty(), "valid temporary replacement retires the previous cache identity and its children");
+        }
+        else
+        {
+            check(cached_parent->isValid() && cached_parent->isObject(uuid(10)) &&
+                  cached_child->isValid() && cached_child->getParentID() == 1 &&
+                  overrides.contains(1) && overrides.contains(2) && gObjectList.mObjects.empty(),
+                  "invalid temporary identity leaves the preceding cached parent, child and overrides intact");
+            check(LLViewerStatsRecorder::instance().failureCount == failures_before + 1,
+                  "invalid temporary identity is rejected at dispatch");
+        }
+    }
+}
 
 void replacement_preserves_region()
 {
     Fixture f;
-    Packet bad{uuid(10), 1, 17, 0, 1, true};
+    Packet bad{uuid(10), 1, 17, 0, LL_PCODE_VOLUME, true};
     f.full(bad);
     f.full(Packet{uuid(20), 2, 23, 1});
     f.full(Packet{uuid(30), 3, 29});
@@ -548,7 +694,7 @@ void replacement_preserves_region()
 void repeated_refusal_stops_and_changed_crc_recovers()
 {
     Fixture f;
-    Packet bad{uuid(10), 1, 19, 0, 1, true};
+    Packet bad{uuid(10), 1, 19, 0, LL_PCODE_VOLUME, true};
     f.full(bad);
     f.reconstruct(1);
     f.full(bad);
@@ -574,7 +720,7 @@ void repeated_refusal_stops_and_changed_crc_recovers()
 void kill_and_reparent_do_not_inherit()
 {
     Fixture f;
-    Packet bad{uuid(10), 1, 17, 0, 1, true};
+    Packet bad{uuid(10), 1, 17, 0, LL_PCODE_VOLUME, true};
     f.full(bad);
     f.full(Packet{uuid(20), 2, 23, 1});
     f.full(Packet{uuid(30), 3, 29, 1});
@@ -610,13 +756,13 @@ void kill_and_reparent_do_not_inherit()
 void ordinary_full_update_hands_over_children()
 {
     Fixture f;
-    Packet bad{uuid(10), 1, 17, 0, 1, true};
+    Packet bad{uuid(10), 1, 17, 0, LL_PCODE_VOLUME, true};
     f.full(bad);
     f.full(Packet{uuid(20), 2, 23, 1});
     f.reconstruct(1);
     check(f.region.updateCacheEntry(1, nullptr, bad.id) == nullptr,
           "an ordinary full update skips the refused packed bytes");
-    auto* parent = gObjectList.createObjectFromCache(1, &f.region, bad.id, bad.local);
+    auto* parent = gObjectList.createObjectFromCache(LL_PCODE_VOLUME, &f.region, bad.id, bad.local);
     assert(parent);
     bad.malformed = false;
     LLDataPackerBinaryBuffer packed(bad);
@@ -635,7 +781,7 @@ void valid_cache_handoff_preserves_children()
     f.full(parentData);
     f.full(Packet{uuid(20), 2, 23, 1});
     check(!f.region.drawableEntry(1, uuid(30)), "a reused local ID cannot lend the prior UUID's octree entry");
-    auto* parent = gObjectList.createObjectFromCache(1, &f.region, parentData.id, parentData.local);
+    auto* parent = gObjectList.createObjectFromCache(LL_PCODE_VOLUME, &f.region, parentData.id, parentData.local);
     assert(parent);
     check(f.region.updateCacheEntry(1, parent, parentData.id) == parent,
           "the ordinary update retains the current live parent");
@@ -651,7 +797,7 @@ void network_child_takeover_discards_old_parent_bytes()
     f.full(Packet{uuid(10), 1, 17});
     Packet childData{uuid(20), 2, 23, 1};
     f.full(childData);
-    auto* child = gObjectList.createObjectFromCache(1, &f.region, childData.id, childData.local);
+    auto* child = gObjectList.createObjectFromCache(LL_PCODE_VOLUME, &f.region, childData.id, childData.local);
     assert(child);
     check(f.region.updateCacheEntry(2, child, childData.id) == child && !f.entry(2)->isValid(),
           "an ordinary child update supersedes its packed cache entry");
@@ -724,6 +870,7 @@ void children_wait_until_parent_is_active()
 
 int main()
 {
+    temporary_replacement_requires_valid_packed_identity();
     replacement_preserves_region();
     repeated_refusal_stops_and_changed_crc_recovers();
     kill_and_reparent_do_not_inherit();

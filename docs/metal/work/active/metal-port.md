@@ -2,8 +2,8 @@
 
 ## Issue #11 review checkpoint
 
-[PPD-638 source and verification](issue-11-cache-recovery.md) covers same-CRC
-replacement, bounded refusal, child handoff and kill/UUID reuse. The issue branch
+[PPD-638 and PPD-639 verification](issue-11-cache-recovery.md) covers bounded
+refusal recovery, child handoff, UUID reuse and per-block compressed identity validation. The issue branch
 is the review boundary. Merge only after owner approval.
 
 ## Issue #9 review checkpoint

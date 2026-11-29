@@ -15716,17 +15716,19 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-639 — An incomplete temporary update can retire the preceding object's cache identity
 
-- Status: open
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Compressed object-update dispatch
 - Discovered: 2026-11-29
 - Original reference: Integration base `ed653715e5` shared the unchecked reads across message blocks. Issue #11 review head `8e876db47a` added a cache retirement between those reads and later payload validation.
 - Evidence: [Issue #11 review and reproduction](work/active/issue-11-cache-recovery.md). An incomplete identity can retain a preceding block's local ID and PCode, then retire a different UUID's cached parent, children and overrides.
-- Next action: Validate the per-block identity before using it and exercise malformed and valid replacements through compressed dispatch.
-- Verification: Checked production field lifetimes, unpack failures and the temporary retirement call. Regression verification in progress.
+- Next action: Review build 69567 and the [focused dispatch regression](work/active/issue-11-cache-recovery.md#ppd-639-review-follow-up) before integrating issue #11.
+- Verification: ASan/UBSan production-dispatch fixture passes all 67 checks. Reviewed head `8e876db47a` fails seven malformed-identity checks. Valid temporary replacement works. Release build 69567, ARM64 and signatures pass.
 - Owner verification: pending
 - Push approval: granted
 
 ### History
 
 - 2026-11-29: Issue #11 review reports a reproducible two-block failure before the preceding cached parent is instantiated. Registered before correction. The review-branch publication authorization for issue #11 remains scoped to code review.
+
+- 2026-11-29: Validated block-local identity before compressed cache dispatch and rejected incomplete terse IDs before lookup. The tested UUID-only block preserves the cached parent, child and both overrides. Seven focused Release CTest suites pass.
