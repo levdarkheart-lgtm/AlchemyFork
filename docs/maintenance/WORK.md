@@ -16,8 +16,8 @@ No remote push, main promotion or release publication is authorized yet.
 | complete | Canonical docs and scoped instructions | Integrated, source map spot-reviewed; fresh onboarding corrections PPD-664/665 included. |
 | doing | PPD-658 public dependency/build/CI repair | Independent build worktree; fresh checkout build underway. |
 | complete | PPD-659 session checks and shared skills | Integrated10validated skills,29focused lifecycle/profile/log tests; no live viewer disturbed. |
-| doing | Harness, issue index, quality baseline | Integrator; maintain evidence IDs/owner boundaries. |
-| doing | Independent onboarding | First pass completed without chat context; corrected PPD-664/665, final baseline/harness retest pending. |
+| doing | Harness, issue index, quality baseline | 242Python tests/1skip pass;149-TU/9finding baseline+repeat pass; PPD-670 production-context correction requires final scan. |
+| complete | Independent onboarding | Fresh detached2a1e2fd passes harness/helps/doctor/log fixture; wording correction retained. Final receipt review remains. |
 | todo | Final review packet | Exact local refs, verification, limitations and fast-forward promotion. |
 
 ## Next actions
