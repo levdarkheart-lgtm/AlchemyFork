@@ -916,6 +916,25 @@ void overrides_survive_interest_exit_and_same_object_updates()
           "a different UUID retires the dormant descendants and their overrides even at the old CRC");
 }
 
+void an_uncached_parent_kill_retires_its_waiting_children()
+{
+    Fixture f;
+    const Packet parent{uuid(10), 1, 17};
+    const Packet child{uuid(20), 2, 23, 1};
+    f.dispatch({MessageBlock{parent, PACKET_SIZE, FLAGS_TEMPORARY_ON_REZ}});
+    f.full(child);
+    auto& overrides = f.region.impl.mGLTFOverridesLLSD;
+    overrides[2] = {child.id};
+    assert(!f.region.getCacheEntry(1, false));
+
+    gObjectList.killObject(gObjectList.findObject(parent.id));
+    f.region.killCacheEntry(1);
+    f.dispatch({MessageBlock{Packet{uuid(30), 1, 31}, PACKET_SIZE, FLAGS_TEMPORARY_ON_REZ}});
+    U8 miss = 0;
+    check(!f.region.probeCache(2, child.crc, 0, miss) && !f.entry(2)->isValid() && !overrides.contains(2),
+          "a kill with no retained parent UUID prevents stale children and overrides from following a reused slot");
+}
+
 void deferred_override_snapshot_reconciles_by_uuid()
 {
     Fixture f;
@@ -1024,6 +1043,7 @@ int main()
     temporary_replacement_requires_valid_packed_identity();
     overrides_survive_interest_exit_and_same_object_updates();
     deferred_override_snapshot_reconciles_by_uuid();
+    an_uncached_parent_kill_retires_its_waiting_children();
     replacement_preserves_region();
     repeated_refusal_stops_and_changed_crc_recovers();
     kill_and_reparent_do_not_inherit();

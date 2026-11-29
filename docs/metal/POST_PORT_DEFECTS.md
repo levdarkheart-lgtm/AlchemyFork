@@ -15753,3 +15753,5 @@ or claim a runtime speedup from correcting conservative accounting alone.
 ### History
 
 - 2026-11-29: Registered before implementation. The owner authorized a separate review branch. Keep the #9 retry and #11 refused-entry behavior and preserve native material ownership.
+
+- 2026-11-29: Integration review found that preserving children of a killed parent with no retained entry would leave only its local ID. A later UUID at that slot could claim stale children. Retain linkset associations only where the cache still anchors the parent's identity.

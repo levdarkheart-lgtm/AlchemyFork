@@ -1325,12 +1325,17 @@ void LLViewerRegion::invalidateCacheEntry(LLVOCacheEntry* entry, CacheDispositio
 
 void LLViewerRegion::killCacheEntry(U32 local_id)
 {
+    // Without a retained parent UUID, a later object could claim the same
+    // local ID. The old children then require fresh packed data.
+    const LLVOCacheEntry* parent = getCacheEntryForLinkset(local_id);
+    const CacheDisposition orphan_disposition = parent && parent->getObjectID().notNull()
+                                                  ? CacheDisposition::Retain : CacheDisposition::Discard;
     if (LLVOCacheEntry::killLocalID(local_id, mImpl->mCacheMap, mImpl->mGLTFOverridesLLSD,
                                     [this](LLVOCacheEntry* entry) { invalidateCacheEntry(entry, CacheDisposition::Retain); }))
     {
         mGLTFOverridesDirty = true;
     }
-    invalidateOrphanCacheChildren(local_id, CacheDisposition::Retain);
+    invalidateOrphanCacheChildren(local_id, orphan_disposition);
 }
 
 void LLViewerRegion::dropGLTFOverridesOfAnother(U32 local_id, const LLUUID& object_id)
