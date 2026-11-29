@@ -215,3 +215,16 @@ was disabled.
 Fresh CMake cache contains zero references to the original checkout's build
 paths. Only this task's fresh dependencies/cache are reused for final profile
 changes; the first empty configure and public dependency receipts remain retained.
+
+Final no-context onboarding on clean source X9fae866a9e passes the51-file harness,
+build/log/quality help, toolchain doctor,19focused tests and synthetic-log success/
+refusal paths. It found no blocking canonical onboarding defect. Its distinct
+source diagnostic limitation (missing sysctl warning key/width) is PPD-673, retained
+for normal maintenance with no current runtime occurrence claimed. All reports
+and command/hash receipts remain private with the transition evidence.
+
+The first private extraction selector incorrectly expected CFBundleName to equal
+the Review channel; its assertion failed. Actual CFBundleName remains Alchemy.
+Inspection now uses CFBundleExecutable and bundle/channel/source identities. This
+was a one-off inspection assumption, not a build/package/app failure; the failed
+receipt is retained. Shared session identity already resolves CFBundleExecutable.

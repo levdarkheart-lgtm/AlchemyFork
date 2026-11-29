@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-673 -->
+<!-- next-defect-id: PPD-674 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16393,3 +16393,23 @@ address-to-integer conversion, not a demonstrated dangling-pointer dereference.
 - 2026-11-29: Source audit recorded path-override inconsistency before repair; no owner package is overwritten.
 
 - 2026-11-29: Rechecked committed source and pickaxe history after the regression test passed without any wrapper diff. Corrected the report to dismissed; only the new test was added. No source repair is claimed.
+
+## PPD-673 — Unsupported sysctl-width warning omits the queried key and width
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: CPU information diagnostics
+- Discovered: 2026-11-29
+- Original reference: indra/llcommon/llprocessor.cpp getSysctlInt64 unsupported-size warning, source9fae866a9e.
+- Evidence: [Initial quality triage](../maintenance/QUALITY_TRIAGE.md), [independent onboarding](../maintenance/TRANSITION.md).
+- Next action: In a focused CPU-info maintenance task, include the available key/returned width in the warning and exercise an injected unsupported-width result. Keep separate from PPD-668 conversion semantics.
+- Verification: Fresh no-context source/log triage confirms the message emits only Unknown type returned from sysctl even though name/size are locally available. No actual unsupported-width runtime occurrence was observed.
+- Owner verification: pending
+- Push approval: not_granted
+
+This is a diagnostic limitation, not an attributed startup failure, dangling
+pointer, measured CPU-information error on the current M1 Max, or onboarding blocker.
+
+### History
+
+- 2026-11-29: Final fresh onboarding identified the missing diagnostic context while tracing a synthetic warning. Recorded for normal maintenance without changing runtime source.

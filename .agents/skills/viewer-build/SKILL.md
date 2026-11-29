@@ -24,6 +24,8 @@ old private CMake cache or copied dependency archive.
   `codesign -dvv` checks as described in RELEASING for actual signing status. Record executable, built-in metallib and relevant dSYM
   UUID/hash, actual package contents, signing and notarization status. Never infer
   Developer ID/notarization from successful ad-hoc codesign verification.
+- Discover app identity from CFBundleExecutable, bundle/channel and source fields;
+  CFBundleName can remain Alchemy across channels and is not a channel selector.
 - Prepare a new named review app/package without overwriting the accepted app.
   Verify the mounted package/extracted archive, identities and checksums according
   to RELEASING. Retain logs and exact output identities. Use `viewer-session` for

@@ -32,3 +32,8 @@ PPD-670 corrected command context after the first f6 scan: the final baseline
 selects the shipping `llimage.dir` command for llimageworker and explicitly
 excludes787test-target entries. The same9normalized findings remain; the older
 source-context receipts are retained privately with the transition evidence.
+
+Final fresh onboarding separately identified PPD-673: the unsupported-size warning
+omits the locally available queried key and returned size. Its actual runtime
+occurrence is unproved. A future CPU-info task can exercise that warning alongside
+the narrow-width fixtures while keeping it distinct from PPD-668's conversion.

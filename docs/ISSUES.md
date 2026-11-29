@@ -85,3 +85,6 @@ with the source branch.
 9tool findings from confirmed viewer defects. PPD-668 is the source-confirmed
 Darwin short-width sysctl conversion issue selected for a future focused task;
 its current-M1 symptom is unproved. No rendering/runtime cleanup is bundled here.
+
+PPD-673 separately tracks missing key/width context in the unsupported-sysctl
+warning; no real occurrence or startup-cause attribution is established.
