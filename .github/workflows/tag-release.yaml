@@ -1,23 +1,34 @@
-name: Build Apple Silicon release (manual)
-run-name: Apple Silicon release · ${{ inputs.source_ref }} · alpha${{ inputs.alpha_number }}
+name: Build Apple Silicon package (manual)
+run-name: Apple Silicon package · ${{ inputs.source_ref }} · alpha${{ inputs.alpha_number }}
 
 on:
   workflow_dispatch:
     inputs:
       source_ref:
-        description: Source branch, tag or commit (native Metal branch)
+        description: Source branch, tag or full commit SHA (main after maintenance promotion)
         required: true
         type: string
-        default: codex/apple-silicon-metal
+        default: main
       alpha_number:
         description: Alpha release number; choose a new number for a new release
         required: true
         type: string
-        default: '5'
+        default: '10'
       release_tag:
         description: Optional versioned tag; empty generates VERSION.REVISION-alphaN
         required: false
         type: string
+
+      channel:
+        description: Full application channel name recorded in the bundle
+        required: true
+        type: string
+        default: Alchemy Native Preview
+      publish:
+        description: Publish the verified package as a public prerelease (owner approval required)
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,7 +40,7 @@ concurrency:
 
 jobs:
   release:
-    name: Build and publish native macOS ARM64
+    name: Build and verify native macOS ARM64 package
     runs-on: macos-26
     timeout-minutes: 240
     permissions:
@@ -40,7 +51,9 @@ jobs:
       VCPKG_ROOT: ${{ github.workspace }}/vcpkg
       VCPKG_MAX_CONCURRENCY: '3'
       CMAKE_BUILD_PARALLEL_LEVEL: '3'
-      master_message_template_checkout: ${{ github.workspace }}/.master-message-template
+      AL_METAL_MODE: release
+      AL_METAL_BUILD_DIR: build-Darwin-ninja-os-arm64
+      AL_METAL_DEPS_DIR: ${{ github.workspace }}/.cache/alchemy-deps
     steps:
       - name: Checkout requested source
         uses: actions/checkout@v7
@@ -56,10 +69,12 @@ jobs:
         env:
           REQUESTED_TAG: ${{ inputs.release_tag }}
           ALPHA_NUMBER: ${{ inputs.alpha_number }}
+          REQUESTED_CHANNEL: ${{ inputs.channel }}
         run: |
           set -euo pipefail
           [[ "$(uname -s)" == Darwin && "$(uname -m)" == arm64 ]]
           [[ "$ALPHA_NUMBER" =~ ^[1-9][0-9]*$ ]] || { echo '::error::Alpha number must be a positive integer'; exit 1; }
+          [[ -n "$REQUESTED_CHANNEL" && "$REQUESTED_CHANNEL" != *$'\n'* && "$REQUESTED_CHANNEL" != *$'\r'* ]] || { echo '::error::Channel must be a single nonempty line'; exit 1; }
           source_sha="$(git rev-parse HEAD)"
           short_version="$(tr -d '[:space:]' < indra/newview/VIEWER_VERSION.txt)"
           revision="$(git rev-list --count HEAD)"
@@ -81,18 +96,11 @@ jobs:
           {
             echo "source_sha=$source_sha"
             echo "tag=$tag"
-            echo "channel=Alchemy Metal Alpha $ALPHA_NUMBER"
+            echo "channel=$REQUESTED_CHANNEL"
             echo "title=Alchemy Metal Alpha $ALPHA_NUMBER ($tag)"
           } >> "$GITHUB_OUTPUT"
           echo "revision=$revision" >> "$GITHUB_ENV"
           printf '### Requested release\n\nSource: `%s`\n\nTag: `%s`\n' "$source_sha" "$tag" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Checkout master message template
-        uses: actions/checkout@v7
-        with:
-          repository: secondlife/master-message-template
-          path: .master-message-template
-          persist-credentials: false
 
       - name: Verify Apple toolchain
         id: toolchain
@@ -115,11 +123,10 @@ jobs:
           vcpkg="$(git -C vcpkg rev-parse HEAD)"
           echo "cache_key=$xcode-$sdk-$vcpkg" >> "$GITHUB_OUTPUT"
           echo "DEVELOPER_DIR=$(xcode-select -p)" >> "$GITHUB_ENV"
-          echo "MASTER_MESSAGE_TEMPLATE_SHA=$(git -C .master-message-template rev-parse HEAD)" >> "$GITHUB_ENV"
           printf 'VCPKG_BINARY_SOURCES=clear;files,%s/vcpkg-binaries,readwrite\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
 
       - name: Set up open-source build tools
-        uses: ./.github/actions/setup-build
+        uses: ./.github/actions/setup-native
 
       - name: Verify harness Python dependencies
         shell: bash
@@ -143,39 +150,23 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/vcpkg-binaries
-          key: apple-arm64-vcpkg-${{ steps.toolchain.outputs.cache_key }}-${{ hashFiles('indra/vcpkg*.json', 'indra/cmake/ports/**', 'indra/cmake/triplets/**', '.github/actions/setup-build/action.yaml') }}
+          key: apple-arm64-vcpkg-${{ steps.toolchain.outputs.cache_key }}-${{ hashFiles('indra/vcpkg*.json', 'indra/cmake/ports/**', 'indra/cmake/triplets/**', '.github/actions/setup-native/action.yaml', 'tools/metal/Brewfile', 'tools/metal/build-requirements.txt') }}
           restore-keys: |
             apple-arm64-vcpkg-${{ steps.toolchain.outputs.cache_key }}-
 
-      - name: Build accepted OpenHTJ2K decoder from pinned source
+      - name: Bootstrap pinned public native dependencies
         shell: bash
         run: |
           set -euo pipefail
-          tools/metal/build_openhtj2k.sh \
-            --source-dir "$RUNNER_TEMP/openhtj2k/source" \
-            --build-dir "$RUNNER_TEMP/openhtj2k/build" \
-            --receipt "$RUNNER_TEMP/openhtj2k/build-receipt.json" --jobs 3
+          tools/metal/build.sh bootstrap
+          echo "MASTER_MESSAGE_TEMPLATE_SHA=$(git -C "$AL_METAL_DEPS_DIR/master-message-template" rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Configure native Release build
         id: configure
         shell: bash
         env:
-          CHANNEL: ${{ steps.identity.outputs.channel }}
-        run: |
-          set -euo pipefail
-          template="$master_message_template_checkout/message_template.msg"
-          test -r "$template"
-          cmake -S indra --preset ninja-os-arm64 \
-            -DVCPKG_INSTALL_OPTIONS=--clean-after-build \
-            -DVCPKG_TARGET_TRIPLET=arm64-osx-alchemy-release \
-            -DAL_BUILD_VIEWER=ON -DAL_BUILD_APPEARANCE_UTILITY=OFF \
-            -DAL_BUILD_TESTS=OFF -DAL_BUILD_PACKAGE=ON -DAL_USE_VELOPACK=OFF \
-            -DAL_USE_LTO=OFF -DAL_USE_TRACY=OFF -DAL_ENABLE_RELEASE_DEBUG_LOGGING=OFF \
-            -DAL_USE_SENTRY=OFF -DAL_CHANNEL:STRING="$CHANNEL" -DAL_GRID=agni \
-            -DAL_TEMPLATE_VERIFIER_MASTER_URL="file://$template" \
-            -DAL_OPENHTJ2K_SOURCE_DIR="$RUNNER_TEMP/openhtj2k/source" \
-            -DAL_OPENHTJ2K_LIBRARY="$RUNNER_TEMP/openhtj2k/build/libopenhtj2k.a" \
-            -DAL_OPENHTJ2K_BUILD_RECEIPT="$RUNNER_TEMP/openhtj2k/build-receipt.json"
+          AL_METAL_CHANNEL: ${{ steps.identity.outputs.channel }}
+        run: tools/metal/build.sh configure
 
       - name: Verify configured source identity before compilation
         shell: bash
@@ -207,7 +198,7 @@ jobs:
 
       - name: Compile viewer
         shell: bash
-        run: cmake --build build-Darwin-ninja-os-arm64 --config Release --parallel 3
+        run: tools/metal/build.sh build
 
       - name: Package and verify application
         id: package
@@ -220,7 +211,7 @@ jobs:
           package="$RUNNER_TEMP/package"
           unpacked="$RUNNER_TEMP/unpacked"
           mkdir -p "$package" "$unpacked"
-          cpack --config build-Darwin-ninja-os-arm64/CPackConfig.cmake -C Release -G TXZ -B "$package"
+          AL_METAL_PACKAGE_DIR="$package" tools/metal/build.sh package
           archives=("$package"/*.tar.xz)
           [[ ${#archives[@]} == 1 && -f "${archives[0]}" ]]
           tar -xJf "${archives[0]}" -C "$unpacked"
@@ -229,7 +220,7 @@ jobs:
           tools/metal/verify_app.sh "$app"
           codesign --verify --deep --strict --verbose=2 "$app"
           tools/metal/verify_release.py "$app" --source-sha "$SOURCE_SHA" \
-            --tag "$RELEASE_TAG" --openht-receipt "$RUNNER_TEMP/openhtj2k/build-receipt.json" \
+            --tag "$RELEASE_TAG" --openht-receipt "$AL_METAL_DEPS_DIR/openhtj2k/build-receipt.json" \
             --output "$package/build-provenance.json"
           zip="$package/Alchemy-Metal-$RELEASE_TAG-macos-arm64.zip"
           ditto -c -k --sequesterRsrc --keepParent "$app" "$zip"
@@ -246,9 +237,20 @@ jobs:
             echo "provenance=$package/build-provenance.json"
           } >> "$GITHUB_OUTPUT"
 
-      # Release assets avoid duplicating the large app into Actions artifact
-      # storage. Do not overwrite any existing release or reuse another tag.
+      - name: Retain review package without publication
+        if: ${{ !inputs.publish }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: native-review-${{ steps.identity.outputs.source_sha }}
+          retention-days: 7
+          compression-level: 0
+          path: |
+            ${{ steps.package.outputs.archive }}
+            ${{ steps.package.outputs.checksum }}
+            ${{ steps.package.outputs.provenance }}
+
       - name: Publish the requested prerelease
+        if: ${{ inputs.publish }}
         shell: bash
         env:
           RELEASE_TAG: ${{ steps.identity.outputs.tag }}

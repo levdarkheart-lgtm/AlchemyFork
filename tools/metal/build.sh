@@ -24,6 +24,7 @@ PRESET="${AL_METAL_PRESET:-ninja-os-arm64}"
 case "$MODE" in development|tests|release) ;; *) echo "Unknown AL_METAL_MODE: $MODE" >&2; exit 2 ;; esac
 case "$PRESET" in ninja-os-arm64|xcode-os-arm64) ;; *) echo "Unsupported native preset: $PRESET" >&2; exit 2 ;; esac
 BUILD_DIR="${AL_METAL_BUILD_DIR:-build-Darwin-$PRESET-$MODE}"
+[[ "$BUILD_DIR" == /* ]] || BUILD_DIR="$ROOT/$BUILD_DIR"
 CONFIG="${AL_METAL_CONFIG:-Release}"
 DEPS="${AL_METAL_DEPS_DIR:-$ROOT/.cache/alchemy-deps}"
 CHANNEL="${AL_METAL_CHANNEL:-Alchemy Native Development}"
@@ -63,7 +64,7 @@ case "$ACTION" in
     else
       [[ "$MODE" == release ]] || { echo 'Packaging requires AL_METAL_MODE=release' >&2; exit 2; }
       cpack --config "$BUILD_DIR/CPackConfig.cmake" -C "$CONFIG" -G TXZ \
-        -B "${AL_METAL_PACKAGE_DIR:-$ROOT/$BUILD_DIR/package}" "$@"
+        -B "${AL_METAL_PACKAGE_DIR:-$BUILD_DIR/package}" "$@"
     fi
     ;;
   *) echo "Unknown action: $ACTION" >&2; exit 2 ;;

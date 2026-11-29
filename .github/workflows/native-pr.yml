@@ -1,0 +1,66 @@
+name: Native pull request validation
+on:
+  pull_request:
+    branches: [main, codex/apple-silicon-metal]
+    paths:
+      - 'indra/**'
+      - 'scripts/**'
+      - 'tools/metal/**'
+      - 'tools/quality/**'
+      - '.clang-tidy'
+      - '.github/actions/setup-native/**'
+      - '.github/workflows/native-pr.yml'
+      - '.gitmodules'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: native-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-compile-cpu:
+    name: Native compile and CPU tests
+    runs-on: macos-26
+    timeout-minutes: 180
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+      VCPKG_MAX_CONCURRENCY: '3'
+      AL_METAL_JOBS: '3'
+      AL_METAL_MODE: tests
+      AL_METAL_DEPS_DIR: ${{ github.workspace }}/.cache/alchemy-deps
+      VCPKG_BINARY_SOURCES: clear;files,${{ github.workspace }}/.cache/vcpkg-binaries,readwrite
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+      - uses: ./.github/actions/setup-native
+      - name: Identify dependency toolchain
+        id: toolchain
+        run: |
+          set -euo pipefail
+          xcode="$(xcodebuild -version | shasum -a 256 | cut -c 1-16)"
+          echo "identity=$xcode-$(xcrun --sdk macosx --show-sdk-version)" >> "$GITHUB_OUTPUT"
+      - name: Restore native dependency cache
+        uses: actions/cache@v6
+        with:
+          path: .cache/vcpkg-binaries
+          key: native-arm64-${{ steps.toolchain.outputs.identity }}-${{ hashFiles('indra/vcpkg*.json', 'indra/cmake/ports/**', 'indra/cmake/triplets/**', 'tools/metal/build-requirements.txt') }}
+      - name: Bootstrap and configure
+        run: |
+          set -euo pipefail
+          tools/metal/doctor.sh
+          tools/metal/build.sh bootstrap
+          tools/metal/build.sh configure
+      - name: Compile viewer, Metal library and selected CPU tests
+        run: tools/metal/build.sh build --target alchemy-bin llcommon_tests llcorehttp_tests
+      - name: Run selected CPU tests
+        run: tools/metal/build.sh test -R '^(llcommon_tests|llcorehttp_tests)/'
+      - name: Static analysis against native compilation database
+        run: |
+          set -euo pipefail
+          brew install llvm
+          python3 tools/quality/analyze.py --build-dir build-Darwin-ninja-os-arm64-tests --clang-tidy "$(brew --prefix llvm)/bin/clang-tidy"
+      # Hosted native compilation does not prove GPU API/shader execution or
+      # owner visual/performance acceptance. See doc/TESTING.md.

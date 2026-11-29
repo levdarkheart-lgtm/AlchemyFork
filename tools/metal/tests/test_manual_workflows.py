@@ -1,4 +1,4 @@
-"""Guard the owner's manual-only Actions and native release budget policy."""
+"""Guard bounded CI scope and owner-controlled release publication."""
 import pathlib
 import unittest
 
@@ -7,36 +7,53 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 
 
-class ManualWorkflowTests(unittest.TestCase):
-    def test_every_live_workflow_requires_explicit_dispatch(self):
-        paths = sorted((ROOT / '.github/workflows').glob('*.y*ml'))
-        self.assertTrue(paths)
-        for path in paths:
-            with self.subTest(path=path.name):
-                workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
-                self.assertEqual(set(workflow['on']), {'workflow_dispatch'})
+def workflow(name):
+    return yaml.load((ROOT / '.github/workflows' / name).read_text(), Loader=yaml.BaseLoader)
 
-    def test_release_is_single_arm64_job_without_platform_matrix(self):
-        workflow = yaml.load((ROOT / '.github/workflows/tag-release.yaml').read_text(), Loader=yaml.BaseLoader)
-        self.assertEqual(set(workflow['jobs']), {'release'})
-        job = workflow['jobs']['release']
+
+class ManualWorkflowTests(unittest.TestCase):
+    def test_release_only_runs_when_dispatched(self):
+        release = workflow('tag-release.yaml')
+        self.assertEqual(set(release['on']), {'workflow_dispatch'})
+        inputs = release['on']['workflow_dispatch']['inputs']
+        self.assertEqual(inputs['publish']['default'], 'false')
+        self.assertEqual(inputs['source_ref']['default'], 'main')
+        self.assertIn('channel', inputs)
+        publisher = next(step for step in release['jobs']['release']['steps']
+                         if 'gh release create' in step.get('run', ''))
+        self.assertEqual(publisher['if'], '${{ inputs.publish }}')
+        self.assertIn('--verify-tag --draft --prerelease', publisher['run'])
+
+    def test_release_is_single_arm64_job_with_review_artifacts(self):
+        release = workflow('tag-release.yaml')
+        self.assertEqual(set(release['jobs']), {'release'})
+        job = release['jobs']['release']
         self.assertEqual(job['runs-on'], 'macos-26')
         self.assertNotIn('strategy', job)
-        self.assertEqual(workflow['concurrency']['cancel-in-progress'], 'false')
-        self.assertEqual(workflow['on']['workflow_dispatch']['inputs']['source_ref']['default'],
-                         'codex/apple-silicon-metal')
-        self.assertFalse(any('actions/upload-artifact' in str(s.get('uses', '')) for s in job['steps']))
+        self.assertEqual(release['concurrency']['cancel-in-progress'], 'false')
+        artifact = next(step for step in job['steps'] if 'actions/upload-artifact' in step.get('uses', ''))
+        self.assertEqual(artifact['if'], '${{ !inputs.publish }}')
+        self.assertEqual(artifact['with']['retention-days'], '7')
+        self.assertIn('provenance', artifact['with']['path'])
 
-    def test_manual_harness_installs_numeric_dependency_before_testing(self):
-        workflow = yaml.load((ROOT / '.github/workflows/metal-harness.yml').read_text(), Loader=yaml.BaseLoader)
-        steps = workflow['jobs']['validate-harness']['steps']
+    def test_harness_installs_numeric_dependency_before_testing(self):
+        steps = workflow('metal-harness.yml')['jobs']['validate-harness']['steps']
         install = next(i for i, step in enumerate(steps) if 'pip install' in step.get('run', ''))
         tests = next(i for i, step in enumerate(steps) if 'unittest discover' in step.get('run', ''))
         self.assertIn('-r tools/metal/requirements.txt', steps[install]['run'])
-        requirements = (ROOT / 'tools/metal/requirements.txt').read_text()
-        self.assertIn('numpy==', requirements)
-        self.assertIn('PyYAML==', requirements)
         self.assertLess(install, tests)
+
+    def test_pr_jobs_have_no_publication_credentials_or_gpu_claim(self):
+        native = workflow('native-pr.yml')
+        self.assertIn('pull_request', native['on'])
+        self.assertEqual(native['permissions']['contents'], 'read')
+        job = native['jobs']['native-compile-cpu']
+        runs = '\n'.join(step.get('run', '') for step in job['steps'])
+        self.assertIn('tools/metal/build.sh build --target alchemy-bin llcommon_tests llcorehttp_tests', runs)
+        self.assertIn("-R '^(llcommon_tests|llcorehttp_tests)/'", runs)
+        self.assertNotIn('gh release', runs)
+        self.assertNotIn('secrets.', str(native))
+        self.assertIn('pull_request', workflow('metal-harness.yml')['on'])
 
 
 if __name__ == '__main__':
