@@ -47,8 +47,10 @@ class LLCamera;
 class LLGLTFOverrideCacheEntry
 {
 public:
-    static const std::string VERSION_LABEL;
-    static const int VERSION;
+    // How long the faces of an edit the viewer sent for the object wait for the region to answer it, showing the edit
+    // meanwhile. The answer replaces the entry.
+    static constexpr F64 HOLD_SECONDS = 10.0;
+
     bool fromLLSD(const LLSD& data);
     LLSD toLLSD() const;
     // Build mGLTFMaterial from mSides if it has not been built. Loading the
@@ -56,12 +58,31 @@ public:
     // created; the first apply to an object builds them.
     void materialize();
 
+    // The override a face takes from the entry, on an object the region counts `region_faces` faces on: the region's
+    // for it; for a face past them it sent none for, the last counted face's; otherwise none. Built by materialize().
+    LLGLTFMaterial* overrideFor(S32 side, S32 region_faces) const;
+    // Whether the region sent an override for face `side` itself.
+    bool names(S32 side) const { return mSides.find(side) != mSides.end(); }
+    // Whether a face holding `held` shows `wanted`: the same override by value, or none on both.
+    static bool sameOverride(const LLGLTFMaterial* held, const LLGLTFMaterial* wanted);
+
+    // Holds face `side` from the entry's override for HOLD_SECONDS, and the faces held with it for as long; a face held
+    // before the last hold ran out is let go.
+    void hold(S32 side, F64 now);
+    bool isHeld(S32 side, F64 now) const;
+
+    // Whether the live entry can be claimed by the object `id`: one naming no object is taken to be.
+    bool isFor(const LLUUID& id) const { return mObjectId.isNull() || mObjectId == id; }
+
     LLUUID mObjectId;
     U32    mLocalId = 0;
     boost::unordered_map<S32, LLSD> mSides; //override LLSD per side
     boost::unordered_map<S32, LLPointer<LLGLTFMaterial> > mGLTFMaterial; //GLTF material per side, empty until materialize()
     U64 mRegionHandle = 0;
+    U64 mHeldFaces = 0; // a bit a face
+    F64 mHeldUntil = 0.0;
 };
+
 
 class LLVOCacheEntry
 :   public LLViewerOctreeEntryData
@@ -138,6 +159,7 @@ public:
     S32 writeToBuffer(U8 *data_buffer) const;
     LLDataPackerBinaryBuffer *getDP() const;
     // Whether this entry is the object of this UUID, which its data opens with.
+    LLUUID getObjectID() const;
     bool isObject(const LLUUID& id) const;
     void recordHit();
 
@@ -237,11 +259,16 @@ public:
     static void releaseAll(vocache_entry_map_t& entries, std::initializer_list<vocache_entry_set_t*> sets,
                            const std::function<void(LLVOCacheEntry*)>& leave_tree, std::vector<LLPointer<LLVOCacheEntry>>& keep);
 
-    // What a kill of local_id takes from a region's cache: its entry, through `kill_entry`, where it has a valid or refused one,
-    // and its glTF overrides whether or not it has, since an object given the local ID later would take them. True
-    // where it took any overrides.
+    // What a kill of local_id takes from a region's cache: its entry, through `kill_entry`, where it has one a kill
+    // reaches (isKillable), and its glTF overrides where it has no entry for their object. An entry stays, killed or
+    // not, to be confirmed if the object returns to interest. A kill cannot bind a still-unassigned override.
+    // Returns whether an override was removed.
     static bool killLocalID(U32 local_id, vocache_entry_map_t& entries, vocache_gltf_overrides_map_t& overrides,
                             const std::function<void(LLVOCacheEntry*)>& kill_entry);
+
+    // local_id holds the object object_id: overrides kept under it for another object are dropped, and ones naming no
+    // object are named for this one. True where it dropped any.
+    static bool dropOverridesOfAnother(U32 local_id, const LLUUID& object_id, vocache_gltf_overrides_map_t& overrides);
 
 // [SL:KB] - Patch: World-Derender | Checked: 2014-08-10 (Catznip-3.7)
     vocache_entry_set_t::const_iterator getChildrenBegin() const { return mChildrenList.begin(); }
@@ -374,20 +401,19 @@ public:
     void initCache(ELLPath location, U32 size, U32 cache_version);
     void removeCache(ELLPath location, bool started = false) ;
 
-    bool readFromCache(U64 handle, const LLUUID& id, LLVOCacheEntry::vocache_entry_map_t& cache_entry_map) ;
-    // Neither read touches the region or the object list; each reports whether
-    // the file was usable and leaves removal to the caller.
-    bool readGenericExtrasFromCache(U64 handle, const LLUUID& id, LLVOCacheEntry::vocache_gltf_overrides_map_t& cache_extras_entry_map, const LLVOCacheEntry::vocache_entry_map_t& cache_entry_map);
-
-    void writeToCache(U64 handle, const LLUUID& id, const LLVOCacheEntry::vocache_entry_map_t& cache_entry_map, bool dirty_cache, bool removal_enabled);
-    void writeGenericExtrasToCache(U64 handle, const LLUUID& id, const LLVOCacheEntry::vocache_gltf_overrides_map_t& cache_extras_entry_map, bool dirty_cache, bool removal_enabled);
+    // A region's objects and the glTF overrides kept beside them are one file, read and written whole. The read
+    // touches neither the region nor the object list, reports whether the file was usable, and leaves removal to the
+    // caller; the write keeps an override only beside the object entry it writes.
+    bool readFromCache(U64 handle, const LLUUID& id, LLVOCacheEntry::vocache_entry_map_t& cache_entry_map,
+                       LLVOCacheEntry::vocache_gltf_overrides_map_t& overrides);
+    void writeToCache(U64 handle, const LLUUID& id, const LLVOCacheEntry::vocache_entry_map_t& cache_entry_map,
+                      const LLVOCacheEntry::vocache_gltf_overrides_map_t& overrides, bool dirty_cache, bool removal_enabled);
     void removeEntry(U64 handle) ;
     // Removes a region's entry as removeEntry does, once removeRequestedEntries runs: the removal lets go of the
     // region's objects in memory, one of which an object update asking for it is read from.
     void requestRemoval(U64 handle);
     bool isRemovalRequested(U64 handle) const;
     void removeRequestedEntries();
-    void removeGenericExtrasForHandle(U64 handle);
 
     U32 getCacheEntries() { return mNumEntries; }
     U32 getCacheEntriesMax() { return mCacheSize; }
@@ -396,7 +422,6 @@ private:
     void setDirNames(ELLPath location);
     // determine the cache filename for the region from the region handle
     std::filesystem::path getObjectCacheFilename(U64 handle);
-    std::filesystem::path getObjectCacheExtrasFilename(U64 handle);
     void removeFromCache(HeaderEntryInfo* entry);
     void readCacheHeader();
     void writeCacheHeader();

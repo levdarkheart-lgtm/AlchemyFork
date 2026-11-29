@@ -398,6 +398,8 @@ public:
     eCacheUpdateResult cacheFullUpdate(LLViewerObject* objectp, LLDataPackerBinaryBuffer &dp, U32 flags);
 
     void cacheFullUpdateGLTFOverride(LLGLTFOverrideCacheEntry override_data);
+    void holdGLTFOverride(U32 local_id, const LLUUID& object_id, S32 side);
+    bool namesGLTFOverride(U32 local_id, const LLUUID& object_id, S32 side) const;
 
     LLVOCacheEntry* getCacheEntryForOctree(U32 local_id, const LLUUID& object_id);
     LLVOCacheEntry* getCacheEntry(U32 local_id, bool valid = true);
@@ -475,8 +477,11 @@ private:
     LLViewerObject* addNewObject(LLVOCacheEntry* entry);
     void killObject(LLVOCacheEntry* entry, std::vector<LLDrawable*>& delete_list); //adds entry into list if it is safe to move into cache
     void removeFromVOCacheTree(LLVOCacheEntry* entry);
+    enum class CacheDisposition { Retain, Discard };
+    void deactivateCacheEntry(LLVOCacheEntry* entry);
     void releaseCacheEntry(LLVOCacheEntry* entry);
-    void killCacheEntry(LLVOCacheEntry* entry, const LLUUID& replacement_id = LLUUID::null);
+    void invalidateCacheEntry(LLVOCacheEntry* entry, CacheDisposition disposition);
+    void dropGLTFOverridesOfAnother(U32 local_id, const LLUUID& object_id);
     void killInvisibleObjects(F32 max_time);
     void createVisibleObjects(F32 max_time);
     void updateVisibleEntries(F32 max_time); //update visible entries
@@ -484,15 +489,16 @@ private:
     void addCacheMiss(U32 id, LLViewerRegion::eCacheMissType miss_type);
     void decodeBoundingInfo(LLVOCacheEntry* entry);
     const LLViewerObject* findLiveCacheObject(U32 local_id) const;
+    LLVOCacheEntry* getCacheEntryForLinkset(U32 local_id);
     void attachCachedChild(LLVOCacheEntry* child, LLVOCacheEntry* parent);
     void detachCachedChild(LLVOCacheEntry* entry);
-    void killOrphanCacheChildren(U32 parent_id);
+    void invalidateOrphanCacheChildren(U32 parent_id, CacheDisposition disposition);
     // Whether the region's object cache is to be removed, letting go of its
     // entries, before anything made from them would be.
     bool cacheRemovalRequested() const;
 
 public:
-    void applyCacheMiscExtras(LLViewerObject* obj);
+    void applyCacheMiscExtras(LLViewerObject* obj, S32 face = -1);
 
     struct CompareDistance
     {

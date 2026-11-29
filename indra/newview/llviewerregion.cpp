@@ -27,6 +27,7 @@
 #include "llviewerprecompiledheaders.h"
 
 #include "llviewerregion.h"
+#include "llgltfmaterial.h"
 
 // linden libraries
 #include "alregex.h"
@@ -805,20 +806,11 @@ void LLViewerRegion::loadObjectCache()
         LLVOCache & vocache = LLVOCache::instance();
         // A read that fails marks the cache dirty so it is rewritten rather
         // than left corrupted; a file that yielded nothing is dropped now.
-        const bool cache_ok = vocache.readFromCache(mHandle, mImpl->mCacheID, mImpl->mCacheMap);
+        const bool cache_ok = vocache.readFromCache(mHandle, mImpl->mCacheID, mImpl->mCacheMap, mImpl->mGLTFOverridesLLSD);
         mCacheDirty = !cache_ok;
         if (!cache_ok && mImpl->mCacheMap.empty())
         {
             vocache.removeEntry(mHandle);
-        }
-
-        // Overrides mean nothing without the objects they belong to, so a bad
-        // extras file takes the object cache with it and the simulator sends
-        // both afresh.
-        if (!vocache.readGenericExtrasFromCache(mHandle, mImpl->mCacheID, mImpl->mGLTFOverridesLLSD, mImpl->mCacheMap))
-        {
-            mImpl->mGLTFOverridesLLSD.clear();
-            vocache.removeGenericExtrasForHandle(mHandle);
         }
 
         if (mImpl->mCacheMap.empty())
@@ -849,10 +841,8 @@ void LLViewerRegion::saveObjectCache()
 
         LLVOCache & instance = LLVOCache::instance();
 
-        instance.writeToCache(mHandle, mImpl->mCacheID, mImpl->mCacheMap, mCacheDirty, removal_enabled);
-        // The two files are one cache, so the extras go out with every write
-        // of the objects as well as when the overrides change.
-        instance.writeGenericExtrasToCache(mHandle, mImpl->mCacheID, mImpl->mGLTFOverridesLLSD, mCacheDirty || mGLTFOverridesDirty, removal_enabled);
+        instance.writeToCache(mHandle, mImpl->mCacheID, mImpl->mCacheMap, mImpl->mGLTFOverridesLLSD,
+                              mCacheDirty || mGLTFOverridesDirty, removal_enabled);
         mCacheDirty = false;
         mGLTFOverridesDirty = false;
     }
@@ -1189,6 +1179,12 @@ void LLViewerRegion::dirtyAllPatches()
     getLand().dirtyAllPatches();
 }
 
+LLVOCacheEntry* LLViewerRegion::getCacheEntryForLinkset(U32 local_id)
+{
+    LLVOCacheEntry* entry = getCacheEntry(local_id, false);
+    return entry && (!entry->needsReplacement() || entry->isKillable()) ? entry : nullptr;
+}
+
 void LLViewerRegion::attachCachedChild(LLVOCacheEntry* child, LLVOCacheEntry* parent)
 {
     const U32 parent_id = child->getParentID();
@@ -1226,97 +1222,145 @@ void LLViewerRegion::detachCachedChild(LLVOCacheEntry* entry)
     entry->setParentID(0);
 }
 
-void LLViewerRegion::killOrphanCacheChildren(U32 parent_id)
+void LLViewerRegion::invalidateOrphanCacheChildren(U32 parent_id, CacheDisposition disposition)
 {
-    auto waiting = mOrphanMap.extract(parent_id);
-    if (!waiting.empty())
+    auto waiting = mOrphanMap.find(parent_id);
+    if (waiting == mOrphanMap.end())
     {
-        for (U32 child_id : waiting.mapped())
+        return;
+    }
+
+    if (disposition == CacheDisposition::Discard)
+    {
+        auto children = mOrphanMap.extract(waiting);
+        for (U32 child_id : children.mapped())
         {
             LLVOCacheEntry* child = getCacheEntry(child_id, false);
             if (child && child->getParentID() == parent_id)
             {
-                killCacheEntry(child);
+                invalidateCacheEntry(child, disposition);
+            }
+        }
+    }
+    else
+    {
+        for (U32 child_id : waiting->second)
+        {
+            LLVOCacheEntry* child = getCacheEntry(child_id, false);
+            if (child && child->getParentID() == parent_id)
+            {
+                invalidateCacheEntry(child, disposition);
             }
         }
     }
 }
 
-void LLViewerRegion::releaseCacheEntry(LLVOCacheEntry* entry)
+void LLViewerRegion::deactivateCacheEntry(LLVOCacheEntry* entry)
 {
     mImpl->mActiveSet.erase(entry);
     mImpl->mWaitingSet.erase(entry);
     mImpl->mVisibleEntries.erase(entry);
     removeFromVOCacheTree(entry);
-    detachCachedChild(entry);
     entry->setState(LLVOCacheEntry::INACTIVE);
     entry->removeOctreeEntry();
     entry->setValid(false);
-    entry->discardUpdate();
     mCacheDirty = true;
 }
 
-void LLViewerRegion::killCacheEntry(LLVOCacheEntry* entry, const LLUUID& replacement_id)
+void LLViewerRegion::releaseCacheEntry(LLVOCacheEntry* entry)
 {
-    if (!entry)
-    {
-        return;
-    }
-    mCacheDirty = true;
-    if (!entry->isKillable())
-    {
-        entry->discardUpdate();
-        return;
-    }
+    deactivateCacheEntry(entry);
+    detachCachedChild(entry);
+    entry->discardUpdate();
+}
 
-    releaseCacheEntry(entry);
-    auto override_data = mImpl->mGLTFOverridesLLSD.find(entry->getLocalID());
-    if (override_data != mImpl->mGLTFOverridesLLSD.end() &&
-        (replacement_id.isNull() || override_data->second.mObjectId != replacement_id))
+void LLViewerRegion::invalidateCacheEntry(LLVOCacheEntry* entry, CacheDisposition disposition)
+{
+    const U32 local_id = entry->getLocalID();
+    if (disposition == CacheDisposition::Retain)
     {
-        mImpl->mGLTFOverridesLLSD.erase(override_data);
-        mGLTFOverridesDirty = true;
-    }
-
-    while (LLVOCacheEntry* child = entry->getChild())
-    {
-        if (child->getParentID() == entry->getLocalID())
+        if (!entry->isKillable())
         {
-            killCacheEntry(child);
+            return;
+        }
+
+        deactivateCacheEntry(entry);
+        entry->forgetRefusal();
+        // A later validated probe can make the same entry again. Dormant
+        // children stay linked so a different parent UUID retires their bytes.
+        const auto overrides = mImpl->mGLTFOverridesLLSD.find(local_id);
+        if (overrides != mImpl->mGLTFOverridesLLSD.end() &&
+            (overrides->second.mObjectId.isNull() || !entry->isObject(overrides->second.mObjectId)))
+        {
+            mImpl->mGLTFOverridesLLSD.erase(overrides);
+            mGLTFOverridesDirty = true;
+        }
+        for (auto child = entry->getChildrenBegin(); child != entry->getChildrenEnd(); ++child)
+        {
+            if ((*child)->getParentID() == local_id)
+            {
+                invalidateCacheEntry(*child, disposition);
+            }
         }
     }
-    killOrphanCacheChildren(entry->getLocalID());
+    else
+    {
+        releaseCacheEntry(entry);
+        const auto overrides = mImpl->mGLTFOverridesLLSD.find(local_id);
+        if (overrides != mImpl->mGLTFOverridesLLSD.end() && entry->isObject(overrides->second.mObjectId))
+        {
+            mImpl->mGLTFOverridesLLSD.erase(overrides);
+            mGLTFOverridesDirty = true;
+        }
+        while (LLVOCacheEntry* child = entry->getChild())
+        {
+            if (child->getParentID() == local_id)
+            {
+                invalidateCacheEntry(child, disposition);
+            }
+        }
+    }
+    invalidateOrphanCacheChildren(local_id, disposition);
 }
 
 void LLViewerRegion::killCacheEntry(U32 local_id)
 {
     if (LLVOCacheEntry::killLocalID(local_id, mImpl->mCacheMap, mImpl->mGLTFOverridesLLSD,
-                                    [this](LLVOCacheEntry* entry) { killCacheEntry(entry); }))
+                                    [this](LLVOCacheEntry* entry) { invalidateCacheEntry(entry, CacheDisposition::Retain); }))
     {
         mGLTFOverridesDirty = true;
     }
-    if (LLVOCacheEntry* entry = getCacheEntry(local_id, false))
+    invalidateOrphanCacheChildren(local_id, CacheDisposition::Retain);
+}
+
+void LLViewerRegion::dropGLTFOverridesOfAnother(U32 local_id, const LLUUID& object_id)
+{
+    if (LLVOCacheEntry::dropOverridesOfAnother(local_id, object_id, mImpl->mGLTFOverridesLLSD))
     {
-        entry->discardUpdate();
-        mCacheDirty = true;
+        mGLTFOverridesDirty = true;
     }
-    killOrphanCacheChildren(local_id);
 }
 
 void LLViewerRegion::retireCacheIdentity(U32 local_id, const LLUUID& object_id)
 {
-    LLVOCacheEntry* entry = getCacheEntry(local_id, false);
-    if (entry)
+    if (!local_id || object_id.isNull())
     {
-        if (!entry->isObject(object_id))
-        {
-            killCacheEntry(entry, object_id);
-            killOrphanCacheChildren(local_id);
-        }
+        return;
     }
-    else if (const LLViewerObject* old = findLiveCacheObject(local_id); old && old->getID() != object_id)
+    dropGLTFOverridesOfAnother(local_id, object_id);
+
+    LLVOCacheEntry* entry = getCacheEntry(local_id, false);
+    if (entry && !entry->isObject(object_id))
     {
-        killOrphanCacheChildren(local_id);
+        invalidateCacheEntry(entry, CacheDisposition::Discard);
+    }
+    else if (!entry)
+    {
+        const LLViewerObject* old = findLiveCacheObject(local_id);
+        if (old && old->getID() != object_id)
+        {
+            invalidateOrphanCacheChildren(local_id, CacheDisposition::Discard);
+        }
     }
 }
 
@@ -1427,8 +1471,7 @@ void LLViewerRegion::removeActiveCacheEntry(LLVOCacheEntry* entry, LLDrawable* d
 
     if (entry->isChild())
     {
-        LLVOCacheEntry* parent = getCacheEntry(entry->getParentID(), false);
-        attachCachedChild(entry, parent && parent->isKillable() ? parent : nullptr);
+        attachCachedChild(entry, getCacheEntryForLinkset(entry->getParentID()));
     }
     else //insert to vo cache tree.
     {
@@ -2121,10 +2164,6 @@ LLViewerObject* LLViewerRegion::updateCacheEntry(U32 local_id, LLViewerObject* o
     // A normal network update takes over this object, not its children.
     // Keep their cache entries and overrides attached to its live local ID.
     releaseCacheEntry(entry);
-    if (mImpl->mGLTFOverridesLLSD.erase(local_id))
-    {
-        mGLTFOverridesDirty = true;
-    }
     while (LLVOCacheEntry* child = entry->getChild())
     {
         if (child->getParentID() == local_id)
@@ -2855,8 +2894,7 @@ void LLViewerRegion::decodeBoundingInfo(LLVOCacheEntry* entry)
             if (parent_id && parent_id != entry->getLocalID())
             {
                 entry->setParentID(parent_id);
-                LLVOCacheEntry* parent = getCacheEntry(parent_id, false);
-                attachCachedChild(entry, parent && parent->isKillable() ? parent : nullptr);
+                attachCachedChild(entry, getCacheEntryForLinkset(parent_id));
             }
         }
 
@@ -2889,11 +2927,7 @@ void LLViewerRegion::decodeBoundingInfo(LLVOCacheEntry* entry)
         entry->setState(LLVOCacheEntry::INACTIVE);
     }
 
-    LLVOCacheEntry* parent = parent_id ? getCacheEntry(parent_id, false) : nullptr;
-    if (parent && !parent->isKillable())
-    {
-        parent = nullptr;
-    }
+    LLVOCacheEntry* parent = parent_id ? getCacheEntryForLinkset(parent_id) : nullptr;
     const LLViewerObject* live_parent = parent_id && (!parent || !parent->isValid())
                                             ? findLiveCacheObject(parent_id)
                                             : nullptr;
@@ -2908,8 +2942,8 @@ void LLViewerRegion::decodeBoundingInfo(LLVOCacheEntry* entry)
     {
         for (U32 child_id : waiting.mapped())
         {
-            LLVOCacheEntry* child = getCacheEntry(child_id, false);
-            if (child && child->isKillable() && child->getParentID() == entry->getLocalID())
+            LLVOCacheEntry* child = getCacheEntryForLinkset(child_id);
+            if (child && child->getParentID() == entry->getLocalID())
             {
                 entry->addChild(child);
             }
@@ -3006,16 +3040,42 @@ LLViewerRegion::eCacheUpdateResult LLViewerRegion::cacheFullUpdate(LLViewerObjec
 
 void LLViewerRegion::cacheFullUpdateGLTFOverride(LLGLTFOverrideCacheEntry override_data)
 {
-    U32 local_id = override_data.mLocalId;
-    if (override_data.mSides.size() > 0)
-    { // empty override means overrides were removed from this object
-        mImpl->mGLTFOverridesLLSD[local_id] = std::move(override_data);
-        mGLTFOverridesDirty = true;
+    const U32 local_id = override_data.mLocalId;
+    if (override_data.mObjectId.isNull())
+    {
+        // A cached slot from an earlier session has not established identity
+        // until the current simulator confirms it.
+        const LLVOCacheEntry* entry = getCacheEntry(local_id);
+        if (entry)
+        {
+            override_data.mObjectId = entry->getObjectID();
+        }
     }
-    else if (mImpl->mGLTFOverridesLLSD.erase(local_id))
+
+    auto [iter, added] = mImpl->mGLTFOverridesLLSD.try_emplace(local_id);
+    if (!override_data.mSides.empty() || !iter->second.mSides.empty())
     {
         mGLTFOverridesDirty = true;
     }
+    // An empty snapshot authoritatively clears older overrides, including
+    // faces waiting for their base material. A new snapshot releases holds.
+    iter->second = std::move(override_data);
+}
+
+void LLViewerRegion::holdGLTFOverride(U32 local_id, const LLUUID& object_id, S32 side)
+{
+    const auto entry = mImpl->mGLTFOverridesLLSD.find(local_id);
+    if (entry != mImpl->mGLTFOverridesLLSD.end() && entry->second.mObjectId == object_id)
+    {
+        entry->second.hold(side, LLFrameTimer::getTotalSeconds());
+    }
+}
+
+bool LLViewerRegion::namesGLTFOverride(U32 local_id, const LLUUID& object_id, S32 side) const
+{
+    const auto entry = mImpl->mGLTFOverridesLLSD.find(local_id);
+    return entry != mImpl->mGLTFOverridesLLSD.end() &&
+           entry->second.mObjectId == object_id && entry->second.names(side);
 }
 
 LLVOCacheEntry* LLViewerRegion::getCacheEntryForOctree(U32 local_id, const LLUUID& object_id)
@@ -3117,11 +3177,12 @@ bool LLViewerRegion::probeCache(U32 local_id, U32 crc, U32 flags, U8 &cache_miss
                 return true; //already probed
             }
 
+            if (mImpl->mGLTFOverridesLLSD.contains(local_id))
+            {
+                dropGLTFOverridesOfAnother(local_id, entry->getObjectID());
+            }
             entry->setValid();
             decodeBoundingInfo(entry);
-
-            //loadCacheMiscExtras(local_id, entry, crc);
-
             return true;
         }
         else
@@ -4177,31 +4238,53 @@ bool LLViewerRegion::isRegionWebRTCEnabled()
     return false;
 }
 
-void LLViewerRegion::applyCacheMiscExtras(LLViewerObject* obj)
+void LLViewerRegion::applyCacheMiscExtras(LLViewerObject* obj, S32 face)
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_DISPLAY;
-    llassert(obj);
-
-    U32 local_id = obj->getLocalID();
-    auto iter = mImpl->mGLTFOverridesLLSD.find(local_id);
-    if (iter != mImpl->mGLTFOverridesLLSD.end())
+    if (!obj || obj->isLocalOnly() || obj->getRegion() != this)
     {
-        // UUID can be inserted null, so backfill the UUID if it was left empty
-        if (iter->second.mObjectId.isNull())
-        {
-            iter->second.mObjectId = obj->getID();
-        }
-        // An entry loaded from the cache carries only the override LLSD until
-        // an object actually needs the materials.
-        iter->second.materialize();
+        return;
+    }
 
-        for (auto& side : iter->second.mGLTFMaterial)
+    const auto iter = mImpl->mGLTFOverridesLLSD.find(obj->getLocalID());
+    if (iter == mImpl->mGLTFOverridesLLSD.end() || !iter->second.isFor(obj->getID()))
+    {
+        return;
+    }
+
+    LLGLTFOverrideCacheEntry& entry = iter->second;
+    if (entry.mObjectId.isNull())
+    {
+        entry.mObjectId = obj->getID();
+    }
+    entry.materialize();
+
+    const S32 num_faces = obj->getNumTEs();
+    const S32 region_faces = obj->getRegionFaceCount();
+    if (face >= num_faces)
+    {
+        return;
+    }
+    const S32 first = face < 0 ? 0 : face;
+    const S32 last = face < 0 ? num_faces : face + 1;
+    const F64 now = LLFrameTimer::getTotalSeconds();
+    for (S32 i = first; i < last; ++i)
+    {
+        if (entry.isHeld(i, now))
         {
-            obj->setTEGLTFMaterialOverride(side.first, side.second);
+            continue;
+        }
+        const LLTextureEntry* tep = obj->getTE(static_cast<U8>(i));
+        const LLGLTFMaterial* wanted = entry.overrideFor(i, region_faces);
+        if (tep && !LLGLTFOverrideCacheEntry::sameOverride(tep->getGLTFMaterialOverride(), wanted))
+        {
+            // A face can normalize its override for its base material. Keep
+            // the simulator snapshot and other faces independent of that edit.
+            LLPointer<LLGLTFMaterial> copy = wanted ? new LLGLTFMaterial(*wanted) : nullptr;
+            obj->setTEGLTFMaterialOverride(static_cast<U8>(i), copy.get());
         }
     }
 }
-
 
 U32 LLViewerRegion::getChatRange() const
 {

@@ -5242,10 +5242,8 @@ void LLViewerObject::setNumTEs(const U8 num_tes)
 
         if (hasTEEntry())
         {
-            // The faces gained took their values from the texture entry last
-            // unpacked. Each takes the render material the parameter block
-            // names for it, and the override the region holds for it, rather
-            // than the last face's.
+            // Resolve gained faces against the simulator's material block and
+            // overrides, including inheritance for mesh faces past its count.
             if (original_tes < getNumTEs())
             {
                 for (int i = original_tes; i < getNumTEs(); ++i)
@@ -5951,6 +5949,7 @@ void LLViewerObject::onRenderMaterialFetched(U8 te)
         return;
     }
 
+    gGLTFMaterialList.applyQueuedOverrides(this, te);
     initRenderMaterial(te);
     // The material named no bake when the face took it and has filled in its textures since, so
     // initRenderMaterial saw none of them change: look from nothing
@@ -7792,12 +7791,37 @@ void LLViewerObject::setHasRenderMaterialParams(bool has_materials)
     }
 }
 
+U8 LLViewerObject::getRegionFaceCount() const
+{
+    const LLVolume* volume = getVolume();
+    if (!isLocalOnly() && volume && volume->getParams().isMeshSculpt())
+    {
+        // The mesh asset replaces the volume faces but keeps the shape's profile.
+        return static_cast<U8>(llmin(volume->getProfile().mFaces.size(), static_cast<size_t>(U8_MAX)));
+    }
+    return getNumTEs();
+}
+
+std::pair<S32, S32> LLViewerObject::getFaceGroup(S32 te) const
+{
+    return LLPrimitive::faceGroup(te, getNumTEs(), getRegionFaceCount());
+}
+
+void LLViewerObject::setTESelected(U8 te, bool selected)
+{
+    const auto [first, last] = getFaceGroup(te);
+    for (S32 face = first; face < last; ++face)
+    {
+        LLPrimitive::setTESelected(static_cast<U8>(face), selected);
+    }
+}
+
 const LLUUID& LLViewerObject::getRenderMaterialID(U8 te) const
 {
     const LLRenderMaterialParams* param_block = getRenderMaterialParams();
     if (param_block)
     {
-        return param_block->getMaterial(te);
+        return param_block->getMaterialFor(te, getRegionFaceCount());
     }
 
     return LLUUID::null;
@@ -7839,8 +7863,12 @@ void LLViewerObject::setRenderMaterialID(S32 te_in, const LLUUID& id, bool updat
     if (!param_block && id.notNull())
     { // block doesn't exist, but it will need to
         param_block = (LLRenderMaterialParams*)createNewParameterEntry(LLNetworkData::PARAMS_RENDER_MATERIAL)->data;
+        if (isLocalOnly())
+        {
+            // A local preview has no simulator echo to activate the block.
+            setHasRenderMaterialParams(true);
+        }
     }
-
 
     LLFetchedGLTFMaterial* new_material = nullptr;
     if (id.notNull())
@@ -7848,21 +7876,16 @@ void LLViewerObject::setRenderMaterialID(S32 te_in, const LLUUID& id, bool updat
         new_material = gGLTFMaterialList.getMaterial(id);
     }
 
-    // update local state
-    for (S32 te = start_idx; te < end_idx; ++te)
+    const U8 region_faces = getRegionFaceCount();
+    LLViewerRegion* const edit_region = local_origin && !isLocalOnly() ? getRegion() : nullptr;
+
+    const auto bind_face = [&](S32 te, bool material_changed, bool reset_override, bool reconcile)
     {
         LLTextureEntry* tep = getTE(te);
-        // held, as clearing the render material may release it
+        // Held, as clearing the render material may release it.
         const LLPointer<LLGLTFMaterial> old_material = tep->getGLTFRenderMaterial();
 
-        // If local_origin=false (i.e. it's from the server), we know the
-        // material has updated or been created, because extra params are
-        // checked for equality on unpacking. In that case, checking the
-        // material ID for inequality won't work, because the material ID has
-        // already been set.
-        bool material_changed = !local_origin || !param_block || id != param_block->getMaterial(te);
-
-        if (update_server)
+        if (reset_override)
         {
             // Clear most overrides so the render material better matches the material
             // ID (preserve transforms). If overrides become passthrough, set the overrides
@@ -7873,19 +7896,19 @@ void LLViewerObject::setRenderMaterialID(S32 te_in, const LLUUID& id, bool updat
             }
         }
 
-        if (update_server || material_changed)
+        if (reset_override || material_changed)
         {
             tep->setGLTFRenderMaterial(nullptr);
         }
 
         if (new_material != tep->getGLTFMaterial())
         {
-            tep->setGLTFMaterial(new_material, !update_server);
+            tep->setGLTFMaterial(new_material, !reset_override);
         }
 
         updateAvatarMeshVisibility((U8)te, old_material);
 
-        if (material_changed && new_material)
+        if ((reset_override || material_changed) && new_material)
         {
             // Sometimes, the material may change out from underneath the overrides.
             // This is usually due to the server sending a new material ID, but
@@ -7895,8 +7918,8 @@ void LLViewerObject::setRenderMaterialID(S32 te_in, const LLUUID& id, bool updat
             // Also, sometimes, the material has baked textures, which requires
             // a copy unique to this object.
             // Currently, we do not deduplicate render materials.
-            new_material->onRenderMaterialComplete([obj_id = getID(), te, expected = new_material,
-                                              pending = new_material->hasPendingAsset()]()
+            new_material->onRenderMaterialComplete([obj_id = getID(), te, expected = new_material, reconcile,
+                                                   pending = new_material->hasPendingAsset()]()
             {
                 LLViewerObject* obj = gObjectList.findObject(obj_id);
                 if (!obj) { return; }
@@ -7908,10 +7931,26 @@ void LLViewerObject::setRenderMaterialID(S32 te_in, const LLUUID& id, bool updat
                 }
                 else
                 {
+                    if (reconcile)
+                    {
+                        gGLTFMaterialList.applyQueuedOverrides(obj, te);
+                    }
                     obj->initRenderMaterial(te);
                 }
             });
         }
+    };
+
+    for (S32 te = start_idx; te < end_idx; ++te)
+    {
+        // Network extra parameters were already compared before replacing the block.
+        const bool changed = !local_origin || !param_block || id != param_block->getMaterialFor(te, region_faces);
+        // A retry already scheduled can call back synchronously on its fallback.
+        if (edit_region && (changed || update_server))
+        {
+            edit_region->holdGLTFOverride(getLocalID(), getID(), te);
+        }
+        bind_face(te, changed, update_server, !local_origin);
     }
 
     // signal to render pipe that render batches must be rebuilt for this object
@@ -7942,11 +7981,39 @@ void LLViewerObject::setRenderMaterialID(S32 te_in, const LLUUID& id, bool updat
     { // update existing parameter block
         for (S32 te = start_idx; te < end_idx; ++te)
         {
-            // Only where the block names another material: a face given no
-            // material where it names none takes no entry for it.
-            if (param_block->getMaterial(te) != id)
+            // An equal inherited material needs no explicit parameter entry.
+            if (param_block->getMaterialFor(te, region_faces) != id)
             {
                 param_block->setMaterial(te, id);
+            }
+        }
+
+        // The simulator echo may match the block already updated locally.
+        // Propagate the edit to unnamed followers now, keeping their own overrides.
+        if (region_faces > 0 && start_idx < region_faces && region_faces <= end_idx)
+        {
+            for (S32 te = llmax(end_idx, static_cast<S32>(region_faces)); te < getNumTEs(); ++te)
+            {
+                if (param_block->getMaterial(te).notNull())
+                {
+                    continue;
+                }
+
+                LLTextureEntry* follower = getTE(te);
+                const bool inherited = !(edit_region && edit_region->namesGLTFOverride(getLocalID(), getID(), te));
+                const bool base_changed = follower->getGLTFMaterial() != new_material;
+                const bool clear_override = update_server && inherited;
+                if (edit_region && inherited && (base_changed || clear_override))
+                {
+                    edit_region->holdGLTFOverride(getLocalID(), getID(), te);
+                }
+                const bool override_changed = clear_override && follower->setBaseMaterial();
+                if (base_changed || override_changed)
+                {
+                    // Change the binding directly. A remote object's new block
+                    // may be inactive until the simulator echoes the edit.
+                    bind_face(te, true, false, true);
+                }
             }
         }
     }
@@ -7981,9 +8048,10 @@ void LLViewerObject::setRenderMaterialIDs(const LLRenderMaterialParams* material
 {
     if (!local_origin)
     {
+        const U8 region_faces = getRegionFaceCount();
         for (S32 te = 0; te < getNumTEs(); ++te)
         {
-            const LLUUID& id = material_params ? material_params->getMaterial(te) : LLUUID::null;
+            const LLUUID& id = material_params ? material_params->getMaterialFor(te, region_faces) : LLUUID::null;
             // We know material_params has updated or been created, because
             // extra params are checked for equality on unpacking.
             setRenderMaterialID(te, id, false, false);

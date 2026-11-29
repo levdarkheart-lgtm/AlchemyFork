@@ -37,7 +37,6 @@
 #include <set>
 
 class LLFetchedGLTFMaterial;
-class LLGLTFOverrideCacheEntry;
 
 class LLGLTFMaterialList
 {
@@ -54,7 +53,7 @@ public:
 
     // Queue an modification of a material that we want to send to the simulator.  Call "flushUpdates" to flush pending updates.
     //  id - ID of object to modify
-    //  side - TexureEntry index to modify, or -1 for all sides
+    //  side - TextureEntry index to modify
     //  mat - material to apply as override, or nullptr to remove existing overrides and revert to asset
     //
     // NOTE: do not use to revert to asset when applying a new asset id, use queueApply below
@@ -64,7 +63,7 @@ public:
     //  Call "flushUpdates" to flush pending updates immediately.
     //  Will be flushed automatically if queue is full.
     //  object_id - ID of object to apply material asset to
-    //  side - TextureEntry index to apply material to, or -1 for all sides
+    //  side - TextureEntry index to apply material to
     //  asset_id - ID of material asset to apply, or LLUUID::null to disassociate current material asset
     //
     // NOTE: Implicitly clears most override data if present
@@ -75,7 +74,7 @@ public:
     //  Call "flushUpdates" to flush pending updates immediately.
     //  Will be flushed automatically if queue is full.
     //  object_id - ID of object to apply material asset to
-    //  side - TextureEntry index to apply material to, or -1 for all sides
+    //  side - TextureEntry index to apply material to
     //  asset_id - ID of material asset to apply, or LLUUID::null to disassociate current material asset
     //  mat - override material, if null, will clear most override data
     static void queueApply(const LLViewerObject* obj, S32 side, const LLUUID& asset_id, const LLGLTFMaterial* mat);
@@ -98,18 +97,13 @@ public:
     // If the queue/flush API is insufficient, extend it.
     static void queueUpdate(const LLSD& data);
 
-    // Called by batch builder to give LLGLTMaterialList an opportunity to apply
-    // any override data that arrived before the object was ready to receive it
-    void applyQueuedOverrides(LLViewerObject* obj);
+    // Reconcile the region's material snapshot for all faces or one newly ready face.
+    void applyQueuedOverrides(LLViewerObject* obj, S32 face = -1);
 
     // Apply an override update with the given data
     void applyOverrideMessage(LLMessageSystem* msg, const std::string& data);
 
 private:
-    friend class LLGLTFMaterialOverrideDispatchHandler;
-    // save an override update that we got from the simulator for later (for example, if an override arrived for an unknown object)
-    // NOTE: this is NOT for applying overrides from the UI, see queueModifyMaterial above
-    void queueOverrideUpdate(const LLUUID& id, S32 side, LLGLTFMaterial* override_data);
 
 
     class CallbackHolder
@@ -148,10 +142,6 @@ protected:
     U64 mNextFetchRequest = 0;
     // Ordered deadlines do not keep inactive materials alive.
     std::set<std::pair<F64, LLUUID>> mPendingRetries;
-
-    typedef std::vector<LLPointer<LLGLTFMaterial> > override_list_t;
-    typedef boost::unordered_map<LLUUID, override_list_t> queued_override_map_t;
-    queued_override_map_t mQueuedOverrides;
 
     LLUUID mNextUpdateKey;
 

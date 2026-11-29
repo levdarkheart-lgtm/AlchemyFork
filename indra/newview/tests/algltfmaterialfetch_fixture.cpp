@@ -8,6 +8,8 @@
 #include "llgltfmaterial.h"
 #include "llpointer.h"
 #include "llsdserialize.h"
+#include "llprimitive.h"
+#include "lltextureentry.h"
 
 #define TINYGLTF_IMPLEMENTATION
 #define TINYGLTF_USE_CPP14
@@ -155,6 +157,97 @@ struct WorkQueue
     static inline bool refuse = false;
 };
 }
+
+// Simulator identity, cache storage and scene reconciliation are kept at
+// controlled boundaries here. The submitting parser is the production method.
+class LLHost
+{
+public:
+    U32 getAddress() const { return 1; }
+    U32 getPort() const { return 2; }
+    friend std::ostream& operator<<(std::ostream& out, const LLHost&) { return out << "test host"; }
+};
+
+class LLMessageSystem
+{
+public:
+    const LLHost& getSender() const { return sender; }
+private:
+    LLHost sender;
+};
+
+class LLGLTFOverrideCacheEntry
+{
+public:
+    U32 mLocalId = 0;
+    LLUUID mObjectId;
+    U64 mRegionHandle = 0;
+    std::map<S32, LLSD> mSides;
+};
+
+class LLViewerRegion;
+class LLViewerObject
+{
+public:
+    const LLUUID& getID() const { return id; }
+    bool isDead() const { return false; }
+    bool isLocalOnly() const { return local_only; }
+    U32 getLocalID() const { return local_id; }
+    LLViewerRegion* getRegion() const { return region; }
+    S32 getNumTEs() const { return static_cast<S32>(faces.size()); }
+    const LLTextureEntry* getTE(S32 side) const { return &faces.at(side); }
+    LLVector3 getPositionAgent() const { return {}; }
+
+    LLUUID id{"00000000-0000-0000-0000-0000000000af"};
+    LLViewerRegion* region = nullptr;
+    U32 local_id = 42;
+    bool local_only = false;
+    std::array<LLTextureEntry, 2> faces;
+};
+
+class LLViewerRegion
+{
+public:
+    U64 getHandle() const { return 5; }
+    void cacheFullUpdateGLTFOverride(LLGLTFOverrideCacheEntry incoming)
+    {
+        ++writes;
+        entry = std::move(incoming);
+    }
+    void applyCacheMiscExtras(LLViewerObject* object, S32 face)
+    {
+        CHECK(object->getRegion() == this && entry.mObjectId == object->getID());
+        ++reconciles;
+        last_face = face;
+    }
+    unsigned writes = 0;
+    unsigned reconciles = 0;
+    S32 last_face = -2;
+    LLGLTFOverrideCacheEntry entry;
+};
+
+struct LLWorld
+{
+    static LLWorld& instance() { static LLWorld world; return world; }
+    LLViewerRegion* getRegion(const LLHost&) const { return region; }
+    LLViewerRegion* region = nullptr;
+};
+
+struct
+{
+    void getUUIDFromLocal(LLUUID& id, U32, U32, U32) const
+    {
+        id = object ? object->getID() : LLUUID::null;
+    }
+    LLViewerObject* findObject(const LLUUID& id) const
+    {
+        return object && object->getID() == id ? object : nullptr;
+    }
+    LLViewerObject* object = nullptr;
+} gObjectList;
+
+constexpr bool gShowObjectUpdates = false;
+struct { void addDebugBlip(const LLVector3&, const LLColor4&) {} } gPipeline;
 
 // @PRODUCTION_METHODS@
 
@@ -333,6 +426,86 @@ void equivalentRecoveryRetainsPublication()
     CHECK(completions == 2 && face_updates == 1 && !native->dirty());
     gGLTFMaterialList.removeMaterial(id);
 }
+void validateOverrideSnapshots()
+{
+    LLMessageSystem message;
+    LLViewerRegion region;
+    LLViewerObject object;
+    object.region = &region;
+    LLWorld::instance().region = &region;
+    gObjectList.object = &object;
+    object.faces[0].setSelected(true);
+    object.faces[1].setSelected(true);
+    static std::vector<S32> selection_updates;
+    LLGLTFMaterialList::addSelectionUpdateCallback(
+        [](const LLUUID&, S32 side) { selection_updates.push_back(side); });
+
+    gGLTFMaterialList.applyOverrideMessage(&message, "{'id':i42,'te':[i1],'od':[{'rf':r0.25}]}");
+    CHECK(region.writes == 1 && region.reconciles == 1 && region.last_face == -1);
+    CHECK(region.entry.mObjectId == object.id && region.entry.mLocalId == 42);
+    CHECK(region.entry.mSides.at(1)["rf"].asReal() == 0.25);
+    CHECK(selection_updates == std::vector<S32>{1});
+
+    for (const char* bad : {
+             "{'id':i42,'te':[i0],'od':[{}]",
+             "{'id':i42,'te':[i0],'od':[{}]} trailing",
+             "{'id':i42,'te':[i0,i1],'od':[{}]}",
+             "{'id':i42,'te':[i0,i45],'od':[{},{}]}",
+             "{'id':i42,'te':[i0,i0],'od':[{},{}]}",
+             "{'id':i42,'te':[i0,i1],'od':[{},'bad']}",
+             "{'id':i42,'te':[i0],'od':{'0':{}}}",
+             "{'id':i42,'te':['0'],'od':[{}]}",
+             "{'id':i0,'te':[],'od':[]}"})
+    {
+        gGLTFMaterialList.applyOverrideMessage(&message, bad);
+        CHECK(region.writes == 1 && region.reconciles == 1 && region.entry.mSides.size() == 1);
+        CHECK(region.entry.mSides.at(1)["rf"].asReal() == 0.25);
+        CHECK(selection_updates == std::vector<S32>{1});
+    }
+
+    gGLTFMaterialList.applyOverrideMessage(&message, "{'id':i42,'te':[i0],'od':[!]}");
+    CHECK(region.writes == 2 && region.entry.mSides.at(0).isMap());
+    gGLTFMaterialList.applyOverrideMessage(&message, "{'id':i42,'te':[]}");
+    CHECK(region.writes == 3 && region.reconciles == 3 && region.entry.mSides.empty());
+    // Exercise the real initial failure and successful retry callbacks.
+    const LLUUID material_id("00000000-0000-0000-0000-000000000006");
+    LLPointer<LLFetchedGLTFMaterial> fetching = gGLTFMaterialList.getMaterial(material_id);
+    unsigned completions = 0;
+    fetching->onRenderMaterialComplete([&]()
+    {
+        ++completions;
+        gGLTFMaterialList.applyQueuedOverrides(&object, 1);
+    });
+    gGLTFMaterialList.applyOverrideMessage(&message, "{'id':i42,'te':[i1],'od':[{'rf':r0.5}]}");
+    CHECK(fetching->isFetching() && completions == 0 && region.reconciles == 4);
+    storage.complete(-1);
+    CHECK(fetching->hasPendingAsset() && completions == 1 && region.reconciles == 5 && region.last_face == 1);
+
+    clock_seconds += 5.0;
+    gGLTFMaterialList.flushMaterials();
+    CHECK(fetching->isFetching());
+    gGLTFMaterialList.applyOverrideMessage(&message, "{'id':i42,'te':[],'od':[]}");
+    cache[material_id] = {good};
+    completeDecode();
+    CHECK(fetching->isLoaded() && completions == 2 && region.reconciles == 7 && region.last_face == 1);
+    CHECK(region.entry.mSides.empty());
+    gGLTFMaterialList.removeMaterial(material_id);
+
+    // A stale local lookup cannot mark the new snapshot as that object's data.
+    object.local_id = 41;
+    gGLTFMaterialList.applyOverrideMessage(&message, "{'id':i42,'te':[i0],'od':[{}]}");
+    CHECK(region.writes == 6 && region.reconciles == 7 && region.entry.mObjectId.isNull());
+
+    object.local_id = 42;
+    object.local_only = true;
+    const auto previous_updates = selection_updates;
+    gGLTFMaterialList.applyOverrideMessage(&message, "{'id':i42,'te':[i1],'od':[{}]}");
+    gGLTFMaterialList.applyQueuedOverrides(&object);
+    CHECK(region.writes == 7 && region.reconciles == 7 && region.entry.mObjectId.isNull());
+    CHECK(selection_updates == previous_updates);
+    gObjectList.object = nullptr;
+    LLWorld::instance().region = nullptr;
+}
 } // namespace fixture
 
 int main()
@@ -342,5 +515,6 @@ int main()
     fixture::cancelStaleReply();
     fixture::retryRelevanceAndQueueRefusal();
     fixture::equivalentRecoveryRetainsPublication();
-    std::cout << "glTF material fetch and retry contracts passed\n";
+    fixture::validateOverrideSnapshots();
+    std::cout << "glTF material fetch, retry and override dispatch contracts passed\n";
 }

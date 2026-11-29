@@ -578,8 +578,11 @@ S32 LLTextureEntry::setBaseMaterial()
 
     if (mGLTFMaterialOverrides)
     {
-        if (mGLTFMaterialOverrides->setBaseMaterial())
+        // A cache record or another face can still own the previous override.
+        LLPointer<LLGLTFMaterial> own = new LLGLTFMaterial(*mGLTFMaterialOverrides);
+        if (own->setBaseMaterial())
         {
+            mGLTFMaterialOverrides = own;
             changed = TEM_CHANGE_TEXTURE;
         }
 

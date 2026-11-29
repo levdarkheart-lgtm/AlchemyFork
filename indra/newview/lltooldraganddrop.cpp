@@ -1282,17 +1282,20 @@ void LLToolDragAndDrop::dropMaterial(LLViewerObject* hit_obj,
     }
     else
     {
-        dropMaterialOneFace(hit_obj, hit_face, item, source, src_id);
+        const auto [first, last] = hit_obj->getFaceGroup(hit_face);
+        dropMaterialOneFace(hit_obj, first, item, source, src_id);
 
-        // If user dropped a material onto face it implies
-        // applying texture now without cancel, save to selection
-        if (nodep
-            && gFloaterTools
-            && gFloaterTools->getVisible()
-            && nodep->mSavedGLTFMaterialIds.size() > hit_face)
+        // A drop is committed immediately, so save every face affected by it.
+        if (nodep && gFloaterTools && gFloaterTools->getVisible())
         {
-            nodep->mSavedGLTFMaterialIds[hit_face] = hit_obj->getRenderMaterialID(hit_face);
-            nodep->mSavedGLTFOverrideMaterials[hit_face] = nullptr;
+            const size_t count = llmin(nodep->mSavedGLTFMaterialIds.size(), nodep->mSavedGLTFOverrideMaterials.size());
+            for (S32 face = first; face >= 0 && face < last && static_cast<size_t>(face) < count; ++face)
+            {
+                nodep->mSavedGLTFMaterialIds[face] = hit_obj->getRenderMaterialID(face);
+                const LLTextureEntry* entry = hit_obj->getTE(face);
+                const LLGLTFMaterial* override_mat = entry ? entry->getGLTFMaterialOverride() : nullptr;
+                nodep->mSavedGLTFOverrideMaterials[face] = override_mat ? new LLGLTFMaterial(*override_mat) : nullptr;
+            }
         }
     }
 }
@@ -1669,37 +1672,29 @@ void LLToolDragAndDrop::dropTexture(LLViewerObject* hit_obj,
     }
     else
     {
-        dropTextureOneFace(hit_obj, hit_face, item, source, src_id, remove_pbr, tex_channel);
+        const auto [first, last] = hit_obj->getFaceGroup(hit_face);
+        dropTextureOneFace(hit_obj, first, item, source, src_id, remove_pbr, tex_channel);
 
-        // If user dropped a texture onto face it implies
-        // applying texture now without cancel, save to selection
+        // The simulator's reply applies the counted face's texture to split
+        // followers. Keep their explicitly named overrides in the saved state.
         LLPanelFace* panel_face = gFloaterTools ? gFloaterTools->getPanelFace() : nullptr;
-        if (nodep
-            && panel_face
-            && gFloaterTools->getVisible()
-            && panel_face->getTextureDropChannel() == 0 /*texture*/
-            && nodep->mSavedTextures.size() > hit_face)
+        if (nodep && panel_face && gFloaterTools->getVisible() &&
+            panel_face->getTextureDropChannel() == 0 && first >= 0 &&
+            static_cast<size_t>(first) < nodep->mSavedTextures.size())
         {
-            LLViewerTexture* tex = hit_obj->getTEImage(hit_face);
-            if (tex != nullptr)
+            const LLViewerTexture* tex = hit_obj->getTEImage(first);
+            const LLUUID tex_id = tex ? tex->getID() : LLUUID::null;
+            const LLViewerRegion* region = hit_obj->isLocalOnly() ? nullptr : hit_obj->getRegion();
+            const size_t count = llmin(nodep->mSavedTextures.size(), nodep->mSavedGLTFOverrideMaterials.size());
+            for (S32 face = first; face < last && static_cast<size_t>(face) < count; ++face)
             {
-                nodep->mSavedTextures[hit_face] = tex->getID();
-            }
-            else
-            {
-                nodep->mSavedTextures[hit_face] = LLUUID::null;
-            }
-
-            LLTextureEntry* te = hit_obj->getTE(hit_face);
-            LLGLTFMaterial * override_mat = nullptr;
-            if (te && !remove_pbr && (override_mat = te->getGLTFMaterialOverride()))
-            {
-                LLGLTFMaterial* copy = new LLGLTFMaterial(*override_mat);
-                nodep->mSavedGLTFOverrideMaterials[hit_face] = copy;
-            }
-            else
-            {
-                nodep->mSavedGLTFOverrideMaterials[hit_face] = nullptr;
+                const bool explicit_override = face != first && region &&
+                    region->namesGLTFOverride(hit_obj->getLocalID(), hit_obj->getID(), face);
+                const LLTextureEntry* entry = hit_obj->getTE(explicit_override ? face : first);
+                const LLGLTFMaterial* override_mat =
+                    entry && (!remove_pbr || explicit_override) ? entry->getGLTFMaterialOverride() : nullptr;
+                nodep->mSavedTextures[face] = tex_id;
+                nodep->mSavedGLTFOverrideMaterials[face] = override_mat ? new LLGLTFMaterial(*override_mat) : nullptr;
             }
         }
     }

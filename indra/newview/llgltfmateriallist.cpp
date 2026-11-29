@@ -52,8 +52,6 @@
 #include <boost/iostreams/device/array.hpp>
 #include <boost/iostreams/stream.hpp>
 
-#include <unordered_set>
-
 LLGLTFMaterialList gGLTFMaterialList;
 
 LLGLTFMaterialList::modify_queue_t LLGLTFMaterialList::sModifyQueue;
@@ -174,178 +172,130 @@ namespace
 void LLGLTFMaterialList::applyOverrideMessage(LLMessageSystem* msg, const std::string& data_in)
 {
     boost::iostreams::stream<boost::iostreams::array_source> str(data_in.data(), data_in.size());
-
     LLSD data;
+    if (LLSDSerialize::fromNotation(data, str, data_in.size()) == LLSDParser::PARSE_FAILURE ||
+        !data.isMap() || (str >> std::ws).peek() != std::char_traits<char>::eof())
+    {
+        LL_WARNS_ONCE("GLTF") << "Dropping a malformed material override message" << LL_ENDL;
+        return;
+    }
 
-    LLSDSerialize::fromNotation(data, str, data_in.length());
+    const LLSD& packet = data;
+    const U32 local_id = packet["id"].asInteger();
+    const LLSD& faces = packet["te"];
+    const LLSD& overrides = packet["od"];
+    // An empty face array clears the snapshot. Older messages may omit its empty override array.
+    if (!packet["id"].isInteger() || local_id == 0 || !faces.isArray() ||
+        faces.size() > LLTEContents::MAX_TES || faces.size() != overrides.size() ||
+        !(overrides.isArray() || (faces.size() == 0 && overrides.isUndefined())))
+    {
+        LL_WARNS_ONCE("GLTF") << "Dropping a material override with an invalid object or face/override arrays" << LL_ENDL;
+        return;
+    }
+
+    LLGLTFOverrideCacheEntry cache;
+    cache.mLocalId = local_id;
+    for (S32 i = 0, count = static_cast<S32>(faces.size()); i < count; ++i)
+    {
+        const S32 side = faces[i].asInteger();
+        const LLSD& override = overrides[i];
+        if (!faces[i].isInteger() || side < 0 || side >= (S32)LLTEContents::MAX_TES ||
+            !(override.isMap() || override.isUndefined()) ||
+            !cache.mSides.emplace(side, override.isUndefined() ? LLSD::emptyMap() : override).second)
+        {
+            LL_WARNS_ONCE("GLTF") << "Dropping a material override with an invalid or duplicate face" << LL_ENDL;
+            return;
+        }
+    }
 
     const LLHost& host = msg->getSender();
-
     LLViewerRegion* region = LLWorld::instance().getRegion(host);
-    if (region)
+    if (!region)
     {
-        U32 local_id = data.get("id").asInteger();
-        LLUUID id;
-        gObjectList.getUUIDFromLocal(id, local_id, host.getAddress(), host.getPort());
-        LLViewerObject* obj = gObjectList.findObject(id);
-
-        // NOTE: obj may be null if the viewer hasn't heard about the object yet, cache update in any case
-
-        if (obj && gShowObjectUpdates)
-        { // display a cyan blip for override updates when "Show Updates to Objects" enabled
-            LLColor4 color(0.f, 1.f, 1.f, 1.f);
-            gPipeline.addDebugBlip(obj->getPositionAgent(), color);
-        }
-
-        const LLSD& tes = data["te"];
-        const LLSD& od = data["od"];
-
-        constexpr U32 MAX_TES = 45;
-        bool has_te[MAX_TES] = { false };
-
-        if (tes.isArray()) // NOTE: if no "te" array exists, this is a malformed message (null out all overrides will come in as an empty te array)
-        {
-            LLGLTFOverrideCacheEntry cache;
-            cache.mLocalId = local_id;
-            cache.mObjectId = id;
-            cache.mRegionHandle = region->getHandle();
-
-            auto count = llmin(tes.size(), MAX_TES);
-            for (size_t i = 0; i < count; ++i)
-            {
-                S32 te = tes[i].asInteger();
-                if (te < 0 || te >= (S32)MAX_TES)
-                {
-                    // the face index comes off the wire and indexes arrays here
-                    LL_WARNS("GLTF") << "Override for face " << te << " of " << id << " is out of range, ignored" << LL_ENDL;
-                    continue;
-                }
-
-                LLGLTFMaterial* mat = new LLGLTFMaterial(); // setTEGLTFMaterialOverride and cache will take ownership
-                mat->applyOverrideLLSD(od[i]);
-
-                has_te[te] = true;
-                cache.mSides[te] = od[i];
-                cache.mGLTFMaterial[te] = mat;
-
-                if (obj)
-                {
-                    obj->setTEGLTFMaterialOverride(te, mat);
-                    if (obj->getTE(te) && obj->getTE(te)->isSelected())
-                    {
-                        handle_gltf_override_message.doSelectionCallbacks(id, te);
-                    }
-                }
-            }
-
-            if (obj)
-            { // null out overrides on TEs that shouldn't have them
-                U32 count = llmin(obj->getNumTEs(), MAX_TES);
-                for (U32 i = 0; i < count; ++i)
-                {
-                    LLTextureEntry* te = obj->getTE(i);
-                    if (!has_te[i] && te && te->getGLTFMaterialOverride())
-                    {
-                        obj->setTEGLTFMaterialOverride(i, nullptr);
-                        handle_gltf_override_message.doSelectionCallbacks(id, i);
-                    }
-                }
-            }
-
-            LL_DEBUGS("GLTF") << "GLTF Material Override: " << cache.mObjectId << " " << cache.mLocalId << " " << cache.mRegionHandle << " (sides:" << (cache.mSides.size()) << ")" << LL_ENDL;
-            region->cacheFullUpdateGLTFOverride(std::move(cache));
-        }
-    }
-    else
-    {
-        // a region's circuit can still deliver an override after the region was removed
         LL_WARNS("GLTF") << "Dropping GLTF material override from unknown region " << host << LL_ENDL;
+        return;
     }
-}
 
-void LLGLTFMaterialList::queueOverrideUpdate(const LLUUID& id, S32 side, LLGLTFMaterial* override_data)
-{
-#if 0
-    override_list_t& overrides = mQueuedOverrides[id];
-
-    if (overrides.size() < side + 1)
+    LLUUID id;
+    gObjectList.getUUIDFromLocal(id, local_id, host.getAddress(), host.getPort());
+    LLViewerObject* obj = gObjectList.findObject(id);
+    if (obj && (obj->isDead() || obj->isLocalOnly() || obj->getRegion() != region || obj->getLocalID() != local_id))
     {
-        overrides.resize(side + 1);
+        obj = nullptr;
     }
+    struct SelectedFace
+    {
+        S32 side;
+        LLPointer<LLGLTFMaterial> previous;
+        bool explicit_override;
+    };
+    std::vector<SelectedFace> selected;
+    if (obj)
+    {
+        cache.mObjectId = obj->getID();
+        for (S32 side = 0; side < obj->getNumTEs(); ++side)
+        {
+            if (const LLTextureEntry* face = obj->getTE(side); face && face->isSelected())
+            {
+                selected.push_back({side, face->getGLTFMaterialOverride(), cache.mSides.contains(side)});
+            }
+        }
+    }
+    cache.mRegionHandle = region->getHandle();
+    region->cacheFullUpdateGLTFOverride(std::move(cache));
 
-    overrides[side] = override_data;
-#endif
+    if (obj)
+    {
+        if (gShowObjectUpdates)
+        {
+            gPipeline.addDebugBlip(obj->getPositionAgent(), LLColor4(0.f, 1.f, 1.f, 1.f));
+        }
+        applyQueuedOverrides(obj);
+        for (const SelectedFace& selection : selected)
+        {
+            if (const LLTextureEntry* face = obj->getTE(selection.side);
+                face && (selection.explicit_override || face->getGLTFMaterialOverride() != selection.previous.get()))
+            {
+                handle_gltf_override_message.doSelectionCallbacks(id, selection.side);
+            }
+        }
+    }
 }
 
-void LLGLTFMaterialList::applyQueuedOverrides(LLViewerObject* obj)
+void LLGLTFMaterialList::applyQueuedOverrides(LLViewerObject* obj, S32 face)
 {
     LL_PROFILE_ZONE_SCOPED;
 
-    llassert(obj);
-
-#if 0
-    const LLUUID& id = obj->getID();
-    auto iter = mQueuedOverrides.find(id);
-
-    if (iter != mQueuedOverrides.end())
+    if (obj && !obj->isLocalOnly())
     {
-        override_list_t& overrides = iter->second;
-        for (int i = 0; i < overrides.size(); ++i)
+        if (LLViewerRegion* region = obj->getRegion())
         {
-            if (overrides[i].notNull())
-            {
-                if (!obj->getTE(i))
-                { // object is incomplete
-                    return;
-                }
-
-                if (!obj->getTE(i)->getGLTFMaterial())
-                {
-                    // doesn't have its base GLTF material yet, don't apply override(yet)
-                    return;
-                }
-
-                S32 status = obj->setTEGLTFMaterialOverride(i, overrides[i]);
-                if (status == TEM_CHANGE_NONE)
-                {
-                    // can't apply this yet, since failure to change the material override
-                    // probably means the base material is still being fetched.  leave in
-                    // the queue for later
-                    //obj->setDebugText("early out 3");
-                    return;
-                }
-
-                if (obj->getTE(i)->isSelected())
-                {
-                    handle_gltf_override_message.doSelectionCallbacks(id, i);
-                }
-                // success!
-                overrides[i] = nullptr;
-            }
+            region->applyCacheMiscExtras(obj, face);
         }
+    }
+}
 
-        mQueuedOverrides.erase(iter);
-    }
-#else
-    // the override cache is the authoritarian source of the most recent override data
-    LLViewerRegion* regionp = obj->getRegion();
-    if (regionp)
+namespace
+{
+    bool hold_region_edit(const LLViewerObject* obj, S32 side)
     {
-        regionp->applyCacheMiscExtras(obj);
+        if (!obj || obj->isLocalOnly() || side < 0 || side >= obj->getNumTEs())
+        {
+            return false;
+        }
+        if (LLViewerRegion* region = obj->getRegion())
+        {
+            region->holdGLTFOverride(obj->getLocalID(), obj->getID(), side);
+        }
+        // Mesh splits can have local faces the simulator does not address.
+        return side < obj->getRegionFaceCount();
     }
-#endif
 }
 
 void LLGLTFMaterialList::queueModify(const LLViewerObject* obj, S32 side, const LLGLTFMaterial* mat)
 {
-    if (obj && obj->isLocalOnly())
-    {
-        // Client-only local mesh preview: it has no sim counterpart, so never
-        // queue a ModifyMaterialParams round-trip. Local render state is applied
-        // directly by the caller (setRenderMaterialID / setGLTFMaterialOverride).
-        return;
-    }
-    if (obj && obj->getRenderMaterialID(side).notNull())
+    if (obj && side >= 0 && side < obj->getNumTEs() && obj->getRenderMaterialID(side).notNull() &&
+        hold_region_edit(obj, side))
     {
         if (mat == nullptr)
         {
@@ -360,9 +310,9 @@ void LLGLTFMaterialList::queueModify(const LLViewerObject* obj, S32 side, const 
 
 void LLGLTFMaterialList::queueApply(const LLViewerObject* obj, S32 side, const LLUUID& asset_id)
 {
-    if (obj && obj->isLocalOnly())
+    if (!hold_region_edit(obj, side))
     {
-        return; // client-only preview: no sim material sync (see queueModify)
+        return;
     }
     const LLGLTFMaterial* material_override = obj->getTE(side)->getGLTFMaterialOverride();
     if (material_override)
@@ -379,16 +329,11 @@ void LLGLTFMaterialList::queueApply(const LLViewerObject* obj, S32 side, const L
 
 void LLGLTFMaterialList::queueApply(const LLViewerObject* obj, S32 side, const LLUUID& asset_id, const std::string &override_json)
 {
-    if (obj && obj->isLocalOnly())
-    {
-        return; // client-only preview: no sim material sync (see queueModify)
-    }
     if (asset_id.isNull() || override_json.empty())
     {
-        // If there is no asset, there can't be an override
         queueApply(obj, side, asset_id);
     }
-    else
+    else if (hold_region_edit(obj, side))
     {
         sApplyQueue.push_back({ obj->getID(), side, asset_id, nullptr, override_json });
     }
@@ -396,16 +341,15 @@ void LLGLTFMaterialList::queueApply(const LLViewerObject* obj, S32 side, const L
 
 void LLGLTFMaterialList::queueApply(const LLViewerObject* obj, S32 side, const LLUUID& asset_id, const LLGLTFMaterial* material_override)
 {
-    if (obj && obj->isLocalOnly())
+    if (!obj || obj->isLocalOnly())
     {
-        return; // client-only preview: no sim material sync (see queueModify)
+        return;
     }
     if (asset_id.isNull() || material_override == nullptr)
     {
-        // If there is no asset, there can't be an override
         queueApply(obj, side, asset_id);
     }
-    else
+    else if (hold_region_edit(obj, side))
     {
         LLGLTFMaterial* material = new LLGLTFMaterial(*material_override);
         sApplyQueue.push_back({ obj->getID(), side, asset_id, material });

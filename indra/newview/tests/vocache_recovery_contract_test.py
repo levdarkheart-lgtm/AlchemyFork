@@ -28,7 +28,6 @@ BODIES = {
         "void LLViewerRegion::addVisibleChildCacheEntry(",
         "void LLViewerRegion::createVisibleObjects(",
         "bool LLViewerRegion::probeCache(",
-        "void LLViewerRegion::killCacheEntry(LLVOCacheEntry*",
         "void LLViewerRegion::killCacheEntry(U32",
         "void LLViewerRegion::findOrphans(",
         "void LLViewerRegion::clearVOCacheFromMemory(",
@@ -51,12 +50,28 @@ RECOVERY_BODIES = {
         "bool LLVOCacheEntry::removeChild(",
         "LLVOCacheEntry* LLVOCacheEntry::leaveParent(",
         "LLVOCacheEntry::EChildPlace LLVOCacheEntry::takeParent(",
+        "LLUUID LLVOCacheEntry::getObjectID(",
+        "bool LLVOCacheEntry::dropOverridesOfAnother(",
+        "void LLGLTFOverrideCacheEntry::materialize(",
+        "LLGLTFMaterial* LLGLTFOverrideCacheEntry::overrideFor(",
+        "bool LLGLTFOverrideCacheEntry::sameOverride(",
+        "void LLGLTFOverrideCacheEntry::hold(",
+        "bool LLGLTFOverrideCacheEntry::isHeld(",
     ),
     "llviewerregion.cpp": (
         "void LLViewerRegion::refuseCachedUpdate(",
         "void LLViewerRegion::releaseCacheEntry(",
         "void LLViewerRegion::detachCachedChild(",
         "void LLViewerRegion::killOrphanCacheChildren(",
+        "void LLViewerRegion::killCacheEntry(LLVOCacheEntry*",
+        "void LLViewerRegion::deactivateCacheEntry(",
+        "void LLViewerRegion::invalidateCacheEntry(",
+        "void LLViewerRegion::invalidateOrphanCacheChildren(",
+        "void LLViewerRegion::dropGLTFOverridesOfAnother(",
+        "LLVOCacheEntry* LLViewerRegion::getCacheEntryForLinkset(",
+        "void LLViewerRegion::cacheFullUpdateGLTFOverride(",
+        "void LLViewerRegion::applyCacheMiscExtras(",
+        "void LLViewerRegion::holdGLTFOverride(",
         "const LLViewerObject* LLViewerRegion::findLiveCacheObject(",
         "void LLViewerRegion::retireCacheIdentity(",
         "void LLViewerRegion::attachCachedChild(",
@@ -116,6 +131,8 @@ def main():
     fixture = fixture.replace("// @REFUSAL_QUERIES@", "\n    ".join(methods))
     has_uuid_handoff = "void LLViewerRegion::findOrphans(U32 parent_id," in read("indra/newview/llviewerregion.cpp")
 
+    has_unified_cache = "void LLViewerRegion::invalidateCacheEntry(" in read("indra/newview/llviewerregion.cpp")
+
     with tempfile.TemporaryDirectory(prefix="alchemy-vocache-recovery-") as temporary:
         directory = Path(temporary)
         source = directory / "recovery.cpp"
@@ -124,6 +141,7 @@ def main():
         subprocess.run(["clang++", "-std=c++20", "-Wall", "-Wextra", "-Werror",
                         "-Wno-unused-parameter", "-Wno-sign-compare",
                         f"-DRECOVERY_HAS_UUID_HANDOFF={int(has_uuid_handoff)}",
+                        f"-DRECOVERY_HAS_UNIFIED_CACHE={int(has_unified_cache)}",
                         "-fsanitize=address,undefined", "-fno-sanitize-recover=undefined",
                         "-fno-omit-frame-pointer", "-g", str(source), "-o", str(binary)], check=True)
         return subprocess.run([str(binary)]).returncode

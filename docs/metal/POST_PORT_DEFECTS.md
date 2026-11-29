@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-640 -->
+<!-- next-defect-id: PPD-641 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -15736,3 +15736,20 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: Validated block-local identity before compressed cache dispatch and rejected incomplete terse IDs before lookup. The tested UUID-only block preserves the cached parent, child and both overrides. Seven focused Release CTest suites pass.
 
 - 2026-11-29: Owner approved the header-validation correction in `2922993223` for integration. Acceptance covers the source review and offline dispatch regression.
+
+## PPD-640 — glTF overrides can disappear or cross object identities during cache recovery
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Region object cache and glTF material publication
+- Discovered: 2026-11-29
+- Original reference: Alchemy `a2d4a9eb028e831c89da1ee96021d12342dd1f04`, final behavior from PRs #689, #693, #696 and #706.
+- Evidence: [GitHub #12](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/12). Cache kills and updates can erase face overrides for the retained UUID, while independent extras loading does not make object and material records one validated unit.
+- Next action: Port identity-aware preservation, post-fetch reconciliation, split-face lookup and a validated unified cache format.
+- Verification: Source path confirmed at integration base `5918ddb33d`. Production-path qualification pending.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered before implementation. The owner authorized a separate review branch. Keep the #9 retry and #11 refused-entry behavior and preserve native material ownership.

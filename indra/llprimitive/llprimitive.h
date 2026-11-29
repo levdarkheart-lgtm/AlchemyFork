@@ -36,6 +36,8 @@
 #include "lltextureentry.h"
 #include "llprimtexturelist.h"
 
+#include <utility>
+
 #include <boost/container/small_vector.hpp>
 
 // Moved to stdtypes.h --JC
@@ -421,6 +423,8 @@ public:
 
     void setMaterial(U8 te_idx, const LLUUID& id);
     const LLUUID& getMaterial(U8 te_idx) const;
+    // Additional asset faces inherit the last simulator-counted face unless explicitly named.
+    const LLUUID& getMaterialFor(U8 te_idx, U8 region_faces) const;
 
     bool isEmpty() { return mEntries.empty(); }
 };
@@ -629,6 +633,9 @@ public:
     static LLPCode legacyToPCode(const U8 legacy);
     static U8 pCodeToLegacy(const LLPCode pcode);
     static bool getTESTAxes(const U8 face, U32* s_axis, U32* t_axis);
+
+    // Return the selection range [first, last) for a face and its split followers.
+    static std::pair<S32, S32> faceGroup(S32 te, S32 num_tes, S32 region_faces);
 
     bool hasRenderMaterialParams() const;
 

@@ -30,6 +30,7 @@
 #include <functional>
 
 #include "../llgltfmaterial.h"
+#include "../lltextureentry.h"
 
 // Import & define single-header gltf import/export lib
 #define TINYGLTF_IMPLEMENTATION
@@ -645,4 +646,33 @@ namespace
         REQUIRE(tracked != render_material.mTrackingIdToLocalTexture.end());
         CHECK(tracked->second == override_local_texture);
     }
+}
+
+
+TEST_CASE("A face clears its own copy of a shared material override", "[llgltfmaterial]")
+{
+    LLTextureEntry face;
+    LLPointer<LLGLTFMaterial> base = new LLGLTFMaterial();
+    LLPointer<LLGLTFMaterial> shared = new LLGLTFMaterial();
+    shared->mRoughnessFactor = 0.25f;
+    shared->mTextureTransform[LLGLTFMaterial::GLTF_TEXTURE_INFO_BASE_COLOR].mScale.set(2.f, 2.f);
+    const LLGLTFMaterial before = *shared;
+
+    face.setGLTFMaterial(base);
+    face.setGLTFMaterialOverride(shared);
+    CHECK(face.setBaseMaterial() == TEM_CHANGE_TEXTURE);
+    CHECK(*shared == before);
+
+    const LLGLTFMaterial* current = face.getGLTFMaterialOverride();
+    REQUIRE(current);
+    CHECK(current != shared.get());
+    CHECK(current->mRoughnessFactor == LLGLTFMaterial::sDefault.mRoughnessFactor);
+    CHECK(current->mTextureTransform[LLGLTFMaterial::GLTF_TEXTURE_INFO_BASE_COLOR].mScale == LLVector2(2.f, 2.f));
+
+    LLPointer<LLGLTFMaterial> factor = new LLGLTFMaterial();
+    factor->mMetallicFactor = 0.5f;
+    face.setGLTFMaterialOverride(factor);
+    CHECK(face.setBaseMaterial() == TEM_CHANGE_TEXTURE);
+    CHECK(face.getGLTFMaterialOverride() == nullptr);
+    CHECK(factor->mMetallicFactor == 0.5f);
 }

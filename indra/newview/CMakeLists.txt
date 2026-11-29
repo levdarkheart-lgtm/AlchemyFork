@@ -3176,6 +3176,11 @@ if(AL_BUILD_TESTS)
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/vocache_recovery_contract_test.py")
     set_tests_properties("newview/vocache_recovery_contract"
       PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+    add_test(NAME "newview/gltf_split_faces"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/algltfsplitfaces_test.py")
+    set_tests_properties("newview/gltf_split_faces"
+      PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
     add_test(NAME "newview/texture_aux_recovery"
       COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/llviewertexture_aux_recovery_test.py")

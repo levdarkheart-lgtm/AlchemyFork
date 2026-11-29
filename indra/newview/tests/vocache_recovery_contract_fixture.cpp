@@ -9,6 +9,8 @@
 #include <iostream>
 #include <map>
 #include <memory>
+#include <optional>
+#include <unordered_map>
 #include <set>
 #include <string>
 #include <vector>
@@ -18,8 +20,10 @@ using U32 = std::uint32_t;
 using U64 = std::uint64_t;
 using S32 = std::int32_t;
 using F32 = float;
+using F64 = double;
 using LLPCode = U8;
 #define LL_PROFILE_ZONE_SCOPED_CATEGORY_NETWORK
+#define LL_PROFILE_ZONE_SCOPED_CATEGORY_DISPLAY
 #define LL_WARNS(...) std::clog
 #define LL_INFOS(...) std::clog
 #define LL_DEBUGS(...) std::clog
@@ -163,6 +167,38 @@ struct LLViewerOctreeEntry
     LLDrawable* drawable = nullptr;
 };
 
+struct LLGLTFMaterial
+{
+    int value = 0;
+    void applyOverrideLLSD(int input) { value = input; }
+    bool operator==(const LLGLTFMaterial&) const = default;
+};
+struct LLTextureEntry
+{
+    const LLGLTFMaterial* getGLTFMaterialOverride() const { return material ? &*material : nullptr; }
+    std::optional<LLGLTFMaterial> material;
+    bool hasBaseMaterial = true;
+};
+struct LLTEContents { static constexpr S32 MAX_TES = 45; };
+struct LLFrameTimer { static F64 getTotalSeconds() { return 1.0; } };
+
+struct LLGLTFOverrideCacheEntry
+{
+    static constexpr F64 HOLD_SECONDS = 10.0;
+    LLUUID mObjectId;
+    U32 mLocalId = 0;
+    std::map<S32, int> mSides{};
+    std::unordered_map<S32, LLPointer<LLGLTFMaterial>> mGLTFMaterial{};
+    F64 mHeldUntil = 0.0;
+    U64 mHeldFaces = 0;
+    bool isFor(const LLUUID& id) const { return mObjectId.isNull() || mObjectId == id; }
+    void materialize();
+    LLGLTFMaterial* overrideFor(S32 side, S32 region_faces) const;
+    static bool sameOverride(const LLGLTFMaterial* held, const LLGLTFMaterial* wanted);
+    void hold(S32 side, F64 now);
+    bool isHeld(S32 side, F64 now) const;
+};
+
 struct LLVOCacheEntry
 {
     enum State : U32 { INACTIVE, IN_QUEUE, WAITING, ACTIVE };
@@ -170,8 +206,7 @@ struct LLVOCacheEntry
     using vocache_entry_map_t = std::map<U32, LLPointer<LLVOCacheEntry>>;
     using vocache_entry_set_t = std::set<LLVOCacheEntry*>;
     using vocache_entry_priority_list_t = vocache_entry_set_t;
-    struct Override { LLUUID mObjectId; };
-    using vocache_gltf_overrides_map_t = std::map<U32, Override>;
+    using vocache_gltf_overrides_map_t = std::map<U32, LLGLTFOverrideCacheEntry>;
 
     LLVOCacheEntry(U32 local, U32 crc, LLDataPackerBinaryBuffer& packer)
         : mLocalID(local), mCRC(crc)
@@ -206,6 +241,8 @@ struct LLVOCacheEntry
     void setUpdateFlags(U32 value) { flags = value; }
 
     bool isObject(const LLUUID& id) const;
+    LLUUID getObjectID() const;
+    static bool dropOverridesOfAnother(U32 local_id, const LLUUID& id, vocache_gltf_overrides_map_t& overrides);
     void updateEntry(U32 crc, LLDataPackerBinaryBuffer& packer);
     void setParentID(U32 id);
     void removeAllChildren();
@@ -349,6 +386,21 @@ struct LLViewerObject
     }
     bool reject(LLDataPacker* dp, ALCompressedVolume::ECut cut, EObjectUpdateType update_type);
     bool isDead() const { return dead; }
+    bool isLocalOnly() const { return false; }
+    U8 getNumTEs() const { return faces.size(); }
+    U8 getRegionFaceCount() const { return 1; }
+    const LLTextureEntry* getTE(U8 face) const { return &faces.at(face); }
+    bool setTEGLTFMaterialOverride(U8 face, LLGLTFMaterial* value)
+    {
+        auto& te = faces.at(face);
+        if (!te.hasBaseMaterial)
+        {
+            return false;
+        }
+        te.material = value ? std::optional(*value) : std::nullopt;
+        return true;
+    }
+    std::array<LLTextureEntry, 2> faces{};
     LLViewerRegion* getRegion() const { return mRegionp; }
     void setRegion(LLViewerRegion* region) { mRegionp = region; }
     void updateRegion(LLViewerRegion* region) { mRegionp = region; }
@@ -418,7 +470,20 @@ struct LLViewerRegion
     bool probeCache(U32 local_id, U32 crc, U32 flags, U8& cache_miss_type);
     void refuseCachedUpdate(LLVOCacheEntry* entry);
     void detachCachedChild(LLVOCacheEntry* entry);
+    enum class CacheDisposition { Retain, Discard };
     void killOrphanCacheChildren(U32 parent_id);
+    void invalidateOrphanCacheChildren(U32 parent_id, CacheDisposition disposition);
+    void invalidateCacheEntry(LLVOCacheEntry* entry, CacheDisposition disposition);
+    void deactivateCacheEntry(LLVOCacheEntry* entry);
+    LLVOCacheEntry* getCacheEntryForLinkset(U32 local_id);
+    void dropGLTFOverridesOfAnother(U32 local_id, const LLUUID& object_id);
+    void cacheFullUpdateGLTFOverride(LLGLTFOverrideCacheEntry override_data);
+    void holdGLTFOverride(U32 local_id, const LLUUID& object_id, S32 side);
+#if RECOVERY_HAS_UNIFIED_CACHE
+    void applyCacheMiscExtras(LLViewerObject* obj, S32 face = -1);
+#else
+    void applyCacheMiscExtras(LLViewerObject* obj);
+#endif
     void releaseCacheEntry(LLVOCacheEntry* entry);
     const LLViewerObject* findLiveCacheObject(U32 local_id) const;
     void retireCacheIdentity(U32 local_id, const LLUUID& id);
@@ -730,7 +795,9 @@ void kill_and_reparent_do_not_inherit()
 
     f.full(Packet{uuid(20), 2, 37, 4});
     f.region.killCacheEntry(3);
-    check(f.entry(1)->getNumOfChildren() == 1, "reparent and kill both remove children from the refused entry");
+    check(f.entry(2)->getParentID() == 4 && !f.entry(3)->isValid() &&
+          !f.region.impl.mVisibleEntries.contains(f.entry(3)),
+          "a reparented child moves on and a killed child leaves the refused parent's admission queue");
     f.region.impl.mGLTFOverridesLLSD[1] = {uuid(50)};
     f.full(Packet{uuid(50), 1, 17});
     auto* replacement = f.reconstruct(1);
@@ -738,7 +805,9 @@ void kill_and_reparent_do_not_inherit()
           "a new UUID at the refused local ID is reconstructed even at the same CRC");
     check(f.entry(2)->getParentID() == 4 && f.entry(2)->isState(LLVOCacheEntry::INACTIVE),
           "the former child waits only for the new parent");
-    check(!f.entry(3)->isValid(), "a killed child stays invalid after unrelated local-ID reuse");
+    U8 miss = 0;
+    check(!f.region.probeCache(3, 29, 0, miss) && !f.entry(3)->isValid(),
+          "a killed child's old CRC cannot revive it after unrelated parent local-ID reuse");
     check(!f.entry(5)->isValid(), "the new UUID does not inherit waiting children from the refused entry");
     const auto& overrides = f.region.impl.mGLTFOverridesLLSD;
     const auto preserved = overrides.find(1);
@@ -812,6 +881,87 @@ void network_child_takeover_discards_old_parent_bytes()
           "the old CRC cannot revive the superseded child bytes after parent identity reuse");
 }
 
+void overrides_survive_interest_exit_and_same_object_updates()
+{
+    Fixture f;
+    const Packet parent{uuid(10), 1, 17};
+    const Packet child{uuid(20), 2, 23, 1};
+    f.full(parent);
+    f.full(child);
+    auto& overrides = f.region.impl.mGLTFOverridesLLSD;
+    overrides[1] = {parent.id};
+    overrides[2] = {child.id};
+    f.region.killCacheEntry(1);
+    check(!f.entry(1)->isValid() && !f.entry(2)->isValid() && !f.entry(1)->needsReplacement() &&
+          !f.entry(2)->needsReplacement() && overrides.contains(1) && overrides.contains(2),
+          "interest exit deactivates the linkset while retaining its bytes and UUID-bound overrides");
+
+    U8 miss = 0;
+    const bool child_hit = f.region.probeCache(2, child.crc, 0, miss);
+    check(child_hit && f.entry(2)->getState() == LLVOCacheEntry::INACTIVE,
+          "a child confirmed first stays dormant until its retained parent becomes active");
+    const bool parent_hit = f.region.probeCache(1, parent.crc, 0, miss);
+    LLViewerObject* object = parent_hit ? f.reconstruct(1) : nullptr;
+    check(object && f.entry(2)->getState() == LLVOCacheEntry::IN_QUEUE,
+          "same-CRC interest re-entry admits the matching linkset");
+    if (object)
+    {
+        f.region.updateCacheEntry(1, object, LLUUID::null);
+    }
+    check(object && overrides.contains(1) && overrides.contains(2),
+          "a terse takeover keeps overrides for the same live identity");
+
+    f.dispatch({MessageBlock{Packet{uuid(30), 1, parent.crc}, PACKET_SIZE, FLAGS_TEMPORARY_ON_REZ}});
+    check(!overrides.contains(1) && !overrides.contains(2) && f.entry(2)->needsReplacement(),
+          "a different UUID retires the dormant descendants and their overrides even at the old CRC");
+}
+
+void deferred_override_snapshot_reconciles_by_uuid()
+{
+    Fixture f;
+    f.full(Packet{uuid(10), 1, 17});
+    LLViewerObject* object = f.reconstruct(1);
+    assert(object);
+
+    LLGLTFOverrideCacheEntry snapshot{uuid(10), 1};
+    snapshot.mSides[0] = 4;
+    f.region.cacheFullUpdateGLTFOverride(snapshot);
+    object->faces[0].hasBaseMaterial = false;
+    f.region.applyCacheMiscExtras(object);
+    check(!object->faces[0].material, "an override waits while its base material is unavailable");
+    object->faces[0].hasBaseMaterial = true;
+#if RECOVERY_HAS_UNIFIED_CACHE
+    f.region.applyCacheMiscExtras(object, 0);
+#else
+    f.region.applyCacheMiscExtras(object);
+#endif
+    check(object->faces[0].material == LLGLTFMaterial{4},
+          "the saved override reconciles when the base material arrives");
+
+#if RECOVERY_HAS_UNIFIED_CACHE
+    f.region.holdGLTFOverride(1, uuid(10), 0);
+    object->faces[0].material = LLGLTFMaterial{7};
+    f.region.applyCacheMiscExtras(object, 0);
+    check(object->faces[0].material == LLGLTFMaterial{7}, "the edited face holds its value until the region answers");
+    f.region.cacheFullUpdateGLTFOverride(snapshot);
+    f.region.applyCacheMiscExtras(object, 0);
+    check(object->faces[0].material == LLGLTFMaterial{4}, "the region answer releases the local edit hold");
+#endif
+
+    snapshot.mObjectId = uuid(30);
+    snapshot.mSides[0] = 8;
+    f.region.cacheFullUpdateGLTFOverride(snapshot);
+    f.region.applyCacheMiscExtras(object);
+    check(object->faces[0].material == LLGLTFMaterial{4},
+          "a snapshot for a different UUID does not mutate the live face at that local ID");
+
+    snapshot.mObjectId = uuid(10);
+    snapshot.mSides.clear();
+    f.region.cacheFullUpdateGLTFOverride(snapshot);
+    f.region.applyCacheMiscExtras(object);
+    check(!object->faces[0].material, "an empty authoritative snapshot clears older overrides");
+}
+
 void orphan_membership_follows_reparent_and_kill()
 {
     Fixture f;
@@ -821,7 +971,8 @@ void orphan_membership_follows_reparent_and_kill()
     check(!f.region.mOrphanMap.contains(1) && waiting.size() == 1 && *waiting.begin() == 2,
           "an orphan waits under its new parent only");
     f.region.killCacheEntry(2);
-    check(!f.region.mOrphanMap.contains(3), "a killed orphan is detached from its absent parent");
+    check(!f.entry(2)->isValid() && !f.region.impl.mVisibleEntries.contains(f.entry(2)),
+          "a killed orphan cannot be admitted by its absent parent");
     f.full(Packet{uuid(40), 2, 29, 4});
     f.full(Packet{uuid(30), 3, 19});
     f.reconstruct(3);
@@ -871,6 +1022,8 @@ void children_wait_until_parent_is_active()
 int main()
 {
     temporary_replacement_requires_valid_packed_identity();
+    overrides_survive_interest_exit_and_same_object_updates();
+    deferred_override_snapshot_reconciles_by_uuid();
     replacement_preserves_region();
     repeated_refusal_stops_and_changed_crc_recovers();
     kill_and_reparent_do_not_inherit();

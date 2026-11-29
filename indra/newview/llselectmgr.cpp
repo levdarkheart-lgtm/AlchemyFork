@@ -3331,11 +3331,12 @@ void LLSelectMgr::adjustTexturesByScale(bool send_to_sim, bool stretch)
 
                 if (tep->getGLTFMaterial())
                 {
-                    LLPointer<LLGLTFMaterial> material = tep->getGLTFMaterialOverride();
-                    if (!material)
+                    const LLGLTFMaterial* held = tep->getGLTFMaterialOverride();
+                    LLPointer<LLGLTFMaterial> material = held ? new LLGLTFMaterial(*held) : new LLGLTFMaterial();
+                    tep->setGLTFMaterialOverride(material);
+                    if (LLViewerRegion* region = object->isLocalOnly() ? nullptr : object->getRegion())
                     {
-                        material = new LLGLTFMaterial();
-                        tep->setGLTFMaterialOverride(material);
+                        region->holdGLTFOverride(object->getLocalID(), object->getID(), te_num);
                     }
 
                     F32 scale_x = 1;
@@ -6965,14 +6966,18 @@ void LLSelectNode::selectTE(S32 te_index, bool selected)
     {
         return;
     }
-    S32 mask = 0x1 << te_index;
-    if(selected)
+    const auto [first, last] = mObject ? mObject->getFaceGroup(te_index) : std::pair{te_index, te_index + 1};
+    for (S32 te = first; te < llmin(last, SELECT_MAX_TES); ++te)
     {
-        mTESelectMask |= mask;
-    }
-    else
-    {
-        mTESelectMask &= ~mask;
+        const U32 mask = U32(1) << te;
+        if (selected)
+        {
+            mTESelectMask |= mask;
+        }
+        else
+        {
+            mTESelectMask &= ~mask;
+        }
     }
     mLastTESelected = te_index;
 }

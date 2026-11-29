@@ -196,6 +196,11 @@ public:
     bool hasRenderMaterialParams() const;
     void setHasRenderMaterialParams(bool has_params);
 
+    // A decoded mesh can have more faces than the simulator's parametric shape.
+    U8 getRegionFaceCount() const;
+    std::pair<S32, S32> getFaceGroup(S32 te) const;
+    virtual void setTESelected(U8 te, bool selected);
+
     const LLUUID& getRenderMaterialID(U8 te) const;
 
     // set the RenderMaterialID for the given TextureEntry

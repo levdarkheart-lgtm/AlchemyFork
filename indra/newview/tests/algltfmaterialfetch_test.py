@@ -45,6 +45,9 @@ def generate():
             "void LLFetchedGLTFMaterial::onRenderMaterialComplete(",
         )),
         (material_list, (
+            "void LLGLTFMaterialList::applyOverrideMessage(",
+            "void LLGLTFMaterialList::applyQueuedOverrides(",
+            "void LLGLTFMaterialList::addSelectionUpdateCallback(",
             "void LLGLTFMaterialList::onAssetLoadComplete(",
             "void LLGLTFMaterialList::fetchAsset(",
             "LLFetchedGLTFMaterial* LLGLTFMaterialList::findFetchingMaterial(",
@@ -62,6 +65,8 @@ def generate():
         match = re.search(r"\b(?:class|struct) " + name + r"\s*\{", material_list)
         types.append(block(material_list, match.start(), True))
     methods.insert(0, block(material_list, material_list.index("MaterialDecode readMaterialAsset(")))
+    methods.insert(0, block(material_list, material_list.index("class LLGLTFMaterialOverrideDispatchHandler"), True)
+                   + "\nLLGLTFMaterialOverrideDispatchHandler handle_gltf_override_message;")
     return ((HERE / "algltfmaterialfetch_fixture.cpp").read_text()
             .replace("// @PRODUCTION_TYPES@", "\n\n".join(types))
             .replace("// @PRODUCTION_METHODS@", "\n\n".join(methods)))
