@@ -11,7 +11,7 @@ The selection owner moves a detached node to its retirement list using
 drops the active map entry and primary-object association before retirement.
 The caller audit included selection-center updates, which can trigger cleanup
 inside deselection. The audited paths finish using the node before that
-boundary. PPD-651 tracks the separate dead-object cleanup fallback.
+boundary. The automatic cleanup path is covered separately by PPD-651 below.
 
 The ASan/UBSan fixture executes production selection methods and counts
 destruction. The integration-base control fails 38 of 56 checks. The candidate
@@ -30,3 +30,31 @@ through deselection and observer updates. The final candidate passed all
 The fixture verifies unrelated live and primary entries survive deletion.
 Receipts: `dead-retirement-baseline.log`, `dead-retirement-candidate.log`,
 and `release-dead-retirement.log`.
+
+## Automatic dead-node cleanup — PPD-651
+
+The review finding is grounded. `getObjectCount()` calls `cleanupNodes()`.
+On review head `6cfafbac8a`, cleanup could delete an active dead node after
+`getObject()` cleared its object, leaving the object key indexed and a dead
+primary still selected. This path predates the deferred-removal fix.
+
+Follow-up source `da572588f9336a47a7c616232560ed5e75a40045` collects invalid
+active nodes, removes their exact index entries and clears dead primary state
+before reclamation. The index is scanned only when there are invalid nodes.
+The removed object keys stay strongly owned until the list and index are
+coherent. Explicit removal keeps its existing deferred reclamation boundary.
+
+The same production-method fixture has 4 failures in 91 checks on
+`6cfafbac8a` and passes all 91 with ASan and UBSan on the follow-up. It
+exercises automatic count and manager cleanup, adjacent dead nodes including
+one already cleared by a reader, indexed and unindexed dead primary objects,
+surviving live entries and list order, and repeated cleanup. The baseline
+asserts key absence without dereferencing stale nodes. The production
+`llselectmgr.cpp` object compiles with ARM64 Release flags.
+
+Local receipts are `automatic-cleanup-baseline.log`,
+`automatic-cleanup-candidate.log`, `release-automatic-cleanup-qa.log` and
+`ctest-automatic-cleanup.log` under
+`artifacts/metal/issue-6-selection-lifetime`. The fixture verifies the
+selection methods with controlled object stubs. The registered Release CTest
+passed on the combined QA snapshot `f0d8df7850`. Live review remains pending.

@@ -10,7 +10,7 @@ Native remains default; combined lighting OFF.
 
 ## Active implementation and qualification
 
-**Issue #6 review:** [Deferred selection-node reclamation](../work/active/issue-6-selection-lifetime.md) at `45cc38fbe0` (PPD-649).
+**Issue #6 review:** [Deferred selection-node reclamation](../work/active/issue-6-selection-lifetime.md) at `da572588f9` (PPD-649 and PPD-651). Automatic cleanup passes all 91 sanitizer checks, with four failures on the previous review head.
 The base includes approved issues [#8](../work/active/issue-8-viewerasset-region.md) and [#10](../work/active/issue-10-async-ui-sounds.md).
 
 **Owner-accepted water reference69531:** sourcef971; exact executable/builtin
