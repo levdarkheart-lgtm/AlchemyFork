@@ -14,7 +14,7 @@ No remote push, main promotion or release publication is authorized yet.
 | --- | --- | --- |
 | complete | Baseline/remote/worktree inspection | [Transition](TRANSITION.md); three annotated local tags (initial native7f, updated native045-r2, previous main), remote unchanged. |
 | complete | Canonical docs and scoped instructions | Integrated, source map spot-reviewed; fresh onboarding corrections PPD-664/665 included. |
-| doing | PPD-658 public dependency/build/CI repair | Initial9fae full build/package/smoke/symbols pass; current045-r2 native refresh is in progress. |
+| doing | PPD-658 public dependency/build/CI repair | Initial9fae preserved; current9cdc app/Metal213steps,83CTest/API+GPU and149-TUgate pass; current final package pending. |
 | complete | PPD-659 session checks and shared skills | Integrated10 validated skills,29 focused lifecycle/profile/log tests; no live viewer disturbed. |
 | complete | Harness, issue index, quality baseline | 245 Python tests/1skip pass; corrected149-TU/9finding production baseline+repeat pass;51-file harness passes. |
 | complete | Independent onboarding | Fresh detached2a1e2fd passes harness/helps/doctor/log fixture; wording correction retained. Final receipt review remains. |

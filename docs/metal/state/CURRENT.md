@@ -17,21 +17,21 @@ CEF issue20 is included through the new native baseline. Previous
 
 ## Validation
 
-The final remote recheck observed owner-approved issue20 merged at045df56bc3.
-Its [native CEF ledger](../work/active/issue-20-cef-accelerated-paint.md) records
-accepted frame lifetime/odd-size copy changes and retained in-world/performance
-limits. Initial7f milestone and verified9fae review package remain preserved.
-
-- Before that update: source9fae default development/Release package builds pass;
-  346ARM64 components, source/decoder/checksum/signature verification and isolated
-  visible login smoke pass. Main dSYM matches. Ad-hoc, not notarized; Gatekeeper3.
-- First cold setup:169public dependencies, no package binary cache; f6app/Metal
-  compilation1779steps0 and80CPU entries0. Corrected initial analysis149TUs/9
-  inherited findings/repeat0new;245Python tests/1skip and51-file harness0.
-- New baseline integration is local; no remote promotion/push/publication.
-  Original source7f evidence remains historical; it cannot prove the new CEF code.
-- PPD-668/673 remain normal CPU-info maintenance. PPD-655/656/657 now record
-  approved native integration with actual runtime/performance boundaries retained.
+- Current-native merge9cdc33c00a exactly matches accepted045's source tree.
+  Native app/Metal/CEF/test build passes213steps; normal analysis149/149TUs
+  retains9findings/0new/0parse failures before metadata-only baseline refresh.
+- Focused API+GPU validation andCPU CTest pass83/83entries. GPUgroup:
+  132,093assertions/66cases. Two existing HTTP pthread-cancellation cases are
+  skipped internally; broad C++/GPU/world/performance coverage is not claimed.
+-245Python tests/1optional private-input skip,51-file harness, strict owned-GL
+  source scan3,659files/0blockers, actionlint and physical doctor pass.
+-10skills and fresh no-context onboarding exercised current routing. Original
+  539knowledge identities remain pinned7f; current -r2native milestone045 is new,
+  never a moved tag. Private raw records stay private.
+- Initial9fae package/smoke/symbols remain preserved as superseded current-native
+  evidence:346ARM64, ad-hoc signing, no notarization, Gatekeeper3, login-only.
+- Clean current-native final package/smoke/symbols are next. No remote operation
+  by this task; hosted changed CI/Sonar setup and main/tag promotion remain pending.
 
 Build/tests do not establish feature parity, prolonged stability, representative
 performance, strict no-GL runtime qualification or independent build/review evidence.
@@ -39,11 +39,10 @@ performance, strict no-GL runtime qualification or independent build/review evid
 
 ## Next actions
 
-Native045df56bc3 integration and -r2 milestone are complete at9cdc33c00a.
-Build agent owns the refreshed tests-mode build in `/tmp/alchemy-transition-fresh`,
-with receipts under `/tmp/alchemy-transition-refresh-20261129`. It is compiling
-viewer/almetal/CEF snapshot/shutdown/CPU targets and running normal analysis.
-After focused API+shader/CPU checks pass, stage a new identifiable current-baseline
-Review package, matching symbols and isolated login-only smoke. Keep9fae package
-immutable as superseded evidence. Root finalizes current receipts/approval packet;
-no login/performance study or remote operation is authorized yet.
+Root commits the current-native analysis receipt and supplies clean final source R.
+Build agent owns `/tmp/alchemy-transition-fresh` and
+`/tmp/alchemy-transition-refresh-20261129`; it then performs default development
+configure/build, Release Review configure/build/package, exact source/decoder/
+signature/checksum/extraction, matching dSYM and isolated login-only smoke.
+Keep9fae immutable. Root records final artifact identities and exact approval refs,
+then rechecks remote045/main65. No publication without explicit approval.

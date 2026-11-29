@@ -254,3 +254,23 @@ The completed9fae package/smoke/symbols remain immutable, explicitly superseded
 for the final current-native proposal. Focused new-baseline build/Metal/analysis
 and package checks are being repeated; old7f evidence is not relabeled as proof
 of the new CEF implementation. No external push was made by this task.
+
+## Current-native refresh verification
+
+Merged source `9cdc33c00aeb94001c223ebab2f84e4e2cecbe63` exactly matches native
+045df56bc3's `indra`/submodule tree. Native build exits0 after213incremental steps
+for app,almetal,CEF snapshot,ASan/UBSan shutdown contract andCPU targets. Normal
+analysis exits0:149/149TUs,9identical inherited findings,0new/parse failures. Only
+after that comparison is its current-source receipt made the final baseline.
+
+Focused CTest exits0:83/83entries,133.65seconds. Metal group passes132,093assertions
+in66cases/16.67seconds with actual MetalAPIValidationEnabled and
+MetalGPUValidationEnabled messages. Helper snapshot0.06s andASan/UBSan shutdown
+0.08s pass. CPU80entries pass, while two existing HTTP pthread-cancellation
+cases remain internally skipped (also in combined runs); those cases are not
+claimed covered. No new in-world/performance collection occurred.
+
+Root245-test Python suite/1optional skip,51-file harness, actionlint and strict
+GL source policy pass after integration. Strict scan now covers3,659first-party
+files with0blocking/scan errors. Old9fae package remains immutable; current-native
+final clean-source package/smoke/symbols follow this verified merge.

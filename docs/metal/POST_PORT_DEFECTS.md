@@ -16077,6 +16077,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - Preserved pre-integration verification: On the M1 Max the Release IOSurface media-ingress test passes all 16 assertions with Metal API and GPU validation. This covers Metal import and copy. No live viewer browser session was started or measured.
 
+- 2026-11-29: Transition9cdc current-native retest passes83/83selected CTest entries, including132093GPUassertions/66cases, helper snapshot andASan/UBSan shutdown. Two existing HTTP pthread-cancellation cases remain skipped internally; this is not in-world/performance acceptance.
+
 ## PPD-656 — Accelerated CEF frame contents can outlive their callback lease
 
 - Status: ready_for_owner
@@ -16086,7 +16088,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Original reference: Apple-first source 7f5668579b31c97e573bf9f12f522954b1da53f5 with Dullahan ba893db7aa and CEF 154.0.34.
 - Evidence: The [Darwin producer](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/7f5668579b31c97e573bf9f12f522954b1da53f5/indra/media_plugins/cef/media_plugin_cef.cpp) sends CEF's pooled IOSurface directly and returns. CEF's bundled cef_render_handler.h OnAcceleratedPaint contract (lines 151–167) requires copying the pixels into a client-owned texture before returning. The [viewer copy](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/7f5668579b31c97e573bf9f12f522954b1da53f5/indra/newview/llcefaccelinterop.cpp) occurs later on the receiving process's Metal queue., [approved CEF integration](work/active/issue-20-cef-accelerated-paint.md).
 - Next action: Preserve approved issue20 integration045df56bc3; owner in-world/performance qualification remains separate and accelerated paint stays opt-in. Transition refresh repeats focused component proof.
-- Verification: Retained approved issue20 proof: owned-copy fixture preserves two7x5frames after immediate producer overwrite and fails a retained-alias control. Actual bundled Chromium loopback frames/resize/retired-tab checks pass; new transition component retest is pending. No in-world timing gain is claimed.
+- Verification: Retained approved issue20 proof: owned-copy fixture preserves two7x5frames after immediate producer overwrite and fails a retained-alias control. Actual bundled Chromium loopback frames/resize/retired-tab checks pass; current9cdc transition GPU/CEF/shutdown checks pass with Metal API+GPU validation. No in-world timing gain is claimed.
 - Owner verification: pending
 - Push approval: granted
 
@@ -16098,6 +16100,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - Preserved pre-integration verification: No copy or completion acknowledgement exists on the Darwin callback path. The Mach send right transfers surface access but does not prevent the CEF producer from reusing the callback's contents. The existing exact-size IOSurface fixture passes and does not execute a CEF callback.
 
+- 2026-11-29: Transition9cdc current-native retest passes83/83selected CTest entries, including132093GPUassertions/66cases, helper snapshot andASan/UBSan shutdown. Two existing HTTP pthread-cancellation cases remain skipped internally; this is not in-world/performance acceptance.
+
 ## PPD-657 — Accelerated CEF rejects unpadded browser frames against padded Metal targets
 
 - Status: ready_for_owner
@@ -16107,7 +16111,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Original reference: Apple-first source 7f5668579b31c97e573bf9f12f522954b1da53f5 accelerated CEF path.
 - Evidence: [Media plugin sizing](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/7f5668579b31c97e573bf9f12f522954b1da53f5/indra/llplugin/llpluginclassmedia.cpp) keeps unrounded requested media dimensions where autoscaling is off. The CEF producer sizes the browser to those dimensions. The [viewer texture allocation](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/7f5668579b31c97e573bf9f12f522954b1da53f5/indra/newview/llviewermedia.cpp) uses texture getters that round both dimensions up to powers of two. Native import uses the actual IOSurface extent and the copier rejects any size mismatch., [approved CEF integration](work/active/issue-20-cef-accelerated-paint.md).
 - Next action: Preserve approved issue20 integration045df56bc3; owner in-world/performance qualification remains separate and accelerated paint stays opt-in. Transition refresh repeats focused component proof.
-- Verification: Retained approved issue20 Metal API+shader test passes154assertions for5x7then7x5into8x8backing, orientation/detail/padding and undersized rejection; exact-size cases remain. New transition retest is pending; in-world/performance acceptance is separate.
+- Verification: Retained approved issue20 Metal API+shader test passes154assertions for5x7then7x5into8x8backing, orientation/detail/padding and undersized rejection; exact-size cases remain. Current9cdc transition retest passes with Metal API+GPU validation; in-world/performance acceptance is separate.
 - Owner verification: pending
 - Push approval: granted
 
@@ -16118,6 +16122,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: Owner-approved review8b492ebea9 integrated externally at045df56bc3 during transition. Helper lease copy, per-browser receipt lifetime/padded extent and help text are repaired. Owner/push approval here covers that native CEF scope, not this maintenance transition; broad in-world/performance acceptance is not inferred.
 
 - Preserved pre-integration verification: An actual 1000 × 600 IOSurface paired with a 1024 × 1024 destination reaches the copier's explicit rejection. The example is a source-contract counterexample. A real CEF pane has not been run at that size.
+
+- 2026-11-29: Transition9cdc current-native retest passes83/83selected CTest entries, including132093GPUassertions/66cases, helper snapshot andASan/UBSan shutdown. Two existing HTTP pthread-cancellation cases remain skipped internally; this is not in-world/performance acceptance.
 
 ## PPD-658 — Local build wrapper omits mandatory OpenHTJ2K dependency provenance
 

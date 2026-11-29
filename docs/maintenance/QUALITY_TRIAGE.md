@@ -1,8 +1,8 @@
 # Initial selected-finding triage
 
-Actual native scan: source `0496d2b1628015a595ef6ac8f0e21c6d537b6a66`,
-`indra` tree `7dc85d8b8a0763f88df5d1b059dbb83a5ddb9c26` (identical to accepted
-7f5668579b), clean source. LLVM 23.1.6,149/149 TUs,9 selected inherited findings,
+Actual native scan: source `9cdc33c00aeb94001c223ebab2f84e4e2cecbe63`,
+`indra` tree `04000b8aefc9c36d8832422bb139ddf6105739ae` (identical to accepted
+045df56bc3), clean source. LLVM 23.1.6,149/149 TUs,9 selected inherited findings,
 0 parse/timeout failures. [Baseline](../../tools/quality/baseline.json) retains exact
 paths/lines, messages, fingerprints, scope/check hashes and coverage.
 
@@ -37,3 +37,8 @@ Final fresh onboarding separately identified PPD-673: the unsupported-size warni
 omits the locally available queried key and returned size. Its actual runtime
 occurrence is unproved. A future CPU-info task can exercise that warning alongside
 the narrow-width fixtures while keeping it distinct from PPD-668's conversion.
+
+After the external approved native update, the normal9cdc gate retained the same
+9findings with0new/parse failures before refreshing baseline provenance. This
+updates current source/coverage identity without accepting new findings. Initial
+7f/f6/0496 records stay retained; the final metadata source is current-native0400.

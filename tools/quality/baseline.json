@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "source_commit": "0496d2b1628015a595ef6ac8f0e21c6d537b6a66",
-  "source_tree": "7dc85d8b8a0763f88df5d1b059dbb83a5ddb9c26",
+  "source_commit": "9cdc33c00aeb94001c223ebab2f84e4e2cecbe63",
+  "source_tree": "04000b8aefc9c36d8832422bb139ddf6105739ae",
   "tool_version": "Homebrew LLVM version 23.1.6\n  Optimized build.",
   "config_sha256": "8410c3bdace5c53495e2b96738ef6b3ac4b8099c514242ba96531c3338dd9917",
   "scope": "initial",
@@ -160,15 +160,15 @@
   "source_dirty": [],
   "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "untracked_source_sha256": {},
-  "database_entries": 9968,
+  "database_entries": 9980,
   "selected": 149,
   "analyzed": 149,
   "excluded": {
-    "other_configuration": 7476,
-    "outside_initial_scope": 1492,
+    "other_configuration": 7485,
+    "outside_initial_scope": 1493,
     "vendor_generated_or_test": 57,
     "non_cfamily": 7,
-    "test_target": 787
+    "test_target": 789
   },
   "units": [
     {
@@ -842,5 +842,6 @@
       "source_line": "std::cerr << \"No UUIDs found in file '\" << argv[optind] << \"'.\" << std::endl;",
       "fingerprint": "3d8f4017d83954435301791f1d1fc6815e5377da7f55863d1b62af58fd2f023f"
     }
-  ]
+  ],
+  "baseline_refresh_reason": "Accepted native branch advanced to045df56bc3; current normal gate retained identical9findings before this receipt-only baseline refresh. Original receipts/history retained."
 }
