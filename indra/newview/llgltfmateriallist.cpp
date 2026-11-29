@@ -180,7 +180,8 @@ void LLGLTFMaterialList::applyOverrideMessage(LLMessageSystem* msg, const std::s
     }
     boost::iostreams::stream<boost::iostreams::array_source> str(payload.data(), payload.size());
     LLSD data;
-    if (LLSDSerialize::fromNotation(data, str, payload.size()) == LLSDParser::PARSE_FAILURE ||
+    if (payload.find('\0') != std::string_view::npos ||
+        LLSDSerialize::fromNotation(data, str, payload.size()) == LLSDParser::PARSE_FAILURE ||
         !data.isMap() || (str >> std::ws).peek() != std::char_traits<char>::eof())
     {
         LL_WARNS_ONCE("GLTF") << "Dropping a malformed material override message" << LL_ENDL;
