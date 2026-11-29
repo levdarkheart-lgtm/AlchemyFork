@@ -5,7 +5,7 @@
 Commit `07d01fd0c0ad91a2086000ebac2b3ae9117505eb` is application source for
 material-retry build 69560. [PPD-637 verification](issue-9-gltf-material-retry.md)
 covers corrupt cache, retry, callbacks, overrides and native publication.
-Review the local issue branch. #19 remains owner-approved and merged.
+#9 and #19 are owner-approved and merged. Retain their review evidence.
 
 Accepted feature `codex/aurora-native-temporal-20261126`, parent318f0ac8b6. Owner explicitly
 authorizes implementation, offline tests, packaging and feature-branch push. Owner now authorizes merging

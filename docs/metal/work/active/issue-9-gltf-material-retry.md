@@ -84,4 +84,7 @@ A live network recovery and in-world preview check remain unverified.
 - Private logs and the failing control receipt are under
   `artifacts/metal/issue-9-gltf-material-retry`.
 - The application source precedes the focused test and documentation commit.
-  The local review branch awaits owner approval for publication.
+  The review branch was published at `867e576879`.
+
+The owner approved that head on 2026-11-29. The correction is integrated into
+`codex/apple-silicon-metal` on the basis of the retained 69560 verification.
