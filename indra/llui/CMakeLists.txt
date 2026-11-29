@@ -696,6 +696,7 @@ if(AL_BUILD_TESTS)
       tests/alxuitreemodel_test.cpp
       tests/llaccordionctrltab_test.cpp
       tests/llchatautocompletemodel_test.cpp
+      tests/llchathistory_template_test.cpp
       tests/llcombobox_test.cpp
       tests/llconsole_test.cpp
       tests/llemojidictionary_test.cpp

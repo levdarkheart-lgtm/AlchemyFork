@@ -116,6 +116,7 @@ public:
     typedef std::vector<class LLUICtrl *>               ctrl_list_t;
 
     bool buildFromFile(const std::string &filename, const LLPanel::Params& default_params = getDefaultParams());
+    bool buildFromXML(LLXMLNodePtr root, const std::string& filename, const LLPanel::Params& default_params = getDefaultParams());
 
     static LLPanel* createFactoryPanel(const std::string& name);
 

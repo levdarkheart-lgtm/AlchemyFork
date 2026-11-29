@@ -495,6 +495,8 @@ public:
     U32                     getDrawPass() const { return mDrawPass; }
 
     void                    appendText(const std::string &new_text, bool prepend_newline, const LLStyle::Params& input_params = LLStyle::Params());
+    // Display metadata literally, without URL or chat-alert parsing.
+    void                    appendLiteralText(const std::string& text, bool prepend_newline, const LLStyle::Params& input_params);
 
     void                    setLabel(const LLStringExplicit& label);
     /*virtual*/ bool        setLabelArg(const std::string& key, const LLStringExplicit& text) override;
@@ -518,6 +520,7 @@ public:
     // cursor, selection, segment bounds, line ranges -- is a byte offset into
     // getText(), sitting at a character start.
     S32                     getLengthBytes() const { return static_cast<S32>(getText().length()); }
+    bool                    isEmpty() const;
     S32                     getLineCount() const { return static_cast<S32>(mLineInfoList.size()); }
     S32                     removeFirstLine(); // returns removed length
 
@@ -763,7 +766,7 @@ protected:
     void replaceUrl(const std::string &url, const std::string &label, const std::string& icon);
 
     void                            appendTextImpl(const std::string &new_text, const LLStyle::Params& input_params = LLStyle::Params(), bool force_slurl = false);
-    void                            appendAndHighlightTextImpl(const std::string &new_text, S32 highlight_part, const LLStyle::Params& style_params, e_underline underline_link = e_underline::UNDERLINE_ALWAYS);
+    void                            appendAndHighlightTextImpl(const std::string &new_text, S32 highlight_part, const LLStyle::Params& style_params, e_underline underline_link = e_underline::UNDERLINE_ALWAYS, bool parse_highlights = true);
 
 protected:
     // virtual

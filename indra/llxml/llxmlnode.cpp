@@ -82,7 +82,7 @@ LLXMLNode::LLXMLNode(const LLXMLNode& rhs) :
     mPrecision(rhs.mPrecision),
     mType(rhs.mType),
     mEncoding(rhs.mEncoding),
-    mLineNumber(0),
+    mLineNumber(rhs.mLineNumber),
     mName(rhs.mName),
     mValue(rhs.mValue),
     mDefault(rhs.mDefault)
@@ -90,17 +90,15 @@ LLXMLNode::LLXMLNode(const LLXMLNode& rhs) :
 }
 
 // returns a new copy of this node and all its children
-LLXMLNodePtr LLXMLNode::deepCopy()
+LLXMLNodePtr LLXMLNode::deepCopy() const
 {
     LLXMLNodePtr newnode = LLXMLNodePtr(new LLXMLNode(*this));
-    if (mChildren.notNull())
+    // Sibling traversal retains document order, including repeated tags.
+    for (LLXMLNodePtr child = getFirstChild(); child.notNull(); child = child->getNextSibling())
     {
-        for (auto& [child_name, child] : mChildren->map)
-        {
-            newnode->addChild(child->deepCopy());
-        }
+        newnode->addChild(child->deepCopy());
     }
-    for (auto& [attr_name, attr] : mAttributes)
+    for (const auto& [attr_name, attr] : mAttributes)
     {
         newnode->addChild(attr->deepCopy());
     }

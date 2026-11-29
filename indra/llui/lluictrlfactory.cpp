@@ -182,6 +182,31 @@ bool LLUICtrlFactory::getLayeredXMLNode(const std::string &xui_filename, LLXMLNo
     return ALXmlLayerMerge::load(paths, root);
 }
 
+LLXMLNodePtr LLUICtrlFactory::getCachedLayeredXMLNode(const std::string& filename)
+{
+    const U64 generation = gDirUtilp->getSkinSearchGeneration();
+    if (mTemplateDir != gDirUtilp || mTemplateSkinGeneration != generation)
+    {
+        mLayeredTemplates.clear();
+        mTemplateDir = gDirUtilp;
+        mTemplateSkinGeneration = generation;
+    }
+
+    if (auto found = mLayeredTemplates.find(filename); found != mLayeredTemplates.end())
+    {
+        return found->second->deepCopy();
+    }
+
+    LLXMLNodePtr root;
+    if (!getLayeredXMLNode(filename, root) || root.isNull())
+    {
+        return {};
+    }
+
+    mLayeredTemplates.emplace(filename, root);
+    return root->deepCopy();
+}
+
 
 //-----------------------------------------------------------------------------
 // saveToXML()

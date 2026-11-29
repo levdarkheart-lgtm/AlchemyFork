@@ -2405,6 +2405,11 @@ const std::string& LLTextBase::getText() const
     return getViewModel()->getStringValue();
 }
 
+bool LLTextBase::isEmpty() const
+{
+    return getViewModel()->getDisplayUtf8().empty();
+}
+
 // IDEVO - icons can be UI image names or UUID sent from
 // server with avatar display name
 static LLUIImagePtr image_from_icon_name(const std::string& icon_name)
@@ -2580,6 +2585,20 @@ void LLTextBase::appendText(const std::string &new_text, bool prepend_newline, c
     appendTextImpl(new_text,input_params);
 }
 
+void LLTextBase::appendLiteralText(const std::string& text, bool prepend_newline, const LLStyle::Params& input_params)
+{
+    if (text.empty())
+        return;
+
+    if (prepend_newline)
+        appendLineBreakSegment(input_params);
+
+    LLStyle::Params style_params(getStyleParams());
+    style_params.overwriteFrom(input_params);
+    appendAndHighlightTextImpl(utf8str_is_valid(text) ? text : utf8str_sanitize(text),
+        LLTextParser::WHOLE, style_params, e_underline::UNDERLINE_ALWAYS, false);
+}
+
 void LLTextBase::setLabel(const LLStringExplicit& label)
 {
     mLabel = label;
@@ -2704,7 +2723,7 @@ void LLTextBase::appendWidget(const LLInlineViewSegment::Params& params, const s
     insertStringNoUndo(getLengthBytes(), text, &segments);
 }
 
-void LLTextBase::appendAndHighlightTextImpl(const std::string &new_text, S32 highlight_part, const LLStyle::Params& style_params, e_underline underline_link)
+void LLTextBase::appendAndHighlightTextImpl(const std::string &new_text, S32 highlight_part, const LLStyle::Params& style_params, e_underline underline_link, bool parse_highlights)
 {
     // Save old state
     S32 selection_start = mSelectionStart;
@@ -2718,7 +2737,7 @@ void LLTextBase::appendAndHighlightTextImpl(const std::string &new_text, S32 hig
 
     setCursorPos(old_length);
 
-    if (mParseHighlights)
+    if (mParseHighlights && parse_highlights)
     {
         LLStyle::Params highlight_params(style_params);
 

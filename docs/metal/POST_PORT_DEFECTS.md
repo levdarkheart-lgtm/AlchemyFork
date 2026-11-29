@@ -15884,20 +15884,22 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-647 — Chat append reparses templates and XML copies can reorder children
 
-- Status: open
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Chat history and XML templates
 - Discovered: 2026-11-29
 - Original reference: Second Life `722cae50c7b4`, `18d2706ada69` and `740ac4bd3adc`.
 - Evidence: [GitHub #4](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/4). Chat append requests text to test emptiness and reparses panels. XML deep copies use child-map iteration.
-- Next action: Implement and verify the focused correction on its own review branch.
-- Verification: Source checked at integration base `748fd4c0b2`.
+- Next action: Review the cache and fallback. Check formatted Nearby Chat and IM in the viewer.
+- Verification: ARM64 Release XML passed all 202 assertions and headless UI passed all 36 assertions without skips. The integration base fails three XML-copy assertions. All affected production objects compile. See the [review evidence](work/active/issue-4-chat-template-cache.md).
 - Owner verification: pending
 - Push approval: granted
 
 ### History
 
 - 2026-11-29: Registered before implementation. The independent review branches share this defect-number checkpoint.
+
+- 2026-11-29: Review implementation `43b926cf6a` recorded on `codex/issue-4-chat-template-cache`.
 
 ## PPD-648 — UI scale changes can leave stale world-view coordinates
 
