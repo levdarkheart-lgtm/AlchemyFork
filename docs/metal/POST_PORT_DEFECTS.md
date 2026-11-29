@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-683 -->
+<!-- next-defect-id: PPD-684 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16514,15 +16514,15 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-678 — Reference workflow imposes upstream gates on native-only fixes
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Focused maintenance review corrections
 - Discovered: 2026-11-29
 - Original reference: Owner-supplied external review of transition5365982e9e / pushed5c769640f8.
 - Evidence: [Review correction ledger](../maintenance/REVIEW_CORRECTIONS.md).
-- Next action: Narrow triggers to inherited semantics, parity questions and specific adaptations; retain applicable owner acceptance gates.
-- Verification: Original-viewer-reference and metal-port at5365982e9e require original/GLSL/frame tracing even when current native contracts are the correct baseline. No corrective pass or hosted qualification is claimed yet.
-- Owner verification: pending
+- Next action: Retain accepted-native contracts for ordinary maintenance and original reference gates for inherited semantics, parity and specific adaptations; preserve explicit owner requirements.
+- Verification: Both skills and performance/validation/instrumentation guidance now distinguish native maintenance from upstream qualification. Skill validators,267 local Python tests/one optional skip,51-file harness and hosted docs/lint pass. Owner accepted substantive PR21 at code-review level; final required native and artifact-only jobs pass on source abaf899699 / identical-tree PR merge 84d726ce6b.
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -16531,17 +16531,21 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-29: Focused correction implemented and locally verified. Native-contract baseline is now explicit in both skills and applicable performance/validation guidance. Upstream parity/adaptation and existing owner-required comparisons remain required. Both skills validate; integrated harness and 263 Python tests/one optional skip pass. Hosted review/CI qualification is authorized and remains to be observed; owner verification is pending.
 
+- 2026-11-29: Historical initial observation retained: Original-viewer-reference and metal-port at5365982e9e require original/GLSL/frame tracing even when current native contracts are the correct baseline. No corrective pass or hosted qualification is claimed yet.
+
+- 2026-11-29: Owner accepted substantive PR21 at code-review level, conditional on final checks. Final candidate native46308165659 and artifact-only package46308174280 both conclude success; docs/lint also pass. This verifies the focused policy/tooling/documentation correction, not product-wide or attended GUI qualification. Superseded cancellations are excluded from qualification. Main/tags/releases remain separately controlled.
+
 ## PPD-679 — Ordinary canonical tests can include manual and combined_pending suites
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Focused maintenance review corrections
 - Discovered: 2026-11-29
 - Original reference: Owner-supplied external review of transition5365982e9e / pushed5c769640f8.
 - Evidence: [Review correction ledger](../maintenance/REVIEW_CORRECTIONS.md).
-- Next action: Align wrapper, guide and CI with default exclusions and an explicit opt-in; preserve test labels and qualification status.
-- Verification: build.sh test forwards CTest selectors without excluding manual/combined_pending, unlike intended ordinary validation scope. No corrective pass or hosted qualification is claimed yet.
-- Owner verification: pending
+- Next action: Preserve default manual/combined_pending exclusions and explicit opt-in; retain pending-suite labels and source-internal skip boundaries.
+- Verification: Thirteen real CTest policy fixtures pass, including directory/configuration/script/build-and-test bypass controls. Final native CI runs78/78 ordinary CTest entries (67 llcommon, 11 llcorehttp),0 failures in 420.46s. Manual and combined_pending suites remain unchanged in source and require explicit opt-in; nonverbose CI does not establish source-internal skipped-case coverage.
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -16558,17 +16562,21 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-29: Script/build-and-test bypasses repaired. Thirteen real CTest policy fixtures pass; six supported script spellings and the build-and-test manual control are rejected in ordinary mode and execute only after explicit opt-in. Preset controls retain ordinary selection. The final integrated suite and replacement hosted runs must be observed on the follow-up source.
 
+- 2026-11-29: Historical initial observation retained: build.sh test forwards CTest selectors without excluding manual/combined_pending, unlike intended ordinary validation scope. No corrective pass or hosted qualification is claimed yet.
+
+- 2026-11-29: Owner accepted substantive PR21 at code-review level, conditional on final checks. Final candidate native46308165659 and artifact-only package46308174280 both conclude success; docs/lint also pass. This verifies the focused policy/tooling/documentation correction, not product-wide or attended GUI qualification. Superseded cancellations are excluded from qualification. Main/tags/releases remain separately controlled.
+
 ## PPD-680 — Native PR path coverage omits the root vcpkg gitlink
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Focused maintenance review corrections
 - Discovered: 2026-11-29
 - Original reference: Owner-supplied external review of transition5365982e9e / pushed5c769640f8.
 - Evidence: [Review correction ledger](../maintenance/REVIEW_CORRECTIONS.md).
-- Next action: Include the exact gitlink path and prove dependency-only selection with meaningful path tests/hosted qualification.
-- Verification: native-pr.yml paths cover other build/tool inputs but not the root gitlink vcpkg; dependency-only pin updates can miss native checks. No corrective pass or hosted qualification is claimed yet.
-- Owner verification: pending
+- Next action: Retain the exact root vcpkg path trigger and gitlink-based cache identity; keep temporary probe dependency change out of accepted source.
+- Verification: PR22 final diff contains only root vcpkg. Its native run46308184693 actually selected Native compile and CPU tests and passed exact LLVM preflight; trigger proof retained before deliberate cancellation/closure without merge. This is selection proof only. Accepted candidate retains da2be01c400dd3ed102c1198752ef44c76aabe37, and its separate full native run46308165659 passes.
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -16577,17 +16585,21 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-29: Focused correction implemented and locally verified. Exact root vcpkg path is present and its commit is part of the dependency cache identity. Actionlint passes. Hosted dependency-only trigger proof remains the next qualification step, not a claimed result. Hosted review/CI qualification is authorized and remains to be observed; owner verification is pending.
 
+- 2026-11-29: Historical initial observation retained: native-pr.yml paths cover other build/tool inputs but not the root gitlink vcpkg; dependency-only pin updates can miss native checks. No corrective pass or hosted qualification is claimed yet.
+
+- 2026-11-29: Owner accepted substantive PR21 at code-review level, conditional on final checks. Final candidate native46308165659 and artifact-only package46308174280 both conclude success; docs/lint also pass. This verifies the focused policy/tooling/documentation correction, not product-wide or attended GUI qualification. Superseded cancellations are excluded from qualification. Main/tags/releases remain separately controlled.
+
 ## PPD-681 — Floating LLVM provisioning drifts from exact baseline and rejects too late
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Focused maintenance review corrections
 - Discovered: 2026-11-29
 - Original reference: Owner-supplied external review of transition5365982e9e / pushed5c769640f8.
 - Evidence: [Review correction ledger](../maintenance/REVIEW_CORRECTIONS.md).
-- Next action: Provision a compatible exact tool reproducibly or through controlled upgrade; reject incompatible version before TU scan and never refresh baseline automatically.
-- Verification: Native CI installs floating llvm while baseline requires exact Homebrew LLVM23.1.6; main checks exact compatibility only after the expensive scan. No corrective pass or hosted qualification is claimed yet.
-- Owner verification: pending
+- Next action: Keep ordinary CI on the checksum-pinned toolchain; use the documented deliberate upgrade review rather than rewriting incompatible baselines.
+- Verification: Exact Homebrew LLVM 23.1.6 isolated provisioning/preflight and full native analysis pass on hosted macos-26 ARM64. Actual gate 149/149 selected initial C++ TUs,9 inherited findings,0 new,0 failures/unit errors; tested clean indra tree f2a6e493bdff89fe3d337a53dee0278e386578f5 at PR merge 84d726ce6bad12b3c6a3fba6dae6dca8875932ea. Baseline blob 0209ffea0b6933c090ee9b868f2e974fcdb9b4f5 unchanged. almetal, llrender and Objective-C++ expansion remains subsequent work.
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -16596,17 +16608,21 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-29: Focused correction implemented and locally verified. Official checksum-pinned isolated LLVM23.1.6 provisioning and exact full-banner preflight pass on ARM64 macOS27.2.1. Focused drift/upgrade/control tests and integrated suite pass; incompatible tools are rejected before scan/output and cannot silently rewrite the baseline. Both bottle variants were locally exercised on27, not yet a hosted26 claim. Analyzer baseline blob0209ffea0b6933c090ee9b868f2e974fcdb9b4f5 remains unchanged. Hosted review/CI qualification is authorized and remains to be observed; owner verification is pending.
 
+- 2026-11-29: Historical initial observation retained: Native CI installs floating llvm while baseline requires exact Homebrew LLVM23.1.6; main checks exact compatibility only after the expensive scan. No corrective pass or hosted qualification is claimed yet.
+
+- 2026-11-29: Owner accepted substantive PR21 at code-review level, conditional on final checks. Final candidate native46308165659 and artifact-only package46308174280 both conclude success; docs/lint also pass. This verifies the focused policy/tooling/documentation correction, not product-wide or attended GUI qualification. Superseded cancellations are excluded from qualification. Main/tags/releases remain separately controlled.
+
 ## PPD-682 — Active onboarding still describes the published transition as local
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Focused maintenance review corrections
 - Discovered: 2026-11-29
 - Original reference: Owner-supplied external review of transition5365982e9e / pushed5c769640f8.
 - Evidence: [Review correction ledger](../maintenance/REVIEW_CORRECTIONS.md).
-- Next action: Provide actual public transition checkout first, prepare main flow conditional on promotion, and retain historical evidence with clear labels.
-- Verification: Canonical BUILD and active routing retain pre-publication local-clone assumptions after transition branch publication. No corrective pass or hosted qualification is claimed yet.
-- Owner verification: pending
+- Next action: Use the actual public transition checkout until separately approved main promotion, then apply the prepared main wording/defaults. Preserve labeled historical evidence.
+- Verification: README/BUILD/CONTRIBUTING and active state/CI/release guidance now document public codex/maintenance-transition-20261129 plus conditional main onboarding. Historical local-only observations remain labeled, not rewritten. Shell blocks,26local issue-guide links,51-file harness,267 Python tests and hosted docs/lint pass; public branch availability is verified.
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -16614,3 +16630,30 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-29: Registered the owner-requested correction before repair. User authorizes review/CI qualification including artifact-only packaging; main, milestone tags and releases remain separately controlled.
 
 - 2026-11-29: Focused correction implemented and locally verified. README, BUILD, CONTRIBUTING and active state/CI/release guides now use the public transition branch and conditional main onboarding. Public branch availability is verified; historical observations are labeled rather than rewritten. Documentation shell blocks, harness and integrated suite pass. Hosted review/CI qualification is authorized and remains to be observed; owner verification is pending.
+
+- 2026-11-29: Historical initial observation retained: Canonical BUILD and active routing retain pre-publication local-clone assumptions after transition branch publication. No corrective pass or hosted qualification is claimed yet.
+
+- 2026-11-29: Owner accepted substantive PR21 at code-review level, conditional on final checks. Final candidate native46308165659 and artifact-only package46308174280 both conclude success; docs/lint also pass. This verifies the focused policy/tooling/documentation correction, not product-wide or attended GUI qualification. Superseded cancellations are excluded from qualification. Main/tags/releases remain separately controlled.
+
+## PPD-683 — Active issue guide excludes already accepted and pushed viewer repairs
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Maintenance review documentation
+- Discovered: 2026-11-29
+- Original reference: Owner code review of PR21 at abaf899699 identifies stale PPD-652/653/654 current-status paragraphs in docs/ISSUES.md.
+- Evidence: [Authoritative baseline and correction ledger](../maintenance/REVIEW_CORRECTIONS.md), [accepted native checkpoint](https://github.com/levdarkheart-lgtm/AlchemyFork/commit/fa12e198ba992ebfbbf43f8577f51e214c0a61f6).
+- Next action: Retain corrected accepted-baseline wording and historical links; owner reviews this narrow documentation follow-up with subsequent promotion. Do not reopen the already verified viewer repairs.
+- Verification: Active issue paragraphs and tracker map now reflect verified, owner-accepted and pushed fa12 repairs PPD-652/653/654. Historical material/cache/helper/combined links and distinct package identities are preserved. All 26 local links, source/status assertions, 51-file harness and whitespace checks pass; this follow-up changes documentation only, preserving the fully qualified native/tool/workflow source.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered before correction. Owner accepts PR21 substantive changes at code-review level, asks for this narrow issue-status correction, completion/evidence of existing jobs and probe closure without merge. Keep renderer-analysis and attended-skill follow-ups scoped; no broad new profiling/visual investigation. Existing current-candidate runs remain undisturbed.
+
+- 2026-11-29: Active paragraphs and #11/#12 PPD map corrected to verified/owner-accepted/pushed fa12. Historical cache/helper/material/combined links and distinct69619/69654/69660 identities retained. The51-file harness, all26local issue links, explicit status/identity assertions and whitespace checks pass. Change remains local while the existing candidate's jobs finish.
+
+- 2026-11-29: Existing candidate native/package jobs finished successfully without interruption. Prepare the requested issue-status correction as a documentation-only follow-up to that qualified source; preserve exact qualification/source and artifact identities.
+
+- 2026-11-29: Historical initial observation retained: docs/ISSUES.md still calls the cache/helper repairs outside the transition baseline and material repair unpushed, contradicting retained verified records and the complete accepted fa12 viewer tree. Documentation correction is not yet verified; no new viewer failure is attributed.

@@ -15,7 +15,7 @@ their regression fixtures and approved045 CEF behavior. Native acceptance record
 are retained verbatim. Earlier transition f1 omitted the local repair chain;
 that was an integration error, not a revoked owner acceptance.
 
-## Latest clean test build
+## Owner-tested clean build
 
 Clean Review26.4.0.69659 is freshly built from pushed transition source
 `5c769640f8be21401203ebb5d729564cc625e5f7` in a new independent checkout and
@@ -25,7 +25,7 @@ a private copy-on-write dependency copy; OpenHTJ2K is bootstrapped afresh.
 
 App/package/DMG source,346ARM64, decoder/import, checksum, strict signature and
 matching UUIDCAB2818C-7545-3C3E-B9AA-BC901DF61BCB checks pass. Ad-hoc/not notarized;
-Gatekeeper rejects3. Actual isolated login-wait startup verifies OpenHTJ2K0.27.0
+Gatekeeper rejects3. Actual isolated login-wait startup verifies OpenHTJ2K 0.27.0
 and M1Max Metal; workflow-owned SIGTERM closure is verified without post-exit UI
 calls. No account login/world test or normal-UI-Quit acceptance is claimed here.
 Delivery is clean-viewer-5c769640f8-20261129 under local Alchemy-candidates;
@@ -61,8 +61,8 @@ The owner confirms Clean Review69659 works, including tiles. PPD-678–682 now
 implement the requested instruction/test/CI/onboarding corrections without any
 change to the accepted fa12 viewer or submodule tree. Integrated local checks
 pass: 267 Python tests/one optional skip, 51-file harness, actionlint, shell syntax,
-exact LLVM23.1.6 provision/preflight and unchanged analyzer baseline. Native
-analysis remains an initial149-C++-file scope excluding almetal, llrender and
+exact LLVM 23.1.6 provision/preflight and unchanged analyzer baseline. Native
+analysis remains an initial 149-C++-file scope excluding almetal, llrender and
 Objective-C++; expansion is subsequent maintenance, not coverage claimed here.
 
 The public transition is `codex/maintenance-transition-20261129`; active BUILD
@@ -71,16 +71,49 @@ observations remain labeled in the transition report. Current package attended
 GUI/skill checks and precise qualification evidence are retained in
 [REVIEW_CORRECTIONS](../../maintenance/REVIEW_CORRECTIONS.md).
 
+## Qualified review and artifact-only package
+
+The owner accepted PR21 substantive changes at code-review level; all final
+required hosted jobs pass. Qualified head is
+`abaf8996997f04b0fcb3de0d34d9323888fde61b`; actual native PR checkout
+`84d726ce6bad12b3c6a3fba6dae6dca8875932ea` has its identical full tree.
+Native run 46308165659 compiles viewer/Metal/CPU targets, passes 78/78 ordinary
+CTest entries and 149/149 initial analyzer TUs (9 inherited, 0 new, 0 failures).
+Docs 267 / five Linux skips and workflow lint pass. Case-internal skips are not
+counted from nonverbose CTest output. No GPU/runtime/performance claim is added.
+
+Artifact-only run 46308174280 succeeds on the exact qualified head, with publication skipped.
+Artifact 15333078506 contains 26.4.0.69666-alpha10 ZIP/checksum/provenance. ZIP SHA256
+is `2364e1182d1bf99b089b1969e699310a3fada1d79b4e5f216a9e915a7677c403`.
+Independent checksum/source/executable/import/346 ARM64/strict-signature/license
+comparison passes without app launch. An optional builder-helper repeat cannot
+access its original hosted license-source path locally; that failure is retained
+without a substituted receipt. Hosted verification passes. Exact identities and
+scope are recorded in REVIEW_CORRECTIONS and PR21.
+
+PR21 is merged into the public transition at
+`8b5ac17329b9eff65f4efa324da83b9dacecbe28`, whose tracked tree exactly equals the
+qualified head. The requested PPD-683 issue-status/evidence follow-up changes
+documentation only and preserves qualified viewer/tools/workflows/dependencies.
+PPD-678–682 are verified for their focused corrections, with code-review owner
+acceptance; this does not close broader product gates.
+
+PR22 is closed unmerged after a sole-root-vcpkg diff actually selected native
+validation and passed exact LLVM preflight. Its deliberately canceled duplicate
+build is trigger proof only. Superseded canceled runs are not qualification.
+Renderer-analysis expansion and current-package attended gates remain in WORK.
+
 ## Next actions
 
-Push the focused correction review branch, open its PR against the public
-transition, and qualify maintained hosted checks plus an unmerged dependency-only
-probe and artifact-only package (`publish=false`). The owner authorizes this
-review/CI scope, including necessary maintained workflow activation. Capture
-actual run results/source identities in the review PR and durable local receipts.
-Main, annotated tags and release publication remain separately controlled.
+Retain the corrected public maintenance transition and exact qualification record
+in PR21. Prepare the main-promotion checkpoint with the documented main wording/
+defaults, then obtain separate owner approval before updating main. Tags and
+release publication also remain separate. Do not broaden this maintenance task
+into a new performance or visual investigation; native-renderer analysis expansion
+and attended GUI/skill checks remain explicit subsequent work.
 
-Scoped checks/owner acceptance do not establish whole-product feature parity,
-prolonged stability, representative performance, strict no-GL runtime qualification
-or independent build/review evidence. The retained
-[release gates](../VALIDATION.md) remain open.
+These results do not establish whole-product feature parity, prolonged stability,
+representative performance or strict no-GL runtime qualification. Hosted build and
+code-review evidence remain limited to the scope above. Requirements for
+independent build/review evidence for a full release remain in the retained
+[release gates](../VALIDATION.md), which remain open.

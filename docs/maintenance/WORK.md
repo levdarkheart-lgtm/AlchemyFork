@@ -45,20 +45,41 @@ actionlint and shell syntax. Real CTest selection fixtures cover default exclusi
 and opt-in without removing or qualifying manual/combined suites. Exact LLVM
 23.1.6 provisioning and preflight pass on the local ARM64 macOS 27 host.
 
-Hosted PR/native checks, an unmerged root-gitlink-only trigger probe and
-`publish=false` packaging are the next qualification steps. Record actual source,
-run URLs and artifacts in [REVIEW_CORRECTIONS](REVIEW_CORRECTIONS.md) and the PR;
-do not relabel local checks as hosted success. Subsequent native-renderer analysis
-expansion and current-package attended checks remain explicit there.
+Hosted PR/native checks and artifact-only packaging pass on qualified head
+`abaf8996997f04b0fcb3de0d34d9323888fde61b` / identical-tree PR merge 84d726ce6b.
+Actual results: 78/78 CTest entries; 149/149 initial analyzer TUs, 9 inherited / 0 new /
+0 failures; hosted docs 267 / five Linux skips and lint pass. Package artifact 15333078506
+on the exact qualified head has verified ZIP/source/provenance / 346 ARM64/signature/license proof,
+with publication skipped and no app launch. See REVIEW_CORRECTIONS for exact
+hashes, sources, optional local-helper portability failure and receipt paths.
+
+## Accepted review follow-up
+
+The owner accepts PR21's substantive corrections at code-review level. PPD-683
+corrects stale active issue status for accepted/pushed PPD-652/653/654. That narrow
+documentation follow-up follows the qualified source; its existing native/package
+jobs finished successfully without interruption. PR21 is merged into the transition
+at 8b5ac17329b9eff65f4efa324da83b9dacecbe28 (tree equals qualified head); the
+follow-up changes documentation only. Exact final identities/results are in PR21.
+Probe PR22 is closed unmerged after retaining its root-gitlink-only trigger proof;
+its duplicate native build was deliberately canceled, not counted as native
+compilation/test/analysis qualification.
+
+| State | Follow-up | Concrete next action |
+| --- | --- | --- |
+| todo | Native-renderer static-analysis expansion | Inventory shipping almetal/llrender and Objective-C++ commands; pilot SDK parsing, triage findings and review an intentional scope/baseline extension beyond the initial 149-file gate. |
+| todo | Current-package attended-skill qualification | Record actual window/fullscreen dimensions, live LEAP/login/teleport/profile/reconstruction gates and the applicable exact reference/candidate flow; retain current normal-UI-Quit evidence boundaries. |
+
+These are subsequent scoped tasks, not a new broad performance or visual study.
 
 ## Next actions
 
-Qualify the correction review branch against the public transition branch,
-activating only maintained workflows as needed under the present authorization.
-Keep main, tags and release publication unchanged. Owner confirms the clean69659
-viewer works and its tiles are correct; earlier69660 tile/glass/exit acceptance
-maps to the identical viewer tree. Automated startup remains distinct from normal
-UI Quit or the outstanding attended workflow gates.
+Retain the corrected maintenance transition. Prepare the exact main-promotion
+checkpoint using the documented main wording/defaults, then obtain explicit owner
+approval for main, tags and release publication. Keep renderer-analysis expansion
+and attended checks as the separate scoped follow-ups above. Owner 69659 viewer/
+tile acceptance and earlier 69660 tile/glass/exit acceptance remain tied to their
+original package identities and the same accepted fa12 viewer tree.
 
 Build/test success does not establish feature parity. Owner acceptance and
 publication permission remain separate from automated proof.

@@ -3345,34 +3345,10 @@
       "next_action": "Retain CLI-only post-Quit cleanup and the corrected69654 evidence scope. Do not attribute unowned launches without start/path evidence; tool-specific owner review remains pending."
     },
     {
-      "id": "PPD-678",
-      "title": "Reference workflow imposes upstream gates on native-only fixes",
+      "id": "PPD-683",
+      "title": "Active issue guide excludes already accepted and pushed viewer repairs",
       "status": "ready_for_owner",
-      "next_action": "Narrow triggers to inherited semantics, parity questions and specific adaptations; retain applicable owner acceptance gates."
-    },
-    {
-      "id": "PPD-679",
-      "title": "Ordinary canonical tests can include manual and combined_pending suites",
-      "status": "ready_for_owner",
-      "next_action": "Align wrapper, guide and CI with default exclusions and an explicit opt-in; preserve test labels and qualification status."
-    },
-    {
-      "id": "PPD-680",
-      "title": "Native PR path coverage omits the root vcpkg gitlink",
-      "status": "ready_for_owner",
-      "next_action": "Include the exact gitlink path and prove dependency-only selection with meaningful path tests/hosted qualification."
-    },
-    {
-      "id": "PPD-681",
-      "title": "Floating LLVM provisioning drifts from exact baseline and rejects too late",
-      "status": "ready_for_owner",
-      "next_action": "Provision a compatible exact tool reproducibly or through controlled upgrade; reject incompatible version before TU scan and never refresh baseline automatically."
-    },
-    {
-      "id": "PPD-682",
-      "title": "Active onboarding still describes the published transition as local",
-      "status": "ready_for_owner",
-      "next_action": "Provide actual public transition checkout first, prepare main flow conditional on promotion, and retain historical evidence with clear labels."
+      "next_action": "Retain corrected accepted-baseline wording and historical links; owner reviews this narrow documentation follow-up with subsequent promotion. Do not reopen the already verified viewer repairs."
     }
   ]
 }

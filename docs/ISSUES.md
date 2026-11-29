@@ -46,8 +46,8 @@ The following map links the retained per-issue source evidence.
 | [#8](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/8) | closed | PPD-643 | [issue-8-viewerasset-region.md](metal/work/active/issue-8-viewerasset-region.md) |
 | [#9](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/9) | closed | PPD-637 | [issue-9-gltf-material-retry.md](metal/work/active/issue-9-gltf-material-retry.md) |
 | [#10](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/10) | closed | PPD-644 | [issue-10-async-ui-sounds.md](metal/work/active/issue-10-async-ui-sounds.md) |
-| [#11](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/11) | closed | PPD-629, PPD-638, PPD-639 | [issue-11-cache-recovery.md](metal/work/active/issue-11-cache-recovery.md) |
-| [#12](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/12) | closed | PPD-640, PPD-641 | [issue-12-gltf-overrides.md](metal/work/active/issue-12-gltf-overrides.md) |
+| [#11](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/11) | closed | PPD-629, PPD-638, PPD-639, PPD-652, PPD-653 | [issue-11-cache-recovery.md](metal/work/active/issue-11-cache-recovery.md) |
+| [#12](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/12) | closed | PPD-640, PPD-641, PPD-654 | [issue-12-gltf-overrides.md](metal/work/active/issue-12-gltf-overrides.md) |
 | [#13](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/13) | closed | PPD-475, PPD-629, PPD-642 | [issue-13-cache-visibility.md](metal/work/active/issue-13-cache-visibility.md) |
 | [#14](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/14) | open | See issue scope | Evaluate upstream shadow-bias and filter corrections in an isolated native-Metal prototype |
 | [#15](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/15) | closed | PPD-607, PPD-632 | [issue-15-lens-dirt.md](metal/work/active/issue-15-lens-dirt.md) |
@@ -59,14 +59,18 @@ The following map links the retained per-issue source evidence.
 
 ## Actionable differences
 
-- #11 is closed for the accepted cache recovery integration. PPD-652 later
-  reproduced a world-entry crash and PPD-653 retains a helper-exit report. Their
-  local fixes and owner checks belong to another preserved task, outside this
-  transition baseline. Link those reports in a focused follow-up rather than
-  treating the original closed issue as acceptance of later repairs.
-- #12 is closed for integrated glTF overrides. PPD-654's later transport-terminator
-  repair is owner-accepted locally and still lacks publication approval. Preserve
-  its exact 69619 identity; do not import the unpushed renderer fix here.
+- #11 is closed. PPD-652's world-entry cache guard and PPD-653's prompt
+  media-helper shutdown are verified, owner-accepted and included in the pushed
+  authoritative baseline [`fa12e198ba`](https://github.com/levdarkheart-lgtm/AlchemyFork/commit/fa12e198ba992ebfbbf43f8577f51e214c0a61f6).
+  The owner confirmed world entry on 69654 and prompt exit on combined 69660.
+  Preserve the [cache/helper history](metal/work/active/issue-11-cache-recovery.md)
+  and [combined-candidate evidence](metal/work/active/ppd652-live-parent-crash-20261129.md)
+  with their original source and package identities.
+- #12 is closed. PPD-654's transport-terminator repair preserves authored tile
+  scale and glass blending; it is verified, owner-accepted and included in the
+  same pushed `fa12e198ba` baseline. The owner confirmed the floor and fence on
+  69619 and again on combined 69660. Retain the [material repair history](metal/work/active/issue-12-gltf-overrides.md)
+  and its distinct 69619 identity alongside the combined-candidate evidence.
 - #20 explicitly covers PPD-656/657 and is now integrated at045df56bc3 after owner
   approval. PPD-655 help text is corrected in the same source; accelerated paint
   remains opt-in. Retained component/loopback proof does not establish in-world
