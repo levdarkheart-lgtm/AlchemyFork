@@ -73,6 +73,12 @@ def select_commands(database, root, scope, all_files=False):
         if not any('CMAKE_INTDIR' in arg and scope['configuration'] in arg for arg in args):
             excluded['other_configuration'] += 1
             continue
+        output = entry.get('output', '')
+        if not output and '-o' in args:
+            output = args[args.index('-o') + 1]
+        if scope.get('exclude_test_targets') and re.search(r'(?:^|/)CMakeFiles/[^/]+_tests?\.dir/', output):
+            excluded['test_target'] += 1
+            continue
         if not relative.startswith('indra/') or file.suffix not in ('.c', '.cpp', '.mm', '.m'):
             excluded['non_cfamily'] += 1
             continue

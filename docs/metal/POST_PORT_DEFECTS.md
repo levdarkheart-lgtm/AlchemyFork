@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-670 -->
+<!-- next-defect-id: PPD-671 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16332,3 +16332,20 @@ address-to-integer conversion, not a demonstrated dangling-pointer dereference.
 - 2026-11-29: Registered source-confirmed capability coupling before repair; do not silently convert unavailable GPU validation into a pass.
 
 - 2026-11-29: Corrective fixture and both current-host doctor modes pass; owner review/push and changed hosted CI remain pending.
+
+## PPD-670 — Analysis can choose a test compilation variant over the shipping owner
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Native analysis command selection
+- Discovered: 2026-11-29
+- Original reference: tools/quality/analyze.py select_commands on the fresh 9968-entry tests-mode database.
+- Evidence: [Analysis triage and coverage](../maintenance/QUALITY_TRIAGE.md), [transition](../maintenance/TRANSITION.md).
+- Next action: Exclude explicit test-target compilation variants before selecting production owner commands, verify both command orders with a fixture, then regenerate/repeat the real baseline.
+- Verification: llimageworker.cpp has both llimage and llimageworker_test Release commands. Last-per-file selection chooses the test variant with an extra test include path and without the shipping prefix header. The actual source is identical, but compilation context differs; no new viewer defect is inferred.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Registered source/real-database selection mismatch before repair. Original successful scan and its9findings remain retained; corrected production-context scan is required.

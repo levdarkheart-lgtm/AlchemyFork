@@ -47,5 +47,6 @@
         ".cpp"
       ]
     }
-  ]
+  ],
+  "exclude_test_targets": true
 }

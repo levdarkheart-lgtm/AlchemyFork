@@ -3313,6 +3313,12 @@
       "title": "Native compile CI requires a live Metal device through doctor",
       "status": "ready_for_owner",
       "next_action": "Add an explicit toolchain-only doctor mode for compile CI, retain physical-device default, and verify unavailable-device fixtures plus current physical-host behavior."
+    },
+    {
+      "id": "PPD-670",
+      "title": "Analysis can choose a test compilation variant over the shipping owner",
+      "status": "investigating",
+      "next_action": "Exclude explicit test-target compilation variants before selecting production owner commands, verify both command orders with a fixture, then regenerate/repeat the real baseline."
     }
   ]
 }

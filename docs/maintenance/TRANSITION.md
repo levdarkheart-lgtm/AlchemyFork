@@ -141,3 +141,14 @@ device probe and marks GPU validation unverified. The unavailable-device fixture
 proves default exit2 versus toolchain-only exit0; both modes pass on the actual
 M1 Max. Toolchain/Metal compiler checks remain required. This is not a claimed
 hosted headless run; compiled source remains the pinned f6 checkpoint.
+
+Final independent onboarding at2a1e2fd606 passes the48-file harness, safe command
+helps, both doctor modes and11synthetic log workflow assertions. It caught a
+wording overclaim within PPD-669: doctor locates the Metal compiler, while the
+actual native build executes it. TESTING now states that exact boundary.
+
+PPD-670: coverage accounting found one duplicate Release source command for
+llimageworker.cpp. The scanner's last-per-file choice used the test target's
+context (extra test includes, different prefix header) instead of its shipping
+owner. Production-target selection is being repaired and the baseline will be
+repeated; the original149/9 scan remains retained, not rewritten as different proof.

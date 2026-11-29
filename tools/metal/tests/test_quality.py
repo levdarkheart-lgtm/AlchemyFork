@@ -11,6 +11,19 @@ spec.loader.exec_module(quality)
 
 
 class QualityTests(unittest.TestCase):
+    def test_shipping_command_wins_over_test_variant_in_either_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            scope = dict(files=['indra/a.cpp'], configuration='Release', exclude_test_targets=True)
+            args = ['clang++', '-DCMAKE_INTDIR="Release"', '-arch', 'arm64']
+            shipping = dict(file=str(root / 'indra/a.cpp'), directory=tmp,
+                            arguments=args + ['-o', 'CMakeFiles/owner.dir/Release/a.cpp.o'])
+            test = dict(shipping, arguments=args + ['-Itest-stubs', '-o', 'CMakeFiles/owner_test.dir/Release/a.cpp.o'])
+            for entries in ([shipping, test], [test, shipping]):
+                selected, excluded = quality.select_commands(entries, root, scope)
+                self.assertNotIn('-Itest-stubs', selected['indra/a.cpp']['arguments'])
+                self.assertEqual(1, excluded['test_target'])
+
     def test_dirty_source_receipt_distinguishes_tracked_and_untracked_contents(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
