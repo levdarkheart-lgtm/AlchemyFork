@@ -40,7 +40,10 @@ class ManualWorkflowTests(unittest.TestCase):
         steps = workflow('metal-harness.yml')['jobs']['validate-harness']['steps']
         install = next(i for i, step in enumerate(steps) if 'pip install' in step.get('run', ''))
         tests = next(i for i, step in enumerate(steps) if 'unittest discover' in step.get('run', ''))
-        self.assertIn('-r tools/metal/requirements.txt', steps[install]['run'])
+        self.assertIn('-r tools/metal/build-requirements.txt', steps[install]['run'])
+        requirements = (ROOT / 'tools/metal/build-requirements.txt').read_text()
+        self.assertIn('cmake==', requirements)
+        self.assertIn('-r requirements.txt', requirements)
         self.assertLess(install, tests)
 
     def test_pr_jobs_have_no_publication_credentials_or_gpu_claim(self):

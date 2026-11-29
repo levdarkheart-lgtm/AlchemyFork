@@ -17,8 +17,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
-      - name: Install numerical test dependency
-        run: python3 -m pip install -r tools/metal/requirements.txt
+      - name: Install pinned harness and CMake fixture dependencies
+        run: python3 -m pip install -r tools/metal/build-requirements.txt
       - name: Validate source-independent harness
         run: |
           set -euo pipefail
