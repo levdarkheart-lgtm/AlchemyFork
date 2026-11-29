@@ -252,6 +252,28 @@ LLFloater* LLFloaterReg::removeInstance(std::string_view name, const LLSD& key)
 }
 
 //static
+void LLFloaterReg::removeInstance(LLFloater* instance)
+{
+    if (!instance)
+    {
+        return;
+    }
+
+    auto group = sGroupMap.find(instance->getInstanceName());
+    if (group == sGroupMap.end() || group->second.empty())
+    {
+        return;
+    }
+
+    auto list = sInstanceMap.find(group->second);
+    if (list != sInstanceMap.end())
+    {
+        // Another instance can share or take over this floater's key.
+        list->second.remove(instance);
+    }
+}
+
+//static
 // returns true if the instance existed
 bool LLFloaterReg::destroyInstance(std::string_view name, const LLSD& key)
 {
