@@ -158,6 +158,52 @@ class OrdinaryTestSelectionTests(unittest.TestCase):
                 self.assertIn("AL_METAL_CONFIG", result.stderr)
                 self.assertEqual(set(), ran)
 
+    def test_script_modes_cannot_run_a_separate_manual_population_without_opt_in(self):
+        source = self.root / "script project"
+        build = self.root / "script tests"
+        source.mkdir()
+        (source / "CMakeLists.txt").write_text(
+            'cmake_minimum_required(VERSION 3.29)\nproject(Script NONE)\nenable_testing()\n'
+            f'add_test(NAME script_manual COMMAND "${{CMAKE_COMMAND}}" -E touch "{self.markers / "script"}")\n'
+            'set_tests_properties(script_manual PROPERTIES LABELS manual)\n'
+        )
+        subprocess.run(
+            [str(self.cmake), "-S", str(source), "-B", str(build)],
+            check=True, capture_output=True, text=True,
+        )
+        script = self.root / "dashboard.cmake"
+        script.write_text(
+            f'set(CTEST_SOURCE_DIRECTORY "{source}")\nset(CTEST_BINARY_DIRECTORY "{build}")\n'
+            f'ctest_start(Experimental)\nctest_test(BUILD "{build}" RETURN_VALUE result)\n'
+            'if(result)\nmessage(FATAL_ERROR "Tests failed")\nendif()\n'
+        )
+        for arguments in (("-S", str(script)), ("-SP", str(script)),
+                          ("--script", str(script)), (f"--script={script}",),
+                          ("--script-new-process", str(script)), (f"--script-new-process={script}",)):
+            with self.subTest(arguments=arguments):
+                result, ran = self.run_wrapper(*arguments)
+                self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+                self.assertIn("AL_METAL_INCLUDE_MANUAL=1", result.stderr)
+                self.assertEqual(set(), ran)
+        self.assert_selection({"script"}, "-S", str(script), include="1")
+
+    def test_build_and_test_cannot_run_a_separate_manual_population_without_opt_in(self):
+        source = self.root / "build-and-test project"
+        build = self.root / "build-and-test tests"
+        source.mkdir()
+        (source / "CMakeLists.txt").write_text(
+            'cmake_minimum_required(VERSION 3.29)\nproject(BuildAndTest NONE)\nenable_testing()\n'
+            f'add_test(NAME other_manual COMMAND "${{CMAKE_COMMAND}}" -E touch "{self.markers / "build-and-test"}")\n'
+            'set_tests_properties(other_manual PROPERTIES LABELS manual)\n'
+        )
+        arguments = ("--build-and-test", str(source), str(build), "--build-generator", "Ninja",
+                     "--test-command", str(self.cmake.parent / "ctest"), "--output-on-failure")
+        result, ran = self.run_wrapper(*arguments)
+        self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+        self.assertIn("AL_METAL_INCLUDE_MANUAL=1", result.stderr)
+        self.assertEqual(set(), ran)
+        self.assert_selection({"build-and-test"}, *arguments, include="1")
+
     def test_failed_manual_population_cannot_bypass_ordinary_exclusions(self):
         with (self.source / "CMakeLists.txt").open("a") as stream:
             stream.write(

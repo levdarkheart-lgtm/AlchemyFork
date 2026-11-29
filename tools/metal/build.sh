@@ -79,6 +79,10 @@ case "$ACTION" in
                 echo 'Ordinary tests use AL_METAL_CONFIG for discovery and execution; set it instead of passing -C/--build-config.' >&2
                 exit 2
                 ;;
+              -S*|--script|--script=*|--script-new-process|--script-new-process=*|--build-and-test)
+                echo 'Script/build-and-test modes select their own test graph; use direct CTest or explicitly opt in with AL_METAL_INCLUDE_MANUAL=1.' >&2
+                exit 2
+                ;;
               --rerun-failed|--rerun-failed=*)
                 echo 'CTest --rerun-failed bypasses exclusions; use an ordinary -R selection or explicitly opt in with AL_METAL_INCLUDE_MANUAL=1.' >&2
                 exit 2

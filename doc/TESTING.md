@@ -82,6 +82,9 @@ an ordinary rerun.
 Set `AL_METAL_BUILD_DIR` and `AL_METAL_CONFIG` to select the execution context.
 Ordinary runs reject caller `--test-dir`, `-C` and `--build-config` overrides so
 discovery and execution cannot use different graphs and miss manual exclusions.
+Script (`-S`/`--script`) and `--build-and-test` modes execute independent graphs;
+ordinary runs reject them too. Use explicit manual opt-in or raw CTest when
+deliberately invoking those modes.
 
 The [build guide](BUILD.md) documents the wrapper's output and overrides. Raw
 CTest does not inherit the wrapper's default exclusions. To inspect or select
