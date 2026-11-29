@@ -40,7 +40,8 @@ def summarize(path, max_bytes, include_examples=False):
     with path.open('rb') as stream:
         offset = max(0, size - max_bytes)
         stream.seek(offset)
-        data = stream.read(max_bytes)
+        data = stream.read(min(max_bytes, size - offset))
+    size_after = path.stat().st_size
     if offset:
         newline = data.find(b'\n')
         data = data[newline + 1:] if newline >= 0 else b''
@@ -57,7 +58,9 @@ def summarize(path, max_bytes, include_examples=False):
         for key, pattern in EVENTS.items():
             if pattern.search(line):
                 events[key] += 1
-    result = {'file_bytes_at_start': size, 'analyzed_bytes': len(data),
+    result = {'file_bytes_at_start': size, 'file_bytes_at_finish': size_after,
+              'file_size_changed_during_read': size != size_after,
+              'analyzed_bytes': len(data),
               'analyzed_tail_sha256': hashlib.sha256(data).hexdigest(),
               'older_bytes_excluded': size - len(data), 'lines': len(lines),
               'lines_with_utf8_replacement': replacement_lines,

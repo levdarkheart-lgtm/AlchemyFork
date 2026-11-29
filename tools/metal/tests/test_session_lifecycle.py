@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import plistlib
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -58,6 +59,26 @@ class SessionLifecycleTests(unittest.TestCase):
             with mock.patch.object(qa, 'process_executable', return_value='/Applications/Alchemy.app/Contents/MacOS/Alchemy'):
                 with self.assertRaisesRegex(qa.QAError, 'Another viewer'):
                     qa.refuse_sibling_viewer()
+
+    def test_same_raw_executable_is_a_sibling_even_outside_app(self):
+        result = argparse.Namespace(stdout='123 /absolute/build/Viewer\n')
+        with mock.patch.object(qa.subprocess, 'run', return_value=result), \
+             mock.patch.object(qa, 'process_executable', return_value='/absolute/build/Viewer'):
+            with self.assertRaisesRegex(qa.QAError, 'selected executable'):
+                qa.refuse_sibling_viewer('/absolute/build/Viewer')
+
+    def test_owned_fixture_process_closes_and_retains_receipt(self):
+        process = subprocess.Popen(['/bin/sleep', '30'])
+        self.addCleanup(lambda: process.poll() is None and process.wait(timeout=5))
+        self.addCleanup(lambda: process.poll() is None and process.terminate())
+        receipt = {'pid': process.pid, 'owned_by': 'viewer_session',
+                   'process_token': qa.process_token(process.pid),
+                   'identity': {'binary_path': qa.process_executable(process.pid)}}
+        qa.write_json(self.base / 'run.json', receipt)
+        with mock.patch('sys.stdout', new=io.StringIO()):
+            qa.close_owned(argparse.Namespace(run_dir=str(self.base), wait=2))
+        process.wait(timeout=5)
+        self.assertTrue(json.loads((self.base / 'closed.json').read_text())['process_absent'])
 
     def test_login_smoke_dry_run_checks_hash_without_creating_profile(self):
         run = self.base / 'private-run'

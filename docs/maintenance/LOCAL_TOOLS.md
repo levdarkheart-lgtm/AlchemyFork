@@ -53,7 +53,7 @@ and `xcrun` were found; `magick` was unavailable. Discovery is not capture proof
 `test_viewer_session.py` exercises the promoted exact-build/settings/location
 fail-closed gates with offline fixtures and an owned `/bin/sleep` process.
 `test_session_lifecycle.py` exercises isolated launch construction, process-start
-mismatch refusal, sibling census, owned-close boundaries and Review app metadata.
+mismatch refusal, bundled/raw-executable sibling census, actual owned `/bin/sleep` closure, isolated launch construction and Review app metadata.
 `test_viewer_logs.py` exercises bounded tails, disclosure of truncation/encoding
 loss and privacy-safe default summaries. Skill frontmatter/metadata was validated
 with the installed skill-creator workflow and a disposable venv containing the

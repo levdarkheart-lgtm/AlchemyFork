@@ -411,7 +411,7 @@ def process_token(pid: int) -> str:
     return token
 
 
-def refuse_sibling_viewer() -> None:
+def refuse_sibling_viewer(selected_executable: str | None = None) -> None:
     """Do not start a second viewer sharing this login/GPU without noticing it."""
     result = subprocess.run(['/bin/ps', '-www', '-axo', 'pid=,command='],
                             capture_output=True, text=True, check=True, timeout=5)
@@ -420,6 +420,8 @@ def refuse_sibling_viewer() -> None:
         if not parts or not parts[0].isdigit():
             continue
         actual = process_executable(int(parts[0]))
+        if actual and selected_executable and os.path.realpath(actual) == os.path.realpath(selected_executable):
+            fail('Another viewer is running from the selected executable; reuse its authorized session')
         if not actual or '.app/Contents/MacOS/' not in actual:
             continue
         name = actual.split('.app/Contents/MacOS/')[0].rsplit('/', 1)[-1].lower()
@@ -489,7 +491,7 @@ def launch(args):
         return
     if platform.system() != 'Darwin':
         fail('Actual GUI launch requires macOS; --dry-run is supported elsewhere')
-    refuse_sibling_viewer()
+    refuse_sibling_viewer(plan['identity']['binary_path'])
     if run_dir.exists():
         fail(f'Run output directory already exists: {run_dir} (create a fresh run for each launch)')
     run_dir.parent.mkdir(parents=True, exist_ok=True)
@@ -694,7 +696,7 @@ def launch_smoke(args):
         return
     if platform.system() != 'Darwin':
         fail('Actual GUI launch requires macOS')
-    refuse_sibling_viewer()
+    refuse_sibling_viewer(identity['binary_path'])
     run_dir.parent.mkdir(parents=True, exist_ok=True)
     run_dir.mkdir(mode=0o700)
     profile = run_dir / 'profile'
