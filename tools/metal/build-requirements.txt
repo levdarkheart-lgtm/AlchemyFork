@@ -1,0 +1,5 @@
+# Tested native build frontend/tool versions; use in a Python virtualenv.
+cmake==4.4.4
+ninja==1.13.2
+llsd==1.2.4
+-r requirements.txt

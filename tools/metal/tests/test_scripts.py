@@ -29,6 +29,11 @@ class BuildWrapperTests(unittest.TestCase):
             commands.mkdir()
             capture = task / "configure-arguments.json"
             candidate = task / "isolated candidate"
+            deps = task / "public deps"
+            (deps / "openhtj2k").mkdir(parents=True)
+            (deps / "openhtj2k/build-receipt.json").write_text("{}")
+            (deps / "master-message-template").mkdir()
+            (deps / "master-message-template/message_template.msg").write_text("fixture")
             scripts = {
                 "uname": '#!/bin/sh\ncase "$1" in -s) echo Darwin;; -m) echo arm64;; esac\n',
                 "git": '#!/bin/sh\nprintf "%s\\n" "$AL_BUILD_WRAPPER_TEST_ROOT"\n',
@@ -47,6 +52,7 @@ class BuildWrapperTests(unittest.TestCase):
                 "AL_BUILD_WRAPPER_CAPTURE": str(capture),
                 "AL_METAL_PRESET": "ninja-os-arm64",
                 "AL_METAL_BUILD_DIR": str(candidate),
+                "AL_METAL_DEPS_DIR": str(deps),
             })
             subprocess.run(["bash", str(TOOLS / "build.sh"), "configure"],
                            env=environment, check=True, capture_output=True, text=True)
@@ -55,7 +61,10 @@ class BuildWrapperTests(unittest.TestCase):
             self.assertIn("-B", arguments,
                           "configure must not modify the preset's existing viewer build")
             self.assertEqual(str(candidate), arguments[arguments.index("-B") + 1])
-            self.assertIn('-DAL_CHANNEL:STRING=Alchemy Metal Development', arguments)
+            self.assertIn('-DAL_CHANNEL:STRING=Alchemy Native Development', arguments)
+            self.assertIn('-DAL_OPENHTJ2K_BUILD_RECEIPT=' + str((deps / 'openhtj2k/build-receipt.json').resolve()), arguments)
+            self.assertIn('-DVCPKG_TARGET_TRIPLET=arm64-osx-alchemy-release', arguments)
+            self.assertIn('-DAL_ENABLE_PROPRIETARY=OFF', arguments)
 
 
 class PerfTests(unittest.TestCase):
