@@ -31,17 +31,25 @@
 #include "almetaltextureops.h"
 #include "llimagegl.h"
 #include <IOSurface/IOSurface.h>
+#include <type_traits>
 
 namespace
 {
+    using SurfaceOwner =
+        std::unique_ptr<std::remove_pointer_t<IOSurfaceRef>, decltype(&CFRelease)>;
+
     struct MacAccel
     {
-        IOSurfaceRef surface = nullptr;
         const ALMetalDevice* metal_device = nullptr;
-        std::unique_ptr<ALMetalTexture> metal_source;
         std::unique_ptr<ALMetalTextureResampler> metal_resampler;
     };
 }
+
+struct LLCEFAccelInterop::Frame
+{
+    SurfaceOwner surface;
+    std::unique_ptr<ALMetalTexture> texture;
+};
 
 LLCEFAccelInterop::~LLCEFAccelInterop()
 {
@@ -83,79 +91,49 @@ void LLCEFAccelInterop::shutdown()
         return;
     }
     MacAccel* m = (MacAccel*)mImpl;
-    m->metal_source.reset();
-    m->metal_resampler.reset();
-    if (m->surface) { CFRelease(m->surface); }
     delete m;
     mImpl = nullptr;
     mValid = false;
 }
 
-bool LLCEFAccelInterop::setStableTexture(unsigned long long handle, int width, int height,
-                                         int format, unsigned int stride,
-                                         unsigned long long offset, unsigned long long modifier, int src_pid,
-                                         int plane_count, const unsigned long long* plane_fds,
-                                         const unsigned int* plane_strides, const unsigned long long* plane_offsets)
+std::shared_ptr<const LLCEFAccelInterop::Frame>
+LLCEFAccelInterop::importFrame(void* handle, int width, int height)
 {
-    (void)width; (void)height; (void)format; (void)stride;
-    (void)offset; (void)modifier; (void)src_pid;
-    (void)plane_count; (void)plane_fds; (void)plane_strides; (void)plane_offsets;
-    if (!mValid || !handle)
+    SurfaceOwner surface(static_cast<IOSurfaceRef>(handle), &CFRelease);
+    if (!mValid || !surface || width <= 0 || height <= 0 ||
+        IOSurfaceGetWidth(surface.get()) != static_cast<std::size_t>(width) ||
+        IOSurfaceGetHeight(surface.get()) != static_cast<std::size_t>(height))
     {
-        return false;
-    }
-    MacAccel* m = (MacAccel*)mImpl;
-
-    // The "handle" is an already-resolved IOSurfaceRef (+1 retained) handed over
-    // by the mach receiver (LLCEFSurfaceReceiver) - CEF shares its IOSurface via a
-    // mach port, which can't be resolved from a cross-process global id, so the
-    // surface arrives out-of-band rather than as an IOSurfaceID. We take ownership.
-    IOSurfaceRef surf = (IOSurfaceRef)(uintptr_t)handle;
-    if (!surf)
-    {
-        return false;
-    }
-    // Only swap in the new surface once its native texture exists, so a failed
-    // import leaves the previous complete source intact.
-    const int new_width = (int)IOSurfaceGetWidth(surf);
-    const int new_height = (int)IOSurfaceGetHeight(surf);
-
-    if (!m->metal_device || !m->metal_resampler ||
-        new_width <= 0 || new_height <= 0)
-    {
-        CFRelease(surf);
-        return false;
+        return {};
     }
 
+    MacAccel* m = static_cast<MacAccel*>(mImpl);
     ALMetalTextureDescriptor descriptor;
     descriptor.format = ALMetalPixelFormat::bgra8_unorm;
-    descriptor.width = static_cast<U32>(new_width);
-    descriptor.height = static_cast<U32>(new_height);
+    descriptor.width = static_cast<U32>(width);
+    descriptor.height = static_cast<U32>(height);
     descriptor.storage = ALMetalStorageMode::shared;
     descriptor.usage = ALMetalTextureUsage::shader_read;
     descriptor.label = "Alchemy accelerated CEF IOSurface";
     std::string error;
     std::unique_ptr<ALMetalTexture> metal_source =
         ALMetalTexture::createFromIOSurface(
-            *m->metal_device, surf, 0, descriptor, &error);
+            *m->metal_device, surface.get(), 0, descriptor, &error);
     if (!metal_source)
     {
         LL_WARNS("Media")
             << "accelerated paint: IOSurface Metal import failed; "
                "exact native frames will fail closed: "
             << error << LL_ENDL;
-        CFRelease(surf);
-        return false;
+        return {};
     }
 
-    IOSurfaceRef previous_surface = m->surface;
-    m->metal_source = std::move(metal_source);
-    m->surface = surf;
-    if (previous_surface) { CFRelease(previous_surface); }
-    return true;
+    return std::make_shared<Frame>(Frame{std::move(surface), std::move(metal_source)});
 }
 
-bool LLCEFAccelInterop::blitToMetal(ALMetalTexture& destination,
+bool LLCEFAccelInterop::blitToMetal(std::shared_ptr<const Frame> frame,
+                                    ALMetalTexture& destination,
+                                    const ALMetalClearColor& padding,
                                     std::string* error)
 {
     if (!mValid || !mImpl)
@@ -167,7 +145,7 @@ bool LLCEFAccelInterop::blitToMetal(ALMetalTexture& destination,
         return false;
     }
     MacAccel* m = static_cast<MacAccel*>(mImpl);
-    if (!m->metal_device || !m->metal_source || !m->metal_resampler)
+    if (!frame)
     {
         if (error)
         {
@@ -175,9 +153,9 @@ bool LLCEFAccelInterop::blitToMetal(ALMetalTexture& destination,
         }
         return false;
     }
-    const ALMetalTextureDescriptor& source = m->metal_source->descriptor();
+    const ALMetalTextureDescriptor& source = frame->texture->descriptor();
     const ALMetalTextureDescriptor& output = destination.descriptor();
-    if (source.width != output.width || source.height != output.height ||
+    if (source.width > output.width || source.height > output.height ||
         source.format != output.format ||
         !alMetalHasUsage(output.usage, ALMetalTextureUsage::shader_read) ||
         !alMetalHasUsage(output.usage, ALMetalTextureUsage::render_target))
@@ -192,8 +170,9 @@ bool LLCEFAccelInterop::blitToMetal(ALMetalTexture& destination,
     auto command = m->metal_device->makeCommandBuffer(
         "Alchemy accelerated CEF Metal media copy", error);
     return command &&
-           m->metal_resampler->encode(
-               *command, *m->metal_source, destination, true, error) &&
+           m->metal_resampler->encodeFlippedInto(
+               *command, *frame->texture, destination, padding, error) &&
+           command->retainUntilCompletion(std::move(frame), error) &&
            command->commit(error);
 }
 

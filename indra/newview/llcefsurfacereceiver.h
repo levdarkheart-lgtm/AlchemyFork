@@ -45,11 +45,12 @@ class LLCEFSurfaceReceiver
 public:
     static LLCEFSurfaceReceiver& instance();
 
-    // Register the receive endpoint if not already (idempotent). MUST be called
-    // independently of frame delivery: the plugin only starts producing once the
-    // endpoint exists, so waiting for the first frame to register would deadlock
-    // (no endpoint -> no frames -> never registered).
-    void ensureStarted();
+    // Set up the endpoint and its pending slot before requesting accelerated
+    // paint from this media source. If setup fails, request CPU paint.
+    bool registerMedia(int accel_id);
+
+    // Free the pending frame and reject late frames for the retired source.
+    void unregisterMedia(int accel_id);
 
     // macOS: drain all pending surface messages (non-blocking), keep only the
     // newest surface per accel id, then hand off the newest for `accel_id`.

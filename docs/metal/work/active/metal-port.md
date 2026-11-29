@@ -11,7 +11,7 @@ Owner-approved fixes [#2](issue-2-link-trust.md), [#3](issue-3-xfer-cache-names.
 
 ## Approved cache prerequisites
 
-[Issue #11](issue-11-cache-recovery.md) at `2922993223` and [issue #9](issue-9-gltf-material-retry.md) are merged. Their retained ledgers hold source identities and verification. Issue #19 also remains merged.
+[Issue #11](issue-11-cache-recovery.md) at `2922993223` and [issue #9](issue-9-gltf-material-retry.md) are merged. Their retained ledgers hold source identities and verification. Issue #19 also remains merged. [Issue #20](issue-20-cef-accelerated-paint.md) is merged after approval of the macOS accelerated browser-paint fixes.
 
 Accepted feature `codex/aurora-native-temporal-20261126`, parent318f0ac8b6. Owner explicitly
 authorizes implementation, offline tests, packaging and feature-branch push. Owner now authorizes merging

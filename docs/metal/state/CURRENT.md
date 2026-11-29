@@ -11,7 +11,7 @@ Native remains default; combined lighting OFF.
 ## Active implementation and qualification
 
 **Approved integration — 2026-11-29:** [#2](../work/active/issue-2-link-trust.md), [#3](../work/active/issue-3-xfer-cache-names.md), [#4](../work/active/issue-4-chat-template-cache.md), [#5](../work/active/issue-5-world-view-scale.md), [#7](../work/active/issue-7-floater-registry.md).
-Application source `fc23c1e090` (local ARM64 Release 69601): 12 focused CTests, strict source audit and app architecture/signature checks passed. [Issue #6](../work/active/issue-6-selection-lifetime.md) is owner-approved and integrated (PPD-649 and PPD-651, review head `fcefaba487`). Its selection fixture passed 91 ASan/UBSan checks on the qualified source. Approved issues [#8](../work/active/issue-8-viewerasset-region.md) and [#10](../work/active/issue-10-async-ui-sounds.md) are included.
+Application source `fc23c1e090` (local ARM64 Release 69601): 12 focused CTests, strict source audit and app architecture/signature checks passed. [Issue #6](../work/active/issue-6-selection-lifetime.md) is owner-approved and integrated (PPD-649 and PPD-651, review head `fcefaba487`). Its selection fixture passed 91 ASan/UBSan checks on the qualified source. Approved issues [#8](../work/active/issue-8-viewerasset-region.md) and [#10](../work/active/issue-10-async-ui-sounds.md) are included. [Issue #20](../work/active/issue-20-cef-accelerated-paint.md) is owner-approved and integrated for stable CEF browser frames and odd-size Metal copies. Accelerated paint is opt-in.
 
 **Owner-accepted water reference69531:** sourcef971; exact executable/builtin
 identities are retained in the water report. PPD624and630are verified after owner

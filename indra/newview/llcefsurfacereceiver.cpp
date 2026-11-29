@@ -39,6 +39,7 @@ LLCEFSurfaceReceiver& LLCEFSurfaceReceiver::instance()
 #include <CoreFoundation/CoreFoundation.h>
 
 #include <map>
+#include <utility>
 #include <unistd.h>
 
 // Shared wire format with the producer (media_plugin_cef.cpp). MUST stay in sync.
@@ -68,8 +69,8 @@ namespace
         mach_port_t port = MACH_PORT_NULL;   // our receive right (also the service)
         bool        started = false;
         bool        failed = false;          // bootstrap registration refused; give up
-        // Newest pending IOSurface mach port per accel id (a send right we own
-        // until it is looked up or superseded).
+        // One slot per live source. A non-null slot owns the newest send right
+        // until that frame is taken, superseded or the source closes.
         std::map<int, mach_port_t> latest;
 
         // Allocate the receive right and register it with the bootstrap server
@@ -87,7 +88,15 @@ namespace
                 return false;
             }
             // A send right (same name) for bootstrap to hand to look_up callers.
-            mach_port_insert_right(mach_task_self(), port, port, MACH_MSG_TYPE_MAKE_SEND);
+            kr = mach_port_insert_right(mach_task_self(), port, port, MACH_MSG_TYPE_MAKE_SEND);
+            if (kr != KERN_SUCCESS)
+            {
+                LL_WARNS("Media") << "accel surface receiver: mach_port_insert_right failed (" << kr << ")" << LL_ENDL;
+                mach_port_mod_refs(mach_task_self(), port, MACH_PORT_RIGHT_RECEIVE, -1);
+                port = MACH_PORT_NULL;
+                failed = true;
+                return false;
+            }
 
             char name[128];
             snprintf(name, sizeof(name), "org.alchemyviewer.cefsurface.%d", (int)getpid());
@@ -100,6 +109,7 @@ namespace
             {
                 LL_WARNS("Media") << "accel surface receiver: bootstrap_register(" << name
                                   << ") failed (" << kr << "); accelerated paint cannot share the surface" << LL_ENDL;
+                mach_port_deallocate(mach_task_self(), port);
                 mach_port_mod_refs(mach_task_self(), port, MACH_PORT_RIGHT_RECEIVE, -1);
                 port = MACH_PORT_NULL;
                 failed = true;
@@ -111,11 +121,11 @@ namespace
             return true;
         }
 
-        // Non-blocking drain: pull every queued message, keeping only the newest
-        // surface port per accel id (deallocating superseded ones).
+        // Only keep the newest frame per live source. Bound the work to a queue
+        // of messages so producers cannot keep the viewer here indefinitely.
         void drain()
         {
-            while (true)
+            for (mach_port_msgcount_t received = 0; received < MACH_PORT_QLIMIT_DEFAULT; ++received)
             {
                 CefSurfaceRecvMsg rcv;
                 kern_return_t kr = mach_msg(&rcv.msg.header, MACH_RCV_MSG | MACH_RCV_TIMEOUT,
@@ -124,21 +134,28 @@ namespace
                 {
                     break;   // MACH_RCV_TIMED_OUT (empty) or error - stop
                 }
-                if (!(rcv.msg.header.msgh_bits & MACH_MSGH_BITS_COMPLEX) ||
-                    rcv.msg.body.msgh_descriptor_count < 1)
+                if (rcv.msg.header.msgh_size != sizeof(CefSurfaceSendMsg) ||
+                    !(rcv.msg.header.msgh_bits & MACH_MSGH_BITS_COMPLEX) ||
+                    rcv.msg.body.msgh_descriptor_count != 1 ||
+                    rcv.msg.surface.type != MACH_MSG_PORT_DESCRIPTOR ||
+                    rcv.msg.surface.disposition != MACH_MSG_TYPE_PORT_SEND)
                 {
-                    continue;   // malformed; nothing to release
+                    mach_msg_destroy(&rcv.msg.header);
+                    continue;
                 }
 
-                mach_port_t surf_port = rcv.msg.surface.name;
-                int id = rcv.msg.accel_id;
-
-                auto it = latest.find(id);
-                if (it != latest.end() && it->second != MACH_PORT_NULL)
+                const auto it = latest.find(rcv.msg.accel_id);
+                if (it == latest.end())
                 {
-                    mach_port_deallocate(mach_task_self(), it->second);   // drop superseded
+                    mach_msg_destroy(&rcv.msg.header);
+                    continue;
                 }
-                latest[id] = surf_port;
+
+                if (it->second != MACH_PORT_NULL)
+                {
+                    mach_port_deallocate(mach_task_self(), it->second);
+                }
+                it->second = rcv.msg.surface.name;
             }
         }
     };
@@ -150,28 +167,48 @@ namespace
     }
 }
 
-void LLCEFSurfaceReceiver::ensureStarted()
+bool LLCEFSurfaceReceiver::registerMedia(int accel_id)
 {
-    rcv().ensureStarted();
+    Receiver& r = rcv();
+    if (!r.ensureStarted())
+    {
+        return false;
+    }
+    r.latest.try_emplace(accel_id, MACH_PORT_NULL);
+    return true;
+}
+
+void LLCEFSurfaceReceiver::unregisterMedia(int accel_id)
+{
+    Receiver& r = rcv();
+    const auto it = r.latest.find(accel_id);
+    if (it == r.latest.end())
+    {
+        return;
+    }
+    if (it->second != MACH_PORT_NULL)
+    {
+        mach_port_deallocate(mach_task_self(), it->second);
+    }
+    r.latest.erase(it);
+    r.drain();
 }
 
 void* LLCEFSurfaceReceiver::takeLatest(int accel_id)
 {
     Receiver& r = rcv();
-    if (!r.ensureStarted())
+    const auto it = r.latest.find(accel_id);
+    if (it == r.latest.end())
     {
         return nullptr;
     }
+
     r.drain();
-
-    auto it = r.latest.find(accel_id);
-    if (it == r.latest.end() || it->second == MACH_PORT_NULL)
+    const mach_port_t surf_port = std::exchange(it->second, MACH_PORT_NULL);
+    if (surf_port == MACH_PORT_NULL)
     {
-        return nullptr;   // no new frame for this media
+        return nullptr;
     }
-
-    mach_port_t surf_port = it->second;
-    r.latest.erase(it);
 
     IOSurfaceRef surf = IOSurfaceLookupFromMachPort(surf_port);
     mach_port_deallocate(mach_task_self(), surf_port);   // release our send right

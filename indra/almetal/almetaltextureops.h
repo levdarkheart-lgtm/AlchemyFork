@@ -73,10 +73,24 @@ public:
         return encode(command_buffer, source, destination, false, error);
     }
 
+    // Copy the complete source at destination origin, reversing its rows
+    // without filtering. Any padding beyond the source extent is cleared.
+    bool encodeFlippedInto(ALMetalCommandBuffer& command_buffer,
+                           const ALMetalTexture& source,
+                           const ALMetalTexture& destination,
+                           const ALMetalClearColor& padding,
+                           std::string* error = nullptr);
+
     static bool supports(ALMetalPixelFormat format) noexcept;
     std::uint64_t shaderReloadGeneration() const noexcept;
 
 private:
+    bool encodeInternal(ALMetalCommandBuffer& command_buffer,
+                        const ALMetalTexture& source,
+                        const ALMetalTexture& destination,
+                        bool flip_y,
+                        const ALMetalClearColor* padding,
+                        std::string* error);
     struct Impl;
     explicit ALMetalTextureResampler(std::unique_ptr<Impl> impl);
     std::unique_ptr<Impl> mImpl;

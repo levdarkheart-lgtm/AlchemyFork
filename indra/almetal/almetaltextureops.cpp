@@ -358,6 +358,25 @@ bool ALMetalTextureResampler::encode(ALMetalCommandBuffer& command_buffer,
                                      bool flip_y,
                                      std::string* error)
 {
+    return encodeInternal(command_buffer, source, destination, flip_y, nullptr, error);
+}
+
+bool ALMetalTextureResampler::encodeFlippedInto(ALMetalCommandBuffer& command_buffer,
+                                                const ALMetalTexture& source,
+                                                const ALMetalTexture& destination,
+                                                const ALMetalClearColor& padding,
+                                                std::string* error)
+{
+    return encodeInternal(command_buffer, source, destination, true, &padding, error);
+}
+
+bool ALMetalTextureResampler::encodeInternal(ALMetalCommandBuffer& command_buffer,
+                                            const ALMetalTexture& source,
+                                            const ALMetalTexture& destination,
+                                            bool flip_y,
+                                            const ALMetalClearColor* padding,
+                                            std::string* error)
+{
     if (!mImpl || !mImpl->device)
     {
         setError(error, "Metal texture resampler is unavailable");
@@ -373,11 +392,15 @@ bool ALMetalTextureResampler::encode(ALMetalCommandBuffer& command_buffer,
         setError(error, "Metal texture resample requires matching filterable 2D formats");
         return false;
     }
-    if (flip_y &&
-        (source_descriptor.width != destination_descriptor.width ||
-         source_descriptor.height != destination_descriptor.height))
+    const bool different_extents = source_descriptor.width != destination_descriptor.width ||
+                                   source_descriptor.height != destination_descriptor.height;
+    if (flip_y && different_extents &&
+        (!padding || source_descriptor.width > destination_descriptor.width ||
+         source_descriptor.height > destination_descriptor.height))
     {
-        setError(error, "Metal texture row flip requires matching dimensions");
+        setError(error, padding
+            ? "Metal texture row flip source exceeds destination dimensions"
+            : "Metal texture row flip requires matching dimensions");
         return false;
     }
     if (!alMetalHasUsage(source_descriptor.usage, ALMetalTextureUsage::shader_read) ||
@@ -390,6 +413,11 @@ bool ALMetalTextureResampler::encode(ALMetalCommandBuffer& command_buffer,
     ALMetalRenderPassColorConfig color;
     color.load = ALMetalLoadAction::dont_care;
     color.store = ALMetalStoreAction::store;
+    if (padding && different_extents)
+    {
+        color.load = ALMetalLoadAction::clear;
+        color.clear = *padding;
+    }
     const ALMetalPixelFormat render_format = alMetalLinearFormat(
         destination_descriptor.format);
     auto pass = ALMetalRenderPass::createForColorAttachment(
@@ -412,19 +440,21 @@ bool ALMetalTextureResampler::encode(ALMetalCommandBuffer& command_buffer,
         return false;
     }
 
+    const auto width = flip_y ? source_descriptor.width : destination_descriptor.width;
+    const auto height = flip_y ? source_descriptor.height : destination_descriptor.height;
     const ALMetalViewport viewport{
         0.0,
         0.0,
-        static_cast<double>(destination_descriptor.width),
-        static_cast<double>(destination_descriptor.height),
+        static_cast<double>(width),
+        static_cast<double>(height),
         0.0,
         1.0,
     };
     const ALMetalScissorRect scissor{
         0,
         0,
-        destination_descriptor.width,
-        destination_descriptor.height,
+        width,
+        height,
     };
     return encoder->setPipeline(*pipeline, error) &&
            encoder->setFragmentTextureLinear(0, &source, error) &&

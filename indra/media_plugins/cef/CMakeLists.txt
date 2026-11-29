@@ -9,6 +9,11 @@ set(media_plugin_cef_SOURCES media_plugin_cef.cpp)
 
 set(media_plugin_cef_HEADERS volume_catcher.h)
 
+if(DARWIN)
+  list(APPEND media_plugin_cef_SOURCES cef_mac_surface_snapshot.mm)
+  list(APPEND media_plugin_cef_HEADERS cef_mac_surface_snapshot.h)
+endif()
+
 # Select which VolumeCatcher implementation to use
 if(AL_USE_LINUX_VOLUME_CATCHER)
   foreach(PULSE_FILE pulse/introspect.h pulse/context.h pulse/subscribe.h pulse/glib-mainloop.h)
@@ -148,6 +153,8 @@ elseif(DARWIN)
   )
 
   find_library(IOSURFACE_FRAMEWORK IOSurface)
+  find_library(METAL_FRAMEWORK Metal REQUIRED)
+  find_library(FOUNDATION_FRAMEWORK Foundation REQUIRED)
   find_library(COREGRAPHICS_FRAMEWORK CoreGraphics)
   find_library(CORESERVICES_LIBRARY CoreServices)
   find_library(AUDIOUNIT_LIBRARY AudioUnit)
@@ -156,10 +163,26 @@ elseif(DARWIN)
     media_plugin_cef
     PRIVATE
       ${IOSURFACE_FRAMEWORK}
+      ${METAL_FRAMEWORK}
+      ${FOUNDATION_FRAMEWORK}
       ${COREGRAPHICS_FRAMEWORK}
       ${CORESERVICES_LIBRARY} # for Component Manager calls
       ${AUDIOUNIT_LIBRARY} # for AudioUnit calls
   )
+
+  if(AL_BUILD_TESTS)
+    add_executable(cef_mac_surface_snapshot_test
+      tests/cef_mac_surface_snapshot_test.mm
+      cef_mac_surface_snapshot.mm
+    )
+    target_link_libraries(cef_mac_surface_snapshot_test PRIVATE al::flags
+      ${FOUNDATION_FRAMEWORK}
+      ${IOSURFACE_FRAMEWORK}
+      ${METAL_FRAMEWORK}
+    )
+    add_test(NAME "media_plugin_cef/mac_surface_snapshot" COMMAND cef_mac_surface_snapshot_test)
+    set_tests_properties("media_plugin_cef/mac_surface_snapshot" PROPERTIES RESOURCE_LOCK apple_gpu)
+  endif()
 
 elseif(LINUX)
   target_link_options(media_plugin_cef PRIVATE "LINKER:--build-id")

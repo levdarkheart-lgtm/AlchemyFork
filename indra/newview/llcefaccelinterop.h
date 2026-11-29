@@ -27,9 +27,11 @@
 #ifndef LL_LLCEFACCELINTEROP_H
 #define LL_LLCEFACCELINTEROP_H
 
+#include <memory>
 #include <string>
 
 class ALMetalTexture;
+struct ALMetalClearColor;
 
 // Bridges the plugin's shared GPU texture to the viewer's native media texture
 // with no CPU copy.
@@ -49,20 +51,16 @@ public:
     // texture. Callers request accelerated paint only after this probe passes.
     static bool isSupported();
 
-    // (Re)bind the plugin's retained IOSurfaceRef. The remaining parameters
-    // preserve the media-plugin callback ABI and are ignored by this consumer.
-    bool setStableTexture(unsigned long long handle, int width, int height,
-                          int format = 0, unsigned int stride = 0,
-                          unsigned long long offset = 0, unsigned long long modifier = 0,
-                          int src_pid = 0, int plane_count = 1,
-                          const unsigned long long* plane_fds = nullptr,
-                          const unsigned int* plane_strides = nullptr,
-                          const unsigned long long* plane_offsets = nullptr);
+    struct Frame;
+    // Takes ownership of a retained IOSurfaceRef. A frame from a superseded
+    // browser size is dropped before modifying the viewer's media texture.
+    std::shared_ptr<const Frame> importFrame(void* surface, int width, int height);
 
-    // Flip the imported IOSurface's top-down rows into
-    // the viewer's bottom-up media-texture convention. The destination must be
-    // a compatible shader-read/render-target texture.
-    bool blitToMetal(ALMetalTexture& destination,
+    // Flip browser rows into the viewer's bottom-up texture convention. Preserve
+    // the content extent and clear the rest of the padded media destination.
+    bool blitToMetal(std::shared_ptr<const Frame> frame,
+                     ALMetalTexture& destination,
+                     const ALMetalClearColor& padding,
                      std::string* error = nullptr);
 
 private:
