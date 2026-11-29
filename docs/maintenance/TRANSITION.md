@@ -51,3 +51,18 @@ The intermediate full tool suite ran239tests with1optional skip and1known harnes
 PPD-666: integration review reproduced `bash -n valid.sh invalid.sh` returning0 while the second file has syntax errors (checked alone:2). Both tooling and manual-package workflows now explicitly run `bash -n` per script; no meaningful syntax gate was removed.
 
 The real LLVM23.1.3 correctness control ran the configured checks on a disposable native ARM64 fixture: an injected null dereference produced one new `clang-analyzer-core.NullDereference` finding, while the corrected fixture produced zero, with no parse errors. Both clang-tidy invocations returned0, demonstrating why the runner gates its selected findings separately from tool exit status. This is synthetic gate verification, not a repository defect or viewer runtime claim.
+
+## Remote CI state — read-only observation
+
+GitHub Actions API on2026-11-29 reports repository Actions enabled, allowed actions
+`all`. The manual `tag-release.yaml` workflow is active; old build/check-PR/CodeQL/
+label/lint/harness/sanitizer definitions are disabled manually. Default `main` is
+unprotected at `65c39b7bad928e165f1acdc0cbf39478e017ef1d`. No settings were changed.
+
+After approval and promotion, enable only the maintained harness/lint/native PR
+workflows. First observe their actual hosted results before requiring checks.
+`Documentation and tooling` and `Native compile and CPU tests` are proposed job
+names, not passing hosted check observations on this candidate. The native job is
+path-filtered and must not be a global required check without an always-present
+aggregator. Existing Alpha9 hosted success is a build/package/source/Python result,
+not C++/GPU regression proof. No new branch protection rule is installed.
