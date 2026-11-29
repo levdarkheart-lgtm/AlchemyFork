@@ -157,6 +157,20 @@ namespace
         CHECK_FALSE(header.buildFromXML(root, path));
         CHECK(header.builds == 0);
 
+        // Expanded chat uses the literal fallback when its panel cannot be
+        // built. Existing and subsequent bodies stay in order, and the
+        // sender text must never be interpreted as link markup.
+        LLTextEditor::Params params;
+        params.parse_urls = true;
+        std::unique_ptr<LLTextEditor> editor(LLUICtrlFactory::create<LLTextEditor>(params));
+        REQUIRE(editor);
+        editor->appendText("Earlier body", false);
+        editor->appendLiteralText("[12:34] [https://example.org Alice]: ", !editor->isEmpty(), LLStyle::Params());
+        editor->appendText("Body with a missing header", false);
+        editor->appendText("Subsequent body", true);
+        CHECK(editor->getText() ==
+            "Earlier body\n[12:34] [https://example.org Alice]: Body with a missing header\nSubsequent body");
+
         {
             std::ofstream file(template_xml.getPath(), std::ios::trunc);
             REQUIRE(file.good());

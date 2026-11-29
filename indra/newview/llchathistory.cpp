@@ -1686,63 +1686,71 @@ void LLChatHistory::appendMessage(const LLChat& chat, const LLSD &args, const LL
     }
     else // showing timestamp and name in the expanded mode
     {
-        prependNewLineState = false;
-        LLView* view = NULL;
+        LLView* view = nullptr;
         LLInlineViewSegment::Params p;
         p.force_newline = true;
         p.left_pad = mLeftWidgetPad;
         p.right_pad = mRightWidgetPad;
 
         const F64 new_message_time = LLFrameTimer::getTotalSeconds();
-        if (!teleport_separator
+        const bool use_separator = !teleport_separator
             && mLastFromName == chat.mFromName
             && mLastFromID == chat.mFromID
             && mLastMessageTime > 0.0
             && (new_message_time - mLastMessageTime) < 60.0
-            && mIsLastMessageFromLog == message_from_log)  //distinguish between current and previous chat session's histories
+            && mIsLastMessageFromLog == message_from_log; // Keep logged and current messages separate.
+        if (use_separator)
         {
             view = getSeparator();
-            if (!view)
-            {
-                // Might be wiser to make this LL_ERRS, getSeparator() should work in case of correct instalation.
-                LL_WARNS() << "Failed to create separator from " << mMessageSeparatorFilename << ": can't append to history" << LL_ENDL;
-                return;
-            }
-
             p.top_pad = mTopSeparatorPad;
             p.bottom_pad = mBottomSeparatorPad;
         }
         else
         {
             view = getHeader(chat, name_params, args);
-            if (!view)
-            {
-                LL_WARNS() << "Failed to create header from " << mMessageHeaderFilename << ": can't append to history" << LL_ENDL;
-                return;
-            }
-
             p.top_pad = mEditor->isEmpty() ? 0 : mTopHeaderPad;
             p.bottom_pad = teleport_separator ? mBottomSeparatorPad : mBottomHeaderPad;
         }
-        p.view = view;
 
-        //Prepare the rect for the view
-        LLRect target_rect = mEditor->getDocumentView()->getRect();
-        // squeeze down the widget by subtracting padding off left and right
-        target_rect.mLeft += mLeftWidgetPad + mEditor->getHPad();
-        target_rect.mRight -= mRightWidgetPad;
-        view->reshape(target_rect.getWidth(), view->getRect().getHeight());
-        view->setOrigin(target_rect.mLeft, view->getRect().mBottom);
+        // Keep the normal copy/paste prefix for a widget. When a template
+        // fails, display the same information as literal text.
+        std::string prefix_text = view ? "\n[" : "[";
+        prefix_text += time + "] ";
+        if (!view && teleport_separator)
+        {
+            prefix_text += LLTrans::getString("teleport_preamble_compact_chat") + " " + chat.mFromName;
+        }
+        else if ((view || !irc_me) && !utf8str_trim(chat.mFromName).empty() && chat.mFromName != SYSTEM_FROM)
+        {
+            // The ordinary /me body displays the author when there is no header.
+            prefix_text += chat.mFromName + delimiter;
+        }
 
-        std::string widget_associated_text = "\n[" + time + "] ";
-        if (utf8str_trim(chat.mFromName).size() != 0 && chat.mFromName != SYSTEM_FROM)
-            widget_associated_text += chat.mFromName + delimiter;
+        if (view)
+        {
+            p.view = view;
+            // Squeeze the widget down by subtracting padding from the document rect.
+            LLRect target_rect = mEditor->getDocumentView()->getRect();
+            target_rect.mLeft += mLeftWidgetPad + mEditor->getHPad();
+            target_rect.mRight -= mRightWidgetPad;
+            view->reshape(target_rect.getWidth(), view->getRect().getHeight());
+            view->setOrigin(target_rect.mLeft, view->getRect().mBottom);
 
-        mEditor->appendWidget(p, widget_associated_text, false);
-        mLastFromName = chat.mFromName;
-        mLastFromID = chat.mFromID;
-        mLastMessageTime = new_message_time;
-        mIsLastMessageFromLog = message_from_log;
+            mEditor->appendWidget(p, prefix_text, false);
+            mLastFromName = chat.mFromName;
+            mLastFromID = chat.mFromID;
+            mLastMessageTime = new_message_time;
+            mIsLastMessageFromLog = message_from_log;
+        }
+        else
+        {
+            LL_WARNS() << "Could not build expanded chat row from "
+                       << (use_separator ? mMessageSeparatorFilename : mMessageHeaderFilename)
+                       << ", displaying inline text" << LL_ENDL;
+            mEditor->appendLiteralText(prefix_text, prependNewLineState, name_params);
+            mLastMessageTime = 0.0; // Retry a full header after a failed row.
+        }
+        prependNewLineState = false;
     }
 
     // body of the message processing
