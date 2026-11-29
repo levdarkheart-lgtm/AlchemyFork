@@ -11,8 +11,8 @@ refs changed. [Baseline provenance](../../maintenance/baseline.json),
 [task ledger](../../maintenance/WORK.md) own the current task.
 Current accepted `indra` tree is `04000b8aefc9c36d8832422bb139ddf6105739ae`.
 Transition-owned changes remain documentation/build/tools/CI; approved native CEF
-changes come from the new baseline. Later local69619/cache/CEF repair tasks are preserved
-separately and not imported by this workflow transition. Previous
+changes come from the new baseline. Local69619material/cache/quit repairs remain preserved separately; approved
+CEF issue20 is included through the new native baseline. Previous
 [port checkpoint](archive/CURRENT-pre-maintenance-transition-20261129.md) is historical.
 
 ## Validation
@@ -39,10 +39,11 @@ performance, strict no-GL runtime qualification or independent build/review evid
 
 ## Next actions
 
-Root integrates native045df56bc3 with preserved transition history, creates a new
--r2 milestone without moving7f, and gives merged source M to build agent. Agent
-reconfigures tests, compiles viewer/almetal/CEF snapshot/shutdown targets, runs
-focused Metal API+shader/CPU checks and analysis against M, then reports baseline
-receipt for a clean final source and refreshed Review package/smoke/symbols.
-Keep9fae package immutable as superseded evidence. No owner login/perf study.
-No push/main promotion/publication without explicit approval.
+Native045df56bc3 integration and -r2 milestone are complete at9cdc33c00a.
+Build agent owns the refreshed tests-mode build in `/tmp/alchemy-transition-fresh`,
+with receipts under `/tmp/alchemy-transition-refresh-20261129`. It is compiling
+viewer/almetal/CEF snapshot/shutdown/CPU targets and running normal analysis.
+After focused API+shader/CPU checks pass, stage a new identifiable current-baseline
+Review package, matching symbols and isolated login-only smoke. Keep9fae package
+immutable as superseded evidence. Root finalizes current receipts/approval packet;
+no login/performance study or remote operation is authorized yet.

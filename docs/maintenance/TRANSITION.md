@@ -1,5 +1,11 @@
 # Maintenance transition — 2026-11-29
 
+Current accepted native source is `045df56bc39e5534463907300fc36cc7fc30df3e`,
+integrated locally by transition merge `9cdc33c00aeb94001c223ebab2f84e4e2cecbe63`.
+The original7f milestone and verified9fae package remain preserved; current-native
+focused verification/package refresh is in progress. No remote operation has been
+performed by this task. Earlier sections retain their explicitly scoped history.
+
 Work in progress on `codex/maintenance-transition-20261129`. No remote refs changed.
 
 ## Preserved source
@@ -8,14 +14,14 @@ Initial observed native baseline: `7f5668579b31c97e573bf9f12f522954b1da53f5`; ve
 
 The original checkout on `codex/home-causal-diagnosis-20261122` at `a6089d691c113b9e6bc66a09f6b65b020e70960f` has four modified tracked reports, one untracked research report and nested worktrees. None are removed, stashed or reset. There were 279 registered worktrees before this task: 65 existing worktrees (10 with changes) and 214 absent/stale registrations. Each existing tree was inspected read-only with git status; the full path/status inventory remains private and none were pruned. The native baseline worktree was clean. Separate cache/quit/material/CEF tasks remain on their original refs. Contemporary PPD-652–657 reports/evidence are retained from the separate material review task, without importing its runtime repairs.
 
-## Workflow defects
+## Initial workflow findings (historical checkpoint)
 
-PPD-658: clean local build lacks mandatory decoder bootstrap inputs. Build workstream implementing a shared public pinned bootstrap.
-PPD-659: preflight rejects review/release executable names despite exact identity checks. Operational workstream repairing and testing the narrow policy.
+PPD-658 initially lacked mandatory decoder bootstrap inputs; the shared public pinned bootstrap is implemented and verified below.
+PPD-659 initially rejected review/release executable names; the narrow correction and operational tests are verified below.
 
 ## Verification
 
-Pending integration. Build, harness, analysis, packaging and fresh onboarding evidence will be recorded here. Build or fixture success does not establish owner visual acceptance, feature parity or release readiness.
+This initial pending-integration checkpoint is superseded by the exact build, harness, analysis, packaging and fresh-onboarding results below. Build or fixture success does not establish owner visual acceptance, feature parity or release readiness.
 
 ## Independent quality review
 

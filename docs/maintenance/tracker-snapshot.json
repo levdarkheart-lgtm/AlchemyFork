@@ -1,12 +1,12 @@
 {
   "observed_date": "2026-11-29",
   "repository": "levdarkheart-lgtm/AlchemyFork",
-  "source": "GitHub connector issue search is:issue and is:issue is:open (20 total; 3 open)",
+  "source": "GitHub connector issue search is:issue (20 total) and final is:issue is:open (2 open); issue20 closed externally with approved native merge045df56bc3.",
   "issues": [
     {
       "number": 20,
       "title": "Fix macOS accelerated CEF frame lifetime and browser texture sizing",
-      "state": "open",
+      "state": "closed",
       "url": "https://github.com/levdarkheart-lgtm/AlchemyFork/issues/20",
       "explicit_ppds": [
         "PPD-656",

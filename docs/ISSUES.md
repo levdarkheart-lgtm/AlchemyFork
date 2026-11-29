@@ -29,8 +29,9 @@ scoped; this transition does not turn historic failed measurements into success.
 ## Tracker reconciliation — observed 2026-11-29
 
 [Read-only tracker snapshot](maintenance/tracker-snapshot.json) contains all 20
-issues returned by the two state-filtered GitHub searches. Open work is #1 intake
-coordination, #14 separate shadow experiment and #20 CEF ownership/sizing.
+issues returned by state-filtered GitHub searches. Final open work is #1 intake
+coordination and #14 separate shadow experiment. Issue #20 closed externally
+with the approved native CEF integration at045df56bc3.
 The following map links the retained per-issue source evidence.
 
 | Tracker | State | PPD records | Evidence/scope |
@@ -54,7 +55,7 @@ The following map links the retained per-issue source evidence.
 | [#17](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/17) | closed | PPD-634 | [issue-17-temporal-exposure.md](metal/work/active/issue-17-temporal-exposure.md) |
 | [#18](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/18) | closed | PPD-635 | [issue-18-flare-visibility.md](metal/work/active/issue-18-flare-visibility.md) |
 | [#19](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/19) | closed | PPD-636 | [issue-19-reconstruction-controls.md](metal/work/active/issue-19-reconstruction-controls.md) |
-| [#20](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/20) | open | PPD-656, PPD-657 | Fix macOS accelerated CEF frame lifetime and browser texture sizing |
+| [#20](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/20) | closed | PPD-656, PPD-657 | Fix macOS accelerated CEF frame lifetime and browser texture sizing |
 
 ## Actionable differences
 
@@ -66,8 +67,11 @@ The following map links the retained per-issue source evidence.
 - #12 is closed for integrated glTF overrides. PPD-654's later transport-terminator
   repair is owner-accepted locally and still lacks publication approval. Preserve
   its exact 69619 identity; do not import the unpushed renderer fix here.
-- #20 explicitly covers PPD-656/657; accelerated paint stays off pending live
-  qualification. PPD-655 is the independent misleading help text report.
+- #20 explicitly covers PPD-656/657 and is now integrated at045df56bc3 after owner
+  approval. PPD-655 help text is corrected in the same source; accelerated paint
+  remains opt-in. Retained component/loopback proof does not establish in-world
+  performance or broad owner scene acceptance. The new CEF ledger is linked from
+  the register.
 - PPD-658 and PPD-659 are transition tooling repairs with local verification in
   [TRANSITION.md](maintenance/TRANSITION.md). They are not viewer rendering fixes.
 - Most older PPDs have no GitHub counterpart. Their specific missing proof/actions
