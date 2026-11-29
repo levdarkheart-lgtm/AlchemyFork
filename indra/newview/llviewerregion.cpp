@@ -2960,7 +2960,10 @@ void LLViewerRegion::decodeBoundingInfo(LLVOCacheEntry* entry)
     if (placement != LLVOCacheEntry::EChildPlace::ROOT)
     {
         attachCachedChild(entry, parent);
-        if (parent && parent->getGroup())
+        // addChild() updates cached bounds only for inactive parents. A live
+        // parent's shared octree entry can belong to a drawable's render group.
+        if (parent && parent->isState(LLVOCacheEntry::INACTIVE) &&
+            parent->hasState(LLVOCacheEntry::IN_VO_TREE))
         {
             removeFromVOCacheTree(parent);
             addToVOCacheTree(parent);
