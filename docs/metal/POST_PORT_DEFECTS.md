@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-645 -->
+<!-- next-defect-id: PPD-651 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -15843,3 +15843,107 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: Application source `604f5fd5fe` is the review candidate. Owned WAV reads run on the General WorkQueue. Pending request checks guard viewer-thread upload, and chosen notification settings own bounded buffer residency.
 
 - 2026-11-29: The owner approved review head `f2644ad362` for integration into `codex/apple-silicon-metal` and closure of GitHub issue #10. Live verification remains pending.
+
+## PPD-645 — Official host and application-link trust checks are incomplete
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Viewer URL and notification trust handling
+- Discovered: 2026-11-29
+- Original reference: Second Life `f382906653e2` and `4beff889286c0`.
+- Evidence: [GitHub #2](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/2). Official host labels lack exact boundary matching, and script-authored notifications need the shared trust policy.
+- Next action: Review the policy and verify ordinary UI behavior with the existing browser preferences.
+- Verification: All 54 controlled trust checks and all five ARM64 Release translation-unit checks passed. See the [review evidence](work/active/issue-2-link-trust.md).
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered before implementation. The independent review branches share this defect-number checkpoint.
+
+- 2026-11-29: Review implementation `e3af0940e4` recorded on `codex/issue-2-link-trust`.
+
+## PPD-646 — Legacy Xfer cache names need bounded ASCII validation
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Legacy Xfer cache-name validation
+- Discovered: 2026-11-29
+- Original reference: Alchemy `b083416b3bf8` and `1e62eff0b43a`.
+- Evidence: [GitHub #3](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/3). The legacy prefix test lacks an input-length bound, and cache-name classification depends on ctype. Prior transfer authorization is tracked by PPD-018.
+- Next action: Implement and verify the focused correction on its own review branch.
+- Verification: Source checked at integration base `748fd4c0b2`.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered before implementation. The independent review branches share this defect-number checkpoint.
+
+## PPD-647 — Chat append reparses templates and XML copies can reorder children
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Chat history and XML templates
+- Discovered: 2026-11-29
+- Original reference: Second Life `722cae50c7b4`, `18d2706ada69` and `740ac4bd3adc`.
+- Evidence: [GitHub #4](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/4). Chat append requests text to test emptiness and reparses panels. XML deep copies use child-map iteration.
+- Next action: Implement and verify the focused correction on its own review branch.
+- Verification: Source checked at integration base `748fd4c0b2`.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered before implementation. The independent review branches share this defect-number checkpoint.
+
+## PPD-648 — UI scale changes can leave stale world-view coordinates
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: World-view and cursor coordinates
+- Discovered: 2026-11-29
+- Original reference: Alchemy `00bd8f56c99b`.
+- Evidence: [GitHub #5](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/5). Scaled coordinates are recomputed only after a physical world-view rectangle change.
+- Next action: Implement and verify the focused correction on its own review branch.
+- Verification: Source checked at integration base `748fd4c0b2`.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered before implementation. The independent review branches share this defect-number checkpoint.
+
+## PPD-649 — Removed selection nodes are lost before deferred cleanup
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Object selection ownership
+- Discovered: 2026-11-29
+- Original reference: Second Life `fba3e9b0d04e`.
+- Evidence: [GitHub #6](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/6). Deselection removes a node from the list drained by cleanup while callers still borrow it.
+- Next action: Implement and verify the focused correction on its own review branch.
+- Verification: Source checked at integration base `748fd4c0b2`.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered before implementation. The independent review branches share this defect-number checkpoint.
+
+## PPD-650 — Floater teardown unregisters by a mutable key
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Floater registry lifetime
+- Discovered: 2026-11-29
+- Original reference: Second Life `02edbb4a55a5`.
+- Evidence: [GitHub #7](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/7). Immediate and deferred teardown find the registration using its current name and key.
+- Next action: Implement and verify the focused correction on its own review branch.
+- Verification: Source checked at integration base `748fd4c0b2`.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered before implementation. The independent review branches share this defect-number checkpoint.

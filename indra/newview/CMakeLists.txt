@@ -2906,6 +2906,19 @@ if(AL_BUILD_TESTS)
     LIBRARIES ${test_libs}
     INCLUDES ${llui_headers}
   )
+  if(Python3_Interpreter_FOUND)
+    set(url_trust_source "${CMAKE_CURRENT_BINARY_DIR}/url_notification_trust_generated.cpp")
+    add_custom_command(OUTPUT "${url_trust_source}"
+      COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/url_notification_trust_test.py"
+        --emit-source "${url_trust_source}"
+      DEPENDS llweb.cpp llagenthandler.cpp llcommandhandler.cpp lltoastpanel.cpp lltoastnotifypanel.cpp
+        lltoastscripttextbox.cpp tests/url_notification_trust_test.py tests/url_notification_trust_fixture.cpp
+      VERBATIM)
+    add_executable(url_notification_trust_contract_test "${url_trust_source}")
+    target_link_libraries(url_notification_trust_contract_test PRIVATE al::flags llcommon)
+    add_test(NAME newview/url_notification_trust_contract COMMAND url_notification_trust_contract_test)
+    set_tests_properties(newview/url_notification_trust_contract PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+  endif()
   al_add_test_binary(
     lltextureinfo_test
     PROJECT ${test_project}

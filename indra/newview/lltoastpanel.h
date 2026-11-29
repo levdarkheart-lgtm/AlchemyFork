@@ -61,6 +61,8 @@ public:
     static LLToastPanel* buidPanelFromNotification(
             const LLNotificationPtr& notification);
 protected:
+    static bool isNotificationContentTrusted(const LLNotificationPtr& notification);
+
     LLNotificationPtr mNotification;
     void snapToMessageHeight(LLTextBase* message, S32 maxLineCount);
     S32 computeSnappedToMessageHeight(LLTextBase* message, S32 maxLineCount);
