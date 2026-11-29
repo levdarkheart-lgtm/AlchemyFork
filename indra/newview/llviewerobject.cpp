@@ -2037,7 +2037,10 @@ U32 LLViewerObject::processUpdateMessage(LLMessageSystem *mesgsys,
                                             << ", Adding to cache miss list" << LL_ENDL;
                                 setParent(NULL);
                                 sent_parentp->setParent(NULL);
-                                getRegion()->addCacheMissFull(getLocalID());
+                                if (update_type != OUT_FULL_CACHED)
+                                {
+                                    getRegion()->addCacheMissFull(getLocalID());
+                                }
                                 getRegion()->addCacheMissFull(sent_parentp->getLocalID());
                                 gObjectList.killObject(sent_parentp);
                                 gObjectList.killObject(this);
@@ -2209,7 +2212,10 @@ U32 LLViewerObject::processUpdateMessage(LLMessageSystem *mesgsys,
                             LL_WARNS() << "Adding to cache miss list" << LL_ENDL;
                             setParent(NULL);
                             sent_parentp->setParent(NULL);
-                            getRegion()->addCacheMissFull(getLocalID());
+                            if (update_type != OUT_FULL_CACHED)
+                            {
+                                getRegion()->addCacheMissFull(getLocalID());
+                            }
                             getRegion()->addCacheMissFull(sent_parentp->getLocalID());
                             gObjectList.killObject(sent_parentp);
                             gObjectList.killObject(this);

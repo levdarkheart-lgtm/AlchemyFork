@@ -1252,7 +1252,8 @@ void LLViewerRegion::releaseCacheEntry(LLVOCacheEntry* entry)
     entry->setState(LLVOCacheEntry::INACTIVE);
     entry->removeOctreeEntry();
     entry->setValid(false);
-    entry->forgetRefusal();
+    entry->discardUpdate();
+    mCacheDirty = true;
 }
 
 void LLViewerRegion::killCacheEntry(LLVOCacheEntry* entry, const LLUUID& replacement_id)
@@ -1269,7 +1270,6 @@ void LLViewerRegion::killCacheEntry(LLVOCacheEntry* entry, const LLUUID& replace
     }
 
     releaseCacheEntry(entry);
-    entry->discardUpdate();
     auto override_data = mImpl->mGLTFOverridesLLSD.find(entry->getLocalID());
     if (override_data != mImpl->mGLTFOverridesLLSD.end() &&
         (replacement_id.isNull() || override_data->second.mObjectId != replacement_id))

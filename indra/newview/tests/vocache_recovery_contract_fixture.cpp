@@ -645,6 +645,27 @@ void valid_cache_handoff_preserves_children()
           "releasing a valid cache entry for the same network object preserves and queues its child");
 }
 
+void network_child_takeover_discards_old_parent_bytes()
+{
+    Fixture f;
+    f.full(Packet{uuid(10), 1, 17});
+    Packet childData{uuid(20), 2, 23, 1};
+    f.full(childData);
+    auto* child = gObjectList.createObjectFromCache(1, &f.region, childData.id, childData.local);
+    assert(child);
+    check(f.region.updateCacheEntry(2, child, childData.id) == child && !f.entry(2)->isValid(),
+          "an ordinary child update supersedes its packed cache entry");
+    childData.parent = 0;
+    LLDataPackerBinaryBuffer packed(childData);
+    gObjectList.processUpdateCore(child, nullptr, 0, OUT_FULL, &packed, true, false);
+
+    f.full(Packet{uuid(30), 1, 17});
+    const auto requests = f.region.misses.size();
+    check(!f.probe(2, childData.crc) && !f.entry(2)->isValid() &&
+          f.region.misses.size() == requests + 1 && f.region.misses.back() == 2,
+          "the old CRC cannot revive the superseded child bytes after parent identity reuse");
+}
+
 void orphan_membership_follows_reparent_and_kill()
 {
     Fixture f;
@@ -708,6 +729,7 @@ int main()
     kill_and_reparent_do_not_inherit();
     ordinary_full_update_hands_over_children();
     valid_cache_handoff_preserves_children();
+    network_child_takeover_discards_old_parent_bytes();
     orphan_membership_follows_reparent_and_kill();
     pending_child_is_withdrawn_on_parent_refusal();
     children_wait_until_parent_is_active();
