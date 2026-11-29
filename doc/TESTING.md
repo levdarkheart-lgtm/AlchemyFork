@@ -44,17 +44,52 @@ AL_METAL_MODE=tests tools/metal/build.sh build
 AL_METAL_MODE=tests tools/metal/build.sh test
 ```
 
-The wrapper's build guide documents its default output and overrides. To inspect
-and select tests directly, use the configured build directory, for example:
+The canonical wrapper excludes tests labelled `manual` or `combined_pending`
+unless `AL_METAL_INCLUDE_MANUAL=1` is explicitly set. This exclusion still applies
+when the caller selects names or labels, for example:
+
+```sh
+AL_METAL_MODE=tests tools/metal/build.sh test -R '^(llcommon_tests|llcorehttp_tests)/'
+AL_METAL_MODE=tests tools/metal/build.sh test -L almetal
+```
+
+These are also the ordinary native CI selection rules. Name/label selection is
+not an opt-in to a manual benchmark or an unqualified combined-process suite.
+The wrapper keeps its exact-name exclusions independent of caller `-R`, `-L` and
+`-LE` filters; repeated CTest `-LE` options alone would be conjunctive. Caller
+`--exclude-from-file` lists are combined with the ordinary exclusions. This uses
+CTest's JSON discovery and `--exclude-from-file` support from the pinned build
+requirements, and fails closed if that support is unavailable.
+
+Opt in only to the intended manual population. For example, benchmark runs should
+remain isolated rather than competing with ordinary tests:
+
+```sh
+AL_METAL_MODE=tests AL_METAL_INCLUDE_MANUAL=1 tools/metal/build.sh test -L benchmark --parallel 1 -V
+AL_METAL_MODE=tests AL_METAL_INCLUDE_MANUAL=1 tools/metal/build.sh test -L combined_pending -R '^llcommon_tests/'
+```
+
+Opt-in leaves the original labels and qualification status unchanged. A passing
+`combined_pending` run is evidence for that invocation; it does not promote the
+suite to qualified default coverage. Preserve failures, ordering/cleanup concerns
+and any owner acceptance requirements before changing that status. Values other
+than `0` or `1` for `AL_METAL_INCLUDE_MANUAL` are rejected.
+CTest's `--rerun-failed` ignores selection/exclusion filters, so the ordinary
+wrapper refuses it. Select ordinary reruns with `-R`, or explicitly opt in before
+using that failed-test population; a prior manual failure must not silently enter
+an ordinary rerun.
+
+The [build guide](BUILD.md) documents the wrapper's output and overrides. Raw
+CTest does not inherit the wrapper's default exclusions. To inspect or select
+tests directly, use an explicit exclusion on the configured build directory:
 
 ```sh
 ctest --test-dir build-Darwin-ninja-os-arm64-tests -C Release -N
-ctest --test-dir build-Darwin-ninja-os-arm64-tests -C Release --output-on-failure -LE manual
-ctest --test-dir build-Darwin-ninja-os-arm64-tests -C Release -R '^llcommon_tests/' --output-on-failure
-ctest --test-dir build-Darwin-ninja-os-arm64-tests -C Release -L almetal --output-on-failure
+ctest --test-dir build-Darwin-ninja-os-arm64-tests -C Release --output-on-failure -LE '^(manual|combined_pending)$'
+ctest --test-dir build-Darwin-ninja-os-arm64-tests -C Release -R '^llcommon_tests/' --output-on-failure -LE '^(manual|combined_pending)$'
+ctest --test-dir build-Darwin-ninja-os-arm64-tests -C Release -L almetal --output-on-failure -LE '^(manual|combined_pending)$'
 ```
 
-`-LE manual` excludes benchmarks and unfinished combined-process qualification.
 The `almetal` label selects native backend tests; it requires an available physical
 Metal device for GPU cases. Select relevant CPU entries from `ctest -N`; the tree
 has no universal label that proves every selected entry is CPU-only. Existing `gl`
@@ -168,7 +203,7 @@ A binary is a link set. Its files share their libraries, their fakes and their d
   Intel/Rosetta support to this ARM64-only product.
 - **`RERUN`** runs some files a second time with more environment. alscript's SLua tests run again under Luau's new solver, as `alscript_tests_newsolver/<file stem>`, with `AL_TEST_LUAU_SOLVER=new`.
 - **`<binary>/stray_cases`** fails when a case belongs to no file's entry, such as one written in a header.
-- **`<binary>/combined`** runs every file in one process. It is labelled `combined_pending`, outside the default run, until the binary's files are known to share a process; `COMBINED` then adds it to the default run.
+- **`<binary>/combined`** runs every file in one process. It is labelled `combined_pending` and `manual`, outside the ordinary wrapper run, until the binary's files are known to share a process. The source's explicit `COMBINED` declaration gives it the qualified `combined` label; opting into a pending suite does not change that declaration or establish qualification.
 
 ## Benchmarks
 
