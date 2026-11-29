@@ -10,6 +10,9 @@ Native remains default; combined lighting OFF.
 
 ## Active implementation and qualification
 
+**Issue #11 review:** [PPD-638](../work/active/issue-11-cache-recovery.md) covers object-scoped
+refusal recovery and UUID-aware child handoff on `codex/issue-11-cache-recovery`.
+
 **Owner-accepted water reference69531:** sourcef971; exact executable/builtin
 identities are retained in the water report. PPD624and630are verified after owner
 review in the affected scene. Preserve accepted tile/glass/foliage corrections.
@@ -144,8 +147,7 @@ Required independent build/review evidence and release gates remain open.
 
 ## Exact next actions
 
-Owner approved #17 for integration on `codex/apple-silicon-metal`.
-PPD-634 is verified at the reviewed scope. Next issue is #18.
+Review issue #11 before starting dependent cache work (#12 and #13).
 
 Prior release-dispatch checkpoint:
 The owner-requested Alpha9build has been triggered exactly once:

@@ -1,0 +1,66 @@
+# Issue #11 — Refused object-cache recovery
+
+[GitHub #11](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/11) · PPD-638.
+Review branch `codex/issue-11-cache-recovery`, based on
+`ed653715e5a983314798ba85880b5d713821c1a3` from `codex/apple-silicon-metal`.
+This concerns missing objects and cache convergence. There is no FPS claim.
+
+## Source and upstream mapping
+
+Reference Alchemy `a2d4a9eb028e831c89da1ee96021d12342dd1f04`.
+
+| Upstream | Behavior carried into this fork |
+| --- | --- |
+| `2b58c46722ff` | Dead cached reconstruction returns no object. A refusal clears its active, waiting and force-visible memberships and requests fresh bytes. An explicit retry state admits a same-CRC replacement, blocks a second refusal at that CRC and permits changed CRCs. Refused bytes cannot be saved. |
+| `a7bbc5498f51` | Cached and network creation already register UUID and simulator-local identity. The region now uses that authoritative live lookup for both, replacing the parallel local-ID roster. |
+| `eaba76f692c7`, `e17cf9d6389e` | A refused parent retains its children. A matching live replacement can make them eligible, while kills, reparenting and UUID replacement detach the old membership. Queued children retain their relationship until handoff, so a transient admission list cannot revive retired bytes. |
+| `cae0778c826c`, `784edf3531ab` | A revived child reestablishes membership. INACTIVE, IN_QUEUE, WAITING and refused parents without a live replacement hold children. ACTIVE parents and verified matching live replacements admit them. |
+| `79388d5ed2c1` | Truncated parameters, texture entries or animation still refuse the packed update. The volume parser no longer flushes the region. |
+
+The fork keeps the actual CRC and separates payload replacement from retry
+eligibility. A compressed full update checks UUID before applying same-CRC
+suppression. An explicitly killed/replaced generation requires fresh bytes,
+including for descendants. Where a parent has never been seen, packed child
+data names a simulator-local ID only. Known UUID replacement and kill events
+retire that relationship before a different object can use the slot.
+The drawable accepts a cached octree entry only for its exact UUID. A normal
+same-UUID network handoff preserves descendant entries and retires the superseded parent bytes. Retirement preserves
+material overrides explicitly tagged with the incoming UUID. Existing native
+drawable teardown and material publication remain the owners of their resources.
+
+## Verification
+
+The pre-fix `ed653715e5` control fails 32 of 53 checks in
+`indra/newview/tests/vocache_recovery_contract_test.py --revision ed653715e5`.
+The candidate passes all 53 with ASan and UBSan. This compiles the relevant
+production object-list, cache and region method bodies, including the
+truncated-volume branch, with controlled simulator, packet and drawable
+boundaries. Cases include same-CRC fresh bytes, bounded refusal, changed data,
+children through all four parent states, child handoff/reparent/kill, pending
+admission after refusal, late probes after slot reuse, UUID-scoped octree
+attachment, overrides already tagged with the new UUID and cache teardown.
+It does not run a simulator or real drawable construction.
+
+The compiled cache suite adds actual disk persistence checks with invalid-entry
+removal disabled and exercises packed-byte replacement, refusal bounds and
+parent membership. Review on a live region where objects previously went missing
+remains pending. No owner account was used.
+
+Nine of ten focused Release CTest suites pass on the M1 Max with Metal API and
+shader validation enabled. The cache suite passes 23 cases and 4,083 assertions.
+The passed suites also cover compressed parsing, live-ID claims, native buffer
+generation ownership, Temporal motion/history, cache admission and issue #9
+material fetch. The buffer-publication suite reproduces PPD-629: both the
+pre-fix 69560 build and 69565 pass 36 cases and fail the same 16 while compiling
+the builtin shader with the SDK-default dialect. Both builds ship the same
+offline metallib.
+
+Release `tools/metal/build.sh build`, the 346-slice ARM64 inspection,
+deep strict ad-hoc signature verification, strict GL source audit and the
+documentation harness pass. The executable links the OpenHTJ2K decoder.
+The viewer was not launched for this offline review.
+
+- Build 69565, application source `2b1c737c2e7d8f2287caa8ce5c67ca50be019ece`.
+- Executable SHA-256 `9e8226add8536b62bb22d5951d21404f70fb1d63b22af4ef6eeec8bf96d6d6d5`.
+- Builtin metallib SHA-256 `e8dbb23be140015875b36164f7c5e6ede8f2c7b0d39e80d6920c6bdc8196ef0b`.
+- Local evidence: `artifacts/metal/issue-11-cache-recovery`.

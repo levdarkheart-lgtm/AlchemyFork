@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-638 -->
+<!-- next-defect-id: PPD-639 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -15514,6 +15514,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-27: Registered during the automatic receiver-band test extension. Preserve the initial failure; align that test's compilation with the packaged builtin dialect instead of modifying unrelated glass shader semantics during the focused water repair.
 
+- 2026-11-29: Issue #11 verification reproduces the same 16 buffer-publication fixture failures on builds 69560 and 69565 with Metal API and shader validation. Offline builtin metallib SHA-256 is identical. The runtime compilation issue remains open.
 
 ## PPD-630 — Water SSR continuation admits receiver-water feedback
 
@@ -15694,16 +15695,21 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-638 — Refused cached objects can stall reconstruction and flush unrelated entries
 
-- Status: open
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Region object cache and live object identity
 - Discovered: 2026-11-29
 - Original reference: Alchemy's refused-entry recovery series `2b58c46722` through `79388d5ed2` and integrated state `a2d4a9eb02`.
 - Evidence: [GitHub #11](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/11). Cached reconstruction can return a dead object, and a truncated volume update can request whole-region cache removal.
-- Next action: Port object-scoped recovery and test replacement, refusal bounds, child membership and teardown.
+- Next action: Review the [object-scoped fix and validation](work/active/issue-11-cache-recovery.md) before integrating issue #12.
+- Verification: Exact pre-fix ASan/UBSan control fails 32 of 53 checks. Candidate passes all 53. Build 69565 passes the Release, ARM64 and signing checks, and nine focused CTest suites. One extra suite reproduces open PPD-629 in both builds. Live region confirmation remains pending.
 - Owner verification: pending
-- Push approval: review branch only
+- Push approval: granted
 
 ### History
 
 - 2026-11-29: Registered against `ed653715e5` before implementation. The upstream recovery runs in region-cache and object-list code. The fork retains native drawable ownership, strict packed-data checks and its existing material-override kill policy.
+
+- 2026-11-29: Scoped refusal to the affected entry and retained waiting children through a matching UUID handoff. A genuine kill/UUID replacement discards obsolete packed bytes. The strict parser and native drawable ownership remain in place.
+
+- 2026-11-29: Owner authorized publication on the separate issue branch for code review. Merge approval and live region confirmation are pending.

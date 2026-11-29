@@ -1,5 +1,11 @@
 # Active Metal work — optional native Aurora review prototype
 
+## Issue #11 review checkpoint
+
+[PPD-638 source and verification](issue-11-cache-recovery.md) covers same-CRC
+replacement, bounded refusal, child handoff and kill/UUID reuse. The issue branch
+is the review boundary. Merge only after owner approval.
+
 ## Issue #9 review checkpoint
 
 Commit `07d01fd0c0ad91a2086000ebac2b3ae9117505eb` is application source for
