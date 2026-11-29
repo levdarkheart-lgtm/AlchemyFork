@@ -16,21 +16,23 @@ separately and not imported by this workflow transition. Previous
 
 ## Validation
 
-- Canonical docs,10 validated shared skills, archive identities and compact PPD
-  index integrated. Fresh onboarding passes at2a1e2fd, with corrected doctor wording.
-- Integrated242 Python tests pass/1 optional skip; actionlint, shell syntax,
-  strict GL source audit and physical/toolchain-only doctor pass. GPU execution
-  and rendered acceptance are not established by these checks.
-- Disposable clone public bootstrap +169 ports configured from an empty build
-  with package binary cache disabled; initial configure1134.9 s, tests reconfigure
- 19.9 s. Viewer/selectedCPU compilation at f6bd94b is still running.
-- Real LLVM 23.1.6 baseline149/149 TUs,9 inherited findings,0 parse errors and normal
-  repeat0 new. PPD-670 subsequently found one test-target compilation context;
-  selector repaired and corrected production-context scan is pending after build.
-- PPD-668 is a confirmed short-width sysctl conversion defect, retained open for
-  a separate maintenance task. No current-M1 symptom or runtime repair is claimed.
-- Workflow/source repairs PPD-658–667/669–670 retain owner/push boundaries.
-  Hosted changed CI, Sonar setup and remote promotion have not occurred.
+- Canonical guides,10validated shared skills,539historical identities and compact
+  PPD index integrated. Two no-context onboarding passes exercised actual tools
+  and corrected routing/helper-claim issues. Private raw evidence stays private.
+- Integrated245Python tests pass/1optional skip; retained native serializer
+  integration separately passes19tests. Actionlint, all shell syntax, strict
+  owned-GL source audit and both doctor modes pass.
+- Disposable empty build configured169public dependencies without package binary
+  cache. First f6bd94b app/Metal/selectedCPU build passes1,779Ninja steps;80/80
+  CPU CTest entries pass (116.61s). Broader C++/GPU execution is not claimed.
+- Corrected LLVM23.1.6 baseline at0496d2b162:149/149shipping-context TUs,9inherited
+  findings,0parse failures; normal repeat0new/0failures. PPD-670's test-context
+  selection is corrected and original receipts retained.
+- PPD-668 remains open for focused sysctl-width repair; no current-M1 symptom or
+  runtime fix is claimed. Other local workflow repairs retain owner/push review.
+- Clean final-source development/default-build and Review package verification
+  are the remaining local engineering boundary. Hosted changed CI/Sonar setup,
+  remote promotion/tags and release publication have not occurred.
 
 Build/tests do not establish feature parity, prolonged stability, representative
 performance, strict no-GL runtime qualification or independent build/review evidence.
@@ -38,11 +40,11 @@ performance, strict no-GL runtime qualification or independent build/review evid
 
 ## Next actions
 
-Build agent owns `/tmp/alchemy-transition-fresh` and its active build. Monitor
-`/tmp/alchemy-transition-build-evidence/integrated-native-build.log`; do not switch
-source or reconfigure while it runs. After f6build/CPU tests finish, switch to
-7a67b0a6e3 (or later agreed tooling checkpoint), reconfigure, regenerate/repeat
-analysis, then build/verify/stage the identifiable local Review package. Root
-integrates receipts and final onboarding, updates register/ledger and prepares the
-exact owner approval packet. No push, main promotion or release publication yet.
-Future sessions follow their requested task/selected issue; no port-wide agenda.
+Build agent owns `/tmp/alchemy-transition-fresh`; its f6build/CPU and corrected
+0496analysis/repeat are finished. Root commits the corrected baseline and supplies
+a clean final source X. Agent then runs canonical development configure/default
+build, release-mode Review configure/build/package, source/decoder/signing/archive
+verification and safe session smoke only if ownership permits. Root integrates
+exact receipts, final onboarding and the approval packet. No push, main promotion
+or release publication without explicit approval. Future sessions follow their
+requested task/selected issue; no port-wide agenda.

@@ -16109,14 +16109,14 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-658 — Local build wrapper omits mandatory OpenHTJ2K dependency provenance
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Maintenance transition
 - Discovered: 2026-11-29
 - Original reference: tools/metal/build.sh configure at accepted 7f5668579b.
 - Evidence: [Maintenance transition evidence](../maintenance/TRANSITION.md).
-- Next action: Share pinned public dependency bootstrap across local/CI; prove a disposable fresh checkout.
-- Verification: Source audit establishes the mismatch; repair verification pending.
+- Next action: Owner reviews the canonical build/dependency workflow and exact final evidence packet; preserve actual signing/package and runtime limits.
+- Verification: Fresh no-package-cache public bootstrap/configure and1779-step native viewer/Metal/CPU compilation pass at f6bd94bdd21d699bc0ad69f933b3d586e1a12be9; all80selectedCPU CTest entries pass. No private decoder archive or preexisting build tree used. Final review packaging is still separate.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -16125,6 +16125,8 @@ The wrapper chooses the preset without AL_OPENHTJ2K_SOURCE_DIR, AL_OPENHTJ2K_LIB
 ### History
 
 - 2026-11-29: Registered before repair in isolated transition workstreams. No remote publication or viewer acceptance is implied.
+
+- 2026-11-29: Corrective native checks passed as scoped above. Owner verification/push approval remain pending; earlier evidence is retained.
 
 ## PPD-659 — Viewer preflight rejects valid review and release app names
 
@@ -16338,20 +16340,22 @@ address-to-integer conversion, not a demonstrated dangling-pointer dereference.
 
 ## PPD-670 — Analysis can choose a test compilation variant over the shipping owner
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Native analysis command selection
 - Discovered: 2026-11-29
 - Original reference: tools/quality/analyze.py select_commands on the fresh 9968-entry tests-mode database.
 - Evidence: [Analysis triage and coverage](../maintenance/QUALITY_TRIAGE.md), [transition](../maintenance/TRANSITION.md).
-- Next action: Exclude explicit test-target compilation variants before selecting production owner commands, verify both command orders with a fixture, then regenerate/repeat the real baseline.
-- Verification: llimageworker.cpp has both llimage and llimageworker_test Release commands. Last-per-file selection chooses the test variant with an extra test include path and without the shipping prefix header. The actual source is identical, but compilation context differs; no new viewer defect is inferred.
+- Next action: Review corrected production-command baseline/coverage with the final packet; native gate repeat is complete.
+- Verification: Both-order shipping-versus-test fixture passes. Corrected real149-TU LLVM23.1.6 scan at0496d2b1628015a595ef6ac8f0e21c6d537b6a66 selects llimage.dir for llimageworker, excludes787test-target commands and retains9findings with0parse failures. Normal non-writing repeat passes149/149TUs with the same9findings,0new and0failures.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-11-29: Registered source/real-database selection mismatch before repair. Original successful scan and its9findings remain retained; corrected production-context scan is required.
+
+- 2026-11-29: Corrective native checks passed as scoped above. Owner verification/push approval remain pending; earlier evidence is retained.
 
 ## PPD-671 — Retained dependency and backlog guides still issue superseded port instructions
 

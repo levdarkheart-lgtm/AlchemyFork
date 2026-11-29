@@ -3245,8 +3245,8 @@
     {
       "id": "PPD-658",
       "title": "Local build wrapper omits mandatory OpenHTJ2K dependency provenance",
-      "status": "investigating",
-      "next_action": "Share pinned public dependency bootstrap across local/CI; prove a disposable fresh checkout."
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews the canonical build/dependency workflow and exact final evidence packet; preserve actual signing/package and runtime limits."
     },
     {
       "id": "PPD-659",
@@ -3317,8 +3317,8 @@
     {
       "id": "PPD-670",
       "title": "Analysis can choose a test compilation variant over the shipping owner",
-      "status": "investigating",
-      "next_action": "Exclude explicit test-target compilation variants before selecting production owner commands, verify both command orders with a fixture, then regenerate/repeat the real baseline."
+      "status": "ready_for_owner",
+      "next_action": "Review corrected production-command baseline/coverage with the final packet; native gate repeat is complete."
     },
     {
       "id": "PPD-671",

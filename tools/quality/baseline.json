@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "source_commit": "f6bd94bdd21d699bc0ad69f933b3d586e1a12be9",
+  "source_commit": "0496d2b1628015a595ef6ac8f0e21c6d537b6a66",
   "source_tree": "7dc85d8b8a0763f88df5d1b059dbb83a5ddb9c26",
   "tool_version": "Homebrew LLVM version 23.1.6\n  Optimized build.",
   "config_sha256": "8410c3bdace5c53495e2b96738ef6b3ac4b8099c514242ba96531c3338dd9917",
   "scope": "initial",
-  "scope_sha256": "48796ad2687604aa58fd77d9a64c7b7fdf9b0df087221f9134d3437dad0ae1b8",
+  "scope_sha256": "0fa412096b7afdba4ae7f2c456d38825b021b069b9feb2abe0861101b33a699c",
   "selected_paths": [
     "indra/llcommon/alfilewrite.cpp",
     "indra/llcommon/almainloop.cpp",
@@ -165,9 +165,10 @@
   "analyzed": 149,
   "excluded": {
     "other_configuration": 7476,
-    "outside_initial_scope": 1593,
-    "vendor_generated_or_test": 722,
-    "non_cfamily": 27
+    "outside_initial_scope": 1492,
+    "vendor_generated_or_test": 57,
+    "non_cfamily": 7,
+    "test_target": 787
   },
   "units": [
     {

@@ -193,3 +193,25 @@ First native application/Metal/selected-CPU compile at f6bd94bdd2 exits0 after
 116.61seconds, including the selected combined runs. Other C++/GPU tests are not
 claimed executed. Corrected production-context analysis and final package/source
 identity preparation follow; the first build receipt is retained unchanged.
+
+## Corrected production-context baseline
+
+Source `0496d2b1628015a595ef6ac8f0e21c6d537b6a66`, clean `indra` tree7dc85d8b:
+149/149TUs,9inherited findings,0parse/timeout failures. Real-database assertion
+selects `llimage.dir/Release/llimageworker.cpp.o`. Entry exclusions are7,476other
+configurations,1,492outside scope,57vendor/generated/test,7non-CFamily and
+787explicit test-target commands. The final baseline replaces only its receipt;
+original f6 scans/repeats are retained in private evidence. A normal non-writing
+production gate is running before the clean final packaging source is selected.
+
+Corrected normal production gate repeat passes:149/149TUs,9identical inherited
+findings,0new and0failures. Portable baseline integrity and all51maintained
+file/reference checks pass. The stable integrated Python suite passes245tests
+with1optional private-input skip; the retained private input was separately
+exercised successfully by19summary tests. The prior private-provenance path
+notation and one trailing-space integration failure were corrected; no validator
+was disabled.
+
+Fresh CMake cache contains zero references to the original checkout's build
+paths. Only this task's fresh dependencies/cache are reused for final profile
+changes; the first empty configure and public dependency receipts remain retained.

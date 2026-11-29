@@ -1,6 +1,6 @@
 # Initial selected-finding triage
 
-Actual native scan: source `f6bd94bdd21d699bc0ad69f933b3d586e1a12be9`,
+Actual native scan: source `0496d2b1628015a595ef6ac8f0e21c6d537b6a66`,
 `indra` tree `7dc85d8b8a0763f88df5d1b059dbb83a5ddb9c26` (identical to accepted
 7f5668579b), clean source. LLVM 23.1.6,149/149 TUs,9 selected inherited findings,
 0 parse/timeout failures. [Baseline](../../tools/quality/baseline.json) retains exact
@@ -27,3 +27,8 @@ viewer, window and decoder files. It excludes most viewer/renderer TUs,
 Objective-C++, MSL, generated/test/vendor sources. Header findings reached by the
 selected TUs are included. Expand intentionally with measured coverage and
 reviewed baseline changes; this is not whole-repository analysis or GPU proof.
+
+PPD-670 corrected command context after the first f6 scan: the final baseline
+selects the shipping `llimage.dir` command for llimageworker and explicitly
+excludes787test-target entries. The same9normalized findings remain; the older
+source-context receipts are retained privately with the transition evidence.

@@ -8,7 +8,8 @@ account data or the full private report. It also does not discard that work.
 
 Provenance: original investigation source
 `a6089d691c113b9e6bc66a09f6b65b020e70960f`, untracked
-`docs/metal/research/home-causal-diagnosis-20261122.md`, SHA256
+report `home-causal-diagnosis-20261122.md` under the original checkout's
+`docs/metal/research` directory (not a file in this clone), SHA256
 `59332c8bb03e130c868ccc26ad2ecf07593a8a5a94f664c1bd78da6a8d39bdaa`. A private byte-for-byte copy is retained under ignored
 `artifacts/metal/maintenance-transition-20261129/private-source-records/`.
 The original remains unchanged in its own checkout. These are the report's
