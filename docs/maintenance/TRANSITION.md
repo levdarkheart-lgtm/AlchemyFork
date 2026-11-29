@@ -175,7 +175,7 @@ not silently included in this7f-based workflow transition or claimed retested.
 Existing-recording workflow exercised without new collection: the retained native
 serializer utility stream (`cost-native-0.jsonl`,133,353bytes, SHA256
 `123d016dc3632d0363bf3b52011efa9a9c882f461864b43da05272063b154359`)
-enables the normally optional source-format integration fixture. All28summary
+enables the normally optional source-format integration fixture. All19summary
 tests pass, including actual96command completions/paired waits, expected partial
 classification with frame telemetry unavailable, and byte-for-byte input
 preservation. This proves retained-format analysis, not live current-viewer GPU

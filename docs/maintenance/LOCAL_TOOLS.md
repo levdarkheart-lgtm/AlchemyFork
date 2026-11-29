@@ -78,3 +78,10 @@ and integrated checks are recorded in [transition evidence](TRANSITION.md).
 - Review-only Home analysis tools remain at their explicit checkpoint. Bring a
   specific tool across only when selected by an active issue with focused tests;
   historical measurement success does not imply accepted product installation.
+
+Retained-data exercise during integration: the optional real native serializer
+fixture passes with the existing133,353-byte utility stream (96completions and
+paired waits;19summary tests pass). The reader preserves raw bytes and reports
+partial coverage/frame telemetry unavailable. This is format/reduction proof,
+not a new viewer recording or current runtime performance result; exact hash and
+private receipt location are in TRANSITION.
