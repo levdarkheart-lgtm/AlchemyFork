@@ -55,13 +55,30 @@ identities and matching symbols. No repository viewer code changed for this buil
 [repair/test history](../work/active/ppd652-live-parent-crash-20261129.md)
 retain exact identities, original failures and owner decisions.
 
+## Focused review corrections
+
+The owner confirms Clean Review69659 works, including tiles. PPD-678–682 now
+implement the requested instruction/test/CI/onboarding corrections without any
+change to the accepted fa12 viewer or submodule tree. Integrated local checks
+pass: 265 Python tests/one optional skip, 51-file harness, actionlint, shell syntax,
+exact LLVM23.1.6 provision/preflight and unchanged analyzer baseline. Native
+analysis remains an initial149-C++-file scope excluding almetal, llrender and
+Objective-C++; expansion is subsequent maintenance, not coverage claimed here.
+
+The public transition is `codex/maintenance-transition-20261129`; active BUILD
+documents its actual HTTPS checkout before main promotion. Historical local-only
+observations remain labeled in the transition report. Current package attended
+GUI/skill checks and precise qualification evidence are retained in
+[REVIEW_CORRECTIONS](../../maintenance/REVIEW_CORRECTIONS.md).
+
 ## Next actions
 
-Publish the updated existing transition review branch as previously authorized,
-with fa12 as an ancestor and zero viewer/submodule diff from that pushed baseline.
-Main, annotated tags, CI settings and release publication remain separate and
-unchanged. Keep all earlier milestone tags immutable; preserve fa12 under a new
-local annotated milestone. Future work follows the selected issue.
+Push the focused correction review branch, open its PR against the public
+transition, and qualify maintained hosted checks plus an unmerged dependency-only
+probe and artifact-only package (`publish=false`). The owner authorizes this
+review/CI scope, including necessary maintained workflow activation. Capture
+actual run results/source identities in the review PR and durable local receipts.
+Main, annotated tags and release publication remain separately controlled.
 
 Scoped checks/owner acceptance do not establish whole-product feature parity,
 prolonged stability, representative performance, strict no-GL runtime qualification

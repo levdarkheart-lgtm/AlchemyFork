@@ -7,6 +7,11 @@
 > below describe the superseded 045/f1 transition and retained failures.
 > [CURRENT](../metal/state/CURRENT.md) owns the present integration state.
 
+> Historical checkpoint: the local-only/publication statements below describe
+> their original observations. The transition branch is now public; use the
+> current [BUILD](../../doc/BUILD.md) checkout command and
+> [review correction ledger](REVIEW_CORRECTIONS.md) for current qualification.
+
 Current accepted native source is `045df56bc39e5534463907300fc36cc7fc30df3e`,
 integrated locally by transition merge `9cdc33c00aeb94001c223ebab2f84e4e2cecbe63`.
 The original 7f milestone and verified 9fae package remain preserved. Current-native

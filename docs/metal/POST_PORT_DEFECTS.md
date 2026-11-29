@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-678 -->
+<!-- next-defect-id: PPD-683 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16511,3 +16511,102 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-29: Registered before changing cleanup instructions. This is a workflow/evidence defect; it does not replace the separately confirmed PPD-653 helper idle-grace repair. Preserve the original smoke and later-process observations with an explicit scope correction.
 
 - 2026-11-29: Combined69660 smoke performs no post-Quit app AX/state calls. Goodbye18:52:45Z and CLI18:52:59 show ownedPID12809 absent and no same-app main/helpers. Prior69654 receipts retain pre-correction copies and attribution caveats. Workflow remedy is ready for owner review; authorized review-branch update includes it.
+
+## PPD-678 — Reference workflow imposes upstream gates on native-only fixes
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Focused maintenance review corrections
+- Discovered: 2026-11-29
+- Original reference: Owner-supplied external review of transition5365982e9e / pushed5c769640f8.
+- Evidence: [Review correction ledger](../maintenance/REVIEW_CORRECTIONS.md).
+- Next action: Narrow triggers to inherited semantics, parity questions and specific adaptations; retain applicable owner acceptance gates.
+- Verification: Original-viewer-reference and metal-port at5365982e9e require original/GLSL/frame tracing even when current native contracts are the correct baseline. No corrective pass or hosted qualification is claimed yet.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered the owner-requested correction before repair. User authorizes review/CI qualification including artifact-only packaging; main, milestone tags and releases remain separately controlled.
+
+- 2026-11-29: Focused correction implemented and locally verified. Native-contract baseline is now explicit in both skills and applicable performance/validation guidance. Upstream parity/adaptation and existing owner-required comparisons remain required. Both skills validate; integrated harness and 263 Python tests/one optional skip pass. Hosted review/CI qualification is authorized and remains to be observed; owner verification is pending.
+
+## PPD-679 — Ordinary canonical tests can include manual and combined_pending suites
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Focused maintenance review corrections
+- Discovered: 2026-11-29
+- Original reference: Owner-supplied external review of transition5365982e9e / pushed5c769640f8.
+- Evidence: [Review correction ledger](../maintenance/REVIEW_CORRECTIONS.md).
+- Next action: Align wrapper, guide and CI with default exclusions and an explicit opt-in; preserve test labels and qualification status.
+- Verification: build.sh test forwards CTest selectors without excluding manual/combined_pending, unlike intended ordinary validation scope. No corrective pass or hosted qualification is claimed yet.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered the owner-requested correction before repair. User authorizes review/CI qualification including artifact-only packaging; main, milestone tags and releases remain separately controlled.
+
+- 2026-11-29: Focused correction implemented and locally verified. Canonical wrapper defaults to excluding manual/combined_pending by exact discovered test names, with AL_METAL_INCLUDE_MANUAL=1 opt-in. Nine real CTest policy fixtures pass; original-wrapper negative control fails four expected cases. Native graph census selects78of80 CPU entries, excluding two combined suites; this census is not test execution. Hosted review/CI qualification is authorized and remains to be observed; owner verification is pending.
+
+- 2026-11-29: Independent final review found a PPD-679 selection-context bypass: caller `--test-dir` or `-C`/`--build-config` changed execution after the discovery graph had been read. A real CTest fixture reproduced a manual test running in ordinary mode. Repair must reject conflicting context arguments or align discovery; no hosted candidate is claimed qualified before this focused retest.
+
+- 2026-11-29: Context override bypass repaired by rejecting conflicting ordinary execution flags before discovery. Eleven real CTest fixture tests now pass, including alternate-tree and configuration-specific manual tests; documented environment selectors keep discovery/execution aligned.
+
+## PPD-680 — Native PR path coverage omits the root vcpkg gitlink
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Focused maintenance review corrections
+- Discovered: 2026-11-29
+- Original reference: Owner-supplied external review of transition5365982e9e / pushed5c769640f8.
+- Evidence: [Review correction ledger](../maintenance/REVIEW_CORRECTIONS.md).
+- Next action: Include the exact gitlink path and prove dependency-only selection with meaningful path tests/hosted qualification.
+- Verification: native-pr.yml paths cover other build/tool inputs but not the root gitlink vcpkg; dependency-only pin updates can miss native checks. No corrective pass or hosted qualification is claimed yet.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered the owner-requested correction before repair. User authorizes review/CI qualification including artifact-only packaging; main, milestone tags and releases remain separately controlled.
+
+- 2026-11-29: Focused correction implemented and locally verified. Exact root vcpkg path is present and its commit is part of the dependency cache identity. Actionlint passes. Hosted dependency-only trigger proof remains the next qualification step, not a claimed result. Hosted review/CI qualification is authorized and remains to be observed; owner verification is pending.
+
+## PPD-681 — Floating LLVM provisioning drifts from exact baseline and rejects too late
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Focused maintenance review corrections
+- Discovered: 2026-11-29
+- Original reference: Owner-supplied external review of transition5365982e9e / pushed5c769640f8.
+- Evidence: [Review correction ledger](../maintenance/REVIEW_CORRECTIONS.md).
+- Next action: Provision a compatible exact tool reproducibly or through controlled upgrade; reject incompatible version before TU scan and never refresh baseline automatically.
+- Verification: Native CI installs floating llvm while baseline requires exact Homebrew LLVM23.1.6; main checks exact compatibility only after the expensive scan. No corrective pass or hosted qualification is claimed yet.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered the owner-requested correction before repair. User authorizes review/CI qualification including artifact-only packaging; main, milestone tags and releases remain separately controlled.
+
+- 2026-11-29: Focused correction implemented and locally verified. Official checksum-pinned isolated LLVM23.1.6 provisioning and exact full-banner preflight pass on ARM64 macOS27.2.1. Focused drift/upgrade/control tests and integrated suite pass; incompatible tools are rejected before scan/output and cannot silently rewrite the baseline. Both bottle variants were locally exercised on27, not yet a hosted26 claim. Analyzer baseline blob0209ffea0b6933c090ee9b868f2e974fcdb9b4f5 remains unchanged. Hosted review/CI qualification is authorized and remains to be observed; owner verification is pending.
+
+## PPD-682 — Active onboarding still describes the published transition as local
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Focused maintenance review corrections
+- Discovered: 2026-11-29
+- Original reference: Owner-supplied external review of transition5365982e9e / pushed5c769640f8.
+- Evidence: [Review correction ledger](../maintenance/REVIEW_CORRECTIONS.md).
+- Next action: Provide actual public transition checkout first, prepare main flow conditional on promotion, and retain historical evidence with clear labels.
+- Verification: Canonical BUILD and active routing retain pre-publication local-clone assumptions after transition branch publication. No corrective pass or hosted qualification is claimed yet.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered the owner-requested correction before repair. User authorizes review/CI qualification including artifact-only packaging; main, milestone tags and releases remain separately controlled.
+
+- 2026-11-29: Focused correction implemented and locally verified. README, BUILD, CONTRIBUTING and active state/CI/release guides now use the public transition branch and conditional main onboarding. Public branch availability is verified; historical observations are labeled rather than rewritten. Documentation shell blocks, harness and integrated suite pass. Hosted review/CI qualification is authorized and remains to be observed; owner verification is pending.

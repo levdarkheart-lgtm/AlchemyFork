@@ -71,6 +71,14 @@ case "$ACTION" in
         0)
           for argument in "$@"; do
             case "$argument" in
+              --test-dir|--test-dir=*)
+                echo 'Ordinary tests use AL_METAL_BUILD_DIR for discovery and execution; set it instead of passing --test-dir.' >&2
+                exit 2
+                ;;
+              -C*|--build-config|--build-config=*)
+                echo 'Ordinary tests use AL_METAL_CONFIG for discovery and execution; set it instead of passing -C/--build-config.' >&2
+                exit 2
+                ;;
               --rerun-failed|--rerun-failed=*)
                 echo 'CTest --rerun-failed bypasses exclusions; use an ordinary -R selection or explicitly opt in with AL_METAL_INCLUDE_MANUAL=1.' >&2
                 exit 2

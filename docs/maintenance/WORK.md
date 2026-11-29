@@ -6,9 +6,14 @@
 
 Follow the owner's 2026-11-29 maintenance-transition request. Preserve native viewer
 behavior, history, engineering evidence, unrelated worktrees and private data.
-No remote push, main promotion or release publication is authorized yet.
+The transition review branch is public. The owner now authorizes focused review/CI
+qualification, including artifact-only packaging. Main promotion, milestone tags
+and release publication still require separate approval.
 
 ## Work
+
+Historical transition checkpoints: the table retains the original local
+observations; current work follows below.
 
 | State | Work | Evidence / next boundary |
 | --- | --- | --- |
@@ -30,12 +35,30 @@ third-party dependencies. App/DMG/package/source/ARM64/signatures/symbols and
 actual isolated login-wait/owned-close checks pass. See CURRENT and the private
 clean-viewer-5c769640f8-20261129 DELIVERY.json. No new viewer source change.
 
+## Focused external-review corrections
+
+PPD-678–682 cover reference scope, ordinary test selection, the root dependency
+gitlink, exact LLVM provisioning/preflight and public onboarding. The accepted
+fa12 viewer tree and analyzer finding baseline are unchanged. Integrated local
+checks pass: 265 Python tests (one optional private-input skip), 51-file harness,
+actionlint and shell syntax. Real CTest selection fixtures cover default exclusion
+and opt-in without removing or qualifying manual/combined suites. Exact LLVM
+23.1.6 provisioning and preflight pass on the local ARM64 macOS 27 host.
+
+Hosted PR/native checks, an unmerged root-gitlink-only trigger probe and
+`publish=false` packaging are the next qualification steps. Record actual source,
+run URLs and artifacts in [REVIEW_CORRECTIONS](REVIEW_CORRECTIONS.md) and the PR;
+do not relabel local checks as hosted success. Subsequent native-renderer analysis
+expansion and current-package attended checks remain explicit there.
+
 ## Next actions
 
-Use pushed fa12 as the authoritative baseline and publish the updated existing
-transition branch under the owner's review-branch instruction. Keep main/tags,
-CI settings and releases unchanged. Existing 69660 proofs map to the identical
-viewer tree; do not claim a new executable build from this documentation merge.
+Qualify the correction review branch against the public transition branch,
+activating only maintained workflows as needed under the present authorization.
+Keep main, tags and release publication unchanged. Owner confirms the clean69659
+viewer works and its tiles are correct; earlier69660 tile/glass/exit acceptance
+maps to the identical viewer tree. Automated startup remains distinct from normal
+UI Quit or the outstanding attended workflow gates.
 
 Build/test success does not establish feature parity. Owner acceptance and
 publication permission remain separate from automated proof.

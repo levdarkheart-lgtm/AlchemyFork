@@ -120,6 +120,44 @@ class OrdinaryTestSelectionTests(unittest.TestCase):
         self.assertEqual(2, result.returncode)
         self.assertEqual(set(), ran)
 
+    def test_caller_cannot_switch_discovery_tree_before_running_manual_test(self):
+        source = self.root / "alternate project"
+        build = self.root / "alternate tests"
+        source.mkdir()
+        (source / "CMakeLists.txt").write_text(
+            'cmake_minimum_required(VERSION 3.29)\nproject(Alternate NONE)\nenable_testing()\n'
+            f'add_test(NAME alternate_manual COMMAND "${{CMAKE_COMMAND}}" -E touch "{self.markers / "alternate"}")\n'
+            'set_tests_properties(alternate_manual PROPERTIES LABELS manual)\n'
+        )
+        subprocess.run(
+            [str(self.cmake), "-S", str(source), "-B", str(build)],
+            check=True, capture_output=True, text=True,
+        )
+        for arguments in (("--test-dir", str(build)), (f"--test-dir={build}",)):
+            with self.subTest(arguments=arguments):
+                result, ran = self.run_wrapper(*arguments)
+                self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+                self.assertIn("AL_METAL_BUILD_DIR", result.stderr)
+                self.assertEqual(set(), ran)
+
+    def test_caller_cannot_switch_discovery_configuration_before_running_manual_test(self):
+        with (self.source / "CMakeLists.txt").open("a") as stream:
+            stream.write(
+                f'add_test(NAME debug_manual CONFIGURATIONS Debug COMMAND "${{CMAKE_COMMAND}}" -E touch "{self.markers / "debug"}")\n'
+                'set_tests_properties(debug_manual PROPERTIES LABELS manual)\n'
+            )
+        subprocess.run(
+            [str(self.cmake), "-S", str(self.source), "-B", str(self.build)],
+            check=True, capture_output=True, text=True,
+        )
+        for arguments in (("-C", "Debug"), ("-CDebug",), ("-C=Debug",),
+                          ("--build-config", "Debug"), ("--build-config=Debug",)):
+            with self.subTest(arguments=arguments):
+                result, ran = self.run_wrapper(*arguments)
+                self.assertEqual(2, result.returncode, result.stdout + result.stderr)
+                self.assertIn("AL_METAL_CONFIG", result.stderr)
+                self.assertEqual(set(), ran)
+
     def test_failed_manual_population_cannot_bypass_ordinary_exclusions(self):
         with (self.source / "CMakeLists.txt").open("a") as stream:
             stream.write(
