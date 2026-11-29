@@ -154,9 +154,18 @@ public:
 
     static LLChatHistoryHeader* createInstance(const std::string& file_name)
     {
-        LLChatHistoryHeader* pInstance = new LLChatHistoryHeader;
-        pInstance->buildFromFile(file_name);
-        return pInstance;
+        LLXMLNodePtr root = LLUICtrlFactory::instance().getCachedLayeredXMLNode(file_name);
+        if (root.isNull())
+        {
+            return nullptr;
+        }
+
+        auto header = std::make_unique<LLChatHistoryHeader>();
+        if (!header->buildFromXML(root, file_name))
+        {
+            return nullptr;
+        }
+        return header.release();
     }
 
     ~LLChatHistoryHeader()
@@ -1313,7 +1322,22 @@ void LLChatHistory::initFromParams(const LLChatHistory::Params& p)
 
 LLView* LLChatHistory::getSeparator()
 {
-    return LLUICtrlFactory::getInstance()->createFromFile<LLPanel>(mMessageSeparatorFilename, nullptr, LLPanel::child_registry_t::instance());
+    auto& factory = LLUICtrlFactory::instance();
+    LLXMLNodePtr root = factory.getCachedLayeredXMLNode(mMessageSeparatorFilename);
+    if (root.isNull())
+    {
+        return nullptr;
+    }
+
+    factory.pushFileName(mMessageSeparatorFilename);
+    LLView* view = factory.createFromXML(root, nullptr, mMessageSeparatorFilename, LLPanel::child_registry_t::instance());
+    factory.popFileName();
+    if (auto* separator = ALViewType::as<LLPanel>(view))
+    {
+        return separator;
+    }
+    deleteView(view);
+    return nullptr;
 }
 
 LLView* LLChatHistory::getHeader(const LLChat& chat,const LLStyle::Params& style_params, const LLSD& args)
@@ -1473,7 +1497,7 @@ void LLChatHistory::appendMessage(const LLChat& chat, const LLSD &args, const LL
         name_params.readonly_color(txt_color);
     }
 
-    bool prependNewLineState = mEditor->getText().size() != 0;
+    bool prependNewLineState = !mEditor->isEmpty();
     static LLCachedControl<S32> name_column(gSavedSettings, "AlchemyFancyChatNameWidth", 18);
     static LLCachedControl<bool> alchemyPlainChatNameBold(gSavedSettings, "AlchemyPlainChatNameBold", false);
     static LLCachedControl<std::string> alchemyFancyChatDivider(gSavedSettings, "AlchemyFancyChatDivider", " | ");
@@ -1697,7 +1721,7 @@ void LLChatHistory::appendMessage(const LLChat& chat, const LLSD &args, const LL
                 return;
             }
 
-            p.top_pad = mEditor->getLengthBytes() ? mTopHeaderPad : 0;
+            p.top_pad = mEditor->isEmpty() ? 0 : mTopHeaderPad;
             p.bottom_pad = teleport_separator ? mBottomSeparatorPad : mBottomHeaderPad;
         }
         p.view = view;

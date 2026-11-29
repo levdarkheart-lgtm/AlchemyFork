@@ -139,6 +139,47 @@ namespace
         CHECK(k == std::string("v"));
     }
 
+    TEST_CASE("llxmlnode: deep copies retain sibling order and independent nested nodes", "[llxmlnode]")
+    {
+        // Repeated buckets in the lookup map become adjacent even when
+        // another element appeared between them in the actual document.
+        const std::string xml =
+            "<panel>\n"
+            "  <text id=\"first\">Original</text>\n"
+            "  <stack id=\"middle\"><row id=\"top\"/><label id=\"caption\"/><row id=\"bottom\"/></stack>\n"
+            "  <text id=\"last\"/>\n"
+            "</panel>";
+        LLXMLNodePtr original;
+        REQUIRE(LLXMLNode::parseBuffer(xml.data(), xml.size(), original));
+        const auto ids = [](const LLXMLNodePtr& parent)
+        {
+            std::vector<std::string> result;
+            for (auto node = parent->getFirstChild(); node.notNull(); node = node->getNextSibling())
+            {
+                result.push_back(node->getID());
+            }
+            return result;
+        };
+
+        LLXMLNodePtr first = original->deepCopy();
+        LLXMLNodePtr second = original->deepCopy();
+        CHECK(ids(first) == std::vector<std::string>{"first", "middle", "last"});
+        CHECK(ids(second) == ids(first));
+
+        LLXMLNodePtr stack;
+        REQUIRE(first->getChild("stack", stack));
+        CHECK(ids(stack) == std::vector<std::string>{"top", "caption", "bottom"});
+        CHECK(stack->mParent == first.get());
+
+        auto text = first->getFirstChild();
+        REQUIRE(text.notNull());
+        CHECK(text->getLineNumber() == original->getFirstChild()->getLineNumber());
+        text->setStringValue("Edited");
+        CHECK(original->getFirstChild()->getValue() == "Original");
+        CHECK(second->getFirstChild()->getValue() == "Original");
+        CHECK(text->getValue() == "Edited");
+    }
+
     // A quotation inside a longer run keeps its quotes: the escaped-string
     // strip applies to a value that is wholly quoted, and this one is not.
     TEST_CASE("llxmlnode: a quotation inside a longer run keeps its quotes", "[llxmlnode]")

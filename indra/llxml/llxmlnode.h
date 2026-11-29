@@ -119,7 +119,7 @@ public:
     // assigned from, while leaving both sets of children pointing their mParent
     // at whichever node created them. deepCopy is the way to duplicate a node.
     LLXMLNode& operator=(const LLXMLNode& rhs) = delete;
-    LLXMLNodePtr deepCopy();
+    LLXMLNodePtr deepCopy() const;
 
     bool isNull() const;
 

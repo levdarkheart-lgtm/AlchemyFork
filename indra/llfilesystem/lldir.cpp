@@ -1035,6 +1035,7 @@ void LLDir::setSkinFolder(const std::string &skin_folder, const std::string& lan
     addSearchSkinDir(mUserDefaultSkinDir);
     // then user-defined skins.
     addSearchSkinDir(mUserSkinDir);
+    ++mSkinSearchGeneration;
 }
 
 void LLDir::addSearchSkinDir(const std::string& skindir)

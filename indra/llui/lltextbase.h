@@ -518,6 +518,7 @@ public:
     // cursor, selection, segment bounds, line ranges -- is a byte offset into
     // getText(), sitting at a character start.
     S32                     getLengthBytes() const { return static_cast<S32>(getText().length()); }
+    bool                    isEmpty() const;
     S32                     getLineCount() const { return static_cast<S32>(mLineInfoList.size()); }
     S32                     removeFirstLine(); // returns removed length
 

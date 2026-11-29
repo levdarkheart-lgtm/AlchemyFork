@@ -36,6 +36,8 @@
 #include "llheteromap.h"
 #include "alviewtype.h"
 
+#include <map>
+
 class LLView;
 void deleteView(LLView*); // Inside LLView.cpp, avoid having to potentially delete an incomplete type here.
 
@@ -293,6 +295,10 @@ fail:
     static bool getLayeredXMLNode(const std::string &filename, LLXMLNodePtr& root,
                                   LLDir::ESkinConstraint constraint=LLDir::CURRENT_SKIN);
 
+    // For frequently instantiated templates. Each caller gets an independent
+    // tree, or null if the current skin's template could not be loaded.
+    LLXMLNodePtr getCachedLayeredXMLNode(const std::string& filename);
+
 private:
     //NOTE: both friend declarations are necessary to keep both gcc and msvc happy
     template <typename T> friend class LLChildRegistry;
@@ -391,6 +397,9 @@ private:
 
     class LLPanel*      mDummyPanel;
     std::vector<std::string>    mFileNames;
+    const LLDir* mTemplateDir = nullptr;
+    U64 mTemplateSkinGeneration = 0;
+    std::map<std::string, LLXMLNodePtr> mLayeredTemplates;
 
     // store ParamDefaults specializations
     // Each ParamDefaults specialization used to be an LLSingleton in its own

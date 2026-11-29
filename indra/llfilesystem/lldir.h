@@ -208,6 +208,7 @@ class LLDir
     virtual void setSkinFolder(const std::string &skin_folder, const std::string& language);
     virtual std::string getSkinFolder() const;
     virtual std::string getLanguage() const;
+    U64 getSkinSearchGeneration() const { return mSkinSearchGeneration; }
     virtual bool setCacheDir(const std::string &path);
     virtual void updatePerAccountChatLogsDir();
 
@@ -291,6 +292,7 @@ protected:
     // in a specific file overrides the corresponding item in more general
     // files. Of course, for a file-level search, iterate backwards.
     std::vector<std::string> mSearchSkinDirs;
+    U64 mSkinSearchGeneration = 0;
     std::string mLanguage;              // Current viewer language
     std::string mLLPluginDir;           // Location for plugins and plugin shell
     static std::string sDumpDir;            // Per-run crash report subdir of log directory.

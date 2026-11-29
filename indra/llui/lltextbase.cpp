@@ -2405,6 +2405,11 @@ const std::string& LLTextBase::getText() const
     return getViewModel()->getStringValue();
 }
 
+bool LLTextBase::isEmpty() const
+{
+    return getViewModel()->getDisplayUtf8().empty();
+}
+
 // IDEVO - icons can be UI image names or UUID sent from
 // server with avatar display name
 static LLUIImagePtr image_from_icon_name(const std::string& icon_name)
