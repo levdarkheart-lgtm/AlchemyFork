@@ -15921,7 +15921,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Original reference: Second Life `fba3e9b0d04e`.
 - Evidence: [GitHub #6](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/6). Deselection removes a node from the list drained by cleanup while callers still borrow it.
 - Next action: Review the selection borrow and reclamation boundaries. PPD-651 tracks the independent dead-object fallback.
-- Verification: All 56 ASan/UBSan checks and the ARM64 Release selection compile passed. The baseline fails 38 checks. See the [review evidence](work/active/issue-6-selection-lifetime.md).
+- Verification: The final candidate passed all 73 ASan/UBSan checks and the ARM64 Release selection compile. Explicit dead-object removal fails five of those checks at the first published candidate. The integration base fails 38 of the initial 56 checks. See the [review evidence](work/active/issue-6-selection-lifetime.md).
 - Owner verification: pending
 - Push approval: granted
 
@@ -15930,6 +15930,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: Registered before implementation. The independent review branches share this defect-number checkpoint.
 
 - 2026-11-29: Review implementation `6ee197107a` recorded on `codex/issue-6-selection-lifetime`.
+- 2026-11-29: Follow-up `45cc38fbe0` fixes dead-object index removal before deferred reclamation. The separate PPD-651 cleanup path remains open.
 
 ## PPD-650 — Floater teardown unregisters by a mutable key
 
