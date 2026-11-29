@@ -3179,6 +3179,21 @@ if(AL_BUILD_TESTS)
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/llviewertexture_fetch_results_test.py")
     set_tests_properties("newview/texture_fetch_results_contract"
       PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+    set(selection_node_lifetime_source "${CMAKE_CURRENT_BINARY_DIR}/selection_node_lifetime_generated.cpp")
+    add_custom_command(OUTPUT "${selection_node_lifetime_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/selection_node_lifetime_test.py"
+        --emit-source "${selection_node_lifetime_source}"
+      DEPENDS llselectmgr.cpp tests/selection_node_lifetime_test.py tests/selection_node_lifetime_fixture.cpp
+      VERBATIM)
+    add_executable(selection_node_lifetime_test "${selection_node_lifetime_source}")
+    target_link_libraries(selection_node_lifetime_test PRIVATE al::flags)
+    target_compile_features(selection_node_lifetime_test PRIVATE cxx_std_20)
+    target_compile_options(selection_node_lifetime_test PRIVATE
+      -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+    target_link_options(selection_node_lifetime_test PRIVATE -fsanitize=address,undefined)
+    add_test(NAME "newview/selection_node_lifetime" COMMAND selection_node_lifetime_test)
+    set_tests_properties("newview/selection_node_lifetime" PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
     set(viewerasset_region_source "${CMAKE_CURRENT_BINARY_DIR}/viewerasset_region_generated.cpp")
     add_custom_command(OUTPUT "${viewerasset_region_source}"
       COMMAND "${Python3_EXECUTABLE}"

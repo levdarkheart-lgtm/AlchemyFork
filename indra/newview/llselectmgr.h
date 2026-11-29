@@ -403,10 +403,12 @@ private:
     void removeNode(LLSelectNode *nodep);
     void deleteAllNodes();
     void cleanupNodes();
+    void deleteRemovedNodes();
 
 
 private:
     list_t mList;
+    list_t mRemovedNodes;
     const LLObjectSelection &operator=(const LLObjectSelection &);
 
     LLPointer<LLViewerObject> mPrimaryObject;

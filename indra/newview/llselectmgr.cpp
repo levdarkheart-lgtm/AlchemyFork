@@ -107,6 +107,8 @@
 #include "lllocalmesh.h"
 #include "llscripteditorws.h"
 
+#include <unordered_set>
+
 LLViewerObject* getSelectedParentObject(LLViewerObject *object) ;
 
 // Local mesh preview objects are client-only (no sim object), so all selection
@@ -1634,14 +1636,16 @@ void LLSelectMgr::remove(LLViewerObject *objectp, S32 te, bool undoable)
     {
         return;
     }
+    // Keep the object alive when removing its selection releases the index key.
+    const LLPointer<LLViewerObject> object = objectp;
 
     // if face = all, remove object from list
-    if ((objectp->getNumTEs() <= 0) || (te == SELECT_ALL_TES))
+    if ((object->getNumTEs() <= 0) || (te == SELECT_ALL_TES))
     {
         // Remove all faces (or the object doesn't have faces) so remove the node
         mSelectedObjects->removeNode(nodep);
         nodep = NULL;
-        objectp->setSelected( false );
+        object->setSelected( false );
     }
     else if (0 <= te && te < SELECT_MAX_TES)
     {
@@ -1649,7 +1653,7 @@ void LLSelectMgr::remove(LLViewerObject *objectp, S32 te, bool undoable)
         if (nodep->isTESelected(te))
         {
             nodep->selectTE(te, false);
-            objectp->setTESelected(te, false);
+            object->setTESelected(te, false);
         }
         else
         {
@@ -1669,7 +1673,7 @@ void LLSelectMgr::remove(LLViewerObject *objectp, S32 te, bool undoable)
         {
             mSelectedObjects->removeNode(nodep);
             nodep = NULL;
-            objectp->setSelected( false );
+            object->setSelected( false );
             // *FIXME: Doesn't update simulator that object is no longer selected
         }
     }
@@ -7816,18 +7820,53 @@ LLObjectSelection::~LLObjectSelection()
     deleteAllNodes();
 }
 
+void LLObjectSelection::deleteRemovedNodes()
+{
+    std::for_each(mRemovedNodes.begin(), mRemovedNodes.end(), DeletePointer());
+    mRemovedNodes.clear();
+}
+
 void LLObjectSelection::cleanupNodes()
 {
-    for (list_t::iterator iter = mList.begin(); iter != mList.end(); )
+    deleteRemovedNodes();
+
+    std::unordered_set<LLSelectNode*> invalid_nodes;
+    for (LLSelectNode* node : mList)
     {
-        list_t::iterator curiter = iter++;
-        LLSelectNode* node = *curiter;
-        if (node->getObject() == NULL || node->getObject()->isDead())
+        if (!node->getObject())
         {
-            mList.erase(curiter);
-            delete node;
+            invalid_nodes.insert(node);
         }
     }
+
+    // Keep the object keys alive until the selection no longer exposes these nodes.
+    std::vector<LLPointer<LLViewerObject>> removed_objects;
+    if (!invalid_nodes.empty())
+    {
+        removed_objects.reserve(invalid_nodes.size());
+        for (auto indexed = mSelectNodeMap.begin(); indexed != mSelectNodeMap.end();)
+        {
+            if (!invalid_nodes.contains(indexed->second))
+            {
+                ++indexed;
+                continue;
+            }
+            removed_objects.push_back(indexed->first);
+            if (indexed->first == mPrimaryObject)
+            {
+                mPrimaryObject = nullptr;
+            }
+            indexed = mSelectNodeMap.erase(indexed);
+        }
+        mList.remove_if([&invalid_nodes](LLSelectNode* node) { return invalid_nodes.contains(node); });
+    }
+
+    // A primary object can be set independently of the node index.
+    if (mPrimaryObject && mPrimaryObject->isDead())
+    {
+        mPrimaryObject = nullptr;
+    }
+    std::for_each(invalid_nodes.begin(), invalid_nodes.end(), DeletePointer());
 }
 
 void LLObjectSelection::updateEffects()
@@ -7861,13 +7900,34 @@ void LLObjectSelection::moveNodeToFront(LLSelectNode *nodep)
 
 void LLObjectSelection::removeNode(LLSelectNode *nodep)
 {
-    mSelectNodeMap.erase(nodep->getObject());
-    if (nodep->getObject() == mPrimaryObject)
+    auto iter = std::find(mList.begin(), mList.end(), nodep);
+    if (iter == mList.end())
     {
-        mPrimaryObject = NULL;
+        return;
     }
-    nodep->setObject(NULL); // Will get erased in cleanupNodes()
-    mList.remove(nodep);
+
+    auto indexed = mSelectNodeMap.end();
+    if (LLViewerObject* objectp = nodep->getObject())
+    {
+        indexed = mSelectNodeMap.find(objectp);
+    }
+    else
+    {
+        // getObject() can clear a dead object while the index still owns its key.
+        indexed = std::find_if(mSelectNodeMap.begin(), mSelectNodeMap.end(),
+                               [nodep](const auto& entry) { return entry.second == nodep; });
+    }
+    if (indexed != mSelectNodeMap.end() && indexed->second == nodep)
+    {
+        if (indexed->first == mPrimaryObject)
+        {
+            mPrimaryObject = NULL;
+        }
+        mSelectNodeMap.erase(indexed);
+    }
+    nodep->setObject(NULL);
+    // Keep the node alive for existing borrowers until selection cleanup.
+    mRemovedNodes.splice(mRemovedNodes.end(), mList, iter);
 }
 
 void LLObjectSelection::deleteAllNodes()
@@ -7876,6 +7936,7 @@ void LLObjectSelection::deleteAllNodes()
     mList.clear();
     mSelectNodeMap.clear();
     mPrimaryObject = NULL;
+    deleteRemovedNodes();
 }
 
 LLSelectNode* LLObjectSelection::findNode(LLViewerObject* objectp)

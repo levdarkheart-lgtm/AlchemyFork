@@ -15930,14 +15930,14 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-649 — Removed selection nodes are lost before deferred cleanup
 
-- Status: open
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Object selection ownership
 - Discovered: 2026-11-29
 - Original reference: Second Life `fba3e9b0d04e`.
 - Evidence: [GitHub #6](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/6). Deselection removes a node from the list drained by cleanup while callers still borrow it.
-- Next action: Keep issue #6 on its review branch while the PPD-651 follow-up is verified.
-- Verification: Source checked at integration base `748fd4c0b2`.
+- Next action: Confirm selection lifetime during live deselection and object retirement.
+- Verification: The final candidate passed all 73 ASan/UBSan checks and the ARM64 Release selection compile. Explicit dead-object removal fails five of those checks at the first published candidate. The integration base fails 38 of the initial 56 checks. See the [review evidence](work/active/issue-6-selection-lifetime.md).
 - Owner verification: pending
 - Push approval: granted
 
@@ -15946,6 +15946,11 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: Registered before implementation. The independent review branches share this defect-number checkpoint.
 
 - 2026-11-29: Review head `6cfafbac8a` stays on the issue branch while the automatic cleanup follow-up is addressed.
+
+- 2026-11-29: Review implementation `6ee197107a` recorded on `codex/issue-6-selection-lifetime`.
+- 2026-11-29: Follow-up `45cc38fbe0` fixes dead-object index removal before deferred reclamation. The separate PPD-651 cleanup path remains open.
+
+- 2026-11-29: The owner approved review head `fcefaba487` for integration into `codex/apple-silicon-metal` and closure of GitHub issue #6. Live verification remains pending.
 
 ## PPD-650 — Floater teardown unregisters by a mutable key
 
@@ -15970,17 +15975,21 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-651 — Dead selection-node cleanup can leave a stale lookup entry
 
-- Status: open
-- Confirmation: source_confirmed
+- Status: ready_for_owner
+- Confirmation: reproduced
 - Owner: Object selection ownership
 - Discovered: 2026-11-29
 - Original reference: Integration base `748fd4c0b2`.
 - Evidence: [Object identity claim](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/748fd4c0b23df7607d2ad4a0f2cc8910bb148625/indra/newview/llviewerobjectlist.cpp#L244) can retire an object before selection cleanup. `LLSelectNode::getObject()` clears the dead object, and `LLObjectSelection::cleanupNodes()` then reclaims the node through its existing dead-object path. That path leaves its active lookup entry behind.
-- Next action: Review the automatic cleanup follow-up with issue #6. The integration branch still contains the original path.
-- Verification: Source path traced during issue #6. Runtime incidence remains unknown.
+- Next action: Confirm selection lifetime during live deselection and object retirement.
+- Verification: The same fixture reproduces 4 failures in 91 checks on review head `6cfafbac8a` and passes all 91 with ASan/UBSan on `da572588f9`. The production selection object compiled with ARM64 Release flags. See the [review evidence](work/active/issue-6-selection-lifetime.md).
 - Owner verification: pending
 - Push approval: granted
 
 ### History
 
 - 2026-11-29: Registered while auditing issue #6. The reviewed implementation addresses explicit live-node removal (PPD-649).
+
+- 2026-11-29: Owner review confirmed the remaining risk. Follow-up `da572588f9` removes exact index entries and dead primary state before automatic reclamation. Pending renewed review.
+
+- 2026-11-29: The owner approved review head `fcefaba487` for integration into `codex/apple-silicon-metal` and closure of GitHub issue #6. Live verification remains pending.
