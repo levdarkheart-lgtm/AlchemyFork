@@ -15863,20 +15863,22 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-646 — Legacy Xfer cache names need bounded ASCII validation
 
-- Status: open
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Legacy Xfer cache-name validation
 - Discovered: 2026-11-29
 - Original reference: Alchemy `b083416b3bf8` and `1e62eff0b43a`.
 - Evidence: [GitHub #3](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/3). The legacy prefix test lacks an input-length bound, and cache-name classification depends on ctype. Prior transfer authorization is tracked by PPD-018.
-- Next action: Implement and verify the focused correction on its own review branch.
-- Verification: Source checked at integration base `748fd4c0b2`.
+- Next action: Review the bounded prefix and filename policy with the retained transfer authorization.
+- Verification: ARM64 Release Xfer manager and file suites passed. The manager passed 226 assertions, and the production validators passed ASan/UBSan checks. See the [review evidence](work/active/issue-3-xfer-cache-names.md).
 - Owner verification: pending
 - Push approval: granted
 
 ### History
 
 - 2026-11-29: Registered before implementation. The independent review branches share this defect-number checkpoint.
+
+- 2026-11-29: Review implementation `d70af58398` recorded on `codex/issue-3-xfer-cache-names`.
 
 ## PPD-647 — Chat append reparses templates and XML copies can reorder children
 
