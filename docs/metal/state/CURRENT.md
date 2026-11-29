@@ -10,8 +10,8 @@ Native remains default; combined lighting OFF.
 
 ## Active implementation and qualification
 
-**Issue #12 merged:** [PPD-640 and PPD-641](../work/active/issue-12-gltf-overrides.md) are
-owner-approved at `80d459d479` on `codex/apple-silicon-metal`. Live appearance remains unverified.
+**Issue #10 review:** [Asynchronous sound loading](../work/active/issue-10-async-ui-sounds.md) is at
+`604f5fd5fe` (PPD-644). Awaiting external and live review.
 
 **Owner-accepted water reference69531:** sourcef971; exact executable/builtin
 identities are retained in the water report. PPD624and630are verified after owner
