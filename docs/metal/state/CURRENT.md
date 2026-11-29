@@ -42,7 +42,7 @@ remains accepted; actual-view GPU cost was not measured.
 
 **Renderer code checkpoint:** `fa1213788db8ce880c28babe8bc932fda2f3d30a` —
 [issue #13 review](../work/active/issue-13-cache-visibility.md), PPD-642. Cached
-visibility follows actual front culls. Awaiting external source and live review.
+visibility follows actual front culls. Owner approved integration. Live review is pending.
 Issues #9, #11, [#12](../work/active/issue-12-gltf-overrides.md) and #19 are merged.
 
 **Accepted water checkpoint:** `f971d11de29daf60233f9f5875cf957ca069e95c` —owner-accepted69531water receiver-validity reference; Release,21API/GPU modules, login-onlysmoke, mountedpackage and allthreeiCloud uploads pass22:22:18UTC. Preserved69527/source5d44,69525/source0a94 and69523/sourcec72fafcd3b remain unchanged.

@@ -1,10 +1,10 @@
 # Active Metal work — optional native Aurora review prototype
 
-## Issue #13 review checkpoint
+## Issue #13 integration checkpoint
 
 Commit `fa1213788db8ce880c28babe8bc932fda2f3d30a` is the application source.
-[PPD-642](issue-13-cache-visibility.md) records regression evidence and the
-remaining source and live review. Issue #13 stays on its review branch.
+[PPD-642](issue-13-cache-visibility.md) records the approved merge into
+`codex/apple-silicon-metal`, regression evidence and pending live verification.
 [PPD-640 and PPD-641](issue-12-gltf-overrides.md) cover the approved issue #12
 integration and its cache/material verification.
 

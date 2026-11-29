@@ -70,3 +70,12 @@ result-ring reuse, with API and GPU validation.
 - `tools/metal/verify_app.sh` checked 346 Mach-O slices, all arm64. The
   review app passed deep, strict verification of its ad-hoc signature.
   The in-world check remains with review.
+
+## Integration
+
+On 2026-11-29 the owner approved `1c5bce62c10a4ef15565ef4796dd49369c440909` for
+integration into `codex/apple-silicon-metal`. The branch fast-forwarded from
+`fd7aa4611c`. Build 69576 remains the source-pinned candidate for a stationary
+revisit in-world.
+The merged source passed the admission and recovery sanitizer fixtures again
+with 5,887 and 89 checks, respectively. The documentation harness also passed.
