@@ -75,3 +75,12 @@ record and [local tools inventory](LOCAL_TOOLS.md). Branch-only tools are not
 capabilities installed in the maintained viewer. Do not copy private recordings or
 account data into this archive. Use sanitized provenance and exact source/hash
 references when an old record needs an unavailable artifact.
+
+## Additional superseded instructions
+
+- [Port dependency inventory](archive/port-dependencies.md): old OpenJPEG/preset
+  advice is superseded by [current dependency policy](../metal/DEPENDENCIES.md).
+- [Standing port backlog](archive/port-backlog.md): historical workstream list,
+  replaced by selected [maintenance work](WORK.md) and [issues](../ISSUES.md).
+- REPO_FACTS and REFERENCES retain explicit historical banners; INSTRUMENTATION
+  routes current collection through DIAGNOSTICS and the selected capture skill.

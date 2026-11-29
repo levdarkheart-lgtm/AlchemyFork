@@ -154,3 +154,9 @@ owner. Production-target selection is being repaired and the baseline will be
 repeated; the original149/9 scan remains retained, not rewritten as different proof.
 
 Portable quality-baseline integrity now checks source identities, scope/check hashes, selected-unit coverage and clean parse receipts. It correctly rejects the pre-PPD670 scope hash while the corrected production-context scan is pending; no check was bypassed to hide that expected intermediate failure.
+
+PPD-671: the late top-level audit found two active port-era instruction sources:
+DEPENDENCIES still described OpenJPEG decode/bare-preset setup and BACKLOG still
+assigned the whole port. Original bodies are archived and active replacements
+now require sole OpenHTJ2K/bootstrap and the selected task. Other dated top-level
+source/reference/instrumentation documents have explicit routing banners.

@@ -3319,6 +3319,12 @@
       "title": "Analysis can choose a test compilation variant over the shipping owner",
       "status": "investigating",
       "next_action": "Exclude explicit test-target compilation variants before selecting production owner commands, verify both command orders with a fixture, then regenerate/repeat the real baseline."
+    },
+    {
+      "id": "PPD-671",
+      "title": "Retained dependency and backlog guides still issue superseded port instructions",
+      "status": "ready_for_owner",
+      "next_action": "Review maintained dependency policy, task-scoped backlog pointer and archived original bodies in final onboarding."
     }
   ]
 }

@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-671 -->
+<!-- next-defect-id: PPD-672 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16349,3 +16349,20 @@ address-to-integer conversion, not a demonstrated dangling-pointer dereference.
 ### History
 
 - 2026-11-29: Registered source/real-database selection mismatch before repair. Original successful scan and its9findings remain retained; corrected production-context scan is required.
+
+## PPD-671 — Retained dependency and backlog guides still issue superseded port instructions
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Maintenance instruction inventory
+- Discovered: 2026-11-29
+- Original reference: docs/metal/DEPENDENCIES.md and BACKLOG.md at 7f5668579b.
+- Evidence: [Knowledge inventory](../maintenance/INVENTORY.md), [indexed archive](../maintenance/ARCHIVE.md).
+- Next action: Review maintained dependency policy, task-scoped backlog pointer and archived original bodies in final onboarding.
+- Verification: Dependency guide still names OpenJPEG as the JPEG2000 alternative and recommends bare xcode preset; backlog assigns standing whole-port work. Both original bodies are preserved in the archive; active replacements require sole OpenHTJ2K decode and selected maintenance work. No runtime decoder or renderer change made.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Late top-level instruction audit found contradictions before replacing their active guidance. Instrument/reference/source-observation documents receive explicit current-routing or historical banners.

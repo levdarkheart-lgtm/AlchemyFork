@@ -61,3 +61,10 @@ old PID or preset is provenance; current skills must discover current inputs.
 [ARCHIVE](ARCHIVE.md) indexes preserved engineering decisions, rejected approaches
 and original evidence identities. [LOCAL_TOOLS](LOCAL_TOOLS.md) supplies the concrete
 Mac asset inventory and which generalized procedures were actually exercised.
+
+Late active-instruction audit (PPD-671) found the retained DEPENDENCIES JPEG2000
+claim/bare preset and BACKLOG standing mission contradicted maintained policy.
+Original bodies remain indexed in the archive; active files now route to the
+canonical public bootstrap, sole OpenHTJ2K decoder and selected task. REPO_FACTS/
+REFERENCES are explicitly historical and INSTRUMENTATION points to current
+bounded collection. No hardware contract or failed research conclusion is removed.
