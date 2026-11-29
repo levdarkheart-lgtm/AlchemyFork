@@ -152,3 +152,5 @@ llimageworker.cpp. The scanner's last-per-file choice used the test target's
 context (extra test includes, different prefix header) instead of its shipping
 owner. Production-target selection is being repaired and the baseline will be
 repeated; the original149/9 scan remains retained, not rewritten as different proof.
+
+Portable quality-baseline integrity now checks source identities, scope/check hashes, selected-unit coverage and clean parse receipts. It correctly rejects the pre-PPD670 scope hash while the corrected production-context scan is pending; no check was bypassed to hide that expected intermediate failure.

@@ -408,6 +408,48 @@ def validate_historical_identities(root: Path):
         return [f"Invalid historical evidence manifest: {exc}"]
 
 
+def validate_quality_baseline(root: Path):
+    """Portable baseline integrity checks; this does not execute native analysis."""
+    baseline = root / "tools/quality/baseline.json"
+    scope_path = root / "tools/quality/scope.json"
+    checks = root / ".clang-tidy"
+    if not all(path.is_file() for path in (baseline, scope_path, checks)):
+        return []  # Missing maintained files are reported by MANDATORY.
+    try:
+        data = json.loads(baseline.read_text())
+        scope = json.loads(scope_path.read_text())
+        errors = []
+        if data.get("version") != 1 or data.get("scope") != "initial":
+            errors.append("Quality baseline requires version1 initial-scope receipt")
+        for field, path in (("config_sha256", checks), ("scope_sha256", scope_path)):
+            if data.get(field) != hashlib.sha256(path.read_bytes()).hexdigest():
+                errors.append(f"Quality baseline stale: {field}; run/review native analysis")
+        for field in ("source_commit", "source_tree"):
+            if not re.fullmatch(r"[0-9a-f]{40}", data.get(field, "")):
+                errors.append(f"Quality baseline missing exact {field}")
+        if not re.search(rf"LLVM version {scope['llvm_major']}\.", data.get("tool_version", "")):
+            errors.append("Quality baseline tool version differs from configured LLVM major")
+        paths = data.get("selected_paths", [])
+        units = data.get("units", [])
+        if not paths or paths != sorted(set(paths)) or data.get("selected") != len(paths):
+            errors.append("Quality baseline selected coverage is empty/inconsistent")
+        if (data.get("analyzed") != len(paths) or data.get("failures") != [] or
+                data.get("source_dirty") != [] or sorted(unit["path"] for unit in units) != paths or
+                any(unit.get("errors") != [] for unit in units)):
+            errors.append("Quality baseline requires complete clean-source coverage without parse failures")
+        if not set(scope["files"]).issubset(paths):
+            errors.append("Quality baseline omits required source files")
+        for finding in data.get("findings", []):
+            if (not re.fullmatch(r"[0-9a-f]{64}", finding.get("fingerprint", "")) or
+                    not finding.get("path", "").startswith("indra/") or
+                    not finding.get("check") or not finding.get("message") or
+                    not isinstance(finding.get("line"), int) or finding["line"] < 1):
+                errors.append("Quality baseline has invalid finding identity")
+        return errors
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return [f"Invalid quality baseline: {exc}"]
+
+
 def validate_release_invariants(root: Path, required_ids=REQUIRED_INVARIANTS):
     """Validate declarative coverage of the immutable product/release contract."""
     contract_path = root / "docs/metal/release-invariants.json"
@@ -513,6 +555,7 @@ def validate(root: Path, release: bool = False):
     errors.extend(validate_current_documents(root))
     errors.extend(validate_defect_index(root))
     errors.extend(validate_historical_identities(root))
+    errors.extend(validate_quality_baseline(root))
     errors.extend(validate_release_invariants(root))
     errors.extend(validate_post_port_defects(root, release=release))
     return errors

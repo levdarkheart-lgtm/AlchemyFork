@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import hashlib
 from pathlib import Path
 import tempfile
 import unittest
@@ -75,6 +76,30 @@ class MaintenanceHarnessTests(unittest.TestCase):
             self.assertIn('missing.md', errors[0])
             (root / 'docs/missing.md').write_text('retained evidence')
             self.assertEqual([], harness.validate_archive_links(root, ['docs/old.md']))
+
+    def test_quality_baseline_cannot_mask_scope_drift_or_partial_parse(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / 'tools/quality'
+            folder.mkdir(parents=True)
+            checks = root / '.clang-tidy'
+            checks.write_text('Checks: test')
+            scope = folder / 'scope.json'
+            scope.write_text(json.dumps(dict(llvm_major=23, files=['indra/a.cpp'])))
+            data = dict(version=1, scope='initial', source_commit='a' * 40, source_tree='b' * 40,
+                        config_sha256=hashlib.sha256(checks.read_bytes()).hexdigest(),
+                        scope_sha256=hashlib.sha256(scope.read_bytes()).hexdigest(),
+                        tool_version='LLVM version 23.1.6', selected_paths=['indra/a.cpp'],
+                        selected=1, analyzed=1, failures=[], source_dirty=[],
+                        units=[dict(path='indra/a.cpp', errors=[])], findings=[])
+            baseline = folder / 'baseline.json'
+            baseline.write_text(json.dumps(data))
+            self.assertEqual([], harness.validate_quality_baseline(root))
+            data['units'][0]['errors'] = ['header missing']
+            baseline.write_text(json.dumps(data))
+            self.assertTrue(any('parse failures' in e for e in harness.validate_quality_baseline(root)))
+            scope.write_text(scope.read_text() + '\n')
+            self.assertTrue(any('stale' in e for e in harness.validate_quality_baseline(root)))
 
     def test_new_guide_command_paths_are_checked(self):
         with tempfile.TemporaryDirectory() as tmp:
