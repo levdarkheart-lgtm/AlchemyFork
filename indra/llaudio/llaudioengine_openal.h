@@ -60,12 +60,12 @@ class LLAudioEngine_OpenAL : public LLAudioEngine
         // stable id in OpenAL — there's no separate GUID surface). Empty
         // string means use the system default (alcOpenDevice(NULL)).
         explicit LLAudioEngine_OpenAL(std::string preferred_device_id = std::string());
-        virtual ~LLAudioEngine_OpenAL();
+        ~LLAudioEngine_OpenAL() override;
 
-        virtual bool init(void *user_data, const std::string &app_title);
-        virtual std::string getDriverName(bool verbose);
-        virtual LLStreamingAudioInterface* createDefaultStreamingAudioImpl() const { return nullptr; }
-        virtual void allocateListener();
+        bool init(void *user_data, const std::string &app_title) override;
+        std::string getDriverName(bool verbose) override;
+        LLStreamingAudioInterface* createDefaultStreamingAudioImpl() const override { return nullptr; }
+        void allocateListener() override;
 
         // Per-frame hook. Overridden to add a throttled
         // ALC_EXT_disconnect poll on top of the base bookkeeping —
@@ -73,9 +73,9 @@ class LLAudioEngine_OpenAL : public LLAudioEngine
         // and try alcReopenDeviceSOFT to recover automatically.
         void idle() override;
 
-        virtual void shutdown();
+        void shutdown() override;
 
-        void setInternalGain(F32 gain);
+        void setInternalGain(F32 gain) override;
 
         // Device selection (override base API). In OpenAL the device's
         // name doubles as its stable id — there's no separate GUID
@@ -111,12 +111,12 @@ class LLAudioEngine_OpenAL : public LLAudioEngine
         // disabled, in which case channels skip the AUX send entirely.
         ALuint getEffectSlot() const { return mEffectSlot; }
 
-        LLAudioBuffer* createBuffer();
-        LLAudioChannel* createChannel();
+        LLAudioBuffer* createBuffer() override;
+        LLAudioChannel* createChannel() override;
 
-        /*virtual*/ bool initWind();
-        /*virtual*/ void cleanupWind();
-        /*virtual*/ void updateWind(LLVector3 direction, F32 camera_altitude);
+        bool initWind() override;
+        void cleanupWind() override;
+        void updateWind(LLVector3 direction, F32 camera_altitude) override;
 
     private:
         std::string mPreferredDevice;
@@ -255,10 +255,10 @@ class LLAudioChannelOpenAL : public LLAudioChannel
 class LLAudioBufferOpenAL : public LLAudioBuffer{
     public:
         LLAudioBufferOpenAL();
-        virtual ~LLAudioBufferOpenAL();
+        ~LLAudioBufferOpenAL() override;
 
-        bool loadWAV(const std::string& filename);
-        U32 getLength();
+        bool loadWAV(std::vector<U8> bytes) override;
+        U32 getLength() override;
 
         friend class LLAudioChannelOpenAL;
     protected:

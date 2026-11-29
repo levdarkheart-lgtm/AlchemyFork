@@ -71,3 +71,13 @@ if(DARWIN)
     )
   endif()
 endif()
+
+if(AL_BUILD_TESTS)
+  al_add_test_binary(
+    llaudio_sound_loading_tests
+    PROJECT llaudio
+    SOURCES tests/llsound_loading_test.cpp tests/llwavfile_test.cpp
+    LIBRARIES llaudio
+    SUPPORT llcommon_test_checks
+  )
+endif()

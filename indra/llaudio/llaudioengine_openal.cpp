@@ -1052,12 +1052,12 @@ void LLAudioBufferOpenAL::cleanup()
     mBytesPerFrame = 0;
 }
 
-bool LLAudioBufferOpenAL::loadWAV(const std::string& filename)
+bool LLAudioBufferOpenAL::loadWAV(std::vector<U8> bytes)
 {
     cleanup();
 
     LLAudio::WavInfo wav;
-    if (!LLAudio::parseWav(filename, wav))
+    if (!LLAudio::parseWav(bytes, wav))
     {
         return false;
     }
@@ -1066,7 +1066,7 @@ bool LLAudioBufferOpenAL::loadWAV(const std::string& filename)
     {
         LL_WARNS() << "LLAudioBufferOpenAL::loadWAV() Unsupported WAV format 0x"
             << std::hex << wav.format_tag << std::dec
-            << " (only PCM is supported) in " << filename << LL_ENDL;
+            << " (only PCM is supported)" << LL_ENDL;
         return false;
     }
 
@@ -1078,8 +1078,7 @@ bool LLAudioBufferOpenAL::loadWAV(const std::string& filename)
     else
     {
         LL_WARNS() << "LLAudioBufferOpenAL::loadWAV() Unsupported PCM layout: "
-            << wav.channels << "ch " << wav.bits_per_sample << "-bit in "
-            << filename << LL_ENDL;
+            << wav.channels << "ch " << wav.bits_per_sample << "-bit" << LL_ENDL;
         return false;
     }
 
@@ -1101,7 +1100,7 @@ bool LLAudioBufferOpenAL::loadWAV(const std::string& filename)
     if (err != AL_NO_ERROR)
     {
         LL_WARNS() << "LLAudioBufferOpenAL::loadWAV() alBufferData failed: 0x"
-            << std::hex << err << std::dec << " for " << filename << LL_ENDL;
+            << std::hex << err << std::dec << LL_ENDL;
         alDeleteBuffers(1, &mALBuffer);
         mALBuffer = AL_NONE;
         return false;

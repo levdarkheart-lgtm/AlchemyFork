@@ -27,26 +27,39 @@
 #define LL_WAVFILE_H
 
 #include "stdtypes.h"
+#include "llvorbisencode.h"
 
+#include <span>
 #include <string>
 #include <vector>
 
 namespace LLAudio
 {
+    // Decoder limit includes its allocation slack and the WAV header.
+    inline const size_t MAX_WAV_BYTES = LLVORBIS_CLIP_REJECT_SIZE;
+
+    struct WavFileRead
+    {
+        std::vector<U8> bytes;
+        bool missing = false;
+    };
+
+    // An empty payload represents a failed read. Missing distinguishes an
+    // absent cache entry from one that could not be read as stored.
+    WavFileRead readWavFile(const std::string& filename);
+
     struct WavInfo
     {
-        std::vector<U8> pcm;
+        std::span<const U8> pcm;
         U16             channels        = 0;
         U32             sample_rate     = 0;
         U16             bits_per_sample = 0;
         U16             format_tag      = 0;  // 1 = PCM, 3 = IEEE float
     };
 
-    // Parses a RIFF/WAVE file from disk. Returns false on any failure
-    // (missing file, malformed header, unsupported sub-format). The
-    // viewer's decode pipeline (LLAudioDecodeMgr) always emits PCM WAV,
-    // so consumers should accept format_tag == 1 only.
-    bool parseWav(const std::string& filename, WavInfo& out);
+    // The returned PCM view borrows from bytes. Backends still decide which
+    // WAV layouts to support.
+    bool parseWav(std::span<const U8> bytes, WavInfo& out);
 }
 
 #endif

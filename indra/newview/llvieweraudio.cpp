@@ -336,6 +336,59 @@ void LLViewerAudio::onTeleportFinished(const LLVector3d& pos, const bool& local)
     mWasPlaying = false;
 }
 
+namespace
+{
+constexpr const char* preloaded_ui_sound_settings[] = {
+    "UISndAlert", "UISndBadKeystroke", "UISndClick", "UISndClickRelease",
+    "UISndHealthReductionF", "UISndHealthReductionM", "UISndInvalidOp",
+    "UISndMoneyChangeDown", "UISndMoneyChangeUp", "UISndObjectCreate",
+    "UISndObjectDelete", "UISndObjectRezIn", "UISndObjectRezOut", "UISndSnapshot",
+    "UISndStartIM", "UISndTeleportOut", "UISndTyping", "UISndWindowClose",
+    "UISndWindowOpen", "UISndRestart", "UISndChatMention",
+    "UISndNewIncomingIMSession", "UISndChatPing"
+};
+
+void updatePreloadedUISounds()
+{
+    if (!gAudiop)
+    {
+        return;
+    }
+    std::set<LLUUID> ids;
+    if (!gSavedSettings.getBOOL("MuteAudio") && !gSavedSettings.getBOOL("NoPreload"))
+    {
+        for (const char* setting : preloaded_ui_sound_settings)
+        {
+            ids.emplace(gSavedSettings.getString(setting));
+        }
+    }
+    gAudiop->setPreloadedUISounds(std::move(ids));
+}
+
+void connectPreloadedUISounds()
+{
+    static const auto connections = []
+    {
+        std::vector<boost::signals2::scoped_connection> result;
+        const auto connect = [&result](const char* setting)
+        {
+            if (auto control = gSavedSettings.getControl(setting))
+            {
+                result.emplace_back(control->getSignal()->connect(
+                    [](LLControlVariable*, const LLSD&, const LLSD&) { updatePreloadedUISounds(); }));
+            }
+        };
+        for (const char* setting : preloaded_ui_sound_settings)
+        {
+            connect(setting);
+        }
+        connect("MuteAudio");
+        connect("NoPreload");
+        return result;
+    }();
+}
+}
+
 void init_audio()
 {
     if (!gAudiop)
@@ -353,46 +406,8 @@ void init_audio()
                           LLViewerCamera::getInstance()->getUpAxis(),
                           LLViewerCamera::getInstance()->getAtAxis());
 
-// load up our initial set of sounds we'll want so they're in memory and ready to be played
-
-    bool mute_audio = gSavedSettings.getBOOL("MuteAudio");
-
-    if (!mute_audio && false == gSavedSettings.getBOOL("NoPreload"))
-    {
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndAlert")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndBadKeystroke")));
-        //gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndChatFromObject")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndClick")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndClickRelease")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndHealthReductionF")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndHealthReductionM")));
-        //gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndIncomingChat")));
-        //gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndIncomingIM")));
-        //gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndInvApplyToObject")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndInvalidOp")));
-        //gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndInventoryCopyToInv")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndMoneyChangeDown")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndMoneyChangeUp")));
-        //gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndObjectCopyToInv")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndObjectCreate")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndObjectDelete")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndObjectRezIn")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndObjectRezOut")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndSnapshot")));
-        //gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndStartAutopilot")));
-        //gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndStartFollowpilot")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndStartIM")));
-        //gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndStopAutopilot")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndTeleportOut")));
-        //gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndTextureApplyToObject")));
-        //gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndTextureCopyToInv")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndTyping")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndWindowClose")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndWindowOpen")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndRestart")));
-        gAudiop->preloadSound(LLUUID(gSavedSettings.getString("UISndChatMention")));
-    }
-
+    connectPreloadedUISounds();
+    updatePreloadedUISounds();
     audio_update_volume(true);
 }
 

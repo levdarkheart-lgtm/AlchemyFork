@@ -30,10 +30,13 @@
 #include "llaudioengine.h"
 #include "llstreamingaudio.h"
 
+#include <algorithm>
 #include <unordered_set>
+#include <utility>
 
 #include "llerror.h"
 #include "llmath.h"
+#include "workqueue.h"
 
 #include "sound_ids.h"  // temporary hack for min/max distances
 
@@ -41,12 +44,28 @@
 #include "lldir.h"
 #include "llaudiodecodemgr.h"
 #include "llassetstorage.h"
+#include "llwavfile.h"
 
 
 // necessary for grabbing sounds from sim (implemented in viewer)
 extern void request_sound(const LLUUID &sound_guid);
 
 LLAudioEngine* gAudiop = NULL;
+
+namespace { constexpr F32 MAX_UNPLAYED_SOURCE_AGE = 15.f; }
+
+// The worker gets a weak reference, and only a reply on the viewer thread
+// can dereference the owner. Each init establishes a new incarnation.
+struct LLAudioEngine::BufferLoadOwner
+{
+    LLAudioEngine& engine;
+};
+
+struct LLAudioEngine::BufferLoadTicket
+{
+    bool preloadOnly = false; // Read and changed on the owner thread.
+};
+
 
 
 //
@@ -122,6 +141,7 @@ bool LLAudioEngine::init(void* userdata, const std::string &app_title)
     mUserData = userdata;
 
     allocateListener();
+    mBufferLoadOwner = std::make_shared<BufferLoadOwner>(BufferLoadOwner{*this});
 
     LL_INFOS("AudioEngine") << "LLAudioEngine::init() AudioEngine successfully initialized" << LL_ENDL;
 
@@ -131,6 +151,10 @@ bool LLAudioEngine::init(void* userdata, const std::string &app_title)
 
 void LLAudioEngine::shutdown()
 {
+    mBufferLoadOwner.reset();
+    mPendingBufferLoads.clear();
+    mPreloadedUISounds.clear();
+
     // Clean up wind source
     cleanupWind();
 
@@ -169,7 +193,8 @@ void LLAudioEngine::shutdown()
         mChannels[i] = NULL;
     }
 
-    // Clean up buffers
+    // Clean up buffers after their channels.
+    mPinnedBuffers.clear();
     for (i = 0; i < LL_MAX_AUDIO_BUFFERS; i++)
     {
         delete mBuffers[i];
@@ -251,6 +276,10 @@ void LLAudioEngine::updateChannels()
 void LLAudioEngine::idle()
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_MEDIA;
+    std::erase_if(mPendingBufferLoads, [](const auto& load) { return load.second.expired(); });
+    releaseUnpinnedBuffers();
+    loadPreloadedUISounds();
+
     // "Update" all of our audio sources, clean up dead ones.
     // Primarily does position updating, cleanup of unused audio sources.
     // Also does regeneration of the current priority of each audio source.
@@ -333,91 +362,48 @@ void LLAudioEngine::idle()
     // such as changing what sound was playing.
     updateChannels();
 
-    // Update queued sounds (switch to next queued data if the current has finished playing)
-    for (source_map::value_type& src_pair : mAllSources)
+    // A queued effect can wait for its buffer while the current one is
+    // loading, playing, or waiting for a synchronized start.
+    for (auto& [id, source] : mAllSources)
     {
-        // This is lame, instead of this I could actually iterate through all the sources
-        // attached to each channel, since only those with active channels
-        // can have anything interesting happen with their queue? (Maybe not true)
-        LLAudioSource *sourcep = src_pair.second;
-        if (!sourcep->mQueuedDatap || sourcep->isMuted())
+        LLAudioData* queued = source->getQueuedData();
+        if (!queued)
         {
-            // Muted, or nothing queued, so we don't care.
+            continue;
+        }
+        if (queued->hasDecodeFailed() || queued->hasWAVLoadFailed())
+        {
+            source->mQueuedDatap = nullptr;
+            continue;
+        }
+        if (source->isMuted() || !updateBufferForData(queued, queued->getID()))
+        {
             continue;
         }
 
-        LLAudioChannel *channelp = sourcep->getChannel();
-        if (!channelp)
+        LLAudioChannel* channel = source->getChannel();
+        if (channel)
         {
-            // This sound isn't playing, so we just process move the queue
-            sourcep->mCurrentDatap = sourcep->mQueuedDatap;
-            sourcep->mQueuedDatap = NULL;
-
-            // Reset the timer so the source doesn't die.
-            sourcep->mAgeTimer.reset();
-            // Make sure we have the buffer set up if we just decoded the data
-            if (sourcep->mCurrentDatap)
+            if (channel->isWaiting() ||
+                (channel->isPlaying() && !(source->isLoop() && channel->mLoopedThisFrame)))
             {
-                updateBufferForData(sourcep->mCurrentDatap);
+                continue;
             }
-
-            // Actually play the associated data.
-            sourcep->setupChannel();
-            channelp = sourcep->getChannel();
-            if (channelp)
-            {
-                channelp->updateBuffer();
-                sourcep->getChannel()->play();
-            }
+        }
+        else if (const LLAudioData* current = source->getCurrentData();
+                 current && !source->mPlayedOnce && !current->hasDecodeFailed() &&
+                 !current->hasWAVLoadFailed() && source->mAgeTimer.getElapsedTimeF32() < MAX_UNPLAYED_SOURCE_AGE)
+        {
+            // Preserve FIFO during cold loads. The existing unplayed
+            // timeout also covers an unanswered asset request.
             continue;
         }
 
-        // Check to see if the current sound is done playing.
-        if (!channelp->isPlaying())
-        {
-            sourcep->mCurrentDatap = sourcep->mQueuedDatap;
-            sourcep->mQueuedDatap = NULL;
-
-            // Reset the timer so the source doesn't die.
-            sourcep->mAgeTimer.reset();
-
-            // Make sure we have the buffer set up if we just decoded the data
-            if (sourcep->mCurrentDatap)
-            {
-                updateBufferForData(sourcep->mCurrentDatap);
-            }
-
-            // Actually play the associated data. Refresh the local
-            // channel pointer after setupChannel(): today the call is
-            // a no-op when the source already has a channel (which it
-            // does on this branch), but a future change to setup
-            // Channel that ever swaps channels would leave the stale
-            // local pointing at the wrong slot.
-            sourcep->setupChannel();
-            channelp = sourcep->getChannel();
-            if (channelp)
-            {
-                channelp->updateBuffer();
-                channelp->play();
-            }
-            continue;
-        }
-
-        // Check to see if the current sound is looped.
-        if (sourcep->isLoop())
-        {
-            // It's a loop, we need to check and see if we're done with it.
-            if (channelp->mLoopedThisFrame)
-            {
-                sourcep->mCurrentDatap = sourcep->mQueuedDatap;
-                sourcep->mQueuedDatap = NULL;
-
-                // Actually, should do a time sync so if we're a loop master/slave
-                // we don't drift away.
-                sourcep->setupChannel();
-                sourcep->getChannel()->play();
-            }
-        }
+        source->mCurrentDatap = queued;
+        source->mQueuedDatap = nullptr;
+        source->mPlayedOnce = false;
+        source->mAgeTimer.reset();
+        source->playCurrent();
     }
 
     // Lame, update the channels AGAIN.
@@ -522,30 +508,20 @@ bool LLAudioEngine::updateBufferForData(LLAudioData *adp, const LLUUID &audio_uu
         return false;
     }
 
-    // Update the audio buffer first - load a sound if we have it.
-    // Note that this could potentially cause us to waste time updating buffers
-    // for sounds that actually aren't playing, although this should be mitigated
-    // by the fact that we limit the number of buffers, and we flush buffers based
-    // on priority.
-    if (!adp->getBuffer())
+    if (adp->getBuffer())
     {
-        if (adp->hasDecodedData())
-        {
-            adp->load();
-        }
-        else if (adp->hasLocalData())
-        {
-            if (audio_uuid.notNull())
-            {
-                LLAudioDecodeMgr::getInstance()->addDecodeRequest(audio_uuid);
-            }
-        }
-        else
-        {
-            return false;
-        }
+        return true;
     }
-    return true;
+    if (adp->hasDecodedData() && !adp->hasWAVLoadFailed())
+    {
+        requestBufferLoad(adp->getID());
+    }
+    else if (adp->hasLocalData() && !adp->hasDecodeFailed() && !adp->hasDecodedData() &&
+             audio_uuid.notNull() && gAssetStorage)
+    {
+        LLAudioDecodeMgr::getInstance()->addDecodeRequest(audio_uuid);
+    }
+    return false;
 }
 
 
@@ -563,15 +539,22 @@ void LLAudioEngine::enableWind(bool enable)
 }
 
 
-LLAudioBuffer * LLAudioEngine::getFreeBuffer()
+bool LLAudioEngine::isBufferHeld(const LLAudioBuffer* buffer) const
+{
+    return std::any_of(mChannels.begin(), mChannels.end(), [buffer](const LLAudioChannel* channel)
+    {
+        return channel && channel->mCurrentBufferp == buffer;
+    });
+}
+
+LLAudioBuffer** LLAudioEngine::getFreeBufferSlot()
 {
     S32 i;
     for (i = 0; i < LL_MAX_AUDIO_BUFFERS; i++)
     {
         if (!mBuffers[i])
         {
-            mBuffers[i] = createBuffer();
-            return mBuffers[i];
+            return &mBuffers[i];
         }
     }
 
@@ -615,12 +598,7 @@ LLAudioBuffer * LLAudioEngine::getFreeBuffer()
 
     if (buffer_id >= 0)
     {
-        LL_DEBUGS() << "Taking over unused buffer " << buffer_id << LL_ENDL;
-        //LL_INFOS() << "Flushing unused buffer!" << LL_ENDL;
-        mBuffers[buffer_id]->mAudioDatap->mBufferp = NULL;
-        delete mBuffers[buffer_id];
-        mBuffers[buffer_id] = createBuffer();
-        return mBuffers[buffer_id];
+        return &mBuffers[buffer_id];
     }
     return NULL;
 }
@@ -689,19 +667,211 @@ LLAudioChannel * LLAudioEngine::getFreeChannel(const F32 priority)
 }
 
 
-void LLAudioEngine::cleanupBuffer(LLAudioBuffer *bufferp)
+void LLAudioEngine::setPreloadedUISounds(std::set<LLUUID> ids)
 {
-    S32 i;
-    for (i = 0; i < LL_MAX_AUDIO_BUFFERS; i++)
+    ids.erase(LLUUID::null);
+    if (ids == mPreloadedUISounds)
     {
-        if (mBuffers[i] == bufferp)
+        return;
+    }
+    mPreloadedUISounds.swap(ids);
+    releaseUnpinnedBuffers();
+
+    for (const LLUUID& id : mPreloadedUISounds)
+    {
+        if (ids.contains(id))
         {
-            delete mBuffers[i];
-            mBuffers[i] = NULL;
+            continue;
+        }
+        auto* data = getAudioData(id);
+        if (!data)
+        {
+            continue;
+        }
+        if (LLAudioBuffer* buffer = data->getBuffer())
+        {
+            for (auto& ordinary : mBuffers)
+            {
+                if (ordinary == buffer)
+                {
+                    mPinnedBuffers.emplace(id, std::unique_ptr<LLAudioBuffer>(std::exchange(ordinary, nullptr)));
+                    break;
+                }
+            }
+        }
+        else if (!data->hasDecodedData() && gAssetStorage)
+        {
+            preloadSound(id);
+        }
+    }
+    loadPreloadedUISounds();
+}
+
+void LLAudioEngine::releaseUnpinnedBuffers()
+{
+    std::erase_if(mPinnedBuffers, [this](const auto& entry)
+    {
+        const auto& [id, buffer] = entry;
+        if (mPreloadedUISounds.contains(id) || isBufferHeld(buffer.get()))
+        {
+            return false;
+        }
+        buffer->mAudioDatap->mBufferp = nullptr;
+        return true;
+    });
+}
+
+void LLAudioEngine::loadPreloadedUISounds()
+{
+    for (const LLUUID& id : mPreloadedUISounds)
+    {
+        if (const auto data = mAllData.find(id); data != mAllData.end() &&
+            data->second->hasDecodedData() && !data->second->hasWAVLoadFailed() &&
+            !data->second->getBuffer())
+        {
+            requestBufferLoad(id, true);
         }
     }
 }
 
+void LLAudioEngine::requestBufferLoad(const LLUUID& id, bool preload_only)
+{
+    // Keep read-ahead bounded independently of the number of active sources.
+    // Pending reads own bytes, not backend buffers.
+    constexpr size_t max_pending_loads = 8;
+    if (!mBufferLoadOwner)
+    {
+        return;
+    }
+    if (const auto existing = mPendingBufferLoads.find(id); existing != mPendingBufferLoads.end())
+    {
+        if (auto ticket = existing->second.lock())
+        {
+            ticket->preloadOnly &= preload_only;
+            return;
+        }
+        mPendingBufferLoads.erase(existing);
+    }
+    if (mPendingBufferLoads.size() >= max_pending_loads ||
+        (!mPreloadedUISounds.contains(id) && !getFreeBufferSlot()))
+    {
+        // Keep decoded files on disk while playback holds every slot.
+        // Availability can change before the reply; check again there.
+        return;
+    }
+    const auto main_queue = LL::WorkQueue::getInstance("mainloop");
+    const auto worker = LL::WorkQueue::getInstance("General");
+    if (!main_queue || !worker)
+    {
+        return;
+    }
+
+    auto ticket = std::make_shared<BufferLoadTicket>();
+    ticket->preloadOnly = preload_only;
+    mPendingBufferLoads.emplace(id, ticket);
+    std::string path = gDirUtilp->getExpandedFilename(LL_PATH_CACHE, id.asString()) + ".dsf";
+    if (!worker->tryPost([id, path = std::move(path), ticket,
+                          owner = std::weak_ptr(mBufferLoadOwner), reply = LL::WorkQueue::weak_t(main_queue)]
+                        {
+                            if (owner.expired())
+                            {
+                                return;
+                            }
+                            auto result = LLAudio::readWavFile(path);
+                            if (auto queue = reply.lock())
+                            {
+                                queue->tryPost([id, ticket, owner, result = std::move(result)]() mutable
+                                {
+                                    if (auto live = owner.lock())
+                                    {
+                                        live->engine.finishBufferLoad(id, ticket, std::move(result));
+                                    }
+                                });
+                            }
+                            // A dropped reply releases the ticket. idle()
+                            // removes expired entries and can retry.
+                        }))
+    {
+        mPendingBufferLoads.erase(id);
+    }
+}
+
+void LLAudioEngine::finishBufferLoad(const LLUUID& id,
+                                    const std::shared_ptr<BufferLoadTicket>& ticket,
+                                    LLAudio::WavFileRead result)
+{
+    const auto pending = mPendingBufferLoads.find(id);
+    if (pending == mPendingBufferLoads.end() || pending->second.lock() != ticket)
+    {
+        return;
+    }
+    mPendingBufferLoads.erase(pending);
+    const auto data = mAllData.find(id);
+    const bool pin = mPreloadedUISounds.contains(id);
+    if (data == mAllData.end() || data->second->getBuffer() ||
+        !data->second->hasDecodedData() || (ticket->preloadOnly && !pin))
+    {
+        return;
+    }
+
+    LLAudioData* current = data->second;
+    if (result.missing)
+    {
+        const bool decoded = hasDecodedFile(id);
+        current->setHasLocalData(decoded || (gAssetStorage && gAssetStorage->hasLocalAsset(id, LLAssetType::AT_SOUND)));
+        current->setHasDecodedData(decoded);
+        current->setHasCompletedDecode(decoded);
+        current->setHasDecodeFailed(false);
+        current->setHasWAVLoadFailed(false);
+        if (!decoded && gAssetStorage)
+        {
+            preloadSound(id);
+        }
+        return;
+    }
+    if (result.bytes.empty())
+    {
+        current->setHasWAVLoadFailed(true);
+        return;
+    }
+
+    LLAudioBuffer** slot = pin ? nullptr : getFreeBufferSlot();
+    if (!pin && !slot)
+    {
+        // All ordinary slots are in use. Another tick can retry; the
+        // sound data is still valid.
+        return;
+    }
+
+    std::unique_ptr<LLAudioBuffer> buffer(createBuffer());
+    if (!buffer)
+    {
+        return;
+    }
+    if (!buffer->loadWAV(std::move(result.bytes)))
+    {
+        current->setHasWAVLoadFailed(true);
+        return;
+    }
+
+    buffer->mAudioDatap = current;
+    buffer->mLastUseTimer.reset();
+    LLAudioBuffer* ready = buffer.get();
+    if (pin)
+    {
+        mPinnedBuffers.emplace(id, std::move(buffer));
+    }
+    else
+    {
+        if (*slot)
+        {
+            (*slot)->mAudioDatap->mBufferp = nullptr;
+            delete *slot;
+        }
+        *slot = buffer.release();
+    }
+    current->mBufferp = ready;
+}
 
 bool LLAudioEngine::preloadSound(const LLUUID &uuid)
 {
@@ -1560,30 +1730,24 @@ void LLAudioSource::update()
         }
     }
 
-    if (!getCurrentBuffer())
+    if (LLAudioData* data = getCurrentData(); data && !data->getBuffer())
     {
-        LLAudioData *adp = getCurrentData();
-        if (adp)
+        if (data->hasCompletedDecode() && data->hasDecodeFailed())
         {
-            // Hack - try and load the sound.  Will do this as a callback
-            // on decode later.
-            if (adp->getBuffer())
+            if (!getQueuedData())
             {
-                play(adp->getID());
+                LL_WARNS() << "Marking LLAudioSource corrupted for " << data->getID() << LL_ENDL;
+                mCorrupted = true;
+                gAudiop->markSoundCorrupt(data->getID());
             }
-            else if (adp->hasDecodedData() && !adp->hasWAVLoadFailed())
-            {
-                adp->load();
-            }
-            else if (adp->hasCompletedDecode() && adp->hasDecodeFailed()) // Only mark corrupted after decode is done
-            {
-                LL_WARNS() << "Marking LLAudioSource corrupted for " << adp->getID() << LL_ENDL;
-                mCorrupted = true ;
-                gAudiop->markSoundCorrupt( adp->getID() );
-            }
+        }
+        else if (data->hasDecodedData())
+        {
+            gAudiop->updateBufferForData(data);
         }
     }
 }
+
 
 void LLAudioSource::updatePriority()
 {
@@ -1616,7 +1780,7 @@ bool LLAudioSource::setupChannel()
 {
     LLAudioData *adp = getCurrentData();
 
-    if (!adp->getBuffer())
+    if (!adp || !adp->getBuffer())
     {
         // We're not ready to play back the sound yet, so don't try and allocate a channel for it.
         //LL_WARNS() << "Aborting, no buffer" << LL_ENDL;
@@ -1650,80 +1814,84 @@ bool LLAudioSource::setupChannel()
     return true;
 }
 
+bool LLAudioSource::playCurrent()
+{
+    if (!setupChannel())
+    {
+        return false;
+    }
+    mChannelp->setWaiting(isSyncSlave());
+    if (!isSyncSlave())
+    {
+        mChannelp->play();
+    }
+    return true;
+}
+
 void LLAudioSource::stop()
 {
     play(LLUUID::null);
-    if (mCurrentDatap)
-    {
-        // always reset data if something wants us to stop
-        mCurrentDatap = nullptr;
-    }
+    mCurrentDatap = nullptr;
+    mQueuedDatap = nullptr;
 }
 
 bool LLAudioSource::play(const LLUUID &audio_uuid)
 {
-    if(mType != LLAudioEngine::AUDIO_TYPE_UI) //&& mSourceID.notNull())
-    {
-        gAudiop->logSoundPlay(mLogID, mPositionGlobal, mType, audio_uuid, mOwnerID, mSourceID, mIsTrigger, mLoop);
-    }
-
-    // Special abuse of play(); don't play a sound, but kill it.
-    if (audio_uuid.isNull())
-    {
-        if (getChannel())
-        {
-            if(getChannel()->getSource())
-                getChannel()->setSource(NULL);
-            setChannel(NULL);
-            if (!isMuted())
-            {
-                mCurrentDatap = NULL;
-            }
-        }
-        return false;
-    }
-
-    // Reset our age timeout if someone attempts to play the source.
-    mAgeTimer.reset();
-
     if (!gAudiop)
     {
         LL_WARNS("AudioEngine") << "LLAudioEngine instance doesn't exist!" << LL_ENDL;
         return false;
     }
 
-    LLAudioData *adp = gAudiop->getAudioData(audio_uuid);
-    if( !adp )
-        return false;
-    addAudioData(adp);
+    if (mType != LLAudioEngine::AUDIO_TYPE_UI)
+    {
+        gAudiop->logSoundPlay(mLogID, mPositionGlobal, mType, audio_uuid, mOwnerID, mSourceID, mIsTrigger, mLoop);
+    }
 
+    // Muting detaches the channel and keeps the chosen sound for unmuting.
+    // stop() clears both choices even when muted.
+    if (audio_uuid.isNull())
+    {
+        if (mChannelp)
+        {
+            mChannelp->setSource(nullptr);
+            mChannelp = nullptr;
+        }
+        if (!isMuted())
+        {
+            mCurrentDatap = nullptr;
+            mQueuedDatap = nullptr;
+        }
+        return false;
+    }
+
+    mAgeTimer.reset();
+    LLAudioData* data = gAudiop->getAudioData(audio_uuid);
+    if (!data)
+    {
+        return false;
+    }
+    const bool already_playing = mChannelp && mCurrentDatap == data && mQueueSounds;
+    addAudioData(data);
     if (isMuted())
     {
         return false;
     }
-
-    bool has_buffer = gAudiop->updateBufferForData(adp, audio_uuid);
-    if (!has_buffer)
+    if (mCurrentDatap != data)
     {
-        // Don't bother trying to set up a channel or anything, we don't have an audio buffer.
+        if (mQueuedDatap == data)
+        {
+            gAudiop->updateBufferForData(data, audio_uuid);
+        }
         return false;
     }
 
-    if (!setupChannel())
+    if (already_playing)
     {
-        return false;
-    }
-
-    if (isSyncSlave())
-    {
-        // A sync slave, it doesn't start playing until it's synced up with the master.
-        // Flag this channel as waiting for sync, and return true.
-        getChannel()->setWaiting(true);
         return true;
     }
-
-    getChannel()->play();
-    return true;
+    mPlayedOnce = false;
+    return gAudiop->updateBufferForData(data, audio_uuid) && playCurrent();
 }
 
 
@@ -1735,7 +1903,6 @@ bool LLAudioSource::isDone() const
     }
 
     const F32 MAX_AGE = 60.f;
-    const F32 MAX_UNPLAYED_AGE = 15.f;
     const F32 MAX_MUTED_AGE = 11.f;
 
     if (isLoop())
@@ -1760,7 +1927,7 @@ bool LLAudioSource::isDone() const
     // This is a single-play source
     if (!mChannelp)
     {
-        if ((elapsed > (mSourceMuted ? MAX_MUTED_AGE : MAX_UNPLAYED_AGE)) || mPlayedOnce)
+        if ((elapsed > (mSourceMuted ? MAX_MUTED_AGE : MAX_UNPLAYED_SOURCE_AGE)) || mPlayedOnce)
         {
             // We don't have a channel assigned, and it's been
             // over 15 seconds since we tried to play it.  Don't bother.
@@ -1787,7 +1954,7 @@ bool LLAudioSource::isDone() const
         }
     }
 
-    if ((elapsed > MAX_UNPLAYED_AGE) || mPlayedOnce)
+    if ((elapsed > MAX_UNPLAYED_SOURCE_AGE) || mPlayedOnce)
     {
         // The sound isn't playing back after 15 seconds or we're already done playing it, kill it.
         return true;
@@ -1799,76 +1966,37 @@ bool LLAudioSource::isDone() const
 
 void LLAudioSource::addAudioData(LLAudioData *adp, const bool set_current)
 {
-    // Only handle a single piece of audio data associated with a source right now,
-    // until I implement prefetch.
-
     if (!gAudiop)
     {
         LL_WARNS("AudioEngine") << "LLAudioEngine instance doesn't exist!" << LL_ENDL;
         return;
     }
 
-    if (set_current)
+    if (!set_current)
     {
-        if (!mCurrentDatap)
+        mPreloadMap[adp->getID()] = adp;
+    }
+    else if (mCurrentDatap && mQueueSounds)
+    {
+        if (mQueuedDatap || (adp == mCurrentDatap && isLoop()))
         {
-            mCurrentDatap = adp;
-            if (mChannelp)
-            {
-                mChannelp->updateBuffer();
-                mChannelp->play();
-            }
-
-            // Make sure the audio engine knows that we want to request this sound.
-            gAudiop->startNextTransfer();
             return;
         }
-        else if (mQueueSounds)
-        {
-            // If we have current data, and we're queuing, put
-            // the object onto the queue.
-            if (mQueuedDatap)
-            {
-                // We only queue one sound at a time, and it's a FIFO.
-                // Don't put it onto the queue.
-                return;
-            }
-
-            if (adp == mCurrentDatap && isLoop())
-            {
-                // No point in queueing the same sound if
-                // we're looping.
-                return;
-            }
-            mQueuedDatap = adp;
-
-            // Make sure the audio engine knows that we want to request this sound.
-            gAudiop->startNextTransfer();
-        }
-        else
-        {
-            if (mCurrentDatap != adp)
-            {
-                // Right now, if we're currently playing this sound in a channel, we
-                // update the buffer that the channel's associated with
-                // and play it.  This may not be the correct behavior.
-                mCurrentDatap = adp;
-                if (mChannelp)
-                {
-                    mChannelp->updateBuffer();
-                    mChannelp->play();
-                }
-                // Make sure the audio engine knows that we want to request this sound.
-                gAudiop->startNextTransfer();
-            }
-        }
+        mQueuedDatap = adp;
     }
-    else
+    else if (mCurrentDatap != adp)
     {
-        // Add it to the preload list.
-        mPreloadMap[adp->getID()] = adp;
-        gAudiop->startNextTransfer();
+        // A replacement owns its own pending decision. Detach the old
+        // channel immediately, including when the new sound isn't ready.
+        if (mChannelp)
+        {
+            mChannelp->setSource(nullptr);
+            mChannelp = nullptr;
+        }
+        mCurrentDatap = adp;
+        mPlayedOnce = false;
     }
+    gAudiop->startNextTransfer();
 }
 
 
@@ -2075,64 +2203,6 @@ LLAudioData::LLAudioData(const LLUUID &uuid) :
     {
         setHasLocalData(true);
     }
-}
-
-//return false when the audio file is corrupted.
-bool LLAudioData::load()
-{
-    // For now, just assume we're going to use one buffer per audiodata.
-    if (mBufferp)
-    {
-        // We already have this sound in a buffer, don't do anything.
-        LL_INFOS() << "Already have a buffer for this sound, don't bother loading!" << LL_ENDL;
-        mHasWAVLoadFailed = false;
-        return true;
-    }
-
-    if (!gAudiop)
-    {
-        LL_WARNS("AudioEngine") << "LLAudioEngine instance doesn't exist!" << LL_ENDL;
-        mHasWAVLoadFailed = true;
-        return false;
-    }
-
-    mBufferp = gAudiop->getFreeBuffer();
-    if (!mBufferp)
-    {
-        // No free buffers, abort. This is transient — the pool can
-        // be momentarily full while other buffers' mInUse flips are
-        // mid-tick — so signal a load failure to the caller (so the
-        // source isn't told to play a null buffer) but DON'T set
-        // mHasWAVLoadFailed. Setting that permanent flag here would
-        // kill the asset for the engine's lifetime over a one-frame
-        // pool-pressure incident; the next idle's update() will
-        // retry naturally.
-        LL_INFOS() << "Not able to allocate a new audio buffer, will retry next idle." << LL_ENDL;
-        return false;
-    }
-
-    std::string wav_path = gDirUtilp->getExpandedFilename(LL_PATH_CACHE, mID.asString()) + ".dsf";
-    mHasWAVLoadFailed = !mBufferp->loadWAV(wav_path);
-    if (mHasWAVLoadFailed)
-    {
-        // Hrm.  Right now, let's unset the buffer, since it's empty.
-        gAudiop->cleanupBuffer(mBufferp);
-        mBufferp = nullptr;
-
-        if (!gDirUtilp->fileExists(wav_path))
-        {
-            mHasLocalData = false;
-            mHasDecodedData = false;
-            mHasCompletedDecode = false;
-            mHasDecodeFailed = false;
-            mHasWAVLoadFailed = false;
-            gAudiop->preloadSound(mID);
-        }
-
-        return false;
-    }
-    mBufferp->mAudioDatap = this;
-    return true;
 }
 
 const U32 MAX_SOUND_RETRIES = 5;
