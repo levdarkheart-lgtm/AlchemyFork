@@ -4,7 +4,7 @@ Work in progress on `codex/maintenance-transition-20261129`. No remote refs chan
 
 ## Preserved source
 
-Accepted native baseline: `7f5668579b31c97e573bf9f12f522954b1da53f5`; verified with `git ls-remote --symref origin HEAD refs/heads/main refs/heads/codex/apple-silicon-metal`. Previous default `main`: `65c39b7bad928e165f1acdc0cbf39478e017ef1d`. `git merge-base --is-ancestor origin/main 7f5668579b31c97e573bf9f12f522954b1da53f5` exits 0, allowing history-preserving fast-forward promotion after owner approval.
+Initial observed native baseline: `7f5668579b31c97e573bf9f12f522954b1da53f5`; verified with `git ls-remote --symref origin HEAD refs/heads/main refs/heads/codex/apple-silicon-metal`. Previous default `main`: `65c39b7bad928e165f1acdc0cbf39478e017ef1d`. `git merge-base --is-ancestor origin/main 7f5668579b31c97e573bf9f12f522954b1da53f5` exits 0, allowing history-preserving fast-forward promotion after owner approval.
 
 The original checkout on `codex/home-causal-diagnosis-20261122` at `a6089d691c113b9e6bc66a09f6b65b020e70960f` has four modified tracked reports, one untracked research report and nested worktrees. None are removed, stashed or reset. There were 279 registered worktrees before this task: 65 existing worktrees (10 with changes) and 214 absent/stale registrations. Each existing tree was inspected read-only with git status; the full path/status inventory remains private and none were pruned. The native baseline worktree was clean. Separate cache/quit/material/CEF tasks remain on their original refs. Contemporary PPD-652–657 reports/evidence are retained from the separate material review task, without importing its runtime repairs.
 
@@ -74,26 +74,31 @@ Local annotated tags (created without replacing any existing tag):
 | Ref | Exact commit target | Annotated tag object |
 | --- | --- | --- |
 | `native-baseline-20261129` | `7f5668579b31c97e573bf9f12f522954b1da53f5` | `cf32e4227552b78c628d090b34567913bd2ae8ba` |
+| `native-baseline-20261129-r2` | `045df56bc39e5534463907300fc36cc7fc30df3e` | `a533ce2f48e047cc6560448d0b5ab91ce688a9bc` |
 | `pre-native-main-20261129` | `65c39b7bad928e165f1acdc0cbf39478e017ef1d` | `b6da29ca1f7a8d59e7f5047496098c3a1fe63718` |
 
 After reviewing the exact final candidate commit and receiving owner approval,
 recheck the remote refs and use a normal atomic fast-forward push. Preserve
 `codex/apple-silicon-metal` at its existing head as the former port reference.
-No history rewrite, force push or merge commit is necessary. Stop for review if
+No history rewrite, force push or default-branch merge is necessary. A local
+transition integration merge preserves both histories after the native branch
+advanced during this task; main promotion itself remains a fast-forward. Stop for review if
 either observed remote head has changed. Never move/overwrite a milestone tag.
 
 ```sh
 CANDIDATE="$(git rev-parse codex/maintenance-transition-20261129)"
 test "$(git ls-remote origin refs/heads/main | cut -f1)" = 65c39b7bad928e165f1acdc0cbf39478e017ef1d
-test "$(git ls-remote origin refs/heads/codex/apple-silicon-metal | cut -f1)" = 7f5668579b31c97e573bf9f12f522954b1da53f5
+test "$(git ls-remote origin refs/heads/codex/apple-silicon-metal | cut -f1)" = 045df56bc39e5534463907300fc36cc7fc30df3e
 git merge-base --is-ancestor 65c39b7bad928e165f1acdc0cbf39478e017ef1d "$CANDIDATE"
 test "$(git rev-parse native-baseline-20261129^{commit})" = 7f5668579b31c97e573bf9f12f522954b1da53f5
 test "$(git rev-parse pre-native-main-20261129^{commit})" = 65c39b7bad928e165f1acdc0cbf39478e017ef1d
+test "$(git rev-parse native-baseline-20261129-r2^{commit})" = 045df56bc39e5534463907300fc36cc7fc30df3e
 # Execute only the exact candidate SHA approved by the owner:
 git push --atomic origin \
   "$CANDIDATE:refs/heads/codex/maintenance-transition-20261129" \
   "$CANDIDATE:refs/heads/main" \
-  refs/tags/native-baseline-20261129 refs/tags/pre-native-main-20261129
+  refs/tags/native-baseline-20261129 refs/tags/native-baseline-20261129-r2 \
+  refs/tags/pre-native-main-20261129
 ```
 
 The final response supplies the exact candidate SHA; verify CANDIDATE equals it
@@ -228,3 +233,18 @@ the Review channel; its assertion failed. Actual CFBundleName remains Alchemy.
 Inspection now uses CFBundleExecutable and bundle/channel/source identities. This
 was a one-off inspection assumption, not a build/package/app failure; the failed
 receipt is retained. Shared session identity already resolves CFBundleExecutable.
+
+## Accepted native update during final recheck
+
+The remote native branch advanced to `045df56bc39e5534463907300fc36cc7fc30df3e`
+while verification was running. Its merge explicitly integrates owner-approved
+review8b492ebea9 for issue20; only CEF/native media lifetime/copy code and tests
+changed since7f. Source `indra` tree is now04000b8aefc9c36d8832422bb139ddf6105739ae.
+The original7f milestone is never moved. A new annotated -r2 milestone preserves
+the new accepted head, and a local transition merge retains both Git histories.
+Main remains65c39b7bad928e165f1acdc0cbf39478e017ef1d and is still an ancestor.
+
+The completed9fae package/smoke/symbols remain immutable, explicitly superseded
+for the final current-native proposal. Focused new-baseline build/Metal/analysis
+and package checks are being repeated; old7f evidence is not relabeled as proof
+of the new CEF implementation. No external push was made by this task.

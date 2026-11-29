@@ -16058,54 +16058,66 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-655 — Accelerated CEF paint help contradicts the shipped default
 
-- Status: open
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Apple-first browser-media settings and native interop
 - Discovered: 2026-11-29
 - Original reference: Integrated Apple-first source 7f5668579b31c97e573bf9f12f522954b1da53f5 and installed 69619.
-- Evidence: The [fork setting](../../indra/newview/app_settings/settings_alchemy.xml) says on by default and declares 0. Upstream commit 43e3ae0c56143a952f53872916f857f9c4db156d switched the default off for Windows stalls. The installed Metal 69619 settings declare 0, and the normal saved profile has no override.
-- Next action: Correct the help text independently of any default change. Qualify moving browser content after addressing PPD-656 and PPD-657. Preserve the open PPD-092 and PPD-128 runtime validation.
-- Verification: On the M1 Max the Release IOSurface media-ingress test passes all 16 assertions with Metal API and GPU validation. This covers Metal import and copy. No live viewer browser session was started or measured.
+- Evidence: The [fork setting](../../indra/newview/app_settings/settings_alchemy.xml) says on by default and declares 0. Upstream commit 43e3ae0c56143a952f53872916f857f9c4db156d switched the default off for Windows stalls. The installed Metal 69619 settings declare 0, and the normal saved profile has no override., [approved CEF integration](work/active/issue-20-cef-accelerated-paint.md).
+- Next action: Preserve approved issue20 integration045df56bc3; owner in-world/performance qualification remains separate and accelerated paint stays opt-in. Transition refresh repeats focused component proof.
+- Verification: The approved issue20 source corrects the help text while keeping ALCefAcceleratedPaint=0; native snapshot/copy qualification is retained separately. No in-world or performance acceptance follows from that text repair.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
 - 2026-11-29: The [native preflight](../../indra/newview/llcefaccelinterop.cpp) caches the result of the Metal device and resampler probe. A failed preflight leaves CPU paint selected. An already-accelerated source's [update path](../../indra/newview/llviewermedia.cpp) does not automatically switch to CPU paint after delivery, import or copy failure. The path avoids CPU pixel staging and still submits a Metal copy to flip source rows. The current finding concerns misleading help. Neither a new runtime failure nor a macOS performance result was demonstrated.
 
+- 2026-11-29: Owner-approved review8b492ebea9 integrated externally at045df56bc3 during transition. Helper lease copy, per-browser receipt lifetime/padded extent and help text are repaired. Owner/push approval here covers that native CEF scope, not this maintenance transition; broad in-world/performance acceptance is not inferred.
+
+- Preserved pre-integration verification: On the M1 Max the Release IOSurface media-ingress test passes all 16 assertions with Metal API and GPU validation. This covers Metal import and copy. No live viewer browser session was started or measured.
+
 ## PPD-656 — Accelerated CEF frame contents can outlive their callback lease
 
-- Status: open
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Darwin CEF media frame producer and IOSurface transport
 - Discovered: 2026-11-29
 - Original reference: Apple-first source 7f5668579b31c97e573bf9f12f522954b1da53f5 with Dullahan ba893db7aa and CEF 154.0.34.
-- Evidence: The [Darwin producer](../../indra/media_plugins/cef/media_plugin_cef.cpp) sends CEF's pooled IOSurface directly and returns. CEF's bundled cef_render_handler.h OnAcceleratedPaint contract (lines 151–167) requires copying the pixels into a client-owned texture before returning. The [viewer copy](../../indra/newview/llcefaccelinterop.cpp) occurs later on the receiving process's Metal queue.
-- Next action: Use a helper-owned frame copy that finishes before the callback returns and keep delivered storage stable until the viewer retires it. Qualify real moving CEF frames before enabling by default.
-- Verification: No copy or completion acknowledgement exists on the Darwin callback path. The Mach send right transfers surface access but does not prevent the CEF producer from reusing the callback's contents. The existing exact-size IOSurface fixture passes and does not execute a CEF callback.
+- Evidence: The [Darwin producer](../../indra/media_plugins/cef/media_plugin_cef.cpp) sends CEF's pooled IOSurface directly and returns. CEF's bundled cef_render_handler.h OnAcceleratedPaint contract (lines 151–167) requires copying the pixels into a client-owned texture before returning. The [viewer copy](../../indra/newview/llcefaccelinterop.cpp) occurs later on the receiving process's Metal queue., [approved CEF integration](work/active/issue-20-cef-accelerated-paint.md).
+- Next action: Preserve approved issue20 integration045df56bc3; owner in-world/performance qualification remains separate and accelerated paint stays opt-in. Transition refresh repeats focused component proof.
+- Verification: Retained approved issue20 proof: owned-copy fixture preserves two7x5frames after immediate producer overwrite and fails a retained-alias control. Actual bundled Chromium loopback frames/resize/retired-tab checks pass; new transition component retest is pending. No in-world timing gain is claimed.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
 - 2026-11-29: Found during the CEF default review. Confirmed the callback contract in the exact build dependency and traced Dullahan's direct macOS handle forwarding. A visible frame error or timing impact has not been measured.
 
+- 2026-11-29: Owner-approved review8b492ebea9 integrated externally at045df56bc3 during transition. Helper lease copy, per-browser receipt lifetime/padded extent and help text are repaired. Owner/push approval here covers that native CEF scope, not this maintenance transition; broad in-world/performance acceptance is not inferred.
+
+- Preserved pre-integration verification: No copy or completion acknowledgement exists on the Darwin callback path. The Mach send right transfers surface access but does not prevent the CEF producer from reusing the callback's contents. The existing exact-size IOSurface fixture passes and does not execute a CEF callback.
+
 ## PPD-657 — Accelerated CEF rejects unpadded browser frames against padded Metal targets
 
-- Status: open
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Darwin CEF browser resize and native media texture sizing
 - Discovered: 2026-11-29
 - Original reference: Apple-first source 7f5668579b31c97e573bf9f12f522954b1da53f5 accelerated CEF path.
-- Evidence: [Media plugin sizing](../../indra/llplugin/llpluginclassmedia.cpp) keeps unrounded requested media dimensions where autoscaling is off. The CEF producer sizes the browser to those dimensions. The [viewer texture allocation](../../indra/newview/llviewermedia.cpp) uses texture getters that round both dimensions up to powers of two. Native import uses the actual IOSurface extent and the copier rejects any size mismatch.
-- Next action: Qualify an actual CEF non-power-of-two surface and resize. Reconcile native pixel extent and allocation while preserving the media texture's sampling and hit-test coordinate contracts.
-- Verification: An actual 1000 × 600 IOSurface paired with a 1024 × 1024 destination reaches the copier's explicit rejection. The example is a source-contract counterexample. A real CEF pane has not been run at that size.
+- Evidence: [Media plugin sizing](../../indra/llplugin/llpluginclassmedia.cpp) keeps unrounded requested media dimensions where autoscaling is off. The CEF producer sizes the browser to those dimensions. The [viewer texture allocation](../../indra/newview/llviewermedia.cpp) uses texture getters that round both dimensions up to powers of two. Native import uses the actual IOSurface extent and the copier rejects any size mismatch., [approved CEF integration](work/active/issue-20-cef-accelerated-paint.md).
+- Next action: Preserve approved issue20 integration045df56bc3; owner in-world/performance qualification remains separate and accelerated paint stays opt-in. Transition refresh repeats focused component proof.
+- Verification: Retained approved issue20 Metal API+shader test passes154assertions for5x7then7x5into8x8backing, orientation/detail/padding and undersized rejection; exact-size cases remain. New transition retest is pending; in-world/performance acceptance is separate.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
 - 2026-11-29: Source audit found the padded destination mismatch while checking whether the default is safe to change. No app setting or implementation changed.
+
+- 2026-11-29: Owner-approved review8b492ebea9 integrated externally at045df56bc3 during transition. Helper lease copy, per-browser receipt lifetime/padded extent and help text are repaired. Owner/push approval here covers that native CEF scope, not this maintenance transition; broad in-world/performance acceptance is not inferred.
+
+- Preserved pre-integration verification: An actual 1000 × 600 IOSurface paired with a 1024 × 1024 destination reaches the copier's explicit rejection. The example is a source-contract counterexample. A real CEF pane has not been run at that size.
 
 ## PPD-658 — Local build wrapper omits mandatory OpenHTJ2K dependency provenance
 

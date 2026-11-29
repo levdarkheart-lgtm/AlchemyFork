@@ -44,6 +44,7 @@
 #include <limits>
 #include <memory>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 namespace
@@ -2579,6 +2580,106 @@ TEST_CASE("almetal: IOSurface media ingress is imported without a CPU staging co
             *device, surface, 0, wrong_size, &error));
         CHECK(error ==
               "IOSurface dimensions do not match the Metal texture descriptor");
+    }
+}
+
+TEST_CASE("almetal: odd browser frames flip into padded media textures across resize", "[almetal]")
+{
+    @autoreleasepool
+    {
+        std::string error;
+        auto device = ALMetalDevice::create(&error);
+        INFO(error);
+        REQUIRE(device);
+        auto resampler = ALMetalTextureResampler::create(*device, &error);
+        REQUIRE(resampler);
+
+        constexpr std::uint32_t padded_width = 8;
+        constexpr std::uint32_t padded_height = 8;
+        ALMetalTextureDescriptor output_descriptor;
+        output_descriptor.format = ALMetalPixelFormat::bgra8_unorm;
+        output_descriptor.width = padded_width;
+        output_descriptor.height = padded_height;
+        output_descriptor.usage = ALMetalTextureUsage::shader_read |
+                                  ALMetalTextureUsage::render_target;
+        auto output = ALMetalTexture::create(*device, output_descriptor, &error);
+        REQUIRE(output);
+        auto undersized_descriptor = output_descriptor;
+        undersized_descriptor.height = 4;
+        auto undersized = ALMetalTexture::create(*device, undersized_descriptor, &error);
+        REQUIRE(undersized);
+
+        // Both browser sizes use the same power-of-two allocation. Test a
+        // shrinking axis as well as a growing one, so stale padding fails.
+        const std::array<std::array<std::uint32_t, 2>, 2> media_sizes{{{5, 7}, {7, 5}}};
+        const ALMetalClearColor clear{63.0 / 255, 32.0 / 255, 16.0 / 255, 1.0};
+        const std::array<std::uint8_t, 4> padding{16, 32, 63, 255};
+        const auto pixel = [](std::uint32_t x, std::uint32_t y, std::uint32_t width)
+        {
+            return std::array<std::uint8_t, 4>{
+                static_cast<std::uint8_t>(x + width),
+                static_cast<std::uint8_t>(y * 23),
+                static_cast<std::uint8_t>(x + y * 9),
+                255,
+            };
+        };
+
+        for (const auto& [width, height] : media_sizes)
+        {
+            const std::size_t aligned_row = IOSurfaceAlignProperty(
+                kIOSurfaceBytesPerRow, width * 4);
+            NSDictionary* properties = @{
+                (__bridge NSString*)kIOSurfaceWidth: @(width),
+                (__bridge NSString*)kIOSurfaceHeight: @(height),
+                (__bridge NSString*)kIOSurfaceBytesPerElement: @4,
+                (__bridge NSString*)kIOSurfaceBytesPerRow: @(aligned_row),
+                (__bridge NSString*)kIOSurfacePixelFormat: @(0x42475241u),
+            };
+            std::unique_ptr<std::remove_pointer_t<IOSurfaceRef>, decltype(&CFRelease)> surface(
+                IOSurfaceCreate((__bridge CFDictionaryRef)properties), &CFRelease);
+            REQUIRE(surface);
+            REQUIRE(IOSurfaceLock(surface.get(), 0, nullptr) == kIOReturnSuccess);
+            auto* bytes = static_cast<std::uint8_t*>(IOSurfaceGetBaseAddress(surface.get()));
+            REQUIRE(bytes != nullptr);
+            const std::size_t row_bytes = IOSurfaceGetBytesPerRow(surface.get());
+            for (std::uint32_t y = 0; y < height; ++y)
+            {
+                for (std::uint32_t x = 0; x < width; ++x)
+                {
+                    const auto color = pixel(x, y, width);
+                    std::memcpy(bytes + y * row_bytes + x * 4, color.data(), color.size());
+                }
+            }
+            REQUIRE(IOSurfaceUnlock(surface.get(), 0, nullptr) == kIOReturnSuccess);
+
+            auto input_descriptor = output_descriptor;
+            input_descriptor.width = width;
+            input_descriptor.height = height;
+            input_descriptor.storage = ALMetalStorageMode::shared;
+            input_descriptor.usage = ALMetalTextureUsage::shader_read;
+            auto input = ALMetalTexture::createFromIOSurface(
+                *device, surface.get(), 0, input_descriptor, &error);
+            REQUIRE(input);
+            auto command = device->makeCommandBuffer("CEF padded browser copy test", &error);
+            REQUIRE(command);
+            REQUIRE_FALSE(resampler->encode(*command, *input, *output, true, &error));
+            REQUIRE_FALSE(resampler->encodeFlippedInto(*command, *input, *undersized, clear, &error));
+            REQUIRE(resampler->encodeFlippedInto(*command, *input, *output, clear, &error));
+            REQUIRE(command->commitAndWait(&error));
+
+            std::array<std::uint8_t, padded_width * padded_height * 4> result{};
+            REQUIRE(output->readback(*device, 0, 0, {}, result.data(), padded_width * 4, &error));
+            for (std::uint32_t y = 0; y < padded_height; ++y)
+            {
+                for (std::uint32_t x = 0; x < padded_width; ++x)
+                {
+                    const auto expected = x < width && y < height
+                        ? pixel(x, height - y - 1, width) : padding;
+                    CHECK(std::equal(expected.begin(), expected.end(),
+                                     result.begin() + (y * padded_width + x) * 4));
+                }
+            }
+        }
     }
 }
 

@@ -46,6 +46,8 @@
 #endif
 
 #if LL_DARWIN
+#include "cef_mac_surface_snapshot.h"
+#include "include/internal/cef_types_color.h"
 #include <IOSurface/IOSurface.h>   // accelerated paint hands the viewer an IOSurface
 #include <mach/mach.h>             // ...shared cross-process via a mach send right
 #include <servers/bootstrap.h>     // ...rendezvous'd through the bootstrap server
@@ -679,11 +681,9 @@ void MediaPluginCEF::onAcceleratedPaintCallback(void* native_handle, int format,
     message.setValueS32("height", h);
     sendMessage(message);
 #elif LL_DARWIN
-    // macOS: the handle is an IOSurfaceRef shared (by CEF) via mach ports, so a
-    // global-id lookup in the viewer cannot work. Hand the surface over as a mach
-    // send right on our side channel, then post the usual message as the viewer's
-    // per-frame "dirty" trigger (the surface itself arrives out-of-band).
-    if (!native_handle)
+    // CEF may reuse its pooled surface as soon as this callback returns.
+    // A Mach send right keeps storage alive but does not reserve its pixels.
+    if (!native_handle || format != CEF_COLOR_TYPE_BGRA_8888)
     {
         return;
     }
@@ -692,7 +692,15 @@ void MediaPluginCEF::onAcceleratedPaintCallback(void* native_handle, int format,
     {
         return;   // viewer's receive port not registered yet; retry next frame
     }
-    if (!sender.send(mAccelId, (IOSurfaceRef)native_handle, width, height, format))
+    IOSurfaceRef snapshot = copyCefMacPaintSurface(static_cast<IOSurfaceRef>(native_handle), width, height);
+    if (!snapshot)
+    {
+        LL_WARNS_ONCE("media") << "accelerated paint: could not snapshot the CEF IOSurface" << LL_ENDL;
+        return;
+    }
+    const bool sent = sender.send(mAccelId, snapshot, width, height, format);
+    CFRelease(snapshot);
+    if (!sent)
     {
         return;
     }

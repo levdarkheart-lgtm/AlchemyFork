@@ -111,6 +111,17 @@ Temporal/Aurora output; use macOS screenshots/recordings for that comparison.
 The [visual-regression skill](../.agents/skills/visual-regression/SKILL.md) preserves
 stationary, motion and movement–stop cases separately.
 
+## Native browser frame ingress
+
+Approved issue20 integrates helper-owned IOSurface snapshots before the CEF
+callback returns. The helper waits for its producer copy; the viewer retains
+received storage through its own Metal copy completion without a viewer-side
+wait. Per-browser bounded receive slots, send-right validation and retirement
+reject stale frames. Odd content extents copy into the used rectangle of padded
+media backing, with unused padding cleared. CPU paint retains its prior path.
+Accelerated paint stays off by default. [The source-pinned CEF ledger](../docs/metal/work/active/issue-20-cef-accelerated-paint.md)
+records actual loopback/Metal proof and unmeasured in-world/performance limits.
+
 ## Shader and decoder contracts
 
 `indra/almetal/CMakeLists.txt` builds the packaged builtin MSL library using the

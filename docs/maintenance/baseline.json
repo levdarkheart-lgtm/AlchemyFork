@@ -2,8 +2,8 @@
   "version": 1,
   "observed_date": "2026-11-29",
   "native_branch": "codex/apple-silicon-metal",
-  "native_source": "7f5668579b31c97e573bf9f12f522954b1da53f5",
-  "native_tag": "native-baseline-20261129",
+  "native_source": "045df56bc39e5534463907300fc36cc7fc30df3e",
+  "native_tag": "native-baseline-20261129-r2",
   "previous_main": "65c39b7bad928e165f1acdc0cbf39478e017ef1d",
   "previous_main_tag": "pre-native-main-20261129",
   "limitations": [
@@ -23,6 +23,13 @@
       "source": "fc23c1e090c3f88ded8114c764b2ed2c55f2a861",
       "scope": "Integrated upstream fixes; CPU/build/package proof; live acceptance remains separately scoped",
       "evidence": "docs/metal/state/archive/CURRENT-pre-maintenance-transition-20261129.md"
+    },
+    {
+      "build": "69613",
+      "source": "8ce1c8ec1778a5cb7f947b22ade713683b791c70",
+      "review_head": "8b492ebea9bbdcdcc908bdbb9e1efde949991ea8",
+      "scope": "Owner-approved CEF lifetime/odd-size native-copy integration, default OFF; private loopback and API/GPU proof, in-world/performance separate",
+      "evidence": "docs/metal/work/active/issue-20-cef-accelerated-paint.md"
     }
   ],
   "separate_local_owner_review": {
@@ -37,5 +44,8 @@
     "transition_disposition": "Preserved separately with exact identities and evidence; runtime changes are not imported into this repository/workflow transition.",
     "evidence": "docs/metal/work/archive/transition-snapshot-issue-12-gltf-overrides.md",
     "retested_by_transition": false
-  }
+  },
+  "initial_native_source": "7f5668579b31c97e573bf9f12f522954b1da53f5",
+  "initial_native_tag": "native-baseline-20261129",
+  "observed_native_update": "Owner-approved issue20 integration appeared during final remote recheck. Preserve both observed milestones; no tag was moved."
 }

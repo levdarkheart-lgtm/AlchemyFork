@@ -3227,20 +3227,20 @@
     {
       "id": "PPD-655",
       "title": "Accelerated CEF paint help contradicts the shipped default",
-      "status": "open",
-      "next_action": "Correct the help text independently of any default change. Qualify moving browser content after addressing PPD-656 and PPD-657. Preserve the open PPD-092 and PPD-128 runtime validation."
+      "status": "ready_for_owner",
+      "next_action": "Preserve approved issue20 integration045df56bc3; owner in-world/performance qualification remains separate and accelerated paint stays opt-in. Transition refresh repeats focused component proof."
     },
     {
       "id": "PPD-656",
       "title": "Accelerated CEF frame contents can outlive their callback lease",
-      "status": "open",
-      "next_action": "Use a helper-owned frame copy that finishes before the callback returns and keep delivered storage stable until the viewer retires it. Qualify real moving CEF frames before enabling by default."
+      "status": "ready_for_owner",
+      "next_action": "Preserve approved issue20 integration045df56bc3; owner in-world/performance qualification remains separate and accelerated paint stays opt-in. Transition refresh repeats focused component proof."
     },
     {
       "id": "PPD-657",
       "title": "Accelerated CEF rejects unpadded browser frames against padded Metal targets",
-      "status": "open",
-      "next_action": "Qualify an actual CEF non-power-of-two surface and resize. Reconcile native pixel extent and allocation while preserving the media texture's sampling and hit-test coordinate contracts."
+      "status": "ready_for_owner",
+      "next_action": "Preserve approved issue20 integration045df56bc3; owner in-world/performance qualification remains separate and accelerated paint stays opt-in. Transition refresh repeats focused component proof."
     },
     {
       "id": "PPD-658",

@@ -2,37 +2,36 @@
 
 ## Observed baseline
 
-**Native baseline:** `7f5668579b31c97e573bf9f12f522954b1da53f5`
+**Native baseline:** `045df56bc39e5534463907300fc36cc7fc30df3e`
 
 Transition branch: `codex/maintenance-transition-20261129`, isolated worktree
 `Alchemy-maintenance-transition`. Local tool checkpoint `7a67b0a6e3`; no remote
 refs changed. [Baseline provenance](../../maintenance/baseline.json),
 [full evidence/promotion plan](../../maintenance/TRANSITION.md) and
 [task ledger](../../maintenance/WORK.md) own the current task.
-Current `indra` tree remains `7dc85d8b8a0763f88df5d1b059dbb83a5ddb9c26`, equal to
-accepted native source. Later local69619/cache/CEF repair tasks are preserved
+Current accepted `indra` tree is `04000b8aefc9c36d8832422bb139ddf6105739ae`.
+Transition-owned changes remain documentation/build/tools/CI; approved native CEF
+changes come from the new baseline. Later local69619/cache/CEF repair tasks are preserved
 separately and not imported by this workflow transition. Previous
 [port checkpoint](archive/CURRENT-pre-maintenance-transition-20261129.md) is historical.
 
 ## Validation
 
-- Canonical guides,10validated shared skills,539historical identities and compact
-  PPD index integrated. Two no-context onboarding passes exercised actual tools
-  and corrected routing/helper-claim issues. Private raw evidence stays private.
-- Integrated245Python tests pass/1optional skip; retained native serializer
-  integration separately passes19tests. Actionlint, all shell syntax, strict
-  owned-GL source audit and both doctor modes pass.
-- Disposable empty build configured169public dependencies without package binary
-  cache. First f6bd94b app/Metal/selectedCPU build passes1,779Ninja steps;80/80
-  CPU CTest entries pass (116.61s). Broader C++/GPU execution is not claimed.
-- Corrected LLVM23.1.6 baseline at0496d2b162:149/149shipping-context TUs,9inherited
-  findings,0parse failures; normal repeat0new/0failures. PPD-670's test-context
-  selection is corrected and original receipts retained.
-- PPD-668 remains open for focused sysctl-width repair; no current-M1 symptom or
-  runtime fix is claimed. Other local workflow repairs retain owner/push review.
-- Clean final-source development/default-build and Review package verification
-  are the remaining local engineering boundary. Hosted changed CI/Sonar setup,
-  remote promotion/tags and release publication have not occurred.
+The final remote recheck observed owner-approved issue20 merged at045df56bc3.
+Its [native CEF ledger](../work/active/issue-20-cef-accelerated-paint.md) records
+accepted frame lifetime/odd-size copy changes and retained in-world/performance
+limits. Initial7f milestone and verified9fae review package remain preserved.
+
+- Before that update: source9fae default development/Release package builds pass;
+  346ARM64 components, source/decoder/checksum/signature verification and isolated
+  visible login smoke pass. Main dSYM matches. Ad-hoc, not notarized; Gatekeeper3.
+- First cold setup:169public dependencies, no package binary cache; f6app/Metal
+  compilation1779steps0 and80CPU entries0. Corrected initial analysis149TUs/9
+  inherited findings/repeat0new;245Python tests/1skip and51-file harness0.
+- New baseline integration is local; no remote promotion/push/publication.
+  Original source7f evidence remains historical; it cannot prove the new CEF code.
+- PPD-668/673 remain normal CPU-info maintenance. PPD-655/656/657 now record
+  approved native integration with actual runtime/performance boundaries retained.
 
 Build/tests do not establish feature parity, prolonged stability, representative
 performance, strict no-GL runtime qualification or independent build/review evidence.
@@ -40,11 +39,10 @@ performance, strict no-GL runtime qualification or independent build/review evid
 
 ## Next actions
 
-Build agent owns `/tmp/alchemy-transition-fresh`; its f6build/CPU and corrected
-0496analysis/repeat are finished. Root commits the corrected baseline and supplies
-a clean final source X. Agent then runs canonical development configure/default
-build, release-mode Review configure/build/package, source/decoder/signing/archive
-verification and safe session smoke only if ownership permits. Root integrates
-exact receipts, final onboarding and the approval packet. No push, main promotion
-or release publication without explicit approval. Future sessions follow their
-requested task/selected issue; no port-wide agenda.
+Root integrates native045df56bc3 with preserved transition history, creates a new
+-r2 milestone without moving7f, and gives merged source M to build agent. Agent
+reconfigures tests, compiles viewer/almetal/CEF snapshot/shutdown targets, runs
+focused Metal API+shader/CPU checks and analysis against M, then reports baseline
+receipt for a clean final source and refreshed Review package/smoke/symbols.
+Keep9fae package immutable as superseded evidence. No owner login/perf study.
+No push/main promotion/publication without explicit approval.

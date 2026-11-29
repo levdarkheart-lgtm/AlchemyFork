@@ -49,7 +49,7 @@
         <key>ALCefAcceleratedPaint</key>
         <map>
             <key>Comment</key>
-            <string>Use CEF GPU shared-texture (accelerated paint) zero-copy path for browser media instead of CPU pixel readback/upload. Requires a viewer restart. (CEF daemon rework, on by default; falls back to CPU paint where the GPU interop is unavailable.)</string>
+            <string>Use GPU-shared frames for browser media when native Metal media import is available. Off by default. Requires a viewer restart.</string>
             <key>Persist</key>
             <integer>1</integer>
             <key>Type</key>

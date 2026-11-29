@@ -255,6 +255,10 @@ LLViewerMedia::~LLViewerMedia()
     mMaxInstancesConnection.disconnect();
     if (mSpareBrowserMediaSource != NULL)
     {
+        if (mSpareBrowserMediaSource->getUseAcceleratedPaint())
+        {
+            LLCEFSurfaceReceiver::instance().unregisterMedia(mSpareBrowserMediaSource->getAccelId());
+        }
         delete mSpareBrowserMediaSource;
         mSpareBrowserMediaSource = NULL;
     }
@@ -1801,6 +1805,10 @@ void LLViewerMediaImpl::destroyMediaSource()
         LLCoros::LockType lock(mLock); // Delay tear-down while bg thread is updating
         if(mMediaSource)
         {
+            if (mMediaSource->getUseAcceleratedPaint())
+            {
+                LLCEFSurfaceReceiver::instance().unregisterMedia(mMediaSource->getAccelId());
+            }
             mMediaSource->setDeleteOK(true) ;
             mMediaSource = NULL; // shared pointer
         }
@@ -1892,14 +1900,12 @@ LLPluginClassMedia* LLViewerMediaImpl::newSourceFromMediaType(std::string media_
                                      gSavedSettings.getBOOL("ALCefDaemonEnabled"));
             media_source->setUseDaemon(use_daemon, use_daemon ? cefDaemonRendezvousPath() : std::string());
 
-            // Zero-copy GPU paint: deliver shared-texture handles instead of CPU
-            // pixels (the plugin duplicates them into this process). Only request
-            // it when the consumer-side interop is actually available on this
-            // platform - otherwise the plugin would emit GPU frames the viewer
-            // cannot bind, leaving the media blank with no CPU fallback.
+            // Negotiate GPU paint only when the viewer can import snapshots
+            // and the surface receiver has registered this browser.
             media_source->setUseAcceleratedPaint(plugin_basename == "media_plugin_cef" &&
                                                  gSavedSettings.getBOOL("ALCefAcceleratedPaint") &&
-                                                 LLCEFAccelInterop::isSupported());
+                                                 LLCEFAccelInterop::isSupported() &&
+                                                 LLCEFSurfaceReceiver::instance().registerMedia(media_source->getAccelId()));
             std::string user_data_path_cef_log = gDirUtilp->getExpandedFilename(LL_PATH_LOGS, "cef.log");
             media_source->setUserDataPath(user_data_path_cache, gDirUtilp->getUserName(), user_data_path_cef_log);
             media_source->setLanguageCode(LLUI::getLanguage());
@@ -1961,6 +1967,10 @@ LLPluginClassMedia* LLViewerMediaImpl::newSourceFromMediaType(std::string media_
             else
             {
                 LL_WARNS("Media") << "Failed to init plugin.  Destroying." << LL_ENDL;
+                if (media_source->getUseAcceleratedPaint())
+                {
+                    LLCEFSurfaceReceiver::instance().unregisterMedia(media_source->getAccelId());
+                }
                 delete media_source;
             }
         }
@@ -3072,19 +3082,9 @@ void LLViewerMediaImpl::update()
         return;
     }
 
-    // Zero-copy paint: the plugin delivers a GPU shared texture instead of CPU
-    // pixels, so this media never uses the shm/setSubImage upload path below.
-    // Pull the latest frame straight into the media GL texture on this (main)
-    // thread and we're done.
+    // Accelerated paint delivers a shared Metal snapshot instead of CPU pixels.
     if (mMediaSource->getUseAcceleratedPaint())
     {
-#if LL_DARWIN || LL_LINUX
-        // Bring up the surface side channel up front (not gated on a frame): the
-        // plugin only starts producing once our receive endpoint exists (mach port
-        // on macOS, AF_UNIX socket on Linux), so waiting for the first frame to
-        // register would deadlock.
-        LLCEFSurfaceReceiver::instance().ensureStarted();
-#endif
         if (!mSuspendUpdates && mVisible && mMediaSource->getAcceleratedPaintDirty())
         {
             updateAcceleratedTexture();
@@ -3280,14 +3280,18 @@ void LLViewerMediaImpl::updateImagesMediaStreams()
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////
-// Zero-copy paint consumer. Bring the plugin's IOSurface straight into the
-// native Metal media texture with no CPU round-trip.
+// Import a browser frame into the native Metal media texture without CPU staging.
 bool LLViewerMediaImpl::updateAcceleratedTexture()
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_MEDIA;
 
-    // Bring up the interop first so a failure here doesn't consume the frame; the
-    // plugin's handle is persistent and we retry next frame.
+    // Wait for the browser's current size to be negotiated before consuming
+    // any pending frame. The IOSurface and dirty signal travel independently.
+    if (!mMediaSource->textureValid())
+    {
+        return false;
+    }
+
     if (!mAccelInterop)
     {
         mAccelInterop = new LLCEFAccelInterop();
@@ -3299,22 +3303,17 @@ bool LLViewerMediaImpl::updateAcceleratedTexture()
         }
     }
 
-    mMediaSource->clearAcceleratedPaintDirty();
-    // CEF's IOSurface is shared via a mach port (no cross-process global id), so
-    // it arrives out-of-band through the mach receiver, demuxed by this media's
-    // accel id. Drain the newest and (re)bind it; the interop takes ownership of
-    // the +1-retained IOSurfaceRef. With no new surface, retain the last import.
-    void* surf = LLCEFSurfaceReceiver::instance().takeLatest(mMediaSource->getAccelId());
-    if (surf)
+    void* surface = LLCEFSurfaceReceiver::instance().takeLatest(mMediaSource->getAccelId());
+    if (!surface)
     {
-        if (!mAccelInterop->setStableTexture((unsigned long long)(uintptr_t)surf,
-                                             mMediaSource->getAcceleratedPaintWidth(),
-                                             mMediaSource->getAcceleratedPaintHeight(),
-                                             mMediaSource->getAcceleratedPaintFormat(),
-                                             0, 0, 0, 0))
-        {
-            return false;   // import failed; don't blit a stale/invalid binding
-        }
+        return false;
+    }
+    mMediaSource->clearAcceleratedPaintDirty();
+    auto frame = mAccelInterop->importFrame(
+        surface, mMediaSource->getWidth(), mMediaSource->getHeight());
+    if (!frame)
+    {
+        return false;
     }
 
     LLViewerMediaTexture* media_tex = updateMediaImage();
@@ -3340,8 +3339,11 @@ bool LLViewerMediaImpl::updateAcceleratedTexture()
         replacement = media_image->createMetalRenderTexture(&metal_error);
         metal_destination = replacement.get();
     }
+    const ALMetalClearColor padding{
+        mBackgroundColor.mV[VX], mBackgroundColor.mV[VY], mBackgroundColor.mV[VZ], 1.0,
+    };
     if (!metal_destination ||
-        !mAccelInterop->blitToMetal(*metal_destination, &metal_error))
+        !mAccelInterop->blitToMetal(std::move(frame), *metal_destination, padding, &metal_error))
     {
         media_image->discardMetalTexture();
         LL_WARNS_ONCE("Media")

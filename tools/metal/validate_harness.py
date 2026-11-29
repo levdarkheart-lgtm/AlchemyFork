@@ -368,8 +368,11 @@ def validate_historical_identities(root: Path):
         if not re.fullmatch(r"[0-9a-f]{40}", source):
             return ["Historical evidence source requires a full commit SHA"]
         baseline = root / "docs/maintenance/baseline.json"
-        if baseline.exists() and json.loads(baseline.read_text())["native_source"] != source:
-            return ["Historical evidence source differs from preserved baseline"]
+        if baseline.exists():
+            metadata = json.loads(baseline.read_text())
+            original_source = metadata.get("initial_native_source", metadata["native_source"])
+            if original_source != source:
+                return ["Historical evidence source differs from preserved baseline"]
         files = data["files"]
         paths = [entry["path"] for entry in files]
         if not files or len(set(paths)) != len(paths):
