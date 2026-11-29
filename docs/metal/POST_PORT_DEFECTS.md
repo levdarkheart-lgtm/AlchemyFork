@@ -15903,20 +15903,22 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-648 — UI scale changes can leave stale world-view coordinates
 
-- Status: open
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: World-view and cursor coordinates
 - Discovered: 2026-11-29
 - Original reference: Alchemy `00bd8f56c99b`.
 - Evidence: [GitHub #5](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/5). Scaled coordinates are recomputed only after a physical world-view rectangle change.
-- Next action: Implement and verify the focused correction on its own review branch.
-- Verification: Source checked at integration base `748fd4c0b2`.
+- Next action: Review the scale-only signal and verify picking in-world.
+- Verification: All 16 ASan/UBSan checks and the ARM64 Release viewer-window compile passed. The baseline fails five checks. See the [review evidence](work/active/issue-5-world-view-scale.md).
 - Owner verification: pending
 - Push approval: granted
 
 ### History
 
 - 2026-11-29: Registered before implementation. The independent review branches share this defect-number checkpoint.
+
+- 2026-11-29: Review implementation `cfe8613b0a` recorded on `codex/issue-5-world-view-scale`.
 
 ## PPD-649 — Removed selection nodes are lost before deferred cleanup
 

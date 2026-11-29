@@ -4525,15 +4525,21 @@ void LLViewerWindow::updateWorldViewRect(bool use_full_window)
     }
 #endif
 
-    if (mWorldViewRectRaw != new_world_rect)
+    const bool raw_changed = mWorldViewRectRaw != new_world_rect;
+    if (raw_changed)
     {
         mWorldViewRectRaw = new_world_rect;
         gPipeline.markRenderInputsDirty();
         LLViewerCamera::getInstance()->setViewHeightInPixels( mWorldViewRectRaw.getHeight() );
         LLViewerCamera::getInstance()->setAspect( getWorldViewAspectRatio() );
+    }
 
-        LLRect old_world_rect_scaled = mWorldViewRectScaled;
-        mWorldViewRectScaled = calcScaledRect(mWorldViewRectRaw, mDisplayScale);
+    // Picking uses the scaled bounds, which can change while the raw viewport stays fixed.
+    const LLRect new_world_rect_scaled = calcScaledRect(mWorldViewRectRaw, mDisplayScale);
+    if (raw_changed || mWorldViewRectScaled != new_world_rect_scaled)
+    {
+        const LLRect old_world_rect_scaled = mWorldViewRectScaled;
+        mWorldViewRectScaled = new_world_rect_scaled;
 
         // sending a signal with a new WorldView rect
         mOnWorldViewRectUpdated(old_world_rect_scaled, mWorldViewRectScaled);
