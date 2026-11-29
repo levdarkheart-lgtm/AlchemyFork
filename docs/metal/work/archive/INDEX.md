@@ -61,3 +61,5 @@ chronological transcript.
 
 Archives are evidence records. Add a new archive segment when the active ledger
 again accumulates history; do not delete or silently rewrite prior evidence.
+
+- [Pre-maintenance work ledger](metal-port-pre-maintenance-transition-20261129.md); [PPD-652/653 private-review summary](transition-snapshot-issue-11-cache-recovery.md); [PPD-654 accepted local material repair summary](transition-snapshot-issue-12-gltf-overrides.md). These later local repairs are not imported into the transition baseline.

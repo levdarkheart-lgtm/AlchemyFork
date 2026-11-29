@@ -1,37 +1,99 @@
-# Alchemy Metal — Codex repository instructions
+# Maintaining Alchemy on Apple Silicon
 
-This repository is an Apple Silicon-only, macOS-only fork of Alchemy Viewer. Its product objective is a **native Metal-rendered Second Life viewer with retained open-source Alchemy functionality and demonstrably better performance**, not a demonstration or an API-translation exercise.
+Work on the user's current task or selected issue. The native viewer is the
+product baseline; a new session is not an instruction to restart or finish the
+entire port. Complete authorized work, including appropriate verification and
+a reviewable handoff, without making the owner coordinate internal subtasks.
 
-## Authoritative map (read only what is relevant)
-- `docs/metal/PRODUCT.md` — immutable target, exclusions, release criteria.
-- `docs/metal/ARCHITECTURE.md` — verified source map and implementation constraints.
-- `docs/metal/APPLE_SILICON.md` — hardware-specific requirements and claims that require measurement.
-- `docs/metal/VALIDATION.md` — feature parity, OpenGL elimination, correctness and evidence.
-- `docs/metal/POST_PORT_DEFECTS.md` — mandatory defect register; record every discovered defect or reported regression and retain its ID/history through fixes, failures and reverts.
-- `docs/metal/PERFORMANCE.md`, `INSTRUMENTATION.md` — benchmark/capture protocol and measurements.
-- `docs/metal/OPERATING_MODEL.md` — autonomous execution, worktrees, work ledger and handoffs.
-- `docs/metal/state/CURRENT.md` — last *observed* state; do not treat initial assumptions as observations.
-- `docs/metal/work/active/metal-port.md` — executable work ledger; update as you implement.
-- `doc/BUILD.md`, `doc/ARCHITECTURE.md`, `doc/TESTING.md` — upstream Alchemy reference documentation; verify against actual source.
-- `.agents/skills/` — use a scoped skill for renderer work, GPU validation and resumable work.
+## Product constraints
 
-## Execution contract
-1. **Implement**, do not stop after writing a plan. Own discovery, decomposition, code, tests, review, integration, profiling and documentation. Work toward the full product without waiting for a new human prompt at each subsystem boundary.
-2. Product constraints: **ARM64-only, macOS-only, native Metal only** for application-owned rendering. No OpenGL, Vulkan, MoltenVK, Rosetta, translation renderer, retained fallback graphics backend or unnecessary cross-platform graphics abstraction in the completed fork. During conversion keep the *original upstream executable* as an external reference, not an in-fork fallback.
-3. Keep existing non-rendering features and open-source dependencies functioning; replace GPU-dependent implementations as necessary. Do not silently delete features or declare them out of scope. Preserve media/voice and UI behavior; audit third-party subprocesses separately.
-   **Owner decoder requirement (2026-11-18): OpenHTJ2K is the sole texture pixel decoder.** Do not configure, build or propose an OpenJPEG/Kakadu decoder or a decode fallback. Verify the actual decoder identity before runtime collection; source SHA alone is insufficient. Existing OpenJPEG header parsing and encoding support is separate from pixel decoding.
-4. Prefer direct, explicit Metal implementations in existing well-understood ownership boundaries. Reject gratuitous frameworks, speculative refactors, and rewriting network, inventory, simulation or unrelated UI logic.
-5. Treat M1 Max as the first required execution target, but use runtime Metal feature checks for additional Apple Silicon GPUs. Optimize **measured performance**, not nominal hardware utilization. Do not propose Neural Engine use without an identified supported Core ML inference workload and a benchmark proving net benefit.
-6. Source is authoritative. Confirm symbols, dependencies, preset names, build paths and platform capabilities by inspection. Mark unknowns unknown; never invent successful builds, screenshots, GPU captures or benchmark figures.
-7. On an Apple Silicon Mac, run `tools/metal/doctor.sh`, `tools/metal/build.sh`, `tools/metal/verify_app.sh <app>`, and tests appropriate to the work. If builds fail, fix environmental or code defects when within scope. Record exact commands, exit status, evidence paths and source SHA.
-8. Run `python3 tools/metal/validate_harness.py` after documentation/harness changes and `python3 -m unittest discover -s tools/metal/tests -v` after tool changes. `tools/metal/audit_gl.py` inventory is informational until the Metal-only implementation is ready; `--strict` is a release gate.
-9. Read and maintain `docs/metal/POST_PORT_DEFECTS.md` at session start and every defect discovery, repair attempt, retest, revert and handoff. Register reports before fixing; retain closed/reverted records and distinguish confirmed defects from unproved symptom attribution. Builds/tests alone cannot close a defect. Maintain `docs/metal/state/CURRENT.md` and the active work ledger at every substantial handoff with register IDs, verified facts, decisions, tests, failures and next action. Do not replace evidence with confidence statements.
-10. Use separate worktrees/agents for **independent** changes only. Assign exclusive ownership for shared files (notably `pipeline.cpp`, `llviewershadermgr.cpp`, shaders and render-state classes) and integrate with tests; no concurrent uncoordinated edits.
-11. You may commit non-destructive work locally. **Owner override (2026-11-12): keep proposed fixes local until the owner tests them, agrees they work and explicitly approves pushing. Automated test/build success does not authorize a push.** Push only the approved scope; an explicitly requested revert is authorized. Do **not** force-push others' branches, merge to default, alter repository permissions, publish releases, deploy, upload private captures, or expose credentials without explicit authorization.
-12. If a genuine external dependency prevents progress, record the exact blocker, investigate viable in-scope remedies, continue on independent work, and ask the owner only when an actual decision or credential is indispensable. Do not use uncertainty to stop all engineering.
-13. **Owner maintenance direction (2026-11-21): converge on a coherent, maintainable Apple-first production codebase.** Repair confirmed ownership/scheduling/configuration defects independently of an FPS gain. Remove abandoned disabled experiments and their exclusive tests after tracing selection history and live consumers; preserve supported features, selected implementations and shared production helpers. Retain research evidence in documentation/Git rather than dormant shipping paths. Remove obsolete graphics preferences and prevent retired options from returning through old profiles. Deliver a source-pinned candidate for owner testing and keep every unfinished item actionable in the ledger.
+- ARM64-only, macOS-only; application-owned rendering uses native Metal. No
+  OpenGL/Vulkan/MoltenVK/Rosetta renderer, graphics translation or fallback backend.
+  An upstream viewer may be an external comparison executable.
+- Preserve the supported Alchemy features, UI, media and voice. Audit foreign
+  subprocesses separately; do not infer their API behavior from the owned renderer.
+- OpenHTJ2K is the **sole texture pixel decoder**. OpenJPEG header parsing and
+  encoding remain separate. Do not configure or propose an OpenJPEG/Kakadu decode
+  fallback. Verify actual decoder identity before runtime evidence collection.
+- Prefer explicit implementations in existing owners. Preserve generation leases,
+  cancellation, completion retirement and frame/history transaction contracts.
+  Avoid unrelated subsystem rewrites and speculative graphics frameworks.
+- M1 Max is the first execution target. Use capability checks for other Apple
+  Silicon GPUs. Claim performance only from measured comparable workloads; Neural
+  Engine work requires a supported Core ML workload and demonstrated net benefit.
 
-## Session start / end
-- Start: check `git status`, current commit/branch, host capability, `CURRENT.md`, active work ledger, and relevant skills; confirm the working tree isn't somebody else's in-progress work.
-- Continue: choose the highest-value **unblocked implementation** item, execute, test and integrate. Engineering sub-tasks are yours to coordinate; they are not user-facing approval phases.
-- End/handoff: update evidence and next action, commit coherent changes where permitted, identify failures honestly. Never report the product complete until `docs/metal/VALIDATION.md` release gates are met.
+## Find the source and current work
+
+- [Build](doc/BUILD.md), [tests](doc/TESTING.md), [architecture](doc/ARCHITECTURE.md),
+  [contributing](CONTRIBUTING.md), [releases](docs/RELEASING.md),
+  [diagnostics](docs/DIAGNOSTICS.md), [quality](docs/QUALITY.md).
+- [Issue index](docs/ISSUES.md) is the compact work entry point. The
+  [PPD register](docs/metal/POST_PORT_DEFECTS.md) preserves stable IDs, original
+  evidence, failed attempts and owner decisions; read the relevant records before
+  repair. Register a new defect before fixing it. Tests/builds alone cannot close it.
+- [CURRENT](docs/metal/state/CURRENT.md) records observed state;
+  [maintenance work](docs/maintenance/WORK.md) links task-scoped actions.
+  Dated investigations are evidence, not automatic task assignments.
+- [Archive](docs/maintenance/ARCHIVE.md) indexes preserved porting knowledge;
+  [product constraints](docs/metal/PRODUCT.md) and [release gates](docs/metal/VALIDATION.md)
+  retain enduring requirements. Source is authoritative over dated implementation claims.
+
+## Choose validation for the change
+
+Check `git status --short --branch`, current SHA, relevant worktree ownership and
+host capability before editing. Preserve other tasks' work and personal settings.
+Before baseline/branch transitions, reconcile owner-accepted builds and repair
+lineage with the selected source. A remote head alone does not prove all accepted
+local behavior is included; preserve it and keep push authorization separate.
+
+- Documentation/harness: `python3 tools/metal/validate_harness.py`.
+- Python/shell tools: `python3 -m unittest discover -s tools/metal/tests -v`, plus
+  representative supported inputs and failure/cleanup paths.
+- Native application/build changes on Apple Silicon: `tools/metal/doctor.sh`,
+  canonical `tools/metal/build.sh` configuration/build, relevant CPU tests, and
+  `tools/metal/verify_app.sh <app>`. Use the build guide for dependency bootstrap.
+- Renderer/shaders: add focused Metal compiler/API/GPU and rendered checks as
+  appropriate, matching settings and actual reconstruction path. Use owner-assisted
+  scenes when needed. A routine bugfix does not require a broad performance study.
+- Run `python3 tools/metal/audit_gl.py --mode strict` for owned graphics boundaries
+  and release qualification; source audit does not prove runtime or foreign API use.
+
+Use the real commands and tools documented for this checkout. Record skipped,
+unavailable, inferred and failed checks distinctly; never invent build, capture,
+signing, screenshot, acceptance or performance evidence.
+
+## Skills and coordination
+
+Use `.agents/skills/` when the task needs its workflow:
+
+- `viewer-session`: exact app/profile launch, readiness, dimensions and cleanup.
+- `viewer-diagnostics`: logs/crashes and sanitized triage.
+- `metal-capture`: bounded recording, coverage and offline analysis.
+- `visual-regression`: matched displayed output, motion and settling review.
+- `viewer-build`: source/executable/shader identity and review packaging.
+- `upstream-intake`: source lineage, applicability and native adaptations.
+- `agent-continuity`: substantial handoff or parallel integration.
+- `metal-port`: edits to native renderer/window/resource/shader owners.
+- `original-viewer-reference`: trace reference semantics for rendering regressions.
+- `gpu-validation`: physical GPU correctness or a requested measured comparison.
+
+Use separate worktrees for independent edits. Assign exclusive paths; serialize
+changes to `pipeline.cpp`, `llviewershadermgr.cpp`, shaders, render-state classes,
+CMake presets, canonical state and shared ledgers. The integrator reviews diffs
+and runs combined checks before integration. One build process owns a build tree.
+
+## Review and completion
+
+Coherent non-destructive local commits are permitted. **Keep proposed fixes local
+until the owner tests them, agrees they work and explicitly approves pushing.**
+Approval covers only the named scope. Do not force-push others' branches, merge
+to default, change repository permissions, publish releases, deploy or upload
+private evidence without explicit authorization. Preparation and validation do
+not imply publication approval.
+
+Finish with what changed, source identity, actual commands/results and material
+limits. Update the relevant issue/PPD history and, at substantial handoff, CURRENT
+and its task ledger with concrete remaining actions. Preserve failed and reverted
+evidence. If blocked externally, record the exact missing decision/access and
+continue independent authorized work. Do not claim whole-product completion until
+the retained release gates have evidence.

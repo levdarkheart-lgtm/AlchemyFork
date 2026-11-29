@@ -1,85 +1,57 @@
-# Contributor guidelines
+# Contributing to this fork
 
-Thanks for your interest in contributing to Alchemy Viewer! This document
-summarizes some of the most important points for people looking to contribute
-to the project especially those looking to provide bug reports and code
-changes.
+This repository maintains an Apple Silicon/macOS-only Second Life viewer derived
+from open-source Alchemy. Native Metal rendering is the baseline. Start with
+[building](doc/BUILD.md), [testing](doc/TESTING.md) and [architecture](doc/ARCHITECTURE.md).
+The [issue index](docs/ISSUES.md) links current work and retained PPD records.
 
-## Table of contents
+## Report a problem
 
-- [Contributor guidelines](#contributor-guidelines)
-  - [Table of contents](#table-of-contents)
-  - [Communication](#communication)
-  - [Reporting Bugs and Requesting Features](#reporting-bugs-and-requesting-features)
-    - [Importance of Your Feedback](#importance-of-your-feedback)
-    - [Our Relationship with Linden Lab and Code Inheritance](#our-relationship-with-linden-lab-and-code-inheritance)
-    - [Reporting Bugs to Linden Lab](#reporting-bugs-to-linden-lab)
-    - [Submitting Feedback to Alchemy Viewer](#submitting-feedback-to-alchemy-viewer)
-  - [Contributing pull requests](#contributing-pull-requests)
+Use [this fork's issues](https://github.com/levdarkheart-lgtm/AlchemyFork/issues).
+Include the exact app version/source if available, Apple chip, macOS version,
+effective rendering mode, expected/actual behavior and minimal reproduction steps.
+Include sanitized logs or images when they answer the question; follow
+[diagnostics](docs/DIAGNOSTICS.md) to avoid exposing account, region or session data.
+Link an existing PPD ID when relevant. A report may be useful even when its cause
+or upstream origin is unknown.
 
-## Communication
+Alchemy and this fork are independent of Linden Lab. A confirmed inherited issue
+can also be reported to the [Linden Lab tracker](https://feedback.secondlife.com/bug-reports)
+or [upstream Alchemy](https://github.com/AlchemyViewer/Alchemy/issues), with its
+source lineage and comparison evidence. Reporting here does not require first
+installing an unrelated viewer or disclosing private session information.
 
-Alchemy Viewer has multiple channels for communication. Some of these channels are
-more end-user focused while others are more tailored for developer-to-developer or support.
+## Prepare a change
 
-- [Our Discord][discord] is the primary community engagement platform for the project.
-  This is where we announce our releases, answer questions from the community,
-  and provide support to users. This is also a great place for developers to interact
-  with the Alchemy users to determine if their feature is interesting to them.
-- [Github issues][] provide a means for developers and contributors to organize
-  their work and collaborate with other developers. By default most user-facing
-  discussions should happen on [the Discord][discord] so that they are
-  visible to more people, and can build consensus.
+Use a focused branch from the maintained native baseline. Before default-branch
+promotion, select the explicit source ref in the [transition record](docs/maintenance/TRANSITION.md).
+Preserve others' work and use independent worktrees for disjoint changes. Coordinate
+shared rendering files and avoid simultaneous builds in one build directory.
 
-## Reporting Bugs and Requesting Features
+Keep existing style and supported behavior. Do not bundle a broad formatting or
+modernization pass with a fix. Format changed CMake with the repository's gersemi
+configuration. Retain meaningful tests and dependency/license notices. Use the
+[upstream-intake skill](.agents/skills/upstream-intake/SKILL.md) for inherited changes.
 
-### Importance of Your Feedback
+For a newly discovered defect, append a stable PPD record before repair; preserve
+the original symptom, source reference, failures and owner acceptance history.
+Distinguish confirmed causes from hypotheses. Do not close an unresolved item
+because documentation, compilation or a fixture passes.
 
-We value your feedback and invite you to help us identify bugs and suggest new features for Alchemy Viewer.
-Your input is crucial in shaping the future of our project.
+## Validate and review
 
-Your cooperation with these guidelines will help us improve Alchemy Viewer,
-and ensures that Linden Lab can address broader issues within their codebase.
+Choose checks according to [doc/TESTING.md](doc/TESTING.md), then record exact commands,
+exit status, source identity and limitations. Use [code quality](docs/QUALITY.md)
+for selected analysis; renderer validation remains separate. A visual change needs
+appropriate displayed-output evidence. Label owner review separately from fixtures.
+Unrelated hardware tests may be unavailable; state the missing proof explicitly.
 
-### Our Relationship with Linden Lab and Code Inheritance
+A PR description should explain the concrete problem and resulting behavior, link
+issues/PPDs, and list relevant validation and remaining acceptance. Avoid claims
+that all tests or all scenes passed when only focused checks ran.
 
-It's important to note that while we are not affiliated with or endorsed by Linden Lab,
-the creators of Second Life, our viewer incorporates a significant amount of code from them.
-
-This shared codebase means some issues may originate from the Linden Lab viewer,
-and addressing these effectively benefits both viewers.
-
-### Reporting Bugs to Linden Lab
-
-If you encounter defects or unwanted behavior that are inherited from the official Second Life viewer,
-please report these issues directly to Linden Lab.
-
-Before submitting a bug report to Alchemy Viewer, kindly check the [official Second Life viewer][lindenviewer]
-to determine if the defect exists there as well.
-
-Reporting it to Linden Lab, if it hasn't already been reported, will ensure they are aware of the issue.
-If you are unsure, you are encouraged to share your findings with an Alchemy team member to receive guidance.
-Linden Lab's page for submitting bug reports can be found on [feedback.secondlife.com/bug-reports][lindenbugs].
-
-### Submitting Feedback to Alchemy Viewer
-
-If the defect is unique to Alchemy Viewer or pertains to features exclusive to our viewer, please proceed to submit your bug report to us on Github. Provide as much detail as possible, including steps to reproduce the issue, logs, and screenshots if available. This information will help us diagnose and address the problem more efficiently.
-
-## Contributing pull requests
-
-If you wish to contribute a new pull request, please ensure that:
-
-- You talk to other developers about how best to implement the work.
-- The functionality is desired. Be sure to talk to users and members of the Alchemy
-  team to ensure the work is a good idea and will be accepted.
-- The work is high quality and the PR follows [PR etiquette][]
-- You have tested the work locally
-
-The [Git Style Guide](https://github.com/agis/git-style-guide) is also a good
-reference for best git practices.
-
-[PR etiquette]: https://gist.github.com/mikepea/863f63d6e37281e329f8
-[Github issues]: https://github.com/AlchemyViewer/Alchemy/issues
-[discord]: https://discordapp.com/invite/KugCgs6
-[lindenviewer]: https://releasenotes.secondlife.com/viewer.html
-[lindenbugs]: https://feedback.secondlife.com/bug-reports
+Proposed fixes remain local until the owner tests, agrees they work and explicitly
+approves pushing. No build/test outcome grants push, default-branch merge or release
+permission. Keep review packages source-pinned; follow [releasing](docs/RELEASING.md)
+for the separate explicit publication operation. Never publish credentials or raw
+private captures. Upstream acknowledgements and [LGPL licensing](LICENSE) remain.

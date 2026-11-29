@@ -1,8 +1,11 @@
 # Post-port defect register
 
 This is the mandatory, authoritative record of defects discovered in the ported
-viewer and reported regressions, including inherited issues. Read it at session start. Register a discovery or owner
-report here before a repair attempt or handoff, even when its cause is unknown.
+viewer and reported regressions, including inherited issues. At session start use
+[the compact issue index](../ISSUES.md) and the maintenance contract below, then
+read the selected records before repair. Reading the entire chronological history
+is not a prerequisite for an unrelated task. Register a discovery or owner report
+here before a repair attempt or handoff, even when its cause is unknown.
 Other notes, the feature matrix and work ledger link to these IDs; they do not
 replace this register. This register also applies while broader port work remains.
 
@@ -50,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-658 -->
+<!-- next-defect-id: PPD-678 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16121,3 +16124,390 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: The padded viewer copy passes 154 assertions for two non-power-of-two extents and exact row and padding behavior. [Issue #20](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/20) also passes real Chromium at 301 × 193 and 417 × 231 with the final receiver. Owner authorized publication of the dedicated issue branch at 8b492ebea9bbdcdcc908bdbb9e1efde949991ea8 for source review. Owner assessment is pending.
 
 - 2026-11-29: Owner approved the isolated code review. Merged into codex/apple-silicon-metal at 045df56bc39e5534463907300fc36cc7fc30df3e and closed [GitHub issue #20](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/20). Accelerated paint remains opt-in while live assessment is pending.
+
+## PPD-658 — Local build wrapper omits mandatory OpenHTJ2K dependency provenance
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Maintenance transition
+- Discovered: 2026-11-29
+- Original reference: tools/metal/build.sh configure at accepted 7f5668579b.
+- Evidence: [Maintenance transition evidence](../maintenance/TRANSITION.md).
+- Next action: Owner reviews the canonical build/dependency workflow and exact final evidence packet; preserve actual signing/package and runtime limits.
+- Verification: Fresh no-package-cache public bootstrap/configure and1779-step native viewer/Metal/CPU compilation pass at f6bd94bdd21d699bc0ad69f933b3d586e1a12be9; all80selectedCPU CTest entries pass. No private decoder archive or preexisting build tree used. Current-native source3bd52369650 development/Review builds,346ARM64/provenance/signature/checksum/extraction and matching dSYM pass; ad-hoc/not notarized, Gatekeeper3. Current focused83CTest entries pass with11distinct internally skipped CPU cases; GPU66cases unskipped. Refreshed GUI smoke not_run to preserve an existing owner session.
+- Owner verification: pending
+- Push approval: not_granted
+
+The wrapper chooses the preset without AL_OPENHTJ2K_SOURCE_DIR, AL_OPENHTJ2K_LIBRARY or AL_OPENHTJ2K_BUILD_RECEIPT. OpenHTJ2K.cmake correctly rejects that clean configure. Hosted manual release already bootstraps the pinned source; local workflow must reuse it.
+
+### History
+
+- 2026-11-29: Registered before repair in isolated transition workstreams. No remote publication or viewer acceptance is implied.
+
+- 2026-11-29: Corrective native checks passed as scoped above. Owner verification/push approval remain pending; earlier evidence is retained.
+
+- 2026-11-29: Final current-native69650 package and matching symbols pass available verification. Existing viewer prevents refreshed startup smoke; full11-case CPU skip audit corrects the earlier partial note. Owner testing/approval remain pending.
+
+## PPD-659 — Viewer preflight rejects valid review and release app names
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Maintenance transition
+- Discovered: 2026-11-29
+- Original reference: tools/metal/cua_preflight.py app_identity at accepted 7f5668579b.
+- Evidence: [Maintenance transition evidence](../maintenance/TRANSITION.md).
+- Next action: Owner reviews the corrected exact-build/profile gate and positive/negative fixture evidence; exercise attended session behavior only when selected.
+- Verification: Source/name restriction repaired; exact review-app/profile/hash fixtures, owned-process closure and gate tests pass. Ten shared skills validate. No live viewer/world claim follows from the offline proof.
+- Owner verification: pending
+- Push approval: not_granted
+
+The helper requires Development or Diagnostic in the executable filename in addition to identity checks. Current source-pinned Review and Release applications therefore cannot satisfy preflight.
+
+### History
+
+- 2026-11-29: Registered before repair in isolated transition workstreams. No remote publication or viewer acceptance is implied.
+
+- 2026-11-29: Local corrective checks passed; owner verification and push approval remain pending. Original finding and failed pre-integration states retained.
+
+## PPD-660 — Analysis baseline can silently lose selected source coverage
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Maintenance transition static analysis
+- Discovered: 2026-11-29
+- Original reference: Initial uncommitted tools/quality/analyze.py, independent review.
+- Evidence: [Transition quality review](../maintenance/TRANSITION.md).
+- Next action: Owner reviews corrected runner/negative fixtures and final149-TU normal-gate evidence; retain clean-source, coverage and exclusion requirements.
+- Verification: Scope/check/tool and selected-unit identities are now baseline compatibility fields. Negative scope/mode drift fixtures pass; real clean-source 149/149-TU scan has no parse/timeout failures.
+- Owner verification: pending
+- Push approval: not_granted
+
+The first transition runner compared tool/check identity but omitted scope configuration and selected unit identity. Removing a file could reduce coverage without invalidating its baseline.
+
+### History
+
+- 2026-11-29: Registered independent review before correction; local tooling only.
+
+- 2026-11-29: Local corrective checks passed; owner verification and push approval remain pending. Original finding and failed pre-integration states retained.
+
+## PPD-661 — Analysis receipts can attribute dirty source to the committed tree
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Maintenance transition static analysis
+- Discovered: 2026-11-29
+- Original reference: Initial uncommitted tools/quality/analyze.py, independent review.
+- Evidence: [Transition quality review](../maintenance/TRANSITION.md).
+- Next action: Owner reviews corrected runner/negative fixtures and final149-TU normal-gate evidence; retain clean-source, coverage and exclusion requirements.
+- Verification: Real baseline records clean indra source at f6bd94bdd21d699bc0ad69f933b3d586e1a12be9 and tree7dc85d8b8a0763f88df5d1b059dbb83a5ddb9c26. Dirty tracked/untracked fixture proves distinct diff/content receipts; baseline writes reject dirty source.
+- Owner verification: pending
+- Push approval: not_granted
+
+The first transition runner labeled HEAD and HEAD:indra without recording dirty source. A precommit local run could therefore misidentify analyzed contents.
+
+### History
+
+- 2026-11-29: Registered independent review before correction; local tooling only.
+
+- 2026-11-29: Local corrective checks passed; owner verification and push approval remain pending. Original finding and failed pre-integration states retained.
+
+## PPD-662 — Analysis vendor exclusion does not match nested path components
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Maintenance transition static analysis
+- Discovered: 2026-11-29
+- Original reference: Initial uncommitted tools/quality/analyze.py, independent review.
+- Evidence: [Transition quality review](../maintenance/TRANSITION.md).
+- Next action: Owner reviews corrected runner/negative fixtures and final149-TU normal-gate evidence; retain clean-source, coverage and exclusion requirements.
+- Verification: Nested vendor/header exclusion fixture passes; real scan reports exclusions and149 analyzed units. One HTTP example remains intentionally included and explicitly labeled nonshipping in quality triage.
+- Owner verification: pending
+- Push approval: not_granted
+
+The first transition runner tested llprimitive/third_party as one Path.parts component. A synthetic --all selection reproduces inclusion of that intended exclusion; header findings need the same exclusion policy.
+
+### History
+
+- 2026-11-29: Registered independent review before correction; local tooling only.
+
+- 2026-11-29: Local corrective checks passed; owner verification and push approval remain pending. Original finding and failed pre-integration states retained.
+
+## PPD-663 — Portable CI does not install the CMake required by its receipt fixtures
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Maintenance transition CI
+- Discovered: 2026-11-29
+- Original reference: .github/workflows/metal-harness.yml and tools/metal receipt tests.
+- Evidence: [Transition CI verification](../maintenance/TRANSITION.md).
+- Next action: Owner reviews the shared pinned prerequisites and local workflow checks, then explicitly approves source publication/CI activation for hosted proof.
+- Verification: Portable job installs shared pinned CMake/build requirements; four workflow policy tests and integrated actionlint pass. Changed hosted CI is not run before source publication approval.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Build agent registered prerequisite drift before changing the job; avoid depending on the runner image's incidental CMake.
+
+- 2026-11-29: Local corrective checks passed; owner verification and push approval remain pending. Original finding and failed pre-integration states retained.
+
+## PPD-664 — Maintained build guidance overstates the app slice checker
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Maintenance onboarding and build skill
+- Discovered: 2026-11-29
+- Original reference: doc/BUILD.md and .agents/skills/viewer-build/SKILL.md at transition 59e8c9690d.
+- Evidence: [Independent onboarding](../maintenance/TRANSITION.md).
+- Next action: Review corrected tool claims with the final transition packet; execute separate release/signing checks for an actual package.
+- Verification: Fresh agent traced verify_app.sh to file/lipo ARM64 inspection only. Guidance now names that scope, separate import/provenance validation and explicit codesign commands. No tool behavior was changed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Independent onboarding found architecture/imports and architecture/linkage/signatures wording broader than the implementation. Registered before correcting both active claims.
+
+## PPD-665 — Build guide selects the transition source after its copyable build block
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Maintenance onboarding source routing
+- Discovered: 2026-11-29
+- Original reference: doc/BUILD.md clone/bootstrap block at transition 59e8c9690d.
+- Evidence: [Independent onboarding](../maintenance/TRANSITION.md).
+- Next action: Review the distinct local-transition and post-promotion clone instructions; preserve source identity in each actual build receipt.
+- Verification: Fresh onboarding source inspection finds default main cloned and built before later prose requires selecting the unpushed transition. Instructions now put source selection before build commands and give a usable local source-pinned clone path without personal absolute paths. No remote ref was changed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Independent agent registered copy/paste source-routing flaw; this is not an observed failed clone. Corrected before final onboarding retest.
+
+## PPD-666 — CI shell syntax glob checks only the first script
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Maintenance CI and manual package checks
+- Discovered: 2026-11-29
+- Original reference: bash -n tools/metal/*.sh in metal-harness.yml and tag-release.yaml.
+- Evidence: [Transition CI verification](../maintenance/TRANSITION.md).
+- Next action: Review explicit per-script loops in both workflows with the final transition; keep shell syntax separate from runtime tests.
+- Verification: Real two-file fixture returns 0 for bash -n valid.sh invalid.sh despite invalid second file; checking invalid.sh alone returns 2. Both workflow checks now loop over every script. All current shell scripts pass individual syntax checks; integrated actionlint and four workflow tests pass. Hosted execution remains pending publication approval.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Registered reproduced validation hole before repair. It is a CI command-scope issue, not a viewer defect.
+
+## PPD-667 — Relocated historical build guide retains broken relative links
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Maintenance knowledge archive
+- Discovered: 2026-11-29
+- Original reference: docs/archive/upstream-build-20261129.md copied from doc/BUILD.md at 7f5668579b.
+- Evidence: [Transition archive verification](../maintenance/TRANSITION.md).
+- Next action: Review archive/source provenance and final link validation with the transition packet.
+- Verification: Relocation makes ../indra and VCPKG-R2.md resolve under the wrong directory. Original local targets are repointed to their immutable baseline Git objects; current-guide banner remains live. Harness archive-link checks preserve historical command text without treating it as active instructions.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Source audit recorded broken relocated links before repair. No historical conclusion or failed result is rewritten.
+
+## PPD-668 — Short-width Darwin sysctl reads return an address-derived integer
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: CPU information maintenance
+- Discovered: 2026-11-29
+- Original reference: indra/llcommon/llprocessor.cpp getSysctlInt64, accepted 7f5668579b and transition f6bd94bdd2.
+- Evidence: [Initial analysis triage](../maintenance/QUALITY_TRIAGE.md), [baseline receipt](../../tools/quality/baseline.json).
+- Next action: Select a focused maintenance task: inject successful 1/2/4/8-byte sysctl results and failures, reproduce the conversion, then repair and run the relevant processor test. Do not mix a runtime repair into this repository transition.
+- Verification: Source confirms 1/2/4-byte branches cast addresses to uint64_t instead of reading their integer values. Read-only current-Mac queries returned 8-byte values for available inspected keys, so an owner-visible symptom is not demonstrated.
+- Owner verification: pending
+- Push approval: not_granted
+
+The analyzer labels this StackAddressEscape; the actual confirmed issue is the
+address-to-integer conversion, not a demonstrated dangling-pointer dereference.
+
+### History
+
+- 2026-11-29: Real 149-TU LLVM23.1.6 baseline emitted the finding; independent source/caller triage confirmed the narrow-width defect and retained the current-M1 coverage limit. No runtime source change or suppression made.
+
+## PPD-669 — Native compile CI requires a live Metal device through doctor
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Native CI capability separation
+- Discovered: 2026-11-29
+- Original reference: native-pr.yml calls default doctor.sh; device.swift exits2 when MTLCreateSystemDefaultDevice is unavailable.
+- Evidence: [Transition CI verification](../maintenance/TRANSITION.md).
+- Next action: Owner reviews the corrected toolchain-only/physical probe fixtures and activates approved native CI for actual hosted evidence; keep GPU unavailable distinct from pass.
+- Verification: Unavailable-device fixture fails the default physical probe with exit2 and passes explicit toolchain-only mode with GPU marked unverified. Both modes pass on current M1 Max; actionlint passes. No hosted headless execution result is claimed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Registered source-confirmed capability coupling before repair; do not silently convert unavailable GPU validation into a pass.
+
+- 2026-11-29: Corrective fixture and both current-host doctor modes pass; owner review/push and changed hosted CI remain pending.
+
+## PPD-670 — Analysis can choose a test compilation variant over the shipping owner
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Native analysis command selection
+- Discovered: 2026-11-29
+- Original reference: tools/quality/analyze.py select_commands on the fresh 9968-entry tests-mode database.
+- Evidence: [Analysis triage and coverage](../maintenance/QUALITY_TRIAGE.md), [transition](../maintenance/TRANSITION.md).
+- Next action: Review corrected production-command baseline/coverage with the final packet; native gate repeat is complete.
+- Verification: Both-order shipping-versus-test fixture passes. Corrected real149-TU LLVM23.1.6 scan at0496d2b1628015a595ef6ac8f0e21c6d537b6a66 selects llimage.dir for llimageworker, excludes787test-target commands and retains9findings with0parse failures. Normal non-writing repeat passes149/149TUs with the same9findings,0new and0failures.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Registered source/real-database selection mismatch before repair. Original successful scan and its9findings remain retained; corrected production-context scan is required.
+
+- 2026-11-29: Corrective native checks passed as scoped above. Owner verification/push approval remain pending; earlier evidence is retained.
+
+## PPD-671 — Retained dependency and backlog guides still issue superseded port instructions
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Maintenance instruction inventory
+- Discovered: 2026-11-29
+- Original reference: docs/metal/DEPENDENCIES.md and BACKLOG.md at 7f5668579b.
+- Evidence: [Knowledge inventory](../maintenance/INVENTORY.md), [indexed archive](../maintenance/ARCHIVE.md).
+- Next action: Review maintained dependency policy, task-scoped backlog pointer and archived original bodies in final onboarding.
+- Verification: Dependency guide still names OpenJPEG as the JPEG2000 alternative and recommends bare xcode preset; backlog assigns standing whole-port work. Both original bodies are preserved in the archive; active replacements require sole OpenHTJ2K decode and selected maintenance work. No runtime decoder or renderer change made.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Late top-level instruction audit found contradictions before replacing their active guidance. Instrument/reference/source-observation documents receive explicit current-routing or historical banners.
+
+## PPD-672 — Default package output misinterprets an absolute build-directory override
+
+- Status: dismissed
+- Confirmation: reported
+- Owner: Canonical native build wrapper
+- Discovered: 2026-11-29
+- Original reference: Earlier intermediate build wrapper 1abde61695, not the current committed wrapper.
+- Evidence: [Transition build verification](../maintenance/TRANSITION.md).
+- Next action: Retain the absolute space-containing package-path regression fixture; no new wrapper repair is required.
+- Verification: Git history proves 09d1e1e9c0 (integrated as ced73c5b3f) already removed the incorrect ROOT prefix. The current wrapper passes the new absolute-directory fixture without a source change. The first report relied on an earlier intermediate version.
+- Resolution: The current-defect report is dismissed: the issue was already corrected earlier in this transition before the report. This entry preserves the mistaken attribution and original concern; it is not a new fix or owner acceptance.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Source audit recorded path-override inconsistency before repair; no owner package is overwritten.
+
+- 2026-11-29: Rechecked committed source and pickaxe history after the regression test passed without any wrapper diff. Corrected the report to dismissed; only the new test was added. No source repair is claimed.
+
+## PPD-673 — Unsupported sysctl-width warning omits the queried key and width
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: CPU information diagnostics
+- Discovered: 2026-11-29
+- Original reference: indra/llcommon/llprocessor.cpp getSysctlInt64 unsupported-size warning, source9fae866a9e.
+- Evidence: [Initial quality triage](../maintenance/QUALITY_TRIAGE.md), [independent onboarding](../maintenance/TRANSITION.md).
+- Next action: In a focused CPU-info maintenance task, include the available key/returned width in the warning and exercise an injected unsupported-width result. Keep separate from PPD-668 conversion semantics.
+- Verification: Fresh no-context source/log triage confirms the message emits only Unknown type returned from sysctl even though name/size are locally available. No actual unsupported-width runtime occurrence was observed.
+- Owner verification: pending
+- Push approval: not_granted
+
+This is a diagnostic limitation, not an attributed startup failure, dangling
+pointer, measured CPU-information error on the current M1 Max, or onboarding blocker.
+
+### History
+
+- 2026-11-29: Final fresh onboarding identified the missing diagnostic context while tracing a synthetic warning. Recorded for normal maintenance without changing runtime source.
+
+## PPD-674 — Prepared promotion block does not stop after a failed guard
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Maintenance transition
+- Discovered: 2026-11-29
+- Original reference: docs/maintenance/TRANSITION.md promotion block at3bd5235823.
+- Evidence: [Promotion and final review](../maintenance/TRANSITION.md).
+- Next action: Owner reviews the exact guarded promotion block and candidate SHA; keep all remote operations pending explicit approval.
+- Verification: Prepared block now uses bash with set -euo pipefail and an explicit APPROVED_CANDIDATE equality guard. Offline fake-Git checks pass: missing/wrong approval and stale main/native each exit1 before the fake push; matching guards alone reach fake push and exit0. Syntax passes; no network or remote mutation occurs.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Registered before repairing the review-only command block. A failed guard in an ordinary interactive shell would not itself stop a later copied push command.
+
+- 2026-11-29: Fail-fast shell and exact approval guard added. Syntax and five offline fake-Git cases pass, including four refusals before push. No remote command was executed.
+
+## PPD-675 — Release guide incorrectly says manual Actions are disabled
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Maintenance transition
+- Discovered: 2026-11-29
+- Original reference: docs/RELEASING.md final CI setup paragraph at3bd5235823.
+- Evidence: [Read-only remote CI observation](../maintenance/TRANSITION.md).
+- Next action: Owner reviews corrected CI activation instructions; publish/enable only approved workflows and observe actual hosted results before requiring checks.
+- Verification: Release guide now matches the read-only Actions API observation: manual tag-release active, harness/lint disabled_manually, new native PR job unpublished. No hosted candidate run or settings mutation is claimed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Registered before correcting the documentation; this is a description defect, not a failed manual release run.
+
+- 2026-11-29: Both documentation corrections and the offline promotion refusal checks pass. Owner verification/push approval remain pending; the original review findings are retained.
+
+## PPD-676 — Computer Use preflight cannot select the smoke launcher's explicit log
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Viewer session validation tooling
+- Discovered: 2026-11-29
+- Original reference: tools/metal/cua_preflight.py inspect_live/validate_runtime_snapshot and viewer_session.py launch-smoke at06c5e29f7d.
+- Evidence: [PPD-652 candidate smoke and operational correction](work/active/ppd652-live-parent-crash-20261129.md).
+- Next action: Retain the explicit-log gate and corrected launcher instructions in the combined candidate. Owner review/push approval remain separate from automated proof.
+- Verification: Initial exact69654 smoke preflight exits1 on the default-path mismatch; failed receipt retained. Tool266cdd9dd3 adds explicit selection and three meaningful refusal/selection tests;248Python tests pass/one optional skip. Actual retry with RUN/viewer.log passes0 before exact-app CUA login observation and normal Quit. Package hashes unchanged. Both launch and launch-smoke use the explicit log; no app crash is attributed to this tooling mismatch.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered before repair. Preserve the failed preflight receipt and workflow-owned viewer for a corrected exact-path retry; do not bypass validation or alter package/source identity.
+
+- 2026-11-29: Corrected tool and independent gate review pass; real explicit-log preflight succeeds on the unchanged69654 app. Documentation now covers both launch modes. Owner verification/push approval remain pending.
+
+- 2026-11-29: Combined69660 exact explicit-log preflight succeeds with the shipped source, before login-screen observation and normal Quit. This necessary transition workflow correction is included in the authorized review-branch update; tool-specific owner verification remains pending.
+
+## PPD-677 — Post-Quit UI observation can relaunch the viewer and confuse shutdown evidence
+
+- Status: ready_for_owner
+- Confirmation: reported
+- Owner: Viewer session GUI cleanup workflow
+- Discovered: 2026-11-29
+- Original reference: Candidate69654 smoke Quit followed by app getAXState; earlier confirmed relaunch in the retained PPD-653 observation.
+- Evidence: [Candidate shutdown scope correction](work/active/ppd652-live-parent-crash-20261129.md), [original post-Quit observation](work/archive/transition-snapshot-issue-11-cache-recovery.md#macos-background-notification-ppd-653).
+- Next action: Retain CLI-only post-Quit cleanup and the corrected69654 evidence scope. Do not attribute unowned launches without start/path evidence; tool-specific owner review remains pending.
+- Verification: Owned69654 process91907 logs Goodbye and is absent. A later same-app94280 was observed, but its start time/origin was not retained. It cannot be attributed to the owner as fact. The smoke called getAXState after Quit; retained earlier evidence proves an app observation previously reopened the normal-profile app. Current incident attribution remains unproved.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-29: Registered before changing cleanup instructions. This is a workflow/evidence defect; it does not replace the separately confirmed PPD-653 helper idle-grace repair. Preserve the original smoke and later-process observations with an explicit scope correction.
+
+- 2026-11-29: Combined69660 smoke performs no post-Quit app AX/state calls. Goodbye18:52:45Z and CLI18:52:59 show ownedPID12809 absent and no same-app main/helpers. Prior69654 receipts retain pre-correction copies and attribution caveats. Workflow remedy is ready for owner review; authorized review-branch update includes it.

@@ -1,0 +1,114 @@
+# Native packages and manual releases
+
+Only the owner authorizes public release publication. Local builds, source checks,
+package validation and automated success do not grant push or publication approval.
+The former port branch remains a source reference during promotion; follow the
+[exact transition refs and promotion plan](maintenance/TRANSITION.md).
+
+## Validate a package locally
+
+Use [the supported build setup](../doc/BUILD.md), then:
+
+```sh
+AL_METAL_MODE=release AL_METAL_CHANNEL='Alchemy Native Review' tools/metal/build.sh configure
+AL_METAL_MODE=release tools/metal/build.sh build
+AL_METAL_MODE=release tools/metal/build.sh package
+```
+
+`package` creates a local CPack TXZ; it neither tags nor uploads anything. Extract
+it into a new review directory, locate the app, run `tools/metal/verify_app.sh` and
+`codesign --verify --deep --strict --verbose=2`. Inspect `codesign -dvv` to report
+actual signature identity and `spctl --assess --type execute` for the local policy
+result. These checks do not create a Developer ID signature or notarization.
+
+For an alpha-format package, `verify_release.py` joins source SHA, bundle version,
+owned imports/features, licenses and the actual OpenHTJ2K archive receipt:
+
+```sh
+python3 tools/metal/verify_release.py '/absolute/review/Viewer.app' \
+  --source-sha FULL_SOURCE_SHA --tag VERSION.REVISION-alphaN \
+  --openht-receipt "$PWD/.cache/alchemy-deps/openhtj2k/build-receipt.json" \
+  --output /absolute/review/build-provenance.json
+```
+
+The revision must match the built source, not an invented version. Retain the
+executable and `almetal_builtin.metallib` SHA-256, build options, decoder receipt,
+application verification and actual signing status. Hash the distributed archive
+and verify the extracted copy again. Keep account data, sessions and captures out
+of public packages. Use [viewer-build](../.agents/skills/viewer-build/SKILL.md) for
+the complete review identity/cleanup contract.
+
+## Manual GitHub workflow
+
+`.github/workflows/tag-release.yaml` is **workflow_dispatch only**. It accepts:
+
+- `source_ref`: branch/tag/full source SHA; use an immutable SHA for review.
+  Its default becomes `main` with this transition; until promotion, explicitly
+  select the transition branch both as the workflow ref and source ref.
+- `alpha_number`: positive release number; default 10 is a suggestion, never an
+  instruction to overwrite a prior tag.
+- `release_tag`: optional `VERSION.REVISION-alphaN`, checked against source version.
+- `channel`: full application channel recorded in the bundle.
+- `publish`: **false by default**. False uploads a seven-day Actions review artifact
+  containing ZIP, checksum and provenance. True explicitly publishes a prerelease.
+
+After the owner authorizes the particular remote operation, a package-only run is:
+
+```sh
+gh workflow run tag-release.yaml --repo levdarkheart-lgtm/AlchemyFork \
+  --ref REVIEWED_WORKFLOW_REF -f source_ref=FULL_SOURCE_SHA \
+  -f alpha_number=N -f channel='Alchemy Native Review' -F publish=false
+```
+
+Publication requires a separate explicit owner decision and `publish=true` for
+the reviewed source/tag/channel. The workflow checks existing tag identity and
+refuses an existing release, builds pinned public dependencies, validates source
+and version before compilation, builds one ARM64 package, verifies owned graphics
+imports and  OpenHTJ2K, checks strict codesign integrity, verifies ZIP extraction,
+and produces checksums/provenance. Publication creates a tag only if absent,
+creates a draft prerelease with those exact assets, then publishes it. It never
+moves an existing tag or overwrites an existing release. This is an alpha release
+format; a new stable-channel scheme needs its own reviewed version policy.
+
+The successful hosted Alpha9 run is historical proof of the preceding release
+workflow, not a result for these changed definitions:
+[run 46081361440](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/46081361440),
+source `63779df8beae1a81b3433b5e9e17ff9082899121`, successful job
+`Build and publish native macOS ARM64`. It built the app and ran Python/source/
+package checks; it did **not** execute C++/GPU regression suites.
+
+## CI and acceptance boundaries
+
+Pull requests to `main` (or the preserved native branch during transition) run:
+
+| Check/job | Environment | What it establishes |
+| --- | --- | --- |
+| Documentation and tooling | Ubuntu | Harness/retained evidence, Python tests, shell syntax and strict owned-GL source policy |
+| Native compile and CPU tests | `macos-26` ARM64 | Viewer/Metal library compilation, selected llcommon/HTTP CPU tests, selected C++ static analysis |
+| actionlint | Ubuntu, changed workflows | Workflow syntax/expressions and embedded shell diagnostics |
+
+The native job is path-filtered to source/build/tooling changes to control cost;
+therefore it must not be a globally required check for docs-only PRs without an
+additional always-present aggregator. API/GPU execution, screenshot/recording
+comparison, live login/teleport and owner visual/performance acceptance remain
+explicit hardware or attended checks in [TESTING.md](../doc/TESTING.md). A skipped
+hardware test is unverified, not passed. Release publication has no automatic
+push/tag/schedule trigger.
+
+The native workflow's manual `sonar` input defaults false. Enable it only after
+importing this public repository into a SonarQube Cloud OSS project, setting
+`SONAR_ORGANIZATION`/`SONAR_PROJECT_KEY` repository variables and the `SONAR_TOKEN`
+secret. The manual scan uses the same native compilation database; ordinary PRs
+never receive that token or upload to the dashboard. The official
+[scan action](https://github.com/SonarSource/sonarqube-scan-action) is pinned to
+v8.5.1 commit `70bad232163b09d998ea0707ee80c0ec80798c16`; follow
+[QUALITY.md](QUALITY.md) for scope and external setup. This path has not been
+remotely exercised during the local transition.
+
+Before branch protection is enabled, run these new jobs on an actual PR, inspect
+actual names/results and runner availability, then select checks that reliably
+run. The manual tag-release workflow is active. Maintained harness/lint checks
+are disabled manually, and the new native PR workflow is not yet published;
+enabling and remotely running those checks is an owner-controlled setup step.
+Do not require a new job based only on its YAML name. The transition records local
+validation separately from hosted results.

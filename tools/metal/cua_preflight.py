@@ -57,10 +57,6 @@ def app_identity(app_path: Path):
     executable = app / "Contents/MacOS" / executable_name
     if not executable.is_file() or not os.access(executable, os.X_OK):
         errors.append(f"Bundle executable is missing or not executable: {executable}")
-    if not any(marker in executable_name for marker in ("Development", "Diagnostic")):
-        errors.append(
-            "Computer Use validation requires a Development or Diagnostic viewer"
-        )
     identity = {
         "app": app,
         "executable": executable,
@@ -169,6 +165,8 @@ def validate_runtime_snapshot(
     environment_text: str,
     open_files,
     log_text: str,
+    *,
+    log_path: Path | None = None,
 ):
     errors = []
     executable = identity["executable"]
@@ -195,13 +193,17 @@ def validate_runtime_snapshot(
     elif profile_token not in environment_text.split():
         errors.append("Target process does not carry the exact isolated-profile root")
 
-    log_path = profile / "logs/Alchemy.log"
+    log_path = log_path if log_path is not None else profile / "logs/Alchemy.log"
     resolved_open_files = {str(Path(item).resolve()) for item in open_files}
     if str(log_path.resolve()) not in resolved_open_files:
         errors.append("Target process does not have the isolated profile log open")
 
     resolved_profile = profile.resolve()
     resolved_normal_roots = [root.resolve() for root in ordinary_profile_roots()]
+    if not log_path.is_absolute():
+        errors.append("Selected viewer log path must be absolute")
+    if any(path_is_within(log_path.resolve(), root) for root in resolved_normal_roots):
+        errors.append("Selected viewer log resolves inside an ordinary Alchemy profile")
     if any(path_is_within(resolved_profile, root) for root in resolved_normal_roots):
         errors.append("Isolated profile root resolves inside an ordinary Alchemy profile")
     for item in resolved_open_files:
@@ -219,7 +221,7 @@ def validate_runtime_snapshot(
     return errors
 
 
-def inspect_live(identity, profile: Path):
+def inspect_live(identity, profile: Path, log_path: Path | None = None):
     processes = read_process_table()
     exact = [
         process
@@ -236,20 +238,25 @@ def inspect_live(identity, profile: Path):
         open_files = process_open_files(pid)
     except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
         return pid, [f"Cannot inspect target process {pid}: {exc}"]
-    log_path = profile / "logs/Alchemy.log"
+    log_path = log_path if log_path is not None else profile / "logs/Alchemy.log"
     try:
         log_text = log_path.read_text(encoding="utf-8", errors="replace")
     except OSError as exc:
         return pid, [f"Cannot read isolated viewer log: {exc}"]
     return pid, validate_runtime_snapshot(
-        identity, profile, processes, environment_text, open_files, log_text
+        identity, profile, processes, environment_text, open_files, log_text,
+        log_path=log_path,
     )
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("app", type=Path, help="exact Development/Diagnostic .app")
+    parser.add_argument("app", type=Path, help="exact selected .app (identity and isolated profile are required)")
     parser.add_argument("--profile", type=Path, required=True)
+    parser.add_argument(
+        "--log-file", type=Path,
+        help="absolute log selected by the launcher's --logfile (default: PROFILE/logs/Alchemy.log)",
+    )
     parser.add_argument("--expected-version", required=True)
     parser.add_argument("--expected-sha256", required=True)
     parser.add_argument(
@@ -285,6 +292,17 @@ def main():
     # /private/tmp) for environment and log-marker checks. Canonicalize only
     # when comparing filesystem objects inside validate_runtime_snapshot().
     profile = Path(os.path.abspath(args.profile.expanduser()))
+    log_path = profile / "logs/Alchemy.log"
+    if args.log_file is not None:
+        log_path = args.log_file.expanduser()
+        if not log_path.is_absolute():
+            errors.append("--log-file must be an absolute path")
+        log_path = Path(os.path.abspath(log_path))
+    if any(
+        path_is_within(log_path.resolve(), root.resolve())
+        for root in ordinary_profile_roots()
+    ):
+        errors.append("Ordinary Alchemy log is forbidden for Computer Use validation")
     resolved_profile = profile.resolve()
     if any(
         path_is_within(resolved_profile, root.resolve())
@@ -299,7 +317,7 @@ def main():
     deadline = time.monotonic() + max(args.wait, 0.0)
     pid = None
     while True:
-        pid, errors = inspect_live(identity, profile)
+        pid, errors = inspect_live(identity, profile, log_path)
         if not errors or time.monotonic() >= deadline:
             break
         time.sleep(0.25)
@@ -315,7 +333,7 @@ def main():
     print(f"version: {identity['version']}")
     print(f"executable_sha256: {args.expected_sha256.lower()}")
     print(f"profile: {profile}")
-    print(f"log: {profile / 'logs/Alchemy.log'}")
+    print(f"log: {log_path}")
     print("bind_with: exact app path above; never display name or URL scheme")
     return 0
 

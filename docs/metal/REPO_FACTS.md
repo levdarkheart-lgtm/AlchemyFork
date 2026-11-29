@@ -1,3 +1,5 @@
+> Historical upstream source observations, not current architecture. Use [the maintained architecture](../../doc/ARCHITECTURE.md), [build guide](../../doc/BUILD.md) and [CURRENT](state/CURRENT.md) for today's fork.
+
 # Repository observations, verification scope and provenance
 
 These are findings from public `AlchemyViewer/Alchemy` **develop** branch inspected 2026-10-24, NOT a verification of the inaccessible fork's current HEAD. Codex must verify every path and assertion locally before implementing.

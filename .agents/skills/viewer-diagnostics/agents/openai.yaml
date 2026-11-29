@@ -1,0 +1,3 @@
+interface:
+  display_name: "Viewer Diagnostics"
+  short_description: "Triage retained logs and crashes with source evidence"

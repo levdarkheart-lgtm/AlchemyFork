@@ -5,13 +5,13 @@ description: Validate and optimize the Metal-native Alchemy viewer on real Apple
 
 # Native GPU evidence
 
-Read `docs/metal/VALIDATION.md`, `PERFORMANCE.md`, `APPLE_SILICON.md`, and `docs/metal/benchmarks/scenarios.json`.
+Inputs: a specific correctness or comparative performance question, exact builds and matched scenario. Read only relevant `docs/metal/VALIDATION.md`, `PERFORMANCE.md`, `APPLE_SILICON.md` and benchmark scenario guidance. Prerequisites: Apple Silicon Metal hardware and the tools needed by the selected check. Use `metal-capture` for bounded collection; a routine maintenance bugfix does not trigger a full performance investigation.
 
 1. Inspect real Mac GPU/Metal capability with `tools/metal/doctor.sh`; identify device/system/build configuration. Do not use benchmarks from a different machine as M1 Max evidence.
-2. For every scenario, keep source SHAs, quality, camera, avatar density, region/environment, texture cache state, power and display settings comparable. Run repeated warmup and >=300 measured frames per variant per scene. Collect real telemetry and save raw local data under ignored `artifacts/metal/`.
+2. For a comparative performance task, keep source SHAs, quality, camera, avatar density, region/environment, texture cache state, power and display settings comparable. Follow the selected protocol, including repeated warmup and >=300 measured frames per variant per scene for release performance qualification. A correctness fixture needs its relevant exercised states, not an unrelated performance population. Keep real telemetry and raw local data under ignored `artifacts/metal/`.
 3. Use Xcode GPU Frame Capture, `MTLCaptureManager` (if instrumented), and Instruments, verifying pipeline events, attachments/load-store, hazards, CPU/GPU completion, present timing and textures. Use `tools/metal/capture.sh` only for tool discovery; it does **not** capture automatically.
 4. Analyze supplied measurements with `tools/metal/perf_compare.py`. Never invent samples. Investigate changes in visual quality and GPU/CPU bottleneck attribution before claiming improvements.
-5. Validate native-only condition via `tools/metal/verify_app.sh`, `audit_gl.py --mode strict`, runtime verification of viewer-owned GL contexts and Mach-O/framework inspection. Distinguish third-party browser subprocesses explicitly.
+5. Validate native-only condition via `tools/metal/verify_app.sh`, `tools/metal/audit_gl.py --strict`, runtime verification of viewer-owned GL contexts and Mach-O/framework inspection. Distinguish third-party browser subprocesses explicitly.
 6. Maintain `feature-matrix.csv` evidence only for executed checks. Report failures as failures, not warnings. Underperforming components remain open work items with specific profile evidence.
 
 ## Capture validity and cost
@@ -47,3 +47,5 @@ Read `docs/metal/VALIDATION.md`, `PERFORMANCE.md`, `APPLE_SILICON.md`, and `docs
   a preceding executable cannot supply new-source evidence.
 
 Before a release-ready claim, verify every gate in `VALIDATION.md`; report unknowns, waivers and missing instrumentation accurately.
+
+Success: answer the requested question with exact source/build/decoder, matched quality/path, actual coverage, limits and owner review separately. Stop when the question is answered. Failure receipts remain evidence; do not expand into unrelated experiments. Cleanup restores temporary settings/diagnostics and stops only owned recorders/sessions, preserving raw private captures.

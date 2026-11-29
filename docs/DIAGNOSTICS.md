@@ -1,0 +1,113 @@
+# Viewer diagnostics
+
+Start with the question and existing evidence. Use the exact build, executable,
+source revision, shader library, profile and session times. The accepted native
+viewer is the comparison baseline. [Current issues](ISSUES.md) locate active work;
+[retained PPD records](metal/POST_PORT_DEFECTS.md) preserve original evidence,
+failures and owner acceptance. A warning or timing coincidence is not a cause.
+
+## Find the right session
+
+For a workflow launched through `tools/metal/viewer_session.py`, use its private
+`attempt.json`/`run.json`, `viewer.log`, `stdout-stderr.log`, and `profile/logs`.
+The helper resolves CFBundleExecutable, hashes it, records PID/start identity and
+creates an isolated `ALCHEMYNEXT_USER_DIR`. Its `status --run-dir "$RUN"` checks
+process identity; it does not establish login, camera or rendered dimensions.
+For Computer Use preflight on `viewer_session.py launch` or `launch-smoke`, pass the actual
+`--log-file "$RUN/viewer.log"` alongside the exact app/profile/version/hash.
+The default preflight log is `PROFILE/logs/Alchemy.log`; the explicit path keeps
+the same target-open-file and startup self-path checks.
+
+For an existing owner session, read startup's actual log/profile path and inspect
+the running process/open files. Do not assume a bundle display name, yesterday's
+PID, a cached source SHA or the ordinary support directory is authoritative.
+The macOS source honors `ALCHEMYNEXT_USER_DIR` in
+`indra/llfilesystem/lldir_mac.mm`; absent that override the ordinary AlchemyNext
+support/cache paths derive from the current user's Library directories. Never
+copy remembered credentials into a test profile or overwrite normal settings.
+
+Crash reports normally appear in `$HOME/Library/Logs/DiagnosticReports` or
+`/Library/Logs/DiagnosticReports`. Match report timestamp, executable path/UUID,
+process and dSYM to the selected build. Record whether a report is from the viewer,
+CEF/media helper, recorder or another process. Saved crash reports can contain
+account and machine identifiers. Keep raw reports private.
+
+## Offline log triage
+
+```bash
+python3 tools/metal/viewer_logs.py "$LOG" --output "$RUN/log-census.json"
+```
+
+The stdlib helper scans at most the last 8MiB per input by default, drops a partial
+first line, reports omitted bytes and UTF8 replacement, and hashes the exact
+analyzed tail. It counts severity tokens and lifecycle/decoder mentions. Default
+output includes no raw log text, paths or account names. Multiple input files
+remain in argument order. It refuses an existing output file.
+
+`--include-examples` applies preliminary redaction to at most twelve warning/error
+examples. It cannot recognize every avatar name, parcel, private host or arbitrary
+secret. Inspect every example before sharing. Default counts also need context:
+a decoder mention does not prove the actual sole pixel decoder; a shutdown mention
+does not prove all resources retired; absence in a truncated tail proves no absence
+in the session. Join full identity/provenance and retained source evidence.
+
+For each significant event, locate its source producer, severity, lifecycle and
+known PPD. Distinguish inherited noise, confirmed source defects, reproduced
+runtime failures and unproved attribution. Register a new defect/report before
+repair, retaining its ID through retests and reverts. Build success alone cannot
+close runtime/owner acceptance. Share a short reviewed summary containing symptom,
+identity/time bounds, source/PPD links, result and specific next action. Reference
+private evidence by receipt/hash without copying its raw contents.
+
+Native JSONL can be reduced with `quiet_diagnostic_summary.py`; submission exports
+with `trace_submissions.py`; matched frame CSV with `perf_compare.py`. Inspect each
+helper's `--help` and actual schema. Historical review-only tools are indexed in the
+[tool inventory](maintenance/LOCAL_TOOLS.md), with their source checkpoints.
+
+## Select a recording only when needed
+
+| Question | Evidence | Limits |
+| --- | --- | --- |
+| Startup failure, warnings, teardown | Existing log/crash and exact build/dSYM | Messages alone do not prove a cause or full lifecycle |
+| Running CPU work | Instruments CPU samples | Running-only samples cannot attribute blocked wall time |
+| Thread/queue waits | Thread states plus required-main/completion joins | A long command envelope is not isolated GPU execution |
+| Live coarse CPU/GPU cadence | Qualified bounded Overview recording | Verify actual exported coverage, drops and perturbation |
+| Resource/pipeline/pass correctness | Complete-display Metal frame capture with API/GPU validation | Replay can alter overlap and cost |
+| Fine live GPU overlap | Bounded detailed Metal System Trace | Normally 2–5seconds, with explicit size/finalization bounds |
+| Displayed stationary/motion/stop quality | Matched macOS window screenshots/recordings | Viewer snapshots can use a different reconstruction path |
+
+`python3 tools/metal/quiet_capture.py preflight` inspects installed tools/template
+without recording. Its explicit `record` command attaches to an already identified
+PID/executable; it does not launch/login/set controls. Set duration, raw/export byte
+caps, startup/finalization/export deadlines and retry bounds first. Preserve failed
+and truncated receipts. Inspect first/last exported timestamps, gaps, process,
+settings and native joins; saved bytes or requested duration are insufficient.
+`tools/metal/capture.sh` is tool discovery only, never a recorder.
+
+Use the shared [metal-capture](../.agents/skills/metal-capture/SKILL.md) skill and
+relevant [instrumentation section](metal/INSTRUMENTATION.md). A routine maintenance
+fix does not require an entire performance investigation. Stop when its diagnostic
+question has an evidenced answer. Keep CPU work, waits, GPU envelopes, measured GPU
+activity, replay and completed new-world/presentation cadence distinct. Any
+whole-viewer gain needs matched uncaptured/qualified measurements and quality.
+
+## Runtime and visual boundaries
+
+Before runtime collection verify actual OpenHTJ2K pixel decoder identity, alongside
+build provenance; OpenJPEG header parsing/encoding is separate. Inspect the actual
+reconstruction execution/fallback, not just `RenderMetalMainResolutionMode` intent.
+Effective controls are necessary but do not prove the selected GPU path executed.
+
+Use [viewer-session](../.agents/skills/viewer-session/SKILL.md) for exact lifecycle
+and [visual-regression](../.agents/skills/visual-regression/SKILL.md) for scene gates.
+Match camera/EEP, effective settings, drawable/window dimensions and display scale.
+Review stationary quality, continuous motion and movement-stop settling separately.
+Keep accepted foliage, glass69520 and water69531 cases and original failed bounds
+in their reports. Automated fixtures and owner acceptance are separate evidence.
+The session helper never attests window layout, GPU execution or image quality.
+
+Cleanup restores and verifies workflow settings/window changes, finalizes only
+owned recorders and closes only an owned/authorized viewer. Keep raw images,
+recordings, account/session data and credentials private; preserve failed receipts
+and original accepted apps. Packaging/signing checks are documented in
+[RELEASING](RELEASING.md), with exact-build preparation in [BUILD](../doc/BUILD.md).

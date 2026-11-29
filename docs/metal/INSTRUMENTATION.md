@@ -1,3 +1,5 @@
+> Current collection/triage workflow: [DIAGNOSTICS](../DIAGNOSTICS.md) and [metal-capture](../../.agents/skills/metal-capture/SKILL.md). This document retains detailed contracts and dated observations; read only the selected question's sections and verify current source/tool capabilities.
+
 # Renderer instrumentation requirements for autonomous Codex testing
 
 This document defines the evidence contract and the implemented development-viewer collection route. The harness and analyzer do not fabricate GPU telemetry or authenticate a Second Life client.

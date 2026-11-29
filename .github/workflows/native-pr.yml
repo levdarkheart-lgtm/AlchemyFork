@@ -1,0 +1,102 @@
+name: Native pull request validation
+on:
+  pull_request:
+    branches: [main, codex/apple-silicon-metal]
+    paths:
+      - 'indra/**'
+      - 'scripts/**'
+      - 'tools/metal/**'
+      - 'tools/quality/**'
+      - '.clang-tidy'
+      - '.github/actions/setup-native/**'
+      - '.github/workflows/native-pr.yml'
+      - '.gitmodules'
+  workflow_dispatch:
+    inputs:
+      sonar:
+        description: Upload a SonarQube Cloud dashboard analysis (repository setup required)
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: native-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  native-compile-cpu:
+    name: Native compile and CPU tests
+    runs-on: macos-26
+    timeout-minutes: 180
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+      VCPKG_MAX_CONCURRENCY: '3'
+      AL_METAL_JOBS: '3'
+      AL_METAL_MODE: tests
+      AL_METAL_DEPS_DIR: ${{ github.workspace }}/.cache/alchemy-deps
+      VCPKG_BINARY_SOURCES: clear;files,${{ github.workspace }}/.cache/vcpkg-binaries,readwrite
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+      - name: Check explicitly requested SonarQube Cloud setup
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.sonar }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
+        run: |
+          set -euo pipefail
+          [[ -n "$SONAR_TOKEN" && -n "$SONAR_ORGANIZATION" && -n "$SONAR_PROJECT_KEY" ]] || {
+            echo '::error::Set SONAR_TOKEN secret and SONAR_ORGANIZATION/SONAR_PROJECT_KEY variables for the imported SonarQube Cloud OSS project'; exit 1;
+          }
+      - uses: ./.github/actions/setup-native
+      - name: Identify dependency toolchain
+        id: toolchain
+        run: |
+          set -euo pipefail
+          xcode="$(xcodebuild -version | shasum -a 256 | cut -c 1-16)"
+          echo "identity=$xcode-$(xcrun --sdk macosx --show-sdk-version)" >> "$GITHUB_OUTPUT"
+      - name: Restore native dependency cache
+        uses: actions/cache@v6
+        with:
+          path: .cache/vcpkg-binaries
+          key: native-arm64-${{ steps.toolchain.outputs.identity }}-${{ hashFiles('indra/vcpkg*.json', 'indra/cmake/ports/**', 'indra/cmake/triplets/**', 'tools/metal/build-requirements.txt') }}
+      - name: Bootstrap and configure
+        run: |
+          set -euo pipefail
+          tools/metal/doctor.sh --toolchain-only
+          tools/metal/build.sh bootstrap
+          tools/metal/build.sh configure
+      - name: Compile viewer, Metal library and selected CPU tests
+        run: tools/metal/build.sh build --target alchemy-bin llcommon_tests llcorehttp_tests
+      - name: Run selected CPU tests
+        run: tools/metal/build.sh test -R '^(llcommon_tests|llcorehttp_tests)/'
+      - name: Static analysis against native compilation database
+        run: |
+          set -euo pipefail
+          brew install llvm
+          python3 tools/quality/analyze.py --build-dir build-Darwin-ninja-os-arm64-tests --clang-tidy "$(brew --prefix llvm)/bin/clang-tidy"
+      - name: Retain static analysis coverage and failure receipts
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: native-static-analysis
+          path: artifacts/quality/
+          if-no-files-found: ignore
+      - name: Upload explicitly requested SonarQube Cloud analysis
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.sonar }}
+        # v8.5.1, resolved from the official upstream tag on 2026-11-29.
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_HOST_URL: https://sonarcloud.io
+        with:
+          args: >
+            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
+            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
+            -Dsonar.cfamily.compile-commands=build-Darwin-ninja-os-arm64-tests/compile_commands.json
+      # Hosted native compilation does not prove GPU API/shader execution or
+      # owner visual/performance acceptance. See doc/TESTING.md.

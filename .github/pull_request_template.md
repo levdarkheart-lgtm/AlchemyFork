@@ -1,36 +1,20 @@
-## Description
+## Problem and resulting behavior
 
-<!--
-Describe what this PR changes or adds. Include any relevant context or motivation.
--->
+<!-- Describe the concrete trigger, change and scope. Link relevant GitHub issues
+and retained PPD IDs. Avoid closing an owner-review gap from compilation alone. -->
 
-## Related Issues
+## Validation and limits
 
-- [ ] **Please link to a relevant GitHub issue for additional context.**
-  - **Bug Fix:** Link to an issue that includes reproduction steps and testing guidance.
-  - **Feature/Enhancement:** Link to an issue with a write-up, rationale, and requirements.
+<!-- Record actual commands, source/build identity, results and relevant remaining
+proof. Distinguish CPU tests, Metal compiler/API/GPU checks, rendered fixtures and
+owner-assisted visual/performance acceptance. State unavailable/skipped checks. -->
 
-Issue Link: <!-- e.g., closes #123 or relates to #456 -->
+## Review
 
----
+- [ ] I followed [the contribution guide](../CONTRIBUTING.md) and retained supported behavior.
+- [ ] Relevant tests and documentation were updated, with failed/reverted evidence preserved.
+- [ ] Logs/media are sanitized; no credentials or private raw captures are included.
+- [ ] Remaining owner acceptance and publication/push authorization are stated explicitly.
 
-## Checklist
-
-Please ensure the following before requesting review:
-
-- [ ] I have provided a clear title and detailed description for this pull request.
-- [ ] If useful, I have included media such as screenshots and video to show off my changes.
-- [ ] I have tested the changes locally and verified they work as intended.
-- [ ] All new and existing tests pass.
-- [ ] Code follows the project's style guidelines.
-- [ ] Documentation has been updated if needed.
-- [ ] Any dependent changes have been merged and published in downstream modules
-- [ ] I have reviewed the [contributing guidelines](https://github.com/AlchemyViewer/Alchemy/blob/main/CONTRIBUTING.md).
-
----
-
-## Additional Notes
-
-<!--
-Add any other information, screenshots, or suggestions for reviewers here.
--->
+<!-- Local verification does not grant default-branch merge or release publication.
+Remove checklist items that do not apply and explain material validation limits. -->

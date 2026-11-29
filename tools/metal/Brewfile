@@ -1,0 +1,12 @@
+# Native build tools shared with Actions. Apple compiler/SDK come from Xcode.
+brew "autoconf"
+brew "autoconf-archive"
+brew "automake"
+brew "bison"
+brew "flex"
+brew "gettext"
+brew "libtool"
+brew "nasm"
+brew "pkgconf"
+brew "unzip"
+brew "zip"

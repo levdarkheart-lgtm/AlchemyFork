@@ -2,6 +2,8 @@ name: Lint workflows
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths: ['.github/**']
 
 permissions:
   contents: read

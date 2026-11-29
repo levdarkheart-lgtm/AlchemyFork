@@ -1,0 +1,847 @@
+{
+  "version": 1,
+  "source_commit": "9cdc33c00aeb94001c223ebab2f84e4e2cecbe63",
+  "source_tree": "04000b8aefc9c36d8832422bb139ddf6105739ae",
+  "tool_version": "Homebrew LLVM version 23.1.6\n  Optimized build.",
+  "config_sha256": "8410c3bdace5c53495e2b96738ef6b3ac4b8099c514242ba96531c3338dd9917",
+  "scope": "initial",
+  "scope_sha256": "0fa412096b7afdba4ae7f2c456d38825b021b069b9feb2abe0861101b33a699c",
+  "selected_paths": [
+    "indra/llcommon/alfilewrite.cpp",
+    "indra/llcommon/almainloop.cpp",
+    "indra/llcommon/alnativeframebudget.cpp",
+    "indra/llcommon/alnativepublication.cpp",
+    "indra/llcommon/alnativesourceworkingset.cpp",
+    "indra/llcommon/alparamtype.cpp",
+    "indra/llcommon/alrecoverystore.cpp",
+    "indra/llcommon/alregex.cpp",
+    "indra/llcommon/alsanitizer.cpp",
+    "indra/llcommon/alsavehistory.cpp",
+    "indra/llcommon/alscratcharena.cpp",
+    "indra/llcommon/alserialworker.cpp",
+    "indra/llcommon/alwatchedfile.cpp",
+    "indra/llcommon/apply.cpp",
+    "indra/llcommon/commoncontrol.cpp",
+    "indra/llcommon/hbxxh.cpp",
+    "indra/llcommon/indra_constants.cpp",
+    "indra/llcommon/lazyeventapi.cpp",
+    "indra/llcommon/llapp.cpp",
+    "indra/llcommon/llapr.cpp",
+    "indra/llcommon/llassettype.cpp",
+    "indra/llcommon/llatomic.cpp",
+    "indra/llcommon/llbase64.cpp",
+    "indra/llcommon/llbitpack.cpp",
+    "indra/llcommon/llcallbacklist.cpp",
+    "indra/llcommon/llcleanup.cpp",
+    "indra/llcommon/llcommon.cpp",
+    "indra/llcommon/llcommonutils.cpp",
+    "indra/llcommon/llcoros.cpp",
+    "indra/llcommon/llcrc.cpp",
+    "indra/llcommon/llcriticaldamp.cpp",
+    "indra/llcommon/lldate.cpp",
+    "indra/llcommon/lldeadmantimer.cpp",
+    "indra/llcommon/lldependencies.cpp",
+    "indra/llcommon/llerror.cpp",
+    "indra/llcommon/llevent.cpp",
+    "indra/llcommon/lleventapi.cpp",
+    "indra/llcommon/lleventcoro.cpp",
+    "indra/llcommon/lleventdispatcher.cpp",
+    "indra/llcommon/lleventfilter.cpp",
+    "indra/llcommon/llevents.cpp",
+    "indra/llcommon/lleventtimer.cpp",
+    "indra/llcommon/llexception.cpp",
+    "indra/llcommon/llfile.cpp",
+    "indra/llcommon/llfindlocale.cpp",
+    "indra/llcommon/llfixedbuffer.cpp",
+    "indra/llcommon/llformat.cpp",
+    "indra/llcommon/llframetimer.cpp",
+    "indra/llcommon/llheartbeat.cpp",
+    "indra/llcommon/llheteromap.cpp",
+    "indra/llcommon/llinitdestroyclass.cpp",
+    "indra/llcommon/llinitparam.cpp",
+    "indra/llcommon/llinstancetracker.cpp",
+    "indra/llcommon/llkeybind.cpp",
+    "indra/llcommon/llleap.cpp",
+    "indra/llcommon/llleaplistener.cpp",
+    "indra/llcommon/llliveappconfig.cpp",
+    "indra/llcommon/lllivefile.cpp",
+    "indra/llcommon/llmd5.cpp",
+    "indra/llcommon/llmemory.cpp",
+    "indra/llcommon/llmemorystream.cpp",
+    "indra/llcommon/llmetrics.cpp",
+    "indra/llcommon/llmortician.cpp",
+    "indra/llcommon/llmutex.cpp",
+    "indra/llcommon/llpointer.cpp",
+    "indra/llcommon/llpredicate.cpp",
+    "indra/llcommon/llprocess.cpp",
+    "indra/llcommon/llprocessor.cpp",
+    "indra/llcommon/llprocinfo.cpp",
+    "indra/llcommon/llqueuedthread.cpp",
+    "indra/llcommon/llrand.cpp",
+    "indra/llcommon/llrefcount.cpp",
+    "indra/llcommon/llrun.cpp",
+    "indra/llcommon/llsd.cpp",
+    "indra/llcommon/llsdjson.cpp",
+    "indra/llcommon/llsdparam.cpp",
+    "indra/llcommon/llsdserialize.cpp",
+    "indra/llcommon/llsdserialize_xml.cpp",
+    "indra/llcommon/llsdutil.cpp",
+    "indra/llcommon/llsingleton.cpp",
+    "indra/llcommon/llstreamtools.cpp",
+    "indra/llcommon/llstring.cpp",
+    "indra/llcommon/llstringtable.cpp",
+    "indra/llcommon/llsys.cpp",
+    "indra/llcommon/lltempredirect.cpp",
+    "indra/llcommon/llthread.cpp",
+    "indra/llcommon/llthreadsafequeue.cpp",
+    "indra/llcommon/lltimer.cpp",
+    "indra/llcommon/lltrace.cpp",
+    "indra/llcommon/lltraceaccumulators.cpp",
+    "indra/llcommon/lltracerecording.cpp",
+    "indra/llcommon/lltracethreadrecorder.cpp",
+    "indra/llcommon/lluri.cpp",
+    "indra/llcommon/lluriparser.cpp",
+    "indra/llcommon/lluuid.cpp",
+    "indra/llcommon/llwatchdog.cpp",
+    "indra/llcommon/llworkerthread.cpp",
+    "indra/llcommon/threadpool.cpp",
+    "indra/llcommon/u64.cpp",
+    "indra/llcommon/workqueue.cpp",
+    "indra/llcorehttp/_httplibcurl.cpp",
+    "indra/llcorehttp/_httpopcancel.cpp",
+    "indra/llcorehttp/_httpoperation.cpp",
+    "indra/llcorehttp/_httpoprequest.cpp",
+    "indra/llcorehttp/_httpopsetget.cpp",
+    "indra/llcorehttp/_httpopsetpriority.cpp",
+    "indra/llcorehttp/_httppolicy.cpp",
+    "indra/llcorehttp/_httppolicyclass.cpp",
+    "indra/llcorehttp/_httppolicyglobal.cpp",
+    "indra/llcorehttp/_httpreplyqueue.cpp",
+    "indra/llcorehttp/_httprequestqueue.cpp",
+    "indra/llcorehttp/_httpservice.cpp",
+    "indra/llcorehttp/_refcounted.cpp",
+    "indra/llcorehttp/bufferarray.cpp",
+    "indra/llcorehttp/bufferstream.cpp",
+    "indra/llcorehttp/examples/http_texture_load.cpp",
+    "indra/llcorehttp/httpcommon.cpp",
+    "indra/llcorehttp/httpheaders.cpp",
+    "indra/llcorehttp/httpoptions.cpp",
+    "indra/llcorehttp/httprequest.cpp",
+    "indra/llcorehttp/httpresponse.cpp",
+    "indra/llcorehttp/httpstats.cpp",
+    "indra/llcorehttp/llhttpconstants.cpp",
+    "indra/llcorehttp/lljsonrpcws.cpp",
+    "indra/llcorehttp/llwebsocketmgr.cpp",
+    "indra/llfilesystem/lldir.cpp",
+    "indra/llfilesystem/lldiriterator.cpp",
+    "indra/llfilesystem/lldiskcache.cpp",
+    "indra/llfilesystem/llfilesystem.cpp",
+    "indra/llfilesystem/lllfsthread.cpp",
+    "indra/llimage/alj2clayout.cpp",
+    "indra/llimage/llimage.cpp",
+    "indra/llimage/llimageavif.cpp",
+    "indra/llimage/llimagebmp.cpp",
+    "indra/llimage/llimagedimensionsinfo.cpp",
+    "indra/llimage/llimagedxt.cpp",
+    "indra/llimage/llimagefilter.cpp",
+    "indra/llimage/llimagej2c.cpp",
+    "indra/llimage/llimagejpeg.cpp",
+    "indra/llimage/llimagepng.cpp",
+    "indra/llimage/llimagetga.cpp",
+    "indra/llimage/llimagewebp.cpp",
+    "indra/llimage/llimageworker.cpp",
+    "indra/llimage/llpngwrapper.cpp",
+    "indra/llimagej2coj/llimagej2coj.cpp",
+    "indra/llmessage/llxfer.cpp",
+    "indra/llmessage/llxfer_file.cpp",
+    "indra/llwindow/llcursortypes.cpp",
+    "indra/newview/llurlwhitelist.cpp"
+  ],
+  "source_dirty": [],
+  "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "untracked_source_sha256": {},
+  "database_entries": 9980,
+  "selected": 149,
+  "analyzed": 149,
+  "excluded": {
+    "other_configuration": 7485,
+    "outside_initial_scope": 1493,
+    "vendor_generated_or_test": 57,
+    "non_cfamily": 7,
+    "test_target": 789
+  },
+  "units": [
+    {
+      "path": "indra/llcommon/alfilewrite.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/almainloop.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/alnativeframebudget.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/alnativepublication.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/alnativesourceworkingset.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/alparamtype.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/alrecoverystore.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/alregex.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/alsanitizer.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/alsavehistory.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/alscratcharena.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/alserialworker.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/alwatchedfile.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/apply.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/commoncontrol.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/hbxxh.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/indra_constants.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/lazyeventapi.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llapp.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llapr.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llassettype.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llatomic.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llbase64.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llbitpack.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llcallbacklist.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llcleanup.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llcommon.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llcommonutils.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llcoros.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llcrc.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llcriticaldamp.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/lldate.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/lldeadmantimer.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/lldependencies.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llerror.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llevent.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/lleventapi.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/lleventcoro.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/lleventdispatcher.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/lleventfilter.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llevents.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/lleventtimer.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llexception.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llfile.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llfindlocale.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llfixedbuffer.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llformat.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llframetimer.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llheartbeat.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llheteromap.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llinitdestroyclass.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llinitparam.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llinstancetracker.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llkeybind.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llleap.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llleaplistener.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llliveappconfig.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/lllivefile.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llmd5.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llmemory.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llmemorystream.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llmetrics.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llmortician.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llmutex.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llpointer.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llpredicate.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llprocess.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llprocessor.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llprocinfo.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llqueuedthread.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llrand.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llrefcount.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llrun.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llsd.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llsdjson.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llsdparam.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llsdserialize.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llsdserialize_xml.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llsdutil.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llsingleton.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llstreamtools.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llstring.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llstringtable.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llsys.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/lltempredirect.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llthread.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llthreadsafequeue.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/lltimer.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/lltrace.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/lltraceaccumulators.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/lltracerecording.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/lltracethreadrecorder.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/lluri.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/lluriparser.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/lluuid.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llwatchdog.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/llworkerthread.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/threadpool.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/u64.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcommon/workqueue.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/_httplibcurl.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/_httpopcancel.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/_httpoperation.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/_httpoprequest.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/_httpopsetget.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/_httpopsetpriority.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/_httppolicy.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/_httppolicyclass.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/_httppolicyglobal.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/_httpreplyqueue.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/_httprequestqueue.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/_httpservice.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/_refcounted.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/bufferarray.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/bufferstream.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/examples/http_texture_load.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/httpcommon.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/httpheaders.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/httpoptions.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/httprequest.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/httpresponse.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/httpstats.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/llhttpconstants.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/lljsonrpcws.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llcorehttp/llwebsocketmgr.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llfilesystem/lldir.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llfilesystem/lldiriterator.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llfilesystem/lldiskcache.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llfilesystem/llfilesystem.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llfilesystem/lllfsthread.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llimage/alj2clayout.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llimage/llimage.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llimage/llimageavif.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llimage/llimagebmp.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llimage/llimagedimensionsinfo.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llimage/llimagedxt.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llimage/llimagefilter.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llimage/llimagej2c.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llimage/llimagejpeg.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llimage/llimagepng.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llimage/llimagetga.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llimage/llimagewebp.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llimage/llimageworker.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llimage/llpngwrapper.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llimagej2coj/llimagej2coj.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llmessage/llxfer.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llmessage/llxfer_file.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/llwindow/llcursortypes.cpp",
+      "errors": []
+    },
+    {
+      "path": "indra/newview/llurlwhitelist.cpp",
+      "errors": []
+    }
+  ],
+  "failures": [],
+  "findings": [
+    {
+      "path": "indra/llcommon/llcallbacklist.cpp",
+      "line": 196,
+      "check": "clang-analyzer-cplusplus.NewDeleteLeaks",
+      "message": "Potential leak of memory pointed to by 'cb_functor'",
+      "source_line": "}",
+      "fingerprint": "5b488f0c9ea60e0784664d6293e3eba3745d83e44bb3a992b577d6831d8247eb"
+    },
+    {
+      "path": "indra/llcommon/llcallbacklist.cpp",
+      "line": 239,
+      "check": "clang-analyzer-cplusplus.NewDeleteLeaks",
+      "message": "Potential memory leak",
+      "source_line": "}",
+      "fingerprint": "d6164b465d98859a90cc2716ed8006cd7e24adc0e05a7dd57d1dc9d6728b1f82"
+    },
+    {
+      "path": "indra/llcommon/llcallbacklist.cpp",
+      "line": 262,
+      "check": "clang-analyzer-cplusplus.NewDeleteLeaks",
+      "message": "Potential memory leak",
+      "source_line": "}",
+      "fingerprint": "d6164b465d98859a90cc2716ed8006cd7e24adc0e05a7dd57d1dc9d6728b1f82"
+    },
+    {
+      "path": "indra/llcommon/llcond.h",
+      "line": 151,
+      "check": "bugprone-use-after-move",
+      "message": "'pred' used after it was forwarded",
+      "source_line": "while (! std::forward<Pred>(pred)(const_data()))",
+      "fingerprint": "d1f330a051afefc8119ff4aa391b2fc4f73463b3e9dad59b829a05079f74d8da"
+    },
+    {
+      "path": "indra/llcommon/llcond.h",
+      "line": 246,
+      "check": "bugprone-use-after-move",
+      "message": "'pred' used after it was forwarded",
+      "source_line": "return std::forward<Pred>(pred)(const_data());",
+      "fingerprint": "0cdd76ce1cbbbabd3f1a5a6bd17cd642fc7286a93be79062c7f86fed53f18369"
+    },
+    {
+      "path": "indra/llcommon/llprocessor.cpp",
+      "line": 868,
+      "check": "clang-analyzer-core.StackAddressEscape",
+      "message": "Address of stack memory associated with local variable 'value' returned to caller",
+      "source_line": "return result == -1 ? 0 : value;",
+      "fingerprint": "c25a7dd610140dfde76c27fb98175d2357f0e1110657508446a0b6bd72d34d74"
+    },
+    {
+      "path": "indra/llcommon/llthreadsafequeue.h",
+      "line": 335,
+      "check": "bugprone-use-after-move",
+      "message": "'element' used after it was forwarded",
+      "source_line": "if (push_(lock1, std::forward<T>(element)))",
+      "fingerprint": "e90e7997ba65dc2cf99e23e33fd218d0f0332f8c9a96d91dae5892b458592fa7"
+    },
+    {
+      "path": "indra/llcommon/llthreadsafequeue.h",
+      "line": 403,
+      "check": "bugprone-use-after-move",
+      "message": "'element' used after it was moved",
+      "source_line": "if (push_(lock, std::move(element)))",
+      "fingerprint": "cf946d17dfef8cbff1c3aa7aeab9645bfee4d3f641f7fccb084d0c2471c5cdfc"
+    },
+    {
+      "path": "indra/llcorehttp/examples/http_texture_load.cpp",
+      "line": 323,
+      "check": "clang-analyzer-cplusplus.NewDeleteLeaks",
+      "message": "Potential leak of memory pointed to by 'hr'",
+      "source_line": "std::cerr << \"No UUIDs found in file '\" << argv[optind] << \"'.\" << std::endl;",
+      "fingerprint": "3d8f4017d83954435301791f1d1fc6815e5377da7f55863d1b62af58fd2f023f"
+    }
+  ],
+  "baseline_refresh_reason": "Accepted native branch advanced to045df56bc3; current normal gate retained identical9findings before this receipt-only baseline refresh. Original receipts/history retained."
+}

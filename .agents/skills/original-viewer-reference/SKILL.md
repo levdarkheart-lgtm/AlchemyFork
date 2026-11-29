@@ -5,9 +5,10 @@ description: Trace the corresponding original Alchemy/OpenGL behavior before dia
 
 # Original Viewer Reference
 
-Treat the original viewer as the behavioral specification, not as a backend to
-retain. Use this skill together with `metal-port` for implementation and
-`gpu-validation` or `alchemy-viewer-visual-qa` when runtime evidence is needed.
+Treat the accepted native viewer as the product baseline. Consult the original
+viewer for the corresponding inherited behavioral contract, never as a backend
+to retain. Use this skill together with `metal-port` for implementation and
+`gpu-validation` or `visual-regression` when runtime evidence is needed.
 
 ## Mandatory pre-fix gate
 
@@ -20,8 +21,8 @@ and owner-confirmation rules.
 Before editing a fix, identify and inspect the original path that owns the same
 behavior. Prefer the exact Alchemy fork revision immediately before the relevant
 GL code was removed; find it with source history (`git log -S`, `git log -G`,
-`git blame`, and `git show <revision>:<path>`). Use `upstream/develop` when it is
-the applicable source of truth. For a visual or settings regression, also
+`git blame`, and `git show <revision>:<path>`). Discover the actual upstream/default ref and use it only when it is the
+applicable source of truth. For a visual or settings regression, also
 observe the original executable under the same account-independent location,
 window, graphics preset and environmental state when practical.
 
@@ -36,7 +37,7 @@ Trace enough of the call graph to understand:
 Record a concise mapping before implementation: the reference revision/path,
 the original invariant, the Metal ownership boundary, API-semantic differences,
 and the behavior that must remain unchanged. Do not infer the contract only from
-the current partially ported code.
+the current native code.
 
 If no original equivalent exists, inspect the nearest original producer and
 consumer boundaries and explicitly record that the native mechanism is new.
@@ -60,7 +61,9 @@ paths diverge but the failing invariant is not yet observable.
 
 Build and test the native change, then compare the same behavior against the
 original reference. For visual work, use the exact-build and fail-closed gates
-from `alchemy-viewer-visual-qa`; for GPU/resource behavior, use
+from `visual-regression`; for GPU/resource behavior, use
 `gpu-validation`. Record the source revisions, commands, settings, observations
 and any intentional remaining differences in the active ledger and
 `docs/metal/state/CURRENT.md` at a substantial handoff.
+
+Inputs/prerequisites: selected regression, accessible source history and exact reference identity when runtime comparison is needed. Success is a recorded original invariant mapped to the native owner plus focused proof. If no applicable original path exists, state that and inspect nearest producer/consumer contracts. Cleanup preserves history and private evidence and restores any temporary reference session/settings; no automatic live collection is required.

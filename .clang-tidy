@@ -1,0 +1,4 @@
+Checks: '-*,clang-analyzer-core.*,clang-analyzer-cplusplus.NewDelete*,clang-analyzer-unix.Malloc,bugprone-use-after-move,bugprone-dangling-handle,bugprone-sizeof-expression,bugprone-suspicious-memset-usage'
+WarningsAsErrors: ''
+HeaderFilterRegex: '.*[/]indra[/].*'
+SystemHeaders: false

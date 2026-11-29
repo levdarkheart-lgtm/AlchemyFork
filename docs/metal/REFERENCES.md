@@ -1,3 +1,5 @@
+> Historical engineering-reference index from the port. Links are leads, not authenticated current APIs or active project instructions. Current workflow sources are linked from [AGENTS](../../AGENTS.md) and [the archive index](../maintenance/ARCHIVE.md).
+
 # External engineering references
 
 Use these sources for API semantics, not as a replacement for local source inspection or hardware testing.

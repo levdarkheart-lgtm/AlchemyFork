@@ -29,6 +29,11 @@ class BuildWrapperTests(unittest.TestCase):
             commands.mkdir()
             capture = task / "configure-arguments.json"
             candidate = task / "isolated candidate"
+            deps = task / "public deps"
+            (deps / "openhtj2k").mkdir(parents=True)
+            (deps / "openhtj2k/build-receipt.json").write_text("{}")
+            (deps / "master-message-template").mkdir()
+            (deps / "master-message-template/message_template.msg").write_text("fixture")
             scripts = {
                 "uname": '#!/bin/sh\ncase "$1" in -s) echo Darwin;; -m) echo arm64;; esac\n',
                 "git": '#!/bin/sh\nprintf "%s\\n" "$AL_BUILD_WRAPPER_TEST_ROOT"\n',
@@ -47,6 +52,7 @@ class BuildWrapperTests(unittest.TestCase):
                 "AL_BUILD_WRAPPER_CAPTURE": str(capture),
                 "AL_METAL_PRESET": "ninja-os-arm64",
                 "AL_METAL_BUILD_DIR": str(candidate),
+                "AL_METAL_DEPS_DIR": str(deps),
             })
             subprocess.run(["bash", str(TOOLS / "build.sh"), "configure"],
                            env=environment, check=True, capture_output=True, text=True)
@@ -55,7 +61,10 @@ class BuildWrapperTests(unittest.TestCase):
             self.assertIn("-B", arguments,
                           "configure must not modify the preset's existing viewer build")
             self.assertEqual(str(candidate), arguments[arguments.index("-B") + 1])
-            self.assertIn('-DAL_CHANNEL:STRING=Alchemy Metal Development', arguments)
+            self.assertIn('-DAL_CHANNEL:STRING=Alchemy Native Development', arguments)
+            self.assertIn('-DAL_OPENHTJ2K_BUILD_RECEIPT=' + str((deps / 'openhtj2k/build-receipt.json').resolve()), arguments)
+            self.assertIn('-DVCPKG_TARGET_TRIPLET=arm64-osx-alchemy-release', arguments)
+            self.assertIn('-DAL_ENABLE_PROPRIETARY=OFF', arguments)
 
 
 class PerfTests(unittest.TestCase):
@@ -565,6 +574,45 @@ class CUAPreflightTests(unittest.TestCase):
                     identity, profile, [process], environment, open_files, log_text
                 ),
             )
+
+    def test_smoke_log_requires_explicit_selection(self):
+        module = load("cua_preflight")
+        with tempfile.TemporaryDirectory() as directory:
+            identity, profile, process, environment, _, _ = self.valid_snapshot(module, Path(directory))
+            log = Path(directory) / "viewer.log"
+            text = f"Started logging to {log}\nVersion: {identity['channel']} {identity['version']}\n"
+            values = (identity, profile, [process], environment, [str(log)], text)
+            self.assertTrue(module.validate_runtime_snapshot(*values))
+            self.assertEqual([], module.validate_runtime_snapshot(*values, log_path=log))
+
+    def test_selected_smoke_log_keeps_open_file_marker_and_version_gates(self):
+        module = load("cua_preflight")
+        with tempfile.TemporaryDirectory() as directory:
+            identity, profile, process, environment, _, _ = self.valid_snapshot(module, Path(directory))
+            log = Path(directory) / "viewer.log"
+            marker = f"Started logging to {log}\n"
+            version = f"Version: {identity['channel']} {identity['version']}\n"
+            for opened, text, expected in [
+                ([], marker + version, "log open"),
+                ([str(log)], "Started logging to another-file\n" + version, "expected path"),
+                ([str(log)], marker + "Version: another viewer\n", "channel/version"),
+            ]:
+                with self.subTest(expected=expected):
+                    errors = module.validate_runtime_snapshot(
+                        identity, profile, [process], environment, opened, text, log_path=log,
+                    )
+                    self.assertTrue(any(expected in error for error in errors), errors)
+
+    def test_selected_smoke_log_cannot_use_an_ordinary_profile(self):
+        module = load("cua_preflight")
+        with tempfile.TemporaryDirectory() as directory:
+            identity, profile, process, environment, _, _ = self.valid_snapshot(module, Path(directory))
+            log = Path.home() / "Library/Application Support/AlchemyNext/logs/Alchemy.log"
+            text = f"Started logging to {log}\nVersion: {identity['channel']} {identity['version']}\n"
+            errors = module.validate_runtime_snapshot(
+                identity, profile, [process], environment, [str(log)], text, log_path=log,
+            )
+            self.assertTrue(any("ordinary Alchemy profile" in error for error in errors), errors)
 
     def test_kernel_resolved_relative_executable_passes(self):
         module = load("cua_preflight")

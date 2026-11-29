@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-- name: 💬 Alchemy Viewer Discord
+- name: Current issues and diagnostic guidance
+  url: https://github.com/levdarkheart-lgtm/AlchemyFork#contributor-map
+  about: Check retained issue identities and sanitize evidence before sharing it.
+- name: Upstream Alchemy community
   url: https://discordapp.com/invite/KugCgs6
-  about: Space for discussing and reviewing user-impacting bug reports and feature requests.
+  about: Upstream community discussion; fork-specific bugs belong in this repository.

@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "observed_date": "2026-11-29",
+  "native_branch": "codex/apple-silicon-metal",
+  "native_source": "fa12e198ba992ebfbbf43f8577f51e214c0a61f6",
+  "native_tag": "native-baseline-20261129-r3",
+  "previous_main": "65c39b7bad928e165f1acdc0cbf39478e017ef1d",
+  "previous_main_tag": "pre-native-main-20261129",
+  "limitations": [
+    "Scene-scoped owner acceptance of water/glass/foliage does not establish complete product parity or representative performance.",
+    "Original Home causal investigation remains uncommitted in its original checkout.",
+    "Original transitionf1 omitted the accepted69619 repair chain. Pushedfa12 includes all three repairs and is authoritative; the transition must preserve its complete viewer tree."
+  ],
+  "owner_reference_builds": [
+    {
+      "build": "69531",
+      "source": "f971d11de29daf60233f9f5875cf957ca069e95c",
+      "scope": "Owner-accepted water receiver validity; preserve accepted tile/glass/foliage chain",
+      "evidence": "docs/metal/research/temporal-water-history-20261126.md"
+    },
+    {
+      "build": "69601",
+      "source": "fc23c1e090c3f88ded8114c764b2ed2c55f2a861",
+      "scope": "Integrated upstream fixes; CPU/build/package proof; live acceptance remains separately scoped",
+      "evidence": "docs/metal/state/archive/CURRENT-pre-maintenance-transition-20261129.md"
+    },
+    {
+      "build": "69613",
+      "source": "8ce1c8ec1778a5cb7f947b22ade713683b791c70",
+      "review_head": "8b492ebea9bbdcdcc908bdbb9e1efde949991ea8",
+      "scope": "Owner-approved CEF lifetime/odd-size native-copy integration, default OFF; private loopback and API/GPU proof, in-world/performance separate",
+      "evidence": "docs/metal/work/active/issue-20-cef-accelerated-paint.md"
+    }
+  ],
+  "separate_local_owner_review": {
+    "build": "26.4.0.69619",
+    "source": "b71799cfed87accd3ed7dc30aa69de6b2e377f54",
+    "branch": "codex/fix-metal-material-parity-20261129",
+    "observed_branch_head": "ced0199e1638bbbd444a2a5952a71db80483bfea",
+    "executable_sha256": "f14ac5bda950ced769f0c4c6f1067ce8657629ec99923008208f95036a6c7b67",
+    "builtin_metallib_sha256": "e8dbb23be140015875b36164f7c5e6ede8f2c7b0d39e80d6920c6bdc8196ef0b",
+    "cef_helper_sha256": "04a3b601ec5374c2756596d7dbef8b6136f246204a5ee46f266037a5b5e65851",
+    "acceptance_scope": "Owner accepted69619 tiles/glass and69660 combined tiles/glass/exit, after69654 world-load confirmation. Owner authorized native integration/push; fa12 is authoritative.",
+    "transition_disposition": "Historical owner-tested69619 source and artifacts retained. All three runtime repairs and fixtures are now integrated in owner-pushedfa12; transition viewer files must equal that baseline.",
+    "evidence": "docs/metal/work/archive/transition-snapshot-issue-12-gltf-overrides.md",
+    "retested_by_transition": false
+  },
+  "initial_native_source": "7f5668579b31c97e573bf9f12f522954b1da53f5",
+  "initial_native_tag": "native-baseline-20261129",
+  "observed_native_update": "Owner explicitly requires working from pushedfa12e198ba. This worktree starts atfa12 as first parent; its viewer source is retained byte-for-byte.",
+  "current_combined_review": {
+    "source": "9a52b7d209a2adae3620a8edf53f79906b3ea6f4",
+    "indra_tree": "f2a6e493bdff89fe3d337a53dee0278e386578f5",
+    "authoritative_native_source": "fa12e198ba992ebfbbf43f8577f51e214c0a61f6",
+    "viewer_tree_equals_native": true,
+    "owner_acceptance": "World load confirmed on69654; tiles/glass and exit both fixed confirmed on69660",
+    "evidence": "docs/metal/work/active/ppd652-live-parent-crash-20261129.md",
+    "scope": "Existing immutable package proof; not relabeled as a new build fromfa12 or transition HEAD"
+  },
+  "preserved_previous_native_milestone": {
+    "source": "045df56bc39e5534463907300fc36cc7fc30df3e",
+    "tag": "native-baseline-20261129-r2"
+  }
+}

@@ -1,32 +1,27 @@
-# Manual release builds for this fork
+# Maintained workflows
 
-Automatic build/test workflows are disabled in repository settings, including
-inherited schedules on `main`. The Metal branch has only manual dispatch entry
-points. No push, tag push, pull request, or timer builds a viewer.
+The current native workflow source is this directory. See
+[release and CI instructions](../../docs/RELEASING.md) and
+[the build guide](../../doc/BUILD.md).
 
-Use **tag-release.yaml** (Build Apple Silicon release), selecting
-`codex/apple-silicon-metal` in **Run workflow**. `source_ref` accepts the Metal
-branch, a tag, or a full commit SHA containing these native release tools. For
-an immutable build, paste the exact commit SHA. Choose a new alpha number;
-`release_tag` can be omitted to generate `VERSION.REVISION-alphaN`.
+- `metal-harness.yml`: manual or pull-request documentation/tooling checks on Ubuntu.
+- `native-pr.yml`: manual or source-changing PR native ARM64 compilation, selected
+  CPU tests and selected C++ analysis. Metal compilation is included; GPU execution
+  and owner visual/performance acceptance are separate.
+- `lint-workflows.yaml`: manual or workflow-changing PR actionlint.
+- `tag-release.yaml`: manual only; package review artifacts by default, publication
+  only with an explicit `publish=true` input and owner authorization.
 
-From GitHub CLI:
+Shared native prerequisite lists and `tools/metal/build.sh` keep local and CI
+configuration aligned. The unused upstream cross-platform/private-registry setup
+composites were retired during the transition and remain in Git history before
+this change. They are not a supported way to build this fork.
 
-```sh
-gh workflow run tag-release.yaml --repo levdarkheart-lgtm/AlchemyFork \
-  --ref codex/apple-silicon-metal \
-  -f source_ref=codex/apple-silicon-metal -f alpha_number=5
-```
-
-This is one standard `macos-26` ARM64 job with two compile jobs. It verifies the
-source/tag identity before the expensive build, preserves the accepted pinned
-OpenHTJ2K decoder, checks harness/static/package integrity, and publishes a new
-prerelease with a ZIP, SHA-256 file and build provenance. It never overwrites an
-existing release. App bytes are not duplicated into Actions artifact storage.
-
-`metal-harness.yml` and `lint-workflows.yaml` are optional manual checks, kept
-disabled at the repository level until explicitly wanted. The harness installs
-`tools/metal/requirements.txt`; a bare runner does not supply its NumPy dependency.
-Do not re-enable legacy workflows from `main`: their old scheduled definitions
-are intentionally disabled. Dependabot's service-generated update workflow is
-separate; GitHub rejects disabling it through the Actions workflow API.
+Observed2026-11-29: repository-level Actions are enabled (`allowed_actions: all`),
+but the harness and workflow-lint definitions are individually disabled manually.
+The manual tag-release workflow is active; the new native PR definition is not yet
+registered remotely. After source promotion and owner approval, enable the reviewed
+PR workflows, inspect actual job results, and then consider branch protection. Do not re-enable the former upstream
+scheduled/release workflows on old `main`. No workflow here automatically releases
+on push, tag push or a timer. See the transition report for observed hosted runs;
+local syntax/test results are not hosted CI success.
