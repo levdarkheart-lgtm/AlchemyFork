@@ -1,7 +1,22 @@
 # Performance contract: prove hardware benefit, not API ideology
 
 ## Reference and candidate
-Reference: **unmodified ARM64 Alchemy open-source build at a pinned commit**. Candidate: same source lineage with native Metal. Record all source SHAs, build mode (`Release` or fullopt), macOS and Xcode versions, M1 Max GPU characteristics, RAM, display scale, power mode, thermals, viewer settings and source of data.
+For ordinary native maintenance, the reference is the **accepted native viewer at
+a pinned commit**, with its current rendering, history and ownership contracts.
+Compare the candidate against that control for the selected question. A native
+resource/history fix does not require an upstream run or a new broad performance
+study merely because it touches rendering.
+
+For whole-viewer upstream performance claims and product qualification, the
+reference remains the **unmodified ARM64 Alchemy open-source build at a pinned
+commit** and the candidate uses the corresponding native source lineage. The
+product targets below and any existing owner-required upstream/scene comparisons
+remain in force. Use original source for inherited semantics, parity questions
+and specific upstream adaptations.
+
+For every measured pair, record all source SHAs, build mode (`Release` or fullopt),
+macOS and Xcode versions, M1 Max GPU characteristics, RAM, display scale, power
+mode, thermals, viewer settings and source of data.
 
 Verify effective compiler options for the actual C/C++ objects, including core
 libraries, rather than relying on the configuration label. The native Xcode
@@ -35,6 +50,12 @@ Raw per-frame CSV input to `tools/metal/perf_compare.py` must have `scenario,fra
 ```sh
 python3 tools/metal/perf_compare.py --baseline artifacts/metal/baseline.csv --candidate artifacts/metal/candidate.csv --enforce --require-provenance --output artifacts/metal/comparison.json
 ```
+
+The `--enforce` thresholds above are the product-qualification targets. For a
+selected native maintenance comparison, omit `--enforce` unless those targets
+are part of its stated acceptance criteria; retain the provenance and matched
+measurement requirements. A descriptive native comparison does not qualify the
+release or waive any explicit owner requirement.
 
 Tool output includes sample counts, p50/p95, improvements and per-scenario source/build/display provenance. Common optional secondary columns are validated and summarized separately, without affecting the performance gate. `--require-provenance` also requires exact-native candidate rows and matching baseline/candidate build type, resolution and quality. It **does not generate or collect** telemetry. The development viewer's opt-in collector in `INSTRUMENTATION.md` supplies real wall/frame, wrapper-submission and app-owned completion-timing CSV; Instruments/Metal capture supplies separate labeled attribution and independent GPU evidence. Store raw captures in ignored `artifacts/metal/`; commit a redacted summary under `docs/metal/state/` with script version and SHA only when measured. Never invent results.
 
