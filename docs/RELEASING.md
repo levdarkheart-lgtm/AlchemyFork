@@ -95,6 +95,16 @@ explicit hardware or attended checks in [TESTING.md](../doc/TESTING.md). A skipp
 hardware test is unverified, not passed. Release publication has no automatic
 push/tag/schedule trigger.
 
+The native workflow's manual `sonar` input defaults false. Enable it only after
+importing this public repository into a SonarQube Cloud OSS project, setting
+`SONAR_ORGANIZATION`/`SONAR_PROJECT_KEY` repository variables and the `SONAR_TOKEN`
+secret. The manual scan uses the same native compilation database; ordinary PRs
+never receive that token or upload to the dashboard. The official
+[scan action](https://github.com/SonarSource/sonarqube-scan-action) is pinned to
+v8.5.1 commit `70bad232163b09d998ea0707ee80c0ec80798c16`; follow
+[QUALITY.md](QUALITY.md) for scope and external setup. This path has not been
+remotely exercised during the local transition.
+
 Before branch protection is enabled, run these new jobs on an actual PR, inspect
 actual names/results and runner availability, then select checks that reliably
 run. Existing manual Actions are disabled in repository settings; enabling and

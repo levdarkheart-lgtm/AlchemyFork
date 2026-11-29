@@ -52,7 +52,10 @@ class ManualWorkflowTests(unittest.TestCase):
         self.assertIn('tools/metal/build.sh build --target alchemy-bin llcommon_tests llcorehttp_tests', runs)
         self.assertIn("-R '^(llcommon_tests|llcorehttp_tests)/'", runs)
         self.assertNotIn('gh release', runs)
-        self.assertNotIn('secrets.', str(native))
+        for step in job['steps']:
+            if 'secrets.' in str(step):
+                self.assertEqual(step['if'], "${{ github.event_name == 'workflow_dispatch' && inputs.sonar }}")
+        self.assertEqual(native['on']['workflow_dispatch']['inputs']['sonar']['default'], 'false')
         self.assertIn('pull_request', workflow('metal-harness.yml')['on'])
 
 
