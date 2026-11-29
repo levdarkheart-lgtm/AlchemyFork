@@ -5983,9 +5983,10 @@ S32 LLViewerObject::setTEGLTFMaterialOverride(U8 te, LLGLTFMaterial* override_ma
         return retval;
     }
 
-    if(src_mat->isFetching())
+    if (src_mat->isFetchingInitialAsset())
     {
-        // if still fetching, we need to wait until it is done and try again
+        // Once an initial fetch has failed, an override can use the fallback.
+        // Changed recovery reapplies it; equivalent recovery need not rebuild.
         return retval;
     }
 

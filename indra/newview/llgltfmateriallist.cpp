@@ -706,7 +706,6 @@ void LLGLTFMaterialList::onFetchComplete(const LLUUID& id, U64 request, const ti
 
     if (model)
     {
-        material->mFetchRetry.reset();
         auto& current = static_cast<LLGLTFMaterial&>(*material);
         LLGLTFMaterial decoded(current);
         decoded.setFromModel(*model, 0);
@@ -714,6 +713,7 @@ void LLGLTFMaterialList::onFetchComplete(const LLUUID& id, U64 request, const ti
         {
             current = decoded; // Publishes changed authored data on the main thread.
         }
+        material->mFetchRetry.reset();
     }
     else
     {

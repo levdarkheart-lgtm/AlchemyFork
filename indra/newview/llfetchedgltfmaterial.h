@@ -65,6 +65,7 @@ public:
     F32 getStreamedBaseAlpha() const { return (F32)llclampb(ll_round(mBaseColor.mV[VALPHA] * 255.f)) / 255.f; }
 
     bool isFetching() const { return mFetching; }
+    bool isFetchingInitialAsset() const { return mFetching && !mFetchRetry.isPending(); }
     bool hasPendingAsset() const { return mFetching || mFetchRetry.isPending(); }
     bool isLoaded() const { return !mFetching && mFetchSuccess; }
 
