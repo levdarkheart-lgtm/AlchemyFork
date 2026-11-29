@@ -255,6 +255,10 @@ LLViewerMedia::~LLViewerMedia()
     mMaxInstancesConnection.disconnect();
     if (mSpareBrowserMediaSource != NULL)
     {
+        if (mSpareBrowserMediaSource->getUseAcceleratedPaint())
+        {
+            LLCEFSurfaceReceiver::instance().unregisterMedia(mSpareBrowserMediaSource->getAccelId());
+        }
         delete mSpareBrowserMediaSource;
         mSpareBrowserMediaSource = NULL;
     }
