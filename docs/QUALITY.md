@@ -9,7 +9,7 @@ rendered quality, GPU lifetime correctness or owner acceptance.
 
 Install Homebrew `llvm` and the Python dependencies in `tools/metal/requirements.txt`.
 The initial baseline uses LLVM **23.1.3** clang-tidy. The runner requires LLVM 23
-and rejects baseline comparison across a different full tool version or check
+and rejects baseline comparison across a different full tool version or check/scope
 configuration. This makes a tool upgrade an intentional reviewed baseline change.
 
 ```sh
@@ -27,7 +27,7 @@ runner removes binary Apple PCH consumption for LLVM compatibility while retaini
 the generated textual prefix header and actual defines, include paths, SDK and
 target flags. It does not rebuild the application with a different compiler.
 
-`report.json` records source/tree identities, tool/check configuration, TU counts,
+`report.json` records source/tree identities, dirty-source/diff and untracked-content identities, tool/check configuration, TU counts,
 exclusions, each parse/timeout failure, selected findings and new findings. Per-TU
 YAML/log receipts remain local. Missing commands, empty coverage, parse failures,
 timeouts and tool drift fail; unavailable analysis is never a passing result.
@@ -46,7 +46,8 @@ coverage**. Header findings reached by those TUs are included; shared locations
 are deduplicated. Other TUs, generated/vendor/test code, Objective-C++ outside the
 selected scope, and Metal are excluded as reported. Use `--all` for a broader
 first-party C/C++/Objective-C++ survey and inspect the resulting failures and costs
-before expanding the enforced scope. Apple SDK extensions can require additional
+before expanding the enforced scope. Scope or selected-unit drift also requires
+an explicit baseline refresh; it cannot silently reduce coverage. Apple SDK extensions can require additional
 toolchain compatibility work. Never suppress parsing errors to inflate coverage.
 
 The gate compares selected findings by source path, check, message and source-line
@@ -58,7 +59,7 @@ For an intentional baseline update, first review every added finding and scope o
 tool change. Reproduce significant findings in production source, record confirmed
 defects or unproved reports under stable PPD IDs and select a maintenance issue.
 Then rerun the exact command with `--write-baseline`, inspect the JSON diff and
-commit it with the rationale and original proof. Do not baseline a parse failure.
+commit it with the rationale and original proof. Do not baseline a parse failure. Baseline writes require clean `indra` source.
 Use a narrowly scoped `NOLINT(check-name)` only with a source comment explaining the
 actual invariant and a reviewable proof; avoid file-wide wildcard suppressions.
 

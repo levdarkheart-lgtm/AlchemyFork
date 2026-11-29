@@ -20,3 +20,9 @@ Pending integration. Build, harness, analysis, packaging and fresh onboarding ev
 ## Independent quality review
 
 Before the initial baseline was generated, an independent agent found PPD-660 scope drift, PPD-661 dirty-source attribution and PPD-662 vendor-path exclusion mismatches in the new runner. These were registered before correction; negative fixtures and real-scan results follow below.
+
+## Fresh onboarding — first pass
+
+A new agent with no conversation history inspected source `59e8c9690d9a42405ca6ce849b05c7d321c2fcb2`. Doctor and safe help commands passed. The harness failed because the actual quality baseline was still pending (not hidden by a placeholder). Synthetic log census and existing-output refusal passed, without raw paths in the receipt. The agent found PPD-664: BUILD and viewer-build overstated verify_app.sh beyond ARM64 slice checking. Both active claims were corrected; final harness/onboarding retest remains required.
+
+The same onboarding pass found PPD-665: source selection appeared after the copyable clone/build block. BUILD now provides a source-pinned local disposable clone before publication, with remote-default clone instructions explicitly conditional on promotion. This was a documentation audit finding, not a claimed failed clone.

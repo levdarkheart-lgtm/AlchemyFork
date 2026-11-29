@@ -98,3 +98,6 @@ indra/newview/app_settings/syntax_default/
 .idea
 .vs
 .zed
+
+# Local analysis logs and coverage receipts (baseline lives under tools/quality).
+/artifacts/quality/

@@ -3271,6 +3271,24 @@
       "title": "Analysis vendor exclusion does not match nested path components",
       "status": "investigating",
       "next_action": "Repair with a focused negative fixture and verify the real native scan."
+    },
+    {
+      "id": "PPD-663",
+      "title": "Portable CI does not install the CMake required by its receipt fixtures",
+      "status": "investigating",
+      "next_action": "Install the shared pinned build-tool requirements in the portable tooling job and verify policy tests/workflow syntax."
+    },
+    {
+      "id": "PPD-664",
+      "title": "Maintained build guidance overstates the app slice checker",
+      "status": "ready_for_owner",
+      "next_action": "Review corrected tool claims with the final transition packet; execute separate release/signing checks for an actual package."
+    },
+    {
+      "id": "PPD-665",
+      "title": "Build guide selects the transition source after its copyable build block",
+      "status": "ready_for_owner",
+      "next_action": "Review the distinct local-transition and post-promotion clone instructions; preserve source identity in each actual build receipt."
     }
   ]
 }

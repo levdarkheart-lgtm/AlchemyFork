@@ -18,9 +18,10 @@ old private CMake cache or copied dependency archive.
 - Run applicable Python/harness/CPU tests and Metal compiler/device tests by their
   actual execution capability. A compilation-only or login-only result does not
   establish rendered parity, broad C++ regressions or GPU performance.
-- `tools/metal/verify_app.sh "$APP"` verifies package architecture/linkage/signatures
-  within its implemented checks. Use `verify_release.py --help` for source/tag/
-  OpenHTJ2K receipt checks. Record executable, built-in metallib and relevant dSYM
+- `tools/metal/verify_app.sh "$APP"` checks Mach-O ARM64 slices only.
+  Use `verify_release.py --help` for the separate owned-import/source/tag/
+  OpenHTJ2K receipt checks. Run explicit `codesign --verify --deep --strict` and
+  `codesign -dvv` checks as described in RELEASING for actual signing status. Record executable, built-in metallib and relevant dSYM
   UUID/hash, actual package contents, signing and notarization status. Never infer
   Developer ID/notarization from successful ad-hoc codesign verification.
 - Prepare a new named review app/package without overwriting the accepted app.

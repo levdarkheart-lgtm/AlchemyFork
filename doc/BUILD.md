@@ -35,19 +35,41 @@ selected registry recipes.
 
 ## Clone, bootstrap, configure and build
 
+Choose the source **before** installing or building. While the transition remains
+local, start in its reviewed checkout and create a disposable clone without copying
+ignored caches or using hardlinked Git objects:
+
+```sh
+ALCHEMY_REVIEW_SOURCE="$(git rev-parse --show-toplevel)"
+ALCHEMY_REVIEW_SHA="$(git rev-parse HEAD)"
+git clone --no-local --recurse-submodules "$ALCHEMY_REVIEW_SOURCE" ../alchemy-clean
+git -C ../alchemy-clean switch --detach "$ALCHEMY_REVIEW_SHA"
+cd ../alchemy-clean
+```
+
+Use a new destination. The reviewed checkout must be on the transition branch or
+its exact reviewed commit with the desired changes committed. This local clone is
+the supported pre-publication proof; it does not claim an unpushed ref is available
+from GitHub. [TRANSITION](../docs/maintenance/TRANSITION.md) records exact refs.
+
+After approved promotion into `main`, a new contributor can instead start with:
+
 ```sh
 git clone --recurse-submodules https://github.com/levdarkheart-lgtm/AlchemyFork.git alchemy
 cd alchemy
-# Install the prerequisites above from this checkout, then:
+```
+
+From either selected source checkout, install the prerequisites above, then:
+
+```sh
 tools/metal/doctor.sh
 tools/metal/build.sh bootstrap
 tools/metal/build.sh configure
 tools/metal/build.sh build
 ```
 
-Until the maintenance transition is promoted, select its exact reviewed branch
-or commit before these commands; the previous `main` still contains upstream
-rendering. The source's submodule pins select vcpkg and Dullahan.
+The source's submodule pins select vcpkg and Dullahan. Do not build the old remote
+`main` as this native viewer before the promotion has actually occurred.
 
 `bootstrap` downloads public source inputs and builds the accepted decoder in
 `.cache/alchemy-deps/`. It uses the existing provenance-producing
@@ -71,7 +93,8 @@ tools/metal/verify_app.sh '/absolute/path/to/Your Viewer.app'
 open '/absolute/path/to/Your Viewer.app'
 ```
 
-`verify_app.sh` checks the package's native architecture/imports; follow
+`verify_app.sh` checks Mach-O ARM64 slices only. Use the separate import/provenance
+and signing checks in [RELEASING](../docs/RELEASING.md); follow
 [viewer-session](../.agents/skills/viewer-session/SKILL.md) for process identity,
 isolated settings and login-screen smoke. A successful build or launch does not
 establish rendered quality, account functionality or performance.

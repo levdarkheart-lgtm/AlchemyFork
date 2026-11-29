@@ -50,7 +50,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-663 -->
+<!-- next-defect-id: PPD-666 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16198,3 +16198,54 @@ The first transition runner tested llprimitive/third_party as one Path.parts com
 ### History
 
 - 2026-11-29: Registered independent review before correction; local tooling only.
+
+## PPD-663 — Portable CI does not install the CMake required by its receipt fixtures
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Maintenance transition CI
+- Discovered: 2026-11-29
+- Original reference: .github/workflows/metal-harness.yml and tools/metal receipt tests.
+- Evidence: [Transition CI verification](../maintenance/TRANSITION.md).
+- Next action: Install the shared pinned build-tool requirements in the portable tooling job and verify policy tests/workflow syntax.
+- Verification: Source audit finds only numerical requirements installed while receipt fixtures execute CMake requiring 4.0 or newer; hosted image version is not pinned by that job.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Build agent registered prerequisite drift before changing the job; avoid depending on the runner image's incidental CMake.
+
+## PPD-664 — Maintained build guidance overstates the app slice checker
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Maintenance onboarding and build skill
+- Discovered: 2026-11-29
+- Original reference: doc/BUILD.md and .agents/skills/viewer-build/SKILL.md at transition 59e8c9690d.
+- Evidence: [Independent onboarding](../maintenance/TRANSITION.md).
+- Next action: Review corrected tool claims with the final transition packet; execute separate release/signing checks for an actual package.
+- Verification: Fresh agent traced verify_app.sh to file/lipo ARM64 inspection only. Guidance now names that scope, separate import/provenance validation and explicit codesign commands. No tool behavior was changed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Independent onboarding found architecture/imports and architecture/linkage/signatures wording broader than the implementation. Registered before correcting both active claims.
+
+## PPD-665 — Build guide selects the transition source after its copyable build block
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Maintenance onboarding source routing
+- Discovered: 2026-11-29
+- Original reference: doc/BUILD.md clone/bootstrap block at transition 59e8c9690d.
+- Evidence: [Independent onboarding](../maintenance/TRANSITION.md).
+- Next action: Review the distinct local-transition and post-promotion clone instructions; preserve source identity in each actual build receipt.
+- Verification: Fresh onboarding source inspection finds default main cloned and built before later prose requires selecting the unpushed transition. Instructions now put source selection before build commands and give a usable local source-pinned clone path without personal absolute paths. No remote ref was changed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Independent agent registered copy/paste source-routing flaw; this is not an observed failed clone. Corrected before final onboarding retest.
