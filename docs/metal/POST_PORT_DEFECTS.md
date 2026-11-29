@@ -16372,17 +16372,20 @@ address-to-integer conversion, not a demonstrated dangling-pointer dereference.
 
 ## PPD-672 — Default package output misinterprets an absolute build-directory override
 
-- Status: investigating
-- Confirmation: source_confirmed
+- Status: dismissed
+- Confirmation: reported
 - Owner: Canonical native build wrapper
 - Discovered: 2026-11-29
-- Original reference: tools/metal/build.sh package action, AL_METAL_BUILD_DIR override.
+- Original reference: Earlier intermediate build wrapper 1abde61695, not the current committed wrapper.
 - Evidence: [Transition build verification](../maintenance/TRANSITION.md).
-- Next action: Resolve default package output relative to the selected build directory for both absolute and relative inputs; verify the absolute space-containing path and real local packaging.
-- Verification: Package default prepends ROOT to BUILD_DIR even when the override is already absolute. Configure/build/test accept that absolute override; package consequently writes under a different unintended path.
+- Next action: Retain the absolute space-containing package-path regression fixture; no new wrapper repair is required.
+- Verification: Git history proves 09d1e1e9c0 (integrated as ced73c5b3f) already removed the incorrect ROOT prefix. The current wrapper passes the new absolute-directory fixture without a source change. The first report relied on an earlier intermediate version.
+- Resolution: The current-defect report is dismissed: the issue was already corrected earlier in this transition before the report. This entry preserves the mistaken attribution and original concern; it is not a new fix or owner acceptance.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-11-29: Source audit recorded path-override inconsistency before repair; no owner package is overwritten.
+
+- 2026-11-29: Rechecked committed source and pickaxe history after the regression test passed without any wrapper diff. Corrected the report to dismissed; only the new test was added. No source repair is claimed.

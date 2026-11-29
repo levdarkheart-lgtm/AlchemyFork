@@ -181,3 +181,15 @@ classification with frame telemetry unavailable, and byte-for-byte input
 preservation. This proves retained-format analysis, not live current-viewer GPU
 activity, FPS or rendered acceptance. The raw stream remains private; the
 standalone portable suite still reports its optional private-input skip.
+
+PPD-672 was a mistaken current-source report: the ROOT-prefixed package path was
+present in intermediate1abde61695 but already corrected in09d1e1e9c0/ced73c5b3f.
+Committed-source/history review and the new absolute-path regression test prove
+no new wrapper repair was needed. The dismissed record retains this attribution
+error; it is not included in the claimed newly fixed defects.
+
+First native application/Metal/selected-CPU compile at f6bd94bdd2 exits0 after
+1,779Ninja steps. Selected CPU CTest exits0:80/80entries (68common,12HTTP),
+116.61seconds, including the selected combined runs. Other C++/GPU tests are not
+claimed executed. Corrected production-context analysis and final package/source
+identity preparation follow; the first build receipt is retained unchanged.
