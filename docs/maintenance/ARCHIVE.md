@@ -84,3 +84,6 @@ references when an old record needs an unavailable artifact.
   replaced by selected [maintenance work](WORK.md) and [issues](../ISSUES.md).
 - REPO_FACTS and REFERENCES retain explicit historical banners; INSTRUMENTATION
   routes current collection through DIAGNOSTICS and the selected capture skill.
+
+[Private/uncommitted evidence provenance](LOCAL_EVIDENCE.md) retains a sanitized
+Home causal disposition and exact report hash; original raw records stay private.

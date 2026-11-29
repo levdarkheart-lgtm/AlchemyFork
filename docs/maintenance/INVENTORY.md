@@ -68,3 +68,7 @@ Original bodies remain indexed in the archive; active files now route to the
 canonical public bootstrap, sole OpenHTJ2K decoder and selected task. REPO_FACTS/
 REFERENCES are explicitly historical and INSTRUMENTATION points to current
 bounded collection. No hardware contract or failed research conclusion is removed.
+
+The previously untracked Home causal report is retained privately with a
+[sanitized disposition and report identity](LOCAL_EVIDENCE.md), so useful failed/
+negative conclusions remain discoverable without committing account-specific data.
