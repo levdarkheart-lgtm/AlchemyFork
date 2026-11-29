@@ -81,11 +81,23 @@ all source-pinned CI/package proofs. See [MAIN_PROMOTION](MAIN_PROMOTION.md) for
 commands/checks and exact prior/source identities. PPD-683's requested wording is
 accepted for this promotion; its original history remains retained.
 
+## Alpha 10 release request
+
+The owner asks to trigger the GitHub viewer release after deferring Sonar.
+Observed latest public release is Alpha9; observed main09e84e3d4c differs from
+promoted fa3c0d834c only by README branding. Accepted viewer/code, dependency pins
+and workflow implementation are unchanged. Prepare Alpha10 release notes on a
+source-pinned release branch, then explicitly dispatch the existing manual native
+package workflow with publication enabled. Record exact source/tag/run identity
+in the private receipt. Builds/checks/tag/publication remain pending until their
+actual workflow steps conclude. This is an alpha prerelease; full product gates
+and attended/analysis follow-ups remain open. No Sonar run is part of this task.
+
 ## Next actions
 
 Use main as the maintained base and continue the selected task. Keep native-renderer
-analysis expansion and attended checks as the separate follow-ups above. Tags,
-release publication and branch protection remain explicit separate operations.
+analysis expansion and attended checks as the separate follow-ups above. Further tags/releases outside the authorized Alpha10 operation and branch
+protection remain explicit separate operations.
 Owner69659 viewer/tile and earlier69660 tile/glass/exit acceptance retain their
 original package identities and the same accepted fa12 viewer tree.
 

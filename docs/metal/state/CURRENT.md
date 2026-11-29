@@ -114,13 +114,31 @@ entire accepted fa12 viewer tree and qualified D implementation; changes from
 identities, checks and the normal fast-forward command. Historic PR/package
 sources above remain their actual identities, not builds of the promotion commit.
 
+## Alpha 10 release request
+
+The owner asks to trigger the GitHub viewer release, with Sonar deferred. The last
+public release is Alpha9. Main advanced to
+`09e84e3d4cf7363d5903145bdf47ed96b5b69c81` only for the owner's README rename after
+the qualified promotion; the entire viewer tree remains accepted fa12/f2.
+
+The release candidate adds refreshed Alpha10 notes and this task ledger to that
+main snapshot, on codex/release-alpha10-20261129. No viewer, dependency, tool or
+workflow implementation changes. The existing manual workflow will use the exact
+candidate SHA, alpha_number10, channel Alchemy Native Preview and publish=true.
+This release-specific request authorizes the new public prerelease/tag after its
+build/verification gates; it does not authorize stable-product claims or unrelated
+release/settings changes. The resulting source/run identity is retained in the
+private release receipt and GitHub Actions. No new build/result is claimed here
+before the workflow actually completes. No Sonar workflow is requested.
+
 ## Next actions
 
-Continue selected maintenance from main. Native-renderer analysis expansion and
+Follow the dispatched release workflow for its actual conclusion and published
+assets; until it finishes, publication is pending. Continue selected maintenance
+from main. Native-renderer analysis expansion and
 current-package attended GUI/skill gates remain explicit subsequent work; no broad
-new performance or visual investigation is assigned by this promotion. Tags,
-release publication and repository protection/settings changes still require
-separate explicit owner authorization.
+new performance or visual investigation is assigned by this promotion. Additional tags/releases outside the authorized Alpha10 operation, and repository
+protection/settings changes, still require separate explicit owner authorization.
 
 These results do not establish whole-product feature parity, prolonged stability,
 representative performance or strict no-GL runtime qualification. Hosted build and
