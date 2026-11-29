@@ -21240,9 +21240,9 @@ void LLPipeline::doOcclusion(LLCamera& camera)
     LL_PROFILE_GPU_ZONE("doOcclusion");
     llassert(!gCubeSnapshot);
 
-    // Not while a shader profile holds the occlusion targets, which would refuse every box drawn for a query. The
-    // groups the cull marked to be asked are let go, so that the next cull marks them again: one left marked is never
-    // marked, and so never asked, again.
+    // Profiling can hold the occlusion targets and refuse every query. Let
+    // queued groups go so they can be asked again. The object cache backs off
+    // for its LOD period before retrying a refusal.
     if (!gGL.queries().canBegin(ALQueryKind::Occlusion))
     {
         for (LLCullResult::sg_iterator iter = sCull->beginOcclusionGroups(); iter != sCull->endOcclusionGroups(); ++iter)
@@ -21255,7 +21255,7 @@ void LLPipeline::doOcclusion(LLCamera& camera)
             LLVOCachePartition* vo_part = region->getVOCachePartition();
             if (vo_part && LLViewerCamera::sCurCameraID == LLViewerCamera::CAMERA_WORLD)
             {
-                vo_part->resetOccluders();
+                vo_part->resetOccluders(/*query_unavailable=*/true);
             }
         }
         return;

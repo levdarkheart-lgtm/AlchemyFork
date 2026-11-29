@@ -1203,6 +1203,25 @@ bool LLOcclusionCullingGroup::checkOcclusion()
     return false;
 }
 
+bool LLOcclusionCullingGroup::holdsCamera(LLCamera* camera, const LLVector4a* shift)
+{
+    LLVector4a bounds[] = {mBounds[0], mBounds[1]};
+    if (shift)
+    {
+        bounds[0].add(*shift);
+    }
+    return earlyFail(camera, bounds);
+}
+
+void LLOcclusionCullingGroup::takeForSeen()
+{
+    setOcclusionState(DISCARD_QUERY);
+    assert_states_valid(this);
+    discardStaleQueriesBelow();
+    clearOcclusionState(OCCLUDED, STATE_MODE_DIFF);
+    assert_states_valid(this);
+}
+
 void LLOcclusionCullingGroup::doOcclusion(LLCamera* camera, const LLVector4a* shift)
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_OCTREE;
@@ -1233,11 +1252,7 @@ void LLOcclusionCullingGroup::doOcclusion(LLCamera* camera, const LLVector4a* sh
         if (beside_map || earlyFail(camera, bounds))
         {
             LL_PROFILE_ZONE_NAMED_CATEGORY_OCTREE("doOcclusion - early fail");
-            setOcclusionState(LLOcclusionCullingGroup::DISCARD_QUERY);
-            assert_states_valid(this);
-            discardStaleQueriesBelow();
-            clearOcclusionState(LLOcclusionCullingGroup::OCCLUDED, LLOcclusionCullingGroup::STATE_MODE_DIFF);
-            assert_states_valid(this);
+            takeForSeen();
         }
         else
         {
@@ -1285,6 +1300,7 @@ void LLOcclusionCullingGroup::doOcclusion(LLCamera* camera, const LLVector4a* sh
                                 discardStaleQueriesBelow();
                                 clearOcclusionState(OCCLUDED, STATE_MODE_DIFF);
                             }
+                            mOcclusionQuery[LLViewerCamera::sCurCameraID] = {};
                             clearOcclusionState(
                                 QUERY_PENDING | DISCARD_QUERY);
                             return;

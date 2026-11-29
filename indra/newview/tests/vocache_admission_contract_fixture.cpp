@@ -6,15 +6,16 @@
  * Licensed under the GNU Lesser General Public License version 2.1 only.
  * $/LicenseInfo$
  */
-// Frustum/projection/back-sphere tests accept one child group. Query results are
-// supplied explicitly. Real scheduling, cache cull decisions, occlusion state
-// propagation/check/issue bodies are inserted verbatim by the Python driver.
+// Frustum/projection/back-sphere answers and native query results are supplied
+// explicitly. The Python driver inserts the real traversal, scheduling, admission
+// and query state transitions.
 #include <algorithm>
 #include <array>
 #include <cassert>
 #include <cstdint>
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
 #include <vector>
@@ -204,6 +205,11 @@ struct Node
 {
     std::vector<Node *> children;
     Node *parent{};
+    U32 elements = 1;
+    U32 getElementCount() const
+    {
+        return elements;
+    }
     U32 getChildCount() const
     {
         return children.size();
@@ -237,10 +243,15 @@ struct OctreeTraveler
 };
 struct LLViewerOctreeGroup
 {
+    enum
+    {
+        SKIP_FRUSTUM_CHECK
+    };
     Node node;
     Node *mOctreeNode = &node;
     U32 mVisible[2]{};
     LLVector4a ext[2]{};
+    S32 frustum_result = 2;
     LLViewerOctreeGroup()
     {
         static Node root;
@@ -257,6 +268,14 @@ struct LLViewerOctreeGroup
     void setVisible()
     {
         mVisible[LLViewerCamera::sCurCameraID] = gFrameCount;
+    }
+    S32 getVisible(U32 camera) const
+    {
+        return mVisible[camera];
+    }
+    bool hasState(U32) const
+    {
+        return false;
     }
     const LLVector4a *getObjectExtents() const
     {
@@ -299,6 +318,7 @@ struct ALQueryPool
     U64 value = 0;
     bool allow = true;
     int polls = 0;
+    int attempts = 0;
     Status result(ALQueryTicket &, U64 &v)
     {
         ++polls;
@@ -319,6 +339,7 @@ struct ALQueryScope
     ALQueryTicket t;
     ALQueryScope(ALQueryPool &p, ALQueryKind) : t{p.allow}
     {
+        ++p.attempts;
     }
     const ALQueryTicket &ticket()
     {
@@ -376,15 +397,23 @@ struct LLOcclusionCullingGroup : LLViewerOctreeGroup
     bool isOcclusionRetestDue();
     bool isRecentlyVisible() const;
     bool earlyFail(LLCamera *, const LLVector4a *);
+    bool holdsCamera(LLCamera *, const LLVector4a *shift = nullptr);
     bool checkOcclusion();
+    void takeForSeen();
     void doOcclusion(LLCamera *, const LLVector4a *);
 };
-using LLVOCacheGroup = LLOcclusionCullingGroup;
+struct LLVOCacheGroup : LLOcclusionCullingGroup
+{
+    std::optional<U32> mOcclusionRefusedAt;
+    bool shouldRequestOcclusion(bool due) const;
+    void noteOcclusionAttempt();
+};
 struct LLViewerRegion
 {
     static inline bool sVOCacheCullingEnabled = true;
     bool paused = false;
     int admissions = 0, frame_visible = 0;
+    LLVector3 origin;
     bool isPaused()
     {
         return paused;
@@ -396,7 +425,7 @@ struct LLViewerRegion
     }
     LLVector3 getOriginAgent()
     {
-        return {};
+        return origin;
     }
     bool addVisibleGroup(LLViewerOctreeGroup *)
     {
@@ -415,7 +444,7 @@ struct LLVOCachePartition : LLViewerOctreePartition
     Node *mOctree;
     LLVOCacheGroup *group;
     U32 mCulledTime[2]{}, mCullHistory = 0, mIdleHash = 0;
-    S32 mBackSlectionEnabled = -1;
+    S32 mBackSlectionEnabled = -1, mLastFrontCull = 0;
     bool mFrontCull = false;
     std::set<LLVOCacheGroup *> mOccludedGroups;
     static inline bool sNeedsOcclusionCheck = false;
@@ -429,11 +458,18 @@ struct LLVOCachePartition : LLViewerOctreePartition
     S32 cull(LLCamera &, bool);
     void addOccluders(LLViewerOctreeGroup *);
     void processOccluders(LLCamera *);
+#ifdef CONTRACT_RESET_REPORTS_UNAVAILABLE
+    void resetOccluders(bool query_unavailable = false);
+#else
+    void resetOccluders();
+#endif
 };
-struct LLViewerOctreeCull
+struct LLViewerOctreeCull : OctreeTraveler
 {
     LLCamera *mCamera;
     bool mNearFirst = false;
+    S32 mRes = 0;
+    LLVector4a mEye;
     LLVector3 mLocalShift;
     LLViewerOctreeCull(LLCamera *c) : mCamera(c)
     {
@@ -453,14 +489,19 @@ struct LLViewerOctreeCull
     virtual void processGroup(LLViewerOctreeGroup *)
     {
     }
-    void traverse(Node *n)
+    void traverse(const OctreeNode *n) override;
+    bool checkObjects(const OctreeNode *, const LLViewerOctreeGroup *);
+    void visit(const OctreeNode *n) override;
+    void preprocess(LLViewerOctreeGroup *)
     {
-        if (!earlyFail(n->listener) && frustumCheck(n->listener) && frustumCheckObjects(n->listener))
-            processGroup(n->listener);
     }
-    int AABBInRegionFrustumNoFarClipGroupBounds(const LLViewerOctreeGroup *)
+    void traverseNearFirst(const OctreeNode *n, const LLVector4a &)
     {
-        return 2;
+        OctreeTraveler::traverse(n);
+    }
+    int AABBInRegionFrustumNoFarClipGroupBounds(const LLViewerOctreeGroup *group)
+    {
+        return group->frustum_result;
     }
     int AABBInRegionFrustumNoFarClipObjectBounds(const LLViewerOctreeGroup *)
     {
@@ -564,6 +605,7 @@ void reset()
     capture_ok = true;
     captured = 0;
     LLViewerRegion::camera_static = true;
+    LLVOCachePartition::sNeedsOcclusionCheck = false;
 }
 void bounds(LLVOCacheGroup &group)
 {
@@ -608,7 +650,8 @@ void scheduleControls()
                     if (gFrameCount == first)
                     {
                         check(front == 1, label + "/starts-front");
-                        check(region.admissions == 0, label + "/fresh-needs-decision");
+                        if (mode != "inside")
+                            check(region.admissions == 0, label + "/fresh-needs-decision");
                     }
                     partition.processOccluders(&camera);
                     if (region.admissions && first_admission < 0)
@@ -634,6 +677,234 @@ void scheduleControls()
             check(region.admissions == 1, "back-first/admission");
         }
     }
+}
+void readyAnswerAcrossSkippedCulls()
+{
+    for (const bool refresh_on_answer : {false, true})
+    {
+        reset();
+        LLViewerRegion region;
+        LLVOCacheGroup group;
+        LLVOCachePartition partition(&region, &group);
+        LLCamera camera;
+        camera.pos = LLVector3(100, 0, 0);
+        bounds(group);
+        partition.mIdleHash = 1;
+        partition.mBackSlectionEnabled = 0;
+        group.mLODHash = refresh_on_answer ? 10010 % partition.mLODPeriod : 4;
+        gGL.pool.status = ALQueryPool::Status::Pending;
+
+        gFrameCount = 10001;
+        check(partition.cull(camera, true) == 1, "completed answer/initial front traversal");
+        check(region.admissions == 0, "completed answer/initial query still needed");
+        partition.processOccluders(&camera);
+        check(captured == 1 && group.mOcclusionQuery[0].isValid(), "completed answer/query issued");
+        for (++gFrameCount; gFrameCount < 10010; ++gFrameCount)
+        {
+            region.frame_visible = 0;
+            check(partition.cull(camera, true) == 0, "completed answer/stationary traversal skipped");
+            partition.processOccluders(&camera);
+        }
+        check(gGL.pool.polls == 0 && region.admissions == 0, "completed answer/skips do not consume ticket");
+
+        gGL.pool.status = ALQueryPool::Status::Ready;
+        gGL.pool.value = 8;
+        check(partition.cull(camera, true) == 1, "completed answer/next front");
+        check(gGL.pool.polls == 1 && !group.mOcclusionQuery[0].isValid(),
+              "completed answer/poll before considering refresh");
+        check(region.frame_visible == 1, "completed answer/admit on the same traversal as positive answer");
+        partition.processOccluders(&camera);
+
+        if (!refresh_on_answer)
+        {
+            const int attempts = gGL.pool.attempts;
+            for (++gFrameCount; gFrameCount < 10019; ++gFrameCount)
+            {
+                region.frame_visible = 0;
+                check(partition.cull(camera, true) == 0, "known visible/stationary traversal skipped");
+                partition.processOccluders(&camera);
+            }
+            check(partition.cull(camera, true) == 1, "known visible/next front");
+            check(region.frame_visible == 1, "known visible/last actual front still supplies recent visibility");
+            partition.processOccluders(&camera);
+            check(gGL.pool.attempts == attempts, "known visible/skips did not spuriously trigger a new query");
+        }
+    }
+}
+void parentRetestPreservesChildAnswer()
+{
+    for (const bool due : {false, true})
+    {
+        reset();
+        LLViewerRegion region;
+        LLVOCacheGroup parent, child;
+        LLVOCachePartition partition(&region, &parent);
+        LLCamera camera;
+        camera.pos = LLVector3(100, 0, 0);
+        bounds(parent);
+        bounds(child);
+        parent.node.elements = 0;
+        parent.node.children.push_back(&child.node);
+        child.node.parent = &parent.node;
+        child.parent = &parent;
+        child.mSpatialPartition = &partition;
+        gFrameCount = 10001;
+        partition.mIdleHash = 1;
+        parent.mLODHash = child.mLODHash = 2;
+        parent.mOcclusionIssued[0] = gFrameCount - (due ? partition.mLODPeriod : 1);
+        parent.setOcclusionState(parent.OCCLUDED);
+        child.mOcclusionIssued[0] = gFrameCount - 2;
+        child.setOcclusionState(child.OCCLUDED | child.QUERY_PENDING);
+        child.mOcclusionQuery[0] = {true};
+        gGL.pool.status = ALQueryPool::Status::Ready;
+        gGL.pool.value = 8;
+
+        check(partition.cull(camera, true) == 1, "parent retest/front traversal");
+        if (due)
+        {
+            check(gGL.pool.polls == 1 && !child.mOcclusionQuery[0].isValid(),
+                  "parent retest/ready child ticket consumed, not invalidated");
+            check(region.frame_visible == 1, "parent retest/admit child on the same traversal");
+        }
+        else
+        {
+            check(gGL.pool.polls == 0 && child.mOcclusionQuery[0].isValid(),
+                  "parent not due/keep unvisited child ticket");
+            check(region.frame_visible == 0, "parent not due/still hides subtree");
+        }
+        partition.processOccluders(&camera);
+    }
+}
+void cameraContainingAndFrustum()
+{
+    for (const bool in_frustum : {false, true})
+    {
+        reset();
+        LLViewerRegion region;
+        LLVOCacheGroup group;
+        LLVOCachePartition partition(&region, &group);
+        LLCamera camera;
+        // Group bounds are region-local, but the camera position is in agent space.
+        region.origin = LLVector3(200, 300, 0);
+        camera.pos = LLVector3(210, 310, 2003);
+        bounds(group);
+        group.frustum_result = in_frustum ? 2 : 0;
+        gFrameCount = 10001;
+        partition.mIdleHash = 1;
+        partition.mBackSlectionEnabled = 0;
+        group.mLODHash = 2;
+        group.mOcclusionIssued[0] = gFrameCount - 1;
+        group.setOcclusionState(group.OCCLUDED | group.QUERY_PENDING);
+        group.mOcclusionQuery[0] = {true};
+        gGL.pool.status = ALQueryPool::Status::Pending;
+
+        for (; gFrameCount <= 10010; ++gFrameCount)
+        {
+            region.frame_visible = 0;
+            const int front = partition.cull(camera, true);
+            check(front == (gFrameCount == 10001 || gFrameCount == 10010),
+                  "camera containing/resting front cadence");
+            if (front)
+            {
+                check(region.frame_visible == (in_frustum ? 1 : 0),
+                      in_frustum ? "camera containing/visible despite older hidden decision"
+                                 : "camera containing/still subject to frustum check");
+                check(group.getOcclusionState() == 0 && !group.mOcclusionQuery[0].isValid(),
+                      "camera containing/no residual state or ticket");
+            }
+            partition.processOccluders(&camera);
+        }
+        check(gGL.pool.attempts == 0 && gGL.pool.polls == 0,
+              "camera containing/obsoletes pending answer without polling or reissuing");
+    }
+}
+void refusedRetestCanRetry()
+{
+    enum class QueryFailure
+    {
+        RefusedSlot,
+        RejectedCapture,
+        UnavailableProducer
+    };
+    for (const QueryFailure failure : {QueryFailure::RefusedSlot, QueryFailure::RejectedCapture,
+                                       QueryFailure::UnavailableProducer})
+    {
+        reset();
+        LLViewerRegion region;
+        LLVOCacheGroup group;
+        LLVOCachePartition partition(&region, &group);
+        LLCamera camera;
+        camera.pos = LLVector3(100, 0, 0);
+        bounds(group);
+        gFrameCount = 10001;
+        partition.mIdleHash = 1;
+        partition.mBackSlectionEnabled = 0;
+        group.mLODHash = 10010 % partition.mLODPeriod;
+        group.mOcclusionIssued[0] = gFrameCount - partition.mLODPeriod;
+        group.setOcclusionState(group.OCCLUDED);
+        gGL.pool.allow = failure != QueryFailure::RefusedSlot;
+        capture_ok = failure != QueryFailure::RejectedCapture;
+        const bool producer_unavailable = failure == QueryFailure::UnavailableProducer;
+        const std::string label = failure == QueryFailure::RefusedSlot ? "due retest/refused allocation"
+                                  : producer_unavailable ? "due retest/unavailable producer"
+                                                         : "due retest/failed capture";
+
+        check(partition.cull(camera, true) == 1, label + "/front traversal");
+        check(group.isOcclusionState(group.ACTIVE_OCCLUSION), label + "/retest scheduled");
+        if (producer_unavailable)
+        {
+#ifdef CONTRACT_RESET_REPORTS_UNAVAILABLE
+            partition.resetOccluders(true);
+#else
+            partition.resetOccluders();
+#endif
+        }
+        else
+        {
+            partition.processOccluders(&camera);
+        }
+        const int first_attempts = producer_unavailable ? 0 : 1;
+        check(gGL.pool.attempts == first_attempts, label + "/bounded native query attempts");
+        check(partition.mOccludedGroups.empty() && !partition.sNeedsOcclusionCheck,
+              label + "/queued work cleared");
+        check(!group.isOcclusionState(group.QUERY_PENDING | group.ACTIVE_OCCLUSION) &&
+                  !group.mOcclusionQuery[0].isValid(),
+              label + "/no stranded query after failure");
+
+        gGL.pool.allow = true;
+        capture_ok = true;
+        gGL.pool.status = ALQueryPool::Status::Ready;
+        gGL.pool.value = 8;
+        const U32 first_retry = gFrameCount + partition.mLODPeriod;
+        for (++gFrameCount; gFrameCount <= 10040; ++gFrameCount)
+        {
+            region.frame_visible = 0;
+            const int attempts = gGL.pool.attempts;
+            const int front = partition.cull(camera, true);
+            partition.processOccluders(&camera);
+            check(gGL.pool.attempts - attempts <= front, label + "/attempts remain gated by front culls");
+            if (front && gFrameCount < first_retry)
+            {
+                check(gGL.pool.attempts == first_attempts, label + "/denied query backs off for a LOD period");
+                check(region.frame_visible == 1, label + "/front admission continues during backoff");
+            }
+        }
+        check(gGL.pool.attempts > first_attempts, label + "/query recovers after failure");
+        check(region.admissions > 0, label + "/visible admission recovers");
+    }
+}
+void ordinaryQueueResetDoesNotRecordDenial()
+{
+    reset();
+    LLViewerRegion region;
+    LLVOCacheGroup group;
+    LLVOCachePartition partition(&region, &group);
+    partition.addOccluders(&group);
+    partition.resetOccluders();
+    check(partition.mOccludedGroups.empty() && !group.isOcclusionState(group.ACTIVE_OCCLUSION),
+          "ordinary reset/discards queued work");
+    check(!group.mOcclusionRefusedAt && gGL.pool.attempts == 0,
+          "ordinary reset/does not report a producer refusal");
 }
 void decisionControls()
 {
@@ -744,6 +1015,11 @@ int main()
     LLGLSLShader shader;
     LLGLSLShader::sCurBoundShaderPtr = &shader;
     scheduleControls();
+    readyAnswerAcrossSkippedCulls();
+    parentRetestPreservesChildAnswer();
+    cameraContainingAndFrustum();
+    refusedRetestCanRetry();
+    ordinaryQueueResetDoesNotRecordDenial();
     decisionControls();
     std::cout << checks << " checks, " << failures << " failures\n";
     return failures ? 1 : 0;

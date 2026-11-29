@@ -205,7 +205,15 @@ struct LLVOCacheEntry
     enum class EChildPlace { ROOT, MADE, WITH_PARENT, ORPHAN };
     using vocache_entry_map_t = std::map<U32, LLPointer<LLVOCacheEntry>>;
     using vocache_entry_set_t = std::set<LLVOCacheEntry*>;
-    using vocache_entry_priority_list_t = vocache_entry_set_t;
+    // Give the controlled candidates deterministic admission priority.
+    struct AdmissionOrder
+    {
+        bool operator()(const LLVOCacheEntry* lhs, const LLVOCacheEntry* rhs) const
+        {
+            return lhs->getLocalID() < rhs->getLocalID();
+        }
+    };
+    using vocache_entry_priority_list_t = std::set<LLVOCacheEntry*, AdmissionOrder>;
     using vocache_gltf_overrides_map_t = std::map<U32, LLGLTFOverrideCacheEntry>;
 
     LLVOCacheEntry(U32 local, U32 crc, LLDataPackerBinaryBuffer& packer)
@@ -428,7 +436,11 @@ bool LLDrawable::isDead() const { return object->isDead(); }
 LLViewerRegion* LLDrawable::getRegion() const { return object->getRegion(); }
 
 struct LLTimer { F32 getElapsedTimeF32() const { return 0.f; } };
-struct CachePartition { void setCullHistory(bool) {} };
+struct CachePartition
+{
+    void setCullHistory(bool created) { lastPassCreatedObject = created; }
+    bool lastPassCreatedObject = false;
+};
 struct LLViewerRegion
 {
     enum eCacheUpdateResult { CACHE_UPDATE_DUPE, CACHE_UPDATE_CHANGED, CACHE_UPDATE_ADDED };
@@ -436,7 +448,8 @@ struct LLViewerRegion
     struct Impl
     {
         LLVOCacheEntry::vocache_entry_map_t mCacheMap;
-        LLVOCacheEntry::vocache_entry_set_t mVisibleEntries, mWaitingSet, mActiveSet, mWaitingList;
+        LLVOCacheEntry::vocache_entry_set_t mVisibleEntries, mWaitingSet, mActiveSet;
+        LLVOCacheEntry::vocache_entry_priority_list_t mWaitingList;
         CachePartition partition;
         CachePartition* mVOCachePartition = &partition;
         LLVOCacheEntry::vocache_gltf_overrides_map_t mGLTFOverridesLLSD;
@@ -456,7 +469,7 @@ struct LLViewerRegion
     LLVOCacheEntry* mLastVisitedEntry = nullptr;
     inline static std::vector<LLPointer<LLVOCacheEntry>> sRegionCacheCleanup;
     inline static bool sVOCacheCullingEnabled = true;
-    static constexpr S32 sNewObjectCreationThrottle = 10;
+    inline static S32 sNewObjectCreationThrottle = 10;
 
     LLHost getHost() const { return {}; }
     U32 getHandle() const { return 1; }
@@ -1017,6 +1030,42 @@ void pending_child_is_withdrawn_on_parent_refusal()
     check(!gObjectList.findObject(uuid(20)), "a stale priority-list child waits for the replacement parent");
 }
 
+void creation_progress_requires_a_cached_object()
+{
+    Fixture f;
+    const Packet malformed{uuid(10), 1, 17, 0, LL_PCODE_VOLUME, true};
+    const Packet ready{uuid(20), 2, 23};
+    const Packet later_malformed{uuid(30), 3, 29, 0, LL_PCODE_VOLUME, true};
+    f.full(malformed);
+    f.full(ready);
+    auto& waiting = f.region.impl.mWaitingList;
+    waiting.insert(f.entry(1));
+    waiting.insert(f.entry(2));
+
+    // Earlier work already exhausted this pass's time allowance. The first
+    // attempt spends the sole throttle slot even though reconstruction fails.
+    const auto saved_throttle = LLViewerRegion::sNewObjectCreationThrottle;
+    LLViewerRegion::sNewObjectCreationThrottle = 1;
+    f.region.impl.partition.lastPassCreatedObject = true;
+    f.region.createVisibleObjects(-1.f);
+    LLViewerRegion::sNewObjectCreationThrottle = saved_throttle;
+    check(!f.entry(1)->isValid() && f.region.misses == std::vector<U32>{1},
+          "the malformed candidate is attempted and refused");
+    check(!gObjectList.findObject(ready.id) && f.region.mObjectsBuiltFromCache == 0,
+          "a refused attempt still consumes the creation throttle");
+    check(!f.region.impl.partition.lastPassCreatedObject, "a pass with only refused creation reports no cull-history progress");
+
+    waiting.clear();
+    f.full(later_malformed);
+    waiting.insert(f.entry(2));
+    waiting.insert(f.entry(3));
+    f.region.createVisibleObjects(0.f);
+    check(gObjectList.findObject(ready.id) && f.region.mObjectsBuiltFromCache == 1,
+          "the later pass creates the waiting object");
+    check(!f.entry(3)->isValid(), "the later pass attempts the next malformed entry");
+    check(f.region.impl.partition.lastPassCreatedObject, "successful creation stays recorded after another refusal");
+}
+
 void children_wait_until_parent_is_active()
 {
     Fixture f;
@@ -1053,6 +1102,7 @@ int main()
     orphan_membership_follows_reparent_and_kill();
     pending_child_is_withdrawn_on_parent_refusal();
     children_wait_until_parent_is_active();
+    creation_progress_requires_a_cached_object();
     std::cout << "Production cache recovery: " << failures << " failures in " << checks << " checks\n";
     return failures == 0 ? 0 : 1;
 }

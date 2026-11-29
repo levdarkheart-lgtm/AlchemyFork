@@ -302,6 +302,9 @@ public:
     /// conservatively releases occlusion. Pending and known-hidden return false.
     bool checkOcclusion();
     void doOcclusion(LLCamera* camera, const LLVector4a* shift = NULL); //issue occlusion query
+    bool holdsCamera(LLCamera* camera, const LLVector4a* shift = nullptr);
+    /// Release obsolete occlusion when this camera cannot query the box.
+    void takeForSeen();
     bool isOcclusionState(U32 state) const { return mOcclusionState[LLViewerCamera::sCurCameraID] & state; }
     U32  getOcclusionState() const { return mOcclusionState[LLViewerCamera::sCurCameraID];}
 

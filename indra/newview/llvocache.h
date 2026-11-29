@@ -27,6 +27,8 @@
 #ifndef LL_LLVOCACHE_H
 #define LL_LLVOCACHE_H
 
+#include <optional>
+
 #include "lluuid.h"
 #include "lldatapacker.h"
 #include "lldir.h"
@@ -318,8 +320,14 @@ public:
     //virtual
     void handleChildAddition(const OctreeNode* parent, OctreeNode* child);
 
+    bool shouldRequestOcclusion(bool due) const;
+    void noteOcclusionAttempt();
+
 protected:
     virtual ~LLVOCacheGroup();
+
+private:
+    std::optional<U32> mOcclusionRefusedAt;
 };
 
 class LLVOCachePartition : public LLViewerOctreePartition
@@ -332,7 +340,8 @@ public:
     void removeEntry(LLViewerOctreeEntry* entry);
     /*virtual*/ S32 cull(LLCamera &camera, bool do_occlusion);
     void addOccluders(LLViewerOctreeGroup* gp);
-    void resetOccluders();
+    /// Clear queued requests. Record a refusal only when the producer is unavailable.
+    void resetOccluders(bool query_unavailable = false);
     void processOccluders(LLCamera* camera);
     void removeOccluder(LLVOCacheGroup* group);
 
@@ -349,6 +358,7 @@ public:
 private:
     bool  mFrontCull; //the view frustum cull if set, otherwise is back sphere cull.
     U32   mCullHistory;
+    S32   mLastFrontCull = 0;
     U32   mCulledTime[LLViewerCamera::NUM_CAMERAS];
     std::set<LLVOCacheGroup*> mOccludedGroups;
 

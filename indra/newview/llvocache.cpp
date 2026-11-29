@@ -32,6 +32,7 @@
 #include "lldrawable.h"
 #include "llviewerregion.h"
 #include "llagentcamera.h"
+#include "llappviewer.h"
 #include "llmemory.h"
 #include "llsdserialize.h"
 #include "llmemorystream.h"
@@ -1007,6 +1008,27 @@ void LLVOCacheGroup::handleChildAddition(const OctreeNode* parent, OctreeNode* c
     ((LLViewerOctreeGroup*)child->getListener(0))->unbound();
 }
 
+bool LLVOCacheGroup::shouldRequestOcclusion(bool due) const
+{
+    // A denied capture has no ticket to expire. Retry at the existing LOD
+    // period, even if the quiet front cull never meets this group's hash.
+    return mOcclusionRefusedAt
+        ? gFrameCount - *mOcclusionRefusedAt >= mSpatialPartition->mLODPeriod
+        : due;
+}
+
+void LLVOCacheGroup::noteOcclusionAttempt()
+{
+    if (isOcclusionState(QUERY_PENDING | DISCARD_QUERY))
+    {
+        mOcclusionRefusedAt.reset();
+    }
+    else
+    {
+        mOcclusionRefusedAt = gFrameCount;
+    }
+}
+
 LLVOCachePartition::LLVOCachePartition(LLViewerRegion* regionp)
 {
     mLODPeriod = 16;
@@ -1056,13 +1078,16 @@ class LLVOCacheOctreeCull : public LLViewerOctreeCull
 {
 public:
     LLVOCacheOctreeCull(LLCamera* camera, LLViewerRegion* regionp,
-        const LLVector3& shift, bool use_object_cache_occlusion, F32 pixel_threshold, LLVOCachePartition* part)
+        const LLVector3& shift, bool use_object_cache_occlusion, F32 pixel_threshold,
+        LLVOCachePartition* part, S32 last_front_cull)
         : LLViewerOctreeCull(camera),
-          mRegionp(regionp),
           mPartition(part),
-          mPixelThreshold(pixel_threshold)
+          mRegionp(regionp),
+          mPixelThreshold(pixel_threshold),
+          mLastFrontCull(last_front_cull)
     {
         mLocalShift = shift;
+        mShift.load3(shift.mV);
         mNearFirst = false; // the groups it finds go into a set (LLViewerRegion::addVisibleGroup)
         mUseObjectCacheOcclusion = use_object_cache_occlusion;
         mNearRadius = LLVOCacheEntry::sNearRadius;
@@ -1070,34 +1095,48 @@ public:
 
     virtual bool earlyFail(LLViewerOctreeGroup* base_group)
     {
-        if( mUseObjectCacheOcclusion &&
-            base_group->getOctreeNode()->getParent()) //never occlusion cull the root node
+        mRetestingGroup = nullptr;
+        if (!mUseObjectCacheOcclusion || !base_group->getOctreeNode()->getParent())
         {
-            LLOcclusionCullingGroup* group = (LLOcclusionCullingGroup*)base_group;
-            if(group->needsUpdate())
-            {
-                //needs to issue new occlusion culling check, perform view culling check first.
-                return false;
-            }
-
-            // A query that has just come back finding the group in view makes it seen now. processGroup would
-            // otherwise take a group not seen in the last two frames for one new to the view, and query it again
-            // instead of adding it: while the camera rests this cull runs only every few frames (cull), so each
-            // answer would come back too late to count, and the group's objects would never be created.
-            if (group->checkOcclusion())
-            {
-                group->setVisible();
-            }
-
-            // An occluded group is asked again on its needsUpdate() frame. While the camera rests, this cull runs only
-            // on frames that never fall on half the groups' (cull), so one whose last query is a period old is let
-            // through all the same, or it would stay hidden after whatever hid it had gone.
-            if (group->isOcclusionState(LLOcclusionCullingGroup::OCCLUDED) && !group->isOcclusionRetestDue())
-            {
-                return true;
-            }
+            return false;
         }
 
+        using Query = LLOcclusionCullingGroup;
+        auto* group = static_cast<LLVOCacheGroup*>(base_group);
+
+        // Bounds in this cache are region-local. A query from outside the
+        // box cannot establish occlusion once the camera enters it.
+        if (group->isOcclusionState(Query::OCCLUDED | Query::QUERY_PENDING) &&
+            group->holdsCamera(mCamera, &mShift))
+        {
+            group->takeForSeen();
+            // This visit already consumes the conservative visible decision.
+            group->clearOcclusionState(Query::QUERY_PENDING | Query::DISCARD_QUERY);
+            group->setVisible();
+            return false;
+        }
+
+        const bool was_pending = group->isOcclusionState(Query::QUERY_PENDING);
+        if (group->checkOcclusion())
+        {
+            group->setVisible();
+        }
+        if (!group->isOcclusionState(Query::OCCLUDED))
+        {
+            return false;
+        }
+
+        const bool pending = group->isOcclusionState(Query::QUERY_PENDING);
+        if ((was_pending && !pending) ||
+            !(pending || group->needsUpdate() || group->isOcclusionRetestDue()))
+        {
+            return true;
+        }
+
+        // Unblock descendant answers during the retest. Retire only this
+        // node's stale bit, without discarding the descendants' tickets.
+        group->clearOcclusionState(Query::OCCLUDED);
+        mRetestingGroup = group;
         return false;
     }
 
@@ -1151,36 +1190,41 @@ public:
             return;
         }
 
-        LLOcclusionCullingGroup* group = (LLOcclusionCullingGroup*)base_group;
-        if(group->needsUpdate() || !group->isRecentlyVisible())//needs to issue new occlusion culling check.
+        using Query = LLOcclusionCullingGroup;
+        auto* group = static_cast<LLVOCacheGroup*>(base_group);
+        const S32 frame = LLViewerOctreeEntryData::getCurrentFrame();
+        const S32 seen_frame = group->getVisible(LLViewerCamera::CAMERA_WORLD);
+        const bool seen = seen_frame == frame ||
+            (mLastFrontCull > 0 && seen_frame >= mLastFrontCull &&
+             frame - mLastFrontCull <= static_cast<S32>(mPartition->mLODPeriod));
+        const bool waiting = group->isOcclusionState(Query::QUERY_PENDING | Query::ACTIVE_OCCLUSION);
+        const bool retesting = group == mRetestingGroup;
+        const bool inside = group->holdsCamera(mCamera, &mShift);
+        if (!inside && !waiting && group->shouldRequestOcclusion(retesting || group->needsUpdate() || !seen))
         {
             mPartition->addOccluders(group);
-            group->setVisible();
-            return ; //wait for occlusion culling result
         }
 
-        if(group->isOcclusionState(LLOcclusionCullingGroup::QUERY_PENDING) ||
-            group->isOcclusionState(LLOcclusionCullingGroup::ACTIVE_OCCLUSION))
+        group->setVisible();
+        // A refresh requested above must not postpone admission of a group
+        // whose answer has already been consumed during this visit.
+        if (inside || (seen && !waiting && !retesting))
         {
-            //keep waiting
-            group->setVisible();
-        }
-        else
-        {
-            if(mRegionp->addVisibleGroup(base_group))
-            {
-                base_group->setVisible();
-            }
+            mRegionp->addVisibleGroup(group);
         }
     }
 
 private:
     LLVOCachePartition* mPartition;
     LLViewerRegion*     mRegionp;
-    LLVector3           mLocalShift; //shift vector from agent space to local region space.
+    LLVector3           mLocalShift;
+    LLVector4a          mShift;
     F32                 mPixelThreshold;
     F32                 mNearRadius;
+    S32                 mLastFrontCull;
     bool                mUseObjectCacheOcclusion;
+    // The preorder traversal processes this node before visiting any child.
+    LLVOCacheGroup*     mRetestingGroup = nullptr;
 };
 
 //select objects behind camera
@@ -1344,8 +1388,9 @@ S32 LLVOCachePartition::cull(LLCamera &camera, bool do_occlusion)
 
     mFrontCull = true;
     LLVOCacheOctreeCull culler(&camera, mRegionp, region_agent, do_occlusion && use_object_cache_occlusion,
-        LLVOCacheEntry::getSquaredPixelThreshold(mFrontCull), this);
+        LLVOCacheEntry::getSquaredPixelThreshold(mFrontCull), this, mLastFrontCull);
     culler.traverse(mOctree);
+    mLastFrontCull = LLViewerOctreeEntryData::getCurrentFrame();
 
     if(!sNeedsOcclusionCheck)
     {
@@ -1391,6 +1436,7 @@ void LLVOCachePartition::processOccluders(LLCamera* camera)
         if(group->isOcclusionState(LLOcclusionCullingGroup::ACTIVE_OCCLUSION))
         {
             group->doOcclusion(camera, &shift);
+            group->noteOcclusionAttempt();
             group->clearOcclusionState(LLOcclusionCullingGroup::ACTIVE_OCCLUSION);
         }
     }
@@ -1400,7 +1446,7 @@ void LLVOCachePartition::processOccluders(LLCamera* camera)
     sNeedsOcclusionCheck = false;
 }
 
-void LLVOCachePartition::resetOccluders()
+void LLVOCachePartition::resetOccluders(bool query_unavailable)
 {
     if(mOccludedGroups.empty())
     {
@@ -1410,6 +1456,10 @@ void LLVOCachePartition::resetOccluders()
     for(std::set<LLVOCacheGroup*>::iterator iter = mOccludedGroups.begin(); iter != mOccludedGroups.end(); ++iter)
     {
         LLVOCacheGroup* group = *iter;
+        if (query_unavailable)
+        {
+            group->noteOcclusionAttempt();
+        }
         group->clearOcclusionState(LLOcclusionCullingGroup::ACTIVE_OCCLUSION);
     }
     mOccludedGroups.clear();

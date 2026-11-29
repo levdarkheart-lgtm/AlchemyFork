@@ -21,11 +21,23 @@ BODIES = {
         "bool LLOcclusionCullingGroup::needsUpdate()", "bool LLOcclusionCullingGroup::isOcclusionRetestDue()",
         "bool LLOcclusionCullingGroup::isRecentlyVisible() const", "bool LLOcclusionCullingGroup::earlyFail(",
         "bool LLOcclusionCullingGroup::checkOcclusion()", "void LLOcclusionCullingGroup::doOcclusion(",
+        "void LLViewerOctreeCull::traverse(", "bool LLViewerOctreeCull::checkObjects(",
+        "void LLViewerOctreeCull::visit(",
     ],
     "indra/newview/llvocache.cpp": [
         "class LLVOCacheOctreeCull :", "class LLVOCacheOctreeBackCull :",
         "void LLVOCachePartition::selectBackObjects(", "S32 LLVOCachePartition::cull(",
         "void LLVOCachePartition::addOccluders(", "void LLVOCachePartition::processOccluders(",
+        "void LLVOCachePartition::resetOccluders(",
+    ],
+}
+# The pinned source used as the negative control predates these helpers.
+ADMISSION_HELPERS = {
+    "indra/newview/llvieweroctree.cpp": [
+        "bool LLOcclusionCullingGroup::holdsCamera(", "void LLOcclusionCullingGroup::takeForSeen(",
+    ],
+    "indra/newview/llvocache.cpp": [
+        "bool LLVOCacheGroup::shouldRequestOcclusion(", "void LLVOCacheGroup::noteOcclusionAttempt(",
     ],
 }
 
@@ -46,7 +58,10 @@ def main():
         source = (subprocess.check_output(["git", "show", f"{args.revision}:{path}"], cwd=ROOT, text=True)
                   if args.revision else (ROOT / path).read_text())
         parts.extend(extract(source, signature) for signature in signatures)
+        parts.extend(extract(source, helper) for helper in ADMISSION_HELPERS[path] if helper in source)
     fixture = (HERE / "vocache_admission_contract_fixture.cpp").read_text()
+    if any(part.startswith("void LLVOCachePartition::resetOccluders(bool") for part in parts):
+        fixture = "#define CONTRACT_RESET_REPORTS_UNAVAILABLE\n" + fixture
     fixture = fixture.replace("// @PRODUCTION_BODIES@", "\n\n".join(parts))
 
     def run(directory):

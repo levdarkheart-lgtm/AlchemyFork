@@ -1759,8 +1759,10 @@ void LLViewerRegion::createVisibleObjects(F32 max_time)
         if (vo_entry->isValid() && vo_entry->getState() < LLVOCacheEntry::WAITING &&
             (!vo_entry->isChild() || vo_entry->isState(LLVOCacheEntry::IN_QUEUE)))
         {
-            addNewObject(vo_entry);
-            has_new_obj = true;
+            if (addNewObject(vo_entry))
+            {
+                has_new_obj = true;
+            }
             if(throttle > 0 && !(--throttle) && update_timer.getElapsedTimeF32() > max_time)
             {
                 break;
