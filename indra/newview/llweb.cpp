@@ -241,7 +241,9 @@ bool LLWeb::useExternalBrowser(const std::string &url)
         up.extractParts();
         std::string uri_string = up.host();
 
-        static const ALRegex pattern("\\b(lindenlab.com|secondlife.com|secondlife.io)$", ALRegex::ICASE);
+        // Match complete domain labels and the end of the parsed host.
+        static const ALRegex pattern("(^|\\.)(lindenlab\\.com|secondlife\\.com|secondlife\\.io)$",
+                                     ALRegex::ICASE | ALRegex::NO_MULTILINE);
         return !pattern.search(uri_string);
     }
     else

@@ -36,6 +36,8 @@
 #include "lltoastnotifypanel.h"
 #include "lltoastpanel.h"
 #include "lltoastscriptquestion.h"
+#include "llviewerobjectlist.h"
+#include "llvoavatarself.h"
 
 #include <boost/algorithm/string.hpp>
 
@@ -47,6 +49,30 @@ const S32 LLToastPanel::MAX_TEXT_LENGTH = 512 + 20 + DB_FIRST_NAME_BUF_SIZE + DB
 LLToastPanel::LLToastPanel(const LLNotificationPtr& notification)
 {
     mNotification = notification;
+}
+
+bool LLToastPanel::isNotificationContentTrusted(const LLNotificationPtr& notification)
+{
+    if (!notification)
+    {
+        return false;
+    }
+
+    const std::string& name = notification->getName();
+    if (name == "LoadWebPage")
+    {
+        return false;
+    }
+
+    // Dialogs and textboxes share the same script notification types.
+    // An object in our own attachment hierarchy may supply trusted links.
+    if (name == "ScriptDialog" || name == "ScriptDialogGroup")
+    {
+        LLViewerObject* object = gObjectList.findObject(notification->getPayload()["object_id"].asUUID());
+        return object && isAgentAvatarValid() && object->getAvatarAncestor() == gAgentAvatarp;
+    }
+
+    return true;
 }
 
 LLToastPanel::~LLToastPanel()
