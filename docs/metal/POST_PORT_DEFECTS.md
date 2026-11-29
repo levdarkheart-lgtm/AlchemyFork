@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-672 -->
+<!-- next-defect-id: PPD-673 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16369,3 +16369,20 @@ address-to-integer conversion, not a demonstrated dangling-pointer dereference.
 ### History
 
 - 2026-11-29: Late top-level instruction audit found contradictions before replacing their active guidance. Instrument/reference/source-observation documents receive explicit current-routing or historical banners.
+
+## PPD-672 — Default package output misinterprets an absolute build-directory override
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Canonical native build wrapper
+- Discovered: 2026-11-29
+- Original reference: tools/metal/build.sh package action, AL_METAL_BUILD_DIR override.
+- Evidence: [Transition build verification](../maintenance/TRANSITION.md).
+- Next action: Resolve default package output relative to the selected build directory for both absolute and relative inputs; verify the absolute space-containing path and real local packaging.
+- Verification: Package default prepends ROOT to BUILD_DIR even when the override is already absolute. Configure/build/test accept that absolute override; package consequently writes under a different unintended path.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-29: Source audit recorded path-override inconsistency before repair; no owner package is overwritten.

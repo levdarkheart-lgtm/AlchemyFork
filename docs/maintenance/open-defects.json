@@ -3325,6 +3325,12 @@
       "title": "Retained dependency and backlog guides still issue superseded port instructions",
       "status": "ready_for_owner",
       "next_action": "Review maintained dependency policy, task-scoped backlog pointer and archived original bodies in final onboarding."
+    },
+    {
+      "id": "PPD-672",
+      "title": "Default package output misinterprets an absolute build-directory override",
+      "status": "investigating",
+      "next_action": "Resolve default package output relative to the selected build directory for both absolute and relative inputs; verify the absolute space-containing path and real local packaging."
     }
   ]
 }
