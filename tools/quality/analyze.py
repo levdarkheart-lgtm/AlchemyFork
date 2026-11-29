@@ -79,7 +79,9 @@ def select_commands(database, root, scope, all_files=False):
         if excluded_source(relative):
             excluded['vendor_generated_or_test'] += 1
             continue
-        if not all_files and relative not in wanted:
+        if not all_files and relative not in wanted and not any(
+                relative.startswith(rule['path']) and file.suffix in rule['extensions']
+                for rule in scope.get('prefixes', [])):
             excluded['outside_initial_scope'] += 1
             continue
         if '-arch' not in args or args[args.index('-arch') + 1] != 'arm64':

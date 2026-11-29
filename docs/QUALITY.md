@@ -41,8 +41,9 @@ avoids mass formatting and modernization changes.
 ## Baseline and coverage
 
 [baseline.json](../tools/quality/baseline.json) is the inherited-finding and coverage
-receipt. Its selected files are the initial enforced scope, **not full repository
-coverage**. Header findings reached by those TUs are included; shared locations
+receipt. Its selected C++ owner families (common, HTTP, filesystem and image) plus explicit
+message/viewer/window/decoder files are the initial enforced scope, **not full
+repository coverage**. Header findings reached by those TUs are included; shared locations
 are deduplicated. Other TUs, generated/vendor/test code, Objective-C++ outside the
 selected scope, and Metal are excluded as reported. Use `--all` for a broader
 first-party C/C++/Objective-C++ survey and inspect the resulting failures and costs

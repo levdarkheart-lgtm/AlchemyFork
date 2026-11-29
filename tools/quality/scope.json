@@ -17,9 +17,35 @@
     "indra/llwindow/llcursortypes.cpp"
   ],
   "exclusions": {
-    "outside_initial_scope": "Initial bounded correctness baseline; use --all to measure broader first-party coverage before expanding this list.",
+    "outside_initial_scope": "Initial correctness baseline covers core/HTTP/filesystem/image C++ owners and explicit selected message/viewer/window/decoder files; --all surveys the remaining first-party database.",
     "vendor": "Third-party dependencies, generated sources, tests and vendored code are not the shipping source baseline.",
     "metal": "MSL shaders require the Metal compiler, API/GPU validation and rendered fixtures, independently of C++ analysis.",
     "objcxx": "Objective-C++ can be requested with --all; Apple SDK/toolchain compatibility and parse failures must be reported. No Objective-C++ coverage is implied by the initial file list."
-  }
+  },
+  "prefixes": [
+    {
+      "path": "indra/llcommon/",
+      "extensions": [
+        ".cpp"
+      ]
+    },
+    {
+      "path": "indra/llfilesystem/",
+      "extensions": [
+        ".cpp"
+      ]
+    },
+    {
+      "path": "indra/llcorehttp/",
+      "extensions": [
+        ".cpp"
+      ]
+    },
+    {
+      "path": "indra/llimage/",
+      "extensions": [
+        ".cpp"
+      ]
+    }
+  ]
 }
