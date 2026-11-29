@@ -28,8 +28,10 @@ Python dependencies are pinned in the requirements files. Homebrew tools are
 listed by package name because their exact patch versions vary; the compiler,
 SDK and dependency inputs are recorded with each build. Rust, .NET, private
 vcpkg registry credentials and proprietary SDKs are unnecessary for this path.
-Allow substantial disk space and time for the first build: vcpkg builds public
-ports from source, including the viewer's media dependencies.
+Allow substantial disk space and time for the first build: vcpkg prepares pinned
+public ports. It compiles many from source and extracts vendor ARM64 binaries
+for ports such as CEF; their versions and archive hashes are pinned in the
+selected registry recipes.
 
 ## Clone, bootstrap, configure and build
 
@@ -110,8 +112,8 @@ accepted candidates separately.
 
 No private archive or prior project setup is required. vcpkg verifies pinned
 source archives and selects ports from the manifest/registry pins. Its ordinary
-public download and local binary caches can accelerate subsequent builds. For a
-source rebuild with a separate download cache:
+public download and local binary caches can accelerate subsequent builds. To rebuild the
+ports without restoring local binary packages, with a separate download cache:
 
 ```sh
 mkdir -p "$PWD/.cache/isolated-downloads"
