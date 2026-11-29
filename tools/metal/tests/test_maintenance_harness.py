@@ -48,6 +48,22 @@ class MaintenanceHarnessTests(unittest.TestCase):
                 defects=[dict(id='PPD-001', title='Evidence needed', status='open', next_action='Reproduce.')])))
             self.assertEqual([], harness.validate_defect_index(root))
 
+    def test_preserved_evidence_identity_must_match_native_baseline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / 'docs/maintenance'
+            folder.mkdir(parents=True)
+            (folder / 'baseline.json').write_text(json.dumps(dict(native_source='a' * 40)))
+            manifest = folder / 'HISTORY_IDENTITIES.json'
+            manifest.write_text(json.dumps(dict(source_commit='b' * 40,
+                files=[dict(path='docs/metal/evidence.md', sha256='c' * 64)])))
+            self.assertTrue(any('differs' in e for e in harness.validate_historical_identities(root)))
+            manifest.write_text(json.dumps(dict(source_commit='a' * 40,
+                files=[dict(path='../outside.md', sha256='not-a-hash')])) )
+            errors = harness.validate_historical_identities(root)
+            self.assertTrue(any('Invalid historical SHA256' in e for e in errors))
+            self.assertTrue(any('escapes' in e for e in errors))
+
     def test_new_guide_command_paths_are_checked(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

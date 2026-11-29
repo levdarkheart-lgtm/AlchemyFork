@@ -21,7 +21,8 @@ python3 tools/metal/issue_index.py --list --status open
 python3 tools/metal/validate_harness.py
 ```
 
-Initial unresolved snapshot: 2 deferred, 231 investigating, 12 open, 297 ready_for_owner.
+The generated index is the current unresolved snapshot; its states are checked
+against the register by the harness.
 The full feature/release [qualification](metal/VALIDATION.md) remains separately
 scoped; this transition does not turn historic failed measurements into success.
 
