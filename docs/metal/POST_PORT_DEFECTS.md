@@ -16682,7 +16682,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: MediaPluginCEF base/init acknowledges plugin readiness before media/init creates Dullahan browser/callbacks. base/cleanup unconditionally calls requestExit; pinned Dullahan requestExit is a no-op without mBrowser, so no goodbye can arrive and the child waits its12second timeout. Warm spare/canceled initialization are supported consumers. Current live host loop delay is compatible, but exact live tab attribution remains unproved.
 - Evidence: [Issue23 investigation](work/active/issue-23-viewer-background-exit.md); main09e84e3d4c and Dullahan ba893db7aa6f.
-- Next action: Complete source-pinned full viewer candidate, then owner-test the same normal login/Quit and capture every helper to absence. Keep per-browser Dullahan close drain unchanged and exact original-run pending tab attribution unproved.
+- Next action: Preserve packaged-host browserless proof and the scoped runtime-owner repair. Ordinary69675 close is accepted under653/687; separate owner/code review of this independent component and push approval remain. No renewed collection is required for this handoff.
 - Verification: Old installed69659 bundled-helper loaded/no-browser protocol retains host12.046749s after owner exit; rebuiltb0abdf394e exits0.047975s. Actual production-body ASan/UBSan control fails12of22checks, repaired22/22passes. Real browser exits0.673510s; mixed peer cleanup0.033335s preserves subsequent live-browser navigation and exits0.716789s. Three focused CTests pass. Full viewer build and attended owner retest remain pending.
 - Owner verification: pending
 - Push approval: not_granted
@@ -16695,6 +16695,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-30: Complete source-pinned Shutdown Review69672/b0abdf394e is staged separately. Canonical same-source incremental full build succeeds38steps; redundant fresh full compile is intentionally stopped130 after651steps, while fresh helper/three CTests pass. Final bundled helper loaded-only exit0.050084s; mixed empty-peer cleanup0.033480s preserves a subsequent real-browser navigation, then host exits2.154588s and recorded children are gone. This latter runtime duration is retained, not replaced by the earlier0.716789s prototype result. Final app source/import/OpenHTJ2K/346ARM64/strict signature and matching main/helper dSYM pass; isolated log reaches login wait with actual OpenHTJ2K/Metal and workflow-owned SIGTERM closure removes all seven recorded processes. Normal owner login/Quit and acceptance remain pending; no new push approval.
 
+- 2026-11-30: Subsequent69675/source1ef9e0e83a normal owner exit is accepted for the reported653/687 incident, with all processes gone. This independent record retains its narrower component/workflow proof and separate review boundary; completed full-build/ordinary-exit collection is no longer listed as pending. No additional runtime action or push approval is inferred.
+
 ## PPD-685 — Plugin shutdown before instance creation waits for an impossible goodbye
 
 - Status: ready_for_owner
@@ -16703,7 +16705,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: LLPluginProcessChild STATE_SHUTDOWNREQ always arms12second goodbye wait even with mInstance null. No plugin exists to send goodbye; the existing child_shutdown_before_plugin_load fixture codifies the wait. This is a source-confirmed independent shutdown defect, not yet proved as the cause of the owner run.
 - Evidence: [Issue23 investigation](work/active/issue-23-viewer-background-exit.md); main09e84e3d4c and Dullahan ba893db7aa6f.
-- Next action: Retain prompt empty-handshake completion in source-pinned candidate; complete owner normal-exit retest without claiming this independent defect caused the captured live tail.
+- Next action: Retain the integrated29case/452check production-body fixture, including empty-instance cancellation, with source-pinned69675. Separate owner/code review of that edge remains; do not claim the captured normal session exercised it or caused its earlier delay.
 - Verification: Actual pre-repair production-body ASan/UBSan fixture compiles0 and fails66of311checks. Integrated correction passes23cases/311checks, including loaded synchronous/asynchronous goodbye, retained timeout, repeated cleanup and peer independence. Current integrated CTest passes. Full viewer/owner-run attribution remains separate.
 - Owner verification: pending
 - Push approval: not_granted
@@ -16716,6 +16718,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-30: Complete source-pinned Shutdown Review69672/b0abdf394e is staged separately. Canonical same-source incremental full build succeeds38steps; redundant fresh full compile is intentionally stopped130 after651steps, while fresh helper/three CTests pass. Final bundled helper loaded-only exit0.050084s; mixed empty-peer cleanup0.033480s preserves a subsequent real-browser navigation, then host exits2.154588s and recorded children are gone. This latter runtime duration is retained, not replaced by the earlier0.716789s prototype result. Final app source/import/OpenHTJ2K/346ARM64/strict signature and matching main/helper dSYM pass; isolated log reaches login wait with actual OpenHTJ2K/Metal and workflow-owned SIGTERM closure removes all seven recorded processes. Normal owner login/Quit and acceptance remain pending; no new push approval.
 
+- 2026-11-30: Subsequent69675/source1ef9e0e83a normal owner exit is accepted for the reported653/687 incident, with all processes gone. This independent record retains its narrower component/workflow proof and separate review boundary; completed full-build/ordinary-exit collection is no longer listed as pending. No additional runtime action or push approval is inferred.
+
 ## PPD-686 — Private shutdown watcher labels the CEF host as a main viewer
 
 - Status: ready_for_owner
@@ -16724,7 +16728,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: The private watcher's main-name exclusion covers SLPlugin/Helper/crash, but omits media_plugin_cef, whose executable also lives under Contents/MacOS.
 - Evidence: [Issue 23 ledger](work/active/issue-23-viewer-background-exit.md); original events.jsonl records PID22097 with its correct kernel path and incorrect main_detected label.
-- Next action: Use the corrected process-name classifier for the attended candidate retest; preserve the original timeline and distinguish actual viewer PID22086 by executable identity.
+- Next action: Retain corrected private classifier and original records. Successful ordinary69675 capture correctly identifies main77037 and CEF77050; owner/tool-workflow review remains separate. No further runtime collection is required.
 - Verification: CLI kernel path/PPID and binary hashes disambiguate both processes, so the original approximately 16-second helper-tail finding remains valid. Corrected next-run classifier excludes media_plugin_cef and passes representative viewer/helper names. No original event is rewritten.
 - Owner verification: pending
 - Push approval: not_granted
@@ -16732,6 +16736,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-11-30: Registered after independent evidence audit. This is a private diagnostic label error, not a second main-viewer launch or a cause of the owner shutdown symptom. Application code is unaffected.
+
+- 2026-11-30: Subsequent69675/source1ef9e0e83a normal owner exit is accepted for the reported653/687 incident, with all processes gone. This independent record retains its narrower component/workflow proof and separate review boundary; completed full-build/ordinary-exit collection is no longer listed as pending. No additional runtime action or push approval is inferred.
 
 ## PPD-687 — Repeated shutdown can revive an unloaded plugin and rearm its goodbye timer
 
