@@ -10,19 +10,23 @@ read its `AGENTS.md`; resolve all paths below from that repository root, includi
 when this skill is installed under the host skills directory. The repository copy
 at `.agents/skills/alchemy-issue-workflow/` is canonical. Explicit task restrictions
 and existing owner authorization take precedence over this default workflow.
+Route every GitHub operation to the repository/account matching the verified
+remote. With multiple accounts, verify the actor and access for that operation;
+do not change global authentication to switch accounts.
 
 ## Issue-first intake
 
 1. Check repository/remotes, branch/SHA, worktree ownership and dirty files. Read
    the selected issue, relevant PPD records, `docs/metal/state/CURRENT.md` and
    `docs/maintenance/WORK.md`. Preserve other worktrees, private evidence and
-   personal settings. Read-only reviews, explanations and status requests do not
-   create issues or worktrees unless the owner requests actionable work.
-2. Reuse the matching issue and any in-progress branch/worktree or PR. For a new
-   actionable bug or enhancement, create the GitHub issue before substantive
-   investigation or implementation; record the reported behavior without guessing
-   its cause. Update it as source findings establish problem, affected owners,
-   bounded scope and the planned local/runtime validation.
+   personal settings. Read-only reviews, explanations (including warning triage)
+   and status requests do not create issues/worktrees unless the owner asks for
+   a fix, actionable investigation or enhancement.
+2. Reuse the matching issue and any in-progress branch/worktree or PR. Minimal
+   reading, duplicate search and necessary clarification are allowed before filing;
+   do not open a vague issue when the problem is unidentified. Once actionable
+   work is identified, file before substantive investigation/implementation. Record
+   reported behavior, source findings, bounded scope and validation; mark hypotheses.
 3. For a new issue branch, fetch current `origin/main`, record its exact SHA and
    create an isolated `codex/issue-N-short-scope` branch/worktree from that ref.
    Follow an explicitly assigned existing branch instead of repeating setup.
@@ -66,9 +70,11 @@ and existing owner authorization take precedence over this default workflow.
    that changed behavior before publishing it under the standing authority.
 10. Merge requires **separate explicit owner authorization** for that PR/scope;
     honor authorization already given without asking again. Immediately before
-    an authorized merge, verify the expected PR head and required checks, and use
-    the available expected-head guard. Stop on a different head or unmet checks;
-    review/requalify the change instead of bypassing protection or force-pushing.
+    an authorized merge, verify the expected PR head, current base/prospective
+    merge and the commit/integration tested by required CI; use the expected-head
+    guard. Qualify relevant base/head deltas and conflicts; do not automatically
+    rebase or repeat every test solely because main moved. Stop on an unreviewed
+    head, unresolved conflict or unmet required checks; do not bypass protection.
 
 ## Handoff
 

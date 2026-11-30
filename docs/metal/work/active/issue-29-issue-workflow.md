@@ -1,6 +1,6 @@
 # Issue 29 — reusable Alchemy issue workflow
 
-- State: locally implemented and validated; independent root review/forward-test pending.
+- State: initial local validation/root forward-test and clarified local validation complete; root review/install pending.
 - Tracker: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/29
 - Base: root-assigned `origin/main` at `7fa2aaf558790bd7a742ee00a28356fa7f87ba05`; both HEAD and remote-tracking ref observed at that SHA before edits.
 - Branch: `codex/issue-29-issue-workflow`.
@@ -41,6 +41,25 @@ This is workflow/documentation work, not a reported viewer defect; no new PPD is
 invented. The root owns canonical CURRENT/WORK/register updates and the independent
 forward-test. The subtask does not change the host skills directory.
 
+## Independent forward-test and clarifications — 2026-11-30
+
+The root reports independent forward-testing of `bd1d5e7c5f` passed the B/D
+boundaries. This is root-supplied evidence, not a second execution by the subtask.
+The root requested four narrow clarifications before installation:
+
+- Route each GitHub operation to the verified remote's repository/account and
+  check actor/access when multiple accounts exist, without changing global auth.
+- Verify the current base, prospective merge and CI-tested commit/integration;
+  qualify relevant deltas without automatically rebasing/retesting on main movement.
+- Permit minimal reading, duplicate search and necessary clarification before
+  filing; an unidentified report must not become a vague issue.
+- Keep explanation-only warning triage read-only unless the owner requests a fix
+  or actionable investigation.
+
+The clarified skill preserves standing post-acceptance issue/branch/PR authority
+and the separate merge authorization. Only the skill and this ledger change in
+this follow-up; AGENTS routing and automatic-invocation metadata remain intact.
+
 ## Validation and next action
 
 | Check | Observed result |
@@ -52,10 +71,13 @@ forward-test. The subtask does not change the host skills directory.
 | Repository harness | `python3 tools/metal/validate_harness.py`; exit 0, 51 required files validated. This harness has a fixed pre-existing skills list; the new skill is independently covered by the skill-creator validator. |
 | Whitespace | `git diff --check`; exit 0. |
 
+The qualified skill validator, 51-file harness and whitespace check were repeated
+after the four clarifications and all exited 0. The entry point is now 86 lines.
 The system-Python failure is retained as an environment limitation, not a failed
-skill or an excuse to change machine Python. The entry point is 80 lines; automatic
+skill or an excuse to change machine Python. Automatic
 invocation remains enabled in its metadata. No auxiliary skill resources exist.
 
 No native build, viewer launch, settings mutation, GitHub write, push or merge is
-part of this subtask. The root will independently review/forward-test the skill,
-then install an identical copy under the host skill directory after approval.
+part of this subtask. The root will review the clarified revision and install an
+identical copy under the host skill directory after approval. Initial forward-test
+success does not claim that the clarified revision has already been re-executed.
