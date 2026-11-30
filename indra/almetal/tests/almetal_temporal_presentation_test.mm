@@ -311,6 +311,132 @@ TEST_CASE("Temporal preserves HDR glow alpha and native post dimensions after ou
     }
 }
 
+TEST_CASE("Selected Temporal and Aurora preserve legacy and gamma-only display transfers",
+          "[metal][temporal-presentation][resolution-selection][legacy-display]")
+{
+    @autoreleasepool
+    {
+        using Inputs = ALRenderResourceInputs;
+        using Mode = Inputs::MainResolutionMode;
+        const bool use_aurora = GENERATE(false, true);
+        const bool legacy = GENERATE(false, true);
+        // Keep the component alive until Fixture's destructor has canceled any
+        // batch on a failed assertion, including its settlement callback.
+        std::unique_ptr<ALMetalAuroraReconstructor> aurora;
+        Fixture f;
+        if (use_aurora)
+        {
+            aurora = ALMetalAuroraReconstructor::create(*f.device, &f.error);
+            INFO(f.error); REQUIRE(aurora);
+            aurora->setFrameData(f.frame_data);
+        }
+        const std::vector<Mode> modes = use_aurora ? std::vector{Mode::Aurora67}
+            : std::vector{Mode::Temporal50, Mode::Temporal75, Mode::Temporal67, Mode::Temporal50};
+        unsigned world = 0;
+        for (Mode mode : modes)
+        {
+            Inputs inputs;
+            inputs.mWidth = OW; inputs.mHeight = OH; inputs.mMainResolutionMode = mode;
+            const auto size = inputs.mainViewDimensions();
+            CAPTURE(use_aurora, legacy, static_cast<S32>(mode), size.mSceneWidth, size.mSceneHeight);
+            f.frame_data->beginFrame(++world);
+            f.configure(size.mSceneWidth, size.mSceneHeight, OW, OH);
+            const Pixel color{.0625f * world, .25f, .5625f, .375f};
+            auto upload = f.device->makeCommandBuffer("Reconstruction legacy linear input", &f.error);
+            REQUIRE(upload);
+            ALMetalRenderPassConfig clear;
+            clear.colors[0].clear = {color[0], color[1], color[2], color[3]};
+            auto pass = f.source->makeRenderPass(clear, &f.error); REQUIRE(pass);
+            auto encoder = ALMetalRenderEncoder::begin(*upload, *pass,
+                "Reconstruction legacy authored linear color", &f.error);
+            REQUIRE(encoder); REQUIRE(encoder->end(&f.error));
+            REQUIRE(upload->commitAndWait(&f.error));
+
+            const ALMetalAuroraDescriptor aurora_desc{size.mSceneWidth, size.mSceneHeight, OW, OH};
+            if (aurora) { REQUIRE(aurora->prepare(aurora_desc, &f.error)); INFO(f.error); }
+            REQUIRE(f.renderer->beginMainFrameBatch(world, "Legacy reconstruction and display", &f.error));
+            std::shared_ptr<Fixture::Settlement> settled;
+            if (aurora)
+            {
+                ALMetalAuroraFrame frame;
+                frame.projection = {.5f, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, -1, 0, 0, .1f, 0};
+                frame.jitter_phase_count = 18; frame.reset = true;
+                ALMetalAuroraReconstructor::Ticket ticket = 0;
+                // This flat opaque scene has identical pre/post-transparency
+                // color. Null exposure is the production unit-exposure path.
+                REQUIRE(f.renderer->encodeAuroraUpscale(*aurora, aurora_desc,
+                    *f.source->colorTexture(0), *f.source->colorTexture(0), *f.motion,
+                    *f.resolved, frame, ticket, &f.error));
+                INFO(f.error); REQUIRE(ticket);
+                settled = std::make_shared<Fixture::Settlement>();
+                auto* component = aurora.get();
+                REQUIRE(f.renderer->observeCommandBatchSettlement(
+                    [component, ticket, settled, &f](bool committed)
+                    {
+                        if (committed)
+                        {
+                            ++settled->published;
+                            settled->history_submitted = component->submitted(ticket, &f.error);
+                        }
+                        else { ++settled->rejected; component->abandon(ticket); }
+                    }, &f.error));
+            }
+            else
+            {
+                const auto ticket = f.temporal(*f.source); // Null hint supplies unit exposure.
+                settled = f.observe(ticket);
+            }
+            ALMetalWorldDisplayPostScene display;
+            display.source = f.resolved.get(); display.hdr = true;
+            display.legacy_gamma = legacy; display.legacy_gamma_exponent = 1.7f;
+            display.bypass_tonemap = !legacy;
+            display.static_exposure = 4.f; display.adapted_exposure = .125f;
+            display.tonemap_mix = 1.f;
+            auto displayed = f.renderer->renderDisplayPost(display, &f.error);
+            INFO(f.error); REQUIRE(displayed);
+            auto presented = f.present(*displayed); INFO(f.error); REQUIRE(presented);
+            REQUIRE(displayed->descriptor().width == OW); REQUIRE(displayed->descriptor().height == OH);
+            REQUIRE(presented->descriptor().width == OW); REQUIRE(presented->descriptor().height == OH);
+            REQUIRE(f.renderer->commitCommandBatch(&f.error));
+            REQUIRE(settled->history_submitted);
+            CHECK(settled->published == 1); CHECK(settled->rejected == 0);
+
+            const auto hdr = f.readHDR(*f.resolved);
+            const auto pixels = f.readBytes(*presented);
+            // The SDK's edge reconstruction policy is independent of display
+            // transfer. Check the flat interior and preserve sharp glow alpha.
+            for (unsigned y = 4; y + 4 < OH; ++y) for (unsigned x = 4; x + 4 < OW; ++x)
+            {
+                const auto index = y * OW + x;
+                for (unsigned channel = 0; channel < 3; ++channel)
+                {
+                    REQUIRE(std::isfinite(hdr[index][channel]));
+                    REQUIRE(std::abs(hdr[index][channel] - color[channel]) < .008f);
+                    const float linear = color[channel];
+                    const float srgb = linear <= .0031308f ? 12.92f * linear
+                        : 1.055f * std::pow(linear, 1.f / 2.4f) - .055f;
+                    const float expected = legacy ? 1.f - std::pow(1.f - srgb, 1.7f) : srgb;
+                    REQUIRE(std::abs(int(pixels[index][2 - channel]) - int(std::lround(255.f * expected))) <= 3);
+                }
+                REQUIRE(std::abs(hdr[index][3] - color[3]) < .002f);
+                REQUIRE(std::abs(int(pixels[index][3]) - 85) <= 1); // RGB10A2 glow-alpha quantization.
+            }
+        }
+        if (aurora)
+        {
+            CHECK(aurora->stats().encoded_calls == modes.size());
+            CHECK(aurora->stats().submitted_calls == modes.size());
+            CHECK(f.scaler->stats().encoded_calls == 0);
+        }
+        else
+        {
+            CHECK(f.scaler->stats().encoded_calls == modes.size());
+            CHECK(f.scaler->stats().submitted_calls == modes.size());
+            CHECK(f.scaler->stats().reset_calls == modes.size()); // Each scale change starts a new stream.
+        }
+    }
+}
+
 TEST_CASE("Temporal and display use the same physical exposure across GPU adaptation",
           "[metal][temporal-presentation][temporal-exposure]")
 {
