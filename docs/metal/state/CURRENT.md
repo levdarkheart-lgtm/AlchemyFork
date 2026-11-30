@@ -2,32 +2,23 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Completed issue 23 — 2026-11-30
+## Issue28 — capability-map reconciliation, 2026-11-30
 
-Owner verifies normal exit on **Shutdown Review 69675**, runtime source
-`1ef9e0e83a`: “Closed promptly”. Main PID77037 and all CEF helpers are gone by
-10:25:39.518Z; later CLI polls stay empty. Remaining helper cleanup is about
-4–5 s versus about16 s before; no instantaneous-exit or benchmark claim.
+[Task](../work/active/issue-28-capability-map.md), branchcodex/issue-28-capability-map,
+base main7fa2aaf558. Owner selected PPD-689; source/CPU fixture work begins locally.
+Inconsistent domains/cardinality can dropSimulatorFeatures; debug setter mutates
+ViewerAsset cache before acceptance. No live loss/403cause proved. Same-Seed
+supplementation, normalizedURLs and owner/Seed/order validation are the contract.
+Root owns production/metadata; separate agent owns actual-body CPU tests/CMake.
+702featurepayload/703meshcache/704logging-map follow-ups are registered separately.
 
-PPD-653/687 are verified. A live trace proved duplicate shutdown after goodbye
-and plugin deletion restarted an impossible12.003955 s wait. Parent/child shutdown
-is now idempotent. Failed69672 and the diagnostic UI/process distinction remain
-in the [task ledger](../work/active/issue-23-viewer-background-exit.md).
-
-Branch `codex/issue-23-viewer-background-exit`, base main `09e84e3d4c`, worktree
-`/Users/dekstroza/Programming/AI/Secondlife/Alchemy-issue-23`. Candidate is under
-`~/Alchemy-candidates/issue-23-shutdown-26.4.0.69675-1ef9e0e83a/`; main hash
-`093625416e53`, helper `534e7c601def`, Metal library `e8dbb23be140`. Complete
-incremental build, 346 ARM64/source/decoder/import/signature/dSYM checks pass;
-452 assertions in29cases, three CTests and267 Python tests pass (one optional skip).
-Actual OpenHTJ2K0.27.0, executable identity and logged-in startup are observed.
-
-No viewer is running. Watcher is stopped; raw evidence stays private. PPD-684/685
-retain their separate component proofs/owner-review limits; PPD-686 retains its
-private classifier correction. Scope is this reported shutdown incident, not
-whole-product release qualification. Owner explicitly approves pushing this issue branch, closing issue23 and merging
-into main. No release/tag/private-evidence upload approval is inferred. No further
-attended collection is required for this handoff.
+Issue25/PR27shadow fix is owner-accepted and published, waiting hosted nativeCI;
+merge is explicitly authorized after checks. Read-only agent monitors expected45a.
+Keep accepted shader/selector lineage intact when building this main-based branch.
+Owner standing workflow: issue→mainbranch→fix/tests→ownerconfirms→update/push/PR;
+future merge still needs explicit authorization. Skill29 installs this preference.
+No new viewer run/capture; previous69693owner viewer has quit viaCLI proof. Other
+PPD histories and issue23acceptance remain in their original ledgers.
 
 ## Observed baseline
 

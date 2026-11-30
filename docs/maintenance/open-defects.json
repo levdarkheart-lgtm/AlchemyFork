@@ -3361,6 +3361,96 @@
       "title": "Private shutdown watcher labels the CEF host as a main viewer",
       "status": "ready_for_owner",
       "next_action": "Retain corrected classifier and original records;69675 capture correctly identifies main77037/CEF77050. Owner authorizes publication of the branch documentation; workflow-specific proof limits remain separate, with no further runtime collection required."
+    },
+    {
+      "id": "PPD-688",
+      "title": "Private broad-log observer groups qualified C++ functions as unstructured",
+      "status": "ready_for_owner",
+      "next_action": "Retain corrected final grouping, original live census and private raw rows; use the actual space-colon-space delimiter for any subsequent observer. No application repair or further attended run is needed for this classification proof."
+    },
+    {
+      "id": "PPD-689",
+      "title": "Duplicate capability comparison uses inconsistent maps and can discard SimulatorFeatures",
+      "status": "open",
+      "next_action": "Make the comparison domains consistent and compare actual key/value content; preserve capability-specific side effects and test equal-size changes, smaller/larger grants and SimulatorFeatures retention before an owner runtime candidate. First audit does not implement this repair."
+    },
+    {
+      "id": "PPD-690",
+      "title": "Bundled CA collection now contains an expired root",
+      "status": "open",
+      "next_action": "Refresh the bundle from its authoritative maintained source, review certificate additions/removals and verify both bundle scanning and representative endpoint trust. Preserve all certificate validity, hostname and cryptographic checks."
+    },
+    {
+      "id": "PPD-691",
+      "title": "Startup signal-handler replacement lacks ownership attribution",
+      "status": "investigating",
+      "next_action": "Trace handler installation order and collect bounded signal/old-new-owner context, then determine whether a supported dependency legitimately installs a handler or crash/child-process handling is being disrupted. Preserve supported handler chaining and feature behavior."
+    },
+    {
+      "id": "PPD-692",
+      "title": "Floating-point images bypass CPU alpha and picking-mask analysis",
+      "status": "investigating",
+      "next_action": "Identify owners/consumers behind the five warning emissions; distinguish render targets that need no CPU analysis from images that require float-aware alpha/picking behavior. Repair only the established consumer contract, retaining correct transparency and picking."
+    },
+    {
+      "id": "PPD-693",
+      "title": "Requested Spatial reconstruction is unavailable in the club's legacy/no-post view",
+      "status": "open",
+      "next_action": "Keep the owner-verified selector implementation on the local performance branch until separately published; this isolated main change does not include its admission or UI changes."
+    },
+    {
+      "id": "PPD-694",
+      "title": "Private mode-launch preparation expects a nonvisual key in a visual manifest",
+      "status": "ready_for_owner",
+      "next_action": "Retain failed preparation and corrected allowlist-based source loading in private evidence; use visual manifests only for their documented visual-key scope. No shipping helper or further viewer repair is required for this preparation proof."
+    },
+    {
+      "id": "PPD-695",
+      "title": "Home teleport performs a null landmark fetch and reports a missing asset",
+      "status": "open",
+      "next_action": "Skip landmark-asset lookup for the Home sentinel while retaining the null-ID teleport request and nonnull landmark locality/fetch behavior. Add actual-body null/nonnull route tests, then verify Home travel and warning/accounting behavior in a source-pinned candidate. Do not change the running tour app or suppress genuine missing-landmark warnings."
+    },
+    {
+      "id": "PPD-696",
+      "title": "Underwater fallback diagnostic during an owner-reported above-water tour lacks view attribution",
+      "status": "investigating",
+      "next_action": "Compare a controlled camera-above/below-water test with committed UI status. If attribution remains unresolved, add bounded opt-in frame/capture-linked assignment/admission/commit records with view flags, stored versus fresh underwater state and camera height relative to selected water height. Preserve legitimate underwater eligibility; repair only a proven state/ownership error."
+    },
+    {
+      "id": "PPD-697",
+      "title": "Early PreloadSound arrives before its startup callback is installed",
+      "status": "open",
+      "next_action": "Establish a bounded early sound-prefetch handler/lifecycle contract and focused startup ordering test before repair. Preserve trusted-message and audio/source lifetime behavior; independently verify any audible consequence."
+    },
+    {
+      "id": "PPD-700",
+      "title": "New receiver-normal GPU fixture omits required shadow destination height",
+      "status": "ready_for_owner",
+      "next_action": "Keep the corrected authored destination height and textual per-channel diagnostics. Owner review remains distinct; no further shipping-renderer repair follows from this fixture issue."
+    },
+    {
+      "id": "PPD-701",
+      "title": "Water GPU validation exceeds its time limit with an owner viewer also running",
+      "status": "ready_for_owner",
+      "next_action": "Preserve the initial timeout and passing61.18second quiet rerun. Run this heavy validation without concurrent world rendering; investigate if the unchanged300second budget is exceeded again under quiet conditions. No shipping renderer/harness modification follows from this observation."
+    },
+    {
+      "id": "PPD-702",
+      "title": "SimulatorFeatures continuations can publish across region seed generations",
+      "status": "investigating",
+      "next_action": "Trace and guard GET and queued publication ownership together with focused continuation tests; keep this separate from grant-map correctness unless a reviewed dependency requires integration. Do not claim the PPD-689 setter-dispatch tests prove payload publication safety."
+    },
+    {
+      "id": "PPD-703",
+      "title": "Mesh capability cache refreshes by region name rather than accepted endpoint",
+      "status": "open",
+      "next_action": "Bind the mesh endpoint cache to accepted capability identity/generation and test same-region grant refresh; preserve feature support selection and distinguish PPD-643 asset-wait ownership. No repair is claimed by map setter/cache coherence alone."
+    },
+    {
+      "id": "PPD-704",
+      "title": "Capability log-name lookup can scan beyond its matching URL group",
+      "status": "open",
+      "next_action": "Bound the name-deduplication scan to the actual URL group and test repeated names across distinct URL groups in a separate focused change. Do not alter request endpoints to fix logging attribution."
     }
   ]
 }

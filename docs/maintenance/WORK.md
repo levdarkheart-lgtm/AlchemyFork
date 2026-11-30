@@ -2,6 +2,15 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
+## Issue28 — capability-map reconciliation
+
+Owner chooses PPD-689 and requests issue/main-based branch. [Task](../metal/work/active/issue-28-capability-map.md)
+tracks normalized same-Seed supplementation, cache/service consistency, response
+ownership and actual-body CPU regressions before native review. Keep new code local
+until owner acceptance, then use standing issue update/push/PR approval.702–704
+are separate source follow-ups. ShadowPR27CI/authorizedmerge and workflow29 proceed
+independently; preserve accepted repairs before candidate delivery.
+
 ## Scope
 
 Follow the owner's 2026-11-29 maintenance-transition request. Preserve native viewer
