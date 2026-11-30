@@ -2,34 +2,34 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue 28 — owner-verified local repair, 2026-11-30
+## Issue 29 — reusable issue workflow, 2026-11-30
 
-[Task](../work/active/issue-28-capability-map.md), original main7fa/integrated96fb.
-Accepted application source `0854c745a60a4f0daf111c9b2e280214ac5725ba`, Capability
-Review26.4.0.69697 under `~/Alchemy-candidates/issue-28-capabilities-26.4.0.69697-0854c745a6/`.
-Same-Seed supplementation/asset coherence/owner-order guards are retained; unsupported
-map entries are omissions while usable URLs progress. Failed69692 whole-map
-rejection is retained. Real server replies contain one unrequested map per grant.
+[Task](../work/active/issue-29-issue-workflow.md) records the existing local skill,
+its qualified integration with current main693c4f490d, and owner publication/merge/
+closure authorization. Repository default routing now selects
+[alchemy-issue-workflow](../../../.agents/skills/alchemy-issue-workflow/SKILL.md)
+for actionable repairs/enhancements; explanation/status work remains read-only.
+Standing post-acceptance issue update/push/PR authority is explicit; main merge
+still requires scoped approval. Host installed copy and UI metadata match exactly.
 
-708actual-body ASan/UBSan checks/35scenarios, native CTest/build/doctor/configure,
-346ARM64/source/import/OpenHTJ2K/license/strict ad-hoc signature and matching UUID
-219A883C-94A9-3CC0-A49D-A623E71AC759 dSYM pass. Binary3cc9fa8849fe; libraryb849a3cb9003
-matches accepted shadow fix.267tool tests/1skip and51file harness prior proof
-remains; final docs/index/harness pass. Gatekeeper3/not notarized retained.
+Repo/host skill validators, YAML/implicit invocation, byte hashes,7independent
+reasoned workflow cases and51file harness pass. No viewer/workflow/tool changes
+are part of29. Owner explicitly directs both28/29 merges without waiting for CI;
+no pending hosted job is represented as passed or protection setting changed.
+[Issue29](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/29) and its linked
+PR timeline retain final publication/merge execution. No new viewer test is needed.
 
-Exact ownerPID91841 logs actual OpenHTJ2K0.27.0/M1Max Metal, reaches STATE_STARTED
-18:52:15 and completes3teleports through18:54:24. Final window:16requests,
-13accepted grants (including repeated same-Seed replies),13omitted map entries,
-0seed validation/HTTP/retry failures. Owner confirms “Yes, back Home and loading
-normally”. PPD689/713 verified. Named-key/cache/forced-lifetime behavior remains
-controlled-test proof; no asset403cause or FPS claim. Raw evidence stays private.
+## Issue 28 — merged and closed, 2026-11-30
 
-Owner reports logout/closed; CLI confirms0candidate processes. No shutdown latency
-benchmark is inferred. Separate702–704/708/710/712/714 and component records retain
-specific boundaries. Owner explicitly approves issue28 push/main merge/closure and directs not to wait
-for hosted CI. Local checks pass, including716workflow selection repair; no viewer
-code changed after0854. Publication is in progress. Do not
-repeat login collection for this accepted incident or import unrelated experiments.
+[PR30](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/30) is merged on main
+`693c4f490dd6c755eaae5ea1b927a2a464370a17`; issue28 closed completed. Merge tree
+equals reviewed4eed560a79; viewer source equals owner-tested0854/69697.708checks/
+35scenarios and native app/bundle/symbols pass; actual owner login/travel accepts
+13grants with0seed validation/HTTP/retry failures. Owner confirms normal Home
+loading and logout/closed; CLI0processes. PPD689/713 verified. Failed69692 and
+mixed-entry regression retained.716CI selection correction and267tool tests pass.
+Hosted CI was not awaited by explicit owner direction; no release/privacy approval.
+[Task](../work/active/issue-28-capability-map.md) retains remaining consumer limits.
 
 ## Observed baseline
 
