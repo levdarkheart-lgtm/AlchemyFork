@@ -4026,8 +4026,6 @@ void LLPipeline::beginMetalWorldGBufferCapture()
     capture.temporal_fallback_cause = Fallback::Unavailable;
     if (mResourceInputs.mainResolutionPolicy().usesTemporal())
     {
-        static LLCachedControl<bool> auto_adjust(gSavedSettings,"RenderSkyAutoAdjustLegacy",false);
-        static LLCachedControl<bool> no_post_setting(gSavedSettings,"RenderDisablePostProcessing",false);
         const auto sky = LLEnvironment::instance().getCurrentSky();
         const auto ineligible = [&](Fallback cause, const char* detail)
         {
@@ -4043,9 +4041,10 @@ void LLPipeline::beginMetalWorldGBufferCapture()
             ineligible(Fallback::RestrictedVision, "RLVa vision effects use the existing unjittered depth/color path");
         else if (gUseWireframe)
             ineligible(Fallback::Wireframe, "Wireframe uses unjittered linear reconstruction");
-        else if (!sky || sky->getReflectionProbeAmbiance(auto_adjust()) == 0.f || gSnapshotNoPost ||
-                 (no_post_setting() && gFloaterTools && gFloaterTools->isAvailable()))
-            ineligible(Fallback::LegacyOrNoPost, "No-post or legacy sky uses unjittered linear reconstruction");
+        else if (!sky)
+            ineligible(Fallback::Unavailable, "Current sky is unavailable for reconstruction");
+        // Legacy/no-post changes the later display transfer, not this linear
+        // HDR input. Reconstruct with unit exposure and keep that transfer below.
     }
     std::string temporal_error;
     capture.prepareTemporalFrame(mResourceInputs,mResourcePlan.mainViewDimensions(),ordinary_material_view,
@@ -10125,13 +10124,14 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                         !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive &&
                         !gSnapshot && !gCubeSnapshot && !sRenderingHUDs && !cutout_snapshot &&
                         !capture.world_ui_chain_snapshot && !capture.world_ui_chain_debug_color &&
-                        RenderBufferVisualization < 0 && !no_post;
+                        RenderBufferVisualization < 0;
                     std::string spatial_fallback=capture.temporal_fallback;
                     auto fallback_cause = capture.temporal_fallback_cause;
                     const bool wants_metalfx = ordinary_scaled_view &&
                         ALRenderResourceInputs::mainResolutionPolicy(requested_resolution).usesSpatial();
-                    // Classic spatial upscaling consumes the completed antialiased,
-                    // tone-mapped perceptual scene. AA-off retains linear scaling.
+                    // Spatial consumes the completed antialiased perceptual scene,
+                    // including legacy gamma or a no-tonemap display transfer.
+                    // AA-off retains linear scaling.
                     const bool metalfx_ready = wants_metalfx && exact_antialiasing &&
                         (wants_native_fxaa || wants_native_smaa) &&
                         capture.renderer->prepareSpatialUpscale(*display_target,

@@ -3387,12 +3387,6 @@
       "next_action": "Identify owners/consumers behind the five warning emissions; distinguish render targets that need no CPU analysis from images that require float-aware alpha/picking behavior. Repair only the established consumer contract, retaining correct transparency and picking."
     },
     {
-      "id": "PPD-693",
-      "title": "Requested Spatial reconstruction is unavailable in the club's legacy/no-post view",
-      "status": "open",
-      "next_action": "Keep the owner-verified selector implementation on the local performance branch until separately published; this isolated main change does not include its admission or UI changes."
-    },
-    {
       "id": "PPD-694",
       "title": "Private mode-launch preparation expects a nonvisual key in a visual manifest",
       "status": "ready_for_owner",
@@ -3511,6 +3505,12 @@
       "title": "Native PR CI omits the new seed capability regression executable",
       "status": "ready_for_owner",
       "next_action": "Preserve merged PR30 native CI selection and local red/green evidence. Hosted checks were not awaited under explicit owner direction and are not reported as passed; no further viewer runtime is required for this CI-only correction."
+    },
+    {
+      "id": "PPD-717",
+      "title": "Native PR CI omits the reconstruction eligibility regression executable",
+      "status": "ready_for_owner",
+      "next_action": "Publish the scoped CI wiring with issue32 and retain local positive/negative controls. No extra viewer/owner collection is needed for this CI-only integration; pending hosted execution remains separate."
     }
   ]
 }

@@ -3033,6 +3033,24 @@ if(AL_BUILD_TESTS)
     target_include_directories(alnative_graphics_preferences_tests PRIVATE "${CMAKE_SOURCE_DIR}/alrender")
     add_test(NAME newview/native_graphics_preferences COMMAND alnative_graphics_preferences_tests)
     set_tests_properties(newview/native_graphics_preferences PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+    set(reconstruction_eligibility_source "${CMAKE_CURRENT_BINARY_DIR}/reconstruction_eligibility_generated.cpp")
+    add_custom_command(OUTPUT "${reconstruction_eligibility_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/reconstruction_eligibility_test.py"
+        --source-root "${CMAKE_CURRENT_SOURCE_DIR}/../.."
+        --emit-source "${reconstruction_eligibility_source}"
+      DEPENDS pipeline.cpp almainresolutionstatus.h ../alrender/alrenderresourceinputs.h
+        tests/reconstruction_eligibility_test.py tests/reconstruction_eligibility_fixture.cpp
+      VERBATIM)
+    add_executable(reconstruction_eligibility_test "${reconstruction_eligibility_source}")
+    target_link_libraries(reconstruction_eligibility_test PRIVATE al::flags llcommon)
+    target_include_directories(reconstruction_eligibility_test PRIVATE "${CMAKE_SOURCE_DIR}/alrender" "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_compile_features(reconstruction_eligibility_test PRIVATE cxx_std_20)
+    target_compile_options(reconstruction_eligibility_test PRIVATE
+      -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+    target_link_options(reconstruction_eligibility_test PRIVATE -fsanitize=address,undefined)
+    add_test(NAME newview/reconstruction_eligibility COMMAND reconstruction_eligibility_test)
+    set_tests_properties(newview/reconstruction_eligibility PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
     set(graphics_preset_roundtrip_source "${CMAKE_CURRENT_BINARY_DIR}/graphics_preset_roundtrip_generated.cpp")
     add_custom_command(OUTPUT "${graphics_preset_roundtrip_source}"
       COMMAND "${Python3_EXECUTABLE}"

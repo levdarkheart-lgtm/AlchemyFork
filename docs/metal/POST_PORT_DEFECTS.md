@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-717 -->
+<!-- next-defect-id: PPD-718 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16881,21 +16881,39 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-693 — Requested Spatial reconstruction is unavailable in the club's legacy/no-post view
 
-- Status: open
+- Status: verified
 - Confirmation: reproduced
 - Owner: Busy-club actual reconstruction availability
 - Discovered: 2026-11-30
 - Original reference: main7fa2aaf558 indra/newview/pipeline.cpp9400–9404 derives legacy_gamma/no_post from effective sky probe ambiance; ordinary_scaled_view10128 excludes no_post. Native Spatial needs the completed post-AA perceptual image. This is a native-only eligibility policy, not an original MetalFX implementation.
-- Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
-- Next action: Keep the owner-verified selector implementation on the local performance branch until separately published; this isolated main change does not include its admission or UI changes.
-- Verification: This ID was allocated during the local performance experiment. Its full investigation and original validation history remain at checkpoint ab9d575f4cad27f9574e0d85191007ade782497c; this branch reserves the identity without importing its unrelated implementation or claiming that repair is installed on main. Original experiment status is verified, with owner verification passed. See the linked allocation section for scope.
-- Owner verification: pending
-- Push approval: not_granted
+- Evidence: [Issue32 integration and retained owner proof](work/active/issue-32-resolution-modes.md); original local resolution task and club audit remain preserved at experiment ab9d575f4cad27f9574e0d85191007ade782497c.
+- Next action: Publish and merge the source-equivalent issue32 integration under explicit owner approval, then close issue32. Preserve accepted mode behavior and separate610 foliage/26 underwater scope; no repeated owner all-mode run is needed.
+- Verification: Old58f actual-body control compiles0/fails40legacy checks; fixed5cases/565checks pass.15focused CPU/API/GPU suites pass, plus5of6affected suites; PPD-610 retains54foliage quality failures. Exact69685 ordinary HDR legacy club run has stable matching UI selection/requested/committed method and dimensions for all9choices with15nonmode controls unchanged. Owner reports every option rendered and Temporal/Aurora pan-stop normal.415recorded graphics settings restored, initial mode4 restored; normal Quit returns0 and all app/helpers/observer exit. No FPS or broad quality claim.
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
-- 2026-11-30: Retain the existing ID/title and original observation identity from the experiment checkpoint. This compact main record preserves its allocation and separate follow-up; no original experiment history is deleted. Local acceptance remains the original experiment's result, not acceptance of an excluded main implementation.
+- 2026-11-30 original failed observation: Requested4/effective2 initially changes to requested4/effective1 at10:59:31Z with probe ambiance0/legacy_gamma1/no_post1. Owner screenshot confirms Active75%Linear despite Spatial selection. UI exposes fallback correctly, so PPD-594/636 are not reopened as hidden-status regressions. At that checkpoint no support repair, performance measurement or quality-equivalent alternative was established. The original audit and raw evidence remain retained.
 
+- 2026-11-30: Registered as an observed availability limitation/investigation, not proof that the eligibility guard itself is wrong. The log status alone can include auxiliary views; the ordinary committed-status screenshot independently confirms the club fallback. Brief shutdown scaling changes remain in raw evidence, not a second benchmark. No lighting, quality, environment or saved-setting override was applied.
+
+- 2026-11-30: Owner selects resolution-mode correctness as the first agenda item: Linear, Spatial, Temporal and the other offered choices must render by the selection. Menu IDs/listeners/preset persistence map correctly in source; the ordinary HDR legacy/no-post rejection is shared by Temporal/Aurora and independently applied to Spatial. Existing HDR reconstruction precedes display transfer, no_post admits unit exposure and display still owns clamp/legacy gamma. Root begins a narrow admission repair; all selected-mode/runtime claims remain pending. [Mode execution task](work/active/issue-32-resolution-modes.md).
+
+- 2026-11-30: Local99a11 admission repair retains native linear/perceptual domains and does not change display transfer. Actual-body red control58f compiles0 and fails40legacy checks; fixed5cases/565checks pass under ASan/UBSan. Initial canonical focused154step build passes before the added GPU cases; actual all-scale/legacy GPU checks and owner mode-switching remain pending. Correct the retained atmospheric-disabled fallback text so it no longer claims modern sky/post-processing are required. No owner acceptance or push approval inferred.
+
+
+- 2026-11-30: Integrated source0eb8b1af15 builds all selected CPU/Metal targets and the complete alchemy-bin target (exit0). All15focused CTests pass with API/GPU validation, including actual all-scale legacy/no-post Spatial/Temporal and Aurora encode/display. Additional water/glass/visibility/motion/exposure checks pass5/6; foliage fails54of70785checks across5cases under existingPPD-610. Backend/shaders/foliage fixture are unchanged from accepted1ef and do not execute the pipeline admission change. This is not a quality pass. Qualified267tool tests/1optional skip, strict owned-source GL audit0blockers, harness and diff checks pass. Initial system-Python run lacks yaml; qualified venv resolves it. Initial graphics capture omitted Alchemy defaults; complete defaults pass.
+
+- 2026-11-30: Source-pinned Resolution Review26.4.0.69685 is staged separately, main SHA256d49e6dd1370549314e5d8ebe5845c8cdabb717a2fb9a1f8dbbad72329c515acc, UUID4C7A3CA4-A8E0-353E-ADFD-ECB544A261FA. ARM64/source/import/OpenHTJ2K/strict signature and matching main/helper symbols pass; accepted69675 remains untouched. PID12306 reaches login wait with actual OpenHTJ2K0.27.0/M1Max, kernel path/hash and explicit log open verified. Read-only collector watches16live controls and graphics UI status; owner login/club/all-mode acceptance pending. No FPS/GPU-utilization claim or push approval.
+
+- 2026-11-30: Owner tests all eight scaled choices and supplies screenshots; then tests Standard and75%MetalFXTemporal/67%Aurora camera pan/stop, reporting every option rendered and final checks normal. Independent251sample reduction finds valid counts0–8:7/4/5/3/67/6/5/30/12, matching method and rational-ceil scene dimensions with output3456x2168. Fifteen nonmode controls are unchanged; five cross-poll transition reads and26early unavailable-status reads are retained, not called atomic matching samples. Legacy/no_post stays active and no environment override is applied. Runtime has205structuredwarnings/zeroERROR-FATAL plus3knownPNG warnings, with zero native renderer transaction/encoding warnings. This verifies the reported selection repair, not warning-free operation or temporal quality closure.
+
+- 2026-11-30: Owner returns to initial75%Spatial and quits normally. MainPID12306 returns0 at12:04:50.199293Z; exact-bundle CLI inventory is empty by12:04:54.490644Z and the read-only observer exits. No force termination or post-Quit app AX calls. Complete saved graphics comparison passes415keys with no mismatch; all16allowlisted controls also match. Source0eb8b1af15 and candidate identities remain unchanged; raw logs/images/account/coordinates stay private and no push is authorized.
+
+- 2026-11-30: Main previously retained this as a compact open record because selector implementation was deliberately excluded from shadow issue25. The compact record and full experiment history remain in Git. Owner now explicitly selects693, confirms it is already tested, and authorizes issue/current-main branch/integration/push/main merge/closure. Issue32 starts at main4e55b120c3. Existing runtime acceptance is carried by exact selected-source equivalence; integrated build/tests remain pending. No new settings, scene run, release or private-evidence upload is authorized by this integration.
+
+- 2026-11-30: Current-main issue32 integration13bc1b6b97 reproduces all6selected production/fixture files from accepted0eb byte-for-byte, preserving main28/25/29 and dependency pins. Current-main CPU control fails40of565checks; exact integrated source passes565withASan/UBSan. Canonical doctor/configure/full21step build0,16focused suites0 with API/GPU validation and0skips,267Python tests/1optional skip, workflow lint/harness/strict source0blockers and app ARM64/source/OpenHTJ2K/license/strict signature checks0. New app69713/source13bc is compile/component proof; earlier69685 owner9mode/pan-stop acceptance is retained, not relabeled as a new manual run. New dSYM/delivery/runtime collection is not requested. Publication and main merge are explicitly approved; hosted CI is not awaited under the owner's retained preference and no pending check is called passed.
 
 ## PPD-694 — Private mode-launch preparation expects a nonvisual key in a visual manifest
 
@@ -17364,3 +17382,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.
 
 - 2026-11-30: Authorized branch4eed560a79 is pushed and merged through PR30 at693c4f490d with expected-head guard. Issue28 closes completed. Prospective/local merge tree equals reviewed head and viewer tree equals accepted0854. Owner explicitly waives waiting for hosted CI for this run; no branch protection/rule is bypassed or changed, no pending check is called passed, and no release/private evidence is published.
+
+## PPD-717 — Native PR CI omits the reconstruction eligibility regression executable
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue32 reconstruction CPU test integration
+- Discovered: 2026-11-30
+- Original reference: Accepted reconstruction_eligibility_test fixture is now registered in newview CMake, but native-pr.yml selects only llcommon/llcorehttp/seed targets and names. The new ordinary CPU regression is not compiled/executed by hosted PR CI without explicit selection.
+- Evidence: [Issue32 integration](work/active/issue-32-resolution-modes.md); native-pr.yml build/test steps and reconstruction fixture CMake registration.
+- Next action: Publish the scoped CI wiring with issue32 and retain local positive/negative controls. No extra viewer/owner collection is needed for this CI-only integration; pending hosted execution remains separate.
+- Verification: Prior workflow fails the new target assertion; corrected267Python tests/1optional skip, actionlint1.7.12 and51file harness pass. Exact target and anchored test regex include reconstruction while preserving common/HTTP/seed and excluding unrelated GPU/other/prefix-suffix cases. Native registered eligibility test also passes565checks in16suite run. Hosted CI result is not claimed.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered before workflow repair. This is a scoped regression wiring gap in issue32, separate from the already merged716 seed fixture correction. Owner authorizes issue32 publication/main merge; no viewer code or acceptance is changed by CI selection.

@@ -2,6 +2,17 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
+## Issue32 — owner-verified resolution-mode integration
+
+[Task](../metal/work/active/issue-32-resolution-modes.md) isolates exact accepted
+PPD693 pipeline/fallback text and CPU/GPU fixtures on current-main4e55 branch.
+Integration13bc/69713 passes canonical build/app checks,16focused suites under
+API/GPU validation and267tool tests/1skip. Owner69685all-mode acceptance remains
+valid; no repeat manual run is requested.717wires the new CPU regression into
+hosted selection while retaining seed coverage. Owner authorizes push/main merge/
+closure; tracker/PR timeline retains execution without claiming pendingCI passed.
+No unrelated experiment, settings change, release or private upload is included.
+
 ## Issue29 — default issue workflow
 
 [Task](../metal/work/active/issue-29-issue-workflow.md) records qualified repository

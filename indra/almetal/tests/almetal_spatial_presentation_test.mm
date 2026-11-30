@@ -5,6 +5,7 @@
  * Licensed under the GNU Lesser General Public License version 2.1 only.
  */
 #include "../almetalworld.h"
+#include "../../alrender/alrenderresourceinputs.h"
 #import <Metal/Metal.h>
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
@@ -209,6 +210,82 @@ TEST_CASE("Spatial world output preserves perceptual RGB and owns opaque alpha",
         auto native_output = fixture.renderer->renderPresentationPost(native, &fixture.error);
         INFO(fixture.error); REQUIRE(native_output);
         fixture.expectConstant(*native_output, color);
+    }
+}
+
+TEST_CASE("Spatial selected scales preserve legacy and gamma-only display transfers",
+          "[metal][spatial-presentation][resolution-selection][legacy-display]")
+{
+    @autoreleasepool
+    {
+        using Inputs = ALRenderResourceInputs;
+        using Mode = Inputs::MainResolutionMode;
+        const bool legacy = GENERATE(false, true);
+        Fixture fixture;
+        constexpr unsigned output_width = 128, output_height = 96;
+        unsigned frame = 0;
+        // Return to the first scale with different source pixels: a cached
+        // descriptor/output must not replay the earlier selected image.
+        for (Mode mode : {Mode::MetalFX, Mode::MetalFX75, Mode::MetalFX67, Mode::MetalFX})
+        {
+            Inputs inputs;
+            inputs.mWidth = output_width; inputs.mHeight = output_height;
+            inputs.mMainResolutionMode = mode;
+            const auto size = inputs.mainViewDimensions();
+            CAPTURE(legacy, static_cast<S32>(mode), size.mSceneWidth, size.mSceneHeight);
+            fixture.frame_data->beginFrame(++frame);
+            const std::array<float, 4> color{.0625f * frame, .25f, .5625f, .375f};
+            auto source = fixture.target(size.mSceneWidth, size.mSceneHeight,
+                ALMetalPixelFormat::rgba16_float);
+            auto upload = fixture.device->makeCommandBuffer("Spatial legacy linear input", &fixture.error);
+            REQUIRE(upload);
+            ALMetalRenderPassConfig clear;
+            clear.colors[0].clear = {color[0], color[1], color[2], color[3]};
+            auto pass = source->makeRenderPass(clear, &fixture.error); REQUIRE(pass);
+            auto encoder = ALMetalRenderEncoder::begin(*upload, *pass,
+                "Spatial legacy authored linear color", &fixture.error);
+            REQUIRE(encoder); REQUIRE(encoder->end(&fixture.error));
+            REQUIRE(upload->commitAndWait(&fixture.error));
+
+            ALMetalWorldDisplayPostScene display;
+            display.source = source.get(); display.hdr = true;
+            display.legacy_gamma = legacy; display.legacy_gamma_exponent = 1.7f;
+            display.bypass_tonemap = !legacy;
+            // These controls must remain inactive for both legacy sky gamma
+            // and the modern no-post transfer; reconstruction must not enable them.
+            display.static_exposure = 4.f; display.adapted_exposure = .125f;
+            display.tonemap_mix = 1.f;
+            auto perceptual = fixture.renderer->renderDisplayPost(display, &fixture.error);
+            INFO(fixture.error); REQUIRE(perceptual);
+            REQUIRE(perceptual->descriptor().width == size.mSceneWidth);
+            REQUIRE(perceptual->descriptor().height == size.mSceneHeight);
+
+            auto scaled = fixture.renderer->renderSpatialUpscale(*perceptual,
+                output_width, output_height, &fixture.error);
+            INFO(fixture.error); REQUIRE(scaled);
+            auto output = fixture.present(*perceptual, scaled);
+            REQUIRE(output->descriptor().width == output_width);
+            REQUIRE(output->descriptor().height == output_height);
+            RGBA expected{0, 0, 0, 255};
+            for (unsigned channel = 0; channel < 3; ++channel)
+            {
+                const float linear = color[channel];
+                const float srgb = linear <= .0031308f ? 12.92f * linear
+                    : 1.055f * std::pow(linear, 1.f / 2.4f) - .055f;
+                const float transferred = legacy ? 1.f - std::pow(1.f - srgb, 1.7f) : srgb;
+                expected[channel] = static_cast<std::uint8_t>(std::lround(255.f * transferred));
+            }
+            fixture.expectConstant(*output, expected);
+            CHECK(fixture.renderer->spatialUpscaleStats().encoded_calls == frame);
+
+            ALMetalWorldPresentationScene linear;
+            linear.source = perceptual.get();
+            linear.output_width = output_width; linear.output_height = output_height;
+            auto reference = fixture.renderer->renderPresentationPost(linear, &fixture.error);
+            INFO(fixture.error); REQUIRE(reference);
+            expected[3] = 85; // RGB10A2 display alpha rounds the authored .375 to 1/3.
+            fixture.expectConstant(*reference, expected);
+        }
     }
 }
 
