@@ -30,6 +30,37 @@ std::vector<std::uint32_t> auroraPresentationBytes(const ALMetalTexture& texture
     return bytes;
 }
 
+// Scalar oracle for the pinned upstream fs_rcas, evaluated from the actual
+// current internal-history pixels. This checks bindings, exposure and strength
+// independently of the native host's pass selection and constant packing.
+Pixel auroraRcasReference(const std::vector<Pixel>& history, unsigned width, unsigned height,
+                         unsigned x, unsigned y, float exposure, float strength)
+{
+    const auto load = [&](int px, int py)
+    {
+        Pixel value = history[std::clamp(py, 0, int(height) - 1) * width + std::clamp(px, 0, int(width) - 1)];
+        for (unsigned c = 0; c < 3; ++c) value[c] *= exposure;
+        return value;
+    };
+    const auto b = load(x, int(y) - 1), d = load(int(x) - 1, y), e = load(x, y),
+               f = load(int(x) + 1, y), h = load(x, int(y) + 1);
+    const auto luma = [](const Pixel& p) { return .5f * p[2] + (.5f * p[0] + p[1]); };
+    const float bl = luma(b), dl = luma(d), el = luma(e), fl = luma(f), hl = luma(h);
+    const float range = std::max({bl, dl, el, fl, hl}) - std::min({bl, dl, el, fl, hl});
+    const float noise = range > 0.f ? std::clamp(std::abs(.25f * (bl + dl + fl + hl) - el) / range, 0.f, 1.f) : 0.f;
+    float lobe = -1.f;
+    for (unsigned c = 0; c < 3; ++c)
+    {
+        const float minimum = std::min({b[c], d[c], f[c], h[c]}), maximum = std::max({b[c], d[c], f[c], h[c]});
+        lobe = std::max(lobe, std::max(-minimum / (4.f * maximum), (1.f - maximum) / (4.f * minimum - 4.f)));
+    }
+    lobe = std::max(-.1875f, std::min(lobe, 0.f)) * strength * (1.f - .5f * noise);
+    Pixel result{};
+    for (unsigned c = 0; c < 3; ++c)
+        result[c] = float(__fp16((lobe * (b[c] + d[c] + h[c] + f[c]) + e[c]) / (4.f * lobe + 1.f) / exposure));
+    return result;
+}
+
 TEST_CASE("Aurora borrowed main transaction cancels before display and resets on recovery",
           "[metal][aurora-inputs][temporal-exposure]")
 {
@@ -188,6 +219,9 @@ TEST_CASE("Aurora borrowed main transaction cancels before display and resets on
         REQUIRE(latest_dof->descriptor().width == side);
         REQUIRE(latest_dof->descriptor().height == side);
         ALMetalAuroraFrame frame;
+        // Retain the OFF exposure control, but also encode an enabled RCAS
+        // transaction before the deliberately canceled presentation.
+        frame.sharpness = prepare_dirt ? 0.f : .8f;
         const auto         jitter                               = history.jitterPixels();
         frame.jitter_x                                          = jitter[0];
         frame.jitter_y                                          = jitter[1];
@@ -504,5 +538,195 @@ TEST_CASE("Aurora opaque input is captured before actual blended world color", "
         REQUIRE(result);
         const auto captured = auroraPixels(*opaque->colorTexture(0), *f.device, f.error);
         REQUIRE(captured == after);
+    }
+}
+
+TEST_CASE("Aurora RCAS uses upstream strength without sharpening temporal history or glow",
+          "[metal][aurora-inputs][aurora-sharpening]")
+{
+    Fixture f;
+    constexpr unsigned output_side = 48;
+    const ALMetalAuroraDescriptor descriptor{side, side, output_side, output_side};
+    std::array<std::unique_ptr<ALMetalAuroraReconstructor>, 3> owners;
+    std::array<std::unique_ptr<ALMetalRenderTarget>, 3> outputs;
+    for (unsigned stream = 0; stream < owners.size(); ++stream)
+    {
+        owners[stream] = ALMetalAuroraReconstructor::create(*f.device, &f.error);
+        INFO(f.error); REQUIRE(owners[stream]);
+        owners[stream]->setFrameData(f.data);
+        REQUIRE(owners[stream]->prepare(descriptor, &f.error));
+        outputs[stream] = f.renderer->prepareTemporalTarget(output_side, output_side, false, &f.error);
+        REQUIRE(outputs[stream]);
+    }
+    auto color = f.renderer->prepareTemporalTarget(side, side, false, &f.error);
+    auto motion = f.renderer->prepareTemporalMotionTarget(side, side, &f.error);
+    REQUIRE(color); REQUIRE(motion);
+    std::vector<std::array<__fp16, 4>> pixels(side * side);
+    for (unsigned y = 0; y < side; ++y)
+        for (unsigned x = 0; x < side; ++x)
+            pixels[y * side + x] = {__fp16(.15f + .55f * (x % 7) / 6.f),
+                                    __fp16(.1f + .35f * (y % 5) / 4.f),
+                                    __fp16(.2f + .3f * ((x + y) % 11) / 10.f),
+                                    __fp16(.05f + .7f * ((3 * x + 5 * y) % 17) / 16.f)};
+    std::vector<std::array<__fp16, 2>> vectors(side * side);
+    std::vector<std::uint8_t> confidence(side * side, 0);
+    std::vector<float> depth(side * side, .05f);
+    auto upload = f.device->makeCommandBuffer("Aurora RCAS authored detail and glow", &f.error);
+    REQUIRE(upload);
+    REQUIRE(const_cast<ALMetalTexture*>(color->colorTexture(0))->upload(*upload, 0, 0, {}, pixels.data(), side * 8, &f.error));
+    REQUIRE(const_cast<ALMetalTexture*>(motion->colorTexture(0))->upload(*upload, 0, 0, {}, vectors.data(), side * 4, &f.error));
+    REQUIRE(const_cast<ALMetalTexture*>(motion->colorTexture(1))->upload(*upload, 0, 0, {}, confidence.data(), side, &f.error));
+    REQUIRE(const_cast<ALMetalTexture*>(motion->colorTexture(2))->upload(*upload, 0, 0, {}, depth.data(), side * 4, &f.error));
+    REQUIRE(upload->commitAndWait(&f.error));
+    const __fp16 low_exposure = .5f, high_exposure = 2.f;
+    const ALMetalTexture* exposure_textures[]{f.texture(ALMetalPixelFormat::r16_float, 1, &low_exposure, 2),
+                                             f.texture(ALMetalPixelFormat::r16_float, 1, &high_exposure, 2)};
+    // Stream0 is always OFF. Stream1 starts at the real default80, changes to
+    // 100, then0, then80 without a history reset. Stream2 stays explicitly80.
+    const float live_strengths[]{.8f, 1.f, 0.f, .8f};
+    for (unsigned world = 0; world < std::size(live_strengths); ++world)
+    {
+        std::array<std::vector<Pixel>, 3> histories, raw, displayed;
+        std::array<std::vector<std::uint32_t>, 3> display_depth;
+        const float exposure = world % 2 ? float(high_exposure) : float(low_exposure);
+        for (unsigned stream = 0; stream < owners.size(); ++stream)
+        {
+            f.data->beginFrame(world * owners.size() + stream + 1);
+            ALMetalAuroraFrame frame;
+            if (stream == 0) frame.sharpness = 0.f;
+            else if (stream == 2 || world != 0) frame.sharpness = stream == 2 ? .8f : live_strengths[world];
+            frame.projection = {.5f, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, -1, 0, 0, .1f, 0};
+            frame.jitter_x = .25f; frame.jitter_y = -.25f;
+            frame.reset = world == 0;
+            ALMetalAuroraInputs inputs;
+            inputs.color = inputs.opaque = color->colorTexture(0);
+            inputs.motion = motion->colorTexture(0); inputs.history_unsafe = motion->colorTexture(1);
+            inputs.depth = motion->colorTexture(2); inputs.output = outputs[stream]->colorTexture(0);
+            inputs.exposure = exposure_textures[world % 2];
+            auto command = f.device->makeCommandBuffer("Aurora per-world RCAS control", &f.error);
+            REQUIRE(command);
+            ALMetalAuroraReconstructor::Ticket ticket = 0;
+            REQUIRE(owners[stream]->encode(*command, descriptor, inputs, frame, ticket, &f.error));
+            INFO(f.error);
+            REQUIRE(command->commitAndWait(&f.error));
+            REQUIRE(owners[stream]->submitted(ticket, &f.error));
+            const auto snapshot = owners[stream]->diagnostics();
+            REQUIRE(snapshot.reset == (world == 0));
+            REQUIRE(snapshot.frame_index == float(world));
+            histories[stream] = auroraPixels(*snapshot.internal_history, *f.device, f.error);
+            raw[stream] = auroraPixels(*owners[stream]->rawOutput(), *f.device, f.error);
+            displayed[stream] = auroraPixels(*inputs.output, *f.device, f.error);
+            display_depth[stream].resize(output_side * output_side);
+            REQUIRE(owners[stream]->displayDepth()->readback(*f.device, 0, 0, {}, display_depth[stream].data(), output_side * 4, &f.error));
+            float max_reference_error = 0.f, max_glow_error = 0.f;
+            unsigned changed_pixels = 0, resolved_glow_pixels = 0;
+            for (unsigned y = 0; y < output_side; ++y)
+                for (unsigned x = 0; x < output_side; ++x)
+                {
+                    const auto i = y * output_side + x;
+                    const auto expected = frame.sharpness > 0.f
+                        ? auroraRcasReference(histories[stream], output_side, output_side, x, y, exposure,
+                                              stream == 1 && world == 1 ? 1.f : std::exp2(-.4f))
+                        : histories[stream][i];
+                    for (unsigned c = 0; c < 3; ++c)
+                    {
+                        REQUIRE(std::isfinite(raw[stream][i][c]));
+                        max_reference_error = std::max(max_reference_error, std::abs(raw[stream][i][c] - expected[c]));
+                        CHECK(std::abs(displayed[stream][i][c] - raw[stream][i][c]) < .001f);
+                        changed_pixels += std::abs(raw[stream][i][c] - histories[stream][i][c]) > .001f;
+                        if (frame.sharpness == 0.f) CHECK(raw[stream][i][c] == histories[stream][i][c]);
+                    }
+                    const float source_x = (x + .5f) * side / output_side + frame.jitter_x - .5f;
+                    const float source_y = (y + .5f) * side / output_side + frame.jitter_y - .5f;
+                    const int left = int(std::floor(source_x)), top = int(std::floor(source_y));
+                    const auto alpha = [&](int px, int py)
+                    {
+                        return float(pixels[std::clamp(py, 0, int(side) - 1) * side + std::clamp(px, 0, int(side) - 1)][3]);
+                    };
+                    const float glow = std::lerp(std::lerp(alpha(left, top), alpha(left + 1, top), source_x - left),
+                                                 std::lerp(alpha(left, top + 1), alpha(left + 1, top + 1), source_x - left), source_y - top);
+                    max_glow_error = std::max(max_glow_error, std::abs(displayed[stream][i][3] - float(__fp16(glow))));
+                    resolved_glow_pixels += displayed[stream][i][3] != raw[stream][i][3];
+                }
+            CHECK(max_reference_error <= .002f);
+            CHECK(max_glow_error <= .003f); // Includes fixed-function bilinear interpolation precision.
+            CHECK((changed_pixels > 0) == (frame.sharpness > 0.f));
+            CHECK(resolved_glow_pixels > 0); // Keep the jitter-bilinear Alchemy glow resolve after RCAS.
+            CHECK(owners[stream]->stats().preparations == 1);
+            CHECK(owners[stream]->stats().reset_calls == 1);
+            CHECK(owners[stream]->stats().submitted_calls == world + 1);
+            CHECK(owners[stream]->stats().parity == (world + 1) % 2);
+        }
+        REQUIRE(histories[0] == histories[1]);
+        REQUIRE(histories[0] == histories[2]);
+        REQUIRE(display_depth[0] == display_depth[1]);
+        REQUIRE(display_depth[0] == display_depth[2]);
+        unsigned different_strength_pixels = 0;
+        for (unsigned i = 0; i < displayed[0].size(); ++i)
+        {
+            CHECK(displayed[0][i][3] == displayed[1][i][3]);
+            CHECK(displayed[0][i][3] == displayed[2][i][3]);
+            different_strength_pixels += std::abs(raw[1][i][0] - raw[2][i][0]) > .0005f;
+        }
+        if (world == 0 || world == 3) CHECK(raw[1] == raw[2]); // default/explicit80 agree.
+        else CHECK(different_strength_pixels > 0); // 100 and OFF are distinct from80.
+    }
+    // Zero-range neighborhoods exercise RCAS's noise/limiter edge cases, not
+    // just the authored-detail pixels that make sharpening observable above.
+    for (const float value : {0.f, 1.f})
+    {
+        std::fill(pixels.begin(), pixels.end(), std::array<__fp16, 4>{__fp16(value), __fp16(value), __fp16(value), __fp16(.375f)});
+        auto flat_upload = f.device->makeCommandBuffer("Aurora flat RCAS controls", &f.error);
+        REQUIRE(flat_upload);
+        REQUIRE(const_cast<ALMetalTexture*>(color->colorTexture(0))->upload(*flat_upload, 0, 0, {}, pixels.data(), side * 8, &f.error));
+        REQUIRE(flat_upload->commitAndWait(&f.error));
+        for (unsigned stream = 0; stream < owners.size(); ++stream)
+        {
+            f.data->beginFrame(100 + unsigned(value) * owners.size() + stream);
+            ALMetalAuroraFrame frame;
+            frame.sharpness = stream == 0 ? 0.f : stream == 1 ? .8f : 1.f;
+            frame.reset = true;
+            frame.projection = {.5f, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, -1, 0, 0, .1f, 0};
+            ALMetalAuroraInputs inputs;
+            inputs.color = inputs.opaque = color->colorTexture(0);
+            inputs.motion = motion->colorTexture(0); inputs.history_unsafe = motion->colorTexture(1);
+            inputs.depth = motion->colorTexture(2); inputs.output = outputs[stream]->colorTexture(0);
+            inputs.exposure = exposure_textures[0];
+            auto command = f.device->makeCommandBuffer("Aurora flat OFF/80/100", &f.error);
+            REQUIRE(command);
+            ALMetalAuroraReconstructor::Ticket ticket = 0;
+            REQUIRE(owners[stream]->encode(*command, descriptor, inputs, frame, ticket, &f.error));
+            REQUIRE(command->commitAndWait(&f.error));
+            REQUIRE(owners[stream]->submitted(ticket, &f.error));
+            for (const auto& pixel : auroraPixels(*inputs.output, *f.device, f.error))
+            {
+                for (unsigned c = 0; c < 3; ++c)
+                {
+                    CHECK(std::isfinite(pixel[c]));
+                    CHECK(std::abs(pixel[c] - value) < .002f);
+                }
+                CHECK(pixel[3] == .375f);
+            }
+        }
+    }
+    for (const float invalid : {-0.01f, 1.01f, std::numeric_limits<float>::quiet_NaN(),
+                                std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity()})
+    {
+        ALMetalAuroraFrame frame;
+        frame.sharpness = invalid;
+        ALMetalAuroraInputs inputs;
+        inputs.color = inputs.opaque = color->colorTexture(0);
+        inputs.motion = motion->colorTexture(0); inputs.history_unsafe = motion->colorTexture(1);
+        inputs.depth = motion->colorTexture(2); inputs.output = outputs[0]->colorTexture(0);
+        inputs.exposure = exposure_textures[0];
+        auto command = f.device->makeCommandBuffer("Rejected Aurora sharpening input", &f.error);
+        REQUIRE(command);
+        ALMetalAuroraReconstructor::Ticket ticket = 99;
+        const auto before = owners[0]->stats().encoded_calls;
+        f.error.clear();
+        REQUIRE_FALSE(owners[0]->encode(*command, descriptor, inputs, frame, ticket, &f.error));
+        CHECK(f.error.find("sharpness") != std::string::npos);
+        CHECK(ticket == 0);
+        CHECK(owners[0]->stats().encoded_calls == before);
     }
 }

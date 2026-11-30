@@ -84,7 +84,7 @@ struct Row
 {
     unsigned           frame = 0, world = 0, phase = 0, iw = 0, ih = 0, ow = 0, oh = 0;
     bool               reset = false;
-    ALMetalAuroraFrame metadata{};
+    ALMetalAuroraFrame metadata{ .sharpness = 0.f }; // Historical RCAS-OFF parity controls.
 };
 std::vector<Row> sequence(const fs::path& path)
 {
@@ -339,6 +339,7 @@ void checks(const fs::path& out)
             depth[p]      = fg ? .05f : 0.f;
         }
     ALMetalAuroraFrame frame;
+    frame.sharpness = 0.f;
     frame.projection = { .5f, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, -1, 0, 0, .1f, 0 };
     frame.reset      = true;
     auto render      = [&](unsigned world, bool same)
@@ -549,6 +550,7 @@ void benchmark(const fs::path& out, unsigned warm, unsigned samples, bool valida
             require(f.motion->copyFrom(*producer, *phases[phase].m, {}, &f.error), f.error);
             require(producer->commitAndWait(&f.error), f.error);
             ALMetalAuroraFrame frame;
+            frame.sharpness = 0.f;
             float              jitter[2];
             ae_workload_jitter(phase, jitter);
             frame.jitter_x = jitter[0];

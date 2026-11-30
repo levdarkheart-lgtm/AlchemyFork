@@ -1,6 +1,6 @@
 /**
  * @file almetalaurora.mm
- * @brief Native Metal graph for Aurora ee458fb's WGSL port of FSR 3.1 (RCAS OFF).
+ * @brief Native Metal graph for Aurora ee458fb's WGSL port of FSR 3.1 with optional RCAS.
  * Native host derived from Aurora's pinned fsr.rs, GPL-3.0-or-later.
  * Additional native integration Copyright (C) 2026, Alchemy Viewer Project.
  * The generated algorithm is separately covered by retained upstream notices
@@ -171,7 +171,7 @@ struct ALMetalAuroraReconstructor::Impl
     id<MTLComputePipelineState>            exposure_parameters = nil;
     id<MTLRenderPipelineState>             adapter_r32 = nil, adapter_depth = nil, glow = nil;
     id<MTLRenderPipelineState>             autogen = nil, prepare = nil, farthest = nil, change0 = nil, downsample = nil, change = nil;
-    id<MTLRenderPipelineState>             reactivity = nil, instability = nil, accumulate = nil, display = nil;
+    id<MTLRenderPipelineState>             reactivity = nil, instability = nil, accumulate = nil, rcas = nil, display = nil;
     std::shared_ptr<ALMetalWorldFrameData> frame_data;
     bool                                   own_frame_data = true;
     std::uint64_t                          generation     = 0;
@@ -273,8 +273,10 @@ struct ALMetalAuroraReconstructor::Impl
                                false, error, alAuroraShaders::accumulate_vs_fsr);
         accumulate = pipeline(c, alAuroraShaders::accumulate_fs_accumulate, { MTLPixelFormatRGBA16Float, MTLPixelFormatRGBA16Float }, false,
                               error, alAuroraShaders::accumulate_vs_fsr);
+        rcas = pipeline(c, alAuroraShaders::accumulate_fs_rcas, { MTLPixelFormatRGBA16Float }, false,
+                        error, alAuroraShaders::accumulate_vs_fsr);
         return adapter_r32 && adapter_depth && glow && prepare && display && autogen && farthest && change0 && downsample && change &&
-               reactivity && instability && accumulate;
+               reactivity && instability && accumulate && rcas;
     }
     bool addExposureParameters(Entry& entry, std::string* error)
     {
@@ -504,6 +506,8 @@ bool ALMetalAuroraReconstructor::encode(ALMetalCommandBuffer& command, const ALM
     auto&      impl = *mImpl;
     impl.last_diagnostics = {};
     const auto e    = impl.current;
+    if (!std::isfinite(frame.sharpness) || frame.sharpness < 0.f || frame.sharpness > 1.f)
+        return fail(error, "Aurora sharpness must be finite and normalized to 0...1");
     if (!std::isfinite(frame.jitter_x) || !std::isfinite(frame.jitter_y) || std::abs(frame.jitter_x) > .5f ||
         std::abs(frame.jitter_y) > .5f)
         return fail(error, "Aurora raster jitter must be finite input pixels within half a pixel");
@@ -583,7 +587,7 @@ bool ALMetalAuroraReconstructor::encode(ALMetalCommandBuffer& command, const ALM
     u.accumulation_added_per_frame  = 1.f / 3;
     u.min_disocclusion_accumulation = -1.f / 3;
     u.exposure                      = 1;
-    u.rcas                          = .25f;
+    u.rcas                          = std::exp2(2.f * frame.sharpness - 2.f);
     u.view_to_meters                = 1;
     u.motion_on = u.reactive_on = u.composition_on = 1;
     if (impl.own_frame_data)
@@ -784,7 +788,7 @@ bool ALMetalAuroraReconstructor::encode(ALMetalCommandBuffer& command, const ALM
                          { 6, tex(e->farthest_mip1.get()) },
                          { 7, tex(e->farthest_mip1.get()) } },
                        { { 8, buf(e->new_locks.get()) } }, nil, false, true);
-        ok = ok && run("Aurora accumulate RCAS OFF", impl.accumulate, { tex(e->internal[w].get()), tex(e->output.get()) },
+        ok = ok && run("Aurora accumulate", impl.accumulate, { tex(e->internal[w].get()), tex(e->output.get()) },
                        { { 2, tex(e->dilated_motion.get()) },
                          { 3, tex(e->masks.get()) },
                          { 4, tex(input.color) },
@@ -792,6 +796,18 @@ bool ALMetalAuroraReconstructor::encode(ALMetalCommandBuffer& command, const ALM
                          { 6, tex(e->farthest_mip1.get()) },
                          { 7, tex(e->instability.get()) } },
                        { { 8, buf(e->new_locks.get()) } }, nil, false, true);
+        // Match pinned fsr.rs: sharpen the current unsharpened internal color
+        // into output only. Never feed RCAS back into temporal history. UI zero
+        // means no pass, rather than upstream Some(0)'s nonzero .25 strength.
+        if (frame.sharpness > 0.f)
+            ok = ok && run("Aurora RCAS", impl.rcas, { tex(e->output.get()) },
+                           { { 2, tex(e->dilated_motion.get()) },
+                             { 3, tex(e->masks.get()) },
+                             { 4, tex(input.color) },
+                             { 5, tex(e->internal[w].get()) },
+                             { 6, tex(e->farthest_mip1.get()) },
+                             { 7, tex(e->instability.get()) } },
+                           { { 8, buf(e->new_locks.get()) } }, nil, false, true);
         ok = ok && run("Aurora display depth", impl.display, {}, { { 2, tex(input.color) }, { 3, depth }, { 4, motion } },
                        { { 5, buf(e->reconstructed.get()) } }, tex(e->display_depth.get()));
         ok = ok && run("Alchemy Aurora glow-alpha resolve", impl.glow, { tex(input.output) },
@@ -943,5 +959,5 @@ ALMetalAuroraStats ALMetalAuroraReconstructor::stats() const noexcept
 }
 const char* ALMetalAuroraReconstructor::algorithmIdentity() noexcept
 {
-    return "Aurora WGSL FSR 3.1 ee458fbf1d95e98c5b3a55c0027a523bb28d7e7f / Naga 6c13013b / native Metal / RCAS OFF";
+    return "Aurora WGSL FSR 3.1 ee458fbf1d95e98c5b3a55c0027a523bb28d7e7f / Naga 6c13013b / native Metal / optional RCAS";
 }
