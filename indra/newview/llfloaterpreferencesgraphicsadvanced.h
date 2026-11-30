@@ -74,6 +74,7 @@ protected:
     LLComboBox* mAntialiasing = nullptr;
     LLComboBox* mAntialiasingQuality = nullptr;
     LLSliderCtrl* mSharpening = nullptr;
+    LLSliderCtrl* mAuroraSharpening = nullptr;
 };
 
 #endif //LLFLOATERPREFERENCEGRAPHICSADVANCED_H

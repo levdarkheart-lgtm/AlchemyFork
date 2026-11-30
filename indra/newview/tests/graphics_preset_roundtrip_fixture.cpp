@@ -11,7 +11,9 @@
 #include <cmath>
 #include <filesystem>
 #include <iostream>
+#include <list>
 #include <stdexcept>
+#include <type_traits>
 
 // @PRESET_CONSTANTS@
 // @CAMERA_PRESET_ENUM@
@@ -22,6 +24,7 @@ LLControlGroup gSavedPerAccountSettings("PresetRoundtripAccount");
 namespace
 {
 constexpr const char* MODE = "RenderMetalMainResolutionMode";
+// @AURORA_SETTING@
 struct Directory
 {
     std::filesystem::path root;
@@ -43,9 +46,54 @@ struct LLTrans
     static std::string getString(const std::string& name) { return name; }
 };
 struct LLFloaterPreference { void refreshEnabledGraphics() {} };
+class LLView
+{
+public:
+    using child_list_t = std::list<LLView*>;
+    virtual ~LLView() = default;
+    template<class T> T* as() { return dynamic_cast<T*>(this); }
+    const child_list_t* getChildList() const { return &children; }
+    child_list_t children;
+};
+class LLUICtrl : public LLView
+{
+public:
+    explicit LLUICtrl(LLControlVariable* control) : mControl(control) {}
+    LLControlVariable* getControlVariable() { return mControl; }
+private:
+    LLControlVariable* mControl;
+};
+class LLColorSwatchCtrl : public LLView
+{
+public:
+    std::string getName() const { return "unused color boundary"; }
+    LLSD get() const { return {}; }
+    void set(const LLSD&) {}
+    void onCommit() {}
+};
+class LLFloater : public LLView {};
 struct LLFloaterReg
 {
-    template<typename T> static T* findTypedInstance(const std::string&) { return nullptr; }
+    static inline LLFloater* advanced = nullptr;
+    template<typename T> static T* findTypedInstance(const std::string& name)
+    {
+        if constexpr (std::is_same_v<T, LLFloater>)
+            return name == "prefs_graphics_advanced" ? advanced : nullptr;
+        else return nullptr;
+    }
+};
+constexpr S32 STATE_STARTED = 18;
+struct LLStartUp { static S32 getStartupState() { return STATE_STARTED; } };
+class LLPanelPreference : public LLView
+{
+public:
+    using control_values_map_t = std::map<LLControlVariable*, LLSD>;
+    using string_color_map_t = std::map<std::string, LLSD>;
+    control_values_map_t mSavedValues;
+    string_color_map_t mSavedColors;
+    template<class T> T* findChild(const std::string&) { return nullptr; }
+    void saveSettings();
+    void cancel(const std::vector<std::string> settings_to_skip = {});
 };
 struct LLFeatureManager
 {
@@ -140,6 +188,7 @@ void run()
 {
     TemporaryRoot root;
     gSavedSettings.declareS32(MODE, 0, "Optional main-world resolution mode");
+    gSavedSettings.declareS32(AURORA, AURORA_DEFAULT, "Aurora percentage from packaged settings");
     gSavedSettings.declareU32("RenderFSAAType", 0, "AA fixture");
     gSavedSettings.declareU32("RenderFSAASamples", 0, "AA quality fixture");
     gSavedSettings.declareF32("RenderCASSharpness", .4f, "CAS fixture");
@@ -150,7 +199,49 @@ void run()
     gSavedSettings.declareBOOL("EditCameraMovement", true, "Camera fixture");
     for (const char* name : {"PresetGraphicActive", "PresetCameraActive", "PresetLooksActive", "PresetLooksLastApplied"})
         gSavedSettings.declareString(name, "", "Preset fixture");
+    gSavedPerAccountSettings.declareBOOL("VoiceCallsFriendsOnly", false, "Preference snapshot boundary");
     LLPresetsManager manager;
+
+    CHECK(gSavedSettings.getS32(AURORA) == 80);
+    // Execute the real preference hierarchy traversal and cancellation with
+    // the packaged slider binding and real control values, not a copied undo.
+    {
+        LLFloater advanced;
+        LLUICtrl aurora(gSavedSettings.getControl(AURORA).get());
+        LLUICtrl normal_cas(gSavedSettings.getControl("RenderCASSharpness").get());
+        LLView nested;
+        nested.children.push_back(&aurora);
+        advanced.children = {&nested, &normal_cas};
+        LLFloaterReg::advanced = &advanced;
+        LLPanelPreference panel;
+        panel.saveSettings();
+        CHECK(panel.mSavedValues.at(aurora.getControlVariable()).asInteger() == 80);
+        gSavedSettings.setS32(AURORA, 0);
+        gSavedSettings.setF32("RenderCASSharpness", .65f);
+        panel.cancel();
+        CHECK(gSavedSettings.getS32(AURORA) == 80);
+        CHECK(std::abs(gSavedSettings.getF32("RenderCASSharpness") - .4f) < 1.e-6f);
+        // A newly saved baseline (Apply/reopen) must retain an explicit Off.
+        gSavedSettings.setS32(AURORA, 0);
+        panel.saveSettings();
+        gSavedSettings.setS32(AURORA, 100);
+        panel.cancel();
+        CHECK(gSavedSettings.getS32(AURORA) == 0);
+        gSavedSettings.setS32(AURORA, 37);
+        panel.saveSettings();
+        gSavedSettings.setS32(AURORA, 80);
+        panel.cancel();
+        CHECK(gSavedSettings.getS32(AURORA) == 37);
+        LLFloaterReg::advanced = nullptr;
+    }
+    // Persisted viewer settings preserve Off across a fresh control group.
+    const auto settings_path = (directory.root / "saved-settings.xml").string();
+    gSavedSettings.setS32(AURORA, 0);
+    CHECK(gSavedSettings.saveToFile(settings_path, true) > 0);
+    LLControlGroup reopened("AuroraReopenedSettings");
+    reopened.declareS32(AURORA, AURORA_DEFAULT, "Same packaged default");
+    CHECK(reopened.loadFromFile(settings_path, false, true) > 0);
+    CHECK(reopened.getS32(AURORA) == 0);
 
     // Owner request: actual manager saves MetalFX2, Standard0 is selected,
     // and loading the file must restore2 through the real control/XML loader.
@@ -158,21 +249,26 @@ void run()
     gSavedSettings.setU32("RenderFSAAType", 2);
     gSavedSettings.setU32("RenderFSAASamples", 3);
     gSavedSettings.setF32("RenderCASSharpness", .35f);
+    gSavedSettings.setS32(AURORA, 80);
     CHECK(manager.savePreset(PRESETS_GRAPHIC, "MetalFX roundtrip"));
     LLSD saved = read(PRESETS_GRAPHIC, "MetalFX roundtrip");
     CHECK(saved.has(MODE));
     CHECK(saved[MODE]["Type"].asString() == "S32");
     CHECK(saved[MODE]["Value"].asInteger() == 2);
+    CHECK(saved[AURORA]["Type"].asString() == "S32");
+    CHECK(saved[AURORA]["Value"].asInteger() == 80);
     gSavedSettings.setS32(MODE, 0);
     gSavedSettings.setU32("RenderFSAAType", 1);
     gSavedSettings.setU32("RenderFSAASamples", 1);
     gSavedSettings.setF32("RenderCASSharpness", .5f);
+    gSavedSettings.setS32(AURORA, 0);
     CHECK(gSavedSettings.getString("PresetGraphicActive").empty());
     manager.loadPreset(PRESETS_GRAPHIC, "MetalFX roundtrip");
     CHECK(gSavedSettings.getS32(MODE) == 2);
     CHECK(gSavedSettings.getU32("RenderFSAAType") == 2);
     CHECK(gSavedSettings.getU32("RenderFSAASamples") == 3);
     CHECK(std::abs(gSavedSettings.getF32("RenderCASSharpness") - .35f) < 1.e-6f);
+    CHECK(gSavedSettings.getS32(AURORA) == 80);
     CHECK(gSavedSettings.getString("PresetGraphicActive") == "MetalFX roundtrip");
     CHECK(!manager.mIgnoreChangedSignal);
 
@@ -181,7 +277,8 @@ void run()
     older["RenderFSAAType"] = setting("U32", 1);
     older["RenderCASSharpness"] = setting("F32", .25f);
     write(PRESETS_GRAPHIC, "Older graphics", older);
-    for (S32 mode : {1, 2, 3, 4, 5, 6, 7})
+    gSavedSettings.setS32(AURORA, 37);
+    for (S32 mode : {1, 2, 3, 4, 5, 6, 7, 8})
     {
         gSavedSettings.setS32(MODE, mode);
         manager.loadPreset(PRESETS_GRAPHIC, "Older graphics");
@@ -190,6 +287,21 @@ void run()
         CHECK(std::abs(gSavedSettings.getF32("RenderCASSharpness") - .25f) < 1.e-6f);
         CHECK(gSavedSettings.getString("PresetGraphicActive") == "Older graphics");
         CHECK(!manager.mIgnoreChangedSignal);
+        CHECK(gSavedSettings.getS32(AURORA) == 37); // Old presets retain the saved strength.
+    }
+
+    for (S32 strength : {0, 1, 37, 80, 100})
+    {
+        gSavedSettings.setS32(MODE, 8);
+        gSavedSettings.setS32(AURORA, strength);
+        const auto name = "Aurora strength " + std::to_string(strength);
+        CHECK(manager.savePreset(PRESETS_GRAPHIC, name));
+        CHECK(read(PRESETS_GRAPHIC, name)[AURORA]["Value"].asInteger() == strength);
+        gSavedSettings.setS32(AURORA, strength == 0 ? 100 : 0);
+        CHECK(gSavedSettings.getString("PresetGraphicActive").empty());
+        manager.loadPreset(PRESETS_GRAPHIC, name);
+        CHECK(gSavedSettings.getS32(MODE) == 8);
+        CHECK(gSavedSettings.getS32(AURORA) == strength);
     }
 
     // Standard, linear, Spatial, MetalFX Temporal and Aurora modes round-trip without remapping their saved IDs.
@@ -216,14 +328,17 @@ void run()
     CHECK(manager.graphics_notifications == default_notifications + 1);
     LLSD defaults = read(PRESETS_GRAPHIC, PRESETS_DEFAULT);
     CHECK(defaults[MODE]["Value"].asInteger() == 0);
+    CHECK(defaults[AURORA]["Value"].asInteger() == 100); // Preserve established dynamic-control behavior.
     CHECK(gSavedSettings.getS32(MODE) == 2);
     manager.loadPreset(PRESETS_GRAPHIC, PRESETS_DEFAULT);
     CHECK(gSavedSettings.getS32(MODE) == 0);
+    CHECK(gSavedSettings.getS32(AURORA) == 100);
     CHECK(gSavedSettings.getString("PresetGraphicActive") == PRESETS_DEFAULT);
 
     // Do not replace loadFromFile/Include semantics with a shallow key scan.
     LLSD child;
     child[MODE] = setting("S32", 2);
+    child[AURORA] = setting("S32", 53);
     write(PRESETS_GRAPHIC, "Included mode", child);
     LLSD including;
     including["Include"] = LLSD::emptyArray();
@@ -233,6 +348,7 @@ void run()
     gSavedSettings.setS32(MODE, 1);
     manager.loadPreset(PRESETS_GRAPHIC, "Including graphics");
     CHECK(gSavedSettings.getS32(MODE) == 2);
+    CHECK(gSavedSettings.getS32(AURORA) == 53);
     CHECK(gSavedSettings.getString("PresetGraphicActive") == "Including graphics");
 
     // Failed loads cannot leave the staged Standard baseline behind or clear
@@ -241,12 +357,14 @@ void run()
     const auto notified = manager.graphics_notifications;
     manager.loadPreset(PRESETS_GRAPHIC, "Missing graphics");
     CHECK(gSavedSettings.getS32(MODE) == 2);
+    CHECK(gSavedSettings.getS32(AURORA) == 53);
     CHECK(gSavedSettings.getString("PresetGraphicActive") == active);
     CHECK(manager.graphics_notifications == notified);
     CHECK(!manager.mIgnoreChangedSignal);
     write(PRESETS_GRAPHIC, "Empty graphics", LLSD::emptyMap());
     manager.loadPreset(PRESETS_GRAPHIC, "Empty graphics");
     CHECK(gSavedSettings.getS32(MODE) == 2);
+    CHECK(gSavedSettings.getS32(AURORA) == 53);
     CHECK(gSavedSettings.getString("PresetGraphicActive") == active);
     CHECK(!manager.mIgnoreChangedSignal);
 
@@ -258,6 +376,7 @@ void run()
     write(PRESETS_CAMERA, "Camera fixture", camera);
     manager.loadPreset(PRESETS_CAMERA, "Camera fixture");
     CHECK(gSavedSettings.getS32(MODE) == 2);
+    CHECK(gSavedSettings.getS32(AURORA) == 53);
     CHECK(std::abs(gSavedSettings.getF32("CameraAngle") - .75f) < 1.e-6f);
     CHECK(gSavedSettings.getBOOL("AppearanceCameraMovement"));
     CHECK(gSavedSettings.getString("PresetCameraActive") == "Camera fixture");

@@ -186,6 +186,9 @@ public:
     LLComboBox* mAntialiasing = getChild<LLComboBox>("fsaa");
     LLComboBox* mAntialiasingQuality = getChild<LLComboBox>("fsaa quality");
     LLSliderCtrl* mSharpening = getChild<LLSliderCtrl>("RenderSharpness");
+#if HAS_AURORA_SHARPNESS
+    LLSliderCtrl* mAuroraSharpening = getChild<LLSliderCtrl>("RenderAuroraSharpness");
+#endif
 #endif
     std::string getString(const std::string& name, const LLStringUtil::format_map_t& args = {}) const
     {
@@ -330,7 +333,11 @@ void checkResolutionStatus()
     gSavedSettings.resolution_mode = 8;
     setResolutionStatus(8, 4, true, "", 2305, 1446, 3457, 2169, -1.5845f);
     floater.refreshMainResolutionStatus();
+#if HAS_AURORA_SHARPNESS
+    CHECK(text.text == "Active: 67% Aurora Temporal (Experimental)\nAurora supplies AA. Use Aurora sharpening.\nScene 2305×1446 → 3457×2169");
+#else
     CHECK(text.text == "Active: 67% Aurora Temporal (Experimental)" + temporal_notice + "\nScene 2305×1446 → 3457×2169");
+#endif
     setResolutionStatus(8, 1, true, "Aurora preparation failed", 2305, 1446, 3457, 2169, -1.5845f);
     floater.refreshMainResolutionStatus();
     CHECK(text.text == std::string("Active: 67% Linear — ") + fallback_reason("Aurora preparation failed") +
@@ -361,6 +368,10 @@ void checkReconstructionControlAvailability()
     auto& aa = floater.controls.at("fsaa");
     auto& quality = floater.controls.at("fsaa quality");
     auto& cas = floater.controls.at("RenderSharpness");
+#if HAS_AURORA_SHARPNESS
+    auto& aurora = floater.controls.at("RenderAuroraSharpness");
+    aurora.value = 80;
+#endif
     aa.value = 2;
     quality.value = 3;
     cas.value = .43;
@@ -373,6 +384,9 @@ void checkReconstructionControlAvailability()
         const auto selected = gSavedSettings.resolution_mode;
         const auto aa_type = gSavedSettings.aa_type;
         const auto aa_value = aa.value;
+#if HAS_AURORA_SHARPNESS
+        const auto aurora_value = aurora.value;
+#endif
         floater.draw();
         CHECK(aa.enabled == aa_enabled);
         CHECK(quality.enabled == quality_enabled);
@@ -380,6 +394,9 @@ void checkReconstructionControlAvailability()
         CHECK(aa.value == aa_value);
         CHECK(quality.value == 3);
         CHECK(cas.value == .43);
+#if HAS_AURORA_SHARPNESS
+        CHECK(aurora.value == aurora_value);
+#endif
         CHECK(gSavedSettings.values == saved);
         CHECK(gSavedSettings.resolution_mode == selected);
         CHECK(gSavedSettings.aa_type == aa_type);
@@ -402,15 +419,45 @@ void checkReconstructionControlAvailability()
         setResolutionStatus(current.choice, current.method, true, "");
         check_controls(current.post_aa, current.post_aa, current.cas);
         CHECK(cas.tooltip == current.cas_tooltip);
+#if HAS_AURORA_SHARPNESS
+        CHECK(aurora.enabled == (current.method == 4));
+        CHECK(aurora.tooltip == (current.method == 4 ? "Adjust Aurora Temporal sharpening. 0% turns it off."
+            : "Select Aurora Temporal to adjust its sharpening."));
+#endif
     }
     gPipeline.inputs_pending = true; // Same requested mode, but its previous frame is stale.
     check_controls(true, true, true);
     CHECK(status_text.text == "Pending next world frame");
+#if HAS_AURORA_SHARPNESS
+    CHECK(!aurora.enabled);
+    CHECK(aurora.tooltip == "Pending next world frame");
+#endif
     gPipeline.inputs_pending = false;
     setResolutionStatus(8, 1, true, "Temporal is unavailable");
     gPipeline.status.fallback = ALMainResolutionStatus::Fallback::TemporalHDRRequired;
     check_controls(true, true, true);
     CHECK(status_text.text == "Active: 67% Linear — Temporal requires HDR and Emissive.");
+#if HAS_AURORA_SHARPNESS
+    CHECK(!aurora.enabled);
+    CHECK(aurora.tooltip == "Aurora sharpening is unavailable while a fallback is active.");
+    // Both fallback paths preserve the independent saved sharpening values.
+    setResolutionStatus(8, 2, true, "");
+    check_controls(true, true, false);
+    CHECK(!aurora.enabled);
+    CHECK(aurora.tooltip == "Aurora sharpening is unavailable while a fallback is active.");
+    for (S32 percent : {0, 1, 80, 100})
+    {
+        aurora.value = percent;
+        setResolutionStatus(8, 4, true, "");
+        check_controls(false, false, false);
+        CHECK(aurora.enabled);
+        CHECK(status_text.text.find("80%") == std::string::npos); // Configured strength is not committed-frame status.
+        gPipeline.inputs_pending = true;
+        check_controls(true, true, true);
+        CHECK(!aurora.enabled);
+        gPipeline.inputs_pending = false;
+    }
+#endif
 
     gSavedSettings.resolution_mode = 3;
     check_controls(true, true, true); // Previous mode's resolution status does not gate the new choice.
