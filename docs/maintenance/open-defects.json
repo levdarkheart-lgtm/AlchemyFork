@@ -3427,6 +3427,12 @@
       "title": "New receiver-normal GPU fixture omits required shadow destination height",
       "status": "ready_for_owner",
       "next_action": "Keep the corrected authored destination height and textual per-channel diagnostics. Owner review remains distinct; no further shipping-renderer repair follows from this fixture issue."
+    },
+    {
+      "id": "PPD-701",
+      "title": "Water GPU validation exceeds its time limit with an owner viewer also running",
+      "status": "ready_for_owner",
+      "next_action": "Preserve the initial timeout and passing61.18second quiet rerun. Run this heavy validation without concurrent world rendering; investigate if the unchanged300second budget is exceeded again under quiet conditions. No shipping renderer/harness modification follows from this observation."
     }
   ]
 }

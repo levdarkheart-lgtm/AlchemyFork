@@ -52,11 +52,26 @@ license/signature and matched main/helper symbols pass on that candidate.
 
 ## Isolated main-based validation
 
-Pending on this branch: doctor, native wrapper build, focused1802checks and the
-12affected suites with API/GPU validation, app verification and documentation
-harness. The isolated app is not the entire69693binary: selector changes are
-intentionally excluded. Record actual isolated SHA/results before main merge.
-Raw evidence stays under ignored artifacts/metal, with no public logs/images.
+Source027bdb7a4495e12f14ee3b79980f4e1be5a69410 is independently qualified on
+M1Max: doctor/configure/build0; all13selected suites pass with Metal API/GPU
+validation. Initial run has12pass/one300.24s water timeout while the owner viewer
+runs. After owner normal Quit/CLI bundle absence, unchanged water suite and300s
+limit pass22583776assertions/11cases in61.18s. PPD-701 and private receipts retain
+both results; this does not prove a resource cause or FPS gain. No checks relaxed.
+
+Actual main-based Alchemy Shadow Review69681 app verifies346ARM64, embedded027,
+native owned imports, OpenHTJ2K receipt/license/features and deep strict signature.
+Main SHA1ff6ad9e05e95de97dc6f32e816a8e1726bbc54cb48cfb29a76214d78642f9c8,
+UUIDED39C167-626F-30FA-BC52-93387F6EEB82. Its builtin metallib SHA
+b849a3cb9003d4f325155f7d770899050d4bce4d96b452fbb6027630225d1047 equals the
+owner-accepted69693library bytes. This integration app is not launched/staged or
+claimed as a fresh owner test/dSYM delivery. Source tree retains the exact accepted
+shader while deliberately excluding selector693. Raw receipts remain ignored.
+
+Documentation-only receipt commits preserve the qualified027indra tree; local
+harness/index/diff checks pass. Final hosted status and main merge belong to the
+[PR27 timeline](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/27), not an
+inferred result from these local checks. Issue25 is updated with exact validation.
 
 ## Retained experiment allocations
 
@@ -68,7 +83,8 @@ This preserves IDs without publishing unrelated implementations or private audit
 In particular693was owner-verified on the experiment source but its implementation
 is absent on this main-based branch; the main record remains open for separate
 publication. Other retained records do not claim new main repairs or acceptance.
-698/699and final fixture700 are the selected correction. Future ID is701.
+698/699and final fixture700 are the selected correction. Later701retains the
+isolated validation timeout/quiet rerun; future ID is702.
 
 ## Separate enhancement
 
@@ -78,6 +94,24 @@ owner request. The current underwater guard remains in this shadow-only change.
 
 ## Publication and next action
 
-Publish only this branch; open a PR closing25; verify exact PR head/required checks,
-then perform the owner-authorized merge into main. Preserve the experiment branch
-and the owner-started viewer. No force push, unrelated merge or release publication.
+Owner-approved branch is published through
+[PR27](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/27), closing25on merge.
+The GitHub timeline records its exact head, final hosted jobs and actual merge;
+local native qualification above is source027and remains separately identified.
+Preserve qualified shader/fixture, original failures and owner acceptance. Leave
+selector experiments and enhancement26 separate. No force push or release upload.
+
+Initial isolated qualification: doctor/configure/full3target build exit0 at
+source027bdb7a4495e12f14ee3b79980f4e1be5a69410. Alchemy Shadow Review69681
+main SHA1ff6ad9e05e95de97dc6f32e816a8e1726bbc54cb48cfb29a76214d78642f9c8,
+UUIDED39C167-626F-30FA-BC52-93387F6EEB82. Built app verify_app, embedded source/
+ownedimports/compiled decoder receipt/license and strict signature all exit0.
+Its actual builtin library SHA b849a3cb9003d4f325155f7d770899050d4bce4d96b452fbb6027630225d1047
+exactly matches accepted69693. It is not launched/staged or claimed owner-tested.
+
+The new receiver test passes1802checks. Water suite exceeds300seconds (300.24)
+with owner69693/PID30426 still running, while other suites continue. PPD-701
+retains this failed attempt and partial valid comparison output; no asserted
+source regression or measured contention cause. Request normal owner Quit, then
+rerun this failed case with unmodified inputs/checks. Do not qualify the13suite
+set from a timeout or relax assertions. No shipping/harness fix is introduced.

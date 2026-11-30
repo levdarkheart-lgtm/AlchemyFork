@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-701 -->
+<!-- next-defect-id: PPD-702 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16979,6 +16979,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Owner explicitly directs isolation on a branch, issue creation with fix/validation, publication and merge into main. [Issue25](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/25) uses codex/fix-hair-shadow-flicker-20261130 from main7fa2aaf558. Only the exact accepted shader correction, final227line fixture and test-only CMake registration are integrated; selector693 and other experiment implementations are excluded. This supersedes the earlier publication hold for this scope only. Existing owner acceptance remains sourceb6a2157df5/69693; isolated main-based validation is recorded separately in the issue ledger, not mislabeled as that binary.
 
 
+
+- 2026-11-30: Isolated main-based027bdb7a4495e12f14ee3b79980f4e1be5a69410 independently passes doctor/configure/build, all13targeted suites with API/GPU validation (initial water timeout and unchanged quiet rerun retained in701),346ARM64/embedded-source/import/decoder receipt/license and strict signature. Main-based Shadow Review69681 is not relabeled as owner-tested69693. Actual builtin metallib bytes match the accepted artifact b849a3cb9003d4f325155f7d770899050d4bce4d96b452fbb6027630225d1047. PR27 carries the approved correction; GitHub issue/PR timeline records final hosted checks and merge separately.
 ## PPD-699 — Main light-map receiver unpacks geometric normals from legacy material data
 
 - Status: verified
@@ -17008,6 +17010,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Owner explicitly directs isolation on a branch, issue creation with fix/validation, publication and merge into main. [Issue25](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/25) uses codex/fix-hair-shadow-flicker-20261130 from main7fa2aaf558. Only the exact accepted shader correction, final227line fixture and test-only CMake registration are integrated; selector693 and other experiment implementations are excluded. This supersedes the earlier publication hold for this scope only. Existing owner acceptance remains sourceb6a2157df5/69693; isolated main-based validation is recorded separately in the issue ledger, not mislabeled as that binary.
 
 
+
+- 2026-11-30: Isolated main-based027bdb7a4495e12f14ee3b79980f4e1be5a69410 independently passes doctor/configure/build, all13targeted suites with API/GPU validation (initial water timeout and unchanged quiet rerun retained in701),346ARM64/embedded-source/import/decoder receipt/license and strict signature. Main-based Shadow Review69681 is not relabeled as owner-tested69693. Actual builtin metallib bytes match the accepted artifact b849a3cb9003d4f325155f7d770899050d4bce4d96b452fbb6027630225d1047. PR27 carries the approved correction; GitHub issue/PR timeline records final hosted checks and merge separately.
 ## PPD-700 — New receiver-normal GPU fixture omits required shadow destination height
 
 - Status: ready_for_owner
@@ -17030,3 +17034,25 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Test-onlyfa7dea62ec (integratedb6a2157df5) sets destination height32 and valid PCSS scale200, retains High2, and formats numeric output as text. Full valid red3executes both formats/shadow states with1036failed receiver checks and passing PBR control, then corrected shader green passes1802checks/2cases. Earlier red2had261failed/95passed with directional setup abort; its raw bytes and post-test decode error remain retained. Test correction is locally qualified, not automatic owner acceptance.
 
 - 2026-11-30: Owner explicitly directs isolation on a branch, issue creation with fix/validation, publication and merge into main. [Issue25](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/25) uses codex/fix-hair-shadow-flicker-20261130 from main7fa2aaf558. Only the exact accepted shader correction, final227line fixture and test-only CMake registration are integrated; selector693 and other experiment implementations are excluded. This supersedes the earlier publication hold for this scope only. Existing owner acceptance remains sourceb6a2157df5/69693; isolated main-based validation is recorded separately in the issue ledger, not mislabeled as that binary.
+
+
+
+- 2026-11-30: Isolated main-based027bdb7a4495e12f14ee3b79980f4e1be5a69410 independently passes doctor/configure/build, all13targeted suites with API/GPU validation (initial water timeout and unchanged quiet rerun retained in701),346ARM64/embedded-source/import/decoder receipt/license and strict signature. Main-based Shadow Review69681 is not relabeled as owner-tested69693. Actual builtin metallib bytes match the accepted artifact b849a3cb9003d4f325155f7d770899050d4bce4d96b452fbb6027630225d1047. PR27 carries the approved correction; GitHub issue/PR timeline records final hosted checks and merge separately.
+## PPD-701 — Water GPU validation exceeds its time limit with an owner viewer also running
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Issue25 isolated native qualification
+- Discovered: 2026-11-30
+- Original reference: Isolated source027bdb7a44, CTest almetal_tests/almetal_temporal_water_test reaches configured300second limit. Exact owner69693/PID30426 remains running concurrently; earlier same suite passed63.30seconds after that viewer was closed. Concurrent rendering is an observed condition, not a proved cause.
+- Evidence: [Issue25 validation](work/active/issue-25-hair-shadow-flicker.md#isolated-main-based-validation); private isolated ctest.log, source/command and process observations.
+- Next action: Preserve the initial timeout and passing61.18second quiet rerun. Run this heavy validation without concurrent world rendering; investigate if the unchanged300second budget is exceeded again under quiet conditions. No shipping renderer/harness modification follows from this observation.
+- Verification: New receiver fixture passes1802checks; water suite prints valid water/pane/ROI comparisons before CTest times out, without a logged assertion failure in that prefix. Other selected suites continue. Built main shader library SHA b849a3cb9003d4f325155f7d770899050d4bce4d96b452fbb6027630225d1047 equals the accepted69693library. This is a qualification timeout, not proved visual failure, FPS regression or source cause.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered before retest or any harness change. Initial13suite attempt is retained as failed qualification until the timed-out case completes under an explicitly recorded valid rerun. Owner is asked to quit normally; agent does not terminate/pause the owner viewer. Publication permission covers this issue's honest validation record, not an unrelated shipping fix.
+
+- 2026-11-30: Owner quits normally; CLI14:54:35Z finds no exact owner bundle process/child. The same source027bdb7a44, unchanged water checks, API/GPU validation and original300second timeout pass on the targeted rerun:22583776assertions/11cases,61.18seconds. Other12suites already passed. Original CTest8/300.24second timeout remains retained; it is not erased or attributed conclusively to contention, driver state or shader code. All13selected suites now have complete passing correctness evidence. No source/harness change or owner fixture acceptance is inferred.

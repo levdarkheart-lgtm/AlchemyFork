@@ -12,10 +12,13 @@ records retain their allocated IDs/history;693is not installed on this main base
 
 Owner confirms no flickering on exact69693/sourceb6a2157df5 with hair/shadows and
 ActiveSpatial75; actual executable/OpenHTJ2K/M1Max verified.1802focused checks and
-12affected GPU suites pass on that source. New isolated SHA/build/checks are
-pending and must be recorded separately. Earlier629/700setup failures retained.
+12affected GPU suites pass on that source. Isolated027bdb7a44 independently builds
+and passes all13GPU suites; initial300s water timeout and61.18s quiet pass701
+retained.69681app ARM64/source/import/decoder/signature pass; exact library bytes
+match accepted69693. Earlier629/700setup failures retained; no new owner app test.
 
-Owner explicitly authorizes issue25, branch publication and merge into main.
+Owner explicitly authorizes issue25, publication and main merge throughPR27;
+its GitHub timeline owns final hosted status/merge rather than a local inference.
 Raw captures stay private. Underwater temporal enhancement26 is separate.
 Preserve owner viewer/experiment branch; no force push or release publication.
 Prior issue23shutdown acceptance remains in its original ledger and source1ef.

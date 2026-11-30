@@ -7,8 +7,9 @@
 Owner authorizes an isolated branch, issue, publication and main merge.
 [Task](../metal/work/active/issue-25-hair-shadow-flicker.md) owns the exact accepted
 legacy receiver-normal guard and physical-GPU regression; only3indra paths change.
-PPD-698/699owner acceptance is69693/sourceb6a2157df5; this main-based branch needs
-its own build/test proof before merge. Selector693 remains outside this scope.
+PPD-698/699owner acceptance is69693/sourceb6a2157df5; main-based027independently
+builds/verifies and passes13GPU suites, retaining timeout/quiet rerun701. PR27
+records final hosted status/main merge. Selector693 stays outside this scope.
 Stable688–697allocations are retained compactly; no unrelated repair is claimed.
 Underwater enhancement26 is tracked separately. No raw capture/release upload.
 
