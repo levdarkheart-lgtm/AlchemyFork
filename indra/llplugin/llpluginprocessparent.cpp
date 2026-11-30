@@ -192,13 +192,23 @@ void LLPluginProcessParent::shutdown()
 
 void LLPluginProcessParent::requestShutdown()
 {
-    setState(STATE_GOODBYE);
     mOwner = NULL;
+    if (mState < STATE_GOODBYE)
+    {
+        setState(STATE_GOODBYE);
+    }
 
     if (LLApp::isQuitting())
     {   // if we're quitting, run the idle once more
         idle();
         removeFromProcessing();
+        return;
+    }
+
+    // Media destruction can repeat the shutdown already sent by application
+    // cleanup. Keep its current progress and its existing polling listener.
+    if (mState == STATE_DONE || mPolling.connected())
+    {
         return;
     }
 

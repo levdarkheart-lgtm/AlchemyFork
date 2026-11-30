@@ -424,7 +424,12 @@ void LLPluginProcessChild::receiveMessageRaw(const std::string &message)
             }
             else if (message_name == "shutdown_plugin")
             {
-                setState(STATE_SHUTDOWNREQ);
+                // A late or repeated request must not restart the goodbye
+                // timer or resurrect a plugin that has already said goodbye.
+                if (mState < STATE_SHUTDOWNREQ)
+                {
+                    setState(STATE_SHUTDOWNREQ);
+                }
             }
             else if (message_name == "shm_add")
             {
