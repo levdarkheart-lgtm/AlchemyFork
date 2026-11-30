@@ -25,7 +25,7 @@
   <string name="main_resolution_underwater">Temporal is unavailable underwater.</string>
   <string name="main_resolution_restricted_vision">Temporal is unavailable with restricted vision.</string>
   <string name="main_resolution_wireframe">Temporal is unavailable in Wireframe.</string>
-  <string name="main_resolution_legacy_or_no_post">Temporal requires a modern sky and post-processing.</string>
+  <string name="main_resolution_legacy_or_no_post">Temporal requires atmospheric rendering.</string>
   <string name="main_resolution_temporal_aa">Temporal reconstruction supplies antialiasing.</string>
   <string name="main_resolution_temporal_controls">Temporal supplies AA. CAS is off.</string>
   <string name="main_resolution_aa_quality_disabled">Select FXAA or SMAA to adjust quality.</string>
