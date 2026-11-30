@@ -3215,7 +3215,7 @@ if(AL_BUILD_TESTS)
       COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/seed_capability_grant_contract_test.py"
         --emit-source "${seed_capability_grant_source}"
-      DEPENDS llviewerregion.cpp ../llcorehttp/llhttpconstants.cpp
+      DEPENDS llviewerregion.cpp llviewerregion.h ../llcorehttp/llhttpconstants.cpp
         tests/seed_capability_grant_contract_test.py tests/seed_capability_grant_contract_fixture.cpp
       VERBATIM)
     add_executable(seed_capability_grant_contract_test "${seed_capability_grant_source}")

@@ -11,10 +11,23 @@ HERE = Path(__file__).resolve().parent
 DEFAULT_ROOT = HERE.parents[2]
 
 
-def body(source, name):
+def masked_cpp(source):
     # Preserve production bytes; mask comments/literals only while locating braces.
-    masked = re.sub(r'//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'',
-                    lambda m: re.sub(r'[^\n]', ' ', m[0]), source)
+    return re.sub(r'//[^\n]*|/\*[\s\S]*?\*/|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'',
+                  lambda m: re.sub(r'[^\n]', ' ', m[0]), source)
+
+
+def through_closing_brace(source, masked, start, opening):
+    depth = 0
+    for index in range(opening, len(masked)):
+        depth += (masked[index] == '{') - (masked[index] == '}')
+        if not depth:
+            return source[start:index + 1]
+    raise ValueError('Unclosed production declaration')
+
+
+def body(source, name):
+    masked = masked_cpp(source)
     match = re.search(r'(?m)^[^\n;{}]*\b' + re.escape(name) + r'\s*\(', masked)
     if not match:
         return None
@@ -22,12 +35,28 @@ def body(source, name):
     if not masked[start:masked.index(name, start)].strip():
         start = masked.rfind('\n', 0, start - 1) + 1
     opening = masked.index('{', match.end())
-    depth = 0
-    for index in range(opening, len(masked)):
-        depth += (masked[index] == '{') - (masked[index] == '}')
-        if not depth:
-            return source[start:index + 1]
-    raise ValueError('Unclosed production body: ' + name)
+    return through_closing_brace(source, masked, start, opening)
+
+
+def readiness_declarations(header):
+    public = re.search(r'(?m)^[ \t]*typedef boost::signals2::signal<[^\n]+> caps_received_signal_t;', header)
+    member = re.search(r'(?m)^[ \t]*(\w+) mCapabilitiesReceivedSignal;', header)
+    if not public or not member:
+        raise ValueError('Missing production readiness signal declarations')
+    declarations = {'LLViewerRegion::caps_received_signal_t': public[0],
+                    'LLViewerRegion::mCapabilitiesReceivedSignal': member[0]}
+    if member[1] != 'caps_received_signal_t':
+        if member[1] != 'capability_ready_signal_t':
+            raise ValueError('Unknown production readiness signal type: ' + member[1])
+        masked = masked_cpp(header)
+        combiner = re.search(r'(?m)^[ \t]*struct CapabilityReadyCombiner\s*\{', masked)
+        alias = re.search(r'(?m)^[ \t]*using capability_ready_signal_t\s*=\s*boost::signals2::signal<[\s\S]*?>;', header)
+        if not combiner or not alias:
+            raise ValueError('Missing actual production readiness combiner/alias')
+        declaration = through_closing_brace(header, masked, combiner.start(), masked.index('{', combiner.start()))
+        declarations['LLViewerRegion::CapabilityReadyCombiner'] = declaration + ';'
+        declarations['LLViewerRegion::capability_ready_signal_t'] = alias[0]
+    return declarations
 
 
 def generate(root, revision=None):
@@ -48,6 +77,7 @@ def generate(root, revision=None):
         'LLViewerRegion::isCapabilityAvailable', 'LLViewerRegion::capabilitiesReceived',
         'LLViewerRegion::capabilitiesError', 'LLViewerRegion::setCapabilitiesError',
         'LLViewerRegion::setCapabilitiesReceived',
+        'LLViewerRegion::setCapabilitiesReceivedCallback',
     ]
     optional = {'LLViewerRegionImpl::getSeedCapabilityRegion',
                 'LLViewerRegionImpl::applySeedCapabilityGrant',
@@ -66,10 +96,15 @@ def generate(root, revision=None):
     if not alias:
         raise ValueError('Missing production CapabilityMap type')
     fixture = (HERE / 'seed_capability_grant_contract_fixture.cpp').read_text()
+    declarations = readiness_declarations(read('indra/newview/llviewerregion.h'))
+    signal_declarations = [value for name, value in declarations.items()
+                           if name != 'LLViewerRegion::mCapabilitiesReceivedSignal']
     fixture = fixture.replace('// @CAPABILITY_MAP@', alias[0])
+    fixture = fixture.replace('// @CAPABILITY_SIGNAL_DECLARATIONS@', '\n'.join(signal_declarations))
+    fixture = fixture.replace('// @READINESS_SIGNAL_DECLARATION@', declarations['LLViewerRegion::mCapabilitiesReceivedSignal'])
     fixture = fixture.replace('// @PRODUCTION_BODIES@', '\n\n'.join(parts.values()))
     fixture = ('#define HAS_GRANT_HELPER ' + str(int('LLViewerRegionImpl::applySeedCapabilityGrant' in parts)) + '\n' + fixture)
-    return fixture, {name: hashlib.sha256(value.encode()).hexdigest() for name, value in parts.items()}
+    return fixture, {name: hashlib.sha256(value.encode()).hexdigest() for name, value in (parts | declarations).items()}
 
 
 def main():

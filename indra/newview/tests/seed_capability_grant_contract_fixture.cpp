@@ -146,8 +146,8 @@ struct LLViewerRegion
     std::string mViewerAssetUrl;
     S32 mCapabilitiesState = CAPABILITIES_STATE_INIT;
     U64 handle = 42;
-    using caps_received_signal_t = boost::signals2::signal<void(const LLUUID&, LLViewerRegion*)>;
-    caps_received_signal_t mCapabilitiesReceivedSignal;
+    // @CAPABILITY_SIGNAL_DECLARATIONS@
+    // @READINESS_SIGNAL_DECLARATION@
     static inline std::function<void()> on_features;
     LLViewerRegionImpl* getRegionImplNC() { return mImpl.get(); }
     const U64& getHandle() const { return handle; }
@@ -170,6 +170,7 @@ struct LLViewerRegion
     bool capabilitiesError() const;
     void setCapabilitiesError();
     void setCapabilitiesReceived(bool);
+    boost::signals2::connection setCapabilitiesReceivedCallback(const caps_received_signal_t::slot_type&);
 };
 void featureLaunch()
 {
@@ -591,6 +592,78 @@ void readiness_callback_region_destruction()
     check(effects.permissions == 0 && effects.interests == 0,
           "destroyed readiness owner cannot send follow-up effects");
 }
+
+void readiness_slots_stop_after_reseed()
+{
+    Fixture f;
+    unsigned later_calls = 0;
+    std::vector<unsigned> order;
+    f.region->mCapabilitiesReceivedSignal.disconnect_all_slots();
+    f.region->setCapabilitiesReceivedCallback([&](const LLUUID&, LLViewerRegion* region)
+    {
+        order.push_back(1);
+        region->setSeedCapability("https://fixture.invalid/cap/seed-B");
+    });
+    f.region->setCapabilitiesReceivedCallback([&](const LLUUID&, LLViewerRegion* region)
+    {
+        // A normal consumer trusts the signal's owner and reads its current caps.
+        ++later_calls;
+        order.push_back(2);
+        check(region->getViewerAssetUrl() == "before-slot-reseed",
+              "later slot cannot consume capabilities from a replacement Seed");
+    });
+    f.initial(grant({{"ViewerAsset", "before-slot-reseed"}}));
+    check(later_calls == 0 && order == std::vector<unsigned>{1},
+          "readiness emission stops before the next slot after Seed replacement");
+    check(!f.region->capabilitiesReceived() && effects.permissions == 0 && effects.interests == 0,
+          "reseeded readiness emission cannot publish obsolete follow-up effects");
+    responses.push_back({grant({{"ViewerAsset", "after-slot-reseed"}}), {}}); runNext();
+    f.coherent("after-slot-reseed");
+    check(later_calls == 0, "interrupted slots do not leak into replacement Seed emission");
+}
+
+void readiness_slots_stop_after_destruction()
+{
+    Fixture f;
+    unsigned later_calls = 0;
+    f.region->mCapabilitiesReceivedSignal.disconnect_all_slots();
+    f.region->setCapabilitiesReceivedCallback([&](const LLUUID&, LLViewerRegion*)
+    { f.world.regions.erase(42); f.region.reset(); });
+    f.region->setCapabilitiesReceivedCallback([&](const LLUUID&, LLViewerRegion* region)
+    {
+        ++later_calls;
+        // Historical candidate 0d342 dispatches this stale pointer: ASan red.
+        check(region->getViewerAssetUrl() == "before-slot-destruction",
+              "later slot can dereference only a live readiness owner");
+    });
+    f.initial(grant({{"ViewerAsset", "before-slot-destruction"}}));
+    check(!f.region && later_calls == 0,
+          "readiness emission stops before the next slot after owner destruction");
+    check(effects.permissions == 0 && effects.interests == 0,
+          "destroyed readiness emission cannot publish follow-up effects");
+}
+
+void readiness_valid_slots_order_once()
+{
+    Fixture f;
+    std::vector<unsigned> order;
+    f.region->mCapabilitiesReceivedSignal.disconnect_all_slots();
+    for (unsigned index = 1; index <= 3; ++index)
+    {
+        f.region->setCapabilitiesReceivedCallback([&, index](const LLUUID& id, LLViewerRegion* region)
+        {
+            check(region == f.region.get() && id == region->getRegionID(), "valid readiness slot receives its owner");
+            check(region->getViewerAssetUrl() == "valid-slot-owner", "valid readiness slot can consume its capability");
+            order.push_back(index);
+        });
+    }
+    f.initial(grant({{"ViewerAsset", "valid-slot-owner"}}));
+    check(order == std::vector<unsigned>({1, 2, 3}), "valid readiness slots preserve connection order");
+    f.duplicate(grant({{"ViewerAsset", "duplicate-after-valid-slots"}}));
+    check(order == std::vector<unsigned>({1, 2, 3}), "valid readiness slots dispatch only once");
+    check(effects.permissions == 1 && effects.interests == 1, "valid readiness follow-up effects dispatch once");
+    f.coherent("duplicate-after-valid-slots");
+}
 }
 } // namespace SeedCapabilityContract
 
@@ -610,7 +683,10 @@ int main(int argc, char** argv)
         {"event_constructor_newer_endpoint", event_constructor_newer_endpoint},
         {"feature_launch_reseed", feature_launch_reseed}, {"feature_launch_region_destruction", feature_launch_region_destruction},
         {"readiness_callback_reseed", readiness_callback_reseed},
-        {"readiness_callback_region_destruction", readiness_callback_region_destruction}};
+        {"readiness_callback_region_destruction", readiness_callback_region_destruction},
+        {"readiness_slots_stop_after_reseed", readiness_slots_stop_after_reseed},
+        {"readiness_slots_stop_after_destruction", readiness_slots_stop_after_destruction},
+        {"readiness_valid_slots_order_once", readiness_valid_slots_order_once}};
     try
     {
         unsigned selected = 0;
