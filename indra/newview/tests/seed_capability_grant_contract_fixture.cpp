@@ -2,6 +2,7 @@
 // HTTP suspension, region lifetime and service effects are controlled boundaries.
 #include "llsd.h"
 #include "lluuid.h"
+#include "lluri.h"
 #include "llstring.h"
 #include "llstl.h"
 #include <boost/algorithm/string.hpp>
@@ -331,6 +332,60 @@ void services_and_override()
     f.coherent("asset-override");
     check(f.region->getCapability("SimulatorFeatures") == "features-2", "larger grant cannot drop SimulatorFeatures");
     check(effects.feature_requests == 2 && effects.polls_created == 2, "omitted service endpoints remain active");
+}
+
+void uri_grants_preserve_services()
+{
+    Fixture f;
+    auto response = grant({{"ViewerAsset", "https://fixture.invalid/assets"},
+                           {"SimulatorFeatures", "https://fixture.invalid/features"},
+                           {"EventQueueGet", "https://fixture.invalid/events"},
+                           {"UntrustedSimulatorMessage", "https://fixture.invalid/messages"}});
+    const auto text_response = response;
+    for (const char* name : {"ViewerAsset", "SimulatorFeatures", "EventQueueGet", "UntrustedSimulatorMessage"})
+    {
+        response[name] = LLURI(response[name].asString());
+    }
+    f.initial(response);
+    f.coherent("https://fixture.invalid/assets");
+    check(f.ready == 1 && effects.feature_requests == 1 && effects.polls_created == 1,
+          "URI-valued initial grant starts services and publishes readiness");
+    check(f.region->getCapability("SimulatorFeatures") == "https://fixture.invalid/features",
+          "URI-valued SimulatorFeatures remains in the ordinary map");
+    check(f.region->getHost().untrusted == "https://fixture.invalid/messages",
+          "URI-valued untrusted capability reaches its service");
+    const auto untrusted_sets = effects.untrusted_sets;
+    f.duplicate(text_response);
+    f.duplicate(response);
+    f.coherent("https://fixture.invalid/assets");
+    check(effects.feature_requests == 1 && effects.polls_created == 1 &&
+              effects.untrusted_sets == untrusted_sets && f.ready == 1,
+          "equivalent URI and string grants do not restart services or readiness");
+    response["ViewerAsset"] = LLURI("https://fixture.invalid/new-assets");
+    response["EventQueueGet"] = LLURI("https://fixture.invalid/new-events");
+    f.duplicate(response);
+    f.coherent("https://fixture.invalid/new-assets");
+    check(f.region->mImpl->mEventPoll &&
+              f.region->mImpl->mEventPoll->url == "https://fixture.invalid/new-events" &&
+              effects.polls_created == 2 && effects.polls_destroyed == 1,
+          "changed URI service endpoint replaces its previous poll once");
+}
+
+void uri_grants_preserve_asset_override()
+{
+    Fixture f;
+    auto response = grant({{"ViewerAsset", "https://fixture.invalid/server-assets"}});
+    response["ViewerAsset"] = LLURI(response["ViewerAsset"].asString());
+    setenv("VIEWERASSET", "https://fixture.invalid/override", 1);
+    f.initial(response);
+    f.coherent("https://fixture.invalid/override");
+    response["ViewerAsset"] = LLURI("https://fixture.invalid/changed-assets");
+    f.duplicate(response);
+    f.coherent("https://fixture.invalid/override");
+    unsetenv("VIEWERASSET");
+    f.duplicate(response);
+    f.coherent("https://fixture.invalid/changed-assets");
+    check(f.ready == 1, "URI normalization and override changes retain one-shot readiness");
 }
 
 void new_seed_and_stale_response()
@@ -808,6 +863,8 @@ int main(int argc, char** argv)
     using namespace SeedCapabilityContract;
     const std::vector<std::pair<const char*, void(*)()>> cases{
         {"contents_and_sizes", contents_and_sizes}, {"services_and_override", services_and_override},
+        {"uri_grants_preserve_services", uri_grants_preserve_services},
+        {"uri_grants_preserve_asset_override", uri_grants_preserve_asset_override},
         {"new_seed_and_stale_response", new_seed_and_stale_response}, {"replacement_region", replacement_region},
         {"overlapping_responses", overlapping_responses}, {"pending_later_request", pending_later_request},
         {"initial_overlaps_duplicate", initial_overlaps_duplicate}, {"stale_primary_seed", stale_primary_seed},
