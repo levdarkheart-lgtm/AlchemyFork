@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-707 -->
+<!-- next-defect-id: PPD-710 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -17147,3 +17147,56 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-11-30: Newly reproduced during689 qualification after adding existing candidate guards. Keep baseline abort separately from assertion failures and retain original one-shot readiness behavior in tests; no owner acceptance inferred.
+
+
+## PPD-707 — Capability-ready emission can dispatch later slots after owner invalidation
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Capability-ready signal dispatch lifetime
+- Discovered: 2026-11-30
+- Original reference: Issue28 candidate0d342c360f llviewerregion.cpp3884–3887 retains the readiness signal locally across destruction, but validates owner/Seed only after all slots have run. A first slot can invalidate the owner while a later slot still receives its pointer. Actual LLAgent readiness consumers dereference that pointer.
+- Evidence: [Issue28 review and tests](work/active/issue-28-capability-map.md); independent source review, with the initial single-slot destruction fixture explicitly insufficient for inter-slot dispatch.
+- Next action: Add multiple-slot destruction/reseed controls, stop emission between slots once owner/Seed is invalid, and qualify the actual production combiner/body with sanitizers and native compilation. Preserve the public callback API and independent SimulatorFeatures signal behavior.
+- Verification: Source confirms the gap in the candidate's supported callback-driven invalidation boundary. No live owner crash is attributed, and no current runtime callback is claimed to deliberately delete its region.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered before repair after independent review of706's first guard. Preserve the150check single-slot green result as bounded evidence, not proof of safe dispatch to subsequent callbacks.
+
+## PPD-708 — Agent readiness consumer uses its region after a coroutine-launch boundary
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: LLAgent capability-ready callback interior lifetime
+- Discovered: 2026-11-30
+- Original reference: LLAgent::capabilityReceivedCallback in llagent.cpp1056–1064 calls regionp->requestSimulatorFeatures(), whose launch may suspend, then passes the same pointer to updateNameLookupUrl. That method dereferences readiness and capabilities. This is inside a single subscriber, separate from inter-slot dispatch707.
+- Evidence: [Issue28 separate source follow-ups](work/active/issue-28-capability-map.md#separate-source-follow-ups); independent source review.
+- Next action: Trace and bind the subscriber's post-launch use to the current owner/Seed with a focused actual-body continuation test in separate work. Do not claim that a between-slot guard fixes code running inside a slot.
+- Verification: Source confirms the unguarded continuation; no matching live owner crash or asset403cause is established. No repair is included in issue28.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered before repair. Retain this separate consumer boundary rather than expanding map reconciliation into unrelated agent callback rewrites.
+
+
+## PPD-709 — Malformed capability values can destructively replace valid endpoints
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Seed grant input validation before reconciliation
+- Discovered: 2026-11-30
+- Original reference: Issue28 candidate0d342c360f applySeedCapabilityGrant converts arbitrary LLSD values with asString before live setters. A map/undefined EventQueueGet value converts to empty and retires an active poll. The old duplicate debug route excluded that service; current response-shape tests do not cover malformed entries.
+- Evidence: [Issue28 review and tests](work/active/issue-28-capability-map.md); independent source review of conversion/live side effects.
+- Next action: Reject non-string grant values before accepting request order or mutating any endpoint. Test malformed initial retry and duplicate preservation with production-body sanitizers. Preserve explicit empty-string setter behavior; omission policy remains independent.
+- Verification: Source confirms the destructive conversion route. No malformed live server grant or owner-visible failure is attributed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered before repair. Prior150/171check results cover whole-response shape, not malformed entries inside a valid map. Retain those proof limits and the new failing controls separately.

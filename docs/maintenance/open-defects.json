@@ -3463,6 +3463,24 @@
       "title": "Capability-ready callbacks can destroy the region before post-signal member access",
       "status": "investigating",
       "next_action": "Qualify the candidate's locally retained single-shot signal and epoch revalidation after callback, permission and interest-list boundaries; test reseed/replacement/destruction without suppressing readiness semantics. Native build and owner regression check remain required."
+    },
+    {
+      "id": "PPD-707",
+      "title": "Capability-ready emission can dispatch later slots after owner invalidation",
+      "status": "investigating",
+      "next_action": "Add multiple-slot destruction/reseed controls, stop emission between slots once owner/Seed is invalid, and qualify the actual production combiner/body with sanitizers and native compilation. Preserve the public callback API and independent SimulatorFeatures signal behavior."
+    },
+    {
+      "id": "PPD-708",
+      "title": "Agent readiness consumer uses its region after a coroutine-launch boundary",
+      "status": "open",
+      "next_action": "Trace and bind the subscriber's post-launch use to the current owner/Seed with a focused actual-body continuation test in separate work. Do not claim that a between-slot guard fixes code running inside a slot."
+    },
+    {
+      "id": "PPD-709",
+      "title": "Malformed capability values can destructively replace valid endpoints",
+      "status": "investigating",
+      "next_action": "Reject non-string grant values before accepting request order or mutating any endpoint. Test malformed initial retry and duplicate preservation with production-body sanitizers. Preserve explicit empty-string setter behavior; omission policy remains independent."
     }
   ]
 }

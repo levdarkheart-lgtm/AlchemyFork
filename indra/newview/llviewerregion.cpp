@@ -261,6 +261,7 @@ public:
     static LLViewerRegion* getSeedCapabilityRegion(U64 regionHandle,
         const std::shared_ptr<const bool>& epoch, const std::string& seed,
         U64 requestSequence);
+    static bool validSeedCapabilityGrant(const LLSD& grant);
     static bool applySeedCapabilityGrant(U64 regionHandle, const LLSD& grant,
         const std::shared_ptr<const bool>& epoch, const std::string& seed,
         U64 requestSequence);
@@ -294,12 +295,28 @@ LLViewerRegion* LLViewerRegionImpl::getSeedCapabilityRegion(U64 regionHandle,
     return region;
 }
 
+bool LLViewerRegionImpl::validSeedCapabilityGrant(const LLSD& grant)
+{
+    if (!grant.isMap())
+    {
+        return false;
+    }
+    for (auto iter = grant.beginMap(); iter != grant.endMap(); ++iter)
+    {
+        if (!iter->second.isString())
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
 bool LLViewerRegionImpl::applySeedCapabilityGrant(U64 regionHandle, const LLSD& grant,
     const std::shared_ptr<const bool>& epoch, const std::string& seed,
     U64 requestSequence)
 {
     LLViewerRegion* region = getSeedCapabilityRegion(regionHandle, epoch, seed, requestSequence);
-    if (!region || !grant.isMap())
+    if (!region || !validSeedCapabilityGrant(grant))
     {
         return false;
     }
@@ -344,7 +361,8 @@ bool LLViewerRegionImpl::applySeedCapabilityGrant(U64 regionHandle, const LLSD& 
     {
         return false;
     }
-    LL_INFOS("Capabilities") << "Accepted Seed capability grant: sequence=" << requestSequence
+    LL_INFOS("Capabilities") << "Accepted Seed capability grant: handle=" << regionHandle
+                             << ", sequence=" << requestSequence
                              << ", supplied=" << grant.size()
                              << ", active=" << region->getRegionImplNC()->mCapabilities.size() << LL_ENDL;
     return true;
@@ -387,7 +405,8 @@ void LLViewerRegionImpl::requestBaseCapabilitiesCoro(U64 regionHandle)
         const U64 sequence = ++impl->mSeedCapabilityRequestSequence;
         LLSD capabilityNames = LLSD::emptyArray();
         buildCapabilityNames(capabilityNames);
-        LL_INFOS("Capabilities") << "Seed capability request: sequence=" << sequence
+        LL_INFOS("Capabilities") << "Seed capability request: handle=" << regionHandle
+                                 << ", sequence=" << sequence
                                  << ", attempt=" << impl->mSeedCapAttempts + 1 << ", kind=initial" << LL_ENDL;
         region = nullptr;
         impl = nullptr;
@@ -420,6 +439,12 @@ void LLViewerRegionImpl::requestBaseCapabilitiesCoro(U64 regionHandle)
             continue;
         }
         result.erase("http_result");
+        if (!validSeedCapabilityGrant(result))
+        {
+            LL_WARNS("AppInit", "Capabilities") << "Malformed Seed capability value" << LL_ENDL;
+            ++impl->mSeedCapAttempts;
+            continue;
+        }
         applySeedCapabilityGrant(regionHandle, result, epoch, seed, sequence);
         return;
     }
@@ -453,7 +478,8 @@ void LLViewerRegionImpl::requestBaseCapabilitiesCompleteCoro(U64 regionHandle)
     const U64 sequence = ++impl->mSeedCapabilityRequestSequence;
     LLSD capabilityNames = LLSD::emptyArray();
     buildCapabilityNames(capabilityNames);
-    LL_INFOS("Capabilities") << "Seed capability request: sequence=" << sequence
+    LL_INFOS("Capabilities") << "Seed capability request: handle=" << regionHandle
+                             << ", sequence=" << sequence
                              << ", kind=supplemental" << LL_ENDL;
     region = nullptr;
     impl = nullptr;
@@ -474,6 +500,11 @@ void LLViewerRegionImpl::requestBaseCapabilitiesCompleteCoro(U64 regionHandle)
         return;
     }
     result.erase("http_result");
+    if (!validSeedCapabilityGrant(result))
+    {
+        LL_WARNS("AppInit", "Capabilities") << "Malformed repeated Seed capability value" << LL_ENDL;
+        return;
+    }
     if (applySeedCapabilityGrant(regionHandle, result, epoch, seed, sequence))
     {
         LL_DEBUGS("CrossingCaps") << "Reconciled repeated Seed grant with " << result.size()
@@ -3881,8 +3912,12 @@ void LLViewerRegion::setCapabilitiesReceived(bool received)
     const LLUUID region_id = getRegionID();
     // Keep the single-shot signal alive if a callback replaces/deletes this
     // region, and never touch members through the old this pointer afterward.
-    caps_received_signal_t callbacks;
+    capability_ready_signal_t callbacks;
     callbacks.swap(mCapabilitiesReceivedSignal);
+    callbacks.set_combiner(CapabilityReadyCombiner{[region_handle, epoch, seed]
+    {
+        return LLViewerRegionImpl::getSeedCapabilityRegion(region_handle, epoch, seed, 0) != nullptr;
+    }});
     callbacks(region_id, this);
     LLViewerRegion* current = LLViewerRegionImpl::getSeedCapabilityRegion(region_handle, epoch, seed, 0);
     if (!current)
