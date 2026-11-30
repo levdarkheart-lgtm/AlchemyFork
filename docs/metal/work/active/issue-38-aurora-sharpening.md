@@ -52,3 +52,59 @@ behavior. Run canonical doctor/build, affected native API/GPU tests, app/source/
 OpenHT/signature verification, harness and tests appropriate to any tool changes.
 Stage a new source-pinned candidate and preserve prior apps/settings/cache.
 Owner world acceptance remains pending; issue/branch progress stays explicit.
+
+## Independent regression review
+
+PPD728 records an initial invalid-sharpness test using empty textures: it could
+fail for a different input guard. Correct with valid prepared input/output state
+and specific rejection before native qualification; do not treat the initial
+draft as a passing control. Implementation has the finite/range guard already.
+MetalFX research confirms no public strength knob in selected classic scaler APIs;
+adding one would mean another filter, so this issue remains Aurora-only.
+
+## Integrated implementation before canonical build
+
+Renderer agentd38d9b5e integrated as7301af569f: ALMetalAuroraFrame.sharpness is
+normalized0–1/default0.8; invalid strengths reject before encoding. The exact
+translated fs_rcas pipeline runs only for positive strength, reads current
+unsharpened internal history, writes output, then existing depth/glow resolve
+continues. Positive scaleexp2(2*s−2) matches the upstream mapping. No new history
+key/reset, frame resource owner or diagnostics counter is introduced.
+
+UI agent0ef623bbc integrated as876ff7da98: persistent S32 RenderAuroraSharpness,
+0–100 integer slider/default80, active-Aurora availability and pending/fallback
+reasons. Normal CAS/AA behavior remains. Preset whitelist and real save/cancel/
+disk reopen coverage retain missing-key merge semantics and saved normal controls.
+Agent proofs:622preference/592reconstruction/189preset checks under ASan/UBSan;
+XML and source checks pass. Initial wrong local include path was corrected, with
+failed receipts retained. Root adds the3 generator input dependencies.
+
+Root wires the saved percent via clamped integer/100.f into the per-frame input,
+removes the stale one-time OFF claim, and updates existing host provenance to
+optional RCAS without changing upstream WGSL, generated MSL or embedded strings.
+Four translation/provenance tests pass. Historical native parity/cost controls now
+explicitly select0; no new80% performance claim follows from old OFF metrics.
+
+Independent review finds no production graph/ownership blocker. New actual-GPU
+regression source covers0/80/100, live changes without reset, bit-equal unsharpened
+histories, scalar RCAS output oracle, dynamic exposure, flatblack/white, depth and
+glow-alpha preservation, plus positive-pass abandonment/recovery. PPD728 initial
+weak invalid-input control is corrected to valid inputs and sharpness-specific
+failure; native execution is still required. Renderer AppleClang syntax checks
+pass; initial test-only integer aliases were corrected with failed receipts retained.
+
+## Separate release/MetalFX questions
+
+Owner asks if live release log arm64-osx-dbg means a Debug viewer. Source confirms
+canonical build/package explicitly select Release, targetdependency triplet sets
+VCPKG_BUILD_TYPE=release and normal Release flags include-O3/-DNDEBUG. At check,
+hosted run46533574263 was still configuring dependencies before viewer compilation.
+Default host-support dependencies may build debug/release variants; the live job
+archive returns404 until available, so exact dependency/hosted compile commands
+are not asserted from that single line. No release optimization change is made.
+
+MetalFX Spatial/Temporal public APIs and installed SDK expose no sharpness-strength
+property. A similar slider would require an added filter of ours; changing the
+existing bypass could sharpen Spatial's low-resolution input, not an output RCAS
+stage. Keep that separate. Apple internal RCAS implementation is not documented;
+do not call our normal CAS bypass proof of a named internal RCAS algorithm.

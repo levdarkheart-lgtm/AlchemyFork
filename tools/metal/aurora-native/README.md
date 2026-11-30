@@ -4,6 +4,12 @@ This directory qualifies the production `ALMetalAuroraReconstructor`, not a
 second renderer. The viewer has no Rust/wgpu runtime dependency. The pinned
 offline translation and exact upstream mapping are in [translator](translator/README.md).
 
+The viewer now supports optional RCAS, default80%, with0% bypassing the pass.
+The retained parity and cost harness below explicitly selects0% to preserve its
+original sharpening-OFF controls. Those historical timings are not measurements
+of the new80% viewer path. Actual0/80/100 output and temporal/glow invariants are
+covered by the ordinary native Aurora input tests.
+
 Build with the repository's normal Release configuration (`AL_BUILD_TESTS=ON`):
 
 ```sh

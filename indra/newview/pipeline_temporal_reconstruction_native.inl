@@ -56,6 +56,9 @@
                 if (capture.aurora_selected)
                 {
                     ALMetalAuroraFrame aurora_frame;
+                    static LLCachedControl<S32> aurora_sharpness(
+                        gSavedSettings, "RenderAuroraSharpness", 80);
+                    aurora_frame.sharpness = F32(llclamp(aurora_sharpness(), 0, 100)) / 100.f;
                     aurora_frame.jitter_x=capture.temporal_jitter[0];
                     aurora_frame.jitter_y=capture.temporal_jitter[1];
                     aurora_frame.reset=capture.temporal_history.resetRequired();

@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-728 -->
+<!-- next-defect-id: PPD-729 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -17643,3 +17643,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Registered before changing the notes. Owner explicitly requests a release of main; preparing accurate release metadata does not change viewer code or authorize an unrelated product repair.
 
 - 2026-11-30: Corrected release metadata before dispatch under the explicit owner release request. No feature, shader, sharpening, decoder or workflow behavior is changed. The new source-derived revision will be pinned in the dispatch receipt; publication must complete its existing package gates.
+
+## PPD-728 — RCAS input-range regression can fail for unrelated empty inputs
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue38 independent native regression review
+- Discovered: 2026-11-30
+- Original reference: New issue38 invalid-sharpness test draft calls Aurora encode with empty texture inputs. Missing-texture rejection can make the test pass even if the new finite/range guard is removed.
+- Evidence: [Issue38 ledger](work/active/issue-38-aurora-sharpening.md); independent source review before native qualification.
+- Next action: Supply otherwise valid prepared inputs and assert the sharpness-specific rejection so guard removal fails the control. Qualify integrated native test before using it as evidence.
+- Verification: Guard exists in implementation, but initial test source does not isolate it; no passing native result has been claimed for that draft.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered before correction and before the integrated build. Scope is test qualification, not a reported live rendering failure. Owner authorizes issue38 implementation/progress branch.

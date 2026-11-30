@@ -9,7 +9,8 @@ main94b3b07c89 in isolated codex/issue-38-aurora-sharpening. Owner requests save
 0–100% sharpening,80default,0off, exact original RCAS mapping/pass and test build.
 Owner authorizes separate public issue/pushed progress branch, no main merge yet.
 Root owns pipeline/shared integration/build; independent renderer/UI owners follow.
-No code change or new runtime result yet. Preserve profiles, normal CAS/MetalFX,
+Renderer/UI source integrated; agent CPU/XML/syntax and4translation checks pass.
+Canonical native build/GPU execution still pending. Preserve normal CAS/MetalFX,
 temporal history/exposure/glow/depth and accepted fixes. Enhancement, not a new
 PPD defect. Register discoveries before repair; cleanup gate applies to candidate.
 

@@ -3523,6 +3523,12 @@
       "title": "Manual release workflow reuses previous alpha identity in notes",
       "status": "ready_for_owner",
       "next_action": "Refresh the release notes for the requested Alpha11 main release before dispatch. Preserve actual owner-tested source limits and experimental-mode/signing disclosures; do not relabel an old binary as the new release."
+    },
+    {
+      "id": "PPD-728",
+      "title": "RCAS input-range regression can fail for unrelated empty inputs",
+      "status": "investigating",
+      "next_action": "Supply otherwise valid prepared inputs and assert the sharpness-specific rejection so guard removal fails the control. Qualify integrated native test before using it as evidence."
     }
   ]
 }

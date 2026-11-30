@@ -10743,7 +10743,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                                 {capture.temporal_world_serial,temporal_stats.submitted_calls,temporal_stats.reset_calls,
                                  temporal_stats.creation_successes,temporal_stats.gpu_failures,capture.width,capture.height,
                                  static_cast<U32>(mResourceInputs.mMainResolutionMode)});
-                        LL_INFOS_ONCE("Metal") << (capture.aurora_selected ? "EXPERIMENTAL Aurora FSR 3.1 67% sharpening OFF submitted: " : "Native MetalFX Temporal main-world reconstruction submitted: ") << "HDR before tone mapping, "
+                        LL_INFOS_ONCE("Metal") << (capture.aurora_selected ? "EXPERIMENTAL Aurora FSR 3.1 67% submitted: " : "Native MetalFX Temporal main-world reconstruction submitted: ") << "HDR before tone mapping, "
                             "object/avatar motion and reactive rejection, saved FXAA/SMAA/CAS bypassed" << LL_ENDL;
                     }
                     LL_INFOS_ONCE("Metal")
