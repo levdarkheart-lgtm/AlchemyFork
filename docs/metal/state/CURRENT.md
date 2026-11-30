@@ -2,40 +2,32 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Requested Alpha11 release
+## Issue38 — implement Aurora Temporal RCAS control
 
-Owner authorizes publication from main. [Release ledger](../work/active/release-alpha11-main-20261130.md)
-retains verified actor, prior Alpha10/tag inventory and exact dispatch inputs.
-PPD727 corrects stale Alpha9 notes before dispatch; only release metadata/evidence
-changes. Pin the post-preparation main SHA and actual version/revision, alpha11,
-Alchemy Native Preview, publish=true. Hosted publication remains unverified
-until the run completes its own gates; no new viewer/benchmark acceptance.
+[Issue38 task](../work/active/issue-38-aurora-sharpening.md) starts at current
+main94b3b07c89 in isolated codex/issue-38-aurora-sharpening. Owner requests saved
+0–100% sharpening,80default,0off, exact original RCAS mapping/pass and test build.
+Owner authorizes separate public issue/pushed progress branch, no main merge yet.
+Root owns pipeline/shared integration/build; independent renderer/UI owners follow.
+No code change or new runtime result yet. Preserve profiles, normal CAS/MetalFX,
+temporal history/exposure/glow/depth and accepted fixes. Enhancement, not a new
+PPD defect. Register discoveries before repair; cleanup gate applies to candidate.
 
-## Issue34 — clean repairs merged; workflow cleanup rule
+## Release and prior merged repairs
 
-[PR37](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/37) merged clean head
-9e7a14e396 as maind0994ddb37. Whole tree equals the reviewed prospective merge;
-indra/tools equal native-qualified7d2a4d15ff/69716. Only terrain692 alpha-demand,
-CA690 expired-anchor removal and724 runtime Metal3.1 production fixes are added.
-12 baseline paths restored;9 investigation helpers/tools/tests absent. Pre-existing
-9-kind gate, guards and supported behavior remain verbatim.690/692/724 verified;
-311/691/697 stay open by owner request in umbrella34.725 owner-dismissed one-off;
-original delay cause unknown. Private diagnostic branch/raw data remain retained.
+Alpha11 dispatch46533574263 pins main94b3b07c89/tag26.4.0.69718-alpha11 with
+publish=true. [Release ledger](../work/active/release-alpha11-main-20261130.md)
+retains metadata/PPD727 correction and source identity; publication completion is
+not yet verified. Feature branch does not alter that immutable release source.
 
-Clean doctor/configure/build,13focused native suites,267tool tests/1optional skip,
-strict source/app346ARM64/OpenHT/license/signature and51-file harness pass.
-Accepted shader b849 unchanged.69733 owner Club→Home→Club and normal shutdown
-acceptance is retained at its actual source. No live viewer/build/test or new
-screenshot/performance claim. Optional hosted jobs were in progress at merge;
-no required checks/rulesets and no hosted pass claimed.
-
-Owner additionally authorizes workflow skill cleanup gate directly on main.
-Canonical/installed SKILL copies match67ab673e5fe5 SHA prefix; skill validation
-and independent six-scenario review pass. Requires temporary-code removal and
-cleaned-candidate validation before publication, preserving production features,
-regressions and authorization. Task-specific direct-main exception is not standing
-policy. This instruction/evidence-only direct-main follow-up preserves the viewer/
-tool trees; GitHub34 remains open for unresolved warnings. [Task](../work/active/issue-34-warning-diagnostics.md).
+[PR37](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/37) merged terrain692,
+CA690 and compiler724 asd0994ddb37. Native-qualified7d2/69716 has13focused native
+suites,267tool tests/1optional skip and app346ARM64/OpenHT/signature checks pass.
+All newly added investigation code excluded; accepted shader b849 retained.
+311/691/697 remain open in34;725 owner-dismissed one-off. Private evidence and
+exact source limits stay in [issue34 ledger](../work/active/issue-34-warning-diagnostics.md).
+Cleanup workflow skill update dc4dd33888 is installed and matches canonical.
+No live viewer/build/test or pending prior owner action.
 
 ## Prior completed scopes
 
