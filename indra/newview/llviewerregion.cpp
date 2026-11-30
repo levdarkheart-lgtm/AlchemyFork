@@ -469,7 +469,9 @@ void LLViewerRegionImpl::requestBaseCapabilitiesCoro(U64 regionHandle)
         result.erase("http_result");
         if (!validSeedCapabilityGrant(result))
         {
-            LL_WARNS("AppInit", "Capabilities") << "Malformed Seed capability value" << LL_ENDL;
+            LL_WARNS("AppInit", "Capabilities") << "Malformed Seed capability value: supplied=" << result.size()
+                << ", transport_content_type="
+                << (result.has("content") ? static_cast<int>(result["content"].type()) : -1) << LL_ENDL;
             ++impl->mSeedCapAttempts;
             continue;
         }
@@ -530,7 +532,9 @@ void LLViewerRegionImpl::requestBaseCapabilitiesCompleteCoro(U64 regionHandle)
     result.erase("http_result");
     if (!validSeedCapabilityGrant(result))
     {
-        LL_WARNS("AppInit", "Capabilities") << "Malformed repeated Seed capability value" << LL_ENDL;
+        LL_WARNS("AppInit", "Capabilities") << "Malformed repeated Seed capability value: supplied=" << result.size()
+            << ", transport_content_type="
+            << (result.has("content") ? static_cast<int>(result["content"].type()) : -1) << LL_ENDL;
         return;
     }
     if (applySeedCapabilityGrant(regionHandle, result, epoch, seed, sequence))
