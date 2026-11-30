@@ -95,13 +95,13 @@ publication permission remain separate from automated proof.
 ## Issue 23 — shutdown recurrence
 
 Doing: [issue #23](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/23),
-PPD-653 reopened after the owner reports background running after exit on
-macOS 27.2.1. The [task ledger](../metal/work/active/issue-23-viewer-background-exit.md)
-records process/stack attribution and local source `b0abdf394e`, based on main
-`09e84e3d4c`. It fixes confirmed PPD-684/685 and retains accepted helper/cache/media
-behavior and CLI-only post-Quit checks under PPD-677.
+PPD-653. [Task ledger](../metal/work/active/issue-23-viewer-background-exit.md)
+retains the failed 69672, independent PPD-684/685 repairs and PPD-686 label fix.
+The next owner session's trace proves PPD-687: a duplicate shutdown revives a
+finished tab and starts an impossible second 12-second wait.
 
-Three focused CTests, real-helper controls, the complete incremental Shutdown
-Review 69672 build, static checks and isolated startup/owned closure pass. Final
-browserless exit is 0.050084 s; the mixed host exit of 2.154588 s remains explicit.
-Attended owner normal login/Quit is next. No push approval or closure is inferred.
+Local source `1ef9e0e83a` makes parent/child requests idempotent. New Shutdown
+Review 69675 builds and passes native 452-check regression, three CTests, 267
+Python tests (one optional skip), static app/decoder/signature and actual browser
+repeated-request controls. Ordinary owner launch/login/Quit is next; the prior
+live bug and all failed evidence remain open until that verification. No push.

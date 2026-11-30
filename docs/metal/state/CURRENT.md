@@ -4,30 +4,29 @@
 
 ## Active issue 23 — 2026-11-30
 
-PPD-653 recurs on macOS 27.2.1 / M1 Max: owner-run Clean Review 69659 main exits
-by 08:56:59.752Z, CEF helpers remain until 08:57:15.881Z. CLI samples show the
-media host waiting in its daemon loop; the owner confirms the Dock label and
-later full exit. Exact pending tab and OS contribution remain unproved.
+PPD-653 background-running report reproduces on macOS 27.2.1 / M1 Max: 69659
+and first repair 69672 leave CEF helpers alive about 16 s after main exit.
+A payload-free live trace proves PPD-687: goodbye deletes the plugin, a late
+shutdown regresses UNLOADED→SHUTDOWNREQ, then null-handler cleanup waits another
+12.003955 s. The diagnostic UI showed no label, but CLI still proved its tail.
 
 Branch `codex/issue-23-viewer-background-exit`, base main `09e84e3d4c`, worktree
-`/Users/dekstroza/Programming/AI/Secondlife/Alchemy-issue-23`. Runtime source
-`b0abdf394e` repairs PPD-684/685 cleanup acknowledgements and runtime ownership.
-Final **Shutdown Review 69672** is under
-`~/Alchemy-candidates/issue-23-shutdown-26.4.0.69672-b0abdf394e/`. Main hash
-`588a89d0ee19`, helper `4cc9cd9afd3a`, Metal library `e8dbb23be140`.
+`/Users/dekstroza/Programming/AI/Secondlife/Alchemy-issue-23`. New runtime source
+`1ef9e0e83a` makes parent/child shutdown idempotent. PPD-684/685 remain independent
+confirmed repairs; PPD-686 preserves the private classifier correction.
 
-Complete incremental app build passes (38 steps); fresh helper/three CTests pass.
-Redundant fresh full compile is deliberately stopped 130 at 651 steps. No full
-fresh-object proof. Source/import/OpenHTJ2K/346 ARM64/signature/dSYM checks pass;
-267 Python tests pass with one optional skip (prior PyYAML failure retained).
-Actual browserless helper delay improves 12.046749 s to 0.050084 s. Final mixed
-peer cleanup is 0.033480 s; its 2.154588 s host tail remains explicit. Isolated
-login-wait/OpenHTJ2K/Metal startup and owned SIGTERM remove all seven processes.
+New **Shutdown Review 69675** is under
+`~/Alchemy-candidates/issue-23-shutdown-26.4.0.69675-1ef9e0e83a/`. Main hash
+`093625416e53`, helper `534e7c601def`, Metal library `e8dbb23be140`. Complete
+incremental build, 346 ARM64/source/decoder/import/signature/dSYM gates pass;
+no private tracing remains. Regression: old 63/452 failures, fixed 452/452 pass;
+three CTests and 267 Python tests pass (one optional skip). Real repeated-shutdown
+protocol closes its tab in 0.541 s; full ordinary owner exit is still pending.
 
-[Task ledger](../work/active/issue-23-viewer-background-exit.md) owns the next
-attended normal login/Quit. Existing Dullahan 500 ms per-browser close work stays.
-PPD-686 corrects a private watcher label. No viewer is running. Owner acceptance
-and push approval are pending; proposed fixes and raw evidence remain local.
+[Task ledger](../work/active/issue-23-viewer-background-exit.md) records exact
+proof, failed 69672 and diagnostic scopes. Next: ordinary launch of 69675, verify
+PID/hash/log/OpenHTJ2K, then normal Quit and child-lifetime observation. No claim
+that the prior broad incident is closed. Changes stay local; no push approval.
 
 ## Observed baseline
 

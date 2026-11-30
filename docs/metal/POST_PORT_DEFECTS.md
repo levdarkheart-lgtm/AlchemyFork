@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-687 -->
+<!-- next-defect-id: PPD-688 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16020,15 +16020,15 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-653 — macOS background notification at viewer exit
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: macOS viewer media helper lifecycle
 - Discovered: 2026-11-29
 - Original reference: Owner observation after 69611 isolated login smoke, source `e221b57ff2`.
 - Evidence: The owner saw macOS report the viewer as running in the background after its clean exit. A normal Quit ended the main process with exit code zero. The same run's Chromium media daemon and helpers disappeared about 10.4 seconds later. See the [exit observation](work/active/issue-11-cache-recovery.md#world-entry-cache-assertion-and-prompt-helper-exit).
-- Next action: Owner-test complete local Shutdown Review69672/sourceb0abdf394e from the issue23 delivery; record exact normal login/Quit and all helper absence. The original live pending tab and any OS contribution remain unproved.
-- Verification: Previous69660 owner acceptance remains scoped to its history. Recurrence69659 main exits by08:56:59.752Z while helpers remain until08:57:15.881Z. Rebuilt69672 fixes confirmed684/685; browserless real-helper delay12.046749s becomes0.050084s on final bundled helper. Full app builds and passes static/isolated startup checks; attended normal login/Quit is pending.
-- Owner verification: failed
+- Next action: Ordinary owner launch/login/Quit of new Shutdown Review69675/source1ef9e0e83a; verify all child lifetimes. Prior69672 failure is retained;687 now has live causal proof and a local monotonic-shutdown repair.
+- Verification: Both69659 and69672 have approximately16second helper tails. Targeted source-b0 trace proves duplicate shutdown after goodbye/userdata deletion, rearming an impossible12.003955second wait (687). New source1ef9e0e83a builds cleanly, passes452production-body checks/three focused CTests/267tools tests and real repeated-request protocol. Full ordinary owner retest of69675 remains pending.
+- Owner verification: pending
 - Push approval: not_granted
 
 ### History
@@ -16044,6 +16044,10 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-30: Complete source-pinned Shutdown Review69672/b0abdf394e is staged separately. Canonical same-source incremental full build succeeds38steps; redundant fresh full compile is intentionally stopped130 after651steps, while fresh helper/three CTests pass. Final bundled helper loaded-only exit0.050084s; mixed empty-peer cleanup0.033480s preserves a subsequent real-browser navigation, then host exits2.154588s and recorded children are gone. This latter runtime duration is retained, not replaced by the earlier0.716789s prototype result. Final app source/import/OpenHTJ2K/346ARM64/strict signature and matching main/helper dSYM pass; isolated log reaches login wait with actual OpenHTJ2K/Metal and workflow-owned SIGTERM closure removes all seven recorded processes. Normal owner login/Quit and acceptance remain pending; no new push approval.
 
 - 2026-11-30: First final CURRENT rewrite exceeds the160-line recovery limit; documentation commitb1f58468a1 retains that failed harness state. A concise recovery section is restored and the same harness rerun. Application source remainsb0abdf394e; no build/runtime result is inferred from this documentation correction.
+
+- 2026-11-30: Attended Shutdown Review69672/sourceb0abdf394e retest fails the reported incident: owner again sees Running in Background. Exact main43967 exits by09:30:25.409Z, host43979/Chromium remain until09:30:41.069Z. OpenHTJ2K/hash/log/world startup are verified. Component684/685 repairs therefore do not establish the live cause; keep them separate. Owner-fixed-01 retains the repeated process timeline and host samples; all processes eventually exit normally without a force kill. Next: targeted per-tab shutdown state/callback logging, then a same-session repeat. No new code repair or owner acceptance is inferred.
+
+- 2026-11-30: Integrated source1ef9e0e83a (agentb921dea8aa) guards both repeat parent requests and child state regression. Complete incremental12-step app build, selected helper build, native3/3 and tool267tests pass; staged69675 source/import/OpenHTJ2K/346ARM64/signature/matching main/helper symbols pass, with private trace marker absent. Actual repeated-shutdown browser protocol closes its tab0.540605s and host1.199958s after synthetic owner exit, with recorded children gone. Exact attempted late-write delivery is not guaranteed once the socket closes; live trace and production-body fixture separately prove that state. First clone source advance used an abbreviated SHA and failed128; an unintended base-b0 rebuild is retained separately, then full-SHA advance is verified before the actual1ef build. No intermediate base artifact is claimed as the fix. New ordinary owner acceptance and push remain pending.
 
 ## PPD-654 — Streaming material overrides can lose texture scale and blending on clean load
 
@@ -16726,3 +16730,24 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-11-30: Registered after independent evidence audit. This is a private diagnostic label error, not a second main-viewer launch or a cause of the owner shutdown symptom. Application code is unaffected.
+
+## PPD-687 — Repeated shutdown can revive an unloaded plugin and rearm its goodbye timer
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Issue 23 parent/child media shutdown lifecycle
+- Discovered: 2026-11-30
+- Original reference: Parent requestShutdown unconditionally resets STATE_GOODBYE even from EXITING; child shutdown_plugin unconditionally resets STATE_SHUTDOWNREQ even after goodbye/UNLOADED. A deleted media plugin can leave its LLPluginInstance wrapper nonnull until next child idle, so resurrected cleanup has no handler and waits12seconds.
+- Evidence: [Issue23 investigation](work/active/issue-23-viewer-background-exit.md); mainb0abdf394e parent/child/media static callback source. Repeated normal69672 owner run still has16second helper tail; exact live connection is not yet proved.
+- Next action: Owner-test source-pinned non-diagnostic Shutdown Review69675 via the ordinary launch path; keep all failed candidates and live trace evidence. No push approval.
+- Verification: Live trace joins initialized CEF goodbye, childUNLOADED, deleted plugin userdata, late shutdown9→7, null-handler cleanup and12.003955s timeout. Old actual bodies compile0 and fail63of452checks; fixed29cases/452checks pass underASan/UBSan. Integrated native build and three CTests0, Python267/1optional skip0. Real bundled helper repeated requests close tab0.540605s; ordinary owner69675 acceptance pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered before repair after failed69672 retest. Prior684/685 corrections are kept separate from unproved incident attribution. Parent global shutdown and later media reset may both send shutdown; nested CEF pumping expands the goodbye-before-next-idle interval. Targeted payload-free diagnostics and a deterministic late-message control are next.
+
+- 2026-11-30: Payload-free actual owner-session trace proves the route. Child0x13401304740 sends goodbye at1796031589.066613; wrapper0x134016ad500 deletes plugin userdata at1589.067259. A late shutdown arrives in UNLOADED9 at1589.067331 and regresses9→7. Cleanup rearms at1592.780722 with null userdata; timeout occurs1604.784677,12.003955s later, before DONE. All processes exit. The owner sees no Dock delay in this directly launched diagnostic copy, but CLI proves the same helper tail; UI observation is retained separately. Integrate independently tested b921dea8aa monotonic parent/child fix, strip private tracing, and repeat the ordinary launch path.
+
+- 2026-11-30: Integrated source1ef9e0e83a (agentb921dea8aa) guards both repeat parent requests and child state regression. Complete incremental12-step app build, selected helper build, native3/3 and tool267tests pass; staged69675 source/import/OpenHTJ2K/346ARM64/signature/matching main/helper symbols pass, with private trace marker absent. Actual repeated-shutdown browser protocol closes its tab0.540605s and host1.199958s after synthetic owner exit, with recorded children gone. Exact attempted late-write delivery is not guaranteed once the socket closes; live trace and production-body fixture separately prove that state. First clone source advance used an abbreviated SHA and failed128; an unintended base-b0 rebuild is retained separately, then full-SHA advance is verified before the actual1ef build. No intermediate base artifact is claimed as the fix. New ordinary owner acceptance and push remain pending.

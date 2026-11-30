@@ -1,10 +1,10 @@
 # Issue 23 — viewer remains in background after exit
 
-- State: doing; candidate ready for attended owner retest.
+- State: doing; live cause proved and corrected 69675 ready for ordinary owner retest.
 - Tracker: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/23
 - Defects: PPD-653 recurrence; PPD-684/685 source repairs; PPD-686 diagnostic label.
 - Base: main `09e84e3d4cf7363d5903145bdf47ed96b5b69c81`.
-- Runtime source: `b0abdf394e459512004e6436d0c03deeb50891a0`.
+- Current runtime source: `1ef9e0e83a1464bf37b38ea02d055d60c7b3bf55`; failed 69672 source b0abdf394e retained below.
 - Branch: `codex/issue-23-viewer-background-exit`.
 - Worktree: `/Users/dekstroza/Programming/AI/Secondlife/Alchemy-issue-23`.
 - Host: Apple M1 Max / 64 GiB, ARM64, macOS 27.2.1 build 26B131, Xcode 26.6.
@@ -97,7 +97,7 @@ The prototype protocol-only app clone contains the accepted original main and a
 new helper, and its main is never launched. The final candidate is separately
 built in full and uses its own helper hash. Both scopes remain explicit.
 
-## Candidate identity
+## Historical 69672 candidate identity (failed attended retest)
 
 App: `/Users/dekstroza/Alchemy-candidates/issue-23-shutdown-26.4.0.69672-b0abdf394e/Alchemy Shutdown Review.app`.
 The adjacent DELIVERY.json records source, hashes, symbols, checks and limits.
@@ -139,10 +139,87 @@ Other worktrees and pre-existing dirty older-checkout notes remain intact.
 
 ## Exact next action
 
-Start the corrected private watcher at
-`artifacts/metal/issue-23-shutdown-20261130/owner-fixed-01/watch_shutdown.py`, then
-have the owner open the exact candidate above. Before requesting normal Quit,
-confirm its PID/start/path/hash, open normal log and actual decoder. Record all
-child lifetimes through absence. If a tail persists, identify its actual pending
-tab/lifecycle; component improvement alone cannot close PPD-653. Owner acceptance
-and explicit push approval remain pending.
+Use a private source-b0abdf394e diagnostic copy with payload-free per-tab shutdown
+state logs to prove/exclude PPD-687 in the actual owner session. An independent
+worktree prepares deterministic red/green idempotent shutdown repair; root owns
+integration only after source review and runtime attribution. Preserve the failed
+69672 result and successful but independent PPD-684/685 controls. No push approval.
+
+## Attended 69672 retest — failed
+
+Owner opens exact source/hash 69672, logs in (STATE_STARTED), then quits normally.
+Main43967 is absent by09:30:25.409Z; CEF43979/Chromium persist until09:30:41.069Z.
+Owner again reports Running in Background and then full exit. This is approximately
+the same tail as the baseline. PPD684/685 are real isolated defects but are not
+established as this incident's cause. New host samples and exact timeline are in
+owner-fixed-01. Stop the watcher after absence; add targeted per-tab diagnostic
+logging at cleanup/goodbye/timeout before another controlled repeat. The broad
+incident remains open; no closure/push approval or whole-session improvement.
+
+## Targeted state-trace session prepared
+
+Private diagnostic copy is based on b0abdf394e plus four recorded payload-free
+trace edits in the original isolated build clone. state-trace/source.json and
+instrumented.patch retain every dirty input/hash; this is not a new fix candidate.
+Canonical full app rebuild and deep signature/346 ARM64 checks pass. Owner normal
+profile is reused without reset; explicit log is state-trace/owner-01/viewer.log.
+Workflow starts exact diagnostic PID57035; helper57261 already emits numeric
+states/pointers, proving trace environment inheritance. Actual OpenHTJ2K0.27.0
+and startup STATE_LOGIN_WAIT are observed. Await owner login before normal Quit.
+CLI watcher tool session74381 uses the explicit diagnostic log; no AX calls.
+
+Independent isolated source repair b921dea8aa enforces parent/child shutdown
+idempotence and passes extracted-body ASan/UBSan 29 cases / 452 checks, against
+63 failures on the previous production bodies. It is not integrated or live
+qualified yet. Tests/builds are suspended during this owner state-trace capture.
+
+## Live root cause proved (PPD-687)
+
+Diagnostic owner trace records child 0x13401304740 / wrapper 0x134016ad500:
+first shutdown RUNNING→SHUTDOWNREQ, then goodbye at1796031589.066613,
+UNLOADING→UNLOADED, plugin-userdata deletion at1589.067259. A second shutdown
+arrives at1589.067331 in UNLOADED and regresses9→7. Next cleanup rearms the timer
+at1592.780722 while wrapper userdata is null. Timeout1604.784677 follows exactly
+12.003955s later. This is live causal state/handler evidence, not inference from
+process duration. All processes eventually close. The owner reports no background
+label on the directly launched diagnostic app; CLI still records the tail, so
+that UI report is not treated as absence of helper lifetime. Ordinary launch-path
+retest of the non-diagnostic monotonic fix is next. Original reports are retained.
+
+## Corrected 69675 candidate
+
+Integrated source1ef9e0e83a contains monotonic parent/child shutdown from agent
+b921dea8aa. Old actual bodies fail63of452checks; repaired29cases/452checks pass
+underASan/UBSan. Fresh selected helper build0, three focused CTests0 (0.22s),
+qualified Python267tests/1optional skip0. Complete canonical incremental app build
+passes in12steps. The clone is clean at exact1ef; all four private trace edits
+are restored before advancing. New app/main/helper contain no trace environment
+marker. Main/helper dSYM UUIDs match. Static source/import/OpenHTJ2K/346ARM64/deep
+signature gates pass. The initial abbreviated-SHA fetch fails128 and leads to a
+base-b0 rebuild; that log is kept as ppd687-build-before-advance.log. Full-SHA
+advance is then verified before ppd687-full-build.log and the actual new delivery.
+
+App: `/Users/dekstroza/Alchemy-candidates/issue-23-shutdown-26.4.0.69675-1ef9e0e83a/Alchemy Shutdown Review.app`.
+Main SHA256093625416e53aa6b4b03df7a895335934a69f576ab94e4d0d7396b98bccc8674,
+UUIDC5E83ADB-5F49-3874-B10D-11B21277FB02. Helper SHA256
+534e7c601def18f5a6b2a18fc594e5ea29f51d61d7f37c695dd30d360a527f8b,
+UUIDEC1D0A73-3451-3E47-B36C-EF42466C08D8. Metal library remains e8dbb23be140.
+DELIVERY.json retains full identities and limits. No private tracing is shipped.
+
+Actual final helper repeated-shutdown control closes its real browser tab in
+0.540605s; host exits1.199958s after the synthetic owner, with five recorded
+children gone. Two pending shutdown requests and an attempted late post-goodbye
+request are sent. The final write can meet an already closed socket; do not claim
+that this control alone proves exact late-state coverage. The extracted actual
+bodies and live diagnostic trace provide that independent proof. Owner ordinary
+launch/login/Quit of this exact69675 remains required; the earlier no-label
+observation on a directly launched diagnostic copy is not a successful process
+closure result. Keep the ordinary-app watcher separate from that explicit-log run.
+
+New69675 isolated startup reaches STATE_LOGIN_WAIT with actual OpenHTJ2K0.27.0.
+Receipt-guarded SIGTERM closes its main and all recorded children using CLI-only
+checks; no account login or normal owner Quit is inferred. Full main/helper
+symbols, hashes and source/static/protocol checks are in its DELIVERY.json. The
+production app/helper binary scan excludes the private trace marker. Existing
+69659/69672 and diagnostic apps/evidence remain separately preserved. All builds,
+tests and symbol generation finish before the ordinary attended retest.
