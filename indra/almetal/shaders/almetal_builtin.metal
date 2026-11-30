@@ -13192,9 +13192,15 @@ static float2 almetal_world_light_map_value(
     const float4 normal_sample = normal_texture.sample(
         point_sampler, input.texcoord);
     const float3 normal = almetal_world_oct_decode(normal_sample.xy);
-    const float3 geometric_normal =
-        almetal_world_unpack_geometric_normal(
+    // Only PBR packs a geometric normal into z. Legacy materials store
+    // alpha/environment data there and use the shading normal for receivers,
+    // matching getGeoNorm and the projector-light material contract.
+    float3 geometric_normal = normal;
+    if (abs(normal_sample.a - 0.67) < 0.1)
+    {
+        geometric_normal = almetal_world_unpack_geometric_normal(
             normal_sample.z, constants.config.w != 0u);
+    }
 
     float directional_visibility = 1.0;
     if (constants.config.y != 0u)

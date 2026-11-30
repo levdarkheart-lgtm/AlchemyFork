@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-688 -->
+<!-- next-defect-id: PPD-701 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16771,3 +16771,262 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Owner opens exact non-diagnostic69675/source1ef9e0e83a through the ordinary app path, logs in and quits normally, then reports “Closed promptly”. RuntimePID77037/hash093625416e53/UUIDC5E83ADB and actualOpenHTJ2K are verified. All15related processes drain; finalgroup is absent by10:25:39.518457Z and all later polls remain empty through10:28:54Z. Independent raw-row audit gives helper-after-main3.949–5.117s, against baseline15.581–16.682s and failed69672 15.090–16.235s. Zero samplers run in this retest. This verifies the scoped reported repair with owner confirmation; it does not erase earlier failures, remove normal per-browser drain, establish a statistical benchmark or authorize a push.
 
 - 2026-11-30: After owner-tested69675 prompt normal exit, the owner explicitly directs: push the code to its branch, close issue23 and merge the branch into main. Publication and merge approval is granted for this issue branch, including its scoped component fixes/tests/documentation. This does not add unexecuted runtime edge-case coverage, tag/release approval or permission to upload private evidence.
+
+
+## PPD-688 — Private broad-log observer groups qualified C++ functions as unstructured
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Busy-club general health log classification
+- Discovered: 2026-11-30
+- Original reference: Private live observer site regex uses a colon-excluding function match; namespace/class-qualified function names contain :: and fall into the unstructured bucket. Raw warning rows and severity totals are retained correctly.
+- Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
+- Next action: Retain corrected final grouping, original live census and private raw rows; use the actual space-colon-space delimiter for any subsequent observer. No application repair or further attended run is needed for this classification proof.
+- Verification: This ID was allocated during the local performance experiment. Its full investigation and original validation history remain at checkpoint ab9d575f4cad27f9574e0d85191007ade782497c; this branch reserves the identity without importing its unrelated implementation or claiming that repair is installed on main. Original experiment status is ready_for_owner, with owner verification pending. See the linked allocation section for scope.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Retain the existing ID/title and original observation identity from the experiment checkpoint. This compact main record preserves its allocation and separate follow-up; no original experiment history is deleted. Local acceptance remains the original experiment's result, not acceptance of an excluded main implementation.
+
+
+## PPD-689 — Duplicate capability comparison uses inconsistent maps and can discard SimulatorFeatures
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Busy-club general health capability audit
+- Discovered: 2026-11-30
+- Original reference: main7fa2aaf558 indra/newview/llviewerregion.cpp504–535 compares only map sizes. setCapability3797–3800 stores SimulatorFeatures in the primary map, while setCapabilityDebug3826 excludes it from the second map. A larger second map replaces the entire primary map with that filtered copy.
+- Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
+- Next action: Make the comparison domains consistent and compare actual key/value content; preserve capability-specific side effects and test equal-size changes, smaller/larger grants and SimulatorFeatures retention before an owner runtime candidate. First audit does not implement this repair.
+- Verification: This ID was allocated during the local performance experiment. Its full investigation and original validation history remain at checkpoint ab9d575f4cad27f9574e0d85191007ade782497c; this branch reserves the identity without importing its unrelated implementation or claiming that repair is installed on main. Original experiment status is open, with owner verification pending. See the linked allocation section for scope.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Retain the existing ID/title and original observation identity from the experiment checkpoint. This compact main record preserves its allocation and separate follow-up; no original experiment history is deleted. Local acceptance remains the original experiment's result, not acceptance of an excluded main implementation.
+
+
+## PPD-690 — Bundled CA collection now contains an expired root
+
+- Status: open
+- Confirmation: reproduced
+- Owner: Busy-club general health trust-bundle maintenance
+- Discovered: 2026-11-30
+- Original reference: Executed69675 Contents/Resources/ca-bundle.crt exactly matches indra/externals/ca-certificates/ca-bundle.crt at main7fa2aaf558. One certificate expires2026-11-27T20:53:42Z; startup onNov30 correctly rejects it.
+- Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
+- Next action: Refresh the bundle from its authoritative maintained source, review certificate additions/removals and verify both bundle scanning and representative endpoint trust. Preserve all certificate validity, hostname and cryptographic checks.
+- Verification: This ID was allocated during the local performance experiment. Its full investigation and original validation history remain at checkpoint ab9d575f4cad27f9574e0d85191007ade782497c; this branch reserves the identity without importing its unrelated implementation or claiming that repair is installed on main. Original experiment status is open, with owner verification pending. See the linked allocation section for scope.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Retain the existing ID/title and original observation identity from the experiment checkpoint. This compact main record preserves its allocation and separate follow-up; no original experiment history is deleted. Local acceptance remains the original experiment's result, not acceptance of an excluded main implementation.
+
+
+## PPD-691 — Startup signal-handler replacement lacks ownership attribution
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Busy-club general health crash-handler audit
+- Discovered: 2026-11-30
+- Original reference: main7fa2aaf558 indra/newview/llappviewer.cpp1567 warns after restoreErrorTrap reinstalls Darwin signal handlers; llappviewersdl.cpp841–899 does not identify the replaced signal or installing component in this message.
+- Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
+- Next action: Trace handler installation order and collect bounded signal/old-new-owner context, then determine whether a supported dependency legitimately installs a handler or crash/child-process handling is being disrupted. Preserve supported handler chaining and feature behavior.
+- Verification: This ID was allocated during the local performance experiment. Its full investigation and original validation history remain at checkpoint ab9d575f4cad27f9574e0d85191007ade782497c; this branch reserves the identity without importing its unrelated implementation or claiming that repair is installed on main. Original experiment status is investigating, with owner verification pending. See the linked allocation section for scope.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Retain the existing ID/title and original observation identity from the experiment checkpoint. This compact main record preserves its allocation and separate follow-up; no original experiment history is deleted. Local acceptance remains the original experiment's result, not acceptance of an excluded main implementation.
+
+
+## PPD-692 — Floating-point images bypass CPU alpha and picking-mask analysis
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Busy-club general health image ownership audit
+- Discovered: 2026-11-30
+- Original reference: main7fa2aaf558 indra/llrender/llimagegl.cpp3084 calcAlphaChannelOffsetAndStride warns for type0x1406 (GL_FLOAT metadata), disabling byte-oriented alpha/picking-mask analysis and retaining conservative bounds. This metadata does not establish owned OpenGL rendering.
+- Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
+- Next action: Identify owners/consumers behind the five warning emissions; distinguish render targets that need no CPU analysis from images that require float-aware alpha/picking behavior. Repair only the established consumer contract, retaining correct transparency and picking.
+- Verification: This ID was allocated during the local performance experiment. Its full investigation and original validation history remain at checkpoint ab9d575f4cad27f9574e0d85191007ade782497c; this branch reserves the identity without importing its unrelated implementation or claiming that repair is installed on main. Original experiment status is investigating, with owner verification pending. See the linked allocation section for scope.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Retain the existing ID/title and original observation identity from the experiment checkpoint. This compact main record preserves its allocation and separate follow-up; no original experiment history is deleted. Local acceptance remains the original experiment's result, not acceptance of an excluded main implementation.
+
+
+## PPD-693 — Requested Spatial reconstruction is unavailable in the club's legacy/no-post view
+
+- Status: open
+- Confirmation: reproduced
+- Owner: Busy-club actual reconstruction availability
+- Discovered: 2026-11-30
+- Original reference: main7fa2aaf558 indra/newview/pipeline.cpp9400–9404 derives legacy_gamma/no_post from effective sky probe ambiance; ordinary_scaled_view10128 excludes no_post. Native Spatial needs the completed post-AA perceptual image. This is a native-only eligibility policy, not an original MetalFX implementation.
+- Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
+- Next action: Keep the owner-verified selector implementation on the local performance branch until separately published; this isolated main change does not include its admission or UI changes.
+- Verification: This ID was allocated during the local performance experiment. Its full investigation and original validation history remain at checkpoint ab9d575f4cad27f9574e0d85191007ade782497c; this branch reserves the identity without importing its unrelated implementation or claiming that repair is installed on main. Original experiment status is verified, with owner verification passed. See the linked allocation section for scope.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Retain the existing ID/title and original observation identity from the experiment checkpoint. This compact main record preserves its allocation and separate follow-up; no original experiment history is deleted. Local acceptance remains the original experiment's result, not acceptance of an excluded main implementation.
+
+
+## PPD-694 — Private mode-launch preparation expects a nonvisual key in a visual manifest
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Resolution-mode diagnostic launch preparation
+- Discovered: 2026-11-30
+- Original reference: Private launch code indexes AutoTuneFPS in graphics_settings.py's intentionally visual-only manifest; that helper does not include this nonvisual key. Preparation raises KeyError before Popen.
+- Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
+- Next action: Retain failed preparation and corrected allowlist-based source loading in private evidence; use visual manifests only for their documented visual-key scope. No shipping helper or further viewer repair is required for this preparation proof.
+- Verification: This ID was allocated during the local performance experiment. Its full investigation and original validation history remain at checkpoint ab9d575f4cad27f9574e0d85191007ade782497c; this branch reserves the identity without importing its unrelated implementation or claiming that repair is installed on main. Original experiment status is ready_for_owner, with owner verification pending. See the linked allocation section for scope.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Retain the existing ID/title and original observation identity from the experiment checkpoint. This compact main record preserves its allocation and separate follow-up; no original experiment history is deleted. Local acceptance remains the original experiment's result, not acceptance of an excluded main implementation.
+
+
+## PPD-695 — Home teleport performs a null landmark fetch and reports a missing asset
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Owner-led location tour, Home teleport asset boundary
+- Discovered: 2026-11-30
+- Original reference: source0eb8b1af15 indra/newview/llagent.h684 teleportHome passes LLUUID::null to teleportViaLandmark; llagent.cpp4513 doTeleportViaLandmark still calls gLandmarkList.getAsset. llassetstorage.cpp515–522 synchronously rejects the null ID with NOT_IN_DATABASE/NULL_UUID and increments failed-download accounting; lllandmarklist.cpp200 logs Missing Landmark.
+- Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
+- Next action: Skip landmark-asset lookup for the Home sentinel while retaining the null-ID teleport request and nonnull landmark locality/fetch behavior. Add actual-body null/nonnull route tests, then verify Home travel and warning/accounting behavior in a source-pinned candidate. Do not change the running tour app or suppress genuine missing-landmark warnings.
+- Verification: This ID was allocated during the local performance experiment. Its full investigation and original validation history remain at checkpoint ab9d575f4cad27f9574e0d85191007ade782497c; this branch reserves the identity without importing its unrelated implementation or claiming that repair is installed on main. Original experiment status is open, with owner verification pending. See the linked allocation section for scope.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Retain the existing ID/title and original observation identity from the experiment checkpoint. This compact main record preserves its allocation and separate follow-up; no original experiment history is deleted. Local acceptance remains the original experiment's result, not acceptance of an excluded main implementation.
+
+
+## PPD-696 — Underwater fallback diagnostic during an owner-reported above-water tour lacks view attribution
+
+- Status: investigating
+- Confirmation: reported
+- Owner: Main-camera/view-state attribution during reconstruction admission
+- Discovered: 2026-11-30
+- Original reference: source0eb8b1af15 closed tour line7995/13:28:11 reports requestedAurora8/effectiveLinear1 with underwater reason;7997 returnsAurora4 and8001 submits successfully. Owner subsequently says they never tried going underwater. UI was hidden at that event, so ordinary-view ownership and actual main-camera immersion are unproved.
+- Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
+- Next action: Compare a controlled camera-above/below-water test with committed UI status. If attribution remains unresolved, add bounded opt-in frame/capture-linked assignment/admission/commit records with view flags, stored versus fresh underwater state and camera height relative to selected water height. Preserve legitimate underwater eligibility; repair only a proven state/ownership error.
+- Verification: This ID was allocated during the local performance experiment. Its full investigation and original validation history remain at checkpoint ab9d575f4cad27f9574e0d85191007ade782497c; this branch reserves the identity without importing its unrelated implementation or claiming that repair is installed on main. Original experiment status is investigating, with owner verification pending. See the linked allocation section for scope.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Retain the existing ID/title and original observation identity from the experiment checkpoint. This compact main record preserves its allocation and separate follow-up; no original experiment history is deleted. Local acceptance remains the original experiment's result, not acceptance of an excluded main implementation.
+
+
+## PPD-697 — Early PreloadSound arrives before its startup callback is installed
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Startup UDP sound-prefetch handler ownership
+- Discovered: 2026-11-30
+- Original reference: source0eb8b1af15 llstartup.cpp392–408 drains messages during startup; temporary handlers1868–1870 omit PreloadSound, whose callback is installed2477–2480. lltemplatemessagereader.cpp723–725 warns when no callback exists; the packet decode still returns true. Original1eb44 has the same startup gap.
+- Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
+- Next action: Establish a bounded early sound-prefetch handler/lifecycle contract and focused startup ordering test before repair. Preserve trusted-message and audio/source lifetime behavior; independently verify any audible consequence.
+- Verification: This ID was allocated during the local performance experiment. Its full investigation and original validation history remain at checkpoint ab9d575f4cad27f9574e0d85191007ade782497c; this branch reserves the identity without importing its unrelated implementation or claiming that repair is installed on main. Original experiment status is open, with owner verification pending. See the linked allocation section for scope.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Retain the existing ID/title and original observation identity from the experiment checkpoint. This compact main record preserves its allocation and separate follow-up; no original experiment history is deleted. Local acceptance remains the original experiment's result, not acceptance of an excluded main implementation.
+
+
+## PPD-698 — Hair shadows produce patchy avatar-face appearance across resolution modes
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: Avatar face shadow quality
+- Discovered: 2026-11-30
+- Original reference: Owner screenshots from exact Resolution Review69685/source0eb8b1af15 show jagged patchy areas on the underwater avatar forehead and cheek with Spatial75 and Standard. Root shader/caster cause is not yet established.
+- Evidence: [Underwater session ledger](work/active/issue-25-hair-shadow-flicker.md); three original screenshots copied and hashed privately, face-owner-isolation.private.json retains owner isolation.
+- Next action: Publish this isolated branch and merge through issue25 after exact main-based build/check validation, as explicitly authorized by the owner. Preserve the receiver-normal guard, owner acceptance and focused regressions; selector changes and unrelated experiments remain separate.
+- Verification: Owner confirms Shadows None removes patches in Standard; Spatial75 shadows off removes patches and shadows on returns them. Removing hair clears patches with shadows enabled across modes. This isolates an interaction involving the hair shadow; it does not prove a specific shader error or underwater-only behavior. Above-water face comparison is unavailable because the face is too distant from that camera. PPD-311 skin warnings are present but no asset/avatar/frame join identifies them with this face. Exact69693 owner retest confirms no more weird artifact flickering with hair/shadows/ActiveSpatial75; combined with PPD-699 valid GPU red/green and12affected suites, the focused repair is verified. Other static-detail/mode/location claims remain outside this acceptance.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered before repair. Screenshot settings show Spatial75/Active Spatial75 at2592x1626→3456x2168, then Standard/Active Standard at3456x2168. Treat this as shared shadow quality, not a demonstrated resolution-selector regression; no matched-frame or quantitative cross-image claim.
+
+- 2026-11-30: Owner independently repeats shadow and hair toggles. Hair casting a shadow is expected; exact light ownership and cause of harsh patches remain unproved. The above-water request could not provide a usable face view, so water-specificity remains unknown.
+
+- 2026-11-30: Owner launches exact69693/sourceb6a2157df5 independently and reports “seems ok to me now, no more wierd artifact flickering”. CLI verifies PID30426, start14:29:55Z, exact candidate kernel/open executable/log and SHA475c2fc6ae82fd15e15ef0f86edb81fc268b5252106a146eda7baddf19e69150. Screenshot14:31:09 has hair present, enabled Sun/Moon shadows and selected/Active75%Spatial scene2592x1626→3456x2168; runtime row2753 agrees requested4/effective2. Actual OpenHTJ2K0.27.0/M1Max verified. Together with PPD-699 corrective GPU proof, this verifies the reported flickering repair for that scene. A still image alone cannot prove temporal stability, and no fresh Standard/all-mode/static-detail or exact face-material classification is claimed. Screenshot/receipt/log prefix remain private. No push approval.
+
+- 2026-11-30: Acceptance harness initially rejects verified while Confirmation still says reported; correct it to reproduced, supported by the retained initial screenshot/on-off/hair reproductions and source-pinned successful owner retest. Keep the unproved exact face-material/frame attribution explicit; no source-confirmed asset identity is asserted.
+
+- 2026-11-30: Owner explicitly directs isolation on a branch, issue creation with fix/validation, publication and merge into main. [Issue25](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/25) uses codex/fix-hair-shadow-flicker-20261130 from main7fa2aaf558. Only the exact accepted shader correction, final227line fixture and test-only CMake registration are integrated; selector693 and other experiment implementations are excluded. This supersedes the earlier publication hold for this scope only. Existing owner acceptance remains sourceb6a2157df5/69693; isolated main-based validation is recorded separately in the issue ledger, not mislabeled as that binary.
+
+
+## PPD-699 — Main light-map receiver unpacks geometric normals from legacy material data
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Native directional-shadow and SSAO G-buffer consumer
+- Discovered: 2026-11-30
+- Original reference: source0eb8b1af15 almetal_builtin.metal13195 unconditionally unpacks normal_sample.z, but simple/avatar G-buffer7429 stores input.color.a there with legacy marker0.34. PBR alone stores packed geometry with marker0.67. Original1eb44 deferredUtil.glsl getGeoNorm237–241 gates on HAS_PBR; native projector12809–12820 already follows that contract.
+- Evidence: [Underwater session ledger](work/active/issue-25-hair-shadow-flicker.md); source producer/consumer audit and original1eb44 normal decoder contract.
+- Next action: Publish this isolated branch and merge through issue25 after exact main-based build/check validation, as explicitly authorized by the owner. Preserve the receiver-normal guard, owner acceptance and focused regressions; selector changes and unrelated experiments remain separate.
+- Verification: Valid old-shaderfa7dea62ec red has1036failed/766passed checks (1802total), with PBR control case passing; metadata0.5 changes968directional and1024AO pixels in both formats. Correctedb6a2157df5 passes1802/2cases with the identical fixture executable, only production shader differing. Twelve affected native lighting/avatar/shadow/water suites pass with API/GPU validation. Full viewer69693 build, ARM64/embedded-source/import/OpenHTJ2K receipt/license/strict-signature checks pass. Actual69693runtime/decoder/device is verified; owner confirms the reported flickering is gone with hair/shadows/Spatial75. This does not establish broad visual parity or an FPS gain.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered before repair after independent source and original-reference audits agree. Preserve PBR geometric-normal decoding, format precision, shadow filtering and legitimate hair alpha coverage; the accepted native projector branch provides the existing material-marker contract.
+
+- 2026-11-30: Local production23c9288948 adds only the PBR marker gate at the shared ordinary/probe light-map consumer. Test-onlye8c2a103c7 is integrated as5e7ce51e11. Its configure/build pass, but initial GPU execution fails before receivers because the standalone renderer falls into retained PPD-629 runtime source compilation. That is invalid red evidence for this defect. Correct the test's explicit offline-library setup, retain failed receipt and execute actual red/green before a readiness claim. Running owner69685 remained0eb and has now exited; no repaired face result is claimed.
+
+
+- 2026-11-30: Test setup corrections retain the PPD-629 failure and PPD-700 incomplete-pack failure; neither was counted as the complete red gate. Valid red3fa7 and greenb6 use identical executable SHA512538570660cf9f450792e01b9d4b01fcd8821952bddf251db6f5e187bdf99a, explicit offline metallibs and Metal API/GPU validation. Native indra diff between those sources is only the8added/2removed shader lines. Both compact/full formats and shadowoff/on cells execute; PBR geometry still independently changes AO and directional outputs. This is forward-Z/orthographic consumer evidence, not actual hair/underwater reproduction or FPS evidence. [Task and candidate](work/active/issue-25-hair-shadow-flicker.md).
+
+- 2026-11-30: Candidate69693 static verification and matching main/CEF-helper symbols finish0. Exact main SHA475c2fc6ae82fd15e15ef0f86edb81fc268b5252106a146eda7baddf19e69150 and metallibb849a3cb9003d4f325155f7d770899050d4bce4d96b452fbb6027630225d1047 are retained in local DELIVERY.json. Independent review confirms the focused proof and unproved face-material/scene attribution. Actual new-app runtime and owner verification remain pending; no publication approval.
+
+- 2026-11-30: Owner retest acceptance on exact69693/PID30426 follows the physical-GPU red/green and12affected suites. Default log startup verifies actual OpenHTJ2K0.27.0 and M1Max; requested4/effective2 Spatial75 agrees with visible Active status. Owner reports no further weird artifact flickering with hair and shadows. PPD-698/699 are verified for the focused repair. Shader frame/face material identity and fresh Standard/other-location quality are not independently captured; no such broader claim is needed or inferred. Local DELIVERY and [task ledger](work/active/issue-25-hair-shadow-flicker.md) retain acceptance/provenance, while push approval remains not_granted.
+
+- 2026-11-30: Owner explicitly directs isolation on a branch, issue creation with fix/validation, publication and merge into main. [Issue25](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/25) uses codex/fix-hair-shadow-flicker-20261130 from main7fa2aaf558. Only the exact accepted shader correction, final227line fixture and test-only CMake registration are integrated; selector693 and other experiment implementations are excluded. This supersedes the earlier publication hold for this scope only. Existing owner acceptance remains sourceb6a2157df5/69693; isolated main-based validation is recorded separately in the issue ledger, not mislabeled as that binary.
+
+
+## PPD-700 — New receiver-normal GPU fixture omits required shadow destination height
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: PPD-699 focused GPU fixture setup
+- Discovered: 2026-11-30
+- Original reference: Test-only7e7495772e light-map fixture sets resolution but leaves directional constants.parameters[3] zero. Native almetalworld.cpp1649–1653 rejects nonpositive destination height as invalid destination dimensions before rendering directional cases.
+- Evidence: [Underwater task](work/active/issue-25-hair-shadow-flicker.md); private face-shadow-normal-20261130/red2/ctest.log and commands/identity receipts.
+- Next action: Keep the corrected authored destination height and textual per-channel diagnostics. Owner review remains distinct; no further shipping-renderer repair follows from this fixture issue.
+- Verification: Configure/build exit0; CTest8 has261failed/95passed assertions across2failed cases. Legacy compact no-shadow cells do show metadata-dependent AO, but directional cases abort and full format/control coverage is incomplete. This is a fixture defect, not a production shadow-admission fault. A later post-test UnicodeDecodeError affects summary printing only; raw Catch2 byte diagnostics and test exit8 remain intact.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered before fixture correction. Red2 retains partial AO evidence and incomplete shadow controls rather than treating the whole failure as a successful red gate. Test source must satisfy the existing supported shadow contract.
+
+- 2026-11-30: Initial registration prose called parameters[3] shadow distance; header inspection corrects that attribution to destination height for Metal-to-GL fragment-coordinate inversion (side32 here). The zero value and validation rejection were observed correctly. Retain this correction; use the authored target height rather than a guessed cascade distance.
+
+- 2026-11-30: Test-onlyfa7dea62ec (integratedb6a2157df5) sets destination height32 and valid PCSS scale200, retains High2, and formats numeric output as text. Full valid red3executes both formats/shadow states with1036failed receiver checks and passing PBR control, then corrected shader green passes1802checks/2cases. Earlier red2had261failed/95passed with directional setup abort; its raw bytes and post-test decode error remain retained. Test correction is locally qualified, not automatic owner acceptance.
+
+- 2026-11-30: Owner explicitly directs isolation on a branch, issue creation with fix/validation, publication and merge into main. [Issue25](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/25) uses codex/fix-hair-shadow-flicker-20261130 from main7fa2aaf558. Only the exact accepted shader correction, final227line fixture and test-only CMake registration are integrated; selector693 and other experiment implementations are excluded. This supersedes the earlier publication hold for this scope only. Existing owner acceptance remains sourceb6a2157df5/69693; isolated main-based validation is recorded separately in the issue ledger, not mislabeled as that binary.

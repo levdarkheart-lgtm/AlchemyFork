@@ -2,6 +2,16 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
+## Issue25 — isolated hair-shadow correction
+
+Owner authorizes an isolated branch, issue, publication and main merge.
+[Task](../metal/work/active/issue-25-hair-shadow-flicker.md) owns the exact accepted
+legacy receiver-normal guard and physical-GPU regression; only3indra paths change.
+PPD-698/699owner acceptance is69693/sourceb6a2157df5; this main-based branch needs
+its own build/test proof before merge. Selector693 remains outside this scope.
+Stable688–697allocations are retained compactly; no unrelated repair is claimed.
+Underwater enhancement26 is tracked separately. No raw capture/release upload.
+
 ## Scope
 
 Follow the owner's 2026-11-29 maintenance-transition request. Preserve native viewer
