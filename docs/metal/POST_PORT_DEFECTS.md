@@ -16043,6 +16043,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-30: Complete source-pinned Shutdown Review69672/b0abdf394e is staged separately. Canonical same-source incremental full build succeeds38steps; redundant fresh full compile is intentionally stopped130 after651steps, while fresh helper/three CTests pass. Final bundled helper loaded-only exit0.050084s; mixed empty-peer cleanup0.033480s preserves a subsequent real-browser navigation, then host exits2.154588s and recorded children are gone. This latter runtime duration is retained, not replaced by the earlier0.716789s prototype result. Final app source/import/OpenHTJ2K/346ARM64/strict signature and matching main/helper dSYM pass; isolated log reaches login wait with actual OpenHTJ2K/Metal and workflow-owned SIGTERM closure removes all seven recorded processes. Normal owner login/Quit and acceptance remain pending; no new push approval.
 
+- 2026-11-30: First final CURRENT rewrite exceeds the160-line recovery limit; documentation commitb1f58468a1 retains that failed harness state. A concise recovery section is restored and the same harness rerun. Application source remainsb0abdf394e; no build/runtime result is inferred from this documentation correction.
+
 ## PPD-654 — Streaming material overrides can lose texture scale and blending on clean load
 
 - Status: verified

@@ -120,6 +120,9 @@ subsequent issue-documentation commits do not alter that executable source.
 
 Initial register extension omitted the next-ID marker update and failed the
 harness; correcting the marker restores the 51-file pass without dropping history.
+The first handoff CURRENT rewrite exceeds the 160-line recovery limit; its failed
+harness result is retained in local documentation commit b1f58468a1. A shorter
+current-state section is restored and the harness rerun before handoff.
 Global Python first fails for missing PyYAML (264 tests, one import error, one
 optional skip). The existing qualified build virtualenv passes all 267 tests with
 one optional skip. Neither failure is hidden by deleting tests. Configure's global

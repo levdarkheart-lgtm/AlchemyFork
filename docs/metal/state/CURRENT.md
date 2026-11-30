@@ -4,35 +4,30 @@
 
 ## Active issue 23 — 2026-11-30
 
-PPD-653 recurs on macOS 27.2.1 / M1 Max: the owner-run Clean Review 69659 main
-process exits by 08:56:59.752Z; CEF helpers remain until 08:57:15.881Z. CLI samples
-show the media host waiting in its daemon loop. The owner screenshot confirms the
-Dock's Running in Background label. The exact pending tab and OS contribution
-remain unproved. Actual pixel decoding is OpenHTJ2K 0.27.0.
+PPD-653 recurs on macOS 27.2.1 / M1 Max: owner-run Clean Review 69659 main exits
+by 08:56:59.752Z, CEF helpers remain until 08:57:15.881Z. CLI samples show the
+media host waiting in its daemon loop; the owner confirms the Dock label and
+later full exit. Exact pending tab and OS contribution remain unproved.
 
-Branch `codex/issue-23-viewer-background-exit` starts from main `09e84e3d4c` in
+Branch `codex/issue-23-viewer-background-exit`, base main `09e84e3d4c`, worktree
 `/Users/dekstroza/Programming/AI/Secondlife/Alchemy-issue-23`. Runtime source
-`b0abdf394e` fixes PPD-684 (browserless cleanup reply/runtime ownership) and
-PPD-685 (empty plugin handshake). The actual installed helper reproduces a
-12.046749 s browserless delay; the final rebuilt helper takes 0.050084 s.
+`b0abdf394e` repairs PPD-684/685 cleanup acknowledgements and runtime ownership.
+Final **Shutdown Review 69672** is under
+`~/Alchemy-candidates/issue-23-shutdown-26.4.0.69672-b0abdf394e/`. Main hash
+`588a89d0ee19`, helper `4cc9cd9afd3a`, Metal library `e8dbb23be140`.
 
-The complete **Shutdown Review 69672** app is under
-`~/Alchemy-candidates/issue-23-shutdown-26.4.0.69672-b0abdf394e/`. It builds
-incrementally in the original matching source/cache (38 steps); separate fresh
-helper/tests pass. Redundant fresh full-app compilation was intentionally stopped
-with exit 130 at 651 steps. No whole-viewer fresh-object proof is claimed.
-Executable/hash `588a89d0ee19`, helper `4cc9cd9afd3a`, Metal library `e8dbb23be140`.
-Source/import/OpenHTJ2K/346 ARM64/strict-signature and matching dSYM checks pass.
-Three focused CTests and 267 Python tests pass (one optional skip; prior missing
-PyYAML failure retained). Isolated startup reaches login wait/OpenHTJ2K/Metal;
-receipt-guarded SIGTERM removes all seven recorded processes. Final mixed-peer
-cleanup is 0.033480 s, followed by a 2.154588 s host exit; that tail is retained.
+Complete incremental app build passes (38 steps); fresh helper/three CTests pass.
+Redundant fresh full compile is deliberately stopped 130 at 651 steps. No full
+fresh-object proof. Source/import/OpenHTJ2K/346 ARM64/signature/dSYM checks pass;
+267 Python tests pass with one optional skip (prior PyYAML failure retained).
+Actual browserless helper delay improves 12.046749 s to 0.050084 s. Final mixed
+peer cleanup is 0.033480 s; its 2.154588 s host tail remains explicit. Isolated
+login-wait/OpenHTJ2K/Metal startup and owned SIGTERM remove all seven processes.
 
-[Task ledger](../work/active/issue-23-viewer-background-exit.md) owns the exact
-candidate identity and next attended normal login/Quit. Existing Dullahan 500 ms
-per-browser close work is unchanged. PPD-686 retains the corrected private watcher
-label. No viewer remains running. Owner acceptance and push approval are pending;
-all proposed fixes and raw evidence remain local.
+[Task ledger](../work/active/issue-23-viewer-background-exit.md) owns the next
+attended normal login/Quit. Existing Dullahan 500 ms per-browser close work stays.
+PPD-686 corrects a private watcher label. No viewer is running. Owner acceptance
+and push approval are pending; proposed fixes and raw evidence remain local.
 
 ## Observed baseline
 
