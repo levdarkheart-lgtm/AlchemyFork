@@ -3210,6 +3210,22 @@ if(AL_BUILD_TESTS)
     target_link_options(viewerasset_region_contract_test PRIVATE -fsanitize=address,undefined)
     add_test(NAME newview/viewerasset_region_contract COMMAND viewerasset_region_contract_test)
     set_tests_properties(newview/viewerasset_region_contract PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+    set(seed_capability_grant_source "${CMAKE_CURRENT_BINARY_DIR}/seed_capability_grant_generated.cpp")
+    add_custom_command(OUTPUT "${seed_capability_grant_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/seed_capability_grant_contract_test.py"
+        --emit-source "${seed_capability_grant_source}"
+      DEPENDS llviewerregion.cpp ../llcorehttp/llhttpconstants.cpp
+        tests/seed_capability_grant_contract_test.py tests/seed_capability_grant_contract_fixture.cpp
+      VERBATIM)
+    add_executable(seed_capability_grant_contract_test "${seed_capability_grant_source}")
+    target_compile_features(seed_capability_grant_contract_test PRIVATE cxx_std_20)
+    target_link_libraries(seed_capability_grant_contract_test PRIVATE al::flags llcommon Boost::headers)
+    target_compile_options(seed_capability_grant_contract_test PRIVATE
+      -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+    target_link_options(seed_capability_grant_contract_test PRIVATE -fsanitize=address,undefined)
+    add_test(NAME newview/seed_capability_grant_contract COMMAND seed_capability_grant_contract_test)
+    set_tests_properties(newview/seed_capability_grant_contract PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
     add_test(NAME "newview/vocache_admission_contract"
       COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/vocache_admission_contract_test.py")
