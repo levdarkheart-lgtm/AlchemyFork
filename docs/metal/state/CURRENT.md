@@ -23,8 +23,10 @@ by owner after normal69733 fresh Club→Home→Club; original69728 cause unknown
 69733/source6fdc6556b7 final153-event trace and1741186byte log remain private.
 No alpha-layout warnings; normal Goodbye/main-loop exit and zero owned helpers
 verified22:34:29UTC. Previous native GPU/CPU and app qualification stays at its
-actual source; clean integration build/tests/app/harness still required. No live
-viewer/build/test. After checks, push/open PR and perform the authorized merge;
+actual source. Clean7d2a4d15ff/69716 doctor/configure/build and13focused native
+suites pass;267tool tests/1optional skip, strictsource/app346ARM64/OpenHT/signature
+checks pass; shader b849 unchanged. No live viewer/build/test. Push/open PR and
+perform the authorized merge;
 keep umbrella34 open for remaining warnings. No tag/release/private upload.
 
 ## Prior completed scopes

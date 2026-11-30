@@ -8,8 +8,8 @@
 69733 evidence and owner authorization to publish/main-merge terrain692, CA690
 and compiler724. Clean branchcodex/issue-34-tested-fixes starts at mainfcb7203506;
 all investigation-only code/tools/tests are excluded. Existing protections stay
-unchanged.311/691/697 remain open;725 dismissed by owner as a one-off. Complete
-clean integration checks, push/open a scoped PR and perform the authorized merge.
+unchanged.311/691/697 remain open;725 dismissed by owner as a one-off. Clean7d2a4d15ff build/app/13native suites/267tool tests pass. Push/open a scoped
+PR and perform the authorized merge.
 Issue34 umbrella stays open for the unresolved warnings. No private raw upload.
 
 ## Issue32 — owner-verified resolution-mode integration

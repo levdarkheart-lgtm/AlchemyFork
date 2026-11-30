@@ -435,3 +435,45 @@ material/compiler/certificate and existing startup/gate checks, app verification
 strict source gate and harness before push/merge. Original owner acceptance and
 failed-control evidence stay source-pinned to their actual candidates; no extra
 owner runtime or performance claim is invented for the cleaned integration.
+
+## Clean native integration qualification
+
+Clean source7d2a4d15ff52c474f6f631c07af3536686a82b73 builds Maintenance Review
+26.4.0.69716. Canonical doctor/configure/full build exit0; M1Max/OpenHTJ2K contract
+retained. Twelve focused native CTests pass/0skips in11.23s with Metal API
+validation observed and MTL_SHADER_VALIDATION=1 configured: seven native
+material/library/texture/terrain/alpha/readiness suites retain819342 assertions
+in24cases; skinpalette201/3, seed708checks, baseline warning gates23/23/1178.
+Initial combined filter used the wrong certificate suite prefix, so it selected12
+rather than13; no certificate result was inferred. The separately corrected
+llsechandler_basic_test/llsechandler_basic_test passes823assertions/13cases.
+All13 required selected suites therefore pass; no unrelated broad GPU rerun.
+
+267 Python tool tests pass/1optional private-input skip. Strict source scans3659
+files/925informational/0blocking/0scan errors. Scope proof confirms all12 restored
+paths exactly match main and all9 investigation additions absent. Independent
+review finds no residual helper/phase symbols or unapproved production delta.
+Maintained CA hash8121e2c3... verifies exactly1expired removal/120byte-identical
+retained PEMs/order/no additions. App/source/import/OpenHT/license/deep strict
+signature and346ARM64 checks pass. BinarySHA
+476c6258f70aafa1eee0dde9f6981dcc062a6971e8ea0d324bae5192bbf19e52;
+metallib b849 unchanged. Ad-hoc/hardened, not DeveloperID/notarized; verification
+alpha1 syntax creates no Git tag/release. This app was not launched for another
+owner scene, and no new matching dSYM or screenshot claim is made.
+
+All commands/exit/source/provenance logs stay in ignored
+artifacts/metal/issue-34-clean-publication. Qualification metadata added after7d2
+must leave the entire indra/tools trees identical to that qualified source.
+Remote main remainsfcb; branch protection reports disabled with no required
+checks, and repository rulesets are empty. No optional CI success is inferred.
+Push the clean branch, open a scoped PR and execute the owner-authorized merge
+with expected-head guard; leave issue34 open for311/691/697.
+
+## Additional owner-requested workflow rule
+
+Owner also requests a permanent cleanup-before-publication rule in the issue
+workflow skill, with this skill edit pushed directly to main without another
+issue/branch/PR. Prepare/review the canonical skill separately while the repair
+qualification runs, then apply on main after the repair merge and sync the installed
+host copy. This administrative instruction does not change future repair merge
+authority. No skill edit is bundled into the native repair PR.
