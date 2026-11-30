@@ -568,74 +568,159 @@ std::vector<LLSD> malformed_values()
             LLSD(LLUUID::generateNewID()), LLSD(LLDate(1.0)), LLSD(LLSD::Binary{1, 2})};
 }
 
-void malformed_primary_values_retry()
+void mixed_primary_values_keep_valid_entries()
 {
     for (const auto& value : malformed_values())
     {
         Fixture f;
-        auto malformed = grant({{"AWorking", "must-not-apply"}, {"ViewerAsset", "must-not-cache"}});
+        auto mixed = grant({{"AWorking", "valid-ordinary"}, {"ViewerAsset", "valid-asset"}});
+        mixed["EventQueueGet"] = value;
+        f.initial(mixed);
+        f.coherent("valid-asset");
+        check(f.region->mImpl->mSeedCapAttempts == 0 && effects.requests.size() == 1,
+              "mixed primary accepts usable URLs without retrying its non-URL entry");
+        check(f.region->getCapability("AWorking") == "valid-ordinary" && effects.polls_created == 0,
+              "mixed primary installs valid endpoints and skips the non-URL service");
+        check(f.ready == 1 && effects.permissions == 1 && effects.interests == 1,
+              "mixed primary publishes readiness once after valid endpoints are installed");
+    }
+}
+
+void invalid_only_primary_values_retry()
+{
+    for (const auto& value : malformed_values())
+    {
+        Fixture f;
+        auto malformed = grant({{"Seed", "untrusted-response-seed"}});
         malformed["EventQueueGet"] = value;
+        malformed["ViewerAsset"] = value;
         responses.push_back({malformed, {}});
         responses.push_back({grant({{"ViewerAsset", "valid-after-malformed"}}), {}});
         runNext();
         f.coherent("valid-after-malformed");
         check(f.region->mImpl->mSeedCapAttempts == 1 && effects.requests.size() == 2,
-              "primary retries each non-string capability value");
-        check(f.region->getCapability("AWorking").empty() && effects.polls_created == 0,
-              "malformed primary cannot partially install endpoints or start services");
+              "primary retries an invalid-only response; incoming Seed cannot make it usable");
+        check(f.region->getCapability("Seed") == "https://fixture.invalid/cap/seed-A" && effects.polls_created == 0,
+              "invalid-only primary cannot change Seed or start a service");
         check(f.ready == 1 && effects.permissions == 1 && effects.interests == 1,
-              "only valid retried primary publishes readiness");
+              "only usable retried primary publishes readiness");
     }
 }
 
-void malformed_duplicate_values_preserve_grant()
+void mixed_duplicate_values_preserve_invalid_entries()
+{
+    for (const char* invalid_name : {"ViewerAsset", "SimulatorFeatures", "EventQueueGet", "UntrustedSimulatorMessage"})
+    {
+        for (const auto& value : malformed_values())
+        {
+            Fixture f;
+            f.initial(grant({{"AWorking", "working"}, {"ViewerAsset", "working-asset"},
+                             {"EventQueueGet", "working-poll"}, {"SimulatorFeatures", "working-features"},
+                             {"UntrustedSimulatorMessage", "working-message"}}));
+            auto* const initial_poll = f.region->mImpl->mEventPoll;
+            const unsigned untrusted_sets = effects.untrusted_sets;
+            auto mixed = grant({{"AWorking", "changed-ordinary"}});
+            mixed[invalid_name] = value;
+            const bool invalid_asset = std::string(invalid_name) == "ViewerAsset";
+            if (!invalid_asset) mixed["ViewerAsset"] = "changed-asset";
+#if HAS_GRANT_HELPER
+            const auto accepted = f.region->mImpl->mSeedCapabilityAcceptedSequence;
+#endif
+            f.duplicate(mixed);
+            f.coherent(invalid_asset ? "working-asset" : "changed-asset");
+            check(f.region->getCapability("AWorking") == "changed-ordinary",
+                  "mixed duplicate applies a valid changed ordinary endpoint");
+            check(f.region->getCapability("SimulatorFeatures") == "working-features" && effects.feature_requests == 1,
+                  "invalid or omitted SimulatorFeatures preserves its working endpoint without a request");
+            check(f.region->mImpl->mEventPoll == initial_poll && effects.polls_created == 1 && effects.polls_destroyed == 0,
+                  "invalid or omitted EventQueueGet preserves its working poll");
+            check(f.region->getHost().untrusted == "working-message" && effects.untrusted_sets == untrusted_sets,
+                  "invalid or omitted untrusted capability preserves its working endpoint");
+#if HAS_GRANT_HELPER
+            check(f.region->mImpl->mSeedCapabilityAcceptedSequence > accepted,
+                  "accepted mixed response advances order for its usable entries");
+#endif
+            check(f.ready == 1 && effects.permissions == 1 && effects.interests == 1,
+                  "mixed duplicates do not repeat readiness effects");
+        }
+    }
+}
+
+void invalid_only_duplicate_preserves_grant_and_order()
 {
     Fixture f;
-    f.initial(grant({{"AWorking", "working"}, {"ViewerAsset", "working-asset"},
-                     {"EventQueueGet", "working-poll"}, {"SimulatorFeatures", "working-features"},
-                     {"UntrustedSimulatorMessage", "working-message"}}));
-    auto* const initial_poll = f.region->mImpl->mEventPoll;
-    const unsigned untrusted_sets = effects.untrusted_sets;
+    f.initial(grant({{"ViewerAsset", "working-asset"}, {"EventQueueGet", "working-poll"},
+                     {"SimulatorFeatures", "working-features"}, {"UntrustedSimulatorMessage", "working-message"}}));
+    const auto* initial_poll = f.region->mImpl->mEventPoll;
+    const auto untrusted_sets = effects.untrusted_sets;
     for (const auto& value : malformed_values())
     {
-        auto malformed = grant({{"AWorking", "must-not-apply"}, {"ViewerAsset", "must-not-cache"},
-                                {"SimulatorFeatures", "must-not-request"},
-                                {"UntrustedSimulatorMessage", "must-not-route"}});
-        malformed["EventQueueGet"] = value;
+        auto malformed = grant({{"Seed", "untrusted-response-seed"}});
+        for (const char* name : {"ViewerAsset", "SimulatorFeatures", "EventQueueGet", "UntrustedSimulatorMessage"})
+            malformed[name] = value;
 #if HAS_GRANT_HELPER
         const auto accepted = f.region->mImpl->mSeedCapabilityAcceptedSequence;
 #endif
         f.duplicate(malformed);
         f.coherent("working-asset");
-        check(f.region->getCapability("AWorking") == "working", "malformed duplicate cannot partially update a prior key");
         check(f.region->getCapability("SimulatorFeatures") == "working-features" && effects.feature_requests == 1,
-              "malformed duplicate cannot dispatch SimulatorFeatures");
+              "invalid-only duplicate retains working SimulatorFeatures");
         check(f.region->mImpl->mEventPoll == initial_poll && effects.polls_created == 1 && effects.polls_destroyed == 0,
-              "malformed duplicate cannot replace or retire a working event poll");
+              "invalid-only duplicate retains its working event poll");
         check(f.region->getHost().untrusted == "working-message" && effects.untrusted_sets == untrusted_sets,
-              "malformed duplicate cannot change the untrusted endpoint");
+              "invalid-only duplicate retains its working untrusted endpoint");
 #if HAS_GRANT_HELPER
         check(f.region->mImpl->mSeedCapabilityAcceptedSequence == accepted,
-              "malformed duplicate cannot advance accepted response ordering");
+              "invalid-only duplicate cannot advance accepted response order");
 #endif
     }
     check(f.ready == 1 && effects.permissions == 1 && effects.interests == 1,
-          "malformed duplicates cannot repeat readiness effects");
+          "invalid-only duplicates cannot repeat readiness effects");
 }
 
-void newer_malformed_response_does_not_supersede_valid()
+void newer_invalid_only_response_does_not_supersede_valid()
 {
     Fixture f;
     f.initial(grant({{"ViewerAsset", "initial"}, {"EventQueueGet", "working-poll"}}));
     f.duplicate(grant({{"ViewerAsset", "older-valid"}}), [&]
     {
-        auto malformed = grant({{"ViewerAsset", "newer-malformed"}});
-        malformed["EventQueueGet"] = LLSD::emptyMap();
+        auto malformed = grant({});
+        malformed["ViewerAsset"] = LLSD::emptyMap();
+        malformed["EventQueueGet"] = LLSD::emptyArray();
         f.duplicate(malformed);
     });
     f.coherent("older-valid");
     check(effects.polls_created == 1 && effects.polls_destroyed == 0,
-          "newer malformed response neither supersedes valid response nor retires poll");
+          "newer invalid-only response neither supersedes valid response nor retires poll");
+}
+
+void newer_mixed_response_supersedes_older_valid()
+{
+    Fixture f;
+    f.initial(grant({{"ViewerAsset", "initial"}, {"EventQueueGet", "working-poll"}}));
+    f.duplicate(grant({{"ViewerAsset", "older-valid"}, {"OlderOnly", "must-not-apply"}}), [&]
+    {
+        auto mixed = grant({{"ViewerAsset", "newer-valid"}});
+        mixed["EventQueueGet"] = LLSD::emptyMap();
+        f.duplicate(mixed);
+    });
+    f.coherent("newer-valid");
+    check(f.region->getCapability("OlderOnly").empty(), "older response cannot supplement after newer mixed response is accepted");
+    check(effects.polls_created == 1 && effects.polls_destroyed == 0,
+          "accepted newer mixed response still preserves its invalid service entry");
+}
+
+void empty_response_preserves_readiness_semantics()
+{
+    Fixture f;
+    f.initial(grant({}));
+    check(f.region->capabilitiesReceived() && f.ready == 1 && effects.permissions == 1 && effects.interests == 1,
+          "a genuinely empty map retains initial readiness semantics");
+    check(f.region->mImpl->mSeedCapAttempts == 0 && effects.requests.size() == 1,
+          "empty map is distinct from a nonempty invalid-only response");
+    f.duplicate(grant({}));
+    check(f.ready == 1 && effects.permissions == 1 && effects.interests == 1,
+          "empty repeated map does not publish readiness again");
 }
 
 void explicit_empty_strings_keep_setter_semantics()
@@ -872,9 +957,13 @@ int main(int argc, char** argv)
         {"viewerasset_normalization", viewerasset_normalization}, {"new_seed_resets_services", new_seed_resets_services},
         {"failed_and_removed_context", failed_and_removed_context}, {"event_constructor_reseed", event_constructor_reseed},
         {"response_validation_and_retry", response_validation_and_retry},
-        {"malformed_primary_values_retry", malformed_primary_values_retry},
-        {"malformed_duplicate_values_preserve_grant", malformed_duplicate_values_preserve_grant},
-        {"newer_malformed_response_does_not_supersede_valid", newer_malformed_response_does_not_supersede_valid},
+        {"mixed_primary_values_keep_valid_entries", mixed_primary_values_keep_valid_entries},
+        {"invalid_only_primary_values_retry", invalid_only_primary_values_retry},
+        {"mixed_duplicate_values_preserve_invalid_entries", mixed_duplicate_values_preserve_invalid_entries},
+        {"invalid_only_duplicate_preserves_grant_and_order", invalid_only_duplicate_preserves_grant_and_order},
+        {"newer_invalid_only_response_does_not_supersede_valid", newer_invalid_only_response_does_not_supersede_valid},
+        {"newer_mixed_response_supersedes_older_valid", newer_mixed_response_supersedes_older_valid},
+        {"empty_response_preserves_readiness_semantics", empty_response_preserves_readiness_semantics},
         {"explicit_empty_strings_keep_setter_semantics", explicit_empty_strings_keep_setter_semantics},
         {"event_constructor_region_destruction", event_constructor_region_destruction},
         {"event_constructor_newer_endpoint", event_constructor_newer_endpoint},
