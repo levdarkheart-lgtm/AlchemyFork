@@ -2,31 +2,31 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Active issue 23 — 2026-11-30
+## Completed issue 23 — 2026-11-30
 
-PPD-653 background-running report reproduces on macOS 27.2.1 / M1 Max: 69659
-and first repair 69672 leave CEF helpers alive about 16 s after main exit.
-A payload-free live trace proves PPD-687: goodbye deletes the plugin, a late
-shutdown regresses UNLOADED→SHUTDOWNREQ, then null-handler cleanup waits another
-12.003955 s. The diagnostic UI showed no label, but CLI still proved its tail.
+Owner verifies normal exit on **Shutdown Review 69675**, runtime source
+`1ef9e0e83a`: “Closed promptly”. Main PID77037 and all CEF helpers are gone by
+10:25:39.518Z; later CLI polls stay empty. Remaining helper cleanup is about
+4–5 s versus about16 s before; no instantaneous-exit or benchmark claim.
+
+PPD-653/687 are verified. A live trace proved duplicate shutdown after goodbye
+and plugin deletion restarted an impossible12.003955 s wait. Parent/child shutdown
+is now idempotent. Failed69672 and the diagnostic UI/process distinction remain
+in the [task ledger](../work/active/issue-23-viewer-background-exit.md).
 
 Branch `codex/issue-23-viewer-background-exit`, base main `09e84e3d4c`, worktree
-`/Users/dekstroza/Programming/AI/Secondlife/Alchemy-issue-23`. New runtime source
-`1ef9e0e83a` makes parent/child shutdown idempotent. PPD-684/685 remain independent
-confirmed repairs; PPD-686 preserves the private classifier correction.
-
-New **Shutdown Review 69675** is under
-`~/Alchemy-candidates/issue-23-shutdown-26.4.0.69675-1ef9e0e83a/`. Main hash
+`/Users/dekstroza/Programming/AI/Secondlife/Alchemy-issue-23`. Candidate is under
+`~/Alchemy-candidates/issue-23-shutdown-26.4.0.69675-1ef9e0e83a/`; main hash
 `093625416e53`, helper `534e7c601def`, Metal library `e8dbb23be140`. Complete
-incremental build, 346 ARM64/source/decoder/import/signature/dSYM gates pass;
-no private tracing remains. Regression: old 63/452 failures, fixed 452/452 pass;
-three CTests and 267 Python tests pass (one optional skip). Real repeated-shutdown
-protocol closes its tab in 0.541 s; full ordinary owner exit is still pending.
+incremental build, 346 ARM64/source/decoder/import/signature/dSYM checks pass;
+452 assertions in29cases, three CTests and267 Python tests pass (one optional skip).
+Actual OpenHTJ2K0.27.0, executable identity and logged-in startup are observed.
 
-[Task ledger](../work/active/issue-23-viewer-background-exit.md) records exact
-proof, failed 69672 and diagnostic scopes. Next: ordinary launch of 69675, verify
-PID/hash/log/OpenHTJ2K, then normal Quit and child-lifetime observation. No claim
-that the prior broad incident is closed. Changes stay local; no push approval.
+No viewer is running. Watcher is stopped; raw evidence stays private. PPD-684/685
+retain their separate component proofs/owner-review limits; PPD-686 retains its
+private classifier correction. Scope is this reported shutdown incident, not
+whole-product release qualification. Fixes are committed locally; push approval
+remains not granted. No further attended collection is required for this handoff.
 
 ## Observed baseline
 

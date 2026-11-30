@@ -1,6 +1,6 @@
 # Issue 23 — viewer remains in background after exit
 
-- State: doing; live cause proved and corrected 69675 ready for ordinary owner retest.
+- State: complete for the reported shutdown incident; owner-verified on 69675.
 - Tracker: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/23
 - Defects: PPD-653 recurrence; PPD-684/685 source repairs; PPD-686 diagnostic label.
 - Base: main `09e84e3d4cf7363d5903145bdf47ed96b5b69c81`.
@@ -137,7 +137,7 @@ candidate/closure records retain exact scope. Original installed main b8045ddfda
 and helper 623c8b9e5653 are rehashed unchanged. No normal profile/cache reset occurs.
 Other worktrees and pre-existing dirty older-checkout notes remain intact.
 
-## Exact next action
+## Completed investigation action (history)
 
 Use a private source-b0abdf394e diagnostic copy with payload-free per-tab shutdown
 state logs to prove/exclude PPD-687 in the actual owner session. An independent
@@ -223,3 +223,26 @@ symbols, hashes and source/static/protocol checks are in its DELIVERY.json. The
 production app/helper binary scan excludes the private trace marker. Existing
 69659/69672 and diagnostic apps/evidence remain separately preserved. All builds,
 tests and symbol generation finish before the ordinary attended retest.
+
+## Owner-verified result — 2026-11-30
+
+Ordinary69675 mainPID77037/kernel path/hash093625416e53/UUIDC5E83ADB, actual
+OpenHTJ2K0.27.0 and STATE_STARTED are verified before owner normal Quit. The owner
+reports **Closed promptly**. Main exit is bounded by10:25:34.401130–35.018174Z;
+final host77050/group exit is38.967503–39.518457Z. All later polls remain empty,
+through10:28:54Z, and the watcher is stopped. No sampler starts in this retest.
+Helper-after-main sampled range is3.949329–5.117327s, compared with original
+15.580547–16.682214s and failed69672 15.089591–16.235126s. Independent audit agrees.
+
+The erroneous additional12-second wait is removed; normal browser cleanup remains.
+This is one owner-accepted normal session, not a repeated controlled benchmark or
+all-browser/forced-owner-loss qualification. PPD-653/687 are verified with owner
+confirmation. Separate684/685 component proofs are retained without assigning them
+this incident's cause or silently expanding owner edge-case acceptance. PPD686's
+private workflow history remains. No product release gate is closed by this task.
+
+Exact comparisons, zero-sampling scope and outcome are in owner-fixed-02/result.json.
+The candidate's DELIVERY.json records owner acceptance and the successful test.
+The GitHub issue remains open while proposed fixes are local; no push/PR/merge/tag,
+release, upload or remote issue closure is performed. No further runtime collection
+is required. Preserve this source-pinned candidate and explicit owner push boundary.

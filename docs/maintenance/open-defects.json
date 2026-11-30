@@ -3213,12 +3213,6 @@
       "next_action": "Confirm selection lifetime during live deselection and object retirement."
     },
     {
-      "id": "PPD-653",
-      "title": "macOS background notification at viewer exit",
-      "status": "ready_for_owner",
-      "next_action": "Ordinary owner launch/login/Quit of new Shutdown Review69675/source1ef9e0e83a; verify all child lifetimes. Prior69672 failure is retained;687 now has live causal proof and a local monotonic-shutdown repair."
-    },
-    {
       "id": "PPD-655",
       "title": "Accelerated CEF paint help contradicts the shipped default",
       "status": "ready_for_owner",
@@ -3367,12 +3361,6 @@
       "title": "Private shutdown watcher labels the CEF host as a main viewer",
       "status": "ready_for_owner",
       "next_action": "Use the corrected process-name classifier for the attended candidate retest; preserve the original timeline and distinguish actual viewer PID22086 by executable identity."
-    },
-    {
-      "id": "PPD-687",
-      "title": "Repeated shutdown can revive an unloaded plugin and rearm its goodbye timer",
-      "status": "ready_for_owner",
-      "next_action": "Owner-test source-pinned non-diagnostic Shutdown Review69675 via the ordinary launch path; keep all failed candidates and live trace evidence. No push approval."
     }
   ]
 }

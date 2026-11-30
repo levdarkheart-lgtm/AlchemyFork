@@ -92,16 +92,16 @@ original package identities and the same accepted fa12 viewer tree.
 Build/test success does not establish feature parity. Owner acceptance and
 publication permission remain separate from automated proof.
 
-## Issue 23 — shutdown recurrence
+## Issue 23 — verified shutdown recurrence repair
 
-Doing: [issue #23](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/23),
-PPD-653. [Task ledger](../metal/work/active/issue-23-viewer-background-exit.md)
-retains the failed 69672, independent PPD-684/685 repairs and PPD-686 label fix.
-The next owner session's trace proves PPD-687: a duplicate shutdown revives a
-finished tab and starts an impossible second 12-second wait.
+Complete for the reported incident: [#23](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/23),
+PPD-653/687. The [task ledger](../metal/work/active/issue-23-viewer-background-exit.md)
+retains the failed69672, live duplicate-request root cause and separate684/685
+component proofs. Source `1ef9e0e83a` makes parent/child shutdown idempotent.
 
-Local source `1ef9e0e83a` makes parent/child requests idempotent. New Shutdown
-Review 69675 builds and passes native 452-check regression, three CTests, 267
-Python tests (one optional skip), static app/decoder/signature and actual browser
-repeated-request controls. Ordinary owner launch/login/Quit is next; the prior
-live bug and all failed evidence remain open until that verification. No push.
+Owner-tested Shutdown Review69675 closes promptly; CLI confirms main/all helpers
+gone. Remaining helper drain is about4–5s versus about16s in both earlier runs.
+Native regression452checks, three CTests,267Python tests/1optional skip, complete
+incremental build and static/decoder/signature/symbol checks pass. This is one
+successful normal exit, not broad latency/release qualification. No further owner
+collection is needed. Fixes stay local pending explicit push approval.
