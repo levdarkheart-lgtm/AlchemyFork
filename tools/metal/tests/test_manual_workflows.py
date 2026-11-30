@@ -58,14 +58,15 @@ class ManualWorkflowTests(unittest.TestCase):
         build = next(shlex.split(step['run']) for step in job['steps']
                      if step.get('run', '').startswith('tools/metal/build.sh build --target'))
         self.assertIn('seed_capability_grant_contract_test', build)
+        self.assertIn('reconstruction_eligibility_test', build)
         selection = next(shlex.split(step['run']) for step in job['steps']
                          if step.get('run', '').startswith('tools/metal/build.sh test -R'))
         pattern = selection[selection.index('-R') + 1]
         for name in ('llcommon_tests/llsd', 'llcorehttp_tests/httprequest',
-                     'newview/seed_capability_grant_contract'):
+                     'newview/seed_capability_grant_contract', 'newview/reconstruction_eligibility'):
             self.assertIsNotNone(re.search(pattern, name), name)
         for name in ('almetal_tests/almetal_world_test', 'newview/other_test',
-                     'newview/seed_capability_grant_contract_extra'):
+                     'newview/seed_capability_grant_contract_extra', 'newview/reconstruction_eligibility_extra'):
             self.assertIsNone(re.search(pattern, name), name)
         self.assertNotIn('gh release', runs)
         for step in job['steps']:

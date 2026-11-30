@@ -3511,6 +3511,12 @@
       "title": "Native PR CI omits the new seed capability regression executable",
       "status": "ready_for_owner",
       "next_action": "Preserve merged PR30 native CI selection and local red/green evidence. Hosted checks were not awaited under explicit owner direction and are not reported as passed; no further viewer runtime is required for this CI-only correction."
+    },
+    {
+      "id": "PPD-717",
+      "title": "Native PR CI omits the reconstruction eligibility regression executable",
+      "status": "investigating",
+      "next_action": "Add reconstruction_eligibility_test and its exact CTest name to native CPU selection, keeping seed/common/HTTP coverage and GPU exclusions. Validate local selection/negative controls and workflow lint; retain hosted pending status separately."
     }
   ]
 }

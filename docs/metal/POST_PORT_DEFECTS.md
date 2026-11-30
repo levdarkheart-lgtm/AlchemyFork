@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-717 -->
+<!-- next-defect-id: PPD-718 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -17380,3 +17380,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.
 
 - 2026-11-30: Authorized branch4eed560a79 is pushed and merged through PR30 at693c4f490d with expected-head guard. Issue28 closes completed. Prospective/local merge tree equals reviewed head and viewer tree equals accepted0854. Owner explicitly waives waiting for hosted CI for this run; no branch protection/rule is bypassed or changed, no pending check is called passed, and no release/private evidence is published.
+
+## PPD-717 — Native PR CI omits the reconstruction eligibility regression executable
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue32 reconstruction CPU test integration
+- Discovered: 2026-11-30
+- Original reference: Accepted reconstruction_eligibility_test fixture is now registered in newview CMake, but native-pr.yml selects only llcommon/llcorehttp/seed targets and names. The new ordinary CPU regression is not compiled/executed by hosted PR CI without explicit selection.
+- Evidence: [Issue32 integration](work/active/issue-32-resolution-modes.md); native-pr.yml build/test steps and reconstruction fixture CMake registration.
+- Next action: Add reconstruction_eligibility_test and its exact CTest name to native CPU selection, keeping seed/common/HTTP coverage and GPU exclusions. Validate local selection/negative controls and workflow lint; retain hosted pending status separately.
+- Verification: Independent CPU integration review identifies the omission on current main4e55 selection. Current-main actual-body control fails40legacy checks and accepted behavior passes565; neither establishes hosted selection until corrected.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered before workflow repair. This is a scoped regression wiring gap in issue32, separate from the already merged716 seed fixture correction. Owner authorizes issue32 publication/main merge; no viewer code or acceptance is changed by CI selection.
