@@ -2,23 +2,23 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue28 — capability-map reconciliation, 2026-11-30
+## Issue 28 — capability reconciliation, 2026-11-30
 
-[Task](../work/active/issue-28-capability-map.md), branchcodex/issue-28-capability-map,
-base main7fa2aaf558. Owner selected PPD-689; source/CPU fixture work begins locally.
-Inconsistent domains/cardinality can dropSimulatorFeatures; debug setter mutates
-ViewerAsset cache before acceptance. No live loss/403cause proved. Same-Seed
-supplementation, normalizedURLs and owner/Seed/order validation are the contract.
-Root owns production/metadata; separate agent owns actual-body CPU tests/CMake.
-702featurepayload/703meshcache/704logging-map follow-ups are registered separately.
+[Task](../work/active/issue-28-capability-map.md), branch
+`codex/issue-28-capability-map`, original main base `7fa2aaf558`.
+Resumed interrupted local source/test work through `4b25d2867b`; proposed repair
+supplements same-Seed grants, keeps ViewerAsset coherent and guards owner/Seed/
+accepted-order and readiness dispatch. Malformed entries are rejected before
+mutation. Actual-body sanitizer updates and final native qualification are in
+progress; no live capability loss or asset403 attribution is established.
+Root owns production/metadata/build; independent agent owns seed fixture files.
 
-Issue25/PR27shadow fix is owner-accepted and published, waiting hosted nativeCI;
-merge is explicitly authorized after checks. Read-only agent monitors expected45a.
-Keep accepted shader/selector lineage intact when building this main-based branch.
-Owner standing workflow: issue→mainbranch→fix/tests→ownerconfirms→update/push/PR;
-future merge still needs explicit authorization. Skill29 installs this preference.
-No new viewer run/capture; previous69693owner viewer has quit viaCLI proof. Other
-PPD histories and issue23acceptance remain in their original ledgers.
+Qualified issue25/PR27 is now merged on main `96fb319ae0` and integrated locally
+before candidate preparation. Accepted legacy shadow shader/fixture are included;
+selector693 and underwater26 experiments remain excluded. Separate source follow-
+ups702–704/708/710 are retained, without claiming their consumers repaired here.
+Owner login/travel acceptance remains pending; no issue28 push or PR authorized
+before that confirmation. No new runtime collection has run in this resumed work.
 
 ## Observed baseline
 

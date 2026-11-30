@@ -3481,6 +3481,12 @@
       "title": "Malformed capability values can destructively replace valid endpoints",
       "status": "investigating",
       "next_action": "Reject non-string grant values before accepting request order or mutating any endpoint. Test malformed initial retry and duplicate preservation with production-body sanitizers. Preserve explicit empty-string setter behavior; omission policy remains independent."
+    },
+    {
+      "id": "PPD-710",
+      "title": "Interest-list logging uses a region after a yielding HTTP launch",
+      "status": "open",
+      "next_action": "Copy immutable logging identity before launch or revalidate owner/Seed afterward and add focused actual-body continuation tests in separate work. Keep ordinary interest-list behavior and HTTP delivery unchanged."
     }
   ]
 }

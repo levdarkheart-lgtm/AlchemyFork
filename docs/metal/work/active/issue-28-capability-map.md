@@ -57,6 +57,8 @@ candidate for owner login/travel and logs. Do not infer resolution from tests al
 setter dispatch tests do not prove these independent continuation consumers.
 703: mesh capability endpoint cache is keyed only by region name, not new grant.
 704: URL classification multimap scan exceeds its equal-range; logging-only impact.
+708: LLAgent readiness subscriber reuses its region after SimulatorFeatures launch.
+710: interest-list POST/DELETE logging reuses its region after yielding HTTP launch.
 All are registered before repair, with no live-loss/403attribution. Keep scope
 explicit rather than hiding a large ownership rewrite in grant comparison.
 
@@ -91,3 +93,15 @@ scenarios,2genuineASanheap-use-after-free scenarios (705/706),1passing rejected-
 context scenario, and1new-helper case unavailable on the historical API rather
 than falsely called a behavioral red. Final fixture integration/native build are
 not yet run; exact receipts/body hashes are retained by the test agent.
+
+## Resumed work — 2026-11-30
+
+Prior interrupted implementation/test commits are preserved. Current production
+checkpoint4b25d2867b adds malformed-value prevalidation and a production signal
+combiner that stops readiness subscribers between owner/Seed invalidations.
+Independent read-only review finds no in-scope blocker; consumer continuation710
+is registered separately. Native build clone remains dedicated to this workflow.
+Main96fb319ae0 now contains qualified PR27; locally merge it before building the
+review candidate. Resolve documentation conflicts by retaining both histories.
+The first merged harness attempt failed the160-line CURRENT limit; the recovery
+snapshot is condensed while original history remains in Git/task ledgers.

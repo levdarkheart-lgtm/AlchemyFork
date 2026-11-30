@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-710 -->
+<!-- next-defect-id: PPD-711 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16810,6 +16810,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-30: Owner selects capability reconciliation, requests issue-first/main branch. Issue28 and codex/issue-28-capability-map start at main7fa2aaf558. Further source audit confirms the debug setter changes live ViewerAsset cache before map acceptance, shared tracker spans overlapping HTTP completions, duplicate replies validate only handle, and new Seed clears map while leaving asset cache/readiness. Use same-Seed supplementation and actual normalized URLs, preserve omitted grants, route meaningful service changes idempotently, and bind responses to owner/Seed/request order. No live403cause or actual capability loss is proved. Separate feature-payload/mesh/log-classification contracts receive702–704, not silently declared fixed here.
 
+- 2026-11-30: Retain the existing ID/title and original observation identity from the experiment checkpoint. This compact main record preserves its allocation and separate follow-up; no original experiment history is deleted. Local acceptance remains the original experiment's result, not acceptance of an excluded main implementation.
+
+
 ## PPD-690 — Bundled CA collection now contains an expired root
 
 - Status: open
@@ -17200,3 +17203,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-11-30: Registered before repair. Prior150/171check results cover whole-response shape, not malformed entries inside a valid map. Retain those proof limits and the new failing controls separately.
+
+## PPD-710 — Interest-list logging uses a region after a yielding HTTP launch
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Interest-list capability continuation lifetime
+- Discovered: 2026-11-30
+- Original reference: llviewerregion.cpp setInterestListMode and resetInterestList call requestPostCapability/requestDelCapability, which launch HTTP coroutines, then log getRegionID() through this. The launch may suspend while the owner is removed or replaced.
+- Evidence: [Issue28 independent review](work/active/issue-28-capability-map.md#separate-source-follow-ups).
+- Next action: Copy immutable logging identity before launch or revalidate owner/Seed afterward and add focused actual-body continuation tests in separate work. Keep ordinary interest-list behavior and HTTP delivery unchanged.
+- Verification: Independent source review traces callbackHttpPost/callbackHttpDel to LLCoros launch and the subsequent member access. Issue28 fixture stubs these consumer interiors; no matching live crash or asset403 cause is established.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered during resumed issue28 review before any repair. Outer grant/readiness guards cannot protect code executing inside a yielding consumer; this remains a separate follow-up.

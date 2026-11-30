@@ -11,6 +11,17 @@ until owner acceptance, then use standing issue update/push/PR approval.702–70
 are separate source follow-ups. ShadowPR27CI/authorizedmerge and workflow29 proceed
 independently; preserve accepted repairs before candidate delivery.
 
+## Issue25 — isolated hair-shadow correction
+
+Owner authorizes an isolated branch, issue, publication and main merge.
+[Task](../metal/work/active/issue-25-hair-shadow-flicker.md) owns the exact accepted
+legacy receiver-normal guard and physical-GPU regression; only3indra paths change.
+PPD-698/699owner acceptance is69693/sourceb6a2157df5; main-based027independently
+builds/verifies and passes13GPU suites, retaining timeout/quiet rerun701. PR27
+records final hosted status/main merge. Selector693 stays outside this scope.
+Stable688–697allocations are retained compactly; no unrelated repair is claimed.
+Underwater enhancement26 is tracked separately. No raw capture/release upload.
+
 ## Scope
 
 Follow the owner's 2026-11-29 maintenance-transition request. Preserve native viewer
