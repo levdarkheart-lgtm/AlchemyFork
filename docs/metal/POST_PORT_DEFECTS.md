@@ -16843,7 +16843,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: Executed69675 Contents/Resources/ca-bundle.crt exactly matches indra/externals/ca-certificates/ca-bundle.crt at main7fa2aaf558. One certificate expires2026-11-27T20:53:42Z; startup onNov30 correctly rejects it.
 - Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
-- Next action: Publish the owner-approved minimal CA maintenance with terrain692 and compiler724 on the clean issue34 branch; retain the120 byte-identical anchors and existing certificate regression. Broader trust-store changes remain separate.
+- Next action: Preserve the owner-approved repair merged in PR37/maind0994ddb37. Keep311/691/697 open in issue34; future changes require their own scoped qualification.
 - Verification: Maintained69722/source86a155 removes only expiredEntrust root;120retainedPEMs byte-identical/no additions. Fixed-date audit/nativecertificate823assertions, explicit-bundleTLSpositive/wronghostname negative pass. Owner confirms normalHome loading,Clubtravel and normallogout/closed; CLI/log verify exactcandidate and no remaining helpers. Scopedresource maintenance verified; no precedingTLSfailure/403cause claimed.
 - Owner verification: passed
 - Push approval: granted
@@ -16859,6 +16859,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Owner69722 Home/Club/normalQuit acceptance and actual runtime/source-bundle checks complete the scopedexpired-root maintenance. Newterrain/compiler changes remainlocalpendingownerretest; approval for accepted690doesnotpublishunacceptedcombinedchanges. [Task](work/active/issue-34-warning-diagnostics.md).
 
 - 2026-11-30: Owner explicitly authorizes commit/push/main merge of the tested CA, terrain and compiler fixes. The clean branch includes only the approved root removal, provenance and existing date/count regression update; temporary audit programs and their exclusive tests stay out of main. Historical audit and endpoint receipts remain private.
+
+- 2026-11-30: Published clean branch9e7a14e396 and merged PR37 as maind0994ddb37b13aea3f6b1931973af747e984355f. Prospective merge tree matched the reviewed head, and all indra/tools content matches clean native-qualified7d2a4d15ff. Temporary investigation additions are absent. Optional hosted native/docs jobs were in progress at the authorized merge; no required checks or repository rulesets were configured, and no CI pass was claimed.
 
 ## PPD-691 — Startup signal-handler replacement lacks ownership attribution
 
@@ -16891,7 +16893,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: main7fa2aaf558 indra/llrender/llimagegl.cpp3084 calcAlphaChannelOffsetAndStride warns for type0x1406 (GL_FLOAT metadata), disabling byte-oriented alpha/picking-mask analysis and retaining conservative bounds. This metadata does not establish owned OpenGL rendering.
 - Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
-- Next action: Publish the owner-approved numeric terrain-map demand fix with CA690 and compiler724. Retain material alpha and CPU terrain picking behavior; other possible float producers are not globally suppressed.
+- Next action: Preserve the owner-approved repair merged in PR37/maind0994ddb37. Keep311/691/697 open in issue34; future changes require their own scoped qualification.
 - Verification: Native69728 terrain/image/material qualification passes7suites/24cases/819342assertions under Metal API+GPU validation. Owner69733 fresh Club→Home→Club run completes normally; final log has zero current-source alpha-layout/FLOAT1406 warnings. Owner explicitly accepts the tested terrain fix for push and main merge. No global float-layout or material-alpha change is made.
 - Owner verification: passed
 - Push approval: granted
@@ -16911,6 +16913,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Follow-up69733/source6fdc6556b7 fresh Club→Home→Club run completes and exits normally. Complete final log has zero exact-source Cannot analyze alpha format warnings (including FLOAT1406); existing native terrain/image/material controls retain their passing qualification. Owner confirms correct shared-environment switching, not a separate CPU picking/material-alpha acceptance; retain scoped repair and explicit publication boundary. [Task](work/active/issue-34-warning-diagnostics.md).
 
 - 2026-11-30: Owner explicitly accepts and authorizes publication/main merge of the tested terrain fix after69733 travel and normal shutdown. Marked verified for the captured numeric terrain-map owner. The two-line production fix is byte-identical to the owner-tested candidate; temporary diagnostics will not ship. Separate possible HDRI/media ownership remains outside this scoped resolution.
+
+- 2026-11-30: Published clean branch9e7a14e396 and merged PR37 as maind0994ddb37b13aea3f6b1931973af747e984355f. Prospective merge tree matched the reviewed head, and all indra/tools content matches clean native-qualified7d2a4d15ff. Temporary investigation additions are absent. Optional hosted native/docs jobs were in progress at the authorized merge; no required checks or repository rulesets were configured, and no CI pass was claimed.
 
 ## PPD-693 — Requested Spatial reconstruction is unavailable in the club's legacy/no-post view
 
@@ -17565,7 +17569,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: almetal/CMakeLists.txt compiles builtin source with -std=metal3.1; ALMetalShaderLibrary::compileSource sets math/invariance but not languageVersion. Current SDK runtime terrain renderer compilation rejects localidentifier coherent at source21542/21549, preventing fixture renderer creation.
 - Evidence: [Issue34 qualification](work/active/issue-34-warning-diagnostics.md); retained issue-34-terrain-fix/ctest-focused.log and compiler-control red/green receipts.
-- Next action: Publish the owner-approved runtime Metal3.1 language pin with terrain692 and CA690. Preserve packaged b849 shader bytes and the separate explicitly configured Aurora compiler.
+- Next action: Preserve the owner-approved repair merged in PR37/maind0994ddb37. Keep311/691/697 open in issue34; future changes require their own scoped qualification.
 - Verification:564331d266 doctor/build0;4of5focused suites pass and terrainrenderer suitefails1 before rendering. TinyactualMetalcompiler control: coherent identifier compilesMetal3.1, failsMetal4.0; renamedidentifier compilesboth. Source compilerlanguage drift is therefore reproducible independently of the flag. Existing packaged shaderhash remains acceptedb849.
 - Owner verification: passed
 - Push approval: granted
@@ -17577,6 +17581,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Runtimecompiler correction qualifiedphysically before69728delivery. Ownerstartup/worldretest pending. SeparateAuroraexplicitMetal4.0 compiler isunchanged; no shader-source rename ortestwaiver was needed. [Task](work/active/issue-34-warning-diagnostics.md).
 
 - 2026-11-30: Owner explicitly accepts and authorizes commit/push/main merge of the tested Metal compiler fix. Actual compiler controls, previously failing runtime terrain suite and normal69733 travel/shutdown remain qualified; the clean branch preserves the exact tested two-line setting and ships no new diagnostics.
+
+- 2026-11-30: Published clean branch9e7a14e396 and merged PR37 as maind0994ddb37b13aea3f6b1931973af747e984355f. Prospective merge tree matched the reviewed head, and all indra/tools content matches clean native-qualified7d2a4d15ff. Temporary investigation additions are absent. Optional hosted native/docs jobs were in progress at the authorized merge; no required checks or repository rulesets were configured, and no CI pass was claimed.
 
 ## PPD-725 — Shared Club environment applies substantially after fresh login
 

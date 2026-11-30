@@ -135,3 +135,29 @@ optional wording refinements are not applied because existing precedence and
 scope already handle the cases. No GitHub write, push, merge or permission change
 is performed by this subtask. Parent will publish and merge the exact reviewed
 head under the owner's existing approval, without representing pending CI as pass.
+
+## Owner-requested cleanup rule — direct main follow-up
+
+On2026-11-30 the owner requests that accepted fixes be stripped of investigation
+instrumentation and temporary working code before publication/main, and explicitly
+authorizes this skill update directly on main without another issue/branch/PR.
+After native repair PR37/main d0994ddb37, update canonical SKILL.md and its installed
+host copy together. This task-specific exception does not alter future default
+issue/branch/PR routing or separate merge authority.
+
+Cleanup gate reviews the complete merge diff, removes temporary capture/debug/
+experimental paths and exclusive wiring/tests/settings, preserves supported
+production diagnostics/safeguards and meaningful regressions, and validates the
+cleaned candidate. Changed behavior outside accepted scope gets affected
+qualification/owner confirmation; existing push/merge permission is retained.
+Private evidence and unresolved PPDs remain preserved. A clean git status or
+simply disabling debug code does not satisfy the gate.
+
+Skill frontmatter validates with the existing qualified Python venv; agent system
+Python lacked yaml and that failure is retained privately. Independent six-case
+review passes after clarifying supported production diagnostics and changed
+behavior acceptance. Canonical/host SHA256
+67ab673e5fe5982a7eaf9ab65249f60b9c6331985a00225bd1897f3242cde4a0;
+YAML interface/implicit invocation remain unchanged. Final harness and direct-main
+publication receipts are recorded in the issue34 ledger/current state. No viewer,
+workflow, tool or dependency implementation is changed by this follow-up.

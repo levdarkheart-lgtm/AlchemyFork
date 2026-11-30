@@ -477,3 +477,37 @@ issue/branch/PR. Prepare/review the canonical skill separately while the repair
 qualification runs, then apply on main after the repair merge and sync the installed
 host copy. This administrative instruction does not change future repair merge
 authority. No skill edit is bundled into the native repair PR.
+
+## Published repairs and direct-main workflow maintenance
+
+PR37 https://github.com/levdarkheart-lgtm/AlchemyFork/pull/37 merged clean head
+9e7a14e39669f8bc1e0f34e1eb51de268d0fc5b2 as main
+d0994ddb37b13aea3f6b1931973af747e984355f. Expected-head guard used. Immediately
+before merge, API main remainedfcb, no required checks/rulesets, prospective
+merge7e606f7b treef2e25a05 exactly matched reviewed head. Native/docs hosted runs
+46530649292/46530649342 were in progress and not awaited or claimed passing.
+Post-merge fetch verifies exact whole tree and qualified indra/tools equality.
+Only the clean two-commit branch was pushed; private diagnostic branch/captures
+remain local.690/692/724 verified;311/691/697 explicitly open. GitHub34 remains
+the umbrella for these unresolved warnings and will be updated accordingly.
+
+Owner's additional skill-only instruction is implemented directly on inspected
+main, with no new issue/branch/PR. The canonical issue workflow now requires
+cleanup before publishing an accepted fix or its final PR, review of the complete
+prospective merge diff, removal of temporary helpers/experiments/exclusive tests/
+wiring/settings, retention of production safeguards and meaningful regressions,
+and source-pinned cleaned-candidate validation. Requested production diagnostics
+need a retention rationale. Behavior outside accepted scope needs affected
+qualification and owner confirmation, with existing publication permission retained.
+Existing task exceptions remain scoped; no standing direct-main permission added.
+
+Skill-creator validation initially fails in the drafting agent's system Python
+because yaml is absent; the existing qualified build venv succeeds without any
+new dependency installation. Independent six-scenario review identifies ambiguity
+around permanent diagnostics and changed acceptance, then passes the clarified
+text. Canonical and installed host copies match SHA256
+67ab673e5fe5982a7eaf9ab65249f60b9c6331985a00225bd1897f3242cde4a0.
+UI metadata and invocation policy remain unchanged. Final harness/diff and absence
+of any indra/tools delta pass before the authorized direct-main push. No new
+native rerun is needed for this instruction/evidence-only follow-up. Git commit
+and remote-head receipts retain the final direct-main identity without another PR.

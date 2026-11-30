@@ -56,11 +56,37 @@ do not change global authentication to switch accounts.
    a visual repair or close an unresolved PPD. Preserve acceptance by exact scope
    and candidate identity; changed behavior needs its own affected validation.
 
+## Cleanup before publication
+
+Before pushing an accepted fix or opening its final PR, review the complete
+proposed merge diff against the target branch. Remove temporary instrumentation,
+debug and capture helpers, temporary or abandoned experimental paths, and their
+exclusive tests, build wiring and settings. Trace consumers before deleting;
+retain the production repair, safeguards, supported functionality and meaningful
+regression tests. Disabling debug code, adding a flag or leaving dormant helpers
+does not satisfy cleanup. Preserve explicitly requested production diagnostics
+and pre-existing safeguards; names or opt-in gates alone do not make supported
+code temporary. Record why any new diagnostic code belongs in production.
+
+Keep raw evidence private; preserve source-pinned summaries and experiment
+history in existing task records and Git history outside shipping code. Retain
+unresolved PPDs and issues with concrete next actions; reopen any that remain
+unresolved instead of deleting their records or treating removal of diagnostics
+as resolution.
+
+Validate the actual cleaned candidate with affected checks and source-pinned
+acceptance evidence. If cleanup changes behavior outside the accepted scope, requalify that scope
+and obtain owner confirmation of the changed behavior before publication. Honor
+existing push/merge authorization without asking for the same permission again. If a branch or PR
+already exists, push the cleaned update and refresh its description and evidence
+before completing publication or merging.
+
 ## Standing publication authority — 2026-11-30
 
-8. Once the owner confirms the repair works and required local checks pass, the
-   owner's standing authorization covers updating the issue, pushing the scoped
-   issue branch and opening/updating its PR **without another permission ask**.
+8. Once the owner confirms the repair works, cleanup is complete and required
+   local checks pass, the owner's standing authorization covers updating the
+   issue, pushing the scoped issue branch and opening/updating its PR **without
+   another permission ask**.
    This is the narrow override to the older additional push-approval rule; it
    does not authorize unrelated changes. Describe the concrete resulting behavior,
    source, validation and remaining limits, and link the issue/PPD evidence.
@@ -72,7 +98,9 @@ do not change global authentication to switch accounts.
     honor authorization already given without asking again. Immediately before
     an authorized merge, verify the expected PR head, current base/prospective
     merge and the commit/integration tested by required CI; use the expected-head
-    guard. Qualify relevant base/head deltas and conflicts; do not automatically
+    guard. Review the final prospective merge diff for leftover temporary or
+    abandoned code; a clean working tree alone does not satisfy cleanup.
+    Qualify relevant base/head deltas and conflicts; do not automatically
     rebase or repeat every test solely because main moved. Stop on an unreviewed
     head, unresolved conflict or unmet required checks; do not bypass protection.
 

@@ -2,15 +2,20 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue34 — publish only owner-tested fixes
+## Issue34 — fixes merged; remaining warnings retained
 
-[Task](../metal/work/active/issue-34-warning-diagnostics.md) retains69722/69728/
-69733 evidence and owner authorization to publish/main-merge terrain692, CA690
-and compiler724. Clean branchcodex/issue-34-tested-fixes starts at mainfcb7203506;
-all investigation-only code/tools/tests are excluded. Existing protections stay
-unchanged.311/691/697 remain open;725 dismissed by owner as a one-off. Clean7d2a4d15ff build/app/13native suites/267tool tests pass. Push/open a scoped
-PR and perform the authorized merge.
-Issue34 umbrella stays open for the unresolved warnings. No private raw upload.
+[PR37](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/37) merged clean
+head9e7a14e396 as maind0994ddb37. Terrain692, CA690 and compiler724 are verified;
+all newly added investigation code/tools/tests are absent. Clean source7d2/69716
+passes canonical build/app/13native suites and267tool tests/1optional skip.
+311/691/697 remain open in issue34;725 dismissed by owner as a one-off.
+[Task](../metal/work/active/issue-34-warning-diagnostics.md) retains exact evidence
+and optional hosted-CI status without claiming a pass. Raw data stays private.
+
+Owner also authorizes the cleanup gate in the issue workflow skill directly on
+main. Canonical/installed copies, skill validation, independent decision review and
+harness pass. This instruction/evidence-only update uses the authorized direct-main
+path without another PR.
 
 ## Issue32 — owner-verified resolution-mode integration
 
