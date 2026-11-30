@@ -301,15 +301,18 @@ bool LLViewerRegionImpl::validSeedCapabilityGrant(const LLSD& grant)
     {
         return false;
     }
+    // Opaque extensions and unavailable capabilities can accompany URL grants.
+    // They are omissions, not commands to replace working service endpoints.
+    // A nonempty response with no usable grants must not supersede an older
+    // valid reply or make an initial request ready.
     for (auto iter = grant.beginMap(); iter != grant.endMap(); ++iter)
     {
-        // Capability URLs may use either LLSD textual scalar representation.
-        if (!iter->second.isString() && !iter->second.isURI())
+        if (iter->first != "Seed" && (iter->second.isString() || iter->second.isURI()))
         {
-            return false;
+            return true;
         }
     }
-    return true;
+    return grant.size() == 0;
 }
 
 bool LLViewerRegionImpl::applySeedCapabilityGrant(U64 regionHandle, const LLSD& grant,
@@ -322,6 +325,9 @@ bool LLViewerRegionImpl::applySeedCapabilityGrant(U64 regionHandle, const LLSD& 
         return false;
     }
     region->getRegionImplNC()->mSeedCapabilityAcceptedSequence = requestSequence;
+    LLSD requestedCapabilityNames;
+    U32 usable = 0;
+    U32 omitted_non_url = 0;
     // A repeated grant supplements this Seed. Omission is not revocation; only
     // setSeedCapability's replacement boundary clears the active endpoints.
     for (LLSD::map_const_iterator iter = grant.beginMap(); iter != grant.endMap(); ++iter)
@@ -330,11 +336,31 @@ bool LLViewerRegionImpl::applySeedCapabilityGrant(U64 regionHandle, const LLSD& 
         {
             continue; // Seed is client-owned request context, not a granted cap.
         }
+        if (!iter->second.isString() && !iter->second.isURI())
+        {
+            ++omitted_non_url;
+            if (!requestedCapabilityNames.isArray())
+            {
+                buildCapabilityNames(requestedCapabilityNames);
+            }
+            const bool requested = std::any_of(requestedCapabilityNames.beginArray(),
+                requestedCapabilityNames.endArray(), [&iter](const LLSD& name)
+                {
+                    return name.asString() == iter->first;
+                });
+            // Only static requested names and type tags are diagnostic data.
+            // Never log arbitrary response keys or capability URL values here.
+            LL_INFOS("Capabilities") << "Omitted non-URL Seed capability entry: requested_name="
+                                     << (requested ? iter->first : "(unrequested)")
+                                     << ", value_type=" << static_cast<int>(iter->second.type()) << LL_ENDL;
+            continue;
+        }
         region = getSeedCapabilityRegion(regionHandle, epoch, seed, requestSequence);
         if (!region)
         {
             return false;
         }
+        ++usable;
         region->setCapability(iter->first, iter->second.asString());
         // Service setters can launch a coroutine. Do not retain this pointer
         // into the next iteration or readiness publication after that yield.
@@ -365,6 +391,7 @@ bool LLViewerRegionImpl::applySeedCapabilityGrant(U64 regionHandle, const LLSD& 
     LL_INFOS("Capabilities") << "Accepted Seed capability grant: handle=" << regionHandle
                              << ", sequence=" << requestSequence
                              << ", supplied=" << grant.size()
+                             << ", usable=" << usable << ", omitted_non_url=" << omitted_non_url
                              << ", active=" << region->getRegionImplNC()->mCapabilities.size() << LL_ENDL;
     return true;
 }

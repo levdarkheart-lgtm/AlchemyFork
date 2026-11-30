@@ -3371,7 +3371,7 @@
     {
       "id": "PPD-689",
       "title": "Duplicate capability comparison uses inconsistent maps and can discard SimulatorFeatures",
-      "status": "ready_for_owner",
+      "status": "investigating",
       "next_action": "Owner tests normal login, region travel and supported asset/capability behavior on Capability Review69692/source dfadc17047. Keep repair local pending owner confirmation and explicit push approval; retain separate702\u2013704/708/710 consumers."
     },
     {
@@ -3499,6 +3499,12 @@
       "title": "UI preflight classifies symbol-tool arguments as another viewer",
       "status": "open",
       "next_action": "In a separate tool change, classify viewer census by kernel executable identity and test commands whose arguments reference a viewer binary. Preserve target-only/profile/hash/version/log gates. For this handoff wait for symbol-tool completion and rerun the unchanged gate before UI binding."
+    },
+    {
+      "id": "PPD-713",
+      "title": "Whole-grant URL validation blocks owner login on a live seed response",
+      "status": "investigating",
+      "next_action": "Preserve valid URL entries in mixed response maps, treat unsupported entries as omissions without mutating their working endpoints, and retain rejection of whole-response errors/invalid-only maps. Add mixed initial/repeated/order and privacy-safe type diagnostics, qualify the actual bodies/native app, then repeat owner login/travel on a new pinned candidate."
     }
   ]
 }

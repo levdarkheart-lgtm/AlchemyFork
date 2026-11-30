@@ -238,3 +238,22 @@ PPD689/705/706/707/709/711 are ready_for_owner, not closed. Separate702–704/70
 login, travel between regions/return, asset loading and ordinary exit. New fix
 and all commits remain local; no issue update, push, PR, tag or merge is performed
 for issue28. Original root checkout and unrelated worktrees are preserved.
+
+## Owner test failure — PPD-713, 2026-11-30
+
+Owner opens exact69692/dfadc; PID79942/start18:41:53 uses the ordinary profile's
+open Alchemy.log. Runtime binary hash matches ef0447478b89. At18:42:38 and18:43:07
+authentication succeeds and WORLD_INIT begins. Each attempt emits5Malformed Seed
+capability value messages, never accepts a grant, and fails capability acquisition
+at18:42:41/18:43:10. Screenshot18:42:49 confirms generic connection alert. This is
+a failed candidate login, so no travel/return qualification has occurred.
+
+Private snapshot/provenance under candidate root `owner-login-20261130/` preserves
+raw logs; public notes omit URLs/account/region identifiers. New PPD713 precedes
+repair;689 owner verification is failed. Source rules out world-registration
+order: addRegion returns before setSeedCapability; whole-map type validation is
+actually reached. Exact rejected key/type remains unknown in current logging.
+Correction will normalize mixed response maps to usable URL entries, preserving
+omitted/malformed working endpoints rather than coercing empty URLs or rejecting
+all valid capabilities. Non-map/error/failed HTTP and invalid-only replies remain
+rejected, with focused ordering/readiness tests. No owner process is touched.

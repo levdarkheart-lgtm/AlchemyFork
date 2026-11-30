@@ -2,30 +2,23 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue 28 — local candidate ready, 2026-11-30
+## Issue 28 — owner login failure under repair, 2026-11-30
 
-[Task](../work/active/issue-28-capability-map.md), branch
-`codex/issue-28-capability-map`, original main7fa2, integrated qualified main96fb.
-App source `dfadc17047c0d56f7baec333638056f357780dde`, Capability Review26.4.0.69692
-under `~/Alchemy-candidates/issue-28-capabilities-26.4.0.69692-dfadc17047/`.
-Same-Seed supplementation, ViewerAsset coherence, owner/Seed/accepted-order guards,
-malformed-type validation, string/URI URLs and safe readiness dispatch are local.
+[Task](../work/active/issue-28-capability-map.md), local issue branch265255ef7e.
+Candidate69692/source dfadc17047 fails owner login twice: authentication succeeds,
+then5Malformed Seed capability value warnings and capability failure per attempt.
+RuntimePID79942/hash ef0447478b89/open ordinary log are verified. No world/travel
+acceptance occurred. PPD713 records the introduced whole-map validation regression;
+PPD689 is investigating with owner verification failed. Prior330checks and native/
+bundle/login-screen smoke are bounded input proof, not successful login.
 
-330checks/31scenarios pass actual-body ASan/UBSan and native CTest; canonical
-build/configure,346ARM64, full source/import/OpenHTJ2K receipt/license, strict
-ad-hoc signature and matching UUID E6C3F5B2-814F-3E39-A486-2806E1269B91 dSYM pass.
-Binary ef0447478b89; library b849a3cb9003 matches accepted shadow fix.267Python
-tests/1optional skip and51file harness pass. Prior failed controls, PyYAML/LSan
-attempts and initial UI census false positive712 remain in the ledger/receipts.
-
-Exact isolated PID79187 logs actual OpenHTJ2K0.27.0/M1Max Metal; login screen is
-visually observed after unchanged preflight passes. Keyboard Quit gives no exit
-within12s; owned bounded SIGTERM then closes all7processes, confirmed by CLI.
-No normal-Quit/account/world proof is claimed. Viewer is closed; profile retained.
-PPD689/705/706/707/709/711 ready_for_owner;702–704/708/710/712 separate follow-ups.
-Owner next: normal login, region travel/return, asset loading and ordinary Quit on
-this exact app. All issue28 commits remain local, no push/PR. Selector693 and
-underwater26 experiments are excluded. No live loss/403cause or FPS gain claimed.
+Root owns production/docs/native build, independent agent may own fixture edits.
+Correct mixed-response normalization while preserving working endpoints and valid
+entries; test unsupported-only ordering and initial readiness before rebuilding.
+Exact offending key/type is unknown; new diagnostics must omit capability values.
+Owner session is preserved; no termination, setting/cache change, push or PR.
+Raw owner logs/screenshot and failed69692 remain private under the candidate root.
+Qualified main96fb shadow repair remains included; no renderer experiment imported.
 
 ## Observed baseline
 

@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-713 -->
+<!-- next-defect-id: PPD-714 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16793,7 +16793,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-689 — Duplicate capability comparison uses inconsistent maps and can discard SimulatorFeatures
 
-- Status: ready_for_owner
+- Status: investigating
 - Confirmation: source_confirmed
 - Owner: Busy-club general health capability audit
 - Discovered: 2026-11-30
@@ -16801,7 +16801,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Evidence: [Closed club health audit](work/active/issue-28-capability-map.md); private full log has three duplicate grants with primary107/second106.
 - Next action: Owner tests normal login, region travel and supported asset/capability behavior on Capability Review69692/source dfadc17047. Keep repair local pending owner confirmation and explicit push approval; retain separate702–704/708/710 consumers.
 - Verification: Final source dfadc17047 passes actual-body ASan/UBSan330checks/31scenarios, registered native CTest, canonical full/incremental builds and staged346ARM64/source/import/OpenHTJ2K/license/strict signature/matching dSYM checks. Exact isolated login screen is observed with runtime OpenHTJ2K0.27.0/M1Max Metal; owned session is closed by bounded SIGTERM. Owner login/travel and normal Quit remain unexecuted; no live capability-loss or403cause is inferred.
-- Owner verification: pending
+- Owner verification: failed
 - Push approval: not_granted
 
 ### History
@@ -16816,6 +16816,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Resumed interrupted source at af62983329, retaining original implementation/test history. Same-Seed supplementation, owner/Seed/accepted-order checks, idempotent services and ViewerAsset coherence are implemented locally. Independent actual-body ASan/UBSan passes310checks/29scenarios; pre-guard c909 fails malformed/order/readiness controls, including ASan destruction. Native build/app and owner login/travel remain pending. Main96fb shadow repair is integrated; no asset403 cause, live capability loss, acceptance or publication is inferred. Separate702–704/708/710 consumers remain open.
 
 - 2026-11-30: Final local Capability Review69692/source dfadc17047 passes330actual-body checks, canonical native build, bundle/source/decoder/signature/symbol verification and isolated login-screen observation. Prior failures remain in the issue28 ledger; no owner login/travel acceptance, normal-Quit proof or publication follows from these checks.
+
+- 2026-11-30: Owner runtime Candidate69692/dfadc fails login twice. Authentication succeeds and reaches WORLD_INIT; each attempt logs5Malformed Seed capability value warnings, then capability acquisition fails. Owner screenshot shows the resulting generic connection alert. Existing330checks and login-screen smoke did not cover this live input. Reopen candidate qualification; PPD713 tracks the introduced whole-grant rejection. No owner acceptance, issue closure or publication.
 
 ## PPD-690 — Bundled CA collection now contains an expired root
 
@@ -17268,3 +17270,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-11-30: Registered before repair. Gate refusal is retained and no UI automation occurs while it fails. No tool implementation is changed in the capability repair.
+
+## PPD-713 — Whole-grant URL validation blocks owner login on a live seed response
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue28 mixed seed response normalization
+- Discovered: 2026-11-30
+- Original reference: Candidate69692/dfadc17047 validSeedCapabilityGrant rejects an entire map when any entry is not a string or URI. Actual owner PID79942 authenticates successfully, then records repeated Malformed Seed capability value and returns to login after capability acquisition fails, twice.
+- Evidence: [Issue28 owner login failure](work/active/issue-28-capability-map.md); screenshot2026-11-30at18.42.49 and private owner-login-20261130/initial-log-0.log/process-log-identity.json under the candidate root.
+- Next action: Preserve valid URL entries in mixed response maps, treat unsupported entries as omissions without mutating their working endpoints, and retain rejection of whole-response errors/invalid-only maps. Add mixed initial/repeated/order and privacy-safe type diagnostics, qualify the actual bodies/native app, then repeat owner login/travel on a new pinned candidate.
+- Verification: Exact running binary ef0447478b89 matches dfadc artifact and ordinary-profile open log. Two authentication successes precede5malformed-value warnings per attempt, no accepted grant, then Failed to get capabilities. This localizes failure to the new whole-map validator; exact offending names/types are not logged and remain unknown. World registration hypothesis is ruled out by startup source order.
+- Owner verification: failed
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered immediately after owner report and before repair. Earlier330sanitizer checks/native build and login-screen smoke remain valid within their input limits, but are insufficient for this actual grant. Retain the failed candidate and logs. No settings/cache reset, owner-session termination or private URL publication.
