@@ -2,6 +2,13 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
+## Owner-requested Alpha11 release
+
+[Release ledger](../metal/work/active/release-alpha11-main-20261130.md) records the
+main release request, metadata correction and immutable manual publish inputs.
+Trigger one verified-owner workflow, retain its run URL/status and distinguish
+accepted dispatch from completed package publication.
+
 ## Issue34 — fixes merged; remaining warnings retained
 
 [PR37](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/37) merged clean

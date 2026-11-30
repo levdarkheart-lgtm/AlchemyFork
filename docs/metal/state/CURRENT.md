@@ -2,6 +2,15 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
+## Requested Alpha11 release
+
+Owner authorizes publication from main. [Release ledger](../work/active/release-alpha11-main-20261130.md)
+retains verified actor, prior Alpha10/tag inventory and exact dispatch inputs.
+PPD727 corrects stale Alpha9 notes before dispatch; only release metadata/evidence
+changes. Pin the post-preparation main SHA and actual version/revision, alpha11,
+Alchemy Native Preview, publish=true. Hosted publication remains unverified
+until the run completes its own gates; no new viewer/benchmark acceptance.
+
 ## Issue34 — clean repairs merged; workflow cleanup rule
 
 [PR37](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/37) merged clean head

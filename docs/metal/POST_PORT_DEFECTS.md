@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-727 -->
+<!-- next-defect-id: PPD-728 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -17624,3 +17624,22 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Registered before repair and before any observer candidate launch; prior69728 logs are unaffected.
 
 - 2026-11-30: Owner explicitly requests removal of all instrumentation/debugging added for issue34 before publication. Clean main-based integration excludes the temporary helper/hooks and exclusive tests; pre-existing viewer files are restored byte-for-byte to main. Historical failure, corrected private controls and owner-run evidence remain retained. Resolution is scoped removal of investigation-only code, not a broader product claim.
+
+## PPD-727 — Manual release workflow reuses previous alpha identity in notes
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Owner-requested main release preflight
+- Discovered: 2026-11-30
+- Original reference: main dc4dd33888 .github/workflows/tag-release.yaml always publishes .github/release-notes/metal-alpha.md, whose introduction still identifies Alpha9/build69531 while the next requested release is Alpha11.
+- Evidence: [Alpha11 release ledger](work/active/release-alpha11-main-20261130.md).
+- Next action: Refresh the release notes for the requested Alpha11 main release before dispatch. Preserve actual owner-tested source limits and experimental-mode/signing disclosures; do not relabel an old binary as the new release.
+- Verification: Notes refreshed for Alpha11 with the current accepted fixes, experimental Aurora sharpening configuration, source-pinned local validation limits and ad-hoc signing disclosure. Viewer/tool/workflow trees are unchanged; documentation harness and diff checks qualify the metadata before dispatch. Public release completion remains pending.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered before changing the notes. Owner explicitly requests a release of main; preparing accurate release metadata does not change viewer code or authorize an unrelated product repair.
+
+- 2026-11-30: Corrected release metadata before dispatch under the explicit owner release request. No feature, shader, sharpening, decoder or workflow behavior is changed. The new source-derived revision will be pinned in the dispatch receipt; publication must complete its existing package gates.

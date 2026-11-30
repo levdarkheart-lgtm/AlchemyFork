@@ -3517,6 +3517,12 @@
       "title": "Contended log flush can silently omit diagnostic evidence",
       "status": "open",
       "next_action": "Treat log event counts as lower bounds, join preserved input files and immutable snapshots, and use an explicit durable bounded evidence channel/drop count if future diagnosis requires complete event coverage. Do not silently rewrite global logging or infer absence from a quiet log."
+    },
+    {
+      "id": "PPD-727",
+      "title": "Manual release workflow reuses previous alpha identity in notes",
+      "status": "ready_for_owner",
+      "next_action": "Refresh the release notes for the requested Alpha11 main release before dispatch. Preserve actual owner-tested source limits and experimental-mode/signing disclosures; do not relabel an old binary as the new release."
     }
   ]
 }
