@@ -25,8 +25,9 @@ Actual OpenHTJ2K0.27.0, executable identity and logged-in startup are observed.
 No viewer is running. Watcher is stopped; raw evidence stays private. PPD-684/685
 retain their separate component proofs/owner-review limits; PPD-686 retains its
 private classifier correction. Scope is this reported shutdown incident, not
-whole-product release qualification. Fixes are committed locally; push approval
-remains not granted. No further attended collection is required for this handoff.
+whole-product release qualification. Owner explicitly approves pushing this issue branch, closing issue23 and merging
+into main. No release/tag/private-evidence upload approval is inferred. No further
+attended collection is required for this handoff.
 
 ## Observed baseline
 

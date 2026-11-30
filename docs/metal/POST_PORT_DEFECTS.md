@@ -16026,10 +16026,10 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Discovered: 2026-11-29
 - Original reference: Owner observation after 69611 isolated login smoke, source `e221b57ff2`.
 - Evidence: The owner saw macOS report the viewer as running in the background after its clean exit. A normal Quit ended the main process with exit code zero. The same run's Chromium media daemon and helpers disappeared about 10.4 seconds later. See the [exit observation](work/active/issue-11-cache-recovery.md#world-entry-cache-assertion-and-prompt-helper-exit).
-- Next action: Preserve owner-verified Shutdown Review69675/source1ef9e0e83a and the failed/control history. Keep fixes local until explicit owner push approval; do not infer broader release qualification or instant browser cleanup.
+- Next action: Preserve owner-verified69675/source1ef9e0e83a and failed/control history. Owner explicitly authorizes this issue branch push, issue23 closure and merge into main on2026-11-30; broader release qualification and instant browser cleanup remain outside this acceptance.
 - Verification: Owner confirms ordinary69675 close is prompt; CLI identity/log/actualOpenHTJ2K/STATE_STARTED verified. Main77037 exits10:25:34.401–35.018Z; final host77050/group exits38.968–39.518Z, all later polls empty. Helper-after-main range3.949–5.117s versus15.581–16.682s baseline and15.090–16.235s failed69672. Live687 trace proves the removed extra12.003955s wait. One successful attended retest, not a repeated latency benchmark; normal browser drain remains.
 - Owner verification: passed
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -16050,6 +16050,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-30: Integrated source1ef9e0e83a (agentb921dea8aa) guards both repeat parent requests and child state regression. Complete incremental12-step app build, selected helper build, native3/3 and tool267tests pass; staged69675 source/import/OpenHTJ2K/346ARM64/signature/matching main/helper symbols pass, with private trace marker absent. Actual repeated-shutdown browser protocol closes its tab0.540605s and host1.199958s after synthetic owner exit, with recorded children gone. Exact attempted late-write delivery is not guaranteed once the socket closes; live trace and production-body fixture separately prove that state. First clone source advance used an abbreviated SHA and failed128; an unintended base-b0 rebuild is retained separately, then full-SHA advance is verified before the actual1ef build. No intermediate base artifact is claimed as the fix. New ordinary owner acceptance and push remain pending.
 
 - 2026-11-30: Owner opens exact non-diagnostic69675/source1ef9e0e83a through the ordinary app path, logs in and quits normally, then reports “Closed promptly”. RuntimePID77037/hash093625416e53/UUIDC5E83ADB and actualOpenHTJ2K are verified. All15related processes drain; finalgroup is absent by10:25:39.518457Z and all later polls remain empty through10:28:54Z. Independent raw-row audit gives helper-after-main3.949–5.117s, against baseline15.581–16.682s and failed69672 15.090–16.235s. Zero samplers run in this retest. This verifies the scoped reported repair with owner confirmation; it does not erase earlier failures, remove normal per-browser drain, establish a statistical benchmark or authorize a push.
+
+- 2026-11-30: After owner-tested69675 prompt normal exit, the owner explicitly directs: push the code to its branch, close issue23 and merge the branch into main. Publication and merge approval is granted for this issue branch, including its scoped component fixes/tests/documentation. This does not add unexecuted runtime edge-case coverage, tag/release approval or permission to upload private evidence.
 
 ## PPD-654 — Streaming material overrides can lose texture scale and blending on clean load
 
@@ -16682,10 +16684,10 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: MediaPluginCEF base/init acknowledges plugin readiness before media/init creates Dullahan browser/callbacks. base/cleanup unconditionally calls requestExit; pinned Dullahan requestExit is a no-op without mBrowser, so no goodbye can arrive and the child waits its12second timeout. Warm spare/canceled initialization are supported consumers. Current live host loop delay is compatible, but exact live tab attribution remains unproved.
 - Evidence: [Issue23 investigation](work/active/issue-23-viewer-background-exit.md); main09e84e3d4c and Dullahan ba893db7aa6f.
-- Next action: Preserve packaged-host browserless proof and the scoped runtime-owner repair. Ordinary69675 close is accepted under653/687; separate owner/code review of this independent component and push approval remain. No renewed collection is required for this handoff.
-- Verification: Old installed69659 bundled-helper loaded/no-browser protocol retains host12.046749s after owner exit; rebuiltb0abdf394e exits0.047975s. Actual production-body ASan/UBSan control fails12of22checks, repaired22/22passes. Real browser exits0.673510s; mixed peer cleanup0.033335s preserves subsequent live-browser navigation and exits0.716789s. Three focused CTests pass. Full viewer build and attended owner retest remain pending.
+- Next action: Retain packaged-host browserless proof and runtime-owner repair. Owner authorizes publication/merge of the full issue23 branch; separate edge-case runtime acceptance is unclaimed and no new collection is required for the completed incident.
+- Verification: Old installed69659 bundled-helper loaded/no-browser protocol retains host12.046749s after owner exit; rebuiltb0abdf394e exits0.047975s. Actual production-body ASan/UBSan control fails12of22checks, repaired22/22passes. Real browser exits0.673510s; mixed peer cleanup0.033335s preserves subsequent live-browser navigation and exits0.716789s. Three focused CTests pass. Complete69675 build and attended normal exit now pass under653/687; this component remains separate from that live cause.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -16696,6 +16698,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Complete source-pinned Shutdown Review69672/b0abdf394e is staged separately. Canonical same-source incremental full build succeeds38steps; redundant fresh full compile is intentionally stopped130 after651steps, while fresh helper/three CTests pass. Final bundled helper loaded-only exit0.050084s; mixed empty-peer cleanup0.033480s preserves a subsequent real-browser navigation, then host exits2.154588s and recorded children are gone. This latter runtime duration is retained, not replaced by the earlier0.716789s prototype result. Final app source/import/OpenHTJ2K/346ARM64/strict signature and matching main/helper dSYM pass; isolated log reaches login wait with actual OpenHTJ2K/Metal and workflow-owned SIGTERM closure removes all seven recorded processes. Normal owner login/Quit and acceptance remain pending; no new push approval.
 
 - 2026-11-30: Subsequent69675/source1ef9e0e83a normal owner exit is accepted for the reported653/687 incident, with all processes gone. This independent record retains its narrower component/workflow proof and separate review boundary; completed full-build/ordinary-exit collection is no longer listed as pending. No additional runtime action or push approval is inferred.
+
+- 2026-11-30: After owner-tested69675 prompt normal exit, the owner explicitly directs: push the code to its branch, close issue23 and merge the branch into main. Publication and merge approval is granted for this issue branch, including its scoped component fixes/tests/documentation. This does not add unexecuted runtime edge-case coverage, tag/release approval or permission to upload private evidence.
 
 ## PPD-685 — Plugin shutdown before instance creation waits for an impossible goodbye
 
@@ -16705,10 +16709,10 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: LLPluginProcessChild STATE_SHUTDOWNREQ always arms12second goodbye wait even with mInstance null. No plugin exists to send goodbye; the existing child_shutdown_before_plugin_load fixture codifies the wait. This is a source-confirmed independent shutdown defect, not yet proved as the cause of the owner run.
 - Evidence: [Issue23 investigation](work/active/issue-23-viewer-background-exit.md); main09e84e3d4c and Dullahan ba893db7aa6f.
-- Next action: Retain the integrated29case/452check production-body fixture, including empty-instance cancellation, with source-pinned69675. Separate owner/code review of that edge remains; do not claim the captured normal session exercised it or caused its earlier delay.
+- Next action: Retain integrated29case/452check actual-body fixture and source-pinned69675. Owner authorizes branch publication/merge; separate no-instance edge runtime acceptance remains unclaimed, without assigning it the original incident cause.
 - Verification: Actual pre-repair production-body ASan/UBSan fixture compiles0 and fails66of311checks. Integrated correction passes23cases/311checks, including loaded synchronous/asynchronous goodbye, retained timeout, repeated cleanup and peer independence. Current integrated CTest passes. Full viewer/owner-run attribution remains separate.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -16720,6 +16724,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-30: Subsequent69675/source1ef9e0e83a normal owner exit is accepted for the reported653/687 incident, with all processes gone. This independent record retains its narrower component/workflow proof and separate review boundary; completed full-build/ordinary-exit collection is no longer listed as pending. No additional runtime action or push approval is inferred.
 
+- 2026-11-30: After owner-tested69675 prompt normal exit, the owner explicitly directs: push the code to its branch, close issue23 and merge the branch into main. Publication and merge approval is granted for this issue branch, including its scoped component fixes/tests/documentation. This does not add unexecuted runtime edge-case coverage, tag/release approval or permission to upload private evidence.
+
 ## PPD-686 — Private shutdown watcher labels the CEF host as a main viewer
 
 - Status: ready_for_owner
@@ -16728,16 +16734,18 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: The private watcher's main-name exclusion covers SLPlugin/Helper/crash, but omits media_plugin_cef, whose executable also lives under Contents/MacOS.
 - Evidence: [Issue 23 ledger](work/active/issue-23-viewer-background-exit.md); original events.jsonl records PID22097 with its correct kernel path and incorrect main_detected label.
-- Next action: Retain corrected private classifier and original records. Successful ordinary69675 capture correctly identifies main77037 and CEF77050; owner/tool-workflow review remains separate. No further runtime collection is required.
+- Next action: Retain corrected classifier and original records;69675 capture correctly identifies main77037/CEF77050. Owner authorizes publication of the branch documentation; workflow-specific proof limits remain separate, with no further runtime collection required.
 - Verification: CLI kernel path/PPID and binary hashes disambiguate both processes, so the original approximately 16-second helper-tail finding remains valid. Corrected next-run classifier excludes media_plugin_cef and passes representative viewer/helper names. No original event is rewritten.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
 - 2026-11-30: Registered after independent evidence audit. This is a private diagnostic label error, not a second main-viewer launch or a cause of the owner shutdown symptom. Application code is unaffected.
 
 - 2026-11-30: Subsequent69675/source1ef9e0e83a normal owner exit is accepted for the reported653/687 incident, with all processes gone. This independent record retains its narrower component/workflow proof and separate review boundary; completed full-build/ordinary-exit collection is no longer listed as pending. No additional runtime action or push approval is inferred.
+
+- 2026-11-30: After owner-tested69675 prompt normal exit, the owner explicitly directs: push the code to its branch, close issue23 and merge the branch into main. Publication and merge approval is granted for this issue branch, including its scoped component fixes/tests/documentation. This does not add unexecuted runtime edge-case coverage, tag/release approval or permission to upload private evidence.
 
 ## PPD-687 — Repeated shutdown can revive an unloaded plugin and rearm its goodbye timer
 
@@ -16746,11 +16754,11 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Issue 23 parent/child media shutdown lifecycle
 - Discovered: 2026-11-30
 - Original reference: Parent requestShutdown unconditionally resets STATE_GOODBYE even from EXITING; child shutdown_plugin unconditionally resets STATE_SHUTDOWNREQ even after goodbye/UNLOADED. A deleted media plugin can leave its LLPluginInstance wrapper nonnull until next child idle, so resurrected cleanup has no handler and waits12seconds.
-- Evidence: [Issue23 investigation](work/active/issue-23-viewer-background-exit.md); mainb0abdf394e parent/child/media static callback source. Repeated normal69672 owner run still has16second helper tail; exact live connection is not yet proved.
-- Next action: Preserve owner-verified Shutdown Review69675/source1ef9e0e83a and the failed/control history. Keep fixes local until explicit owner push approval; do not infer broader release qualification or instant browser cleanup.
+- Evidence: [Issue23 investigation](work/active/issue-23-viewer-background-exit.md); mainb0abdf394e parent/child/media static callback source. Repeated normal69672 has16second helper tail; subsequent live trace joins goodbye, plugin deletion, late state regression and exact12.003955second timeout.
+- Next action: Preserve owner-verified69675/source1ef9e0e83a and failed/control history. Owner explicitly authorizes this issue branch push, issue23 closure and merge into main on2026-11-30; broader release qualification and instant browser cleanup remain outside this acceptance.
 - Verification: Live trace proves late shutdown after goodbye/userdata deletion regressesUNLOADED9→SHUTDOWNREQ7 and rearms12.003955s timeout. Actual-body old control fails63of452checks; fixed29cases/452checks, native3CTest and tool267/1skip pass. Complete non-diagnostic69675/source1ef builds/static/symbol/protocol checks pass. Ordinary owner login/Quit confirms prompt closure; all helpers gone by10:25:39.518Z with no sampling started. Remaining normal cleanup3.949–5.117s is retained.
 - Owner verification: passed
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -16761,3 +16769,5 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Integrated source1ef9e0e83a (agentb921dea8aa) guards both repeat parent requests and child state regression. Complete incremental12-step app build, selected helper build, native3/3 and tool267tests pass; staged69675 source/import/OpenHTJ2K/346ARM64/signature/matching main/helper symbols pass, with private trace marker absent. Actual repeated-shutdown browser protocol closes its tab0.540605s and host1.199958s after synthetic owner exit, with recorded children gone. Exact attempted late-write delivery is not guaranteed once the socket closes; live trace and production-body fixture separately prove that state. First clone source advance used an abbreviated SHA and failed128; an unintended base-b0 rebuild is retained separately, then full-SHA advance is verified before the actual1ef build. No intermediate base artifact is claimed as the fix. New ordinary owner acceptance and push remain pending.
 
 - 2026-11-30: Owner opens exact non-diagnostic69675/source1ef9e0e83a through the ordinary app path, logs in and quits normally, then reports “Closed promptly”. RuntimePID77037/hash093625416e53/UUIDC5E83ADB and actualOpenHTJ2K are verified. All15related processes drain; finalgroup is absent by10:25:39.518457Z and all later polls remain empty through10:28:54Z. Independent raw-row audit gives helper-after-main3.949–5.117s, against baseline15.581–16.682s and failed69672 15.090–16.235s. Zero samplers run in this retest. This verifies the scoped reported repair with owner confirmation; it does not erase earlier failures, remove normal per-browser drain, establish a statistical benchmark or authorize a push.
+
+- 2026-11-30: After owner-tested69675 prompt normal exit, the owner explicitly directs: push the code to its branch, close issue23 and merge the branch into main. Publication and merge approval is granted for this issue branch, including its scoped component fixes/tests/documentation. This does not add unexecuted runtime edge-case coverage, tag/release approval or permission to upload private evidence.

@@ -104,4 +104,5 @@ gone. Remaining helper drain is about4–5s versus about16s in both earlier runs
 Native regression452checks, three CTests,267Python tests/1optional skip, complete
 incremental build and static/decoder/signature/symbol checks pass. This is one
 successful normal exit, not broad latency/release qualification. No further owner
-collection is needed. Fixes stay local pending explicit push approval.
+collection is needed. Owner explicitly approves branch push, issue23 closure and merge into main;
+release/tag publication remains separate.

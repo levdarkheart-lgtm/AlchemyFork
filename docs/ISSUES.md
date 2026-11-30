@@ -35,7 +35,9 @@ all recorded processes absent. A duplicate shutdown was reviving an unloaded
 tab and restarting a12-second timeout. [Task evidence](metal/work/active/issue-23-viewer-background-exit.md)
 retains failed69672, the live trace and remaining normal4–5second cleanup.
 
-Fixes remain local; no push approval or remote issue closure is inferred.
+Owner explicitly authorizes issue-branch publication, issue23 closure and merge
+into main on2026-11-30. The GitHub PR/issue timeline records execution; runtime
+source and acceptance remain pinned to the candidate above.
 PPD-684/685 retain separate component-proof/review limits; PPD-686 preserves the
 private classifier correction. The dated tracker snapshot below is historical.
 

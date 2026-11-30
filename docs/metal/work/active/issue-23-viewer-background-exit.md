@@ -49,8 +49,8 @@ before load_plugin, missing the distinct loaded-plugin/no-browser state.
   classifier excludes that name and passes six representative names; original
   script/events are retained. No application change is attributed to this label.
 
-Independent source and evidence reviews find no blocking issue. These repairs
-are local; owner acceptance for the original full-session incident remains open.
+Independent source and evidence reviews find no blocking issue. At that pre-retest checkpoint these repairs were local and full-session owner
+acceptance remained open; the successful69675 result below supersedes it.
 
 ## Verification
 
@@ -246,3 +246,17 @@ The candidate's DELIVERY.json records owner acceptance and the successful test.
 The GitHub issue remains open while proposed fixes are local; no push/PR/merge/tag,
 release, upload or remote issue closure is performed. No further runtime collection
 is required. Preserve this source-pinned candidate and explicit owner push boundary.
+
+## Owner publication and integration authorization — 2026-11-30
+
+After the successful69675 normal exit and final local handoff, the owner explicitly
+requests pushing this issue branch, closing issue23 and merging into main. This
+is approval for the full scoped fix/test/documentation branch; no additional
+runtime edge coverage or release/tag/private-capture publication is inferred.
+The previous local-only/no-push statements retain their historical checkpoint
+scope. GitHub's branch, PR merge and issue state are the execution record.
+
+Remote main is rechecked at09e84e3d4c, still the original base, with no source
+conflict or unrelated changes to integrate. Publication-only metadata refresh
+changes no runtime/build inputs from owner-tested source1ef9e0e83a. Final branch
+scope/private-artifact/production-trace audit finds no code blockers.
