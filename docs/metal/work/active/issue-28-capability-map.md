@@ -298,3 +298,65 @@ then reads only that PID's open log, emitting selected capability/startup/telepo
 markers with opaque local region labels. No automatic login, settings changes,
 viewer termination, network replays or performance trace is used. Owner retry
 and actual offending entry name/type remain pending;713 is not closed.
+
+## Replacement owner login succeeds — 2026-11-30
+
+Exact runtimePID91841/source0854 opens ordinary log; authentication/world init
+follow. At18:52:07 sequence1 accepts112supplied/111usable/1nonURL/110ordinary
+active entries. The omitted item is unrequested and LLSDtype9/map; its arbitrary
+key/value is not logged. This directly confirms mixed-map input behind713;
+failed69692 rejected the whole response. At18:52:15 STATE_STARTED is observed.
+No capability value, private region handle or account data is published here.
+Away/home travel and owner acceptance remain pending at this checkpoint.
+
+Private watcher initially exits1 due positional/keyword kind collision at the
+first seed marker (PPD715). Initial full raw snapshot precedes the exception;
+a direct read and post-error snapshot confirm application success. Original
+watcher/events are preserved, request_kind is corrected and the complete log is
+replayed. Reduced timing must not be mistaken for actual event time; raw log
+stamps remain authoritative. No viewer code or owner session is touched.
+
+## Owner-confirmed local result — 2026-11-30
+
+Owner confirms “Yes, back Home and loading normally” on exact69697/source0854.
+RuntimePID91841/hash3cc9fa8849fe05518586f98b61a5e006308d4afc06c9933ebf6f27482b31b92c
+and its ordinary-profile open log are joined to the staged app. Actual OpenHTJ2K
+0.27.0/M1Max Metal are logged. Final private snapshot1484987bytes SHA256
+b274a6ade0d294c90ddcc2ef99ce899ad2e68c4b1429510c39c2af937c2230bb retains the
+completed test window. No account data, URLs or raw region handles enter this note.
+
+Observed login STATE_STARTED18:52:15. Three explicit teleport starts at18:53:16,
+18:54:06 and18:54:23 finish18:53:19/18:54:09/18:54:24; initial login movement is a
+separate18:52:08 finish. The earlier two-teleport checkpoint preceded the final
+additional travel. Owner confirms their Home arrival and normal loading. Across
+9opaque region labels:16requests,13accepted grants,13omitted unrequested type9/
+map entries,0seed validation/HTTP/retry failures. Three unaccepted requests are
+older overlapped initial requests; no completion/discard marker exists, so do not
+claim all three were observed stale-reply rejections.
+
+Four supplemental sequence2 replies are accepted after an accepted sequence1:
+one main-region pair stays active110, three neighbor pairs stay active106.
+Other sequence2 replies precede recorded initial acceptance. This actually
+exercises repeated grant reconciliation and a valid older reply while a newer
+request is pending. Count domains differ: active ordinary map includes Seed and
+excludes two special services; usable counts textual entries including unchanged
+setters. Stable counts do not directly prove every key/URL/cache value or service
+restart count. Those properties remain supported by actual-body708checks/source.
+No asset403cause, all-feature acceptance or FPS gain is claimed.
+
+The corrected private reducer's request/accept/omission counts exactly match the
+retained raw snapshot, and failed source/events remain preserved (715). Read-only
+watcher is deliberately stopped after confirmation, exit143/SIGTERM; only its own
+Python PID is targeted. Owner viewer91841 remains running and untouched. No normal
+Quit acceptance is added; no more login/travel collection is required for this
+reported incident. Separate component/continuation proofs retain their own limits.
+
+All replacement static/bundle checks and symbol generation finish0. UUID
+219A883C-94A9-3CC0-A49D-A623E71AC759 matches dSYM; libraryb849a3cb9003 retains the
+accepted shadow shader. DELIVERY.json merges final owner/runtime and symbol
+results after the independent symbol task completes. Verify-only alpha1 label
+created no tag. PPD689 and713 are verified with owner confirmation;709 is aligned
+to the corrected input contract and retains focused source-review scope. Other
+registered follow-ups remain separate, not blockers to this accepted incident.
+All issue28 work remains local pending explicit push approval; no GitHub comment,
+push, PR, main merge, release or private-evidence upload is performed.

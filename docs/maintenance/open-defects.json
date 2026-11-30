@@ -3369,12 +3369,6 @@
       "next_action": "Retain corrected final grouping, original live census and private raw rows; use the actual space-colon-space delimiter for any subsequent observer. No application repair or further attended run is needed for this classification proof."
     },
     {
-      "id": "PPD-689",
-      "title": "Duplicate capability comparison uses inconsistent maps and can discard SimulatorFeatures",
-      "status": "investigating",
-      "next_action": "Owner tests normal login, region travel and supported asset/capability behavior on Capability Review69692/source dfadc17047. Keep repair local pending owner confirmation and explicit push approval; retain separate702\u2013704/708/710 consumers."
-    },
-    {
       "id": "PPD-690",
       "title": "Bundled CA collection now contains an expired root",
       "status": "open",
@@ -3480,7 +3474,7 @@
       "id": "PPD-709",
       "title": "Malformed capability values can destructively replace valid endpoints",
       "status": "ready_for_owner",
-      "next_action": "Owner checks ordinary login/travel on dfadc17047; retain rejection of non-textual grants and string/URI compatibility711, without assigning malformed grants to a live incident."
+      "next_action": "Retain final per-entry malformed/URI/order proof with owner-accepted69697. Source-review acceptance of the forced service-boundary cases remains separate; no additional owner login or fault-injection run is requested."
     },
     {
       "id": "PPD-710",
@@ -3501,16 +3495,16 @@
       "next_action": "In a separate tool change, classify viewer census by kernel executable identity and test commands whose arguments reference a viewer binary. Preserve target-only/profile/hash/version/log gates. For this handoff wait for symbol-tool completion and rerun the unchanged gate before UI binding."
     },
     {
-      "id": "PPD-713",
-      "title": "Whole-grant URL validation blocks owner login on a live seed response",
-      "status": "investigating",
-      "next_action": "Preserve valid URL entries in mixed response maps, treat unsupported entries as omissions without mutating their working endpoints, and retain rejection of whole-response errors/invalid-only maps. Add mixed initial/repeated/order and privacy-safe type diagnostics, qualify the actual bodies/native app, then repeat owner login/travel on a new pinned candidate."
-    },
-    {
       "id": "PPD-714",
       "title": "Seed reply checks cannot distinguish adapter-wrapped non-map wire bodies",
       "status": "open",
       "next_action": "Preserve wire-body shape provenance through the adapter or an explicit response-owner contract and test actual adapter/caller bodies together. Keep this independent of mixed capability-entry normalization and avoid claiming direct LLSD fixture shapes prove all malformed wire responses rejected."
+    },
+    {
+      "id": "PPD-715",
+      "title": "Private live watcher passes its event kind twice",
+      "status": "ready_for_owner",
+      "next_action": "Retain original failed watcher/input; use request_kind as the distinct payload field and replay the exact owner's complete current log. Verify selected-event coverage against raw log before reporting the live outcome. No shipping viewer code change follows from this private reducer fault."
     }
   ]
 }

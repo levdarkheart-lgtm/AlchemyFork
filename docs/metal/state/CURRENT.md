@@ -2,23 +2,33 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue 28 — owner login failure under repair, 2026-11-30
+## Issue 28 — owner-verified local repair, 2026-11-30
 
-[Task](../work/active/issue-28-capability-map.md), local issue branch265255ef7e.
-Candidate69692/source dfadc17047 fails owner login twice: authentication succeeds,
-then5Malformed Seed capability value warnings and capability failure per attempt.
-RuntimePID79942/hash ef0447478b89/open ordinary log are verified. No world/travel
-acceptance occurred. PPD713 records the introduced whole-map validation regression;
-PPD689 is investigating with owner verification failed. Prior330checks and native/
-bundle/login-screen smoke are bounded input proof, not successful login.
+[Task](../work/active/issue-28-capability-map.md), original main7fa/integrated96fb.
+Accepted application source `0854c745a60a4f0daf111c9b2e280214ac5725ba`, Capability
+Review26.4.0.69697 under `~/Alchemy-candidates/issue-28-capabilities-26.4.0.69697-0854c745a6/`.
+Same-Seed supplementation/asset coherence/owner-order guards are retained; unsupported
+map entries are omissions while usable URLs progress. Failed69692 whole-map
+rejection is retained. Real server replies contain one unrequested map per grant.
 
-Root owns production/docs/native build, independent agent may own fixture edits.
-Correct mixed-response normalization while preserving working endpoints and valid
-entries; test unsupported-only ordering and initial readiness before rebuilding.
-Exact offending key/type is unknown; new diagnostics must omit capability values.
-Owner session is preserved; no termination, setting/cache change, push or PR.
-Raw owner logs/screenshot and failed69692 remain private under the candidate root.
-Qualified main96fb shadow repair remains included; no renderer experiment imported.
+708actual-body ASan/UBSan checks/35scenarios, native CTest/build/doctor/configure,
+346ARM64/source/import/OpenHTJ2K/license/strict ad-hoc signature and matching UUID
+219A883C-94A9-3CC0-A49D-A623E71AC759 dSYM pass. Binary3cc9fa8849fe; libraryb849a3cb9003
+matches accepted shadow fix.267tool tests/1skip and51file harness prior proof
+remains; final docs/index/harness pass. Gatekeeper3/not notarized retained.
+
+Exact ownerPID91841 logs actual OpenHTJ2K0.27.0/M1Max Metal, reaches STATE_STARTED
+18:52:15 and completes3teleports through18:54:24. Final window:16requests,
+13accepted grants (including repeated same-Seed replies),13omitted map entries,
+0seed validation/HTTP/retry failures. Owner confirms “Yes, back Home and loading
+normally”. PPD689/713 verified. Named-key/cache/forced-lifetime behavior remains
+controlled-test proof; no asset403cause or FPS claim. Raw evidence stays private.
+
+Only the read-only watcher is stopped; owner viewer remains running. No normal-
+Quit proof added. Separate702–704/708/710/712/714 and component records retain
+specific boundaries. All issue28 commits are local; no push/PR/merge/publication.
+Next: review accepted local scope; push requires explicit owner approval. Do not
+repeat login collection for this accepted incident or import unrelated experiments.
 
 ## Observed baseline
 

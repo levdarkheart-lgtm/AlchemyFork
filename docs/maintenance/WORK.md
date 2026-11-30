@@ -2,16 +2,16 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue28 — capability-map reconciliation
+## Issue28 — owner-verified local capability repair
 
-Owner chooses PPD-689 and requests issue/main-based branch. [Task](../metal/work/active/issue-28-capability-map.md)
-tracks normalized same-Seed supplementation, cache/service consistency, response
-ownership and actual-body CPU regressions before native review. Keep new code local
-until owner acceptance, then use standing issue update/push/PR approval.702–704
-and708/710 are separate source follow-ups. Main96fb integrates accepted PR27;
-sourcedfadc17047 passes330actual-body ASan/UBSan checks and267tool tests/1skip.
-Native build/bundle/symbols and isolated login screen pass. Capability Review69692
-is staged locally; owner login/travel/ordinary Quit remains. Viewer is closed.
+[Task](../metal/work/active/issue-28-capability-map.md) retains the failed69692 login,
+corrected mixed-map contract and exact69697/source0854 evidence.708actual-body
+checks/35scenarios, native build/CTest/bundle/symbols pass. Owner login/travel run
+logs13accepted grants, including repeats, without seed validation/HTTP/retry
+failures; owner confirms back Home and loading normally. PPD689/713 verified.
+Viewer remains running; no normal-Quit claim. Continuation/consumer follow-ups
+remain separate. All commits are local pending explicit push approval; no PR or
+remote update. Qualified main96fb shadow repair remains included.
 
 ## Issue25 — isolated hair-shadow correction
 

@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-715 -->
+<!-- next-defect-id: PPD-716 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16793,15 +16793,15 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-689 — Duplicate capability comparison uses inconsistent maps and can discard SimulatorFeatures
 
-- Status: investigating
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Busy-club general health capability audit
 - Discovered: 2026-11-30
 - Original reference: main7fa2aaf558 indra/newview/llviewerregion.cpp504–535 compares only map sizes. setCapability3797–3800 stores SimulatorFeatures in the primary map, while setCapabilityDebug3826 excludes it from the second map. A larger second map replaces the entire primary map with that filtered copy.
 - Evidence: [Closed club health audit](work/active/issue-28-capability-map.md); private full log has three duplicate grants with primary107/second106.
-- Next action: Owner tests normal login, region travel and supported asset/capability behavior on Capability Review69692/source dfadc17047. Keep repair local pending owner confirmation and explicit push approval; retain separate702–704/708/710 consumers.
-- Verification: Final source dfadc17047 passes actual-body ASan/UBSan330checks/31scenarios, registered native CTest, canonical full/incremental builds and staged346ARM64/source/import/OpenHTJ2K/license/strict signature/matching dSYM checks. Exact isolated login screen is observed with runtime OpenHTJ2K0.27.0/M1Max Metal; owned session is closed by bounded SIGTERM. Owner login/travel and normal Quit remain unexecuted; no live capability-loss or403cause is inferred.
-- Owner verification: failed
+- Next action: Owner-confirmed69697/source0854 repairs the selected same-Seed reconciliation issue; preserve accepted local candidate and complete scoped review/publication only after explicit push approval. Retain702–704/708/710/712/714 as separate follow-ups.
+- Verification: Final708actual-body checks/35scenarios and native CTest/build/bundle/symbols pass. Exact ownerPID91841/source0854 logs13accepted grants from16requests, including four same-Seed supplemental acceptances and stable active counts. Login reaches STATE_STARTED18:52:15, three subsequent teleports finish18:53:19/18:54:09/18:54:24; owner confirms back Home and loading normally. Zero seed validation/HTTP/retry failures in retained final window. Named-key/cache/lifetime properties rely on controlled tests/source; no live stale-reply discard or asset403cause is inferred.
+- Owner verification: passed
 - Push approval: not_granted
 
 ### History
@@ -16818,6 +16818,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Final local Capability Review69692/source dfadc17047 passes330actual-body checks, canonical native build, bundle/source/decoder/signature/symbol verification and isolated login-screen observation. Prior failures remain in the issue28 ledger; no owner login/travel acceptance, normal-Quit proof or publication follows from these checks.
 
 - 2026-11-30: Owner runtime Candidate69692/dfadc fails login twice. Authentication succeeds and reaches WORLD_INIT; each attempt logs5Malformed Seed capability value warnings, then capability acquisition fails. Owner screenshot shows the resulting generic connection alert. Existing330checks and login-screen smoke did not cover this live input. Reopen candidate qualification; PPD713 tracks the introduced whole-grant rejection. No owner acceptance, issue closure or publication.
+
+- 2026-11-30: Owner tests replacement69697/source0854, logs in and completes travel, then confirms “Yes, back Home and loading normally”. Retained live count13accepted/16requests includes repeated grants, with0seed validation/HTTP/retry failures. This verifies the scoped reported repair; all commits remain local, no push approval or performance/release claim. Earlier failed69692 and both automated states remain retained.
 
 ## PPD-690 — Bundled CA collection now contains an expired root
 
@@ -17207,8 +17209,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: Issue28 candidate0d342c360f applySeedCapabilityGrant converts arbitrary LLSD values with asString before live setters. A map/undefined EventQueueGet value converts to empty and retires an active poll. The old duplicate debug route excluded that service; current response-shape tests do not cover malformed entries.
 - Evidence: [Issue28 review and tests](work/active/issue-28-capability-map.md); independent source review of conversion/live side effects.
-- Next action: Owner checks ordinary login/travel on dfadc17047; retain rejection of non-textual grants and string/URI compatibility711, without assigning malformed grants to a live incident.
-- Verification: All9unsupported LLSD types are rejected before endpoint/order mutation; primary retry, duplicate atomicity and malformed-newer/valid-older ordering pass in final330check/31scenario ASan/UBSan and native CTest. Prior c909 failed controls are retained. URI scalars are preserved under711; native app/build/startup checks pass, owner verification pending.
+- Next action: Retain final per-entry malformed/URI/order proof with owner-accepted69697. Source-review acceptance of the forced service-boundary cases remains separate; no additional owner login or fault-injection run is requested.
+- Verification: Final708checks/35scenarios and native CTest prove all9unsupported LLSD types are omitted per entry without changing their working endpoints; valid mixed-map entries still progress. Invalid-only replies do not advance accepted order, URI/string and explicit empty URL behavior are retained. Earlier330whole-map atomic tests are superseded by713 after failed owner login; actual69697mixed responses now succeed with owner-confirmed ordinary travel. Forced malformed-service states remain controlled-test proof, not a live server injection.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -17273,20 +17275,22 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-713 — Whole-grant URL validation blocks owner login on a live seed response
 
-- Status: investigating
+- Status: verified
 - Confirmation: reproduced
 - Owner: Issue28 mixed seed response normalization
 - Discovered: 2026-11-30
 - Original reference: Candidate69692/dfadc17047 validSeedCapabilityGrant rejects an entire map when any entry is not a string or URI. Actual owner PID79942 authenticates successfully, then records repeated Malformed Seed capability value and returns to login after capability acquisition fails, twice.
 - Evidence: [Issue28 owner login failure](work/active/issue-28-capability-map.md); screenshot2026-11-30at18.42.49 and private owner-login-20261130/initial-log-0.log/process-log-identity.json under the candidate root.
-- Next action: Preserve valid URL entries in mixed response maps, treat unsupported entries as omissions without mutating their working endpoints, and retain rejection of whole-response errors/invalid-only maps. Add mixed initial/repeated/order and privacy-safe type diagnostics, qualify the actual bodies/native app, then repeat owner login/travel on a new pinned candidate.
-- Verification: Exact running binary ef0447478b89 matches dfadc artifact and ordinary-profile open log. Two authentication successes precede5malformed-value warnings per attempt, no accepted grant, then Failed to get capabilities. This localizes failure to the new whole-map validator; exact offending names/types are not logged and remain unknown. World registration hypothesis is ruled out by startup source order.
-- Owner verification: failed
+- Next action: Preserve failed69692 and owner-accepted69697/source0854 with the mixed-map regression controls. No further login retry is required for this incident; explicit push approval is still pending.
+- Verification: Owner69697/PID91841 accepts112supplied/111URL/1unrequested map(type9) at18:52:07 and reaches STATE_STARTED18:52:15. Across login/travel13grants each omit one map entry and accept usable URLs, with0seed validation/HTTP/retry failures. Three travel finishes and owner confirmation back Home/loading normally qualify the repair, alongside708ASan/UBSan checks/35scenarios, native build/CTest and complete artifact/symbol verification. Failed69692 auth-success/whole-map rejection is retained as the live control.
+- Owner verification: passed
 - Push approval: not_granted
 
 ### History
 
 - 2026-11-30: Registered immediately after owner report and before repair. Earlier330sanitizer checks/native build and login-screen smoke remain valid within their input limits, but are insufficient for this actual grant. Retain the failed candidate and logs. No settings/cache reset, owner-session termination or private URL publication.
+
+- 2026-11-30: Owner tests replacement69697/source0854, logs in and completes travel, then confirms “Yes, back Home and loading normally”. Retained live count13accepted/16requests includes repeated grants, with0seed validation/HTTP/retry failures. This verifies the scoped reported repair; all commits remain local, no push approval or performance/release claim. Earlier failed69692 and both automated states remain retained.
 
 ## PPD-714 — Seed reply checks cannot distinguish adapter-wrapped non-map wire bodies
 
@@ -17304,3 +17308,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-11-30: Registered during713 validation review before repair. The current CPU fixture controls post-adapter LLSD rather than executing the full adapter, so wire-level response validity remains a separate proof boundary. No adapter change is included here.
+
+## PPD-715 — Private live watcher passes its event kind twice
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Issue28 private log-monitor reducer
+- Discovered: 2026-11-30
+- Original reference: New private watch_owner.py calls emit('seed_request', kind=...) while emit already takes kind positionally. The first request raises TypeError before emitting subsequent rows; the full raw log snapshot is already retained.
+- Evidence: [Issue28 owner retest](work/active/issue-28-capability-map.md); private replacement owner-login-travel/failed-watch-events.json, retained watch_owner_failed.py and log-after-watcher-error.log.
+- Next action: Retain original failed watcher/input; use request_kind as the distinct payload field and replay the exact owner's complete current log. Verify selected-event coverage against raw log before reporting the live outcome. No shipping viewer code change follows from this private reducer fault.
+- Verification: First watcher identifies exact PID91841/source0854 and captures raw log, then exits1 at first seed marker. Corrected watcher preserves original files and replays the log; independent direct read confirms112supplied/111URL/1nonURL map, accepted sequence1, and STATE_STARTED. Viewer execution and owner login are unaffected by watcher failure.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered on discovery during live retry. Do not turn the reduced-output gap into missing raw application evidence or a viewer regression. Full post-error snapshot and corrected replay are retained privately.
