@@ -1,6 +1,6 @@
 # Issue 29 — reusable Alchemy issue workflow
 
-- State: initial local validation/root forward-test and clarified local validation complete; root review/install pending.
+- State: root review and host installation complete; owner review/publication pending.
 - Tracker: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/29
 - Base: root-assigned `origin/main` at `7fa2aaf558790bd7a742ee00a28356fa7f87ba05`; both HEAD and remote-tracking ref observed at that SHA before edits.
 - Branch: `codex/issue-29-issue-workflow`.
@@ -77,7 +77,16 @@ The system-Python failure is retained as an environment limitation, not a failed
 skill or an excuse to change machine Python. Automatic
 invocation remains enabled in its metadata. No auxiliary skill resources exist.
 
+Root reviewed final7b9f98fa53 and installed an identical copy into the standard
+host skills directory without overwriting an existing skill. Installed SKILL.md
+SHA256 is c7776b33584ba139f44d342dd756ba0b9b7e997c9c437923805d22edb1ebe30e;
+agents/openai.yaml is be89db4710209f4dd65a2ae348f632dcc2d641c8cd0625d3d037c1b23537ade3.
+Both source/installed byte comparisons and the qualified validator pass0. This
+establishes installed content/metadata, not a fresh application's automatic
+discovery result. Initial forward-test success is retained separately from the
+four root-reviewed clarifications; no second blind execution is claimed.
+
 No native build, viewer launch, settings mutation, GitHub write, push or merge is
-part of this subtask. The root will review the clarified revision and install an
-identical copy under the host skill directory after approval. Initial forward-test
-success does not claim that the clarified revision has already been re-executed.
+part of this skill subtask. Owner review of the concrete installed workflow is
+the next acceptance boundary before its scoped publication/PR; main merge still
+requires separate authorization.
