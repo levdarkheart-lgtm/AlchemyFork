@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-714 -->
+<!-- next-defect-id: PPD-715 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -17287,3 +17287,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-11-30: Registered immediately after owner report and before repair. Earlier330sanitizer checks/native build and login-screen smoke remain valid within their input limits, but are insufficient for this actual grant. Retain the failed candidate and logs. No settings/cache reset, owner-session termination or private URL publication.
+
+## PPD-714 — Seed reply checks cannot distinguish adapter-wrapped non-map wire bodies
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: HTTP LLSD response shape provenance
+- Discovered: 2026-11-30
+- Original reference: llcorehttputil.cpp HttpCoroLLSDHandler::handleSuccess wraps successful non-map LLSD under content. A textual wire body therefore reaches the seed caller as a map containing a textual content key, which historical and current grant routing can treat as an ordinary grant.
+- Evidence: [Issue28 validation limits](work/active/issue-28-capability-map.md); HttpCoroLLSDHandler::handleSuccess and seed coroutine response guards.
+- Next action: Preserve wire-body shape provenance through the adapter or an explicit response-owner contract and test actual adapter/caller bodies together. Keep this independent of mixed capability-entry normalization and avoid claiming direct LLSD fixture shapes prove all malformed wire responses rejected.
+- Verification: Independent source review confirms top-level shape wrapping and textual content acceptance. No malformed live wire response or relation to owner713 login failure is established. This is inherited behavior, not a Metal regression.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered during713 validation review before repair. The current CPU fixture controls post-adapter LLSD rather than executing the full adapter, so wire-level response validity remains a separate proof boundary. No adapter change is included here.

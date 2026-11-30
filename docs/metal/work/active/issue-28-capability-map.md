@@ -257,3 +257,44 @@ Correction will normalize mixed response maps to usable URL entries, preserving
 omitted/malformed working endpoints rather than coercing empty URLs or rejecting
 all valid capabilities. Non-map/error/failed HTTP and invalid-only replies remain
 rejected, with focused ordering/readiness tests. No owner process is touched.
+
+## Mixed-map correction qualification
+
+Source432461b934 filters nontext entries as omissions while preserving valid URL
+entries; all-invalid nonempty responses still fail before accepted-order mutation.
+Empty responses retain original readiness semantics. b07628ee7f adds only counts/
+content-type diagnostics for invalid-only responses. Unsupported accepted entries
+log static requested names (unknown names become unrequested) and numeric types;
+no capability values or arbitrary keys are logged. Independent source review finds
+no blocker in this contract. Exact live offending type remains pending the retry.
+
+Separate PPD714 retains adapter wire-shape provenance: HttpCoroLLSDHandler wraps
+successful non-map bodies under content. Direct post-adapter fixture shapes do not
+prove every malformed wire body is rejected. No adapter fix or wire-level success
+is claimed by this bounded correction.
+
+## Replacement candidate prepared for owner retry
+
+Final replacement app source `0854c745a60a4f0daf111c9b2e280214ac5725ba`, version
+26.4.0.69697, staged separately under
+`~/Alchemy-candidates/issue-28-capabilities-26.4.0.69697-0854c745a6/`.
+Same-source doctor/configure/full incremental16step build and registered native
+CTest pass0. Actual-body sanitized test708checks/35scenarios includes mixed
+primary/no retry, all9unsupported value types across each special/cache endpoint,
+invalid-only retry/order preservation, newer mixed ordering and empty readiness.
+Failed dfadc mixed controls remain under private
+`/private/tmp/issue28-mixed-grant-tests-20261130/`: mixed primary unexpected retry,
+mixed duplicate126/324failed and mixed-newer3/5failed; invalid-only and empty
+preservation controls pass as intended. Final source/body hashes and compile/run
+commands retain b076 production bodies used by native0854 candidate.
+
+Staged app ARM64/source/import/OpenHTJ2K receipt/license/strict ad-hoc signature
+checks pass0; Gatekeeper3 remains expected/not notarized. Generated native fixture
+bytes equal the final standalone708check input. Candidate DELIVERY.json and
+commands.json own full artifact identities; symbol generation is in progress.
+Owner is asked to quit failed69692 and open exact69697 for login/away/home. A
+bounded read-only private watcher waits for the exact new binary path/hash,
+then reads only that PID's open log, emitting selected capability/startup/teleport
+markers with opaque local region labels. No automatic login, settings changes,
+viewer termination, network replays or performance trace is used. Owner retry
+and actual offending entry name/type remain pending;713 is not closed.

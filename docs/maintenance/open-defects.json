@@ -3505,6 +3505,12 @@
       "title": "Whole-grant URL validation blocks owner login on a live seed response",
       "status": "investigating",
       "next_action": "Preserve valid URL entries in mixed response maps, treat unsupported entries as omissions without mutating their working endpoints, and retain rejection of whole-response errors/invalid-only maps. Add mixed initial/repeated/order and privacy-safe type diagnostics, qualify the actual bodies/native app, then repeat owner login/travel on a new pinned candidate."
+    },
+    {
+      "id": "PPD-714",
+      "title": "Seed reply checks cannot distinguish adapter-wrapped non-map wire bodies",
+      "status": "open",
+      "next_action": "Preserve wire-body shape provenance through the adapter or an explicit response-owner contract and test actual adapter/caller bodies together. Keep this independent of mixed capability-entry normalization and avoid claiming direct LLSD fixture shapes prove all malformed wire responses rejected."
     }
   ]
 }
