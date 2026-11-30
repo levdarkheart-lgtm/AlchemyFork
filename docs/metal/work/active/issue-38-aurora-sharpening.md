@@ -108,3 +108,35 @@ property. A similar slider would require an added filter of ours; changing the
 existing bypass could sharpen Spatial's low-resolution input, not an output RCAS
 stage. Keep that separate. Apple internal RCAS implementation is not documented;
 do not call our normal CAS bypass proof of a named internal RCAS algorithm.
+
+## First native qualification and retained failures
+
+Integrated sourcea3f2069b4f868d660408f7a1062132f54b44c1a3 passes canonical
+doctor/configure/full Release build (all exit0),267tool tests/1optional skip,
+4translation checks and strict source audit3659files/0blocking/0scan errors.
+Actual pipeline/preferences/Aurora host compile commands use-O3/-DNDEBUG,no-O0.
+Private artifacts/metal/issue-38-integration retains exact commands/source/exits.
+
+MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1: new Aurora native suite passes;
+3preference/preset/reconstruction suites pass. The11-suite broader selection
+passes9 and fails2. Water has22583775/22583776assertions passing; PPD729
+records presented RMS .00448754397666826>.003 under newly implicit80%.
+Historical water quality controls were Off. Set their frame explicitly0, preserving
+every threshold and historical population; exact rerun still required. Positive
+sharpening increases detail/noise and is not qualified by the old Off RMS gate.
+SSR feedback remains pre-Aurora; output RCAS does not feed that retained packet.
+
+The other failure is the existing PPD610 MetalFX foliage quality fixture:
+54/70785assertions fail across5cases. It uses MetalFX, not Aurora, and its source/
+thresholds remain unchanged. Preserve the failure; do not claim whole-quality
+acceptance or expand this enhancement into the retained foliage investigation.
+Other9broader temporal/glass/visibility/presentation/scaler/motion/history/spatial/
+SSR-coordinate suites pass. Independent final27-file source review finds no
+production cleanup or scope blocker.
+
+An initial private a3 staging attempt generated symbols and passed346ARM64 checks
+but supplied CFBundleVersion26.4.0d69722 as the release-check tag instead of the
+display version26.4.0.69722; the verifier correctly rejected that helper invocation.
+Retain its failed receipt; use CFBundleShortVersionString for the final candidate.
+This staging mistake did not change bundle bytes or viewer optimization. No owner
+candidate was launched or delivered from that incomplete stage.

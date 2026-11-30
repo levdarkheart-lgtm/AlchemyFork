@@ -10,7 +10,10 @@ main94b3b07c89 in isolated codex/issue-38-aurora-sharpening. Owner requests save
 Owner authorizes separate public issue/pushed progress branch, no main merge yet.
 Root owns pipeline/shared integration/build; independent renderer/UI owners follow.
 Renderer/UI source integrated; agent CPU/XML/syntax and4translation checks pass.
-Canonical native build/GPU execution still pending. Preserve normal CAS/MetalFX,
+Canonical Release build and new Aurora/3preference suites pass under Metal API/
+shader validation;9broader suites pass. PPD729 water frozen-Off control needs an
+explicit strength/rerun; retained PPD610 MetalFX foliage quality still fails.
+267tool tests/1optional skip and strict source audit pass. Preserve normal CAS/MetalFX,
 temporal history/exposure/glow/depth and accepted fixes. Enhancement, not a new
 PPD defect. Register discoveries before repair; cleanup gate applies to candidate.
 
@@ -28,7 +31,7 @@ All newly added investigation code excluded; accepted shader b849 retained.
 311/691/697 remain open in34;725 owner-dismissed one-off. Private evidence and
 exact source limits stay in [issue34 ledger](../work/active/issue-34-warning-diagnostics.md).
 Cleanup workflow skill update dc4dd33888 is installed and matches canonical.
-No live viewer/build/test or pending prior owner action.
+Prior issue34 owner actions are complete; issue38 qualification is active.
 
 ## Prior completed scopes
 
@@ -129,7 +132,8 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Continue issue34. Retained maintenance gates remain in WORK; tags, releases and
+Finish issue38 native qualification and deliver the exact owner-test candidate.
+Retained maintenance gates remain in WORK; tags, releases and
 repository settings require separate explicit owner authorization.
 
 These results do not establish whole-product feature parity, prolonged stability,

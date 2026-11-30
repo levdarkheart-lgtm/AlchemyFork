@@ -3527,8 +3527,14 @@
     {
       "id": "PPD-728",
       "title": "RCAS input-range regression can fail for unrelated empty inputs",
+      "status": "ready_for_owner",
+      "next_action": "Retain the corrected range-control regression with the issue38 owner-test candidate; owner feature acceptance remains pending."
+    },
+    {
+      "id": "PPD-729",
+      "title": "Existing water stability control changes under the new RCAS default",
       "status": "investigating",
-      "next_action": "Supply otherwise valid prepared inputs and assert the sharpness-specific rejection so guard removal fails the control. Qualify integrated native test before using it as evidence."
+      "next_action": "Trace the historical control and compare explicit Off before changing source. Preserve the existing quality threshold and identify any sharpening-dependent measurement honestly; do not waive a rendering regression."
     }
   ]
 }
