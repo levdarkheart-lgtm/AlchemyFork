@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-705 -->
+<!-- next-defect-id: PPD-707 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -17082,7 +17082,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Confirmation: source_confirmed
 - Owner: Mesh capability consumer cache
 - Discovered: 2026-11-30
-- Original reference: llviewerregion.cpp4970–4975 refreshes mGetMeshCapability only when region name changes, so a changed ViewerAsset grant in the same region need not reach this consumer.
+- Original reference: llmeshrepository.cpp4970–4975 refreshes mGetMeshCapability only when region name changes, so a changed ViewerAsset grant in the same region need not reach this consumer.
 - Evidence: [Capability ownership audit](work/active/issue-28-capability-map.md#separate-source-follow-ups).
 - Next action: Bind the mesh endpoint cache to accepted capability identity/generation and test same-region grant refresh; preserve feature support selection and distinguish PPD-643 asset-wait ownership. No repair is claimed by map setter/cache coherence alone.
 - Verification: Source confirms the cache invalidation key does not include the changed capability URL. Actual stale mesh requests, visible mesh loss and asset403causation remain unproved.
@@ -17092,6 +17092,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-11-30: Registered before repair while tracing live consumer reach. This is an independent consumer-invalidation boundary, not evidence that the original log's refused assets came from it.
+
+- 2026-11-30: PPD-703 source-file reference corrected after direct inspection: the region-name cache is in llmeshrepository.cpp, not llviewerregion.cpp. The observed cache condition and separate consumer scope are unchanged; original misattribution is retained here.
 
 ## PPD-704 — Capability log-name lookup can scan beyond its matching URL group
 
@@ -17109,3 +17111,39 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-11-30: Registered before repair. Retain distinction between diagnostic classification and endpoint selection; keep raw URLs private.
+
+
+
+## PPD-705 — SimulatorFeatures launch logging can access a destroyed region
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Capability setter coroutine-launch lifetime
+- Discovered: 2026-11-30
+- Original reference: requestSimulatorFeatures launches a child coroutine, checks stop, then logs getRegionID() through this. LLCoros launch can suspend. In the actual-body old7fa fixture, the launch hook destroys the region before that post-launch access.
+- Evidence: [Issue28 ownership validation](work/active/issue-28-capability-map.md#validation-plan); private issue28-seed-contract-tests baseline ASan receipt and actual extracted body hashes.
+- Next action: Retain the baseline ASan heap-use-after-free; qualify the current candidate's copied handle/region ID and absence of post-launch member access under the same forced destruction. Require native build and owner regression check before closure.
+- Verification: Independent actual-production-body ASan/UBSan fixture reproduces the old heap-use-after-free while current689 candidate passes the launch-destruction scenario. No matching live owner crash is attributed. This is distinct from702's later HTTP payload/queued-settings ownership.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Discovered during689 qualification; the candidate's pre-launch identity copy already addresses the boundary. Register this newly reproduced lifetime defect immediately and retain both source/test states; tests alone do not establish owner acceptance.
+
+## PPD-706 — Capability-ready callbacks can destroy the region before post-signal member access
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Single-shot capability readiness publication lifetime
+- Discovered: 2026-11-30
+- Original reference: setCapabilitiesReceived(true) emits a signal then accesses the same region's signal and interest-list state. An actual-body old7fa fixture readiness callback destroys that region during emission.
+- Evidence: [Issue28 ownership validation](work/active/issue-28-capability-map.md#validation-plan); private issue28-seed-contract-tests baseline ASan receipt and actual extracted body hashes.
+- Next action: Qualify the candidate's locally retained single-shot signal and epoch revalidation after callback, permission and interest-list boundaries; test reseed/replacement/destruction without suppressing readiness semantics. Native build and owner regression check remain required.
+- Verification: The independent actual-production-body fixture reproduces old ASan heap-use-after-free. Candidate uses a local signal, avoids old this after callbacks and passes forced destruction/reseed checks. No live owner crash or complete absence of other callback lifetime faults is claimed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Newly reproduced during689 qualification after adding existing candidate guards. Keep baseline abort separately from assertion failures and retain original one-shot readiness behavior in tests; no owner acceptance inferred.

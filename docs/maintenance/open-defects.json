@@ -3451,6 +3451,18 @@
       "title": "Capability log-name lookup can scan beyond its matching URL group",
       "status": "open",
       "next_action": "Bound the name-deduplication scan to the actual URL group and test repeated names across distinct URL groups in a separate focused change. Do not alter request endpoints to fix logging attribution."
+    },
+    {
+      "id": "PPD-705",
+      "title": "SimulatorFeatures launch logging can access a destroyed region",
+      "status": "investigating",
+      "next_action": "Retain the baseline ASan heap-use-after-free; qualify the current candidate's copied handle/region ID and absence of post-launch member access under the same forced destruction. Require native build and owner regression check before closure."
+    },
+    {
+      "id": "PPD-706",
+      "title": "Capability-ready callbacks can destroy the region before post-signal member access",
+      "status": "investigating",
+      "next_action": "Qualify the candidate's locally retained single-shot signal and epoch revalidation after callback, permission and interest-list boundaries; test reseed/replacement/destruction without suppressing readiness semantics. Native build and owner regression check remain required."
     }
   ]
 }

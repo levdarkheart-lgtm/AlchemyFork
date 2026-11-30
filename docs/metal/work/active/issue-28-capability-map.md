@@ -72,3 +72,22 @@ already allocated bookkeeping, not claimed code in this main-based tree.
 
 Underwater enhancement26 and workflow skill29 are separate. Raw logs/URLs/account
 and capture data remain ignored/private. No viewer startup or new recording yet.
+
+
+## First implementation and controlled production-body results
+
+The working implementation is local in llviewerregion.cpp/.h. Shared debug tracker
+and its unused public debug accessors are removed. Primary/duplicate responses use
+one local-grant applier with per-owner/Seed epoch and accepted request order;
+omissions retain working endpoints. Idempotent setters normalize ViewerAsset,
+protect event-poll attachment across constructor yield, and guard ready callbacks.
+New Seed resets endpoint/cache/readiness consistently. Added count/sequence logs
+contain no capability URLs. Separate702–704consumers remain explicitly unresolved.
+
+Independent private ARM64 ASan/UBSan run reports140checks/19scenarios green against
+the actual working method bodies, realLLSD/LLUUID and realBoost signal, using
+controlled HTTP/launch/lifetime hooks. Historical7fa has15assertion-failing
+scenarios,2genuineASanheap-use-after-free scenarios (705/706),1passing rejected-
+context scenario, and1new-helper case unavailable on the historical API rather
+than falsely called a behavioral red. Final fixture integration/native build are
+not yet run; exact receipts/body hashes are retained by the test agent.

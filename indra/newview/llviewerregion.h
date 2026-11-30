@@ -280,11 +280,9 @@ public:
     void setSeedCapability(const std::string& url);
     S32 getNumSeedCapRetries();
     void setCapability(const std::string& name, const std::string& url);
-    void setCapabilityDebug(const std::string& name, const std::string& url);
     bool isCapabilityAvailable(std::string_view name) const;
     // implements LLCapabilityProvider
     virtual std::string getCapability(std::string_view name) const;
-    std::string getCapabilityDebug(std::string_view name) const;
 
 
     virtual std::set<std::string> getCapURLNames(const std::string& cap_url);
