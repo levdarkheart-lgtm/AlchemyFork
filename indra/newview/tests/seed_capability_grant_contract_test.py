@@ -67,6 +67,7 @@ def generate(root, revision=None):
     source = read('indra/newview/llviewerregion.cpp')
     names = [
         'LLViewerRegionImpl::getSeedCapabilityRegion',
+        'LLViewerRegionImpl::validSeedCapabilityGrant',
         'LLViewerRegionImpl::applySeedCapabilityGrant',
         'LLViewerRegionImpl::requestBaseCapabilitiesCoro',
         'LLViewerRegionImpl::requestBaseCapabilitiesCompleteCoro',
@@ -80,6 +81,7 @@ def generate(root, revision=None):
         'LLViewerRegion::setCapabilitiesReceivedCallback',
     ]
     optional = {'LLViewerRegionImpl::getSeedCapabilityRegion',
+                'LLViewerRegionImpl::validSeedCapabilityGrant',
                 'LLViewerRegionImpl::applySeedCapabilityGrant',
                 'LLViewerRegion::setCapabilityDebug', 'LLViewerRegion::getCapabilityDebug'}
     parts = {}

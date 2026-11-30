@@ -129,6 +129,7 @@ struct LLViewerRegionImpl
     }
     static LLViewerRegion* getSeedCapabilityRegion(U64, const std::shared_ptr<const bool>&,
                                                   const std::string&, U64);
+    static bool validSeedCapabilityGrant(const LLSD&);
     static bool applySeedCapabilityGrant(U64, const LLSD&, const std::shared_ptr<const bool>&,
                                          const std::string&, U64);
     static void requestBaseCapabilitiesCoro(U64);
@@ -506,6 +507,98 @@ void response_validation_and_retry()
           "transport metadata and response errors cannot become active capabilities");
 }
 
+std::vector<LLSD> malformed_values()
+{
+    return {LLSD(), LLSD::emptyMap(), LLSD::emptyArray(), LLSD(42), LLSD(true), LLSD(1.5),
+            LLSD(LLUUID::generateNewID()), LLSD(LLDate(1.0)), LLSD(LLSD::Binary{1, 2})};
+}
+
+void malformed_primary_values_retry()
+{
+    for (const auto& value : malformed_values())
+    {
+        Fixture f;
+        auto malformed = grant({{"AWorking", "must-not-apply"}, {"ViewerAsset", "must-not-cache"}});
+        malformed["EventQueueGet"] = value;
+        responses.push_back({malformed, {}});
+        responses.push_back({grant({{"ViewerAsset", "valid-after-malformed"}}), {}});
+        runNext();
+        f.coherent("valid-after-malformed");
+        check(f.region->mImpl->mSeedCapAttempts == 1 && effects.requests.size() == 2,
+              "primary retries each non-string capability value");
+        check(f.region->getCapability("AWorking").empty() && effects.polls_created == 0,
+              "malformed primary cannot partially install endpoints or start services");
+        check(f.ready == 1 && effects.permissions == 1 && effects.interests == 1,
+              "only valid retried primary publishes readiness");
+    }
+}
+
+void malformed_duplicate_values_preserve_grant()
+{
+    Fixture f;
+    f.initial(grant({{"AWorking", "working"}, {"ViewerAsset", "working-asset"},
+                     {"EventQueueGet", "working-poll"}, {"SimulatorFeatures", "working-features"},
+                     {"UntrustedSimulatorMessage", "working-message"}}));
+    auto* const initial_poll = f.region->mImpl->mEventPoll;
+    const unsigned untrusted_sets = effects.untrusted_sets;
+    for (const auto& value : malformed_values())
+    {
+        auto malformed = grant({{"AWorking", "must-not-apply"}, {"ViewerAsset", "must-not-cache"},
+                                {"SimulatorFeatures", "must-not-request"},
+                                {"UntrustedSimulatorMessage", "must-not-route"}});
+        malformed["EventQueueGet"] = value;
+#if HAS_GRANT_HELPER
+        const auto accepted = f.region->mImpl->mSeedCapabilityAcceptedSequence;
+#endif
+        f.duplicate(malformed);
+        f.coherent("working-asset");
+        check(f.region->getCapability("AWorking") == "working", "malformed duplicate cannot partially update a prior key");
+        check(f.region->getCapability("SimulatorFeatures") == "working-features" && effects.feature_requests == 1,
+              "malformed duplicate cannot dispatch SimulatorFeatures");
+        check(f.region->mImpl->mEventPoll == initial_poll && effects.polls_created == 1 && effects.polls_destroyed == 0,
+              "malformed duplicate cannot replace or retire a working event poll");
+        check(f.region->getHost().untrusted == "working-message" && effects.untrusted_sets == untrusted_sets,
+              "malformed duplicate cannot change the untrusted endpoint");
+#if HAS_GRANT_HELPER
+        check(f.region->mImpl->mSeedCapabilityAcceptedSequence == accepted,
+              "malformed duplicate cannot advance accepted response ordering");
+#endif
+    }
+    check(f.ready == 1 && effects.permissions == 1 && effects.interests == 1,
+          "malformed duplicates cannot repeat readiness effects");
+}
+
+void newer_malformed_response_does_not_supersede_valid()
+{
+    Fixture f;
+    f.initial(grant({{"ViewerAsset", "initial"}, {"EventQueueGet", "working-poll"}}));
+    f.duplicate(grant({{"ViewerAsset", "older-valid"}}), [&]
+    {
+        auto malformed = grant({{"ViewerAsset", "newer-malformed"}});
+        malformed["EventQueueGet"] = LLSD::emptyMap();
+        f.duplicate(malformed);
+    });
+    f.coherent("older-valid");
+    check(effects.polls_created == 1 && effects.polls_destroyed == 0,
+          "newer malformed response neither supersedes valid response nor retires poll");
+}
+
+void explicit_empty_strings_keep_setter_semantics()
+{
+    Fixture f;
+    f.initial(grant({{"ViewerAsset", "asset"}, {"SimulatorFeatures", "features"},
+                     {"EventQueueGet", "events"}, {"UntrustedSimulatorMessage", "messages"}}));
+    f.duplicate(grant({{"ViewerAsset", ""}, {"SimulatorFeatures", ""},
+                       {"EventQueueGet", ""}, {"UntrustedSimulatorMessage", ""}}));
+    f.coherent("");
+    check(!f.region->mImpl->mEventPoll && effects.polls_created == 1 && effects.polls_destroyed == 1,
+          "explicit empty EventQueueGet still retires its prior poll");
+    check(f.region->getCapability("SimulatorFeatures").empty() && effects.feature_requests == 1,
+          "explicit empty SimulatorFeatures remains stored without a new GET");
+    check(f.region->getHost().untrusted.empty(), "explicit empty untrusted endpoint still clears the host");
+    check(f.ready == 1 && effects.permissions == 1, "empty endpoint update does not repeat readiness");
+}
+
 void event_constructor_reseed()
 {
     Fixture f; f.initial(grant({{"ViewerAsset", "initial"}}));
@@ -643,6 +736,49 @@ void readiness_slots_stop_after_destruction()
           "destroyed readiness emission cannot publish follow-up effects");
 }
 
+void readiness_slots_stop_after_region_replacement()
+{
+    Fixture f;
+    unsigned later_calls = 0;
+    f.region->mCapabilitiesReceivedSignal.disconnect_all_slots();
+    f.region->setCapabilitiesReceivedCallback([&](const LLUUID&, LLViewerRegion*)
+    {
+        f.region = std::make_unique<LLViewerRegion>();
+        f.world.regions[42] = f.region.get();
+        f.region->setSeedCapability("https://fixture.invalid/cap/seed-A");
+    });
+    f.region->setCapabilitiesReceivedCallback([&](const LLUUID&, LLViewerRegion*) { ++later_calls; });
+    f.initial(grant({{"ViewerAsset", "old-owner"}}));
+    check(later_calls == 0 && !f.region->capabilitiesReceived(),
+          "same-handle same-Seed replacement invalidates the old emission between slots");
+    check(effects.permissions == 0 && effects.interests == 0,
+          "replacement owner does not inherit obsolete readiness effects");
+    responses.push_back({grant({{"ViewerAsset", "replacement-owner"}}), {}}); runNext();
+    f.coherent("replacement-owner");
+    check(effects.permissions == 1 && effects.interests == 1, "replacement owner publishes its own readiness once");
+}
+
+void readiness_expired_and_disconnected_slots()
+{
+    Fixture f;
+    unsigned inactive_calls = 0, active_calls = 0;
+    f.region->mCapabilitiesReceivedSignal.disconnect_all_slots();
+    auto tracked = std::make_shared<bool>(true);
+    LLViewerRegion::caps_received_signal_t::slot_type slot(
+        [&](const LLUUID&, LLViewerRegion*) { ++inactive_calls; });
+    slot.track_foreign(std::weak_ptr<bool>(tracked));
+    f.region->setCapabilitiesReceivedCallback(slot);
+    tracked.reset();
+    auto disconnected = f.region->setCapabilitiesReceivedCallback(
+        [&](const LLUUID&, LLViewerRegion*) { ++inactive_calls; });
+    disconnected.disconnect();
+    f.region->setCapabilitiesReceivedCallback([&](const LLUUID&, LLViewerRegion*) { ++active_calls; });
+    f.initial(grant({{"ViewerAsset", "tracked-slot-owner"}}));
+    check(inactive_calls == 0 && active_calls == 1,
+          "readiness combiner skips expired/disconnected slots and preserves following valid slot");
+    check(effects.permissions == 1 && effects.interests == 1, "skipped slots preserve normal readiness follow-up");
+}
+
 void readiness_valid_slots_order_once()
 {
     Fixture f;
@@ -679,6 +815,10 @@ int main(int argc, char** argv)
         {"viewerasset_normalization", viewerasset_normalization}, {"new_seed_resets_services", new_seed_resets_services},
         {"failed_and_removed_context", failed_and_removed_context}, {"event_constructor_reseed", event_constructor_reseed},
         {"response_validation_and_retry", response_validation_and_retry},
+        {"malformed_primary_values_retry", malformed_primary_values_retry},
+        {"malformed_duplicate_values_preserve_grant", malformed_duplicate_values_preserve_grant},
+        {"newer_malformed_response_does_not_supersede_valid", newer_malformed_response_does_not_supersede_valid},
+        {"explicit_empty_strings_keep_setter_semantics", explicit_empty_strings_keep_setter_semantics},
         {"event_constructor_region_destruction", event_constructor_region_destruction},
         {"event_constructor_newer_endpoint", event_constructor_newer_endpoint},
         {"feature_launch_reseed", feature_launch_reseed}, {"feature_launch_region_destruction", feature_launch_region_destruction},
@@ -686,6 +826,8 @@ int main(int argc, char** argv)
         {"readiness_callback_region_destruction", readiness_callback_region_destruction},
         {"readiness_slots_stop_after_reseed", readiness_slots_stop_after_reseed},
         {"readiness_slots_stop_after_destruction", readiness_slots_stop_after_destruction},
+        {"readiness_slots_stop_after_region_replacement", readiness_slots_stop_after_region_replacement},
+        {"readiness_expired_and_disconnected_slots", readiness_expired_and_disconnected_slots},
         {"readiness_valid_slots_order_once", readiness_valid_slots_order_once}};
     try
     {
