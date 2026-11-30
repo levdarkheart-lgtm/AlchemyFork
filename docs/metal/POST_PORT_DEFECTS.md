@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-716 -->
+<!-- next-defect-id: PPD-717 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16802,7 +16802,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Owner-confirmed69697/source0854 repairs the selected same-Seed reconciliation issue; preserve accepted local candidate and complete scoped review/publication only after explicit push approval. Retain702–704/708/710/712/714 as separate follow-ups.
 - Verification: Final708actual-body checks/35scenarios and native CTest/build/bundle/symbols pass. Exact ownerPID91841/source0854 logs13accepted grants from16requests, including four same-Seed supplemental acceptances and stable active counts. Login reaches STATE_STARTED18:52:15, three subsequent teleports finish18:53:19/18:54:09/18:54:24; owner confirms back Home and loading normally. Zero seed validation/HTTP/retry failures in retained final window. Named-key/cache/lifetime properties rely on controlled tests/source; no live stale-reply discard or asset403cause is inferred.
 - Owner verification: passed
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -16820,6 +16820,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Owner runtime Candidate69692/dfadc fails login twice. Authentication succeeds and reaches WORLD_INIT; each attempt logs5Malformed Seed capability value warnings, then capability acquisition fails. Owner screenshot shows the resulting generic connection alert. Existing330checks and login-screen smoke did not cover this live input. Reopen candidate qualification; PPD713 tracks the introduced whole-grant rejection. No owner acceptance, issue closure or publication.
 
 - 2026-11-30: Owner tests replacement69697/source0854, logs in and completes travel, then confirms “Yes, back Home and loading normally”. Retained live count13accepted/16requests includes repeated grants, with0seed validation/HTTP/retry failures. This verifies the scoped reported repair; all commits remain local, no push approval or performance/release claim. Earlier failed69692 and both automated states remain retained.
+
+- 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.
 
 ## PPD-690 — Bundled CA collection now contains an expired root
 
@@ -17136,13 +17138,15 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Owner regression-checks ordinary startup/travel on source dfadc17047; retain the focused launch-destruction control and separate702 payload ownership follow-up.
 - Verification: Actual production-body launch-destruction case passes within final330checks/31scenarios under ASan/UBSan; original7fa ASan failure remains retained. Final native build, staged bundle and isolated startup pass. No corresponding live owner crash or702 continuation repair is claimed.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
 - 2026-11-30: Discovered during689 qualification; the candidate's pre-launch identity copy already addresses the boundary. Register this newly reproduced lifetime defect immediately and retain both source/test states; tests alone do not establish owner acceptance.
 
 - 2026-11-30: Final local Capability Review69692/source dfadc17047 passes330actual-body checks, canonical native build, bundle/source/decoder/signature/symbol verification and isolated login-screen observation. Prior failures remain in the issue28 ledger; no owner login/travel acceptance, normal-Quit proof or publication follows from these checks.
+
+- 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.
 
 ## PPD-706 — Capability-ready callbacks can destroy the region before post-signal member access
 
@@ -17155,7 +17159,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Owner regression-checks ordinary readiness during login/travel on source dfadc17047; retain original single-slot failure and final inter-slot707 controls separately.
 - Verification: Final330check/31scenario actual-body ASan/UBSan run and native CTest pass, including destruction/reseed/replacement and normal readiness effects. Final full viewer build and isolated login screen pass; owner account/world validation remains pending.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -17163,6 +17167,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 
 - 2026-11-30: Final local Capability Review69692/source dfadc17047 passes330actual-body checks, canonical native build, bundle/source/decoder/signature/symbol verification and isolated login-screen observation. Prior failures remain in the issue28 ledger; no owner login/travel acceptance, normal-Quit proof or publication follows from these checks.
+
+- 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.
 
 ## PPD-707 — Capability-ready emission can dispatch later slots after owner invalidation
 
@@ -17175,13 +17181,15 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Owner tests ordinary login/travel readiness on dfadc17047; retain source-bound inter-slot controls and the independent708 subscriber interior follow-up.
 - Verification: Custom production combiner is extracted verbatim and passes final330check/31scenario ASan/UBSan and native CTest, covering multiple-slot destruction/reseed/replacement and valid/expired/disconnected subscribers. Pre-guard c909 failure and ASan destruction are retained. Final viewer build/bundle/startup pass; owner confirmation remains pending.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
 - 2026-11-30: Registered before repair after independent review of706's first guard. Preserve the150check single-slot green result as bounded evidence, not proof of safe dispatch to subsequent callbacks.
 
 - 2026-11-30: Final local Capability Review69692/source dfadc17047 passes330actual-body checks, canonical native build, bundle/source/decoder/signature/symbol verification and isolated login-screen observation. Prior failures remain in the issue28 ledger; no owner login/travel acceptance, normal-Quit proof or publication follows from these checks.
+
+- 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.
 
 ## PPD-708 — Agent readiness consumer uses its region after a coroutine-launch boundary
 
@@ -17212,13 +17220,15 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Retain final per-entry malformed/URI/order proof with owner-accepted69697. Source-review acceptance of the forced service-boundary cases remains separate; no additional owner login or fault-injection run is requested.
 - Verification: Final708checks/35scenarios and native CTest prove all9unsupported LLSD types are omitted per entry without changing their working endpoints; valid mixed-map entries still progress. Invalid-only replies do not advance accepted order, URI/string and explicit empty URL behavior are retained. Earlier330whole-map atomic tests are superseded by713 after failed owner login; actual69697mixed responses now succeed with owner-confirmed ordinary travel. Forced malformed-service states remain controlled-test proof, not a live server injection.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
 - 2026-11-30: Registered before repair. Prior150/171check results cover whole-response shape, not malformed entries inside a valid map. Retain those proof limits and the new failing controls separately.
 
 - 2026-11-30: Final local Capability Review69692/source dfadc17047 passes330actual-body checks, canonical native build, bundle/source/decoder/signature/symbol verification and isolated login-screen observation. Prior failures remain in the issue28 ledger; no owner login/travel acceptance, normal-Quit proof or publication follows from these checks.
+
+- 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.
 
 ## PPD-710 — Interest-list logging uses a region after a yielding HTTP launch
 
@@ -17248,13 +17258,15 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Owner checks ordinary login/travel on dfadc17047; preserve both string and URI scalar URLs and reject other LLSD types before mutation.
 - Verification: Final330checks/31scenarios pass ASan/UBSan and registered native CTest. Actual LLURI grants cover initial/repeated service behavior, string/URI equivalence and ViewerAsset override. Both URI scenarios fail the prior af629 validator by its unexpected retry. Canonical final build, bundle and isolated login-screen checks pass; live server URI usage and owner acceptance remain unproved.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
 - 2026-11-30: Registered during final source review before repair. The af629 native build remains a prior-source qualification attempt and cannot qualify the forthcoming compatibility correction. Preserve malformed-value rejection and explicit empty-string behavior.
 
 - 2026-11-30: Final local Capability Review69692/source dfadc17047 passes330actual-body checks, canonical native build, bundle/source/decoder/signature/symbol verification and isolated login-screen observation. Prior failures remain in the issue28 ledger; no owner login/travel acceptance, normal-Quit proof or publication follows from these checks.
+
+- 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.
 
 ## PPD-712 — UI preflight classifies symbol-tool arguments as another viewer
 
@@ -17284,13 +17296,15 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Preserve failed69692 and owner-accepted69697/source0854 with the mixed-map regression controls. No further login retry is required for this incident; explicit push approval is still pending.
 - Verification: Owner69697/PID91841 accepts112supplied/111URL/1unrequested map(type9) at18:52:07 and reaches STATE_STARTED18:52:15. Across login/travel13grants each omit one map entry and accept usable URLs, with0seed validation/HTTP/retry failures. Three travel finishes and owner confirmation back Home/loading normally qualify the repair, alongside708ASan/UBSan checks/35scenarios, native build/CTest and complete artifact/symbol verification. Failed69692 auth-success/whole-map rejection is retained as the live control.
 - Owner verification: passed
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
 - 2026-11-30: Registered immediately after owner report and before repair. Earlier330sanitizer checks/native build and login-screen smoke remain valid within their input limits, but are insufficient for this actual grant. Retain the failed candidate and logs. No settings/cache reset, owner-session termination or private URL publication.
 
 - 2026-11-30: Owner tests replacement69697/source0854, logs in and completes travel, then confirms “Yes, back Home and loading normally”. Retained live count13accepted/16requests includes repeated grants, with0seed validation/HTTP/retry failures. This verifies the scoped reported repair; all commits remain local, no push approval or performance/release claim. Earlier failed69692 and both automated states remain retained.
+
+- 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.
 
 ## PPD-714 — Seed reply checks cannot distinguish adapter-wrapped non-map wire bodies
 
@@ -17325,3 +17339,22 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-11-30: Registered on discovery during live retry. Do not turn the reduced-output gap into missing raw application evidence or a viewer regression. Full post-error snapshot and corrected replay are retained privately.
+
+## PPD-716 — Native PR CI omits the new seed capability regression executable
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue28 CPU regression CI selection
+- Discovered: 2026-11-30
+- Original reference: native-pr.yml builds alchemy-bin/llcommon_tests/llcorehttp_tests and selects only llcommon_tests/llcorehttp_tests CTest names; newview/seed_capability_grant_contract is registered ordinary but its target is not built or selected by that job.
+- Evidence: [Issue28 final publication review](work/active/issue-28-capability-map.md); native-pr.yml compile/test steps and newview CMake registration.
+- Next action: Preserve local red/green workflow selection proof and publish this scoped CI integration with issue28. Owner explicitly directs not to wait for hosted CI for this merge; report hosted status honestly and preserve protection settings.
+- Verification: Prior native workflow fails the new target-selection assertion; corrected workflow builds the executable and CPU regex includes llcommon/llcorehttp/seed cases while excluding GPU/other/prefix-suffix cases. Full267Python tests pass with1optional skip, actionlint1.7.12 and51file harness pass. No viewer code changed after owner-tested0854. Hosted result remains pending/unclaimed.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered before repair. Owner confirms69697 travel/loading and logout/closed, explicitly approves issue28 branch push/main merge/issue closure, then directs not to wait for CI and to handle issue29 next. Local checks remain required; pending hosted jobs are not represented as passed.
+
+- 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.

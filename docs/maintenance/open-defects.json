@@ -3505,6 +3505,12 @@
       "title": "Private live watcher passes its event kind twice",
       "status": "ready_for_owner",
       "next_action": "Retain original failed watcher/input; use request_kind as the distinct payload field and replay the exact owner's complete current log. Verify selected-event coverage against raw log before reporting the live outcome. No shipping viewer code change follows from this private reducer fault."
+    },
+    {
+      "id": "PPD-716",
+      "title": "Native PR CI omits the new seed capability regression executable",
+      "status": "ready_for_owner",
+      "next_action": "Preserve local red/green workflow selection proof and publish this scoped CI integration with issue28. Owner explicitly directs not to wait for hosted CI for this merge; report hosted status honestly and preserve protection settings."
     }
   ]
 }

@@ -24,10 +24,11 @@ Exact ownerPID91841 logs actual OpenHTJ2K0.27.0/M1Max Metal, reaches STATE_START
 normally”. PPD689/713 verified. Named-key/cache/forced-lifetime behavior remains
 controlled-test proof; no asset403cause or FPS claim. Raw evidence stays private.
 
-Only the read-only watcher is stopped; owner viewer remains running. No normal-
-Quit proof added. Separate702–704/708/710/712/714 and component records retain
-specific boundaries. All issue28 commits are local; no push/PR/merge/publication.
-Next: review accepted local scope; push requires explicit owner approval. Do not
+Owner reports logout/closed; CLI confirms0candidate processes. No shutdown latency
+benchmark is inferred. Separate702–704/708/710/712/714 and component records retain
+specific boundaries. Owner explicitly approves issue28 push/main merge/closure and directs not to wait
+for hosted CI. Local checks pass, including716workflow selection repair; no viewer
+code changed after0854. Publication is in progress. Do not
 repeat login collection for this accepted incident or import unrelated experiments.
 
 ## Observed baseline

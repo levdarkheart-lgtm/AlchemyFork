@@ -360,3 +360,23 @@ to the corrected input contract and retains focused source-review scope. Other
 registered follow-ups remain separate, not blockers to this accepted incident.
 All issue28 work remains local pending explicit push approval; no GitHub comment,
 push, PR, main merge, release or private-evidence upload is performed.
+
+## Publication and merge authorization — 2026-11-30
+
+Owner reports logout and viewer closed. Independent CLI census of the exact69697
+bundle confirms0candidate processes. The owner explicitly approves issue28 branch
+push, merge to main and issue closure; subsequent steering says not to wait for CI
+and then handle issue29. This is an explicit exception to waiting for hosted CI for
+these merges; pending jobs are not passed. Current main96fb is unchanged, branch
+protection endpoint reports unprotected and applied branch rules are empty. No
+permission/protection/settings changes are made.
+
+Final independent scope/privacy review finds viewer tree byte-identical to owner-
+tested0854 and no private capture/account files. It discovers CI omission716:
+new seed executable is registered but selected native build/CTest omit it. Fix is
+limited to native-pr compile targets/CPU regex and existing workflow-selection
+unit coverage. Old workflow fails the new assertion; fixed267tests/1optional skip,
+actionlint1.7.12 and51file harness pass. It changes no viewer behavior or accepted
+application identity. Exact local logs retain both states. Publication/main merge
+will use the reviewed final head with expected-head guard; required remote checks
+are not bypassed and release/tag publication remains unauthorized.
