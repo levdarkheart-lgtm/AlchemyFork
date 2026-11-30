@@ -9,13 +9,16 @@ main94b3b07c89 in isolated codex/issue-38-aurora-sharpening. Owner requests save
 0–100% sharpening,80default,0off, exact original RCAS mapping/pass and test build.
 Owner authorizes separate public issue/pushed progress branch, no main merge yet.
 Root owns pipeline/shared integration/build; independent renderer/UI owners follow.
-Renderer/UI source integrated; agent CPU/XML/syntax and4translation checks pass.
-Canonical Release build and new Aurora/3preference suites pass under Metal API/
-shader validation;9broader suites pass. PPD729 water frozen-Off control needs an
-explicit strength/rerun; retained PPD610 MetalFX foliage quality still fails.
-267tool tests/1optional skip and strict source audit pass. Preserve normal CAS/MetalFX,
-temporal history/exposure/glow/depth and accepted fixes. Enhancement, not a new
-PPD defect. Register discoveries before repair; cleanup gate applies to candidate.
+Renderer/UI source integrated; clean source review passes. Qualified Release
+sourcec349670b80/app26.4.0.69723 passes14affected CTests under API/shader validation,
+267tool tests/1optional skip,4translation checks and strict source audit. PPD728/729
+are ready_for_owner; explicit-Off water RMS .00294699<.003 preserves original
+threshold. The separate PPD610 MetalFX foliage quality failure is retained.
+App346ARM64/source/OpenHT/signature/matching symbols pass; ad-hoc/not notarized.
+Exact candidate is open at LOGIN_WAIT on M1Max, runtime OpenHTJ2K0.27.0 confirmed,
+ordinary profile/no resets or investigation hooks. No world acceptance yet.
+See task for exact app, binary hash, UUID and private evidence. Owner compares
+0/80/100 while Aurora is active; main merge/closure remain unauthorized.
 
 ## Release and prior merged repairs
 
@@ -132,7 +135,7 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Finish issue38 native qualification and deliver the exact owner-test candidate.
+Await owner issue38 world comparison of the qualified69723 candidate.
 Retained maintenance gates remain in WORK; tags, releases and
 repository settings require separate explicit owner authorization.
 

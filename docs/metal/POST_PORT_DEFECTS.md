@@ -17667,14 +17667,14 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-729 — Existing water stability control changes under the new RCAS default
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue38 native qualification
 - Discovered: 2026-11-30
 - Original reference: Integrated a3f2069b4f Metal API/shader validation run fails the existing water-inclusive SSR history stationary temporal RMS check: .00448754397666826 exceeds .003; the other10 water cases pass. The fixture constructs ALMetalAuroraFrame without an explicit strength, so the new default80 may change its historical unsharpened measurement. Attribution remains under investigation.
 - Evidence: [Issue38 ledger](work/active/issue-38-aurora-sharpening.md); private issue-38-integration/temporal-ctest.log retains the failed22583776-assertion run.
-- Next action: Trace the historical control and compare explicit Off before changing source. Preserve the existing quality threshold and identify any sharpening-dependent measurement honestly; do not waive a rendering regression.
-- Verification: Initial integrated water run has1 failed assertion,22583775 passed. Native Aurora0/80/100 and3 preference suites pass; these do not resolve this failure.
+- Next action: Retain the explicit Off historical control and both measured populations with the issue38 owner-test candidate. Owner sharpening quality acceptance remains pending; do not claim80% meets the old Off threshold.
+- Verification: Sourcec349670b80 explicit0 water control passes22583776assertions/11cases with original limits under Metal API/shader validation: RMS .00294699<.003, mean .267644, spatial contrast .0107991. All14 affected CTests pass. Initial implicit80 RMS .00448754397666826 and1failure remain retained; there is no production SSR/history change.
 - Owner verification: pending
 - Push approval: granted
 
@@ -17683,3 +17683,5 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Registered before any repair. Source-qualified candidate remains withheld while root and independent review trace the exact fixture and original unsharpened oracle. No live owner report or production attribution is inferred.
 
 - 2026-11-30: Independent source review confirms the presented-output RMS oracle was frozen with RCAS Off, while the otherwise unchanged fixture inherited the new80default. Set the fixture strength explicitly0 and retain all thresholds. SSR feedback publishes the low-resolution pre-Aurora HDR/depth target; output RCAS cannot contaminate that history. Native rerun pending; preserve the observed80% RMS and do not claim it meets the Off threshold.
+
+- 2026-11-30: Exact otherwise-identical Off rerun succeeds on sourcec349670b80, proving the control configuration drift. Candidate69723 also passes the independent0/80/100 RCAS output/history controls. This preserves the historical water test and requested new filter separately; it does not establish live world-quality acceptance or close PPD610.

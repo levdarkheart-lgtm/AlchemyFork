@@ -140,3 +140,43 @@ display version26.4.0.69722; the verifier correctly rejected that helper invocat
 Retain its failed receipt; use CFBundleShortVersionString for the final candidate.
 This staging mistake did not change bundle bytes or viewer optimization. No owner
 candidate was launched or delivered from that incomplete stage.
+
+## Qualified owner-test candidate
+
+Sourcec349670b80f846ff695363738a1e64717ac6f187, display version26.4.0.69723.
+Canonical doctor/configure/full Release rebuild all exit0.14affected CTests pass
+(no skips) with MTL_DEBUG_LAYER=1 and MTL_SHADER_VALIDATION=1: Aurora inputs,
+water, glass, SSR coordinates, visibility, presentation, orchestration, scaler,
+motion, history, Spatial presentation and3preference/reconstruction/preset suites.
+Water explicit-Off control passes22583776assertions/11cases, RMS .00294699<.003,
+mean .267644, spatial contrast .0107991. New Aurora passes317388assertions/3cases.
+Keep first80water failure and existing PPD610 MetalFX foliage failure; neither
+threshold is relaxed and no all-mode/whole-product quality pass is claimed.
+
+New private delivery directory:
+/Users/dekstroza/Alchemy-candidates/issue-38-aurora-sharpening-26.4.0.69723-c349670b80.
+Exact app is Alchemy Aurora Sharpening Review.app; matching symbols retained.
+DELIVERY.json and command logs record346ARM64 slices/0invalid, source/version/
+OpenHT archive/import verification, strict deep signature and matching UUID
+04FA062E-7ED4-3F7B-B4A5-CEE88E02CC60, all7commands exit0. Ad-hoc hardened runtime,
+not DeveloperID/notarized. Binary SHA256
+bcc80666903c917ec49a17fdcf7be269e0d3c3e06ea1d0413159407bc692c3b9.
+Built-in metallib remainsb849a3cb9003d4f325155f7d770899050d4bce4d96b452fbb6027630225d1047.
+
+Exact candidate launched at login using ordinary AlchemyNext profile, no account
+arguments, settings/cache resets, warning instrumentation or Metal validation
+environment. PID27528/start2026-11-30 23:49:00 verified against exact executable,
+binary hash and open private logfile. Runtime reports OpenHTJ2K0.27.0 pixel decoder,
+M1Max Metal and LOGIN_WAIT; no account/world login or rendered scene accepted.
+Owner-session startup-verification.json retains observed gates privately.
+
+Owner next step: use Advanced Graphics → Aurora sharpening (%) while effective
+Aurora Temporal is active; compare0,80,100 live, retaining preferred resolution/
+Looks.80is default and0skips RCAS. Inspect detail/noise/halos while stationary and
+moving; automated correctness is not a new performance or visual-quality claim.
+Public issue stays open; pushed issue38 progress branch only. No main merge or
+feature release. Final evidence-only commit leaves qualified indra tree unchanged.
+
+Final evidence update initially made WORK181lines; harness rejected the180-line
+recovery limit. Condensed the new summary to180lines without dropping evidence,
+then reran the gate before publication.

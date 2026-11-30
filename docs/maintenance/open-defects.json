@@ -3533,8 +3533,8 @@
     {
       "id": "PPD-729",
       "title": "Existing water stability control changes under the new RCAS default",
-      "status": "investigating",
-      "next_action": "Trace the historical control and compare explicit Off before changing source. Preserve the existing quality threshold and identify any sharpening-dependent measurement honestly; do not waive a rendering regression."
+      "status": "ready_for_owner",
+      "next_action": "Retain the explicit Off historical control and both measured populations with the issue38 owner-test candidate. Owner sharpening quality acceptance remains pending; do not claim80% meets the old Off threshold."
     }
   ]
 }
