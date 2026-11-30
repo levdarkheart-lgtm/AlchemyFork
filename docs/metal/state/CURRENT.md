@@ -2,32 +2,26 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Completed issue 23 — 2026-11-30
+## Issue25 — isolated owner-accepted shadow fix, 2026-11-30
 
-Owner verifies normal exit on **Shutdown Review 69675**, runtime source
-`1ef9e0e83a`: “Closed promptly”. Main PID77037 and all CEF helpers are gone by
-10:25:39.518Z; later CLI polls stay empty. Remaining helper cleanup is about
-4–5 s versus about16 s before; no instantaneous-exit or benchmark claim.
+Branch codex/fix-hair-shadow-flicker-20261130 starts at current main7fa2aaf558.
+[Ledger](../work/active/issue-25-hair-shadow-flicker.md) tracks the exact accepted
+PPD-698/699 shader correction, final GPU fixture and test-only CMake registration.
+Selector693 and other experimental implementations are excluded. Compact688–697
+records retain their allocated IDs/history;693is not installed on this main base.
 
-PPD-653/687 are verified. A live trace proved duplicate shutdown after goodbye
-and plugin deletion restarted an impossible12.003955 s wait. Parent/child shutdown
-is now idempotent. Failed69672 and the diagnostic UI/process distinction remain
-in the [task ledger](../work/active/issue-23-viewer-background-exit.md).
+Owner confirms no flickering on exact69693/sourceb6a2157df5 with hair/shadows and
+ActiveSpatial75; actual executable/OpenHTJ2K/M1Max verified.1802focused checks and
+12affected GPU suites pass on that source. Isolated027bdb7a44 independently builds
+and passes all13GPU suites; initial300s water timeout and61.18s quiet pass701
+retained.69681app ARM64/source/import/decoder/signature pass; exact library bytes
+match accepted69693. Earlier629/700setup failures retained; no new owner app test.
 
-Branch `codex/issue-23-viewer-background-exit`, base main `09e84e3d4c`, worktree
-`/Users/dekstroza/Programming/AI/Secondlife/Alchemy-issue-23`. Candidate is under
-`~/Alchemy-candidates/issue-23-shutdown-26.4.0.69675-1ef9e0e83a/`; main hash
-`093625416e53`, helper `534e7c601def`, Metal library `e8dbb23be140`. Complete
-incremental build, 346 ARM64/source/decoder/import/signature/dSYM checks pass;
-452 assertions in29cases, three CTests and267 Python tests pass (one optional skip).
-Actual OpenHTJ2K0.27.0, executable identity and logged-in startup are observed.
-
-No viewer is running. Watcher is stopped; raw evidence stays private. PPD-684/685
-retain their separate component proofs/owner-review limits; PPD-686 retains its
-private classifier correction. Scope is this reported shutdown incident, not
-whole-product release qualification. Owner explicitly approves pushing this issue branch, closing issue23 and merging
-into main. No release/tag/private-evidence upload approval is inferred. No further
-attended collection is required for this handoff.
+Owner explicitly authorizes issue25, publication and main merge throughPR27;
+its GitHub timeline owns final hosted status/merge rather than a local inference.
+Raw captures stay private. Underwater temporal enhancement26 is separate.
+Preserve owner viewer/experiment branch; no force push or release publication.
+Prior issue23shutdown acceptance remains in its original ledger and source1ef.
 
 ## Observed baseline
 
