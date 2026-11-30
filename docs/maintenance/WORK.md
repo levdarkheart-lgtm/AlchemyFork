@@ -9,8 +9,9 @@ tracks normalized same-Seed supplementation, cache/service consistency, response
 ownership and actual-body CPU regressions before native review. Keep new code local
 until owner acceptance, then use standing issue update/push/PR approval.702–704
 and708/710 are separate source follow-ups. Main96fb integrates accepted PR27;
-sourceaf629 now passes310actual-body ASan/UBSan checks and267tool tests/1skip.
-Native full build/app qualification is in progress; owner login/travel remains.
+sourcedfadc17047 passes330actual-body ASan/UBSan checks and267tool tests/1skip.
+Native build/bundle/symbols and isolated login screen pass. Capability Review69692
+is staged locally; owner login/travel/ordinary Quit remains. Viewer is closed.
 
 ## Issue25 — isolated hair-shadow correction
 

@@ -3371,8 +3371,8 @@
     {
       "id": "PPD-689",
       "title": "Duplicate capability comparison uses inconsistent maps and can discard SimulatorFeatures",
-      "status": "investigating",
-      "next_action": "Make the comparison domains consistent and compare actual key/value content; preserve capability-specific side effects and test equal-size changes, smaller/larger grants and SimulatorFeatures retention before an owner runtime candidate. First audit does not implement this repair."
+      "status": "ready_for_owner",
+      "next_action": "Owner tests normal login, region travel and supported asset/capability behavior on Capability Review69692/source dfadc17047. Keep repair local pending owner confirmation and explicit push approval; retain separate702\u2013704/708/710 consumers."
     },
     {
       "id": "PPD-690",
@@ -3455,20 +3455,20 @@
     {
       "id": "PPD-705",
       "title": "SimulatorFeatures launch logging can access a destroyed region",
-      "status": "investigating",
-      "next_action": "Retain the baseline ASan heap-use-after-free; qualify the current candidate's copied handle/region ID and absence of post-launch member access under the same forced destruction. Require native build and owner regression check before closure."
+      "status": "ready_for_owner",
+      "next_action": "Owner regression-checks ordinary startup/travel on source dfadc17047; retain the focused launch-destruction control and separate702 payload ownership follow-up."
     },
     {
       "id": "PPD-706",
       "title": "Capability-ready callbacks can destroy the region before post-signal member access",
-      "status": "investigating",
-      "next_action": "Qualify the candidate's locally retained single-shot signal and epoch revalidation after callback, permission and interest-list boundaries; test reseed/replacement/destruction without suppressing readiness semantics. Native build and owner regression check remain required."
+      "status": "ready_for_owner",
+      "next_action": "Owner regression-checks ordinary readiness during login/travel on source dfadc17047; retain original single-slot failure and final inter-slot707 controls separately."
     },
     {
       "id": "PPD-707",
       "title": "Capability-ready emission can dispatch later slots after owner invalidation",
-      "status": "investigating",
-      "next_action": "Add multiple-slot destruction/reseed controls, stop emission between slots once owner/Seed is invalid, and qualify the actual production combiner/body with sanitizers and native compilation. Preserve the public callback API and independent SimulatorFeatures signal behavior."
+      "status": "ready_for_owner",
+      "next_action": "Owner tests ordinary login/travel readiness on dfadc17047; retain source-bound inter-slot controls and the independent708 subscriber interior follow-up."
     },
     {
       "id": "PPD-708",
@@ -3479,8 +3479,8 @@
     {
       "id": "PPD-709",
       "title": "Malformed capability values can destructively replace valid endpoints",
-      "status": "investigating",
-      "next_action": "Reject non-string grant values before accepting request order or mutating any endpoint. Test malformed initial retry and duplicate preservation with production-body sanitizers. Preserve explicit empty-string setter behavior; omission policy remains independent."
+      "status": "ready_for_owner",
+      "next_action": "Owner checks ordinary login/travel on dfadc17047; retain rejection of non-textual grants and string/URI compatibility711, without assigning malformed grants to a live incident."
     },
     {
       "id": "PPD-710",
@@ -3491,8 +3491,14 @@
     {
       "id": "PPD-711",
       "title": "New grant validation rejects URI-typed capability values",
-      "status": "investigating",
-      "next_action": "Preserve string and URI scalar grant values, rejecting other LLSD types before mutation. Add initial/duplicate and special-service normalized-equivalence controls with ASan/UBSan, then rebuild the exact candidate."
+      "status": "ready_for_owner",
+      "next_action": "Owner checks ordinary login/travel on dfadc17047; preserve both string and URI scalar URLs and reject other LLSD types before mutation."
+    },
+    {
+      "id": "PPD-712",
+      "title": "UI preflight classifies symbol-tool arguments as another viewer",
+      "status": "open",
+      "next_action": "In a separate tool change, classify viewer census by kernel executable identity and test commands whose arguments reference a viewer binary. Preserve target-only/profile/hash/version/log gates. For this handoff wait for symbol-tool completion and rerun the unchanged gate before UI binding."
     }
   ]
 }

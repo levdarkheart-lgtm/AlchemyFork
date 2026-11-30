@@ -176,3 +176,65 @@ Final application/test source is `dfadc17047c0d56f7baec333638056f357780dde`.
 The ongoing af629 native build remains the earlier source attempt; advance the
 clean build clone to this full commit and rebuild before delivery. No later docs-
 only commit is to be mislabeled as the embedded application revision.
+
+## Native app and startup qualification in progress
+
+Both canonical builds pass: original af629262steps and final dfadc16steps.
+Final CTest newview/seed_capability_grant_contract passes330checks/31scenarios,
+0.11s total. Native generated fixture bytes equal the standalone URI green input.
+Strict owned-source audit passes3659files/925informational/0blocking/0scan errors;
+this remains source policy proof, not foreign-runtime graphics attribution.
+
+Staged app root is
+`~/Alchemy-candidates/issue-28-capabilities-26.4.0.69692-dfadc17047/`.
+Version26.4.0.69692, binary SHA256
+`ef0447478b892562b39aabbef871d95f6a4fa022948fdbc7d1bc9b70fbb49326`.
+ARM64/source/import/OpenHTJ2K/archive receipt/license and deep strict signature
+checks pass. Ad-hoc/not notarized; Gatekeeper rejects3. The alpha1 verifier input
+is only a format label, not a created tag or release. Symbol generation is ongoing.
+
+Owned isolated startup dry-run/launch0 uses its new private profile and explicit
+viewer.log. Actual process79187 logs OpenHTJ2K0.27.0 and AppleM1Max native Metal.
+Preflight1 refuses a second textual viewer match because dsymutil79174's arguments
+contain the viewer path; kernel executable inspection proves it is Xcode's symbol
+tool. PPD712 records this separate tooling defect; wait for its normal completion
+and rerun the unchanged gate before UI binding. No account login, travel, UI
+observation or closure is claimed yet. Owner scene acceptance remains pending.
+
+## Final local candidate — ready for owner, 2026-11-30
+
+Exact source `dfadc17047c0d56f7baec333638056f357780dde`, version26.4.0.69692,
+app `~/Alchemy-candidates/issue-28-capabilities-26.4.0.69692-dfadc17047/Alchemy Capability Review.app`.
+Executable hash ef0447478b892562b39aabbef871d95f6a4fa022948fdbc7d1bc9b70fbb49326;
+UUID E6C3F5B2-814F-3E39-A486-2806E1269B91 equals generated dSYM. Builtin metallib
+b849a3cb9003d4f325155f7d770899050d4bce4d96b452fbb6027630225d1047 exactly equals
+accepted issue25 artifact. `DELIVERY.json`, commands.json and complete static,
+identity/symbol/gatekeeper/startup/closure receipts are in that private candidate
+root. This is a staged local app, not an uploaded release/package or fresh build.
+
+Final canonical configure/build/CTest all exit0, final330checks/31scenarios;
+native-generated fixture SHA2567f536ce71b83e0ae0671a208b3893a713566e4d602fe7dd7dc76ca01739cafdd
+matches standalone sanitized input. verify_app0 checks346ARM64 components;
+verify_release0 proves embedded full source/import/decoder receipt/license;
+codesign verify/deep/strict0 and ad-hoc identity0; spctl3/not notarized retained.
+dsymutil0, binary/dSYM dwarfdump0 match. Exact argument lists and exit statuses
+are retained in commands.json. Documentation-only branch commits do not change
+the embedded dfadc application source. No additional GPU suites were rerun for
+this non-rendering repair; qualified merged PR27 proof remains separate.
+
+After dsymutil completion, unchanged cua_preflight exits0 with exact79187/
+26.4.0.69692/hash/private-profile/log proof. CUA binds the exact staged app and
+visually observes its empty-account login screen. No login, travel or settings
+change occurs. Command-Q is sent but the12-second CLI check still finds the main
+and6CEF processes; this is an attempted keyboard action, not proof that the app
+accepted normal Quit or a diagnosed shutdown regression. No post-Quit AX call is
+made. The session helper validates receipt ownership and bounded SIGTERM close
+exits0; final CLI census proves all7candidate processes absent. Both closure
+receipts retain this distinction. Ordinary owner Quit remains unqualified here.
+No account/profile/capture data are published; the isolated profile is retained.
+
+PPD689/705/706/707/709/711 are ready_for_owner, not closed. Separate702–704/708/
+710/712 remain actionable. Owner next step: use this exact candidate for normal
+login, travel between regions/return, asset loading and ordinary exit. New fix
+and all commits remain local; no issue update, push, PR, tag or merge is performed
+for issue28. Original root checkout and unrelated worktrees are preserved.

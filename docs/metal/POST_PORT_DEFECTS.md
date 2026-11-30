@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-712 -->
+<!-- next-defect-id: PPD-713 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16793,14 +16793,14 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-689 — Duplicate capability comparison uses inconsistent maps and can discard SimulatorFeatures
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Busy-club general health capability audit
 - Discovered: 2026-11-30
 - Original reference: main7fa2aaf558 indra/newview/llviewerregion.cpp504–535 compares only map sizes. setCapability3797–3800 stores SimulatorFeatures in the primary map, while setCapabilityDebug3826 excludes it from the second map. A larger second map replaces the entire primary map with that filtered copy.
 - Evidence: [Closed club health audit](work/active/issue-28-capability-map.md); private full log has three duplicate grants with primary107/second106.
-- Next action: Make the comparison domains consistent and compare actual key/value content; preserve capability-specific side effects and test equal-size changes, smaller/larger grants and SimulatorFeatures retention before an owner runtime candidate. First audit does not implement this repair.
-- Verification: Source proves asymmetric filtering, cardinality-only comparison and a replacement route capable of dropping SimulatorFeatures. All three observed107/106 cases take the preserve-primary branch; no live capability loss or connection to asset403 failures is proved.
+- Next action: Owner tests normal login, region travel and supported asset/capability behavior on Capability Review69692/source dfadc17047. Keep repair local pending owner confirmation and explicit push approval; retain separate702–704/708/710 consumers.
+- Verification: Final source dfadc17047 passes actual-body ASan/UBSan330checks/31scenarios, registered native CTest, canonical full/incremental builds and staged346ARM64/source/import/OpenHTJ2K/license/strict signature/matching dSYM checks. Exact isolated login screen is observed with runtime OpenHTJ2K0.27.0/M1Max Metal; owned session is closed by bounded SIGTERM. Owner login/travel and normal Quit remain unexecuted; no live capability-loss or403cause is inferred.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -16814,6 +16814,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 
 - 2026-11-30: Resumed interrupted source at af62983329, retaining original implementation/test history. Same-Seed supplementation, owner/Seed/accepted-order checks, idempotent services and ViewerAsset coherence are implemented locally. Independent actual-body ASan/UBSan passes310checks/29scenarios; pre-guard c909 fails malformed/order/readiness controls, including ASan destruction. Native build/app and owner login/travel remain pending. Main96fb shadow repair is integrated; no asset403 cause, live capability loss, acceptance or publication is inferred. Separate702–704/708/710 consumers remain open.
+
+- 2026-11-30: Final local Capability Review69692/source dfadc17047 passes330actual-body checks, canonical native build, bundle/source/decoder/signature/symbol verification and isolated login-screen observation. Prior failures remain in the issue28 ledger; no owner login/travel acceptance, normal-Quit proof or publication follows from these checks.
 
 ## PPD-690 — Bundled CA collection now contains an expired root
 
@@ -17121,14 +17123,14 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-705 — SimulatorFeatures launch logging can access a destroyed region
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Capability setter coroutine-launch lifetime
 - Discovered: 2026-11-30
 - Original reference: requestSimulatorFeatures launches a child coroutine, checks stop, then logs getRegionID() through this. LLCoros launch can suspend. In the actual-body old7fa fixture, the launch hook destroys the region before that post-launch access.
 - Evidence: [Issue28 ownership validation](work/active/issue-28-capability-map.md#validation-plan); private issue28-seed-contract-tests baseline ASan receipt and actual extracted body hashes.
-- Next action: Retain the baseline ASan heap-use-after-free; qualify the current candidate's copied handle/region ID and absence of post-launch member access under the same forced destruction. Require native build and owner regression check before closure.
-- Verification: Independent actual-production-body ASan/UBSan fixture reproduces the old heap-use-after-free while current689 candidate passes the launch-destruction scenario. No matching live owner crash is attributed. This is distinct from702's later HTTP payload/queued-settings ownership.
+- Next action: Owner regression-checks ordinary startup/travel on source dfadc17047; retain the focused launch-destruction control and separate702 payload ownership follow-up.
+- Verification: Actual production-body launch-destruction case passes within final330checks/31scenarios under ASan/UBSan; original7fa ASan failure remains retained. Final native build, staged bundle and isolated startup pass. No corresponding live owner crash or702 continuation repair is claimed.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -17136,16 +17138,18 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-30: Discovered during689 qualification; the candidate's pre-launch identity copy already addresses the boundary. Register this newly reproduced lifetime defect immediately and retain both source/test states; tests alone do not establish owner acceptance.
 
+- 2026-11-30: Final local Capability Review69692/source dfadc17047 passes330actual-body checks, canonical native build, bundle/source/decoder/signature/symbol verification and isolated login-screen observation. Prior failures remain in the issue28 ledger; no owner login/travel acceptance, normal-Quit proof or publication follows from these checks.
+
 ## PPD-706 — Capability-ready callbacks can destroy the region before post-signal member access
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Single-shot capability readiness publication lifetime
 - Discovered: 2026-11-30
 - Original reference: setCapabilitiesReceived(true) emits a signal then accesses the same region's signal and interest-list state. An actual-body old7fa fixture readiness callback destroys that region during emission.
 - Evidence: [Issue28 ownership validation](work/active/issue-28-capability-map.md#validation-plan); private issue28-seed-contract-tests baseline ASan receipt and actual extracted body hashes.
-- Next action: Qualify the candidate's locally retained single-shot signal and epoch revalidation after callback, permission and interest-list boundaries; test reseed/replacement/destruction without suppressing readiness semantics. Native build and owner regression check remain required.
-- Verification: The independent actual-production-body fixture reproduces old ASan heap-use-after-free. Candidate uses a local signal, avoids old this after callbacks and passes forced destruction/reseed checks. No live owner crash or complete absence of other callback lifetime faults is claimed.
+- Next action: Owner regression-checks ordinary readiness during login/travel on source dfadc17047; retain original single-slot failure and final inter-slot707 controls separately.
+- Verification: Final330check/31scenario actual-body ASan/UBSan run and native CTest pass, including destruction/reseed/replacement and normal readiness effects. Final full viewer build and isolated login screen pass; owner account/world validation remains pending.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -17154,22 +17158,26 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Newly reproduced during689 qualification after adding existing candidate guards. Keep baseline abort separately from assertion failures and retain original one-shot readiness behavior in tests; no owner acceptance inferred.
 
 
+- 2026-11-30: Final local Capability Review69692/source dfadc17047 passes330actual-body checks, canonical native build, bundle/source/decoder/signature/symbol verification and isolated login-screen observation. Prior failures remain in the issue28 ledger; no owner login/travel acceptance, normal-Quit proof or publication follows from these checks.
+
 ## PPD-707 — Capability-ready emission can dispatch later slots after owner invalidation
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Capability-ready signal dispatch lifetime
 - Discovered: 2026-11-30
 - Original reference: Issue28 candidate0d342c360f llviewerregion.cpp3884–3887 retains the readiness signal locally across destruction, but validates owner/Seed only after all slots have run. A first slot can invalidate the owner while a later slot still receives its pointer. Actual LLAgent readiness consumers dereference that pointer.
 - Evidence: [Issue28 review and tests](work/active/issue-28-capability-map.md); independent source review, with the initial single-slot destruction fixture explicitly insufficient for inter-slot dispatch.
-- Next action: Add multiple-slot destruction/reseed controls, stop emission between slots once owner/Seed is invalid, and qualify the actual production combiner/body with sanitizers and native compilation. Preserve the public callback API and independent SimulatorFeatures signal behavior.
-- Verification: Source confirms the gap in the candidate's supported callback-driven invalidation boundary. No live owner crash is attributed, and no current runtime callback is claimed to deliberately delete its region.
+- Next action: Owner tests ordinary login/travel readiness on dfadc17047; retain source-bound inter-slot controls and the independent708 subscriber interior follow-up.
+- Verification: Custom production combiner is extracted verbatim and passes final330check/31scenario ASan/UBSan and native CTest, covering multiple-slot destruction/reseed/replacement and valid/expired/disconnected subscribers. Pre-guard c909 failure and ASan destruction are retained. Final viewer build/bundle/startup pass; owner confirmation remains pending.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-11-30: Registered before repair after independent review of706's first guard. Preserve the150check single-slot green result as bounded evidence, not proof of safe dispatch to subsequent callbacks.
+
+- 2026-11-30: Final local Capability Review69692/source dfadc17047 passes330actual-body checks, canonical native build, bundle/source/decoder/signature/symbol verification and isolated login-screen observation. Prior failures remain in the issue28 ledger; no owner login/travel acceptance, normal-Quit proof or publication follows from these checks.
 
 ## PPD-708 — Agent readiness consumer uses its region after a coroutine-launch boundary
 
@@ -17191,20 +17199,22 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-709 — Malformed capability values can destructively replace valid endpoints
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Seed grant input validation before reconciliation
 - Discovered: 2026-11-30
 - Original reference: Issue28 candidate0d342c360f applySeedCapabilityGrant converts arbitrary LLSD values with asString before live setters. A map/undefined EventQueueGet value converts to empty and retires an active poll. The old duplicate debug route excluded that service; current response-shape tests do not cover malformed entries.
 - Evidence: [Issue28 review and tests](work/active/issue-28-capability-map.md); independent source review of conversion/live side effects.
-- Next action: Reject non-string grant values before accepting request order or mutating any endpoint. Test malformed initial retry and duplicate preservation with production-body sanitizers. Preserve explicit empty-string setter behavior; omission policy remains independent.
-- Verification: Source confirms the destructive conversion route. No malformed live server grant or owner-visible failure is attributed.
+- Next action: Owner checks ordinary login/travel on dfadc17047; retain rejection of non-textual grants and string/URI compatibility711, without assigning malformed grants to a live incident.
+- Verification: All9unsupported LLSD types are rejected before endpoint/order mutation; primary retry, duplicate atomicity and malformed-newer/valid-older ordering pass in final330check/31scenario ASan/UBSan and native CTest. Prior c909 failed controls are retained. URI scalars are preserved under711; native app/build/startup checks pass, owner verification pending.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-11-30: Registered before repair. Prior150/171check results cover whole-response shape, not malformed entries inside a valid map. Retain those proof limits and the new failing controls separately.
+
+- 2026-11-30: Final local Capability Review69692/source dfadc17047 passes330actual-body checks, canonical native build, bundle/source/decoder/signature/symbol verification and isolated login-screen observation. Prior failures remain in the issue28 ledger; no owner login/travel acceptance, normal-Quit proof or publication follows from these checks.
 
 ## PPD-710 — Interest-list logging uses a region after a yielding HTTP launch
 
@@ -17225,17 +17235,36 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-711 — New grant validation rejects URI-typed capability values
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue28 grant URL scalar compatibility
 - Discovered: 2026-11-30
 - Original reference: Candidate4b25d2867b validSeedCapabilityGrant accepts LLSD strings only. LLSD has a URI scalar with supported asString conversion; the original setter path accepted it, and the Second Life capability documentation shows URI-valued grants.
 - Evidence: [Issue28 qualification](work/active/issue-28-capability-map.md#source-pinned-resumed-qualification), [Second Life capability format](https://wiki.secondlife.com/wiki/Capabilities); llcommon/llsd.h URI/isURI and llsd.cpp conversion implementation.
-- Next action: Preserve string and URI scalar grant values, rejecting other LLSD types before mutation. Add initial/duplicate and special-service normalized-equivalence controls with ASan/UBSan, then rebuild the exact candidate.
-- Verification: Source confirms the newly introduced validator narrows historical URL conversion. No actual URI-valued live grant or owner-visible login failure is claimed; current310checks omit this valid scalar.
+- Next action: Owner checks ordinary login/travel on dfadc17047; preserve both string and URI scalar URLs and reject other LLSD types before mutation.
+- Verification: Final330checks/31scenarios pass ASan/UBSan and registered native CTest. Actual LLURI grants cover initial/repeated service behavior, string/URI equivalence and ViewerAsset override. Both URI scenarios fail the prior af629 validator by its unexpected retry. Canonical final build, bundle and isolated login-screen checks pass; live server URI usage and owner acceptance remain unproved.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-11-30: Registered during final source review before repair. The af629 native build remains a prior-source qualification attempt and cannot qualify the forthcoming compatibility correction. Preserve malformed-value rejection and explicit empty-string behavior.
+
+- 2026-11-30: Final local Capability Review69692/source dfadc17047 passes330actual-body checks, canonical native build, bundle/source/decoder/signature/symbol verification and isolated login-screen observation. Prior failures remain in the issue28 ledger; no owner login/travel acceptance, normal-Quit proof or publication follows from these checks.
+
+## PPD-712 — UI preflight classifies symbol-tool arguments as another viewer
+
+- Status: open
+- Confirmation: reproduced
+- Owner: Isolated viewer process census tooling
+- Discovered: 2026-11-30
+- Original reference: tools/metal/cua_preflight.py command_is_viewer_main searches the full command line for an Alchemy .app/Contents/MacOS marker; validate_runtime_snapshot counts that textual match even when the kernel executable is dsymutil.
+- Evidence: [Issue28 qualification](work/active/issue-28-capability-map.md); private staged candidate preflight-census-during-symbols.json records dsymutil79174 and actual viewer79187 with distinct kernel executable paths.
+- Next action: In a separate tool change, classify viewer census by kernel executable identity and test commands whose arguments reference a viewer binary. Preserve target-only/profile/hash/version/log gates. For this handoff wait for symbol-tool completion and rerun the unchanged gate before UI binding.
+- Verification: Initial staged-candidate preflight exits1 with target-only census error. Read-only production classifier inspection returns two matches: actual viewer and Xcode dsymutil. No second viewer launch or application regression is established.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered before repair. Gate refusal is retained and no UI automation occurs while it fails. No tool implementation is changed in the capability repair.

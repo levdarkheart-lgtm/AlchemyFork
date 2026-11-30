@@ -2,24 +2,30 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue 28 — capability reconciliation, 2026-11-30
+## Issue 28 — local candidate ready, 2026-11-30
 
 [Task](../work/active/issue-28-capability-map.md), branch
-`codex/issue-28-capability-map`, original main base `7fa2aaf558`.
-Resumed source/test checkpoint `dfadc17047c0d56f7baec333638056f357780dde`; repair
-supplements same-Seed grants, keeps ViewerAsset coherent and guards owner/Seed/
-accepted-order and readiness dispatch. Malformed entries are rejected before
-mutation;711 preserves URI-valued URLs as well as strings. Actual-body ASan/UBSan330checks/31scenarios and267Python tests pass
-(one optional skip); native full build is in progress. No live loss/403cause is
-established. Initial missing-PyYAML and unsupported LeakSanitizer runs are retained.
-Root owns production/metadata/build; independent agent owns seed fixture files.
+`codex/issue-28-capability-map`, original main7fa2, integrated qualified main96fb.
+App source `dfadc17047c0d56f7baec333638056f357780dde`, Capability Review26.4.0.69692
+under `~/Alchemy-candidates/issue-28-capabilities-26.4.0.69692-dfadc17047/`.
+Same-Seed supplementation, ViewerAsset coherence, owner/Seed/accepted-order guards,
+malformed-type validation, string/URI URLs and safe readiness dispatch are local.
 
-Qualified issue25/PR27 is now merged on main `96fb319ae0` and integrated locally
-before candidate preparation. Accepted legacy shadow shader/fixture are included;
-selector693 and underwater26 experiments remain excluded. Separate source follow-
-ups702–704/708/710 are retained, without claiming their consumers repaired here.
-Owner login/travel acceptance remains pending; no issue28 push or PR authorized
-before that confirmation. No new runtime collection has run in this resumed work.
+330checks/31scenarios pass actual-body ASan/UBSan and native CTest; canonical
+build/configure,346ARM64, full source/import/OpenHTJ2K receipt/license, strict
+ad-hoc signature and matching UUID E6C3F5B2-814F-3E39-A486-2806E1269B91 dSYM pass.
+Binary ef0447478b89; library b849a3cb9003 matches accepted shadow fix.267Python
+tests/1optional skip and51file harness pass. Prior failed controls, PyYAML/LSan
+attempts and initial UI census false positive712 remain in the ledger/receipts.
+
+Exact isolated PID79187 logs actual OpenHTJ2K0.27.0/M1Max Metal; login screen is
+visually observed after unchanged preflight passes. Keyboard Quit gives no exit
+within12s; owned bounded SIGTERM then closes all7processes, confirmed by CLI.
+No normal-Quit/account/world proof is claimed. Viewer is closed; profile retained.
+PPD689/705/706/707/709/711 ready_for_owner;702–704/708/710/712 separate follow-ups.
+Owner next: normal login, region travel/return, asset loading and ordinary Quit on
+this exact app. All issue28 commits remain local, no push/PR. Selector693 and
+underwater26 experiments are excluded. No live loss/403cause or FPS gain claimed.
 
 ## Observed baseline
 
