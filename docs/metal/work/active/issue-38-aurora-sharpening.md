@@ -180,3 +180,29 @@ feature release. Final evidence-only commit leaves qualified indra tree unchange
 Final evidence update initially made WORK181lines; harness rejected the180-line
 recovery limit. Condensed the new summary to180lines without dropping evidence,
 then reran the gate before publication.
+
+## Owner world observation and session log review
+
+Owner reports “otherwise it looks ok to me” and asks for log health. The exact
+69723/PID27528/sourcec349 session reached STATE_STARTED at23:49:54UTC; Aurora67
+submissions are observed from23:52:01. Review through23:54:44UTC:0ERROR/FATAL,
+latest main completion7544submitted/7543completed/0failed and logical main
+admission13034committed/completed/0failed. No Metal/Aurora failure warning is
+observed;2test-channel naming warnings contain Aurora only as the channel name.
+No system/process low-memory flag. This is session evidence, not all-mode or
+performance qualification; exact live slider positions and logout are not proven.
+
+192structured warnings include15texture403s,27material fetch failures/6exhausted
+retry notices,8HTTPtimeouts and55unsupported-animation-joint notices. Record the
+asset/network symptoms (existing463/466 categories) without claiming root cause
+or harmlessness; these
+do not establish an RCAS failure or recurrence of the repaired637retry logic.
+Known691signal-handler notice occurs once. No311nonfinite-skin or697earlycallback
+warning observed in this snapshot; both remain open. Stderr repeats known312:
+2grayICC/RGB-PNG warnings and1interlace warning, without input/emitter attribution.
+
+Private health-review.json and immutable health-review-viewer.log retain
+1,351,213bytes/4375lines, SHA256
+5de33bdf15be3b3e4fa9c93fdfeccd9c0167e9599301050cc7459b16e25e957d.
+Owner feedback is a positive visual observation, not an instruction to merge.
+No main merge, new renderer diagnosis hooks, setting changes or asset probes.

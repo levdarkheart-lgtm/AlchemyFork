@@ -15,10 +15,11 @@ sourcec349670b80/app26.4.0.69723 passes14affected CTests under API/shader valida
 are ready_for_owner; explicit-Off water RMS .00294699<.003 preserves original
 threshold. The separate PPD610 MetalFX foliage quality failure is retained.
 App346ARM64/source/OpenHT/signature/matching symbols pass; ad-hoc/not notarized.
-Exact candidate is open at LOGIN_WAIT on M1Max, runtime OpenHTJ2K0.27.0 confirmed,
-ordinary profile/no resets or investigation hooks. No world acceptance yet.
-See task for exact app, binary hash, UUID and private evidence. Owner compares
-0/80/100 while Aurora is active; main merge/closure remain unauthorized.
+Exact candidate is logged in on M1Max/OpenHTJ2K0.27.0; Aurora67 submissions
+confirmed. Owner reports image looks OK. Session through23:54:44UTC has0ERROR/
+FATAL/failed GPU submissions; asset warnings and known691/312 remain.
+See task for exact app/hash/UUID/private evidence and positive owner observation.
+All slider positions/logout are unproved; main merge/closure remain unauthorized.
 
 ## Release and prior merged repairs
 

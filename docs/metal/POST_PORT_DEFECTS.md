@@ -8021,6 +8021,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-18 source audit confirms original/current PNG wrapper identity; retained libpng1.6.58 exact literals map ICC metadata rejection and an interlace warning path that repairs row count then enables interlace handling. This narrows the caller-order concern without proving observed pixels or exact input/call stacks. Three69277stderr warnings remain separate from317structured rows. [Warning audit](research/log-warning-port-audit-20261118.md).
 
+- 2026-11-30: Issue38 sourcec349/app69723 owner session stderr repeats2grayICC/RGB and1interlace warnings. Owner reports image looks OK; input/emitter and visual impact remain unattributed. [Session review](work/active/issue-38-aurora-sharpening.md#owner-world-observation-and-session-log-review) retains private evidence; no PNG code change or closure.
+
 ## PPD-313 — Skin default and empty-input paths violate initialization/indexing contracts
 
 - Status: ready_for_owner
@@ -16886,6 +16888,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Issue34 externalLLDB helper qualified on actualARM64O0/O2/hardened controls: installer stacks, boundedhits/wall/quota and unrelated-stop preservation pass. Shipping signal-probe438194 remains isolated. Viewer trace pending; handlerentry is a proposed installation, not syscall success. [Task](work/active/issue-34-warning-diagnostics.md).
 
 - 2026-11-30: Owner explicitly keeps this item open during publication of the separate terrain, CA and compiler fixes. Investigation-only additions are excluded from the clean main-based branch; the pre-existing protection/behavior remains byte-identical to mainfcb7203506. Private captures and conclusions remain available through the issue34 ledger. No repair or harmlessness claim for this item.
+
+- 2026-11-30: Issue38 sourcec349/app69723 owner session again emits1startup handler-replacement notice. [Session review](work/active/issue-38-aurora-sharpening.md#owner-world-observation-and-session-log-review) records no ERROR/FATAL or failed native submissions through23:54:44UTC, with positive owner image feedback. Attribution/impact remain unresolved; keep this item open as requested, without changing handler behavior.
 
 ## PPD-692 — Floating-point images bypass CPU alpha and picking-mask analysis
 
