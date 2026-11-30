@@ -109,6 +109,8 @@ bool ALTerrainSurfaceMaps::upload(LLPointer<LLImageGL>& image, S32 internal_form
     if (needs_image)
     {
         image = new LLImageGL(mSize, mSize, components, /*usemipmaps=*/false);
+        // Numeric terrain height/composition maps have no coverage channel.
+        image->setNeedsAlphaAndPickMask(false);
         image->setExplicitFormat(internal_format, primary_format, GL_FLOAT);
         return image->createMetalTexture(0, bytes);
     }

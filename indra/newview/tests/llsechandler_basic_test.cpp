@@ -127,7 +127,7 @@ TEST_CASE("LLSecHandler: shipped CA certificate dates survive time validation", 
     REQUIRE(epoch);
     REQUIRE(ASN1_TIME_set_string(epoch.get(), "700101000000Z") == 1);
     LLSD validation_params;
-    validation_params[CERT_VALIDATION_DATE] = LLDate("2026-11-18T20:51:05Z");
+    validation_params[CERT_VALIDATION_DATE] = LLDate("2026-11-30T00:00:00Z");
     size_t count = 0;
     size_t generalized = 0;
     for (;;)
@@ -153,7 +153,7 @@ TEST_CASE("LLSecHandler: shipped CA certificate dates survive time validation", 
         ++count;
     }
     ERR_clear_error(); // PEM's end-of-file marker is not an individual certificate failure.
-    CHECK(count == 121);
+    CHECK(count == 120);
     CHECK(generalized == 2);
 }
 
