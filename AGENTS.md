@@ -66,6 +66,10 @@ signing, screenshot, acceptance or performance evidence.
 
 Use `.agents/skills/` when the task needs its workflow:
 
+- Default for actionable Alchemy bugs and enhancements: read
+  [`alchemy-issue-workflow`](.agents/skills/alchemy-issue-workflow/SKILL.md) before
+  investigation/implementation. Reuse existing issue work; read-only reviews,
+  explanations and status questions do not start this workflow.
 - `viewer-session`: exact app/profile launch, readiness, dimensions and cleanup.
 - `viewer-diagnostics`: logs/crashes and sanitized triage.
 - `metal-capture`: bounded recording, coverage and offline analysis.
@@ -91,6 +95,18 @@ Approval covers only the named scope. Do not force-push others' branches, merge
 to default, change repository permissions, publish releases, deploy or upload
 private evidence without explicit authorization. Preparation and validation do
 not imply publication approval.
+
+**Owner standing authorization — 2026-11-30:** For actionable Alchemy issue work,
+once the owner confirms the repair works and required local checks pass, update
+the issue, push the scoped issue branch and open/update its PR without another
+permission question. This supplies the otherwise-required additional push approval
+only for that accepted scope; automated checks alone do not activate it. Follow
+the issue-first skill above, including an isolated branch/worktree from current
+`origin/main` for new work and preservation of accepted/in-flight repair lineage.
+Merge into the default branch still needs separate explicit authorization for
+that PR/scope; honor approval already given and verify the expected PR head and
+required checks immediately before merging. Releases, deployment, permissions and
+private-evidence publication remain separately authorized operations.
 
 Finish with what changed, source identity, actual commands/results and material
 limits. Update the relevant issue/PPD history and, at substantial handoff, CURRENT

@@ -3510,7 +3510,7 @@
       "id": "PPD-716",
       "title": "Native PR CI omits the new seed capability regression executable",
       "status": "ready_for_owner",
-      "next_action": "Preserve local red/green workflow selection proof and publish this scoped CI integration with issue28. Owner explicitly directs not to wait for hosted CI for this merge; report hosted status honestly and preserve protection settings."
+      "next_action": "Preserve merged PR30 native CI selection and local red/green evidence. Hosted checks were not awaited under explicit owner direction and are not reported as passed; no further viewer runtime is required for this CI-only correction."
     }
   ]
 }

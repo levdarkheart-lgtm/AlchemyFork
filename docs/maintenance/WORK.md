@@ -2,17 +2,24 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue28 — owner-verified local capability repair
+## Issue29 — default issue workflow
 
-[Task](../metal/work/active/issue-28-capability-map.md) retains the failed69692 login,
-corrected mixed-map contract and exact69697/source0854 evidence.708actual-body
-checks/35scenarios, native build/CTest/bundle/symbols pass. Owner login/travel run
-logs13accepted grants, including repeats, without seed validation/HTTP/retry
-failures; owner confirms back Home and loading normally. PPD689/713 verified.
-Owner reports logout/closed and CLI confirms0candidate processes. Follow-ups
-remain separate. Owner approves branch push/main merge/closure without waiting
-for hosted CI; local716workflow selection correction passes checks. Publication
-is in progress. Qualified main96fb shadow repair remains included.
+[Task](../metal/work/active/issue-29-issue-workflow.md) records qualified repository
+skill/default routing and identical installed host copy. Separate issue29 branch
+integrates current main693c4f490d; no native/workflow/tool change. Metadata/YAML,
+harness and7reasoned decision cases pass. Owner explicitly approves push/merge/
+closure and directs not to wait for CI. Tracker/PR timeline retains execution.
+
+## Issue28 — published and merged
+
+[PR30](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/30) merged the approved
+branch4eed560a79 as main693c4f490d; issue28 auto-closed completed. Owner-tested69697/
+source0854 viewer tree is unchanged.708actual-body checks/35scenarios and app/
+symbol verification pass; real login/travel13grants/0seed errors plus owner normal
+Home loading and logout acceptance verify689/713.716adds the previously omitted
+CPU regression to hosted CI; local267tool tests/harness/actionlint pass. Hosted
+CI not awaited by explicit owner direction; pending is not pass. Remaining
+consumer/continuation records stay separate; raw evidence stays private.
 
 ## Issue25 — isolated hair-shadow correction
 

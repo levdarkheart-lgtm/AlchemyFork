@@ -380,3 +380,16 @@ actionlint1.7.12 and51file harness pass. It changes no viewer behavior or accept
 application identity. Exact local logs retain both states. Publication/main merge
 will use the reviewed final head with expected-head guard; required remote checks
 are not bypassed and release/tag publication remains unauthorized.
+
+## Remote publication completed
+
+Approved branch4eed560a79a0002fb7b38ca53401daf3bb67af80 is pushed normally.
+PR30 merges with expected-head guard as
+`693c4f490dd6c755eaae5ea1b927a2a464370a17`; issue28 auto-closes completed at
+19:03:45Z. Actual merge tree3ff8f1bc3df5defe192d6980f41ec618ae3aafa5 equals reviewed
+head/prospective local merge. Viewer tree remains byte-identical to owner0854.
+Main base96fb was unchanged at merge. Owner directs not to await hosted CI; pending
+checks are not counted as passed. Main has no branch protection/applied rules;
+no protection/admin permission is altered. No force push, release, private capture
+or credential upload. Follow-up29 integrates this exact main and records the
+publication/owner-closed runtime state without rewriting accepted viewer source.

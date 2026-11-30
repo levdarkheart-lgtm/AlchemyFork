@@ -16799,7 +16799,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: main7fa2aaf558 indra/newview/llviewerregion.cpp504–535 compares only map sizes. setCapability3797–3800 stores SimulatorFeatures in the primary map, while setCapabilityDebug3826 excludes it from the second map. A larger second map replaces the entire primary map with that filtered copy.
 - Evidence: [Closed club health audit](work/active/issue-28-capability-map.md); private full log has three duplicate grants with primary107/second106.
-- Next action: Owner-confirmed69697/source0854 repairs the selected same-Seed reconciliation issue; preserve accepted local candidate and complete scoped review/publication only after explicit push approval. Retain702–704/708/710/712/714 as separate follow-ups.
+- Next action: Preserve owner-verified0854/69697 and merged PR30/main693c4f490d. Continue separately registered consumer follow-ups only when selected; no further login/travel collection is needed for issue28.
 - Verification: Final708actual-body checks/35scenarios and native CTest/build/bundle/symbols pass. Exact ownerPID91841/source0854 logs13accepted grants from16requests, including four same-Seed supplemental acceptances and stable active counts. Login reaches STATE_STARTED18:52:15, three subsequent teleports finish18:53:19/18:54:09/18:54:24; owner confirms back Home and loading normally. Zero seed validation/HTTP/retry failures in retained final window. Named-key/cache/lifetime properties rely on controlled tests/source; no live stale-reply discard or asset403cause is inferred.
 - Owner verification: passed
 - Push approval: granted
@@ -16822,6 +16822,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Owner tests replacement69697/source0854, logs in and completes travel, then confirms “Yes, back Home and loading normally”. Retained live count13accepted/16requests includes repeated grants, with0seed validation/HTTP/retry failures. This verifies the scoped reported repair; all commits remain local, no push approval or performance/release claim. Earlier failed69692 and both automated states remain retained.
 
 - 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.
+
+- 2026-11-30: Authorized branch4eed560a79 is pushed and merged through PR30 at693c4f490d with expected-head guard. Issue28 closes completed. Prospective/local merge tree equals reviewed head and viewer tree equals accepted0854. Owner explicitly waives waiting for hosted CI for this run; no branch protection/rule is bypassed or changed, no pending check is called passed, and no release/private evidence is published.
 
 ## PPD-690 — Bundled CA collection now contains an expired root
 
@@ -17293,7 +17295,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: Candidate69692/dfadc17047 validSeedCapabilityGrant rejects an entire map when any entry is not a string or URI. Actual owner PID79942 authenticates successfully, then records repeated Malformed Seed capability value and returns to login after capability acquisition fails, twice.
 - Evidence: [Issue28 owner login failure](work/active/issue-28-capability-map.md); screenshot2026-11-30at18.42.49 and private owner-login-20261130/initial-log-0.log/process-log-identity.json under the candidate root.
-- Next action: Preserve failed69692 and owner-accepted69697/source0854 with the mixed-map regression controls. No further login retry is required for this incident; explicit push approval is still pending.
+- Next action: Preserve failed69692 and owner-accepted69697 plus merged PR30/main693c4f490d. No further retry is needed for the closed login regression; retain mixed-value controls.
 - Verification: Owner69697/PID91841 accepts112supplied/111URL/1unrequested map(type9) at18:52:07 and reaches STATE_STARTED18:52:15. Across login/travel13grants each omit one map entry and accept usable URLs, with0seed validation/HTTP/retry failures. Three travel finishes and owner confirmation back Home/loading normally qualify the repair, alongside708ASan/UBSan checks/35scenarios, native build/CTest and complete artifact/symbol verification. Failed69692 auth-success/whole-map rejection is retained as the live control.
 - Owner verification: passed
 - Push approval: granted
@@ -17305,6 +17307,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Owner tests replacement69697/source0854, logs in and completes travel, then confirms “Yes, back Home and loading normally”. Retained live count13accepted/16requests includes repeated grants, with0seed validation/HTTP/retry failures. This verifies the scoped reported repair; all commits remain local, no push approval or performance/release claim. Earlier failed69692 and both automated states remain retained.
 
 - 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.
+
+- 2026-11-30: Authorized branch4eed560a79 is pushed and merged through PR30 at693c4f490d with expected-head guard. Issue28 closes completed. Prospective/local merge tree equals reviewed head and viewer tree equals accepted0854. Owner explicitly waives waiting for hosted CI for this run; no branch protection/rule is bypassed or changed, no pending check is called passed, and no release/private evidence is published.
 
 ## PPD-714 — Seed reply checks cannot distinguish adapter-wrapped non-map wire bodies
 
@@ -17348,7 +17352,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: native-pr.yml builds alchemy-bin/llcommon_tests/llcorehttp_tests and selects only llcommon_tests/llcorehttp_tests CTest names; newview/seed_capability_grant_contract is registered ordinary but its target is not built or selected by that job.
 - Evidence: [Issue28 final publication review](work/active/issue-28-capability-map.md); native-pr.yml compile/test steps and newview CMake registration.
-- Next action: Preserve local red/green workflow selection proof and publish this scoped CI integration with issue28. Owner explicitly directs not to wait for hosted CI for this merge; report hosted status honestly and preserve protection settings.
+- Next action: Preserve merged PR30 native CI selection and local red/green evidence. Hosted checks were not awaited under explicit owner direction and are not reported as passed; no further viewer runtime is required for this CI-only correction.
 - Verification: Prior native workflow fails the new target-selection assertion; corrected workflow builds the executable and CPU regex includes llcommon/llcorehttp/seed cases while excluding GPU/other/prefix-suffix cases. Full267Python tests pass with1optional skip, actionlint1.7.12 and51file harness pass. No viewer code changed after owner-tested0854. Hosted result remains pending/unclaimed.
 - Owner verification: pending
 - Push approval: granted
@@ -17358,3 +17362,5 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Registered before repair. Owner confirms69697 travel/loading and logout/closed, explicitly approves issue28 branch push/main merge/issue closure, then directs not to wait for CI and to handle issue29 next. Local checks remain required; pending hosted jobs are not represented as passed.
 
 - 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.
+
+- 2026-11-30: Authorized branch4eed560a79 is pushed and merged through PR30 at693c4f490d with expected-head guard. Issue28 closes completed. Prospective/local merge tree equals reviewed head and viewer tree equals accepted0854. Owner explicitly waives waiting for hosted CI for this run; no branch protection/rule is bypassed or changed, no pending check is called passed, and no release/private evidence is published.
