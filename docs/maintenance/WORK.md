@@ -8,8 +8,9 @@ Owner chooses PPD-689 and requests issue/main-based branch. [Task](../metal/work
 tracks normalized same-Seed supplementation, cache/service consistency, response
 ownership and actual-body CPU regressions before native review. Keep new code local
 until owner acceptance, then use standing issue update/push/PR approval.702–704
-are separate source follow-ups. ShadowPR27CI/authorizedmerge and workflow29 proceed
-independently; preserve accepted repairs before candidate delivery.
+and708/710 are separate source follow-ups. Main96fb integrates accepted PR27;
+sourceaf629 now passes310actual-body ASan/UBSan checks and267tool tests/1skip.
+Native full build/app qualification is in progress; owner login/travel remains.
 
 ## Issue25 — isolated hair-shadow correction
 

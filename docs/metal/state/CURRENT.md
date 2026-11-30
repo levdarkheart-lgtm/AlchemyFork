@@ -6,11 +6,12 @@
 
 [Task](../work/active/issue-28-capability-map.md), branch
 `codex/issue-28-capability-map`, original main base `7fa2aaf558`.
-Resumed interrupted local source/test work through `4b25d2867b`; proposed repair
+Resumed source/test checkpoint `dfadc17047c0d56f7baec333638056f357780dde`; repair
 supplements same-Seed grants, keeps ViewerAsset coherent and guards owner/Seed/
 accepted-order and readiness dispatch. Malformed entries are rejected before
-mutation. Actual-body sanitizer updates and final native qualification are in
-progress; no live capability loss or asset403 attribution is established.
+mutation;711 preserves URI-valued URLs as well as strings. Actual-body ASan/UBSan330checks/31scenarios and267Python tests pass
+(one optional skip); native full build is in progress. No live loss/403cause is
+established. Initial missing-PyYAML and unsupported LeakSanitizer runs are retained.
 Root owns production/metadata/build; independent agent owns seed fixture files.
 
 Qualified issue25/PR27 is now merged on main `96fb319ae0` and integrated locally

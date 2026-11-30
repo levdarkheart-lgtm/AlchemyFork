@@ -105,3 +105,74 @@ Main96fb319ae0 now contains qualified PR27; locally merge it before building the
 review candidate. Resolve documentation conflicts by retaining both histories.
 The first merged harness attempt failed the160-line CURRENT limit; the recovery
 snapshot is condensed while original history remains in Git/task ledgers.
+
+## Source-pinned resumed qualification
+
+Application/test source: `af6298332977f94596c7e29225e264786fb962e6`.
+It includes local4b25 malformed/combiner guards, af629 test extensions and main
+`96fb319ae03a5b9d69f3458d8091fa8da9751f9e` via merge569c8261e5.
+PR27 native46444774588/docs46444774535 pass and merge96fb preserves exactly the
+accepted shader/fixture; no selector693 or underwater26 implementation is imported.
+Original main7fa baseline and earlier implementation/test commits remain retained.
+
+Actual-body generated fixture uses production coroutine/setter/helper/combiner
+bodies, real LLSD/LLUUID/Boost signals and controlled HTTP/world/service boundaries.
+Independent agent's current ASan/UBSan compile/run exits0:310checks/29scenarios.
+Pre-reviewc909 controls: malformed primary36/54failed, malformed duplicate63/65,
+newer malformed order3/4, inter-slot reseed3/7, replacement1/6 and destruction
+ASan heap-use-after-free/SIGABRT. Explicit empty strings and expired/disconnected
+slots pass in that control, preserving supported behavior rather than fabricating
+red results. This does not execute the independent continuation consumers702/708/
+710 or mesh703. Prior original7fa controls and their distinctions remain above.
+
+Private receipts: `/private/tmp/issue28-seed-contract-resumed-20261130/`, including
+`green-source.json` exact body hashes, compile command/log, `green-run-macos.log`
+and `review-control-summary.json` with each failure. First green run requested
+LeakSanitizer and aborts because this host does not support it; corrected run uses
+ASan/UBSan with leak detection disabled. No leak-sanitizer coverage is claimed.
+
+Resumed commands in issue worktree:
+
+- `tools/metal/doctor.sh`:0, M1Max/unified64GiB, macOS27.2.1/Xcode26.6; receipt
+  `/tmp/alchemy-issue28-doctor-resume.log`.
+- `python3 tools/metal/validate_harness.py`:0/51required files after the retained
+  CURRENT length failure was corrected. `git diff --check`:0.
+- `python3 -m unittest discover -s tools/metal/tests -v`:1,264tests/1skip because
+  the host interpreter lacks PyYAML. Existing build venv running the same command
+  passes0/267tests/1optional private-input skip. Both logs remain under ignored
+  `artifacts/metal/issue-28-tools-{resume,qualified}.log`.
+
+Dedicated incremental build clone:
+`/var/folders/ds/8jjw6_7x0kzd98p2w2z16r3w0000gn/T/alchemy-clean-viewer-5c769640f8-re_y7brj/source`.
+It is clean/detached at full af629 source; it is not claimed as a fresh build.
+Same-source CMake cache/dependencies remain within their original checkout.
+`source .venv/bin/activate`; consistent environment:
+`AL_METAL_MODE=tests AL_METAL_BUILD_DIR=build-clean-viewer
+AL_METAL_CHANNEL='Alchemy Capability Review'`.
+`tools/metal/build.sh configure`:0,830registered tests, actual OpenHTJ2K0.27 sole
+pixel decoder receipt accepted. `AL_METAL_JOBS=3 tools/metal/build.sh build` is in
+progress, with logs under ignored `artifacts/metal/issue-28-resumed/` in that clone.
+Full application/CPU test/static package qualification and owner login/travel
+remain pending until recorded below. No new runtime or publication occurred.
+
+## URI compatibility correction — PPD-711
+
+Final independent input-type review confirms that LLSD URI is a supported textual
+URL scalar: historical asString preserves it and the official capability format
+shows URI values. Validator4b25 accepted only strings. Registered711 before the
+local14edd correction to accept strings/URIs; other scalar/container types remain
+rejected before mutation. No current live server URI usage or incident is claimed.
+
+Testdfadc17047 adds full initial/duplicate URI service and asset-override cases,
+with normalized string/URI equivalence and one-shot side-effect assertions.
+Current standalone ASan/UBSan compile0/run0 now passes330checks/31scenarios.
+Both new URI scenarios fail the prior af629 helper: validation rejects the valid
+first response and requests an unscripted retry, causing the fixture's explicit
+unexpected-HTTP failure. These are input compatibility controls, not two observed
+live login failures. Receipt prefix `uri-{green,control}` under the same private
+seed-contract directory retains exact generated body hashes/commands/results.
+
+Final application/test source is `dfadc17047c0d56f7baec333638056f357780dde`.
+The ongoing af629 native build remains the earlier source attempt; advance the
+clean build clone to this full commit and rebuild before delivery. No later docs-
+only commit is to be mislabeled as the embedded application revision.
