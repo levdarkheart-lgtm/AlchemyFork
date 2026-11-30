@@ -80,9 +80,9 @@ jobs:
           tools/metal/build.sh bootstrap
           tools/metal/build.sh configure
       - name: Compile viewer, Metal library and selected CPU tests
-        run: tools/metal/build.sh build --target alchemy-bin llcommon_tests llcorehttp_tests
+        run: tools/metal/build.sh build --target alchemy-bin llcommon_tests llcorehttp_tests seed_capability_grant_contract_test
       - name: Run selected CPU tests
-        run: tools/metal/build.sh test -R '^(llcommon_tests|llcorehttp_tests)/'
+        run: tools/metal/build.sh test -R '^(llcommon_tests|llcorehttp_tests)/|^newview/seed_capability_grant_contract$'
       - name: Static analysis against native compilation database
         env:
           CLANG_TIDY: ${{ steps.llvm.outputs.clang_tidy }}

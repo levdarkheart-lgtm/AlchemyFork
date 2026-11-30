@@ -2,32 +2,34 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Completed issue 23 — 2026-11-30
+## Issue 28 — owner-verified local repair, 2026-11-30
 
-Owner verifies normal exit on **Shutdown Review 69675**, runtime source
-`1ef9e0e83a`: “Closed promptly”. Main PID77037 and all CEF helpers are gone by
-10:25:39.518Z; later CLI polls stay empty. Remaining helper cleanup is about
-4–5 s versus about16 s before; no instantaneous-exit or benchmark claim.
+[Task](../work/active/issue-28-capability-map.md), original main7fa/integrated96fb.
+Accepted application source `0854c745a60a4f0daf111c9b2e280214ac5725ba`, Capability
+Review26.4.0.69697 under `~/Alchemy-candidates/issue-28-capabilities-26.4.0.69697-0854c745a6/`.
+Same-Seed supplementation/asset coherence/owner-order guards are retained; unsupported
+map entries are omissions while usable URLs progress. Failed69692 whole-map
+rejection is retained. Real server replies contain one unrequested map per grant.
 
-PPD-653/687 are verified. A live trace proved duplicate shutdown after goodbye
-and plugin deletion restarted an impossible12.003955 s wait. Parent/child shutdown
-is now idempotent. Failed69672 and the diagnostic UI/process distinction remain
-in the [task ledger](../work/active/issue-23-viewer-background-exit.md).
+708actual-body ASan/UBSan checks/35scenarios, native CTest/build/doctor/configure,
+346ARM64/source/import/OpenHTJ2K/license/strict ad-hoc signature and matching UUID
+219A883C-94A9-3CC0-A49D-A623E71AC759 dSYM pass. Binary3cc9fa8849fe; libraryb849a3cb9003
+matches accepted shadow fix.267tool tests/1skip and51file harness prior proof
+remains; final docs/index/harness pass. Gatekeeper3/not notarized retained.
 
-Branch `codex/issue-23-viewer-background-exit`, base main `09e84e3d4c`, worktree
-`/Users/dekstroza/Programming/AI/Secondlife/Alchemy-issue-23`. Candidate is under
-`~/Alchemy-candidates/issue-23-shutdown-26.4.0.69675-1ef9e0e83a/`; main hash
-`093625416e53`, helper `534e7c601def`, Metal library `e8dbb23be140`. Complete
-incremental build, 346 ARM64/source/decoder/import/signature/dSYM checks pass;
-452 assertions in29cases, three CTests and267 Python tests pass (one optional skip).
-Actual OpenHTJ2K0.27.0, executable identity and logged-in startup are observed.
+Exact ownerPID91841 logs actual OpenHTJ2K0.27.0/M1Max Metal, reaches STATE_STARTED
+18:52:15 and completes3teleports through18:54:24. Final window:16requests,
+13accepted grants (including repeated same-Seed replies),13omitted map entries,
+0seed validation/HTTP/retry failures. Owner confirms “Yes, back Home and loading
+normally”. PPD689/713 verified. Named-key/cache/forced-lifetime behavior remains
+controlled-test proof; no asset403cause or FPS claim. Raw evidence stays private.
 
-No viewer is running. Watcher is stopped; raw evidence stays private. PPD-684/685
-retain their separate component proofs/owner-review limits; PPD-686 retains its
-private classifier correction. Scope is this reported shutdown incident, not
-whole-product release qualification. Owner explicitly approves pushing this issue branch, closing issue23 and merging
-into main. No release/tag/private-evidence upload approval is inferred. No further
-attended collection is required for this handoff.
+Owner reports logout/closed; CLI confirms0candidate processes. No shutdown latency
+benchmark is inferred. Separate702–704/708/710/712/714 and component records retain
+specific boundaries. Owner explicitly approves issue28 push/main merge/closure and directs not to wait
+for hosted CI. Local checks pass, including716workflow selection repair; no viewer
+code changed after0854. Publication is in progress. Do not
+repeat login collection for this accepted incident or import unrelated experiments.
 
 ## Observed baseline
 

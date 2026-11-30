@@ -30,6 +30,7 @@
 // A ViewerRegion is a class that contains a bunch of objects and surfaces
 // that are in to a particular region.
 #include <string>
+#include <functional>
 #include <boost/signals2.hpp>
 
 #include "llcorehttputil.h"
@@ -280,11 +281,9 @@ public:
     void setSeedCapability(const std::string& url);
     S32 getNumSeedCapRetries();
     void setCapability(const std::string& name, const std::string& url);
-    void setCapabilityDebug(const std::string& name, const std::string& url);
     bool isCapabilityAvailable(std::string_view name) const;
     // implements LLCapabilityProvider
     virtual std::string getCapability(std::string_view name) const;
-    std::string getCapabilityDebug(std::string_view name) const;
 
 
     virtual std::set<std::string> getCapURLNames(const std::string& cap_url);
@@ -658,7 +657,37 @@ public:
     U64 mObjectsEvicted;   //objects dropped by killInvisibleObjects
     U64 mObjectsBuiltFromCache; //objects created from a cache entry
 
-    caps_received_signal_t mCapabilitiesReceivedSignal;
+    // Stop before dispatching another readiness subscriber if an earlier one
+    // invalidated the region/Seed. SimulatorFeatures retains its own signal.
+    struct CapabilityReadyCombiner
+    {
+        using result_type = void;
+        std::function<bool()> current;
+
+        template<class InputIterator>
+        void operator()(InputIterator first, InputIterator last) const
+        {
+            while (first != last)
+            {
+                if (current && !current())
+                {
+                    return;
+                }
+                try
+                {
+                    *first;
+                }
+                catch (const boost::signals2::expired_slot&)
+                {
+                    // Match the default void signal combiner's tracked slots.
+                }
+                ++first;
+            }
+        }
+    };
+    using capability_ready_signal_t = boost::signals2::signal<
+        void(const LLUUID&, LLViewerRegion*), CapabilityReadyCombiner>;
+    capability_ready_signal_t mCapabilitiesReceivedSignal;
     caps_received_signal_t mSimulatorFeaturesReceivedSignal;
 
     static region_info_signal_t sRegionInfoChangedSignal;

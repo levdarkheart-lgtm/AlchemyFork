@@ -2,6 +2,29 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
+## Issue28 — owner-verified local capability repair
+
+[Task](../metal/work/active/issue-28-capability-map.md) retains the failed69692 login,
+corrected mixed-map contract and exact69697/source0854 evidence.708actual-body
+checks/35scenarios, native build/CTest/bundle/symbols pass. Owner login/travel run
+logs13accepted grants, including repeats, without seed validation/HTTP/retry
+failures; owner confirms back Home and loading normally. PPD689/713 verified.
+Owner reports logout/closed and CLI confirms0candidate processes. Follow-ups
+remain separate. Owner approves branch push/main merge/closure without waiting
+for hosted CI; local716workflow selection correction passes checks. Publication
+is in progress. Qualified main96fb shadow repair remains included.
+
+## Issue25 — isolated hair-shadow correction
+
+Owner authorizes an isolated branch, issue, publication and main merge.
+[Task](../metal/work/active/issue-25-hair-shadow-flicker.md) owns the exact accepted
+legacy receiver-normal guard and physical-GPU regression; only3indra paths change.
+PPD-698/699owner acceptance is69693/sourceb6a2157df5; main-based027independently
+builds/verifies and passes13GPU suites, retaining timeout/quiet rerun701. PR27
+records final hosted status/main merge. Selector693 stays outside this scope.
+Stable688–697allocations are retained compactly; no unrelated repair is claimed.
+Underwater enhancement26 is tracked separately. No raw capture/release upload.
+
 ## Scope
 
 Follow the owner's 2026-11-29 maintenance-transition request. Preserve native viewer

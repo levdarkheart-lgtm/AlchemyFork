@@ -1,5 +1,7 @@
 """Guard bounded CI scope and owner-controlled release publication."""
 import pathlib
+import re
+import shlex
 import unittest
 
 import yaml
@@ -53,7 +55,18 @@ class ManualWorkflowTests(unittest.TestCase):
         job = native['jobs']['native-compile-cpu']
         runs = '\n'.join(step.get('run', '') for step in job['steps'])
         self.assertIn('tools/metal/build.sh build --target alchemy-bin llcommon_tests llcorehttp_tests', runs)
-        self.assertIn("-R '^(llcommon_tests|llcorehttp_tests)/'", runs)
+        build = next(shlex.split(step['run']) for step in job['steps']
+                     if step.get('run', '').startswith('tools/metal/build.sh build --target'))
+        self.assertIn('seed_capability_grant_contract_test', build)
+        selection = next(shlex.split(step['run']) for step in job['steps']
+                         if step.get('run', '').startswith('tools/metal/build.sh test -R'))
+        pattern = selection[selection.index('-R') + 1]
+        for name in ('llcommon_tests/llsd', 'llcorehttp_tests/httprequest',
+                     'newview/seed_capability_grant_contract'):
+            self.assertIsNotNone(re.search(pattern, name), name)
+        for name in ('almetal_tests/almetal_world_test', 'newview/other_test',
+                     'newview/seed_capability_grant_contract_extra'):
+            self.assertIsNone(re.search(pattern, name), name)
         self.assertNotIn('gh release', runs)
         for step in job['steps']:
             if 'secrets.' in str(step):
