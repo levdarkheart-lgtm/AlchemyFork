@@ -1,4 +1,4 @@
-// PPD481: actual whole receive/request/error bodies plus exact idle drain/cases.
+// PPD481/685: actual whole receive/request/error bodies plus exact idle drain/cases.
 // Controlled boundaries deliberately exclude IPC, CEF and listener destruction.
 #include <cstdint>
 #include <cstdlib>
@@ -120,16 +120,19 @@ struct ChildSocket { bool blockingConnect(int) { return true; } };
 class LLPluginProcessChild;
 struct LLPluginMessagePipe { LLPluginMessagePipe(LLPluginProcessChild*, const std::shared_ptr<ChildSocket>&); };
 struct LLPluginInstance {
-    explicit LLPluginInstance(LLPluginProcessChild*) {}
+    static inline int live=0, destroyed=0;
+    int idle_calls=0;
+    explicit LLPluginInstance(LLPluginProcessChild*) { ++live; }
+    ~LLPluginInstance() { --live; ++destroyed; }
     int load(const std::string&, const std::string&) { return 0; }
-    void idle() {}
+    void idle() { ++idle_calls; }
 };
 class LLPluginProcessChild {
 public:
 @child_states@
     EState mState=STATE_CONNECTED;
     int mSocketError=APR_SUCCESS, mLauncherHost=0, socket_kills=0;
-    bool mDaemonMode=true;
+    bool mDaemonMode=true, goodbye_on_cleanup=false;
     LLPluginMessagePipe* mMessagePipe=nullptr;
     std::shared_ptr<ChildSocket> mSocket=std::make_shared<ChildSocket>();
     LLPluginInstance* mInstance=nullptr;
@@ -139,8 +142,11 @@ public:
     std::vector<std::string> parent_messages, plugin_messages;
     void setState(EState state) { mState=state; }
     void sendMessageToParent(const LLPluginMessage& message) { parent_messages.push_back(message.name); }
-    void sendMessageToPlugin(const LLPluginMessage& message) { plugin_messages.push_back(message.name); }
-    void killSockets() { ++socket_kills; delete mMessagePipe; mMessagePipe=nullptr; }
+    void sendMessageToPlugin(const LLPluginMessage& message) {
+        plugin_messages.push_back(message.name);
+        if (goodbye_on_cleanup && message.name=="cleanup") setState(STATE_UNLOADED);
+    }
+    void killSockets() { ++socket_kills; delete mMessagePipe; mMessagePipe=nullptr; mSocket.reset(); }
     void receiveShutdown()
 @child_shutdown_dispatch@
     void idle();
@@ -250,10 +256,77 @@ void child_shutdown_before_plugin_load() {
     child.idle(); CHECK(child.mState==LLPluginProcessChild::STATE_CONNECTED); CHECK(child.mMessagePipe!=nullptr);
     child.idle(); CHECK(child.mState==LLPluginProcessChild::STATE_PLUGIN_LOADING); CHECK(child.parent_messages==std::vector<std::string>{"hello"});
     CHECK(child.mInstance==nullptr); child.receiveShutdown(); CHECK(child.mState==LLPluginProcessChild::STATE_SHUTDOWNREQ);
-    child.idle(); CHECK(child.mState==LLPluginProcessChild::STATE_UNLOADING); CHECK(child.mWaitGoodbye.expiry==GOODBYE_SECONDS); CHECK(child.plugin_messages.empty());
-    child.idle(); CHECK(child.mState==LLPluginProcessChild::STATE_UNLOADING); CHECK(child.socket_kills==0);
-    child.mWaitGoodbye.expired=true; child.idle(); CHECK(child.mState==LLPluginProcessChild::STATE_UNLOADED); CHECK(warnings==1);
-    child.idle(); CHECK(child.mState==LLPluginProcessChild::STATE_DONE); CHECK(child.socket_kills==1); CHECK(child.mMessagePipe==nullptr);
+    child.idle(); CHECK(child.mState==LLPluginProcessChild::STATE_DONE); CHECK(child.mWaitGoodbye.expiry==0.); CHECK(child.plugin_messages.empty());
+    CHECK(child.socket_kills==1); CHECK(child.mMessagePipe==nullptr); CHECK(child.mSocket==nullptr); CHECK(warnings==0);
+    child.idle(); child.idle(); CHECK(child.mState==LLPluginProcessChild::STATE_DONE); CHECK(child.socket_kills==1); CHECK(warnings==0);
+}
+void empty_child_shutdown_at_each_handshake_state() {
+    ++cases;
+    for(bool daemon : {false,true}) {
+        for(auto state : {LLPluginProcessChild::STATE_UNINITIALIZED,LLPluginProcessChild::STATE_INITIALIZED,
+                         LLPluginProcessChild::STATE_CONNECTED,LLPluginProcessChild::STATE_PLUGIN_LOADING}) {
+            warnings=0; LLPluginProcessChild child; child.mDaemonMode=daemon; child.mState=state;
+            new LLPluginMessagePipe(&child, child.mSocket);
+            const int destroyed=LLPluginInstance::destroyed;
+            child.receiveShutdown(); child.idle();
+            CHECK(child.mState==LLPluginProcessChild::STATE_DONE); CHECK(child.mWaitGoodbye.expiry==0.);
+            CHECK(child.plugin_messages.empty()); CHECK(child.mInstance==nullptr); CHECK(warnings==0);
+            CHECK(child.socket_kills==1); CHECK(child.mMessagePipe==nullptr); CHECK(child.mSocket==nullptr);
+            CHECK(LLPluginInstance::destroyed==destroyed);
+            child.idle(); CHECK(child.socket_kills==1); CHECK(child.mState==LLPluginProcessChild::STATE_DONE);
+        }
+    }
+}
+void loaded_child_graceful_shutdown(bool synchronous_goodbye) {
+    ++cases; warnings=0;
+    const int destroyed=LLPluginInstance::destroyed;
+    {
+        LLPluginProcessChild child; child.mState=LLPluginProcessChild::STATE_RUNNING;
+        new LLPluginMessagePipe(&child, child.mSocket);
+        child.mInstance=new LLPluginInstance(&child); child.goodbye_on_cleanup=synchronous_goodbye;
+        child.receiveShutdown(); child.idle();
+        CHECK(child.mState==(synchronous_goodbye ? LLPluginProcessChild::STATE_UNLOADED : LLPluginProcessChild::STATE_UNLOADING));
+        CHECK(child.mWaitGoodbye.expiry==GOODBYE_SECONDS); CHECK(child.plugin_messages==std::vector<std::string>{"cleanup"});
+        CHECK(child.socket_kills==0); CHECK(child.mInstance!=nullptr); CHECK(LLPluginInstance::destroyed==destroyed);
+        if(!synchronous_goodbye) {
+            child.idle(); CHECK(child.mState==LLPluginProcessChild::STATE_UNLOADING); CHECK(child.plugin_messages.back()=="idle");
+            CHECK(child.mInstance->idle_calls>=2); CHECK(child.socket_kills==0);
+            child.setState(LLPluginProcessChild::STATE_UNLOADED); // controlled plugin goodbye callback
+        }
+        child.idle(); CHECK(child.mState==LLPluginProcessChild::STATE_DONE); CHECK(child.mInstance==nullptr);
+        CHECK(child.socket_kills==1); CHECK(child.mMessagePipe==nullptr); CHECK(child.mSocket==nullptr);
+        CHECK(LLPluginInstance::destroyed==destroyed+1); CHECK(warnings==0);
+        child.idle(); CHECK(child.socket_kills==1);
+    }
+    CHECK(LLPluginInstance::destroyed==destroyed+1);
+}
+void empty_tab_shutdown_preserves_loaded_peer() {
+    ++cases; warnings=0;
+    LLPluginProcessChild empty, peer; peer.mState=LLPluginProcessChild::STATE_RUNNING;
+    new LLPluginMessagePipe(&empty, empty.mSocket); new LLPluginMessagePipe(&peer, peer.mSocket);
+    peer.mInstance=new LLPluginInstance(&peer);
+    const int live=LLPluginInstance::live, destroyed=LLPluginInstance::destroyed;
+    empty.receiveShutdown(); empty.idle(); peer.idle();
+    CHECK(empty.mState==LLPluginProcessChild::STATE_DONE); CHECK(empty.socket_kills==1); CHECK(empty.mWaitGoodbye.expiry==0.);
+    CHECK(peer.mState==LLPluginProcessChild::STATE_RUNNING); CHECK(peer.mMessagePipe!=nullptr); CHECK(peer.socket_kills==0);
+    CHECK(peer.mInstance!=nullptr); CHECK(peer.plugin_messages==std::vector<std::string>{"idle"});
+    CHECK(LLPluginInstance::live==live); CHECK(LLPluginInstance::destroyed==destroyed); CHECK(warnings==0);
+}
+void loaded_child_shutdown_timeout_retained() {
+    ++cases; warnings=0;
+    const int destroyed=LLPluginInstance::destroyed;
+    LLPluginProcessChild child; child.mState=LLPluginProcessChild::STATE_RUNNING;
+    new LLPluginMessagePipe(&child, child.mSocket); child.mInstance=new LLPluginInstance(&child);
+    child.receiveShutdown(); child.idle();
+    CHECK(child.mState==LLPluginProcessChild::STATE_UNLOADING); CHECK(child.mWaitGoodbye.expiry==GOODBYE_SECONDS);
+    CHECK(child.socket_kills==0); CHECK(LLPluginInstance::destroyed==destroyed);
+    child.mWaitGoodbye.expired=true; child.idle();
+    CHECK(child.mState==LLPluginProcessChild::STATE_UNLOADED); CHECK(warnings==1);
+    CHECK(child.plugin_messages==std::vector<std::string>({"cleanup","force_exit","idle"}));
+    CHECK(child.socket_kills==0); CHECK(LLPluginInstance::destroyed==destroyed);
+    child.idle(); CHECK(child.mState==LLPluginProcessChild::STATE_DONE); CHECK(child.socket_kills==1);
+    CHECK(child.mInstance==nullptr); CHECK(LLPluginInstance::destroyed==destroyed+1);
+    child.idle(); CHECK(child.socket_kills==1); CHECK(LLPluginInstance::destroyed==destroyed+1);
 }
 void unexpected_warning_prior_context() {
     ++cases; Owner owner;
@@ -279,6 +352,9 @@ int main() {
     standalone_cancelled_load(); multiple_obsolete_load_replies(); active_hello_guard_unchanged(); noninternal_reply_still_owned();
     launched_to_running_handshake(); connected_hello_cancelled(false); connected_hello_cancelled(true); late_hello_during_exit(); child_shutdown_before_plugin_load();
     unexpected_warning_prior_context();
+    empty_child_shutdown_at_each_handshake_state(); loaded_child_graceful_shutdown(false); loaded_child_graceful_shutdown(true);
+    empty_tab_shutdown_preserves_loaded_peer();
+    loaded_child_shutdown_timeout_retained();
     std::cout << cases << " cases / " << checks << " checks / " << failures << " failures\n";
     return failures ? 1 : 0;
 }

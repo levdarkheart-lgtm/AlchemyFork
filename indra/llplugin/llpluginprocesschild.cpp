@@ -230,6 +230,16 @@ void LLPluginProcessChild::idle(void)
             break;
 
         case STATE_SHUTDOWNREQ:
+            if (mInstance == NULL)
+            {
+                // A cancelled handshake has no plugin to acknowledge cleanup.
+                // Release its connection now rather than waiting for a goodbye
+                // that cannot arrive and holding the shared daemon open.
+                setState(STATE_UNLOADED);
+                idle_again = true;
+                break;
+            }
+
             // set next state first thing in case "cleanup" message advances state.
             setState(STATE_UNLOADING);
             mWaitGoodbye.setTimerExpirySec(GOODBYE_SECONDS);
