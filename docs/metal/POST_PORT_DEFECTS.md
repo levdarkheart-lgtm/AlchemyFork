@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-718 -->
+<!-- next-defect-id: PPD-727 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -7961,13 +7961,13 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-311 — Live rigged skin data repeatedly requires nonfinite-matrix stabilization
 
-- Status: investigating
+- Status: open
 - Confirmation: reproduced
 - Owner: Codex integrated scene assessment
 - Discovered: 2026-11-16
 - Original reference: Original1eb44bbd1b llskinningutil.cpp multiplies inverse-bind and live joint matrices. Earlier native596bbc8ec1 stabilization predates the current architecture; current350b803597 bounded operand diagnostics identify invalid inputs/products.
 - Evidence: [Integrated69172 assessment](research/integrated-build-69172-quiet-club-20261116.md); Private architecture-69172-integrated-session-20261116T101436Z analysis-warnings-review.md/summary.json and complete viewer log; llskinningutil.cpp217/235.
-- Next action: Trace inverse-bind production/decoding and finite-product overflow with contained asset/matrix cases before choosing a repair. Preserve the guard against nonfinite GPU inputs and do not suppress the warning or claim bind-space fallback preserves intended mesh shape.
+- Next action: Preserve the finite GPU-input guard. The16current cases are fully attributed to original nonfinite coefficients or finalF32-range overflow; assess any content-handling policy separately rather than rewrite matching arithmetic/synchronization. Uncaptured historical cases remain distinct.
 - Verification:70throttled notices represent at least6700palette calls by the last notice, not unique avatars. All16bounded diagnostics have finite world XYZ/W;10have nonfinite inverse XYZ and6finite inverse/world operands with nonfinite XYZ product. Asset/producer identity and numerical cause are unresolved. No measured FPS attribution or reported visible deformation in this session.
 - Owner verification: pending
 - Push approval: granted
@@ -7989,6 +7989,16 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 
 - 2026-11-19 owner explicitly instructs commit/push of the current checkpoint before later69390 scene testing. Push approval covers the existing qualified implementation/diagnostics only; status, unresolved causes and owner-verification result are unchanged. This supersedes the earlier publication hold, not the pending test. [Exact scope](research/water-ssr-history-69388-20261119.md#owner-publication-authorization-before-scene-retest).
+
+- 2026-11-30: Owner authorizes issue34 targeted diagnostics/offline checks and an attended startup/Home-to-club run. Current-main fcb7203506 isolated work preserves the existing record and unresolved attribution. [Task](work/active/issue-34-warning-diagnostics.md) tracks coverage, results and owner boundary; no new runtime verification yet.
+
+- 2026-11-30: Issue34 source86a155ba5e builds successfully; native palette201assertions/3cases and replay12checks pass. Capture retains independent representative/nonfinite archive quotas and records FPCR; no live311operands yet. Exact snapshots cannot exclude a race. [Task](work/active/issue-34-warning-diagnostics.md).
+
+- 2026-11-30: Owner69722 Home→Club session reproduces8decode/14product records in immutable1,326,444-byte snapshotSHA24035283daf9f4e81ada516871579f347364a391394f222ef7f2fb11e3c55b91. ActualnativeFPCR-matched replay14/14bitwise matches/stable snapshots. Archivejoins prove originalLLSD nonfinite data for7badXYZ and4inverseW cases; W-only counterfactual restoresfiniteXYZ4/4.3all-finite operand products overflow.2upstream originals missing from boundedarchive; existingread-onlycache recovery pending. No new arithmetic/fallback change or general race exclusion is claimed. [Task](work/active/issue-34-warning-diagnostics.md).
+
+- 2026-11-30: Finalclosed69722 log has16product records. All16 original compressed inputs, including2read-onlycache recoveries, match F64→F32 inverses exactly undercapturedFZ mode; nativebefore/afterreplay16/16bitwise matches.8sourceXYZnonfinite,4sourceinverseW contamination (W-onlynativecounterfactualclears4/4),4finiteproducts whose11nonfiniteXYZ exactfinalrational sums exceedF32max. No captured failure needs conversionoverflow or latermutation; no broader race exclusion or deformationrepair claim. [Task](work/active/issue-34-warning-diagnostics.md).
+
+- 2026-11-30: Owner explicitly keeps this item open during publication of the separate terrain, CA and compiler fixes. Investigation-only additions are excluded from the clean main-based branch; the pre-existing protection/behavior remains byte-identical to mainfcb7203506. Private captures and conclusions remain available through the issue34 ledger. No repair or harmlessness claim for this item.
 
 ## PPD-312 — PNG stderr warnings expose an unverified interlace/metadata path
 
@@ -16827,25 +16837,32 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-690 — Bundled CA collection now contains an expired root
 
-- Status: open
+- Status: verified
 - Confirmation: reproduced
 - Owner: Busy-club general health trust-bundle maintenance
 - Discovered: 2026-11-30
 - Original reference: Executed69675 Contents/Resources/ca-bundle.crt exactly matches indra/externals/ca-certificates/ca-bundle.crt at main7fa2aaf558. One certificate expires2026-11-27T20:53:42Z; startup onNov30 correctly rejects it.
 - Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
-- Next action: Refresh the bundle from its authoritative maintained source, review certificate additions/removals and verify both bundle scanning and representative endpoint trust. Preserve all certificate validity, hostname and cryptographic checks.
-- Verification: This ID was allocated during the local performance experiment. Its full investigation and original validation history remain at checkpoint ab9d575f4cad27f9574e0d85191007ade782497c; this branch reserves the identity without importing its unrelated implementation or claiming that repair is installed on main. Original experiment status is open, with owner verification pending. See the linked allocation section for scope.
-- Owner verification: pending
-- Push approval: not_granted
+- Next action: Publish the owner-approved minimal CA maintenance with terrain692 and compiler724 on the clean issue34 branch; retain the120 byte-identical anchors and existing certificate regression. Broader trust-store changes remain separate.
+- Verification: Maintained69722/source86a155 removes only expiredEntrust root;120retainedPEMs byte-identical/no additions. Fixed-date audit/nativecertificate823assertions, explicit-bundleTLSpositive/wronghostname negative pass. Owner confirms normalHome loading,Clubtravel and normallogout/closed; CLI/log verify exactcandidate and no remaining helpers. Scopedresource maintenance verified; no precedingTLSfailure/403cause claimed.
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
 - 2026-11-30: Retain the existing ID/title and original observation identity from the experiment checkpoint. This compact main record preserves its allocation and separate follow-up; no original experiment history is deleted. Local acceptance remains the original experiment's result, not acceptance of an excluded main implementation.
 
+- 2026-11-30: Owner authorizes issue34 targeted diagnostics/offline checks and an attended startup/Home-to-club run. Current-main fcb7203506 isolated work preserves the existing record and unresolved attribution. [Task](work/active/issue-34-warning-diagnostics.md) tracks coverage, results and owner boundary; no new runtime verification yet.
+
+- 2026-11-30: Issue34 source86a155ba5e removes only expiredEntrust root73c176434f1bc6d5adf45b0e76e727287c8de57616c1e6e6141a2b2cbc7d8e4c; retained120PEMs byte-identical/no additions. Fixed-date audit and native certificate823assertions/13cases pass, including invalid-time/trust controls. Independent explicit-bundleTLS accepts login/website and rejects wronghostname. Viewer startup/login acceptance pending; no earlier TLS failure or403cause proved. [Task](work/active/issue-34-warning-diagnostics.md).
+
+- 2026-11-30: Owner69722 Home/Club/normalQuit acceptance and actual runtime/source-bundle checks complete the scopedexpired-root maintenance. Newterrain/compiler changes remainlocalpendingownerretest; approval for accepted690doesnotpublishunacceptedcombinedchanges. [Task](work/active/issue-34-warning-diagnostics.md).
+
+- 2026-11-30: Owner explicitly authorizes commit/push/main merge of the tested CA, terrain and compiler fixes. The clean branch includes only the approved root removal, provenance and existing date/count regression update; temporary audit programs and their exclusive tests stay out of main. Historical audit and endpoint receipts remain private.
 
 ## PPD-691 — Startup signal-handler replacement lacks ownership attribution
 
-- Status: investigating
+- Status: open
 - Confirmation: reproduced
 - Owner: Busy-club general health crash-handler audit
 - Discovered: 2026-11-30
@@ -16860,24 +16877,40 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-30: Retain the existing ID/title and original observation identity from the experiment checkpoint. This compact main record preserves its allocation and separate follow-up; no original experiment history is deleted. Local acceptance remains the original experiment's result, not acceptance of an excluded main implementation.
 
+- 2026-11-30: Owner authorizes issue34 targeted diagnostics/offline checks and an attended startup/Home-to-club run. Current-main fcb7203506 isolated work preserves the existing record and unresolved attribution. [Task](work/active/issue-34-warning-diagnostics.md) tracks coverage, results and owner boundary; no new runtime verification yet.
+
+- 2026-11-30: Issue34 externalLLDB helper qualified on actualARM64O0/O2/hardened controls: installer stacks, boundedhits/wall/quota and unrelated-stop preservation pass. Shipping signal-probe438194 remains isolated. Viewer trace pending; handlerentry is a proposed installation, not syscall success. [Task](work/active/issue-34-warning-diagnostics.md).
+
+- 2026-11-30: Owner explicitly keeps this item open during publication of the separate terrain, CA and compiler fixes. Investigation-only additions are excluded from the clean main-based branch; the pre-existing protection/behavior remains byte-identical to mainfcb7203506. Private captures and conclusions remain available through the issue34 ledger. No repair or harmlessness claim for this item.
 
 ## PPD-692 — Floating-point images bypass CPU alpha and picking-mask analysis
 
-- Status: investigating
+- Status: verified
 - Confirmation: reproduced
 - Owner: Busy-club general health image ownership audit
 - Discovered: 2026-11-30
 - Original reference: main7fa2aaf558 indra/llrender/llimagegl.cpp3084 calcAlphaChannelOffsetAndStride warns for type0x1406 (GL_FLOAT metadata), disabling byte-oriented alpha/picking-mask analysis and retaining conservative bounds. This metadata does not establish owned OpenGL rendering.
 - Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
-- Next action: Identify owners/consumers behind the five warning emissions; distinguish render targets that need no CPU analysis from images that require float-aware alpha/picking behavior. Repair only the established consumer contract, retaining correct transparency and picking.
-- Verification: This ID was allocated during the local performance experiment. Its full investigation and original validation history remain at checkpoint ab9d575f4cad27f9574e0d85191007ade782497c; this branch reserves the identity without importing its unrelated implementation or claiming that repair is installed on main. Original experiment status is investigating, with owner verification pending. See the linked allocation section for scope.
-- Owner verification: pending
-- Push approval: not_granted
+- Next action: Publish the owner-approved numeric terrain-map demand fix with CA690 and compiler724. Retain material alpha and CPU terrain picking behavior; other possible float producers are not globally suppressed.
+- Verification: Native69728 terrain/image/material qualification passes7suites/24cases/819342assertions under Metal API+GPU validation. Owner69733 fresh Club→Home→Club run completes normally; final log has zero current-source alpha-layout/FLOAT1406 warnings. Owner explicitly accepts the tested terrain fix for push and main merge. No global float-layout or material-alpha change is made.
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
 - 2026-11-30: Retain the existing ID/title and original observation identity from the experiment checkpoint. This compact main record preserves its allocation and separate follow-up; no original experiment history is deleted. Local acceptance remains the original experiment's result, not acceptance of an excluded main implementation.
 
+- 2026-11-30: Owner authorizes issue34 targeted diagnostics/offline checks and an attended startup/Home-to-club run. Current-main fcb7203506 isolated work preserves the existing record and unresolved attribution. [Task](work/active/issue-34-warning-diagnostics.md) tracks coverage, results and owner boundary; no new runtime verification yet.
+
+- 2026-11-30: Issue34 uses externalLLDB exactfunction-entry ABI plus optionalDWARF ownerfields and firstconsumer stacks. Controlledfloat/half tests pass; no shipping alpha behavior/instrumentation change. Live producer/warning/consumer join pending; absent consumers or pointerreuse cannot prove no demand. [Task](work/active/issue-34-warning-diagnostics.md).
+
+- 2026-11-30: Before repair, actualClub producer-only29.104s/63hit trace captures261x261GL_RG16F/GL_RG/GL_FLOAT with alpha-demand enabled inALTerrainSurfaceMaps::upload, called by reflectionprobe terrain refresh. Floatwarnings4Home→5Club. Private height/composition/noise images escape only asGPU sampled/native handles; terrainCPU picking uses surface data andmaterialalpha uses other textures. Planexactowner setNeedsAlphaAndPickMask(false) BEFORE setExplicitFormat; preserveglobalfloat handling/formats/shaders.4earlierwarnings remainindividuallyunattributed; manualHDRI is another possible sourceowner, notprovedlive. [Task](work/active/issue-34-warning-diagnostics.md).
+
+- 2026-11-30: Localterrainowner correction and724runtimeMetal3.1configuration build at307da2c455/69728.7selectedGPU/CPU suites pass/24cases/819342assertions/0skips underactualAPI+GPUvalidation. Matching stagedapp/symbol/provenance checks pass; retainedshaderb849. FreshPID60326 isverifiedatLOGIN_WAIT withOpenHTJ2K/M1Max/diagnostics; no ownerretest yet. [Task](work/active/issue-34-warning-diagnostics.md).
+
+- 2026-11-30: Follow-up69733/source6fdc6556b7 fresh Club→Home→Club run completes and exits normally. Complete final log has zero exact-source Cannot analyze alpha format warnings (including FLOAT1406); existing native terrain/image/material controls retain their passing qualification. Owner confirms correct shared-environment switching, not a separate CPU picking/material-alpha acceptance; retain scoped repair and explicit publication boundary. [Task](work/active/issue-34-warning-diagnostics.md).
+
+- 2026-11-30: Owner explicitly accepts and authorizes publication/main merge of the tested terrain fix after69733 travel and normal shutdown. Marked verified for the captured numeric terrain-map owner. The two-line production fix is byte-identical to the owner-tested candidate; temporary diagnostics will not ship. Separate possible HDRI/media ownership remains outside this scoped resolution.
 
 ## PPD-693 — Requested Spatial reconstruction is unavailable in the club's legacy/no-post view
 
@@ -16986,6 +17019,17 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-30: Retain the existing ID/title and original observation identity from the experiment checkpoint. This compact main record preserves its allocation and separate follow-up; no original experiment history is deleted. Local acceptance remains the original experiment's result, not acceptance of an excluded main implementation.
 
+- 2026-11-30: Owner authorizes issue34 targeted diagnostics/offline checks and an attended startup/Home-to-club run. Current-main fcb7203506 isolated work preserves the existing record and unresolved attribution. [Task](work/active/issue-34-warning-diagnostics.md) tracks coverage, results and owner boundary; no new runtime verification yet.
+
+- 2026-11-30: Issue34 diagnostic-only first combined build fails at scopedLLExtStat/int boundary; original fixture modeled enum asint. Typed helper and actual-header fixture correction retain original callback behavior;83/102ASan/UBSan checks pass. This does not resolve the startup hint loss. [Task](work/active/issue-34-warning-diagnostics.md).
+
+- 2026-11-30: Issue34 diagnostic-only earlyobserver/lifecycle tracing builds at86a155ba5e. Typed actualcallback fixture83disabled/102enabled pass; normalguard and discard/prefetch behavior retained. Up to16trackedIDs/64records; transferreceived is byteslocal/decodequeued, not audible proof. Liveearlyhint evidence pending. [Task](work/active/issue-34-warning-diagnostics.md).
+
+- 2026-11-30: RealHome/Club immutable snapshot has53contiguoussoundrecords:3markers+50trusted/single-block/audio-ready object_missing decisions, noearly_discard/submit/transfer result.8afterClubTP retainHome sound/object IDs; senderorigin unavailable.16soundtrackingslotsfull,64recordbudgetnotexhausted. Earlyfirst-process gap remainsuntriggered/unresolved; reloginwithinthisprocess cannotrecreateit. No replayqueue/prefetch repair is claimed. [Task](work/active/issue-34-warning-diagnostics.md).
+
+- 2026-11-30: Fresh69733 normal closed run captures42 sound records:4 lifecycle markers including audio_shutdown and38 object_missing decisions; no early-discard, submit or transfer-result record. The original early-handler gap remains untriggered. Existing16-ID/64-record bounds and logger omission limits still apply; no audio repair or harmlessness claim. [Task](work/active/issue-34-warning-diagnostics.md).
+
+- 2026-11-30: Owner explicitly keeps this item open during publication of the separate terrain, CA and compiler fixes. Investigation-only additions are excluded from the clean main-based branch; the pre-existing protection/behavior remains byte-identical to mainfcb7203506. Private captures and conclusions remain available through the issue34 ledger. No repair or harmlessness claim for this item.
 
 ## PPD-698 — Hair shadows produce patchy avatar-face appearance across resolution modes
 
@@ -17399,3 +17443,178 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-11-30: Registered before workflow repair. This is a scoped regression wiring gap in issue32, separate from the already merged716 seed fixture correction. Owner authorizes issue32 publication/main merge; no viewer code or acceptance is changed by CI selection.
+## PPD-718 — Signal restoration reads old action without checking sigaction failure
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Issue34 diagnostic intake
+- Discovered: 2026-11-30
+- Original reference: llappviewersdl.cpp restoreErrorTrap compares old_act after sigaction without testing its return value. On failure old_act need not be initialized.
+- Evidence: [Issue34 intake](work/active/issue-34-warning-diagnostics.md).
+- Next action: Handle installation failures explicitly without changing supported signal restoration/chaining. No live sigaction failure is observed; issue34 diagnostics must not inspect an unsuccessful result.
+- Verification: Source finding only; no repair or runtime failure claimed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered before repair while tracing the existing warning. Independent from confirmed PPD691/697 observations.
+
+## PPD-719 — Sound prefetch callback handles only block zero of variable DataBlock
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Issue34 diagnostic intake
+- Discovered: 2026-11-30
+- Original reference: PreloadSound message template declares variable DataBlock while process_preload_sound reads SoundID/ObjectID/OwnerID only at default block zero.
+- Evidence: [Issue34 intake](work/active/issue-34-warning-diagnostics.md).
+- Next action: Capture actual block count and establish bounded trusted-message iteration/lifecycle behavior before repair. No multi-block live packet or audible harm is established.
+- Verification: Source finding only; no repair or runtime failure claimed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered before repair while tracing the existing warning. Independent from confirmed PPD691/697 observations.
+
+## PPD-720 — Matrix replay does not initialize viewer floating-point mode
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue34 diagnostic replay review
+- Discovered: 2026-11-30
+- Original reference: Issue34 skin_matrix_replay main omits set_thread_fp_mode, unlike LLVector4a::initClass and LLThread::threadRun. Subnormals can therefore replay differently.
+- Evidence: [Issue34 review](work/active/issue-34-warning-diagnostics.md).
+- Next action: Retain the investigation history privately and in this register; the owner requires the temporary diagnostic helper and hooks to stay out of main. No additional shipping code is required.
+- Verification: Independent source review before runtime collection. No live diagnosis has relied on this tool.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered before correction; no viewer rendering defect or original311cause is inferred from this diagnostic-tool finding.
+
+- 2026-11-30: Issue34 correction86a155ba5e initializes actualviewerFPmode before selftests/replay and captures/checks FPCR. Native12check suite including runtime subnormal control passes; differing captured mode is rejected and absent legacy mode counted. No live311diagnosis has used the earlier tool. [Task](work/active/issue-34-warning-diagnostics.md).
+
+- 2026-11-30: Owner explicitly requests removal of all instrumentation/debugging added for issue34 before publication. Clean main-based integration excludes the temporary helper/hooks and exclusive tests; pre-existing viewer files are restored byte-for-byte to main. Historical failure, corrected private controls and owner-run evidence remain retained. Resolution is scoped removal of investigation-only code, not a broader product claim.
+
+## PPD-721 — Matrix replay W-category label overstates causal attribution
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue34 diagnostic replay review
+- Discovered: 2026-11-30
+- Original reference: Issue34 labels finite XYZ plus any nonfinite W and bad XYZ as contamination; nonfinite world W does not feed output XYZ, so independent XYZ overflow can satisfy this count.
+- Evidence: [Issue34 review](work/active/issue-34-warning-diagnostics.md).
+- Next action: Retain the investigation history privately and in this register; the owner requires the temporary diagnostic helper and hooks to stay out of main. No additional shipping code is required.
+- Verification: Independent source review before runtime collection. No live diagnosis has relied on this tool.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered before correction; no viewer rendering defect or original311cause is inferred from this diagnostic-tool finding.
+
+- 2026-11-30: Issue34 correction86a155ba5e uses nonfinite_w_operands_bad_xyz correlation label, with independentoverflow/worldW counterexample. Native12check suite passes; no causalW claim is made from coexistence. [Task](work/active/issue-34-warning-diagnostics.md).
+
+- 2026-11-30: Owner explicitly requests removal of all instrumentation/debugging added for issue34 before publication. Clean main-based integration excludes the temporary helper/hooks and exclusive tests; pre-existing viewer files are restored byte-for-byte to main. Historical failure, corrected private controls and owner-run evidence remain retained. Resolution is scoped removal of investigation-only code, not a broader product claim.
+
+## PPD-722 — Private debugger launch loses its viewer when input ends
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: Issue34 private launch handoff
+- Discovered: 2026-11-30
+- Original reference: First private launch execs LLDB from Python fed by a shell heredoc. Debugger stdin is then exhausted; after the successful29s source commands return, targetPID42263 is gone before an explicit detach. Viewer log reached LOGIN_WAIT with no normal cleanup.
+- Evidence: [Issue34 startup handoff](work/active/issue-34-warning-diagnostics.md); retained private startup-session viewer log/debugger events and first PTY transcript.
+- Next action: Retain the investigation history privately and in this register; the owner requires the temporary diagnostic helper and hooks to stay out of main. No additional shipping code is required.
+- Verification: First startup trace completes29.422s/2010hits with20installer records,0alpha records and zero quota exhaustion. It verifies runtimeOpenHTJ2K and diagnostic banner, then CLI finds noPID42263. Corrected separate session is in progress; no owner login occurred in the first.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Retain the launcher failure before owner handoff; source/app/signature remain unchanged. No failed session is used as successful persistent launch evidence.
+
+- 2026-11-30: Corrected directPTY secondlaunch42334 completes29.102s trace. Explicit interactiveprocessdetach succeeds; debuggerexits0; CLI then verifies samePID/start/executablehash and actual privateviewerlog plus ordinaryprofile/cache open. Firstfailedsession retained. No ownerlogin/Quit evidence is inferred; sourcecommandsafterPythonrun were echoed, so handoff uses independently executed detach andkernelproof.
+
+- 2026-11-30: Owner explicitly requests removal of all instrumentation/debugging added for issue34 before publication. Clean main-based integration excludes the temporary helper/hooks and exclusive tests; pre-existing viewer files are restored byte-for-byte to main. Historical failure, corrected private controls and owner-run evidence remain retained. Resolution is scoped removal of investigation-only code, not a broader product claim.
+
+## PPD-723 — Contended log flush can silently omit diagnostic evidence
+
+- Status: open
+- Confirmation: reproduced
+- Owner: Issue34 diagnostic coverage audit
+- Discovered: 2026-11-30
+- Original reference: llcommon/llerror.cpp Log::flush takes getLogMutex with try_to_lock and returns silently on contention. This can omit WarningInputs records; source path is not restricted to INFO level.
+- Evidence: [Issue34 capture](work/active/issue-34-warning-diagnostics.md); private archive/log manifest analysis311.
+- Next action: Treat log event counts as lower bounds, join preserved input files and immutable snapshots, and use an explicit durable bounded evidence channel/drop count if future diagnosis requires complete event coverage. Do not silently rewrite global logging or infer absence from a quiet log.
+- Verification:71compressed skin files parse successfully;49assets join producer log rows and7disjoint assets join decode rows, while15archives have neither row despite mtimes within the snapshot interval.64producer+7decode-only files fit source bounds; logger contention is a source-supported omission mechanism, not independently proved to account for every missing row.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered on immutable capture audit before any logging-policy change. Current raw archives still support exact recorded F64/F32 joins and native replay; other unrecorded events/causes remain unknown.
+
+## PPD-724 — Runtime shader compiler language drifts from packaged Metal source
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: Issue34 native terrain qualification
+- Discovered: 2026-11-30
+- Original reference: almetal/CMakeLists.txt compiles builtin source with -std=metal3.1; ALMetalShaderLibrary::compileSource sets math/invariance but not languageVersion. Current SDK runtime terrain renderer compilation rejects localidentifier coherent at source21542/21549, preventing fixture renderer creation.
+- Evidence: [Issue34 qualification](work/active/issue-34-warning-diagnostics.md); retained issue-34-terrain-fix/ctest-focused.log and compiler-control red/green receipts.
+- Next action: Publish the owner-approved runtime Metal3.1 language pin with terrain692 and CA690. Preserve packaged b849 shader bytes and the separate explicitly configured Aurora compiler.
+- Verification:564331d266 doctor/build0;4of5focused suites pass and terrainrenderer suitefails1 before rendering. TinyactualMetalcompiler control: coherent identifier compilesMetal3.1, failsMetal4.0; renamedidentifier compilesboth. Source compilerlanguage drift is therefore reproducible independently of the flag. Existing packaged shaderhash remains acceptedb849.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered before repair. Initial idea to rename the local is superseded by explicit runtime configuration after tracing the existing packaged-language contract. No shader formula/source change is needed; no new renderer result is claimed until tests run.
+
+- 2026-11-30: Runtimecompiler correction qualifiedphysically before69728delivery. Ownerstartup/worldretest pending. SeparateAuroraexplicitMetal4.0 compiler isunchanged; no shader-source rename ortestwaiver was needed. [Task](work/active/issue-34-warning-diagnostics.md).
+
+- 2026-11-30: Owner explicitly accepts and authorizes commit/push/main merge of the tested Metal compiler fix. Actual compiler controls, previously failing runtime terrain suite and normal69733 travel/shutdown remain qualified; the clean branch preserves the exact tested two-line setting and ships no new diagnostics.
+
+## PPD-725 — Shared Club environment applies substantially after fresh login
+
+- Status: dismissed
+- Confirmation: reported
+- Owner: Issue34 owner69728 fresh Club login
+- Discovered: 2026-11-30
+- Original reference: Owner69728/source307da2c455 reports the shared Club environment stayed too bright after login and only later became correctly dark. Owner confirms it changed on its own without selecting Shared Environment or another control.
+- Evidence: [Issue34 live follow-up](work/active/issue-34-warning-diagnostics.md); private69728 owner-session/environment-delay immutable viewer-at-report.log and report receipt.
+- Next action: No further environment investigation at the owner's explicit request. Retain the original report and timing evidence; reopen this ID if the minutes-long delay recurs.
+- Verification: Owner69733/source6fdc6556b7 reports dark from the start on fresh Club login and correct automatic switching after Home then Club. Seven captured EEP HTTP chains return200 with payload in333.023–1104.228ms; handoff at most1.092ms and apply at most1.035ms. Club parcel transitions resolve in about5s, matching owner observation. No corrective environment behavior change or cause for the original69728 delay is established.
+- Owner verification: passed
+- Resolution: Owner explicitly closes this isolated report as a fluke after the normal fresh-login and round-trip retest. This is owner-directed dismissal, not proof that the original delay could not be a viewer defect or a claim that code repaired it. Original evidence and unknown cause are retained.
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered on owner report before diagnosis/repair. This prevents treating Club loading as normal acceptance of the follow-up candidate; terrain/compiler fixes remain local and unaccepted pending affected testing.
+
+- 2026-11-30: Owner clarifies both sky and surroundings looked like daytime. Immutable report snapshot and final closed-session log retained privately; final log SHA ed78458a1e08ecbf3dfa88eb968bf55b50bf4243f10a375870131cc1f6ffe381, 3825173bytes. Normal exit markers and zero owned processes observed. Existing release DEBUG events are compiled out; EventPoll timeouts are not EEP request evidence. Add bounded default-off direct timing before another owner run; no environment repair or causal attribution yet.
+
+- 2026-11-30: Owner reports69733 fresh Club sky dark from the start, then explicitly requests Home→Club retest and confirms the return switched correctly. Owner asks to close the one-off report. Dismissed under that explicit instruction; normal traces do not explain69728 or establish a universal absence of defects. Final153 contiguous events remain below256 cap. Normal shutdown and zero owned helpers observed; private final logSHA cbee230fc4c223ab57dbdf0411b5722091994cbc67af89ac854d48c932dd2a7f,1741186bytes. No environment behavior repair or publication claimed.
+
+## PPD-726 — Environment observer queries capabilities before readiness
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue34 independent diagnostic review
+- Discovered: 2026-11-30
+- Original reference: New environment_trace_context in c15469d75f calls getCapability even when capabilitiesReceived is false; that getter itself emits a Capabilities warning. No candidate with this observer has been launched.
+- Evidence: [Issue34 timing preparation](work/active/issue-34-warning-diagnostics.md); llviewerregion.cpp getCapability readiness warning.
+- Next action: Retain the investigation history privately and in this register; the owner requires the temporary diagnostic helper and hooks to stay out of main. No additional shipping code is required.
+- Verification: Guard corrected in6fdc6556b7 before launch. Canonical doctor/build and seven focused suites pass, including708 capability checks and18cases/194 direct-writer ASan/UBSan checks. Enabled capability fixture also passes708checks, writing95 bounded first-readiness events to0600 file; no request/selection behavior changes.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered before repair and before any observer candidate launch; prior69728 logs are unaffected.
+
+- 2026-11-30: Owner explicitly requests removal of all instrumentation/debugging added for issue34 before publication. Clean main-based integration excludes the temporary helper/hooks and exclusive tests; pre-existing viewer files are restored byte-for-byte to main. Historical failure, corrected private controls and owner-run evidence remain retained. Resolution is scoped removal of investigation-only code, not a broader product claim.

@@ -489,6 +489,8 @@ std::unique_ptr<ALMetalShaderLibrary> ALMetalShaderLibrary::compileSource(
             return nullptr;
         }
         MTLCompileOptions* options = [[MTLCompileOptions alloc] init];
+        // Match the packaged builtin shader language in almetal/CMakeLists.txt.
+        options.languageVersion = MTLLanguageVersion3_1;
         options.mathMode = MTLMathModeFast;
         options.preserveInvariance = YES;
         NSError* native_error = nil;

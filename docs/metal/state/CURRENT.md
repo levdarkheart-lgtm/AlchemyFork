@@ -2,28 +2,39 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue32 / PPD-693 — qualified resolution-mode integration, 2026-11-30
+## Issue34 — owner-authorized fixes-only integration
 
-[Task](../work/active/issue-32-resolution-modes.md) retains exact selected code/
-tests from owner-accepted0eb8b1af15/69685: all9methods/dimensions, Temporal/Aurora
-pan-stop,415saved graphics keys restored and normal Quit. Owner explicitly
-approves current-main branch integration, push, main merge and issue closure.
+[Task](../work/active/issue-34-warning-diagnostics.md) and
+[causes](../research/issue-34-warning-causes-20261130.md) retain source-pinned
+69722/69728/69733 evidence. Owner explicitly accepts push/main merge of terrain692,
+CA690 and compiler724 and requests removal of all newly added instrumentation.
+Clean branchcodex/issue-34-tested-fixes starts at unchanged mainfcb7203506.
+Only3 production files, existing CA regression and provenance/history are selected.
+The12 diagnostic-only modified paths equal main;9new helpers/tools/tests absent.
+Private diagnostic branch and raw captures remain preserved. Existing9-kind gate
+and pre-existing skin guard/diagnostics remain unchanged.
 
-Issue32 starts at main4e55b120c3. Production2files and4fixture files equal accepted
-0eb byte-for-byte; main capability28/shadow25/workflow29 and dependencies remain
-unchanged. Current-main CPU control40fail/565 versus fixed565pass. Integrated
-source13bc1b6b97 builds69713 in canonical clone;16focused suites pass with actual
-Metal API/GPU validation/0skips,267tool tests/1optional skip, workflowlint/harness/
-strict source gate and app ARM64/source/OpenHTJ2K/license/signature all pass.
-716seed CI coverage is preserved;717adds explicit reconstruction CI selection.
+690/692/724 verified and publication approved.311/691/697 remain open by explicit
+owner instruction: captured311 input/range attribution,691 installers with outcome
+unproved,697 early gap untriggered.723 logger omission limits remain open. No
+math/signal/audio rewrite or general harmlessness claim.725 dismissed as one-off
+by owner after normal69733 fresh Club→Home→Club; original69728 cause unknown.
 
-PPD693 verified with retained owner acceptance; hosted CI is not counted passed
-or awaited. No new owner runtime, dSYM/package, settings change or FPS/quality
-claim. Existing610foliage quality and underwater enhancement26 remain separate.
-[Issue32](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/32) and linked PR
-timeline retain final publication/merge execution. Raw captures stay private.
+69733/source6fdc6556b7 final153-event trace and1741186byte log remain private.
+No alpha-layout warnings; normal Goodbye/main-loop exit and zero owned helpers
+verified22:34:29UTC. Previous native GPU/CPU and app qualification stays at its
+actual source. Clean7d2a4d15ff/69716 doctor/configure/build and13focused native
+suites pass;267tool tests/1optional skip, strictsource/app346ARM64/OpenHT/signature
+checks pass; shader b849 unchanged. No live viewer/build/test. Push/open PR and
+perform the authorized merge;
+keep umbrella34 open for remaining warnings. No tag/release/private upload.
 
 ## Prior completed scopes
+
+Issue32/PR33 merged `fcb7203506aa344399bf2c9fe9152e38240c5847`; issue32 closed.
+[Resolution task](../work/active/issue-32-resolution-modes.md) retains owner69685
+acceptance, exact six-file integration,69713canonical build and16validated suites.
+No extra owner run, quality/FPS claim or awaited hostedCI was added.
 
 Issue28/PR30 merged693c4f490d and closed; owner69697 login/Home travel/logout passed.
 Issue29/PR31 merged4e55b120c3 and closed; reusable default workflow and identical
@@ -99,56 +110,26 @@ observations remain labeled in the transition report. Current package attended
 GUI/skill checks and precise qualification evidence are retained in
 [REVIEW_CORRECTIONS](../../maintenance/REVIEW_CORRECTIONS.md).
 
-## Qualified review and artifact-only package
+## Retained native review and package evidence
 
-The owner accepted PR21 substantive changes at code-review level; all final
-required hosted jobs pass. Qualified head is
-`abaf8996997f04b0fcb3de0d34d9323888fde61b`; actual native PR checkout
-`84d726ce6bad12b3c6a3fba6dae6dca8875932ea` has its identical full tree.
-Native run 46308165659 compiles viewer/Metal/CPU targets, passes 78/78 ordinary
-CTest entries and 149/149 initial analyzer TUs (9 inherited, 0 new, 0 failures).
-Docs 267 / five Linux skips and workflow lint pass. Case-internal skips are not
-counted from nonverbose CTest output. No GPU/runtime/performance claim is added.
-
-Artifact-only run 46308174280 succeeds on the exact qualified head, with publication skipped.
-Artifact 15333078506 contains 26.4.0.69666-alpha10 ZIP/checksum/provenance. ZIP SHA256
-is `2364e1182d1bf99b089b1969e699310a3fada1d79b4e5f216a9e915a7677c403`.
-Independent checksum/source/executable/import/346 ARM64/strict-signature/license
-comparison passes without app launch. An optional builder-helper repeat cannot
-access its original hosted license-source path locally; that failure is retained
-without a substituted receipt. Hosted verification passes. Exact identities and
-scope are recorded in REVIEW_CORRECTIONS and PR21.
-
-PR21 is merged into the public transition at
-`8b5ac17329b9eff65f4efa324da83b9dacecbe28`, whose tracked tree exactly equals the
-qualified head. The requested PPD-683 issue-status/evidence follow-up changes
-documentation only and preserves qualified viewer/tools/workflows/dependencies.
-PPD-678–682 are verified for their focused corrections, with code-review owner
-acceptance; this does not close broader product gates.
-
-PR22 is closed unmerged after a sole-root-vcpkg diff actually selected native
-validation and passed exact LLVM preflight. Its deliberately canceled duplicate
-build is trigger proof only. Superseded canceled runs are not qualification.
-Renderer-analysis expansion and current-package attended gates remain in WORK.
+PR21 substantive review, native qualification, artifact-only package identities,
+PPD678–683 corrections and superseded PR22 trigger proof remain in
+[REVIEW_CORRECTIONS](../../maintenance/REVIEW_CORRECTIONS.md). Native scope was
+78 ordinary CTests and149 initial analyzer TUs; it did not establish runtime GPU,
+visual or whole-product performance acceptance. Historical packages retain their
+actual source identities; the current issue34 candidate is recorded above.
 
 ## Main promotion
 
-The owner explicitly authorized merging corrected transition
-`9cd0c904c5d3d3644daa70f3ae456fc26ee02556` into main. This promotion commit makes
-main the canonical native checkout and manual-package default. It retains the
-entire accepted fa12 viewer tree and qualified D implementation; changes from
-9cd0 are onboarding, publication-default metadata, its assertion and current state.
-[MAIN_PROMOTION](../../maintenance/MAIN_PROMOTION.md) records exact prior/source
-identities, checks and the normal fast-forward command. Historic PR/package
-sources above remain their actual identities, not builds of the promotion commit.
+The owner-authorized promotion9cd0c904c5d3 retains the accepted fa12 viewer tree.
+[MAIN_PROMOTION](../../maintenance/MAIN_PROMOTION.md) records identities and checks;
+main is the canonical native checkout and manual-package default. Historic
+packages retain their actual source identities.
 
 ## Next actions
 
-Continue selected maintenance from main. Native-renderer analysis expansion and
-current-package attended GUI/skill gates remain explicit subsequent work; no broad
-new performance or visual investigation is assigned by this promotion. Tags,
-release publication and repository protection/settings changes still require
-separate explicit owner authorization.
+Continue issue34. Retained maintenance gates remain in WORK; tags, releases and
+repository settings require separate explicit owner authorization.
 
 These results do not establish whole-product feature parity, prolonged stability,
 representative performance or strict no-GL runtime qualification. Hosted build and

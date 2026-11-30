@@ -1541,8 +1541,8 @@
     {
       "id": "PPD-311",
       "title": "Live rigged skin data repeatedly requires nonfinite-matrix stabilization",
-      "status": "investigating",
-      "next_action": "Trace inverse-bind production/decoding and finite-product overflow with contained asset/matrix cases before choosing a repair. Preserve the guard against nonfinite GPU inputs and do not suppress the warning or claim bind-space fallback preserves intended mesh shape."
+      "status": "open",
+      "next_action": "Preserve the finite GPU-input guard. The16current cases are fully attributed to original nonfinite coefficients or finalF32-range overflow; assess any content-handling policy separately rather than rewrite matching arithmetic/synchronization. Uncaptured historical cases remain distinct."
     },
     {
       "id": "PPD-312",
@@ -3369,22 +3369,10 @@
       "next_action": "Retain corrected final grouping, original live census and private raw rows; use the actual space-colon-space delimiter for any subsequent observer. No application repair or further attended run is needed for this classification proof."
     },
     {
-      "id": "PPD-690",
-      "title": "Bundled CA collection now contains an expired root",
-      "status": "open",
-      "next_action": "Refresh the bundle from its authoritative maintained source, review certificate additions/removals and verify both bundle scanning and representative endpoint trust. Preserve all certificate validity, hostname and cryptographic checks."
-    },
-    {
       "id": "PPD-691",
       "title": "Startup signal-handler replacement lacks ownership attribution",
-      "status": "investigating",
+      "status": "open",
       "next_action": "Trace handler installation order and collect bounded signal/old-new-owner context, then determine whether a supported dependency legitimately installs a handler or crash/child-process handling is being disrupted. Preserve supported handler chaining and feature behavior."
-    },
-    {
-      "id": "PPD-692",
-      "title": "Floating-point images bypass CPU alpha and picking-mask analysis",
-      "status": "investigating",
-      "next_action": "Identify owners/consumers behind the five warning emissions; distinguish render targets that need no CPU analysis from images that require float-aware alpha/picking behavior. Repair only the established consumer contract, retaining correct transparency and picking."
     },
     {
       "id": "PPD-694",
@@ -3511,6 +3499,24 @@
       "title": "Native PR CI omits the reconstruction eligibility regression executable",
       "status": "ready_for_owner",
       "next_action": "Publish the scoped CI wiring with issue32 and retain local positive/negative controls. No extra viewer/owner collection is needed for this CI-only integration; pending hosted execution remains separate."
+    },
+    {
+      "id": "PPD-718",
+      "title": "Signal restoration reads old action without checking sigaction failure",
+      "status": "open",
+      "next_action": "Handle installation failures explicitly without changing supported signal restoration/chaining. No live sigaction failure is observed; issue34 diagnostics must not inspect an unsuccessful result."
+    },
+    {
+      "id": "PPD-719",
+      "title": "Sound prefetch callback handles only block zero of variable DataBlock",
+      "status": "open",
+      "next_action": "Capture actual block count and establish bounded trusted-message iteration/lifecycle behavior before repair. No multi-block live packet or audible harm is established."
+    },
+    {
+      "id": "PPD-723",
+      "title": "Contended log flush can silently omit diagnostic evidence",
+      "status": "open",
+      "next_action": "Treat log event counts as lower bounds, join preserved input files and immutable snapshots, and use an explicit durable bounded evidence channel/drop count if future diagnosis requires complete event coverage. Do not silently rewrite global logging or infer absence from a quiet log."
     }
   ]
 }
