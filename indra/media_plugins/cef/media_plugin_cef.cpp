@@ -240,6 +240,7 @@ public:
 
 private:
     bool init();
+    void requestExit();
 
     void onPageChangedCallback(const unsigned char* pixels, int x, int y, const int width, const int height);
     void onAcceleratedPaintCallback(void* native_handle, int format, int width, int height);
@@ -306,6 +307,8 @@ private:
     VolumeCatcher mVolumeCatcher;
     F32 mCurVolume;
     dullahan* mCEFLib;
+    bool mCEFInitialized = false;
+    bool mCleanupRequested = false;
 
     // accelerated (zero-copy) paint: deliver GPU shared-texture handles to the
     // viewer instead of CPU pixels. mHostPid is the viewer process, mViewerProcess
@@ -374,7 +377,12 @@ MediaPluginBase(host_send_func, host_user_data)
 //
 MediaPluginCEF::~MediaPluginCEF()
 {
-    mCEFLib->shutdown();
+    // A loaded plugin need not have received media/init. Only an initialized
+    // browser acquired a share of the process-global CEF runtime.
+    if (mCEFInitialized)
+    {
+        mCEFLib->shutdown();
+    }
 #if LL_WINDOWS
     if (mAccelProducer)
     {
@@ -811,13 +819,38 @@ void MediaPluginCEF::onLoadError(int status, const std::string error_text, const
 
 ////////////////////////////////////////////////////////////////////////////////
 //
+void MediaPluginCEF::requestExit()
+{
+    if (mCleanupRequested)
+    {
+        return;
+    }
+    mCleanupRequested = true;
+
+    if (mCEFInitialized)
+    {
+        mCEFLib->requestExit();
+    }
+    else
+    {
+        // Without a browser Dullahan cannot deliver OnBeforeClose. Complete
+        // the plugin handshake now instead of waiting for the goodbye timeout.
+        onRequestExitCallback();
+    }
+}
+
 void MediaPluginCEF::onRequestExitCallback()
 {
+    if (mDeleteMe)
+    {
+        return;
+    }
+    // Will trigger delete on next staticReceiveMessage(). Set before sending
+    // so a repeated close callback cannot acknowledge the same cleanup twice.
+    mDeleteMe = true;
+
     LLPluginMessage message("base", "goodbye");
     sendMessage(message);
-
-    // Will trigger delete on next staticReceiveMessage()
-    mDeleteMe = true;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1125,7 +1158,7 @@ void MediaPluginCEF::receiveMessage(const std::string& message_string)
             }
             else if (message_name == "cleanup")
             {
-                mCEFLib->requestExit();
+                requestExit();
             }
             else if (message_name == "force_exit")
             {
@@ -1295,6 +1328,7 @@ void MediaPluginCEF::receiveMessage(const std::string& message_string)
                 mCEFLib->setCustomSchemes(custom_schemes);
 
                 bool result = mCEFLib->init(settings);
+                mCEFInitialized = result;
                 if (!result)
                 {
                     // if this fails, the media system in viewer will put up a message

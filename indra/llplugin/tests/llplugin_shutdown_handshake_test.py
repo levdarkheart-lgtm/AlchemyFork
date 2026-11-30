@@ -59,6 +59,8 @@ def generate(root, revision=None):
     # child idle body executes; serialization/network I/O is a controlled boundary.
     shutdown = child.index('else if (message_name == "shutdown_plugin")')
     blocks['child_shutdown_dispatch'] = body(child, 'else if (message_name == "shutdown_plugin")')[body(child, 'else if (message_name == "shutdown_plugin")').index('{'):]
+    goodbye = body(child, 'else if (message_name == "goodbye")')
+    blocks['child_goodbye_dispatch'] = goodbye[goodbye.index('{'):]
     if shutdown < child.index('void LLPluginProcessChild::receiveMessageRaw('):
         raise ValueError('wrong child dispatcher')
     # These exact cases contain platform-independent state transitions and controlled

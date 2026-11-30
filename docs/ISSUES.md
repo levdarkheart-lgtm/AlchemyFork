@@ -26,6 +26,21 @@ against the register by the harness.
 The full feature/release [qualification](metal/VALIDATION.md) remains separately
 scoped; this transition does not turn historic failed measurements into success.
 
+## Owner-verified shutdown repair — 2026-11-30
+
+[#23](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/23) records the
+background-running recurrence on macOS27.2.1. PPD-653/687 are verified on local
+Shutdown Review69675/source1ef9e0e83a: owner confirms prompt normal close, with
+all recorded processes absent. A duplicate shutdown was reviving an unloaded
+tab and restarting a12-second timeout. [Task evidence](metal/work/active/issue-23-viewer-background-exit.md)
+retains failed69672, the live trace and remaining normal4–5second cleanup.
+
+Owner explicitly authorizes issue-branch publication, issue23 closure and merge
+into main on2026-11-30. The GitHub PR/issue timeline records execution; runtime
+source and acceptance remain pinned to the candidate above.
+PPD-684/685 retain separate component-proof/review limits; PPD-686 preserves the
+private classifier correction. The dated tracker snapshot below is historical.
+
 ## Tracker reconciliation — observed 2026-11-29
 
 [Read-only tracker snapshot](maintenance/tracker-snapshot.json) contains all 20

@@ -91,3 +91,18 @@ original package identities and the same accepted fa12 viewer tree.
 
 Build/test success does not establish feature parity. Owner acceptance and
 publication permission remain separate from automated proof.
+
+## Issue 23 — verified shutdown recurrence repair
+
+Complete for the reported incident: [#23](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/23),
+PPD-653/687. The [task ledger](../metal/work/active/issue-23-viewer-background-exit.md)
+retains the failed69672, live duplicate-request root cause and separate684/685
+component proofs. Source `1ef9e0e83a` makes parent/child shutdown idempotent.
+
+Owner-tested Shutdown Review69675 closes promptly; CLI confirms main/all helpers
+gone. Remaining helper drain is about4–5s versus about16s in both earlier runs.
+Native regression452checks, three CTests,267Python tests/1optional skip, complete
+incremental build and static/decoder/signature/symbol checks pass. This is one
+successful normal exit, not broad latency/release qualification. No further owner
+collection is needed. Owner explicitly approves branch push, issue23 closure and merge into main;
+release/tag publication remains separate.

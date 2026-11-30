@@ -3343,6 +3343,24 @@
       "title": "Post-Quit UI observation can relaunch the viewer and confuse shutdown evidence",
       "status": "ready_for_owner",
       "next_action": "Retain CLI-only post-Quit cleanup and the corrected69654 evidence scope. Do not attribute unowned launches without start/path evidence; tool-specific owner review remains pending."
+    },
+    {
+      "id": "PPD-684",
+      "title": "CEF plugin without a browser never acknowledges cleanup",
+      "status": "ready_for_owner",
+      "next_action": "Retain packaged-host browserless proof and runtime-owner repair. Owner authorizes publication/merge of the full issue23 branch; separate edge-case runtime acceptance is unclaimed and no new collection is required for the completed incident."
+    },
+    {
+      "id": "PPD-685",
+      "title": "Plugin shutdown before instance creation waits for an impossible goodbye",
+      "status": "ready_for_owner",
+      "next_action": "Retain integrated29case/452check actual-body fixture and source-pinned69675. Owner authorizes branch publication/merge; separate no-instance edge runtime acceptance remains unclaimed, without assigning it the original incident cause."
+    },
+    {
+      "id": "PPD-686",
+      "title": "Private shutdown watcher labels the CEF host as a main viewer",
+      "status": "ready_for_owner",
+      "next_action": "Retain corrected classifier and original records;69675 capture correctly identifies main77037/CEF77050. Owner authorizes publication of the branch documentation; workflow-specific proof limits remain separate, with no further runtime collection required."
     }
   ]
 }
