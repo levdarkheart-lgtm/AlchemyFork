@@ -2,34 +2,33 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue 29 — reusable issue workflow, 2026-11-30
+## Issue32 / PPD-693 — qualified resolution-mode integration, 2026-11-30
 
-[Task](../work/active/issue-29-issue-workflow.md) records the existing local skill,
-its qualified integration with current main693c4f490d, and owner publication/merge/
-closure authorization. Repository default routing now selects
-[alchemy-issue-workflow](../../../.agents/skills/alchemy-issue-workflow/SKILL.md)
-for actionable repairs/enhancements; explanation/status work remains read-only.
-Standing post-acceptance issue update/push/PR authority is explicit; main merge
-still requires scoped approval. Host installed copy and UI metadata match exactly.
+[Task](../work/active/issue-32-resolution-modes.md) retains exact selected code/
+tests from owner-accepted0eb8b1af15/69685: all9methods/dimensions, Temporal/Aurora
+pan-stop,415saved graphics keys restored and normal Quit. Owner explicitly
+approves current-main branch integration, push, main merge and issue closure.
 
-Repo/host skill validators, YAML/implicit invocation, byte hashes,7independent
-reasoned workflow cases and51file harness pass. No viewer/workflow/tool changes
-are part of29. Owner explicitly directs both28/29 merges without waiting for CI;
-no pending hosted job is represented as passed or protection setting changed.
-[Issue29](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/29) and its linked
-PR timeline retain final publication/merge execution. No new viewer test is needed.
+Issue32 starts at main4e55b120c3. Production2files and4fixture files equal accepted
+0eb byte-for-byte; main capability28/shadow25/workflow29 and dependencies remain
+unchanged. Current-main CPU control40fail/565 versus fixed565pass. Integrated
+source13bc1b6b97 builds69713 in canonical clone;16focused suites pass with actual
+Metal API/GPU validation/0skips,267tool tests/1optional skip, workflowlint/harness/
+strict source gate and app ARM64/source/OpenHTJ2K/license/signature all pass.
+716seed CI coverage is preserved;717adds explicit reconstruction CI selection.
 
-## Issue 28 — merged and closed, 2026-11-30
+PPD693 verified with retained owner acceptance; hosted CI is not counted passed
+or awaited. No new owner runtime, dSYM/package, settings change or FPS/quality
+claim. Existing610foliage quality and underwater enhancement26 remain separate.
+[Issue32](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/32) and linked PR
+timeline retain final publication/merge execution. Raw captures stay private.
 
-[PR30](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/30) is merged on main
-`693c4f490dd6c755eaae5ea1b927a2a464370a17`; issue28 closed completed. Merge tree
-equals reviewed4eed560a79; viewer source equals owner-tested0854/69697.708checks/
-35scenarios and native app/bundle/symbols pass; actual owner login/travel accepts
-13grants with0seed validation/HTTP/retry failures. Owner confirms normal Home
-loading and logout/closed; CLI0processes. PPD689/713 verified. Failed69692 and
-mixed-entry regression retained.716CI selection correction and267tool tests pass.
-Hosted CI was not awaited by explicit owner direction; no release/privacy approval.
-[Task](../work/active/issue-28-capability-map.md) retains remaining consumer limits.
+## Prior completed scopes
+
+Issue28/PR30 merged693c4f490d and closed; owner69697 login/Home travel/logout passed.
+Issue29/PR31 merged4e55b120c3 and closed; reusable default workflow and identical
+host copy are installed/qualified. Their task ledgers retain source/failures and
+remaining independent consumer boundaries; no repeated collection is required.
 
 ## Observed baseline
 

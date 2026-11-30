@@ -3387,12 +3387,6 @@
       "next_action": "Identify owners/consumers behind the five warning emissions; distinguish render targets that need no CPU analysis from images that require float-aware alpha/picking behavior. Repair only the established consumer contract, retaining correct transparency and picking."
     },
     {
-      "id": "PPD-693",
-      "title": "Requested Spatial reconstruction is unavailable in the club's legacy/no-post view",
-      "status": "investigating",
-      "next_action": "Integrate exact accepted pipeline eligibility/fallback text and CPU/GPU fixtures on issue32 branch from main4e55, qualify the current-main integration and publish/merge/close under explicit owner approval. Do not repeat the already accepted all-mode owner run or broaden to foliage/underwater enhancement."
-    },
-    {
       "id": "PPD-694",
       "title": "Private mode-launch preparation expects a nonvisual key in a visual manifest",
       "status": "ready_for_owner",
@@ -3515,8 +3509,8 @@
     {
       "id": "PPD-717",
       "title": "Native PR CI omits the reconstruction eligibility regression executable",
-      "status": "investigating",
-      "next_action": "Add reconstruction_eligibility_test and its exact CTest name to native CPU selection, keeping seed/common/HTTP coverage and GPU exclusions. Validate local selection/negative controls and workflow lint; retain hosted pending status separately."
+      "status": "ready_for_owner",
+      "next_action": "Publish the scoped CI wiring with issue32 and retain local positive/negative controls. No extra viewer/owner collection is needed for this CI-only integration; pending hosted execution remains separate."
     }
   ]
 }

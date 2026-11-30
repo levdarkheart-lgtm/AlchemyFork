@@ -16881,13 +16881,13 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-693 — Requested Spatial reconstruction is unavailable in the club's legacy/no-post view
 
-- Status: investigating
+- Status: verified
 - Confirmation: reproduced
 - Owner: Busy-club actual reconstruction availability
 - Discovered: 2026-11-30
 - Original reference: main7fa2aaf558 indra/newview/pipeline.cpp9400–9404 derives legacy_gamma/no_post from effective sky probe ambiance; ordinary_scaled_view10128 excludes no_post. Native Spatial needs the completed post-AA perceptual image. This is a native-only eligibility policy, not an original MetalFX implementation.
 - Evidence: [Issue32 integration and retained owner proof](work/active/issue-32-resolution-modes.md); original local resolution task and club audit remain preserved at experiment ab9d575f4cad27f9574e0d85191007ade782497c.
-- Next action: Integrate exact accepted pipeline eligibility/fallback text and CPU/GPU fixtures on issue32 branch from main4e55, qualify the current-main integration and publish/merge/close under explicit owner approval. Do not repeat the already accepted all-mode owner run or broaden to foliage/underwater enhancement.
+- Next action: Publish and merge the source-equivalent issue32 integration under explicit owner approval, then close issue32. Preserve accepted mode behavior and separate610 foliage/26 underwater scope; no repeated owner all-mode run is needed.
 - Verification: Old58f actual-body control compiles0/fails40legacy checks; fixed5cases/565checks pass.15focused CPU/API/GPU suites pass, plus5of6affected suites; PPD-610 retains54foliage quality failures. Exact69685 ordinary HDR legacy club run has stable matching UI selection/requested/committed method and dimensions for all9choices with15nonmode controls unchanged. Owner reports every option rendered and Temporal/Aurora pan-stop normal.415recorded graphics settings restored, initial mode4 restored; normal Quit returns0 and all app/helpers/observer exit. No FPS or broad quality claim.
 - Owner verification: passed
 - Push approval: granted
@@ -16912,6 +16912,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Owner returns to initial75%Spatial and quits normally. MainPID12306 returns0 at12:04:50.199293Z; exact-bundle CLI inventory is empty by12:04:54.490644Z and the read-only observer exits. No force termination or post-Quit app AX calls. Complete saved graphics comparison passes415keys with no mismatch; all16allowlisted controls also match. Source0eb8b1af15 and candidate identities remain unchanged; raw logs/images/account/coordinates stay private and no push is authorized.
 
 - 2026-11-30: Main previously retained this as a compact open record because selector implementation was deliberately excluded from shadow issue25. The compact record and full experiment history remain in Git. Owner now explicitly selects693, confirms it is already tested, and authorizes issue/current-main branch/integration/push/main merge/closure. Issue32 starts at main4e55b120c3. Existing runtime acceptance is carried by exact selected-source equivalence; integrated build/tests remain pending. No new settings, scene run, release or private-evidence upload is authorized by this integration.
+
+- 2026-11-30: Current-main issue32 integration13bc1b6b97 reproduces all6selected production/fixture files from accepted0eb byte-for-byte, preserving main28/25/29 and dependency pins. Current-main CPU control fails40of565checks; exact integrated source passes565withASan/UBSan. Canonical doctor/configure/full21step build0,16focused suites0 with API/GPU validation and0skips,267Python tests/1optional skip, workflow lint/harness/strict source0blockers and app ARM64/source/OpenHTJ2K/license/strict signature checks0. New app69713/source13bc is compile/component proof; earlier69685 owner9mode/pan-stop acceptance is retained, not relabeled as a new manual run. New dSYM/delivery/runtime collection is not requested. Publication and main merge are explicitly approved; hosted CI is not awaited under the owner's retained preference and no pending check is called passed.
 
 ## PPD-694 — Private mode-launch preparation expects a nonvisual key in a visual manifest
 
@@ -17383,14 +17385,14 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-717 — Native PR CI omits the reconstruction eligibility regression executable
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue32 reconstruction CPU test integration
 - Discovered: 2026-11-30
 - Original reference: Accepted reconstruction_eligibility_test fixture is now registered in newview CMake, but native-pr.yml selects only llcommon/llcorehttp/seed targets and names. The new ordinary CPU regression is not compiled/executed by hosted PR CI without explicit selection.
 - Evidence: [Issue32 integration](work/active/issue-32-resolution-modes.md); native-pr.yml build/test steps and reconstruction fixture CMake registration.
-- Next action: Add reconstruction_eligibility_test and its exact CTest name to native CPU selection, keeping seed/common/HTTP coverage and GPU exclusions. Validate local selection/negative controls and workflow lint; retain hosted pending status separately.
-- Verification: Independent CPU integration review identifies the omission on current main4e55 selection. Current-main actual-body control fails40legacy checks and accepted behavior passes565; neither establishes hosted selection until corrected.
+- Next action: Publish the scoped CI wiring with issue32 and retain local positive/negative controls. No extra viewer/owner collection is needed for this CI-only integration; pending hosted execution remains separate.
+- Verification: Prior workflow fails the new target assertion; corrected267Python tests/1optional skip, actionlint1.7.12 and51file harness pass. Exact target and anchored test regex include reconstruction while preserving common/HTTP/seed and excluding unrelated GPU/other/prefix-suffix cases. Native registered eligibility test also passes565checks in16suite run. Hosted CI result is not claimed.
 - Owner verification: pending
 - Push approval: granted
 

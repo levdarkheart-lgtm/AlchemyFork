@@ -179,3 +179,65 @@ First harness attempt exits1 because retained693history links the old experiment
 task path absent on main. The selected history link is routed to this retained
 issue32record; the original local task/source remain pinned above. No production
 change or build had run before that failure.
+
+## Current-main integration qualified — 2026-11-30
+
+Integration application/test source `13bc1b6b979f40f0613e2f9fdf73df76313b6c13`.
+The2production files and4fixture source files exactly equal accepted0eb whole-file
+bytes; test-only CMake registration is the selected original patch. Current main
+4e55 is an ancestor; accepted hair-shadow shader, capability sources, workflow29
+and dependency gitlinks are unchanged. Independent source/privacy review is clear.
+Native unit-exposure/no-post transfer, completed perceptual Spatial input and all
+HDR/atmosphere/AA/input/special-view/history restrictions retain accepted semantics.
+
+CPU agent receipts `/private/tmp/ppd693-cpu-main-integration-20261130/`: current-
+main4e55 control compile0/run1,5cases/565checks/40legacy failures. Candidate aac764
+and accepted0eb compile0/run0,565checks/5cases underASan/UBSan; all4extracted-block
+hashes match. No full native build ran in an agent worktree. Root's canonical clone
+alone owns build and device execution.
+
+Canonical dedicated checkout:
+`/var/folders/ds/8jjw6_7x0kzd98p2w2z16r3w0000gn/T/alchemy-clean-viewer-5c769640f8-re_y7brj/source`.
+Clean detached13bc; same-checkout original cache/pinned public dependencies retained,
+not a fresh full rebuild claim. `source .venv/bin/activate`; commands use consistent
+`AL_METAL_MODE=tests AL_METAL_BUILD_DIR=build-clean-viewer
+AL_METAL_CHANNEL='Alchemy Resolution Integration'` and build jobs3.
+
+- `tools/metal/doctor.sh`:0, AppleM1Max/macOS27.2.1/Xcode26.6.
+- `tools/metal/build.sh configure` and `build`:0,21steps; actual soleOpenHTJ2K0.27
+  receipt accepted, OpenJPEG remains header/encoding only.
+- `MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1 tools/metal/build.sh test -V -R ...`:
+  16/16pass,22.70s,0skip markers.9Metal suites include actual all-scale Spatial/
+  Temporal/Aurora legacy-display cases;2alrender and5newview suites cover policy,
+  preferences, eligibility565, preset roundtrip, world-scale and retained seed708.
+  API/GPU validation enabled is printed by the device suites.
+- `python3 -m unittest discover -s tools/metal/tests -v` under qualified build venv:
+  267pass/1optional private-input skip. CI-selection red control fails missing new
+  target; fixed target/regex covers reconstruction/common/HTTP/seed and excludes
+  GPU/other/suffix names. PPD717 registered before that workflow correction.
+- actionlint1.7.12,51file harness and diff whitespace:0.
+- strict owned source audit:3659files/925informational/0blocking/0scan errors.
+
+Native CTest selection uses exact anchored names from original15suite set plus
+retained seed fixture. Private canonical `artifacts/metal/issue-32-integration/`
+contains doctor/configure/build/ctest-focused/bundle-commands/app/provenance logs;
+root issue worktree has tooling/source-audit logs under the same ignored path.
+No profiler, new owner session, graphics/profile change or private upload occurs.
+Broader known610foliage failures remain open; this eligibility integration does
+not change the backend/shader/foliage fixture or establish a quality/FPS gain.
+
+App `build-clean-viewer/newview/Release/Alchemy Resolution Integration.app` is
+version26.4.0.69713, source13bc, SHA256
+e69d29778088d7420083f9e62990dad445d7ff40e589eac4bde440eeae3b8d11,
+UUID E2967E2C-BD7F-347A-B1B1-B3CC977ABEFE. Builtinmetallib
+b849a3cb9003d4f325155f7d770899050d4bce4d96b452fbb6027630225d1047 equals accepted
+main shadow correction. verify_app, verify_release/source/import/OpenHTJ2K/license,
+strict deep codesign and identity/UUID all0. Ad-hoc/not notarized; alpha1 verifier
+format label creates no tag. No new dSYM or review-app delivery was requested;
+accepted69685 symbols/runtime evidence remain separately identified above.
+
+Root will publish the scoped branch/PR and guarded main merge/issue closure under
+explicit owner authority. Main/PR head and protection state are rechecked before
+merging; no CI wait or pending-as-pass claim, force push, release or unrelated
+experiment is included. Original accepted owner proof remains sufficient for
+unchanged selected files; no repeat manual all-mode check is requested.
