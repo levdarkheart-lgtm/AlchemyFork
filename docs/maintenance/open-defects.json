@@ -3369,12 +3369,6 @@
       "next_action": "Retain corrected final grouping, original live census and private raw rows; use the actual space-colon-space delimiter for any subsequent observer. No application repair or further attended run is needed for this classification proof."
     },
     {
-      "id": "PPD-689",
-      "title": "Duplicate capability comparison uses inconsistent maps and can discard SimulatorFeatures",
-      "status": "open",
-      "next_action": "Make the comparison domains consistent and compare actual key/value content; preserve capability-specific side effects and test equal-size changes, smaller/larger grants and SimulatorFeatures retention before an owner runtime candidate. First audit does not implement this repair."
-    },
-    {
       "id": "PPD-690",
       "title": "Bundled CA collection now contains an expired root",
       "status": "open",
@@ -3433,6 +3427,90 @@
       "title": "Water GPU validation exceeds its time limit with an owner viewer also running",
       "status": "ready_for_owner",
       "next_action": "Preserve the initial timeout and passing61.18second quiet rerun. Run this heavy validation without concurrent world rendering; investigate if the unchanged300second budget is exceeded again under quiet conditions. No shipping renderer/harness modification follows from this observation."
+    },
+    {
+      "id": "PPD-702",
+      "title": "SimulatorFeatures continuations can publish across region seed generations",
+      "status": "investigating",
+      "next_action": "Trace and guard GET and queued publication ownership together with focused continuation tests; keep this separate from grant-map correctness unless a reviewed dependency requires integration. Do not claim the PPD-689 setter-dispatch tests prove payload publication safety."
+    },
+    {
+      "id": "PPD-703",
+      "title": "Mesh capability cache refreshes by region name rather than accepted endpoint",
+      "status": "open",
+      "next_action": "Bind the mesh endpoint cache to accepted capability identity/generation and test same-region grant refresh; preserve feature support selection and distinguish PPD-643 asset-wait ownership. No repair is claimed by map setter/cache coherence alone."
+    },
+    {
+      "id": "PPD-704",
+      "title": "Capability log-name lookup can scan beyond its matching URL group",
+      "status": "open",
+      "next_action": "Bound the name-deduplication scan to the actual URL group and test repeated names across distinct URL groups in a separate focused change. Do not alter request endpoints to fix logging attribution."
+    },
+    {
+      "id": "PPD-705",
+      "title": "SimulatorFeatures launch logging can access a destroyed region",
+      "status": "ready_for_owner",
+      "next_action": "Owner regression-checks ordinary startup/travel on source dfadc17047; retain the focused launch-destruction control and separate702 payload ownership follow-up."
+    },
+    {
+      "id": "PPD-706",
+      "title": "Capability-ready callbacks can destroy the region before post-signal member access",
+      "status": "ready_for_owner",
+      "next_action": "Owner regression-checks ordinary readiness during login/travel on source dfadc17047; retain original single-slot failure and final inter-slot707 controls separately."
+    },
+    {
+      "id": "PPD-707",
+      "title": "Capability-ready emission can dispatch later slots after owner invalidation",
+      "status": "ready_for_owner",
+      "next_action": "Owner tests ordinary login/travel readiness on dfadc17047; retain source-bound inter-slot controls and the independent708 subscriber interior follow-up."
+    },
+    {
+      "id": "PPD-708",
+      "title": "Agent readiness consumer uses its region after a coroutine-launch boundary",
+      "status": "open",
+      "next_action": "Trace and bind the subscriber's post-launch use to the current owner/Seed with a focused actual-body continuation test in separate work. Do not claim that a between-slot guard fixes code running inside a slot."
+    },
+    {
+      "id": "PPD-709",
+      "title": "Malformed capability values can destructively replace valid endpoints",
+      "status": "ready_for_owner",
+      "next_action": "Retain final per-entry malformed/URI/order proof with owner-accepted69697. Source-review acceptance of the forced service-boundary cases remains separate; no additional owner login or fault-injection run is requested."
+    },
+    {
+      "id": "PPD-710",
+      "title": "Interest-list logging uses a region after a yielding HTTP launch",
+      "status": "open",
+      "next_action": "Copy immutable logging identity before launch or revalidate owner/Seed afterward and add focused actual-body continuation tests in separate work. Keep ordinary interest-list behavior and HTTP delivery unchanged."
+    },
+    {
+      "id": "PPD-711",
+      "title": "New grant validation rejects URI-typed capability values",
+      "status": "ready_for_owner",
+      "next_action": "Owner checks ordinary login/travel on dfadc17047; preserve both string and URI scalar URLs and reject other LLSD types before mutation."
+    },
+    {
+      "id": "PPD-712",
+      "title": "UI preflight classifies symbol-tool arguments as another viewer",
+      "status": "open",
+      "next_action": "In a separate tool change, classify viewer census by kernel executable identity and test commands whose arguments reference a viewer binary. Preserve target-only/profile/hash/version/log gates. For this handoff wait for symbol-tool completion and rerun the unchanged gate before UI binding."
+    },
+    {
+      "id": "PPD-714",
+      "title": "Seed reply checks cannot distinguish adapter-wrapped non-map wire bodies",
+      "status": "open",
+      "next_action": "Preserve wire-body shape provenance through the adapter or an explicit response-owner contract and test actual adapter/caller bodies together. Keep this independent of mixed capability-entry normalization and avoid claiming direct LLSD fixture shapes prove all malformed wire responses rejected."
+    },
+    {
+      "id": "PPD-715",
+      "title": "Private live watcher passes its event kind twice",
+      "status": "ready_for_owner",
+      "next_action": "Retain original failed watcher/input; use request_kind as the distinct payload field and replay the exact owner's complete current log. Verify selected-event coverage against raw log before reporting the live outcome. No shipping viewer code change follows from this private reducer fault."
+    },
+    {
+      "id": "PPD-716",
+      "title": "Native PR CI omits the new seed capability regression executable",
+      "status": "ready_for_owner",
+      "next_action": "Preserve local red/green workflow selection proof and publish this scoped CI integration with issue28. Owner explicitly directs not to wait for hosted CI for this merge; report hosted status honestly and preserve protection settings."
     }
   ]
 }

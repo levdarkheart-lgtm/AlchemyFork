@@ -2,26 +2,34 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue25 — isolated owner-accepted shadow fix, 2026-11-30
+## Issue 28 — owner-verified local repair, 2026-11-30
 
-Branch codex/fix-hair-shadow-flicker-20261130 starts at current main7fa2aaf558.
-[Ledger](../work/active/issue-25-hair-shadow-flicker.md) tracks the exact accepted
-PPD-698/699 shader correction, final GPU fixture and test-only CMake registration.
-Selector693 and other experimental implementations are excluded. Compact688–697
-records retain their allocated IDs/history;693is not installed on this main base.
+[Task](../work/active/issue-28-capability-map.md), original main7fa/integrated96fb.
+Accepted application source `0854c745a60a4f0daf111c9b2e280214ac5725ba`, Capability
+Review26.4.0.69697 under `~/Alchemy-candidates/issue-28-capabilities-26.4.0.69697-0854c745a6/`.
+Same-Seed supplementation/asset coherence/owner-order guards are retained; unsupported
+map entries are omissions while usable URLs progress. Failed69692 whole-map
+rejection is retained. Real server replies contain one unrequested map per grant.
 
-Owner confirms no flickering on exact69693/sourceb6a2157df5 with hair/shadows and
-ActiveSpatial75; actual executable/OpenHTJ2K/M1Max verified.1802focused checks and
-12affected GPU suites pass on that source. Isolated027bdb7a44 independently builds
-and passes all13GPU suites; initial300s water timeout and61.18s quiet pass701
-retained.69681app ARM64/source/import/decoder/signature pass; exact library bytes
-match accepted69693. Earlier629/700setup failures retained; no new owner app test.
+708actual-body ASan/UBSan checks/35scenarios, native CTest/build/doctor/configure,
+346ARM64/source/import/OpenHTJ2K/license/strict ad-hoc signature and matching UUID
+219A883C-94A9-3CC0-A49D-A623E71AC759 dSYM pass. Binary3cc9fa8849fe; libraryb849a3cb9003
+matches accepted shadow fix.267tool tests/1skip and51file harness prior proof
+remains; final docs/index/harness pass. Gatekeeper3/not notarized retained.
 
-Owner explicitly authorizes issue25, publication and main merge throughPR27;
-its GitHub timeline owns final hosted status/merge rather than a local inference.
-Raw captures stay private. Underwater temporal enhancement26 is separate.
-Preserve owner viewer/experiment branch; no force push or release publication.
-Prior issue23shutdown acceptance remains in its original ledger and source1ef.
+Exact ownerPID91841 logs actual OpenHTJ2K0.27.0/M1Max Metal, reaches STATE_STARTED
+18:52:15 and completes3teleports through18:54:24. Final window:16requests,
+13accepted grants (including repeated same-Seed replies),13omitted map entries,
+0seed validation/HTTP/retry failures. Owner confirms “Yes, back Home and loading
+normally”. PPD689/713 verified. Named-key/cache/forced-lifetime behavior remains
+controlled-test proof; no asset403cause or FPS claim. Raw evidence stays private.
+
+Owner reports logout/closed; CLI confirms0candidate processes. No shutdown latency
+benchmark is inferred. Separate702–704/708/710/712/714 and component records retain
+specific boundaries. Owner explicitly approves issue28 push/main merge/closure and directs not to wait
+for hosted CI. Local checks pass, including716workflow selection repair; no viewer
+code changed after0854. Publication is in progress. Do not
+repeat login collection for this accepted incident or import unrelated experiments.
 
 ## Observed baseline
 

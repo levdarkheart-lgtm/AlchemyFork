@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-702 -->
+<!-- next-defect-id: PPD-717 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16793,21 +16793,35 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-689 — Duplicate capability comparison uses inconsistent maps and can discard SimulatorFeatures
 
-- Status: open
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Busy-club general health capability audit
 - Discovered: 2026-11-30
 - Original reference: main7fa2aaf558 indra/newview/llviewerregion.cpp504–535 compares only map sizes. setCapability3797–3800 stores SimulatorFeatures in the primary map, while setCapabilityDebug3826 excludes it from the second map. A larger second map replaces the entire primary map with that filtered copy.
-- Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
-- Next action: Make the comparison domains consistent and compare actual key/value content; preserve capability-specific side effects and test equal-size changes, smaller/larger grants and SimulatorFeatures retention before an owner runtime candidate. First audit does not implement this repair.
-- Verification: This ID was allocated during the local performance experiment. Its full investigation and original validation history remain at checkpoint ab9d575f4cad27f9574e0d85191007ade782497c; this branch reserves the identity without importing its unrelated implementation or claiming that repair is installed on main. Original experiment status is open, with owner verification pending. See the linked allocation section for scope.
-- Owner verification: pending
-- Push approval: not_granted
+- Evidence: [Closed club health audit](work/active/issue-28-capability-map.md); private full log has three duplicate grants with primary107/second106.
+- Next action: Owner-confirmed69697/source0854 repairs the selected same-Seed reconciliation issue; preserve accepted local candidate and complete scoped review/publication only after explicit push approval. Retain702–704/708/710/712/714 as separate follow-ups.
+- Verification: Final708actual-body checks/35scenarios and native CTest/build/bundle/symbols pass. Exact ownerPID91841/source0854 logs13accepted grants from16requests, including four same-Seed supplemental acceptances and stable active counts. Login reaches STATE_STARTED18:52:15, three subsequent teleports finish18:53:19/18:54:09/18:54:24; owner confirms back Home and loading normally. Zero seed validation/HTTP/retry failures in retained final window. Named-key/cache/lifetime properties rely on controlled tests/source; no live stale-reply discard or asset403cause is inferred.
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
+- 2026-11-30: Registered before repair. Duplicate seed notices and size warnings are paired observations, not six independent capability failures. No source change, capability URL publication or runtime intervention.
+
+- 2026-11-30: Owner selects capability reconciliation, requests issue-first/main branch. Issue28 and codex/issue-28-capability-map start at main7fa2aaf558. Further source audit confirms the debug setter changes live ViewerAsset cache before map acceptance, shared tracker spans overlapping HTTP completions, duplicate replies validate only handle, and new Seed clears map while leaving asset cache/readiness. Use same-Seed supplementation and actual normalized URLs, preserve omitted grants, route meaningful service changes idempotently, and bind responses to owner/Seed/request order. No live403cause or actual capability loss is proved. Separate feature-payload/mesh/log-classification contracts receive702–704, not silently declared fixed here.
+
 - 2026-11-30: Retain the existing ID/title and original observation identity from the experiment checkpoint. This compact main record preserves its allocation and separate follow-up; no original experiment history is deleted. Local acceptance remains the original experiment's result, not acceptance of an excluded main implementation.
 
+
+- 2026-11-30: Resumed interrupted source at af62983329, retaining original implementation/test history. Same-Seed supplementation, owner/Seed/accepted-order checks, idempotent services and ViewerAsset coherence are implemented locally. Independent actual-body ASan/UBSan passes310checks/29scenarios; pre-guard c909 fails malformed/order/readiness controls, including ASan destruction. Native build/app and owner login/travel remain pending. Main96fb shadow repair is integrated; no asset403 cause, live capability loss, acceptance or publication is inferred. Separate702–704/708/710 consumers remain open.
+
+- 2026-11-30: Final local Capability Review69692/source dfadc17047 passes330actual-body checks, canonical native build, bundle/source/decoder/signature/symbol verification and isolated login-screen observation. Prior failures remain in the issue28 ledger; no owner login/travel acceptance, normal-Quit proof or publication follows from these checks.
+
+- 2026-11-30: Owner runtime Candidate69692/dfadc fails login twice. Authentication succeeds and reaches WORLD_INIT; each attempt logs5Malformed Seed capability value warnings, then capability acquisition fails. Owner screenshot shows the resulting generic connection alert. Existing330checks and login-screen smoke did not cover this live input. Reopen candidate qualification; PPD713 tracks the introduced whole-grant rejection. No owner acceptance, issue closure or publication.
+
+- 2026-11-30: Owner tests replacement69697/source0854, logs in and completes travel, then confirms “Yes, back Home and loading normally”. Retained live count13accepted/16requests includes repeated grants, with0seed validation/HTTP/retry failures. This verifies the scoped reported repair; all commits remain local, no push approval or performance/release claim. Earlier failed69692 and both automated states remain retained.
+
+- 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.
 
 ## PPD-690 — Bundled CA collection now contains an expired root
 
@@ -17056,3 +17070,291 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Registered before retest or any harness change. Initial13suite attempt is retained as failed qualification until the timed-out case completes under an explicitly recorded valid rerun. Owner is asked to quit normally; agent does not terminate/pause the owner viewer. Publication permission covers this issue's honest validation record, not an unrelated shipping fix.
 
 - 2026-11-30: Owner quits normally; CLI14:54:35Z finds no exact owner bundle process/child. The same source027bdb7a44, unchanged water checks, API/GPU validation and original300second timeout pass on the targeted rerun:22583776assertions/11cases,61.18seconds. Other12suites already passed. Original CTest8/300.24second timeout remains retained; it is not erased or attributed conclusively to contention, driver state or shader code. All13selected suites now have complete passing correctness evidence. No source/harness change or owner fixture acceptance is inferred.
+
+
+## PPD-702 — SimulatorFeatures continuations can publish across region seed generations
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: SimulatorFeatures GET and deferred configuration ownership
+- Discovered: 2026-11-30
+- Original reference: llviewerregion.cpp543–614 relooks up SimulatorFeatures HTTP completion only by region handle. setSimulatorFeatures2788–2824 queues payload-only configuration work without owner/seed identity. Inherited original1eb44 behavior; no live failure attributed.
+- Evidence: [Capability ownership audit](work/active/issue-28-capability-map.md#separate-source-follow-ups).
+- Next action: Trace and guard GET and queued publication ownership together with focused continuation tests; keep this separate from grant-map correctness unless a reviewed dependency requires integration. Do not claim the PPD-689 setter-dispatch tests prove payload publication safety.
+- Verification: Source confirms missing instance/Seed/current-URL checks across suspension and a separate queued settings boundary. This is a latent ownership possibility, not observed stale feature application or cause of403responses.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered during689 source audit before repair. Preserve payload, feature signal and global setting behavior; fresh owner/generation evidence is required at every continuation boundary.
+
+## PPD-703 — Mesh capability cache refreshes by region name rather than accepted endpoint
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Mesh capability consumer cache
+- Discovered: 2026-11-30
+- Original reference: llmeshrepository.cpp4970–4975 refreshes mGetMeshCapability only when region name changes, so a changed ViewerAsset grant in the same region need not reach this consumer.
+- Evidence: [Capability ownership audit](work/active/issue-28-capability-map.md#separate-source-follow-ups).
+- Next action: Bind the mesh endpoint cache to accepted capability identity/generation and test same-region grant refresh; preserve feature support selection and distinguish PPD-643 asset-wait ownership. No repair is claimed by map setter/cache coherence alone.
+- Verification: Source confirms the cache invalidation key does not include the changed capability URL. Actual stale mesh requests, visible mesh loss and asset403causation remain unproved.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered before repair while tracing live consumer reach. This is an independent consumer-invalidation boundary, not evidence that the original log's refused assets came from it.
+
+- 2026-11-30: PPD-703 source-file reference corrected after direct inspection: the region-name cache is in llmeshrepository.cpp, not llviewerregion.cpp. The observed cache condition and separate consumer scope are unchanged; original misattribution is retained here.
+
+## PPD-704 — Capability log-name lookup can scan beyond its matching URL group
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Capability URL diagnostic mapping
+- Discovered: 2026-11-30
+- Original reference: llviewerregion.cpp3771–3781 starts at multimap.find(base_url) and iterates to cend rather than the end of equal_range(base_url). A matching capability name under a later URL can suppress insertion for the current URL.
+- Evidence: [Capability ownership audit](work/active/issue-28-capability-map.md#separate-source-follow-ups).
+- Next action: Bound the name-deduplication scan to the actual URL group and test repeated names across distinct URL groups in a separate focused change. Do not alter request endpoints to fix logging attribution.
+- Verification: Source consumers classify logged capability names (lleasymessagelogentry54/llworld1152); no request routing or visible asset failure is established from this diagnostic-map defect.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered before repair. Retain distinction between diagnostic classification and endpoint selection; keep raw URLs private.
+
+
+
+## PPD-705 — SimulatorFeatures launch logging can access a destroyed region
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Capability setter coroutine-launch lifetime
+- Discovered: 2026-11-30
+- Original reference: requestSimulatorFeatures launches a child coroutine, checks stop, then logs getRegionID() through this. LLCoros launch can suspend. In the actual-body old7fa fixture, the launch hook destroys the region before that post-launch access.
+- Evidence: [Issue28 ownership validation](work/active/issue-28-capability-map.md#validation-plan); private issue28-seed-contract-tests baseline ASan receipt and actual extracted body hashes.
+- Next action: Owner regression-checks ordinary startup/travel on source dfadc17047; retain the focused launch-destruction control and separate702 payload ownership follow-up.
+- Verification: Actual production-body launch-destruction case passes within final330checks/31scenarios under ASan/UBSan; original7fa ASan failure remains retained. Final native build, staged bundle and isolated startup pass. No corresponding live owner crash or702 continuation repair is claimed.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Discovered during689 qualification; the candidate's pre-launch identity copy already addresses the boundary. Register this newly reproduced lifetime defect immediately and retain both source/test states; tests alone do not establish owner acceptance.
+
+- 2026-11-30: Final local Capability Review69692/source dfadc17047 passes330actual-body checks, canonical native build, bundle/source/decoder/signature/symbol verification and isolated login-screen observation. Prior failures remain in the issue28 ledger; no owner login/travel acceptance, normal-Quit proof or publication follows from these checks.
+
+- 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.
+
+## PPD-706 — Capability-ready callbacks can destroy the region before post-signal member access
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Single-shot capability readiness publication lifetime
+- Discovered: 2026-11-30
+- Original reference: setCapabilitiesReceived(true) emits a signal then accesses the same region's signal and interest-list state. An actual-body old7fa fixture readiness callback destroys that region during emission.
+- Evidence: [Issue28 ownership validation](work/active/issue-28-capability-map.md#validation-plan); private issue28-seed-contract-tests baseline ASan receipt and actual extracted body hashes.
+- Next action: Owner regression-checks ordinary readiness during login/travel on source dfadc17047; retain original single-slot failure and final inter-slot707 controls separately.
+- Verification: Final330check/31scenario actual-body ASan/UBSan run and native CTest pass, including destruction/reseed/replacement and normal readiness effects. Final full viewer build and isolated login screen pass; owner account/world validation remains pending.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Newly reproduced during689 qualification after adding existing candidate guards. Keep baseline abort separately from assertion failures and retain original one-shot readiness behavior in tests; no owner acceptance inferred.
+
+
+- 2026-11-30: Final local Capability Review69692/source dfadc17047 passes330actual-body checks, canonical native build, bundle/source/decoder/signature/symbol verification and isolated login-screen observation. Prior failures remain in the issue28 ledger; no owner login/travel acceptance, normal-Quit proof or publication follows from these checks.
+
+- 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.
+
+## PPD-707 — Capability-ready emission can dispatch later slots after owner invalidation
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Capability-ready signal dispatch lifetime
+- Discovered: 2026-11-30
+- Original reference: Issue28 candidate0d342c360f llviewerregion.cpp3884–3887 retains the readiness signal locally across destruction, but validates owner/Seed only after all slots have run. A first slot can invalidate the owner while a later slot still receives its pointer. Actual LLAgent readiness consumers dereference that pointer.
+- Evidence: [Issue28 review and tests](work/active/issue-28-capability-map.md); independent source review, with the initial single-slot destruction fixture explicitly insufficient for inter-slot dispatch.
+- Next action: Owner tests ordinary login/travel readiness on dfadc17047; retain source-bound inter-slot controls and the independent708 subscriber interior follow-up.
+- Verification: Custom production combiner is extracted verbatim and passes final330check/31scenario ASan/UBSan and native CTest, covering multiple-slot destruction/reseed/replacement and valid/expired/disconnected subscribers. Pre-guard c909 failure and ASan destruction are retained. Final viewer build/bundle/startup pass; owner confirmation remains pending.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered before repair after independent review of706's first guard. Preserve the150check single-slot green result as bounded evidence, not proof of safe dispatch to subsequent callbacks.
+
+- 2026-11-30: Final local Capability Review69692/source dfadc17047 passes330actual-body checks, canonical native build, bundle/source/decoder/signature/symbol verification and isolated login-screen observation. Prior failures remain in the issue28 ledger; no owner login/travel acceptance, normal-Quit proof or publication follows from these checks.
+
+- 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.
+
+## PPD-708 — Agent readiness consumer uses its region after a coroutine-launch boundary
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: LLAgent capability-ready callback interior lifetime
+- Discovered: 2026-11-30
+- Original reference: LLAgent::capabilityReceivedCallback in llagent.cpp1056–1064 calls regionp->requestSimulatorFeatures(), whose launch may suspend, then passes the same pointer to updateNameLookupUrl. That method dereferences readiness and capabilities. This is inside a single subscriber, separate from inter-slot dispatch707.
+- Evidence: [Issue28 separate source follow-ups](work/active/issue-28-capability-map.md#separate-source-follow-ups); independent source review.
+- Next action: Trace and bind the subscriber's post-launch use to the current owner/Seed with a focused actual-body continuation test in separate work. Do not claim that a between-slot guard fixes code running inside a slot.
+- Verification: Source confirms the unguarded continuation; no matching live owner crash or asset403cause is established. No repair is included in issue28.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered before repair. Retain this separate consumer boundary rather than expanding map reconciliation into unrelated agent callback rewrites.
+
+
+## PPD-709 — Malformed capability values can destructively replace valid endpoints
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Seed grant input validation before reconciliation
+- Discovered: 2026-11-30
+- Original reference: Issue28 candidate0d342c360f applySeedCapabilityGrant converts arbitrary LLSD values with asString before live setters. A map/undefined EventQueueGet value converts to empty and retires an active poll. The old duplicate debug route excluded that service; current response-shape tests do not cover malformed entries.
+- Evidence: [Issue28 review and tests](work/active/issue-28-capability-map.md); independent source review of conversion/live side effects.
+- Next action: Retain final per-entry malformed/URI/order proof with owner-accepted69697. Source-review acceptance of the forced service-boundary cases remains separate; no additional owner login or fault-injection run is requested.
+- Verification: Final708checks/35scenarios and native CTest prove all9unsupported LLSD types are omitted per entry without changing their working endpoints; valid mixed-map entries still progress. Invalid-only replies do not advance accepted order, URI/string and explicit empty URL behavior are retained. Earlier330whole-map atomic tests are superseded by713 after failed owner login; actual69697mixed responses now succeed with owner-confirmed ordinary travel. Forced malformed-service states remain controlled-test proof, not a live server injection.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered before repair. Prior150/171check results cover whole-response shape, not malformed entries inside a valid map. Retain those proof limits and the new failing controls separately.
+
+- 2026-11-30: Final local Capability Review69692/source dfadc17047 passes330actual-body checks, canonical native build, bundle/source/decoder/signature/symbol verification and isolated login-screen observation. Prior failures remain in the issue28 ledger; no owner login/travel acceptance, normal-Quit proof or publication follows from these checks.
+
+- 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.
+
+## PPD-710 — Interest-list logging uses a region after a yielding HTTP launch
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Interest-list capability continuation lifetime
+- Discovered: 2026-11-30
+- Original reference: llviewerregion.cpp setInterestListMode and resetInterestList call requestPostCapability/requestDelCapability, which launch HTTP coroutines, then log getRegionID() through this. The launch may suspend while the owner is removed or replaced.
+- Evidence: [Issue28 independent review](work/active/issue-28-capability-map.md#separate-source-follow-ups).
+- Next action: Copy immutable logging identity before launch or revalidate owner/Seed afterward and add focused actual-body continuation tests in separate work. Keep ordinary interest-list behavior and HTTP delivery unchanged.
+- Verification: Independent source review traces callbackHttpPost/callbackHttpDel to LLCoros launch and the subsequent member access. Issue28 fixture stubs these consumer interiors; no matching live crash or asset403 cause is established.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered during resumed issue28 review before any repair. Outer grant/readiness guards cannot protect code executing inside a yielding consumer; this remains a separate follow-up.
+
+## PPD-711 — New grant validation rejects URI-typed capability values
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue28 grant URL scalar compatibility
+- Discovered: 2026-11-30
+- Original reference: Candidate4b25d2867b validSeedCapabilityGrant accepts LLSD strings only. LLSD has a URI scalar with supported asString conversion; the original setter path accepted it, and the Second Life capability documentation shows URI-valued grants.
+- Evidence: [Issue28 qualification](work/active/issue-28-capability-map.md#source-pinned-resumed-qualification), [Second Life capability format](https://wiki.secondlife.com/wiki/Capabilities); llcommon/llsd.h URI/isURI and llsd.cpp conversion implementation.
+- Next action: Owner checks ordinary login/travel on dfadc17047; preserve both string and URI scalar URLs and reject other LLSD types before mutation.
+- Verification: Final330checks/31scenarios pass ASan/UBSan and registered native CTest. Actual LLURI grants cover initial/repeated service behavior, string/URI equivalence and ViewerAsset override. Both URI scenarios fail the prior af629 validator by its unexpected retry. Canonical final build, bundle and isolated login-screen checks pass; live server URI usage and owner acceptance remain unproved.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered during final source review before repair. The af629 native build remains a prior-source qualification attempt and cannot qualify the forthcoming compatibility correction. Preserve malformed-value rejection and explicit empty-string behavior.
+
+- 2026-11-30: Final local Capability Review69692/source dfadc17047 passes330actual-body checks, canonical native build, bundle/source/decoder/signature/symbol verification and isolated login-screen observation. Prior failures remain in the issue28 ledger; no owner login/travel acceptance, normal-Quit proof or publication follows from these checks.
+
+- 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.
+
+## PPD-712 — UI preflight classifies symbol-tool arguments as another viewer
+
+- Status: open
+- Confirmation: reproduced
+- Owner: Isolated viewer process census tooling
+- Discovered: 2026-11-30
+- Original reference: tools/metal/cua_preflight.py command_is_viewer_main searches the full command line for an Alchemy .app/Contents/MacOS marker; validate_runtime_snapshot counts that textual match even when the kernel executable is dsymutil.
+- Evidence: [Issue28 qualification](work/active/issue-28-capability-map.md); private staged candidate preflight-census-during-symbols.json records dsymutil79174 and actual viewer79187 with distinct kernel executable paths.
+- Next action: In a separate tool change, classify viewer census by kernel executable identity and test commands whose arguments reference a viewer binary. Preserve target-only/profile/hash/version/log gates. For this handoff wait for symbol-tool completion and rerun the unchanged gate before UI binding.
+- Verification: Initial staged-candidate preflight exits1 with target-only census error. Read-only production classifier inspection returns two matches: actual viewer and Xcode dsymutil. No second viewer launch or application regression is established.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered before repair. Gate refusal is retained and no UI automation occurs while it fails. No tool implementation is changed in the capability repair.
+
+## PPD-713 — Whole-grant URL validation blocks owner login on a live seed response
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: Issue28 mixed seed response normalization
+- Discovered: 2026-11-30
+- Original reference: Candidate69692/dfadc17047 validSeedCapabilityGrant rejects an entire map when any entry is not a string or URI. Actual owner PID79942 authenticates successfully, then records repeated Malformed Seed capability value and returns to login after capability acquisition fails, twice.
+- Evidence: [Issue28 owner login failure](work/active/issue-28-capability-map.md); screenshot2026-11-30at18.42.49 and private owner-login-20261130/initial-log-0.log/process-log-identity.json under the candidate root.
+- Next action: Preserve failed69692 and owner-accepted69697/source0854 with the mixed-map regression controls. No further login retry is required for this incident; explicit push approval is still pending.
+- Verification: Owner69697/PID91841 accepts112supplied/111URL/1unrequested map(type9) at18:52:07 and reaches STATE_STARTED18:52:15. Across login/travel13grants each omit one map entry and accept usable URLs, with0seed validation/HTTP/retry failures. Three travel finishes and owner confirmation back Home/loading normally qualify the repair, alongside708ASan/UBSan checks/35scenarios, native build/CTest and complete artifact/symbol verification. Failed69692 auth-success/whole-map rejection is retained as the live control.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered immediately after owner report and before repair. Earlier330sanitizer checks/native build and login-screen smoke remain valid within their input limits, but are insufficient for this actual grant. Retain the failed candidate and logs. No settings/cache reset, owner-session termination or private URL publication.
+
+- 2026-11-30: Owner tests replacement69697/source0854, logs in and completes travel, then confirms “Yes, back Home and loading normally”. Retained live count13accepted/16requests includes repeated grants, with0seed validation/HTTP/retry failures. This verifies the scoped reported repair; all commits remain local, no push approval or performance/release claim. Earlier failed69692 and both automated states remain retained.
+
+- 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.
+
+## PPD-714 — Seed reply checks cannot distinguish adapter-wrapped non-map wire bodies
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: HTTP LLSD response shape provenance
+- Discovered: 2026-11-30
+- Original reference: llcorehttputil.cpp HttpCoroLLSDHandler::handleSuccess wraps successful non-map LLSD under content. A textual wire body therefore reaches the seed caller as a map containing a textual content key, which historical and current grant routing can treat as an ordinary grant.
+- Evidence: [Issue28 validation limits](work/active/issue-28-capability-map.md); HttpCoroLLSDHandler::handleSuccess and seed coroutine response guards.
+- Next action: Preserve wire-body shape provenance through the adapter or an explicit response-owner contract and test actual adapter/caller bodies together. Keep this independent of mixed capability-entry normalization and avoid claiming direct LLSD fixture shapes prove all malformed wire responses rejected.
+- Verification: Independent source review confirms top-level shape wrapping and textual content acceptance. No malformed live wire response or relation to owner713 login failure is established. This is inherited behavior, not a Metal regression.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered during713 validation review before repair. The current CPU fixture controls post-adapter LLSD rather than executing the full adapter, so wire-level response validity remains a separate proof boundary. No adapter change is included here.
+
+## PPD-715 — Private live watcher passes its event kind twice
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Issue28 private log-monitor reducer
+- Discovered: 2026-11-30
+- Original reference: New private watch_owner.py calls emit('seed_request', kind=...) while emit already takes kind positionally. The first request raises TypeError before emitting subsequent rows; the full raw log snapshot is already retained.
+- Evidence: [Issue28 owner retest](work/active/issue-28-capability-map.md); private replacement owner-login-travel/failed-watch-events.json, retained watch_owner_failed.py and log-after-watcher-error.log.
+- Next action: Retain original failed watcher/input; use request_kind as the distinct payload field and replay the exact owner's complete current log. Verify selected-event coverage against raw log before reporting the live outcome. No shipping viewer code change follows from this private reducer fault.
+- Verification: First watcher identifies exact PID91841/source0854 and captures raw log, then exits1 at first seed marker. Corrected watcher preserves original files and replays the log; independent direct read confirms112supplied/111URL/1nonURL map, accepted sequence1, and STATE_STARTED. Viewer execution and owner login are unaffected by watcher failure.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered on discovery during live retry. Do not turn the reduced-output gap into missing raw application evidence or a viewer regression. Full post-error snapshot and corrected replay are retained privately.
+
+## PPD-716 — Native PR CI omits the new seed capability regression executable
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue28 CPU regression CI selection
+- Discovered: 2026-11-30
+- Original reference: native-pr.yml builds alchemy-bin/llcommon_tests/llcorehttp_tests and selects only llcommon_tests/llcorehttp_tests CTest names; newview/seed_capability_grant_contract is registered ordinary but its target is not built or selected by that job.
+- Evidence: [Issue28 final publication review](work/active/issue-28-capability-map.md); native-pr.yml compile/test steps and newview CMake registration.
+- Next action: Preserve local red/green workflow selection proof and publish this scoped CI integration with issue28. Owner explicitly directs not to wait for hosted CI for this merge; report hosted status honestly and preserve protection settings.
+- Verification: Prior native workflow fails the new target-selection assertion; corrected workflow builds the executable and CPU regex includes llcommon/llcorehttp/seed cases while excluding GPU/other/prefix-suffix cases. Full267Python tests pass with1optional skip, actionlint1.7.12 and51file harness pass. No viewer code changed after owner-tested0854. Hosted result remains pending/unclaimed.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered before repair. Owner confirms69697 travel/loading and logout/closed, explicitly approves issue28 branch push/main merge/issue closure, then directs not to wait for CI and to handle issue29 next. Local checks remain required; pending hosted jobs are not represented as passed.
+
+- 2026-11-30: Owner reports logout/viewer closed; CLI candidate census confirms0processes. Owner explicitly authorizes issue28 branch push, main merge and issue closure, then directs not to wait for CI. This grants publication/merge for the scoped repair/tests/docs only, not a release or private-evidence upload. Local verification remains retained; no protection setting is changed.

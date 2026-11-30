@@ -2,6 +2,18 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
+## Issue28 — owner-verified local capability repair
+
+[Task](../metal/work/active/issue-28-capability-map.md) retains the failed69692 login,
+corrected mixed-map contract and exact69697/source0854 evidence.708actual-body
+checks/35scenarios, native build/CTest/bundle/symbols pass. Owner login/travel run
+logs13accepted grants, including repeats, without seed validation/HTTP/retry
+failures; owner confirms back Home and loading normally. PPD689/713 verified.
+Owner reports logout/closed and CLI confirms0candidate processes. Follow-ups
+remain separate. Owner approves branch push/main merge/closure without waiting
+for hosted CI; local716workflow selection correction passes checks. Publication
+is in progress. Qualified main96fb shadow repair remains included.
+
 ## Issue25 — isolated hair-shadow correction
 
 Owner authorizes an isolated branch, issue, publication and main merge.
