@@ -91,3 +91,17 @@ original package identities and the same accepted fa12 viewer tree.
 
 Build/test success does not establish feature parity. Owner acceptance and
 publication permission remain separate from automated proof.
+
+## Issue 23 — shutdown recurrence
+
+Doing: [issue #23](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/23),
+PPD-653 reopened after the owner reports background running after exit on
+macOS 27.2.1. The [task ledger](../metal/work/active/issue-23-viewer-background-exit.md)
+records process/stack attribution and local source `b0abdf394e`, based on main
+`09e84e3d4c`. It fixes confirmed PPD-684/685 and retains accepted helper/cache/media
+behavior and CLI-only post-Quit checks under PPD-677.
+
+Three focused CTests, real-helper controls, the complete incremental Shutdown
+Review 69672 build, static checks and isolated startup/owned closure pass. Final
+browserless exit is 0.050084 s; the mixed host exit of 2.154588 s remains explicit.
+Attended owner normal login/Quit is next. No push approval or closure is inferred.

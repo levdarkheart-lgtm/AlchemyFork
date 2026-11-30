@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-684 -->
+<!-- next-defect-id: PPD-687 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16020,16 +16020,16 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-653 — macOS background notification at viewer exit
 
-- Status: verified
+- Status: investigating
 - Confirmation: reproduced
 - Owner: macOS viewer media helper lifecycle
 - Discovered: 2026-11-29
 - Original reference: Owner observation after 69611 isolated login smoke, source `e221b57ff2`.
 - Evidence: The owner saw macOS report the viewer as running in the background after its clean exit. A normal Quit ended the main process with exit code zero. The same run's Chromium media daemon and helpers disappeared about 10.4 seconds later. See the [exit observation](work/active/issue-11-cache-recovery.md#world-entry-cache-assertion-and-prompt-helper-exit).
-- Next action: Preserve prompt shutdown after viewer exit, live-tab warm reuse and viewer-local daemon ownership.
-- Verification: The owner confirmed prompt exit on 69660. In separately controlled bundled-helper IPC tests, active- and zero-tab shutdown after owner exit were about 25 and 24 ms versus about 10.0 s in the control. The real Chromium host exited in about 0.83 s. The five recorded child processes were gone at the subsequent check.
-- Owner verification: passed
-- Push approval: granted
+- Next action: Owner-test complete local Shutdown Review69672/sourceb0abdf394e from the issue23 delivery; record exact normal login/Quit and all helper absence. The original live pending tab and any OS contribution remain unproved.
+- Verification: Previous69660 owner acceptance remains scoped to its history. Recurrence69659 main exits by08:56:59.752Z while helpers remain until08:57:15.881Z. Rebuilt69672 fixes confirmed684/685; browserless real-helper delay12.046749s becomes0.050084s on final bundled helper. Full app builds and passes static/isolated startup checks; attended normal login/Quit is pending.
+- Owner verification: failed
+- Push approval: not_granted
 
 ### History
 
@@ -16038,6 +16038,10 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-29: The owner requested prompt exit and reported the same symptom in upstream on macOS 27.2.1. Application source `f9f09adbb1` (69615) observes Darwin process reparenting and starts normal CEF shutdown as soon as its tabs drain. Independent viewer ownership and the warm interval for live viewers were verified. Owner live acceptance of the fork candidate is pending.
 
 - 2026-11-29: The owner authorized integrating and pushing all accepted repairs. The accepted combined build uses application source 9a52b7d209. The integrated indra tree at 1216d8f795 is byte-identical.
+
+- 2026-11-30: Reopened for [issue #23](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/23): the owner reports the viewer continues running in the background after exit on macOS27.2.1 despite prior helper work. Previous owner acceptance and pushed repair remain valid for their original scoped evidence; the recurrence cause, surviving process and OS relationship are unknown. Investigation starts from main09e84e3d4c in dedicated issue branch/worktree. Installed Clean Review69659 executable hash b8045ddfda08 and UUIDCAB2818C-7545-3C3E-B9AA-BC901DF61BCB match the retained clean-build identity; actual next launch remains to be pinned. No application change or new push approval. [Current investigation](work/active/issue-23-viewer-background-exit.md).
+
+- 2026-11-30: Complete source-pinned Shutdown Review69672/b0abdf394e is staged separately. Canonical same-source incremental full build succeeds38steps; redundant fresh full compile is intentionally stopped130 after651steps, while fresh helper/three CTests pass. Final bundled helper loaded-only exit0.050084s; mixed empty-peer cleanup0.033480s preserves a subsequent real-browser navigation, then host exits2.154588s and recorded children are gone. This latter runtime duration is retained, not replaced by the earlier0.716789s prototype result. Final app source/import/OpenHTJ2K/346ARM64/strict signature and matching main/helper dSYM pass; isolated log reaches login wait with actual OpenHTJ2K/Metal and workflow-owned SIGTERM closure removes all seven recorded processes. Normal owner login/Quit and acceptance remain pending; no new push approval.
 
 ## PPD-654 — Streaming material overrides can lose texture scale and blending on clean load
 
@@ -16661,3 +16665,62 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-29: Historical initial observation retained: docs/ISSUES.md still calls the cache/helper repairs outside the transition baseline and material repair unpushed, contradicting retained verified records and the complete accepted fa12 viewer tree. Documentation correction is not yet verified; no new viewer failure is attributed.
 
 - 2026-11-29: Owner authorizes merge of corrected9cd0c904c5 into main, accepting the requested documentation follow-up for promotion. Corrective source/status/link/harness proof is retained; no new viewer runtime or broad qualification is inferred.
+
+## PPD-684 — CEF plugin without a browser never acknowledges cleanup
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue 23 media shutdown lifecycle
+- Discovered: 2026-11-30
+- Original reference: MediaPluginCEF base/init acknowledges plugin readiness before media/init creates Dullahan browser/callbacks. base/cleanup unconditionally calls requestExit; pinned Dullahan requestExit is a no-op without mBrowser, so no goodbye can arrive and the child waits its12second timeout. Warm spare/canceled initialization are supported consumers. Current live host loop delay is compatible, but exact live tab attribution remains unproved.
+- Evidence: [Issue23 investigation](work/active/issue-23-viewer-background-exit.md); main09e84e3d4c and Dullahan ba893db7aa6f.
+- Next action: Complete source-pinned full viewer candidate, then owner-test the same normal login/Quit and capture every helper to absence. Keep per-browser Dullahan close drain unchanged and exact original-run pending tab attribution unproved.
+- Verification: Old installed69659 bundled-helper loaded/no-browser protocol retains host12.046749s after owner exit; rebuiltb0abdf394e exits0.047975s. Actual production-body ASan/UBSan control fails12of22checks, repaired22/22passes. Real browser exits0.673510s; mixed peer cleanup0.033335s preserves subsequent live-browser navigation and exits0.716789s. Three focused CTests pass. Full viewer build and attended owner retest remain pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered before repair. Owner run CleanReview69659/mainPID22086 is absent by08:56:59.752Z while CEF22097 and descendants persist until08:57:15.881Z. Host samples at+5/+13seconds are in the daemon loop, before shared CEF shutdown. This proves helper delay, not the exact pending tab or OS causation. Prior accepted helper grace-period repair is retained.
+
+- 2026-11-30: Local source b0abdf394e includes this focused correction. Independent source review finds no blocking issue. Old-control failures, exact helper hashes, private protocol clone scope, actual browser/peer/warm-owner controls and missing full-viewer/owner acceptance remain in the task ledger. No push or new owner closure.
+
+- 2026-11-30: Complete source-pinned Shutdown Review69672/b0abdf394e is staged separately. Canonical same-source incremental full build succeeds38steps; redundant fresh full compile is intentionally stopped130 after651steps, while fresh helper/three CTests pass. Final bundled helper loaded-only exit0.050084s; mixed empty-peer cleanup0.033480s preserves a subsequent real-browser navigation, then host exits2.154588s and recorded children are gone. This latter runtime duration is retained, not replaced by the earlier0.716789s prototype result. Final app source/import/OpenHTJ2K/346ARM64/strict signature and matching main/helper dSYM pass; isolated log reaches login wait with actual OpenHTJ2K/Metal and workflow-owned SIGTERM closure removes all seven recorded processes. Normal owner login/Quit and acceptance remain pending; no new push approval.
+
+## PPD-685 — Plugin shutdown before instance creation waits for an impossible goodbye
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue 23 media shutdown lifecycle
+- Discovered: 2026-11-30
+- Original reference: LLPluginProcessChild STATE_SHUTDOWNREQ always arms12second goodbye wait even with mInstance null. No plugin exists to send goodbye; the existing child_shutdown_before_plugin_load fixture codifies the wait. This is a source-confirmed independent shutdown defect, not yet proved as the cause of the owner run.
+- Evidence: [Issue23 investigation](work/active/issue-23-viewer-background-exit.md); main09e84e3d4c and Dullahan ba893db7aa6f.
+- Next action: Retain prompt empty-handshake completion in source-pinned candidate; complete owner normal-exit retest without claiming this independent defect caused the captured live tail.
+- Verification: Actual pre-repair production-body ASan/UBSan fixture compiles0 and fails66of311checks. Integrated correction passes23cases/311checks, including loaded synchronous/asynchronous goodbye, retained timeout, repeated cleanup and peer independence. Current integrated CTest passes. Full viewer/owner-run attribution remains separate.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered before repair. Owner run CleanReview69659/mainPID22086 is absent by08:56:59.752Z while CEF22097 and descendants persist until08:57:15.881Z. Host samples at+5/+13seconds are in the daemon loop, before shared CEF shutdown. This proves helper delay, not the exact pending tab or OS causation. Prior accepted helper grace-period repair is retained.
+
+- 2026-11-30: Local source b0abdf394e includes this focused correction. Independent source review finds no blocking issue. Old-control failures, exact helper hashes, private protocol clone scope, actual browser/peer/warm-owner controls and missing full-viewer/owner acceptance remain in the task ledger. No push or new owner closure.
+
+- 2026-11-30: Complete source-pinned Shutdown Review69672/b0abdf394e is staged separately. Canonical same-source incremental full build succeeds38steps; redundant fresh full compile is intentionally stopped130 after651steps, while fresh helper/three CTests pass. Final bundled helper loaded-only exit0.050084s; mixed empty-peer cleanup0.033480s preserves a subsequent real-browser navigation, then host exits2.154588s and recorded children are gone. This latter runtime duration is retained, not replaced by the earlier0.716789s prototype result. Final app source/import/OpenHTJ2K/346ARM64/strict signature and matching main/helper dSYM pass; isolated log reaches login wait with actual OpenHTJ2K/Metal and workflow-owned SIGTERM closure removes all seven recorded processes. Normal owner login/Quit and acceptance remain pending; no new push approval.
+
+## PPD-686 — Private shutdown watcher labels the CEF host as a main viewer
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Issue 23 diagnostic process classification
+- Discovered: 2026-11-30
+- Original reference: The private watcher's main-name exclusion covers SLPlugin/Helper/crash, but omits media_plugin_cef, whose executable also lives under Contents/MacOS.
+- Evidence: [Issue 23 ledger](work/active/issue-23-viewer-background-exit.md); original events.jsonl records PID22097 with its correct kernel path and incorrect main_detected label.
+- Next action: Use the corrected process-name classifier for the attended candidate retest; preserve the original timeline and distinguish actual viewer PID22086 by executable identity.
+- Verification: CLI kernel path/PPID and binary hashes disambiguate both processes, so the original approximately 16-second helper-tail finding remains valid. Corrected next-run classifier excludes media_plugin_cef and passes representative viewer/helper names. No original event is rewritten.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered after independent evidence audit. This is a private diagnostic label error, not a second main-viewer launch or a cause of the owner shutdown symptom. Application code is unaffected.

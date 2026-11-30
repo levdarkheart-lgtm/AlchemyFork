@@ -3,6 +3,7 @@
 The viewer is now maintained as the current native product. Work follows the
 current request or selected [issue](../../../ISSUES.md), not the entire port.
 
+- [Selected shutdown investigation #23](issue-23-viewer-background-exit.md).
 - [Current task ledger](../../../maintenance/WORK.md).
 - [Current observed state](../../state/CURRENT.md).
 - [Preserved pre-transition ledger](../archive/metal-port-pre-maintenance-transition-20261129.md).

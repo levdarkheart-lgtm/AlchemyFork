@@ -3213,6 +3213,12 @@
       "next_action": "Confirm selection lifetime during live deselection and object retirement."
     },
     {
+      "id": "PPD-653",
+      "title": "macOS background notification at viewer exit",
+      "status": "investigating",
+      "next_action": "Owner-test complete local Shutdown Review69672/sourceb0abdf394e from the issue23 delivery; record exact normal login/Quit and all helper absence. The original live pending tab and any OS contribution remain unproved."
+    },
+    {
       "id": "PPD-655",
       "title": "Accelerated CEF paint help contradicts the shipped default",
       "status": "ready_for_owner",
@@ -3343,6 +3349,24 @@
       "title": "Post-Quit UI observation can relaunch the viewer and confuse shutdown evidence",
       "status": "ready_for_owner",
       "next_action": "Retain CLI-only post-Quit cleanup and the corrected69654 evidence scope. Do not attribute unowned launches without start/path evidence; tool-specific owner review remains pending."
+    },
+    {
+      "id": "PPD-684",
+      "title": "CEF plugin without a browser never acknowledges cleanup",
+      "status": "ready_for_owner",
+      "next_action": "Complete source-pinned full viewer candidate, then owner-test the same normal login/Quit and capture every helper to absence. Keep per-browser Dullahan close drain unchanged and exact original-run pending tab attribution unproved."
+    },
+    {
+      "id": "PPD-685",
+      "title": "Plugin shutdown before instance creation waits for an impossible goodbye",
+      "status": "ready_for_owner",
+      "next_action": "Retain prompt empty-handshake completion in source-pinned candidate; complete owner normal-exit retest without claiming this independent defect caused the captured live tail."
+    },
+    {
+      "id": "PPD-686",
+      "title": "Private shutdown watcher labels the CEF host as a main viewer",
+      "status": "ready_for_owner",
+      "next_action": "Use the corrected process-name classifier for the attended candidate retest; preserve the original timeline and distinguish actual viewer PID22086 by executable identity."
     }
   ]
 }

@@ -26,6 +26,17 @@ against the register by the harness.
 The full feature/release [qualification](metal/VALIDATION.md) remains separately
 scoped; this transition does not turn historic failed measurements into success.
 
+## Current shutdown investigation — 2026-11-30
+
+[#23](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/23) tracks the
+owner-reported background-running recurrence on macOS 27.2.1. PPD-653 is reopened;
+PPD-684/685 are the confirmed browserless/pre-instance acknowledgement defects.
+The [task ledger](metal/work/active/issue-23-viewer-background-exit.md) records
+actual main/helper lifetimes, local source and red/green tests. Full candidate
+owner acceptance remains pending. PPD-686 retains a corrected private process
+label without changing the original evidence. The dated tracker snapshot below
+remains historical; it does not include this new issue.
+
 ## Tracker reconciliation — observed 2026-11-29
 
 [Read-only tracker snapshot](maintenance/tracker-snapshot.json) contains all 20
