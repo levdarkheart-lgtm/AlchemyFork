@@ -303,7 +303,8 @@ bool LLViewerRegionImpl::validSeedCapabilityGrant(const LLSD& grant)
     }
     for (auto iter = grant.beginMap(); iter != grant.endMap(); ++iter)
     {
-        if (!iter->second.isString())
+        // Capability URLs may use either LLSD textual scalar representation.
+        if (!iter->second.isString() && !iter->second.isURI())
         {
             return false;
         }

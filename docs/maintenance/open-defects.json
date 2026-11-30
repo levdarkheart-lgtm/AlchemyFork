@@ -3371,7 +3371,7 @@
     {
       "id": "PPD-689",
       "title": "Duplicate capability comparison uses inconsistent maps and can discard SimulatorFeatures",
-      "status": "open",
+      "status": "investigating",
       "next_action": "Make the comparison domains consistent and compare actual key/value content; preserve capability-specific side effects and test equal-size changes, smaller/larger grants and SimulatorFeatures retention before an owner runtime candidate. First audit does not implement this repair."
     },
     {
@@ -3487,6 +3487,12 @@
       "title": "Interest-list logging uses a region after a yielding HTTP launch",
       "status": "open",
       "next_action": "Copy immutable logging identity before launch or revalidate owner/Seed afterward and add focused actual-body continuation tests in separate work. Keep ordinary interest-list behavior and HTTP delivery unchanged."
+    },
+    {
+      "id": "PPD-711",
+      "title": "New grant validation rejects URI-typed capability values",
+      "status": "investigating",
+      "next_action": "Preserve string and URI scalar grant values, rejecting other LLSD types before mutation. Add initial/duplicate and special-service normalized-equivalence controls with ASan/UBSan, then rebuild the exact candidate."
     }
   ]
 }

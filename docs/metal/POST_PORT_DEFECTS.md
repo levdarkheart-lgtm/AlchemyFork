@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-711 -->
+<!-- next-defect-id: PPD-712 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16793,7 +16793,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-689 — Duplicate capability comparison uses inconsistent maps and can discard SimulatorFeatures
 
-- Status: open
+- Status: investigating
 - Confirmation: source_confirmed
 - Owner: Busy-club general health capability audit
 - Discovered: 2026-11-30
@@ -16812,6 +16812,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-30: Retain the existing ID/title and original observation identity from the experiment checkpoint. This compact main record preserves its allocation and separate follow-up; no original experiment history is deleted. Local acceptance remains the original experiment's result, not acceptance of an excluded main implementation.
 
+
+- 2026-11-30: Resumed interrupted source at af62983329, retaining original implementation/test history. Same-Seed supplementation, owner/Seed/accepted-order checks, idempotent services and ViewerAsset coherence are implemented locally. Independent actual-body ASan/UBSan passes310checks/29scenarios; pre-guard c909 fails malformed/order/readiness controls, including ASan destruction. Native build/app and owner login/travel remain pending. Main96fb shadow repair is integrated; no asset403 cause, live capability loss, acceptance or publication is inferred. Separate702–704/708/710 consumers remain open.
 
 ## PPD-690 — Bundled CA collection now contains an expired root
 
@@ -17220,3 +17222,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-11-30: Registered during resumed issue28 review before any repair. Outer grant/readiness guards cannot protect code executing inside a yielding consumer; this remains a separate follow-up.
+
+## PPD-711 — New grant validation rejects URI-typed capability values
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue28 grant URL scalar compatibility
+- Discovered: 2026-11-30
+- Original reference: Candidate4b25d2867b validSeedCapabilityGrant accepts LLSD strings only. LLSD has a URI scalar with supported asString conversion; the original setter path accepted it, and the Second Life capability documentation shows URI-valued grants.
+- Evidence: [Issue28 qualification](work/active/issue-28-capability-map.md#source-pinned-resumed-qualification), [Second Life capability format](https://wiki.secondlife.com/wiki/Capabilities); llcommon/llsd.h URI/isURI and llsd.cpp conversion implementation.
+- Next action: Preserve string and URI scalar grant values, rejecting other LLSD types before mutation. Add initial/duplicate and special-service normalized-equivalence controls with ASan/UBSan, then rebuild the exact candidate.
+- Verification: Source confirms the newly introduced validator narrows historical URL conversion. No actual URI-valued live grant or owner-visible login failure is claimed; current310checks omit this valid scalar.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-11-30: Registered during final source review before repair. The af629 native build remains a prior-source qualification attempt and cannot qualify the forthcoming compatibility correction. Preserve malformed-value rejection and explicit empty-string behavior.
