@@ -171,6 +171,25 @@ elseif(DARWIN)
   )
 
   if(AL_BUILD_TESTS)
+    find_package(Python3 REQUIRED COMPONENTS Interpreter)
+    set(cef_shutdown_source "${CMAKE_CURRENT_BINARY_DIR}/cef_shutdown_lifecycle_generated.cpp")
+    add_custom_command(OUTPUT "${cef_shutdown_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/cef_shutdown_lifecycle_test.py"
+        --source-root "${CMAKE_CURRENT_SOURCE_DIR}/../../.."
+        --emit-source "${cef_shutdown_source}"
+      DEPENDS tests/cef_shutdown_lifecycle_test.py tests/cef_shutdown_lifecycle_fixture.cpp
+        media_plugin_cef.cpp
+      VERBATIM)
+    add_executable(cef_shutdown_lifecycle_contract_test "${cef_shutdown_source}")
+    target_link_libraries(cef_shutdown_lifecycle_contract_test PRIVATE al::flags)
+    target_compile_features(cef_shutdown_lifecycle_contract_test PRIVATE cxx_std_20)
+    target_compile_options(cef_shutdown_lifecycle_contract_test PRIVATE
+      -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+    target_link_options(cef_shutdown_lifecycle_contract_test PRIVATE -fsanitize=address,undefined)
+    add_test(NAME "media_plugin_cef/shutdown_lifecycle_contract" COMMAND cef_shutdown_lifecycle_contract_test)
+    set_tests_properties("media_plugin_cef/shutdown_lifecycle_contract" PROPERTIES TIMEOUT 60 LABELS "llplugin")
+
     add_executable(cef_mac_surface_snapshot_test
       tests/cef_mac_surface_snapshot_test.mm
       cef_mac_surface_snapshot.mm
