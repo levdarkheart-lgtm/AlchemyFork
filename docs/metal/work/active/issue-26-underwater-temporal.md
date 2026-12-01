@@ -37,7 +37,8 @@ their scoped commits are reviewed and integrated. Root alone builds and stages.
   ARM64/OpenHTJ2K/signature/symbol checks, harness and independent cleanup review.
 - investigating: Owner69745 confirms support but reports PPD733 water-level
   object breakup/flicker. Failed69757/69767 remain withdrawn; actual water-depth
-  attribution supports staged48e/69777; owner QA request is sent/result pending.
+  attribution remains scoped; full69777 owner retest also fails. Reference comparison
+  and actual residual final-colour attribution are pending before another repair.
 
 ## Initial observed facts
 
@@ -1149,3 +1150,35 @@ ready_for_owner/pending;735/736 remain open with their histories intact. Early-Z
 performance and intended original appearance are not established by these checks.
 This five-doc-only update runs no source build, GPU probe, UI/capture or runtime
 action; source48e/indra3ff8 remains unchanged and publication is not authorized.
+
+## Failed full69777 owner verification and original comparison boundary
+
+The owner rejects the combined69777 repair. Eleven supplied images comprise ten
+Desktop stills timestamped12:51:37–12:53:12 and an additional12:55:58 image from a
+temporary path. Residual pale straight rectangle-edge structure remains. Owner
+reports all Temporal choices flicker; Linear is best but worsens with left/right
+camera movement. New active Temporal/Aurora labels concern actual execution,
+unlike selected-to-Linear fallbacks in the older baseline matrix. Stills alone do
+not independently establish dynamic flicker, temporal causation or a producer.
+Root is retaining the raw files and attempting read-only runtime identity while
+available; intake/runtime receipts are pending at this checkpoint.
+
+Record this failed full attempt before any new renderer change. Withdraw69777
+from recommendation. Preserve the exact source48e/indra3ff8 executable/metallib/
+symbol identities, qualified actual69745 depth competition, private procedural
+contact chains and passing production tests. They establish the recorded local
+contracts and captured mechanism, not complete owner final-image repair. Neither
+new residual cause nor intended original appearance is established by these stills;
+failed69757/69767 and all reverts/test failures stay retained too.
+
+The owner first offers observation, then supersedes that with a plan to close
+69777 and open the standard original viewer at the same spot for comparison.
+Agents must not launch, observe, capture or close any app during this transition.
+No original reference executable/source/backend/settings or result is assumed
+before actual identity/comparison evidence. Root source48e/indra3ff8 is retained
+as the diagnostic baseline; no new repair or rollback is selected. This is not
+acceptance or authorization to push. Next: retain owner comparison with identity
+and controls, then acquire actual residual producer/final-colour evidence before
+choosing another behavioral change. Latest PPD733 returns to investigating with
+owner verification failed;735/736 remain open. No incident closure or performance
+claim follows, and this five-doc update performs no build/GPU/UI/source action.

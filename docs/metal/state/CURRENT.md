@@ -2,14 +2,14 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue26 —69777 ready for owner verification
+## Issue26 —69777 owner verification failed; comparison pending
 
-[Issue26 task](../work/active/issue-26-underwater-temporal.md): source48e4ad9eee/indra3ff8cb569b5b5593c18ea3bb4201c02e50c6742a; prior failed candidates retained.
-Canonical selected-target build passes630.09s; prior all-target INT130 was deliberate. App69777 static/source/OpenHT/346ARM64/signature checks pass.
-Main/dSYM UUID73B41247-E73D-3E17-8E0B-0951A921772D matches; ad-hoc integrity only, local policy assessment3 retained.
-Full water18cases/57766626assertions pass110.68s API1/GPU0; final3CTests API1/GPU1 pass156.46s;8earlier same-source suites pass111.02s.
-Final exact built contact/jitter/used-PSO reload passes697308assertions/3cases2.642s API1/GPU1; test/staged metallib71d matches.
-QA request sent:69777 normal open/fixed Midday/Standard/all modes/above water; owner result pending,733ready_for_owner.735/736 open; cost unmeasured.
+[Issue26 task](../work/active/issue-26-underwater-temporal.md): source48e4ad9eee/indra3ff8cb569b5b5593c18ea3bb4201c02e50c6742a retained as diagnostic baseline.
+Owner rejects combined69777: residual pale straight rectangle edge, reports Temporal flicker; Linear best but worsens with left/right camera motion.
+Active Temporal/Aurora screenshots concern actual selected execution, not earlier baseline fallback; stills do not independently prove flicker.
+Qualified69745 water-depth cause/private procedural proof and all48e tests/static/symbol passes remain evidence, not successful incident repair.
+Withdraw69777 from recommendation; no new fix/rollback. Owner will close it/open standard original viewer at same spot; no agent app actions.
+PPD733 investigating/latest owner failed;735/736 open. Preserve all failed candidates; await reference identity/comparison and new actual final-colour evidence.
 
 ## Issue34 — signal repair merged
 

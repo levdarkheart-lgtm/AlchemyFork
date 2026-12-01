@@ -4,12 +4,12 @@
 
 ## Issue26 — underwater temporal support
 
-[Task](../metal/work/active/issue-26-underwater-temporal.md) pins staged69777/source48e4ad9eee/indra3ff8cb569b5b5593c18ea3bb4201c02e50c6742a.
-Selected canonical build0/630.09s; prior all-target INT130 intentional. Static/source/OpenHT/346ARM64/ad-hoc/matching-symbol checks pass.
-Final3CTests API1/GPU1 pass156.46s; fullwater18cases/57766626assertions API1/GPU0 pass110.68s;8earlier same-source suites pass111.02s.
-Final exact built lit_simple/fullbright/jitter/used-contact-reload passes697308/3/2.642s/API1+GPU1; selected/staged metallib71d matches.
-Owner QA request sent; no69777 runtime/owner result. Failed69757/69767 and fixture/source repairs retained; PID60072 untouched.
-Next owner final-colour test of exact staged candidate;733ready_for_owner/pending,735/736 open; early-Z/performance unmeasured.
+[Task](../metal/work/active/issue-26-underwater-temporal.md) records failed69777; source48e4ad9eee/indra3ff8cb569b5b5593c18ea3bb4201c02e50c6742a retained.
+Owner reports residual pale rectangle edge and Temporal flicker; Linear best but worsens with left/right camera motion. Candidate withdrawn from recommendation.
+Current active Temporal/Aurora stills are not baseline fallback; dynamic flicker is owner-reported, not established by stills alone.
+69745 depth competition/private procedural proof and48e build/static/tests remain qualified within scope; no successful final-image repair.
+Owner plans standard original-viewer comparison at same spot; no agent launch/observation/capture/closure. No new renderer fix or rollback yet.
+733investigating/latest owner failed,735/736 open; next reference identity/comparison plus actual residual-producer/final-colour evidence; cost unmeasured.
 
 ## Issue34 — signal691
 
