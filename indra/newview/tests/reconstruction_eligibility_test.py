@@ -2,7 +2,8 @@
 """Execute the viewer's actual reconstruction admission expressions.
 
 GPU allocation/encoding, sky availability and view ownership are controlled
-boundaries. This fixture proves policy selection, not a rendered-frame result.
+boundaries. Actual water preparation and motion binding execute against those
+controlled owners. This fixture does not establish a rendered-frame result.
 """
 
 import argparse
@@ -19,10 +20,23 @@ def statement(source, beginning):
     return source[start:end]
 
 
+def block(source, beginning, start=0):
+    begin = source.index(beginning, start)
+    opening = source.index("{", begin)
+    depth = 1
+    end = opening + 1
+    while depth:
+        depth += (source[end] == "{") - (source[end] == "}")
+        end += 1
+    return source[begin:end]
+
+
 def generate(root, revision=None):
-    path = "indra/newview/pipeline.cpp"
-    source = (subprocess.check_output(["git", "-C", str(root), "show", f"{revision}:{path}"], text=True)
-              if revision else (root / path).read_text())
+    def read(path):
+        return (subprocess.check_output(["git", "-C", str(root), "show", f"{revision}:{path}"], text=True)
+                if revision else (root / path).read_text())
+    source = read("indra/newview/pipeline.cpp")
+    reconstruction = read("indra/newview/pipeline_temporal_reconstruction_native.inl")
     start = source.index("    using Fallback = ALMainResolutionStatus::Fallback;")
     end = source.index("    std::string temporal_error;", start)
     blocks = {
@@ -30,8 +44,13 @@ def generate(root, revision=None):
         "ordinary_material_view": statement(source, "const bool ordinary_material_view ="),
         "fixed_scaled_scene": statement(source, "const bool fixed_scaled_scene ="),
         "ordinary_scaled_view": statement(source, "const bool ordinary_scaled_view ="),
+        "temporal_water_preparation": block(source, "if (scene.water_surface)",
+                                            source.index("std::vector<ALMetalWorldSimpleBatch> temporal_color_batches;")),
+        "temporal_water_motion": block(reconstruction, "if (scene.water_surface"),
     }
-    fixture = (root / "indra/newview/tests/reconstruction_eligibility_fixture.cpp").read_text()
+    # Keep the new assertions when comparing their behavior against an older
+    # production revision or another checkout's integration candidate.
+    fixture = Path(__file__).with_name("reconstruction_eligibility_fixture.cpp").read_text()
     for name, value in blocks.items():
         marker = "@" + name + "@"
         if fixture.count(marker) != 1:
@@ -71,7 +90,7 @@ def main():
     receipt = {"source_root": str(root), "revision": args.revision or "working tree",
                "body_sha256": hashes, "compile_command": command, "compile_exit": compiled.returncode,
                "test_exit": tested.returncode if tested else None,
-               "scope": "Actual viewer eligibility expressions and production mode/status headers; controlled view, sky and settings boundaries; no GPU or viewer runtime"}
+               "scope": "Actual viewer eligibility, water preparation/motion bindings and production mode/status headers; controlled view, sky, settings and allocation boundaries; no GPU or viewer runtime"}
     (out / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
     print((tested.stdout + tested.stderr) if tested else compiled.stderr, end="")
     return tested.returncode if tested else compiled.returncode

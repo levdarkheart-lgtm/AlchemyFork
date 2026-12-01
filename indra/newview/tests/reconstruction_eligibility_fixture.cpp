@@ -1,6 +1,7 @@
 // Actual pipeline admission expressions; GPU and external view/sky owners are controlled.
 #include "almainresolutionstatus.h"
 
+#include <algorithm>
 #include <array>
 #include <functional>
 #include <iostream>
@@ -192,11 +193,14 @@ void special_views_stay_independent()
     {
         for (const auto& configure : special)
         {
-            Fixture f(choice); configure(f);
-            const auto result = f.evaluate();
-            CHECK(!result.ordinary_material);
-            CHECK(!result.ordinary_scaled);
-            CHECK(!result.admitsTemporal());
+            for (bool underwater : {false, true})
+            {
+                Fixture f(choice); configure(f); f.sUnderWaterRender = underwater;
+                const auto result = f.evaluate();
+                CHECK(!result.ordinary_material);
+                CHECK(!result.ordinary_scaled);
+                CHECK(!result.admitsTemporal());
+            }
         }
         Fixture hero(choice);
         hero.mMetalHeroWorldCaptureActive = true; hero.main_world_capture = false;
@@ -209,26 +213,152 @@ void temporal_safety_guards_remain()
 {
     ++cases;
     struct Guard { std::function<void(Fixture&)> configure; Cause cause; };
-    const std::array<Guard, 5> guards{{
+    const std::array<Guard, 4> guards{{
         {[](Fixture& f) { f.hdr = false; }, Cause::TemporalHDRRequired},
         {[](Fixture& f) { f.RenderDeferredAtmospheric = false; }, Cause::LegacyOrNoPost},
-        {[](Fixture& f) { f.sUnderWaterRender = true; }, Cause::Underwater},
         {[](Fixture&) { RlvActions::restricted = true; }, Cause::RestrictedVision},
         {[](Fixture&) { gUseWireframe = true; }, Cause::Wireframe}}};
     for (S32 choice : {5, 6, 7, 8})
     {
         for (const auto& guard : guards)
         {
-            Fixture f(choice); guard.configure(f);
-            const auto result = f.evaluate();
-            CHECK(!result.admitsTemporal());
-            CHECK(!result.temporal_ineligible.empty());
-            CHECK(result.cause == guard.cause);
+            for (bool underwater : {false, true})
+            {
+                Fixture f(choice); guard.configure(f); f.sUnderWaterRender = underwater;
+                const auto result = f.evaluate();
+                CHECK(!result.admitsTemporal());
+                CHECK(!result.temporal_ineligible.empty());
+                CHECK(result.cause == guard.cause);
+            }
         }
         Fixture no_sky(choice); LLEnvironment::instance().sky.reset();
         CHECK(!no_sky.evaluate().admitsTemporal());
         CHECK(!no_sky.evaluate().temporal_ineligible.empty());
     }
+}
+
+void underwater_admits_each_temporal_choice()
+{
+    ++cases;
+    for (S32 choice : {5, 6, 7, 8})
+    {
+        for (bool legacy : {false, true})
+        {
+            Fixture f(choice);
+            f.sUnderWaterRender = true;
+            if (legacy) LLEnvironment::instance().sky->ambiance = 0.f;
+            const auto saved = gSavedSettings.values;
+            const auto selected = f.mResourceInputs.mMainResolutionMode;
+            const auto result = f.evaluate();
+            CHECK(result.ordinary_material);
+            CHECK(result.ordinary_scaled);
+            CHECK(result.admitsTemporal());
+            CHECK(result.temporal_ineligible.empty());
+            CHECK(gSavedSettings.values == saved);
+            CHECK(f.mResourceInputs.mMainResolutionMode == selected);
+        }
+    }
+}
+
+// GPU allocation is controlled, but the complete production water preparation
+// block and the reconstruction input-binding block execute verbatim below.
+struct WaterInputs {};
+struct ALMetalWorldWaterSurface
+{
+    struct Field { int jitter_calls = 0; float water_plane[4]{0.f, 0.f, 1.f, -2.f}; } field;
+    bool underwater = false, waves = false;
+    float wave_reach_amplitude[4]{0.f, -.25f, 0.f, 0.f};
+};
+void alMetalApplyTemporalWaterJitter(ALMetalWorldWaterSurface::Field& field, F32, F32, U32, U32)
+{ ++field.jitter_calls; }
+struct WaterRenderer
+{
+    bool available = true;
+    unsigned allocations = 0, cancellations = 0;
+    std::unique_ptr<WaterInputs> prepareTemporalWaterInputs(U32, U32, std::string*)
+    { ++allocations; return available ? std::make_unique<WaterInputs>() : nullptr; }
+    void cancelCommandBatch() { ++cancellations; }
+};
+struct WaterFixture
+{
+    struct Capture
+    {
+        WaterRenderer storage;
+        WaterRenderer* renderer = &storage;
+        U32 width = 32, height = 24;
+        F32 temporal_jitter[2]{.25f, -.125f};
+        std::unique_ptr<WaterInputs> temporal_water_inputs;
+        unsigned abandoned = 0, incomplete = 0;
+        void abandonTemporalFrame() { ++abandoned; }
+        void markIncomplete(int) { ++incomplete; }
+    } capture;
+    struct Scene { const ALMetalWorldWaterSurface* water_surface = nullptr; WaterInputs* temporal_water_inputs = nullptr; } scene, color_scene;
+    struct Motion
+    {
+        bool reject_water = false;
+        WaterInputs* water_inputs = nullptr;
+        F32 eye_water_plane[4]{}, water_rejection_margin = 0.f;
+    } motion;
+    ALMetalWorldWaterSurface water, temporal_water;
+    void prepare()
+    {
+        std::string error;
+        @temporal_water_preparation@
+    }
+    void bindMotion()
+    {
+        @temporal_water_motion@
+    }
+};
+
+void water_inputs_follow_the_actual_surface_on_both_sides()
+{
+    ++cases;
+    for (bool underwater : {false, true})
+    {
+        for (bool waves : {false, true})
+        {
+            WaterFixture f;
+            f.water.underwater = underwater;
+            f.water.waves = waves;
+            f.scene.water_surface = &f.water;
+            f.prepare();
+            CHECK(f.capture.storage.allocations == 1);
+            CHECK(f.capture.temporal_water_inputs);
+            CHECK(f.color_scene.temporal_water_inputs == f.capture.temporal_water_inputs.get());
+            CHECK(f.color_scene.water_surface == &f.temporal_water);
+            CHECK(f.temporal_water.field.jitter_calls == 1);
+            CHECK(f.water.field.jitter_calls == 0);
+            CHECK(f.temporal_water.underwater == underwater);
+            f.bindMotion();
+            CHECK(f.motion.reject_water);
+            CHECK(f.motion.water_inputs == f.capture.temporal_water_inputs.get());
+            CHECK(std::equal(std::begin(f.motion.eye_water_plane), std::end(f.motion.eye_water_plane), f.water.field.water_plane));
+            CHECK(f.motion.water_rejection_margin == (waves ? .25f : 0.f));
+            CHECK(f.capture.storage.cancellations == 0);
+            CHECK(f.capture.abandoned == 0);
+            CHECK(f.capture.incomplete == 0);
+        }
+        WaterFixture failed;
+        failed.water.underwater = underwater;
+        failed.scene.water_surface = &failed.water;
+        failed.capture.storage.available = false;
+        failed.prepare();
+        CHECK(failed.capture.storage.allocations == 1);
+        CHECK(!failed.capture.temporal_water_inputs);
+        CHECK(!failed.color_scene.temporal_water_inputs);
+        CHECK(!failed.color_scene.water_surface);
+        CHECK(failed.capture.storage.cancellations == 1);
+        CHECK(failed.capture.abandoned == 1);
+        CHECK(failed.capture.incomplete == 1);
+    }
+    WaterFixture absent;
+    absent.prepare(); absent.bindMotion();
+    CHECK(absent.capture.storage.allocations == 0);
+    CHECK(!absent.capture.temporal_water_inputs);
+    CHECK(!absent.color_scene.water_surface);
+    CHECK(!absent.motion.reject_water);
+    CHECK(!absent.motion.water_inputs);
 }
 
 void scaled_display_extent_guards_remain()
@@ -258,6 +388,8 @@ int main()
     legacy_and_no_post_admit_selected_methods();
     special_views_stay_independent();
     temporal_safety_guards_remain();
+    underwater_admits_each_temporal_choice();
+    water_inputs_follow_the_actual_surface_on_both_sides();
     scaled_display_extent_guards_remain();
     std::cout << cases << " cases, " << checks << " checks, " << failures << " failures\n";
     return failures ? 1 : 0;
