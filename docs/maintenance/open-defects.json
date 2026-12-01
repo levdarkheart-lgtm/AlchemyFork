@@ -3527,8 +3527,8 @@
     {
       "id": "PPD-733",
       "title": "Underwater water-level rezz-zone object breaks up in scaled reconstruction",
-      "status": "investigating",
-      "next_action": "Add the missing water-level rectangle fixture and isolate earliest scaled water/geometry/depth/haze/refraction producer with native controls. Preserve owner camera/session; no attribution or quality workaround before evidence."
+      "status": "ready_for_owner",
+      "next_action": "Owner retests local69757/source038c46ba1d on the same underside view in Spatial67/75, Temporal50/67/75 and Aurora, with Standard/Spatial50controls and motion/crossings. Actual sign material/incident attribution remains unproved until scene retest. Keep issue26/local branch open."
     },
     {
       "id": "PPD-734",

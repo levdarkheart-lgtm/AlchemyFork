@@ -2,14 +2,14 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue26 — owner water-level regression under investigation
+## Issue26 — corrected water-level candidate ready for owner
 
 `codex/issue-26-underwater-temporal` starts updated main1c9976b677.
-[Task](../work/active/issue-26-underwater-temporal.md) pins69745/d2363c26ae and15passing suites/app checks.
+[Task](../work/active/issue-26-underwater-temporal.md) pins corrected69757/038c46ba1d and prior69745 evidence.
 Owner69745 confirms underwater support but reports PPD733 water-level object
 breakup at Spatial67/75 and flicker in all Temporal/Aurora modes. Exact candidate/
-OpenHT/live visibility verified. Exclusion counterexample fails exactwaterZ;
-direct-model repair passes1.2Mchecks/98capture cases. Final candidate/tests pending; no push.
+Exclusion producer fails exactwaterZ; direct-model repair passes12GPU suites,
+98capture cases/native control and app/symbol checks. Owner scene retest pending; no push.
 
 ## Issue34 — signal repair merged
 

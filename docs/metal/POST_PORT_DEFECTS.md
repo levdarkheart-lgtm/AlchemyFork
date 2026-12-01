@@ -17775,15 +17775,15 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-733 — Underwater water-level rezz-zone object breaks up in scaled reconstruction
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue26 underwater native water/refraction integration
 - Discovered: 2026-12-01
 - Original reference: Owner69745 review reports Standard,50%Linear and50%MetalFXSpatial correct; Spatial67/75 show a static defect; every Temporal scale and Aurora show the defect with flicker. This crosses reconstruction families and does not establish a Temporal-history cause.
 - Evidence: [Underwater task](work/active/issue-26-underwater-temporal.md); owner screenshots Screenshot2026-12-01at07.59.20/31 retained and hashed privately. Owner remains logged in and authorizes observation of the water-level Linden rezz-zone object from below.
-- Next action: Add the missing water-level rectangle fixture and isolate earliest scaled water/geometry/depth/haze/refraction producer with native controls. Preserve owner camera/session; no attribution or quality workaround before evidence.
+- Next action: Owner retests local69757/source038c46ba1d on the same underside view in Spatial67/75, Temporal50/67/75 and Aurora, with Standard/Spatial50controls and motion/crossings. Actual sign material/incident attribution remains unproved until scene retest. Keep issue26/local branch open.
 - Verification: Exact69745 executable ef71ce344219 and sole OpenHTJ2K0.27.0 verified in owner PID4846. After owner restores the view, three UI observations show rectangle present then effectively absent without agent input. Last logged selection is Aurora8/effective4,2304x1446→3456x2168. This reproduces changing visibility, not its producer or the complete per-mode matrix. Supplied stills are not a matched pixel pair. Basic underwater support works by owner confirmation; issue26 remains open.
-- Owner verification: failed
+- Owner verification: pending
 - Push approval: not_granted
 
 ### History
@@ -17795,6 +17795,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-01: Physical M1Max API/GPU validation of0138f0e621 reproduces an actual exclusion-producer failure before reconstruction. Invisible rectangle at translated agentZ20 under cameraZ18: minus1mm control excludes all13,690interior pixels with RGB oracle error0.000488; exactplane excludes0/13,684 and RGB error0.671344. Jitter-cycle failure is retained separately. Strict camera-side predicate says exactzero survives. Current shader reconstructs agent position through inverse-view×modelview instead of retaining the exact authored model. Repair attempt will capture immutable direct object→agent inputs without changing raster MVP, depth, water heights or comparison policy. Actual owner's underside material remains unproved; source repair still requires owner retest. New alpha1μm mask oracle also fails and is not attributed to this exclusion defect.
 
 - 2026-12-01: Localdb3374d526 directly retains/binds the authored model and removes obsolete inverse-camera data. Actual API/GPU run passes1,199,961assertions/2cases; zero coplanar exclusion failures across everyphase, RGB error<0.000489. Actual capture suite passes98cases/444,667assertions including nonidentity camera/model and retained immutable copies. Independent production ABI/lifetime review passes. New model-GPU arm/final cleanup qualification and actual owner-scene acceptance remain pending; no push.
+
+- 2026-12-01: Cleaned038c46ba1d/69757 canonical Release build passes;12affected GPU CTests/no skips include20water cases/59,088,596assertions and the new3exclusion cases. Native control36,426/1 and capture98cases pass. Independent cleanup passes; abandoned alpha/opaque investigation arms/readbacks/raw exports removed without tuning production or retained thresholds. Staged app346ARM64/source/OpenHT/signature/matching-symbol checks pass; task pins SHA/UUID/metallib. Original69745owner failure remains in history;69757review is pending. No new login/world smoke while preserving owner session, no publication or performance claim.
 
 ## PPD-734 — New waterline alpha fixture requests unsupported legacy double-sided state
 

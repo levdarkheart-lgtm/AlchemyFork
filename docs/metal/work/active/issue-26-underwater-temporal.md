@@ -197,12 +197,11 @@ coplanar/nearby geometry. A separate agent owns only the water-test source on
 
 ## Next action
 
-Exercise raw opaque/depth→haze→water/refraction at waterZ and resolvable±offsets
-with fixed output projection across native/50/67/75 and jitter phases. Prove the
-earliest incorrect producer before a focused correction; no arbitrary bias,
-quality downgrade or underwater fallback. Build/validate a new local candidate
-for owner retest. Issue26 remains open; no publication authority from this partial
-acceptance. Preserve previous passing evidence and610/696/732follow-ups.
+Owner retests local69757/source038c46ba1d against the same rezz-zone object from
+below in Spatial67/75 and Temporal50/67/75/Aurora, with Standard/Spatial50controls.
+Then pan/stop/cross surface. Keep issue26/local fixes open until scene acceptance;
+retain prior partial support acceptance and610/696/732follow-ups. No publication
+authority follows from the original69745 partial acceptance.
 
 ## Water-exclusion counterexample and local repair
 
@@ -237,3 +236,30 @@ shows initial capture-suite wait in actual Metal pipeline compilation; it later
 passes, not a deadlock or FPS observation. UI object-inspection clicks fail with
 noWindowsAvailable; no selection/material identification is claimed. Owner session
 is preserved. Documentation line/citation gate failures are corrected before handoff.
+
+## Corrected local candidate — 69757
+
+Source038c46ba1d5db00c78230c41d6758721bd5ce1fe; indra tree
+2714aadcdb75885f3530fa532ea7e52634fe2323. Canonical Release viewer/tests build
+exits0 after final cleanup.11related renderer CTests pass/no skips; final water
+CTest passes20cases/59,088,596assertions including3focused exclusion regressions,
+underwater modes, waves, alpha and crossings. Native G-buffer control passes
+36,426assertions/1case. Metal API/GPU validation enabled throughout. Earlier
+98case/444,667capture result remains valid: no production/capture-test delta since.
+Doctor, strict owned-source gate, harness and independent cleanup review pass.
+
+Local delivery is `/Users/dekstroza/Alchemy-candidates/issue-26-water-exclusion-26.4.0.69757-038c46ba1d/`;
+app is `Alchemy Underwater Temporal Review.app`. DELIVERY.json records exact
+commands/exits, source/decoder receipt, identities, symbols and pending owner check.
+All346Mach-O slices are ARM64; source/owned-import/sole-OpenHT/signature gates pass.
+Executable SHA256 a7816e668af1767d9ff8e9a7c18bca6ec0481a7ef849d581079c7c939e7a84d7;
+matching executable/dSYM UUID FBA09360-DCDF-330B-807F-92C24E2DDCFF. Builtin metallib
+SHA256759aede24ef6fc7270e3eba509975c722b33f7852f2cff88255438c3fd59d179.
+Ad-hoc signed; no notarization/release/tag is claimed. Static-verifier alpha11
+argument is format-only. Prelink identity snapshot is explicitly unqualified;
+final postbuild/staged identities above are independently verified.
+
+New application login/world smoke not_run: preserve the owner's active69745
+session, rather than launch a sibling.69757actual scene/decoder runtime remains
+owner review; prior69745OpenHT/live observation is not new69757runtime proof.
+No push, release, quality downgrade, additional setting or performance claim.

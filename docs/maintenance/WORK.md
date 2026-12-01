@@ -6,9 +6,9 @@
 
 Owner69745 confirms underwater support but reports PPD733: Spatial67/75 static
 water-level object breakup, all Temporal/Aurora flicker. [Task](../metal/work/active/issue-26-underwater-temporal.md)
-pins candidate/decoder/live observation/15suites. Exclusion counterexample fails;
-direct-model repair passes1.2Mchecks/98capture cases. Final build/tests pending.
-Keep local; owner acceptance incomplete. PPD731corrected/732separate.
+pins corrected69757/038c46ba1d, original live evidence and exclusion counterexample.
+Direct-model repair passes12GPU suites/98capture cases/native control/app checks.
+Keep local for scene retest; PPD733ready_for_owner,731/734corrected,732separate.
 
 ## Issue34 — signal691
 
