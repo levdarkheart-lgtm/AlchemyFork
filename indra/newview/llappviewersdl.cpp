@@ -39,6 +39,8 @@
 #include "llfindlocale.h"
 #include "llversioninfo.h"
 
+#include <cerrno>
+#include <cstring>
 #include <exception>
 
 #define SDL_MAIN_USE_CALLBACKS
@@ -841,14 +843,9 @@ bool LLAppViewerSDL::initHardwareTest()
 bool LLAppViewerSDL::restoreErrorTrap()
 {
 #if LL_DARWIN && ! AL_SENTRY
-    // This method intends to reinstate signal handlers.
-    // *NOTE:Mani It was found that the first execution of a shader was overriding
-    // our initial signal handlers somehow.
-    // This method will be called (at least) once per mainloop execution.
-    // *NOTE:Mani The signals used below are copied over from the
-    // setup_signals() func in LLApp.cpp
-    // LLApp could use some way of overriding that func, but for this viewer
-    // fix I opt to avoid affecting the server code.
+    // Restore viewer-owned handlers once per mainloop execution. Child-process
+    // code owns SIGPIPE and SIGCHLD: LLProcess ignores broken pipes and Boost.Asio
+    // installs/removes its child-exit handler. Preserve those dispositions here.
 
     // Set up signal handlers that may result in program termination
     //
@@ -860,8 +857,14 @@ bool LLAppViewerSDL::restoreErrorTrap()
 
     unsigned int reset_count = 0;
 
-#define SET_SIG(SIGNAL) sigaction(SIGNAL, &act, &old_act); \
-if(act.sa_sigaction != old_act.sa_sigaction) ++reset_count;
+#define SET_SIG(SIGNAL) \
+    if (sigaction(SIGNAL, &act, &old_act) != 0) \
+    { \
+        ++reset_count; \
+        LL_WARNS() << "Failed to restore signal handler for " << SIGNAL \
+                   << ": " << strerror(errno) << LL_ENDL; \
+    } \
+    else if (act.sa_sigaction != old_act.sa_sigaction) ++reset_count;
     // Synchronous signals
     SET_SIG(SIGABRT)
     SET_SIG(SIGALRM)
@@ -869,15 +872,13 @@ if(act.sa_sigaction != old_act.sa_sigaction) ++reset_count;
     SET_SIG(SIGFPE)
     SET_SIG(SIGHUP)
     SET_SIG(SIGILL)
-    SET_SIG(SIGPIPE)
     SET_SIG(SIGSEGV)
     SET_SIG(SIGSYS)
 
     SET_SIG(LL_HEARTBEAT_SIGNAL)
     SET_SIG(LL_SMACKDOWN_SIGNAL)
 
-    // Asynchronous signals that are normally ignored
-    SET_SIG(SIGCHLD)
+    // Asynchronous signals owned by the viewer
     SET_SIG(SIGUSR2)
 
     // Asynchronous signals that result in attempted graceful exit

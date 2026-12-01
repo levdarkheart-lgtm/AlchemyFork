@@ -2,17 +2,20 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue34 — resume signal691
+## Issue34 — signal691 repair qualification
 
-[Signal task](../work/active/issue-34-signal-handler.md) starts at current
-main88560ae254 in isolated codex/issue-34-signal-handler. Owner closed viewer
-and requests resuming691 after accepted issue38 integration. Prepare an external
-fixed-callsite successful-return/displaced-handler startup trace; qualify controls
-first. No shipping debug/tracing code or source policy change yet. Candidate69723/
-c349 indra exactly equals merged main, so reuse its verified app/symbols without
-relabelling source. Prior entry-only trace is retained; global-return prototype
-failed concurrent qualification and never ran on viewer. SIGPIPE/SIGCHLD child
-ownership is the leading source mechanism; exact warning attribution is pending.
+[Signal task](../work/active/issue-34-signal-handler.md) pins main88560 and local
+codex/issue-34-signal-handler. Successful live69723/c349 callsite capture proves
+SIGPIPE13 ignore and SIGCHLD20 default are overwritten by the per-frame viewer
+handler; actual LLProcess installer stack is recorded. Initial pre-CEF PIPE
+match is the control. Selected ordinary CLI helper passes8native+4guard checks
+and optimized unrelated-stop rejection; failed controllers stay unselected.
+Local repair preserves child-owned PIPE/CHLD, all other handler policy/Sentry
+and guards failed sigaction results (718). New actual-body/LLProcess regressions
+pass281/17 plus Sentry5/1 ASan/UBSan after pinned-library correction730.
+Canonical app/build/plain-startup qualification is next; no owner acceptance,
+branch push or main merge authorized for the new signal repair. All causal viewer/
+LLDB processes are closed; raw evidence stays private. Preserve311/697/610.
 
 ## Issue38 — merged and closed
 

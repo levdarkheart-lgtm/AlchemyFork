@@ -64,3 +64,90 @@ read using the expected path failed before correction; no worktree was discarded
 Next: qualify fixed-callsite return capture, run one fresh startup, join exact
 success/displaced signal to warning, then implement the narrow demonstrated
 ownership repair and actual regression tests. No owner acceptance inferred.
+
+## Qualification failures retained before live capture
+
+Automated fixed-callsite controller source logic looked plausible, but actual
+LLDB CLI async-event pilots failed repeated failed-call stops and concurrent
+stops, including LLDB crash. Darwin rejects keep-stopped detach. These prototypes
+remain unqualified and never control the viewer. Selected smaller method is an
+ordinary module-qualified pre-call breakpoint and native thread step-inst-over
+this-thread, with read-only helper verifying exact process/thread/BL+4/step stop
+and successful return before reading old_action. O0/O3 match/mismatch/failure/
+concurrent controls are being qualified; mixed unrelated stops must fail closed.
+
+Permanent actual-body/real-process fixture initially compiles after fixing local
+macro syntax and historical-header warning flags; initial failed commands stay.
+Its baseline-03normal has17cases/281checks/40failures, Sentry bypass5checks pass.
+Root then found its llcommon/Boost link paths point at an unpinned historical
+original-root build. PPD730 records that provenance defect before correction;
+these consumer results are not authoritative candidate proof. Rerun against
+sourcec349 canonical libraries and later the actual registered candidate targets.
+The first730register insertion was out of order; harness rejected it. Moved the
+intact new record after729 and reran the metadata gate before any live capture.
+
+## Successful live ownership capture before repair
+
+Frozen read-only one_shot helper SHA
+bafb0f60b8374a1ab5d0fa592ed59774434dec54368ed29d0dae0c75ba4dfc91 qualifies8/8
+actualARM64O0/O3 match/mismatch/failure/concurrent controls,4host safety guards
+and actual optimized unrelated-stop rejection, with independent review. Failed
+automated and standalone controllers remain unselected. Helper never resumes,
+steps, writes inferior memory or detaches. Ordinary CLI performs control.
+
+Actual accepted69723/sourcec349 PID31436 started00:17:52UTC. Module-qualified
+SIGPIPEBL+252/return+256 and SIGCHLDBL+428/return+432 are inside the exact
+optimized restoreErrorTrap. CLI was explicitly switched synchronous before
+capture. All selected pre/post receipts verify process/thread/PC/StopID/step
+completion and read old_action only after signed return0. Initial pre-CEF
+SIGPIPE restoration matches old/new viewer handler. A separate read-only
+signal() entry stop records LLProcess::launch at691 with signum13/handler1.
+
+The next restoration succeeds and displaces actual SIGPIPE SIG_IGN(1),mask0,
+flags2 with viewer callback0x10244a004/mask0/SA_SIGINFO0x40. Same invocation's
+SIGCHLD restoration succeeds and displaces SIG_DFL(0),mask0,flags0. Thus the
+viewer is undoing legitimate child-process policy. CHLD is default here; do not
+claim this captured value is Boost's active handler. Both source comparisons
+produce changed-handler counts. Earlier normal owner run records the warning
+immediately after CEF launch. The debugger-perturbed startup snapshot itself
+has no retained generic warning; keep this logging/one-to-one join limit rather
+than invent a captured message. Actual runtime policy replacements are proven.
+
+Root inspects qualified true receipts before disabling breakpoints and explicit
+normal detach. LLDB exits0; CLI confirms samePID/start/executable still running
+with exact private log at LOGIN_WAIT/OpenHTJ2K0.27. No login, settings/cache
+reset, signing change, shader alteration or shipping capture hook. All raw
+addresses/stacks/CLI transcript and receipt hashes remain private under ignored
+artifacts/metal/issue-34-signal-handler/viewer/startup-1. Known-owned PID receives
+graceful SIGTERM after capture, before building repair; not owner UI-Quit proof.
+
+PPD730 corrected baseline-04 pins clean canonicalc349 llcommon tree
+ace698d732e7eabb34857646cb2f669eee7013f4 (equals main88560), archive SHA
+bc95ff88bbec89281edc6205ac5318646fb66b7d5475155171171242b2f6a9b8 and86linked
+archive/3Boost header hashes. Actual baseline remains red40/281checks/17cases;
+Sentry5checks pass. These replace mixed-source01–03 as process-consumer proof.
+
+Next repair: preserve SIGPIPE/SIGCHLD dispositions in the per-frame restorer;
+retain startup, fatal/watchdog/graceful handlers and Sentry bypass. Guard every
+sigaction return before old_action access (718), continuing remaining attempts.
+New failure reporting is permanent syscall error handling, not investigation
+logging. Qualify actual registered targets/canonical build and plain startup.
+
+## Local repair and pre-build checks
+
+Local restoreErrorTrap leaves SIGPIPE/SIGCHLD with child-process owners, removes
+the obsolete shader attribution comment, preserves all other existing handlers
+and Sentry bypass, and checks each sigaction return before old_act access.
+Failed installation reports the actual permanent syscall error and continues
+remaining handlers; no counters, trace flags or capture hooks added.
+Root green-01 uses corrected pinned candidate dependencies and exact new body
+ac04f7f6e12dd1e055f7623d1b75d13af4afc3f84e05a4cc460a10ea8be81fd8:281checks/
+17cases normal and5checks/1case Sentry pass under ASan/UBSan. New registered
+CMake targets execute the same generated actual body with real LLProcess/Boost.
+No actual kernel failure718 is observed; injected-failure assertions qualify guard.
+
+Owned causal viewer closes gracefully after SIGTERM:1main-loop exit/1Goodbye,
+CLI main PID absent. Root's extra poll of the already-exited LLDB session failed
+as unknown session; it performed no process operation. Native detach receipt and
+actual continued PID proof precede the owned shutdown. No world login or UI-Quit
+acceptance is claimed for this causal startup. Canonical full build is next.

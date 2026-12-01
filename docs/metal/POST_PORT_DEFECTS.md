@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-730 -->
+<!-- next-defect-id: PPD-731 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -16893,6 +16893,10 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-01: Owner requests resuming691 after accepted issue38/PR39 integration and confirms viewer closed. [Signal task](work/active/issue-34-signal-handler.md) pins current-main88560, accepted binary69723/c349 equality and external fixed-callsite return/displaced-action controls. No production change or exact successful replacement is claimed yet; retain failed earlier concurrent-return controls.
 
+- 2026-12-01: Actual sourcec349/69723 PID31436 bounded ordinary LLDB callsite stepping qualifies two successful replacements in the same post-CEF restoration invocation: SIGPIPE13 returns0, oldSIG_IGN1/flags2 becomes viewer handler/flags0x40; SIGCHLD20 returns0, oldSIG_DFL0/flags0 becomes the viewer handler. An earlier pre-CEF SIGPIPE call matches unchanged. Parent signal() entry stack is LLProcess::launch691 with arguments13/1. This proves live ownership conflict; CHLD was default at the observed replacement, not a retained Boost callback. No live syscall failure718 is observed. [Signal task](work/active/issue-34-signal-handler.md) retains proof/limits before policy repair.
+
+- 2026-12-01: Implemented local per-frame ownership repair: remove only SIGPIPE/SIGCHLD reinstallation, retain startup/fatal/watchdog/graceful/Sentry policy. Actual extracted-body ASan/UBSan normal test is green281checks/17cases versus frozen baseline40failures; Sentry5checks remain green. Integrated app/build/plain-startup qualification and owner acceptance remain pending.
+
 ## PPD-692 — Floating-point images bypass CPU alpha and picking-mask analysis
 
 - Status: verified
@@ -17472,6 +17476,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-30: Registered before repair while tracing the existing warning. Independent from confirmed PPD691/697 observations.
 
+- 2026-12-01: Local restoration now checks sigaction return before old_act access, reports permanent installation failure and continues other signals. Deterministic failure control populates old_act with success-looking data and returns failure; baseline14false-success assertions fail, repaired281-check suite passes. No live syscall failure is claimed; canonical build/startup and owner acceptance remain pending.
+
 ## PPD-719 — Sound prefetch callback handles only block zero of variable DataBlock
 
 - Status: open
@@ -17695,3 +17701,22 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Exact otherwise-identical Off rerun succeeds on sourcec349670b80, proving the control configuration drift. Candidate69723 also passes the independent0/80/100 RCAS output/history controls. This preserves the historical water test and requested new filter separately; it does not establish live world-quality acceptance or close PPD610.
 
 - 2026-12-01: Owner explicitly accepts the tested issue38 sharpening and authorizes clean production branch push, main merge and issue closure. Candidate69723/sourcec349 and its meaningful corrected controls are unchanged; acceptance does not waive historical Off/80 quality differences or PPD610.
+
+## PPD-730 — Initial signal-contract fixture links unpinned historical libraries
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Signal691 qualification lineage
+- Discovered: 2026-12-01
+- Original reference: Private baseline-03 receipt compiles the current extracted restoration body but links llcommon/Boost from the original dirty a6089 worktree's build-Darwin-ninja-os-arm64, not the current sourcec349 canonical build-clean-viewer. Its label calling these current canonical libraries is unsupported.
+- Evidence: [Signal task](work/active/issue-34-signal-handler.md); private issue-34-signal-handler-contract/baseline-03/receipt.json retains exact paths and commands.
+- Next action: Retain the mixed-lineage receipt and rerun against the source-pinned current canonical llcommon/Boost. Qualify new registered targets in the actual candidate build before using consumer behavior as evidence.
+- Verification: Extracted restore-body negative assertions are informative, but the initial linked process behavior is not authoritative current-candidate LLProcess proof. No app was launched or source repair accepted from it.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-01: Root discovered the path mismatch while reviewing exact commands before using the fixture as integrated evidence. Registered before correction; no viewer code or accepted issue38 package is affected.
+
+- 2026-12-01: Corrected baseline-04 pins clean canonicalc349 library tree/archive/dependency hashes; corrected baseline281checks retains40expected failures, Sentry5checks passes. Local repaired-body green-01links the same pinned candidate libraries and passes281/17 plus5/1 under ASan/UBSan. Registered candidate targets still require canonical execution. Mixed01–03receipts remain excluded.

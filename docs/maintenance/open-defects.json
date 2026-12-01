@@ -3523,6 +3523,12 @@
       "title": "Manual release workflow reuses previous alpha identity in notes",
       "status": "ready_for_owner",
       "next_action": "Refresh the release notes for the requested Alpha11 main release before dispatch. Preserve actual owner-tested source limits and experimental-mode/signing disclosures; do not relabel an old binary as the new release."
+    },
+    {
+      "id": "PPD-730",
+      "title": "Initial signal-contract fixture links unpinned historical libraries",
+      "status": "investigating",
+      "next_action": "Retain the mixed-lineage receipt and rerun against the source-pinned current canonical llcommon/Boost. Qualify new registered targets in the actual candidate build before using consumer behavior as evidence."
     }
   ]
 }
