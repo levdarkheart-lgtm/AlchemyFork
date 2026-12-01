@@ -198,22 +198,21 @@ coplanar/nearby geometry. A separate agent owns only the water-test source on
 
 ## Next action
 
-Keep both failed69757 and69767 withdrawn, with all source/delivery/test/private
-history retained. The owner rejects69767 as still visible in all modes, including
-prior clear75% controls. Root's completed local revert9ae1ebdad7 restores the entire
-indra tree77f633695177534c068891f3455b665a2b3ed2a3; no new build is inferred.
-The captured probes demonstrate a real pre-water depth instability, but uniformizing
-coverage did not repair the final rectangle artifact. Obtain actual color,
-water-depth and composition attribution before another behavioral production fix;
-no speculative next repair. Preserve normal owner69767/PID60072 alive without UI
-action. Read-only kernel/executable/source and joined-log sole OpenHT startup now
-verify this live failed binary as f747/69767; current source is reverted. Root next
-inspects actual retained pre/post-water color attachments, water depth/composition.
-Baseline69718 static embedded94b3 is established; its runtime-loaded library and
-paired-camera equivalence remain unverified. Complete the docs-only local handoff;
-no production fix is selected. Both capture-freeze sessions stay
-owner-closed/unresolved; issue26/PPD733/735/736 remain open. Root owns runtime,
-capture/probe plans and production; this update performs no such actions.
+Keep both failed69757/69767 withdrawn and source reverted77f6336951 after9ae.
+Preserve verified normal owner69767/PID60072 alive with no UI action. Actual
+Standard69745 colour exports now locate strong rectangle contrast across the water
+stage19809→19841, following a faint low-opacity pre-water imprint. Qualify actual
+S8 before/after water first: two Stencil→KTX attempts contain D32 float data, not
+stencil. Root next tries PNG with numeric UI/plane/value qualification. Then
+establish same-pixel water candidate raster depth/coverage and its colour/stencil
+composition; neither neighbor2ULP nor original GL D24/native D32 source policy
+proves the rejected fragment's branch. CPU-only probe design is prepared but not
+compiled/run and awaits qualified S8; no next production fix is selected.
+Baseline69718 static94b3 is known, runtime-loaded library/matched original-viewer
+proof remains unverified. Keep all scoped probe/test/static/symbol successes,
+failures/timeouts/owner rejections and the real independent pre-water instability
+without treating it as final-colour cause. Repo5eed strengthens the final-colour/
+same-pixel gate. Root owns diagnostics/production; issue26/PPD733/735/736 stay open.
 
 ## Water-exclusion counterexample and local repair
 
@@ -836,3 +835,84 @@ whitespace checks. Only the five owned docs/index files enter this local commit;
 production indra remains the reverted77f633695177534c068891f3455b665a2b3ed2a3.
 No source, build, GPU, viewer/UI, capture or publication action is performed by
 this documentation update.
+
+## Actual Standard colour stages and stencil export bound
+
+Root exports actual per-draw attachments from the retained original69745 Standard
+capture. This is offline replay of the saved frame, not a new capture or live
+viewer change; Replay is stopped after export. CUA verifies actual UI call IDs
+19809/19841/19890. Private `standard-color-export-receipt.json` pins six native
+3456x2168 RGBA16F KTX files,59,940,960 bytes each:
+
+| Actual call | Exported stage |
+| --- | --- |
+|19719 | After underwater haze |
+|19769 | Before sign, byte-identical to19719 |
+|19783 | After pre-water sign |
+|19809 | After atmosphere, before water |
+|19841 | After last water draw |
+|19890 | After post-water sign |
+
+After-water D32 is exported too,29,970,528 bytes. CPU-only
+`analysis-standard/actual-water-color-stages.json` and contact sheet show a faint
+low-opacity sign colour imprint before water and strong rectangular contrast
+arising across water19809→19841. Across667,324 qualified interior pixels, water
+changes274,249 RGB values and258,779 stored depths.15,470 RGB changes occur with
+bit-identical stored D32, demonstrating why depth equality does not prove a
+surface fragment did not execute/write the same value. Recorded ROI alpha is
+unchanged across these transitions; "low-opacity imprint" describes blended RGB,
+not a changed alpha attachment.
+
+A retained adjacent pair shows the pre-water hole darkening during water and
+receiving depth.00564679224 while the prior pre-water survivor neighbor keeps
+its RGB/D32 across water. The same rejected pixel's actual water raster-candidate
+depth is still unobserved. A neighboring two-ULP difference does not establish
+that pixel's GEQUAL result or make a depth-tolerance repair valid. Water-stage
+colour localization does not yet isolate the individual draw/branch or prove
+complete intended final-display causal sufficiency. No repair is claimed.
+
+Original1eb source establishes macOS GL4.1 forward-Z main D24+S8, with Screen
+sharing GBuffer depth; native capture uses D32/reverse-Z. The original source
+policy is not a matched original-viewer runtime comparison and is not by itself
+the artifact cause. Source provenance is original commit
+`1eb44bbd1bdc76d0100c75699bad1fb337e8cb45`:
+`indra/alrender/alrenderresourceplan.cpp:89,132–142` selects D24+stencil and shared
+Screen depth for forward-Z; `indra/alrender/alshaderinputs.cpp:92` gates reverse-Z
+on clip control, which `indra/llrender/llgl.cpp:2598` identifies as absent on
+macOS4.1; `indra/llrender/llrendertarget.cpp:143–157` maps the selected stencil
+format to GL_DEPTH24_STENCIL8.
+Keep its distinction from the existing real pre-water cancellation finding and
+from the failed source-plane attempt.
+
+### Stencil export capability bound
+
+Root selects Xcode Editor Stencil→Export Stencil→KTX before19809/after19841, but
+both files are29,970,528 bytes with `GL_DEPTH_COMPONENT32F`, `GL_FLOAT` and
+`glTypeSize=4` headers. They duplicate D32 payloads rather than providing S8.
+Private `standard-stencil-export-receipt.json` retains filenames/header evidence;
+its S8 scope label is not a substitute for verified data. Treat this workflow as
+an unsupported/unqualified diagnostic export, not actual stencil evidence or a
+viewer-stencil defect. This capability bound is recorded under existing PPD733.
+
+Root next tries PNG and numeric UI validation of the selected plane/actual values.
+PNG is not automatically qualified either: validate its mapping before treating
+pixels as S8. Actual S8 and same-pixel water candidate depth remain pending.
+Rationale's CPU-only probe design is prepared, not compiled/run; await qualified
+S8 before execution/interpretation or another production repair. OwnerPID60072
+remains untouched and both original69745 saved archives remain retained.
+
+### Persistent attribution guidance
+
+Repo-only skill commit5eed818c709c4f2703e02f4b9db003f9199bc87e strengthens two
+existing skills with final-colour linkage and the same-pixel evidence rule.
+Root records harness51 and both uv quick_validate checks passing. Initial bare
+Python quick_validate fails for missing yaml; the retained tool transcript then
+uses the existing cached dependency through uv and exits0. No new skill or
+AGENTS.md change, host installation or runtime fix is inferred from this update.
+
+Final docs-only checks retain591 unresolved records/statuses unchanged, validate51
+required harness files, preserve CURRENT/WORK at160/180 lines and pass whitespace
+checks. Only the five owned docs/index files enter this local update; source
+indra remains77f633695177534c068891f3455b665a2b3ed2a3. No renderer edit, repeated
+build, GPU/probe execution, viewer/UI action, new capture or defect closure is
+performed by this documentation update.

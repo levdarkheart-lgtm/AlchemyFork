@@ -3528,7 +3528,7 @@
       "id": "PPD-733",
       "title": "Underwater water-level rezz-zone object breaks up across render modes",
       "status": "investigating",
-      "next_action": "69767 is withdrawn after owner reports artifact visible in all modes, including prior clear75% controls. Local revert9ae1ebdad7 restores indra77f633695177534c068891f3455b665a2b3ed2a3, retaining initial underwater support; no new build is inferred. Pre-water cancellation is a real independently reproduced depth instability, not an established final rectangle cause or successful repair. Keep verified normal owner69767/PID60072 alive with no agent UI action. Root next inspects actual pre/post-water color attachments, water depth and composition in retained captures before another production repair. Preserve failed delivery/tests/private evidence; no speculative next fix or closure."
+      "next_action": "Keep withdrawn69767/PID60072 alive/untouched and source reverted77f6336951. Actual retained Standard colour shows strong rectangle contrast across water19809\u219219841, but water branch/cause remains unproved. Qualify actual S8 before/after water: two attempted Stencil\u2192KTX exports are D32 float payloads, not stencil; root next tries PNG with numeric UI/plane/value validation. Once S8 qualifies, obtain actual same-pixel water candidate raster depth/coverage through a qualified witness and correlate colour, stored depth and stencil before any production repair. CPU-only probe design is prepared, not compiled/run, pending qualified S8. Neighbor2ULP and original GL D24/native D32 source differences alone are not causal proof. Preserve every failed attempt; no closure."
     },
     {
       "id": "PPD-734",
@@ -3540,7 +3540,7 @@
       "id": "PPD-735",
       "title": "Failed water-exclusion repair and reported Standard regression",
       "status": "investigating",
-      "next_action": "Preserve both rejected candidates69757/69767, source/rollback history and original owner reports. Owner rejects69767 as still visible in all modes, including prior clear75% controls. Root completed local revert9ae1ebdad7 of f747 production/exclusive tests; passing pre-water coverage probes did not establish the final visible artifact cause. Retain all static/test/delivery evidence as failed-attempt history and obtain actual color/water-depth/composition attribution before another behavioral repair. Keep AGENTS.md unchanged; owner session PID60072 remains untouched."
+      "next_action": "Preserve both rejected candidates69757/69767 and source/rollback/owner history. Source remains reverted77f6336951. New actual Standard colour localizes strong contrast to water19809\u219219841, not successful proof for either withdrawn repair. Qualify S8 export and same-pixel water candidate depth/colour/stencil/composition before another behavioral repair. CPU-only probe design is unrun pending S8. Keep live ownerPID60072 untouched, apply repo5eed final-colour/same-pixel attribution gate and leave AGENTS.md unchanged."
     },
     {
       "id": "PPD-736",

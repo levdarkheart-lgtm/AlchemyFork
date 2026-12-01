@@ -5,11 +5,11 @@
 ## Issue26 — underwater temporal support
 
 [Task](../metal/work/active/issue-26-underwater-temporal.md) retains failed69757/rollback77f6336951.
-Owner rejects69767 as visible in all modes; withdraw despite static/tests/symbol passes.
-Local9ae1ebdad7 reverts f747 production/exclusive tests toindra77f6336951; no rebuild inferred.
-Real pre-water instability did not establish final artifact cause; trace actual color,
-water-depth/composition before another fix. Keep verified69767/PID60072 alive/no UI;
-kernel/exe59e/sourcef747 and sole OpenHT startup match. All failures/freezes retained.
+Failed69767/9ae rollback retained; source77f6336951, live ownerPID60072 untouched.
+Actual retained Standard exports locate strong rectangle colour contrast at water;
+pre-water imprint is faint. Replay stopped; no new capture/live viewer change.
+S8 export blocked (purported stencil KTX is D32); qualify PNG+numeric S8, then
+same-pixel water depth/colour/stencil witness before repair. CPU design unrun; failures retained.
 
 ## Issue34 — signal691
 

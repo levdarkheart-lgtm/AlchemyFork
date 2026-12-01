@@ -6,10 +6,10 @@
 
 `codex/issue-26-underwater-temporal`:9ae1ebdad7 reverts failed f747; indra77f6336951 restored.
 [Task](../work/active/issue-26-underwater-temporal.md) retains69757 failure/withdrawal.
-Owner rejects69767: artifact visible in all modes, including prior clear75% controls. Candidate withdrawn; static/test successes retained.
-Pre-water depth cancellation is real, but its uniform-coverage repair did not fix the final artifact; actual color/water-depth/composition cause pending.
-Normal69767/PID60072 kernel/exe59e/sourcef747 and sole OpenHT startup verified; leave alive/no UI. No new GPU capture or loaded-library hash.
-Baseline69718 static source94b3 established/runtime library unverified. No further speculative fix; PPD733/735/736 unresolved.
+69767 remains withdrawn/owner-failed;9ae restores source77f6336951. Verified livePID60072 stays untouched; all failed-attempt evidence retained.
+Actual oldStandard colour:19719=19769, strong rectangle contrast across water19809→19841; no new capture/live viewer change, Replay stopped.
+S8 blocked: two Stencil→KTX files are D32 float, not stencil. Same-pixel water candidate depth unproved; neighbor2ULP is not cause proof.
+Next PNG+numeric S8 qualification then water depth/colour/composition; CPU probe unrun. Baseline94b3 static known; PPD733/735/736 unresolved.
 
 ## Issue34 — signal repair merged
 
