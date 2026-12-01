@@ -37,13 +37,13 @@ struct alignas(16) Simple
 {
     ALMetalWorldViewMatrices view;
     F4 material{}; U4 config{1, 1, 0, 0};
-    F4 wind{}, sine{}, gravity{}, cloth{}, mirror{0, 0, 0, 1};
+    F4 wind{}, sine{}, gravity{}, cloth{}, mirror{0, 0, 0, 1}, source_water_plane{};
 };
 struct alignas(16) Shiny
 {
     ALMetalWorldViewMatrices view;
     U4 config{1, 1, 0, 0};
-    F4 wind{}, sine{}, gravity{}, cloth{}, mirror{0, 0, 0, 1};
+    F4 wind{}, sine{}, gravity{}, cloth{}, mirror{0, 0, 0, 1}, source_water_plane{};
 };
 struct alignas(16) PBRSlot
 {
@@ -51,8 +51,8 @@ struct alignas(16) PBRSlot
 };
 struct alignas(16) PBR { PBRSlot slots[8]{}; U4 config{1, 0, 0, 0}; };
 static_assert(sizeof(F4) == 16 && sizeof(U4) == 16);
-static_assert(sizeof(Simple) == 400 && offsetof(Simple, config) == 304);
-static_assert(sizeof(Shiny) == 384 && offsetof(Shiny, config) == 288);
+static_assert(sizeof(Simple) == 416 && offsetof(Simple, config) == 304);
+static_assert(sizeof(Shiny) == 400 && offsetof(Shiny, config) == 288);
 static_assert(sizeof(PBRSlot) == 160 && sizeof(PBR) == 1296);
 
 struct Family { const char* name; bool shiny; };

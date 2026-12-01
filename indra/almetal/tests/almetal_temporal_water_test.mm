@@ -656,6 +656,10 @@ struct WaterFixture : Fixture
         }
         if (transparent_pane && !history.previousForward().empty())
             pixels.pane_previous_valid = history.previousForward().back().valid && !invalid_pane_previous;
+        // Match the viewer's distinct authored and color-water owners. Motion
+        // applies raster jitter to the authored field exactly once.
+        const auto logical_surface = surface;
+        const auto logical_haze = haze;
         std::copy(pixels.jitter.begin(), pixels.jitter.end(), g.temporal_jitter_pixels);
         waterProductionJitter(surface.field, pixels.jitter, WW, WH);
         waterProductionJitter(haze, pixels.jitter, WW, WH);
@@ -711,8 +715,11 @@ struct WaterFixture : Fixture
         }
         auto final = renderer->renderOpaquePostDeferred(color_scene, std::move(continuation), &error, &pixels.field_draws);
         INFO(error); REQUIRE(final);
+        auto motion_forward = f;
+        motion_forward.water_surface = include_water ? &logical_surface : nullptr;
+        motion_forward.water_haze = include_water ? &logical_haze : nullptr;
         ALMetalWorldTemporalMotionScene m;
-        m.width = WW; m.height = WH; m.reverse_z = true; m.opaque_scene = &g; m.forward_scene = &f;
+        m.width = WW; m.height = WH; m.reverse_z = true; m.opaque_scene = &g; m.forward_scene = &motion_forward;
         if (full_water_order && sky_layer) m.modern_sky = &logical_sky;
         m.depth = gbuffer->depthStencilTexture(); m.opaque_depth = opaque_depth->colorTexture(0);
         m.previous_opaque = history.previousOpaque().data(); m.previous_opaque_count = history.previousOpaque().size();
@@ -2613,4 +2620,62 @@ TEST_CASE("Underwater Aurora production sharpness retains finite current glow an
           "[almetal][temporal][water][underwater-temporal][underwater-aurora80]")
 {
     @autoreleasepool { checkUnderwaterProjectionAndStream<UnderwaterMode::Aurora67>(.8f); }
+}
+
+TEST_CASE("Exact water-plane alpha retains complete water coverage through color and motion replay",
+          "[almetal][temporal][water][water-contact-composition]")
+{
+    @autoreleasepool
+    {
+        WaterFixture<> reference(true), contact(true);
+        for (auto* fixture : {&reference, &contact})
+        {
+            // Both views publish the same authored agent plane. The renderer
+            // derives its depth equation from each effective jittered field.
+            fixture->environment.agent_water_plane[2] = 1.f;
+            fixture->full_water_order = true;
+            fixture->atmospheric_layer = false;
+            fixture->sky_layer = false;
+        }
+        auto pre = contact.transparentPane(20.f / 255.f, 0.f, false);
+        pre.source_water_clip = true;
+        pre.source_water_plane[2] = 1.f;
+        contact.pre_water_layer = pre;
+        auto post = pre;
+        post.pre_water_alpha = false;
+        post.post_water_alpha = true;
+        unsigned visible_water = 0, changed_color = 0;
+        for (unsigned frame = 0; frame < 3; ++frame)
+        {
+            const auto baseline = reference.render();
+            const auto actual = contact.render(false, 0.f, 0.f, true, true, true, &post);
+            REQUIRE(actual.jitter == baseline.jitter);
+            REQUIRE(actual.water_coverage.size() == baseline.water_coverage.size());
+            requireFiniteUnderwaterPixels(actual);
+            for (unsigned pixel = 0; pixel < WW * WH; ++pixel)
+            {
+                CAPTURE(frame, pixel);
+                CHECK(actual.water_coverage[pixel] == baseline.water_coverage[pixel]);
+                // Nearer opaque geometry and the shared water plane keep their
+                // exact stored depth, despite the added transparent contact.
+                CHECK(actual.color_depth[pixel] == baseline.color_depth[pixel]);
+                if (actual.water_coverage[pixel] != 255) continue;
+                ++visible_water;
+                CHECK(actual.captured_water_depth[pixel] == actual.color_depth[pixel]);
+                CHECK(actual.depth[pixel] == actual.captured_water_depth[pixel]);
+                changed_color += actual.raw[pixel] != baseline.raw[pixel];
+            }
+            if (frame == 0)
+            {
+                // Already used contact variants must stage and rebind with
+                // their base descriptors before a shader generation changes.
+                std::string reload_error;
+                REQUIRE(reference.renderer->reloadShaders(AL_METAL_BUILTIN_LIBRARY_PATH, &reload_error));
+                INFO(reload_error);
+                REQUIRE(contact.renderer->reloadShaders(AL_METAL_BUILTIN_LIBRARY_PATH, &reload_error));
+            }
+        }
+        CHECK(visible_water > WW * WH);
+        CHECK(changed_color > 20);
+    }
 }

@@ -8,7 +8,10 @@
  * $/LicenseInfo$
  */
 
+#include <tuple>
+
 #include "almetalworld.h"
+#include "almetalwaterclip.h"
 #include "almetaltemporalworldhistory.h"
 #include "almetaldiagnostictelemetry.h"
 #include "almetalworldinputs.h"
@@ -353,6 +356,7 @@ namespace
         float avatar_gravity[4]{};
         float avatar_cloth_depth[4]{};
         float mirror_clip_plane[4] = {0.f, 0.f, 0.f, 1.f};
+        float source_water_plane[4]{};
     };
 
     struct alignas(16) WorldHighlightConstants
@@ -807,8 +811,10 @@ namespace
         // y = authored hero-mirror half-space clipping.
         std::uint32_t environment_config[4];
         float mirror_clip_plane[4];
+        float contact_depth_plane[4];
+        float agent_water_plane[4];
     };
-    static_assert(sizeof(WorldWaterSurfaceConstants) == 496);
+    static_assert(sizeof(WorldWaterSurfaceConstants) == 528);
 
     struct alignas(16) WorldWaterOcclusionConstants
     {
@@ -836,9 +842,10 @@ namespace
         float avatar_gravity[4]{};
         float avatar_cloth_depth[4]{};
         float mirror_clip_plane[4] = {0.f, 0.f, 0.f, 1.f};
+        float source_water_plane[4]{};
     };
-    static_assert(sizeof(WorldShinyConstants) == 384);
-    static_assert(sizeof(ALMetalWorldAlphaEnvironment) == 320);
+    static_assert(sizeof(WorldShinyConstants) == 400);
+    static_assert(sizeof(ALMetalWorldAlphaEnvironment) == 352);
     static_assert(sizeof(ALMetalWorldLegacyAlphaLight) == 64);
     static_assert(sizeof(ALMetalWorldLegacyAlphaLighting) == 496);
     static_assert(sizeof(ALMetalWorldHeroProbeConstants) == 112);
@@ -3641,6 +3648,69 @@ struct ALMetalWorldGBufferRenderer::Impl
         return cached.get();
     }
 
+    // Preserve the selected descriptor's blending, texture/shadow constants and
+    // quality. Only contact-capable draws use a shader depth output; ordinary
+    // alpha, wave water and above-water surfaces keep their existing pipelines.
+    struct WaterContactPipeline
+    {
+        const ALMetalRenderPipeline* bound_base = nullptr;
+        ALMetalRenderPipelineDescriptor base_descriptor;
+        std::unique_ptr<ALMetalRenderPipeline> pipeline;
+    };
+    std::vector<WaterContactPipeline> water_contact_pipelines;
+    static bool sameContactDescriptor(const ALMetalRenderPipelineDescriptor& a,
+                                      const ALMetalRenderPipelineDescriptor& b)
+    {
+        // Library identity belongs to this Impl's generation. Compare all
+        // remaining state explicitly: descriptor padding is not a cache key.
+        if (std::tie(a.vertex_function, a.fragment_function, a.label,
+                     a.color_attachment_count, a.depth_stencil_format,
+                     a.sample_count, a.support_indirect_commands) !=
+            std::tie(b.vertex_function, b.fragment_function, b.label,
+                     b.color_attachment_count, b.depth_stencil_format,
+                     b.sample_count, b.support_indirect_commands)) return false;
+        const auto& x = a.tessellation;
+        const auto& y = b.tessellation;
+        if (std::tie(x.enabled, x.partition_mode, x.maximum_factor,
+                     x.factor_scale_enabled, x.factor_step_function, x.output_winding) !=
+            std::tie(y.enabled, y.partition_mode, y.maximum_factor,
+                     y.factor_scale_enabled, y.factor_step_function, y.output_winding)) return false;
+        for (std::size_t i = 0; i < a.colors.size(); ++i)
+        {
+            const auto& x = a.colors[i]; const auto& y = b.colors[i];
+            if (std::tie(x.format, x.blending_enabled, x.source_rgb, x.destination_rgb,
+                         x.rgb_operation, x.source_alpha, x.destination_alpha,
+                         x.alpha_operation, x.write_mask) !=
+                std::tie(y.format, y.blending_enabled, y.source_rgb, y.destination_rgb,
+                         y.rgb_operation, y.source_alpha, y.destination_alpha,
+                         y.alpha_operation, y.write_mask)) return false;
+        }
+        return a.fragment_bool_constants.size() == b.fragment_bool_constants.size() &&
+            std::equal(a.fragment_bool_constants.begin(), a.fragment_bool_constants.end(),
+                       b.fragment_bool_constants.begin(), [](const auto& x, const auto& y)
+                       { return x.index == y.index && x.value == y.value; });
+    }
+    ALMetalRenderPipeline* waterContactPipeline(
+        const ALMetalRenderPipeline& base, std::string* error)
+    {
+        for (auto& entry : water_contact_pipelines)
+            if (entry.bound_base == &base ||
+                sameContactDescriptor(entry.base_descriptor, base.descriptor()))
+            {
+                entry.bound_base = &base;
+                return entry.pipeline.get();
+            }
+        auto descriptor = base.descriptor();
+        descriptor.library = library.get();
+        descriptor.fragment_function += "_contact";
+        descriptor.label += " (exact water-plane contact depth)";
+        auto pipeline = ALMetalRenderPipeline::create(*device, descriptor, error);
+        if (!pipeline) return nullptr;
+        auto* result = pipeline.get();
+        water_contact_pipelines.push_back({&base, base.descriptor(), std::move(pipeline)});
+        return result;
+    }
+
     ALMetalRenderPipeline* customPreWaterAlphaPipeline(
         PreWaterAlphaFamily family, bool hdr, bool rigged,
         SimpleShadowMode shadows,
@@ -4168,6 +4238,16 @@ ALMetalWorldGBufferRenderer::stageShaderReload(
         next.custom_pre_water_alpha_pipelines.push_back({entry.family, entry.hdr,
             entry.rigged, entry.shadows, entry.coverage, entry.source,
             entry.destination, entry.prepared_probes, std::move(pipeline)});
+    }
+    for (const auto& entry : mImpl->water_contact_pipelines)
+    {
+        auto descriptor = entry.pipeline->descriptor();
+        descriptor.library = next.library.get();
+        auto pipeline = ALMetalRenderPipeline::create(*next.device, descriptor, error);
+        if (!pipeline) return {};
+        // Rebind by the complete base descriptor on first use in the new
+        // generation. Never carry a pointer to an old Impl's eager/lazy PSO.
+        next.water_contact_pipelines.push_back({nullptr, entry.base_descriptor, std::move(pipeline)});
     }
     return replacement;
 }
@@ -11779,7 +11859,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
     // command. Keep one owned value instead of hashing or publishing it again.
     // Other families (notably terrain) can overwrite vertex slot 4, so a hit
     // still binds the saved slice before the next ordinary draw.
-    static_assert(sizeof(WorldSimpleConstants) == 400);
+    static_assert(sizeof(WorldSimpleConstants) == 416);
     WorldSimpleConstants previous_world_constants{};
     ALMetalWorldDataSlice previous_world_slice;
     bool have_previous_world_constants = false;
@@ -19539,6 +19619,15 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
             (batch.legacy_glow ? 1u : 0u) +
             (batch.pbr_glow ? 1u : 0u);
         const bool rigged = batch.skin_palette != nullptr;
+        if (batch.source_water_clip &&
+            (!alpha || rigged || avatar_alpha || batch.avatar_rigid || batch.avatar_skinning ||
+             !finiteValues(batch.source_water_plane, 4) ||
+             (batch.source_water_plane[0] == 0.f && batch.source_water_plane[1] == 0.f &&
+              batch.source_water_plane[2] == 0.f)))
+        {
+            setError(error, "Metal world source water plane is invalid for this geometry path");
+            return nullptr;
+        }
         const std::size_t index_stride =
             batch.index_type == ALMetalIndexType::uint32 ? 4 : 2;
         if (family_count != 1 ||
@@ -20272,6 +20361,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
             : 0.f;
         if (!environment ||
             !finiteValues(environment->water_plane, 4) ||
+            !finiteValues(environment->agent_water_plane, 4) ||
             !finiteValues(&environment->eye_to_sky[0][0], 12) ||
             !finiteValues(environment->haze_extinction, 4) ||
             !finiteValues(environment->glow_max_y, 4) ||
@@ -20926,6 +21016,16 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
             return nullptr;
         }
     }
+    float contact_depth_plane[4]{};
+    if (scene.water_surface && scene.water_surface->underwater && scene.alpha_environment)
+    {
+        const float* plane = scene.alpha_environment->agent_water_plane;
+        if (plane[0] == 0.f && plane[1] == 0.f && plane[2] == 1.f)
+            alMetalWaterContactDepthPlane(
+                scene.water_surface->field.modelview_projection, -plane[3],
+                scene.reverse_z, scene.width, scene.height, contact_depth_plane);
+    }
+
     std::unique_ptr<ALMetalRenderTarget> haze_depth_snapshot;
     if (has_water_haze || has_atmospheric_haze)
     {
@@ -22050,6 +22150,11 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
                         scene.mirror_clip_plane,
                         sizeof(water_constants.mirror_clip_plane));
 
+            std::copy_n(contact_depth_plane, 4, water_constants.contact_depth_plane);
+            if (scene.alpha_environment)
+                std::copy_n(scene.alpha_environment->agent_water_plane, 4,
+                            water_constants.agent_water_plane);
+
             const ALMetalTexture* refraction = water.refracts
                 ? water_color_snapshot->colorTexture(0)
                 : mImpl->inactive_ssr_color.get();
@@ -22062,6 +22167,11 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
                     ? mImpl->underwater_flat_water_pipelines
                     : mImpl->above_water_flat_water_pipelines)
                     [scene.hdr ? 1 : 0].get();
+            if (water.underwater && contact_depth_plane[3] != 0.f)
+            {
+                flat_water_pipeline = mImpl->waterContactPipeline(*flat_water_pipeline, error);
+                if (!flat_water_pipeline) return fail_command();
+            }
             const ALMetalRenderPipeline* wave_water_pipeline =
                 water.waves
                     ? (water.underwater
@@ -22426,8 +22536,13 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
                         scene.mirror_clip_plane,
                         sizeof(pbr_world.mirror_clip_plane));
 
+            world.config[3] = pbr_world.depth_convention[3] = batch.source_water_clip ? 1u : 0u;
+            std::copy_n(batch.source_water_plane, 4, world.source_water_plane);
+            std::copy_n(batch.source_water_plane, 4, pbr_world.source_water_plane);
+
             ALMetalWorldAlphaEnvironment alpha_environment =
                 *scene.alpha_environment;
+            std::copy_n(contact_depth_plane, 4, alpha_environment.contact_depth_plane);
             alpha_environment.environment_config[0] =
                 legacy_environment ? 1u : 0u;
             if (batch.post_water_alpha)
@@ -22660,6 +22775,12 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
             {
                 alpha_pipeline = mImpl->probePBRAlphaPipeline(
                     scene.hdr, batch.pre_water_alpha_writes_coverage, rigged, error);
+                if (!alpha_pipeline) return fail_command();
+            }
+
+            if (batch.source_water_clip && contact_depth_plane[3] != 0.f)
+            {
+                alpha_pipeline = mImpl->waterContactPipeline(*alpha_pipeline, error);
                 if (!alpha_pipeline) return fail_command();
             }
 

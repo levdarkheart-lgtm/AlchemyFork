@@ -10,6 +10,7 @@ struct alignas(16) WorldTemporalMotionConstants
     std::uint32_t config[4]{}, coverage[4]{};
     float thresholds[8][4]{};
     float impostor_center[4]{}, impostor_left[4]{}, impostor_up[4]{};
+    float contact_depth_plane[4]{};
 };
 struct alignas(16) WorldTemporalReprojectionConstants
 {
@@ -200,6 +201,21 @@ try
         (scene.previous_forward_count && !scene.previous_forward) ||
         !prepareTemporalMotion(error))
     { setError(error, "Temporal motion inputs are incomplete or incompatible"); return {}; }
+    float contact_depth_plane[4]{};
+    if (scene.forward_scene && scene.forward_scene->water_surface &&
+        scene.forward_scene->water_surface->underwater && scene.forward_scene->alpha_environment)
+    {
+        const float* plane = scene.forward_scene->alpha_environment->agent_water_plane;
+        if (plane[0] == 0.f && plane[1] == 0.f && plane[2] == 1.f)
+        {
+            float matrix[16];
+            std::copy_n(scene.forward_scene->water_surface->field.modelview_projection, 16, matrix);
+            alMetalApplyTemporalJitter(matrix, scene.jitter_pixels[0], scene.jitter_pixels[1],
+                                      scene.width, scene.height);
+            alMetalWaterContactDepthPlane(matrix, -plane[3], scene.reverse_z,
+                                         scene.width, scene.height, contact_depth_plane);
+        }
+    }
     const auto& opaque = *scene.opaque_scene;
     if (!alMetalValidateWorldView(opaque, error)) return {};
     auto target = std::move(prepared_output);
@@ -336,6 +352,7 @@ try
         const bool valid = previous && previous->valid && palette_valid && !scene.reset;
         const bool alpha_family = forward && (batch.pre_water_alpha || batch.post_water_alpha || batch.avatar_alpha);
         WorldTemporalMotionConstants constants;
+        std::copy_n(contact_depth_plane, 4, constants.contact_depth_plane);
         std::memcpy(constants.current_mvp, draw.modelviewProjection(), sizeof(constants.current_mvp));
         std::memcpy(constants.previous_mvp, valid ? previous->modelview_projection : draw.modelviewProjection(), sizeof(constants.previous_mvp));
         std::memcpy(constants.texture_matrix, draw.textureMatrix(), sizeof(constants.texture_matrix));
@@ -387,7 +404,9 @@ try
         if (alpha_family && scene.forward_scene && scene.forward_scene->alpha_environment)
         {
             const auto& environment = *scene.forward_scene->alpha_environment;
-            std::copy_n(environment.water_plane, 4, constants.water_plane);
+            std::copy_n(batch.source_water_clip ? batch.source_water_plane : environment.water_plane,
+                4, constants.water_plane);
+            if (batch.source_water_clip) constants.coverage[3] |= 2048u;
             constants.raster[3] = environment.water_fog[2] * (batch.post_water_alpha ? -1.f : 1.f);
             constants.coverage[3] |= 256u;
         }
@@ -455,8 +474,14 @@ try
             (validPBRReflectionProbes(scene.forward_scene->reflection_probes) ==
              validLegacyEnvironment(scene.forward_scene->legacy_environment))))
         { setError(error, "Temporal legacy coverage requires the actual forward material/environment inputs"); return false; }
-        bool encoded = encoder->setPipeline(*(legacy_alpha ? mImpl->temporal_motion_legacy_geometry[motion_pipeline] :
-            mImpl->temporal_motion_geometry[motion_pipeline]), error) &&
+        auto* pipeline = (legacy_alpha ? mImpl->temporal_motion_legacy_geometry[motion_pipeline] :
+            mImpl->temporal_motion_geometry[motion_pipeline]).get();
+        if (forward && alpha_family && batch.source_water_clip && contact_depth_plane[3] != 0.f)
+        {
+            pipeline = mImpl->waterContactPipeline(*pipeline, error);
+            if (!pipeline) return false;
+        }
+        bool encoded = encoder->setPipeline(*pipeline, error) &&
             encoder->setDepthStencilState(depth_state, error) &&
             encoder->setCullMode(forward ? worldAlphaCullMode(batch) : batch.double_sided ? ALMetalCullMode::none :
                 (body || batch.avatar_rigid) ? batch.avatar_cull_mode : ALMetalCullMode::back, error) &&
@@ -500,9 +525,12 @@ try
             std::copy_n(draw.textureMatrix(),16,world.texture_matrix);
             world.config[0]=scene.reverse_z; world.config[1]=batch.texture_count;
             world.config[2]=forward_scene.mirror_clip;
+            world.config[3]=batch.source_water_clip ? 1u : 0u;
+            std::copy_n(batch.source_water_plane,4,world.source_water_plane);
             std::copy_n(forward_scene.mirror_clip_plane,4,world.mirror_clip_plane);
             const auto material = buildWorldMaterialConstants(opaque,batch,normal_map,specular_map);
             auto environment = *forward_scene.alpha_environment;
+            std::copy_n(contact_depth_plane, 4, environment.contact_depth_plane);
             environment.environment_config[0]=validLegacyEnvironment(forward_scene.legacy_environment) ? 1u : 0u;
             if (batch.post_water_alpha) environment.water_fog[2]*=-1.f;
             environment.water_fog[3]=batch.pre_water_minimum_alpha;

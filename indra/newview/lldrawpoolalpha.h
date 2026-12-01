@@ -40,6 +40,8 @@ public:
 
     // set by llsettingsvo so lldrawpoolalpha has quick access to the water plane in eye space
     static LLVector4 sWaterPlane;
+    // Same height selection as sWaterPlane, before the eye-space transform.
+    static LLVector4 sAgentWaterPlane;
 
     enum
     {
