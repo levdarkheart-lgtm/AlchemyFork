@@ -4706,15 +4706,20 @@ static float3 almetal_world_alpha_water_fog(
 
 static float3 almetal_world_alpha_fog(
     float3 eye_position, float3 color,
-    constant ALMetalWorldAlphaEnvironment& environment)
+    constant ALMetalWorldAlphaEnvironment& environment,
+    float source_water_side, uint source_water_clip)
 {
     float3 additive;
     float3 attenuation;
     almetal_world_alpha_atmospherics(
         eye_position, environment, additive, attenuation);
-    const bool object_above =
+    // Fog and clipping must agree on the frozen authored water side. At exact
+    // contact, reconstructing the side from interpolated eye position can
+    // alternate between atmosphere and water fog as the sample moves.
+    const float water_side = source_water_clip != 0u ? source_water_side :
         dot(eye_position, environment.water_plane.xyz) +
-            environment.water_plane.w > 0.0;
+            environment.water_plane.w;
+    const bool object_above = water_side > 0.0;
     return object_above
         ? almetal_world_alpha_atmospheric_fog(
               color, additive, attenuation, environment)
@@ -4822,7 +4827,8 @@ static float4 almetal_world_pre_water_fullbright_fragment_shade(
         discard_fragment();
     }
     color.rgb = almetal_world_alpha_fog(
-        input.eye_position, color.rgb, environment);
+        input.eye_position, color.rgb, environment,
+        input.water_side, input.source_water_clip);
     return max(color, float4(0.0));
 }
 
@@ -8877,7 +8883,8 @@ static float4 almetal_world_pre_water_simple_lighting(
             normal, input.eye_position, classic_mode);
     }
     color = almetal_world_alpha_fog(
-        input.eye_position, color, environment);
+        input.eye_position, color, environment,
+        input.water_side, input.source_water_clip);
     return max(float4(color, diffuse.a), float4(0.0));
 }
 
@@ -9464,7 +9471,8 @@ static float4 almetal_world_pre_water_material_shade(
             classic_mode, glare);
     }
     color = almetal_world_alpha_fog(
-        input.eye_position, color, environment);
+        input.eye_position, color, environment,
+        input.water_side, input.source_water_clip);
 
     glare *= 1.0 - emissive;
     glare = min(glare, 1.0);
@@ -13037,7 +13045,8 @@ static float4 almetal_world_pre_water_pbr_fragment_shade(
             brdf_lut, linear_sampler, classic_mode);
     }
     color = almetal_world_alpha_fog(
-        input.eye_position, color, environment);
+        input.eye_position, color, environment,
+        input.water_side, input.source_water_clip);
     color = almetal_world_bounded_radiance(color);
     return max(float4(color, coverage), float4(0.0));
 }

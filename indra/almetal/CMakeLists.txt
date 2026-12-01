@@ -301,6 +301,7 @@ if(AL_BUILD_TESTS)
     SOURCES tests/almetal_tile_sampling_test.mm
             tests/almetal_water_clip_test.cpp
             tests/almetal_water_clip_render_test.mm
+            tests/almetal_alpha_contact_fog_test.mm
             tests/almetal_ssr_temporal_coordinates_test.mm
             tests/almetal_temporal_water_test.mm
             tests/almetal_aurora_inputs_test.mm
@@ -418,6 +419,7 @@ if(AL_BUILD_TESTS)
   set_source_files_properties(tests/almetal_tile_sampling_test.mm
                               tests/almetal_water_clip_test.cpp
                               tests/almetal_water_clip_render_test.mm
+                              tests/almetal_alpha_contact_fog_test.mm
                               tests/almetal_temporal_visibility_test.mm
                               tests/almetal_ssr_temporal_coordinates_test.mm
                               tests/almetal_temporal_water_test.mm
