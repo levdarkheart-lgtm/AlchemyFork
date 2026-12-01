@@ -37,7 +37,7 @@ their scoped commits are reviewed and integrated. Root alone builds and stages.
   ARM64/OpenHTJ2K/signature/symbol checks, harness and independent cleanup review.
 - investigating: Owner69745 confirms support but reports PPD733 water-level
   object breakup/flicker. Failed69757/69767 remain withdrawn; actual water-depth
-  attribution now supports combined75c, whose viewer/owner verification is pending.
+  attribution supports staged48e/69777; owner QA request is sent/result pending.
 
 ## Initial observed facts
 
@@ -1078,3 +1078,74 @@ Withdrawn69757/69767,9ae rollback and their failed retests remain retained;
 normal owner69767/PID60072 stays untouched. PPD733/735/736 remain open. No final
 image repair, original-viewer appearance, prolonged stability or speedup is claimed.
 This documentation update performs no build, GPU probe, UI or capture action.
+
+## Source48e canonical build and statically staged69777
+
+Final source is `48e4ad9eee63622ed76a4c4df58ec292b58e7168`, indra tree
+`3ff8cb569b5b5593c18ea3bb4201c02e50c6742a`. The focused rendered fixture now
+exercises the actual captured sign's lit_simple family and fullbright as well as
+shared contact colour/depth/motion, three jitter phases and reload of an already
+used contact PSO. `contact-composition-03.log` passes697,308assertions/3cases with
+API1/GPU1. This same-source-body execution and the earlier8-suite run are retained
+separately from final post-build executable validation; no unexplained binary
+identity equivalence is inferred. Initial fixture failure01 and source bugs/fixes
+remain history, not erased by the successful reruns.
+
+Canonical `tools/metal/build.sh configure` exits0/6.47s on clean48e. The initial
+unqualified all-target build is intentionally interrupted after256/1031objects:
+exit130/168.79s, retained in `viewer-build-final.log`/`viewer-build-receipt.json`.
+This changes the target selection; it is not a code compilation failure. Canonical
+`tools/metal/build.sh build --target alchemy-bin almetal_tests
+almetal_rigged_depth_invariance_tests llrender_tests` then exits0/630.09s,
+retained in `viewer-build-selected-final.log`/`viewer-build-selected-receipt.json`.
+The selected build retains exact48e/indra3ff8 source provenance; no further source
+build is performed by this documentation update.
+
+Executed physical M1Max validation is retained under private
+`contact-depth-repair/`:
+
+- `regression-gpu-01.log`:8/8 pass111.02s with API1/GPU1 (source-body coverage
+  before final relink): water clip CPU/rendered, temporal glass/visibility/motion,
+  water normal filter/haze projection and G-buffer constants.
+- `full-water-api-01-detail.log`:18cases/57,766,626assertions pass110.68s with
+  API1/GPU0, unchanged300s bound/oracles. This does not claim full-water GPU1
+  validation; the prior300s GPU1 timeout remains retained as different coverage.
+- `final-native-gpu-01-detail.log`:3/3 final post-build CTests pass156.46s with
+  API1/GPU1. Production water clip passes4cases/744,953assertions/.47s;
+  standalone rigged invariance passes9families/162ordered coplanar pairs/
+  765checks/0failures/.82s; actual native publication passes52cases/
+  9,229assertions/155.12s. The rigged runner is not a Catch52-case suite.
+
+Statically staged candidate is
+`/Users/dekstroza/Alchemy-candidates/issue-26-water-contact-depth-26.4.0.69777-48e4ad9eee/Alchemy Underwater Temporal Review.app`.
+Version is26.4.0.69777; exact executable SHA256 is
+`fa57a868f573071449b8c084e4850a7e280adad59d431d56820a5ccb354fe6d7`,
+metallib `71d08dc797a042c8be78a5eb43fd8014eed3899c8bed033188d33a8cb0598a49`.
+The staged/built/selected-test metallib hash join is independently verified.
+`verify_app` passes346ARM64/0invalid; release verification pins exact embedded
+48e/version/OpenHTJ2K receipt/imports. Deep-strict ad-hoc integrity verifies;
+local policy assessment exits3 and is retained, not DeveloperID/notarization.
+Main and generated dSYM share ARM64 UUID
+`73B41247-E73D-3E17-8E0B-0951A921772D`. Symbols are under candidate parent
+`symbols/Alchemy Underwater Temporal Review.dSYM`; finalized staging receipt
+retains1,759,452,404-byte DWARF SHA and command/manifest identities. The alpha1
+validator label creates no Git tag or public release.
+
+Final exact built integration also passes: `contact-composition-final.log` and
+receipt show697,308assertions/3cases/2.642s with API1/GPU1, source48e/indra3ff8,
+executable `fc09175a426886458a304d234ccd0a2cee396d39a5df4dae312269e4545e5dd8`
+and selected/staged metallib71d joined exactly. This closes the final tag execution
+identity gap; tag03/earlier8-suite coverage remains separately recorded above.
+
+Static staging/symbols and candidate-parent DELIVERY are complete with
+ready_for_owner/owner_verification pending/withdrawn false. Root sends the owner
+QA request to close69767 and normally open exact69777, fixed Midday and Standard
+below water first, then all modes and above-water controls. Owner reply is pending.
+No69777 launch/runtime decoder observation, new GPU capture or owner result is
+claimed. Failed69757/69767 remain withdrawn and prior retests are retained;
+ownerPID60072 stays untouched by agents. Preserve prior75% clear controls and
+verify final colour, not procedural probe colour alone. Latest PPD733 is
+ready_for_owner/pending;735/736 remain open with their histories intact. Early-Z/
+performance and intended original appearance are not established by these checks.
+This five-doc-only update runs no source build, GPU probe, UI/capture or runtime
+action; source48e/indra3ff8 remains unchanged and publication is not authorized.

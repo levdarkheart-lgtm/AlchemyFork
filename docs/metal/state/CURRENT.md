@@ -2,14 +2,14 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue26 — combined contact repair qualified; owner result pending
+## Issue26 —69777 ready for owner verification
 
-[Issue26 task](../work/active/issue-26-underwater-temporal.md): source75c006b67b/indra c491c4a152d20f53343eb727d0ff9cd079192c70;69757/69767 failures retained.
-Shared exact contact-plane depth is implemented with strict source-side classification; GEQUAL/pre-write/post-read-only retained.
-Private captured-geometry procedural-color proof passes12×667324 stage gates; owner final refraction is not this oracle.
-Production contact4cases/API1+GPU1 pass1.81s; integration02 passes3cases/697308assertions2.367s incl3jitters/used-PSO reload.
-Integration01 motion1121failures retained: fixture double-jitter alias corrected, no oracle change; library/reload source bugs fixed preacceptance.
-Canonical viewer/full regressions/staging and owner verification pending; early-Z/performance unmeasured. OwnerPID60072 untouched;733/735/736 open.
+[Issue26 task](../work/active/issue-26-underwater-temporal.md): source48e4ad9eee/indra3ff8cb569b5b5593c18ea3bb4201c02e50c6742a; prior failed candidates retained.
+Canonical selected-target build passes630.09s; prior all-target INT130 was deliberate. App69777 static/source/OpenHT/346ARM64/signature checks pass.
+Main/dSYM UUID73B41247-E73D-3E17-8E0B-0951A921772D matches; ad-hoc integrity only, local policy assessment3 retained.
+Full water18cases/57766626assertions pass110.68s API1/GPU0; final3CTests API1/GPU1 pass156.46s;8earlier same-source suites pass111.02s.
+Final exact built contact/jitter/used-PSO reload passes697308assertions/3cases2.642s API1/GPU1; test/staged metallib71d matches.
+QA request sent:69777 normal open/fixed Midday/Standard/all modes/above water; owner result pending,733ready_for_owner.735/736 open; cost unmeasured.
 
 ## Issue34 — signal repair merged
 

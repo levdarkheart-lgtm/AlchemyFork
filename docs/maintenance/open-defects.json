@@ -3527,8 +3527,8 @@
     {
       "id": "PPD-733",
       "title": "Underwater water-level rezz-zone object breaks up across render modes",
-      "status": "investigating",
-      "next_action": "Canonical viewer build, full affected regressions and source-pinned staging of local75c006b67b (indra c491c4a152d20f53343eb727d0ff9cd079192c70), then owner final-colour verification. The combined source-plane classification/shared exact contact-depth repair preserves GEQUAL and pre-write/post-read-only, and leaves unequal-height/wave raster depth intact. Private actual-geometry procedural-colour proof and production fixtures pass, but do not establish owner refraction output, original appearance or performance. Keep both rejected candidates/rollback history and untouched ownerPID60072 distinct from the new local source. Early-Z/performance cost remains unmeasured; PPD733/735/736 stay open."
+      "status": "ready_for_owner",
+      "next_action": "Owner QA request is sent for exact staged69777/source48e4ad9eee, indra3ff8cb569b5b5593c18ea3bb4201c02e50c6742a; await owner result and verify the reported rectangle in final colour below/above water across all modes, with Standard first and prior75% controls retained. Canonical selected-target build, static/source/OpenHT/ARM64/ad-hoc/matching-symbol gates and focused regressions pass. No69777 launch/runtime or owner result is observed; private procedural-colour proof is not owner refraction output. Preserve rejected69757/69767/rollback history and untouched ownerPID60072; early-Z/performance and original-viewer appearance remain unmeasured/unqualified. PPD733/735/736 stay open."
     },
     {
       "id": "PPD-734",
@@ -3540,7 +3540,7 @@
       "id": "PPD-735",
       "title": "Failed water-exclusion repair and reported Standard regression",
       "status": "investigating",
-      "next_action": "Preserve rejected69757/69767 and rollback history; validate newly implemented combined75c006b67b with canonical viewer/full regressions, source-pinned staging and owner final-colour retest. Shared exact contact depth plus source-plane classification is a new combined attempt, not acceptance of the rejected standalone repairs. Private captured-geometry procedural-colour proof and production contact/jitter/reload fixtures pass within their scope; intended original appearance, full refraction output and early-Z/performance remain unqualified. OwnerPID60072 stays untouched."
+      "next_action": "Preserve rejected69757/69767 and rollback history; verify final colour on statically staged69777/source48e following the now-sent owner QA request. Canonical selected build, static/matching-symbol and focused regression gates now pass; exact contact repair and source-plane classification remain a new combined attempt, not acceptance of rejected standalone repairs. Owner final refraction/original appearance and early-Z/performance remain unqualified; no69777 runtime or owner result yet. OwnerPID60072 stays untouched."
     },
     {
       "id": "PPD-736",

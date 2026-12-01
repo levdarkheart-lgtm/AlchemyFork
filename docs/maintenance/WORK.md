@@ -4,12 +4,12 @@
 
 ## Issue26 — underwater temporal support
 
-[Task](../metal/work/active/issue-26-underwater-temporal.md) retains withdrawn69757/69767 and source75c006b67b.
-Combined exact contact-plane depth/source-side repair implemented; indra c491c4a152d20f53343eb727d0ff9cd079192c70.
-Private actual-geometry procedural-color proof:12×667324 exact stage gates pass; not owner final refraction output.
-Production contact4cases/API1+GPU1 pass1.81s; integration02 passes3cases/697308assertions2.367s,3jitters+used-PSO reload.
-Initial1121motion failures remain: fixture double-jitter corrected without oracle changes; two source audit bugs fixed preacceptance.
-Next canonical viewer/full regressions/staging/owner test; cost unmeasured, ownerPID60072 untouched and PPD733/735/736 open.
+[Task](../metal/work/active/issue-26-underwater-temporal.md) pins staged69777/source48e4ad9eee/indra3ff8cb569b5b5593c18ea3bb4201c02e50c6742a.
+Selected canonical build0/630.09s; prior all-target INT130 intentional. Static/source/OpenHT/346ARM64/ad-hoc/matching-symbol checks pass.
+Final3CTests API1/GPU1 pass156.46s; fullwater18cases/57766626assertions API1/GPU0 pass110.68s;8earlier same-source suites pass111.02s.
+Final exact built lit_simple/fullbright/jitter/used-contact-reload passes697308/3/2.642s/API1+GPU1; selected/staged metallib71d matches.
+Owner QA request sent; no69777 runtime/owner result. Failed69757/69767 and fixture/source repairs retained; PID60072 untouched.
+Next owner final-colour test of exact staged candidate;733ready_for_owner/pending,735/736 open; early-Z/performance unmeasured.
 
 ## Issue34 — signal691
 
