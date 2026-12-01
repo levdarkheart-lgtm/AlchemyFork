@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-738 -->
+<!-- next-defect-id: PPD-739 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -8287,6 +8287,10 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 
 - 2026-12-01: Owner starts issue46 Home-first audit from latestmain2521868948c3. Fresh69791build,346ARM64/signature/source/shader/OpenHT receipt checks and explicit runtime OpenHTJ2K0.27.0 startup pass. Correct exact-app login screen has visible HUD; no account credentials copied. Owner authentication and live Home/camera/settings/path gates precede any measurement. No new Home performance or repaired-decline result; status remains investigating. [Task](work/active/issue-46-apple-gpu-efficiency.md) and [report](research/issue-46-home-gpu-efficiency-20261201.md) retain the single HUD-visible baseline protocol, rejected dual-HUD prerequisite, tool limits and failures.
+
+- 2026-12-01: Actual current-main69791/41621 Home qualification retains three90s windows/4908disjoint on-glass intervals, p50≈54.17ms; earlier held-drawable phase and scaler anomaly remain explicit. CPU/GPU attribution coverage is insufficient; no decline cause or fix. Owner then requests a fresh complete Home/Club/underwater exercise including movement and settling, with cross-scene evaluation before optimization conclusions. Treat the earlier Home data as tool qualification only. No rejected cap3/adoption trial is repeated.
+
+- 2026-12-01: Fresh exact69791/50813 full-matrix collection completes. [Cross-scene report](research/issue-46-cross-scene-gpu-efficiency-20261201.md) retains nine stationary windows/18132intervals and29162total intervals with motion/stop and Club/underwater loading. Homep50≈58.33ms,Club91.67→100ms,underwater25ms; CPU stacks and target-owned GPU events identify different workload pressure. No sole decline cause, accepted optimization or FPS repair; old pre-crash Home data is qualification only. Preserve absent fresh Home loading, unknown Club counts, ongoing decode work, observer limits and rejected cap3/adoption experiments.
 
 ## PPD-320 — Quiet diagnostic sequence can miss between-capture world invalidation
 
@@ -18032,3 +18036,26 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-01: Owner explicitly approves publication and merge of the current implemented issue 26 source and closing issue 26 as implemented; set this accepted numerical repair's push approval to granted. This supersedes earlier no-push decisions prospectively, preserving them as historical facts. The separate remaining flicker / waterline scope is open issue 43 and PPD-733, whose owner verification remains pending. No new renderer change or broader visual/performance claim follows; publication execution is still pending.
 
 - 2026-12-01: Approved current-source publication completes through PR 44, expected head f3a13e4b1c, main merge 857d8541a28981b6954991fa6da2e1a0bad8b75f. Issue 26 is API-verified closed/completed at 19:27:30 UTC, issue 43 open, and the pushed issue branch retained. Hosted CI was queued/in progress without required branch gates; no hosted pass is claimed. Numerical-fog verification and indra d87 are unchanged, and remaining PPD-733 flicker plus PPD-735/736 histories stay separate.
+
+## PPD-738 — Home viewer session ends during HUD diagnostic investigation
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue46 Home profiling session
+- Discovered: 2026-12-01
+- Original reference: Owner reports viewer appears to have died after Home timing windows and HUD Insights inspection. Original normal-profile PID41621 is verified69791/source2521868948c3; a five-second HUD report was requested immediately before a login screen was observed. Initial intake left exit/classification unknown; the subsequent matching IPS confirms SIGSEGV as recorded below. Cause remains unqualified.
+- Evidence: [Home audit report](research/issue-46-home-gpu-efficiency-20261201.md); private issue-46-home/home-normal-session-01 retains executable/source/decoder identity, raw completed timing windows, recording failures and HUD observation.
+- Next action: Preserve the exact original IPS/log/UUID and missing HUD download texture/render-pass attachment evidence. If retained report/descriptor data becomes available, inspect format, dimensions, device and lifetime before proposing a repair. Do not repeat report generation or change framebufferOnly/ownership/synchronization speculatively; ordinary monitoring and issue46 performance evidence are separate.
+- Verification: Exact69791/PID41621 IPS confirms EXC_BAD_ACCESS/SIGSEGV at0x20 on com.Metal.CompletionQueueDispatch; actual executableUUID8fcff4a0-5a05-3a4e-80e1-6d7a8a763cf0 matches. Fault path is AppleAGX FramebufferDriverConfig through libMetalMetricsInterpose and libMTLHud HUDUIDownloadTexture/HUDUIDrawFrames/presentation. This proves a CPU-address crash in report-associated driver/HUD work, not a proved shader/GPU execution fault, sole Apple bug or invalid viewer resource. No dSYM or repair/retest claim. Completed timing traces remain intact; replacement47003 at login is distinct from crashed41621.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-01: Registered immediately on owner report before diagnosis. All subsequent UI operations stop; original session and completed measurements are preserved. HUD report timing is context, not a proved cause.
+
+- 2026-12-01: Actual crash/UUID join establishes reproduced session failure. Five-second HUD-report request precedes the fault; no completed report located by bounded temporary-file search. Preserve all original timing data and failed sampler/Overview attempts. Do not repeat report-generation action or infer that ordinary HUD monitoring is itself unsafe.
+
+- 2026-12-01: Owner requests fresh full-matrix profiling rather than a partial Home conclusion. Original crash/measurements remain retained; old metrics are tool qualification only. Login-only replacement47003 closes through UI Quit (kernel census absent); new exact normal-profile69791/50813 starts with HUD/Insights visible and encoder timing off. No repeated HUD report, crash repair or successful retest is claimed.
+
+- 2026-12-01: Fresh50813 completes the full Home/Club/underwater timing and ordinary HUD/Insights exercise without repeating report generation; owner then logs out and kernel census finds50813absent. [Cross-scene findings](research/issue-46-cross-scene-gpu-efficiency-20261201.md) remain separate from the original41621SIGSEGV. Successful normal monitoring does not repair or retest the failed five-second report action; PPD738 stays investigating. Root's later size-aborted GPU traces are collector failures, not new viewer crashes.

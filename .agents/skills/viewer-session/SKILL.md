@@ -11,6 +11,24 @@ profile, window/fullscreen state and readiness goal. Discover candidate paths fr
 app from its registered display name. Prerequisites: native macOS, Python3, and a
 GUI control surface only when window manipulation or attended steps are needed.
 
+## Owner session defaults — 2026-12-01
+
+For ordinary authorized viewer testing and benchmarks, use the existing normal
+AlchemyNext profile with remembered login, preferences and cache. Use an empty
+isolated profile only for an explicitly selected isolation/clean-start task.
+Never copy credentials. The repository launch/launch-smoke helpers force an
+isolated profile; normal-profile sessions need an exact-binary direct launch
+without ALCHEMYNEXT_USER_DIR or preset/session/graphics overrides.
+
+Every test session uses **native fullscreen and World → Environment → Midday**,
+unless the owner selects another setup. Verify live fullscreen/drawable size and
+Midday each run rather than assuming saved settings applied. When the owner has
+prepared Home/camera/settings and says ready, preserve that preparation and
+proceed without another setup question. Keep exact app/PID/source/OpenHTJ2K and
+actual-profile evidence; never label a normal-profile session isolated or claim
+that the isolated-only preflight attests it. The isolated workflow below remains
+for tasks that actually require isolation.
+
 1. Inspect process state before launch. Respect an existing authorized session;
    identify its kernel executable and profile before reuse. Never kill another
    session or launch a competing viewer sharing its settings/cache/GPU silently.

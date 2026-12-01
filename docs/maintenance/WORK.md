@@ -1,12 +1,12 @@
 # Maintenance transition work
 
-## Issue 46 — Home-first Apple GPU investigation
+## Issue 46 — complete cross-scene Apple GPU investigation
 
-[Task](../metal/work/active/issue-46-apple-gpu-efficiency.md) starts from latest
-main2521868948c3. Root owns isolated build/runtime and records; agents audit
-read-only.69791build/app/startup OpenHT pass; owner login precedes live Home gates and compact
-system frame telemetry before bounded diagnostic drill-down. No current Home
-result or renderer modification is claimed; preserve PPD319/733/736.
+[Findings](../metal/research/issue-46-cross-scene-gpu-efficiency-20261201.md) reviewed across all three workloads.
+All 23 phase gates pass: 18,132 stationary / 29,162 total intervals, exact 69791/source252.
+Home BASE fragment cost differs from Club shadow/dependency CPU and geometry work.
+[Task](../metal/work/active/issue-46-apple-gpu-efficiency.md) retains limits and ranked follow-up; no fix or gain claim.
+Owner logs out after collection. No push; preserve all failures / 738 / 319 / 733 park / 736 dismissal.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

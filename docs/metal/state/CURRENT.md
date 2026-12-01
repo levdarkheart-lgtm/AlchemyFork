@@ -1,14 +1,14 @@
 # Current maintenance state
 
-## Issue 46 — Home-first GPU efficiency audit
+## Issue 46 — complete cross-scene GPU investigation
 
-Owner starts [issue 46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46)
-from fetched main2521868948c3, including merged underwater PR44. Isolated
-`codex/issue-46-apple-gpu-efficiency` preserves other work. Doctor/bootstrap and
-corrected configure/build0; verified69791/PID39235 is at login with visible HUD.
-Owner authentication precedes Home sampling. [Task](../work/active/issue-46-apple-gpu-efficiency.md) records
-the retained configure143, capabilities, runtime gates and exact next actions.
-PPD319 remains investigating; retain latest-main733park/736dismissal and unchanged rendering.
+[Findings](../research/issue-46-cross-scene-gpu-efficiency-20261201.md) reviewed across Home, Club and underwater, exact 69791/source252.
+Normal profile, fullscreen, Midday, Spatial 75%, HUD/Insights; all 16 selected recordings succeed.
+All 23 phase gates pass: 18,132 stationary / 29,162 total presentation intervals.
+Home BASE fragment cost differs from Club shadow/dependency CPU and geometry work.
+[Task](../work/active/issue-46-apple-gpu-efficiency.md) retains identities, failures, limits and ranked follow-up.
+Owner logs out after collection; no further live action needed. No arbitrary size aborts.
+PPD-738 HUD-report crash / 319 unresolved; preserve 733 park / 736 dismissal. No fix or push.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

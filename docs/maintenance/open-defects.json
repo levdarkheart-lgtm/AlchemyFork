@@ -3517,6 +3517,12 @@
       "title": "Underwater water-level rezz-zone object breaks up across render modes",
       "status": "deferred",
       "next_action": "Keep issue 43 open as parked backlog only. Resume this residual flicker/waterline investigation only if the owner explicitly returns; no automatic diagnosis, capture, repair or owner request is queued. Retain the accepted merged issue 26 implementation, PPD-737 scope and all failed attempts. Existing evidence and possible qualification criteria are reference material, not active work."
+    },
+    {
+      "id": "PPD-738",
+      "title": "Home viewer session ends during HUD diagnostic investigation",
+      "status": "investigating",
+      "next_action": "Preserve the exact original IPS/log/UUID and missing HUD download texture/render-pass attachment evidence. If retained report/descriptor data becomes available, inspect format, dimensions, device and lifetime before proposing a repair. Do not repeat report generation or change framebufferOnly/ownership/synchronization speculatively; ordinary monitoring and issue46 performance evidence are separate."
     }
   ]
 }

@@ -1,123 +1,282 @@
-# Issue 46 — Apple GPU efficiency, Home first
+# Issue 46 — Apple GPU efficiency across Home, club and underwater
 
-## Scope and ownership
+## Current disposition: cross-scene evidence delivered
 
-Owner starts [issue 46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46)
-on 2026-12-01, from latest main, beginning at Home. Investigation only: qualify
-current frame cost and limiters before proposing production renderer changes.
-Root owns this worktree, canonical records, build and runtime. Parallel agents
-perform read-only telemetry, historical evidence and installed-tool audits.
-Club and underwater remain subsequent scenes; no automatic teleport follows Home.
+The fresh Home → busy Club → underwater exercise is collected and analyzed.
+[Cross-scene findings](../../research/issue-46-cross-scene-gpu-efficiency-20261201.md)
+owns the current numbers, interpretation, limits and ranked follow-up program.
+[Earlier Home qualification](../../research/issue-46-home-gpu-efficiency-20261201.md)
+retains PID41621 history and PPD-738; its timings are excluded from the fresh matrix.
 
-## Source and execution identity
+| Workload | Fresh coverage | Remaining qualification limits |
+| --- | --- | --- |
+| Home | Three90s stationary windows, left/right camera motion,60s stop settling; CPU and successful GPU clip | Fresh arrival/loading not retained; GPU clip is earlier qualification within the same fresh PID50813. |
+| Club |90s arrival/loading, three90s fixed-camera windows, motion/stop, loading and post-motion GPU, CPU | Actual avatar counts unknown; decode work still present in post-motion CPU clip. |
+| Underwater | Same recorded phases and CPU/GPU diagnostics as Club | Eight motion drawable metadata anomalies retained; actual path change unproved. |
 
-- `git fetch origin main` exits 0; baseline
-  `2521868948c34ceeabc6aee32a29540ba9f5ecf0` includes underwater PR 44.
-- Isolated branch `codex/issue-46-apple-gpu-efficiency`; the older dirty Home
-  checkout and all other worktrees are preserved. No production source changes.
-- M1 Max, 64 GiB, macOS 27.2.1/26B131, Xcode 27.2/27B52; doctor exits 0.
-- Fresh canonical bootstrap exits 0 with pinned sole OpenHTJ2K archive and
-  receipt. Runtime decoder identity remains to verify before collection.
-- Public dependency inputs match accepted issue-26 source. A private APFS clone
-  of that public install retains status SHA256
+All23phase coverage gates pass:18132stationary and29162total disjoint raw on-glass
+intervals. All43sampled controls agree across scene starts. Sixteen selected
+collection receipts exit0; positive CPU and target-owned GPU exports are verified.
+No optimization, FPS gain, release qualification, source push or raw capture upload.
+No further live action is needed; owner logs out after collection and50813is absent.
+
+Compare the complete matrix before choosing a change. Retain normal quality,
+fullscreen/Midday/HUD and normal profile/cache. Do not repeat the crashing HUD report
+or impose generic file-size aborts;5.4TiB was free. Any later candidate must retain
+visual correctness and pass Home/Club/underwater plus movement/transition checks.
+Issue46 remains open for the ranked investigations. PPD319 remains unresolved;
+PPD738 has no repaired report-generation action. Issue43 remains owner-parked.
+
+## Ownership and exact source
+
+Root owns integration, canonical records, build and runtime on
+`codex/issue-46-apple-gpu-efficiency`. This report and ledger are delegated for
+wording/disposition edits only; agents do not launch or collect. Preserve the older
+dirty Home checkout and other worktrees.
+
+- Baseline `2521868948c34ceeabc6aee32a29540ba9f5ecf0` includes underwater PR 44.
+  Main advanced during the build to `e05edc92b665ff324b98b33909491c35ae307173`:
+  seven documentation/index files only, with identical renderer, shader, build and
+  dependency inputs. Main records were merged locally in `8a1c208eb970` after setup
+  commit `ac4589cd56a9`. The WORK conflict resolution retained both tasks.
+- Keep PPD-733 owner-parked and PPD-736 dismissed without repair. This task does not
+  authorize an automatic issue 43 repair.
+- Host: M1 Max, 64 GiB, macOS 27.2.1 (26B131), Xcode 27.2 (27B52), AC power.
+  Doctor exited 0; Apple family 7 is supported, families 8/9 are not. Frequency and
+  occupancy remain unknown. All 1,647 Release translation units used `-O3`.
+- App **26.4.0.69791**, source `2521868948c3`, at this worktree's
+  `build-Darwin-ninja-os-arm64-development/newview/Release/Alchemy GPU Audit.app`.
+  Executable SHA256: `aa7ad6c053469f7e7a1465090f9a05176eb32e539794d8fe81ff5615396786e7`.
+  UUID: `8FCFF4A0-5A05-3A4E-80E1-6D7A8A763CF0`.
+  Metallib SHA256: `175d552758a470db07a7a68e8d4bbdb435de428b16e91f4033cda0558d2a29f9`.
+  Verification passed: 346 ARM64 components, no invalid slices, strict deep ad-hoc
+  signature, native/source checks and OpenHTJ2K archive. Actual PID 41621 logged
+  sole OpenHTJ2K 0.27.0 pixel decoding, one caller per image. OpenJPEG 2.5.4
+  header/encoding support is separate. No matching dSYM is available.
+
+The rerun must identify its actual PID/start, executable, source and shader bytes;
+PID 41621 belongs to the closed qualification session and must not be reused.
+
+## Standing session contract
+
+Ordinary testing uses the **normal AlchemyNext profile, remembered login,
+preferences and cache**, **native fullscreen**, and **World → Environment → Midday**,
+unless the owner explicitly requests another condition. Preserve the prepared Home
+camera and proceed on readiness without repeated setup questions. These defaults
+are saved in the canonical viewer-session and installed visual-QA/metal-capture
+skills; `owner-session-defaults-receipt.json` retains their paths, hashes and checks.
+Never copy credentials or claim isolation for a normal-profile session.
+
+For the rerun, verify the live environment, foreground/fullscreen state, drawable
+and display dimensions, graphics controls, actual reconstruction path and sole
+OpenHTJ2K decoder. Keep graphics quality and observer configuration consistent.
+Record changing club population and streamed content instead of assuming 90+
+avatars or identical loading. The owner handles teleporting; record the actual
+transition boundaries and wait for scene settlement before stationary windows.
+
+## Historical normal-profile Home session
+
+Initial isolated PID 39235 stayed at login without remembered credentials and
+supplies no Home evidence. UI Quit did not complete; owned graceful SIGTERM closed
+it, with exit-0 receipt. Normal PID 41621 launched at 20:40:59.7962 UTC without an
+isolation environment or session/graphics overrides. Return submitted the viewer's
+remembered login. Kernel executable, open-profile and log evidence qualify that
+session; isolated-only preflight was not claimed. No credential was read, copied
+or typed.
+
+The owner said Home ready; the camera was preserved. Fullscreen at 3456 × 2168 was
+observed; Midday was recorded as owner-prepared. Spatial 75% rendered
+2592 × 1626 → 3456 × 2168; far clip 112, shadow detail 2, probe level 3. Lighting
+and tile diagnostics were 0, which retains normal separate encoders and automatic
+hardware tile size. Exact avatar/object counts remain unqualified. The older
+coordinate mismatch was retained rather than declared passed.
+
+All windows used the same visible HUD. Insights, encoder timing and HUD logging
+were initially off; capture was permitted but no GPU frame capture occurred.
+Per-frame system signposts were enabled successfully. LEAP polled 41 graphics
+controls plus 2 window assertions every 3 seconds: its pause guard failed before
+signalling, so polling remained active. Observer overhead is unknown. No builds ran
+during sampling. The listener was safely stopped; no active owned collector was
+intentionally left running.
+
+## Historical timing qualification and reusable syntax
+
+Private root: `artifacts/metal/issue-46-home/`. The closed runtime evidence is in
+`home-normal-session-01/`. Preserve raw traces, command receipts, failed attempts,
+reduction scripts and summaries. The report retains the complete tables.
+
+1. `metalperftrace setup --enable per-frame-metrics --pid 41621` exited 0.
+2. `metalperftrace listen --json --pid 41621 --interval 1 --output <private-json>`
+   observed the planned 20:46:32.335555–20:51:02.335555 UTC interval, three 90-second
+   phases. Its stop guard rejected a relative-path mismatch before mutation; safe
+   owned stop completed at 20:52:35. Closed JSON has 362 rows; the tail is excluded.
+3. Baseline collection exited 0 and saved 22,459,774 bytes. The exact window was
+   `--start @1796157992.335555 --end @1796158262.335555`. Direct overview exported
+   the raw `On-Glass Drawable Timeline`, superseding the aggregate-only conclusion
+   that percentiles were unavailable while preserving that qualification history.
+4. A predeclared same-configuration P4 at 20:56:48.413383–20:58:18.414767 UTC
+   collected successfully: 9,783,861 bytes, raw export exit 0. P2/P3/P4 contain
+   1,630/1,650/1,628 intervals. Their p50 values are 54.1662/54.1664/54.1662 ms;
+   p95 79.1661/58.3331/79.1662 ms; p99 83.3329/70.8329/87.4994 ms. R7 percentiles,
+   complete containment and a 1 ms endpoint guard were independently reviewed.
+
+The 4,908 selected intervals are disjoint, within-session drawable-persistence
+observations. They are not independent runs, a before/after result, new-world
+frequency, occupancy or completed matrix evidence. P3 retains one scaler metadata
+anomaly. P1 retains a 208.920-second held drawable spanning 67.520 seconds of its
+window and another 9.492-second hold; only 220 complete ordinary intervals remain.
+Its cause is unqualified; do not infer an application freeze or dropped-frame count.
+
+Coarse P2/P3 next-drawable waits are 9.10/7.93 μs. On-GPU walltime is
+80.58/100.28 ms and CPU end-to-end walltime 63.80/72.65 ms: overlapping wall
+latencies, not occupancy or thread CPU time. Physical footprint around 14.7 GiB and
+Metal allocation around 11.5 GiB are descriptive, not residency or leak proof.
+
+For each new scene/phase, resolve the current PID and private paths. Correct syntax:
+
+```sh
+/usr/bin/metalperftrace setup --enable per-frame-metrics --pid "$VIEWER_PID"
+/usr/bin/metalperftrace collect \
+  --start "@$WINDOW_START_UNIX" --end "@$WINDOW_END_UNIX" \
+  --json "$PRIVATE_COLLECT_DIR"
+/usr/bin/metalperftrace overview --json-include-timeline \
+  --predicate "pid == $VIEWER_PID" "$TRACE_FILE" > "$PRIVATE_TIMELINE_JSON"
+```
+
+`--json` alone yields aggregates; raw timeline units, selected layer, actual
+coverage and exclusions must qualify before percentiles. Commands are reusable
+interface examples, not evidence that the rerun occurred.
+
+## Historical HUD observations and PPD-738
+
+After timing, Insights showed similar-attachment passes and 11 compilations
+totalling 47.47 ms with unknown accumulation scope. It also warned about a future
+Game Mode plist key while displaying Game Mode On. These are unranked qualification
+leads until the full matrix supplies costs and context; no old diagnostic flag is
+selected from them. The report preserves the attachment-consumer source map.
+
+Selecting **Generate Performance Report → 5 Seconds** then crashed original
+PID 41621. Crash capture was 21:01:05.1437 UTC; report timestamp 21:01:07 UTC.
+Executable UUID and launch identity match. Exception:
+`EXC_BAD_ACCESS / SIGSEGV / KERN_INVALID_ADDRESS 0x20` on
+`com.Metal.CompletionQueueDispatch`, through `HUDUIDownloadTexture`, metrics
+interposition and `AGXFramebufferDriverConfig`.
+
+This CPU-address crash does not prove a GPU fault, sole Apple bug or invalid
+viewer resource. No speculative renderer fix or repeated HUD-report request is
+justified. PPD-738 remains open; exact HUD download texture/descriptor evidence is
+missing. The association does not establish that ordinary HUD monitoring is unsafe.
+
+`session-end-investigation/` retains the IPS, summary, original log and last
+controls. A bounded temporary-file search found no completed report candidate.
+Later PID 47003 at login was distinct; its launch mechanism and ownership were
+unproved. UI work stopped there to avoid accidental rebinding or relaunch.
+No successful repair/retest is claimed.
+
+## Retained failures and verification
+
+- Bootstrap exited 0. The public-dependency APFS clone matched manifest, registry,
+  triplet and overlays; install-status SHA256 is
   `3988dbbfefcb3f2eb0247f61f2e6ef0e0be5eaac848d8585859605ff60782cdf`.
-  No old application objects or CMake cache are reused.
-- First configure unintentionally starts dependency reinstalls because
-  `AL_VCPKG_INSTALL` overrides `VCPKG_MANIFEST_INSTALL`. Owned tree stopped 143;
-  log and interruption receipt retained. A fresh private install clone and
-  `-DAL_VCPKG_INSTALL=OFF` correct the invocation; configure-02 exits 0.
-- Canonical Release `build.sh build --target alchemy-bin`, channel
-  `Alchemy GPU Audit`: first four-job invocation is intentionally
-  interrupted130 after900completed steps and resumed with8jobs in the same
-  exclusively owned build tree; log/receipt retained. Build02 and app identity
-  qualification complete below. Build/diagnostic work stops before measured windows.
+  Configure 01 started unwanted reinstalls because `AL_VCPKG_INSTALL` overrides
+  `VCPKG_MANIFEST_INSTALL`; owned stop exited 143. A fresh clone and configure 02
+  with `-DAL_VCPKG_INSTALL=OFF -DVCPKG_INSTALLED_DIR=<private-clone>` exited 0.
+- The final build exited 0 using the following command. The initial four-job build
+  was interrupted with exit 130 after 900 steps; the same exclusively owned fresh
+  tree resumed with eight jobs. The first custom verification caller failed on a
+  missing commands list; the corrected caller exited 0. Logs and receipts remain.
 
-Build02 now exits0. App26.4.0.69791 is source2521868948c3, executable SHA256
-aa7ad6c053469f7e7a1465090f9a05176eb32e539794d8fe81ff5615396786e7;
-metallib175d552758a470db07a7a68e8d4bbdb435de428b16e91f4033cda0558d2a29f9.
-ARM64 verification passes346components; deep/strict ad-hoc signature, native Metal
-import, embedded source and OpenHT archive/marker checks pass. The first custom
-helper call omitted its required commands list and fails1; corrected receipt passes.
-All1647Release translation units have effective-O3 in the generated command database.
+  ```sh
+  AL_METAL_CHANNEL='Alchemy GPU Audit' AL_METAL_JOBS=8 \
+    tools/metal/build.sh build --target alchemy-bin
+  ```
+- Qualification `metalperftrace collect --last 20s` saved a readable 1,071,370-byte
+  trace but hung and was stopped. Mixed login/loading at 20:43:03–20:43:23 is
+  excluded. `sample 41621 3` exited 0 but yielded only five main-thread observations;
+  it cannot support hotspot attribution.
+- The Overview thread-state instrument was unavailable before recording. A separate
+  Overview recorder exited 0 with 19,785,646 bytes over 3.778822 seconds, but CPU
+  and four GPU exports had zero target rows: **coverage failed**, not zero work.
+  Implicit `xctrace` import exceeded 20 seconds with debug-map errors; termination
+  and stderr are retained. Direct raw overview succeeded. `gpudebug profile run`
+  requires M3/A17+ and is unsupported on M1 Max.
+- Initial harness attempts 01/02 failed CURRENT's 160-line and WORK's 180-line
+  recovery limits; reflow fixed attempt 03, exit 0 with 51 required files. Merge
+  resolution drafts stopped before writing on a budget assertion and then an
+  upstream-heading check; final merge/harness exited 0. A documentation patch
+  refused duplicate-path operations before writing; subsequent whole-file rewrite
+  succeeded. No production source was affected.
+- Installed skill validation first failed because default Python lacked PyYAML.
+  Existing QA-venv `quick_validate.py` passed for both skills. Final canonical
+  documentation/index checks are recorded at handoff. No shipping tool/source
+  changed; the tool unit suite was not rerun for these documentation edits.
 
-Dry-run0 and exact launch0 produce PID39235 in an isolated profile. Startup
-explicitly reports OpenHTJ2K0.27.0 as the pixel decoder, one caller per image.
-HUD is enabled; Insights/encoder timing/logging and viewer diagnostic counters are
-off. MTL_CAPTURE_ENABLED permits a later bounded capture but none is active.
-The profile has41graphics plus2window live assertions. Computer Use preflight0
-and actual app inspection show the correct69791 login screen and visible HUD.
-Username/password fields are empty. No account credentials were copied.
-Actual login/Home/camera, resolution-path/dimensions and measurements still await
-owner authentication and runtime verification. The login-screen HUD's120FPS is
-not a Home result. No performance trace has been collected.
+## Next executable work and acceptance
 
-Private receipts are under ignored `artifacts/metal/issue-46-home/`, including
-doctor, bootstrap, both configure attempts, build and discovery logs.
+1. Review the cross-scene findings and select a bounded source investigation:
+   dynamic revision/topology refresh through shadow rebuilding; actual costly GPU
+   work plus attachment consumers; CPU encoding/resource-use overhead; or cache/
+   compilation/transition lifetime evidence. Existing revision/ownership/dedup guards
+   remain intact. No automatic broad Metal4 migration or diagnostic flag toggle.
+2. Join actual source revision, subscription, draw and frame counters before calling
+   CPU samples a per-frame cost. Keep short GPU intervals separate from uncaptured
+   pacing, preserve overlapping stages and exclude ambiguous cross-process joins.
+3. Any later implementation needs its own concrete source-pinned candidate,
+   output correctness and whole-matrix before/after validation. A Home gain alone
+   cannot compensate for Club/underwater regressions. No impact percentage is known.
+4. PPD738's exact HUD download texture/descriptor remains missing. Do not repeat
+   report generation or change framebufferOnly/ownership/synchronization by guess.
+5. Keep all evidence local except sanitized issue46 findings. Local commits are
+   permitted; pushing, private uploads and source publication remain unapproved.
 
-## Current capability findings
+## Fresh rerun execution history
 
-See the [Home audit report](../../research/issue-46-home-gpu-efficiency-20261201.md).
-Installed macOS 27 provides `metalperftrace`; qualify actual per-layer frame
-timeline and units before using it. It may avoid new viewer hooks or heavy traces.
-Installed `gpudebug profile run` requires M3/A17+, so it is unavailable on M1 Max.
-Static capture inspection and older-GPU-compatible profiling remain separate.
+Normal-profile69791/PID50813/source252/executable aa7a/shader175d uses actual sole
+OpenHTJ2K0.27.0, fullscreen3456×2168, Midday, Spatial75%, HUD/Insights and normal
+cache. Owner confirms Home location/camera preset. Home stationary windows run
+21:30:28.996502–21:34:58.996502UTC, with1478/1493/1497contained intervals; motion
+and60s stop also pass. CPU-only collection succeeds, and the fresh successful GPU
+qualification retains4302positive target-owned execution intervals over2.3166s.
 
-Main's strict benchmark is one-shot/frame-counted; quiet FRAME telemetry can
-report fixed-duration app-iteration windows but not actual display timestamps.
-Three adjacent windows are within-session repetitions, not independent launches.
-No current-main runtime/performance result has been collected in this task.
+Root's generic512MiB cap aborts later Home GPU attempts during temporary recording
+finalization despite5.4TiB free. Preserve every unfinalized failure. Owner rejects
+that cap; after removing it, Club and underwater2s GPU recordings finish normally
+at83–104MB. Do not repeat collection merely to fit a generic size budget.
 
-Owner specifically confirms HUD use, then rejects mandatory HUD-off/HUD-on paired
-baselines. The final protocol uses one consistent HUD-visible Home baseline with
-metalperftrace supplying measurements. No duplicate HUD-off run or tooling-overhead
-study is an entry gate. Use Insights for targeted diagnosis; encoder timing stays
-separate from active viewer counter sampling. Issue46 is updated to this scope.
+Owner explicitly requests measuring Club while loading. Arrival/loading90s starts
+21:45:26.564108UTC; stationary windows21:47:06.564108–21:51:36.564108UTC, followed
+by5s left/right sweeps and60s stop. CPU and post-motion GPU receipts exit0.
+Owner teleports underwater and says there: loading90s starts21:56:44.354605UTC,
+stationary21:58:24.354605–22:02:54.354605UTC, then matched keyboard sweeps/60s stop.
+All final CPU/GPU collection finishes22:05:37UTC. Owner is told logout is safe;
+kernel census later finds50813absent. No CUA call is made afterward to relaunch it.
 
-## Home execution gate and next actions
+The full matrix retains18132stationary/29162total intervals across23phases, all
+bracketed and complete within declared bounds, plus eight underwater motion scaler
+metadata anomalies. No fresh Home loading phase is invented. Club worker decode
+samples prevent claiming all asset streaming finished. GPU direct-PID and exact
+command/encoder maps disambiguate cross-process IDs. All55selected GPU main-table
+and5compiler exports finish0; compiler tables0rows describe only those shortclips.
 
-1. Owner signs into the already-running Alchemy GPU Audit69791 at Home, then
-   returns control. Do not copy credentials or launch another viewer. Check
-   PID39235/start/executable/profile identity before resuming; if it changed,
-   inspect the new identity rather than silently substituting an app.
-2. Prepared isolated profile contains415current graphics controls,41graphics
-   and2window assertions from the
-   owner's preferences and retained private Home destination. Do not copy account
-   credentials. Preserve production main-lighting/tile defaults and normal quality.
-3. Existing exact app is launched. Verify live
-   OpenHTJ2K, actual Home/camera, effective settings, reconstruction execution,
-   drawable/display dimensions, environment and avatar workload before sampling.
-4. Qualify compact system frame data first using overview --json-include-timeline
-   and an exact PID/layer filter. Separate settling, three 90-second
-   steady-state windows and later motion/stop work. Adjacent windows are
-   within-session repetitions. Pause the owned LEAP observer during measured
-   windows; record boundaries and resume/recheck afterward. Record coverage, exclusions,
-   observer state, power and thermal conditions; at least 300 frames per window.
-5. Escalate only an unanswered limiter question to a bounded Overview/System
-   Trace or complete-display GPU capture; retain PPD-736's capture-freeze history.
-6. Publish only reviewed sanitized findings; keep raw locations, profiles and
-   captures private. PPD-319 and issue 43/PPD-733 remain unresolved.
+Owner photos confirm CPU encoding62.92% and pass/attachment warnings; CUA records
+underwater62.46→59.01%. Old11compiles/47.47ms remains original-PID qualification,
+not per-frame cost or fresh session-wide compilation. Current report distinguishes
+Apple's documented guidance from the forgotten actual overlay wording.
 
-No renderer change, performance improvement, owner acceptance or release
-qualification is claimed by this setup. Exact remaining runtime work is above.
+## Final report handoff
 
-Documentation harness attempts 01/02 fail recovery-pointer line budgets; paragraph
-reflow preserves existing wording. Attempt03 exits0/51required files; diff-check0.
-Follow-up documentation receives final harness qualification at handoff.
+CPU/source and GPU/presentation reviews are complete. The cross-scene report has
+an independent wording/claim review; its numeric tables remain unchanged. Current
+state and maintenance pointers now refer to those findings, rather than pending
+analysis. Issue 46 receives a sanitized checkpoint; raw captures stay ignored/local.
+Final command receipts are retained in `session-01/final-handoff/` under the rerun
+artifact root. No shipping source/tool changes or renderer rebuild are required by
+documentation. The coherent evidence/docs commit is local only; issue 46 remains
+open for bounded follow-up, with no owner-tested optimization or push approval.
 
-Owner's internal-switch question is answered from source/history, including
-PPD324's earlier lost launch overrides and explicit retained-diagnostic decisions.
-No renderer settings were changed for this task; do not describe defaultOFF as
-disabled features or assume all earlier owner-tested launches shared these defaults.
-
-## Latest-main documentation integration
-
-During build, origin/main advances toe05edc92b665ff324b98b33909491c35ae307173.
-Its seven changed files are documentation/index only; application source, shaders,
-build and dependency inputs equal2521868948c3. The running69791 executable remains
-source2521868948c3; no new-source binary is claimed. Integrate the owner cleanup
-record, preserving PPD733 as deferred/parked and PPD736 dismissed rather than
-requesting new underwater work. One WORK paragraph conflict is resolved by retaining
-latest-main wording plus this issue46 pointer. No viewer rebuild/relaunch is needed
-for a documentation-only delta. Two scripted resolution drafts stopped before
-writing (line-budget assertion, then changed upstream heading); failed harness
-receipts remain retained.
+- `python3 tools/metal/issue_index.py`: exit 0, 587 unresolved records; statuses unchanged.
+- `python3 tools/metal/validate_harness.py`: exit 0, 51 required files validated.
+- Existing QA-venv Python + skill-creator `quick_validate.py .agents/skills/viewer-session`:
+  exit 0. `git diff --check`: exit 0. No shipping tool changes require the tool suite.
+- GitHub issue 46 sanitized checkpoint updated at 22:25:07 UTC; normalized API
+  response verifies the exact body and open state. No raw evidence is uploaded.
