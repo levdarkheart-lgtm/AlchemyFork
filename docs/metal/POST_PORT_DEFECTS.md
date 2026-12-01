@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-736 -->
+<!-- next-defect-id: PPD-737 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -17773,16 +17773,16 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-01: Symbol generation finishes0 with matching UUID. The unchanged preflight immediately passes and exact69745login UI is observed; no sibling viewer was terminated. Owned startup smoke is subsequently closed with bounded SIGTERM and all candidate helpers exit. This validates the serialized workaround; the classifier defect remains open and is not included as a repair in issue26.
 
-## PPD-733 — Underwater water-level rezz-zone object breaks up in scaled reconstruction
+## PPD-733 — Underwater water-level rezz-zone object breaks up across render modes
 
 - Status: investigating
 - Confirmation: reproduced
 - Owner: Issue26 underwater native water/refraction integration
 - Discovered: 2026-12-01
 - Original reference: Owner69745 review reports Standard,50%Linear and50%MetalFXSpatial correct; Spatial67/75 show a static defect; every Temporal scale and Aurora show the defect with flicker. This crosses reconstruction families and does not establish a Temporal-history cause.
-- Evidence: [Underwater task](work/active/issue-26-underwater-temporal.md); owner screenshots Screenshot2026-12-01at07.59.20/31 retained and hashed privately. Owner remains logged in and authorizes observation of the water-level Linden rezz-zone object from below.
-- Next action: Withdraw failed69757 and revert the direct-model attempt. Capture the actual affected frame/working control, identify the object material and earliest incorrect attachment before another behavioral repair. Synthetic Native failure disagreed with the initial owner matrix and did not establish incident cause. See PPD735.
-- Verification: Exact69745 executable ef71ce344219 and sole OpenHTJ2K0.27.0 verified in owner PID4846. After owner restores the view, three UI observations show rectangle present then effectively absent without agent input. Last logged selection is Aurora8/effective4,2304x1446→3456x2168. This reproduces changing visibility, not its producer or the complete per-mode matrix. Supplied stills are not a matched pixel pair. Basic underwater support works by owner confirmation; issue26 remains open.
+- Evidence: [Underwater task](work/active/issue-26-underwater-temporal.md#actual-rectangle-draw-and-preserved-depth-holes); original owner07:59stills and saved failing Standard GPU frame retained privately. The owner later closes diagnostic PID26534 under PPD736; the original observation authorization and failed candidates remain recorded.
+- Next action: Preserve the saved Standard frame, actual per-draw depth exports and43ae rollback. Root prepares the same69745/Xcode scheme for the missing matched50%Linear control after verifying a responsive source-pinned session. Trace the actual clip-side/interpolation inputs at draw19783 or an equivalent actual-frame observation; DebugPixel currently fails NoSourceFound. Ordinary GEQUAL occlusion and sampled-alpha cutoff do not explain the retained interior holes, but clip-side rejection remains unproved. No behavioral repair before that attribution and control qualification. See PPD735/736.
+- Verification: Unchanged69745/Xcode27.2/PID26534 Standard frame is saved: one3456x2168BGRA8frame,1,568,555,058total bytes;239pipelinebindings/58states have no water-exclusion pipeline. Captured2,527,001-byte metallib SHA256b849a3cb9003d4f325155f7d770899050d4bce4d96b452fbb6027630225d1047 matches69745. Draw19783 matches the rectangle with36indices/24vertices, PASS_ALPHA shiny vertex path and pre_water_simple_shadow_candidates fragment36. Of671,611underside-interior pixels,632,499depths move toward the independently predicted D32plane (max8.53e-9error);39,112retain prior background bitwise, including22,589far-zero pixels. Every preserved background lies below the predicted reverse-Z plane by at least.00218359, excluding ordinary GEQUAL occlusion as the hole mechanism. Actual white texture-index1 RGBA255 and vertexalpha20/255 exceed cutoff.004; paired pre/post constants differ only by side+1→−1. Clip-side hypothesis lacks fragment-register proof; Linear50is owner-clear but uncaptured. Midday remains owner-set/uniform unverified; issue26 stays open.
 - Owner verification: failed
 - Push approval: not_granted
 
@@ -17800,6 +17800,12 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-01: Owner rejects69757: original defect persists and Standard is now broken too. New08:42/08:43 screenshots explicitly show Active Standard at3456x2168 and Temporal/Aurora corruption. Reopen investigation; automated successes do not establish incident repair. Retain the failed candidate/evidence, withdraw it and revert its production/test delta. PPD735 records the new control regression. Owner requests actual Metal GPU-frame inspection and a persistent skills-based diagnosis gate; AGENTS.md must remain unchanged.
 
+- 2026-12-01: Revert43ae3ce2b7 restores the entire indra tree to77f633695177534c068891f3455b665a2b3ed2a3, equal to8100 and original69745/source d2363c26ae. Later skill-only commits do not change it. With Xcode27.2/27B52 available, unchanged69745/PID26534 now visibly shows Standard striping too; owner says50%Linear remains clear. Owner-set Midday and the held Standard view prepare the next comparison; actual runtime environment value, loaded library/per-draw attribution and new GPU capture remain pending. The initial Standard-working report and failed69757 retest remain history; the new observation prevents attributing Standard failure solely to the direct-model attempt. No closure or new repair is claimed.
+
+- 2026-12-01: Actual unchanged69745 Standard failing GPU frame is saved (one3456x2168BGRA8frame,1,568,555,058total bytes). All239pipelinebindings/58states show no bound exclusion; captured2,527,001-byte metallib matches69745/b849 byte-for-byte. Offline ROI inspection associates pre_water_simple_shadow_candidates/alpha20÷255 with projected x905..2840/y476..963 rectangle; object identity and first wrong attachment remain unproved. Linear50pair is not captured; Midday remains owner-set/uniform unverified. PPD736 separately records subsequent unresponsiveness. No new renderer fix or closure.
+
+- 2026-12-01: Actual failing frame draw19783 is the rectangle geometry (36indices/24vertices, PASS_ALPHA shiny path, fragment36 pre_water_simple_shadow_candidates). Before19769/after19783native depth KTX exports are29,970,528bytes each. Of671,611bottom-interior pixels,632,499write the predicted plane within8.53e-9;39,112remain exact background including22,589zero. All retained background depths are strictly behind the predicted plane (minmargin.00218359), so ordinary GEQUAL occlusion does not explain the holes. Captured white texture and alpha20/255 pass cutoff.004; only pre/post side constant changes+1→−1. Original1eb reference retains strict manualwaterClip and pre-water depth writes, matching current Metal; no lost GL clip-distance contract is established. Clip-side/interpolation is the focused remaining hypothesis, not a proved discard reason. Actual DebugPixel1759,1471storage under19783 fails NoSourceFound;9library source imports reportInvalidUUID/unsupportedExternalSource. Retain failed debug receipts; offline replay is stopped, renderer behavior unchanged and Linear50control missing.
+
 ## PPD-734 — New waterline alpha fixture requests unsupported legacy double-sided state
 
 - Status: ready_for_owner
@@ -17808,7 +17814,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-01
 - Original reference: Native alpha validation permits double_sided only for PBR; legacy fullbright uses its authored winding/cull contract.
 - Evidence: [Underwater task](work/active/issue-26-underwater-temporal.md); a49a83d74b new waterline-alpha-routing GPU run exits42 before drawing: renderOpaquePostDeferred rejects attribute contract at index0. Private waterline-alpha-01.log retains the original result.
-- Next action: Retain the removed fixture's failure receipts/history during issue26 review. Preserve production validation and focused exclusion regressions; no alpha renderer tuning is justified by this fixture.
+- Next action: Retain the removed fixture's failure receipts/Git history through the failed69757 rollback. Preserve production validation; no alpha renderer tuning is justified by this fixture.
 - Verification: Initial API/GPU run passes88/89assertions and fails target validation. Corrected cull input reaches drawing; near1μm mask-oracle failure is retained separately and does not bound transform/raster interpolation error. This establishes invalid test input/unsupported oracle precision, not an alpha production defect or owner cause.
 - Owner verification: pending
 - Push approval: not_granted
@@ -17819,7 +17825,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-01: 0138 corrects only legacy double-sided test input; run02 draws but the new1μm/fourD32-ULP mask oracle fails. An analytic D32 separation does not bound independent transform/raster interpolation errors. Preserve original red; no relaxed threshold or alpha production change. 80a963 removes this abandoned investigative arm and its exclusive helpers after the independently reproduced exclusion case establishes the repair scope.
 
-## PPD-735 — Attempted water-exclusion repair regresses the working Standard control
+## PPD-735 — Failed water-exclusion repair and reported Standard regression
 
 - Status: investigating
 - Confirmation: reported
@@ -17827,11 +17833,33 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-01
 - Original reference: Owner69745 reports Standard correct. Candidate69757/source038c46ba1d changes exclusion from inverse-view×modelview to direct model inputs; owner reports the original artifact remains and Standard is now broken. Algebraic coordinate equivalence did not prove identical accepted rendering or incident cause.
 - Evidence: [Underwater task](work/active/issue-26-underwater-temporal.md); owner08:42/08:43 screenshots and failed candidate retained privately. Runtime PID22936 names69757; startup reports sole OpenHTJ2K0.27.0 and version69757. Synthetic red itself failed Native, contradicting the original incident control matrix.
-- Next action: Preserve screenshots/logs and withdraw69757; restore the pre-attempt8100 viewer tree, retaining initial underwater support. Identify the actual loaded shader/material/pass and capture actual failing-frame attachments before selecting another fix. Update existing skills, leaving AGENTS.md unchanged.
-- Verification: Owner regression is reported with visible Active Standard UI. Source supports camera-dependent floating-point susceptibility but does not establish cause in the affected object. Passing synthetic oracles did not qualify the actual scene; no push is authorized.
+- Next action: Preserve failed69757 and43ae rollback; current indra equals original69745/8100. Retain the actual Standard draw19783/depth evidence, which concerns ordinary alpha rather than a bound exclusion pipeline. Qualify the missing50%Linear control and actual clip-side inputs before another behavioral repair. PPD736 owner-closed the frozen diagnostic process; no successful relaunch or UI recovery is yet observed. Keep the installed attribution workflow and AGENTS.md unchanged.
+- Verification: Failed69757 shows Active Standard corruption, but unchanged69745/PID26534 also stripes. Its captured library matches69745; no exclusion pipeline is bound. Actual rectangle draw19783 is PASS_ALPHA with unchanged interior depth holes despite a passing GEQUAL depth margin and nonzero sampled alpha. These findings do not establish direct-model causality for the earlier reported Standard regression or validate the withdrawn repair. Fragment rejection reason and matchedLinear50control remain unproved; no closure or push.
 - Owner verification: failed
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-01: Registered before revert. The exact-zero fixture asserted one physical interpretation instead of reproducing the accepted working control. Direct-model coordinates still undergo floating-point vertex transforms and perspective interpolation. Do not repair this with another tolerance or hypothesized shader change; obtain actual frame evidence first.
+
+- 2026-12-01: After43ae rollback and Xcode27.2/27B52 update, unchanged69745/PID26534 reproduces Standard underwater striping. Owner identifies50%Linear as clear and sets Midday on request; actual runtime environment value is not independently verified. Keep the failed69757 withdrawal and adverse owner report, while correcting the earlier implication that its direct-model delta solely caused Standard failure. Planned held-camera/environment pair is Standard FAILING versus50%Linear WORKING; actual loaded library/draw/attachment proof remains pending. Installed workflow guidance requires resolving such control mismatches before another behavioral repair; it does not convert an unproved cause into a confirmed regression mechanism.
+
+
+## PPD-736 — Viewer input and displayed frame stop responding during GPU-capture diagnosis
+
+- Status: investigating
+- Confirmation: reported
+- Owner: Issue26 diagnostic-session input and frame progress
+- Discovered: 2026-12-01
+- Original reference: Unchanged69745/source d2363c26ae/PID26534 is inspected under Xcode27.2 after saving the failing Standard GPU frame. Owner reports an unresponsive viewer; no renderer repair or new application binary is involved. Equivalent normal-session behavior and cause are unproved.
+- Evidence: [Saved frame and session observations](work/active/issue-26-underwater-temporal.md#saved-standard-frame-and-diagnostic-session-unresponsiveness); private actual-frames-69745/viewer-input-unresponsive.sample.txt and retained viewer/debugger observations.
+- Next action: Preserve the owner-closed session capture/sample and archived attempt02control log. Root prepares an exact69745 relaunch through the same Xcode scheme under existing authorization, verifying identity, responsiveness and settings/camera before collecting50%Linear. Record actual launch/recovery outcomes; process absence alone does not establish a normal exit, repaired freeze or cause.
+- Verification: Owner could not interact and SLtime stayed1:18 while logs continued through09:25. PID26534 sample shows LLAppViewer::doFrame idle/background-yield work, not a Metal wait in that sample. Xcode foreground pause read gFocusMgr.mAppHasFocus=false and gViewerWindow.mActive=true; detach reportedDetached without observed UI recovery. Owner subsequently closes the frozen viewer; root process census finds PID26534 absent and returns1 (census status, not application exit status). control-69745-xcode.log is archived as attempt02. No restart or successful recovery has yet been observed; cause remains unproved.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-01: Register the owner-reported post-capture diagnostic-session freeze before recovery or handoff. Preserve the running69745 identity, saved Standard frame and main-thread sample; continued logging is not proof of responsive UI or new displayed worlds. Cause remains unproved. Detach is recorded as an action, not a successful recovery.
+
+- 2026-12-01: Owner closes the frozen PID26534. Root census returns1 with that PID absent; this is not an application exit-code observation. The control-69745-xcode.log is archived as attempt02. Existing same-candidate/Xcode-scheme restart authority is retained, but no restart or successful recovery has yet occurred.

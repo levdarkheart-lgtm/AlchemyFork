@@ -4,12 +4,12 @@
 
 ## Issue26 — failed candidate withdrawn; actual-frame diagnosis required
 
-`codex/issue-26-underwater-temporal` starts updated main1c9976b677.
-[Task](../work/active/issue-26-underwater-temporal.md) retains69757 failure and prior69745 evidence.
-Owner rejects69757: original artifact persists and Standard now regresses (PPD735).
-Revert its full viewer/test delta to8100, retaining initial underwater support.
-Synthetic Native failure never matched the original owner control. Obtain actual
-draw/attachments/material before another fix. Owner updating Xcode; no push.
+`codex/issue-26-underwater-temporal`: reverted indra77f6336951 equals69745/8100.
+[Task](../work/active/issue-26-underwater-temporal.md) retains69757 failure/withdrawal.
+Standard69745/b849 draw19783: rectangle PASS_ALPHA;39,112 interior depths unwritten despite passing GEQUAL margin.
+Clip-side hypothesis; actual DebugPixel fails NoSourceFound; Linear50 control uncaptured. No exclusion pipeline bound.
+PPD736: owner closed frozen PID26534; census1 means absent, not app exit. Attempt02 log archived; no restart yet.
+Root prepares same69745/Xcode control; Midday owner-set/uniform unverified; no renderer repair, closure or push.
 
 ## Issue34 — signal repair merged
 

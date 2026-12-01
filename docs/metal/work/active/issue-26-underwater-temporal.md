@@ -36,7 +36,8 @@ their scoped commits are reviewed and integrated. Root alone builds and stages.
 - complete: Canonical Release,15affected suites, native control, strict audit,
   ARM64/OpenHTJ2K/signature/symbol checks, harness and independent cleanup review.
 - investigating: Owner69745 confirms support but reports PPD733 water-level
-  object breakup/flicker; add the missing producer case and repair before retest.
+  object breakup/flicker. Failed69757 is withdrawn; actual-frame attribution of
+  Standard FAILING versus50%Linear WORKING is required before another repair.
 
 ## Initial observed facts
 
@@ -197,20 +198,30 @@ coplanar/nearby geometry. A separate agent owns only the water-test source on
 
 ## Next action
 
-Withdraw failed69757 and restore8100 viewer/test inputs. Owner is updating Xcode.
-Prepare one complete-display capture of the actual affected object and matched
-working69745 Standard control; identify actual material/pass and first incorrect
-attachment before another fix. Preserve current owner session and private evidence.
-Issue26/PPD733/735 remain open; no publication from partial support acceptance.
+Keep failed69757 withdrawn and43ae rollback intact. The saved Standard frame
+now identifies rectangle draw19783/PASS_ALPHA; its interior depth-write holes
+survive despite passing ordinary GEQUAL and alpha-cutoff inputs. Finish the
+matched50%Linear control and obtain actual clip-side/interpolation values or
+equivalent actual-frame evidence before selecting a behavioral repair. Source
+manual `waterClip`/depth-write contracts match original1eb; no lost GL clip distance
+is established. The owner closed frozen PID26534 under PPD736; root prepares69745 through
+the same Xcode scheme, with no restart observed yet. Requalify camera/environment
+after launch. Root owns recovery, capture plans/receipts and UI operations. Midday
+remains owner-set/uniform unverified; issue26/PPD733/735/736 stay open, no push.
 
 ## Water-exclusion counterexample and local repair
 
+The following synthetic investigation and attempted repair are historical.
+Owner69757 rejects the repair, its delta is reverted, and unchanged69745 later
+also fails Standard. These fixtures did not establish the reported object's cause.
+
 Actual0138 GPU fixture isolates a textureless invisible rectangle (stencil only)
 over a farther wall, with cameraZ18/waterZ20 and translatedXY. Minus1mm excludes
-all13,690interior pixels; exactplane incorrectly excludes0/13,684 with independent
-undistorted-RGB error0.671344. API/GPU validation enabled; original static and
+all13,690interior pixels; exactplane excluded zero pixels, failing the synthetic
+oracle (0/13,684), with independent undistorted-RGB error0.671344. API/GPU validation enabled; original static and
 jitter-cycle red logs retained. This avoids opaque/water coplanar depth contention.
-It proves an exclusion-producer defect; actual owner underside material is unknown.
+This establishes that fixture's producer behavior; its exact-plane interpretation
+and actual owner underside material were not qualified against the real frame.
 
 Productiondb3374d526 captures the exact params.mModelMatrix/identity into immutable
 optional exclusion-only storage, validates/binds it directly and removes obsolete
@@ -274,10 +285,11 @@ OpenHTJ2K0.27.0 match; log records Native3456×2168 with blank fallback. This
 invalidates the proposed repair despite automated passes. DELIVERY.json and
 WITHDRAWN.txt mark the failed candidate; no binary/evidence is deleted.
 
-Restore all8production/dependent-test paths to8100, including the initial6
-underwater cases. Entire indra tree must equal original69745 source d2363c26ae;
-retain failed attempt/fixtures in Git. No new build/test pass is inferred from
-restoration. DirectM is algebraically valid, but float-baked vertices and
+Completed revert43ae3ce2b7 restores all8production/dependent-test paths to8100,
+including the initial6underwater cases. The entire indra tree is
+77f633695177534c068891f3455b665a2b3ed2a3, equal to both8100 and original69745
+source d2363c26ae. Failed attempt/fixtures remain in Git. No new build/test pass
+is inferred from restoration. DirectM is algebraically valid, but float-baked vertices and
 perspective interpolation do not make exact-zero fragments exact. More critically,
 the synthetic red failed Native while owner's original Native worked: it never
 established this incident's cause. No further epsilon/bias/math repair from that
@@ -295,3 +307,154 @@ AGENTS.md unchanged. Skill-creator workflow updates visual-regression's central
 attribution gate, metal-capture's actual-frame procedure and brief renderer/issue
 routing; independent decision checks cover Native mismatch, existing actual frame
 proof and unrelated lifecycle work. Root integrates/installs only reviewed scope.
+
+## Pre-capture control observation and installed diagnosis workflow
+
+At documentation checkpoint bceab1a3cb, the43ae rollback is intact and skill-only
+commits8a85c0c141/bceab1a3cb leave indra77f633695177534c068891f3455b665a2b3ed2a3
+unchanged. Xcode is now27.2/27B52; the earlier incompatible-Xcode failure above
+is historical. Original unchanged69745 under Xcode/PID26534 visibly shows the
+same underwater rectangular striping in Standard. The owner says50%Linear is
+clear and has selected fixed Midday on request. Midday is an owner-set control,
+not a runtime-API-verified environment value. At that checkpoint the Standard view
+was held ready; no new GPU frame or matched captured pair existed. Actual loaded
+library, object material/pass, per-draw inputs and earliest incorrect attachment
+were unknown. The planned pair was Standard FAILING versus50%Linear WORKING with camera/
+environment held; do not retain the earlier Standard-working assumption as the
+current control or attribute its failure solely to the direct-model change.
+
+The installed host alchemy-issue-workflow skill matches repository canonical
+SHA2563f9b3cf68aa55b3d1e95285b674d264bea312dd82e8010d0d140f830cb42624c. It routes
+from the repository root to the updated
+[visual-regression attribution gate](../../../../.agents/skills/visual-regression/SKILL.md)
+and [metal-capture actual-frame procedure](../../../../.agents/skills/metal-capture/SKILL.md).
+These require actual failing draw/attachment evidence consistent with available
+controls before another behavioral repair, permit reuse of established applicable
+evidence and preserve failed candidates/owner reports. Source analysis and
+synthetic counterexamples do not identify the real incident by themselves.
+AGENTS.md is unchanged. No renderer/tool edit, build, UI action or new capture was
+performed for this documentation refresh. `python3 tools/metal/issue_index.py`
+exits0 with590unresolved records/statuses unchanged; regenerated open-defects.json
+tracks the revised titles/actions. `python3 tools/metal/validate_harness.py`
+exits0 with51required files; `git diff --check` exits0. Changes remain uncommitted
+for root integration; no defect is closed.
+
+
+## Saved Standard frame and diagnostic-session unresponsiveness
+
+The unchanged69745/source d2363c26ae/PID26534 failing Standard GPU frame is saved
+locally as private `actual-frames-69745/standard-failing-midday.gputrace`,
+1,568,555,058total bytes. Its canonical private base is
+`artifacts/metal/issue-26-underwater/owner-rezz-zone-69757-failed-20261201/actual-frames-69745/`.
+The gputrace is a saved bundle, not a flat file. Xcode27.2 onM1Max confirms one3456x2168BGRA8frame. Structural
+inspection of all239pipelinebindings/58states finds **no bound water-exclusion
+pipeline** in this frame. Captured coverage includes the main-world optical,
+haze/underwater-surface and UI presentation work. The captured2,527,001-byte
+metallib SHA256`b849a3cb9003d4f325155f7d770899050d4bce4d96b452fbb6027630225d1047`
+is byte-identical to69745. These are actual-frame identity/coverage findings;
+offline ROI inspection identifies a draw using `pre_water_simple_shadow_candidates`,
+with captured alpha20/255 and projected rectangle x905..2840/y476..963 matching
+the visible rectangle. Object identity and the earliest incorrect attachment
+remain unproved; this is a draw/ROI association, not completed causal attribution.
+The inspected frame does not establish an exclusion-draw cause, validate the
+withdrawn direct-model repair, or close PPD733/735. Linear50is owner-reported
+clear but its matched GPU control is **not captured**. Midday is owner-set; the
+actual environment uniform is unverified.
+
+At this initial capture checkpoint, PPD736 registers the owner-reported freeze
+before recovery. The owner could not interact; displayed SL time stayed1:18 while
+the viewer log continued through09:25. Private
+`actual-frames-69745/viewer-input-unresponsive.sample.txt` identifies PID26534 and
+samples its main thread in `LLAppViewer::doFrame` idle/background-yield work,
+not a Metal wait in that sample. During an Xcode debugger pause,
+`gFocusMgr.mAppHasFocus=false` with Xcode foreground, while
+`gViewerWindow.mActive=true`. These focus/state observations do not prove why the
+viewer appeared frozen. Process detach executed and Xcode reportedDetached; the
+owner display remained stale. No recovery or restart was observed at that point;
+the later owner-closed session is recorded below.
+
+At that checkpoint root retained responsibility for this owned session, with
+any authorized same-candidate relaunch and its actual result to be recorded
+separately. Do not call debugger detach, continued logs or an idle sample a
+successful UI/frame recovery. Capture the missing control only after a responsive
+qualified session exists. No new renderer behavior, defect closure or push is
+claimed; private captures/sample and all failed candidate/history remain retained.
+
+Documentation-only refresh: `python3 tools/metal/issue_index.py` exits0 with591
+unresolved records, adding PPD736 without changing prior statuses. Initial harness
+rejects expanded recovery headers at163/182lines; compacted Issue26 pointers
+restore160/180limits. Final `python3 tools/metal/validate_harness.py` and
+`git diff --check` exit0. No source, build, UI or capture action is performed by
+this documentation refresh; the five documentation/index files remain uncommitted.
+
+
+## Actual rectangle draw and preserved depth holes
+
+Offline inspection now identifies actual Standard draw19783 (raw capture
+record25233) as the rectangle geometry:36 indices/24 vertices, PASS_ALPHA shiny
+vertex path and `pre_water_simple_shadow_candidates` fragment function36. The
+bottom-face vertices carry texture index1; its captured texture is white RGBA255,
+and vertex alpha20/255 exceeds minimum alpha.004. The pre-water/post-water shader
+constant sets are otherwise exact matches, with side+1 versus−1. These actual
+inputs replace the earlier guessed invisible/exclusion material: no exclusion
+pipeline is bound in the captured frame. World object UUID/face selection remains
+unjoined; the geometric draw/ROI association is established.
+
+Private native KTX depth exports immediately before the sign (call19769) and
+after its draw19783 are29,970,528 bytes each. Retained
+`analysis-standard/actual-before-after-sign-depth.json` records671,611 underside
+interior pixels. Of these,632,499 change toward the independently projected D32
+plane, maximum absolute error8.527258042040353e-9. Another39,112 pixels retain the
+prior background bits exactly, including22,589 far-depth zeros. All retained
+background depths lie strictly below the predicted reverse-Z plane, minimum
+predicted-minus-background margin.0021835931750215287; captured GEQUAL with depth
+writes enabled would accept those fragments by ordinary depth comparison.
+No nonfinite depth is found. Ordinary GEQUAL occlusion does not explain these missing interior writes; this
+is not merely a final reconstruction difference.
+
+`analysis-standard/debug-pixel-adjacent-pair.json` isolates neighboring pixels on
+the same bottom triangle (primitive10, vertex indices20/21/23), away from triangle edges:
+display1759,696/storage1759,1471 retains zero before/after, while its adjacent
+pixel1760,696/storage1760,1471 writes the predicted plane. Native storage Y is
+2167 minus displayY; preserve that convention when using Xcode. This narrows the
+problem to the actual pre-water draw, but does not expose a fragment register
+or prove the discard instruction. Clip-side/interpolation is the focused remaining
+hypothesis. The original1eb44bbd1b reference also uses strict manual `waterClip`
+and matching pre-water depth writes; no lost OpenGL clip-distance mechanism is
+established. Do not repair by changing depth policy, alpha cutoff or adding an
+arbitrary plane tolerance from this evidence alone.
+
+Actual DebugPixel at storage1759,1471 under draw19783 is enabled but fails
+`Unable to create shader debug session: No source found`. ImportSources lists all
+9 libraries InvalidUUID and unsupportedExternalSource. The retained
+`fragment-debug-attempt.json` records the failure, requested compiler source/line
+options and stopped offline replay; no shader behavior or renderer source was
+changed. The exact captured library identity remains b849. Resolve this real
+capture/source constraint or obtain equivalent actual draw input/output evidence;
+first preserve the control that the owner says works. Linear50 has not been
+captured, and no fragment water-side/interpolation value has been observed.
+
+## Owner-closed diagnostic session and pending control relaunch
+
+The owner closes frozen PID26534. Root's subsequent process census finds it
+absent and returns1; that command status is **not** an application exit code or
+normal-Quit proof. `control-69745-xcode.log` is retained as archived attempt02.
+This ends the stale diagnostic session but does not explain or repair PPD736.
+No restart has yet been observed. Root is preparing the exact69745 application
+through the same Xcode scheme for the50%Linear working control under existing
+authorization, not a changed renderer. Verify the actual new process, responsiveness,
+settings and matched camera/environment after launch before collecting the pair.
+No renderer repair, closure, publication or performance result is claimed.
+
+## Documentation handoff
+
+The docs-only update retains all failed candidates and historical checkpoints,
+registers PPD736 and advances the allocator to PPD737. `python3
+tools/metal/issue_index.py` exits0 with591 unresolved records; prior statuses are
+unchanged. The renamed session heading initially fails the evidence-anchor gate;
+restoring its retained heading fixes that documentation error. Final
+`python3 tools/metal/validate_harness.py` validates51 required files and
+`git diff --check` exits0. CURRENT/WORK retain their160/180-line limits. Only the
+register, CURRENT, this task, maintenance WORK and generated defect index are
+included in the local documentation commit. No source, build, UI, capture or
+publication action is performed by this documentation update.

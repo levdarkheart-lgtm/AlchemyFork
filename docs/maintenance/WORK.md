@@ -4,11 +4,12 @@
 
 ## Issue26 — underwater temporal support
 
-Owner69745 confirms underwater support but reports PPD733: Spatial67/75 static
-water-level object breakup, all Temporal/Aurora flicker. [Task](../metal/work/active/issue-26-underwater-temporal.md)
-pins failed69757: artifact persists and Standard regresses (PPD735). Withdraw
-candidate and restore8100 viewer/test tree, retaining initial underwater support.
-Capture actual draw/attachments before another fix; owner updating Xcode. No push.
+[Task](../metal/work/active/issue-26-underwater-temporal.md) retains failed69757/rollback77f6336951.
+Actual Standard draw19783/PASS_ALPHA matches rectangle:39,112 interior depth holes
+retain background despite passing GEQUAL margin. Captured b849/no exclusion; clip-side
+hypothesis lacks fragment proof. DebugPixel fails NoSourceFound; Linear50 control uncaptured.
+PPD736: owner closed frozen PID26534/census absent; attempt02 log archived, no restart yet.
+Root prepares same69745/Xcode control; Midday owner-set/unverified; no fix, closure or push.
 
 ## Issue34 — signal691
 
