@@ -198,19 +198,21 @@ coplanar/nearby geometry. A separate agent owns only the water-test source on
 
 ## Next action
 
-Keep failed69757 withdrawn and43ae rollback intact. Compare the saved Standard
-and Linear50 actual frames offline, first qualifying actual camera/projection,
-scene/material, loaded shader and environment inputs. Linear50 is visibly clear
-and captured after the owner restores the camera in a restarted69745 session;
-this is not yet a matched-camera pair. Standard draw19783 has interior depth-write
-holes despite passing ordinary GEQUAL and sampled-alpha inputs. Obtain actual
-clip-side/interpolation values or equivalent actual-frame evidence before selecting
-a behavioral repair. Original manual `waterClip`/depth-write contracts match.
-PPD736 recurs after the second capture without offline Replay, blocking requested
-same-session Standard recapture; no third frame or PID31566 closure is observed.
-Root owns live-session operations/capture receipts; investigate freeze separately
-and analyze existing archives offline. Midday remains owner-set/uniform unverified.
-Issue26/PPD733/735/736 remain open.
+Keep failed69757 withdrawn and43ae rollback intact. Preserve both actual frames
+and their joined geometry/depth evidence. Owner-clear Linear50 has sparse pre-water
+depth writes, so final clarity does not qualify every producer. Consumed sign
+geometry and actual library bytes match Standard, but MV/MVP/eye plane differ;
+this is not an isolated resolution comparison. Clip classification is focused but
+unproved. Root prepares a minimal private probe using the captured original vertex
+function and new diagnostic fragments; qualify its exact captured mask before
+interpreting any clip witness. That witness is unrun. All GPU builds/probes/Replay
+are on hold while the owner tests their own69718 baseline. Await the owner result;
+source identity and runtime library are not established by its equal packaged
+metallib. Do not launch, control or interrupt that owner session. Both frozen69745
+capture sessions are owner-closed under PPD736; continue freeze investigation from
+retained receipts without treating process absence as a fix or application exit
+status. Root owns probe/capture plans and live-session operations. Midday remains
+owner-set/uniform equivalence unverified; issue26/PPD733/735/736 remain open.
 
 ## Water-exclusion counterexample and local repair
 
@@ -497,3 +499,46 @@ This follow-up updates the same five documentation/index files. The index again
 contains591 unresolved records with prior statuses unchanged; harness validation
 passes51 required files, CURRENT/WORK remain160/180 lines, and whitespace checks
 pass. No source, build, UI or capture action is performed by this docs update.
+
+## Linear50 draw join and owner-run baseline
+
+The actual Linear50 per-draw D32 exports immediately before call36501 and after
+sign draw36515 are1728x1084 R32F,7,492,704 bytes each, retained in the private
+actual-frame base. Geometry-joined bottom ROI has167,887 interior pixels:8,455
+write new depth (5.04%) and159,432 preserve background bits (94.96%), including
+119,790 far-zero pixels. Every preserved background would pass ordinary GEQUAL;
+minimum predicted-plane margin is.00207789. Standard's corresponding new-depth
+fraction is94.18%. Owner/CUA report clear **final Linear50 rendering**; that does
+not establish uniformly correct pre-water depth coverage.
+
+Actual consumed sign vertex, normal, UV, color and index bytes are identical
+between the frames. Actual Linear library B63 is byte-identical to Standard's
+captured b849 SHA256. The actual MV/MVP and eye plane differ slightly after the
+owner restores the camera on restart; projected corner displacement is below
+.3px horizontally/.2px vertically. Despite that small displacement, the matrices
+are not equal: these frames do not isolate resolution as the cause. Clip
+classification is a focused remaining hypothesis, not an observed fragment
+register/discard proof. Root's planned minimal private probe retains the original
+captured vertex function with new diagnostic fragments; it must reproduce the
+exact captured mask before its outputs can qualify the incident. It is unrun.
+
+The owner closes second frozen PID31566; root's kernel census finds it absent
+and returns1. That is a census command status, not the viewer's exit code or
+normal-Quit proof. Both diagnostic sessions/archives remain retained and PPD736
+is unresolved. All GPU builds/probes/Replay are held while the owner independently
+starts their old baseline; no third capture or successful freeze repair is claimed.
+
+Read-only receipt `actual-frames-69745/owner-baseline-69718.json` pins owner-started
+PID33062 to `/Applications/Alchemy Native Preview.app`, version26.4.0.69718,
+executable SHA256`35eea1232db9a8b48c15761fe94325f967df45a9786ca8694743e12ea0230869`.
+Bundle build metadata does not establish its source SHA. Its **packaged** metallib
+is byte-identical to69745/b849; no baseline runtime capture or loaded-library
+identity is claimed. Owner test result remains pending. Agents do not launch or
+control that baseline. Actual source diff1c9976..d236 has no overnight shader
+change and leaves Standard/Linear production branches unchanged; this does not
+establish69718 source equality or determine the visual cause.
+
+This docs-only follow-up regenerates591 unresolved records with statuses unchanged.
+Harness validation passes51 required files; CURRENT/WORK remain160/180 lines and
+whitespace checks pass. Only the same five documentation/index files are changed;
+no private geometry/assets, renderer source or probe code are committed.

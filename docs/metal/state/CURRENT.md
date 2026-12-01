@@ -6,10 +6,10 @@
 
 `codex/issue-26-underwater-temporal`: reverted indra77f6336951 equals69745/8100.
 [Task](../work/active/issue-26-underwater-temporal.md) retains69757 failure/withdrawal.
-Standard69745/b849 draw19783: rectangle PASS_ALPHA;39,112 interior depths unwritten despite passing GEQUAL margin.
-Linear50 clear (owner/CUA) and captured after69745 restart; owner-restored camera/uniform match and loaded Linear shader unverified.
-PPD736 recurs after capture in PID31566 without offline Replay; cannot switch Standard. Closure not yet observed; no third frame.
-Compare existing frames offline and trace actual clip-side inputs; NoSourceFound remains. Cause unproved; renderer unchanged.
+Actual Standard/Linear50 pre-water depth writes94.18%/5.04%; consumed sign geometry and actual b849 library bytes match.
+MV/MVP/eye plane differ slightly: no isolated resolution comparison. Clear Linear final image does not prove complete pre-water coverage.
+PPD736: owner closed both frozen capture sessions; census1 is not viewer exit status. Owner-run69718/PID33062 result pending.
+Clip witness unrun; GPU builds/probes/Replay held for owner baseline. Baseline source/runtime shader unverified; packaged b849 matches.
 
 ## Issue34 — signal repair merged
 

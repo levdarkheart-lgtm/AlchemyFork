@@ -5,11 +5,11 @@
 ## Issue26 — underwater temporal support
 
 [Task](../metal/work/active/issue-26-underwater-temporal.md) retains failed69757/rollback77f6336951.
-Actual Standard draw19783/PASS_ALPHA matches rectangle:39,112 interior depth holes
-retain background despite passing GEQUAL. Clip-side hypothesis lacks fragment proof.
-Linear50 clear (owner/CUA) and captured after restart; camera/uniform/shader match pending.
-PPD736 recurs in PID31566 after capture without offline Replay; Standard recapture blocked.
-Compare existing frames offline; no third frame or observed PID31566 closure, cause unproved.
+Joined Standard/Linear50 draws write94.18%/5.04% of pre-water interior depth;
+consumed sign geometry/actual b849 library match, but MV/MVP/eye plane differ.
+Clear Linear final image does not prove complete pre-water coverage; clip witness unrun.
+PPD736 both sessions owner-closed/census absent; cause unproved. Owner-run69718 result pending.
+All GPU builds/probes/Replay held; baseline source/runtime shader unknown, packaged b849 equal.
 
 ## Issue34 — signal691
 
