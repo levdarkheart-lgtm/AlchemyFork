@@ -1,6 +1,6 @@
 ---
 name: visual-regression
-description: Review displayed Alchemy output against an accepted exact-build reference with matched scene, camera, settings and reconstruction path. Use for stationary, motion and movement-stop regressions; owner acceptance remains separate from fixtures.
+description: Attribute unexplained Alchemy rendering defects and compare displayed output against an accepted exact-build reference with matched scene, camera, settings and reconstruction path. Use for stationary, motion and movement-stop regressions; owner acceptance remains separate from fixtures.
 ---
 
 # Displayed output comparison
@@ -35,6 +35,38 @@ profile and live settings gates. No in-world login is implied by an offline task
 - Compare pixels/recordings only after the scene gate. ImageMagick/ffmpeg may help
   crop, align and preview, but automated image scores and fixture replay are not
   owner visual acceptance or whole-viewer FPS. Keep adverse pairs and failed gates.
+
+## Attribute the reported rendering defect before repair
+
+For an unexplained owner-reported rendering defect, establish evidence from the
+actual failing frame/pass before changing behavior. Obtain a matched known-good
+control when available, including Native/Standard when the owner reports it works.
+Use [metal-capture](../metal-capture/SKILL.md) to inspect the actual GPU draw and
+attachments and locate the earliest incorrect producer. A screenshot or command
+timeline alone does not establish which material/pass caused the pixels.
+
+Compare the observed object/material, alpha/depth/stencil path and effective
+mode/control matrix with the proposed mechanism. Source analysis and synthetic
+counterexamples can establish independent defects; they do not establish this
+incident's cause until those inputs and observed failure agree. A Native/Standard
+result that conflicts with the owner's working control stops attribution. Resolve
+the mismatch rather than changing the control or calling an unrelated reproducer
+the reported defect.
+
+Retain an established actual-frame diagnosis and reuse it when the same incident
+and path remain applicable; another capture is not required for every follow-up
+edit. This gate does not require GPU capture for unrelated source/ownership fixes
+or ordinary UI layout edits. Diagnostic inspection and bounded instrumentation
+may establish the missing evidence before behavioral repair. If capture is
+unavailable, inspect the real tool/build/session constraints and prepare a bounded
+remedy through `metal-capture`; do not substitute a guessed rendering change.
+
+If an attempted fix breaks a previously working control, withdraw or locally
+revert that attempt within the authorized scope. Preserve the candidate, failed
+retest and PPD history, then return to actual-frame attribution. Passing fixtures
+cannot override the adverse owner result. Preserve existing authorization and
+the owner's current session; this gate grants no new login, relaunch, settings
+change or publication permission.
 
 Success: both identities, actual path/settings/camera/dimensions, observed stationary/
 motion/stop result, private evidence references and separate automated versus owner

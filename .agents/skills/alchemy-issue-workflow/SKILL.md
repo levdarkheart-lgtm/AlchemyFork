@@ -45,6 +45,10 @@ do not change global authentication to switch accounts.
    native Metal/macOS ARM64, sole OpenHTJ2K decoder and feature-retention constraints
    from `AGENTS.md`. Use the relevant build/session/renderer skills when needed;
    ordinary issue work does not imply a broad port or performance investigation.
+   For an unexplained owner rendering report, apply the
+   [visual attribution gate](../visual-regression/SKILL.md#attribute-the-reported-rendering-defect-before-repair)
+   and [actual-frame procedure](../metal-capture/SKILL.md#actual-frame-evidence-for-a-rendered-defect)
+   before behavioral repair; reuse applicable actual evidence already established.
 6. Run checks appropriate to the change and preserve meaningful failing controls
    where useful. Record exact commands, exit status, source/artifact identity,
    failed attempts and unexecuted checks. Run `python3 tools/metal/validate_harness.py`

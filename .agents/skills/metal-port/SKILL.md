@@ -7,6 +7,12 @@ description: Implement and integrate actual Alchemy rendering code changes for a
 
 Read `AGENTS.md`, `doc/ARCHITECTURE.md`, the relevant `docs/metal/VALIDATION.md` gate and the selected issue/task evidence first. Verify the checkout's real symbols, state and call graph before applying changes. Ordinary native renderer, history and resource fixes use the accepted native implementation and current contracts as their baseline. Use `original-viewer-reference` for inherited semantics, upstream parity or a specific upstream adaptation; preserve any existing owner-required comparison.
 
+For unexplained owner rendering defects, follow the
+[visual attribution gate](../visual-regression/SKILL.md#attribute-the-reported-rendering-defect-before-repair)
+and the [actual-frame procedure](../metal-capture/SKILL.md#actual-frame-evidence-for-a-rendered-defect)
+before behavioral repair. Reuse an already established actual-frame diagnosis;
+this routing does not require capture for unrelated implementation work.
+
 1. **Modify actual renderer code.** Keep existing non-GPU viewer behavior. Implement native Metal C++/Objective-C++ integration with `.metal` shaders and Apple/SDL3 presentation. No GL shim, translation layer, fallback engine or general renderer framework.
 2. Determine resource ownership and render passes before changing their implementation: who produces/consumes color/depth, camera matrices, materials, shader variants, CPU/GPU memory, readback and synchronization. Record the native invariant under repair. Include API-semantic mapping when adapting inherited behavior; a native-only fix needs its current ownership contract.
 3. Use platform-supported APIs on M1 Max, with runtime feature checks for later GPUs. Manage `MTLRenderPipelineState`, `MTLDepthStencilState`, samplers, resource binds, command buffers and in-flight lifetime explicitly. Preserve actual PBR and shader math unless correctness demands change.
