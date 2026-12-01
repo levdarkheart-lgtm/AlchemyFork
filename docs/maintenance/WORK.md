@@ -4,12 +4,12 @@
 
 ## Issue26 — underwater temporal support
 
-[Task](../metal/work/active/issue-26-underwater-temporal.md) retains failed69757/rollback77f6336951.
-Failed69767/committed9ae base77f6336951 retained; root source prep separate, ownerPID60072 untouched.
-Stencil-view PNG coverage qualified by clear0/Keep/water-write2;0/2 inferred, not rawS8.
-Original Standard water probe exits0: actual D32/PNG/RGB coverage0 mismatches on full671611.
-Interior667324:393075reject/15470equal/258779nearer; same-pixel depth competition proves holes.
-Analytic contact-plane depth-tie plan registered/unimplemented; combined-plan GPU proof/cost pending. Failed candidates/freezes retained.
+[Task](../metal/work/active/issue-26-underwater-temporal.md) retains withdrawn69757/69767 and source75c006b67b.
+Combined exact contact-plane depth/source-side repair implemented; indra c491c4a152d20f53343eb727d0ff9cd079192c70.
+Private actual-geometry procedural-color proof:12×667324 exact stage gates pass; not owner final refraction output.
+Production contact4cases/API1+GPU1 pass1.81s; integration02 passes3cases/697308assertions2.367s,3jitters+used-PSO reload.
+Initial1121motion failures remain: fixture double-jitter corrected without oracle changes; two source audit bugs fixed preacceptance.
+Next canonical viewer/full regressions/staging/owner test; cost unmeasured, ownerPID60072 untouched and PPD733/735/736 open.
 
 ## Issue34 — signal691
 

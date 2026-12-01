@@ -36,8 +36,8 @@ their scoped commits are reviewed and integrated. Root alone builds and stages.
 - complete: Canonical Release,15affected suites, native control, strict audit,
   ARM64/OpenHTJ2K/signature/symbol checks, harness and independent cleanup review.
 - investigating: Owner69745 confirms support but reports PPD733 water-level
-  object breakup/flicker. Failed69757 is withdrawn; actual-frame attribution of
-  Standard FAILING versus50%Linear WORKING is required before another repair.
+  object breakup/flicker. Failed69757/69767 remain withdrawn; actual water-depth
+  attribution now supports combined75c, whose viewer/owner verification is pending.
 
 ## Initial observed facts
 
@@ -1014,3 +1014,67 @@ whitespace checks. Only the five owned docs/index files enter this local commit;
 committed HEAD:indra remains77f633695177534c068891f3455b665a2b3ed2a3; root's
 concurrent source edits remain outside this docs commit. This update runs no source
 build, GPU probe or UI/capture action and closes no defect.
+
+## Combined contact implementation and qualified integration
+
+The registered proposal is now implemented locally as
+`75c006b67b0eb6be58472a02cb1ea3ba7f0ef63a`, with indra tree
+`c491c4a152d20f53343eb727d0ff9cd079192c70`. The earlier unimplemented/rollback
+checkpoints above remain dated history. Shared native-pixel analytic depth gives
+exact source-space contact alpha and matching-height flat water the same D32 tie;
+GEQUAL, pre-water depth writes and post-water read-only policy stay in place.
+Source-plane classification returns only within this combined attempt. Other
+heights/waves retain raster depth; no epsilon or blanket depth bypass is added.
+Separate contact PSOs preserve the selected blend/format/function constants.
+C++/MSL trailing layouts agree: alpha352B, water528B, motion656B. Color jitters
+its copied field; motion consumes the original scene and adds the same jitter once.
+Early-Z/performance cost remains unmeasured, including noncontact ordinary alpha
+which can select a contact-capable shader before falling back to raster depth.
+
+Independent source review caught two preacceptance integration defects before
+integrated execution or owner delivery: the cloned stored descriptor had a null
+library, and used lazy contact PSOs were missing from atomic reload staging.
+Root restores the current library before creation and stages every used contact
+variant against the replacement library, rejecting failure before publication.
+Replacement cache entries have no old base pointer; exact fieldwise descriptor
+matching rebinds them on first use. Audit covers all nine fields in each colour
+slot, six tessellation fields, indirect support, counts/formats/samples/functions/
+labels and ordered boolean constants; only generation-owned library is excluded.
+No observed shipping/runtime failure is assigned to these source findings.
+Private `analysis-standard/combined-contact-source-audit.json` retains the proof.
+
+Private `analysis-standard/gpu-water-contact-probe/run-01/` retains result,
+qualified summary and runner receipts. API1/shader0/capture0 run exits0, using
+original captured b849 vertex functions and newly compiled diagnostic fragments.
+The unchanged full671,611-pixel baseline gate has0 actual D32/PNG/RGB-marker
+mismatches and qualifies inferred0/2 stencil coverage, not raw actual S8 bytes.
+Contact, above/below offset and nearer-opaque controls each pass pre/water/post:
+12×667,324 frozen-interior colour-half-bit/D32/stencil gates, all differences and
+nonfinite counts0. The independent CPU plane oracle forces two float multiplies
+and two adds without contraction. Readback-preserved opaque controls retain real
+seed depth. The runner uses13submissions/24draws and230,625,280estimated explicit
+GPU bytes under its unchanged320MiB/30s-per-submit/90s-process bounds. This is
+procedural blue-water/white-alpha/green-occluder correctness, not owner final
+refraction output, production mixed-height/wave admission, original appearance or
+performance qualification. Original baseline/failure receipts remain unchanged.
+
+Permanent production contact CTest passes4cases in1.81s with API1/GPU1
+(`contact-depth-repair/contact-render-01.log`). Initial combined integration
+`contact-composition-01` exits42:3cases,697,306assertions,1,121 failures only in
+motion depth; colour/D32/coverage pass. Independent source tracing confirms a
+fixture ownership defect: it aliases the already-jittered water field and then
+motion adds jitter again, unlike the production original-scene contract. Root
+snapshots logical water/haze before jitter and retains the original failed run;
+no oracle/threshold change is made. Corrected `contact-composition-02` on75c
+passes3cases/697,308assertions in2.367s, API1/GPU1 under the unchanged300s bound,
+including3jitter phases and positive reload of an actually used contact PSO.
+Its receipt pins executable SHA256
+`becaf09b0d9a34154ef4845d8d6b3c7a495a4d445591551f887c2fc2d12f59a2`.
+
+Next: canonical viewer configure/build, full affected regressions, immutable
+source-pinned candidate/static/symbol checks and owner final-colour verification.
+No75c viewer build/staging or owner result is observed at this checkpoint.
+Withdrawn69757/69767,9ae rollback and their failed retests remain retained;
+normal owner69767/PID60072 stays untouched. PPD733/735/736 remain open. No final
+image repair, original-viewer appearance, prolonged stability or speedup is claimed.
+This documentation update performs no build, GPU probe, UI or capture action.

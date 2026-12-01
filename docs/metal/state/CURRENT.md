@@ -2,14 +2,14 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue26 — failed candidate withdrawn; actual-frame diagnosis required
+## Issue26 — combined contact repair qualified; owner result pending
 
-`codex/issue-26-underwater-temporal`: committed9ae base indra77f6336951; root prepares combined attempt in working copy.
-[Task](../work/active/issue-26-underwater-temporal.md) retains69757 failure/withdrawal.
-69767 remains withdrawn/owner-failed; committed base77f6336951 and root source preparation are distinct. OwnerPID60072 stays untouched.
-Captured clear0+Keep then water bit2 qualifies PNG binary coverage/inferred0/2, not native S8 bytes; earlier KTX exports stay D32.
-New Standard same-pixel water probe PASS:0 actual D32/coverage mismatches;393075reject/15470equal/258779nearer on667324 interiors.
-Depth competition proven; analytic depth-tie registered unimplemented, root source preparation ongoing, combined GPU proof/cost pending. Baseline94b3 static known; PPDs open.
+[Issue26 task](../work/active/issue-26-underwater-temporal.md): source75c006b67b/indra c491c4a152d20f53343eb727d0ff9cd079192c70;69757/69767 failures retained.
+Shared exact contact-plane depth is implemented with strict source-side classification; GEQUAL/pre-write/post-read-only retained.
+Private captured-geometry procedural-color proof passes12×667324 stage gates; owner final refraction is not this oracle.
+Production contact4cases/API1+GPU1 pass1.81s; integration02 passes3cases/697308assertions2.367s incl3jitters/used-PSO reload.
+Integration01 motion1121failures retained: fixture double-jitter alias corrected, no oracle change; library/reload source bugs fixed preacceptance.
+Canonical viewer/full regressions/staging and owner verification pending; early-Z/performance unmeasured. OwnerPID60072 untouched;733/735/736 open.
 
 ## Issue34 — signal repair merged
 

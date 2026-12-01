@@ -3528,7 +3528,7 @@
       "id": "PPD-733",
       "title": "Underwater water-level rezz-zone object breaks up across render modes",
       "status": "investigating",
-      "next_action": "Evaluate the registered, unimplemented combined plan: shared analytic plane depth at the native pixel for exact source-space contact alpha and actual matching-height flat water, using identical coefficients/extent/jitter for an exact D32 tie independent of triangulation. Preserve GEQUAL and pre-write/post-read-only policy, no epsilon or blanket bypass; unequal heights/waves keep their own raster depth. Reuse stable f747 source-plane classification only as part of this combined attempt, not the rejected standalone fix. Private actual-capture GPU proof is pending; early-Z/performance cost is unmeasured. Zero-ownership alternative is rejected in planning for post-depth stripes/waves/unequal-height counterexamples. Retain committed9ae/77f rollback base and record root's uncommitted combined-attempt source preparation separately; ownerPID60072 stays untouched. Original appearance/GL-D24 theories and owner repair acceptance remain unqualified."
+      "next_action": "Canonical viewer build, full affected regressions and source-pinned staging of local75c006b67b (indra c491c4a152d20f53343eb727d0ff9cd079192c70), then owner final-colour verification. The combined source-plane classification/shared exact contact-depth repair preserves GEQUAL and pre-write/post-read-only, and leaves unequal-height/wave raster depth intact. Private actual-geometry procedural-colour proof and production fixtures pass, but do not establish owner refraction output, original appearance or performance. Keep both rejected candidates/rollback history and untouched ownerPID60072 distinct from the new local source. Early-Z/performance cost remains unmeasured; PPD733/735/736 stay open."
     },
     {
       "id": "PPD-734",
@@ -3540,7 +3540,7 @@
       "id": "PPD-735",
       "title": "Failed water-exclusion repair and reported Standard regression",
       "status": "investigating",
-      "next_action": "Preserve both rejected candidates69757/69767 and source/rollback/owner history. Qualified actual Standard water witness proves captured depth-competition holes, but does not validate either rejected repair. A combined analytic contact-plane depth tie is registered for evaluation only: exact contact alpha/matching-height flat water share coefficients/extent/jitter, preserving GEQUAL/pre-write/post-read-only and other-height/wave raster depth. F747 source-plane classification is reused only with this combined attempt; no implementation/private GPU proof or performance claim yet. Keep the committed9ae/77f rollback base, root source preparation and owner runtime distinct; ownerPID60072 stays untouched and all scope/appearance limits remain. Require final-colour/owner retest for a future candidate."
+      "next_action": "Preserve rejected69757/69767 and rollback history; validate newly implemented combined75c006b67b with canonical viewer/full regressions, source-pinned staging and owner final-colour retest. Shared exact contact depth plus source-plane classification is a new combined attempt, not acceptance of the rejected standalone repairs. Private captured-geometry procedural-colour proof and production contact/jitter/reload fixtures pass within their scope; intended original appearance, full refraction output and early-Z/performance remain unqualified. OwnerPID60072 stays untouched."
     },
     {
       "id": "PPD-736",
