@@ -3527,14 +3527,20 @@
     {
       "id": "PPD-733",
       "title": "Underwater water-level rezz-zone object breaks up in scaled reconstruction",
-      "status": "ready_for_owner",
-      "next_action": "Owner retests local69757/source038c46ba1d on the same underside view in Spatial67/75, Temporal50/67/75 and Aurora, with Standard/Spatial50controls and motion/crossings. Actual sign material/incident attribution remains unproved until scene retest. Keep issue26/local branch open."
+      "status": "investigating",
+      "next_action": "Withdraw failed69757 and revert the direct-model attempt. Capture the actual affected frame/working control, identify the object material and earliest incorrect attachment before another behavioral repair. Synthetic Native failure disagreed with the initial owner matrix and did not establish incident cause. See PPD735."
     },
     {
       "id": "PPD-734",
       "title": "New waterline alpha fixture requests unsupported legacy double-sided state",
       "status": "ready_for_owner",
       "next_action": "Retain the removed fixture's failure receipts/history during issue26 review. Preserve production validation and focused exclusion regressions; no alpha renderer tuning is justified by this fixture."
+    },
+    {
+      "id": "PPD-735",
+      "title": "Attempted water-exclusion repair regresses the working Standard control",
+      "status": "investigating",
+      "next_action": "Preserve screenshots/logs and withdraw69757; restore the pre-attempt8100 viewer tree, retaining initial underwater support. Identify the actual loaded shader/material/pass and capture actual failing-frame attachments before selecting another fix. Update existing skills, leaving AGENTS.md unchanged."
     }
   ]
 }

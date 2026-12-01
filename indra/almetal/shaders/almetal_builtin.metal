@@ -569,7 +569,8 @@ struct ALMetalWorldSpotShadowVaryings
 struct ALMetalWorldWaterExclusionConstants
 {
     float4x4 modelview_projection;
-    float4x4 object_to_agent;
+    float4x4 modelview;
+    float4x4 eye_to_agent;
     float4 cell_square;
     float4 camera_default_height;
     uint4 config;
@@ -3380,7 +3381,8 @@ almetal_world_water_exclusion_vertex(
     ALMetalWorldWaterExclusionVaryings output;
     output.position = constants.config.x != 0u
         ? clip_position : almetal_clip_from_gl(clip_position);
-    output.agent_position = (constants.object_to_agent * object_position).xyz;
+    output.agent_position = (
+        constants.eye_to_agent * constants.modelview * object_position).xyz;
     return output;
 }
 

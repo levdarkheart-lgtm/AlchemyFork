@@ -197,11 +197,11 @@ coplanar/nearby geometry. A separate agent owns only the water-test source on
 
 ## Next action
 
-Owner retests local69757/source038c46ba1d against the same rezz-zone object from
-below in Spatial67/75 and Temporal50/67/75/Aurora, with Standard/Spatial50controls.
-Then pan/stop/cross surface. Keep issue26/local fixes open until scene acceptance;
-retain prior partial support acceptance and610/696/732follow-ups. No publication
-authority follows from the original69745 partial acceptance.
+Withdraw failed69757 and restore8100 viewer/test inputs. Owner is updating Xcode.
+Prepare one complete-display capture of the actual affected object and matched
+working69745 Standard control; identify actual material/pass and first incorrect
+attachment before another fix. Preserve current owner session and private evidence.
+Issue26/PPD733/735 remain open; no publication from partial support acceptance.
 
 ## Water-exclusion counterexample and local repair
 
@@ -237,7 +237,7 @@ passes, not a deadlock or FPS observation. UI object-inspection clicks fail with
 noWindowsAvailable; no selection/material identification is claimed. Owner session
 is preserved. Documentation line/citation gate failures are corrected before handoff.
 
-## Corrected local candidate — 69757
+## Candidate 69757 — failed owner retest, retained for diagnosis
 
 Source038c46ba1d5db00c78230c41d6758721bd5ce1fe; indra tree
 2714aadcdb75885f3530fa532ea7e52634fe2323. Canonical Release viewer/tests build
@@ -263,3 +263,35 @@ New application login/world smoke not_run: preserve the owner's active69745
 session, rather than launch a sibling.69757actual scene/decoder runtime remains
 owner review; prior69745OpenHT/live observation is not new69757runtime proof.
 No push, release, quality downgrade, additional setting or performance claim.
+
+## Owner rejection and rollback — PPD735
+
+Owner reports69757 does not fix the artifact and now breaks Standard. Five
+08:42/08:43 screenshots are retained/hashed privately in
+`artifacts/metal/issue-26-underwater/owner-rezz-zone-69757-failed-20261201/`.
+Actual kernel PID22936/executable SHAa7816e668af1 and startup version69757/sole
+OpenHTJ2K0.27.0 match; log records Native3456×2168 with blank fallback. This
+invalidates the proposed repair despite automated passes. DELIVERY.json and
+WITHDRAWN.txt mark the failed candidate; no binary/evidence is deleted.
+
+Restore all8production/dependent-test paths to8100, including the initial6
+underwater cases. Entire indra tree must equal original69745 source d2363c26ae;
+retain failed attempt/fixtures in Git. No new build/test pass is inferred from
+restoration. DirectM is algebraically valid, but float-baked vertices and
+perspective interpolation do not make exact-zero fragments exact. More critically,
+the synthetic red failed Native while owner's original Native worked: it never
+established this incident's cause. No further epsilon/bias/math repair from that
+unmatched proxy. Owner explicitly requests actual Metal-frame inspection.
+
+Existing frame capture requires MTL_CAPTURE_ENABLED=1 at process launch. Current
+normal launch was not capture-enabled. Xcode GUI binding fails with macOS
+kLSIncompatibleApplicationVersionErr; owner is updating it. CLI templates are
+available, but a System Trace cannot replace draw/attachment evidence. Prepare
+capture launch without closing the existing session; do not build against changing
+Xcode during update. No GPU frame has been captured for this incident yet.
+
+Owner also requests persistent guidance in existing skills and explicitly leaves
+AGENTS.md unchanged. Skill-creator workflow updates visual-regression's central
+attribution gate, metal-capture's actual-frame procedure and brief renderer/issue
+routing; independent decision checks cover Native mismatch, existing actual frame
+proof and unrelated lifecycle work. Root integrates/installs only reviewed scope.

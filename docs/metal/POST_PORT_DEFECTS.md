@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-735 -->
+<!-- next-defect-id: PPD-736 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -17775,15 +17775,15 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-733 — Underwater water-level rezz-zone object breaks up in scaled reconstruction
 
-- Status: ready_for_owner
+- Status: investigating
 - Confirmation: reproduced
 - Owner: Issue26 underwater native water/refraction integration
 - Discovered: 2026-12-01
 - Original reference: Owner69745 review reports Standard,50%Linear and50%MetalFXSpatial correct; Spatial67/75 show a static defect; every Temporal scale and Aurora show the defect with flicker. This crosses reconstruction families and does not establish a Temporal-history cause.
 - Evidence: [Underwater task](work/active/issue-26-underwater-temporal.md); owner screenshots Screenshot2026-12-01at07.59.20/31 retained and hashed privately. Owner remains logged in and authorizes observation of the water-level Linden rezz-zone object from below.
-- Next action: Owner retests local69757/source038c46ba1d on the same underside view in Spatial67/75, Temporal50/67/75 and Aurora, with Standard/Spatial50controls and motion/crossings. Actual sign material/incident attribution remains unproved until scene retest. Keep issue26/local branch open.
+- Next action: Withdraw failed69757 and revert the direct-model attempt. Capture the actual affected frame/working control, identify the object material and earliest incorrect attachment before another behavioral repair. Synthetic Native failure disagreed with the initial owner matrix and did not establish incident cause. See PPD735.
 - Verification: Exact69745 executable ef71ce344219 and sole OpenHTJ2K0.27.0 verified in owner PID4846. After owner restores the view, three UI observations show rectangle present then effectively absent without agent input. Last logged selection is Aurora8/effective4,2304x1446→3456x2168. This reproduces changing visibility, not its producer or the complete per-mode matrix. Supplied stills are not a matched pixel pair. Basic underwater support works by owner confirmation; issue26 remains open.
-- Owner verification: pending
+- Owner verification: failed
 - Push approval: not_granted
 
 ### History
@@ -17797,6 +17797,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-01: Localdb3374d526 directly retains/binds the authored model and removes obsolete inverse-camera data. Actual API/GPU run passes1,199,961assertions/2cases; zero coplanar exclusion failures across everyphase, RGB error<0.000489. Actual capture suite passes98cases/444,667assertions including nonidentity camera/model and retained immutable copies. Independent production ABI/lifetime review passes. New model-GPU arm/final cleanup qualification and actual owner-scene acceptance remain pending; no push.
 
 - 2026-12-01: Cleaned038c46ba1d/69757 canonical Release build passes;12affected GPU CTests/no skips include20water cases/59,088,596assertions and the new3exclusion cases. Native control36,426/1 and capture98cases pass. Independent cleanup passes; abandoned alpha/opaque investigation arms/readbacks/raw exports removed without tuning production or retained thresholds. Staged app346ARM64/source/OpenHT/signature/matching-symbol checks pass; task pins SHA/UUID/metallib. Original69745owner failure remains in history;69757review is pending. No new login/world smoke while preserving owner session, no publication or performance claim.
+
+- 2026-12-01: Owner rejects69757: original defect persists and Standard is now broken too. New08:42/08:43 screenshots explicitly show Active Standard at3456x2168 and Temporal/Aurora corruption. Reopen investigation; automated successes do not establish incident repair. Retain the failed candidate/evidence, withdraw it and revert its production/test delta. PPD735 records the new control regression. Owner requests actual Metal GPU-frame inspection and a persistent skills-based diagnosis gate; AGENTS.md must remain unchanged.
 
 ## PPD-734 — New waterline alpha fixture requests unsupported legacy double-sided state
 
@@ -17816,3 +17818,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-01: Registered before correction. Opaque producer controls separately pass4500assertions/2cases; exact-plane classifications vary through jitter, while resolvable±1mm controls remain consistent. No production change follows solely from that characterization.
 
 - 2026-12-01: 0138 corrects only legacy double-sided test input; run02 draws but the new1μm/fourD32-ULP mask oracle fails. An analytic D32 separation does not bound independent transform/raster interpolation errors. Preserve original red; no relaxed threshold or alpha production change. 80a963 removes this abandoned investigative arm and its exclusive helpers after the independently reproduced exclusion case establishes the repair scope.
+
+## PPD-735 — Attempted water-exclusion repair regresses the working Standard control
+
+- Status: investigating
+- Confirmation: reported
+- Owner: Issue26 failed69757 repair and visual-diagnosis workflow
+- Discovered: 2026-12-01
+- Original reference: Owner69745 reports Standard correct. Candidate69757/source038c46ba1d changes exclusion from inverse-view×modelview to direct model inputs; owner reports the original artifact remains and Standard is now broken. Algebraic coordinate equivalence did not prove identical accepted rendering or incident cause.
+- Evidence: [Underwater task](work/active/issue-26-underwater-temporal.md); owner08:42/08:43 screenshots and failed candidate retained privately. Runtime PID22936 names69757; startup reports sole OpenHTJ2K0.27.0 and version69757. Synthetic red itself failed Native, contradicting the original incident control matrix.
+- Next action: Preserve screenshots/logs and withdraw69757; restore the pre-attempt8100 viewer tree, retaining initial underwater support. Identify the actual loaded shader/material/pass and capture actual failing-frame attachments before selecting another fix. Update existing skills, leaving AGENTS.md unchanged.
+- Verification: Owner regression is reported with visible Active Standard UI. Source supports camera-dependent floating-point susceptibility but does not establish cause in the affected object. Passing synthetic oracles did not qualify the actual scene; no push is authorized.
+- Owner verification: failed
+- Push approval: not_granted
+
+### History
+
+- 2026-12-01: Registered before revert. The exact-zero fixture asserted one physical interpretation instead of reproducing the accepted working control. Direct-model coordinates still undergo floating-point vertex transforms and perspective interpolation. Do not repair this with another tolerance or hypothesized shader change; obtain actual frame evidence first.

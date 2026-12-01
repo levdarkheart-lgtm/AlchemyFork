@@ -746,12 +746,13 @@ namespace
     struct alignas(16) WorldWaterExclusionConstants
     {
         float modelview_projection[16]{};
-        float object_to_agent[16]{};
+        float modelview[16]{};
+        float eye_to_agent[16]{};
         float cell_square[4]{};
         float camera_default_height[4]{};
         std::uint32_t config[4]{};
     };
-    static_assert(sizeof(WorldWaterExclusionConstants) == 176);
+    static_assert(sizeof(WorldWaterExclusionConstants) == 240);
 
     struct alignas(16) WorldWaterHazeConstants
     {
@@ -19699,8 +19700,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
                 batch.pbr_slot_count != 0 ||
                 batch.skin_palette_float_count != 0 ||
                 batch.skin_joint_count != 0 ||
-                !batch.water_exclusion_object_to_agent ||
-                !finiteValues(batch.water_exclusion_object_to_agent->data(), 16))
+                !finiteValues(batch.modelview, 16))
             {
                 setError(
                     error,
@@ -19951,6 +19951,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
             cell_map->width == 0 || cell_map->height == 0 ||
             cell_map->sample_count != 1 ||
             !sampleableTexture(surface->cell_map) ||
+            !finiteValues(surface->eye_to_agent, 16) ||
             !finiteValues(surface->cell_square, 4) ||
             !finiteValues(surface->camera_default_height, 4) ||
             surface->cell_square[2] <= 0.f ||
@@ -23021,9 +23022,11 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
             std::memcpy(constants.modelview_projection,
                         batch.modelview_projection,
                         sizeof(constants.modelview_projection));
-            std::memcpy(constants.object_to_agent,
-                        batch.water_exclusion_object_to_agent->data(),
-                        sizeof(constants.object_to_agent));
+            std::memcpy(constants.modelview, batch.modelview,
+                        sizeof(constants.modelview));
+            std::memcpy(constants.eye_to_agent,
+                        scene.water_exclusion_surface->eye_to_agent,
+                        sizeof(constants.eye_to_agent));
             std::memcpy(constants.cell_square,
                         scene.water_exclusion_surface->cell_square,
                         sizeof(constants.cell_square));

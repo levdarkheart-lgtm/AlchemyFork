@@ -12651,8 +12651,6 @@ TEST_CASE("almetal: world simple pass writes the native four-attachment G-buffer
         water_exclusion_batch.indices = indices.get();
         water_exclusion_batch.index_count = index_values.size();
         water_exclusion_batch.water_exclusion = true;
-        water_exclusion_batch.water_exclusion_object_to_agent =
-            std::make_shared<const std::array<float, 16>>(identity);
         std::memcpy(water_exclusion_batch.modelview_projection,
                     identity.data(), sizeof(identity));
         std::memcpy(water_exclusion_batch.modelview,
@@ -12663,6 +12661,8 @@ TEST_CASE("almetal: world simple pass writes the native four-attachment G-buffer
         }};
         ALMetalWorldWaterExclusionSurface water_surface;
         water_surface.cell_map = water_cell_map.get();
+        std::memcpy(water_surface.eye_to_agent,
+                    identity.data(), sizeof(identity));
         water_surface.cell_square[0] = -1.f;
         water_surface.cell_square[1] = -1.f;
         water_surface.cell_square[2] = 2.f;

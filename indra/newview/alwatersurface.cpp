@@ -245,7 +245,14 @@ bool ALWaterSurface::fillMetalWaterExclusionSurface(
     {
         return false;
     }
+    LLMatrix4a eye_to_agent;
+    if (!eye_to_agent.setAffineInverse(camera.getModelview()))
+    {
+        return false;
+    }
     surface.cell_map = mCellMap->getMetalTexture();
+    std::memcpy(surface.eye_to_agent, eye_to_agent.getF32ptr(),
+                sizeof(surface.eye_to_agent));
     std::memcpy(surface.cell_square, mSquare.mV,
                 sizeof(surface.cell_square));
     const LLVector3& camera_position = camera.getOrigin();
