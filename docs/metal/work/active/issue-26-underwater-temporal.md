@@ -107,6 +107,25 @@ GPU execution. Existing flat-underwater cases cover all MetalFX scales/Aurora;
 additional waves/full-order rendered coverage is under implementation. CPU history
 crossings are tested separately; a forced GPU reset is not a real surface crossing.
 
+## First physical-GPU qualification
+
+Source7ff8fe5e81 actual native test build exits0. MTL_DEBUG_LAYER=1 and
+MTL_SHADER_VALIDATION=1 are logged enabled. Direct `[underwater-temporal]`
+passes6cases/35,118,333assertions with no failures. Coverage includes50/67/75
+MetalFX Temporal and Aurora67, actual both-side depth/coverage/reactivity,
+stationary/camera-motion/stop, glow, finite outputs, tessellated displacement,
+full water-haze/pre-alpha/atmosphere/surface/post-alpha order, real stepped
+above/below/above stream transitions and Aurora80% sharpening. PPD731's retained
+precommit matrix supports positive nonzero-motion checks. Fixed base sky,
+constant displacement texture and stepped±2m crossings are fixture limits;
+continuous surface proximity, animated sky and owner-scene quality remain review.
+
+The initial combined viewer/test build was deliberately interrupted130 after
+1416/1810steps to finish the GPU test target first; existing fresh objects were
+retained. Test-target rebuild/link passes, viewer build resumes independently.
+Twelve affected existing native renderer suites and the accepted native G-buffer
+control are running; no timing collected here is a performance claim.
+
 ## Next action
 
 Complete the producer/consumer audit and implement the bounded integration;

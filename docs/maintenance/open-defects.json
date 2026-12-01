@@ -3515,8 +3515,8 @@
     {
       "id": "PPD-731",
       "title": "Underwater GPU fixture reads cleared history for its motion oracle",
-      "status": "open",
-      "next_action": "Retain the precommit matrix in the rendered fixture result, then execute actual camera-motion and all affected GPU cases. Do not attribute this test-oracle error to viewer rendering."
+      "status": "ready_for_owner",
+      "next_action": "Retain the corrected precommit result ownership and positive-motion assertions during issue26 owner review. Do not attribute this test-oracle error to viewer rendering."
     }
   ]
 }

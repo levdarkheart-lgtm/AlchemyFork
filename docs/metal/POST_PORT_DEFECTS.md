@@ -17737,17 +17737,19 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-731 — Underwater GPU fixture reads cleared history for its motion oracle
 
-- Status: open
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue26 underwater GPU qualification
 - Discovered: 2026-12-01
 - Original reference: Accepted ALMetalTemporalWorldHistory::commit clears pending clipToPrevious to identity. The new underwater fixture must retain each rendered world's inputs before submission, just as it retains jitter and reset state.
 - Evidence: [Underwater task](work/active/issue-26-underwater-temporal.md); draft4a3debf014 checkUnderwaterProjectionAndStream reads the history matrix only after WaterFixture::render has committed it.
-- Next action: Retain the precommit matrix in the rendered fixture result, then execute actual camera-motion and all affected GPU cases. Do not attribute this test-oracle error to viewer rendering.
-- Verification: Independent source review confirms commit→clearPending resets the matrix before the new oracle reads it. No GPU execution of the invalid draft is claimed.
+- Next action: Retain the corrected precommit result ownership and positive-motion assertions during issue26 owner review. Do not attribute this test-oracle error to viewer rendering.
+- Verification: Corrected7ff8 actual M1Max Metal API/GPU validation passes6underwater cases/35,118,333assertions, including positive camera motion at all MetalFX scales and Aurora. Invalid draft was source-confirmed before GPU execution; no failed GPU result is invented for it. Owner visual acceptance remains separate.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-01: Registered before correction. This is newly authored test code, not a confirmed production rendering defect. Preserve original draft in Git; root corrects result ownership before native execution.
+
+- 2026-12-01: 08cd retains the pending matrix beside rendered jitter/reset before commit. Expanded7ff8 native run passes all6underwater cases with explicit API/GPU validation; nonzero-motion and analytic displacement checks pass. No production shader change or threshold relaxation follows from this correction.

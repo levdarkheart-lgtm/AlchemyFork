@@ -7,7 +7,7 @@
 Owner requests morning verification on2026-12-01. New isolated
 `codex/issue-26-underwater-temporal` starts updated main1c9976b677.
 [Task](../work/active/issue-26-underwater-temporal.md) retains scope and evidence:
-M1Max doctor/bootstrap pass; admission/history integrated, GPU/build pending.
+M1Max doctor/bootstrap and6newGPUcases pass; affected suites/build are running.
 Stage a source-pinned local candidate; owner acceptance/push remain pending.
 
 ## Issue34 — signal repair merged
