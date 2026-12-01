@@ -4,12 +4,12 @@
 
 ## Issue26 — failed candidate withdrawn; actual-frame diagnosis required
 
-`codex/issue-26-underwater-temporal`:43ae rollback base indra77f6336951; new alpha repair in progress.
+`codex/issue-26-underwater-temporal`:9ae1ebdad7 reverts failed f747; indra77f6336951 restored.
 [Task](../work/active/issue-26-underwater-temporal.md) retains69757 failure/withdrawal.
-Owner69718 artifact predates overnight; fallback matrix/history retained. Linden transparent prim-sign UUID remains unjoined.
-Additive interior witnesses pass Standard667324/Linear165748; full-ROI exact gates0, each old full-raw FALSE/exit3 retained.
-Fragment water-side cancellation predicts captured qualified-interior depth holes; outer border/global raw witness remains unqualified.
-Root ordinary nonrigged alpha source-plane repair in progress; strict sides/rigged/exclusion/depth retained. Owner acceptance pending; freezes open.
+Owner rejects69767: artifact visible in all modes, including prior clear75% controls. Candidate withdrawn; static/test successes retained.
+Pre-water depth cancellation is real, but its uniform-coverage repair did not fix the final artifact; actual color/water-depth/composition cause pending.
+Normal69767/PID60072 kernel/exe59e/sourcef747 and sole OpenHT startup verified; leave alive/no UI. No new GPU capture or loaded-library hash.
+Baseline69718 static source94b3 established/runtime library unverified. No further speculative fix; PPD733/735/736 unresolved.
 
 ## Issue34 — signal repair merged
 

@@ -5,11 +5,11 @@
 ## Issue26 — underwater temporal support
 
 [Task](../metal/work/active/issue-26-underwater-temporal.md) retains failed69757/rollback77f6336951.
-Owner69718 baseline/history and Linden transparent-sign description retained; UUID unjoined.
-Both additive interior witnesses pass (Standard667324/Linear165748); full-ROI replay
-stays exact, each full-raw missing1/FALSE/exit3 retained. Fragment water-side cancellation
-predicts qualified-interior depth holes. Registered ordinary nonrigged alpha source-plane
-repair in progress; owner acceptance pending. Outer/global witness and capture freezes open.
+Owner rejects69767 as visible in all modes; withdraw despite static/tests/symbol passes.
+Local9ae1ebdad7 reverts f747 production/exclusive tests toindra77f6336951; no rebuild inferred.
+Real pre-water instability did not establish final artifact cause; trace actual color,
+water-depth/composition before another fix. Keep verified69767/PID60072 alive/no UI;
+kernel/exe59e/sourcef747 and sole OpenHT startup match. All failures/freezes retained.
 
 ## Issue34 — signal691
 

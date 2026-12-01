@@ -198,21 +198,22 @@ coplanar/nearby geometry. A separate agent owns only the water-test source on
 
 ## Next action
 
-Keep failed69757 withdrawn and43ae rollback history intact; preserve the
-pre-overnight69718 matrix and all original reports. Both additive Standard/Linear
-interior qualifications now pass, with original full-raw missing1/FALSE/exit3
-unchanged and full-ROI write/marker/after-D32 replay still exact. Fragment water-side
-cancellation predicts the actual captured interior depth holes; this qualifies
-the geometric interiors, not the excluded outer border or every material.
-Root starts the previously registered ordinary nonrigged forward-alpha source-plane
-repair after Standard qualification; Linear now qualifies too. Use authoritative
-water height H/raw model M and exact strict sides; retain rigged/avatar rule with
-no exclusion, epsilon or depth-policy change. Complete scoped implementation review,
-relevant build/tests and source-pinned candidate verification, then require owner
-actual-sign retest before closure. No repair validation is claimed yet. Owner's
-transparent Linden prim-sign description fits capture; world UUID remains unjoined.
-Root owns production/probe/capture plans and live-session operations. Both capture
-freezes remain unresolved/owner-closed; issue26/PPD733/735/736 stay open.
+Keep both failed69757 and69767 withdrawn, with all source/delivery/test/private
+history retained. The owner rejects69767 as still visible in all modes, including
+prior clear75% controls. Root's completed local revert9ae1ebdad7 restores the entire
+indra tree77f633695177534c068891f3455b665a2b3ed2a3; no new build is inferred.
+The captured probes demonstrate a real pre-water depth instability, but uniformizing
+coverage did not repair the final rectangle artifact. Obtain actual color,
+water-depth and composition attribution before another behavioral production fix;
+no speculative next repair. Preserve normal owner69767/PID60072 alive without UI
+action. Read-only kernel/executable/source and joined-log sole OpenHT startup now
+verify this live failed binary as f747/69767; current source is reverted. Root next
+inspects actual retained pre/post-water color attachments, water depth/composition.
+Baseline69718 static embedded94b3 is established; its runtime-loaded library and
+paired-camera equivalence remain unverified. Complete the docs-only local handoff;
+no production fix is selected. Both capture-freeze sessions stay
+owner-closed/unresolved; issue26/PPD733/735/736 remain open. Root owns runtime,
+capture/probe plans and production; this update performs no such actions.
 
 ## Water-exclusion counterexample and local repair
 
@@ -659,3 +660,179 @@ Final docs checks retain591 unresolved records/statuses unchanged, validate51
 required harness files, keep CURRENT/WORK at160/180 lines and pass whitespace
 checks. The local documentation commit includes only the five owned docs/index
 paths; root's concurrent renderer edits remain outside this commit.
+
+## Local f747 repair validation checkpoint
+
+At the initial validation checkpoint, local commit
+`f7471b28323f25ff98ebc12440b22204d8fc52af` implements the registered
+ordinary nonrigged forward-alpha source-plane scalar using the authoritative
+agent plane and raw model, retaining strict sides, rigged/avatar behavior,
+exclusion and depth policy without an epsilon. Seventeen files include CPU and
+rendered regression fixtures. Independent read-only capture/publication review
+finds no concrete ownership bug: the two planes use the same height selection,
+pre/post share the frozen environment, all three caller families use the same
+model as matrix capture, and the batch owns its plane value. This is source
+review evidence, not actual viewer-plane execution.
+
+Private `cpu-water-clip-helper-01/receipt.json` records5cases/168assertions passing
+separately at-O2 and production-O3/math flags, both compile/run exits0. Canonical
+test-build logs01/02 exit0. The newly added permanent
+`almetal_water_clip_render_test.mm` fixture is in f747/CMake but has **not yet been
+built or executed**; its next canonical build follows the current viewer build.
+
+Private candidate GPU evaluation passes26 checks:13 variants against each of the
+two captured geometry cases. It uses production vertex/metallib SHA256
+`e83b7fd1cde5d120743e569623744f85ae6e2c0306af67afb5e62b94a09e3011` plus diagnostic
+helper hash prefix0d1 with **synthetic batch-space H20 input**. It does not exercise
+the viewer's CPU-plane publication or full composition. Originally accepted
+qualified-interior D32 remains bit-exact for628,487 Standard pixels and8,239 Linear
+pixels. These scoped results do not establish an accepted full-viewer repair.
+
+`source-water-clip-ctest-01.log` retains exit8:6selected suites pass and the full
+Temporal-water suite times out at300.13s under `MTL_DEBUG_LAYER=1` and
+`MTL_SHADER_VALIDATION=1`. No assertion failure is observed before termination;
+the suite is **not passed**. The timeout remains300s and all oracles stay unchanged.
+API-only rerun `source-water-clip-ctest-water-api-02.log` is running with API
+validation1/GPU validation0; record its result separately without converting it
+into the missing validation-enabled pass. The viewer build is also running;
+no completed viewer build, staged source-pinned candidate or owner repair acceptance
+is claimed. No new viewer/capture or freeze diagnosis follows from these tests.
+
+Docs/index edits are prepared but remain uncommitted until root reports the
+candidate staged. Both full-raw exit3 failures,
+additive qualifications, original owner69745 report, failed69757 and owner69718
+baseline matrix remain history. PPD733/735/736 remain open.
+
+## Validation follow-up before staging
+
+### API-only full-water run
+
+`source-water-clip-ctest-water-api-02.log` records full Temporal-water suite
+exit0/pass117.87s (117.96s CTest total) with API validation1/GPU validation0.
+The deadline remains300s and every oracle is unchanged. The earlier API1/GPU1
+300.13s timeout/exit8 remains retained; the API-only pass does not supply the
+missing full-suite GPU-validation coverage. The other six selected CTests passed
+in the original chain.
+
+### Standalone permanent GPU fixture
+
+The permanent `almetal_water_clip_render_test.mm` fixture now passes standalone:
+2cases/110,440assertions, exit0,0.513s with `MTL_DEBUG_LAYER=1` and
+`MTL_SHADER_VALIDATION=1`, `MTL_CAPTURE_ENABLED=0`. Private receipt
+`water-clip-render-standalone-01/run-api1-shader1-01/receipt.json` pins f747/source
+file hashes, executable and unchanged production metallib e83 before/after.
+This is the permanent test source executed outside the canonical CMake target;
+canonical fixture build/run remains pending until the current viewer build ends.
+No viewer/capture or build-tree mutation is claimed by this standalone run.
+
+### Legacy interpolation compiler control
+
+Private `candidate-clip-v1/compiler-control-eye-side-v1.json` records that the new
+e83 vertex's legacy eye-side and alpha float bits match the old b849 probe at
+all833,072 qualified frozen interior pixels across Standard/Linear. Classification
+difference against actual capture is0. This preserves the old legacy interpolation
+control within those domains; do not extend it to excluded borders, arbitrary
+compiler behavior, viewer CPU-plane publication or full composition. Private26
+candidate checks retain their separate synthetic batch-space H20 limitation.
+
+### Pending candidate qualification
+
+Source remains f7471b28323f25ff98ebc12440b22204d8fc52af; its production indra tree
+is `a7f008e25c2a1ce9f8e0e8604f85c00358306d98`. Viewer build is still in progress,
+without a completed/staged candidate or owner actual-sign repair acceptance.
+Keep the five docs/index files uncommitted until root reports staging complete.
+PPD733/735/736 stay open; no freeze diagnosis follows from renderer tests.
+
+Docs/index checks retain591 unresolved records/statuses unchanged, validate51
+required harness files, preserve CURRENT/WORK at160/180 lines and pass whitespace
+checks. Only the five owned docs/index files are edited; they remain unstaged and
+uncommitted during candidate qualification.
+
+## Static baseline source identity established
+
+Private `owner-baseline-69718-20261201/embedded-source-identity.json` observes the
+same exact69718 executable SHA256
+`35eea1232db9a8b48c15761fe94325f967df45a9786ca8694743e12ea0230869`. Static read-only
+inspection finds full source commit `94b3b07c893d53ef5521d7ed748ccd6bed6782c0` as
+a standalone NUL-terminated string, matching the expected local source pin and
+the executable-source check used by verify_release. Baseline **static embedded
+source identity is now established**; the earlier bundle-metadata/source-unknown
+checkpoints remain dated history.
+
+Packaged baseline metallib b849 is still known byte-identical to69745. This does
+not establish its runtime-loaded library or a baseline GPU capture; none is newly
+claimed. The receipt performs no new launch, UI or PID/runtime observation. Local
+Alpha11tag is unavailable and no remote-tag lookup is performed, so no additional
+public-tag provenance is inferred. This correction changes neither the camera
+comparison limits nor the pending repair/owner/freeze qualification. The five docs
+remain uncommitted until root reports candidate staging.
+
+## Candidate69767 validation and failed owner retest
+
+Final source `f7471b28323f25ff98ebc12440b22204d8fc52af`, indra tree
+`a7f008e25c2a1ce9f8e0e8604f85c00358306d98`, builds/stages version26.4.0.69767 at
+`/Users/dekstroza/Alchemy-candidates/issue-26-source-water-clip-26.4.0.69767-f7471b2832/Alchemy Underwater Temporal Review.app`.
+Executable SHA256 is
+`59e444740c8d8ccdc00617bfef2390b6e298ba37a1671dae6568bc78e8bc5568`; production
+metallib e83 remains byte-identical to the privately validated candidate library.
+Final configure/build, initial test builds01/02 and doctor exit0 (doctor retains
+SDK deprecation warnings). Static verify_app checks346 ARM64 slices/0invalid;
+verify_release embedded-source/OpenHT archive/import checks exit0; deep-strict
+ad-hoc signature verification exits0. This is not a DeveloperID signature. The
+alpha1 string is a validator label only; no Git tag/public release is created.
+
+Final canonical CTest pass3/3 with API1/GPU1, total149.29s:
+
+| Test | Result |
+| --- | --- |
+| almetal_water_clip_render_test | Pass0.21s |
+| almetal_rigged_depth_invariance | Pass2.26s |
+| alpipeline_buffer_publication_metal_test | Pass146.76s |
+
+Retain the original6passes/1full-water GPU1 timeout, later API1/GPU0 water pass
+117.87s and the different coverage; timeout/oracles remain unchanged. CPU, private
+26-check syntheticH20 and compiler-control scopes remain explicit above.
+`dsymutil` exits0; main executable and staged
+`Alchemy Underwater Temporal Review.app.dSYM` match UUID
+`987A78BF-A232-34F1-B7BF-B06446A2F09B`. All are static/selected-test evidence, not
+owner final-image acceptance or a new runtime decoder observation.
+
+Root asks the owner to close the baseline and open this exact app normally, using
+fixed Midday and checking below-water Standard first, all modes and above water.
+The owner then rejects69767: "Artifact still visible", followed by "visible in all
+modes!"; prior clear75% controls are now reported affected too. Do not retain the
+probe's pre-water depth diagnosis as a successful final rectangle cause/repair.
+Its real depth instability is independently established, while actual final color,
+water-depth/composition attribution remains pending. Candidate DELIVERY.json now
+records owner_verification failed/withdrawn, owner report and rollback9ae1ebdad7;
+WITHDRAWN.txt preserves the failed delivery. Its old static-validation key does not
+override the failed owner result. No defect closure or publication follows.
+
+## Revert9ae1ebdad7 and composition investigation
+
+The failure is registered before local revert
+`9ae1ebdad7c6339ed7d0f19968b4dac32a3e19c4`. The entire indra tree is verified as
+`77f633695177534c068891f3455b665a2b3ed2a3`, restoring the original69745/8100
+source and initial underwater support. F747's17 production/dependent-test changes,
+including exclusive helpers/rendered fixture, are reverted; their source remains
+in Git and all private evidence remains retained. No fresh build/test success is
+inferred from reverting.
+
+The owner's normal failed69767/PID60072 remains alive; agents make no UI action.
+Read-only candidate-parent `failed-owner-runtime.json` now verifies kernel path,
+exact executable59e/source f747/version69767 and lsof ownership of the normal
+`Alchemy.log`. Startup10:56:26/27 verifies sole OpenHTJ2K0.27.0 pixel decoding.
+This ties the failed owner retest to the exact candidate. It is not a new GPU
+capture or runtime-loaded metallib hash. The live failed binary and current
+reverted source are distinct; neither is silently used as the other's proof.
+Root next inspects actual pre/post-water color attachments, water depth and
+composition in the retained69745 captures before another production attempt.
+PPD733/735/736 stay unresolved. The docs-only local handoff preserves every failed
+attempt, successful scoped test, timeout, rollback and identity receipt.
+
+Final docs-only checks regenerate591 unresolved records with statuses unchanged,
+validate51 required harness files, preserve CURRENT/WORK at160/180 lines and pass
+whitespace checks. Only the five owned docs/index files enter this local commit;
+production indra remains the reverted77f633695177534c068891f3455b665a2b3ed2a3.
+No source, build, GPU, viewer/UI, capture or publication action is performed by
+this documentation update.

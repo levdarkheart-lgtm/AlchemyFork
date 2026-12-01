@@ -3528,7 +3528,7 @@
       "id": "PPD-733",
       "title": "Underwater water-level rezz-zone object breaks up across render modes",
       "status": "investigating",
-      "next_action": "Both additive Standard/Linear interior qualifications now pass, retaining each full-raw missing1/FALSE/exit3 and unchanged full-ROI exact write/marker/depth gates. Fragment water-side cancellation predicts captured interior depth holes; do not extend qualification to the excluded outer border or untested materials. Root starts the registered ordinary nonrigged forward-alpha source-plane repair after Standard qualification; authoritative water height H/raw model M and exact strict sides, preserving rigged/avatar rule with no exclusion, epsilon or depth-policy change. Complete scoped production/source review, relevant tests/build/candidate checks and owner actual-sign retest before closure. Keep failed69757/43ae history; PPD736 remains independently unresolved."
+      "next_action": "69767 is withdrawn after owner reports artifact visible in all modes, including prior clear75% controls. Local revert9ae1ebdad7 restores indra77f633695177534c068891f3455b665a2b3ed2a3, retaining initial underwater support; no new build is inferred. Pre-water cancellation is a real independently reproduced depth instability, not an established final rectangle cause or successful repair. Keep verified normal owner69767/PID60072 alive with no agent UI action. Root next inspects actual pre/post-water color attachments, water depth and composition in retained captures before another production repair. Preserve failed delivery/tests/private evidence; no speculative next fix or closure."
     },
     {
       "id": "PPD-734",
@@ -3540,13 +3540,13 @@
       "id": "PPD-735",
       "title": "Failed water-exclusion repair and reported Standard regression",
       "status": "investigating",
-      "next_action": "Preserve failed69757 withdrawal/43ae rollback, original adverse owner report and pre-overnight69718 evidence. A different ordinary nonrigged forward-alpha source-plane attempt is registered under PPD733; both actual-capture interior witnesses now qualify, and root production edits are in progress. This is not an exclusion repair and does not validate the rejected candidate. Require scoped repair validation and owner retest before closure. Retain both full-raw exit3 failures, full-ROI gates, source/runtime/camera limitations, installed attribution workflow and AGENTS.md unchanged."
+      "next_action": "Preserve both rejected candidates69757/69767, source/rollback history and original owner reports. Owner rejects69767 as still visible in all modes, including prior clear75% controls. Root completed local revert9ae1ebdad7 of f747 production/exclusive tests; passing pre-water coverage probes did not establish the final visible artifact cause. Retain all static/test/delivery evidence as failed-attempt history and obtain actual color/water-depth/composition attribution before another behavioral repair. Keep AGENTS.md unchanged; owner session PID60072 remains untouched."
     },
     {
       "id": "PPD-736",
       "title": "Viewer input and displayed frame stop responding during GPU-capture diagnosis",
       "status": "investigating",
-      "next_action": "Investigate the capture/resume, input and displayed-frame progress path from both retained sessions/receipts. Both frozen processes are owner-closed; census absence/status1 is not an application exit-code observation or a repaired-freeze result. The second freeze occurs without offline Replay, so Replay is not required for reproduction; tool/callback/presentation cause remains unproved. Owner baseline result is delivered and the GPU hold lifts for the authorized private witness, with no new viewer/capture. Preserve the independent owner baseline and both diagnostic archives; no third frame is recorded."
+      "next_action": "Investigate the capture/resume, input and displayed-frame progress path independently from the alpha repair, using both retained sessions/receipts. Both frozen processes are owner-closed; census absence/status1 is not an application exit-code observation or a repaired-freeze result. Second freeze without offline Replay shows Replay is not required for reproduction; tool/callback/presentation cause remains unproved. Preserve both archives and the independent owner baseline. No third frame or successful freeze repair is observed."
     }
   ]
 }
