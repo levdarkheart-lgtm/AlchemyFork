@@ -8,7 +8,7 @@ All 23 phase gates pass: 18,132 stationary / 29,162 total presentation intervals
 Home BASE fragment cost differs from Club shadow/dependency CPU and geometry work.
 [Task](../work/active/issue-46-apple-gpu-efficiency.md) retains identities, failures, limits and ranked follow-up.
 Owner logs out after collection; no further live action needed. No arbitrary size aborts.
-PPD-738 HUD-report crash / 319 unresolved; preserve 733 park / 736 dismissal. No fix or push.
+PPD-738 / 319 unresolved; preserve 733 park / 736 dismissal. Owner approves issue 46 report-branch push; no fix.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

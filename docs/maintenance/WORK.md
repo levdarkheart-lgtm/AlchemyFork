@@ -6,7 +6,7 @@
 All 23 phase gates pass: 18,132 stationary / 29,162 total intervals, exact 69791/source252.
 Home BASE fragment cost differs from Club shadow/dependency CPU and geometry work.
 [Task](../metal/work/active/issue-46-apple-gpu-efficiency.md) retains limits and ranked follow-up; no fix or gain claim.
-Owner logs out after collection. No push; preserve all failures / 738 / 319 / 733 park / 736 dismissal.
+Owner approves report-branch push. Preserve all failures / 738 / 319 / 733 park / 736 dismissal.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

@@ -226,8 +226,8 @@ No successful repair/retest is claimed.
    cannot compensate for Club/underwater regressions. No impact percentage is known.
 4. PPD738's exact HUD download texture/descriptor remains missing. Do not repeat
    report generation or change framebufferOnly/ownership/synchronization by guess.
-5. Keep all evidence local except sanitized issue46 findings. Local commits are
-   permitted; pushing, private uploads and source publication remain unapproved.
+5. Owner approves pushing the sanitized issue 46 report/docs branch on 2026-12-01.
+   Raw/private uploads, production changes and default-branch merge remain outside this approval.
 
 ## Fresh rerun execution history
 
@@ -271,8 +271,8 @@ state and maintenance pointers now refer to those findings, rather than pending
 analysis. Issue 46 receives a sanitized checkpoint; raw captures stay ignored/local.
 Final command receipts are retained in `session-01/final-handoff/` under the rerun
 artifact root. No shipping source/tool changes or renderer rebuild are required by
-documentation. The coherent evidence/docs commit is local only; issue 46 remains
-open for bounded follow-up, with no owner-tested optimization or push approval.
+documentation. The coherent evidence/docs commit was initially local only; issue 46
+remains open for bounded follow-up. Later report publication approval is recorded below.
 
 - `python3 tools/metal/issue_index.py`: exit 0, 587 unresolved records; statuses unchanged.
 - `python3 tools/metal/validate_harness.py`: exit 0, 51 required files validated.
@@ -280,3 +280,14 @@ open for bounded follow-up, with no owner-tested optimization or push approval.
   exit 0. `git diff --check`: exit 0. No shipping tool changes require the tool suite.
 - GitHub issue 46 sanitized checkpoint updated at 22:25:07 UTC; normalized API
   response verifies the exact body and open state. No raw evidence is uploaded.
+
+## Owner-approved report publication — 2026-12-01
+
+Owner explicitly instructs “well push it”, authorizing the report and findings on
+`codex/issue-46-apple-gpu-efficiency`. Reviewed scope against main e05edc92b6 is nine
+documentation/skill/index files only, including report commit e9462c7c9f. No renderer
+code, private captures or account credentials are included. GitHub SSH authenticates
+as levdarkheart-lgtm. Use a normal branch push; no force, PR merge or issue closure.
+Publication verification receipts remain in `session-01/final-handoff/`; the issue
+checkpoint links to the published report after remote-head verification. This
+supersedes the earlier report-only no-push decision, not unresolved defect acceptance.
