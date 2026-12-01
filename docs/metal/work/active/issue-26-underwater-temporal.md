@@ -80,6 +80,33 @@ Actual-source admission/water-binding fixture: original1c9976 compiles0 and fail
 Independent red/green receipts are retained for integration below. Native GPU and
 full-viewer validation remain unexecuted at this checkpoint.
 
+## Build preparation and review
+
+Canonical bootstrap completed with a freshly built receipt-verified sole OpenHTJ2K
+archive. Initial configure restored only10/170ports; the owned configure was
+deliberately stopped143 before reusing a private APFS clone of accepted69730's
+public third-party install. The manifests, registry, all overlay/triplet/preset
+inputs and vcpkg pin match1c9976 byte-for-byte; installed status SHA256 is
+3988dbbfefcb3f2eb0247f61f2e6ef0e0be5eaac848d8585859605ff60782cdf.
+No old CMake cache or viewer objects were reused. Configure with private
+VCPKG_INSTALLED_DIR/VCPKG_MANIFEST_INSTALL=OFF exits0. A new pinned Python venv
+then restores llsd/yaml prerequisites; canonical configure exits0 and fresh
+Release viewer/almetal/selected CPU target compilation is running with4jobs.
+
+Standalone preferences initially lacked the dependency include path (compile1);
+corrected invocation passes622checks. Preset generator was initially called with
+unsupported execution arguments (usage2); use its registered canonical target.
+Initial documentation harness exceeded concise-state line limits; corrected
+state/work pointers pass. These preparation attempts are retained in private logs.
+Tool tests pass267/oneoptionalskip. Strict owned-source scan passes3659files,
+0blocking/0scan errors. Actual new water-test AppleClang syntax exits0.
+
+Independent production review finds no source-proved ownership/admission defect.
+PPD731 retains and corrects a new fixture's postcommit motion-oracle read before
+GPU execution. Existing flat-underwater cases cover all MetalFX scales/Aurora;
+additional waves/full-order rendered coverage is under implementation. CPU history
+crossings are tested separately; a forced GPU reset is not a real surface crossing.
+
 ## Next action
 
 Complete the producer/consumer audit and implement the bounded integration;
