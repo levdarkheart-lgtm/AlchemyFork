@@ -6,10 +6,10 @@
 
 `codex/issue-26-underwater-temporal`: reverted indra77f6336951 equals69745/8100.
 [Task](../work/active/issue-26-underwater-temporal.md) retains69757 failure/withdrawal.
-Actual Standard/Linear50 pre-water depth writes94.18%/5.04%; consumed sign geometry and actual b849 library bytes match.
-MV/MVP/eye plane differ slightly: no isolated resolution comparison. Clear Linear final image does not prove complete pre-water coverage.
-PPD736: owner closed both frozen capture sessions; census1 is not viewer exit status. Owner-run69718/PID33062 result pending.
-Clip witness unrun; GPU builds/probes/Replay held for owner baseline. Baseline source/runtime shader unverified; packaged b849 matches.
+Owner69718 pre-overnight stills reproduce the artifact including Standard; selected Temporal/Aurora are active Linear fallback.
+Spatial75 and selected Temporal75→active Linear75 are clear; stills are not paired-camera/source/runtime proof. Original history retained.
+Actual69745 geometry/library match but matrices/eye plane differ and pre-water depth coverage94.18%/5.04%; clip cause unproved.
+Baseline hold lifted; authorized private Standard/Linear witness running, results pending. Both capture freezes remain unresolved/owner-closed.
 
 ## Issue34 — signal repair merged
 

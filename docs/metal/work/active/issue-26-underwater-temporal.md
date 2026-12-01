@@ -198,21 +198,21 @@ coplanar/nearby geometry. A separate agent owns only the water-test source on
 
 ## Next action
 
-Keep failed69757 withdrawn and43ae rollback intact. Preserve both actual frames
-and their joined geometry/depth evidence. Owner-clear Linear50 has sparse pre-water
-depth writes, so final clarity does not qualify every producer. Consumed sign
-geometry and actual library bytes match Standard, but MV/MVP/eye plane differ;
-this is not an isolated resolution comparison. Clip classification is focused but
-unproved. Root prepares a minimal private probe using the captured original vertex
-function and new diagnostic fragments; qualify its exact captured mask before
-interpreting any clip witness. That witness is unrun. All GPU builds/probes/Replay
-are on hold while the owner tests their own69718 baseline. Await the owner result;
-source identity and runtime library are not established by its equal packaged
-metallib. Do not launch, control or interrupt that owner session. Both frozen69745
-capture sessions are owner-closed under PPD736; continue freeze investigation from
-retained receipts without treating process absence as a fix or application exit
-status. Root owns probe/capture plans and live-session operations. Midday remains
-owner-set/uniform equivalence unverified; issue26/PPD733/735/736 remain open.
+Keep failed69757 withdrawn and43ae rollback intact. Owner69718 baseline results
+now show the artifact before overnight support, including Standard; retain the
+initial Standard-working report and failed69757 history without attributing origin
+to overnight/direct-model work. Selected Temporal/Aurora baseline stills are active
+Linear fallback, not execution evidence for those reconstruction methods. Baseline
+source/runtime shader and paired-camera equivalence remain unestablished.
+The baseline result lifts the GPU hold. Root-authorized private Standard/Linear
+witness execution is running: first reproduce the exact captured masks before
+interpreting diagnostic clip outputs. No result or new viewer/capture is claimed.
+Actual69745 consumed geometry/library bytes match, but MV/MVP/eye plane differ;
+coverage differences do not isolate resolution. Continue the actual producer
+investigation from qualified witness results before selecting a behavioral repair.
+Both capture-freeze sessions remain owner-closed/unresolved under PPD736; preserve
+receipts and investigate without treating closure as recovery. Root owns probe/
+capture plans and live-session operations; issue26/PPD733/735/736 remain open.
 
 ## Water-exclusion counterexample and local repair
 
@@ -542,3 +542,45 @@ This docs-only follow-up regenerates591 unresolved records with statuses unchang
 Harness validation passes51 required files; CURRENT/WORK remain160/180 lines and
 whitespace checks pass. Only the same five documentation/index files are changed;
 no private geometry/assets, renderer source or probe code are committed.
+
+## Owner69718 baseline result and private witness
+
+The owner delivers nine Desktop stills from their69718 baseline test. Copies and
+SHA256 receipts are retained privately in
+`artifacts/metal/issue-26-underwater/owner-baseline-69718-20261201/intake.json`.
+The visible selected/Active labels distinguish actual fallback from the requested
+Temporal/Aurora option:
+
+| Selected mode | Visible Active mode | Owner still |
+| --- | --- | --- |
+| Standard | Standard | Artifact |
+|50% Linear |50% Linear | Artifact |
+|50% MetalFX Spatial |50% MetalFX Spatial | Artifact |
+|67% MetalFX Spatial |67% MetalFX Spatial | Artifact |
+|75% MetalFX Spatial |75% MetalFX Spatial | Clear |
+|50% MetalFX Temporal |50% Linear, Temporal unavailable underwater | Artifact |
+|67% MetalFX Temporal |67% Linear, Temporal unavailable underwater | Artifact |
+|75% MetalFX Temporal |75% Linear, Temporal unavailable underwater | Clear |
+|67% Aurora Temporal Experimental |67% Linear, Temporal unavailable underwater | Artifact |
+
+This owner-run baseline shows the artifact predates overnight underwater Temporal
+support, including Standard. Preserve the initial owner69745 Standard-working
+report and rejected69757 retest, while correcting the attribution of artifact
+origin to the overnight/direct-model work. This does not validate the withdrawn
+repair or close PPD733/735. Source SHA is not established from the baseline bundle;
+its equal packaged b849 is not baseline runtime-shader proof. The stills are not
+a paired-camera comparison or a new baseline GPU capture. They do not prove
+Temporal/Aurora rendering where Active explicitly reports Linear fallback.
+
+The owner baseline result is now delivered, lifting the GPU-work hold. Root-
+authorized private Standard/Linear witness execution is running. It retains the
+captured original vertex function and uses diagnostic fragments, first requiring
+exact actual-mask qualification. Its results remain pending; no behavioral repair,
+new viewer or new GPU capture is claimed. Both capture freezes remain unresolved;
+the visual baseline does not diagnose PPD736. Root continues to own probe/capture
+receipts; this update changes only the five documentation/index files.
+
+Index regeneration retains591 unresolved records/statuses unchanged. Harness
+validation passes51 required files, CURRENT/WORK remain160/180 lines, and
+`git diff --check` passes. No renderer/probe source, build, UI or capture action
+is performed by this documentation update.

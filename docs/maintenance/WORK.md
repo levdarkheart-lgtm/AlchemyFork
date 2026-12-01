@@ -5,11 +5,11 @@
 ## Issue26 — underwater temporal support
 
 [Task](../metal/work/active/issue-26-underwater-temporal.md) retains failed69757/rollback77f6336951.
-Joined Standard/Linear50 draws write94.18%/5.04% of pre-water interior depth;
-consumed sign geometry/actual b849 library match, but MV/MVP/eye plane differ.
-Clear Linear final image does not prove complete pre-water coverage; clip witness unrun.
-PPD736 both sessions owner-closed/census absent; cause unproved. Owner-run69718 result pending.
-All GPU builds/probes/Replay held; baseline source/runtime shader unknown, packaged b849 equal.
+Nine owner69718 stills show pre-overnight artifact including Standard and active
+Linear fallback for selected Temporal/Aurora; Spatial75/activeLinear75 are clear.
+Source/runtime/camera match unproved; retain initial report and failed69757 history.
+Actual69745 geometry/library match but matrices/coverage differ; clip witness running
+now baseline hold lifts. Results pending; both capture freezes unresolved/owner-closed.
 
 ## Issue34 — signal691
 
