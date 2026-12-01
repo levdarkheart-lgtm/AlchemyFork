@@ -44,9 +44,12 @@ This does not establish unnecessary draw creation or its frame/shadow rebuild ca
 Local source `88446285da` on `codex/issue-46-task-1-fresh-subscriptions` adds a
 fresh-owner registration path, retaining ordinary deduplication and eager pruning.
 Release and assertions-enabled focused CPU checks each pass160assertions/16cases.
-Root owns all four changed source/test files and the canonical build tree. Build a
-separate CPU Candidate app, run canonical publication/topology tests and verify its
-identity before runtime use. The owner-positioned Club diagnostic remains running.
+Root owns all four changed source/test files and the canonical build tree. Separate
+CPU Candidate69800 passes canonical build,2/2publication/pipeline CTests,494/11direct
+topology checks and346ARM64/source/OpenHT/signature verification. Both bounded
+component orders favor fresh registration; this is not frame/FPS evidence.
+Next qualify live behavior/cost across the three workloads at unchanged quality.
+Candidate remains unlaunched; owner-positioned Club diagnostic remains running.
 Remove temporary cause diagnostics before final production publication and requalify
 the affected boundary. No live speedup, owner acceptance or production push yet.
 
@@ -66,4 +69,4 @@ under the original private run's `task-1-diagnostic/baseline/`, exact hash retai
 Push sanitized findings and task updates on the existing issue branch. Keep raw
 traces, account/location data and private experimental code local. Production fixes
 remain subject to owner testing and acceptance. Task 1 is not complete and no live
-performance gain is established. PPD-319 and PPD-738 remain unresolved; issue 43 stays parked.
+performance gain is established. PPD-319/738/739 remain unresolved; issue 43 stays parked.

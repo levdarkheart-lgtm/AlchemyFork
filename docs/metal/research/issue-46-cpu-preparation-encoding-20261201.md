@@ -256,8 +256,8 @@ cleanup and reentrant publication handling are preserved.
 
 Both Release and assertions-enabled focused CPU suites pass 160 assertions in
 16 cases, including eager weak-control-block cleanup and registration during a
-notification. Canonical candidate build/tests and runtime comparison are pending
-at this checkpoint. The candidate is local and unaccepted; no viewer FPS gain,
+notification. Canonical candidate qualification below passes; runtime comparison
+is pending. The candidate is local and unaccepted; no viewer FPS gain,
 warning disappearance or Task 1 completion is claimed. Temporary cause counters
 are diagnostic evidence and need removal before final production publication.
 
@@ -265,6 +265,48 @@ This candidate concerns CPU dependency preparation. **It does not change render
 passes or address the HUD similar-attachment warning**; that remains
 [Task 2](../work/active/issue-46-task-2-render-passes.md). Runtime shader/cache
 work remains Task 3. Shared warning visibility is not proof of a shared cause.
+
+### Canonical candidate qualification
+
+Exact source `88446285da2bf7a3ec0dcb87d7b020c40aaf06b4` produces the separate
+**Alchemy CPU Candidate 26.4.0.69800** app. The existing Club69799 executable
+remains byte-identical and running; no candidate app is launched at this checkpoint.
+
+- `tools/metal/doctor.sh`: exit0.
+- Canonical configure with channel `Alchemy CPU Candidate`, qualified dependency
+  directory, `AL_VCPKG_INSTALL=OFF` and `AL_BUILD_TESTS=ON`: exit0.
+- `AL_METAL_JOBS=8 tools/metal/build.sh build --target alchemy-bin llcommon_tests llrender_tests`:
+  exit0,839.679s. The channel change rebuilds1225steps; it is not a new measurement run.
+- `tools/metal/build.sh test -R '^(llcommon_tests/alnativepublication_test|llrender_tests/alpipeline_buffer_publication_metal_test)$'`
+  with `MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=0`: exit0,2/2tests,21.72CTest seconds.
+- Direct `[pipeline-dependency-topology]` subset: exit0,494assertions/11cases.
+- `tools/metal/verify_app.sh <candidate>`: exit0,346ARM64 components/0invalid.
+  Static embedded-source, owned native imports, OpenHTJ2K archive/license and strict
+  deep ad-hoc signature checks pass. Candidate runtime decoder/frames remain untested.
+
+Executable SHA256 `4018162effcc0bdaa97145798cb2e012234fda0ce6e088e06dbad3310683537c`;
+ARM64 UUID `4986540C-E48D-3AD0-BB2E-C7F93674D80A`. Built-in metallib remains
+`175d552758a470db07a7a68e8d4bbdb435de428b16e91f4033cda0558d2a29f9`.
+Private `task-1-fresh-subscriptions/` retains exact commands, logs, source hashes,
+semantic tests, static checks and the bounded component observations.
+
+One short component experiment compares generic registration and fresh registration
+with one expired owner between calls, in ABBA and BAAB orders. Compilation finishes
+before it runs; the ordinary Club viewer and other host processes remain active.
+All120rows (24warmups/96measured) are retained. The observer fanouts are synthetic,
+not inferred from avatar counts or live Signal sizes.
+
+| Synthetic live observer fanout | Fresh/generic median thread CPU, ABBA | BAAB |
+| --- | ---: | ---: |
+| 8 | 0.889 | 0.885 |
+| 64 | 0.723 | 0.738 |
+| 512 | 0.599 | 0.592 |
+
+Both orders favor the fresh path for this operation. This supports the bounded
+candidate; it does not measure total dependency preparation, frame CPU cost,
+GPU occupancy, viewer FPS or the benefit in any scene. Do not extrapolate these
+ratios to the renderer. Next qualify the candidate's live behavior and cost across
+the three workloads at unchanged quality, with no general baseline restart.
 
 ## Saved-profile login qualification
 

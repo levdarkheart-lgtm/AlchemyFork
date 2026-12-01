@@ -24,7 +24,7 @@ reuse existing CPU/encoder/log evidence. No new general measurement round is
 assigned. A bounded private observer-list experiment is rejected on adverse results;
 later captures must answer a specific question or validate a candidate. Two short
 Club log-counter observations on diagnostic69799/e6a1 identify initial subscriptions
-and topology reuse. Local884 fresh-owner candidate is under canonical qualification;
+and topology reuse. Local884/69800 fresh-owner candidate passes canonical qualification;
 no viewer speedup or render-pass warning repair is established. PPD739 retains
 native automatic-login failures and the verified direct-from-login API workaround.
 
