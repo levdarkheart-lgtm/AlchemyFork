@@ -26,13 +26,16 @@ against the register by the harness.
 The full feature/release [qualification](metal/VALIDATION.md) remains separately
 scoped; this transition does not turn historic failed measurements into success.
 
-## Underwater implementation approved for publication — 2026-12-01
+## Underwater implementation merged; issue 43 remains open — 2026-12-01
 
 The owner accepts the implemented [issue 26](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/26)
 underwater reconstruction feature and non-Temporal 69783 scene rendering. The
 owner explicitly authorizes pushing the existing issue branch, merging its source
-and closing issue 26 as implemented. Push, PR, merge and closure remain pending;
-the actual GitHub timeline will record execution. The [issue 26 ledger](metal/work/active/issue-26-underwater-temporal.md)
+and closing issue 26 as implemented. [PR 44](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/44)
+merged approved head f3a13e4b1c into main 857d8541a28981b6954991fa6da2e1a0bad8b75f.
+Issue 26 is closed/completed at 19:27:30 UTC. The pushed issue branch is retained.
+Hosted CI was queued/in progress at merge; no protected-branch rules or required
+gates applied, and no hosted CI pass is claimed. The [issue 26 ledger](metal/work/active/issue-26-underwater-temporal.md)
 retains the source-pinned tests, owner decision and previous failed attempts.
 
 [Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) remains open

@@ -2,14 +2,14 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue 26 — publication approved; issue 43 retains the remaining flicker
+## Issue 26 — merged in PR 44; issue 43 retains the remaining flicker
 
 [Issue 26 evidence](../work/active/issue-26-underwater-temporal.md): the owner accepts the implemented underwater feature and non-Temporal 69783 scene rendering; source 3867 / indra d87 / shader 175d is unchanged.
-The owner explicitly authorizes pushing the existing issue branch, merging the implemented source and closing issue 26 as implemented. Push, PR, merge and tracker closure are pending execution.
+[PR 44](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/44) merged approved head f3a13e4b1c into main 857d8541a28981b6954991fa6da2e1a0bad8b75f; issue 26 is closed/completed at 19:27:30 UTC on 2026-12-01.
 [Open issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) and its [short ledger](../work/active/issue-43-underwater-temporal-flicker.md) retain PPD-733 waterline and underwater Temporal/Aurora flicker; owner verification remains pending.
 PPD-737 is verified only for its numerical fog repair and accepted non-Temporal scene scope; PPD-735 failed-repair history and PPD-736 capture freeze remain open.
-Actual PNGs show water and smaller atmosphere source variations, but frozen MetalFX exports have unqualified replay freshness/history. No residual cause, successful flicker repair or performance result is established.
-Next: publish the approved implementation through a scoped PR and record the actual timeline; keep issue 43 and PPD-733 open. Further diagnosis requires native HDR, event/history-qualified output and atmosphere D32 classification proof.
+Hosted CI was queued/in progress at merge; no protected-branch rules or required gates applied. No hosted CI pass is claimed; local validation and actual PNG/replay limits remain in the ledger.
+The pushed issue branch is retained. Keep issue 43 and PPD-733 open; future diagnosis requires native HDR, event/history-qualified output and atmosphere D32 classification proof, without a promised fix.
 
 ## Issue34 — signal repair merged
 

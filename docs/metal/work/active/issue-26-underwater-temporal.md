@@ -4,13 +4,18 @@ Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/26
 Base: current origin/main `1c9976b6773ffc5609ef8bb95ac23197d68806a2`.
 Branch: `codex/issue-26-underwater-temporal`, isolated sibling worktree.
 
-## Current publication decision — 2026-12-01
+## Current publication outcome — 2026-12-01
 
 The owner accepts the implemented underwater feature and non-Temporal 69783 scene
 rendering, and explicitly authorizes pushing this existing branch, merging its
 implemented source and closing [issue 26](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/26)
-as implemented. Publication has not yet been executed at this checkpoint; the
-scoped PR and GitHub timeline will record push, merge and closure.
+as implemented. [PR 44](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/44) is merged: approved
+head f3a13e4b1c352cee482c40386505b5b89648e550 passed the expected-head guard,
+and the actual main merge is 857d8541a28981b6954991fa6da2e1a0bad8b75f.
+The API verifies issue 26 closed/completed at 19:27:30 UTC and issue 43 open.
+The pushed origin/codex/issue-26-underwater-temporal branch is retained.
+Hosted CI was queued/in progress at merge, with no branch protection rules or
+required gates; no hosted CI pass is claimed. Local tests keep their recorded scope.
 
 [Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) remains open
 for the residual waterline and underwater Temporal/Aurora flicker under PPD-733.
@@ -1823,3 +1828,23 @@ The [follow-up ledger](issue-43-underwater-temporal-flicker.md) points directly 
 the actual exports, replay/history limits and native HDR / atmosphere D32 proof
 needed before another repair. No quality/performance claim or speculative fix is
 added. Only canonical documentation/index paths change in this checkpoint.
+
+
+## Observed publication receipt — 2026-12-01
+
+Root pushes the retained issue branch and merges [PR 44](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/44)
+using the expected approved-head guard for f3a13e4b1c352cee482c40386505b5b89648e550.
+The actual main merge is 857d8541a28981b6954991fa6da2e1a0bad8b75f.
+The API verifies issue 26 closed/completed at 19:27:30 UTC and issue 43 open.
+This executes the owner's explicit implemented-feature publication authorization;
+it does not close PPD-733 or accept a remaining-flicker repair. The renderer's
+indra tree d87 is unchanged, as are PPD-737's narrow acceptance and PPD-735/736 histories.
+
+Hosted CI was queued/in progress when merged. The branch had no protection rules
+or required gates; do not report hosted CI success. Previously executed local
+checks and all failed observations retain their exact recorded source/scope.
+The earlier pending-publication checkpoints above remain historical facts.
+This small documentation receipt is prepared locally for root's separate scoped
+publication; it changes no renderer source and performs no additional issue
+closure, GitHub action, push, build or GPU collection. Future residual work stays
+under open issue 43 with native HDR/event-history/output and atmosphere D32 proof.

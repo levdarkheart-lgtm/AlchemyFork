@@ -2,14 +2,14 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue 26 — implemented feature approved for publication
+## Issue 26 — implementation merged; issue 43 remains open
 
 [Issue 26 evidence](../metal/work/active/issue-26-underwater-temporal.md) pins accepted feature/non-Temporal 69783 rendering to source 3867, indra d87 and shader 175d; renderer source is unchanged.
-The owner explicitly approves pushing the existing branch, merging the implemented source and closing issue 26 as implemented; push, PR, merge and closure remain pending.
+[PR 44](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/44) merged approved head f3a13e4b1c into main 857d8541a28981b6954991fa6da2e1a0bad8b75f; issue 26 closed/completed at 19:27:30 UTC on 2026-12-01.
 [Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) remains open for PPD-733 underwater Temporal/Aurora flicker and waterline artifacts; [short follow-up ledger](../metal/work/active/issue-43-underwater-temporal-flicker.md).
 PPD-733 remains investigating with owner verification pending; PPD-737 is narrowly verified, while PPD-735 failure history and PPD-736 freeze stay open.
-Keep actual PNG/source/history limits and all failed attempts; approval is for implemented source, not a remaining-flicker fix, measured comparative quality or performance claim.
-Next: root publishes the scoped PR and records its timeline, preserving issue 43. Future residual work needs native HDR/event-history-qualified output and actual atmosphere D32 classification proof.
+Hosted CI was queued/in progress at merge, with no protected-branch rules or required gates; no hosted CI pass is claimed. Preserve local tests, PNG/history limits and all failed attempts.
+The pushed issue branch is retained. Future issue 43 work needs native HDR/event-history-qualified output and actual atmosphere D32 classification proof; no residual fix or performance claim.
 
 ## Issue34 — signal691
 
