@@ -512,6 +512,7 @@ struct WaterFixture : Fixture
 #endif
         ALMetalTemporalWorldHistory::FrameInput h;
         h.world_id = world; h.input_width = WW; h.input_height = WH; h.output_width = WOW; h.output_height = WOH;
+        h.underwater = underwater_view;
         h.mode = reconstruction_mode; h.reverse_z = true; h.force_reset = force_reset;
         if (reconstruction_mode == 8)
         {
