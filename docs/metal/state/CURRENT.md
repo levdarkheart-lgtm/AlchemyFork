@@ -2,24 +2,20 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue38 — implement Aurora Temporal RCAS control
+## Issue38 — accepted production integration
 
-[Issue38 task](../work/active/issue-38-aurora-sharpening.md) starts at current
-main94b3b07c89 in isolated codex/issue-38-aurora-sharpening. Owner requests saved
-0–100% sharpening,80default,0off, exact original RCAS mapping/pass and test build.
-Owner authorizes separate public issue/pushed progress branch, no main merge yet.
-Root owns pipeline/shared integration/build; independent renderer/UI owners follow.
-Renderer/UI source integrated; clean source review passes. Qualified Release
-sourcec349670b80/app26.4.0.69723 passes14affected CTests under API/shader validation,
-267tool tests/1optional skip,4translation checks and strict source audit. PPD728/729
-are ready_for_owner; explicit-Off water RMS .00294699<.003 preserves original
-threshold. The separate PPD610 MetalFX foliage quality failure is retained.
-App346ARM64/source/OpenHT/signature/matching symbols pass; ad-hoc/not notarized.
-Exact candidate is logged in on M1Max/OpenHTJ2K0.27.0; Aurora67 submissions
-confirmed. Owner reports image looks OK. Session through23:54:44UTC has0ERROR/
-FATAL/failed GPU submissions; asset warnings and known691/312 remain.
-See task for exact app/hash/UUID/private evidence and positive owner observation.
-All slider positions/logout are unproved; main merge/closure remain unauthorized.
+[Issue38 task](../work/active/issue-38-aurora-sharpening.md) records owner acceptance
+of69723/sourcec349670b80 and explicit clean branch push/main merge/closure
+authorization. Full diff has no new troubleshooting/debug/tracing hooks; qualified
+indra treec0186775378f041ed0f7bbd6ca1c1bb0b1a0c476 is unchanged.
+0–100% Aurora RCAS/default80/true0off, presets and effective-mode controls pass
+14affected native suites with API/shader validation;267tool tests/1optional skip,
+4translation checks and app346ARM64/OpenHT/signature/symbol gates pass.
+Owner reports image looks OK; runtime Aurora67 has0ERROR/FATAL/failed submissions
+in retained health snapshot. PPD728/729 are owner-verified. Existing610 quality
+failure, asset warnings and691/312 remain. Current main base94b3; execute guarded
+PR merge, verify closure and record actual public identity. Then resume PPD691
+on a separate current-main branch; preserve311/697 and the accepted viewer.
 
 ## Release and prior merged repairs
 
@@ -35,7 +31,7 @@ All newly added investigation code excluded; accepted shader b849 retained.
 311/691/697 remain open in34;725 owner-dismissed one-off. Private evidence and
 exact source limits stay in [issue34 ledger](../work/active/issue-34-warning-diagnostics.md).
 Cleanup workflow skill update dc4dd33888 is installed and matches canonical.
-Prior issue34 owner actions are complete; issue38 qualification is active.
+Prior issue34 repairs remain accepted; resume signal691 after issue38 integration.
 
 ## Prior completed scopes
 
@@ -136,7 +132,7 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Await owner issue38 world comparison of the qualified69723 candidate.
+Finish authorized issue38 integration, then trace PPD691 signal disposition.
 Retained maintenance gates remain in WORK; tags, releases and
 repository settings require separate explicit owner authorization.
 

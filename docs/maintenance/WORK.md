@@ -7,9 +7,9 @@
 [Task](../metal/work/active/issue-38-aurora-sharpening.md) tracks owner-requested
 0–100% RCAS,80default,0off, separate pushed branch and source-pinned test build.
 Preserve effective-mode/fallback controls and normal CAS; no MetalFX change yet.
-Qualified sourcec349/app69723 is open at login;14affected suites and bundle/
-runtime decoder gates pass. Owner0/80/100 world comparison remains pending.
-Retain PPD610 and corrected PPD728/729 controls; main merge awaits authority.
+Owner accepts sourcec349/app69723 and authorizes cleanup/push/main merge/closure.
+14affected suites/bundle/runtime gates pass; no added production tracing found.
+Integrate, retain610/311/691/697, then resume signal691 on current main.
 
 ## Owner-requested Alpha11 release
 

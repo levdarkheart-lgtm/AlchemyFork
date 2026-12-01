@@ -17652,15 +17652,15 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-728 — RCAS input-range regression can fail for unrelated empty inputs
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Issue38 independent native regression review
 - Discovered: 2026-11-30
 - Original reference: New issue38 invalid-sharpness test draft calls Aurora encode with empty texture inputs. Missing-texture rejection can make the test pass even if the new finite/range guard is removed.
 - Evidence: [Issue38 ledger](work/active/issue-38-aurora-sharpening.md); independent source review before native qualification.
-- Next action: Retain the corrected range-control regression with the issue38 owner-test candidate; owner feature acceptance remains pending.
+- Next action: Retain the corrected range-control regression with the owner-accepted issue38 production change.
 - Verification: Corrected control uses valid prepared inputs, checks the sharpness-specific error, zero ticket and unchanged encoded-call count for negative/>1/NaN/positive and negative infinity. Integrated a3f2069b4f actual Metal API/shader validated Aurora suite passes; initial weak draft is not counted as evidence.
-- Owner verification: pending
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -17669,17 +17669,19 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-30: Corrected before build, then executed successfully on M1Max under Metal API/shader validation. No owner world-quality acceptance is inferred from this input-guard test.
 
+- 2026-12-01: Owner explicitly accepts the tested issue38 sharpening and authorizes clean production branch push, main merge and issue closure. Candidate69723/sourcec349 and its meaningful corrected controls are unchanged; acceptance does not waive historical Off/80 quality differences or PPD610.
+
 ## PPD-729 — Existing water stability control changes under the new RCAS default
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: reproduced
 - Owner: Issue38 native qualification
 - Discovered: 2026-11-30
 - Original reference: Integrated a3f2069b4f Metal API/shader validation run fails the existing water-inclusive SSR history stationary temporal RMS check: .00448754397666826 exceeds .003; the other10 water cases pass. The fixture constructs ALMetalAuroraFrame without an explicit strength, so the new default80 may change its historical unsharpened measurement. Attribution remains under investigation.
 - Evidence: [Issue38 ledger](work/active/issue-38-aurora-sharpening.md); private issue-38-integration/temporal-ctest.log retains the failed22583776-assertion run.
-- Next action: Retain the explicit Off historical control and both measured populations with the issue38 owner-test candidate. Owner sharpening quality acceptance remains pending; do not claim80% meets the old Off threshold.
+- Next action: Retain the explicit Off historical control and both measured populations with the accepted issue38 change; do not claim80% meets the old Off threshold.
 - Verification: Sourcec349670b80 explicit0 water control passes22583776assertions/11cases with original limits under Metal API/shader validation: RMS .00294699<.003, mean .267644, spatial contrast .0107991. All14 affected CTests pass. Initial implicit80 RMS .00448754397666826 and1failure remain retained; there is no production SSR/history change.
-- Owner verification: pending
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -17689,3 +17691,5 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Independent source review confirms the presented-output RMS oracle was frozen with RCAS Off, while the otherwise unchanged fixture inherited the new80default. Set the fixture strength explicitly0 and retain all thresholds. SSR feedback publishes the low-resolution pre-Aurora HDR/depth target; output RCAS cannot contaminate that history. Native rerun pending; preserve the observed80% RMS and do not claim it meets the Off threshold.
 
 - 2026-11-30: Exact otherwise-identical Off rerun succeeds on sourcec349670b80, proving the control configuration drift. Candidate69723 also passes the independent0/80/100 RCAS output/history controls. This preserves the historical water test and requested new filter separately; it does not establish live world-quality acceptance or close PPD610.
+
+- 2026-12-01: Owner explicitly accepts the tested issue38 sharpening and authorizes clean production branch push, main merge and issue closure. Candidate69723/sourcec349 and its meaningful corrected controls are unchanged; acceptance does not waive historical Off/80 quality differences or PPD610.

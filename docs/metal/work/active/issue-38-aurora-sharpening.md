@@ -206,3 +206,30 @@ Private health-review.json and immutable health-review-viewer.log retain
 5de33bdf15be3b3e4fa9c93fdfeccd9c0167e9599301050cc7459b16e25e957d.
 Owner feedback is a positive visual observation, not an instruction to merge.
 No main merge, new renderer diagnosis hooks, setting changes or asset probes.
+
+## Owner acceptance and authorized production integration
+
+2026-12-01: Owner explicitly accepts tested issue38 Aurora sharpening and requests
+removal of any added debugging/tracing, clean branch push, main merge and issue
+closure, then return to PPD691. No repeated permission or owner test is needed.
+Acceptance applies to the requested0–100% control/default80/true0off in69723,
+sourcec349670b80f846ff695363738a1e64717ac6f187; native tests prove exact0/80/100
+behavior. Live log does not independently record each selected slider position.
+
+Full proposed diff against current-main94b3 is reviewed before integration. No
+new investigation/tracing/logging/capture hooks, debug settings or dormant
+experiments were added to production. Existing renderer guards/diagnostics stay
+unchanged; the existing once-only submission message only loses its stale OFF
+wording. GPU encoder names identify production passes. Regression tests cover
+real output/history and actual preference ownership; provenance/historical-Off
+controls remain necessary. Private launch/log helpers are outside Git/shipping.
+Qualified indra treec0186775378f041ed0f7bbd6ca1c1bb0b1a0c476 remains unchanged.
+14native suites,267tool tests/1optional skip,4translation checks and source/app/
+decoder/signature/symbol gates retain exact candidate identities and limitations.
+No cleanup-induced behavior change requires rebuilding an identical viewer tree.
+
+PPD728/729 are owner-verified;691/311/697 and separate610 remain unresolved.
+Final evidence-only head is prepared for PR/main integration; actual public merge
+identity is recorded after execution. Hosted checks are observed separately;
+pending does not count as passing, and repository protection must be respected.
+No release/tag operation is authorized by this feature integration.

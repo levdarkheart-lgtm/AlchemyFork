@@ -3523,18 +3523,6 @@
       "title": "Manual release workflow reuses previous alpha identity in notes",
       "status": "ready_for_owner",
       "next_action": "Refresh the release notes for the requested Alpha11 main release before dispatch. Preserve actual owner-tested source limits and experimental-mode/signing disclosures; do not relabel an old binary as the new release."
-    },
-    {
-      "id": "PPD-728",
-      "title": "RCAS input-range regression can fail for unrelated empty inputs",
-      "status": "ready_for_owner",
-      "next_action": "Retain the corrected range-control regression with the issue38 owner-test candidate; owner feature acceptance remains pending."
-    },
-    {
-      "id": "PPD-729",
-      "title": "Existing water stability control changes under the new RCAS default",
-      "status": "ready_for_owner",
-      "next_action": "Retain the explicit Off historical control and both measured populations with the issue38 owner-test candidate. Owner sharpening quality acceptance remains pending; do not claim80% meets the old Off threshold."
     }
   ]
 }
