@@ -51,7 +51,11 @@ attachment dimensions/formats/generations, and depth/stencil/coverage state. Fol
 the affected region through input/output attachments to the earliest incorrect
 producer. Compare the reported working and failing modes on that path, including
 the actual sampled resources; a matching source SHA or final-image difference
-alone does not prove which shader or producer executed. Keep raw resources and
+alone does not prove which shader or producer executed. Follow intermediate
+irregularities through the actual color/composition boundaries: a matching depth
+mask or predicate witness can prove an independent instability while leaving the
+displayed artifact unexplained. Use same-pixel inputs/outputs for depth rejection;
+neighboring depths alone do not prove the rejected fragment's depth. Keep raw resources and
 captures private and record only the evidence needed for the question.
 
 If the needed frame cannot be captured, inspect the installed capture tooling,

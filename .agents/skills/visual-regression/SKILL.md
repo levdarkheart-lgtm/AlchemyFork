@@ -53,6 +53,12 @@ result that conflicts with the owner's working control stops attribution. Resolv
 the mismatch rather than changing the control or calling an unrelated reproducer
 the reported defect.
 
+An irregular intermediate mask or unstable shader predicate is not, by itself,
+the cause of the displayed defect. Trace its contribution through subsequent
+color, depth and composition passes to the final artifact, and establish why it
+violates the rendering contract. Preserve an independently proved instability
+without treating its repair as an incident fix when the visible defect persists.
+
 Retain an established actual-frame diagnosis and reuse it when the same incident
 and path remain applicable; another capture is not required for every follow-up
 edit. This gate does not require GPU capture for unrelated source/ownership fixes
