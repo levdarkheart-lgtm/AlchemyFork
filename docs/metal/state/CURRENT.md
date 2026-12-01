@@ -8,8 +8,8 @@
 [Task](../work/active/issue-26-underwater-temporal.md) pins69745/d2363c26ae and15passing suites/app checks.
 Owner69745 confirms underwater support but reports PPD733 water-level object
 breakup at Spatial67/75 and flicker in all Temporal/Aurora modes. Exact candidate/
-OpenHT identity verified; live held-view visibility changes observed. Isolate raw
-water/depth/haze inputs and missing water-level fixture. No push; preserve610/696/732.
+OpenHT/live visibility verified. Exclusion counterexample fails exactwaterZ;
+direct-model repair passes1.2Mchecks/98capture cases. Final candidate/tests pending; no push.
 
 ## Issue34 — signal repair merged
 

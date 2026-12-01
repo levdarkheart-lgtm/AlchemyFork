@@ -17792,19 +17792,25 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-01: Reused the explicitly authorized live owner session after verifying kernel executable/hash/log/decoder. Owner points back at the object; held-view observations reproduce changing visibility. Agent makes no camera/settings changes and leaves the session running. Source audit finds scene-sized refraction/viewport contracts consistent; coplanar depth, exclusion and reconstructed-plane classification remain hypotheses. Existing fixtures place all geometry away from water height, so add a focused producer counterexample before changing production behavior.
 
+- 2026-12-01: Physical M1Max API/GPU validation of0138f0e621 reproduces an actual exclusion-producer failure before reconstruction. Invisible rectangle at translated agentZ20 under cameraZ18: minus1mm control excludes all13,690interior pixels with RGB oracle error0.000488; exactplane excludes0/13,684 and RGB error0.671344. Jitter-cycle failure is retained separately. Strict camera-side predicate says exactzero survives. Current shader reconstructs agent position through inverse-view×modelview instead of retaining the exact authored model. Repair attempt will capture immutable direct object→agent inputs without changing raster MVP, depth, water heights or comparison policy. Actual owner's underside material remains unproved; source repair still requires owner retest. New alpha1μm mask oracle also fails and is not attributed to this exclusion defect.
+
+- 2026-12-01: Localdb3374d526 directly retains/binds the authored model and removes obsolete inverse-camera data. Actual API/GPU run passes1,199,961assertions/2cases; zero coplanar exclusion failures across everyphase, RGB error<0.000489. Actual capture suite passes98cases/444,667assertions including nonidentity camera/model and retained immutable copies. Independent production ABI/lifetime review passes. New model-GPU arm/final cleanup qualification and actual owner-scene acceptance remain pending; no push.
+
 ## PPD-734 — New waterline alpha fixture requests unsupported legacy double-sided state
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue26 qualification fixture
 - Discovered: 2026-12-01
 - Original reference: Native alpha validation permits double_sided only for PBR; legacy fullbright uses its authored winding/cull contract.
-- Evidence: a49a83d74b new waterline-alpha-routing GPU run exits42 before drawing: renderOpaquePostDeferred rejects attribute contract at index0. Private waterline-alpha-01.log retains the original result.
-- Next action: Correct only the new fixture's legacy cull/winding state and rerun before interpreting alpha coverage. Preserve production validation.
-- Verification: API/GPU validation enabled;88/89assertions pass, final-target requirement fails. This establishes invalid test input, not a production alpha defect or owner incident cause.
+- Evidence: [Underwater task](work/active/issue-26-underwater-temporal.md); a49a83d74b new waterline-alpha-routing GPU run exits42 before drawing: renderOpaquePostDeferred rejects attribute contract at index0. Private waterline-alpha-01.log retains the original result.
+- Next action: Retain the removed fixture's failure receipts/history during issue26 review. Preserve production validation and focused exclusion regressions; no alpha renderer tuning is justified by this fixture.
+- Verification: Initial API/GPU run passes88/89assertions and fails target validation. Corrected cull input reaches drawing; near1μm mask-oracle failure is retained separately and does not bound transform/raster interpolation error. This establishes invalid test input/unsupported oracle precision, not an alpha production defect or owner cause.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-01: Registered before correction. Opaque producer controls separately pass4500assertions/2cases; exact-plane classifications vary through jitter, while resolvable±1mm controls remain consistent. No production change follows solely from that characterization.
+
+- 2026-12-01: 0138 corrects only legacy double-sided test input; run02 draws but the new1μm/fourD32-ULP mask oracle fails. An analytic D32 separation does not bound independent transform/raster interpolation errors. Preserve original red; no relaxed threshold or alpha production change. 80a963 removes this abandoned investigative arm and its exclusive helpers after the independently reproduced exclusion case establishes the repair scope.

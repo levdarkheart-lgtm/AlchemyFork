@@ -3533,8 +3533,8 @@
     {
       "id": "PPD-734",
       "title": "New waterline alpha fixture requests unsupported legacy double-sided state",
-      "status": "investigating",
-      "next_action": "Correct only the new fixture's legacy cull/winding state and rerun before interpreting alpha coverage. Preserve production validation."
+      "status": "ready_for_owner",
+      "next_action": "Retain the removed fixture's failure receipts/history during issue26 review. Preserve production validation and focused exclusion regressions; no alpha renderer tuning is justified by this fixture."
     }
   ]
 }

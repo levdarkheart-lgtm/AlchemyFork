@@ -203,3 +203,37 @@ earliest incorrect producer before a focused correction; no arbitrary bias,
 quality downgrade or underwater fallback. Build/validate a new local candidate
 for owner retest. Issue26 remains open; no publication authority from this partial
 acceptance. Preserve previous passing evidence and610/696/732follow-ups.
+
+## Water-exclusion counterexample and local repair
+
+Actual0138 GPU fixture isolates a textureless invisible rectangle (stencil only)
+over a farther wall, with cameraZ18/waterZ20 and translatedXY. Minus1mm excludes
+all13,690interior pixels; exactplane incorrectly excludes0/13,684 with independent
+undistorted-RGB error0.671344. API/GPU validation enabled; original static and
+jitter-cycle red logs retained. This avoids opaque/water coplanar depth contention.
+It proves an exclusion-producer defect; actual owner underside material is unknown.
+
+Productiondb3374d526 captures the exact params.mModelMatrix/identity into immutable
+optional exclusion-only storage, validates/binds it directly and removes obsolete
+inverse-camera surface data. Raster MVP, depth/stencil, water heights and strict
+camera-side comparison stay unchanged. Independent source/lifetime/176byte CPU/
+MSL-ABI review passes. First native repaired run passes1,199,961assertions/2cases;
+coplanar exclusion stays valid through everyphase, RGB error<0.000489. Actual-body
+capture suite passes98cases/444,667assertions, including nonidentity camera/model,
+source mutation isolation and copied-reader lifetime. No performance claim.
+
+New alpha investigation initially used unsupported double-sided legacy state
+(PPD734); correction reaches drawing, but a1μm/fourD32-ULP mask oracle fails.
+That oracle does not bound transform/raster interpolation error, so no alpha
+production attribution or tuning follows. Original logs and Git history retained;
+80a963 removes abandoned opaque/alpha investigation arms; its3focused exclusion
+cases pass1,386,545assertions including nonidentity model controls. e522 removes
+export-only stages/readbacks; independent cleanup review passes. Cleaned native
+rerun, final application qualification and owner-scene acceptance remain pending.
+
+First build target spelling llrender_metal_tests fails1 before compilation;
+corrected canonical almetal_tests/llrender_tests build exits0. A bounded1s sample
+shows initial capture-suite wait in actual Metal pipeline compilation; it later
+passes, not a deadlock or FPS observation. UI object-inspection clicks fail with
+noWindowsAvailable; no selection/material identification is claimed. Owner session
+is preserved. Documentation line/citation gate failures are corrected before handoff.
