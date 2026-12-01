@@ -1,6 +1,19 @@
 # Issue 46 — Apple GPU efficiency across Home, club and underwater
 
-## Current disposition: cross-scene evidence delivered
+## Current disposition: findings published; Task 1 active
+
+Owner requires three independently updateable tasks and continued publication of
+sanitized findings. Raw evidence stays private. Findings publication does not
+authorize publishing an untested production fix.
+
+- [ ] [Task 1 — CPU preparation and encoding](issue-46-task-1-cpu-encoding.md): **in progress**, all three scenes.
+- [ ] [Task 2 — Render-pass/attachment structure](issue-46-task-2-render-passes.md): queued.
+- [ ] [Task 3 — Runtime shader compilation/cache](issue-46-task-3-shader-compilation.md): queued.
+
+[Task 1 findings](../../research/issue-46-cpu-preparation-encoding-20261201.md)
+reuse existing CPU/encoder/log evidence. No new general measurement round is
+assigned. A bounded private observer-list experiment is rejected on adverse results;
+later captures must answer a specific question or validate a candidate.
 
 The fresh Home → busy Club → underwater exercise is collected and analyzed.
 [Cross-scene findings](../../research/issue-46-cross-scene-gpu-efficiency-20261201.md)
@@ -213,11 +226,10 @@ No successful repair/retest is claimed.
 
 ## Next executable work and acceptance
 
-1. Review the cross-scene findings and select a bounded source investigation:
-   dynamic revision/topology refresh through shadow rebuilding; actual costly GPU
-   work plus attachment consumers; CPU encoding/resource-use overhead; or cache/
-   compilation/transition lifetime evidence. Existing revision/ownership/dedup guards
-   remain intact. No automatic broad Metal4 migration or diagnostic flag toggle.
+1. Execute Task 1's bounded CPU work: observer-list fusion is rejected; inspect
+   content-versus-topology refresh through actual producer paths. Keep the existing
+   revision/ownership/dedup guards. Use the existing source/log/trace evidence;
+   any additional capture needs a specific unresolved question or candidate.
 2. Join actual source revision, subscription, draw and frame counters before calling
    CPU samples a per-frame cost. Keep short GPU intervals separate from uncaptured
    pacing, preserve overlapping stages and exclude ambiguous cross-process joins.

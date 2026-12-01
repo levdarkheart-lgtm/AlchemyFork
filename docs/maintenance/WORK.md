@@ -1,12 +1,12 @@
 # Maintenance transition work
 
-## Issue 46 — complete cross-scene Apple GPU investigation
+## Issue 46 — findings published; CPU Task 1 active
 
 [Findings](../metal/research/issue-46-cross-scene-gpu-efficiency-20261201.md) reviewed across all three workloads.
 All 23 phase gates pass: 18,132 stationary / 29,162 total intervals, exact 69791/source252.
 Home BASE fragment cost differs from Club shadow/dependency CPU and geometry work.
-[Task](../metal/work/active/issue-46-apple-gpu-efficiency.md) retains limits and ranked follow-up; no fix or gain claim.
-Owner approves report-branch push. Preserve all failures / 738 / 319 / 733 park / 736 dismissal.
+[Task 1](../metal/work/active/issue-46-task-1-cpu-encoding.md) uses existing data; Tasks 2/3 separately queued. No general rerun.
+Push findings as work proceeds. Observer fusion rejected; inspect content/topology refresh. Preserve 738 / 319 / 733 park / 736 dismissal.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

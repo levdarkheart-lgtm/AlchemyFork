@@ -1,14 +1,14 @@
 # Current maintenance state
 
-## Issue 46 — complete cross-scene GPU investigation
+## Issue 46 — findings published; CPU Task 1 active
 
 [Findings](../research/issue-46-cross-scene-gpu-efficiency-20261201.md) reviewed across Home, Club and underwater, exact 69791/source252.
 Normal profile, fullscreen, Midday, Spatial 75%, HUD/Insights; all 16 selected recordings succeed.
 All 23 phase gates pass: 18,132 stationary / 29,162 total presentation intervals.
 Home BASE fragment cost differs from Club shadow/dependency CPU and geometry work.
-[Task](../work/active/issue-46-apple-gpu-efficiency.md) retains identities, failures, limits and ranked follow-up.
-Owner logs out after collection; no further live action needed. No arbitrary size aborts.
-PPD-738 / 319 unresolved; preserve 733 park / 736 dismissal. Owner approves issue 46 report-branch push; no fix.
+[Task 1](../work/active/issue-46-task-1-cpu-encoding.md) reuses existing data; Tasks 2/3 are separately tracked and queued.
+Owner requires findings pushed; no general rerun. Observer-list fusion rejected; inspect content/topology refresh.
+PPD-738 / 319 unresolved; preserve 733 park / 736 dismissal. No production fix or new viewer session.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

@@ -8292,6 +8292,10 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-12-01: Fresh exact69791/50813 full-matrix collection completes. [Cross-scene report](research/issue-46-cross-scene-gpu-efficiency-20261201.md) retains nine stationary windows/18132intervals and29162total intervals with motion/stop and Club/underwater loading. Homep50≈58.33ms,Club91.67→100ms,underwater25ms; CPU stacks and target-owned GPU events identify different workload pressure. No sole decline cause, accepted optimization or FPS repair; old pre-crash Home data is qualification only. Preserve absent fresh Home loading, unknown Club counts, ongoing decode work, observer limits and rejected cap3/adoption experiments.
 
+- 2026-12-01: Owner starts issue 46 Task 1 across all scenes and requires findings publication. [CPU/encoding findings](research/issue-46-cpu-preparation-encoding-20261201.md) separate exclusive source ownership, real stationary log counter deltas and encoder-open wall intervals. Source revision/topology guards remain intact. A private fused observer-list walk is evaluated as a bounded component candidate, not an installed repair or proof of the Home decline cause. No new general profiling round, live paired result or FPS gain.
+
+- 2026-12-01: Bounded private observer fusion is rejected. Baseline/manual/standard-library variants pass 147 assertions in 14 cases each, but the manual variant consistently regresses duplicate-first synthetic fanouts; the one alternate is mixed and its wall run has independent preview-viewer contention. Both remain private failed candidates, not installed repairs. Keep production unchanged and investigate actual content/topology refresh; no repeated general measurement, FPS claim or status closure.
+
 ## PPD-320 — Quiet diagnostic sequence can miss between-capture world invalidation
 
 - Status: ready_for_owner
