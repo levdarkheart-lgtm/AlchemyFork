@@ -37,8 +37,8 @@ their scoped commits are reviewed and integrated. Root alone builds and stages.
   ARM64/OpenHTJ2K/signature/symbol checks, harness and independent cleanup review.
 - investigating: Owner69745 confirms support but reports PPD733 water-level
   object breakup/flicker. Failed69757/69767 remain withdrawn; actual water-depth
-  attribution remains scoped; full69777 owner retest also fails. Reference comparison
-  and actual residual final-colour attribution are pending before another repair.
+  attribution remains scoped;69777 is incomplete/not full-fix accepted. Original
+  comparisons support shared symptoms; extra Temporal flicker remains unresolved.
 
 ## Initial observed facts
 
@@ -1182,3 +1182,45 @@ and controls, then acquire actual residual producer/final-colour evidence before
 choosing another behavioral change. Latest PPD733 returns to investigating with
 owner verification failed;735/736 remain open. No incident closure or performance
 claim follows, and this five-doc update performs no build/GPU/UI/source action.
+
+## Owner cross-viewer comparisons and revised attribution
+
+Owner provides original Alchemy macOS screenshot13:01:32 and Firestorm macOS
+screenshot13:05:45, visibly showing the same severe underwater rectangle/stripe
+symptom. The app identifications are the owner's, not independently pinned exact
+executables, source, profiles, graphics settings or matched camera matrices.
+Owner additionally confirms the symptom in Firestorm Windows. That Windows result
+is an owner report only, with no supplied screenshot or runtime identity pin.
+Together these strongly support a shared cross-viewer/cross-platform baseline
+symptom and correct a Metal-port-exclusive regression interpretation. They do not
+prove identical underlying shader/depth/material mechanisms or that every Temporal
+issue is inherited. Extra owner-reported Temporal flicker remains a separate,
+unresolved observation; still images do not independently measure dynamic flicker.
+
+Revisit the blanket failure framing without erasing owner feedback:69777 is an
+incomplete visual fix against a persistent baseline symptom, not accepted as a
+full fix. Earlier12:51–12:55 residual-edge/camera-dependent Linear reports and
+all prior failed attempts remain history. Qualified actual69745 water-depth
+competition, private procedural-colour contact chains and production48e tests
+retain their scope; they do not establish complete incident repair. Source48e/
+indra3ff8 is kept as the diagnostic baseline with no new speculative fix, rollback
+or push. No new defect ID is allocated for this same reported symptom;733/735/736
+remain open, and latest full-fix owner verification remains failed.
+
+Private evidence is under
+`artifacts/metal/issue-26-underwater/owner-69777-and-original-comparisons-20261201/intake.json`.
+The receipt copies/hashes three raw files: candidate12:55:58, original Alchemy
+macOS13:01:32 and Firestorm macOS13:05:45. This update independently joins each
+saved file's byte count/SHA256 to the receipt. The ten original Desktop12:51:37–
+12:53:12 paths are marked unavailable at intake; the earlier eleven supplied
+images remain conversation history, not eleven successful raw copies. Windows
+confirmation is separately owner-reported without an image/runtime pin. No raw
+screenshots/private assets are committed or uploaded.
+
+Next isolate the shared baseline attribution and any port-specific differences,
+especially the extra Temporal flicker, using actual identities/settings and useful
+matched controls before another renderer behavior change. Do not equate similar
+appearance with identical cause or declare all Temporal behavior inherited. Current
+owner-led comparison and prior app-action limits remain respected; this five-doc
+update performs no source/build/GPU/UI/app action. Neither full visual acceptance,
+performance qualification, closure nor publication is claimed.

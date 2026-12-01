@@ -2,14 +2,14 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue26 —69777 owner verification failed; comparison pending
+## Issue26 — cross-viewer baseline symptom; extra Temporal flicker unresolved
 
-[Issue26 task](../work/active/issue-26-underwater-temporal.md): source48e4ad9eee/indra3ff8cb569b5b5593c18ea3bb4201c02e50c6742a retained as diagnostic baseline.
-Owner rejects combined69777: residual pale straight rectangle edge, reports Temporal flicker; Linear best but worsens with left/right camera motion.
-Active Temporal/Aurora screenshots concern actual selected execution, not earlier baseline fallback; stills do not independently prove flicker.
-Qualified69745 water-depth cause/private procedural proof and all48e tests/static/symbol passes remain evidence, not successful incident repair.
-Withdraw69777 from recommendation; no new fix/rollback. Owner will close it/open standard original viewer at same spot; no agent app actions.
-PPD733 investigating/latest owner failed;735/736 open. Preserve all failed candidates; await reference identity/comparison and new actual final-colour evidence.
+[Issue26 task](../work/active/issue-26-underwater-temporal.md): source48e4ad9eee/indra3ff8cb569b5b5593c18ea3bb4201c02e50c6742a retained;69777 is incomplete, not accepted as full fix.
+Owner-identified original Alchemy macOS13:01:32 and Firestorm macOS13:05:45 stills show same severe rectangle/stripes; executable/profile/camera unpinned.
+Owner also confirms Firestorm Windows symptom, report only/no screenshot/runtime pin; strong cross-viewer/platform symptom evidence, not identical-cause proof.
+Extra Temporal flicker remains owner-reported/unresolved; active Temporal/Aurora stills are not baseline fallbacks and do not measure dynamics.
+Private intake retains3hashed raws;10Desktop paths unavailable. Qualified69745 depth/procedural/tests remain scoped; no new fix/rollback or app actions.
+733investigating/latest full-fix owner failed;735/736 open. Isolate shared baseline attribution versus port-specific deltas; no push/performance/closure claim.
 
 ## Issue34 — signal repair merged
 

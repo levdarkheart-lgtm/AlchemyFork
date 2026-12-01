@@ -3528,7 +3528,7 @@
       "id": "PPD-733",
       "title": "Underwater water-level rezz-zone object breaks up across render modes",
       "status": "investigating",
-      "next_action": "Retain source48e4ad9eee/indra3ff8cb569b5b5593c18ea3bb4201c02e50c6742a as the diagnostic baseline, withdraw69777 from recommendation and preserve the owner failure before any new source change. Owner will close69777 and open the standard original viewer at the same spot; do not launch, observe, capture or close either app. Await actual reference executable/source/settings identity and comparison result, then obtain actual residual producer/final-colour evidence before another repair. No new fix or rollback is selected; keep all failed candidates, qualified earlier depth/procedural evidence and735/736 histories. Early-Z/performance and intended original appearance remain unqualified."
+      "next_action": "Retain48e/indra3ff8 as the diagnostic baseline;69777 is an incomplete visual fix, not accepted as a full fix and remains withdrawn from recommendation. The severe rectangle/stripe baseline is now strongly supported across owner-identified macOS Alchemy/Firestorm and owner-reported Windows Firestorm, so isolate shared issue attribution from any port-specific visual deltas, particularly extra Temporal flicker. Mac executable/profile/camera and Windows runtime/imagery are unpinned; do not infer identical root cause or that all Temporal behavior is inherited. Obtain appropriately identified/control-matched evidence for those deltas before another behavioral repair. No new fix/rollback, app action, push or closure; preserve735/736 independently."
     },
     {
       "id": "PPD-734",
@@ -3540,7 +3540,7 @@
       "id": "PPD-735",
       "title": "Failed water-exclusion repair and reported Standard regression",
       "status": "investigating",
-      "next_action": "Preserve rejected69757/69767 and now full combined69777 owner failures without conflating their causes.69777 is withdrawn from recommendation;48e/indra3ff8 remains the diagnostic baseline, with no new repair/rollback selected. Await owner-led standard original-viewer comparison and actual residual final-colour attribution; no agent app actions. Existing build/static/procedural tests and proven69745 water-depth competition do not override the failed retest; keep736 separate."
+      "next_action": "Retain failed69757/69767, incomplete69777 and all retests/reverts while correcting exclusive patch/port attribution. Owner Alchemy/Firestorm macOS comparisons and Windows Firestorm report strongly support a shared baseline rectangle/stripe symptom, without identical-cause proof.48e/indra3ff8 remains diagnostic/not full-fix accepted; no new repair/rollback or push. Isolate any port-specific deltas and extra reported Temporal flicker with identified/control-matched evidence; preserve736 separately and perform no app actions."
     },
     {
       "id": "PPD-736",

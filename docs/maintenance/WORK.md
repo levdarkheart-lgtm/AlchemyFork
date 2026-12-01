@@ -4,12 +4,12 @@
 
 ## Issue26 — underwater temporal support
 
-[Task](../metal/work/active/issue-26-underwater-temporal.md) records failed69777; source48e4ad9eee/indra3ff8cb569b5b5593c18ea3bb4201c02e50c6742a retained.
-Owner reports residual pale rectangle edge and Temporal flicker; Linear best but worsens with left/right camera motion. Candidate withdrawn from recommendation.
-Current active Temporal/Aurora stills are not baseline fallback; dynamic flicker is owner-reported, not established by stills alone.
-69745 depth competition/private procedural proof and48e build/static/tests remain qualified within scope; no successful final-image repair.
-Owner plans standard original-viewer comparison at same spot; no agent launch/observation/capture/closure. No new renderer fix or rollback yet.
-733investigating/latest owner failed,735/736 open; next reference identity/comparison plus actual residual-producer/final-colour evidence; cost unmeasured.
+[Task](../metal/work/active/issue-26-underwater-temporal.md) retains48e4ad9eee/indra3ff8cb569b5b5593c18ea3bb4201c02e50c6742a;69777 incomplete/not full-fix accepted.
+Owner-identified macOS Alchemy/Firestorm stills show same severe rectangle/stripes; Windows Firestorm is owner-reported without screenshot/runtime pin.
+Strong shared cross-viewer/platform symptom evidence; Mac executable/profile/camera unpinned, identical root cause and inherited Temporal issues unproved.
+Extra Temporal flicker unresolved; distinguish owner dynamics report from stills. Qualified69745 depth/private/production proofs remain scoped.
+Intake retains3hashed raws,10Desktop inputs unavailable. Preserve failed attempts; no new source fix/rollback, app actions or push.
+733investigating/latest full-fix owner failed,735/736 open; next isolate shared issue attribution versus port-specific deltas; cost unmeasured.
 
 ## Issue34 — signal691
 
