@@ -2,14 +2,18 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue38 — Aurora sharpening enhancement
+## Issue34 — signal691
 
-[Task](../metal/work/active/issue-38-aurora-sharpening.md) tracks owner-requested
-0–100% RCAS,80default,0off, separate pushed branch and source-pinned test build.
-Preserve effective-mode/fallback controls and normal CAS; no MetalFX change yet.
-Owner accepts sourcec349/app69723 and authorizes cleanup/push/main merge/closure.
-14affected suites/bundle/runtime gates pass; no added production tracing found.
-Integrate, retain610/311/691/697, then resume signal691 on current main.
+[Signal task](../metal/work/active/issue-34-signal-handler.md) resumes691 from
+main88560 after owner closed viewer. Qualify external fixed-callsite return/
+displaced-handler trace, capture startup, then repair demonstrated ownership.
+No shipping debugging code; proposed signal fixes remain local pending acceptance.
+
+## Issue38 — accepted and merged
+
+[PR39](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/39) merged9fea as
+main88560; issue38 closed. Qualified69723/c349 indra tree unchanged, cleanup
+passes. Preserve610/311/691/697; [task](../metal/work/active/issue-38-aurora-sharpening.md).
 
 ## Owner-requested Alpha11 release
 
@@ -18,20 +22,13 @@ main release request, metadata correction and immutable manual publish inputs.
 Trigger one verified-owner workflow, retain its run URL/status and distinguish
 accepted dispatch from completed package publication.
 
-## Issue34 — fixes merged; remaining warnings retained
+## Prior issue34 repairs
 
-[PR37](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/37) merged clean
-head9e7a14e396 as maind0994ddb37. Terrain692, CA690 and compiler724 are verified;
-all newly added investigation code/tools/tests are absent. Clean source7d2/69716
-passes canonical build/app/13native suites and267tool tests/1optional skip.
-311/691/697 remain open in issue34;725 dismissed by owner as a one-off.
-[Task](../metal/work/active/issue-34-warning-diagnostics.md) retains exact evidence
-and optional hosted-CI status without claiming a pass. Raw data stays private.
-
-Owner also authorizes the cleanup gate in the issue workflow skill directly on
-main. Canonical/installed copies, skill validation, independent decision review and
-harness pass. This instruction/evidence-only update uses the authorized direct-main
-path without another PR.
+[PR37](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/37) merged terrain692,
+CA690 and compiler724 asd0994ddb37. Clean7d2/69716 passes13native and267tool/
+1optional skip; owner69733 accepts world travel. Temporary investigation code
+is excluded.311/691/697 remain in34;725 owner-dismissed. [Task](../metal/work/active/issue-34-warning-diagnostics.md)
+retains identities/failures. Cleanup workflow skilldc4 matches installed copy.
 
 ## Issue32 — owner-verified resolution-mode integration
 

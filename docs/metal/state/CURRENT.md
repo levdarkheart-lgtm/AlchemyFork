@@ -2,20 +2,28 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue38 — accepted production integration
+## Issue34 — resume signal691
 
-[Issue38 task](../work/active/issue-38-aurora-sharpening.md) records owner acceptance
-of69723/sourcec349670b80 and explicit clean branch push/main merge/closure
-authorization. Full diff has no new troubleshooting/debug/tracing hooks; qualified
-indra treec0186775378f041ed0f7bbd6ca1c1bb0b1a0c476 is unchanged.
-0–100% Aurora RCAS/default80/true0off, presets and effective-mode controls pass
-14affected native suites with API/shader validation;267tool tests/1optional skip,
-4translation checks and app346ARM64/OpenHT/signature/symbol gates pass.
-Owner reports image looks OK; runtime Aurora67 has0ERROR/FATAL/failed submissions
-in retained health snapshot. PPD728/729 are owner-verified. Existing610 quality
-failure, asset warnings and691/312 remain. Current main base94b3; execute guarded
-PR merge, verify closure and record actual public identity. Then resume PPD691
-on a separate current-main branch; preserve311/697 and the accepted viewer.
+[Signal task](../work/active/issue-34-signal-handler.md) starts at current
+main88560ae254 in isolated codex/issue-34-signal-handler. Owner closed viewer
+and requests resuming691 after accepted issue38 integration. Prepare an external
+fixed-callsite successful-return/displaced-handler startup trace; qualify controls
+first. No shipping debug/tracing code or source policy change yet. Candidate69723/
+c349 indra exactly equals merged main, so reuse its verified app/symbols without
+relabelling source. Prior entry-only trace is retained; global-return prototype
+failed concurrent qualification and never ran on viewer. SIGPIPE/SIGCHLD child
+ownership is the leading source mechanism; exact warning attribution is pending.
+
+## Issue38 — merged and closed
+
+[PR39](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/39) merged approved
+9fea40f743 as main88560ae254 after explicit owner acceptance/authorization.
+[Task](../work/active/issue-38-aurora-sharpening.md) retains69723/c349, unchanged
+indra c0186775378f041ed0f7bbd6ca1c1bb0b1a0c476, cleanup review and14native/
+267tool(1optional skip)/4translation plus app/source/OpenHT/signature/symbol
+checks.0–100/default80/true0off accepted; PPD728/729 verified. Issue38 closed.
+Hosted PR checks were pending at merge; no required gates/rulesets configured.
+311/691/697 and separate610/312 remain open; no broad quality/release claim.
 
 ## Release and prior merged repairs
 
@@ -31,7 +39,7 @@ All newly added investigation code excluded; accepted shader b849 retained.
 311/691/697 remain open in34;725 owner-dismissed one-off. Private evidence and
 exact source limits stay in [issue34 ledger](../work/active/issue-34-warning-diagnostics.md).
 Cleanup workflow skill update dc4dd33888 is installed and matches canonical.
-Prior issue34 repairs remain accepted; resume signal691 after issue38 integration.
+Issue38 integration is complete; signal691 is active.
 
 ## Prior completed scopes
 
@@ -132,7 +140,7 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Finish authorized issue38 integration, then trace PPD691 signal disposition.
+Qualify and collect PPD691 successful signal-disposition startup evidence.
 Retained maintenance gates remain in WORK; tags, releases and
 repository settings require separate explicit owner authorization.
 

@@ -16868,7 +16868,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-691 — Startup signal-handler replacement lacks ownership attribution
 
-- Status: open
+- Status: investigating
 - Confirmation: reproduced
 - Owner: Busy-club general health crash-handler audit
 - Discovered: 2026-11-30
@@ -16890,6 +16890,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Owner explicitly keeps this item open during publication of the separate terrain, CA and compiler fixes. Investigation-only additions are excluded from the clean main-based branch; the pre-existing protection/behavior remains byte-identical to mainfcb7203506. Private captures and conclusions remain available through the issue34 ledger. No repair or harmlessness claim for this item.
 
 - 2026-11-30: Issue38 sourcec349/app69723 owner session again emits1startup handler-replacement notice. [Session review](work/active/issue-38-aurora-sharpening.md#owner-world-observation-and-session-log-review) records no ERROR/FATAL or failed native submissions through23:54:44UTC, with positive owner image feedback. Attribution/impact remain unresolved; keep this item open as requested, without changing handler behavior.
+
+- 2026-12-01: Owner requests resuming691 after accepted issue38/PR39 integration and confirms viewer closed. [Signal task](work/active/issue-34-signal-handler.md) pins current-main88560, accepted binary69723/c349 equality and external fixed-callsite return/displaced-action controls. No production change or exact successful replacement is claimed yet; retain failed earlier concurrent-return controls.
 
 ## PPD-692 — Floating-point images bypass CPU alpha and picking-mask analysis
 

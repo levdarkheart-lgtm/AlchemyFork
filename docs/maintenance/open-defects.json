@@ -3371,7 +3371,7 @@
     {
       "id": "PPD-691",
       "title": "Startup signal-handler replacement lacks ownership attribution",
-      "status": "open",
+      "status": "investigating",
       "next_action": "Trace handler installation order and collect bounded signal/old-new-owner context, then determine whether a supported dependency legitimately installs a handler or crash/child-process handling is being disrupted. Preserve supported handler chaining and feature behavior."
     },
     {
