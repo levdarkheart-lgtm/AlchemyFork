@@ -7,9 +7,9 @@
 `codex/issue-26-underwater-temporal`: reverted indra77f6336951 equals69745/8100.
 [Task](../work/active/issue-26-underwater-temporal.md) retains69757 failure/withdrawal.
 Standard69745/b849 draw19783: rectangle PASS_ALPHA;39,112 interior depths unwritten despite passing GEQUAL margin.
-Clip-side hypothesis; actual DebugPixel fails NoSourceFound; Linear50 control uncaptured. No exclusion pipeline bound.
-PPD736: owner closed frozen PID26534; census1 means absent, not app exit. Attempt02 log archived; no restart yet.
-Root prepares same69745/Xcode control; Midday owner-set/uniform unverified; no renderer repair, closure or push.
+Linear50 clear (owner/CUA) and captured after69745 restart; owner-restored camera/uniform match and loaded Linear shader unverified.
+PPD736 recurs after capture in PID31566 without offline Replay; cannot switch Standard. Closure not yet observed; no third frame.
+Compare existing frames offline and trace actual clip-side inputs; NoSourceFound remains. Cause unproved; renderer unchanged.
 
 ## Issue34 — signal repair merged
 

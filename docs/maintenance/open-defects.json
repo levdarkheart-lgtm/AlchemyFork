@@ -3528,7 +3528,7 @@
       "id": "PPD-733",
       "title": "Underwater water-level rezz-zone object breaks up across render modes",
       "status": "investigating",
-      "next_action": "Preserve the saved Standard frame, actual per-draw depth exports and43ae rollback. Root prepares the same69745/Xcode scheme for the missing matched50%Linear control after verifying a responsive source-pinned session. Trace the actual clip-side/interpolation inputs at draw19783 or an equivalent actual-frame observation; DebugPixel currently fails NoSourceFound. Ordinary GEQUAL occlusion and sampled-alpha cutoff do not explain the retained interior holes, but clip-side rejection remains unproved. No behavioral repair before that attribution and control qualification. See PPD735/736."
+      "next_action": "Compare the saved Standard and Linear50 actual frames offline: qualify camera/projection matrices, scene/material identity, loaded shader and owner-set Midday inputs before treating them as a matched control. Trace the actual clip-side/interpolation inputs at draw19783 or an equivalent actual-frame observation; DebugPixel currently fails NoSourceFound. Ordinary GEQUAL occlusion and sampled-alpha cutoff do not explain the retained Standard holes, but clip-side rejection remains unproved. Same-session Standard recapture is blocked by repeated post-capture unresponsiveness (PPD736); no third frame is recorded. Preserve failed69757 and43ae rollback."
     },
     {
       "id": "PPD-734",
@@ -3540,13 +3540,13 @@
       "id": "PPD-735",
       "title": "Failed water-exclusion repair and reported Standard regression",
       "status": "investigating",
-      "next_action": "Preserve failed69757 and43ae rollback; current indra equals original69745/8100. Retain the actual Standard draw19783/depth evidence, which concerns ordinary alpha rather than a bound exclusion pipeline. Qualify the missing50%Linear control and actual clip-side inputs before another behavioral repair. PPD736 owner-closed the frozen diagnostic process; no successful relaunch or UI recovery is yet observed. Keep the installed attribution workflow and AGENTS.md unchanged."
+      "next_action": "Preserve failed69757 and43ae rollback; current indra equals original69745/8100. Compare the saved Standard and clear Linear50 frames, qualifying actual camera, scene and shader identities before causal attribution. Retain the actual Standard draw19783/depth evidence, which concerns ordinary alpha rather than a bound exclusion pipeline. PPD736 recurs after the new capture and blocks same-session Standard recapture. Keep the installed attribution workflow and AGENTS.md unchanged."
     },
     {
       "id": "PPD-736",
       "title": "Viewer input and displayed frame stop responding during GPU-capture diagnosis",
       "status": "investigating",
-      "next_action": "Preserve the owner-closed session capture/sample and archived attempt02control log. Root prepares an exact69745 relaunch through the same Xcode scheme under existing authorization, verifying identity, responsiveness and settings/camera before collecting50%Linear. Record actual launch/recovery outcomes; process absence alone does not establish a normal exit, repaired freeze or cause."
+      "next_action": "Investigate the capture/resume, input and displayed-frame progress path using both retained sessions and their receipts. The second freeze occurs without offline Replay, so Replay is not required for reproduction; tool/callback/presentation cause remains unproved. Preserve both archives and current PID31566 state; its closure is not yet observed. Same-session Standard recapture is blocked. Analyze the existing frames offline and record any actual recovery/closure outcome; no third frame is recorded."
     }
   ]
 }

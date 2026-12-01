@@ -198,16 +198,19 @@ coplanar/nearby geometry. A separate agent owns only the water-test source on
 
 ## Next action
 
-Keep failed69757 withdrawn and43ae rollback intact. The saved Standard frame
-now identifies rectangle draw19783/PASS_ALPHA; its interior depth-write holes
-survive despite passing ordinary GEQUAL and alpha-cutoff inputs. Finish the
-matched50%Linear control and obtain actual clip-side/interpolation values or
-equivalent actual-frame evidence before selecting a behavioral repair. Source
-manual `waterClip`/depth-write contracts match original1eb; no lost GL clip distance
-is established. The owner closed frozen PID26534 under PPD736; root prepares69745 through
-the same Xcode scheme, with no restart observed yet. Requalify camera/environment
-after launch. Root owns recovery, capture plans/receipts and UI operations. Midday
-remains owner-set/uniform unverified; issue26/PPD733/735/736 stay open, no push.
+Keep failed69757 withdrawn and43ae rollback intact. Compare the saved Standard
+and Linear50 actual frames offline, first qualifying actual camera/projection,
+scene/material, loaded shader and environment inputs. Linear50 is visibly clear
+and captured after the owner restores the camera in a restarted69745 session;
+this is not yet a matched-camera pair. Standard draw19783 has interior depth-write
+holes despite passing ordinary GEQUAL and sampled-alpha inputs. Obtain actual
+clip-side/interpolation values or equivalent actual-frame evidence before selecting
+a behavioral repair. Original manual `waterClip`/depth-write contracts match.
+PPD736 recurs after the second capture without offline Replay, blocking requested
+same-session Standard recapture; no third frame or PID31566 closure is observed.
+Root owns live-session operations/capture receipts; investigate freeze separately
+and analyze existing archives offline. Midday remains owner-set/uniform unverified.
+Issue26/PPD733/735/736 remain open.
 
 ## Water-exclusion counterexample and local repair
 
@@ -458,3 +461,39 @@ restoring its retained heading fixes that documentation error. Final
 register, CURRENT, this task, maintenance WORK and generated defect index are
 included in the local documentation commit. No source, build, UI, capture or
 publication action is performed by this documentation update.
+
+## Linear50 capture and repeated freeze
+
+Exact original69745 restarts through the same Xcode27.2/27B52 scheme at09:50:07
+as PID31566. The kernel executable is the retained69745 candidate; SHA256
+`ef71ce344219739610c4cabf1bfb724a4400d09e3c5f9efad62ac4635a3b1074` matches the
+prior session, source d2363c26ae93fd606696d559d7fd82d3a5654661. Startup verifies
+sole OpenHTJ2K0.27.0. Private `session-identity-attempt03.json` records that identity
+and MTL_CAPTURE_ENABLED=1; this is a restart of the same application, not a renderer
+repair. Captured Linear50 runtime metallib identity remains pending inspection.
+
+The owner logs in, restores the view and selects fixed Midday/50%Linear. The owner
+reports clear rendering and CUA sees the clear rectangle.09:51:07 log records
+request1/effective1, scene1728x1084/output3456x2168 and blank fallback. Actual
+full-frame1 archive `actual-frames-69745/linear50-working-midday.gputrace` is saved
+locally and verified at1,547,591,056 bytes. The earlier saved Standard archive is
+retained too. Camera was restored by the owner after restart: actual matrices,
+scene join and environment-uniform equivalence remain unverified. Do not label
+these captures a matched-camera pair; qualify those inputs in offline comparison.
+
+After Xcode resumes GPU debugging, with **no offline Replay in this session**,
+the owner immediately reports another freeze and cannot switch to Standard.
+Xcode reports Running and its CaptureGPU button is restored; neither proves
+responsive viewer input or displayed-frame progress. Private
+`capture-freeze-attempt03.json` preserves the report/sequence and `capture-plan.json`
+records the comparison limit. PPD736 now recurs after captures in two sessions;
+offline Replay is not required for reproduction. Tool/callback/presentation cause
+remains unproved. Requested same-session Standard recapture is blocked; no third
+frame exists. Root says the owner can close again, but PID31566 closure is not yet
+observed. Preserve both captures/receipts and analyze them offline while root owns
+live-session follow-up; no renderer behavior is changed.
+
+This follow-up updates the same five documentation/index files. The index again
+contains591 unresolved records with prior statuses unchanged; harness validation
+passes51 required files, CURRENT/WORK remain160/180 lines, and whitespace checks
+pass. No source, build, UI or capture action is performed by this docs update.

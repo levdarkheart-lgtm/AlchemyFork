@@ -6,10 +6,10 @@
 
 [Task](../metal/work/active/issue-26-underwater-temporal.md) retains failed69757/rollback77f6336951.
 Actual Standard draw19783/PASS_ALPHA matches rectangle:39,112 interior depth holes
-retain background despite passing GEQUAL margin. Captured b849/no exclusion; clip-side
-hypothesis lacks fragment proof. DebugPixel fails NoSourceFound; Linear50 control uncaptured.
-PPD736: owner closed frozen PID26534/census absent; attempt02 log archived, no restart yet.
-Root prepares same69745/Xcode control; Midday owner-set/unverified; no fix, closure or push.
+retain background despite passing GEQUAL. Clip-side hypothesis lacks fragment proof.
+Linear50 clear (owner/CUA) and captured after restart; camera/uniform/shader match pending.
+PPD736 recurs in PID31566 after capture without offline Replay; Standard recapture blocked.
+Compare existing frames offline; no third frame or observed PID31566 closure, cause unproved.
 
 ## Issue34 — signal691
 
