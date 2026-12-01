@@ -88,7 +88,7 @@ PPD-319 retains historical Home decline/GPU-completion pressure and rejected
 three-main-group/early-adoption experiments. Do not repeat them without new
 evidence. Historical forward-alpha activity, shader spill results, captures and
 review-branch diagnostics are not current-main cost measurements. A blank
-compiler spill field remains unknown, not zero. PPD-733 and PPD-736 remain open.
+compiler spill field remains unknown, not zero. Latest-main cleanup parks PPD733 and dismisses PPD736 without claiming repairs; no underwater follow-up is assigned.
 
 ## Questions for this Home run
 

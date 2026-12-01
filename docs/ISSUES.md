@@ -26,7 +26,7 @@ against the register by the harness.
 The full feature/release [qualification](metal/VALIDATION.md) remains separately
 scoped; this transition does not turn historic failed measurements into success.
 
-## Underwater implementation merged; issue 43 remains open — 2026-12-01
+## Session complete; issue 43 parked open — 2026-12-01
 
 The owner accepts the implemented [issue 26](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/26)
 underwater reconstruction feature and non-Temporal 69783 scene rendering. The
@@ -39,12 +39,20 @@ gates applied, and no hosted CI pass is claimed. The [issue 26 ledger](metal/wor
 retains the source-pinned tests, owner decision and previous failed attempts.
 
 [Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) remains open
-for PPD-733 waterline artifacts and underwater Temporal/Aurora flicker, with owner
-verification pending. Its [short follow-up ledger](metal/work/active/issue-43-underwater-temporal-flicker.md)
-links the actual pixel evidence and remaining proof. PPD-737 is narrowly verified;
-PPD-735 failed-repair history and PPD-736 capture freeze remain open. Publishing
+as parked backlog for PPD-733 waterline artifacts and underwater Temporal/Aurora
+flicker. PPD-733 is deferred; no automatic resumption or owner action is pending. Its [short follow-up ledger](metal/work/active/issue-43-underwater-temporal-flicker.md)
+retains actual evidence and reference-only proof criteria. The owner will return
+explicitly if work is wanted. PPD-731/732/734/735/736 are owner-dismissed without a
+fix claim, retaining the existing corrected M1 fixture proof and preserving
+failed owner history. PPD-737 is narrowly verified and unchanged. Publishing
 the implementation does not claim that residual flicker is repaired or establish
 measured quality or performance improvements.
+
+The owner declares this session complete, discards Xcode Insights and earlier
+tooling follow-ups, and leaves CI to run automatically without agent monitoring.
+No new issue, fix, investigation or future task is assigned. Implementation and
+publication receipts are already in main 2521868948c34ceeabc6aee32a29540ba9f5ecf0
+through PRs 44/45; do not remerge. Other repository issues remain untouched.
 
 ## Owner-verified shutdown repair — 2026-11-30
 

@@ -4,6 +4,32 @@ Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/26
 Base: current origin/main `1c9976b6773ffc5609ef8bb95ac23197d68806a2`.
 Branch: `codex/issue-26-underwater-temporal`, isolated sibling worktree.
 
+## Final session disposition — 2026-12-01
+
+**SESSION COMPLETE. No active assignment remains from this session.**
+
+The owner closes this session's unfinished work. Issue 26 improvements and their
+publication receipts are already merged through PRs 44/45 into main
+2521868948c34ceeabc6aee32a29540ba9f5ecf0; no remerge is needed. The remote
+`codex/issue-43-underwater-temporal-flicker` branch was created from that main
+baseline with no unmerged implementation.
+
+[Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) stays open
+as parked backlog only. The owner will explicitly return if further work is
+wanted. PPD-733 is deferred; its evidence and possible proof criteria are reference
+material, not an automatic next task. PPD-731/732/734/735/736 are owner-dismissed
+with no fix claim. Existing corrected PPD-731 M1 fixture proof is retained without
+inventing owner verification passed; no owner test is pending. PPD-737's narrow numerical-fog acceptance is unchanged.
+
+The owner discards Xcode Insights and earlier tooling follow-ups. Private
+`insights-triage-20261201/receipt.json` records no proved invalid binding; API 105
+has a useful stencil clear. These suspicions create no new PPD, issue, fix or
+future task. Hosted CI is automatic; agents have no monitoring assignment.
+No research, capture, GPU/build, source repair or owner action remains here.
+This direction supersedes earlier next actions in this chronological ledger;
+all observations, failures and limits remain historical facts. Other repository
+issues are preserved and are not closed by this session cleanup.
+
 ## Current publication outcome — 2026-12-01
 
 The owner accepts the implemented underwater feature and non-Temporal 69783 scene
@@ -19,7 +45,8 @@ required gates; no hosted CI pass is claimed. Local tests keep their recorded sc
 
 [Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) remains open
 for the residual waterline and underwater Temporal/Aurora flicker under PPD-733.
-Its [short ledger](issue-43-underwater-temporal-flicker.md) owns the next action.
+Its [short ledger](issue-43-underwater-temporal-flicker.md) is parked reference material;
+there is no active next action unless the owner explicitly returns.
 This separates implementation acceptance from unresolved flicker acceptance.
 Source 3867 / indra d87 / shader 175d is unchanged. Earlier no-push decisions,
 failed candidates, reverts and evidence limits below remain historical facts.
@@ -1848,3 +1875,20 @@ This small documentation receipt is prepared locally for root's separate scoped
 publication; it changes no renderer source and performs no additional issue
 closure, GitHub action, push, build or GPU collection. Future residual work stays
 under open issue 43 with native HDR/event-history/output and atmosphere D32 proof.
+
+
+## Final owner cleanup receipt
+
+The owner explicitly ends this session's remaining assignments. PPD-733 is
+parked/deferred under open issue 43 with no automatic resumption. PPD-732 preflight,
+PPD-734 abandoned fixture, PPD-735 failed-attempt disposition and PPD-736 earlier
+capture freeze are dismissed without a repair claim; their original failures and
+owner histories remain intact. The obsolete PPD-731 test follow-up is dismissed
+too, retaining the existing corrected M1 log (6 cases / 35,118,333 assertions,
+API/GPU validation enabled) without inventing owner verification passed or another
+owner QA request.
+PPD-737 is unchanged. Xcode Insights suspicions and tooling problems are discarded
+as follow-ups; private triage found no proved invalid binding and API 105 performs
+a useful stencil clear. No new PPD or future task is created. CI runs automatically
+without agent monitoring. SESSION COMPLETE applies only here, preserving other
+repository issues. Source and already-merged improvements remain unchanged.

@@ -3513,40 +3513,10 @@
       "next_action": "Refresh the release notes for the requested Alpha11 main release before dispatch. Preserve actual owner-tested source limits and experimental-mode/signing disclosures; do not relabel an old binary as the new release."
     },
     {
-      "id": "PPD-731",
-      "title": "Underwater GPU fixture reads cleared history for its motion oracle",
-      "status": "ready_for_owner",
-      "next_action": "Retain the corrected precommit result ownership and positive-motion assertions during issue26 owner review. Do not attribute this test-oracle error to viewer rendering."
-    },
-    {
-      "id": "PPD-732",
-      "title": "Computer Use preflight counts a symbol tool's path argument as a viewer",
-      "status": "open",
-      "next_action": "In a separate tooling correction require actual executable identity for census membership. For issue26 finish symbol generation before retrying the unchanged fail-closed preflight; do not terminate a tool or another viewer based on this classification."
-    },
-    {
       "id": "PPD-733",
       "title": "Underwater water-level rezz-zone object breaks up across render modes",
-      "status": "investigating",
-      "next_action": "Track the remaining waterline and underwater Temporal/Aurora flicker in [open issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) and its [short ledger](work/active/issue-43-underwater-temporal-flicker.md). The owner accepts the implemented underwater feature and non-Temporal 69783 rendering, and explicitly authorizes publishing the current issue 26 source, merging it and closing issue 26 as implemented. [PR 44](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/44) is now merged at main 857d8541a28981b6954991fa6da2e1a0bad8b75f using approved head f3a13e4b1c and the expected-head guard; the API verifies issue 26 closed/completed at 19:27:30 UTC and issue 43 open. That publication does not verify a remaining-flicker repair. Keep this record investigating with owner verification pending. If residual work resumes, qualify native HDR input/output per event with MetalFX history/replay freshness and actual atmosphere D32 water-side classification before behavioral repair. Preserve actual PNG limits, conditional opaque control, PPD-737 narrow acceptance and PPD-735/736 histories; no cause or performance claim."
-    },
-    {
-      "id": "PPD-734",
-      "title": "New waterline alpha fixture requests unsupported legacy double-sided state",
-      "status": "ready_for_owner",
-      "next_action": "Retain the removed fixture's failure receipts/Git history through the failed69757 rollback. Preserve production validation; no alpha renderer tuning is justified by this fixture."
-    },
-    {
-      "id": "PPD-735",
-      "title": "Failed water-exclusion repair and reported Standard regression",
-      "status": "investigating",
-      "next_action": "Preserve failed69757/69767 and incomplete69777 retest/rollback/corrected-attribution history alongside source-joined69783 non-Temporal scene acceptance. Review any bounded historical control-regression disposition separately; accepted current output neither validates failed attempts retroactively nor proves their exclusive cause. Remaining active Temporal work is733, narrowly verified numerical fog is737 and prior capture freeze is736. No speculative reopening of accepted controls, additional owner confirmation, source change solely for withdrawn candidates, silent erasure or push."
-    },
-    {
-      "id": "PPD-736",
-      "title": "Viewer input and displayed frame stop responding during GPU-capture diagnosis",
-      "status": "investigating",
-      "next_action": "Investigate the capture/resume, input and displayed-frame progress path independently from the alpha repair, using both retained sessions/receipts. Both frozen processes are owner-closed; census absence/status1 is not an application exit-code observation or a repaired-freeze result. Second freeze without offline Replay shows Replay is not required for reproduction; tool/callback/presentation cause remains unproved. Preserve both archives and the independent owner baseline. No third frame or successful freeze repair is observed."
+      "status": "deferred",
+      "next_action": "Keep issue 43 open as parked backlog only. Resume this residual flicker/waterline investigation only if the owner explicitly returns; no automatic diagnosis, capture, repair or owner request is queued. Retain the accepted merged issue 26 implementation, PPD-737 scope and all failed attempts. Existing evidence and possible qualification criteria are reference material, not active work."
     }
   ]
 }

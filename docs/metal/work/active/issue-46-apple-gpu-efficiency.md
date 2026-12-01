@@ -108,3 +108,16 @@ Owner's internal-switch question is answered from source/history, including
 PPD324's earlier lost launch overrides and explicit retained-diagnostic decisions.
 No renderer settings were changed for this task; do not describe defaultOFF as
 disabled features or assume all earlier owner-tested launches shared these defaults.
+
+## Latest-main documentation integration
+
+During build, origin/main advances toe05edc92b665ff324b98b33909491c35ae307173.
+Its seven changed files are documentation/index only; application source, shaders,
+build and dependency inputs equal2521868948c3. The running69791 executable remains
+source2521868948c3; no new-source binary is claimed. Integrate the owner cleanup
+record, preserving PPD733 as deferred/parked and PPD736 dismissed rather than
+requesting new underwater work. One WORK paragraph conflict is resolved by retaining
+latest-main wording plus this issue46 pointer. No viewer rebuild/relaunch is needed
+for a documentation-only delta. Two scripted resolution drafts stopped before
+writing (line-budget assertion, then changed upstream heading); failed harness
+receipts remain retained.
