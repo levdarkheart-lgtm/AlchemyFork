@@ -183,3 +183,27 @@ specific distinction remains unresolved, add narrow aggregate cause/request coun
 and perform a targeted diagnostic interval, rather than another general scene run.
 No production source change, live paired rerun, owner acceptance, FPS gain or
 completed Task 1 is claimed at this checkpoint.
+
+## Source drill-down: concrete guard counterexample and next question
+
+`LLFetchedGLTFMaterial::setRenderTextures()` (`llfetchedgltfmaterial.cpp:283–295`)
+can replace fetched/baked image pointers while retaining the same LLDrawInfo layout
+revision and material pointer. It emits the generic material notification. The
+current refresh discovers the replacement images' Signals; skipping that walk by
+draw layout alone would miss subsequent replacement-image publication. Bake-change
+callers, local texture replacement and terrain/import material writers supply real
+producer paths for this case. Existing typed-facade replacement coverage is retained.
+This is a source contract counterexample, not a proved cause of the Club's cost.
+
+A separate group-metadata refresh-reuse idea is not a measured priority: all 524
+retained producer-preparation log rows report cumulative `refreshed=0`. Optimizing
+that explicit stale-row refresh path would not address the observed run.
+
+The remaining specific question is **why existing draw dependency refresh runs**:
+first initialization, explicit draw invalidation (the existing zero dependency
+latch), or a changed publication revision with a valid latch; and whether that
+check reuses topology or constructs a relay for a different State/ordered topology.
+Prepare temporary owner counters appended to the existing five-second log, with
+tests for classification and unchanged exception/reentrant semantics. This is a
+local diagnostic candidate, not an installed optimization. A short targeted interval
+can resolve this question without repeating the general performance matrix.

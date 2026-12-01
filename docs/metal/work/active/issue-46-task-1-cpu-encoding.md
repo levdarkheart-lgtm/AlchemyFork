@@ -34,8 +34,10 @@ Preserve the existing revision guards, topology reuse and owner deduplication.
 
 The bounded fused expired-observer experiment is complete and rejected: both
 variants pass 147 assertions / 14 cases but have mixed/adverse component results.
-Production remains unchanged; no further variant runs are planned. Next inspect
-content versus topology invalidation through the existing producer guards. Other
+Production remains unchanged; no further variant runs are planned. A layout-only
+skip is also unsafe: fetched/baked material images can change without draw layout.
+Prepare a local temporary counter candidate to classify exact refresh entry reasons
+and actual topology reuse/replacement, using the existing five-second log. Other
 source candidates require evidence for repeated linear-view resolution and resource
 registration costs. Do not mix independent changes or start a broad Metal 4 migration.
 
@@ -44,6 +46,13 @@ narrow per-encoder aggregate request/hit/emission counters and split encoder beg
 around resource registration/native creation. Avoid clocks or logging on every bind.
 No new viewer run is needed for the current offline analysis; later candidate
 validation retains normal profile, fullscreen, Midday, HUD and unchanged quality.
+
+Source candidate branch: `codex/issue-46-task-1-cpu-drilldown`, in the original
+issue worktree with its qualified incremental build. Findings branch remains
+`codex/issue-46-apple-gpu-efficiency`, separately checked out at
+`Alchemy-issue-46-findings`. Keep the diagnostic code local until reviewed/tested;
+push sanitized findings on the findings branch. Baseline 69791 app is APFS-cloned
+under the original private run's `task-1-diagnostic/baseline/`, exact hash retained.
 
 ## Publication and acceptance
 
