@@ -1269,8 +1269,8 @@ template<UnderwaterMode Mode> void checkActualWaterSideSequence()
 constexpr unsigned WaterlineOutputWidth = 432, WaterlineOutputHeight = 271;
 struct WaterlineStages
 {
-    std::vector<WColor> opaque, haze, surface, linear_presented;
-    std::vector<float> opaque_depth, haze_depth, surface_depth, water_depth;
+    std::vector<WColor> opaque, surface;
+    std::vector<float> surface_depth, water_depth;
     std::vector<std::uint8_t> water_coverage;
 };
 template<unsigned N,unsigned D> constexpr auto waterlineProductionDimensions()
@@ -1340,79 +1340,62 @@ template<unsigned Numerator, unsigned Denominator> struct WaterlineFixture : Wat
         g.batches=&background;g.batch_count=1;g.source_owner=this->resources;
         std::copy(jitter.begin(),jitter.end(),g.temporal_jitter_pixels);
         WaterlineStages result;
-        for(unsigned stage=0;stage<3;++stage)
+        this->data->beginFrame(++this->world);
+        REQUIRE(this->renderer->beginCommandBatch("Waterline exclusion retained background",&this->error));
+        auto gbuffer=this->renderer->render(g,&this->error);INFO(this->error);REQUIRE(gbuffer);
+        REQUIRE(this->renderer->resolveTemporalColor(*gbuffer,*gbuffer,*this->hdr,&this->error));
+        REQUIRE(this->renderer->commitCommandBatch(&this->error));
+        result.opaque=waterRead(*this->hdr->colorTexture(0),*this->device,this->error);
+        const auto finite_rgba=[](const std::vector<WColor>& values)
         {
-            this->data->beginFrame(++this->world);
-            auto surface=this->water(0.f,p,v);
-            ALMetalWorldWaterExclusionSurface exclusion;
-            surface.field.cell_map=translated_cells;
-            surface.field.cell_square[0]+=translate_x;surface.field.cell_square[1]+=translate_y;
-            surface.field.default_height[0]=water_z;
-            surface.eye_position[0]=translate_x;surface.eye_position[1]=translate_y-3.f;surface.eye_position[2]=water_z-2.f;
-            surface.has_excluded_surface=true;
-            exclusion.cell_map=translated_cells;
-            std::copy_n(surface.field.cell_square,4,exclusion.cell_square);
-            exclusion.camera_default_height[0]=translate_x;exclusion.camera_default_height[1]=translate_y-3.f;
-            exclusion.camera_default_height[2]=water_z-2.f;exclusion.camera_default_height[3]=water_z;
-            auto haze=surface.field;haze.above_water=false;haze.cell_map=nullptr;haze.draw_count=0;
-            waterProductionJitter(surface.field,jitter,WW,WH);waterProductionJitter(haze,jitter,WW,WH);
-            REQUIRE(this->renderer->beginCommandBatch("PPD733 isolated native waterline producer",&this->error));
-            auto gbuffer=this->renderer->render(g,&this->error);INFO(this->error);REQUIRE(gbuffer);
-            REQUIRE(this->renderer->resolveTemporalColor(*gbuffer,*gbuffer,*this->hdr,&this->error));
-            std::unique_ptr<ALMetalRenderTarget> final;
-            {
-                auto descriptor=this->hdr->descriptor();descriptor.colors[0].texture=this->hdr->colorTexture(0);
-                descriptor.depth_stencil_format=gbuffer->descriptor().depth_stencil_format;
-                descriptor.depth_stencil_shader_read=true;descriptor.depth_stencil_texture=gbuffer->depthStencilTexture();
-                auto continuation=ALMetalRenderTarget::create(*this->device,descriptor,&this->error);REQUIRE(continuation);
-                std::array<ALMetalWorldSimpleBatch,3> markers{};unsigned marker_count=0;
-                auto draw=rectangle;draw.water_exclusion=true;draw.texture_count=0;draw.double_sided=false;
-                draw.water_exclusion_object_to_agent=std::make_shared<const WMatrix>(object_to_agent);
-                alMetalApplyTemporalJitter(draw.modelview_projection,jitter[0],jitter[1],WW,WH);
-                markers[marker_count++]=std::move(draw);
-                if(stage)markers[marker_count++].water_haze=true;
-                if(stage==2)markers[marker_count++].water_surface=true;
-                ALMetalWorldOpaquePostDeferredScene f;
-                f.width=WW;f.height=WH;f.hdr=f.reverse_z=true;
-                f.gbuffer=gbuffer.get();f.composed_lighting=continuation.get();
-                f.batches=markers.data();f.batch_count=marker_count;
-                f.source_owner=this->resources;f.water_haze=stage?&haze:nullptr;f.water_surface=stage==2?&surface:nullptr;
-                f.alpha_environment=&this->environment;f.alpha_lighting=&this->lighting;
-                f.water_exclusion_surface=&exclusion;
-                f.legacy_environment=this->legacy_cube;
-                f.temporal_water_inputs=stage==2?this->water_inputs.get():nullptr;
-                final=this->renderer->renderOpaquePostDeferred(f,std::move(continuation),&this->error);
-                INFO(this->error);REQUIRE(final);
-            }
-            std::unique_ptr<ALMetalRenderTarget> display,presentation;
-            if(stage==2)
-            {
-                ALMetalWorldDisplayPostScene d;d.source=final.get();d.hdr=true;
-                display=this->renderer->renderDisplayPost(d,&this->error);INFO(this->error);REQUIRE(display);
-                ALMetalWorldPresentationScene linear;linear.source=display.get();
-                linear.output_width=WaterlineOutputWidth;linear.output_height=WaterlineOutputHeight;
-                presentation=this->renderer->renderPresentationPost(linear,&this->error);INFO(this->error);REQUIRE(presentation);
-            }
-            REQUIRE(this->renderer->commitCommandBatch(&this->error));
-            const auto* target=final.get();
-            auto color=waterRead(*target->colorTexture(0),*this->device,this->error);
-            std::vector<float> depth(WW*WH);
-            REQUIRE(gbuffer->depthStencilTexture()->readback(*this->device,0,0,{},depth.data(),WW*4,&this->error));
-            REQUIRE(std::all_of(color.begin(),color.end(),[](const WColor& value)
-                {return std::all_of(value.begin(),value.end(),[](float v){return std::isfinite(v);});}));
-            REQUIRE(std::all_of(depth.begin(),depth.end(),[](float v){return std::isfinite(v);}));
-            if(stage==0){result.opaque=std::move(color);result.opaque_depth=std::move(depth);}
-            if(stage==1){result.haze=std::move(color);result.haze_depth=std::move(depth);}
-            if(stage==2)
-            {
-                result.surface=std::move(color);result.surface_depth=std::move(depth);
-                result.linear_presented=waterReadDisplay(*presentation->colorTexture(0),*this->device,this->error);
-                result.water_depth.resize(WW*WH);result.water_coverage.resize(WW*WH);
-                REQUIRE(this->water_inputs->colorTexture(0)->readback(*this->device,0,0,{},result.water_depth.data(),WW*4,&this->error));
-                REQUIRE(this->water_inputs->colorTexture(1)->readback(*this->device,0,0,{},result.water_coverage.data(),WW,&this->error));
-                REQUIRE(std::all_of(result.water_depth.begin(),result.water_depth.end(),[](float value){return std::isfinite(value);}));
-            }
-        }
+            return std::all_of(values.begin(),values.end(),[](const WColor& value)
+                {return std::all_of(value.begin(),value.end(),[](float v){return std::isfinite(v);});});
+        };
+        REQUIRE(finite_rgba(result.opaque));
+
+        auto surface=this->water(0.f,p,v);
+        ALMetalWorldWaterExclusionSurface exclusion;
+        surface.field.cell_map=translated_cells;
+        surface.field.cell_square[0]+=translate_x;surface.field.cell_square[1]+=translate_y;
+        surface.field.default_height[0]=water_z;
+        surface.eye_position[0]=translate_x;surface.eye_position[1]=translate_y-3.f;surface.eye_position[2]=water_z-2.f;
+        surface.has_excluded_surface=true;
+        exclusion.cell_map=translated_cells;
+        std::copy_n(surface.field.cell_square,4,exclusion.cell_square);
+        exclusion.camera_default_height[0]=translate_x;exclusion.camera_default_height[1]=translate_y-3.f;
+        exclusion.camera_default_height[2]=water_z-2.f;exclusion.camera_default_height[3]=water_z;
+        auto haze=surface.field;haze.above_water=false;haze.cell_map=nullptr;haze.draw_count=0;
+        waterProductionJitter(surface.field,jitter,WW,WH);waterProductionJitter(haze,jitter,WW,WH);
+        auto descriptor=this->hdr->descriptor();descriptor.colors[0].texture=this->hdr->colorTexture(0);
+        descriptor.depth_stencil_format=gbuffer->descriptor().depth_stencil_format;
+        descriptor.depth_stencil_shader_read=true;descriptor.depth_stencil_texture=gbuffer->depthStencilTexture();
+        auto continuation=ALMetalRenderTarget::create(*this->device,descriptor,&this->error);REQUIRE(continuation);
+        std::array<ALMetalWorldSimpleBatch,3> markers{};
+        auto draw=rectangle;draw.water_exclusion=true;draw.texture_count=0;draw.double_sided=false;
+        draw.water_exclusion_object_to_agent=std::make_shared<const WMatrix>(object_to_agent);
+        alMetalApplyTemporalJitter(draw.modelview_projection,jitter[0],jitter[1],WW,WH);
+        markers[0]=std::move(draw);markers[1].water_haze=true;markers[2].water_surface=true;
+        ALMetalWorldOpaquePostDeferredScene f;
+        f.width=WW;f.height=WH;f.hdr=f.reverse_z=true;
+        f.gbuffer=gbuffer.get();f.composed_lighting=continuation.get();
+        f.batches=markers.data();f.batch_count=markers.size();f.source_owner=this->resources;
+        f.water_haze=&haze;f.water_surface=&surface;
+        f.alpha_environment=&this->environment;f.alpha_lighting=&this->lighting;
+        f.water_exclusion_surface=&exclusion;f.legacy_environment=this->legacy_cube;
+        f.temporal_water_inputs=this->water_inputs.get();
+        REQUIRE(this->renderer->beginCommandBatch("Waterline exclusion production surface",&this->error));
+        auto final=this->renderer->renderOpaquePostDeferred(f,std::move(continuation),&this->error);
+        INFO(this->error);REQUIRE(final);REQUIRE(final->depthStencilTexture());
+        REQUIRE(this->renderer->commitCommandBatch(&this->error));
+        result.surface=waterRead(*final->colorTexture(0),*this->device,this->error);
+        REQUIRE(finite_rgba(result.surface));
+        result.surface_depth.resize(WW*WH);result.water_depth.resize(WW*WH);result.water_coverage.resize(WW*WH);
+        REQUIRE(final->depthStencilTexture()->readback(*this->device,0,0,{},result.surface_depth.data(),WW*4,&this->error));
+        REQUIRE(this->water_inputs->colorTexture(0)->readback(*this->device,0,0,{},result.water_depth.data(),WW*4,&this->error));
+        REQUIRE(this->water_inputs->colorTexture(1)->readback(*this->device,0,0,{},result.water_coverage.data(),WW,&this->error));
+        const auto finite_depth=[](const std::vector<float>& values)
+            {return std::all_of(values.begin(),values.end(),[](float value){return std::isfinite(value);});};
+        REQUIRE(finite_depth(result.surface_depth));REQUIRE(finite_depth(result.water_depth));
         return result;
     }
 };
@@ -1456,6 +1439,7 @@ template<unsigned N,unsigned D> void checkWaterlineExclusion(bool cycle, bool mo
                 mask_failures+=marked==should_exclude;
                 const double tw=2./slope,expected_depth=-double(p[10])+double(p[14])/tw;
                 depth_error=std::max(depth_error,std::abs(stages.surface_depth[pixel]-expected_depth));
+                if(marked)depth_error=std::max(depth_error,std::abs(stages.water_depth[pixel]-expected_depth));
                 // The exact world plane and camera distance define an
                 // independent undistorted underwater fragment oracle. Its
                 // source is the retained same-pixel above-water wall, not an
@@ -1484,15 +1468,6 @@ template<unsigned N,unsigned D> void checkWaterlineExclusion(bool cycle, bool mo
             CAPTURE(N,D,model_arm,height,phase,interior,water,excluded,mask_failures,depth_error,undistorted_error);
             REQUIRE(interior>100);CHECK(mask_failures==0);CHECK(depth_error<.000002);
             if(should_exclude)CHECK(undistorted_error<.002);
-            if(!fixture.directory.empty()&&(phase==0||phase+1==count))
-            {
-                const auto directory=fixture.directory/"waterline-exclusion";std::filesystem::create_directories(directory);
-                const auto stem=directory/(std::to_string(IW)+"x"+std::to_string(IH)+(model_arm?"-model":"-identity")+"-h"+std::to_string(height)+"-p"+std::to_string(phase));
-                waterRaw(stem.string()+"-background.rgba32f",stages.opaque);waterRaw(stem.string()+"-haze.rgba32f",stages.haze);
-                waterRaw(stem.string()+"-surface.rgba32f",stages.surface);waterRaw(stem.string()+"-depth.r32f",stages.surface_depth);
-                waterRaw(stem.string()+"-water-depth.r32f",stages.water_depth);waterRaw(stem.string()+"-water-coverage.r8",stages.water_coverage);
-                waterRaw(stem.string()+"-linear-output.rgba32f",stages.linear_presented);
-            }
             REQUIRE(jitter_owner.stage(empty,nullptr,&fixture.error));REQUIRE(jitter_owner.commit(input.world_id,&fixture.error));
         }
     }
