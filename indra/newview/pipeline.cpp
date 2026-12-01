@@ -4035,8 +4035,6 @@ void LLPipeline::beginMetalWorldGBufferCapture()
         if (!hdrEnabled() || !RenderDeferredAtmospheric)
             ineligible(hdrEnabled() ? Fallback::LegacyOrNoPost : Fallback::TemporalHDRRequired,
                        "Temporal requires the linear HDR main-world path");
-        else if (sUnderWaterRender)
-            ineligible(Fallback::Underwater, "Underwater rendering uses unjittered linear reconstruction");
         else if (RlvActions::hasBehaviour(RLV_BHVR_SETSPHERE))
             ineligible(Fallback::RestrictedVision, "RLVa vision effects use the existing unjittered depth/color path");
         else if (gUseWireframe)
@@ -8925,17 +8923,17 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                 color_scene.batches=temporal_color_batches.data();
                 if (scene.water_surface)
                 {
-                    if (!scene.water_surface->underwater)
+                    // Both sides use the actual surface stencil/depth. A plane
+                    // proxy cannot protect animated underside refraction while
+                    // retaining nearer submerged geometry's valid history.
+                    capture.temporal_water_inputs = capture.renderer->prepareTemporalWaterInputs(
+                        capture.width,capture.height,&error);
+                    if (!capture.temporal_water_inputs)
                     {
-                        capture.temporal_water_inputs = capture.renderer->prepareTemporalWaterInputs(
-                            capture.width,capture.height,&error);
-                        if (!capture.temporal_water_inputs)
-                        {
-                            capture.renderer->cancelCommandBatch(); capture.abandonTemporalFrame();
-                            capture.markIncomplete(__LINE__); return;
-                        }
-                        color_scene.temporal_water_inputs = capture.temporal_water_inputs.get();
+                        capture.renderer->cancelCommandBatch(); capture.abandonTemporalFrame();
+                        capture.markIncomplete(__LINE__); return;
                     }
+                    color_scene.temporal_water_inputs = capture.temporal_water_inputs.get();
                     temporal_water=*scene.water_surface;
                     alMetalApplyTemporalWaterJitter(temporal_water.field,capture.temporal_jitter[0],
                         capture.temporal_jitter[1],capture.width,capture.height);

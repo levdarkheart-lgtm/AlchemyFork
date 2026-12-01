@@ -2,6 +2,13 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
+## Issue26 — underwater temporal support
+
+Owner requests overnight implementation for morning review. [Task](../metal/work/active/issue-26-underwater-temporal.md)
+starts isolated `codex/issue-26-underwater-temporal` from updated main1c9976b677.
+Integrate water inputs/history, run affected GPU/CPU/build checks and stage a
+local source-pinned candidate; owner visual acceptance remains pending.
+
 ## Issue34 — signal691
 
 [Signal task](../metal/work/active/issue-34-signal-handler.md) resumes691 from
@@ -81,8 +88,7 @@ authorizes merge into main. Milestone tags and release publication remain separa
 
 ## Work
 
-Historical transition checkpoints: the table retains the original local
-observations; current work follows below.
+Historical transition checkpoints retain original observations.
 
 | State | Work | Evidence / next boundary |
 | --- | --- | --- |
@@ -152,11 +158,8 @@ accepted for this promotion; its original history remains retained.
 
 ## Next actions
 
-Use main as the maintained base and continue the selected task. Keep native-renderer
-analysis expansion and attended checks as the separate follow-ups above. Tags,
-release publication and branch protection remain explicit separate operations.
-Owner69659 viewer/tile and earlier69660 tile/glass/exit acceptance retain their
-original package identities and the same accepted fa12 viewer tree.
+Continue issue26 on main1c9976; retain separate native-analysis/attended follow-ups.
+Prior owner acceptances retain their source/package identities; publication remains separate.
 
 Build/test success does not establish feature parity. Owner acceptance and
 publication permission remain separate from automated proof.

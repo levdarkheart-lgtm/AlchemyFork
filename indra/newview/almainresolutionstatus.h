@@ -39,7 +39,6 @@ struct ALMainResolutionStatus
         Unavailable,
         SpatialAARequired,
         TemporalHDRRequired,
-        Underwater,
         RestrictedVision,
         Wireframe,
         LegacyOrNoPost

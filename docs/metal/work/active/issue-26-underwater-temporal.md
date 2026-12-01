@@ -1,0 +1,87 @@
+# Issue26 — underwater temporal reconstruction
+
+Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/26
+Base: current origin/main `1c9976b6773ffc5609ef8bb95ac23197d68806a2`.
+Branch: `codex/issue-26-underwater-temporal`, isolated sibling worktree.
+
+## Authorization and scope
+
+On 2026-12-01 the owner requests latest default-branch source, a matching issue
+branch and overnight implementation for morning owner verification. The default
+branch is main, not master. Main was clean and fast-forwarded from94b3 to1c9976;
+no matching local/remote underwater branch existed. Preserve the older dirty Home
+investigation and all other worktrees. Keep the candidate local pending owner
+testing; publication follows the existing owner-confirmation rule.
+
+Implement underwater MetalFX Temporal and evaluate the existing Aurora input
+contract. Preserve Native/Linear/Spatial, above-water rendering, native UI/shadow
+sizing, latest accepted Aurora sharpening and signal-handler fixes. No unrelated
+foliage tuning, performance claim, credential/login automation or release upload.
+Issue26 is an enhancement; no defect ID is invented for the existing exclusion.
+Register separately any confirmed defect discovered during implementation.
+
+## Ownership and acceptance
+
+Root owns viewer capture/reconstruction integration, shared shaders/resources,
+CMake, canonical build, register/state/ledger and candidate staging. Independent
+history agent owns the history header/implementation and its CPU tests in a
+separate worktree. Independent read-only audits cover underwater native
+shader/input semantics and GPU regression design before test ownership is assigned.
+
+- doing: Trace current underwater haze/surface/refraction/alpha order, depth,
+  exposure, copied raster jitter and motion/reactivity producers.
+- doing: Add submission-owned medium identity so entering/leaving water resets
+  history without advancing state for an abandoned world.
+- todo: Enable only the proven underwater path, with actual water input coverage
+  and conservative protection for animated/refracted surfaces.
+- todo: Actual-body admission and physical-GPU regression checks: all MetalFX
+  scales, Aurora, stationary/move/stop, water crossings, alpha/animated geometry,
+  haze/refraction and cancellation/recovery. Preserve meaningful failing controls.
+- todo: Canonical Release build, affected CPU/API/GPU tests, strict owned-source
+  audit, ARM64/OpenHTJ2K/signature/symbol checks, harness and independent review.
+- todo: Stage a new source-pinned local owner-test candidate and concise morning
+  test steps. In-world appearance and issue closure remain owner verification.
+
+## Initial observed facts
+
+Live issue26 is open with no comments. Main excludes both Temporal methods when
+sUnderWaterRender is true. Current Temporal water depth/coverage allocation and
+the retained GPU water fixture cover above-water surfaces only; admitting an
+underwater view alone would not demonstrate complete input/history correctness.
+Temporal color already applies matched copied water-field MVP/depth-inverse
+jitter. Native underwater haze uses a fullscreen triangle; water surface uses
+the actual procedural field and its existing exclusion stencil.
+
+Doctor exits0 on AppleM1Max/64GiB/macOS27.2.1/Xcode26.6. Canonical bootstrap is
+complete in the new worktree; initial submodules were uninitialized. Private
+commands/evidence live under `artifacts/metal/issue-26-underwater/`.
+
+## Native contract and first integration
+
+The accepted native renderer already extracts actual water depth/coverage after
+either side of a surface through the color pass's stencil/depth contract. Keep
+that producer; remove only the viewer's above-water allocation/binding exclusions.
+An undistorted excluded surface has stencil1 rather than2 and intentionally keeps
+underlying motion; animated/refraction surface coverage is reactive. Nearer opaque
+geometry must retain its own depth and motion. Existing water jitter updates the
+copied MVP and inverse together; atmospheric haze uses the raster projection.
+Sky remains its own captured producer; do not introduce a blanket sky rejection.
+
+Integrated history c1c920bf26 adds submitted FrameInput.underwater with transactional
+crossing resets. Viewer supplies camera.cameraUnderWater(), matching native
+surface selection; the separately reported PPD696 global/view attribution remains
+unresolved. Root enables underwater admission and both-side actual water inputs/
+motion rejection, retaining independent views and all other eligibility guards.
+Remove the now-unreachable underwater-unavailable UI cause/message. No shader
+formula, quality threshold, backend or extra runtime setting is introduced.
+
+Actual-source admission/water-binding fixture: original1c9976 compiles0 and fails
+38/967checks; integrated root compiles0 and passes7cases/967checks under ASan/UBSan.
+Independent red/green receipts are retained for integration below. Native GPU and
+full-viewer validation remain unexecuted at this checkpoint.
+
+## Next action
+
+Complete the producer/consumer audit and implement the bounded integration;
+run native fixtures and prepare the exact candidate. Build/test results do not
+close issue26 or establish whole-product production readiness.

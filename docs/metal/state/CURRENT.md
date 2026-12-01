@@ -2,7 +2,15 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue34 — signal repair approved for main integration
+## Issue26 — overnight underwater temporal implementation
+
+Owner requests morning verification on2026-12-01. New isolated
+`codex/issue-26-underwater-temporal` starts updated main1c9976b677.
+[Task](../work/active/issue-26-underwater-temporal.md) retains scope and evidence:
+M1Max doctor/bootstrap pass; admission/history integrated, GPU/build pending.
+Stage a source-pinned local candidate; owner acceptance/push remain pending.
+
+## Issue34 — signal repair merged
 
 [Signal task](../work/active/issue-34-signal-handler.md) pins main88560 and local
 codex/issue-34-signal-handler. Successful live69723/c349 callsite capture proves
@@ -14,8 +22,8 @@ checks and app346ARM64/OpenHT/signature/matching-symbol verification.
 Plain startup launches CEF and reaches logged-in state with0takeover/installation
 warnings or ERROR/FATAL in retained snapshot. Owner confirms “Yes, looks normal”.
 PPD691/718/730 verified; cleanup has no new trace/debug hooks. Branch is pushed;
-[PR40](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/40) main merge and34closure are explicitly authorized.
-311 remains open in [41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41),697/719 in [42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42). Record actual guarded merge/closure.
+[PR40](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/40) merged as1c9976b677.
+311 remains in [41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41),697/719 in [42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42).
 
 ## Issue38 — merged and closed
 
@@ -143,9 +151,7 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Complete authorized PR40 merge/34closure; preserve open41/42 and existing gates.
-Retained maintenance gates remain in WORK; tags, releases and
-repository settings require separate explicit owner authorization.
+Complete issue26 and stage its local owner-test candidate; preserve open41/42.
 
 These results do not establish whole-product feature parity, prolonged stability,
 representative performance or strict no-GL runtime qualification. Hosted build and
