@@ -3523,6 +3523,12 @@
       "title": "Home viewer session ends during HUD diagnostic investigation",
       "status": "investigating",
       "next_action": "Preserve the exact original IPS/log/UUID and missing HUD download texture/render-pass attachment evidence. If retained report/descriptor data becomes available, inspect format, dimensions, device and lifetime before proposing a repair. Do not repeat report generation or change framebufferOnly/ownership/synchronization speculatively; ordinary monitoring and issue46 performance evidence are separate."
+    },
+    {
+      "id": "PPD-739",
+      "title": "Saved-profile command-line automatic login stalls or uses the last destination",
+      "status": "investigating",
+      "next_action": "Use the verified login-screen API sequence for focused issue46 work. Before a native auto-start repair, trace saved-account selection and effective start destination; do not infer a root cause or broaden the current CPU optimization into a login rewrite."
     }
   ]
 }

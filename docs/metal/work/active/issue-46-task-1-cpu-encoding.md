@@ -16,9 +16,10 @@ The HUD warning establishes a lead across workloads, not one proved common cause
 
 - [x] Reuse the fresh recordings and classify main-thread observations without double counting.
 - [x] Map current CPU/source owners and existing caches, guards and counters.
+- [x] Classify a short targeted Club interval: initial subscriptions versus revision/topology reuse.
 - [ ] Explain actual revision/topology churn and relate it to shadow rebuilds and frames.
 - [x] Evaluate the bounded observer-list candidate; retain its rejection and adverse cases.
-- [ ] Select a justified production candidate or identify its exact missing cause measurement.
+- [x] Select a bounded candidate: omit impossible duplicate-owner lookup for a newly created relay.
 - [ ] Qualify a candidate across all scenes, loading/motion/stop and visual correctness.
 
 ## Current findings and next action
@@ -34,20 +35,26 @@ Preserve the existing revision guards, topology reuse and owner deduplication.
 
 The bounded fused expired-observer experiment is complete and rejected: both
 variants pass 147 assertions / 14 cases but have mixed/adverse component results.
-Production remains unchanged; no further variant runs are planned. A layout-only
-skip is also unsafe: fetched/baked material images can change without draw layout.
-Prepare a local temporary counter candidate to classify exact refresh entry reasons
-and actual topology reuse/replacement, using the existing five-second log. Other
-source candidates require evidence for repeated linear-view resolution and resource
-registration costs. Do not mix independent changes or start a broad Metal 4 migration.
+No further fusion variants are planned. A layout-only refresh guard is unsafe:
+material publication can replace image producers without changing draw layout.
+Targeted sourcee6a1/build69799 counters instead identify initial relay installation
+as the subscription source in both Club observations; revision updates reuse topology.
+This does not establish unnecessary draw creation or its frame/shadow rebuild cause.
 
-If the existing evidence cannot resolve preparation versus native API costs, use
-narrow per-encoder aggregate request/hit/emission counters and split encoder begin
-around resource registration/native creation. Avoid clocks or logging on every bind.
-No new viewer run is needed for the current offline analysis; later candidate
-validation retains normal profile, fullscreen, Midday, HUD and unchanged quality.
+Local source `88446285da` on `codex/issue-46-task-1-fresh-subscriptions` adds a
+fresh-owner registration path, retaining ordinary deduplication and eager pruning.
+Release and assertions-enabled focused CPU checks each pass160assertions/16cases.
+Root owns all four changed source/test files and the canonical build tree. Build a
+separate CPU Candidate app, run canonical publication/topology tests and verify its
+identity before runtime use. The owner-positioned Club diagnostic remains running.
+Remove temporary cause diagnostics before final production publication and requalify
+the affected boundary. No live speedup, owner acceptance or production push yet.
 
-Source candidate branch: `codex/issue-46-task-1-cpu-drilldown`, in the original
+Task 2 owns the HUD similar-attachment/render-pass warning; this CPU candidate
+does not address it. Preserve Task 3's separate shader/cache scope. PPD-739 retains
+native automatic-login/destination failures and the verified pre-login API workaround.
+
+Source candidate branch: `codex/issue-46-task-1-fresh-subscriptions`, in the original
 issue worktree with its qualified incremental build. Findings branch remains
 `codex/issue-46-apple-gpu-efficiency`, separately checked out at
 `Alchemy-issue-46-findings`. Keep the diagnostic code local until reviewed/tested;

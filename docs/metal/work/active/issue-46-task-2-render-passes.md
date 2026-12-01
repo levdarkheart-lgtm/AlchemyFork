@@ -21,6 +21,9 @@ fusion/memoryless storage and ordinary shared forward-alpha encoding already exi
 Historical single-encoder/tile diagnostics require live selection and dependency
 evidence; do not enable them automatically or repeat rejected experiments.
 GPU shader execution costs remain distinct from runtime shader compilation.
+Task 1's local fresh-observer candidate changes CPU dependency registration only;
+it neither merges passes nor adopts color attachment mapping. Do not claim that
+candidate resolves this warning. The owner explicitly asks about this distinction.
 
 ## Publication and acceptance
 

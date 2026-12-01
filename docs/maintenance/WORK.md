@@ -6,7 +6,7 @@
 All 23 phase gates pass: 18,132 stationary / 29,162 total intervals, exact 69791/source252.
 Home BASE fragment cost differs from Club shadow/dependency CPU and geometry work.
 [Task 1](../metal/work/active/issue-46-task-1-cpu-encoding.md) uses existing data; Tasks 2/3 separately queued. No general rerun.
-Push findings as work proceeds. Observer fusion rejected; inspect content/topology refresh. Preserve 738 / 319 / 733 park / 736 dismissal.
+Push findings as work proceeds. Club69799/e6a1 cause counters qualify local884 fresh-owner candidate;160/16 CPU checks per mode pass, canonical build pending. Preserve739/738/319/733park/736dismissal.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

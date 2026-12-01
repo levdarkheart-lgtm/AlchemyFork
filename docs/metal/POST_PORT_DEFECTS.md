@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-739 -->
+<!-- next-defect-id: PPD-740 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -8295,6 +8295,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-12-01: Owner starts issue 46 Task 1 across all scenes and requires findings publication. [CPU/encoding findings](research/issue-46-cpu-preparation-encoding-20261201.md) separate exclusive source ownership, real stationary log counter deltas and encoder-open wall intervals. Source revision/topology guards remain intact. A private fused observer-list walk is evaluated as a bounded component candidate, not an installed repair or proof of the Home decline cause. No new general profiling round, live paired result or FPS gain.
 
 - 2026-12-01: Bounded private observer fusion is rejected. Baseline/manual/standard-library variants pass 147 assertions in 14 cases each, but the manual variant consistently regresses duplicate-first synthetic fanouts; the one alternate is mixed and its wall run has independent preview-viewer contention. Both remain private failed candidates, not installed repairs. Keep production unchanged and investigate actual content/topology refresh; no repeated general measurement, FPS claim or status closure.
+
+- 2026-12-01: Focused69799/e6a1 Club counter windows identify initial relay installation (23236/18612 completions,128881/95683 subscription calls); existing revision entries reuse topology (13062/6973), with no zero-latch/topology-change/failure deltas. This does not prove unnecessary draw creation or the Home decline cause. Local88446285da introduces a fresh-owner registration path only where the new private relay and Signal-role deduplication make duplicate lookup impossible; generic observe, pruning, notification and reentrant behavior stay intact. Both focused Release/assertions-enabled suites pass160assertions/16cases. Canonical build and live performance/owner validation are pending; no render-pass warning repair, FPS gain, closure or production push. [Task 1 findings](research/issue-46-cpu-preparation-encoding-20261201.md) retain exact windows, failed mock exclusion and next action.
 
 ## PPD-320 — Quiet diagnostic sequence can miss between-capture world invalidation
 
@@ -18063,3 +18065,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-01: Owner requests fresh full-matrix profiling rather than a partial Home conclusion. Original crash/measurements remain retained; old metrics are tool qualification only. Login-only replacement47003 closes through UI Quit (kernel census absent); new exact normal-profile69791/50813 starts with HUD/Insights visible and encoder timing off. No repeated HUD report, crash repair or successful retest is claimed.
 
 - 2026-12-01: Fresh50813 completes the full Home/Club/underwater timing and ordinary HUD/Insights exercise without repeating report generation; owner then logs out and kernel census finds50813absent. [Cross-scene findings](research/issue-46-cross-scene-gpu-efficiency-20261201.md) remain separate from the original41621SIGSEGV. Successful normal monitoring does not repair or retest the failed five-second report action; PPD738 stays investigating. Root's later size-aborted GPU traces are collector failures, not new viewer crashes.
+
+## PPD-739 — Saved-profile command-line automatic login stalls or uses the last destination
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue46 focused runtime setup
+- Discovered: 2026-12-01
+- Original reference: Owner requires restarting with the normal saved profile and entering the requested scene directly from the login screen. GPU Audit69799/sourcee6a1 remains at STATE_LOGIN_WAIT with parsed AutoLogin=true and a nonempty command-line destination. An earlier manual connection uses the previous destination despite the requested destination label. Native startup cause is unqualified.
+- Evidence: [Task 1 diagnostic and login qualification](research/issue-46-cpu-preparation-encoding-20261201.md); private task-1-diagnostic/targeted-session-01 through04 retain failed setup attempts, source/PID joins and the successful pre-login API receipt. No account data, URLs or credentials are published.
+- Next action: Use the verified login-screen API sequence for focused issue46 work. Before a native auto-start repair, trace saved-account selection and effective start destination; do not infer a root cause or broaden the current CPU optimization into a login rewrite.
+- Verification: Existing --autologin/--url options are source-verified and parsed. Current PID81486 reaches STATE_STARTED in Club after the existing requestTeleport pre-login branch calls LLPanelLogin::setLocation, then LLPanelLogin.onClickConnect uses the remembered form. No post-login teleport or credential read/copy; this is a working setup route, not a repair or successful native autologin retest.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-01: Register the reproduced setup failure before any production login repair. Retain all excluded attempts and normal UI Quit/kernel-absence receipts. Existing login-screen API sequence qualifies direct scene entry for the current focused diagnostic; native CLI-only automatic startup remains unresolved. No production login source change or closure.

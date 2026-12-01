@@ -207,3 +207,76 @@ Prepare temporary owner counters appended to the existing five-second log, with
 tests for classification and unchanged exception/reentrant semantics. This is a
 local diagnostic candidate, not an installed optimization. A short targeted interval
 can resolve this question without repeating the general performance matrix.
+
+## Targeted cause diagnostic and local candidate
+
+Temporary diagnostic source `e6a1dc85279fcaf44abaf9fc5ce2f268e220382d`
+produces GPU Audit 26.4.0.69799. Doctor, canonical configure/build,
+`llrender_tests/alpipeline_buffer_publication_metal_test`, the direct topology
+subset (494 assertions / 11 cases), ARM64/source/OpenHTJ2K/signature checks pass.
+A private simplified counter fixture failed two expectations because it used
+different white/image Signal identities from the canonical fixture. That failed
+mock is retained and excluded; the real canonical fixture supplies the passing proof.
+
+The diagnostic app logs sole OpenHTJ2K 0.27.0 decoding in the normal profile.
+The owner moves inside Club during the session. Both short observations use
+native fullscreen, actively applied Midday and visible HUD/Insights; encoder
+timing remains off. No camera position or avatar count is recorded. No new trace,
+HUD performance-report request or general scene baseline is collected.
+
+| Counter delta | Club entrance, 29 log seconds | Club interior, 30 log seconds |
+| --- | ---: | ---: |
+| Refresh entries | 36,298 | 25,585 |
+| Initial owner entries / no previous relay | 23,236 | 18,612 |
+| Existing-owner revision entries / topology reuses | 13,062 | 6,973 |
+| Explicit zero-latch entries | 0 | 0 |
+| Different State / changed ordered topology / failures | 0 / 0 / 0 | 0 / 0 / 0 |
+| Actual subscription calls | 128,881 | 95,683 |
+
+All classification sums conserve their totals and all deltas are nonnegative.
+Entrance snapshots are 23:26:26–23:26:55 UTC; interior snapshots are
+23:29:00–23:29:30 UTC on 2026-12-01. The interior collector was armed at 23:29:10;
+its starting periodic snapshot can include the movement boundary. These are
+aggregate log observations, not exact per-frame timing or a controlled before/after.
+
+Observed subscription calls install initial relays. Publication-revision checks
+reuse the exact existing topology. This rules out changed topology as the observed
+source of new subscriptions in these windows. It does not explain why each draw
+record is newly encountered or prove that creating those records is unnecessary.
+Keep the existing source-revision and exact-topology guards.
+
+Local candidate `88446285da` on `codex/issue-46-task-1-fresh-subscriptions` adds
+`Signal::observeFresh()` at the production builder's fresh-relay call site. The
+relay has just been allocated, has not escaped, and `remember()` already admits
+only the first occurrence of each Signal. Searching that Signal for the same
+shared owner cannot find a match. Release omits that search; debug assertions
+check the precondition. Ordinary `observe()` remains unchanged for reused owners.
+Expired weak-owner cleanup, notification order/depth, weak ownership, failure
+cleanup and reentrant publication handling are preserved.
+
+Both Release and assertions-enabled focused CPU suites pass 160 assertions in
+16 cases, including eager weak-control-block cleanup and registration during a
+notification. Canonical candidate build/tests and runtime comparison are pending
+at this checkpoint. The candidate is local and unaccepted; no viewer FPS gain,
+warning disappearance or Task 1 completion is claimed. Temporary cause counters
+are diagnostic evidence and need removal before final production publication.
+
+This candidate concerns CPU dependency preparation. **It does not change render
+passes or address the HUD similar-attachment warning**; that remains
+[Task 2](../work/active/issue-46-task-2-render-passes.md). Runtime shader/cache
+work remains Task 3. Shared warning visibility is not proof of a shared cause.
+
+## Saved-profile login qualification
+
+`--autologin` and `--url` are real command-line options. With the saved profile,
+two startup attempts remain at `STATE_LOGIN_WAIT` despite parsed AutoLogin=true;
+an earlier manual connection also uses the last location instead of the requested
+one. PPD-739 records the reproduced setup symptom, with cause unqualified.
+
+The successful diagnostic launch uses existing LEAP APIs at the login screen:
+set the supplied destination through `LLAgent.requestTeleport`, whose pre-login
+branch calls `LLPanelLogin::setLocation`, then invoke `LLPanelLogin.onClickConnect`.
+This enters Club directly from login using the existing remembered credentials;
+it is not a post-login teleport or a fix to native automatic startup. No credentials
+are read or copied. Private receipts retain failed attempts and the successful
+PID 81486/source/executable/decoder join. No login production change is proposed.

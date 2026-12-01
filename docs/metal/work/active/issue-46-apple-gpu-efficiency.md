@@ -22,7 +22,11 @@ general profiling round; additional capture needs a specific question or candida
 [Task 1 findings](../../research/issue-46-cpu-preparation-encoding-20261201.md)
 reuse existing CPU/encoder/log evidence. No new general measurement round is
 assigned. A bounded private observer-list experiment is rejected on adverse results;
-later captures must answer a specific question or validate a candidate.
+later captures must answer a specific question or validate a candidate. Two short
+Club log-counter observations on diagnostic69799/e6a1 identify initial subscriptions
+and topology reuse. Local884 fresh-owner candidate is under canonical qualification;
+no viewer speedup or render-pass warning repair is established. PPD739 retains
+native automatic-login failures and the verified direct-from-login API workaround.
 
 The fresh Home → busy Club → underwater exercise is collected and analyzed.
 [Cross-scene findings](../../research/issue-46-cross-scene-gpu-efficiency-20261201.md)
@@ -40,7 +44,8 @@ All23phase coverage gates pass:18132stationary and29162total disjoint raw on-gla
 intervals. All43sampled controls agree across scene starts. Sixteen selected
 collection receipts exit0; positive CPU and target-owned GPU exports are verified.
 No optimization, FPS gain, release qualification, source push or raw capture upload.
-No further live action is needed; owner logs out after collection and50813is absent.
+Baseline collection closes when the owner logs out and50813is absent; the later
+focused Club diagnostic uses distinct69799/PID81486 and does not replace that baseline.
 
 Compare the complete matrix before choosing a change. Retain normal quality,
 fullscreen/Midday/HUD and normal profile/cache. Do not repeat the crashing HUD report
