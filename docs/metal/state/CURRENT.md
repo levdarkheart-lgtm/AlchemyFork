@@ -8,8 +8,8 @@
 Owner-identified original Alchemy macOS13:01:32 and Firestorm macOS13:05:45 stills show same severe rectangle/stripes; executable/profile/camera unpinned.
 Owner also confirms Firestorm Windows symptom, report only/no screenshot/runtime pin; strong cross-viewer/platform symptom evidence, not identical-cause proof.
 Extra Temporal flicker remains owner-reported/unresolved; active Temporal/Aurora stills are not baseline fallbacks and do not measure dynamics.
-Private intake retains3hashed raws;10Desktop paths unavailable. Qualified69745 depth/procedural/tests remain scoped; no new fix/rollback or app actions.
-733investigating/latest full-fix owner failed;735/736 open. Isolate shared baseline attribution versus port-specific deltas; no push/performance/closure claim.
+Related upstream alpha/water fixes support a targeted investigation, not an exact match; contact fixtures leave nonzero fog/haze final-RGB gap.
+Next test actual nonzero fog through prealpha→atmo→water→post RGB/depth/stencil, separate jitter from warm history;733/735/736 open, no production/app change.
 
 ## Issue34 — signal repair merged
 

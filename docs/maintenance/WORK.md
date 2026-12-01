@@ -8,8 +8,8 @@
 Owner-identified macOS Alchemy/Firestorm stills show same severe rectangle/stripes; Windows Firestorm is owner-reported without screenshot/runtime pin.
 Strong shared cross-viewer/platform symptom evidence; Mac executable/profile/camera unpinned, identical root cause and inherited Temporal issues unproved.
 Extra Temporal flicker unresolved; distinguish owner dynamics report from stills. Qualified69745 depth/private/production proofs remain scoped.
-Intake retains3hashed raws,10Desktop inputs unavailable. Preserve failed attempts; no new source fix/rollback, app actions or push.
-733investigating/latest full-fix owner failed,735/736 open; next isolate shared issue attribution versus port-specific deltas; cost unmeasured.
+Related primary upstream alpha/water fixes are precedents, not exact matches; inspect remaining fog/haze selectors with actual nonzero inputs.
+Next full prealpha→atmo→water→post RGB/depth/stencil and jitter-versus-history controls;733/735/736 open, no rewrite/new source/app/push; cost unmeasured.
 
 ## Issue34 — signal691
 

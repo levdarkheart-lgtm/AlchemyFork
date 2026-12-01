@@ -1224,3 +1224,48 @@ appearance with identical cause or declare all Temporal behavior inherited. Curr
 owner-led comparison and prior app-action limits remain respected; this five-doc
 update performs no source/build/GPU/UI/app action. Neither full visual acceptance,
 performance qualification, closure nor publication is claimed.
+
+## Related upstream precedents and bounded residual-colour investigation
+
+Primary sources checked2026-12-01 provide related alpha/water precedents, not a
+verified match for this water-level sign rectangle:
+
+- [January2024 alpha/water report](https://feedback.secondlife.com/bug-reports/p/pbr-bug-alpha-transparancy-on-water-issue): particles and surface overlays caused water punch-through. Reported January8; Dan Linden described haze/alpha changes January26, the reporter confirmed resolution January28 and the report closed January30. This is a fixed related case, not evidence that our rectangle is the same bug.
+- [Viewer issue3650](https://github.com/secondlife/viewer/issues/3650): transparent particles darkened water, reported March4,2025. [PR3665](https://github.com/secondlife/viewer/pull/3665) merged59495b8 on March6 to disable shoreline fading; QA passed Windows10/macOS March13. A recurrence was reported March26; [PR3811](https://github.com/secondlife/viewer/pull/3811), merged74254c9 that day, disabled accidentally re-enabled fading and corrected exclusion interaction. Final QA passed March27; issue closed April15. Those particles/fading controls are not proved equivalent to this contact-plane incident.
+- [Viewer issue3385](https://github.com/secondlife/viewer/issues/3385) concerns broader pre-PBR versus new-pipeline water appearance. A February7,2025 developer note limits complete restoration of the earlier visuals under the changed pipeline. It does not declare this specific rectangle or extra Temporal flicker unfixable.
+
+These are precedents for targeted repairs and changing water contracts. Do not
+blindly port the historical patches, claim an exact public issue match or infer
+that every reported Temporal problem is inherited. Shared baseline improvement
+and port-specific Temporal qualification remain separate work. There is credible
+reason to continue a focused investigation; no evidence here justifies a whole
+transparency rewrite or an untested production change.
+
+A source-confirmed remaining boundary gives a **hypothesis**, not a proved cause:
+`48e:indra/almetal/shaders/almetal_builtin.metal:4715–4722` still selects atmospheric
+versus water fog from an eye-space plane dot product. The haze path reconstructs
+position from depth and selects above/below at4753–4768. Corresponding inherited
+`1eb44bbd1bdc76d0100c75699bad1fb337e8cb45:indra/newview/app_settings/shaders/class1/environment/waterFogF.glsl:115–118`
+also classifies eye/object sides. The canonical contact-depth/source-clip repair
+does not replace these fog selectors. Whether their actual classifications or
+RGB contributions explain the residual edge has not been measured.
+
+The direct exact-contact rendered fixture explicitly uses zero-density neutral
+water fog (`almetal_water_clip_render_test.mm`), while the dedicated colour/motion
+contact integration explicitly sets `atmospheric_layer=false`
+(`almetal_temporal_water_test.mm`, water-contact-composition). Existing other
+water tests do exercise haze; the gap is actual nonzero contact-fog/full-composition
+RGB proof, not an assertion that all fog or atmosphere is untested. Passing
+canonical depth/coverage or procedural colours cannot establish that contract.
+
+Next bounded proof should use actual nonzero fog/environment inputs, relevant
+contact material/geometry and full pre-alpha→atmosphere→water→post-alpha RGB,
+with depth/stencil alongside colour and meaningful neutral/good controls. Isolate
+current-frame pre-reconstruction jitter from warmed Temporal history before
+assigning the reported flicker to accumulation. Reuse already qualified actual
+inputs and compare the earliest differing producer/final-colour consequence;
+retain exact source/library/control identities. This remains a proposed evidence
+step: no new test execution, GPU/app action or production repair is performed by
+this update. Source48e stays diagnostic;69777 is incomplete/not fully accepted,
+all failed owner histories remain, and PPD733/735/736 stay open. Performance cost,
+original appearance and exact residual cause remain unqualified.
