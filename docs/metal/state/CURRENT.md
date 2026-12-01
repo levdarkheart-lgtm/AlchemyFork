@@ -4,12 +4,12 @@
 
 ## Issue26 — failed candidate withdrawn; actual-frame diagnosis required
 
-`codex/issue-26-underwater-temporal`:9ae1ebdad7 reverts failed f747; indra77f6336951 restored.
+`codex/issue-26-underwater-temporal`: committed9ae base indra77f6336951; root prepares combined attempt in working copy.
 [Task](../work/active/issue-26-underwater-temporal.md) retains69757 failure/withdrawal.
-69767 remains withdrawn/owner-failed;9ae restores source77f6336951. Verified livePID60072 stays untouched; all failed-attempt evidence retained.
-Actual oldStandard colour:19719=19769, strong rectangle contrast across water19809→19841; no new capture/live viewer change, Replay stopped.
-S8 blocked: two Stencil→KTX files are D32 float, not stencil. Same-pixel water candidate depth unproved; neighbor2ULP is not cause proof.
-Next PNG+numeric S8 qualification then water depth/colour/composition; CPU probe unrun. Baseline94b3 static known; PPD733/735/736 unresolved.
+69767 remains withdrawn/owner-failed; committed base77f6336951 and root source preparation are distinct. OwnerPID60072 stays untouched.
+Captured clear0+Keep then water bit2 qualifies PNG binary coverage/inferred0/2, not native S8 bytes; earlier KTX exports stay D32.
+New Standard same-pixel water probe PASS:0 actual D32/coverage mismatches;393075reject/15470equal/258779nearer on667324 interiors.
+Depth competition proven; analytic depth-tie registered unimplemented, root source preparation ongoing, combined GPU proof/cost pending. Baseline94b3 static known; PPDs open.
 
 ## Issue34 — signal repair merged
 

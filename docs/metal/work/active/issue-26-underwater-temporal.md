@@ -198,21 +198,23 @@ coplanar/nearby geometry. A separate agent owns only the water-test source on
 
 ## Next action
 
-Keep both failed69757/69767 withdrawn and source reverted77f6336951 after9ae.
-Preserve verified normal owner69767/PID60072 alive with no UI action. Actual
-Standard69745 colour exports now locate strong rectangle contrast across the water
-stage19809→19841, following a faint low-opacity pre-water imprint. Qualify actual
-S8 before/after water first: two Stencil→KTX attempts contain D32 float data, not
-stencil. Root next tries PNG with numeric UI/plane/value qualification. Then
-establish same-pixel water candidate raster depth/coverage and its colour/stencil
-composition; neither neighbor2ULP nor original GL D24/native D32 source policy
-proves the rejected fragment's branch. CPU-only probe design is prepared but not
-compiled/run and awaits qualified S8; no next production fix is selected.
-Baseline69718 static94b3 is known, runtime-loaded library/matched original-viewer
-proof remains unverified. Keep all scoped probe/test/static/symbol successes,
-failures/timeouts/owner rejections and the real independent pre-water instability
-without treating it as final-colour cause. Repo5eed strengthens the final-colour/
-same-pixel gate. Root owns diagnostics/production; issue26/PPD733/735/736 stay open.
+Keep rejected69757/69767 withdrawn, committed9ae rollback base77f6336951 retained
+and verified ownerPID60072 alive/untouched. Root prepares combined-attempt source
+in the working copy after plan registration; keep that separate from the base. Qualified original69745 Standard same-pixel water
+proof explains the captured depth-competition holes. Evaluate the registered
+combined analytic contact-plane depth plan below; it is not implemented. Exact
+source-space contact alpha and actual matching-height flat water would share
+native-pixel depth coefficients/extent/jitter for the same D32 tie, preserving
+GEQUAL, pre-write/post-read-only with no epsilon or blanket depth bypass. Other
+heights/waves keep own raster depth. Stable f747 source-plane classification may
+be reused only in this combined attempt. Private actual-capture GPU proof and
+early-Z/performance measurement remain pending; no selected production repair or
+successful candidate is claimed. Zero-ownership is rejected by planning
+counterexamples, not a new measured test. Preserve raw-export/inferred-stencil,
+single-capture and original-appearance/GL-D24 theory limits. A future candidate
+still requires actual final-colour/owner retest. Retain every failed test/candidate/
+revert and independent pre-water finding; issue26/PPD733/735/736 remain open.
+Root owns production/probes/runtime; this docs update performs none of them.
 
 ## Water-exclusion counterexample and local repair
 
@@ -916,3 +918,99 @@ checks. Only the five owned docs/index files enter this local update; source
 indra remains77f633695177534c068891f3455b665a2b3ed2a3. No renderer edit, repeated
 build, GPU/probe execution, viewer/UI action, new capture or defect closure is
 performed by this documentation update.
+
+## Qualified stencil-view mask and same-pixel water-depth witness
+
+Private `analysis-standard/gpu-water-depth-probe/stencil-mask-qualification.json`
+qualifies the actual Stencil-view PNG as an independently exported **binary
+coverage visualization**, not raw S8 bytes. Captured pass descriptors clear the
+same attachment to0, then all nine pre-water draws use AllKeep. Water's captured
+equal/read-mask1/reference2/pass-replace/write-mask2 state can leave0 or set bit2;
+0/2 interpretation is inferred from that state, not measured by a native byte
+export. Earlier purported S8 KTX files remain D32 and are never used as S8.
+
+The full671,611-pixel original ROI has276,333 white PNG pixels and276,333 actual
+water-stage RGB-changed pixels,0 mask mismatches. The frozen667,324-pixel interior
+has274,249/274,249 with0 mismatches. This resolves the binary-coverage evidence gate
+without pretending PNG RGB values are raw stencil numbers. Preparation/inspection
+receipts retain their earlier unqualified status; this is additive qualification.
+
+### New private depth witness result
+
+Read `analysis-standard/gpu-water-depth-probe/run-01/gpu/result.json` and
+`run-01/same-pixel-depth-summary.json` together with its runner receipt. The run
+exits0 in1.899s on M1Max with API validation1/shader validation0/capture0; it is a
+correctness fixture, not a timing/performance measurement or new viewer capture.
+Captured original vertex library SHA256 is
+`b849a3cb9003d4f325155f7d770899050d4bce4d96b452fbb6027630225d1047`; new diagnostic
+fragment library is
+`d75b90ece3c5636dd2f48be74f551183c3e8ceccd4b66affbc7b8cf80620063c`, input manifest
+`bd9604ee14acc2371ad19014025147a1c4aad781f9ab8c4e6ddd8a314bf7b43c`.
+Their identities remain separate. The frozen preparation manifest is not rewritten
+to erase its earlier unrun status; result/runner receipts establish later execution.
+
+Baseline reproduces actual stored D32 and actual PNG/RGB marker coverage across
+all671,611 original ROI pixels with **zero mismatches**,276,333 markers. Probe S8
+matches inferred bit2 classes with0 mismatches, not raw actual S8 bytes. Nearest-
+candidate GEQUAL versus predepth predicts the full actual PNG coverage with0
+mismatches; resolved D32 is bit-exact too. Every qualified interior candidate is
+present/finite and diagnostic raster Z equals stored D32. Across667,324 interiors:
+
+| Water candidate versus actual pre-water D32 | Pixels | Reverse-Z GEQUAL result |
+| --- | ---: | --- |
+| Farther/lower |393,075 | Reject |
+| Equal |15,470 | Pass |
+| Nearer/greater |258,779 | Pass |
+
+The retained SAME-pixel comparison has sign-depth bits1001982140 versus water-
+candidate bits1001982138: two binary32 steps lower, which rejects against the sign.
+At the adjacent old pre-water hole, predepth is0 and water passes. This replaces
+the earlier unqualified neighbor-only inference with measured same-pixel raster
+candidate depth. All38,837 old interior pre-water holes admit water;393,075 old
+sign writers reject it,15,470 tie/pass and219,942 pass as nearer water.
+
+Always reports last writer, while nearest/GEQUAL against clear0 reports greatest
+potential water candidate. Their depth bits agree here (0 differences), but their
+roles remain distinct and do not establish unique candidates in arbitrary cases.
+The diagnostic baseline/nearest/Always controls all qualify within the recorded
+scope. Full-ROI actual D32/coverage gates remain exact, not relaxed thresholds.
+
+This proves captured Standard water-stage holes through water/sign depth
+competition. It does **not** choose a production repair, establish intended
+original-viewer appearance, qualify original GL-D24/invariance theories, validate
+either rejected candidate or close PPD733/735/736. Committed rollback base remains77f6336951; root's uncommitted source preparation
+is separate from this docs commit. The live owner app stays untouched; all capture archives and
+failed-attempt histories remain retained.
+
+## Registered analytic contact-plane depth plan
+
+Before a new production attempt, register this plan as **not implemented**:
+evaluate shared analytic plane depth at the native pixel for exact source-space
+contact alpha and actual matching-height flat water. Both use identical plane
+coefficients, native extent and jitter, receiving the same D32 tie independent of
+their triangulation. Preserve GEQUAL and existing pre-water depth writes/post-water
+read-only semantics; introduce neither an epsilon nor blanket depth bypass.
+
+Eligibility is exact source-plane contact and the actual flat-water H. A different
+water height or waves retain their own raster depth. The stable f747 source-plane
+classification is reused **only within the combined attempt**, not revived as the
+rejected standalone repair. Private actual-capture GPU proof is pending; no plan
+compile/run or production implementation is claimed. Early-Z/performance cost is
+unmeasured and must not be inferred from nominal work or the earlier correctness
+probe's elapsed time.
+
+The zero-ownership alternative is rejected during planning because it leaves
+post-depth striping and has wave/unequal-region-height counterexamples. These
+are planning counterexamples, not a new executed control suite. Production repair
+remains unchosen until the combined proposal is qualified; original appearance,
+GL-D24/invariance theories and owner acceptance remain separate open questions.
+At registration the analytic depth-tie is unimplemented; root now prepares source
+for the combined attempt in the working copy. No qualified combined GPU result
+is claimed. The withdrawn live owner candidate remains untouched.
+
+Final docs-only checks regenerate591 unresolved records with statuses unchanged,
+validate51 required harness files, preserve CURRENT/WORK at160/180 lines and pass
+whitespace checks. Only the five owned docs/index files enter this local commit;
+committed HEAD:indra remains77f633695177534c068891f3455b665a2b3ed2a3; root's
+concurrent source edits remain outside this docs commit. This update runs no source
+build, GPU probe or UI/capture action and closes no defect.

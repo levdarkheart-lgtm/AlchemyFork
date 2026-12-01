@@ -5,11 +5,11 @@
 ## Issue26 — underwater temporal support
 
 [Task](../metal/work/active/issue-26-underwater-temporal.md) retains failed69757/rollback77f6336951.
-Failed69767/9ae rollback retained; source77f6336951, live ownerPID60072 untouched.
-Actual retained Standard exports locate strong rectangle colour contrast at water;
-pre-water imprint is faint. Replay stopped; no new capture/live viewer change.
-S8 export blocked (purported stencil KTX is D32); qualify PNG+numeric S8, then
-same-pixel water depth/colour/stencil witness before repair. CPU design unrun; failures retained.
+Failed69767/committed9ae base77f6336951 retained; root source prep separate, ownerPID60072 untouched.
+Stencil-view PNG coverage qualified by clear0/Keep/water-write2;0/2 inferred, not rawS8.
+Original Standard water probe exits0: actual D32/PNG/RGB coverage0 mismatches on full671611.
+Interior667324:393075reject/15470equal/258779nearer; same-pixel depth competition proves holes.
+Analytic contact-plane depth-tie plan registered/unimplemented; combined-plan GPU proof/cost pending. Failed candidates/freezes retained.
 
 ## Issue34 — signal691
 

@@ -3528,7 +3528,7 @@
       "id": "PPD-733",
       "title": "Underwater water-level rezz-zone object breaks up across render modes",
       "status": "investigating",
-      "next_action": "Keep withdrawn69767/PID60072 alive/untouched and source reverted77f6336951. Actual retained Standard colour shows strong rectangle contrast across water19809\u219219841, but water branch/cause remains unproved. Qualify actual S8 before/after water: two attempted Stencil\u2192KTX exports are D32 float payloads, not stencil; root next tries PNG with numeric UI/plane/value validation. Once S8 qualifies, obtain actual same-pixel water candidate raster depth/coverage through a qualified witness and correlate colour, stored depth and stencil before any production repair. CPU-only probe design is prepared, not compiled/run, pending qualified S8. Neighbor2ULP and original GL D24/native D32 source differences alone are not causal proof. Preserve every failed attempt; no closure."
+      "next_action": "Evaluate the registered, unimplemented combined plan: shared analytic plane depth at the native pixel for exact source-space contact alpha and actual matching-height flat water, using identical coefficients/extent/jitter for an exact D32 tie independent of triangulation. Preserve GEQUAL and pre-write/post-read-only policy, no epsilon or blanket bypass; unequal heights/waves keep their own raster depth. Reuse stable f747 source-plane classification only as part of this combined attempt, not the rejected standalone fix. Private actual-capture GPU proof is pending; early-Z/performance cost is unmeasured. Zero-ownership alternative is rejected in planning for post-depth stripes/waves/unequal-height counterexamples. Retain committed9ae/77f rollback base and record root's uncommitted combined-attempt source preparation separately; ownerPID60072 stays untouched. Original appearance/GL-D24 theories and owner repair acceptance remain unqualified."
     },
     {
       "id": "PPD-734",
@@ -3540,7 +3540,7 @@
       "id": "PPD-735",
       "title": "Failed water-exclusion repair and reported Standard regression",
       "status": "investigating",
-      "next_action": "Preserve both rejected candidates69757/69767 and source/rollback/owner history. Source remains reverted77f6336951. New actual Standard colour localizes strong contrast to water19809\u219219841, not successful proof for either withdrawn repair. Qualify S8 export and same-pixel water candidate depth/colour/stencil/composition before another behavioral repair. CPU-only probe design is unrun pending S8. Keep live ownerPID60072 untouched, apply repo5eed final-colour/same-pixel attribution gate and leave AGENTS.md unchanged."
+      "next_action": "Preserve both rejected candidates69757/69767 and source/rollback/owner history. Qualified actual Standard water witness proves captured depth-competition holes, but does not validate either rejected repair. A combined analytic contact-plane depth tie is registered for evaluation only: exact contact alpha/matching-height flat water share coefficients/extent/jitter, preserving GEQUAL/pre-write/post-read-only and other-height/wave raster depth. F747 source-plane classification is reused only with this combined attempt; no implementation/private GPU proof or performance claim yet. Keep the committed9ae/77f rollback base, root source preparation and owner runtime distinct; ownerPID60072 stays untouched and all scope/appearance limits remain. Require final-colour/owner retest for a future candidate."
     },
     {
       "id": "PPD-736",
