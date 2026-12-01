@@ -233,3 +233,13 @@ Final evidence-only head is prepared for PR/main integration; actual public merg
 identity is recorded after execution. Hosted checks are observed separately;
 pending does not count as passing, and repository protection must be respected.
 No release/tag operation is authorized by this feature integration.
+
+## Public completion
+
+PR39 merged approved head9fea40f743e0a2dc7781f1cdd82d42296eea4a30 into main
+as88560ae254de6feae9b756490f35ff953f00fa5c; issue38 is closed/completed. Remote
+main indra tree exactly equals qualifiedc349/owner69723. Expected-head guard,
+unchanged main94b3 base, prospective exact-head tree and no protection/rulesets
+were verified immediately before merge. Hosted PR checks were in progress, not
+claimed passing. No release/tag or new viewer change occurred. Resume signal691
+in the [separate task](issue-34-signal-handler.md), preserving this acceptance.

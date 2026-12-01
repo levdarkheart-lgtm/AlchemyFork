@@ -3110,6 +3110,33 @@ if(AL_BUILD_TESTS)
       COMMAND lltexturecache_write_contract_test all)
     set_tests_properties("newview/texture_cache_write_contract"
       PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+    # Execute the current restoration body between real child-process I/O and
+    # exit handling; keep the crash-reporter bypass covered independently.
+    set(signal_handler_ownership_source "${CMAKE_CURRENT_BINARY_DIR}/signal_handler_ownership_generated.cpp")
+    add_custom_command(OUTPUT "${signal_handler_ownership_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/signal_handler_ownership_test.py"
+        --emit-source "${signal_handler_ownership_source}"
+      DEPENDS llappviewersdl.cpp tests/signal_handler_ownership_test.py
+        tests/signal_handler_ownership_fixture.cpp
+      VERBATIM)
+    foreach(signal_variant IN ITEMS normal sentry)
+      set(signal_target "alsignal_handler_ownership_${signal_variant}_test")
+      add_executable(${signal_target} "${signal_handler_ownership_source}")
+      target_link_libraries(${signal_target} PRIVATE al::flags llcommon)
+      target_compile_features(${signal_target} PRIVATE cxx_std_20)
+      target_compile_options(${signal_target} PRIVATE
+        -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+      target_link_options(${signal_target} PRIVATE -fsanitize=address,undefined)
+      if(signal_variant STREQUAL "sentry")
+        target_compile_definitions(${signal_target} PRIVATE AL_SENTRY=1)
+        set(signal_test "newview/signal_handler_ownership_sentry")
+      else()
+        set(signal_test "newview/signal_handler_ownership")
+      endif()
+      add_test(NAME "${signal_test}" COMMAND ${signal_target})
+      set_tests_properties("${signal_test}" PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+    endforeach()
     # Execute current UI/consumer bodies using normal generator-independent targets.
     set(startup_image_contract_source "${CMAKE_CURRENT_BINARY_DIR}/startup_image_contract_generated.cpp")
     add_custom_command(OUTPUT "${startup_image_contract_source}"

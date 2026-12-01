@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-730 -->
+<!-- next-defect-id: PPD-731 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -7967,7 +7967,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Discovered: 2026-11-16
 - Original reference: Original1eb44bbd1b llskinningutil.cpp multiplies inverse-bind and live joint matrices. Earlier native596bbc8ec1 stabilization predates the current architecture; current350b803597 bounded operand diagnostics identify invalid inputs/products.
 - Evidence: [Integrated69172 assessment](research/integrated-build-69172-quiet-club-20261116.md); Private architecture-69172-integrated-session-20261116T101436Z analysis-warnings-review.md/summary.json and complete viewer log; llskinningutil.cpp217/235.
-- Next action: Preserve the finite GPU-input guard. The16current cases are fully attributed to original nonfinite coefficients or finalF32-range overflow; assess any content-handling policy separately rather than rewrite matching arithmetic/synchronization. Uncaptured historical cases remain distinct.
+- Next action: Track in [GitHub#41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41). Preserve the finite GPU-input guard. The16current cases are fully attributed to original nonfinite coefficients or finalF32-range overflow; assess any content-handling policy separately rather than rewrite matching arithmetic/synchronization. Uncaptured historical cases remain distinct.
 - Verification:70throttled notices represent at least6700palette calls by the last notice, not unique avatars. All16bounded diagnostics have finite world XYZ/W;10have nonfinite inverse XYZ and6finite inverse/world operands with nonfinite XYZ product. Asset/producer identity and numerical cause are unresolved. No measured FPS attribution or reported visible deformation in this session.
 - Owner verification: pending
 - Push approval: granted
@@ -7999,6 +7999,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-30: Finalclosed69722 log has16product records. All16 original compressed inputs, including2read-onlycache recoveries, match F64→F32 inverses exactly undercapturedFZ mode; nativebefore/afterreplay16/16bitwise matches.8sourceXYZnonfinite,4sourceinverseW contamination (W-onlynativecounterfactualclears4/4),4finiteproducts whose11nonfiniteXYZ exactfinalrational sums exceedF32max. No captured failure needs conversionoverflow or latermutation; no broader race exclusion or deformationrepair claim. [Task](work/active/issue-34-warning-diagnostics.md).
 
 - 2026-11-30: Owner explicitly keeps this item open during publication of the separate terrain, CA and compiler fixes. Investigation-only additions are excluded from the clean main-based branch; the pre-existing protection/behavior remains byte-identical to mainfcb7203506. Private captures and conclusions remain available through the issue34 ledger. No repair or harmlessness claim for this item.
+
+- 2026-12-01: Owner authorizes PR40 main merge and issue34 closure. Unresolved work is carried into [GitHub#41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41) before closing the umbrella. This PPD remains open with its original evidence, acceptance limits and next action; no new repair is claimed.
 
 ## PPD-312 — PNG stderr warnings expose an unverified interlace/metadata path
 
@@ -16868,16 +16870,16 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-691 — Startup signal-handler replacement lacks ownership attribution
 
-- Status: open
+- Status: verified
 - Confirmation: reproduced
 - Owner: Busy-club general health crash-handler audit
 - Discovered: 2026-11-30
 - Original reference: main7fa2aaf558 indra/newview/llappviewer.cpp1567 warns after restoreErrorTrap reinstalls Darwin signal handlers; llappviewersdl.cpp841–899 does not identify the replaced signal or installing component in this message.
 - Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
-- Next action: Trace handler installation order and collect bounded signal/old-new-owner context, then determine whether a supported dependency legitimately installs a handler or crash/child-process handling is being disrupted. Preserve supported handler chaining and feature behavior.
-- Verification: This ID was allocated during the local performance experiment. Its full investigation and original validation history remain at checkpoint ab9d575f4cad27f9574e0d85191007ade782497c; this branch reserves the identity without importing its unrelated implementation or claiming that repair is installed on main. Original experiment status is investigating, with owner verification pending. See the linked allocation section for scope.
-- Owner verification: pending
-- Push approval: not_granted
+- Next action: Complete the explicitly authorized PR40 main merge and issue34 closure. Preserve accepted repair/tests; unresolved311 and697/719 remain open in GitHub41/42.
+- Verification: Successful native return/displaced-action capture proves PIPE ignore and CHLD default overwritten by per-frame restoration. Clean final sourcee562/app69730 passes canonical Release build,4affected CTests/no skips,281normal/5Sentry ownership checks and bundle/source/decoder/signature/symbol gates. Plain startup plus owner login has0takeover/installation warnings; owner confirms normal behavior. Original normal-log correlation and debugger logging limit remain in history.
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
@@ -16890,6 +16892,16 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Owner explicitly keeps this item open during publication of the separate terrain, CA and compiler fixes. Investigation-only additions are excluded from the clean main-based branch; the pre-existing protection/behavior remains byte-identical to mainfcb7203506. Private captures and conclusions remain available through the issue34 ledger. No repair or harmlessness claim for this item.
 
 - 2026-11-30: Issue38 sourcec349/app69723 owner session again emits1startup handler-replacement notice. [Session review](work/active/issue-38-aurora-sharpening.md#owner-world-observation-and-session-log-review) records no ERROR/FATAL or failed native submissions through23:54:44UTC, with positive owner image feedback. Attribution/impact remain unresolved; keep this item open as requested, without changing handler behavior.
+
+- 2026-12-01: Owner requests resuming691 after accepted issue38/PR39 integration and confirms viewer closed. [Signal task](work/active/issue-34-signal-handler.md) pins current-main88560, accepted binary69723/c349 equality and external fixed-callsite return/displaced-action controls. No production change or exact successful replacement is claimed yet; retain failed earlier concurrent-return controls.
+
+- 2026-12-01: Actual sourcec349/69723 PID31436 bounded ordinary LLDB callsite stepping qualifies two successful replacements in the same post-CEF restoration invocation: SIGPIPE13 returns0, oldSIG_IGN1/flags2 becomes viewer handler/flags0x40; SIGCHLD20 returns0, oldSIG_DFL0/flags0 becomes the viewer handler. An earlier pre-CEF SIGPIPE call matches unchanged. Parent signal() entry stack is LLProcess::launch691 with arguments13/1. This proves live ownership conflict; CHLD was default at the observed replacement, not a retained Boost callback. No live syscall failure718 is observed. [Signal task](work/active/issue-34-signal-handler.md) retains proof/limits before policy repair.
+
+- 2026-12-01: Implemented local per-frame ownership repair: remove only SIGPIPE/SIGCHLD reinstallation, retain startup/fatal/watchdog/graceful/Sentry policy. Actual extracted-body ASan/UBSan normal test is green281checks/17cases versus frozen baseline40failures; Sentry5checks remain green. Integrated app/build/plain-startup qualification and owner acceptance remain pending.
+
+- 2026-12-01: Finale562/app69730 canonical doctor/configure/full Release build,4affected suites,346ARM64/source/OpenHT/signature/matching-symbol checks pass. Plain normal-profile startup launches CEF and reaches logged-in state with0handler takeover/installation warnings; owner answers “Yes, looks normal”. Accepted scope permits branch publication/PR under the standing issue workflow, not an unrequested main merge. No debugging/tracing code ships.
+
+- 2026-12-01: Owner explicitly requests “merge pr40 and close the issue”. Final cleanup/source equality is independently reviewed; shipping tree remains accepted e562. Unresolved311 and697/719 move to open GitHub41/42, allowing umbrella34 closure without claiming those defects fixed. Record actual guarded merge identity after execution.
 
 ## PPD-692 — Floating-point images bypass CPU alpha and picking-mask analysis
 
@@ -17020,7 +17032,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: source0eb8b1af15 llstartup.cpp392–408 drains messages during startup; temporary handlers1868–1870 omit PreloadSound, whose callback is installed2477–2480. lltemplatemessagereader.cpp723–725 warns when no callback exists; the packet decode still returns true. Original1eb44 has the same startup gap.
 - Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
-- Next action: Establish a bounded early sound-prefetch handler/lifecycle contract and focused startup ordering test before repair. Preserve trusted-message and audio/source lifetime behavior; independently verify any audible consequence.
+- Next action: Track in [GitHub#42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42). Establish a bounded early sound-prefetch handler/lifecycle contract and focused startup ordering test before repair. Preserve trusted-message and audio/source lifetime behavior; independently verify any audible consequence.
 - Verification: This ID was allocated during the local performance experiment. Its full investigation and original validation history remain at checkpoint ab9d575f4cad27f9574e0d85191007ade782497c; this branch reserves the identity without importing its unrelated implementation or claiming that repair is installed on main. Original experiment status is open, with owner verification pending. See the linked allocation section for scope.
 - Owner verification: pending
 - Push approval: not_granted
@@ -17040,6 +17052,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Fresh69733 normal closed run captures42 sound records:4 lifecycle markers including audio_shutdown and38 object_missing decisions; no early-discard, submit or transfer-result record. The original early-handler gap remains untriggered. Existing16-ID/64-record bounds and logger omission limits still apply; no audio repair or harmlessness claim. [Task](work/active/issue-34-warning-diagnostics.md).
 
 - 2026-11-30: Owner explicitly keeps this item open during publication of the separate terrain, CA and compiler fixes. Investigation-only additions are excluded from the clean main-based branch; the pre-existing protection/behavior remains byte-identical to mainfcb7203506. Private captures and conclusions remain available through the issue34 ledger. No repair or harmlessness claim for this item.
+
+- 2026-12-01: Owner authorizes PR40 main merge and issue34 closure. Unresolved work is carried into [GitHub#42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42) before closing the umbrella. This PPD remains open with its original evidence, acceptance limits and next action; no new repair is claimed.
 
 ## PPD-698 — Hair shadows produce patchy avatar-face appearance across resolution modes
 
@@ -17455,20 +17469,24 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Registered before workflow repair. This is a scoped regression wiring gap in issue32, separate from the already merged716 seed fixture correction. Owner authorizes issue32 publication/main merge; no viewer code or acceptance is changed by CI selection.
 ## PPD-718 — Signal restoration reads old action without checking sigaction failure
 
-- Status: open
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Issue34 diagnostic intake
 - Discovered: 2026-11-30
 - Original reference: llappviewersdl.cpp restoreErrorTrap compares old_act after sigaction without testing its return value. On failure old_act need not be initialized.
 - Evidence: [Issue34 intake](work/active/issue-34-warning-diagnostics.md).
-- Next action: Handle installation failures explicitly without changing supported signal restoration/chaining. No live sigaction failure is observed; issue34 diagnostics must not inspect an unsuccessful result.
-- Verification: Source finding only; no repair or runtime failure claimed.
-- Owner verification: pending
-- Push approval: not_granted
+- Next action: Retain the accepted failed-sigaction guard, saved errno and deterministic failure controls with the signal repair; no live kernel failure was observed.
+- Verification: Actual generated restoration body checks success before old_act, saves errno before logging and continues remaining signals. Normal281checks/17cases and Sentry5checks/1case pass ASan/UBSan in finale562 canonical Release tests; original failure-looking-success controls fail against baseline. Owner accepts69730 normal behavior.
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
 - 2026-11-30: Registered before repair while tracing the existing warning. Independent from confirmed PPD691/697 observations.
+
+- 2026-12-01: Local restoration now checks sigaction return before old_act access, reports permanent installation failure and continues other signals. Deterministic failure control populates old_act with success-looking data and returns failure; baseline14false-success assertions fail, repaired281-check suite passes. No live syscall failure is claimed; canonical build/startup and owner acceptance remain pending.
+
+- 2026-12-01: Finale562/app69730 canonical doctor/configure/full Release build,4affected suites,346ARM64/source/OpenHT/signature/matching-symbol checks pass. Plain normal-profile startup launches CEF and reaches logged-in state with0handler takeover/installation warnings; owner answers “Yes, looks normal”. Accepted scope permits branch publication/PR under the standing issue workflow, not an unrequested main merge. No debugging/tracing code ships.
 
 ## PPD-719 — Sound prefetch callback handles only block zero of variable DataBlock
 
@@ -17478,7 +17496,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: PreloadSound message template declares variable DataBlock while process_preload_sound reads SoundID/ObjectID/OwnerID only at default block zero.
 - Evidence: [Issue34 intake](work/active/issue-34-warning-diagnostics.md).
-- Next action: Capture actual block count and establish bounded trusted-message iteration/lifecycle behavior before repair. No multi-block live packet or audible harm is established.
+- Next action: Track in [GitHub#42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42). Capture actual block count and establish bounded trusted-message iteration/lifecycle behavior before repair. No multi-block live packet or audible harm is established.
 - Verification: Source finding only; no repair or runtime failure claimed.
 - Owner verification: pending
 - Push approval: not_granted
@@ -17486,6 +17504,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-11-30: Registered before repair while tracing the existing warning. Independent from confirmed PPD691/697 observations.
+
+- 2026-12-01: Owner authorizes PR40 main merge and issue34 closure. Unresolved work is carried into [GitHub#42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42) before closing the umbrella. This PPD remains open with its original evidence, acceptance limits and next action; no new repair is claimed.
 
 ## PPD-720 — Matrix replay does not initialize viewer floating-point mode
 
@@ -17693,3 +17713,24 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Exact otherwise-identical Off rerun succeeds on sourcec349670b80, proving the control configuration drift. Candidate69723 also passes the independent0/80/100 RCAS output/history controls. This preserves the historical water test and requested new filter separately; it does not establish live world-quality acceptance or close PPD610.
 
 - 2026-12-01: Owner explicitly accepts the tested issue38 sharpening and authorizes clean production branch push, main merge and issue closure. Candidate69723/sourcec349 and its meaningful corrected controls are unchanged; acceptance does not waive historical Off/80 quality differences or PPD610.
+
+## PPD-730 — Initial signal-contract fixture links unpinned historical libraries
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Signal691 qualification lineage
+- Discovered: 2026-12-01
+- Original reference: Private baseline-03 receipt compiles the current extracted restoration body but links llcommon/Boost from the original dirty a6089 worktree's build-Darwin-ninja-os-arm64, not the current sourcec349 canonical build-clean-viewer. Its label calling these current canonical libraries is unsupported.
+- Evidence: [Signal task](work/active/issue-34-signal-handler.md); private issue-34-signal-handler-contract/baseline-03/receipt.json retains exact paths and commands.
+- Next action: Retain pinned corrected baseline-04 and final canonical sourcee562 CTest receipts; keep historical mixed-library01–03 excluded from candidate proof.
+- Verification: Corrected baseline pins clean canonicalc349 library tree/archive/dependency hashes, and finale562 registered native/Sentry targets link the current build directly. All4affected CTests pass without skips; actual281/17 plus5/1 ownership checks pass. Owner confirms69730 behaves normally. No old library receipt is used as current-candidate evidence.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-01: Root discovered the path mismatch while reviewing exact commands before using the fixture as integrated evidence. Registered before correction; no viewer code or accepted issue38 package is affected.
+
+- 2026-12-01: Corrected baseline-04 pins clean canonicalc349 library tree/archive/dependency hashes; corrected baseline281checks retains40expected failures, Sentry5checks passes. Local repaired-body green-01links the same pinned candidate libraries and passes281/17 plus5/1 under ASan/UBSan. Registered candidate targets still require canonical execution. Mixed01–03receipts remain excluded.
+
+- 2026-12-01: Finale562/app69730 canonical doctor/configure/full Release build,4affected suites,346ARM64/source/OpenHT/signature/matching-symbol checks pass. Plain normal-profile startup launches CEF and reaches logged-in state with0handler takeover/installation warnings; owner answers “Yes, looks normal”. Accepted scope permits branch publication/PR under the standing issue workflow, not an unrequested main merge. No debugging/tracing code ships.

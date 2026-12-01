@@ -2,20 +2,31 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue38 — accepted production integration
+## Issue34 — signal repair approved for main integration
 
-[Issue38 task](../work/active/issue-38-aurora-sharpening.md) records owner acceptance
-of69723/sourcec349670b80 and explicit clean branch push/main merge/closure
-authorization. Full diff has no new troubleshooting/debug/tracing hooks; qualified
-indra treec0186775378f041ed0f7bbd6ca1c1bb0b1a0c476 is unchanged.
-0–100% Aurora RCAS/default80/true0off, presets and effective-mode controls pass
-14affected native suites with API/shader validation;267tool tests/1optional skip,
-4translation checks and app346ARM64/OpenHT/signature/symbol gates pass.
-Owner reports image looks OK; runtime Aurora67 has0ERROR/FATAL/failed submissions
-in retained health snapshot. PPD728/729 are owner-verified. Existing610 quality
-failure, asset warnings and691/312 remain. Current main base94b3; execute guarded
-PR merge, verify closure and record actual public identity. Then resume PPD691
-on a separate current-main branch; preserve311/697 and the accepted viewer.
+[Signal task](../work/active/issue-34-signal-handler.md) pins main88560 and local
+codex/issue-34-signal-handler. Successful live69723/c349 callsite capture proves
+PIPE ignore/CHLD default are overwritten; LLProcess installer stack is recorded.
+Repair preserves these dispositions, other handlers/Sentry and checks syscall
+success before old_act with saved errno. Final69730/sourcee56229506d passes
+canonical Release build,4affected CTests/no skips,281normal/5Sentry ASan/UBSan
+checks and app346ARM64/OpenHT/signature/matching-symbol verification.
+Plain startup launches CEF and reaches logged-in state with0takeover/installation
+warnings or ERROR/FATAL in retained snapshot. Owner confirms “Yes, looks normal”.
+PPD691/718/730 verified; cleanup has no new trace/debug hooks. Branch is pushed;
+[PR40](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/40) main merge and34closure are explicitly authorized.
+311 remains open in [41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41),697/719 in [42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42). Record actual guarded merge/closure.
+
+## Issue38 — merged and closed
+
+[PR39](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/39) merged approved
+9fea40f743 as main88560ae254 after explicit owner acceptance/authorization.
+[Task](../work/active/issue-38-aurora-sharpening.md) retains69723/c349, unchanged
+indra c0186775378f041ed0f7bbd6ca1c1bb0b1a0c476, cleanup review and14native/
+267tool(1optional skip)/4translation plus app/source/OpenHT/signature/symbol
+checks.0–100/default80/true0off accepted; PPD728/729 verified. Issue38 closed.
+Hosted PR checks were pending at merge; no required gates/rulesets configured.
+At that merge311/691/697 stayed open;691is now accepted,311/697retain followups.
 
 ## Release and prior merged repairs
 
@@ -28,10 +39,10 @@ not yet verified. Feature branch does not alter that immutable release source.
 CA690 and compiler724 asd0994ddb37. Native-qualified7d2/69716 has13focused native
 suites,267tool tests/1optional skip and app346ARM64/OpenHT/signature checks pass.
 All newly added investigation code excluded; accepted shader b849 retained.
-311/691/697 remain open in34;725 owner-dismissed one-off. Private evidence and
+311/697 remain open in41/42;691accepted inPR40;725owner-dismissed. Evidence and
 exact source limits stay in [issue34 ledger](../work/active/issue-34-warning-diagnostics.md).
 Cleanup workflow skill update dc4dd33888 is installed and matches canonical.
-Prior issue34 repairs remain accepted; resume signal691 after issue38 integration.
+Issue38 integration is complete; signal691 is active.
 
 ## Prior completed scopes
 
@@ -132,7 +143,7 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Finish authorized issue38 integration, then trace PPD691 signal disposition.
+Complete authorized PR40 merge/34closure; preserve open41/42 and existing gates.
 Retained maintenance gates remain in WORK; tags, releases and
 repository settings require separate explicit owner authorization.
 

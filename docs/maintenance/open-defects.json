@@ -1542,7 +1542,7 @@
       "id": "PPD-311",
       "title": "Live rigged skin data repeatedly requires nonfinite-matrix stabilization",
       "status": "open",
-      "next_action": "Preserve the finite GPU-input guard. The16current cases are fully attributed to original nonfinite coefficients or finalF32-range overflow; assess any content-handling policy separately rather than rewrite matching arithmetic/synchronization. Uncaptured historical cases remain distinct."
+      "next_action": "Track in [GitHub#41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41). Preserve the finite GPU-input guard. The16current cases are fully attributed to original nonfinite coefficients or finalF32-range overflow; assess any content-handling policy separately rather than rewrite matching arithmetic/synchronization. Uncaptured historical cases remain distinct."
     },
     {
       "id": "PPD-312",
@@ -3369,12 +3369,6 @@
       "next_action": "Retain corrected final grouping, original live census and private raw rows; use the actual space-colon-space delimiter for any subsequent observer. No application repair or further attended run is needed for this classification proof."
     },
     {
-      "id": "PPD-691",
-      "title": "Startup signal-handler replacement lacks ownership attribution",
-      "status": "open",
-      "next_action": "Trace handler installation order and collect bounded signal/old-new-owner context, then determine whether a supported dependency legitimately installs a handler or crash/child-process handling is being disrupted. Preserve supported handler chaining and feature behavior."
-    },
-    {
       "id": "PPD-694",
       "title": "Private mode-launch preparation expects a nonvisual key in a visual manifest",
       "status": "ready_for_owner",
@@ -3396,7 +3390,7 @@
       "id": "PPD-697",
       "title": "Early PreloadSound arrives before its startup callback is installed",
       "status": "open",
-      "next_action": "Establish a bounded early sound-prefetch handler/lifecycle contract and focused startup ordering test before repair. Preserve trusted-message and audio/source lifetime behavior; independently verify any audible consequence."
+      "next_action": "Track in [GitHub#42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42). Establish a bounded early sound-prefetch handler/lifecycle contract and focused startup ordering test before repair. Preserve trusted-message and audio/source lifetime behavior; independently verify any audible consequence."
     },
     {
       "id": "PPD-700",
@@ -3501,16 +3495,10 @@
       "next_action": "Publish the scoped CI wiring with issue32 and retain local positive/negative controls. No extra viewer/owner collection is needed for this CI-only integration; pending hosted execution remains separate."
     },
     {
-      "id": "PPD-718",
-      "title": "Signal restoration reads old action without checking sigaction failure",
-      "status": "open",
-      "next_action": "Handle installation failures explicitly without changing supported signal restoration/chaining. No live sigaction failure is observed; issue34 diagnostics must not inspect an unsuccessful result."
-    },
-    {
       "id": "PPD-719",
       "title": "Sound prefetch callback handles only block zero of variable DataBlock",
       "status": "open",
-      "next_action": "Capture actual block count and establish bounded trusted-message iteration/lifecycle behavior before repair. No multi-block live packet or audible harm is established."
+      "next_action": "Track in [GitHub#42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42). Capture actual block count and establish bounded trusted-message iteration/lifecycle behavior before repair. No multi-block live packet or audible harm is established."
     },
     {
       "id": "PPD-723",

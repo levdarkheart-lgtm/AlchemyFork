@@ -511,3 +511,13 @@ UI metadata and invocation policy remain unchanged. Final harness/diff and absen
 of any indra/tools delta pass before the authorized direct-main push. No new
 native rerun is needed for this instruction/evidence-only follow-up. Git commit
 and remote-head receipts retain the final direct-main identity without another PR.
+
+## Umbrella closure after signal repair
+
+Owner explicitly requests PR40 main merge and issue34 closure. Signal691,718
+and qualification730 are owner-verified on69730/e562. Unresolved skin311 is
+carried into open [issue41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41);
+early sound697/719 into open [issue42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42).
+Their PPD IDs/history and concrete next actions remain open. No missing-content,
+math, sound, logger or broad quality repair is inferred from this tracker split.
+The [signal ledger](issue-34-signal-handler.md) records guarded integration.
