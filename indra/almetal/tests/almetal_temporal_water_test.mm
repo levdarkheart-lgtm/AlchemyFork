@@ -1307,7 +1307,7 @@ template<unsigned Numerator, unsigned Denominator> struct WaterlineFixture : Wat
         translated_cells=this->texture(ALMetalPixelFormat::rg32_float,1,elevated_water.data(),8);
     }
     WaterlineStages capture(float height, std::array<float,2> jitter, bool blend=false,
-        bool invisible=false, bool apply_exclusion=true)
+        bool invisible=false, bool apply_exclusion=true, bool model_arm=false)
     {
         const auto p=waterProjection(WaterlineOutputWidth,WaterlineOutputHeight);
         auto v=this->view(0.f);
@@ -1319,11 +1319,24 @@ template<unsigned Numerator, unsigned Denominator> struct WaterlineFixture : Wat
         }
         const auto mvp=waterMatrix(simd_mul(waterSimd(p.data()),waterSimd(v.data())));
         const float tx=invisible?translate_x:0.f,ty=invisible?translate_y:0.f,tz=invisible?water_z:0.f;
+        WMatrix object_to_agent;identity(object_to_agent.data());
         auto rectangle=this->card(tx-2.f,tx+2.f,ty-1.f,ty+3.f,tz+height,blend?blend_sign:sign,9733);
+        if(model_arm)
+        {
+            REQUIRE(invisible);
+            // Equivalent world rectangle: Rz90 * scale(2,.5,1.5), then
+            // translation(tx,ty+1,waterZ+height). The local card is authored
+            // from inverseM, so the existing independent world-ray oracle is
+            // unchanged and cannot accidentally bless an identity-only fix.
+            object_to_agent={0.f,2.f,0.f,0.f,-.5f,0.f,0.f,0.f,0.f,0.f,1.5f,0.f,tx,ty+1.f,tz+height,1.f};
+            rectangle=this->card(-1.f,1.f,-4.f,4.f,0.f,sign,9733);
+        }
         rectangle.double_sided=true;
-        std::copy(mvp.begin(),mvp.end(),rectangle.modelview_projection);
-        std::copy(v.begin(),v.end(),rectangle.modelview);
-        for(unsigned c=0;c<3;++c) for(unsigned r=0;r<3;++r) rectangle.normal_matrix[c][r]=v[c*4+r];
+        const auto rectangle_mv=waterMatrix(simd_mul(waterSimd(v.data()),waterSimd(object_to_agent.data())));
+        const auto rectangle_mvp=waterMatrix(simd_mul(waterSimd(p.data()),waterSimd(rectangle_mv.data())));
+        std::copy(rectangle_mvp.begin(),rectangle_mvp.end(),rectangle.modelview_projection);
+        std::copy(rectangle_mv.begin(),rectangle_mv.end(),rectangle.modelview);
+        for(unsigned c=0;c<3;++c) for(unsigned r=0;r<3;++r) rectangle.normal_matrix[c][r]=rectangle_mv[c*4+r];
         auto background=this->card(tx-8.f,tx+8.f,ty-4.f,ty+16.f,tz+4.f,sign,9734);
         background.double_sided=true;
         std::copy(mvp.begin(),mvp.end(),background.modelview_projection);
@@ -1367,7 +1380,6 @@ template<unsigned Numerator, unsigned Denominator> struct WaterlineFixture : Wat
                 if(invisible&&apply_exclusion)
                 {
                     auto draw=rectangle;draw.water_exclusion=true;draw.texture_count=0;draw.double_sided=false;
-                    WMatrix object_to_agent;identity(object_to_agent.data());
                     draw.water_exclusion_object_to_agent=std::make_shared<const WMatrix>(object_to_agent);
                     alMetalApplyTemporalJitter(draw.modelview_projection,jitter[0],jitter[1],WW,WH);
                     markers[marker_count++]=std::move(draw);
@@ -1541,7 +1553,7 @@ template<unsigned N,unsigned D> void characterizeWaterlineProducer(bool cycle, b
     }
 }
 
-template<unsigned N,unsigned D> void characterizeWaterlineExclusion(bool cycle)
+template<unsigned N,unsigned D> void characterizeWaterlineExclusion(bool cycle, bool model_arm=false)
 {
     WaterlineFixture<N,D> fixture;
     constexpr unsigned IW=WaterlineFixture<N,D>::WW,IH=WaterlineFixture<N,D>::WH;
@@ -1560,7 +1572,7 @@ template<unsigned N,unsigned D> void characterizeWaterlineExclusion(bool cycle)
             input.mode=6;input.underwater=true;identity(input.camera_mvp);
             REQUIRE(jitter_owner.beginFrame(input,&fixture.error));
             const std::array<float,2> jitter=cycle?jitter_owner.jitterPixels():std::array<float,2>{};
-            const auto stages=fixture.capture(height,jitter,false,true);
+            const auto stages=fixture.capture(height,jitter,false,true,true,model_arm);
             unsigned interior=0,mask_failures=0,water=0,excluded=0;
             double depth_error=0,undistorted_error=0;
             const double actual_height=double(float(20.f+height))-20.;
@@ -1601,17 +1613,17 @@ template<unsigned N,unsigned D> void characterizeWaterlineExclusion(bool cycle)
                     }
                 }
             }
-            std::cout<<std::setprecision(10)<<"PPD733 exclusion input="<<IW<<'x'<<IH<<", height="<<height
+            std::cout<<std::setprecision(10)<<"PPD733 exclusion input="<<IW<<'x'<<IH<<", model="<<model_arm<<", height="<<height
                 <<", represented_height="<<actual_height<<", phase="<<phase<<", interior="<<interior
                 <<", water="<<water<<", excluded="<<excluded<<", mask_failures="<<mask_failures
                 <<", depth_error="<<depth_error<<", undistorted_error="<<undistorted_error<<'\n';
-            CAPTURE(N,D,height,phase,interior,water,excluded,mask_failures,depth_error,undistorted_error);
+            CAPTURE(N,D,model_arm,height,phase,interior,water,excluded,mask_failures,depth_error,undistorted_error);
             REQUIRE(interior>100);CHECK(mask_failures==0);CHECK(depth_error<.000002);
             if(should_exclude)CHECK(undistorted_error<.002);
             if(!fixture.directory.empty()&&(phase==0||phase+1==count))
             {
                 const auto directory=fixture.directory/"waterline-exclusion";std::filesystem::create_directories(directory);
-                const auto stem=directory/(std::to_string(IW)+"x"+std::to_string(IH)+"-h"+std::to_string(height)+"-p"+std::to_string(phase));
+                const auto stem=directory/(std::to_string(IW)+"x"+std::to_string(IH)+(model_arm?"-model":"-identity")+"-h"+std::to_string(height)+"-p"+std::to_string(phase));
                 waterRaw(stem.string()+"-background.rgba32f",stages.opaque);waterRaw(stem.string()+"-haze.rgba32f",stages.haze);
                 waterRaw(stem.string()+"-surface.rgba32f",stages.surface);waterRaw(stem.string()+"-depth.r32f",stages.surface_depth);
                 waterRaw(stem.string()+"-water-depth.r32f",stages.water_depth);waterRaw(stem.string()+"-water-coverage.r8",stages.water_coverage);
@@ -3037,5 +3049,18 @@ TEST_CASE("Coplanar translated water exclusion remains deterministic across prod
         characterizeWaterlineExclusion<1,2>(true);
         characterizeWaterlineExclusion<2,3>(true);
         characterizeWaterlineExclusion<3,4>(true);
+    }
+}
+
+
+TEST_CASE("Waterline exclusion retains a nonidentity object model with equivalent world geometry",
+          "[almetal][water][waterline-exclusion][waterline-exclusion-model]")
+{
+    @autoreleasepool
+    {
+        characterizeWaterlineExclusion<1,1>(false,true);
+        characterizeWaterlineExclusion<1,2>(false,true);
+        characterizeWaterlineExclusion<2,3>(false,true);
+        characterizeWaterlineExclusion<3,4>(false,true);
     }
 }
