@@ -33,6 +33,7 @@
 #include "alworldretentioninputs.h"
 #include "../almetal/almetalworldanimated.h"
 #include "../almetal/almetaldiagnostictelemetry.h"
+#include "../almetal/almetalwaterclip.h"
 #include <algorithm>
 #include <chrono>
 #include <cstddef>
@@ -2085,8 +2086,20 @@ bool metalWorldAlphaBlendFactor(
 
 bool fillMetalWorldPreWaterAlphaDraw(
     ALMetalWorldSimpleBatch& batch, const LLDrawInfo& params,
-    bool particle_or_hud_particle, bool depth_only, bool flat_depth)
+    bool particle_or_hud_particle, bool depth_only, bool flat_depth,
+    const ALMetalWorldAlphaEnvironment& environment)
 {
+    if (!params.mAvatar && !batch.avatar_rigid && !batch.avatar_skinning)
+    {
+        // Pull the frozen agent plane through the authored model, never
+        // recover it through rounded view/modelview inverses. This transient
+        // batch owns the result even if the source transform later changes.
+        if (!alMetalSourceWaterClipPlane(params.mModelMatrix
+                ? params.mModelMatrix->getF32ptr() : nullptr,
+                environment.agent_water_plane, batch.source_water_plane))
+            return false;
+        batch.source_water_clip = true;
+    }
     batch.pre_water_particle = particle_or_hud_particle;
     batch.post_water_depth_only = depth_only;
     batch.pre_water_alpha_writes_coverage = depth_only
@@ -7868,6 +7881,8 @@ bool LLPipeline::fillMetalWorldAlphaEnvironment(
     alpha = {};
     std::memcpy(alpha.water_plane, LLDrawPoolAlpha::sWaterPlane.mV,
                 sizeof(alpha.water_plane));
+    std::memcpy(alpha.agent_water_plane, LLDrawPoolAlpha::sAgentWaterPlane.mV,
+                sizeof(alpha.agent_water_plane));
     std::memcpy(alpha.eye_to_sky, data.eyeToSky,
                 sizeof(alpha.eye_to_sky));
     std::memcpy(alpha.haze_extinction, data.haze_extinction,
@@ -7927,13 +7942,15 @@ bool LLPipeline::fillMetalWorldAlphaEnvironment(
     alpha.environment_matrix[2][2] = modelview[10];
     alpha.environment[0] = data.reflection_probe_ambiance;
 
-    static_assert(sizeof(ALMetalWorldAlphaEnvironment) == 320);
+    static_assert(sizeof(ALMetalWorldAlphaEnvironment) == 336);
     const F32* values = reinterpret_cast<const F32*>(&alpha);
     constexpr std::size_t float_count =
         offsetof(ALMetalWorldAlphaEnvironment, environment_config) /
         sizeof(F32);
     return std::all_of(values, values + float_count,
                        [](F32 value) { return std::isfinite(value); }) &&
+        std::all_of(std::begin(alpha.agent_water_plane), std::end(alpha.agent_water_plane),
+                    [](F32 value) { return std::isfinite(value); }) &&
         alpha.atmospheric[0] >= 0.f &&
         alpha.atmospheric[1] >= 0.f &&
         alpha.atmospheric[3] >= 0.f &&
@@ -13140,7 +13157,7 @@ void LLPipeline::captureMetalImpostorPBRAlphaBatch(
         batch.pre_water_shadows = uses_shadows;
         if (!fillMetalWorldPreWaterAlphaDraw(
                 batch, params, particle_or_hud_particle,
-                depth_only, false))
+                depth_only, false, capture.alpha_environment))
         {
             capture.markIncomplete(__LINE__);
             capture.clearDraws();
@@ -13257,7 +13274,7 @@ void LLPipeline::captureMetalImpostorFlatAlphaBatch(
         batch.impostor_fullbright = false;
         if (!fillMetalWorldPreWaterAlphaDraw(
                 batch, params, particle_or_hud_particle,
-                depth_only, true))
+                depth_only, true, capture.alpha_environment))
         {
             capture.markIncomplete(__LINE__);
             capture.clearDraws();
@@ -16010,7 +16027,7 @@ void LLPipeline::captureMetalImpostorLegacyMaterialAlphaBatch(
             batch.pre_water_shadows = uses_shadows;
             if (!fillMetalWorldPreWaterAlphaDraw(
                     batch, params, particle_or_hud_particle,
-                    depth_only, false))
+                    depth_only, false, capture.alpha_environment))
             {
                 capture.markIncomplete(__LINE__);
                 capture.clearDraws();

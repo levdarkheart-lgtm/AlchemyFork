@@ -21,9 +21,9 @@ struct alignas(16) JoinWorld
     float mvp[16]{}, mv[16]{}, normal[3][4]{}, rigged[3][4]{};
     float texture[16]{}, material[4]{};
     std::uint32_t config[4]{};
-    float tail[5][4]{};
+    float tail[6][4]{};
 };
-static_assert(sizeof(JoinWorld) == 400);
+static_assert(sizeof(JoinWorld) == 416);
 enum class JoinBoundary
 {
     none, cached, offset, bytes, texture_view, pipeline, scissor,

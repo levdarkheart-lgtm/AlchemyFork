@@ -504,6 +504,7 @@ struct ALMetalWorldSimpleConstants
     float4 avatar_gravity;
     float4 avatar_cloth_depth;
     float4 mirror_clip_plane;
+    float4 source_water_plane;
 };
 
 struct ALMetalWorldSimpleVaryings
@@ -665,6 +666,7 @@ struct ALMetalWorldAlphaEnvironment
     float4 environment_matrix[3];
     float4 environment;
     uint4 environment_config;
+    float4 agent_water_plane;
 };
 
 struct ALMetalWorldAtmosphericHazeConstants
@@ -689,6 +691,7 @@ struct ALMetalWorldShinyConstants
     float4 avatar_gravity;
     float4 avatar_cloth_depth;
     float4 mirror_clip_plane;
+    float4 source_water_plane;
 };
 
 struct ALMetalWorldShinyVaryings
@@ -696,6 +699,8 @@ struct ALMetalWorldShinyVaryings
     float4 position [[position, invariant]];
     float mirror_clip_distance [[clip_distance]];
     float3 eye_position;
+    float water_side;
+    uint source_water_clip [[flat]];
     float3 normal;
     float4 color;
     float2 texcoord;
@@ -708,6 +713,8 @@ struct ALMetalWorldLegacyAlphaVaryings
     float4 position [[position, invariant]];
     float mirror_clip_distance [[clip_distance]];
     float3 eye_position;
+    float water_side;
+    uint source_water_clip [[flat]];
     float3 normal;
     float3 tangent;
     float3 bitangent;
@@ -4744,7 +4751,7 @@ fragment float4 almetal_world_pre_water_fullbright_fragment(
     constant ALMetalWorldAlphaEnvironment& environment [[buffer(0)]],
     constant float4& material_sampling [[buffer(10)]])
 {
-    const float water_side =
+    const float water_side = input.source_water_clip != 0u ? input.water_side :
         dot(input.eye_position, environment.water_plane.xyz) +
         environment.water_plane.w;
     if ((environment.water_fog.z > 0.0 && water_side < 0.0) ||
@@ -5207,6 +5214,8 @@ struct ALMetalWorldPBRVaryings
     float4 position [[position, invariant]];
     float mirror_clip_distance [[clip_distance]];
     float3 eye_position;
+    float water_side;
+    uint source_water_clip [[flat]];
     float3 normal;
     float3 tangent;
     float3 bitangent;
@@ -5385,6 +5394,8 @@ static ALMetalWorldPBRVaryings almetal_world_pbr_varyings(
     output.mirror_clip_distance = world.depth_convention.z != 0u
         ? dot(eye_position, world.mirror_clip_plane) : 1.0;
     output.eye_position = eye_position.xyz;
+    output.water_side = 0.0;
+    output.source_water_clip = 0u;
     output.normal = normalize(normal);
     const uint slot = min(material_index, max(pbr.config.x, 1u) - 1u);
     constant ALMetalWorldPBRSlotConstants& material =
@@ -5425,7 +5436,7 @@ vertex ALMetalWorldPBRVaryings almetal_world_pbr_vertex(
         world.normal_matrix[2].xyz);
     const uint material_index = world.depth_convention.y > 1
         ? uint(max(as_type<int>(positions[vertex_id].w), 0)) : 0;
-    return almetal_world_pbr_varyings(
+    ALMetalWorldPBRVaryings output = almetal_world_pbr_varyings(
         world.modelview_projection *
             float4(positions[vertex_id].xyz, 1.0),
         world.modelview * float4(positions[vertex_id].xyz, 1.0),
@@ -5433,6 +5444,10 @@ vertex ALMetalWorldPBRVaryings almetal_world_pbr_vertex(
         float4(normal_matrix * tangents[vertex_id].xyz,
                tangents[vertex_id].w),
         texcoords[vertex_id], colors[vertex_id], material_index, world, pbr);
+    output.source_water_clip = world.depth_convention.w;
+    output.water_side = world.depth_convention.w != 0u
+        ? dot(float4(positions[vertex_id].xyz, 1.0), world.source_water_plane) : 0.0;
+    return output;
 }
 
 vertex ALMetalWorldPBRVaryings almetal_world_pbr_skinned_vertex(
@@ -5683,6 +5698,9 @@ vertex ALMetalWorldShinyVaryings almetal_world_shiny_vertex(
     output.mirror_clip_distance = constants.config.z != 0u
         ? dot(eye_position, constants.mirror_clip_plane) : 1.0;
     output.eye_position = eye_position.xyz;
+    output.source_water_clip = constants.config.w;
+    output.water_side = constants.config.w != 0u
+        ? dot(object_position, constants.source_water_plane) : 0.0;
     output.normal = normalize(normal_matrix * normals[vertex_id].xyz);
     output.color = float4(
         almetal_srgb_to_linear(encoded_color.rgb), encoded_color.a);
@@ -5725,6 +5743,8 @@ vertex ALMetalWorldShinyVaryings almetal_world_shiny_skinned_vertex(
     output.mirror_clip_distance = constants.config.z != 0u
         ? dot(eye_position, constants.mirror_clip_plane) : 1.0;
     output.eye_position = eye_position.xyz;
+    output.water_side = 0.0;
+    output.source_water_clip = 0u;
     output.normal = normalize(normal_matrix * skinned.normal.xyz);
     output.color = float4(
         almetal_srgb_to_linear(encoded_color.rgb), encoded_color.a);
@@ -5767,6 +5787,9 @@ static ALMetalWorldLegacyAlphaVaryings almetal_world_legacy_alpha_vertex_impl(
     output.mirror_clip_distance = constants.config.z != 0u
         ? dot(eye_position, constants.mirror_clip_plane) : 1.0;
     output.eye_position = eye_position.xyz;
+    output.source_water_clip = constants.config.w;
+    output.water_side = constants.config.w != 0u
+        ? dot(object_position, constants.source_water_plane) : 0.0;
     output.normal = normal;
     output.tangent = tangent;
     output.bitangent = tangents[vertex_id].w * cross(normal, tangent);
@@ -5837,6 +5860,8 @@ almetal_world_legacy_alpha_skinned_vertex_impl(
     output.mirror_clip_distance = constants.config.z != 0u
         ? dot(eye_position, constants.mirror_clip_plane) : 1.0;
     output.eye_position = eye_position.xyz;
+    output.water_side = 0.0;
+    output.source_water_clip = 0u;
     output.normal = normal;
     output.tangent = tangent;
     output.bitangent = tangents[vertex_id].w * cross(normal, tangent);
@@ -8654,7 +8679,7 @@ static void almetal_world_pre_water_simple_surface(
     thread float3& normal,
     constant float4& material_sampling)
 {
-    const float water_side =
+    const float water_side = input.source_water_clip != 0u ? input.water_side :
         dot(input.eye_position, environment.water_plane.xyz) +
         environment.water_plane.w;
     if ((environment.water_fog.z > 0.0 && water_side < 0.0) ||
@@ -8947,7 +8972,7 @@ static float4 almetal_world_pre_water_material_shade(
     // specular-AA contract.
     const float3 position_dx = dfdx(input.eye_position);
     const float3 position_dy = dfdy(input.eye_position);
-    const float water_side =
+    const float water_side = input.source_water_clip != 0u ? input.water_side :
         dot(input.eye_position, environment.water_plane.xyz) +
         environment.water_plane.w;
     if ((environment.water_fog.z > 0.0 && water_side < 0.0) ||
@@ -10949,6 +10974,8 @@ static ALMetalWorldShinyVaryings almetal_world_avatar_alpha_varyings(
         ? dot(float4(eye_position, 1.0),
               constants.mirror_clip_plane) : 1.0;
     output.eye_position = eye_position;
+    output.water_side = 0.0;
+    output.source_water_clip = 0u;
     output.normal = normalize(eye_normal);
     output.color = 1.0;
     output.texcoord = texcoord;
@@ -12534,7 +12561,7 @@ fragment float4 almetal_world_pre_water_pbr_fragment(
     // water or coverage can discard only part of a quad.
     const float3 position_dx = dfdx(input.eye_position);
     const float3 position_dy = dfdy(input.eye_position);
-    const float water_side =
+    const float water_side = input.source_water_clip != 0u ? input.water_side :
         dot(input.eye_position, environment.water_plane.xyz) +
         environment.water_plane.w;
     if ((environment.water_fog.z > 0.0 && water_side < 0.0) ||
@@ -21292,6 +21319,8 @@ struct ALMetalTemporalMotionVaryings
     float4 previous_clip;
     float2 texcoord;
     float3 eye_position;
+    float water_side;
+    uint source_water_clip [[flat]];
     float vertex_alpha;
     uint material_index [[flat]];
 };
@@ -21462,6 +21491,9 @@ vertex ALMetalTemporalMotionVaryings almetal_temporal_motion_vertex(
     output.current_clip = current_clip;
     output.previous_clip = previous_clip;
     output.eye_position = current_eye.xyz;
+    output.source_water_clip = (c.coverage.w & 2048u) != 0u ? 1u : 0u;
+    output.water_side = output.source_water_clip != 0u
+        ? dot(position, c.water_plane) : 0.0;
     current_clip.xy += 2.0 * c.raster.xy / c.extent_bias.xy * current_clip.w;
     current_clip.y = -current_clip.y;
     output.position = c.config.w != 0u ? current_clip : almetal_clip_from_gl(current_clip);
@@ -21575,7 +21607,8 @@ fragment ALMetalTemporalMotionOutput almetal_temporal_motion_fragment(
     const bool forward = (c.coverage.w & 8u) != 0u;
     if (forward && (c.coverage.w & 256u) != 0u)
     {
-        const float side = dot(input.eye_position, c.water_plane.xyz) + c.water_plane.w;
+        const float side = input.source_water_clip != 0u ? input.water_side :
+            dot(input.eye_position, c.water_plane.xyz) + c.water_plane.w;
         if ((c.raster.w > 0.0 && side < 0.0) || (c.raster.w <= 0.0 && side > 0.0)) discard_fragment();
     }
     const bool alpha_mask = (c.coverage.w & 1u) != 0u;
@@ -21604,6 +21637,8 @@ struct ALMetalTemporalLegacyVaryings
     float4 position [[position, invariant]];
     float mirror_clip_distance [[clip_distance]];
     float3 eye_position;
+    float water_side;
+    uint source_water_clip [[flat]];
     float3 normal, tangent, bitangent;
     float4 color;
     float2 texcoord, texcoord1, texcoord2;
@@ -21650,6 +21685,7 @@ vertex ALMetalTemporalLegacyVaryings almetal_temporal_legacy_motion_vertex(
     ALMetalTemporalLegacyVaryings output;
     output.position=color.position; output.mirror_clip_distance=color.mirror_clip_distance;
     output.eye_position=color.eye_position; output.normal=color.normal;
+    output.water_side=color.water_side; output.source_water_clip=color.source_water_clip;
     output.tangent=color.tangent; output.bitangent=color.bitangent; output.color=color.color;
     output.texcoord=color.texcoord; output.texcoord1=color.texcoord1; output.texcoord2=color.texcoord2;
     output.material_index=color.material_index;
@@ -21692,6 +21728,7 @@ fragment ALMetalTemporalMotionOutput almetal_temporal_legacy_motion_fragment(
     ALMetalWorldLegacyAlphaVaryings color;
     color.position=input.position; color.mirror_clip_distance=input.mirror_clip_distance;
     color.eye_position=input.eye_position; color.normal=input.normal;
+    color.water_side=input.water_side; color.source_water_clip=input.source_water_clip;
     color.tangent=input.tangent; color.bitangent=input.bitangent; color.color=input.color;
     color.texcoord=input.texcoord; color.texcoord1=input.texcoord1; color.texcoord2=input.texcoord2;
     color.material_index=input.material_index;

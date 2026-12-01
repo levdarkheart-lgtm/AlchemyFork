@@ -197,9 +197,9 @@ struct alignas(16) ShinyVertexConstants
     float texture_matrix[16]{};
     std::uint32_t config[4]{};
     float avatar[4][4]{};
-    float mirror_clip_plane[4]{};
+    float mirror_clip_plane[4]{}, source_water_plane[4]{};
 };
-static_assert(sizeof(ShinyVertexConstants) == 384);
+static_assert(sizeof(ShinyVertexConstants) == 400);
 static_assert(sizeof(ALMetalWorldReflectionProbeConstants) == 49216);
 
 struct Case

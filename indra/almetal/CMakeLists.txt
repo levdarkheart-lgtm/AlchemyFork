@@ -299,6 +299,8 @@ if(AL_BUILD_TESTS)
     almetal_tests
     PROJECT almetal
     SOURCES tests/almetal_tile_sampling_test.mm
+            tests/almetal_water_clip_test.cpp
+            tests/almetal_water_clip_render_test.mm
             tests/almetal_ssr_temporal_coordinates_test.mm
             tests/almetal_temporal_water_test.mm
             tests/almetal_aurora_inputs_test.mm
@@ -414,6 +416,8 @@ if(AL_BUILD_TESTS)
   set_source_files_properties(tests/almetal_resource_plan_test.cpp tests/almetal_resource_plan_native_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_surface_resource_native_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_tile_sampling_test.mm
+                              tests/almetal_water_clip_test.cpp
+                              tests/almetal_water_clip_render_test.mm
                               tests/almetal_temporal_visibility_test.mm
                               tests/almetal_ssr_temporal_coordinates_test.mm
                               tests/almetal_temporal_water_test.mm

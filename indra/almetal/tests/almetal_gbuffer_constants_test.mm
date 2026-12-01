@@ -29,7 +29,7 @@
 namespace
 {
     constexpr std::uint32_t image_size = 32;
-    constexpr std::size_t common_constant_bytes = 400;
+    constexpr std::size_t common_constant_bytes = 416;
 
     struct VertexData
     {
@@ -370,6 +370,7 @@ namespace
         float avatar_gravity[4]{};
         float avatar_cloth_depth[4]{};
         float mirror_clip_plane[4]{0.f, 0.f, 0.f, 1.f};
+        float source_water_plane[4]{};
     };
     static_assert(sizeof(TimedWorldConstants) == common_constant_bytes);
 
