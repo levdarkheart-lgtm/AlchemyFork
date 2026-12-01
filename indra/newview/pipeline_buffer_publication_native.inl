@@ -31,6 +31,7 @@
 
 void LLPipeline::captureMetalWorldGBufferBatch(const LLDrawInfo& params,
                                                bool batch_textures, bool editable)
+try
 {
     if (!mMetalWorldSimpleCapture ||
         !mMetalWorldSimpleCapture->frame_active ||
@@ -64,6 +65,12 @@ void LLPipeline::captureMetalWorldGBufferBatch(const LLDrawInfo& params,
         LLMatrix4a modelview_projection;
         buildMetalWorldDrawMatrices(
             params, modelview, modelview_projection);
+        auto object_to_agent = std::make_shared<std::array<float, 16>>();
+        LLMatrix4a model;
+        model.setIdentity();
+        if (params.mModelMatrix) model = *params.mModelMatrix;
+        std::memcpy(object_to_agent->data(), model.getF32ptr(),
+                    sizeof(float) * object_to_agent->size());
         // Build directly in the retained vector. A failed field/resource
         // check below clears the transaction before returning, so no partial
         // record can reach the renderer.
@@ -80,6 +87,7 @@ void LLPipeline::captureMetalWorldGBufferBatch(const LLDrawInfo& params,
             ? ALMetalIndexType::uint32 : ALMetalIndexType::uint16;
         batch.index_count = params.mCount;
         batch.water_exclusion = true;
+        batch.water_exclusion_object_to_agent = std::move(object_to_agent);
         std::memcpy(batch.modelview_projection,
                     modelview_projection.getF32ptr(),
                     sizeof(batch.modelview_projection));
@@ -88,6 +96,14 @@ void LLPipeline::captureMetalWorldGBufferBatch(const LLDrawInfo& params,
         return;
     }
     captureMetalPublishedWorldBatch(params, 0, batch_textures, editable);
+}
+catch (const std::bad_alloc&)
+{
+    if (mMetalWorldSimpleCapture)
+    {
+        mMetalWorldSimpleCapture->markIncomplete(__LINE__);
+        mMetalWorldSimpleCapture->clearDraws();
+    }
 }
 
 void LLPipeline::captureMetalPublishedWorldBatch(const LLDrawInfo& params, U32 family, bool indexed, bool editable)

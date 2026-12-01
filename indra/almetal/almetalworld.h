@@ -747,6 +747,10 @@ public:
     bool impostor_shiny = false;
     bool impostor_emboss = false;
     bool water_exclusion = false;
+    // Exclusion compares authored agent-space height against the water field.
+    // Retain the direct transform; reconstructing it through the camera loses
+    // the exact side of faces on the water plane. Ordinary batches allocate none.
+    std::shared_ptr<const std::array<float, 16>> water_exclusion_object_to_agent;
     bool water_haze = false;
     bool water_surface = false;
     bool atmospheric_haze = false;
@@ -1502,7 +1506,6 @@ struct ALMetalWorldProjectorLightingScene
 struct ALMetalWorldWaterExclusionSurface
 {
     const ALMetalTexture* cell_map = nullptr;
-    float eye_to_agent[16]{};
     // xy = cell square origin, z = cell width, w = cells per side.
     float cell_square[4]{};
     // xyz = camera position in agent space, w = default water height.

@@ -1348,8 +1348,6 @@ template<unsigned Numerator, unsigned Denominator> struct WaterlineFixture : Wat
                 surface.has_excluded_surface=apply_exclusion;
                 exclusion.cell_map=translated_cells;
                 std::copy_n(surface.field.cell_square,4,exclusion.cell_square);
-                const auto eye_to_agent=waterMatrix(simd_inverse(waterSimd(v.data())));
-                std::copy(eye_to_agent.begin(),eye_to_agent.end(),exclusion.eye_to_agent);
                 exclusion.camera_default_height[0]=translate_x;exclusion.camera_default_height[1]=translate_y-3.f;
                 exclusion.camera_default_height[2]=water_z-2.f;exclusion.camera_default_height[3]=water_z;
             }
@@ -1369,6 +1367,8 @@ template<unsigned Numerator, unsigned Denominator> struct WaterlineFixture : Wat
                 if(invisible&&apply_exclusion)
                 {
                     auto draw=rectangle;draw.water_exclusion=true;draw.texture_count=0;draw.double_sided=false;
+                    WMatrix object_to_agent;identity(object_to_agent.data());
+                    draw.water_exclusion_object_to_agent=std::make_shared<const WMatrix>(object_to_agent);
                     alMetalApplyTemporalJitter(draw.modelview_projection,jitter[0],jitter[1],WW,WH);
                     markers[marker_count++]=std::move(draw);
                 }
