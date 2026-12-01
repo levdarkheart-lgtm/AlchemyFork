@@ -4,10 +4,11 @@
 
 ## Issue26 — underwater temporal support
 
-Local69745/source d2363c26ae ready for morning review. [Task](../metal/work/active/issue-26-underwater-temporal.md)
-pins isolated `codex/issue-26-underwater-temporal`, main1c9976,15affected suites,
-native control/build/app/smoke checks and exact delivery. Owner underwater
-appearance/crossing acceptance pending; keep local. PPD731corrected/732separate.
+Owner69745 confirms underwater support but reports PPD733: Spatial67/75 static
+water-level object breakup, all Temporal/Aurora flicker. [Task](../metal/work/active/issue-26-underwater-temporal.md)
+pins candidate/decoder/live observation/15suites. Isolate depth/haze/refraction
+with the missing water-level fixture before repair.
+Keep local; owner acceptance incomplete. PPD731corrected/732separate.
 
 ## Issue34 — signal691
 
@@ -157,12 +158,10 @@ commands/checks and exact prior/source identities. PPD-683's requested wording i
 accepted for this promotion; its original history remains retained.
 
 ## Next actions
-
 Continue issue26 on main1c9976; retain separate native-analysis/attended follow-ups.
 Prior owner acceptances retain their source/package identities; publication remains separate.
 
-Build/test success does not establish feature parity. Owner acceptance and
-publication permission remain separate from automated proof.
+Build/test success does not establish feature parity or publication permission.
 
 ## Issue 23 — verified shutdown recurrence repair
 

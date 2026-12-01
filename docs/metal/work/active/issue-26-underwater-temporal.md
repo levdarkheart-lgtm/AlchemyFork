@@ -35,8 +35,8 @@ their scoped commits are reviewed and integrated. Root alone builds and stages.
   scales/Aurora, motion/stop, waves, haze, alpha, crossings and sharpening.
 - complete: Canonical Release,15affected suites, native control, strict audit,
   ARM64/OpenHTJ2K/signature/symbol checks, harness and independent cleanup review.
-- ready_for_owner: Local exact-source69745 candidate. Live scene appearance,
-  smooth near-surface crossings and owner acceptance remain pending.
+- investigating: Owner69745 confirms support but reports PPD733 water-level
+  object breakup/flicker; add the missing producer case and repair before retest.
 
 ## Initial observed facts
 
@@ -172,13 +172,34 @@ separate helper follow-up with serialized workaround. PPD610 foliage quality,
 PPD696 historical view attribution and other existing issues remain separate.
 Feature matrix intentionally stays unverified pending owner acceptance.
 
+## Morning owner regression — PPD733
+
+Owner reports basic underwater support works. A Linden water-level rezz-zone
+object viewed from below is correct in Standard,Linear50 andSpatial50; Spatial67/
+75have static breakup; everyTemporal mode/Aurora has breakup and flicker. Register
+PPD733 before repair. Two supplied stills/hashes remain private under
+`artifacts/metal/issue-26-underwater/owner-rezz-zone-20261201/`; different camera/
+time means they are not a matched pixel comparison. Material/precise height unknown.
+
+Reused owner69745PID4846 is verified by kernel executable ef71ce344219, runtime
+OpenHTJ2K0.27.0/M1Max and normal-profile log. Owner restores the view on request;
+three UI observations show rectangle present then effectively absent without
+agent camera/settings input. Last logged08:03:35selection Aurora8/effective4,
+2304x1446→3456x2168, blank fallback. Session remains running and untouched.
+This establishes changing visibility, not cause or the whole mode matrix.
+
+Independent source audits find scene-sized viewport/scissor/refraction bindings
+consistent and inherited stencil/equal-depth semantics preserved. Separate water/
+geometry transforms, exclusion and strict reconstructed-plane side tests are
+hypotheses. Existing fixtures put opaque/panes at least0.4m from water and miss
+coplanar/nearby geometry. A separate agent owns only the water-test source on
+`codex/issue-26-waterline-test`; root owns all production/docs and canonical build.
+
 ## Next action
 
-Owner opens the exact69745local candidate with normal account/profile. With HDR/
-Emissive and atmospheric rendering enabled, select underwater Temporal50/67/75
-and Aurora67 and verify Active names; pan/stop and cross the surface repeatedly
-with waves, avatars/hair and glass visible. Compare Standard/Spatial controls.
-Retain any trails, flicker, black frames or unexpected Linear fallback by exact
-version/settings/scene. Issue26 stays open until owner acceptance; changes remain
-local. Existing standing publication authority applies only after confirmation.
-No whole-product production-readiness or performance claim follows from this work.
+Exercise raw opaque/depth→haze→water/refraction at waterZ and resolvable±offsets
+with fixed output projection across native/50/67/75 and jitter phases. Prove the
+earliest incorrect producer before a focused correction; no arbitrary bias,
+quality downgrade or underwater fallback. Build/validate a new local candidate
+for owner retest. Issue26 remains open; no publication authority from this partial
+acceptance. Preserve previous passing evidence and610/696/732follow-ups.

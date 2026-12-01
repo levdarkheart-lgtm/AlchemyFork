@@ -3523,6 +3523,18 @@
       "title": "Computer Use preflight counts a symbol tool's path argument as a viewer",
       "status": "open",
       "next_action": "In a separate tooling correction require actual executable identity for census membership. For issue26 finish symbol generation before retrying the unchanged fail-closed preflight; do not terminate a tool or another viewer based on this classification."
+    },
+    {
+      "id": "PPD-733",
+      "title": "Underwater water-level rezz-zone object breaks up in scaled reconstruction",
+      "status": "investigating",
+      "next_action": "Add the missing water-level rectangle fixture and isolate earliest scaled water/geometry/depth/haze/refraction producer with native controls. Preserve owner camera/session; no attribution or quality workaround before evidence."
+    },
+    {
+      "id": "PPD-734",
+      "title": "New waterline alpha fixture requests unsupported legacy double-sided state",
+      "status": "investigating",
+      "next_action": "Correct only the new fixture's legacy cull/winding state and rerun before interpreting alpha coverage. Preserve production validation."
     }
   ]
 }

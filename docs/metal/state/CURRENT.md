@@ -2,13 +2,14 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue26 — local candidate ready for morning verification
+## Issue26 — owner water-level regression under investigation
 
 `codex/issue-26-underwater-temporal` starts updated main1c9976b677.
-[Task](../work/active/issue-26-underwater-temporal.md) pins local69745/source d2363c26ae:
-underwater Temporal/Aurora, crossing history,15suites/native control and app checks pass.
-Isolated login/OpenHT startup observed and closed; owner underwater review pending.
-PPD731 corrected;732helper follow-up open. No push/release; preserve610/696.
+[Task](../work/active/issue-26-underwater-temporal.md) pins69745/d2363c26ae and15passing suites/app checks.
+Owner69745 confirms underwater support but reports PPD733 water-level object
+breakup at Spatial67/75 and flicker in all Temporal/Aurora modes. Exact candidate/
+OpenHT identity verified; live held-view visibility changes observed. Isolate raw
+water/depth/haze inputs and missing water-level fixture. No push; preserve610/696/732.
 
 ## Issue34 — signal repair merged
 
@@ -151,8 +152,7 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Complete issue26 and stage its local owner-test candidate; preserve open41/42.
-
+Repair issue26 water-level regression; preserve open41/42.
 These results do not establish whole-product feature parity, prolonged stability,
 representative performance or strict no-GL runtime qualification. Hosted build and
 code-review evidence remain limited to the scope above. Requirements for

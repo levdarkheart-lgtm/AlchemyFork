@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-733 -->
+<!-- next-defect-id: PPD-735 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -17772,3 +17772,39 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-01: Registered before handoff. Stage69745 passes static identity/decoder/signature checks and reaches isolated STATE_LOGIN_WAIT with sole OpenHTJ2K0.27.0; GUI binding is withheld on the failed census. Serialize symbol generation and retry, preserving the initial failure. This does not establish a second actual viewer or a renderer defect.
 
 - 2026-12-01: Symbol generation finishes0 with matching UUID. The unchanged preflight immediately passes and exact69745login UI is observed; no sibling viewer was terminated. Owned startup smoke is subsequently closed with bounded SIGTERM and all candidate helpers exit. This validates the serialized workaround; the classifier defect remains open and is not included as a repair in issue26.
+
+## PPD-733 — Underwater water-level rezz-zone object breaks up in scaled reconstruction
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue26 underwater native water/refraction integration
+- Discovered: 2026-12-01
+- Original reference: Owner69745 review reports Standard,50%Linear and50%MetalFXSpatial correct; Spatial67/75 show a static defect; every Temporal scale and Aurora show the defect with flicker. This crosses reconstruction families and does not establish a Temporal-history cause.
+- Evidence: [Underwater task](work/active/issue-26-underwater-temporal.md); owner screenshots Screenshot2026-12-01at07.59.20/31 retained and hashed privately. Owner remains logged in and authorizes observation of the water-level Linden rezz-zone object from below.
+- Next action: Add the missing water-level rectangle fixture and isolate earliest scaled water/geometry/depth/haze/refraction producer with native controls. Preserve owner camera/session; no attribution or quality workaround before evidence.
+- Verification: Exact69745 executable ef71ce344219 and sole OpenHTJ2K0.27.0 verified in owner PID4846. After owner restores the view, three UI observations show rectangle present then effectively absent without agent input. Last logged selection is Aurora8/effective4,2304x1446→3456x2168. This reproduces changing visibility, not its producer or the complete per-mode matrix. Supplied stills are not a matched pixel pair. Basic underwater support works by owner confirmation; issue26 remains open.
+- Owner verification: failed
+- Push approval: not_granted
+
+### History
+
+- 2026-12-01: Registered before repair. Owner says basic underwater support works but reports this remaining issue and gives the per-mode matrix. Keep the candidate local and issue26 open; do not treat successful fixtures or partial owner acceptance as this defect's closure.
+
+- 2026-12-01: Reused the explicitly authorized live owner session after verifying kernel executable/hash/log/decoder. Owner points back at the object; held-view observations reproduce changing visibility. Agent makes no camera/settings changes and leaves the session running. Source audit finds scene-sized refraction/viewport contracts consistent; coplanar depth, exclusion and reconstructed-plane classification remain hypotheses. Existing fixtures place all geometry away from water height, so add a focused producer counterexample before changing production behavior.
+
+## PPD-734 — New waterline alpha fixture requests unsupported legacy double-sided state
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue26 qualification fixture
+- Discovered: 2026-12-01
+- Original reference: Native alpha validation permits double_sided only for PBR; legacy fullbright uses its authored winding/cull contract.
+- Evidence: a49a83d74b new waterline-alpha-routing GPU run exits42 before drawing: renderOpaquePostDeferred rejects attribute contract at index0. Private waterline-alpha-01.log retains the original result.
+- Next action: Correct only the new fixture's legacy cull/winding state and rerun before interpreting alpha coverage. Preserve production validation.
+- Verification: API/GPU validation enabled;88/89assertions pass, final-target requirement fails. This establishes invalid test input, not a production alpha defect or owner incident cause.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-01: Registered before correction. Opaque producer controls separately pass4500assertions/2cases; exact-plane classifications vary through jitter, while resolvable±1mm controls remain consistent. No production change follows solely from that characterization.
