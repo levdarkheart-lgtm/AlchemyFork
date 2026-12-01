@@ -3511,6 +3511,12 @@
       "title": "Manual release workflow reuses previous alpha identity in notes",
       "status": "ready_for_owner",
       "next_action": "Refresh the release notes for the requested Alpha11 main release before dispatch. Preserve actual owner-tested source limits and experimental-mode/signing disclosures; do not relabel an old binary as the new release."
+    },
+    {
+      "id": "PPD-731",
+      "title": "Underwater GPU fixture reads cleared history for its motion oracle",
+      "status": "open",
+      "next_action": "Retain the precommit matrix in the rendered fixture result, then execute actual camera-motion and all affected GPU cases. Do not attribute this test-oracle error to viewer rendering."
     }
   ]
 }

@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-731 -->
+<!-- next-defect-id: PPD-732 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -17734,3 +17734,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-01: Corrected baseline-04 pins clean canonicalc349 library tree/archive/dependency hashes; corrected baseline281checks retains40expected failures, Sentry5checks passes. Local repaired-body green-01links the same pinned candidate libraries and passes281/17 plus5/1 under ASan/UBSan. Registered candidate targets still require canonical execution. Mixed01–03receipts remain excluded.
 
 - 2026-12-01: Finale562/app69730 canonical doctor/configure/full Release build,4affected suites,346ARM64/source/OpenHT/signature/matching-symbol checks pass. Plain normal-profile startup launches CEF and reaches logged-in state with0handler takeover/installation warnings; owner answers “Yes, looks normal”. Accepted scope permits branch publication/PR under the standing issue workflow, not an unrequested main merge. No debugging/tracing code ships.
+
+## PPD-731 — Underwater GPU fixture reads cleared history for its motion oracle
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Issue26 underwater GPU qualification
+- Discovered: 2026-12-01
+- Original reference: Accepted ALMetalTemporalWorldHistory::commit clears pending clipToPrevious to identity. The new underwater fixture must retain each rendered world's inputs before submission, just as it retains jitter and reset state.
+- Evidence: [Underwater task](work/active/issue-26-underwater-temporal.md); draft4a3debf014 checkUnderwaterProjectionAndStream reads the history matrix only after WaterFixture::render has committed it.
+- Next action: Retain the precommit matrix in the rendered fixture result, then execute actual camera-motion and all affected GPU cases. Do not attribute this test-oracle error to viewer rendering.
+- Verification: Independent source review confirms commit→clearPending resets the matrix before the new oracle reads it. No GPU execution of the invalid draft is claimed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-01: Registered before correction. This is newly authored test code, not a confirmed production rendering defect. Preserve original draft in Git; root corrects result ownership before native execution.

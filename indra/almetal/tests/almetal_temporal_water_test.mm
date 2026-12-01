@@ -120,6 +120,7 @@ struct WaterPixels
     std::vector<std::uint8_t> shading_change, accumulation, previous_accumulation;
     std::vector<std::array<std::uint8_t,4>> masks;
     std::array<float, 2> jitter{};
+    std::array<float, 16> clip_to_previous{};
     std::array<float, 2> aurora_previous_jitter{};
     unsigned phase = 0, phase_count = 0, field_draws = 0;
     bool reset_required = true;
@@ -523,6 +524,7 @@ struct WaterFixture : Fixture
         REQUIRE(history.beginFrame(h, &error)); REQUIRE(history.stage(g, f, &error));
         WaterPixels pixels; pixels.jitter = history.jitterPixels(); pixels.phase = history.stats().jitter_phase;
         pixels.phase_count = history.jitterPhaseCount(); pixels.reset_required = history.resetRequired();
+        pixels.clip_to_previous = history.clipToPrevious();
         if(advance_ssr_history)
         {
             REQUIRE(ssr_history.valid());REQUIRE(ssr_history.coordinates());
@@ -905,7 +907,7 @@ template<UnderwaterMode Mode> void checkUnderwaterProjectionAndStream()
             }
         }
         if (frame == 0 || reset) continue;
-        const auto reprojection = waterSimd(actual.history.clipToPrevious().data());
+        const auto reprojection = waterSimd(a.clip_to_previous.data());
         for (unsigned y = 1; y + 1 < IH; ++y) for (unsigned x = 1; x + 1 < IW; ++x)
         {
             const unsigned pixel = y * IW + x;
