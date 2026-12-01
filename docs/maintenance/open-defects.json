@@ -3528,7 +3528,7 @@
       "id": "PPD-733",
       "title": "Underwater water-level rezz-zone object breaks up across render modes",
       "status": "investigating",
-      "next_action": "Retain48e/indra3ff8 diagnostic source and separate the shared baseline artifact from unresolved extra Temporal behavior. Related primary upstream alpha/water fixes support credible targeted fixability, not an exact-match diagnosis or blind import of old shoreline patches. Investigate remaining eye-space alpha-fog and depth-reconstructed haze above/below selectors with actual nonzero fog and full prealpha\u2192atmosphere\u2192water\u2192post-alpha RGB plus depth/stencil; distinguish current-frame pre-reconstruction jitter from warmed Temporal history. The exact-contact direct fixture is neutral-fog and dedicated contact integration disables atmosphere, so current contact proofs do not establish this final-RGB contract. These selectors are a hypothesis, not a measured cause. No production change, broad transparency rewrite, app action, rollback/push/closure or inherited-Temporal assumption; preserve735/736 and failed attempts."
+      "next_action": "Complete owner handoff/review of exact69783/source3867/d87 as a narrowly qualified737 fog repair, not a full PPD733 rectangle/Temporal fix. Final new regression234,341/2 API1+GPU1 and underwater57,766,626/18 API1+GPU0 pass; static/source/OpenHT/ARM64/ad-hoc/matching-symbol staging qualifies within scope. Preserve the independently diagnosed fixture223-FMA failure and correction, prior source-pinned tests and all failed owner histories. New app remains unlaunched with no runtime decoder/owner observation; shared residual/extra Temporal attribution and735/736 stay open. No app action, push or closure; performance unmeasured."
     },
     {
       "id": "PPD-734",
@@ -3547,6 +3547,12 @@
       "title": "Viewer input and displayed frame stop responding during GPU-capture diagnosis",
       "status": "investigating",
       "next_action": "Investigate the capture/resume, input and displayed-frame progress path independently from the alpha repair, using both retained sessions/receipts. Both frozen processes are owner-closed; census absence/status1 is not an application exit-code observation or a repaired-freeze result. Second freeze without offline Replay shows Replay is not required for reproduction; tool/callback/presentation cause remains unproved. Preserve both archives and the independent owner baseline. No third frame or successful freeze repair is observed."
+    },
+    {
+      "id": "PPD-737",
+      "title": "Coplanar alpha fog classification changes raw colour with jitter",
+      "status": "ready_for_owner",
+      "next_action": "Complete owner handoff/review for statically staged69783/source3867e6feea/indrad87 with shader175d, describing the narrow numerical fog repair and retained symptom limits. Final permanent regression234,341/2 API1+GPU1 and full-water57,766,626/18 API1+GPU0 pass after the independently proved test-only rounding correction; no new renderer change or threshold relaxation. Static/source/OpenHT/ARM64/ad-hoc/matching-symbol gates pass. New app is unlaunched and runtime decoder/owner result unobserved; no full733 rectangle/Temporal acceptance, push, performance or closure claim;733/735/736/737 remain open."
     }
   ]
 }

@@ -2,14 +2,14 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue26 — cross-viewer baseline symptom; extra Temporal flicker unresolved
+## Issue26 —69783 ready for owner review;737 remains open
 
-[Issue26 task](../work/active/issue-26-underwater-temporal.md): source48e4ad9eee/indra3ff8cb569b5b5593c18ea3bb4201c02e50c6742a retained;69777 is incomplete, not accepted as full fix.
-Owner-identified original Alchemy macOS13:01:32 and Firestorm macOS13:05:45 stills show same severe rectangle/stripes; executable/profile/camera unpinned.
-Owner also confirms Firestorm Windows symptom, report only/no screenshot/runtime pin; strong cross-viewer/platform symptom evidence, not identical-cause proof.
-Extra Temporal flicker remains owner-reported/unresolved; active Temporal/Aurora stills are not baseline fallbacks and do not measure dynamics.
-Related upstream alpha/water fixes support a targeted investigation, not an exact match; contact fixtures leave nonzero fog/haze final-RGB gap.
-Next test actual nonzero fog through prealpha→atmo→water→post RGB/depth/stencil, separate jitter from warm history;733/735/736 open, no production/app change.
+[Issue26 task](../work/active/issue-26-underwater-temporal.md):69783/source3867e6feea/indrad87cd79c3fd57c951e01a85609e3a82e40ba0e39; shader175d unchanged after test-only rounding fix.
+Final234341assertions/2cases API1/GPU1 pass.295s; underwater57766626/18 API1/GPU0 pass61.627s; prior60f contact/world passes stay source-pinned.
+Canonical build03/static346ARM64/source/OpenHT/ad-hoc gates pass; main/dSYM UUID4BF7744C-C8B0-37F1-9FE0-7A6D6FD96616 matches, spctl3 retained.
+Original223-D32 fixture FMA failure/CPU cause/test-only3867 correction and all prior baseline/reader/owner failures remain retained; no tolerance relaxation.
+DELIVERY ready_for_owner/pending;69783 is narrow737, not full rectangle/Temporal acceptance. App unlaunched; runtime decoder/owner result unobserved.
+737ready_for_owner/pending;733/735/736 open. Next fixed-environment all-mode stationary/turn/stop/above-water review; no push/performance/closure claim.
 
 ## Issue34 — signal repair merged
 

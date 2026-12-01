@@ -1269,3 +1269,249 @@ step: no new test execution, GPU/app action or production repair is performed by
 this update. Source48e stays diagnostic;69777 is incomplete/not fully accepted,
 all failed owner histories remain, and PPD733/735/736 stay open. Performance cost,
 original appearance and exact residual cause remain unqualified.
+
+## PPD737 — confirmed raw coplanar-alpha fog instability
+
+New stable ID737 is registered before any production repair; allocator advances738.
+This is an independent current-production numerical defect on48e/indra3ff8 and
+exact69777 metallib71d, not a completed attribution of PPD733's residual rectangle
+or owner-reported extra Temporal flicker. No MetalFX/reconstruction/history appears
+in the controlled experiment, so it proves raw input instability alone.
+
+Private `fog-contact-investigation-20261201/source-audit/fog-fixture/run-03/`
+contains the completed GPU result, runner receipt and CPU phase comparison.
+The fixture retains captured camera/quad and actual nonzero fog/atmosphere, uses
+synthetic unit ambient/no directional/local lighting and a reduced512x320 viewport.
+Run03 exits0/API1+GPU1:24cases/24submissions/56draws,0errors/nonfinite. Production
+fullbright versus legacy-eye oracle RGB is exact0; simple maximum5.96046448e-8
+is within the predeclared2e-5 numerical bound. D32,stencil/source/coverage/depth,
+neutral known-blend and±1mm/opaque controls all qualify with0 mismatches.
+
+At exact source H20/side0, each fullbright/simple pre/post case has6,167/13,434
+phase0 pixels and5,462/13,436 phase1 pixels differing from the stable-source fog
+oracle by>1e-3, maximum.04464367. On13,313 common geometric pixels across jitter
+phases,4,990 old-predicate flips match the production RGB-change>1e-3 mask exactly
+(0mask differences). Stable-source oracle has0 such large changes, maximum
+phase difference.000108391 versus production.04449038. Corresponding native
+pixels sample slightly different positions, so the oracle is smoothly varying,
+not asserted bit-identical across phases. These controls demonstrate the remaining
+fog selector's raw numerical instability independently of Temporal accumulation.
+
+Preserved fixture history: run01 aborts-6 during PSO validation because the plain
+simple-contact function lookup needs specialization; corrected fixture specializes
+its declared pair bool4 and leaves quality0/3 unset. Run02 exits3 with102 opaque
+depth-oracle mismatches: its opaque raster result was compared against a custom-
+depth oracle. Execution was held for review, then only the fixture's opaque
+raster-to-raster control was corrected. Run03 retains the predeclared RGB bound
+and other oracles; no weakened threshold or shipping defect is assigned to these
+fixture mistakes. Baseline/failure/source/library receipts are retained unchanged.
+
+## Qualified old-capture colour baseline and private archive correction
+
+The original private decoder zipped filenames and file rows positionally, but
+native GPUTools metadata/disassembly proves the xdic hash bucket maps name index
+to file index. Correct lookup changes8buffer and152texture mappings; the packet
+name-index5299 resolves file5289/store261200202, recovering its real padded950,272
+bytes and logical940,032-byte mask. Private `probe/resource-format-audit/` retains
+exact payloads/hashes, native static disassembly, corrected reader and golden rows.
+All earlier qualified sign vertex/index/depth inputs, capture streams and b849
+library are individually unchanged. Both failed extract attempts and old parsers
+remain preserved; no repository production tool is changed and no payload is
+invented or filled as a fallback.
+
+Private `probe/run-01/` executes original captured b849 functions with actual
+material/lighting/resources and nonzero fog at native3456x2168. API1/GPU1 exits3
+at PRE: five single-half-component mismatches among7,492,608 pixels, max absolute
+1.5258789e-5; D32/mask/nonfinite errors0. Later stages stop under the unchanged
+strict gate. This is not a qualified full-colour GPU1 baseline.
+
+Authorized validation control `probe/run-02/` changes validation coverage to
+API1/GPU0 while retaining the same input manifest/original library and strict
+zero-bit gates. It exits0/4.583s with4submissions/6draws, peak explicit GPU
+resources588,644,824bytes under896MiB. PRE,atmosphere,water full7,492,608-pixel
+RGBA16F and D32 gates are exact0; POST colour is exact on frozen667,324 ROI,
+with full read-only depth0. Inferred mask/domain and nonfinite errors are0.
+PBR25328 is omitted only under the prior disjoint-ROI proof, so this is not
+whole-frame POST equality. Stencil0/2 is inferred from capture, not native actual
+S8 byte export. Full native depth snapshot after PRE and colour snapshot after
+atmosphere preserve actual refraction sampling. This output qualification bounds
+the previously provisional initial resource/shadow snapshots for these gates,
+not universal resource-generation provenance or a GPU1 exact-colour claim.
+
+The API1/GPU1 failure is retained, no tolerance is introduced and no later-stage
+GPU1 result is invented. This old69745 baseline does not establish current69777
+full residual cause, successful owner repair, dynamic flicker attribution or
+performance. Next evaluate a narrow production737 correction and actual full-
+colour implications while preserving source eligibility, noncontact/opaque/depth/
+stencil and all prior failures. Root owns production changes; this checkpoint
+performs only the five canonical docs/index updates, with final commit held until
+root's final-result handoff. PPD733/735/736/737 stay open; no app action or push.
+
+## Current-logic old-input RGB contribution and737 implementation attempt
+
+Private `probe/current-fog-control/run-01/` result/runner receipt independently
+verify two sequential full-native chains from the same before-sign colour/depth
+and stencil0: production current48e/71d versus source-fog-selector175d. The old
+69745 geometry/material/textures/real nonzero fog environment are retained with
+11fresh typed current payloads (Shiny400B,environment352B,water528B). This is a
+counterfactual current-logic render of old inputs, not an actual69777 live frame.
+API1/GPU0 exits0/4.142s,8commands/12draws,588,650,664peak explicit GPU bytes.
+
+| Stage | Full-native RGB pixels changed | Frozen667,324-ROI changed | Maximum RGB difference |
+| --- | ---: | ---: | ---: |
+| Pre-alpha |318,481/7,492,608 |316,288 |.0078125 |
+| Atmosphere |318,481/7,492,608 |316,288 |.0078125 |
+| Water |423,267/7,492,608 |398,277 |.0048828125 |
+| Post-alpha |Not qualified outside ROI |491,617 |.0107421875 |
+
+Every stage has exact0D32/S8 differences across all7,492,608 native pixels,
+0nonfinite and0read-only-stage errors. Alpha differences are0 within each reported
+colour domain: full-native PRE/atmosphere/water and frozenROI-only POST. POST
+colour remains ROI only because omittedPBR25328 is spatially disjoint there. Each chain derives
+its own post-pre depth snapshot and post-atmosphere refraction colour copy. RGB
+differences are measured output, not a correctness/improvement/zero-edge oracle.
+This proves the fog selector contributes to final colour on retained inputs,
+without claiming the entire current69777 residual/owner Temporal flicker is fixed.
+
+Compiler/source controls are preserved: initial private compile build01 changed
+20/307AIR modules even with unmodified source and was held CPU-only. Build02
+retains original `almetal_builtin.metal` basename/production flags and compiles
+unmodified48e byte-for-byte to production71d. The selector library is
+`175d552758a470db07a7a68e8d4bbdb435de428b16e91f4033cda0558d2a29f9`.
+Required replay shiny/flat-water/atmosphere/underwater modules are byte-identical
+between production/control; changed alpha entry and full source diff are retained
+in module/variant identity receipts. No compiler mismatch is silently accepted as
+a baseline. Preparation failures and prior b849 baseline validation scopes stay.
+
+After737 registration, root applies the narrow shared helper/four-caller change
+in production working source, SHA256
+`17bbed935d17142d88e54cc37a497befa55d1451a65ec2ead5d0ce3f4c5578ab`.
+Fullbright, simple, legacy material and PBR alpha fog consume the already-retained
+authored water side when its source flag is enabled; disabled flag retains the
+legacy eye-plane path. There is no ABI, atmosphere, depth/stencil or clip-policy
+change. New permanent fixture and CMake selection are added by their owners.
+Independent CPU-ray/fog fixture against old71d is root-observed red: contact RGB
+.025513 exceeds predeclared5e-5, with depth/stencil0; separate49,920positive
+controls pass API1/GPU1. Final test receipt paths, repaired green, source commit,
+canonical build/static checks and owner result are forthcoming; no success for
+those pending steps is inferred. This documentation update runs no source build,
+GPU or app action and holds its final commit for root's qualified source/results.
+PPD733/735/736/737 remain open;69777 is incomplete/not full-fix accepted and all
+failed/reverted history remains. No push, closure, appearance or performance claim.
+
+## Source60f build, retained regression failure and3867 fixture correction
+
+Production repair commit is `60f35f93b79e26207179cf51998d7adf611c737c`, indra
+`1bd40ac48134e3c69a0aab322f1fece005582e8e`, unchanged selector library175d.
+Private production-build-01 exits2 before compilation: default profile has no
+configured directory. Retained production-build-02 explicitly sets AL_METAL_MODE=
+tests and builds alchemy-bin/almetal_tests via canonical build.sh, exit0/45.917s.
+Production-verify01 exits0/29.913s on69782, executable
+`24ee38d6d68a337855fe30e81eeedf5c757acbafc4c95a00a40a55782d4a22ea`,
+metallib175d. This historical app identity is not silently assigned to later builds.
+
+New production-tests-01 permanent regression is **failed**, exit42/1.266s:
+first below/post/camera0/phase0/fullbright/source-enabled case has223D32 bit
+reference mismatches. RGB maximum1.546e-7 passes unchanged5e-5; stencil/nonfinite0.
+Selected follow-on gates stop. The original standalone old71d red reached contact
+RGB.025512985>5e-5 with depth/stencil0, and separate49,920neutral/opaque/unselected-
+source controls pass API1/GPU1; direct logs are under
+`permanent-regression-red-01/run-continuity-api1-gpu1` and
+`permanent-regression-red-01/run-controls-api1-gpu1`. Do not reinterpret this new depth
+failure as a proved production737 depth regression or silently skip it.
+
+Independent `source-audit/canonical-depth-cpu-01/diagnosis-receipt.json` reproduces
+exactly223 interior failures using rounded-versus-FMA CPU arithmetic. Under
+production-O3/ffp-contractfast the scalar checker contracts an addition into FMA,
+while vector seed arithmetic stays separate despite the local pragma. Root's
+**test-only** follow-up `3867e6feea647eed0003bdf77f5b436e3392b0d3`, indra
+`d87cd79c3fd57c951e01a85609e3a82e40ba0e39`, materializes three volatile float
+roundings in that test helper. RGB/ray oracle, exact D32 gate, geometry and renderer
+remain unchanged. Canonical-flag CPU compile and all3cameras×2jitter seed/check
+comparisons pass0; the original failed GPU run remains retained. Production
+shader source17bbed/library175d is unchanged by3867.
+
+Canonical production-build-03 on3867 exits0/40.826s. Separate existing GPU checks
+production-tests-independent-01 on60f/175d pass API1/GPU1: contact composition
+697,308assertions/3cases/55.797s and world alpha families36,426/1/17.146s.
+These are useful independent coverage, not a substitute for the rebuilt new
+regression or pending full-water result. Final new regression/full-water/static
+candidate qualification is pending; packaging remains HOLD.
+
+Private staging-script read-only review finds no concrete blocker after pins move
+to3867/d87: source/MSL/library/version/buildcache/clean-indra checks, explicit
+successful build+tests and hashed logs, a never-existing parent copy,346ARM64/
+OpenHT archive hash/ad-hoc-no-TeamID and matching symbol UUID/immutable main+lib
+checks are present. Review executes no helper and reads no app bundle. Staging
+success is not claimed before root releases it after completed test gates.
+
+All observations retain PPD733/735/736/737 open and the independent distinction
+between raw737 stability, old-input final-RGB contribution and unproved actual
+owner residual/extra Temporal attribution.69777 remains incomplete/not accepted
+as full visual fix. No app action, new GPU/build by docs agent, push, closure or
+performance claim. Final docs commit remains held for root's results/package.
+
+## Final3867 qualification and narrow737 candidate69783
+
+Final source is `3867e6feea647eed0003bdf77f5b436e3392b0d3`, indra
+`d87cd79c3fd57c951e01a85609e3a82e40ba0e39`, shader175d unchanged after the
+fixture-only rounding correction. Initial doctor exits0 on M1Max/macOS27.2.1/
+Xcode27.2 with the same known warnings. Canonical build03 exit0/40.826s and
+all retained failures remain as above; no new renderer/oracle threshold change.
+
+Final `production-tests-02/` receipts/logs pin executable
+`407c20a0b31ada3024e2f62b55c7a136d1f2d4792d9d9c88912c0a804ef3cb1f`:
+
+- New permanent alpha-contact-fog regression passes234,341assertions/2cases,
+  API1/GPU1, exit0/.29513s.
+- Underwater regression passes57,766,626assertions/18cases, API1/GPU0,
+  exit0/61.627s. This does not claim full-water GPU1 validation.
+- Prior60f/175d contact697,308/3/API1+GPU1/55.797s and world36,426/1/API1+GPU1/
+  17.146s remain separately source/executable-pinned; they are not described as
+  reruns on final407c. Original GPU1 baseline five-half-component failure, first
+  permanent223-D32 fixture failure and exact FMA diagnosis/correction remain.
+
+Narrow numerical737 candidate is
+`/Users/dekstroza/Alchemy-candidates/issue-26-water-contact-fog-26.4.0.69783-3867e6feea/Alchemy Underwater Temporal Review.app`.
+Version26.4.0.69783, main executable SHA256
+`d57ac1d1c7d799d14e21119de71a56bbd3087845760a8482cbcacfa1191e2a77`,
+metallib `175d552758a470db07a7a68e8d4bbdb435de428b16e91f4033cda0558d2a29f9`.
+Static staging verifies346ARM64 slices/0invalid, exact embedded3867/version,
+sole OpenHTJ2K archive hash/import receipt and strict ad-hoc/no-TeamID integrity.
+spctl local policy assessment exits3/rejected, retained without override; no
+DeveloperID/notarization or invented runtime decoder proof. Main/dSYM ARM64 UUID
+`4BF7744C-C8B0-37F1-9FE0-7A6D6FD96616` matches. Candidate-parent symbols contain
+1,759,452,404-byte DWARF SHA256
+`42e78665412e00cd818249645c5b966e8cd9a93dc03c5811728271cef05f8b09`;
+finalized staging receipt retains commands, manifests and immutable copy identities.
+No old candidate/source app bundle is mutated by staging.
+
+At this checkpoint symbols/static staging and source-ready candidate delivery are
+complete; owner review/result remain pending. The app has not been launched; actual runtime decoder,
+new current69783 frame and full residual rectangle/Temporal acceptance are not
+observed. Describe this delivery as a confirmed numerical737 improvement with
+bounded old-input colour contribution, not a claim that the whole shared artifact
+or extra owner Temporal flicker is repaired. Keep733/735/736/737 open, all failed
+owner attempts and cross-viewer comparison limits retained. No push, closure,
+performance claim or app action follows from these checks. Final owner-ready
+disposition and commit are recorded below.
+
+Final candidate-parent DELIVERY SHA256
+`8cb65c1db6b1cc3f95cff58862779d0930eb33b819cd34781f9f6bb704f102fa`
+records ready_for_owner/owner_verification pending/withdrawn false. PPD737 is
+ready_for_owner with numerical repair implemented/qualified, not closed.733/735/
+736 remain open with all failed owner histories. Root's independent finalized
+staging/symbol review agrees with the exact source/app/library identities above.
+
+Next owner review uses exact69783 at a fixed environment in Standard, Linear,
+Spatial, Temporal and Aurora, while stationary, turning, stopping and above water.
+A faint real20/255-alpha material outline may remain; compare abrupt stripes,
+holes and unstable colour against the actual controls, without inventing a zero-
+edge correctness oracle or promising whole-artifact/Temporal acceptance. No app
+launch/runtime decoder/result is observed and no push is authorized.
+
+Final five-doc checks regenerate592 unresolved records, validate51 required
+harness files and pass whitespace checks with CURRENT160/WORK180. Commit only
+the register, CURRENT, issue26 task, maintenance WORK and generated index; app
+source stays3867/indrad87 rather than the later documentation-only HEAD. This
+update performs no source/GPU/build/app action and closes no defect.

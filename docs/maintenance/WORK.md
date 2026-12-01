@@ -4,12 +4,12 @@
 
 ## Issue26 — underwater temporal support
 
-[Task](../metal/work/active/issue-26-underwater-temporal.md) retains48e4ad9eee/indra3ff8cb569b5b5593c18ea3bb4201c02e50c6742a;69777 incomplete/not full-fix accepted.
-Owner-identified macOS Alchemy/Firestorm stills show same severe rectangle/stripes; Windows Firestorm is owner-reported without screenshot/runtime pin.
-Strong shared cross-viewer/platform symptom evidence; Mac executable/profile/camera unpinned, identical root cause and inherited Temporal issues unproved.
-Extra Temporal flicker unresolved; distinguish owner dynamics report from stills. Qualified69745 depth/private/production proofs remain scoped.
-Related primary upstream alpha/water fixes are precedents, not exact matches; inspect remaining fog/haze selectors with actual nonzero inputs.
-Next full prealpha→atmo→water→post RGB/depth/stencil and jitter-versus-history controls;733/735/736 open, no rewrite/new source/app/push; cost unmeasured.
+[Task](../metal/work/active/issue-26-underwater-temporal.md):69783/source3867/d87, shader175d;737 numerical repair ready_for_owner/pending.
+Final new regression234341/2 API1/GPU1 pass.295s; underwater57766626/18 API1/GPU0 pass61.627s; prior60f contact/world runs remain separately pinned.
+Canonical build03/static346ARM64/source/OpenHT/ad-hoc/matching UUID4BF7744C-C8B0-37F1-9FE0-7A6D6FD96616 gates pass; spctl3 retained, no override.
+Original223-D32 fixture FMA failure, exact CPU witness/test-only3867 rounding correction and all prior failures/reverts retained; no oracle tolerance change.
+Candidate is narrow737, no whole residual rectangle/Temporal acceptance; new app unlaunched, runtime decoder/owner result unobserved.
+737ready_for_owner/pending,733/735/736 open; next fixed-environment all-mode stationary/turn/stop/above-water owner test; no app/push/closure/perf claim.
 
 ## Issue34 — signal691
 
