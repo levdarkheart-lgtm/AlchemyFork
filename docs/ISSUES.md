@@ -26,6 +26,23 @@ against the register by the harness.
 The full feature/release [qualification](metal/VALIDATION.md) remains separately
 scoped; this transition does not turn historic failed measurements into success.
 
+## Underwater implementation approved for publication — 2026-12-01
+
+The owner accepts the implemented [issue 26](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/26)
+underwater reconstruction feature and non-Temporal 69783 scene rendering. The
+owner explicitly authorizes pushing the existing issue branch, merging its source
+and closing issue 26 as implemented. Push, PR, merge and closure remain pending;
+the actual GitHub timeline will record execution. The [issue 26 ledger](metal/work/active/issue-26-underwater-temporal.md)
+retains the source-pinned tests, owner decision and previous failed attempts.
+
+[Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) remains open
+for PPD-733 waterline artifacts and underwater Temporal/Aurora flicker, with owner
+verification pending. Its [short follow-up ledger](metal/work/active/issue-43-underwater-temporal-flicker.md)
+links the actual pixel evidence and remaining proof. PPD-737 is narrowly verified;
+PPD-735 failed-repair history and PPD-736 capture freeze remain open. Publishing
+the implementation does not claim that residual flicker is repaired or establish
+measured quality or performance improvements.
+
 ## Owner-verified shutdown repair — 2026-11-30
 
 [#23](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/23) records the

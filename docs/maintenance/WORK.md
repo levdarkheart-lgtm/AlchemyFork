@@ -2,14 +2,14 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue26 — underwater temporal support
+## Issue 26 — implemented feature approved for publication
 
-[Task](../metal/work/active/issue-26-underwater-temporal.md):69783 non-Temporal scene accepted;737verified numerical fog scope after PID14495/d57ac/actual175d join.
-Actual MetalFX Temporal75% confirmed by setter-bound2592×1626→3456×2168 resources; runtime soleOpenHT0.27, source3867/d87 unchanged.
-Existing-trace CLI exports6RGB8+18stage/maskPNGs;13idle-expired,16terminated0; no new capture/UI/source change,96.58ms replay cost not viewerFPS.
-Source water/atmo variations observed, coverage==reactive~99.5%255/no interior stripes; nativeMetalFX+composite all3frozen, history/freshness unqualified/PNGcodeonly.
-733Temporal investigating/ownerpartialpending;735failed-history/736capturefreeze retained open, no whole-issue acceptance or measured comparative quality.
-No behavioral repair justified; future nativeHDR/event-history/output generation+atmoD32classification proof.733 stays open; no displayed-flicker attribution/fix/push/closure.
+[Issue 26 evidence](../metal/work/active/issue-26-underwater-temporal.md) pins accepted feature/non-Temporal 69783 rendering to source 3867, indra d87 and shader 175d; renderer source is unchanged.
+The owner explicitly approves pushing the existing branch, merging the implemented source and closing issue 26 as implemented; push, PR, merge and closure remain pending.
+[Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) remains open for PPD-733 underwater Temporal/Aurora flicker and waterline artifacts; [short follow-up ledger](../metal/work/active/issue-43-underwater-temporal-flicker.md).
+PPD-733 remains investigating with owner verification pending; PPD-737 is narrowly verified, while PPD-735 failure history and PPD-736 freeze stay open.
+Keep actual PNG/source/history limits and all failed attempts; approval is for implemented source, not a remaining-flicker fix, measured comparative quality or performance claim.
+Next: root publishes the scoped PR and records its timeline, preserving issue 43. Future residual work needs native HDR/event-history-qualified output and actual atmosphere D32 classification proof.
 
 ## Issue34 — signal691
 

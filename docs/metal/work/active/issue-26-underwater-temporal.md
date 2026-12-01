@@ -4,6 +4,21 @@ Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/26
 Base: current origin/main `1c9976b6773ffc5609ef8bb95ac23197d68806a2`.
 Branch: `codex/issue-26-underwater-temporal`, isolated sibling worktree.
 
+## Current publication decision — 2026-12-01
+
+The owner accepts the implemented underwater feature and non-Temporal 69783 scene
+rendering, and explicitly authorizes pushing this existing branch, merging its
+implemented source and closing [issue 26](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/26)
+as implemented. Publication has not yet been executed at this checkpoint; the
+scoped PR and GitHub timeline will record push, merge and closure.
+
+[Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) remains open
+for the residual waterline and underwater Temporal/Aurora flicker under PPD-733.
+Its [short ledger](issue-43-underwater-temporal-flicker.md) owns the next action.
+This separates implementation acceptance from unresolved flicker acceptance.
+Source 3867 / indra d87 / shader 175d is unchanged. Earlier no-push decisions,
+failed candidates, reverts and evidence limits below remain historical facts.
+
 ## Authorization and scope
 
 On 2026-12-01 the owner requests latest default-branch source, a matching issue
@@ -1776,3 +1791,35 @@ and the water contribution before repair. Preserve accepted non-Temporal scene
 controls and source3867/d87/175d;733remains open,737narrowly verified and735/736
 histories retained. No new capture/rebuild/owner request/source fix/push follows.
 Final local five-doc index/harness/whitespace checks save this coherent conclusion.
+
+
+## Owner-approved publication checkpoint and open issue 43
+
+Root's duplicate checks find only issue 26 for the implemented scope and no
+existing matching residual issue. Root creates [issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43),
+which remains open for waterline artifacts and underwater Temporal/Aurora flicker.
+The owner explicitly authorizes pushing the existing issue branch, merging the
+implemented source and closing issue 26 as implemented. That accepts the feature
+and non-Temporal 69783 rendering; it does not accept a repair of the remaining
+flicker. PPD-733 remains investigating with owner verification pending. PPD-737
+is narrowly verified; PPD-735 failed-repair history and PPD-736 freeze remain open.
+
+At the pre-publication snapshot HEAD 9cbf2eb556, origin/main is
+1c9976b6773ffc5609ef8bb95ac23197d68806a2, an ancestor with 53 branch commits ahead.
+Reuse `codex/issue-26-underwater-temporal`; no new default-branch worktree or
+renderer change is needed. The tested application still pins source
+3867e6feea647eed0003bdf77f5b436e3392b0d3, indra
+d87cd79c3fd57c951e01a85609e3a82e40ba0e39 and shader 175d. Later documentation
+commits do not change that renderer identity. Independent source and retained-test
+cleanup reviews find no publication blockers, new debug dumps, dormant failed
+experiment arms or weakened retained thresholds. No fresh build or GPU result is
+invented by this documentation checkpoint.
+
+Push approval is now granted for the implemented source, superseding historical
+no-push decisions prospectively. Root still must publish the scoped PR, verify its
+checks and approved scope, merge it and close issue 26; none of those actions is
+reported complete here. Preserve issue 43 as open and link it from the PR/closure.
+The [follow-up ledger](issue-43-underwater-temporal-flicker.md) points directly to
+the actual exports, replay/history limits and native HDR / atmosphere D32 proof
+needed before another repair. No quality/performance claim or speculative fix is
+added. Only canonical documentation/index paths change in this checkpoint.

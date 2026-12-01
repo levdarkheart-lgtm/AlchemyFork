@@ -2,14 +2,14 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue26 —737 verified narrowly; active75% Temporal flicker remains
+## Issue 26 — publication approved; issue 43 retains the remaining flicker
 
-[Issue26 task](../work/active/issue-26-underwater-temporal.md): owner69783 non-Temporal scene accepted; capture pins PID14495/main d57ac/source3867/runtime shader175d, not a post-reboot live PID.
-Actual MetalFX Temporal setters bind2592×1626 inputs→3456×2168 output (75% both axes); sole OpenHTJ2K0.27.0 runtime decoding confirmed.
-CLI workaround exports6RGB8+18stage/maskPNGs from existing trace after lock; own13idle-expires/16terminated0, no new capture/UI/source change;96.58ms was replay cost.
-220240contact samples show upstream water/atmo variation; nativeMetalFX+composite all3sameSHA6f4a9a8b, history/freshness unqualified; PNG code values, not nativeHDR.
-737verified/ownerpassed for numerical fog/non-Temporal scope only;733Temporal investigating,735failed-history/736priorcapturefreeze stay open; no issue-wide acceptance.
-No behavioral change justified. If resumed: qualify nativeHDR/event-history/output generations and actual atmoD32 side classification;733 open, no flicker cause/fix/push claim.
+[Issue 26 evidence](../work/active/issue-26-underwater-temporal.md): the owner accepts the implemented underwater feature and non-Temporal 69783 scene rendering; source 3867 / indra d87 / shader 175d is unchanged.
+The owner explicitly authorizes pushing the existing issue branch, merging the implemented source and closing issue 26 as implemented. Push, PR, merge and tracker closure are pending execution.
+[Open issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) and its [short ledger](../work/active/issue-43-underwater-temporal-flicker.md) retain PPD-733 waterline and underwater Temporal/Aurora flicker; owner verification remains pending.
+PPD-737 is verified only for its numerical fog repair and accepted non-Temporal scene scope; PPD-735 failed-repair history and PPD-736 capture freeze remain open.
+Actual PNGs show water and smaller atmosphere source variations, but frozen MetalFX exports have unqualified replay freshness/history. No residual cause, successful flicker repair or performance result is established.
+Next: publish the approved implementation through a scoped PR and record the actual timeline; keep issue 43 and PPD-733 open. Further diagnosis requires native HDR, event/history-qualified output and atmosphere D32 classification proof.
 
 ## Issue34 — signal repair merged
 
