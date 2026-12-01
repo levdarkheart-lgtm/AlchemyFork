@@ -6,7 +6,7 @@
 
 [Signal task](../metal/work/active/issue-34-signal-handler.md) resumes691 from
 main88560. Live ownership captured; clean69730/e562 passes4suites and app gates.
-Owner accepts normal behavior; publish scoped branch/PR under standing workflow.
+Owner accepts normal behavior; clean branch pushed, PR40 ready for main merge.
 No shipping debugging code; new main merge awaits direction,311/697 stay open.
 
 ## Issue38 — accepted and merged

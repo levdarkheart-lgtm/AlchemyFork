@@ -2,7 +2,7 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue34 — signal691 accepted; prepare scoped PR
+## Issue34 — signal691 accepted; PR40 ready
 
 [Signal task](../work/active/issue-34-signal-handler.md) pins main88560 and local
 codex/issue-34-signal-handler. Successful live69723/c349 callsite capture proves
@@ -13,8 +13,8 @@ canonical Release build,4affected CTests/no skips,281normal/5Sentry ASan/UBSan
 checks and app346ARM64/OpenHT/signature/matching-symbol verification.
 Plain startup launches CEF and reaches logged-in state with0takeover/installation
 warnings or ERROR/FATAL in retained snapshot. Owner confirms “Yes, looks normal”.
-PPD691/718/730 verified; cleanup diff has no new trace/debug hooks. Publish the
-scoped branch/PR under standing workflow; no new main merge is authorized.
+PPD691/718/730 verified; cleanup has no new trace/debug hooks. Branch is pushed;
+[PR40](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/40) is open. No new main merge is authorized.
 311/697/610 remain open. Exact candidatePID53979 is running; raw data stays private.
 
 ## Issue38 — merged and closed
@@ -143,7 +143,7 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Publish accepted signal691 branch/PR; preserve311/697 and await main-merge direction.
+PR40 is ready; preserve311/697 and await main-merge direction.
 Retained maintenance gates remain in WORK; tags, releases and
 repository settings require separate explicit owner authorization.
 

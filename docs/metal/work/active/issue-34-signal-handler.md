@@ -192,3 +192,16 @@ are in the shipping diff. Only permanent syscall-failure reporting is added,
 with reason recorded above. Preserve meaningful actual-owner regressions.
 Issue34 remains open for311/697. Public PR/branch identities follow execution;
 final evidence commit preserves the accepted e562 indra tree.
+
+## Public branch/PR handoff
+
+Accepted clean branch is pushed: codex/issue-34-signal-handler.
+PR40 https://github.com/levdarkheart-lgtm/AlchemyFork/pull/40 opened against
+main88560 with initial head0c4d6bbe92d12c2ade5113622c09988a935fd9cf. Final
+evidence-only publication receipt preserves accepted e562 indra tree
+f59e6d46aa0e77654957b9dd68b1f321f12b58c6. No new signal main merge is authorized
+or performed; next boundary is main-merge direction for this concrete PR.
+Issue34 stays open for311/697; its timeline distinguishes accepted signal repair
+from main publication. Viewer69730/PID53979 remains running after owner normal
+behavior confirmation. No debugger/capture process remains. No hosted-CI pass
+is claimed or awaited; exact required merge checks will be rechecked at merge.
