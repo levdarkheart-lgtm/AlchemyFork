@@ -2,14 +2,14 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue 26 — implementation merged; issue 43 remains open
+## Session complete — no active assignment
 
-[Issue 26 evidence](../metal/work/active/issue-26-underwater-temporal.md) pins accepted feature/non-Temporal 69783 rendering to source 3867, indra d87 and shader 175d; renderer source is unchanged.
-[PR 44](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/44) merged approved head f3a13e4b1c into main 857d8541a28981b6954991fa6da2e1a0bad8b75f; issue 26 closed/completed at 19:27:30 UTC on 2026-12-01.
-[Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) remains open for PPD-733 underwater Temporal/Aurora flicker and waterline artifacts; [short follow-up ledger](../metal/work/active/issue-43-underwater-temporal-flicker.md).
-PPD-733 remains investigating with owner verification pending; PPD-737 is narrowly verified, while PPD-735 failure history and PPD-736 freeze stay open.
-Hosted CI was queued/in progress at merge, with no protected-branch rules or required gates; no hosted CI pass is claimed. Preserve local tests, PNG/history limits and all failed attempts.
-The pushed issue branch is retained. Future issue 43 work needs native HDR/event-history-qualified output and actual atmosphere D32 classification proof; no residual fix or performance claim.
+Issue 26 and its publication receipts are already merged in main 2521868948c34ceeabc6aee32a29540ba9f5ecf0 (PRs 44/45); renderer indra d87 is unchanged and no remerge is needed.
+[Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) stays open as owner-parked backlog. [Reference ledger](../metal/work/active/issue-43-underwater-temporal-flicker.md); no automatic resumption, investigation or owner request is queued.
+PPD-733 is deferred; PPD-731/732/734/735/736 are owner-dismissed, retaining failure history and PPD-731 corrected M1 fixture proof without a fix claim; PPD-737 remains narrowly verified.
+Xcode Insights and earlier tooling follow-ups are discarded by owner direction. No new issue, fix or future task; hosted CI is automatic with no agent monitoring assignment.
+[Final session disposition](../metal/work/active/issue-26-underwater-temporal.md#final-session-disposition--2026-12-01) supersedes this session's earlier next actions while preserving historical evidence and other repository issues.
+Session complete. No active source, GPU, build, research, publication or cleanup assignment remains here; further issue 43 work requires the owner to return explicitly.
 
 ## Issue34 — signal691
 

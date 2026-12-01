@@ -17737,14 +17737,15 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-731 — Underwater GPU fixture reads cleared history for its motion oracle
 
-- Status: ready_for_owner
+- Status: dismissed
 - Confirmation: source_confirmed
 - Owner: Issue26 underwater GPU qualification
 - Discovered: 2026-12-01
 - Original reference: Accepted ALMetalTemporalWorldHistory::commit clears pending clipToPrevious to identity. The new underwater fixture must retain each rendered world's inputs before submission, just as it retains jitter and reset state.
 - Evidence: [Underwater task](work/active/issue-26-underwater-temporal.md); draft4a3debf014 checkUnderwaterProjectionAndStream reads the history matrix only after WaterFixture::render has committed it.
-- Next action: Retain the corrected precommit result ownership and positive-motion assertions during issue26 owner review. Do not attribute this test-oracle error to viewer rendering.
+- Next action: Retain the corrected precommit matrix and positive-motion assertions with their existing M1 proof. The owner dismisses the obsolete test-only follow-up; no additional owner action, visual test or automatic task is requested.
 - Verification: Corrected7ff8 actual M1Max Metal API/GPU validation passes6underwater cases/35,118,333assertions, including positive camera motion at all MetalFX scales and Aurora. Invalid draft was source-confirmed before GPU execution; no failed GPU result is invented for it. Owner visual acceptance remains separate.
+- Resolution: Owner-dismissed obsolete fixture follow-up at final session cleanup. Existing corrected source 7ff8 M1Max Metal API/GPU validation passed 6 underwater cases and 35,118,333 assertions; retain that proof without inventing owner verification passed, a new run, viewer defect repair or owner visual acceptance. Historical pending verification is not a pending request.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -17754,16 +17755,19 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-01: 08cd retains the pending matrix beside rendered jitter/reset before commit. Expanded7ff8 native run passes all6underwater cases with explicit API/GPU validation; nonzero-motion and analytic displacement checks pass. No production shader change or threshold relaxation follows from this correction.
 
+- 2026-12-01: Owner dismisses the obsolete test-only follow-up. Existing corrected 7ff8 M1Max proof is independently re-read from underwater-gpu-01.log: API/GPU validation enabled, 6 cases and 35,118,333 assertions passed. Preserve that proof and the original draft history; do not infer owner verification passed from cleanup, request another owner test or claim a production repair.
+
 ## PPD-732 — Computer Use preflight counts a symbol tool's path argument as a viewer
 
-- Status: open
+- Status: dismissed
 - Confirmation: reproduced
 - Owner: Isolated viewer validation tooling
 - Discovered: 2026-12-01
 - Original reference: cua_preflight.command_is_viewer_main searches the complete command for an Alchemy .app/Contents/MacOS path. read_process_table obtains kernel paths, but the sibling census still classifies by the argument string alone.
 - Evidence: [Underwater task](work/active/issue-26-underwater-temporal.md); first staged69745 isolated startup preflight rejects the census while owned dsymutil2742 names the candidate executable as an input. Kernel viewer2776 alone runs the candidate; the symbol process executable is Xcode dsymutil. Private preflight-symbol-census-repro.json returns true for that symbol command.
-- Next action: In a separate tooling correction require actual executable identity for census membership. For issue26 finish symbol generation before retrying the unchanged fail-closed preflight; do not terminate a tool or another viewer based on this classification.
+- Next action: Retain the reproduced preflight false positive and serialized-symbol workaround as historical evidence only. The owner dismisses this session tooling follow-up; no classifier fix, issue, owner action or automatic resumption is assigned.
 - Verification: Source and pure classifier reproduction establish the false positive. No tool repair is included in the underwater renderer candidate; post-symbol preflight and owner appearance remain separate checks.
+- Resolution: Owner-dismissed during final session cleanup. The false positive and workaround remain observed facts, but no tooling repair or successful retest beyond the recorded workaround is claimed. Historical unperformed owner verification is not a pending request.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -17773,16 +17777,19 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-01: Symbol generation finishes0 with matching UUID. The unchanged preflight immediately passes and exact69745login UI is observed; no sibling viewer was terminated. Owned startup smoke is subsequently closed with bounded SIGTERM and all candidate helpers exit. This validates the serialized workaround; the classifier defect remains open and is not included as a repair in issue26.
 
+- 2026-12-01: Final owner cleanup dismisses this session's remaining PPD-732 follow-up. Preserve every earlier observation, failed test/owner report and causal limitation; do not claim a fix or successful retest. No new issue, repair, owner action or automatic future task is assigned.
+
 ## PPD-733 — Underwater water-level rezz-zone object breaks up across render modes
 
-- Status: investigating
+- Status: deferred
 - Confirmation: reproduced
 - Owner: Issue26 underwater native water/refraction integration
 - Discovered: 2026-12-01
 - Original reference: Owner69745 review reports Standard,50%Linear and50%MetalFXSpatial correct; Spatial67/75 show a static defect; every Temporal scale and Aurora show the defect with flicker. This crosses reconstruction families and does not establish a Temporal-history cause.
 - Evidence: [Owner cross-viewer comparisons](work/active/issue-26-underwater-temporal.md#owner-cross-viewer-comparisons-and-revised-attribution); private owner-69777-and-original-comparisons-20261201/intake.json copies/hashes candidate12:55:58, owner-identified original Alchemy macOS13:01:32 and Firestorm macOS13:05:45 stills. Ten earlier Desktop paths were unavailable at intake. Owner separately reports the same Firestorm Windows symptom without screenshot/runtime pin. [Qualified original same-pixel water-depth proof](work/active/issue-26-underwater-temporal.md#qualified-stencil-view-mask-and-same-pixel-water-depth-witness), private procedural proofs, source/test identities and all rejected-candidate/revert histories remain retained.
-- Next action: Track the remaining waterline and underwater Temporal/Aurora flicker in [open issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) and its [short ledger](work/active/issue-43-underwater-temporal-flicker.md). The owner accepts the implemented underwater feature and non-Temporal 69783 rendering, and explicitly authorizes publishing the current issue 26 source, merging it and closing issue 26 as implemented. [PR 44](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/44) is now merged at main 857d8541a28981b6954991fa6da2e1a0bad8b75f using approved head f3a13e4b1c and the expected-head guard; the API verifies issue 26 closed/completed at 19:27:30 UTC and issue 43 open. That publication does not verify a remaining-flicker repair. Keep this record investigating with owner verification pending. If residual work resumes, qualify native HDR input/output per event with MetalFX history/replay freshness and actual atmosphere D32 water-side classification before behavioral repair. Preserve actual PNG limits, conditional opaque control, PPD-737 narrow acceptance and PPD-735/736 histories; no cause or performance claim.
+- Next action: Keep issue 43 open as parked backlog only. Resume this residual flicker/waterline investigation only if the owner explicitly returns; no automatic diagnosis, capture, repair or owner request is queued. Retain the accepted merged issue 26 implementation, PPD-737 scope and all failed attempts. Existing evidence and possible qualification criteria are reference material, not active work.
 - Verification: Owner original Alchemy macOS13:01:32 and Firestorm macOS13:05:45 screenshots visibly retain the same severe underwater rectangle/stripes. App labels are owner identifications, not independently joined executable/source/profile/camera evidence. Owner confirms Firestorm Windows has the same symptom; no Windows screenshot/runtime pin. This strongly supports a shared cross-viewer/cross-platform symptom and corrects port-exclusive regression framing, without establishing identical mechanisms or inherited extra Temporal flicker.69777 residual pale edge/camera-dependent Linear behavior and reported Temporal flicker remain an incomplete owner result, not a successful full fix. Earlier actual69745 depth competition/private procedural tests and48e build/static/symbol/GPU passes remain valid in their scope, without incident closure. Intake copies3 raw files with matching hashes;10Desktop input paths unavailable, not silently counted as copied.
+- Resolution: Owner parks the remaining PPD-733 waterline and underwater Temporal/Aurora flicker under open issue 43. The symptom is not declared fixed or accepted; owner verification remains pending as an evidence state, with no pending owner action and no automatic resumption. Issue 26 improvements are already merged and must not be remerged.
 - Owner verification: pending
 - Push approval: granted
 
@@ -17884,16 +17891,19 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-01: Actual publication is observed: root pushes the retained issue branch and merges PR 44 with approved head f3a13e4b1c and the expected-head guard; main merge is 857d8541a28981b6954991fa6da2e1a0bad8b75f. API verifies issue 26 closed/completed at 19:27:30 UTC and issue 43 open. Hosted CI was queued/in progress at merge, with no branch protection rules or required gates; no hosted CI pass is claimed. This implements the authorized lifecycle without changing indra d87 or closing this unresolved flicker record. Earlier pending/no-push checkpoints, failed attempts and PPD-735/736 histories remain intact.
 
+- 2026-12-01: Final owner cleanup supersedes this session's remaining next actions: issue 43 stays open as parked backlog, with PPD-733 deferred and no automatic resumption. The owner will explicitly return if further work is wanted. Existing implementation is already merged; no remerge, new capture, speculative fix or pending owner request follows.
+
 ## PPD-734 — New waterline alpha fixture requests unsupported legacy double-sided state
 
-- Status: ready_for_owner
+- Status: dismissed
 - Confirmation: reproduced
 - Owner: Issue26 qualification fixture
 - Discovered: 2026-12-01
 - Original reference: Native alpha validation permits double_sided only for PBR; legacy fullbright uses its authored winding/cull contract.
 - Evidence: [Underwater task](work/active/issue-26-underwater-temporal.md); a49a83d74b new waterline-alpha-routing GPU run exits42 before drawing: renderOpaquePostDeferred rejects attribute contract at index0. Private waterline-alpha-01.log retains the original result.
-- Next action: Retain the removed fixture's failure receipts/Git history through the failed69757 rollback. Preserve production validation; no alpha renderer tuning is justified by this fixture.
+- Next action: Retain the abandoned fixture failure and removal history. The owner dismisses its remaining review; no fixture restoration, production tuning, owner test or future task is assigned.
 - Verification: Initial API/GPU run passes88/89assertions and fails target validation. Corrected cull input reaches drawing; near1μm mask-oracle failure is retained separately and does not bound transform/raster interpolation error. This establishes invalid test input/unsupported oracle precision, not an alpha production defect or owner cause.
+- Resolution: Owner-dismissed abandoned test fixture. Unsupported input and overly precise oracle observations remain retained; the removed experiment is not restored and no alpha-renderer fix is inferred. No additional owner action is required.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -17903,16 +17913,19 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-01: 0138 corrects only legacy double-sided test input; run02 draws but the new1μm/fourD32-ULP mask oracle fails. An analytic D32 separation does not bound independent transform/raster interpolation errors. Preserve original red; no relaxed threshold or alpha production change. 80a963 removes this abandoned investigative arm and its exclusive helpers after the independently reproduced exclusion case establishes the repair scope.
 
+- 2026-12-01: Final owner cleanup dismisses this session's remaining PPD-734 follow-up. Preserve every earlier observation, failed test/owner report and causal limitation; do not claim a fix or successful retest. No new issue, repair, owner action or automatic future task is assigned.
+
 ## PPD-735 — Failed water-exclusion repair and reported Standard regression
 
-- Status: investigating
+- Status: dismissed
 - Confirmation: reported
 - Owner: Issue26 failed69757 repair and visual-diagnosis workflow
 - Discovered: 2026-12-01
 - Original reference: Owner69745 reports Standard correct. Candidate69757/source038c46ba1d changes exclusion from inverse-view×modelview to direct model inputs; owner reports the original artifact remains and Standard is now broken. Algebraic coordinate equivalence did not prove identical accepted rendering or incident cause.
 - Evidence: [Underwater task](work/active/issue-26-underwater-temporal.md); owner08:42/08:43 screenshots and failed candidate retained privately. Runtime PID22936 names69757; startup reports sole OpenHTJ2K0.27.0 and version69757. Synthetic red itself failed Native, contradicting the original incident control matrix.
-- Next action: Preserve failed69757/69767 and incomplete69777 retest/rollback/corrected-attribution history alongside source-joined69783 non-Temporal scene acceptance. Review any bounded historical control-regression disposition separately; accepted current output neither validates failed attempts retroactively nor proves their exclusive cause. Remaining active Temporal work is733, narrowly verified numerical fog is737 and prior capture freeze is736. No speculative reopening of accepted controls, additional owner confirmation, source change solely for withdrawn candidates, silent erasure or push.
+- Next action: Retain failed 69757/69767 and incomplete 69777 owner reports, withdrawals, reverts and later causal corrections as history. The owner dismisses this failed-attempt disposition; no further repair review, owner confirmation or automatic task remains.
 - Verification: Latest Mac comparison stills visibly retain the severe rectangle/stripes in owner-identified original Alchemy and Firestorm; executable/profile/camera not independently pinned. Windows symptom is owner report only/no screenshot/runtime pin. Thus neither the port nor one attempted patch is established as the exclusive origin of the baseline symptom; all Temporal issues are not proved inherited.69777 remains an incomplete visual fix with extra flicker unresolved. Prior adverse retests,69718/94b3 provenance,69745 actual-depth finding and48e tests remain retained; no closure.
+- Resolution: Owner dismisses the remaining failed-attempt investigation at session completion, without declaring any rejected candidate successful or erasing the failed owner verification. Current merged improvements and PPD-737 acceptance remain distinct; PPD-733 is parked under open issue 43.
 - Owner verification: failed
 - Push approval: not_granted
 
@@ -17941,16 +17954,19 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-01: Current69783 source/runtime/captured175d shader now joins the owner-accepted non-Temporal scene result; latest supplied active Temporal75% capture is distinct from historical failed candidates. Preserve all failed repair/control reports/reverts and later shared-baseline causal corrections. Verification of independent737 does not automatically close or erase this historical record;733Temporal/736freeze remain separate.
 
+- 2026-12-01: Final owner cleanup dismisses this session's remaining PPD-735 follow-up. Preserve every earlier observation, failed test/owner report and causal limitation; do not claim a fix or successful retest. No new issue, repair, owner action or automatic future task is assigned.
+
 ## PPD-736 — Viewer input and displayed frame stop responding during GPU-capture diagnosis
 
-- Status: investigating
+- Status: dismissed
 - Confirmation: reported
 - Owner: Issue26 diagnostic-session input and frame progress
 - Discovered: 2026-12-01
 - Original reference: Unchanged69745/source d2363c26ae/PID26534 is inspected under Xcode27.2 after saving the failing Standard GPU frame. Owner reports an unresponsive viewer; no renderer repair or new application binary is involved. Equivalent normal-session behavior and cause are unproved.
 - Evidence: [Linear50 capture and repeated freeze](work/active/issue-26-underwater-temporal.md#linear50-capture-and-repeated-freeze); private actual-frames-69745/viewer-input-unresponsive.sample.txt, capture-freeze-attempt03.json and session-identity-attempt03.json; both saved GPU frames and retained debugger/session observations.
-- Next action: Investigate the capture/resume, input and displayed-frame progress path independently from the alpha repair, using both retained sessions/receipts. Both frozen processes are owner-closed; census absence/status1 is not an application exit-code observation or a repaired-freeze result. Second freeze without offline Replay shows Replay is not required for reproduction; tool/callback/presentation cause remains unproved. Preserve both archives and the independent owner baseline. No third frame or successful freeze repair is observed.
+- Next action: Preserve both reported capture-session freezes and their unproved cause as history only. The owner dismisses earlier tooling/capture follow-ups; no recovery, capture/resume investigation, owner test or automatic resumption is assigned.
 - Verification: Initial PID26534 freeze holds displayed SL time1:18 while logs continue09:25. Sample shows LLAppViewer::doFrame idle/background yield, not a Metal wait in that sample; focus=false/window active=true is not proved causal. Detach does not visibly recover UI. Owner closes that process; census1 means absent, not application exit status. Exact69745 restarts through Xcode at09:50:07 as PID31566 with matching executable/sole OpenHTJ2K0.27.0 startup. Clear Linear50 is captured, then owner again reports frozen input after GPU-debug resume without offline Replay. Owner closes PID31566 too; root census finds it absent/status1, not a viewer exit code. Two post-capture reports remain unresolved; no third frame or successful repair. Owner independently tests baseline69718/PID33062 and supplies nine visual stills; they concern the rendering artifact, not a freeze diagnosis or repair.
+- Resolution: Owner-dismissed earlier diagnostic tooling problem. Neither freeze is claimed repaired, explained or successfully retested. Historical pending owner verification records the absence of such a retest, not an outstanding request or future task.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -17969,6 +17985,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-01: Latest owner69783 reports an open viewer and supplies visual feedback/recording with an observation invitation. This is not a capture/resume freeze retest or evidence that736 is fixed. Keep both original frozen-session histories and this independent diagnostic issue open; current runtime/observation joins are handled separately.
 
 - 2026-12-01: A different collection through another chat attaches to69783/PID14495 via gpucapture, exits0 and reports viewer running after capture; reconstruction logs advance from2600before to3300/3400after. This is not a repeated report of the earlier Xcode pause/resume freeze, but continued logs alone also do not prove UI input responsiveness (earlier frozen sessions logged too). Keep736investigating and both original freezes intact. No replacement capture/replay was requested or performed by root; metadata1frame versus3reported drawables and replay qualification remain separate capture-evidence limits.
+
+- 2026-12-01: Final owner cleanup dismisses this session's remaining PPD-736 follow-up. Preserve every earlier observation, failed test/owner report and causal limitation; do not claim a fix or successful retest. No new issue, repair, owner action or automatic future task is assigned.
 
 ## PPD-737 — Coplanar alpha fog classification changes raw colour with jitter
 

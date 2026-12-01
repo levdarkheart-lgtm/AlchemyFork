@@ -2,14 +2,14 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue 26 — merged in PR 44; issue 43 retains the remaining flicker
+## Session complete — no active assignment
 
-[Issue 26 evidence](../work/active/issue-26-underwater-temporal.md): the owner accepts the implemented underwater feature and non-Temporal 69783 scene rendering; source 3867 / indra d87 / shader 175d is unchanged.
-[PR 44](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/44) merged approved head f3a13e4b1c into main 857d8541a28981b6954991fa6da2e1a0bad8b75f; issue 26 is closed/completed at 19:27:30 UTC on 2026-12-01.
-[Open issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) and its [short ledger](../work/active/issue-43-underwater-temporal-flicker.md) retain PPD-733 waterline and underwater Temporal/Aurora flicker; owner verification remains pending.
-PPD-737 is verified only for its numerical fog repair and accepted non-Temporal scene scope; PPD-735 failed-repair history and PPD-736 capture freeze remain open.
-Hosted CI was queued/in progress at merge; no protected-branch rules or required gates applied. No hosted CI pass is claimed; local validation and actual PNG/replay limits remain in the ledger.
-The pushed issue branch is retained. Keep issue 43 and PPD-733 open; future diagnosis requires native HDR, event/history-qualified output and atmosphere D32 classification proof, without a promised fix.
+Issue 26 implementation and publication receipts are already merged through PRs 44/45 into main 2521868948c34ceeabc6aee32a29540ba9f5ecf0; do not remerge. Renderer indra d87 is unchanged.
+[Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) remains open as parked backlog only. [Its ledger](../work/active/issue-43-underwater-temporal-flicker.md) is reference material; resume only on an explicit owner return.
+PPD-733 is deferred. PPD-731/732/734/735/736 are owner-dismissed without a fix claim; PPD-731 retains its existing corrected M1 fixture proof. PPD-737's narrow acceptance is unchanged.
+The owner discards Xcode Insights and earlier tooling follow-ups; no new issue, repair or future task remains. Hosted CI is automatic and has no agent-monitoring task.
+[Issue 26 history](../work/active/issue-26-underwater-temporal.md) retains all observations, failed owner tests, reverts, proof limits and the final owner decision. No additional owner action is pending for this session.
+This closes only this session's unfinished work; other repository issues are preserved. No investigation, GPU/build activity, automatic resumption or further implementation is assigned.
 
 ## Issue34 — signal repair merged
 
