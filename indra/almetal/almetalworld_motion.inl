@@ -387,9 +387,7 @@ try
         if (alpha_family && scene.forward_scene && scene.forward_scene->alpha_environment)
         {
             const auto& environment = *scene.forward_scene->alpha_environment;
-            std::copy_n(batch.source_water_clip ? batch.source_water_plane : environment.water_plane,
-                4, constants.water_plane);
-            if (batch.source_water_clip) constants.coverage[3] |= 2048u;
+            std::copy_n(environment.water_plane, 4, constants.water_plane);
             constants.raster[3] = environment.water_fog[2] * (batch.post_water_alpha ? -1.f : 1.f);
             constants.coverage[3] |= 256u;
         }
@@ -502,8 +500,6 @@ try
             std::copy_n(draw.textureMatrix(),16,world.texture_matrix);
             world.config[0]=scene.reverse_z; world.config[1]=batch.texture_count;
             world.config[2]=forward_scene.mirror_clip;
-            world.config[3]=batch.source_water_clip ? 1u : 0u;
-            std::copy_n(batch.source_water_plane,4,world.source_water_plane);
             std::copy_n(forward_scene.mirror_clip_plane,4,world.mirror_clip_plane);
             const auto material = buildWorldMaterialConstants(opaque,batch,normal_map,specular_map);
             auto environment = *forward_scene.alpha_environment;

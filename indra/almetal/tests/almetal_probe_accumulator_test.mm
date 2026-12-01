@@ -72,9 +72,9 @@ struct alignas(16) ShinyConstants
     float normal_matrix[3][4]{}, rigged_normal_matrix[3][4]{};
     float texture_matrix[16]{};
     std::uint32_t config[4]{};
-    float avatar[4][4]{}, mirror_clip_plane[4]{}, source_water_plane[4]{};
+    float avatar[4][4]{}, mirror_clip_plane[4]{};
 };
-static_assert(sizeof(Inputs) == 48 && sizeof(ShinyConstants) == 400);
+static_assert(sizeof(Inputs) == 48 && sizeof(ShinyConstants) == 384);
 static_assert(sizeof(ALMetalWorldReflectionProbeConstants) == 49216);
 
 void identity(float* m)

@@ -31,7 +31,6 @@ extern bool gCubeSnapshot;
 
 bool LLDrawPoolAlpha::sShowDebugAlpha = false;
 LLVector4 LLDrawPoolAlpha::sWaterPlane;
-LLVector4 LLDrawPoolAlpha::sAgentWaterPlane;
 
 namespace
 {

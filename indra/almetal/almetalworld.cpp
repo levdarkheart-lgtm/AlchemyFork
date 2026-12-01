@@ -353,7 +353,6 @@ namespace
         float avatar_gravity[4]{};
         float avatar_cloth_depth[4]{};
         float mirror_clip_plane[4] = {0.f, 0.f, 0.f, 1.f};
-        float source_water_plane[4]{};
     };
 
     struct alignas(16) WorldHighlightConstants
@@ -837,10 +836,9 @@ namespace
         float avatar_gravity[4]{};
         float avatar_cloth_depth[4]{};
         float mirror_clip_plane[4] = {0.f, 0.f, 0.f, 1.f};
-        float source_water_plane[4]{};
     };
-    static_assert(sizeof(WorldShinyConstants) == 400);
-    static_assert(sizeof(ALMetalWorldAlphaEnvironment) == 336);
+    static_assert(sizeof(WorldShinyConstants) == 384);
+    static_assert(sizeof(ALMetalWorldAlphaEnvironment) == 320);
     static_assert(sizeof(ALMetalWorldLegacyAlphaLight) == 64);
     static_assert(sizeof(ALMetalWorldLegacyAlphaLighting) == 496);
     static_assert(sizeof(ALMetalWorldHeroProbeConstants) == 112);
@@ -11781,7 +11779,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
     // command. Keep one owned value instead of hashing or publishing it again.
     // Other families (notably terrain) can overwrite vertex slot 4, so a hit
     // still binds the saved slice before the next ordinary draw.
-    static_assert(sizeof(WorldSimpleConstants) == 416);
+    static_assert(sizeof(WorldSimpleConstants) == 400);
     WorldSimpleConstants previous_world_constants{};
     ALMetalWorldDataSlice previous_world_slice;
     bool have_previous_world_constants = false;
@@ -19541,15 +19539,6 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
             (batch.legacy_glow ? 1u : 0u) +
             (batch.pbr_glow ? 1u : 0u);
         const bool rigged = batch.skin_palette != nullptr;
-        if (batch.source_water_clip &&
-            (!alpha || rigged || avatar_alpha || batch.avatar_rigid || batch.avatar_skinning ||
-             !finiteValues(batch.source_water_plane, 4) ||
-             (batch.source_water_plane[0] == 0.f && batch.source_water_plane[1] == 0.f &&
-              batch.source_water_plane[2] == 0.f)))
-        {
-            setError(error, "Metal world source water plane is invalid for this geometry path");
-            return nullptr;
-        }
         const std::size_t index_stride =
             batch.index_type == ALMetalIndexType::uint32 ? 4 : 2;
         if (family_count != 1 ||
@@ -20283,7 +20272,6 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
             : 0.f;
         if (!environment ||
             !finiteValues(environment->water_plane, 4) ||
-            !finiteValues(environment->agent_water_plane, 4) ||
             !finiteValues(&environment->eye_to_sky[0][0], 12) ||
             !finiteValues(environment->haze_extinction, 4) ||
             !finiteValues(environment->glow_max_y, 4) ||
@@ -22437,10 +22425,6 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
             std::memcpy(pbr_world.mirror_clip_plane,
                         scene.mirror_clip_plane,
                         sizeof(pbr_world.mirror_clip_plane));
-
-            world.config[3] = pbr_world.depth_convention[3] = batch.source_water_clip ? 1u : 0u;
-            std::copy_n(batch.source_water_plane, 4, world.source_water_plane);
-            std::copy_n(batch.source_water_plane, 4, pbr_world.source_water_plane);
 
             ALMetalWorldAlphaEnvironment alpha_environment =
                 *scene.alpha_environment;
