@@ -65,7 +65,14 @@ double edge(XY a, XY b, XY p)
 float pixelDepth(const float* plane, unsigned x, unsigned y)
 {
 #pragma clang fp contract(off) reassociate(off)
-    return ((x + .5f) * plane[0] + (y + .5f) * plane[1]) + plane[2];
+    // The target's global -ffp-contract=fast can fuse this helper after
+    // inlining even with contract(off), differently in the vectorized seed
+    // and scalar checker. Materialize the same float rounding steps as the
+    // production MSL contact helper, whose local contract mode is disabled.
+    const volatile float x_term = (x + .5f) * plane[0];
+    const volatile float y_term = (y + .5f) * plane[1];
+    const volatile float xy = x_term + y_term;
+    return xy + plane[2];
 }
 
 struct Scene
