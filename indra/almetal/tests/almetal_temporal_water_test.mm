@@ -2647,6 +2647,12 @@ TEST_CASE("Exact water-plane alpha retains complete water coverage through color
         unsigned visible_water = 0, changed_color = 0;
         for (unsigned frame = 0; frame < 3; ++frame)
         {
+            // Exercise the lit simple family used by the captured sign as
+            // well as fullbright, including their selected texture-pair PSOs.
+            pre.pre_water_fullbright = frame == 1;
+            pre.pre_water_simple = frame != 1;
+            contact.pre_water_layer = pre;
+            post = pre; post.pre_water_alpha = false; post.post_water_alpha = true;
             const auto baseline = reference.render();
             const auto actual = contact.render(false, 0.f, 0.f, true, true, true, &post);
             REQUIRE(actual.jitter == baseline.jitter);
@@ -2665,7 +2671,7 @@ TEST_CASE("Exact water-plane alpha retains complete water coverage through color
                 CHECK(actual.depth[pixel] == actual.captured_water_depth[pixel]);
                 changed_color += actual.raw[pixel] != baseline.raw[pixel];
             }
-            if (frame == 0)
+            if (frame == 1)
             {
                 // Already used contact variants must stage and rebind with
                 // their base descriptors before a shader generation changes.
