@@ -29,6 +29,16 @@ actual-profile evidence; never label a normal-profile session isolated or claim
 that the isolated-only preflight attests it. The isolated workflow below remains
 for tasks that actually require isolation.
 
+For issue 46 the owner authorizes autonomous continuation, normal-profile saved
+login and navigation to the supplied three scenes. Private destinations are in
+`/Users/dekstroza/.codex/private/alchemy/issue-46-scene-access.json`; never publish
+them. Do not record camera position or avatar counts, or gate work on exact
+coordinates/poses/population. Confirm the intended scene is reached normally.
+Fullscreen and actively applied Midday are the comparison setup. Midday is not an
+optimization target: preserve all environments and use focused regional/non-Midday
+correctness checks when affected. Reuse existing evidence; further captures must
+answer a specific question or validate a candidate, not restart general profiling.
+
 1. Inspect process state before launch. Respect an existing authorized session;
    identify its kernel executable and profile before reuse. Never kill another
    session or launch a competing viewer sharing its settings/cache/GPU silently.

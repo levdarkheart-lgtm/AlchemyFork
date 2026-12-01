@@ -6,6 +6,15 @@ Owner requires three independently updateable tasks and continued publication of
 sanitized findings. Raw evidence stays private. Findings publication does not
 authorize publishing an untested production fix.
 
+Owner authorizes autonomous continuation, saved normal-profile login and travel
+to the three privately supplied destinations, including while unavailable/asleep.
+Private route manifest: `/Users/dekstroza/.codex/private/alchemy/issue-46-scene-access.json`.
+Do not record camera position or avatar counts, or require exact coordinates or
+pose. Fullscreen and Midday are the comparison setup; preserve other/regional
+environments and use focused non-Midday checks when affected. Existing historical
+pose/population/coordinate protocol below is superseded for further work. No new
+general profiling round; additional capture needs a specific question or candidate.
+
 - [ ] [Task 1 — CPU preparation and encoding](issue-46-task-1-cpu-encoding.md): **in progress**, all three scenes.
 - [ ] [Task 2 — Render-pass/attachment structure](issue-46-task-2-render-passes.md): queued.
 - [ ] [Task 3 — Runtime shader compilation/cache](issue-46-task-3-shader-compilation.md): queued.

@@ -2,6 +2,9 @@
 
 Status: **in progress**. Parent: [issue 46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46).
 Owner starts this task on 2026-12-01 and requires findings to be pushed as work proceeds.
+Autonomous saved-profile login and navigation are authorized. Fullscreen/Midday
+are comparison requirements; camera position and avatar counts must not be recorded.
+Do not gate on exact coordinates/pose. Preserve other/regional environments.
 Source baseline: `2521868948c34ceeabc6aee32a29540ba9f5ecf0`; reviewed head `f9d2588e84fa`.
 The `indra` tree is `d87cd79c3fd57c951e01a85609e3a82e40ba0e39`, unchanged from main.
 
