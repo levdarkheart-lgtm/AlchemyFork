@@ -3039,7 +3039,8 @@ if(AL_BUILD_TESTS)
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/reconstruction_eligibility_test.py"
         --source-root "${CMAKE_CURRENT_SOURCE_DIR}/../.."
         --emit-source "${reconstruction_eligibility_source}"
-      DEPENDS pipeline.cpp almainresolutionstatus.h ../alrender/alrenderresourceinputs.h
+      DEPENDS pipeline.cpp pipeline_temporal_reconstruction_native.inl
+        almainresolutionstatus.h ../alrender/alrenderresourceinputs.h
         tests/reconstruction_eligibility_test.py tests/reconstruction_eligibility_fixture.cpp
       VERBATIM)
     add_executable(reconstruction_eligibility_test "${reconstruction_eligibility_source}")

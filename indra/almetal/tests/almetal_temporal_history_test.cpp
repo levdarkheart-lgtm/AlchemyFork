@@ -437,6 +437,93 @@ TEST_CASE("Temporal descriptors cuts origin changes and recovery reset without a
     }
 }
 
+TEST_CASE("Temporal water crossings reset only against the preceding submitted medium", "[temporal-history][underwater]")
+{
+    CHECK_FALSE(input(1).underwater); // Existing above-water callers keep their original history contract.
+    for (const bool initial_underwater : {false, true})
+    {
+        CAPTURE(initial_underwater);
+        History history;
+        auto b = batch(81);
+        auto opaque = scene(&b, 1);
+        const auto frame = [&](std::uint64_t id, bool underwater)
+        {
+            auto next = input(id);
+            next.underwater = underwater;
+            return next;
+        };
+        REQUIRE(history.beginFrame(frame(1, initial_underwater)));
+        CHECK(history.resetRequired());
+        REQUIRE(history.stage(opaque, nullptr));
+        REQUIRE(history.commit(1));
+        REQUIRE(history.beginFrame(frame(2, initial_underwater)));
+        CHECK_FALSE(history.resetRequired());
+        CHECK(history.stats().jitter_phase == 1);
+        REQUIRE(history.stage(opaque, nullptr));
+        REQUIRE(history.previousOpaque().size() == 1);
+        CHECK(history.previousOpaque()[0].valid);
+        REQUIRE(history.commit(2));
+
+        // A rejected crossing cannot change the committed medium or phase.
+        auto invalid = frame(3, !initial_underwater);
+        invalid.input_width = 0;
+        CHECK_FALSE(history.beginFrame(invalid));
+        CHECK_FALSE(history.pending());
+        CHECK(history.committedWorld() == 2);
+        CHECK(history.stats().jitter_phase == 1);
+        CHECK(history.stats().resets == 1);
+
+        // A prepared crossing rejects old poses, but abandoning it leaves the
+        // preceding submitted medium and jitter sequence authoritative.
+        REQUIRE(history.beginFrame(frame(4, !initial_underwater)));
+        CHECK(history.resetRequired());
+        CHECK(history.stats().jitter_phase == 0);
+        REQUIRE(history.stage(opaque, nullptr));
+        CHECK_FALSE(history.previousOpaque()[0].valid);
+        CHECK(history.previousOpaque()[0].reactive);
+        CHECK_FALSE(history.commit(999));
+        CHECK(history.committedWorld() == 2);
+        history.abandon(4);
+        CHECK(history.stats().resets == 1);
+        REQUIRE(history.beginFrame(frame(5, initial_underwater)));
+        CHECK_FALSE(history.resetRequired());
+        CHECK(history.stats().jitter_phase == 2);
+        REQUIRE(history.stage(opaque, nullptr));
+        CHECK(history.previousOpaque()[0].valid);
+        REQUIRE(history.commit(5));
+
+        REQUIRE(history.beginFrame(frame(6, !initial_underwater)));
+        CHECK(history.resetRequired());
+        CHECK(history.stats().jitter_phase == 0);
+        REQUIRE(history.stage(opaque, nullptr));
+        CHECK_FALSE(history.previousOpaque()[0].valid);
+        REQUIRE(history.commit(6));
+        CHECK(history.stats().resets == 2);
+        REQUIRE(history.beginFrame(frame(7, !initial_underwater)));
+        CHECK_FALSE(history.resetRequired());
+        CHECK(history.stats().jitter_phase == 1);
+        REQUIRE(history.stage(opaque, nullptr));
+        CHECK(history.previousOpaque()[0].valid);
+        REQUIRE(history.commit(7));
+
+        REQUIRE(history.beginFrame(frame(8, initial_underwater)));
+        CHECK(history.resetRequired());
+        CHECK(history.stats().jitter_phase == 0);
+        REQUIRE(history.stage(opaque, nullptr));
+        CHECK_FALSE(history.previousOpaque()[0].valid);
+        REQUIRE(history.commit(8));
+        CHECK(history.stats().resets == 3);
+        REQUIRE(history.beginFrame(frame(9, initial_underwater)));
+        CHECK_FALSE(history.resetRequired());
+        CHECK(history.stats().jitter_phase == 1);
+        REQUIRE(history.stage(opaque, nullptr));
+        CHECK(history.previousOpaque()[0].valid);
+        REQUIRE(history.commit(9));
+        CHECK(history.stats().submitted_worlds == 7);
+        CHECK(history.stats().abandoned_worlds == 1);
+    }
+}
+
 TEST_CASE("Temporal foreground UV changes are reactive and forward history stays family isolated", "[temporal-history]")
 {
     History history;

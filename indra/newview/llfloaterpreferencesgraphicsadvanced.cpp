@@ -170,7 +170,6 @@ void LLFloaterPreferenceGraphicsAdvanced::refreshMainResolutionStatus()
                 case Fallback::Unavailable: break;
                 case Fallback::SpatialAARequired: reason = "main_resolution_spatial_aa_required"; break;
                 case Fallback::TemporalHDRRequired: reason = "main_resolution_temporal_hdr_required"; break;
-                case Fallback::Underwater: reason = "main_resolution_underwater"; break;
                 case Fallback::RestrictedVision: reason = "main_resolution_restricted_vision"; break;
                 case Fallback::Wireframe: reason = "main_resolution_wireframe"; break;
                 case Fallback::LegacyOrNoPost: reason = "main_resolution_legacy_or_no_post"; break;

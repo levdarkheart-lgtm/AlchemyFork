@@ -22,7 +22,6 @@
   <string name="main_resolution_mip_adjustment">World material mip adjustment: [BIAS]</string>
   <string name="main_resolution_spatial_aa_required">Enable FXAA or SMAA to use Spatial.</string>
   <string name="main_resolution_temporal_hdr_required">Temporal requires HDR and Emissive.</string>
-  <string name="main_resolution_underwater">Temporal is unavailable underwater.</string>
   <string name="main_resolution_restricted_vision">Temporal is unavailable with restricted vision.</string>
   <string name="main_resolution_wireframe">Temporal is unavailable in Wireframe.</string>
   <string name="main_resolution_legacy_or_no_post">Temporal requires atmospheric rendering.</string>

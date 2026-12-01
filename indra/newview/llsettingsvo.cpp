@@ -1177,6 +1177,7 @@ void LLSettingsVOWater::applySpecial(void *ptarget, bool force)
                                                 LLVector4a(mirror_position.mV[0], mirror_position.mV[1], mirror_position.mV[2], 1.f));
 
         LLDrawPoolAlpha::sWaterPlane = waterPlane;
+        LLDrawPoolAlpha::sAgentWaterPlane = LLVector4(0.f, 0.f, 1.f, -water_height);
 
         shader->uniform4fv(LLShaderMgr::WATER_WATERPLANE, waterPlane.mV);
         shader->uniform4fv(LLShaderMgr::CLIP_PLANE, mirrorPlane.mV);

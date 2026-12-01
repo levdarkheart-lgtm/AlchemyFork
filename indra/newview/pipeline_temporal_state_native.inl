@@ -209,6 +209,9 @@
             frame.jitter_phase_count=std::clamp(U32(8.f*ratio*ratio),1u,128u);
         }
         frame.reverse_z = LLRender::sReverseZ;
+        // Match the camera-side selection used by the native water surface.
+        // The history owner commits crossings only with a submitted world.
+        frame.underwater = camera.cameraUnderWater();
         LLMatrix4a camera_mvp;
         camera_mvp.setMul(camera.getModelview(),camera.getProjection());
         std::copy_n(camera_mvp.getF32ptr(),16,frame.camera_mvp);

@@ -762,6 +762,10 @@ public:
     bool pre_water_particle = false;
     bool pre_water_alpha_writes_coverage = false;
     float pre_water_minimum_alpha = 0.004f;
+    // Ordinary unskinned alpha clips in its authored position space. Rigged
+    // and avatar paths retain their eye-space plane/deformation contract.
+    bool source_water_clip = false;
+    float source_water_plane[4]{};
     ALMetalBlendFactor pre_water_source_rgb =
         ALMetalBlendFactor::source_alpha;
     ALMetalBlendFactor pre_water_destination_rgb =
@@ -1659,6 +1663,11 @@ struct alignas(16) ALMetalWorldAlphaEnvironment
     float environment[4]{};
     // x = legacy sky-cube environment instead of reflection probes.
     std::uint32_t environment_config[4]{};
+    // Frozen with water_plane from the same authoritative height selection.
+    float agent_water_plane[4]{};
+    // Renderer-owned analytic device depth at native pixel centers for exact
+    // water-plane contacts; xyz are pixel coefficients, w enables the rule.
+    float contact_depth_plane[4]{};
 };
 
 // The full-screen deferred atmospheric pass that follows water above the
@@ -2007,6 +2016,8 @@ struct ALMetalWorldTemporalPreviousDraw
 struct ALMetalWorldTemporalMotionScene
 {
     const ALMetalWorldGBufferScene* opaque_scene = nullptr;
+    // Authored unjittered draw poses and water-field MVP, as retained by the
+    // viewer's logical scene. Replay adds jitter independently of color.
     const ALMetalWorldOpaquePostDeferredScene* forward_scene = nullptr;
     // The actual composited ray sky. Its directional camera motion and dynamic
     // layer coverage are separate from opaque geometry and glow alpha.

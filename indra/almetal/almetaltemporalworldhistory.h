@@ -55,6 +55,9 @@ public:
         float camera_mvp[16]{};
         std::array<double, 3> origin{};
         bool reverse_z = true;
+        // Water crossings change the participating haze/refraction history.
+        // This belongs to the submitted frame, like its dimensions and origin.
+        bool underwater = false;
         bool force_reset = false;
     };
     struct Limits
@@ -80,7 +83,7 @@ public:
     ALMetalTemporalWorldHistory& operator=(const ALMetalTemporalWorldHistory&) = delete;
 
     // Merely preparing or abandoning a world does not advance authoritative
-    // previous state or the Halton phase. Descriptor/origin/cut resets are
+    // previous state or the Halton phase. Descriptor/origin/medium/cut resets are
     // pending decisions until successful submission.
     bool beginFrame(const FrameInput&, std::string* error = nullptr);
     bool stage(const ALMetalWorldGBufferScene&,

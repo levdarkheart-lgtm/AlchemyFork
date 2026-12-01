@@ -5,6 +5,7 @@
 #include "../almetalauroraconventions.h"
 #include "../almetaltemporalworldhistory.h"
 #include "../../alrender/alwaterfield.h"
+#include "../../alrender/alrenderresourceinputs.h"
 #import <Metal/Metal.h>
 #import <Foundation/Foundation.h>
 #include <simd/simd.h>
@@ -119,8 +120,10 @@ struct WaterPixels
     std::vector<std::uint8_t> shading_change, accumulation, previous_accumulation;
     std::vector<std::array<std::uint8_t,4>> masks;
     std::array<float, 2> jitter{};
+    std::array<float, 16> clip_to_previous{};
     std::array<float, 2> aurora_previous_jitter{};
-    unsigned phase = 0, field_draws = 0;
+    unsigned phase = 0, phase_count = 0, field_draws = 0;
+    bool reset_required = true;
     bool pane_previous_valid = false;
     bool aurora_reset = true;
     float aurora_frame_index = 0.f;
@@ -134,6 +137,22 @@ struct WaterPixels
     std::vector<std::uint8_t> ssr_water_coverage_used;
     ALMetalWorldScreenSpaceReflectionCoordinates ssr_used_coordinates;
 };
+// Validate each readback population before error aggregation; a NaN must
+// never disappear through std::max or a failed ordered comparison.
+void requireFiniteUnderwaterPixels(const WaterPixels& pixels)
+{
+    const auto rgba = [](const std::vector<WColor>& values)
+    {
+        return std::all_of(values.begin(),values.end(),[](const WColor& value)
+        { return std::all_of(value.begin(),value.end(),[](float channel) { return std::isfinite(channel); }); });
+    };
+    const auto scalar = [](const std::vector<float>& values)
+    { return std::all_of(values.begin(),values.end(),[](float value) { return std::isfinite(value); }); };
+    REQUIRE(rgba(pixels.raw)); REQUIRE(rgba(pixels.opaque)); REQUIRE(rgba(pixels.output));
+    REQUIRE(scalar(pixels.depth)); REQUIRE(scalar(pixels.color_depth)); REQUIRE(scalar(pixels.captured_water_depth));
+    REQUIRE(std::all_of(pixels.motion.begin(),pixels.motion.end(),[](const auto& value)
+        { return std::isfinite(float(value[0])) && std::isfinite(float(value[1])); }));
+}
 template<unsigned InputWidth = WW, unsigned InputHeight = WH,
     unsigned OutputWidth = WOW, unsigned OutputHeight = WOH>
 struct WaterFixture : Fixture
@@ -144,7 +163,15 @@ struct WaterFixture : Fixture
     SceneConfiguration configuration = SceneConfiguration::original;
     ALMetalTemporalWorldHistory history;
     std::unique_ptr<ALMetalAuroraReconstructor> aurora;
+    std::unique_ptr<ALMetalTemporalScaler> metalfx;
+    std::unique_ptr<ALMetalRenderTarget> metalfx_raw;
     std::unique_ptr<ALMetalRenderTarget> hdr, opaque_color, opaque_depth, output;
+    bool underwater_view;
+    const unsigned reconstruction_mode;
+    bool wave_geometry = false, full_water_order = false, atmospheric_layer = true, sky_layer = true;
+    float aurora_sharpness = 0.f;
+    const ALMetalTexture *wave_cells = nullptr, *wave_height = nullptr;
+    std::optional<ALMetalWorldSimpleBatch> pre_water_layer;
 #if ALCHEMY_TEMPORAL_WATER_JITTER_REPAIR
     std::unique_ptr<ALMetalRenderTarget> water_inputs;
 #endif
@@ -179,6 +206,11 @@ struct WaterFixture : Fixture
     WMatrix view(float camera_x) const
     {
         auto result = waterView(camera_x);
+        if (underwater_view)
+        {
+            // Right-handed camera at (x,-3,-2), looking upward toward (0,.8,.6).
+            result[5] = -.6f; result[9] = .8f; result[10] = -.6f; result[13] = -.2f;
+        }
         if (grazingReflector())
         {
             // The original view scaled tenfold: authored camera at (x,-30,20).
@@ -188,12 +220,24 @@ struct WaterFixture : Fixture
         return result;
     }
 
-    WaterFixture()
+    explicit WaterFixture(bool below_water = false, unsigned mode = 8)
+        : underwater_view(below_water), reconstruction_mode(mode)
     {
         if (const char* value = std::getenv("ALCHEMY_TEMPORAL_WATER_OUTPUT")) directory = value;
-        aurora = ALMetalAuroraReconstructor::create(*device, &error); INFO(error); REQUIRE(aurora);
-        aurora->setFrameData(data);
-        REQUIRE(aurora->prepare({ WW, WH, WOW, WOH }, &error));
+        if (reconstruction_mode == 8)
+        {
+            aurora = ALMetalAuroraReconstructor::create(*device, &error); INFO(error); REQUIRE(aurora);
+            aurora->setFrameData(data);
+            REQUIRE(aurora->prepare({ WW, WH, WOW, WOH }, &error));
+        }
+        else
+        {
+            REQUIRE((reconstruction_mode >= 5 && reconstruction_mode <= 7));
+            metalfx = ALMetalTemporalScaler::create(*device, &error); INFO(error); REQUIRE(metalfx);
+            ALMetalTemporalScalerRequirements requirements;
+            REQUIRE(metalfx->prepare({ WW, WH, WOW, WOH }, requirements, &error));
+            metalfx_raw = renderer->prepareTemporalTarget(WOW, WOH, true, &error); REQUIRE(metalfx_raw);
+        }
         hdr = renderer->prepareTemporalTarget(WW, WH, false, &error);
         opaque_color = renderer->prepareTemporalTarget(WW, WH, false, &error);
         opaque_depth = renderer->prepareTemporalOpaqueDepth(WW, WH, &error);
@@ -229,10 +273,11 @@ struct WaterFixture : Fixture
         const std::array<std::uint8_t,4> sky{ 31,59,102,255 };
         for (unsigned face = 0; face < 6; ++face) REQUIRE(c->upload(*command, 0, face, {}, sky.data(), 4, &error));
         REQUIRE(command->commitAndWait(&error)); resources->textures.push_back(c); legacy_cube = c.get();
-        floor = card(-5.f, 5.f, -3.f, 7.f, -.9f, detail_map, 701);
-        // An opaque ledge genuinely above the water, not a test-only screen mask.
-        foreground = card(-.65f, .35f, -1.2f, .25f, .45f, color, 702);
-        environment.water_plane[1] = .8f; environment.water_plane[2] = .6f; environment.water_plane[3] = 2.f;
+        floor = card(-5.f, 5.f, -3.f, 7.f, underwater_view ? .9f : -.9f, detail_map, 701);
+        // An opaque ledge genuinely on the camera side of the water.
+        foreground = card(-.65f, .35f, -1.2f, .25f, underwater_view ? -.45f : .45f, color, 702);
+        environment.water_plane[1] = .8f; environment.water_plane[2] = underwater_view ? -.6f : .6f;
+        environment.water_plane[3] = underwater_view ? -2.f : 2.f;
         environment.water_fog[0] = 1.f; environment.water_fog[2] = 1.f;
         environment.glow_max_y[1] = 100.f; environment.glow_max_y[3] = 1.f;
         environment.light_direction[1] = .8f; environment.light_direction[2] = .6f;
@@ -247,6 +292,69 @@ struct WaterFixture : Fixture
         lighting.parameters[0] = 128.f; lighting.parameters[1] = .004f; lighting.parameters[2] = 1.f;
     }
     ~WaterFixture() { renderer->cancelCommandBatch(); device->waitUntilIdle(); }
+    void setWaterSide(bool below)
+    {
+        underwater_view = below;
+        environment.water_plane[1] = .8f; environment.water_plane[2] = below ? -.6f : .6f;
+        environment.water_plane[3] = below ? -2.f : 2.f;
+        environment.water_fog[2] = below ? 1.f : -1.f;
+    }
+    void enableWaveGeometry()
+    {
+        // Same four-part field/64-patch contract as the accepted native wave
+        // fixture. Constant RG16F big height displaces the central patch .5m;
+        // this makes tessellation and its actual depth independently testable.
+        std::array<float, 3 * 3 * 2> values{};
+        for (unsigned cell = 0; cell < 9; ++cell) values[cell * 2 + 1] = 1.f;
+        wave_cells = texture(ALMetalPixelFormat::rg32_float, 3, values.data(), 3 * 8);
+        const std::array<__fp16, 2> height{__fp16(1.f), __fp16(0.f)};
+        wave_height = texture(ALMetalPixelFormat::rg16_float, 1, height.data(), 4);
+        wave_geometry = true;
+    }
+    void enableFullWaterOrder()
+    {
+        full_water_order = true;
+        pre_water_layer = transparentPane(.55f, .35f, false);
+        for (unsigned channel = 0; channel < 3; ++channel)
+        {
+            environment.haze_extinction[channel] = 1.f;
+            environment.haze_additive[channel] = .2f;
+            environment.haze_additive_glow[channel] = 0.f;
+        }
+        environment.atmospheric[0] = environment.atmospheric[1] = environment.atmospheric[3] = 1.f;
+        environment.atmospheric[2] = 0.f;
+    }
+    ALMetalWorldModernSkyScene sky(const WMatrix& p, const WMatrix& v) const
+    {
+        // Minimal real WindLight ray producer from the native sky fixture;
+        // no uploaded background substitutes for sky rendering/motion.
+        ALMetalWorldModernSkyScene result; result.width = WW; result.height = WH;
+        auto& c = result.constants;
+        const auto inverse = waterMatrix(simd_inverse(waterSimd(p.data())));
+        std::copy(inverse.begin(), inverse.end(), c.inverse_projection);
+        const auto eye_to_sky = waterMatrix(simd_inverse(waterSimd(v.data())));
+        for (unsigned column = 0; column < 3; ++column)
+            for (unsigned row = 0; row < 3; ++row)
+            {
+                c.eye_to_sky[column][row] = eye_to_sky[column * 4 + row];
+                c.hdri_rotation[column][row] = column == row ? 1.f : 0.f;
+            }
+        c.config[1] = c.config[2] = 1;
+        c.dome.camera_local[3] = 15000.f;
+        c.dome.light_density[1] = 1.f; c.dome.light_density[3] = .001f;
+        c.dome.blue_horizon[0] = .4f; c.dome.blue_horizon[1] = .3f;
+        c.dome.blue_horizon[2] = .2f; c.dome.blue_horizon[3] = .1f;
+        c.dome.glow[0] = 1.f; c.dome.glow[2] = -1.f; c.dome.glow[3] = 1000.f;
+        for (unsigned channel = 0; channel < 3; ++channel)
+        {
+            c.dome.haze_extinction[channel] = .5f;
+            c.dome.blue_weight[channel] = c.dome.haze_weight[channel] = 1.f;
+            c.dome.sky_light[channel] = .5f; c.dome.sky_ambient[channel] = .2f;
+            c.dome.sky_light_atten[channel] = c.dome.sky_ambient_below[channel] = .1f;
+        }
+        c.dome.sky_ambient_below[3] = .2f; c.dome.optics[1] = 10.f;
+        return result;
+    }
     ALMetalWorldSimpleBatch card(float x0, float x1, float y0, float y1, float z, const ALMetalTexture* image, unsigned id)
     {
         Geometry g{};
@@ -254,13 +362,14 @@ struct WaterFixture : Fixture
         for (unsigned i = 0; i < 4; ++i)
         {
             g.positions[i][0] = xy[i][0]; g.positions[i][1] = xy[i][1]; g.positions[i][2] = z; g.positions[i][3] = 1.f;
-            g.normals[i][2] = 1.f; g.tangents[i][0] = g.tangents[i][3] = 1.f;
+            g.normals[i][2] = underwater_view ? -1.f : 1.f; g.tangents[i][0] = g.tangents[i][3] = 1.f;
             g.uv[i][0] = i == 1 || i == 2; g.uv[i][1] = i >= 2;
             std::fill_n(g.colors[i], 4, std::uint8_t(255));
         }
-        const std::uint16_t indices[6]{0,1,2,0,2,3};
+        const std::array<std::uint16_t, 6> indices = underwater_view
+            ? std::array<std::uint16_t, 6>{0,2,1,0,3,2} : std::array<std::uint16_t, 6>{0,1,2,0,2,3};
         auto value = batch(0);
-        value.vertices = buffer(&g, sizeof(g)); value.indices = buffer(indices, sizeof(indices));
+        value.vertices = buffer(&g, sizeof(g)); value.indices = buffer(indices.data(), sizeof(indices));
         value.vertex_count = 4; value.index_count = 6;
         value.texture_count = 1; value.diffuse_textures[0] = image;
         value.temporal_instance_id = id; value.temporal_generation = 1;
@@ -288,7 +397,7 @@ struct WaterFixture : Fixture
             for (unsigned row = 0; row < 3; ++row) w.normal_matrix[column][row] = v[column*4+row];
         w.eye_position[0] = camera_x;
         w.eye_position[1] = grazingReflector() ? -30.f : -3.f;
-        w.eye_position[2] = grazingReflector() ? 20.f : 2.f;
+        w.eye_position[2] = underwater_view ? -2.f : (grazingReflector() ? 20.f : 2.f);
         w.normal_maps = { normal, normal }; w.normal_maps_mipped = true;
         w.water_far[0] = 10000.f;
         w.normal_scale_glint[0] = w.normal_scale_glint[1] = w.normal_scale_glint[2] = 2.f;
@@ -298,7 +407,23 @@ struct WaterFixture : Fixture
         w.parameters[1] = .1f; w.parameters[2] = 1.f;
         w.parameters[3] = grazingReflector() ? 1.f : 0.f;
         w.light_direction[1] = -.6f; w.light_direction[2] = .8f;
-        w.underwater = false; w.refracts = true;
+        w.underwater = underwater_view; w.refracts = true;
+        if (wave_geometry)
+        {
+            f.cell_map = wave_cells;
+            f.cell_square[0] = f.cell_square[1] = -6.f; f.cell_square[2] = 4.f; f.cell_square[3] = 3.f;
+            f.rings[0] = 6.f;
+            f.draws[0] = {0,4,9,true}; f.draws[1] = {1,9,12,false};
+            f.draws[2] = {2,15,4,false}; f.draws[3] = {3,27,4,false}; f.draw_count = 4;
+            w.height_maps[0] = w.height_maps[1] = wave_height;
+            w.wave_eye_density[0] = camera_x; w.wave_eye_density[1] = -3.f;
+            w.wave_eye_density[2] = 4.f; w.wave_eye_density[3] = 32.f;
+            w.wave_reach_amplitude[0] = 256.f; w.wave_reach_amplitude[1] = 1.f;
+            w.wave_reach_amplitude[2] = .04f;
+            w.patch_rect[0] = w.patch_rect[1] = 1; w.patch_rect[2] = w.patch_rect[3] = 2;
+            w.patch_count = 64; w.tessellation_factors.assign(64 * 6, 0x3c00u);
+            w.waves = true;
+        }
         return w;
     }
     ALMetalWorldSimpleBatch transparentPane(float alpha, float height, bool post_water = true)
@@ -405,7 +530,8 @@ struct WaterFixture : Fixture
     WaterPixels render(bool independent_inverse = false, float camera_x = 0.f, float animation = 0.f,
         bool include_water = true, bool drawn_cell = true, bool use_surface_inputs = true,
         const ALMetalWorldSimpleBatch* transparent_pane = nullptr, bool invalid_pane_previous = false,
-        bool capture_diagnostics = false, const ALMetalWorldScreenSpaceReflections* screen_space_reflections = nullptr)
+        bool capture_diagnostics = false, const ALMetalWorldScreenSpaceReflections* screen_space_reflections = nullptr,
+        bool force_reset = false)
     {
         ++world; data->beginFrame(world);
         const auto p = projection(), v = view(camera_x);
@@ -422,9 +548,18 @@ struct WaterFixture : Fixture
         g.width = WW; g.height = WH; g.hdr = g.normal_hdr = g.reverse_z = true;
         g.batches = opaque_draws.data(); g.batch_count = opaque_draws.size(); g.source_owner = resources;
         g.material_mip_bias = std::log2(float(WW)/WOW)-1.f;
+        if (underwater_view)
+        {
+            // Nonzero retained glow catches accidental use of the vendor alpha.
+            g.clear_color[0] = .12f; g.clear_color[1] = .25f; g.clear_color[2] = .45f; g.clear_color[3] = .375f;
+        }
         auto surface = water(camera_x, p, v);
-        surface.field.cell_map = drawn_cell ? cells : empty_cells;
+        if (!drawn_cell) surface.field.cell_map = empty_cells;
         auto haze = surface.field;
+        if (underwater_view)
+        {
+            haze.above_water = false; haze.cell_map = nullptr; haze.draw_count = 0;
+        }
         if (grazingReflector())
         {
             const auto phases = ALWaterField::wavePhases(camera_x, -30., double(animation),
@@ -441,7 +576,7 @@ struct WaterFixture : Fixture
             surface.big_phase[0] = animation;
             surface.little_phase[1] = animation * .7f;
         }
-        std::array<ALMetalWorldSimpleBatch, 4> markers{};
+        std::array<ALMetalWorldSimpleBatch, 8> markers{};
         unsigned forward_count=0;
         if(ssr_reflector_in_main)
         {
@@ -449,9 +584,20 @@ struct WaterFixture : Fixture
             auto& reflector=markers[forward_count++];reflector=ssr_reflector;
             std::copy(v.begin(),v.end(),reflector.modelview);std::copy(camera.begin(),camera.end(),reflector.modelview_projection);
         }
-        // Match the production above-water refraction ordering: fog what is
-        // behind the field before copying it for the surface's refraction.
-        if(include_water){markers[forward_count++].water_haze=true;markers[forward_count++].water_surface=true;}
+        // Native underwater order: full-screen water haze, pre-water alpha,
+        // atmospheric haze, water surface, then camera-side post-water alpha.
+        // The default above-water arms retain their original two-marker order.
+        if (include_water) markers[forward_count++].water_haze = true;
+        if (full_water_order && pre_water_layer)
+        {
+            auto& layer = markers[forward_count++]; layer = *pre_water_layer;
+            std::copy(v.begin(), v.end(), layer.modelview);
+            std::copy(camera.begin(), camera.end(), layer.modelview_projection);
+            for (unsigned column = 0; column < 3; ++column)
+                for (unsigned row = 0; row < 3; ++row) layer.normal_matrix[column][row] = v[column*4+row];
+        }
+        if (full_water_order && atmospheric_layer) markers[forward_count++].atmospheric_haze = true;
+        if (include_water) markers[forward_count++].water_surface = true;
         if (transparent_pane)
         {
             auto& pane = markers[forward_count++];
@@ -466,6 +612,14 @@ struct WaterFixture : Fixture
         f.batches = markers.data(); f.batch_count = forward_count;
         f.source_owner = resources; f.water_surface = include_water ? &surface : nullptr; f.water_haze = include_water ? &haze : nullptr;
         f.alpha_environment = &environment; f.alpha_lighting = &lighting;
+        ALMetalWorldAtmosphericHaze atmosphere;
+        if (full_water_order && atmospheric_layer)
+        {
+            // captureMetalWorldAtmospherics uses the actual raster projection,
+            // so this producer must already include jitter before its depth read.
+            atmosphere.above_water = !underwater_view;
+            f.atmospheric_haze = &atmosphere;
+        }
         // Preparation selects the probe context independently of SSR. The
         // no-SSR control passes null while preserving this identical context.
         f.legacy_environment = ssr_history.valid() ? nullptr : legacy_cube;
@@ -477,10 +631,18 @@ struct WaterFixture : Fixture
 #endif
         ALMetalTemporalWorldHistory::FrameInput h;
         h.world_id = world; h.input_width = WW; h.input_height = WH; h.output_width = WOW; h.output_height = WOH;
-        h.mode = 8; h.reverse_z = true; h.jitter_phase_count = WP;
+        h.underwater = underwater_view;
+        h.mode = reconstruction_mode; h.reverse_z = true; h.force_reset = force_reset;
+        if (reconstruction_mode == 8)
+        {
+            const float ratio = float(WOW) / WW;
+            h.jitter_phase_count = underwater_view ? std::clamp(unsigned(8.f * ratio * ratio), 1u, 128u) : WP;
+        }
         std::copy(camera.begin(), camera.end(), h.camera_mvp);
         REQUIRE(history.beginFrame(h, &error)); REQUIRE(history.stage(g, f, &error));
         WaterPixels pixels; pixels.jitter = history.jitterPixels(); pixels.phase = history.stats().jitter_phase;
+        pixels.phase_count = history.jitterPhaseCount(); pixels.reset_required = history.resetRequired();
+        pixels.clip_to_previous = history.clipToPrevious();
         if(advance_ssr_history)
         {
             REQUIRE(ssr_history.valid());REQUIRE(ssr_history.coordinates());
@@ -494,9 +656,21 @@ struct WaterFixture : Fixture
         }
         if (transparent_pane && !history.previousForward().empty())
             pixels.pane_previous_valid = history.previousForward().back().valid && !invalid_pane_previous;
+        // Match the viewer's distinct authored and color-water owners. Motion
+        // applies raster jitter to the authored field exactly once.
+        const auto logical_surface = surface;
+        const auto logical_haze = haze;
         std::copy(pixels.jitter.begin(), pixels.jitter.end(), g.temporal_jitter_pixels);
         waterProductionJitter(surface.field, pixels.jitter, WW, WH);
         waterProductionJitter(haze, pixels.jitter, WW, WH);
+        auto raster_projection = p;
+        alMetalApplyTemporalJitter(raster_projection.data(), pixels.jitter[0], pixels.jitter[1], WW, WH);
+        const auto inverse_raster = waterMatrix(simd_inverse(waterSimd(raster_projection.data())));
+        if (full_water_order && atmospheric_layer)
+            std::copy(inverse_raster.begin(), inverse_raster.end(), atmosphere.inverse_projection);
+        auto logical_sky = sky(p, v);
+        auto raster_sky = logical_sky;
+        std::copy(inverse_raster.begin(), inverse_raster.end(), raster_sky.constants.inverse_projection);
         if (independent_inverse)
         {
             // Independent oracle inverts the whole actually rasterized
@@ -518,9 +692,18 @@ struct WaterFixture : Fixture
         descriptor.depth_stencil_shader_read = true; descriptor.depth_stencil_texture = gbuffer->depthStencilTexture();
         auto continuation = ALMetalRenderTarget::create(*device, descriptor, &error); REQUIRE(continuation);
         f.gbuffer = gbuffer.get(); f.composed_lighting = continuation.get(); f.reconstruction_opaque = opaque_color.get();
+        if (full_water_order && sky_layer)
+            REQUIRE(renderer->compositeModernSky(*continuation, *gbuffer->depthStencilTexture(), raster_sky, &error));
         auto color_scene = f;
         auto color_batches = markers;
-        if (transparent_pane || ssr_reflector_in_main)
+        if (full_water_order)
+        {
+            for (unsigned i = 0; i < forward_count; ++i)
+                alMetalApplyTemporalJitter(color_batches[i].modelview_projection,
+                    pixels.jitter[0], pixels.jitter[1], WW, WH);
+            color_scene.batches = color_batches.data();
+        }
+        else if (transparent_pane || ssr_reflector_in_main)
         {
             // History/motion retain authoritative unjittered poses. Color
             // uses exactly the opaque/water producer's current raster jitter.
@@ -532,8 +715,12 @@ struct WaterFixture : Fixture
         }
         auto final = renderer->renderOpaquePostDeferred(color_scene, std::move(continuation), &error, &pixels.field_draws);
         INFO(error); REQUIRE(final);
+        auto motion_forward = f;
+        motion_forward.water_surface = include_water ? &logical_surface : nullptr;
+        motion_forward.water_haze = include_water ? &logical_haze : nullptr;
         ALMetalWorldTemporalMotionScene m;
-        m.width = WW; m.height = WH; m.reverse_z = true; m.opaque_scene = &g; m.forward_scene = &f;
+        m.width = WW; m.height = WH; m.reverse_z = true; m.opaque_scene = &g; m.forward_scene = &motion_forward;
+        if (full_water_order && sky_layer) m.modern_sky = &logical_sky;
         m.depth = gbuffer->depthStencilTexture(); m.opaque_depth = opaque_depth->colorTexture(0);
         m.previous_opaque = history.previousOpaque().data(); m.previous_opaque_count = history.previousOpaque().size();
         m.previous_forward = history.previousForward().data(); m.previous_forward_count = history.previousForward().size();
@@ -555,15 +742,29 @@ struct WaterFixture : Fixture
         auto motion = renderer->renderTemporalMotion(m, &error); INFO(error); REQUIRE(motion);
         REQUIRE(renderer->commitCommandBatch(&error));
         REQUIRE(renderer->beginMainFrameBatch(world, "Water native Aurora and normal presentation", &error));
-        ALMetalAuroraFrame a;
-        // These water/SSR stability oracles were qualified without output RCAS.
-        // Keep that control explicit as the viewer's sharpening default changes.
-        a.sharpness = 0.f;
-        alMetalAuroraSetViewerCamera(a, p.data(), history.clipToPrevious().data());
-        a.jitter_x = pixels.jitter[0]; a.jitter_y = pixels.jitter[1]; a.jitter_phase_count = WP; a.reset = history.resetRequired();
         ALMetalAuroraReconstructor::Ticket ticket = 0;
-        REQUIRE(renderer->encodeAuroraUpscale(*aurora, {WW,WH,WOW,WOH}, *final->colorTexture(0),
-            *opaque_color->colorTexture(0), *motion, *output, a, ticket, &error));
+        ALMetalTemporalScaler::Ticket metalfx_ticket = 0;
+        if (metalfx)
+        {
+            ALMetalTemporalScalerFrame frame;
+            frame.jitter_x = pixels.jitter[0]; frame.jitter_y = pixels.jitter[1];
+            frame.depth_reversed = true; frame.reset = history.resetRequired();
+            REQUIRE(renderer->encodeTemporalUpscale(*metalfx, {WW,WH,WOW,WOH}, *final->colorTexture(0),
+                *motion, *metalfx_raw, frame, metalfx_ticket, &error));
+            REQUIRE(renderer->resolveTemporalColor(*final, *metalfx_raw, *output, &error, pixels.jitter.data()));
+        }
+        else
+        {
+            ALMetalAuroraFrame a;
+            // Default0 retains the qualified old water controls. The dedicated
+            // production-default arm explicitly opts into80 without retuning them.
+            a.sharpness = aurora_sharpness;
+            alMetalAuroraSetViewerCamera(a, p.data(), history.clipToPrevious().data());
+            a.jitter_x = pixels.jitter[0]; a.jitter_y = pixels.jitter[1];
+            a.jitter_phase_count = pixels.phase_count; a.reset = history.resetRequired();
+            REQUIRE(renderer->encodeAuroraUpscale(*aurora, {WW,WH,WOW,WOH}, *final->colorTexture(0),
+                *opaque_color->colorTexture(0), *motion, *output, a, ticket, &error));
+        }
         ALMetalWorldDisplayPostScene display; display.source = output.get(); display.hdr = true;
         auto displayed = renderer->renderDisplayPost(display, &error, std::move(targets->display)); REQUIRE(displayed);
         ALMetalWorldPresentationScene presentation; presentation.source = displayed.get();
@@ -571,8 +772,18 @@ struct WaterFixture : Fixture
         auto presented = renderer->renderPresentationPost(presentation, &error, std::move(targets->presentation)); REQUIRE(presented);
         auto completed = renderer->commandBatchCompletion(); REQUIRE(completed);
         REQUIRE(renderer->observeCommandBatchSettlement([&](bool submitted) {
-            if (submitted) { REQUIRE(aurora->submitted(ticket, &error)); REQUIRE(history.commit(world, &error)); }
-            else { aurora->abandon(ticket); history.abandon(); }
+            if (submitted)
+            {
+                if (metalfx) REQUIRE(metalfx->submitted(metalfx_ticket, &error));
+                else REQUIRE(aurora->submitted(ticket, &error));
+                REQUIRE(history.commit(world, &error));
+            }
+            else
+            {
+                if (metalfx) metalfx->abandon(metalfx_ticket);
+                else aurora->abandon(ticket);
+                history.abandon();
+            }
         }, &error));
         REQUIRE(renderer->commitCommandBatch(&error)); REQUIRE(completed->waitUntilCompleted(&error));
         pixels.raw = waterRead(*final->colorTexture(0), *device, error);
@@ -592,10 +803,12 @@ struct WaterFixture : Fixture
         REQUIRE(motion->colorTexture(2)->readback(*device,0,0,{},pixels.depth.data(),WW*4,&error));
         REQUIRE(motion->colorTexture(0)->readback(*device,0,0,{},pixels.motion.data(),WW*4,&error));
         REQUIRE(motion->colorTexture(1)->readback(*device,0,0,{},pixels.unsafe.data(),WW,&error));
-        REQUIRE(aurora->generatedReactive()->readback(*device,0,0,{},pixels.reactive.data(),WW,&error));
+        if (metalfx) pixels.reactive = pixels.unsafe;
+        else REQUIRE(aurora->generatedReactive()->readback(*device,0,0,{},pixels.reactive.data(),WW,&error));
 #if ALCHEMY_TEMPORAL_WATER_JITTER_REPAIR
         if (capture_diagnostics)
         {
+            REQUIRE(aurora);
             const auto snapshot = aurora->diagnostics();
             REQUIRE(snapshot.submitted); REQUIRE(snapshot.ticket==ticket); REQUIRE(snapshot.completion);
             REQUIRE(snapshot.completion->status()==ALMetalCommandStatus::completed);
@@ -675,6 +888,7 @@ struct WaterFixture : Fixture
             else pixels.ssr_history_skipped=true;
             pixels.ssr_generation_after=ssr_history.generation();pixels.ssr_source_world_after=ssr_history.coordinates()->source_world;
         }
+        if (underwater_view) requireFiniteUnderwaterPixels(pixels);
         return pixels;
     }
 };
@@ -757,6 +971,298 @@ void configureGrazingWaterReflector(WaterFixture<IW, IH, OW, OH>& f)
     REQUIRE(upload->commitAndWait(&f.error));
     f.resources->textures.push_back(normals);
     f.normal = normals.get();
+}
+
+// These variants retain the established above-water fixture defaults. Their
+// camera, surface side and actual reconstruction choice are authored explicitly.
+using UnderwaterMode = ALRenderResourceInputs::MainResolutionMode;
+constexpr unsigned UnderwaterOutputWidth = 120, UnderwaterOutputHeight = 80;
+template<UnderwaterMode Mode> struct UnderwaterFixture : WaterFixture<
+    (UnderwaterOutputWidth * ALRenderResourceInputs::mainResolutionPolicy(Mode).numerator +
+        ALRenderResourceInputs::mainResolutionPolicy(Mode).denominator - 1u) /
+        ALRenderResourceInputs::mainResolutionPolicy(Mode).denominator,
+    (UnderwaterOutputHeight * ALRenderResourceInputs::mainResolutionPolicy(Mode).numerator +
+        ALRenderResourceInputs::mainResolutionPolicy(Mode).denominator - 1u) /
+        ALRenderResourceInputs::mainResolutionPolicy(Mode).denominator,
+    UnderwaterOutputWidth, UnderwaterOutputHeight>
+{
+    using Base = WaterFixture<
+        (UnderwaterOutputWidth * ALRenderResourceInputs::mainResolutionPolicy(Mode).numerator +
+            ALRenderResourceInputs::mainResolutionPolicy(Mode).denominator - 1u) /
+            ALRenderResourceInputs::mainResolutionPolicy(Mode).denominator,
+        (UnderwaterOutputHeight * ALRenderResourceInputs::mainResolutionPolicy(Mode).numerator +
+            ALRenderResourceInputs::mainResolutionPolicy(Mode).denominator - 1u) /
+            ALRenderResourceInputs::mainResolutionPolicy(Mode).denominator,
+        UnderwaterOutputWidth, UnderwaterOutputHeight>;
+    UnderwaterFixture() : Base(true, static_cast<unsigned>(Mode)) {}
+};
+
+template<UnderwaterMode Mode> void checkUnderwaterProjectionAndStream(float sharpness = 0.f)
+{
+    UnderwaterFixture<Mode> actual, expected;
+    actual.aurora_sharpness = expected.aurora_sharpness = sharpness;
+    constexpr unsigned IW = UnderwaterFixture<Mode>::WW, IH = UnderwaterFixture<Mode>::WH;
+    const unsigned phases = Mode == UnderwaterMode::Aurora67
+        ? std::clamp(unsigned(8.f * std::pow(float(UnderwaterOutputWidth) / IW, 2.f)), 1u, 128u)
+        : ALMetalTemporalWorldHistory::recommendedJitterPhaseCount(IW, IH, UnderwaterOutputWidth, UnderwaterOutputHeight);
+    double maximum_raw_error = 0, maximum_output_error = 0, maximum_glow_error = 0;
+    double maximum_depth_error = 0, maximum_motion_error = 0;
+    unsigned visible_water = 0, accepted_opaque = 0, moving_water = 0, constant_glow_samples = 0;
+    const unsigned count = 2 * phases + 13;
+    for (unsigned frame = 0; frame < count; ++frame)
+    {
+        const float camera = frame < 2 * phases ? 0.f :
+            (frame < 2 * phases + 4 ? .03f * (frame - 2 * phases + 1) : .12f);
+        const float animation = frame < 2 * phases + 8 ? 0.f : .023f * (frame - 2 * phases - 7);
+        const bool reset = frame + 1 == count;
+        const auto a = actual.render(false, camera, animation, true, true, true, nullptr, false, false, nullptr, reset);
+        const auto b = expected.render(true, camera, animation, true, true, true, nullptr, false, false, nullptr, reset);
+        CAPTURE(static_cast<unsigned>(Mode), IW, IH, frame, phases);
+        REQUIRE(a.phase_count == phases); REQUIRE(a.phase == b.phase); REQUIRE(a.jitter == b.jitter);
+        CHECK(a.reset_required == (frame == 0 || reset));
+        REQUIRE(a.field_draws >= 3); // Underwater haze is fullscreen, surface is real field geometry.
+        maximum_raw_error = std::max(maximum_raw_error, waterError(a.raw, b.raw));
+        maximum_output_error = std::max(maximum_output_error, waterError(a.output, b.output));
+        REQUIRE(a.water_coverage.size() == IW * IH); REQUIRE(a.output.size() == UnderwaterOutputWidth * UnderwaterOutputHeight);
+        // Both vendor reconstructions restore current input glow, independently
+        // of the vendor alpha/history result and of the underwater refraction.
+        for (unsigned y = 0; y < UnderwaterOutputHeight; ++y) for (unsigned x = 0; x < UnderwaterOutputWidth; ++x)
+        {
+            const float sx = (x + .5f) * IW / UnderwaterOutputWidth - .5f + a.jitter[0];
+            const float sy = (y + .5f) * IH / UnderwaterOutputHeight - .5f + a.jitter[1];
+            const int x0 = int(std::floor(sx)), y0 = int(std::floor(sy));
+            const float tx = sx - x0, ty = sy - y0;
+            const auto alpha = [&](int px, int py)
+            { return a.raw[std::clamp(py, 0, int(IH) - 1) * IW + std::clamp(px, 0, int(IW) - 1)][3]; };
+            const std::array<float, 4> source_alpha{alpha(x0,y0), alpha(x0+1,y0), alpha(x0,y0+1), alpha(x0+1,y0+1)};
+            const auto [low, high] = std::minmax_element(source_alpha.begin(), source_alpha.end());
+            const float output_alpha = a.output[y * UnderwaterOutputWidth + x][3];
+            CHECK(std::isfinite(output_alpha));
+            CHECK(output_alpha >= *low - .002f); CHECK(output_alpha <= *high + .002f);
+            // Fixed-function filter weights need not be ideal float weights at
+            // sharp edges. Existing dedicated glow tests cover their spatial
+            // alignment; here constant neighborhoods give an exact independent
+            // oracle and every other pixel must remain in its source hull.
+            if (*low == *high)
+            {
+                ++constant_glow_samples;
+                const float value = (source_alpha[0]*(1-tx)+source_alpha[1]*tx)*(1-ty) +
+                    (source_alpha[2]*(1-tx)+source_alpha[3]*tx)*ty;
+                maximum_glow_error = std::max(maximum_glow_error, double(std::abs(output_alpha - value)));
+            }
+        }
+        if (frame == 0 || reset) continue;
+        const auto reprojection = waterSimd(a.clip_to_previous.data());
+        for (unsigned y = 1; y + 1 < IH; ++y) for (unsigned x = 1; x + 1 < IW; ++x)
+        {
+            const unsigned pixel = y * IW + x;
+            if (a.water_coverage[pixel] == 255)
+            {
+                ++visible_water;
+                CHECK(a.unsafe[pixel] == 255);
+                maximum_depth_error = std::max(maximum_depth_error,
+                    double(std::abs(a.depth[pixel] - a.captured_water_depth[pixel])));
+                const simd_float4 clip{2.f*(x+.5f-a.jitter[0])/IW-1.f,
+                    2.f*(y+.5f-a.jitter[1])/IH-1.f, a.captured_water_depth[pixel], 1.f};
+                const auto previous = simd_mul(reprojection, clip);
+                const float mx = (previous.x / previous.w - clip.x) * .5f * IW;
+                const float my = (previous.y / previous.w - clip.y) * .5f * IH;
+                maximum_motion_error = std::max(maximum_motion_error, double(std::max(
+                    std::abs(float(a.motion[pixel][0])-mx), std::abs(float(a.motion[pixel][1])-my))));
+                moving_water += std::abs(mx) + std::abs(my) > .001f;
+            }
+        }
+        // Analytically projected interior of the submerged ledge, away from
+        // its jittered edges; water cannot invalidate this nearer solid object.
+        const unsigned px = unsigned(.47f * IW), py = unsigned(.44f * IH), pixel = py * IW + px;
+        CHECK(a.water_coverage[pixel] == 0); CHECK(a.unsafe[pixel] == 0);
+        CHECK(a.depth[pixel] == a.color_depth[pixel]);
+        ++accepted_opaque;
+    }
+    CAPTURE(maximum_raw_error, maximum_output_error, maximum_glow_error,
+        maximum_depth_error, maximum_motion_error, visible_water, accepted_opaque, moving_water);
+    CHECK(maximum_raw_error < .00002); CHECK(maximum_output_error < .00003);
+    CHECK(maximum_glow_error < .002); CHECK(maximum_depth_error < .000002);
+    CHECK(maximum_motion_error < .001); // RG16 input-pixel motion precision.
+    CHECK(visible_water > IW * IH); CHECK(accepted_opaque == count - 2); CHECK(moving_water > 0);
+    CHECK(constant_glow_samples > 0);
+    CHECK(actual.history.stats().resets == 2);
+    CHECK(actual.history.stats().submitted_worlds == count);
+    if (actual.metalfx)
+    {
+        CHECK(actual.metalfx->stats().reset_calls == 2);
+        CHECK(actual.metalfx->stats().submitted_calls == count);
+        CHECK(actual.metalfx->stats().gpu_failures == 0);
+    }
+    else
+    {
+        CHECK(actual.aurora->stats().reset_calls == 2);
+        CHECK(actual.aurora->stats().submitted_calls == count);
+        CHECK(actual.aurora->stats().gpu_failures == 0);
+    }
+}
+
+template<UnderwaterMode Mode> void checkUnderwaterVisibilityAndContributions()
+{
+    UnderwaterFixture<Mode> baseline, zero, partial, full, absent, animated;
+    constexpr unsigned IW = UnderwaterFixture<Mode>::WW, IH = UnderwaterFixture<Mode>::WH;
+    const auto zero_pane = zero.transparentPane(0.f, -.4f);
+    const auto partial_pane = partial.transparentPane(.5f, -.4f);
+    const auto full_pane = full.transparentPane(1.f, -.4f);
+    double full_contribution = 0, partial_contribution = 0, refraction_contribution = 0, animation_contribution = 0;
+    unsigned visible = 0, full_reliable = 0;
+    for (unsigned frame = 0; frame < 3; ++frame)
+    {
+        const auto a = baseline.render();
+        const auto z = zero.render(false, 0, 0, true, true, true, &zero_pane);
+        const auto p = partial.render(false, 0, 0, true, true, true, &partial_pane);
+        const auto f = full.render(false, 0, 0, true, true, true, &full_pane);
+        const auto dry = absent.render(false, 0, 0, false);
+        const auto moving_normals = animated.render(false, 0, .11f);
+        REQUIRE(a.jitter == z.jitter); REQUIRE(a.jitter == p.jitter); REQUIRE(a.jitter == f.jitter);
+        REQUIRE(a.jitter == dry.jitter); REQUIRE(a.jitter == moving_normals.jitter);
+        refraction_contribution = std::max(refraction_contribution, waterError(a.raw, dry.raw));
+        animation_contribution = std::max(animation_contribution, waterError(a.raw, moving_normals.raw));
+        for (unsigned y = unsigned(.39f*IH); y < unsigned(.44f*IH); ++y)
+            for (unsigned x = unsigned(.68f*IW); x < unsigned(.73f*IW); ++x)
+            {
+                const unsigned pixel = y * IW + x;
+                if (frame < 1) continue;
+                CAPTURE(static_cast<unsigned>(Mode), frame, x, y);
+                REQUIRE(a.water_coverage[pixel] == 255); ++visible;
+                CHECK(a.unsafe[pixel] == 255); CHECK(z.unsafe[pixel] == 255); CHECK(p.unsafe[pixel] == 255);
+                CHECK(f.unsafe[pixel] == 0); full_reliable += f.unsafe[pixel] == 0;
+                CHECK(z.depth[pixel] == a.depth[pixel]); CHECK(z.motion[pixel] == a.motion[pixel]);
+                CHECK(p.depth[pixel] > a.captured_water_depth[pixel]);
+                CHECK(f.depth[pixel] > a.captured_water_depth[pixel]);
+                CHECK(f.color_depth[pixel] == a.color_depth[pixel]); CHECK(p.color_depth[pixel] == a.color_depth[pixel]);
+                for (unsigned channel = 0; channel < 3; ++channel)
+                {
+                    CHECK(z.raw[pixel][channel] == a.raw[pixel][channel]);
+                    full_contribution = std::max(full_contribution, double(std::abs(f.raw[pixel][channel]-a.raw[pixel][channel])));
+                    partial_contribution = std::max(partial_contribution, double(std::abs(p.raw[pixel][channel]-a.raw[pixel][channel])));
+                }
+                CHECK(f.motion[pixel][0] == 0); CHECK(f.motion[pixel][1] == 0);
+            }
+    }
+    CAPTURE(refraction_contribution, animation_contribution, partial_contribution, full_contribution, visible);
+    CHECK(refraction_contribution > .0001); CHECK(animation_contribution > .00002);
+    CHECK(partial_contribution > .005); CHECK(full_contribution > .01);
+    CHECK(visible > 0); CHECK(full_reliable == visible);
+}
+
+template<UnderwaterMode Mode> void checkUnderwaterTessellatedDepth()
+{
+    UnderwaterFixture<Mode> actual, expected, flat;
+    actual.enableWaveGeometry(); expected.enableWaveGeometry();
+    constexpr unsigned IW = UnderwaterFixture<Mode>::WW, IH = UnderwaterFixture<Mode>::WH;
+    double maximum_raw_error = 0, maximum_output_error = 0, maximum_depth_error = 0, displacement = 0;
+    unsigned observations = 0;
+    const auto projection = actual.projection();
+    const auto inverse = simd_inverse(waterSimd(projection.data()));
+    for (unsigned frame = 0; frame < 5; ++frame)
+    {
+        const float camera = frame < 2 ? 0.f : .03f * (frame - 1);
+        const auto a = actual.render(false, camera), b = expected.render(true, camera), c = flat.render(false, camera);
+        REQUIRE(a.jitter == b.jitter); REQUIRE(a.jitter == c.jitter);
+        CHECK(a.field_draws >= 5); // Four field portions plus the tessellated patch draw.
+        maximum_raw_error = std::max(maximum_raw_error, waterError(a.raw, b.raw));
+        maximum_output_error = std::max(maximum_output_error, waterError(a.output, b.output));
+        for (unsigned y = unsigned(.40f*IH); y < unsigned(.43f*IH); ++y)
+            for (unsigned x = unsigned(.58f*IW); x < unsigned(.62f*IW); ++x)
+            {
+                const unsigned pixel = y * IW + x;
+                CAPTURE(static_cast<unsigned>(Mode), frame, x, y);
+                REQUIRE(a.water_coverage[pixel] == 255); REQUIRE(c.water_coverage[pixel] == 255);
+                CHECK(a.unsafe[pixel] == 255);
+                auto ray = simd_mul(inverse, simd_float4{2.f*(x+.5f-a.jitter[0])/IW-1.f,
+                    2.f*(y+.5f-a.jitter[1])/IH-1.f, .5f, 1.f});
+                ray /= ray.w;
+                // Camera worldZ=-2, eye->worldZ=.8*eyeY-.6*eyeZ.
+                // Baked big-height1 times12.5*.04 places this patch at Z=.5.
+                const float t = 2.5f / (.8f*ray.y-.6f*ray.z);
+                const auto clip = simd_mul(waterSimd(projection.data()), simd_float4{ray.x*t,ray.y*t,ray.z*t,1.f});
+                maximum_depth_error = std::max(maximum_depth_error,
+                    double(std::abs(a.captured_water_depth[pixel]-clip.z/clip.w)));
+                displacement = std::max(displacement,
+                    double(std::abs(a.captured_water_depth[pixel]-c.captured_water_depth[pixel])));
+                CHECK(a.depth[pixel] == a.captured_water_depth[pixel]);
+                ++observations;
+            }
+    }
+    CAPTURE(maximum_raw_error,maximum_output_error,maximum_depth_error,displacement,observations);
+    CHECK(maximum_raw_error < .00002); CHECK(maximum_output_error < .00003);
+    CHECK(maximum_depth_error < .000002); CHECK(displacement > .0001); CHECK(observations > 0);
+}
+
+template<UnderwaterMode Mode> void checkUnderwaterCompleteOrder()
+{
+    UnderwaterFixture<Mode> actual, expected, no_atmosphere, no_pre_alpha, no_sky;
+    for (auto* fixture : {&actual, &expected, &no_atmosphere, &no_pre_alpha, &no_sky}) fixture->enableFullWaterOrder();
+    no_atmosphere.atmospheric_layer = false; no_pre_alpha.pre_water_layer.reset(); no_sky.sky_layer = false;
+    const auto post_actual = actual.transparentPane(.35f,-.4f);
+    const auto post_expected = expected.transparentPane(.35f,-.4f);
+    const auto post_no_atmosphere = no_atmosphere.transparentPane(.35f,-.4f);
+    const auto post_no_pre = no_pre_alpha.transparentPane(.35f,-.4f);
+    const auto post_no_sky = no_sky.transparentPane(.35f,-.4f);
+    double maximum_raw_error = 0, maximum_output_error = 0;
+    double atmospheric_contribution = 0, pre_alpha_contribution = 0, sky_contribution = 0;
+    for (unsigned frame = 0; frame < 8; ++frame)
+    {
+        const float camera = frame < 3 ? 0.f : (frame < 6 ? .02f*(frame-2) : .06f);
+        const auto a = actual.render(false,camera,0,true,true,true,&post_actual);
+        const auto b = expected.render(true,camera,0,true,true,true,&post_expected);
+        const auto atmosphere_off = no_atmosphere.render(false,camera,0,true,true,true,&post_no_atmosphere);
+        const auto pre_off = no_pre_alpha.render(false,camera,0,true,true,true,&post_no_pre);
+        const auto sky_off = no_sky.render(false,camera,0,true,true,true,&post_no_sky);
+        CAPTURE(static_cast<unsigned>(Mode),frame);
+        REQUIRE(a.jitter == b.jitter); REQUIRE(a.jitter == atmosphere_off.jitter);
+        REQUIRE(a.jitter == pre_off.jitter); REQUIRE(a.jitter == sky_off.jitter);
+        maximum_raw_error = std::max(maximum_raw_error,waterError(a.raw,b.raw));
+        maximum_output_error = std::max(maximum_output_error,waterError(a.output,b.output));
+        atmospheric_contribution = std::max(atmospheric_contribution,waterError(a.raw,atmosphere_off.raw));
+        pre_alpha_contribution = std::max(pre_alpha_contribution,waterError(a.raw,pre_off.raw));
+        sky_contribution = std::max(sky_contribution,waterError(a.raw,sky_off.raw));
+        CHECK(a.reset_required == (frame == 0));
+        unsigned covered = 0;
+        for (std::size_t pixel = 0; pixel < a.water_coverage.size(); ++pixel)
+            covered += a.water_coverage[pixel] == 255;
+        CHECK(covered > 0);
+    }
+    CAPTURE(maximum_raw_error,maximum_output_error,atmospheric_contribution,pre_alpha_contribution,sky_contribution);
+    CHECK(maximum_raw_error < .00002); CHECK(maximum_output_error < .00003);
+    CHECK(atmospheric_contribution > .00001); CHECK(pre_alpha_contribution > .00001); CHECK(sky_contribution > .00001);
+    CHECK(actual.history.stats().resets == 1); CHECK(actual.history.stats().submitted_worlds == 8);
+}
+
+template<UnderwaterMode Mode> void checkActualWaterSideSequence()
+{
+    UnderwaterFixture<Mode> fixture;
+    // These are fixed world objects on opposite sides of the plane. Their
+    // geometry/publication remains unchanged while the camera crosses it.
+    fixture.floor = fixture.card(-1.f,-.2f,1.f,2.f,.9f,fixture.color,780);
+    fixture.foreground = fixture.card(.2f,1.f,1.f,2.f,-.9f,fixture.color,781);
+    fixture.floor.double_sided = fixture.foreground.double_sided = true;
+    for (unsigned frame = 0; frame < 9; ++frame)
+    {
+        const bool below = frame >= 3 && frame < 6;
+        fixture.setWaterSide(below);
+        const auto pixels = fixture.render();
+        requireFiniteUnderwaterPixels(pixels);
+        CAPTURE(static_cast<unsigned>(Mode),frame,below);
+        CHECK(pixels.reset_required == (frame % 3 == 0)); CHECK(pixels.phase == frame % 3);
+        unsigned visible_water = 0;
+        for (std::size_t pixel = 0; pixel < pixels.water_coverage.size(); ++pixel)
+            if (pixels.water_coverage[pixel] == 255)
+            {
+                CHECK(pixels.unsafe[pixel] == 255); ++visible_water;
+                CHECK(pixels.depth[pixel] == pixels.captured_water_depth[pixel]);
+            }
+        CHECK(visible_water > 0);
+    }
+    CHECK(fixture.history.stats().resets == 3); CHECK(fixture.history.stats().submitted_worlds == 9);
+    const auto resets = fixture.metalfx ? fixture.metalfx->stats().reset_calls : fixture.aurora->stats().reset_calls;
+    CHECK(resets == 3);
 }
 }
 
@@ -2049,3 +2555,133 @@ TEST_CASE("Water-only history does not reflect the receiver surface",
     }
 }
 #endif
+
+
+TEST_CASE("Underwater Temporal scales and Aurora preserve haze refraction glow and moving surface inputs",
+          "[almetal][temporal][water][underwater-temporal][underwater-stream]")
+{
+    @autoreleasepool
+    {
+        checkUnderwaterProjectionAndStream<UnderwaterMode::Temporal50>();
+        checkUnderwaterProjectionAndStream<UnderwaterMode::Temporal67>();
+        checkUnderwaterProjectionAndStream<UnderwaterMode::Temporal75>();
+        checkUnderwaterProjectionAndStream<UnderwaterMode::Aurora67>();
+    }
+}
+
+TEST_CASE("Underwater alpha visibility protects refraction while reliable submerged foreground retains history",
+          "[almetal][temporal][water][underwater-temporal][underwater-alpha]")
+{
+    @autoreleasepool
+    {
+        checkUnderwaterVisibilityAndContributions<UnderwaterMode::Temporal50>();
+        checkUnderwaterVisibilityAndContributions<UnderwaterMode::Temporal67>();
+        checkUnderwaterVisibilityAndContributions<UnderwaterMode::Temporal75>();
+        checkUnderwaterVisibilityAndContributions<UnderwaterMode::Aurora67>();
+    }
+}
+
+
+TEST_CASE("Underwater tessellated wave displacement publishes actual depth through every Temporal scale",
+          "[almetal][temporal][water][underwater-temporal][underwater-wave]")
+{
+    @autoreleasepool
+    {
+        checkUnderwaterTessellatedDepth<UnderwaterMode::Temporal50>();
+        checkUnderwaterTessellatedDepth<UnderwaterMode::Temporal67>();
+        checkUnderwaterTessellatedDepth<UnderwaterMode::Temporal75>();
+        checkUnderwaterTessellatedDepth<UnderwaterMode::Aurora67>();
+    }
+}
+
+TEST_CASE("Underwater complete haze alpha atmosphere surface and ray sky order reaches both reconstructions",
+          "[almetal][temporal][water][underwater-temporal][underwater-full-order]")
+{
+    @autoreleasepool
+    {
+        checkUnderwaterCompleteOrder<UnderwaterMode::Temporal67>();
+        checkUnderwaterCompleteOrder<UnderwaterMode::Aurora67>();
+    }
+}
+
+TEST_CASE("Actual above below above GPU worlds reset the same continuous reconstruction stream",
+          "[almetal][temporal][water][underwater-temporal][underwater-crossing]")
+{
+    @autoreleasepool
+    {
+        checkActualWaterSideSequence<UnderwaterMode::Temporal50>();
+        checkActualWaterSideSequence<UnderwaterMode::Temporal67>();
+        checkActualWaterSideSequence<UnderwaterMode::Temporal75>();
+        checkActualWaterSideSequence<UnderwaterMode::Aurora67>();
+    }
+}
+
+TEST_CASE("Underwater Aurora production sharpness retains finite current glow and continuous history",
+          "[almetal][temporal][water][underwater-temporal][underwater-aurora80]")
+{
+    @autoreleasepool { checkUnderwaterProjectionAndStream<UnderwaterMode::Aurora67>(.8f); }
+}
+
+TEST_CASE("Exact water-plane alpha retains complete water coverage through color and motion replay",
+          "[almetal][temporal][water][water-contact-composition]")
+{
+    @autoreleasepool
+    {
+        WaterFixture<> reference(true), contact(true);
+        for (auto* fixture : {&reference, &contact})
+        {
+            // Both views publish the same authored agent plane. The renderer
+            // derives its depth equation from each effective jittered field.
+            fixture->environment.agent_water_plane[2] = 1.f;
+            fixture->full_water_order = true;
+            fixture->atmospheric_layer = false;
+            fixture->sky_layer = false;
+        }
+        auto pre = contact.transparentPane(20.f / 255.f, 0.f, false);
+        pre.source_water_clip = true;
+        pre.source_water_plane[2] = 1.f;
+        contact.pre_water_layer = pre;
+        auto post = pre;
+        post.pre_water_alpha = false;
+        post.post_water_alpha = true;
+        unsigned visible_water = 0, changed_color = 0;
+        for (unsigned frame = 0; frame < 3; ++frame)
+        {
+            // Exercise the lit simple family used by the captured sign as
+            // well as fullbright, including their selected texture-pair PSOs.
+            pre.pre_water_fullbright = frame == 1;
+            pre.pre_water_simple = frame != 1;
+            contact.pre_water_layer = pre;
+            post = pre; post.pre_water_alpha = false; post.post_water_alpha = true;
+            const auto baseline = reference.render();
+            const auto actual = contact.render(false, 0.f, 0.f, true, true, true, &post);
+            REQUIRE(actual.jitter == baseline.jitter);
+            REQUIRE(actual.water_coverage.size() == baseline.water_coverage.size());
+            requireFiniteUnderwaterPixels(actual);
+            for (unsigned pixel = 0; pixel < WW * WH; ++pixel)
+            {
+                CAPTURE(frame, pixel);
+                CHECK(actual.water_coverage[pixel] == baseline.water_coverage[pixel]);
+                // Nearer opaque geometry and the shared water plane keep their
+                // exact stored depth, despite the added transparent contact.
+                CHECK(actual.color_depth[pixel] == baseline.color_depth[pixel]);
+                if (actual.water_coverage[pixel] != 255) continue;
+                ++visible_water;
+                CHECK(actual.captured_water_depth[pixel] == actual.color_depth[pixel]);
+                CHECK(actual.depth[pixel] == actual.captured_water_depth[pixel]);
+                changed_color += actual.raw[pixel] != baseline.raw[pixel];
+            }
+            if (frame == 1)
+            {
+                // Already used contact variants must stage and rebind with
+                // their base descriptors before a shader generation changes.
+                std::string reload_error;
+                REQUIRE(reference.renderer->reloadShaders(AL_METAL_BUILTIN_LIBRARY_PATH, &reload_error));
+                INFO(reload_error);
+                REQUIRE(contact.renderer->reloadShaders(AL_METAL_BUILTIN_LIBRARY_PATH, &reload_error));
+            }
+        }
+        CHECK(visible_water > WW * WH);
+        CHECK(changed_color > 20);
+    }
+}

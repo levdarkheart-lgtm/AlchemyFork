@@ -504,6 +504,7 @@ struct ALMetalWorldSimpleConstants
     float4 avatar_gravity;
     float4 avatar_cloth_depth;
     float4 mirror_clip_plane;
+    float4 source_water_plane;
 };
 
 struct ALMetalWorldSimpleVaryings
@@ -628,6 +629,8 @@ struct ALMetalWorldWaterSurfaceConstants
     uint4 config;
     uint4 environment_config;
     float4 mirror_clip_plane;
+    float4 contact_depth_plane;
+    float4 agent_water_plane;
 };
 
 struct ALMetalWorldWaterOcclusionConstants
@@ -645,6 +648,7 @@ struct ALMetalWorldWaterSurfaceVaryings
     float4 position [[position]];
     float3 eye_position;
     float3 agent_view;
+    float water_side;
 };
 
 struct ALMetalWorldAlphaEnvironment
@@ -665,6 +669,8 @@ struct ALMetalWorldAlphaEnvironment
     float4 environment_matrix[3];
     float4 environment;
     uint4 environment_config;
+    float4 agent_water_plane;
+    float4 contact_depth_plane;
 };
 
 struct ALMetalWorldAtmosphericHazeConstants
@@ -689,6 +695,7 @@ struct ALMetalWorldShinyConstants
     float4 avatar_gravity;
     float4 avatar_cloth_depth;
     float4 mirror_clip_plane;
+    float4 source_water_plane;
 };
 
 struct ALMetalWorldShinyVaryings
@@ -696,6 +703,8 @@ struct ALMetalWorldShinyVaryings
     float4 position [[position, invariant]];
     float mirror_clip_distance [[clip_distance]];
     float3 eye_position;
+    float water_side;
+    uint source_water_clip [[flat]];
     float3 normal;
     float4 color;
     float2 texcoord;
@@ -708,6 +717,8 @@ struct ALMetalWorldLegacyAlphaVaryings
     float4 position [[position, invariant]];
     float mirror_clip_distance [[clip_distance]];
     float3 eye_position;
+    float water_side;
+    uint source_water_clip [[flat]];
     float3 normal;
     float3 tangent;
     float3 bitangent;
@@ -4106,6 +4117,7 @@ almetal_world_water_surface_output(
     output.eye_position = (
         water.modelview * float4(agent_position, 1.0)).xyz;
     output.agent_view = agent_position - water.eye_position.xyz;
+    output.water_side = dot(float4(agent_position, 1.0), water.agent_water_plane);
     return output;
 }
 
@@ -4520,15 +4532,33 @@ static float3 almetal_world_underwater_fog(
         almetal_srgb_to_linear(field.fog_color.rgb) * light;
 }
 
-fragment float4 almetal_world_underwater_fragment(
-    ALMetalWorldWaterSurfaceVaryings input [[stage_in]],
-    constant ALMetalWorldWaterHazeConstants& field [[buffer(0)]],
-    constant ALMetalWorldWaterSurfaceConstants& water [[buffer(1)]],
-    texture2d<float> normal_map_a [[texture(1)]],
-    texture2d<float> normal_map_b [[texture(2)]],
-    texture2d<float> refraction_color [[texture(3)]],
-    sampler normal_sampler [[sampler(0)]],
-    sampler screen_sampler [[sampler(1)]])
+// Independent raster triangulations may round a mathematically shared plane
+// to different D32 values. Use one pixel equation for exact authored contacts,
+// preserving raster depth everywhere else. No tolerance or depth bias is used.
+struct ALMetalWaterContactOutput
+{
+    float4 color [[color(0)]];
+    float depth [[depth(any)]];
+};
+static float almetal_water_contact_depth(float4 position, bool contact,
+                                       float4 plane)
+{
+#pragma METAL fp math_mode(safe)
+#pragma METAL fp contract(off)
+    if (!contact || plane.w == 0.0) return position.z;
+    const float depth = (position.x * plane.x + position.y * plane.y) + plane.z;
+    return isfinite(depth) && depth >= 0.0 && depth <= 1.0 ? depth : position.z;
+}
+
+static float4 almetal_world_underwater_fragment_shade(
+    ALMetalWorldWaterSurfaceVaryings input,
+    constant ALMetalWorldWaterHazeConstants& field,
+    constant ALMetalWorldWaterSurfaceConstants& water,
+    texture2d<float> normal_map_a,
+    texture2d<float> normal_map_b,
+    texture2d<float> refraction_color,
+    sampler normal_sampler,
+    sampler screen_sampler)
 {
     const bool mirror_clipped =
         water.environment_config.y != 0u &&
@@ -4557,6 +4587,35 @@ fragment float4 almetal_world_underwater_fragment(
         almetal_world_underwater_fog(
             input.eye_position, source, field), 0.0),
         float4(0.0));
+}
+
+fragment float4 almetal_world_underwater_fragment(
+    ALMetalWorldWaterSurfaceVaryings input [[stage_in]],
+    constant ALMetalWorldWaterHazeConstants& field [[buffer(0)]],
+    constant ALMetalWorldWaterSurfaceConstants& water [[buffer(1)]],
+    texture2d<float> normal_map_a [[texture(1)]],
+    texture2d<float> normal_map_b [[texture(2)]],
+    texture2d<float> refraction_color [[texture(3)]],
+    sampler normal_sampler [[sampler(0)]],
+    sampler screen_sampler [[sampler(1)]])
+{
+    return almetal_world_underwater_fragment_shade(input, field, water, normal_map_a, normal_map_b, refraction_color, normal_sampler, screen_sampler);
+}
+
+fragment ALMetalWaterContactOutput almetal_world_underwater_fragment_contact(
+    ALMetalWorldWaterSurfaceVaryings input [[stage_in]],
+    constant ALMetalWorldWaterHazeConstants& field [[buffer(0)]],
+    constant ALMetalWorldWaterSurfaceConstants& water [[buffer(1)]],
+    texture2d<float> normal_map_a [[texture(1)]],
+    texture2d<float> normal_map_b [[texture(2)]],
+    texture2d<float> refraction_color [[texture(3)]],
+    sampler normal_sampler [[sampler(0)]],
+    sampler screen_sampler [[sampler(1)]])
+{
+    ALMetalWaterContactOutput output;
+    output.color = almetal_world_underwater_fragment_shade(input, field, water, normal_map_a, normal_map_b, refraction_color, normal_sampler, screen_sampler);
+    output.depth = almetal_water_contact_depth(input.position, input.water_side == 0.0, water.contact_depth_plane);
+    return output;
 }
 
 static void almetal_world_alpha_atmospherics(
@@ -4647,15 +4706,20 @@ static float3 almetal_world_alpha_water_fog(
 
 static float3 almetal_world_alpha_fog(
     float3 eye_position, float3 color,
-    constant ALMetalWorldAlphaEnvironment& environment)
+    constant ALMetalWorldAlphaEnvironment& environment,
+    float source_water_side, uint source_water_clip)
 {
     float3 additive;
     float3 attenuation;
     almetal_world_alpha_atmospherics(
         eye_position, environment, additive, attenuation);
-    const bool object_above =
+    // Fog and clipping must agree on the frozen authored water side. At exact
+    // contact, reconstructing the side from interpolated eye position can
+    // alternate between atmosphere and water fog as the sample moves.
+    const float water_side = source_water_clip != 0u ? source_water_side :
         dot(eye_position, environment.water_plane.xyz) +
-            environment.water_plane.w > 0.0;
+            environment.water_plane.w;
+    const bool object_above = water_side > 0.0;
     return object_above
         ? almetal_world_alpha_atmospheric_fog(
               color, additive, attenuation, environment)
@@ -4737,14 +4801,14 @@ fragment float4 almetal_world_atmospheric_haze_fragment(
     return max(float4(color, attenuation.r), float4(0.0));
 }
 
-fragment float4 almetal_world_pre_water_fullbright_fragment(
-    ALMetalWorldShinyVaryings input [[stage_in]],
-    array<texture2d<float>, 32> diffuse_textures [[texture(0)]],
-    sampler diffuse_sampler [[sampler(0)]],
-    constant ALMetalWorldAlphaEnvironment& environment [[buffer(0)]],
-    constant float4& material_sampling [[buffer(10)]])
+static float4 almetal_world_pre_water_fullbright_fragment_shade(
+    ALMetalWorldShinyVaryings input,
+    array<texture2d<float>, 32> diffuse_textures,
+    sampler diffuse_sampler,
+    constant ALMetalWorldAlphaEnvironment& environment,
+    constant float4& material_sampling)
 {
-    const float water_side =
+    const float water_side = input.source_water_clip != 0u ? input.water_side :
         dot(input.eye_position, environment.water_plane.xyz) +
         environment.water_plane.w;
     if ((environment.water_fog.z > 0.0 && water_side < 0.0) ||
@@ -4763,8 +4827,32 @@ fragment float4 almetal_world_pre_water_fullbright_fragment(
         discard_fragment();
     }
     color.rgb = almetal_world_alpha_fog(
-        input.eye_position, color.rgb, environment);
+        input.eye_position, color.rgb, environment,
+        input.water_side, input.source_water_clip);
     return max(color, float4(0.0));
+}
+
+fragment float4 almetal_world_pre_water_fullbright_fragment(
+    ALMetalWorldShinyVaryings input [[stage_in]],
+    array<texture2d<float>, 32> diffuse_textures [[texture(0)]],
+    sampler diffuse_sampler [[sampler(0)]],
+    constant ALMetalWorldAlphaEnvironment& environment [[buffer(0)]],
+    constant float4& material_sampling [[buffer(10)]])
+{
+    return almetal_world_pre_water_fullbright_fragment_shade(input, diffuse_textures, diffuse_sampler, environment, material_sampling);
+}
+
+fragment ALMetalWaterContactOutput almetal_world_pre_water_fullbright_fragment_contact(
+    ALMetalWorldShinyVaryings input [[stage_in]],
+    array<texture2d<float>, 32> diffuse_textures [[texture(0)]],
+    sampler diffuse_sampler [[sampler(0)]],
+    constant ALMetalWorldAlphaEnvironment& environment [[buffer(0)]],
+    constant float4& material_sampling [[buffer(10)]])
+{
+    ALMetalWaterContactOutput output;
+    output.color = almetal_world_pre_water_fullbright_fragment_shade(input, diffuse_textures, diffuse_sampler, environment, material_sampling);
+    output.depth = almetal_water_contact_depth(input.position, input.source_water_clip != 0u && input.water_side == 0.0, environment.contact_depth_plane);
+    return output;
 }
 
 struct ALMetalWorldLegacyGlowVaryings
@@ -5207,6 +5295,8 @@ struct ALMetalWorldPBRVaryings
     float4 position [[position, invariant]];
     float mirror_clip_distance [[clip_distance]];
     float3 eye_position;
+    float water_side;
+    uint source_water_clip [[flat]];
     float3 normal;
     float3 tangent;
     float3 bitangent;
@@ -5385,6 +5475,8 @@ static ALMetalWorldPBRVaryings almetal_world_pbr_varyings(
     output.mirror_clip_distance = world.depth_convention.z != 0u
         ? dot(eye_position, world.mirror_clip_plane) : 1.0;
     output.eye_position = eye_position.xyz;
+    output.water_side = 0.0;
+    output.source_water_clip = 0u;
     output.normal = normalize(normal);
     const uint slot = min(material_index, max(pbr.config.x, 1u) - 1u);
     constant ALMetalWorldPBRSlotConstants& material =
@@ -5425,7 +5517,7 @@ vertex ALMetalWorldPBRVaryings almetal_world_pbr_vertex(
         world.normal_matrix[2].xyz);
     const uint material_index = world.depth_convention.y > 1
         ? uint(max(as_type<int>(positions[vertex_id].w), 0)) : 0;
-    return almetal_world_pbr_varyings(
+    ALMetalWorldPBRVaryings output = almetal_world_pbr_varyings(
         world.modelview_projection *
             float4(positions[vertex_id].xyz, 1.0),
         world.modelview * float4(positions[vertex_id].xyz, 1.0),
@@ -5433,6 +5525,10 @@ vertex ALMetalWorldPBRVaryings almetal_world_pbr_vertex(
         float4(normal_matrix * tangents[vertex_id].xyz,
                tangents[vertex_id].w),
         texcoords[vertex_id], colors[vertex_id], material_index, world, pbr);
+    output.source_water_clip = world.depth_convention.w;
+    output.water_side = world.depth_convention.w != 0u
+        ? dot(float4(positions[vertex_id].xyz, 1.0), world.source_water_plane) : 0.0;
+    return output;
 }
 
 vertex ALMetalWorldPBRVaryings almetal_world_pbr_skinned_vertex(
@@ -5683,6 +5779,9 @@ vertex ALMetalWorldShinyVaryings almetal_world_shiny_vertex(
     output.mirror_clip_distance = constants.config.z != 0u
         ? dot(eye_position, constants.mirror_clip_plane) : 1.0;
     output.eye_position = eye_position.xyz;
+    output.source_water_clip = constants.config.w;
+    output.water_side = constants.config.w != 0u
+        ? dot(object_position, constants.source_water_plane) : 0.0;
     output.normal = normalize(normal_matrix * normals[vertex_id].xyz);
     output.color = float4(
         almetal_srgb_to_linear(encoded_color.rgb), encoded_color.a);
@@ -5725,6 +5824,8 @@ vertex ALMetalWorldShinyVaryings almetal_world_shiny_skinned_vertex(
     output.mirror_clip_distance = constants.config.z != 0u
         ? dot(eye_position, constants.mirror_clip_plane) : 1.0;
     output.eye_position = eye_position.xyz;
+    output.water_side = 0.0;
+    output.source_water_clip = 0u;
     output.normal = normalize(normal_matrix * skinned.normal.xyz);
     output.color = float4(
         almetal_srgb_to_linear(encoded_color.rgb), encoded_color.a);
@@ -5767,6 +5868,9 @@ static ALMetalWorldLegacyAlphaVaryings almetal_world_legacy_alpha_vertex_impl(
     output.mirror_clip_distance = constants.config.z != 0u
         ? dot(eye_position, constants.mirror_clip_plane) : 1.0;
     output.eye_position = eye_position.xyz;
+    output.source_water_clip = constants.config.w;
+    output.water_side = constants.config.w != 0u
+        ? dot(object_position, constants.source_water_plane) : 0.0;
     output.normal = normal;
     output.tangent = tangent;
     output.bitangent = tangents[vertex_id].w * cross(normal, tangent);
@@ -5837,6 +5941,8 @@ almetal_world_legacy_alpha_skinned_vertex_impl(
     output.mirror_clip_distance = constants.config.z != 0u
         ? dot(eye_position, constants.mirror_clip_plane) : 1.0;
     output.eye_position = eye_position.xyz;
+    output.water_side = 0.0;
+    output.source_water_clip = 0u;
     output.normal = normal;
     output.tangent = tangent;
     output.bitangent = tangents[vertex_id].w * cross(normal, tangent);
@@ -8654,7 +8760,7 @@ static void almetal_world_pre_water_simple_surface(
     thread float3& normal,
     constant float4& material_sampling)
 {
-    const float water_side =
+    const float water_side = input.source_water_clip != 0u ? input.water_side :
         dot(input.eye_position, environment.water_plane.xyz) +
         environment.water_plane.w;
     if ((environment.water_fog.z > 0.0 && water_side < 0.0) ||
@@ -8777,8 +8883,34 @@ static float4 almetal_world_pre_water_simple_lighting(
             normal, input.eye_position, classic_mode);
     }
     color = almetal_world_alpha_fog(
-        input.eye_position, color, environment);
+        input.eye_position, color, environment,
+        input.water_side, input.source_water_clip);
     return max(float4(color, diffuse.a), float4(0.0));
+}
+
+static float4 almetal_world_pre_water_simple_fragment_shade(
+    ALMetalWorldShinyVaryings input,
+    array<texture2d<float>, 32> diffuse_textures,
+    texturecube_array<float> reflection_radiance,
+    texture2d<uint> reflection_irradiance,
+    texturecube<float> legacy_sky,
+    sampler diffuse_sampler,
+    sampler probe_sampler,
+    constant ALMetalWorldAlphaEnvironment& environment,
+    constant ALMetalWorldReflectionProbeConstants& probes,
+    constant ALMetalWorldLegacyAlphaLighting& lighting,
+    constant float4& material_sampling)
+{
+    float4 diffuse;
+    float3 normal;
+    almetal_world_pre_water_simple_surface(
+        input, diffuse_textures, diffuse_sampler,
+        environment, diffuse, normal, material_sampling);
+    return almetal_world_pre_water_simple_lighting(
+        input, diffuse, normal, 1.0,
+        reflection_radiance, reflection_irradiance,
+        legacy_sky,
+        probe_sampler, environment, probes, lighting);
 }
 
 fragment float4 almetal_world_pre_water_simple_fragment(
@@ -8794,32 +8926,42 @@ fragment float4 almetal_world_pre_water_simple_fragment(
     constant ALMetalWorldLegacyAlphaLighting& lighting [[buffer(2)]],
     constant float4& material_sampling [[buffer(10)]])
 {
-    float4 diffuse;
-    float3 normal;
-    almetal_world_pre_water_simple_surface(
-        input, diffuse_textures, diffuse_sampler,
-        environment, diffuse, normal, material_sampling);
-    return almetal_world_pre_water_simple_lighting(
-        input, diffuse, normal, 1.0,
-        reflection_radiance, reflection_irradiance,
-        legacy_sky,
-        probe_sampler, environment, probes, lighting);
+    return almetal_world_pre_water_simple_fragment_shade(input, diffuse_textures, reflection_radiance, reflection_irradiance, legacy_sky, diffuse_sampler, probe_sampler, environment, probes, lighting, material_sampling);
 }
 
-fragment float4 almetal_world_pre_water_simple_shadow_fragment(
+fragment ALMetalWaterContactOutput almetal_world_pre_water_simple_fragment_contact(
     ALMetalWorldShinyVaryings input [[stage_in]],
     array<texture2d<float>, 32> diffuse_textures [[texture(0)]],
     texturecube_array<float> reflection_radiance [[texture(32)]],
     texture2d<uint> reflection_irradiance [[texture(37)]],
-    texture2d_array<float> shadow_maps [[texture(33)]],
     texturecube<float> legacy_sky [[texture(39)]],
     sampler diffuse_sampler [[sampler(0)]],
     sampler probe_sampler [[sampler(1)]],
     constant ALMetalWorldAlphaEnvironment& environment [[buffer(0)]],
     constant ALMetalWorldReflectionProbeConstants& probes [[buffer(1)]],
     constant ALMetalWorldLegacyAlphaLighting& lighting [[buffer(2)]],
-    constant ALMetalWorldDirectionalShadowConstants& shadows [[buffer(3)]],
     constant float4& material_sampling [[buffer(10)]])
+{
+    ALMetalWaterContactOutput output;
+    output.color = almetal_world_pre_water_simple_fragment_shade(input, diffuse_textures, reflection_radiance, reflection_irradiance, legacy_sky, diffuse_sampler, probe_sampler, environment, probes, lighting, material_sampling);
+    output.depth = almetal_water_contact_depth(input.position, input.source_water_clip != 0u && input.water_side == 0.0, environment.contact_depth_plane);
+    return output;
+}
+
+static float4 almetal_world_pre_water_simple_shadow_fragment_shade(
+    ALMetalWorldShinyVaryings input,
+    array<texture2d<float>, 32> diffuse_textures,
+    texturecube_array<float> reflection_radiance,
+    texture2d<uint> reflection_irradiance,
+    texture2d_array<float> shadow_maps,
+    texturecube<float> legacy_sky,
+    sampler diffuse_sampler,
+    sampler probe_sampler,
+    constant ALMetalWorldAlphaEnvironment& environment,
+    constant ALMetalWorldReflectionProbeConstants& probes,
+    constant ALMetalWorldLegacyAlphaLighting& lighting,
+    constant ALMetalWorldDirectionalShadowConstants& shadows,
+    constant float4& material_sampling)
 {
     const float3 position_dx = dfdx(input.eye_position);
     const float3 position_dy = dfdy(input.eye_position);
@@ -8842,8 +8984,77 @@ fragment float4 almetal_world_pre_water_simple_shadow_fragment(
         probe_sampler, environment, probes, lighting);
 }
 
+fragment float4 almetal_world_pre_water_simple_shadow_fragment(
+    ALMetalWorldShinyVaryings input [[stage_in]],
+    array<texture2d<float>, 32> diffuse_textures [[texture(0)]],
+    texturecube_array<float> reflection_radiance [[texture(32)]],
+    texture2d<uint> reflection_irradiance [[texture(37)]],
+    texture2d_array<float> shadow_maps [[texture(33)]],
+    texturecube<float> legacy_sky [[texture(39)]],
+    sampler diffuse_sampler [[sampler(0)]],
+    sampler probe_sampler [[sampler(1)]],
+    constant ALMetalWorldAlphaEnvironment& environment [[buffer(0)]],
+    constant ALMetalWorldReflectionProbeConstants& probes [[buffer(1)]],
+    constant ALMetalWorldLegacyAlphaLighting& lighting [[buffer(2)]],
+    constant ALMetalWorldDirectionalShadowConstants& shadows [[buffer(3)]],
+    constant float4& material_sampling [[buffer(10)]])
+{
+    return almetal_world_pre_water_simple_shadow_fragment_shade(input, diffuse_textures, reflection_radiance, reflection_irradiance, shadow_maps, legacy_sky, diffuse_sampler, probe_sampler, environment, probes, lighting, shadows, material_sampling);
+}
+
+fragment ALMetalWaterContactOutput almetal_world_pre_water_simple_shadow_fragment_contact(
+    ALMetalWorldShinyVaryings input [[stage_in]],
+    array<texture2d<float>, 32> diffuse_textures [[texture(0)]],
+    texturecube_array<float> reflection_radiance [[texture(32)]],
+    texture2d<uint> reflection_irradiance [[texture(37)]],
+    texture2d_array<float> shadow_maps [[texture(33)]],
+    texturecube<float> legacy_sky [[texture(39)]],
+    sampler diffuse_sampler [[sampler(0)]],
+    sampler probe_sampler [[sampler(1)]],
+    constant ALMetalWorldAlphaEnvironment& environment [[buffer(0)]],
+    constant ALMetalWorldReflectionProbeConstants& probes [[buffer(1)]],
+    constant ALMetalWorldLegacyAlphaLighting& lighting [[buffer(2)]],
+    constant ALMetalWorldDirectionalShadowConstants& shadows [[buffer(3)]],
+    constant float4& material_sampling [[buffer(10)]])
+{
+    ALMetalWaterContactOutput output;
+    output.color = almetal_world_pre_water_simple_shadow_fragment_shade(input, diffuse_textures, reflection_radiance, reflection_irradiance, shadow_maps, legacy_sky, diffuse_sampler, probe_sampler, environment, probes, lighting, shadows, material_sampling);
+    output.depth = almetal_water_contact_depth(input.position, input.source_water_clip != 0u && input.water_side == 0.0, environment.contact_depth_plane);
+    return output;
+}
+
 // Optional prepared forward consumers. Generic entry points above remain
 // unchanged for unsupported inputs, old libraries and other alpha families.
+static float4 almetal_world_pre_water_simple_candidates_fragment_shade(
+    ALMetalWorldShinyVaryings input,
+    array<texture2d<float>, 32> diffuse_textures,
+    texturecube_array<float> reflection_radiance,
+    texture2d<uint> reflection_irradiance,
+    texturecube<float> legacy_sky,
+    sampler diffuse_sampler,
+    sampler probe_sampler,
+    constant ALMetalWorldAlphaEnvironment& environment,
+    constant ALMetalWorldReflectionProbeConstants& probes,
+    constant ALMetalWorldLegacyAlphaLighting& lighting,
+    constant ALMetalProbeEyeProjection& candidate_view,
+    const device uint* candidate_masks,
+    constant float4& material_sampling)
+{
+    float4 diffuse;
+    float3 normal;
+    almetal_world_pre_water_simple_surface(
+        input, diffuse_textures, diffuse_sampler,
+        environment, diffuse, normal, material_sampling);
+    size_t candidate_word_offset = 0;
+    const device uint* selected_masks = almetal_probe_eye_mask_offset(
+        input.eye_position, candidate_view, candidate_word_offset) ? candidate_masks : nullptr;
+    return almetal_world_pre_water_simple_lighting(
+        input, diffuse, normal, 1.0,
+        reflection_radiance, reflection_irradiance,
+        legacy_sky,
+        probe_sampler, environment, probes, lighting, selected_masks, candidate_word_offset);
+}
+
 fragment float4 almetal_world_pre_water_simple_candidates_fragment(
     ALMetalWorldShinyVaryings input [[stage_in]],
     array<texture2d<float>, 32> diffuse_textures [[texture(0)]],
@@ -8859,16 +9070,66 @@ fragment float4 almetal_world_pre_water_simple_candidates_fragment(
     const device uint* candidate_masks [[buffer(9)]],
     constant float4& material_sampling [[buffer(10)]])
 {
+    return almetal_world_pre_water_simple_candidates_fragment_shade(input, diffuse_textures, reflection_radiance, reflection_irradiance, legacy_sky, diffuse_sampler, probe_sampler, environment, probes, lighting, candidate_view, candidate_masks, material_sampling);
+}
+
+fragment ALMetalWaterContactOutput almetal_world_pre_water_simple_candidates_fragment_contact(
+    ALMetalWorldShinyVaryings input [[stage_in]],
+    array<texture2d<float>, 32> diffuse_textures [[texture(0)]],
+    texturecube_array<float> reflection_radiance [[texture(32)]],
+    texture2d<uint> reflection_irradiance [[texture(37)]],
+    texturecube<float> legacy_sky [[texture(39)]],
+    sampler diffuse_sampler [[sampler(0)]],
+    sampler probe_sampler [[sampler(1)]],
+    constant ALMetalWorldAlphaEnvironment& environment [[buffer(0)]],
+    constant ALMetalWorldReflectionProbeConstants& probes [[buffer(1)]],
+    constant ALMetalWorldLegacyAlphaLighting& lighting [[buffer(2)]],
+    constant ALMetalProbeEyeProjection& candidate_view [[buffer(8)]],
+    const device uint* candidate_masks [[buffer(9)]],
+    constant float4& material_sampling [[buffer(10)]])
+{
+    ALMetalWaterContactOutput output;
+    output.color = almetal_world_pre_water_simple_candidates_fragment_shade(input, diffuse_textures, reflection_radiance, reflection_irradiance, legacy_sky, diffuse_sampler, probe_sampler, environment, probes, lighting, candidate_view, candidate_masks, material_sampling);
+    output.depth = almetal_water_contact_depth(input.position, input.source_water_clip != 0u && input.water_side == 0.0, environment.contact_depth_plane);
+    return output;
+}
+
+static float4 almetal_world_pre_water_simple_shadow_candidates_fragment_shade(
+    ALMetalWorldShinyVaryings input,
+    array<texture2d<float>, 32> diffuse_textures,
+    texturecube_array<float> reflection_radiance,
+    texture2d<uint> reflection_irradiance,
+    texture2d_array<float> shadow_maps,
+    texturecube<float> legacy_sky,
+    sampler diffuse_sampler,
+    sampler probe_sampler,
+    constant ALMetalWorldAlphaEnvironment& environment,
+    constant ALMetalWorldReflectionProbeConstants& probes,
+    constant ALMetalWorldLegacyAlphaLighting& lighting,
+    constant ALMetalWorldDirectionalShadowConstants& shadows,
+    constant ALMetalProbeEyeProjection& candidate_view,
+    const device uint* candidate_masks,
+    constant float4& material_sampling)
+{
+    const float3 position_dx = dfdx(input.eye_position);
+    const float3 position_dy = dfdy(input.eye_position);
     float4 diffuse;
     float3 normal;
     almetal_world_pre_water_simple_surface(
         input, diffuse_textures, diffuse_sampler,
         environment, diffuse, normal, material_sampling);
+    const float2 gl_fragment_position = float2(
+        input.position.x, shadows.parameters.w - input.position.y);
+    const float directional_visibility = almetal_directional_shadow(
+        shadow_maps, shadows, input.eye_position, normal,
+        position_dx, position_dy,
+        gl_fragment_position / shadows.resolution.zw,
+        environment.light_direction.xyz);
     size_t candidate_word_offset = 0;
     const device uint* selected_masks = almetal_probe_eye_mask_offset(
         input.eye_position, candidate_view, candidate_word_offset) ? candidate_masks : nullptr;
     return almetal_world_pre_water_simple_lighting(
-        input, diffuse, normal, 1.0,
+        input, diffuse, normal, directional_visibility,
         reflection_radiance, reflection_irradiance,
         legacy_sky,
         probe_sampler, environment, probes, lighting, selected_masks, candidate_word_offset);
@@ -8891,28 +9152,30 @@ fragment float4 almetal_world_pre_water_simple_shadow_candidates_fragment(
     const device uint* candidate_masks [[buffer(9)]],
     constant float4& material_sampling [[buffer(10)]])
 {
-    const float3 position_dx = dfdx(input.eye_position);
-    const float3 position_dy = dfdy(input.eye_position);
-    float4 diffuse;
-    float3 normal;
-    almetal_world_pre_water_simple_surface(
-        input, diffuse_textures, diffuse_sampler,
-        environment, diffuse, normal, material_sampling);
-    const float2 gl_fragment_position = float2(
-        input.position.x, shadows.parameters.w - input.position.y);
-    const float directional_visibility = almetal_directional_shadow(
-        shadow_maps, shadows, input.eye_position, normal,
-        position_dx, position_dy,
-        gl_fragment_position / shadows.resolution.zw,
-        environment.light_direction.xyz);
-    size_t candidate_word_offset = 0;
-    const device uint* selected_masks = almetal_probe_eye_mask_offset(
-        input.eye_position, candidate_view, candidate_word_offset) ? candidate_masks : nullptr;
-    return almetal_world_pre_water_simple_lighting(
-        input, diffuse, normal, directional_visibility,
-        reflection_radiance, reflection_irradiance,
-        legacy_sky,
-        probe_sampler, environment, probes, lighting, selected_masks, candidate_word_offset);
+    return almetal_world_pre_water_simple_shadow_candidates_fragment_shade(input, diffuse_textures, reflection_radiance, reflection_irradiance, shadow_maps, legacy_sky, diffuse_sampler, probe_sampler, environment, probes, lighting, shadows, candidate_view, candidate_masks, material_sampling);
+}
+
+fragment ALMetalWaterContactOutput almetal_world_pre_water_simple_shadow_candidates_fragment_contact(
+    ALMetalWorldShinyVaryings input [[stage_in]],
+    array<texture2d<float>, 32> diffuse_textures [[texture(0)]],
+    texturecube_array<float> reflection_radiance [[texture(32)]],
+    texture2d<uint> reflection_irradiance [[texture(37)]],
+    texture2d_array<float> shadow_maps [[texture(33)]],
+    texturecube<float> legacy_sky [[texture(39)]],
+    sampler diffuse_sampler [[sampler(0)]],
+    sampler probe_sampler [[sampler(1)]],
+    constant ALMetalWorldAlphaEnvironment& environment [[buffer(0)]],
+    constant ALMetalWorldReflectionProbeConstants& probes [[buffer(1)]],
+    constant ALMetalWorldLegacyAlphaLighting& lighting [[buffer(2)]],
+    constant ALMetalWorldDirectionalShadowConstants& shadows [[buffer(3)]],
+    constant ALMetalProbeEyeProjection& candidate_view [[buffer(8)]],
+    const device uint* candidate_masks [[buffer(9)]],
+    constant float4& material_sampling [[buffer(10)]])
+{
+    ALMetalWaterContactOutput output;
+    output.color = almetal_world_pre_water_simple_shadow_candidates_fragment_shade(input, diffuse_textures, reflection_radiance, reflection_irradiance, shadow_maps, legacy_sky, diffuse_sampler, probe_sampler, environment, probes, lighting, shadows, candidate_view, candidate_masks, material_sampling);
+    output.depth = almetal_water_contact_depth(input.position, input.source_water_clip != 0u && input.water_side == 0.0, environment.contact_depth_plane);
+    return output;
 }
 
 
@@ -8947,7 +9210,7 @@ static float4 almetal_world_pre_water_material_shade(
     // specular-AA contract.
     const float3 position_dx = dfdx(input.eye_position);
     const float3 position_dy = dfdy(input.eye_position);
-    const float water_side =
+    const float water_side = input.source_water_clip != 0u ? input.water_side :
         dot(input.eye_position, environment.water_plane.xyz) +
         environment.water_plane.w;
     if ((environment.water_fog.z > 0.0 && water_side < 0.0) ||
@@ -9208,7 +9471,8 @@ static float4 almetal_world_pre_water_material_shade(
             classic_mode, glare);
     }
     color = almetal_world_alpha_fog(
-        input.eye_position, color, environment);
+        input.eye_position, color, environment,
+        input.water_side, input.source_water_clip);
 
     glare *= 1.0 - emissive;
     glare = min(glare, 1.0);
@@ -9218,6 +9482,34 @@ static float4 almetal_world_pre_water_material_shade(
         discard_fragment();
     }
     return max(float4(color, coverage), float4(0.0));
+}
+
+static float4 almetal_world_pre_water_material_fragment_shade(
+    ALMetalWorldLegacyAlphaVaryings input,
+    array<texture2d<float>, 8> diffuse_textures,
+    array<texture2d<float>, 8> normal_textures,
+    array<texture2d<float>, 8> specular_textures,
+    texturecube_array<float> reflection_radiance,
+    texture2d_array<float> shadow_maps,
+    texturecube<float> hero_probe,
+    texture2d<float> ssr_scene_color,
+    texture2d<float> ssr_scene_depth,
+    texture2d<uint> reflection_irradiance,
+    texturecube<float> legacy_sky,
+    sampler material_sampler,
+    sampler probe_sampler,
+    sampler ssr_color_sampler,
+    sampler ssr_depth_sampler,
+    constant ALMetalWorldMaterialConstants& constants,
+    constant ALMetalWorldReflectionProbeConstants& probes,
+    constant ALMetalWorldLegacyAlphaLighting& lighting,
+    constant ALMetalWorldDirectionalShadowConstants& shadows,
+    constant ALMetalWorldHeroProbeConstants& hero,
+    constant ALMetalWorldScreenSpaceReflectionConstants& ssr,
+    constant ALMetalWorldAlphaEnvironment& environment,
+    constant float4& material_sampling)
+{
+    return almetal_world_pre_water_material_shade(input, diffuse_textures, normal_textures, specular_textures, reflection_radiance, shadow_maps, hero_probe, ssr_scene_color, ssr_scene_depth, reflection_irradiance, legacy_sky, material_sampler, probe_sampler, ssr_color_sampler, ssr_depth_sampler, constants, probes, lighting, shadows, hero, ssr, environment, material_sampling);
 }
 
 fragment float4 almetal_world_pre_water_material_fragment(
@@ -9245,7 +9537,38 @@ fragment float4 almetal_world_pre_water_material_fragment(
     constant ALMetalWorldAlphaEnvironment& environment [[buffer(6)]],
     constant float4& material_sampling [[buffer(10)]])
 {
-    return almetal_world_pre_water_material_shade(input, diffuse_textures, normal_textures, specular_textures, reflection_radiance, shadow_maps, hero_probe, ssr_scene_color, ssr_scene_depth, reflection_irradiance, legacy_sky, material_sampler, probe_sampler, ssr_color_sampler, ssr_depth_sampler, constants, probes, lighting, shadows, hero, ssr, environment, material_sampling);
+    return almetal_world_pre_water_material_fragment_shade(input, diffuse_textures, normal_textures, specular_textures, reflection_radiance, shadow_maps, hero_probe, ssr_scene_color, ssr_scene_depth, reflection_irradiance, legacy_sky, material_sampler, probe_sampler, ssr_color_sampler, ssr_depth_sampler, constants, probes, lighting, shadows, hero, ssr, environment, material_sampling);
+}
+
+fragment ALMetalWaterContactOutput almetal_world_pre_water_material_fragment_contact(
+    ALMetalWorldLegacyAlphaVaryings input [[stage_in]],
+    array<texture2d<float>, 8> diffuse_textures [[texture(0)]],
+    array<texture2d<float>, 8> normal_textures [[texture(8)]],
+    array<texture2d<float>, 8> specular_textures [[texture(16)]],
+    texturecube_array<float> reflection_radiance [[texture(32)]],
+    texture2d_array<float> shadow_maps [[texture(33)]],
+    texturecube<float> hero_probe [[texture(34)]],
+    texture2d<float> ssr_scene_color [[texture(35)]],
+    texture2d<float> ssr_scene_depth [[texture(36)]],
+    texture2d<uint> reflection_irradiance [[texture(37)]],
+    texturecube<float> legacy_sky [[texture(39)]],
+    sampler material_sampler [[sampler(0)]],
+    sampler probe_sampler [[sampler(1)]],
+    sampler ssr_color_sampler [[sampler(2)]],
+    sampler ssr_depth_sampler [[sampler(3)]],
+    constant ALMetalWorldMaterialConstants& constants [[buffer(0)]],
+    constant ALMetalWorldReflectionProbeConstants& probes [[buffer(1)]],
+    constant ALMetalWorldLegacyAlphaLighting& lighting [[buffer(2)]],
+    constant ALMetalWorldDirectionalShadowConstants& shadows [[buffer(3)]],
+    constant ALMetalWorldHeroProbeConstants& hero [[buffer(4)]],
+    constant ALMetalWorldScreenSpaceReflectionConstants& ssr [[buffer(5)]],
+    constant ALMetalWorldAlphaEnvironment& environment [[buffer(6)]],
+    constant float4& material_sampling [[buffer(10)]])
+{
+    ALMetalWaterContactOutput output;
+    output.color = almetal_world_pre_water_material_fragment_shade(input, diffuse_textures, normal_textures, specular_textures, reflection_radiance, shadow_maps, hero_probe, ssr_scene_color, ssr_scene_depth, reflection_irradiance, legacy_sky, material_sampler, probe_sampler, ssr_color_sampler, ssr_depth_sampler, constants, probes, lighting, shadows, hero, ssr, environment, material_sampling);
+    output.depth = almetal_water_contact_depth(input.position, input.source_water_clip != 0u && input.water_side == 0.0, environment.contact_depth_plane);
+    return output;
 }
 
 
@@ -10949,6 +11272,8 @@ static ALMetalWorldShinyVaryings almetal_world_avatar_alpha_varyings(
         ? dot(float4(eye_position, 1.0),
               constants.mirror_clip_plane) : 1.0;
     output.eye_position = eye_position;
+    output.water_side = 0.0;
+    output.source_water_clip = 0u;
     output.normal = normalize(eye_normal);
     output.color = 1.0;
     output.texcoord = texcoord;
@@ -12502,39 +12827,39 @@ static float3 almetal_world_pre_water_pbr_local_light(
 
 
 
-fragment float4 almetal_world_pre_water_pbr_fragment(
-    ALMetalWorldPBRVaryings input [[stage_in]],
-    array<texture2d<float>, 8> base_color_textures [[texture(0)]],
-    array<texture2d<float>, 8> normal_textures [[texture(8)]],
-    array<texture2d<float>, 8> orm_textures [[texture(16)]],
-    array<texture2d<float>, 8> emissive_textures [[texture(24)]],
-    texturecube_array<float> reflection_radiance [[texture(32)]],
-    texture2d_array<float> shadow_maps [[texture(33)]],
-    texturecube<float> hero_probe [[texture(34)]],
-    texture2d<float> ssr_scene_color [[texture(35)]],
-    texture2d<float> ssr_scene_depth [[texture(36)]],
-    texture2d<uint> reflection_irradiance [[texture(37)]],
-    texture2d<float> brdf_lut [[texture(38)]],
-    texturecube<float> legacy_sky [[texture(39)]],
-    sampler material_sampler [[sampler(0)]],
-    sampler probe_sampler [[sampler(1)]],
-    sampler linear_sampler [[sampler(2)]],
-    sampler depth_sampler [[sampler(3)]],
-    constant ALMetalWorldPBRConstants& constants [[buffer(0)]],
-    constant ALMetalWorldReflectionProbeConstants& probes [[buffer(1)]],
-    constant ALMetalWorldLegacyAlphaLighting& lighting [[buffer(2)]],
-    constant ALMetalWorldDirectionalShadowConstants& shadows [[buffer(3)]],
-    constant ALMetalWorldHeroProbeConstants& hero [[buffer(4)]],
-    constant ALMetalWorldScreenSpaceReflectionConstants& ssr [[buffer(5)]],
-    constant ALMetalWorldAlphaEnvironment& environment [[buffer(6)]],
-    bool front_facing [[front_facing]],
-    constant float4& material_sampling [[buffer(10)]])
+static float4 almetal_world_pre_water_pbr_fragment_shade(
+    ALMetalWorldPBRVaryings input,
+    array<texture2d<float>, 8> base_color_textures,
+    array<texture2d<float>, 8> normal_textures,
+    array<texture2d<float>, 8> orm_textures,
+    array<texture2d<float>, 8> emissive_textures,
+    texturecube_array<float> reflection_radiance,
+    texture2d_array<float> shadow_maps,
+    texturecube<float> hero_probe,
+    texture2d<float> ssr_scene_color,
+    texture2d<float> ssr_scene_depth,
+    texture2d<uint> reflection_irradiance,
+    texture2d<float> brdf_lut,
+    texturecube<float> legacy_sky,
+    sampler material_sampler,
+    sampler probe_sampler,
+    sampler linear_sampler,
+    sampler depth_sampler,
+    constant ALMetalWorldPBRConstants& constants,
+    constant ALMetalWorldReflectionProbeConstants& probes,
+    constant ALMetalWorldLegacyAlphaLighting& lighting,
+    constant ALMetalWorldDirectionalShadowConstants& shadows,
+    constant ALMetalWorldHeroProbeConstants& hero,
+    constant ALMetalWorldScreenSpaceReflectionConstants& ssr,
+    constant ALMetalWorldAlphaEnvironment& environment,
+    bool front_facing,
+    constant float4& material_sampling)
 {
     // Keep receiver and normal derivatives in uniform control flow before
     // water or coverage can discard only part of a quad.
     const float3 position_dx = dfdx(input.eye_position);
     const float3 position_dy = dfdy(input.eye_position);
-    const float water_side =
+    const float water_side = input.source_water_clip != 0u ? input.water_side :
         dot(input.eye_position, environment.water_plane.xyz) +
         environment.water_plane.w;
     if ((environment.water_fog.z > 0.0 && water_side < 0.0) ||
@@ -12720,9 +13045,75 @@ fragment float4 almetal_world_pre_water_pbr_fragment(
             brdf_lut, linear_sampler, classic_mode);
     }
     color = almetal_world_alpha_fog(
-        input.eye_position, color, environment);
+        input.eye_position, color, environment,
+        input.water_side, input.source_water_clip);
     color = almetal_world_bounded_radiance(color);
     return max(float4(color, coverage), float4(0.0));
+}
+
+fragment float4 almetal_world_pre_water_pbr_fragment(
+    ALMetalWorldPBRVaryings input [[stage_in]],
+    array<texture2d<float>, 8> base_color_textures [[texture(0)]],
+    array<texture2d<float>, 8> normal_textures [[texture(8)]],
+    array<texture2d<float>, 8> orm_textures [[texture(16)]],
+    array<texture2d<float>, 8> emissive_textures [[texture(24)]],
+    texturecube_array<float> reflection_radiance [[texture(32)]],
+    texture2d_array<float> shadow_maps [[texture(33)]],
+    texturecube<float> hero_probe [[texture(34)]],
+    texture2d<float> ssr_scene_color [[texture(35)]],
+    texture2d<float> ssr_scene_depth [[texture(36)]],
+    texture2d<uint> reflection_irradiance [[texture(37)]],
+    texture2d<float> brdf_lut [[texture(38)]],
+    texturecube<float> legacy_sky [[texture(39)]],
+    sampler material_sampler [[sampler(0)]],
+    sampler probe_sampler [[sampler(1)]],
+    sampler linear_sampler [[sampler(2)]],
+    sampler depth_sampler [[sampler(3)]],
+    constant ALMetalWorldPBRConstants& constants [[buffer(0)]],
+    constant ALMetalWorldReflectionProbeConstants& probes [[buffer(1)]],
+    constant ALMetalWorldLegacyAlphaLighting& lighting [[buffer(2)]],
+    constant ALMetalWorldDirectionalShadowConstants& shadows [[buffer(3)]],
+    constant ALMetalWorldHeroProbeConstants& hero [[buffer(4)]],
+    constant ALMetalWorldScreenSpaceReflectionConstants& ssr [[buffer(5)]],
+    constant ALMetalWorldAlphaEnvironment& environment [[buffer(6)]],
+    bool front_facing [[front_facing]],
+    constant float4& material_sampling [[buffer(10)]])
+{
+    return almetal_world_pre_water_pbr_fragment_shade(input, base_color_textures, normal_textures, orm_textures, emissive_textures, reflection_radiance, shadow_maps, hero_probe, ssr_scene_color, ssr_scene_depth, reflection_irradiance, brdf_lut, legacy_sky, material_sampler, probe_sampler, linear_sampler, depth_sampler, constants, probes, lighting, shadows, hero, ssr, environment, front_facing, material_sampling);
+}
+
+fragment ALMetalWaterContactOutput almetal_world_pre_water_pbr_fragment_contact(
+    ALMetalWorldPBRVaryings input [[stage_in]],
+    array<texture2d<float>, 8> base_color_textures [[texture(0)]],
+    array<texture2d<float>, 8> normal_textures [[texture(8)]],
+    array<texture2d<float>, 8> orm_textures [[texture(16)]],
+    array<texture2d<float>, 8> emissive_textures [[texture(24)]],
+    texturecube_array<float> reflection_radiance [[texture(32)]],
+    texture2d_array<float> shadow_maps [[texture(33)]],
+    texturecube<float> hero_probe [[texture(34)]],
+    texture2d<float> ssr_scene_color [[texture(35)]],
+    texture2d<float> ssr_scene_depth [[texture(36)]],
+    texture2d<uint> reflection_irradiance [[texture(37)]],
+    texture2d<float> brdf_lut [[texture(38)]],
+    texturecube<float> legacy_sky [[texture(39)]],
+    sampler material_sampler [[sampler(0)]],
+    sampler probe_sampler [[sampler(1)]],
+    sampler linear_sampler [[sampler(2)]],
+    sampler depth_sampler [[sampler(3)]],
+    constant ALMetalWorldPBRConstants& constants [[buffer(0)]],
+    constant ALMetalWorldReflectionProbeConstants& probes [[buffer(1)]],
+    constant ALMetalWorldLegacyAlphaLighting& lighting [[buffer(2)]],
+    constant ALMetalWorldDirectionalShadowConstants& shadows [[buffer(3)]],
+    constant ALMetalWorldHeroProbeConstants& hero [[buffer(4)]],
+    constant ALMetalWorldScreenSpaceReflectionConstants& ssr [[buffer(5)]],
+    constant ALMetalWorldAlphaEnvironment& environment [[buffer(6)]],
+    bool front_facing [[front_facing]],
+    constant float4& material_sampling [[buffer(10)]])
+{
+    ALMetalWaterContactOutput output;
+    output.color = almetal_world_pre_water_pbr_fragment_shade(input, base_color_textures, normal_textures, orm_textures, emissive_textures, reflection_radiance, shadow_maps, hero_probe, ssr_scene_color, ssr_scene_depth, reflection_irradiance, brdf_lut, legacy_sky, material_sampler, probe_sampler, linear_sampler, depth_sampler, constants, probes, lighting, shadows, hero, ssr, environment, front_facing, material_sampling);
+    output.depth = almetal_water_contact_depth(input.position, input.source_water_clip != 0u && input.water_side == 0.0, environment.contact_depth_plane);
+    return output;
 }
 
 
@@ -21264,6 +21655,7 @@ struct ALMetalTemporalMotionConstants
     uint4 config, coverage;
     float4 thresholds[8];
     float4 impostor_center, impostor_left, impostor_up;
+    float4 contact_depth_plane;
 };
 struct ALMetalTemporalReprojectionConstants
 {
@@ -21285,6 +21677,13 @@ struct ALMetalTemporalBackgroundOutput
     float depth [[color(2)]];
     float visibility_depth [[depth(any)]];
 };
+struct ALMetalTemporalContactOutput
+{
+    float2 motion [[color(0)]];
+    float reactive [[color(1)]];
+    float depth [[color(2)]];
+    float visibility_depth [[depth(any)]];
+};
 struct ALMetalTemporalMotionVaryings
 {
     float4 position [[position, invariant]];
@@ -21292,6 +21691,8 @@ struct ALMetalTemporalMotionVaryings
     float4 previous_clip;
     float2 texcoord;
     float3 eye_position;
+    float water_side;
+    uint source_water_clip [[flat]];
     float vertex_alpha;
     uint material_index [[flat]];
 };
@@ -21462,6 +21863,9 @@ vertex ALMetalTemporalMotionVaryings almetal_temporal_motion_vertex(
     output.current_clip = current_clip;
     output.previous_clip = previous_clip;
     output.eye_position = current_eye.xyz;
+    output.source_water_clip = (c.coverage.w & 2048u) != 0u ? 1u : 0u;
+    output.water_side = output.source_water_clip != 0u
+        ? dot(position, c.water_plane) : 0.0;
     current_clip.xy += 2.0 * c.raster.xy / c.extent_bias.xy * current_clip.w;
     current_clip.y = -current_clip.y;
     output.position = c.config.w != 0u ? current_clip : almetal_clip_from_gl(current_clip);
@@ -21558,24 +21962,25 @@ static ALMetalTemporalMotionOutput almetal_temporal_resolve_surface(
     return output;
 }
 
-fragment ALMetalTemporalMotionOutput almetal_temporal_motion_fragment(
-    ALMetalTemporalMotionVaryings input [[stage_in]],
-    float2 underlying_motion [[color(0), raster_order_group(0)]],
-    float underlying_reactive [[color(1), raster_order_group(0)]],
-    float underlying_depth [[color(2), raster_order_group(0)]],
-    array<texture2d<float>, 32> textures [[texture(0)]],
-    texture2d<float> depth_texture [[texture(32)]],
-    texture2d<float> opaque_depth_texture [[texture(33)]],
-    texture2d<float> water_depth_texture [[texture(42)]],
-    texture2d<float> water_coverage_texture [[texture(43)]],
-    sampler material_sampler [[sampler(0)]],
-    constant ALMetalTemporalMotionConstants& c [[buffer(1)]],
-    constant ALMetalTemporalReprojectionConstants& view [[buffer(0)]])
+static ALMetalTemporalMotionOutput almetal_temporal_motion_fragment_shade(
+    ALMetalTemporalMotionVaryings input,
+    float2 underlying_motion,
+    float underlying_reactive,
+    float underlying_depth,
+    array<texture2d<float>, 32> textures,
+    texture2d<float> depth_texture,
+    texture2d<float> opaque_depth_texture,
+    texture2d<float> water_depth_texture,
+    texture2d<float> water_coverage_texture,
+    sampler material_sampler,
+    constant ALMetalTemporalMotionConstants& c,
+    constant ALMetalTemporalReprojectionConstants& view)
 {
     const bool forward = (c.coverage.w & 8u) != 0u;
     if (forward && (c.coverage.w & 256u) != 0u)
     {
-        const float side = dot(input.eye_position, c.water_plane.xyz) + c.water_plane.w;
+        const float side = input.source_water_clip != 0u ? input.water_side :
+            dot(input.eye_position, c.water_plane.xyz) + c.water_plane.w;
         if ((c.raster.w > 0.0 && side < 0.0) || (c.raster.w <= 0.0 && side > 0.0)) discard_fragment();
     }
     const bool alpha_mask = (c.coverage.w & 1u) != 0u;
@@ -21596,6 +22001,46 @@ fragment ALMetalTemporalMotionOutput almetal_temporal_motion_fragment(
         underlying_reactive, underlying_depth, opaque_depth_texture, water_depth_texture, water_coverage_texture, c, view);
 }
 
+fragment ALMetalTemporalMotionOutput almetal_temporal_motion_fragment(
+    ALMetalTemporalMotionVaryings input [[stage_in]],
+    float2 underlying_motion [[color(0), raster_order_group(0)]],
+    float underlying_reactive [[color(1), raster_order_group(0)]],
+    float underlying_depth [[color(2), raster_order_group(0)]],
+    array<texture2d<float>, 32> textures [[texture(0)]],
+    texture2d<float> depth_texture [[texture(32)]],
+    texture2d<float> opaque_depth_texture [[texture(33)]],
+    texture2d<float> water_depth_texture [[texture(42)]],
+    texture2d<float> water_coverage_texture [[texture(43)]],
+    sampler material_sampler [[sampler(0)]],
+    constant ALMetalTemporalMotionConstants& c [[buffer(1)]],
+    constant ALMetalTemporalReprojectionConstants& view [[buffer(0)]])
+{
+    return almetal_temporal_motion_fragment_shade(input, underlying_motion, underlying_reactive, underlying_depth, textures, depth_texture, opaque_depth_texture, water_depth_texture, water_coverage_texture, material_sampler, c, view);
+}
+
+fragment ALMetalTemporalContactOutput almetal_temporal_motion_fragment_contact(
+    ALMetalTemporalMotionVaryings input [[stage_in]],
+    float2 underlying_motion [[color(0), raster_order_group(0)]],
+    float underlying_reactive [[color(1), raster_order_group(0)]],
+    float underlying_depth [[color(2), raster_order_group(0)]],
+    array<texture2d<float>, 32> textures [[texture(0)]],
+    texture2d<float> depth_texture [[texture(32)]],
+    texture2d<float> opaque_depth_texture [[texture(33)]],
+    texture2d<float> water_depth_texture [[texture(42)]],
+    texture2d<float> water_coverage_texture [[texture(43)]],
+    sampler material_sampler [[sampler(0)]],
+    constant ALMetalTemporalMotionConstants& c [[buffer(1)]],
+    constant ALMetalTemporalReprojectionConstants& view [[buffer(0)]])
+{
+    input.position.z = almetal_water_contact_depth(input.position,
+        input.source_water_clip != 0u && input.water_side == 0.0, c.contact_depth_plane);
+    const auto shaded = almetal_temporal_motion_fragment_shade(input, underlying_motion, underlying_reactive, underlying_depth, textures, depth_texture, opaque_depth_texture, water_depth_texture, water_coverage_texture, material_sampler, c, view);
+    ALMetalTemporalContactOutput output;
+    output.motion = shaded.motion; output.reactive = shaded.reactive; output.depth = shaded.depth;
+    output.visibility_depth = input.position.z;
+    return output;
+}
+
 
 // Legacy BLEND coverage includes reflected glare. Reusing the actual color
 // helper prevents diffuse-only replay from discarding visible clear-glass glints.
@@ -21604,6 +22049,8 @@ struct ALMetalTemporalLegacyVaryings
     float4 position [[position, invariant]];
     float mirror_clip_distance [[clip_distance]];
     float3 eye_position;
+    float water_side;
+    uint source_water_clip [[flat]];
     float3 normal, tangent, bitangent;
     float4 color;
     float2 texcoord, texcoord1, texcoord2;
@@ -21650,12 +22097,65 @@ vertex ALMetalTemporalLegacyVaryings almetal_temporal_legacy_motion_vertex(
     ALMetalTemporalLegacyVaryings output;
     output.position=color.position; output.mirror_clip_distance=color.mirror_clip_distance;
     output.eye_position=color.eye_position; output.normal=color.normal;
+    output.water_side=color.water_side; output.source_water_clip=color.source_water_clip;
     output.tangent=color.tangent; output.bitangent=color.bitangent; output.color=color.color;
     output.texcoord=color.texcoord; output.texcoord1=color.texcoord1; output.texcoord2=color.texcoord2;
     output.material_index=color.material_index;
     output.current_clip=current_clip; output.previous_clip=previous_clip;
     return output;
 }
+static ALMetalTemporalMotionOutput almetal_temporal_legacy_motion_fragment_shade(
+    ALMetalTemporalLegacyVaryings input,
+    float2 underlying_motion,
+    float underlying_reactive,
+    float underlying_depth,
+    array<texture2d<float>, 8> diffuse_textures,
+    array<texture2d<float>, 8> normal_textures,
+    array<texture2d<float>, 8> specular_textures,
+    texturecube_array<float> reflection_radiance,
+    texture2d_array<float> shadow_maps,
+    texturecube<float> hero_probe,
+    texture2d<float> ssr_scene_color,
+    texture2d<float> ssr_scene_depth,
+    texture2d<uint> reflection_irradiance,
+    texturecube<float> legacy_sky,
+    texture2d<float> opaque_depth_texture,
+    texture2d<float> water_depth_texture,
+    texture2d<float> water_coverage_texture,
+    sampler material_sampler,
+    sampler probe_sampler,
+    sampler ssr_color_sampler,
+    sampler ssr_depth_sampler,
+    constant ALMetalWorldMaterialConstants& material,
+    constant ALMetalWorldReflectionProbeConstants& probes,
+    constant ALMetalWorldLegacyAlphaLighting& lighting,
+    constant ALMetalWorldDirectionalShadowConstants& shadows,
+    constant ALMetalWorldHeroProbeConstants& hero,
+    constant ALMetalWorldScreenSpaceReflectionConstants& ssr,
+    constant ALMetalWorldAlphaEnvironment& environment,
+    constant float4& material_sampling,
+    constant ALMetalTemporalReprojectionConstants& view,
+    constant ALMetalTemporalMotionConstants& c)
+{
+    ALMetalWorldLegacyAlphaVaryings color;
+    color.position=input.position; color.mirror_clip_distance=input.mirror_clip_distance;
+    color.eye_position=input.eye_position; color.normal=input.normal;
+    color.water_side=input.water_side; color.source_water_clip=input.source_water_clip;
+    color.tangent=input.tangent; color.bitangent=input.bitangent; color.color=input.color;
+    color.texcoord=input.texcoord; color.texcoord1=input.texcoord1; color.texcoord2=input.texcoord2;
+    color.material_index=input.material_index;
+    const float alpha = almetal_world_pre_water_material_shade(color, diffuse_textures,
+        normal_textures, specular_textures, reflection_radiance, shadow_maps,
+        hero_probe, ssr_scene_color, ssr_scene_depth, reflection_irradiance, legacy_sky,
+        material_sampler, probe_sampler, ssr_color_sampler, ssr_depth_sampler, material,
+        probes, lighting, shadows, hero, ssr, environment, material_sampling).a;
+    ALMetalTemporalMotionVaryings motion = {};
+    motion.position=input.position; motion.current_clip=input.current_clip;
+    motion.previous_clip=input.previous_clip; motion.eye_position=input.eye_position;
+    return almetal_temporal_resolve_surface(motion, alpha, underlying_motion,
+        underlying_reactive, underlying_depth, opaque_depth_texture, water_depth_texture, water_coverage_texture, c, view);
+}
+
 fragment ALMetalTemporalMotionOutput almetal_temporal_legacy_motion_fragment(
     ALMetalTemporalLegacyVaryings input [[stage_in]],
     float2 underlying_motion [[color(0), raster_order_group(0)]],
@@ -21689,22 +22189,49 @@ fragment ALMetalTemporalMotionOutput almetal_temporal_legacy_motion_fragment(
     constant ALMetalTemporalReprojectionConstants& view [[buffer(12)]],
     constant ALMetalTemporalMotionConstants& c [[buffer(13)]])
 {
-    ALMetalWorldLegacyAlphaVaryings color;
-    color.position=input.position; color.mirror_clip_distance=input.mirror_clip_distance;
-    color.eye_position=input.eye_position; color.normal=input.normal;
-    color.tangent=input.tangent; color.bitangent=input.bitangent; color.color=input.color;
-    color.texcoord=input.texcoord; color.texcoord1=input.texcoord1; color.texcoord2=input.texcoord2;
-    color.material_index=input.material_index;
-    const float alpha = almetal_world_pre_water_material_shade(color, diffuse_textures,
-        normal_textures, specular_textures, reflection_radiance, shadow_maps,
-        hero_probe, ssr_scene_color, ssr_scene_depth, reflection_irradiance, legacy_sky,
-        material_sampler, probe_sampler, ssr_color_sampler, ssr_depth_sampler, material,
-        probes, lighting, shadows, hero, ssr, environment, material_sampling).a;
-    ALMetalTemporalMotionVaryings motion = {};
-    motion.position=input.position; motion.current_clip=input.current_clip;
-    motion.previous_clip=input.previous_clip; motion.eye_position=input.eye_position;
-    return almetal_temporal_resolve_surface(motion, alpha, underlying_motion,
-        underlying_reactive, underlying_depth, opaque_depth_texture, water_depth_texture, water_coverage_texture, c, view);
+    return almetal_temporal_legacy_motion_fragment_shade(input, underlying_motion, underlying_reactive, underlying_depth, diffuse_textures, normal_textures, specular_textures, reflection_radiance, shadow_maps, hero_probe, ssr_scene_color, ssr_scene_depth, reflection_irradiance, legacy_sky, opaque_depth_texture, water_depth_texture, water_coverage_texture, material_sampler, probe_sampler, ssr_color_sampler, ssr_depth_sampler, material, probes, lighting, shadows, hero, ssr, environment, material_sampling, view, c);
+}
+
+fragment ALMetalTemporalContactOutput almetal_temporal_legacy_motion_fragment_contact(
+    ALMetalTemporalLegacyVaryings input [[stage_in]],
+    float2 underlying_motion [[color(0), raster_order_group(0)]],
+    float underlying_reactive [[color(1), raster_order_group(0)]],
+    float underlying_depth [[color(2), raster_order_group(0)]],
+    array<texture2d<float>, 8> diffuse_textures [[texture(0)]],
+    array<texture2d<float>, 8> normal_textures [[texture(8)]],
+    array<texture2d<float>, 8> specular_textures [[texture(16)]],
+    texturecube_array<float> reflection_radiance [[texture(32)]],
+    texture2d_array<float> shadow_maps [[texture(33)]],
+    texturecube<float> hero_probe [[texture(34)]],
+    texture2d<float> ssr_scene_color [[texture(35)]],
+    texture2d<float> ssr_scene_depth [[texture(36)]],
+    texture2d<uint> reflection_irradiance [[texture(37)]],
+    texturecube<float> legacy_sky [[texture(39)]],
+    texture2d<float> opaque_depth_texture [[texture(41)]],
+    texture2d<float> water_depth_texture [[texture(42)]],
+    texture2d<float> water_coverage_texture [[texture(43)]],
+    sampler material_sampler [[sampler(0)]],
+    sampler probe_sampler [[sampler(1)]],
+    sampler ssr_color_sampler [[sampler(2)]],
+    sampler ssr_depth_sampler [[sampler(3)]],
+    constant ALMetalWorldMaterialConstants& material [[buffer(0)]],
+    constant ALMetalWorldReflectionProbeConstants& probes [[buffer(1)]],
+    constant ALMetalWorldLegacyAlphaLighting& lighting [[buffer(2)]],
+    constant ALMetalWorldDirectionalShadowConstants& shadows [[buffer(3)]],
+    constant ALMetalWorldHeroProbeConstants& hero [[buffer(4)]],
+    constant ALMetalWorldScreenSpaceReflectionConstants& ssr [[buffer(5)]],
+    constant ALMetalWorldAlphaEnvironment& environment [[buffer(6)]],
+    constant float4& material_sampling [[buffer(10)]],
+    constant ALMetalTemporalReprojectionConstants& view [[buffer(12)]],
+    constant ALMetalTemporalMotionConstants& c [[buffer(13)]])
+{
+    input.position.z = almetal_water_contact_depth(input.position,
+        input.source_water_clip != 0u && input.water_side == 0.0, c.contact_depth_plane);
+    const auto shaded = almetal_temporal_legacy_motion_fragment_shade(input, underlying_motion, underlying_reactive, underlying_depth, diffuse_textures, normal_textures, specular_textures, reflection_radiance, shadow_maps, hero_probe, ssr_scene_color, ssr_scene_depth, reflection_irradiance, legacy_sky, opaque_depth_texture, water_depth_texture, water_coverage_texture, material_sampler, probe_sampler, ssr_color_sampler, ssr_depth_sampler, material, probes, lighting, shadows, hero, ssr, environment, material_sampling, view, c);
+    ALMetalTemporalContactOutput output;
+    output.motion = shaded.motion; output.reactive = shaded.reactive; output.depth = shaded.depth;
+    output.visibility_depth = input.position.z;
+    return output;
 }
 
 fragment float4 almetal_world_temporal_color_fragment(

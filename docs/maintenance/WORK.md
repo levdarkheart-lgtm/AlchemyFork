@@ -2,6 +2,15 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
+## Issue 26 — implemented feature approved for publication
+
+[Issue 26 evidence](../metal/work/active/issue-26-underwater-temporal.md) pins accepted feature/non-Temporal 69783 rendering to source 3867, indra d87 and shader 175d; renderer source is unchanged.
+The owner explicitly approves pushing the existing branch, merging the implemented source and closing issue 26 as implemented; push, PR, merge and closure remain pending.
+[Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) remains open for PPD-733 underwater Temporal/Aurora flicker and waterline artifacts; [short follow-up ledger](../metal/work/active/issue-43-underwater-temporal-flicker.md).
+PPD-733 remains investigating with owner verification pending; PPD-737 is narrowly verified, while PPD-735 failure history and PPD-736 freeze stay open.
+Keep actual PNG/source/history limits and all failed attempts; approval is for implemented source, not a remaining-flicker fix, measured comparative quality or performance claim.
+Next: root publishes the scoped PR and records its timeline, preserving issue 43. Future residual work needs native HDR/event-history-qualified output and actual atmosphere D32 classification proof.
+
 ## Issue34 — signal691
 
 [Signal task](../metal/work/active/issue-34-signal-handler.md) resumes691 from
@@ -81,8 +90,7 @@ authorizes merge into main. Milestone tags and release publication remain separa
 
 ## Work
 
-Historical transition checkpoints: the table retains the original local
-observations; current work follows below.
+Historical transition checkpoints retain original observations.
 
 | State | Work | Evidence / next boundary |
 | --- | --- | --- |
@@ -151,15 +159,10 @@ commands/checks and exact prior/source identities. PPD-683's requested wording i
 accepted for this promotion; its original history remains retained.
 
 ## Next actions
+Continue issue26 on main1c9976; retain separate native-analysis/attended follow-ups.
+Prior owner acceptances retain their source/package identities; publication remains separate.
 
-Use main as the maintained base and continue the selected task. Keep native-renderer
-analysis expansion and attended checks as the separate follow-ups above. Tags,
-release publication and branch protection remain explicit separate operations.
-Owner69659 viewer/tile and earlier69660 tile/glass/exit acceptance retain their
-original package identities and the same accepted fa12 viewer tree.
-
-Build/test success does not establish feature parity. Owner acceptance and
-publication permission remain separate from automated proof.
+Build/test success does not establish feature parity or publication permission.
 
 ## Issue 23 — verified shutdown recurrence repair
 

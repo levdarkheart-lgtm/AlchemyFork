@@ -37,7 +37,7 @@
                 LLMatrix4a inverse_projection;
                 inverse_projection.setInverse(LLViewerCamera::getCurrent().getProjection());
                 std::copy_n(inverse_projection.getF32ptr(),16,motion.inverse_projection);
-                if (scene.water_surface && !scene.water_surface->underwater)
+                if (scene.water_surface)
                 {
                     motion.reject_water=true;
                     motion.water_inputs=capture.temporal_water_inputs.get();

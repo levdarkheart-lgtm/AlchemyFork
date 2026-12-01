@@ -1,6 +1,6 @@
 ---
 name: metal-capture
-description: Answer a specific Metal or frame-pacing question with bounded live recording or retained offline traces. Use when GPU/CPU timing, command ownership, coverage or replay evidence is needed, not for every routine bugfix.
+description: Inspect actual Alchemy GPU frames or bounded CPU/GPU recordings for a specific rendering or frame-pacing question. Use for failing draws/attachments, command ownership, coverage or replay evidence, not for every routine bugfix.
 ---
 
 # Capture for a question
@@ -36,6 +36,37 @@ only the relevant [instrumentation](../../../docs/metal/INSTRUMENTATION.md) sect
    activity, replay results, presentation and completed new-world cadence. Report
    missing joins and collector perturbation. Use `gpu-validation` for a requested
    comparative performance/qualification claim.
+
+## Actual-frame evidence for a rendered defect
+
+Apply the [visual attribution gate](../visual-regression/SKILL.md) to unexplained
+owner rendering reports. Preserve the authorized live session and first inspect
+existing captures. Collect a failing GPU frame and a matched good control when
+available; join the visible region to the actual frame, view, pass and draw.
+A System Trace timeline locates submissions but cannot identify corrupted pixels.
+
+Inspect the relevant draw's bound pipeline/shader variant and actually loaded
+library identity, material/alpha mode, source geometry/transforms, viewport and
+attachment dimensions/formats/generations, and depth/stencil/coverage state. Follow
+the affected region through input/output attachments to the earliest incorrect
+producer. Compare the reported working and failing modes on that path, including
+the actual sampled resources; a matching source SHA or final-image difference
+alone does not prove which shader or producer executed. Follow intermediate
+irregularities through the actual color/composition boundaries: a matching depth
+mask or predicate witness can prove an independent instability while leaving the
+displayed artifact unexplained. Use same-pixel inputs/outputs for depth rejection;
+neighboring depths alone do not prove the rejected fragment's depth. Keep raw resources and
+captures private and record only the evidence needed for the question.
+
+If the needed frame cannot be captured, inspect the installed capture tooling,
+actual build/capture support and attach/permission constraints. Retain the exact
+failed attempt and useful surviving evidence. Prepare the smallest bounded remedy
+within existing authorization, such as a capture-capable candidate or scoped
+producer observation, with a specific observation and stop condition. Do not
+silently relaunch the owner's viewer, change the scene, or replace GPU frame
+evidence with unrelated replay or timeline data. An alternative observation must
+still link the actual failing draw's relevant input/output attachments to the
+observed working and failing controls before supporting attribution.
 
 Success: the stated question is answered with source-pinned coverage and honest
 limits, or a specific bounded failure establishes which missing observation is

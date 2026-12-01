@@ -2,7 +2,16 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue34 — signal repair approved for main integration
+## Issue 26 — publication approved; issue 43 retains the remaining flicker
+
+[Issue 26 evidence](../work/active/issue-26-underwater-temporal.md): the owner accepts the implemented underwater feature and non-Temporal 69783 scene rendering; source 3867 / indra d87 / shader 175d is unchanged.
+The owner explicitly authorizes pushing the existing issue branch, merging the implemented source and closing issue 26 as implemented. Push, PR, merge and tracker closure are pending execution.
+[Open issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) and its [short ledger](../work/active/issue-43-underwater-temporal-flicker.md) retain PPD-733 waterline and underwater Temporal/Aurora flicker; owner verification remains pending.
+PPD-737 is verified only for its numerical fog repair and accepted non-Temporal scene scope; PPD-735 failed-repair history and PPD-736 capture freeze remain open.
+Actual PNGs show water and smaller atmosphere source variations, but frozen MetalFX exports have unqualified replay freshness/history. No residual cause, successful flicker repair or performance result is established.
+Next: publish the approved implementation through a scoped PR and record the actual timeline; keep issue 43 and PPD-733 open. Further diagnosis requires native HDR, event/history-qualified output and atmosphere D32 classification proof.
+
+## Issue34 — signal repair merged
 
 [Signal task](../work/active/issue-34-signal-handler.md) pins main88560 and local
 codex/issue-34-signal-handler. Successful live69723/c349 callsite capture proves
@@ -14,8 +23,8 @@ checks and app346ARM64/OpenHT/signature/matching-symbol verification.
 Plain startup launches CEF and reaches logged-in state with0takeover/installation
 warnings or ERROR/FATAL in retained snapshot. Owner confirms “Yes, looks normal”.
 PPD691/718/730 verified; cleanup has no new trace/debug hooks. Branch is pushed;
-[PR40](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/40) main merge and34closure are explicitly authorized.
-311 remains open in [41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41),697/719 in [42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42). Record actual guarded merge/closure.
+[PR40](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/40) merged as1c9976b677.
+311 remains in [41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41),697/719 in [42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42).
 
 ## Issue38 — merged and closed
 
@@ -143,10 +152,7 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Complete authorized PR40 merge/34closure; preserve open41/42 and existing gates.
-Retained maintenance gates remain in WORK; tags, releases and
-repository settings require separate explicit owner authorization.
-
+Repair issue26 water-level regression; preserve open41/42.
 These results do not establish whole-product feature parity, prolonged stability,
 representative performance or strict no-GL runtime qualification. Hosted build and
 code-review evidence remain limited to the scope above. Requirements for
