@@ -1,5 +1,15 @@
 # Current maintenance state
 
+## Issue 46 — Home-first GPU efficiency audit
+
+Owner starts [issue 46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46)
+from fetched main2521868948c3, including merged underwater PR44. Isolated
+`codex/issue-46-apple-gpu-efficiency` preserves other work. Doctor/bootstrap and
+corrected configure/build0; verified69791/PID39235 is at login with visible HUD.
+Owner authentication precedes Home sampling. [Task](../work/active/issue-46-apple-gpu-efficiency.md) records
+the retained configure143, capabilities, runtime gates and exact next actions.
+PPD319/733/736 remain open; no production renderer behavior is changed.
+
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
 ## Issue 26 — merged in PR 44; issue 43 retains the remaining flicker
@@ -13,18 +23,7 @@ The pushed issue branch is retained. Keep issue 43 and PPD-733 open; future diag
 
 ## Issue34 — signal repair merged
 
-[Signal task](../work/active/issue-34-signal-handler.md) pins main88560 and local
-codex/issue-34-signal-handler. Successful live69723/c349 callsite capture proves
-PIPE ignore/CHLD default are overwritten; LLProcess installer stack is recorded.
-Repair preserves these dispositions, other handlers/Sentry and checks syscall
-success before old_act with saved errno. Final69730/sourcee56229506d passes
-canonical Release build,4affected CTests/no skips,281normal/5Sentry ASan/UBSan
-checks and app346ARM64/OpenHT/signature/matching-symbol verification.
-Plain startup launches CEF and reaches logged-in state with0takeover/installation
-warnings or ERROR/FATAL in retained snapshot. Owner confirms “Yes, looks normal”.
-PPD691/718/730 verified; cleanup has no new trace/debug hooks. Branch is pushed;
-[PR40](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/40) merged as1c9976b677.
-311 remains in [41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41),697/719 in [42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42).
+[Signal task](../work/active/issue-34-signal-handler.md) pins main88560 and local codex/issue-34-signal-handler. Successful live69723/c349 callsite capture proves PIPE ignore/CHLD default are overwritten; LLProcess installer stack is recorded. Repair preserves these dispositions, other handlers/Sentry and checks syscall success before old_act with saved errno. Final69730/sourcee56229506d passes canonical Release build,4affected CTests/no skips,281normal/5Sentry ASan/UBSan checks and app346ARM64/OpenHT/signature/matching-symbol verification. Plain startup launches CEF and reaches logged-in state with0takeover/installation warnings or ERROR/FATAL in retained snapshot. Owner confirms “Yes, looks normal”. PPD691/718/730 verified; cleanup has no new trace/debug hooks. Branch is pushed; [PR40](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/40) merged as1c9976b677. 311 remains in [41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41),697/719 in [42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42).
 
 ## Issue38 — merged and closed
 

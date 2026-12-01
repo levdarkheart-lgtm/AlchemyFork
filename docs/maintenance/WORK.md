@@ -1,22 +1,22 @@
 # Maintenance transition work
 
+## Issue 46 — Home-first Apple GPU investigation
+
+[Task](../metal/work/active/issue-46-apple-gpu-efficiency.md) starts from latest
+main2521868948c3. Root owns isolated build/runtime and records; agents audit
+read-only.69791build/app/startup OpenHT pass; owner login precedes live Home gates and compact
+system frame telemetry before bounded diagnostic drill-down. No current Home
+result or renderer modification is claimed; preserve PPD319/733/736.
+
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
 ## Issue 26 — implementation merged; issue 43 remains open
 
-[Issue 26 evidence](../metal/work/active/issue-26-underwater-temporal.md) pins accepted feature/non-Temporal 69783 rendering to source 3867, indra d87 and shader 175d; renderer source is unchanged.
-[PR 44](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/44) merged approved head f3a13e4b1c into main 857d8541a28981b6954991fa6da2e1a0bad8b75f; issue 26 closed/completed at 19:27:30 UTC on 2026-12-01.
-[Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) remains open for PPD-733 underwater Temporal/Aurora flicker and waterline artifacts; [short follow-up ledger](../metal/work/active/issue-43-underwater-temporal-flicker.md).
-PPD-733 remains investigating with owner verification pending; PPD-737 is narrowly verified, while PPD-735 failure history and PPD-736 freeze stay open.
-Hosted CI was queued/in progress at merge, with no protected-branch rules or required gates; no hosted CI pass is claimed. Preserve local tests, PNG/history limits and all failed attempts.
-The pushed issue branch is retained. Future issue 43 work needs native HDR/event-history-qualified output and actual atmosphere D32 classification proof; no residual fix or performance claim.
+[Issue 26 evidence](../metal/work/active/issue-26-underwater-temporal.md) pins accepted feature/non-Temporal 69783 rendering to source 3867, indra d87 and shader 175d; renderer source is unchanged. [PR 44](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/44) merged approved head f3a13e4b1c into main 857d8541a28981b6954991fa6da2e1a0bad8b75f; issue 26 closed/completed at 19:27:30 UTC on 2026-12-01. [Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) remains open for PPD-733 underwater Temporal/Aurora flicker and waterline artifacts; [short follow-up ledger](../metal/work/active/issue-43-underwater-temporal-flicker.md). PPD-733 remains investigating with owner verification pending; PPD-737 is narrowly verified, while PPD-735 failure history and PPD-736 freeze stay open. Hosted CI was queued/in progress at merge, with no protected-branch rules or required gates; no hosted CI pass is claimed. Preserve local tests, PNG/history limits and all failed attempts. The pushed issue branch is retained. Future issue 43 work needs native HDR/event-history-qualified output and actual atmosphere D32 classification proof; no residual fix or performance claim.
 
 ## Issue34 — signal691
 
-[Signal task](../metal/work/active/issue-34-signal-handler.md) resumes691 from
-main88560. Live ownership captured; clean69730/e562 passes4suites and app gates.
-Owner authorizes PR40 main merge/34closure; remaining311→41,697/719→42 stay open.
-No shipping debugging code; verify guarded merge and preserve accepted source.
+[Signal task](../metal/work/active/issue-34-signal-handler.md) resumes691 from main88560. Live ownership captured; clean69730/e562 passes4suites and app gates. Owner authorizes PR40 main merge/34closure; remaining311→41,697/719→42 stay open. No shipping debugging code; verify guarded merge and preserve accepted source.
 
 ## Issue38 — accepted and merged
 

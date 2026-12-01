@@ -8285,6 +8285,9 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-22 production-only consolidation: The owner selects production-only fixes and contradiction consolidation on the usual branch. Added Home diagnostics, private cap3/early-adoption/capture arms and one-off analysis tools remain review-only at immutable a608; this record retains their evidence without installing them or declaring Home FPS repaired.
 
+
+- 2026-12-01: Owner starts issue46 Home-first audit from latestmain2521868948c3. Fresh69791build,346ARM64/signature/source/shader/OpenHT receipt checks and explicit runtime OpenHTJ2K0.27.0 startup pass. Correct exact-app login screen has visible HUD; no account credentials copied. Owner authentication and live Home/camera/settings/path gates precede any measurement. No new Home performance or repaired-decline result; status remains investigating. [Task](work/active/issue-46-apple-gpu-efficiency.md) and [report](research/issue-46-home-gpu-efficiency-20261201.md) retain the single HUD-visible baseline protocol, rejected dual-HUD prerequisite, tool limits and failures.
+
 ## PPD-320 — Quiet diagnostic sequence can miss between-capture world invalidation
 
 - Status: ready_for_owner
