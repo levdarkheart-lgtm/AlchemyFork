@@ -7967,7 +7967,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Discovered: 2026-11-16
 - Original reference: Original1eb44bbd1b llskinningutil.cpp multiplies inverse-bind and live joint matrices. Earlier native596bbc8ec1 stabilization predates the current architecture; current350b803597 bounded operand diagnostics identify invalid inputs/products.
 - Evidence: [Integrated69172 assessment](research/integrated-build-69172-quiet-club-20261116.md); Private architecture-69172-integrated-session-20261116T101436Z analysis-warnings-review.md/summary.json and complete viewer log; llskinningutil.cpp217/235.
-- Next action: Preserve the finite GPU-input guard. The16current cases are fully attributed to original nonfinite coefficients or finalF32-range overflow; assess any content-handling policy separately rather than rewrite matching arithmetic/synchronization. Uncaptured historical cases remain distinct.
+- Next action: Track in [GitHub#41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41). Preserve the finite GPU-input guard. The16current cases are fully attributed to original nonfinite coefficients or finalF32-range overflow; assess any content-handling policy separately rather than rewrite matching arithmetic/synchronization. Uncaptured historical cases remain distinct.
 - Verification:70throttled notices represent at least6700palette calls by the last notice, not unique avatars. All16bounded diagnostics have finite world XYZ/W;10have nonfinite inverse XYZ and6finite inverse/world operands with nonfinite XYZ product. Asset/producer identity and numerical cause are unresolved. No measured FPS attribution or reported visible deformation in this session.
 - Owner verification: pending
 - Push approval: granted
@@ -7999,6 +7999,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-30: Finalclosed69722 log has16product records. All16 original compressed inputs, including2read-onlycache recoveries, match F64→F32 inverses exactly undercapturedFZ mode; nativebefore/afterreplay16/16bitwise matches.8sourceXYZnonfinite,4sourceinverseW contamination (W-onlynativecounterfactualclears4/4),4finiteproducts whose11nonfiniteXYZ exactfinalrational sums exceedF32max. No captured failure needs conversionoverflow or latermutation; no broader race exclusion or deformationrepair claim. [Task](work/active/issue-34-warning-diagnostics.md).
 
 - 2026-11-30: Owner explicitly keeps this item open during publication of the separate terrain, CA and compiler fixes. Investigation-only additions are excluded from the clean main-based branch; the pre-existing protection/behavior remains byte-identical to mainfcb7203506. Private captures and conclusions remain available through the issue34 ledger. No repair or harmlessness claim for this item.
+
+- 2026-12-01: Owner authorizes PR40 main merge and issue34 closure. Unresolved work is carried into [GitHub#41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41) before closing the umbrella. This PPD remains open with its original evidence, acceptance limits and next action; no new repair is claimed.
 
 ## PPD-312 — PNG stderr warnings expose an unverified interlace/metadata path
 
@@ -16874,7 +16876,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: main7fa2aaf558 indra/newview/llappviewer.cpp1567 warns after restoreErrorTrap reinstalls Darwin signal handlers; llappviewersdl.cpp841–899 does not identify the replaced signal or installing component in this message.
 - Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
-- Next action: Publish the owner-accepted signal repair and meaningful regressions through a scoped PR. Keep issue34 open for311/697; main merge requires its own authorization.
+- Next action: Complete the explicitly authorized PR40 main merge and issue34 closure. Preserve accepted repair/tests; unresolved311 and697/719 remain open in GitHub41/42.
 - Verification: Successful native return/displaced-action capture proves PIPE ignore and CHLD default overwritten by per-frame restoration. Clean final sourcee562/app69730 passes canonical Release build,4affected CTests/no skips,281normal/5Sentry ownership checks and bundle/source/decoder/signature/symbol gates. Plain startup plus owner login has0takeover/installation warnings; owner confirms normal behavior. Original normal-log correlation and debugger logging limit remain in history.
 - Owner verification: passed
 - Push approval: granted
@@ -16898,6 +16900,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-01: Implemented local per-frame ownership repair: remove only SIGPIPE/SIGCHLD reinstallation, retain startup/fatal/watchdog/graceful/Sentry policy. Actual extracted-body ASan/UBSan normal test is green281checks/17cases versus frozen baseline40failures; Sentry5checks remain green. Integrated app/build/plain-startup qualification and owner acceptance remain pending.
 
 - 2026-12-01: Finale562/app69730 canonical doctor/configure/full Release build,4affected suites,346ARM64/source/OpenHT/signature/matching-symbol checks pass. Plain normal-profile startup launches CEF and reaches logged-in state with0handler takeover/installation warnings; owner answers “Yes, looks normal”. Accepted scope permits branch publication/PR under the standing issue workflow, not an unrequested main merge. No debugging/tracing code ships.
+
+- 2026-12-01: Owner explicitly requests “merge pr40 and close the issue”. Final cleanup/source equality is independently reviewed; shipping tree remains accepted e562. Unresolved311 and697/719 move to open GitHub41/42, allowing umbrella34 closure without claiming those defects fixed. Record actual guarded merge identity after execution.
 
 ## PPD-692 — Floating-point images bypass CPU alpha and picking-mask analysis
 
@@ -17028,7 +17032,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: source0eb8b1af15 llstartup.cpp392–408 drains messages during startup; temporary handlers1868–1870 omit PreloadSound, whose callback is installed2477–2480. lltemplatemessagereader.cpp723–725 warns when no callback exists; the packet decode still returns true. Original1eb44 has the same startup gap.
 - Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
-- Next action: Establish a bounded early sound-prefetch handler/lifecycle contract and focused startup ordering test before repair. Preserve trusted-message and audio/source lifetime behavior; independently verify any audible consequence.
+- Next action: Track in [GitHub#42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42). Establish a bounded early sound-prefetch handler/lifecycle contract and focused startup ordering test before repair. Preserve trusted-message and audio/source lifetime behavior; independently verify any audible consequence.
 - Verification: This ID was allocated during the local performance experiment. Its full investigation and original validation history remain at checkpoint ab9d575f4cad27f9574e0d85191007ade782497c; this branch reserves the identity without importing its unrelated implementation or claiming that repair is installed on main. Original experiment status is open, with owner verification pending. See the linked allocation section for scope.
 - Owner verification: pending
 - Push approval: not_granted
@@ -17048,6 +17052,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Fresh69733 normal closed run captures42 sound records:4 lifecycle markers including audio_shutdown and38 object_missing decisions; no early-discard, submit or transfer-result record. The original early-handler gap remains untriggered. Existing16-ID/64-record bounds and logger omission limits still apply; no audio repair or harmlessness claim. [Task](work/active/issue-34-warning-diagnostics.md).
 
 - 2026-11-30: Owner explicitly keeps this item open during publication of the separate terrain, CA and compiler fixes. Investigation-only additions are excluded from the clean main-based branch; the pre-existing protection/behavior remains byte-identical to mainfcb7203506. Private captures and conclusions remain available through the issue34 ledger. No repair or harmlessness claim for this item.
+
+- 2026-12-01: Owner authorizes PR40 main merge and issue34 closure. Unresolved work is carried into [GitHub#42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42) before closing the umbrella. This PPD remains open with its original evidence, acceptance limits and next action; no new repair is claimed.
 
 ## PPD-698 — Hair shadows produce patchy avatar-face appearance across resolution modes
 
@@ -17490,7 +17496,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: PreloadSound message template declares variable DataBlock while process_preload_sound reads SoundID/ObjectID/OwnerID only at default block zero.
 - Evidence: [Issue34 intake](work/active/issue-34-warning-diagnostics.md).
-- Next action: Capture actual block count and establish bounded trusted-message iteration/lifecycle behavior before repair. No multi-block live packet or audible harm is established.
+- Next action: Track in [GitHub#42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42). Capture actual block count and establish bounded trusted-message iteration/lifecycle behavior before repair. No multi-block live packet or audible harm is established.
 - Verification: Source finding only; no repair or runtime failure claimed.
 - Owner verification: pending
 - Push approval: not_granted
@@ -17498,6 +17504,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-11-30: Registered before repair while tracing the existing warning. Independent from confirmed PPD691/697 observations.
+
+- 2026-12-01: Owner authorizes PR40 main merge and issue34 closure. Unresolved work is carried into [GitHub#42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42) before closing the umbrella. This PPD remains open with its original evidence, acceptance limits and next action; no new repair is claimed.
 
 ## PPD-720 — Matrix replay does not initialize viewer floating-point mode
 

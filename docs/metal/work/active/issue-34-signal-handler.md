@@ -205,3 +205,24 @@ Issue34 stays open for311/697; its timeline distinguishes accepted signal repair
 from main publication. Viewer69730/PID53979 remains running after owner normal
 behavior confirmation. No debugger/capture process remains. No hosted-CI pass
 is claimed or awaited; exact required merge checks will be rechecked at merge.
+
+## Authorized main integration and umbrella closure
+
+Owner explicitly requests PR40 merge and issue closure. This supplies the missing
+main-merge authority; no further permission or owner test is needed. Independent
+final full-diff review finds clean production code and exact accepted e562 indra
+treef59e6d46aa0e77654957b9dd68b1f321f12b58c6. Only bookkeeping changes follow.
+
+Issue34 was an umbrella with unresolved311/697. Before closing it, duplicate
+search found no separate open issue for either report. Created actionable open
+followups [41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41) for311
+and [42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42) for697 and
+related719, retaining original PPD IDs/evidence/limits. These remain open; closing
+34 is not a claim that malformed skin inputs or early sound handling are fixed.
+No new investigation or code change for those followups is started here.
+
+Verified owner actor levdarkheart-lgtm, no repository rulesets/main protection.
+At old80a head documentation CI passed, native CI was queued; final-head status
+will be retained separately and pending is not pass. Verify final head/base/
+prospective tree immediately before expected-head-guarded merge. Actual public
+merge and issue closure are recorded after execution; no release/tag operation.

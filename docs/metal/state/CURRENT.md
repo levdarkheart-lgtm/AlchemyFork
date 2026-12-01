@@ -2,7 +2,7 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue34 — signal691 accepted; PR40 ready
+## Issue34 — signal repair approved for main integration
 
 [Signal task](../work/active/issue-34-signal-handler.md) pins main88560 and local
 codex/issue-34-signal-handler. Successful live69723/c349 callsite capture proves
@@ -14,8 +14,8 @@ checks and app346ARM64/OpenHT/signature/matching-symbol verification.
 Plain startup launches CEF and reaches logged-in state with0takeover/installation
 warnings or ERROR/FATAL in retained snapshot. Owner confirms “Yes, looks normal”.
 PPD691/718/730 verified; cleanup has no new trace/debug hooks. Branch is pushed;
-[PR40](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/40) is open. No new main merge is authorized.
-311/697/610 remain open. Exact candidatePID53979 is running; raw data stays private.
+[PR40](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/40) main merge and34closure are explicitly authorized.
+311 remains open in [41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41),697/719 in [42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42). Record actual guarded merge/closure.
 
 ## Issue38 — merged and closed
 
@@ -26,7 +26,7 @@ indra c0186775378f041ed0f7bbd6ca1c1bb0b1a0c476, cleanup review and14native/
 267tool(1optional skip)/4translation plus app/source/OpenHT/signature/symbol
 checks.0–100/default80/true0off accepted; PPD728/729 verified. Issue38 closed.
 Hosted PR checks were pending at merge; no required gates/rulesets configured.
-311/691/697 and separate610/312 remain open; no broad quality/release claim.
+At that merge311/691/697 stayed open;691is now accepted,311/697retain followups.
 
 ## Release and prior merged repairs
 
@@ -39,7 +39,7 @@ not yet verified. Feature branch does not alter that immutable release source.
 CA690 and compiler724 asd0994ddb37. Native-qualified7d2/69716 has13focused native
 suites,267tool tests/1optional skip and app346ARM64/OpenHT/signature checks pass.
 All newly added investigation code excluded; accepted shader b849 retained.
-311/691/697 remain open in34;725 owner-dismissed one-off. Private evidence and
+311/697 remain open in41/42;691accepted inPR40;725owner-dismissed. Evidence and
 exact source limits stay in [issue34 ledger](../work/active/issue-34-warning-diagnostics.md).
 Cleanup workflow skill update dc4dd33888 is installed and matches canonical.
 Issue38 integration is complete; signal691 is active.
@@ -143,7 +143,7 @@ packages retain their actual source identities.
 
 ## Next actions
 
-PR40 is ready; preserve311/697 and await main-merge direction.
+Complete authorized PR40 merge/34closure; preserve open41/42 and existing gates.
 Retained maintenance gates remain in WORK; tags, releases and
 repository settings require separate explicit owner authorization.
 
