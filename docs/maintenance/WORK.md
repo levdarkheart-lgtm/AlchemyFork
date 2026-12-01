@@ -5,9 +5,9 @@
 ## Issue34 — signal691
 
 [Signal task](../metal/work/active/issue-34-signal-handler.md) resumes691 from
-main88560 after owner closed viewer. Qualify external fixed-callsite return/
-displaced-handler trace, capture startup, then repair demonstrated ownership.
-No shipping debugging code; proposed signal fixes remain local pending acceptance.
+main88560. Live ownership captured; clean69730/e562 passes4suites and app gates.
+Owner accepts normal behavior; publish scoped branch/PR under standing workflow.
+No shipping debugging code; new main merge awaits direction,311/697 stay open.
 
 ## Issue38 — accepted and merged
 

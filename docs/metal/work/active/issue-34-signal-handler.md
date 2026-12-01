@@ -157,3 +157,38 @@ saving errno immediately after a failed sigaction, before logger callsite/stream
 work can affect it. Applied this narrow failure-reporting hardening locally;
 canonical candidate must include the final body. First19c build/symbol receipts
 remain preliminary and are not relabelled as the hardened source.
+
+## Final candidate and owner acceptance
+
+Sourcee56229506d7f24818245ba3553086d71594726bf, display version26.4.0.69730.
+Canonical doctor/configure/full optimized Release build all exit0.4affected CTests
+pass with0skips: llcommon Python LEAP/process suites and normal/Sentry actual
+restoration targets. Final normal281checks/17cases, Sentry5checks/1case pass
+ASan/UBSan; actual app compiles-O3/-DNDEBUG without sanitizers. Full commands,
+source/exits and native output are private under build-final.19c/69729 remains a
+qualified preliminary stage, not relabelled as the final saved-errno source.
+
+Private delivery: /Users/dekstroza/Alchemy-candidates/issue-34-signal-handler-26.4.0.69730-e56229506d.
+Exact app Alchemy Signal Handler Review.app, binarySHA256
+923db3206f86cfdb727faee374103a0fd4d3f543b13257d92cca8d1faf582892, matchingUUID
+7C476A01-458D-31A0-A522-B1C441C692E0. All7bundle/symbol/source/signature commands exit0;346ARM64
+files, sole OpenHTJ2K0.27 pixel decoder/runtime and unchanged builtinmetallib
+b849a3cb9003d4f325155f7d770899050d4bce4d96b452fbb6027630225d1047 verified.
+Ad-hoc hardened signature, not DeveloperID/notarized; no release/tag created.
+
+Plain exact-binary launch PID53979/startTue Dec1 00:34:56 2026 uses ordinary
+AlchemyNext profile/no resets or diagnostic environment. It launches CEF, reaches
+LOGIN_WAIT and then STATE_STARTED without a workflow login command. Exact
+process/executable/hash/private log and OpenHT/M1Max verified. Current immutable
+owner-accepted snapshot has0handler-takeover/installation warnings and0ERROR/
+FATAL entries. Earlier owner baseline's single warning remains retained. No
+all-time absence, full media/voice or UI-Quit qualification is invented.
+
+Owner answers “Yes, looks normal” for this build's startup/usual behavior.
+PPD691/718/730 are owner-verified. Standing issue workflow authorizes clean scoped
+branch push/PR after this acceptance; a new main merge is not requested. No new
+trace helpers, flags, capture files, temporary debugging or abandoned controllers
+are in the shipping diff. Only permanent syscall-failure reporting is added,
+with reason recorded above. Preserve meaningful actual-owner regressions.
+Issue34 remains open for311/697. Public PR/branch identities follow execution;
+final evidence commit preserves the accepted e562 indra tree.

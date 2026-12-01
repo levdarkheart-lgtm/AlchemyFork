@@ -2,20 +2,20 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue34 — signal691 repair qualification
+## Issue34 — signal691 accepted; prepare scoped PR
 
 [Signal task](../work/active/issue-34-signal-handler.md) pins main88560 and local
 codex/issue-34-signal-handler. Successful live69723/c349 callsite capture proves
-SIGPIPE13 ignore and SIGCHLD20 default are overwritten by the per-frame viewer
-handler; actual LLProcess installer stack is recorded. Initial pre-CEF PIPE
-match is the control. Selected ordinary CLI helper passes8native+4guard checks
-and optimized unrelated-stop rejection; failed controllers stay unselected.
-Local repair preserves child-owned PIPE/CHLD, all other handler policy/Sentry
-and guards failed sigaction results (718). New actual-body/LLProcess regressions
-pass281/17 plus Sentry5/1 ASan/UBSan after pinned-library correction730.
-Canonical app/build/plain-startup qualification is next; no owner acceptance,
-branch push or main merge authorized for the new signal repair. All causal viewer/
-LLDB processes are closed; raw evidence stays private. Preserve311/697/610.
+PIPE ignore/CHLD default are overwritten; LLProcess installer stack is recorded.
+Repair preserves these dispositions, other handlers/Sentry and checks syscall
+success before old_act with saved errno. Final69730/sourcee56229506d passes
+canonical Release build,4affected CTests/no skips,281normal/5Sentry ASan/UBSan
+checks and app346ARM64/OpenHT/signature/matching-symbol verification.
+Plain startup launches CEF and reaches logged-in state with0takeover/installation
+warnings or ERROR/FATAL in retained snapshot. Owner confirms “Yes, looks normal”.
+PPD691/718/730 verified; cleanup diff has no new trace/debug hooks. Publish the
+scoped branch/PR under standing workflow; no new main merge is authorized.
+311/697/610 remain open. Exact candidatePID53979 is running; raw data stays private.
 
 ## Issue38 — merged and closed
 
@@ -143,7 +143,7 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Qualify and collect PPD691 successful signal-disposition startup evidence.
+Publish accepted signal691 branch/PR; preserve311/697 and await main-merge direction.
 Retained maintenance gates remain in WORK; tags, releases and
 repository settings require separate explicit owner authorization.
 

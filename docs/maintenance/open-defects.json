@@ -3369,12 +3369,6 @@
       "next_action": "Retain corrected final grouping, original live census and private raw rows; use the actual space-colon-space delimiter for any subsequent observer. No application repair or further attended run is needed for this classification proof."
     },
     {
-      "id": "PPD-691",
-      "title": "Startup signal-handler replacement lacks ownership attribution",
-      "status": "investigating",
-      "next_action": "Trace handler installation order and collect bounded signal/old-new-owner context, then determine whether a supported dependency legitimately installs a handler or crash/child-process handling is being disrupted. Preserve supported handler chaining and feature behavior."
-    },
-    {
       "id": "PPD-694",
       "title": "Private mode-launch preparation expects a nonvisual key in a visual manifest",
       "status": "ready_for_owner",
@@ -3501,12 +3495,6 @@
       "next_action": "Publish the scoped CI wiring with issue32 and retain local positive/negative controls. No extra viewer/owner collection is needed for this CI-only integration; pending hosted execution remains separate."
     },
     {
-      "id": "PPD-718",
-      "title": "Signal restoration reads old action without checking sigaction failure",
-      "status": "open",
-      "next_action": "Handle installation failures explicitly without changing supported signal restoration/chaining. No live sigaction failure is observed; issue34 diagnostics must not inspect an unsuccessful result."
-    },
-    {
       "id": "PPD-719",
       "title": "Sound prefetch callback handles only block zero of variable DataBlock",
       "status": "open",
@@ -3523,12 +3511,6 @@
       "title": "Manual release workflow reuses previous alpha identity in notes",
       "status": "ready_for_owner",
       "next_action": "Refresh the release notes for the requested Alpha11 main release before dispatch. Preserve actual owner-tested source limits and experimental-mode/signing disclosures; do not relabel an old binary as the new release."
-    },
-    {
-      "id": "PPD-730",
-      "title": "Initial signal-contract fixture links unpinned historical libraries",
-      "status": "investigating",
-      "next_action": "Retain the mixed-lineage receipt and rerun against the source-pinned current canonical llcommon/Boost. Qualify new registered targets in the actual candidate build before using consumer behavior as evidence."
     }
   ]
 }

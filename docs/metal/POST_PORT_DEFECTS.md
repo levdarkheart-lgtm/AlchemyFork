@@ -16868,16 +16868,16 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-691 — Startup signal-handler replacement lacks ownership attribution
 
-- Status: investigating
+- Status: verified
 - Confirmation: reproduced
 - Owner: Busy-club general health crash-handler audit
 - Discovered: 2026-11-30
 - Original reference: main7fa2aaf558 indra/newview/llappviewer.cpp1567 warns after restoreErrorTrap reinstalls Darwin signal handlers; llappviewersdl.cpp841–899 does not identify the replaced signal or installing component in this message.
 - Evidence: [Retained experiment allocation and isolation scope](work/active/issue-25-hair-shadow-flicker.md#retained-experiment-allocations).
-- Next action: Trace handler installation order and collect bounded signal/old-new-owner context, then determine whether a supported dependency legitimately installs a handler or crash/child-process handling is being disrupted. Preserve supported handler chaining and feature behavior.
-- Verification: This ID was allocated during the local performance experiment. Its full investigation and original validation history remain at checkpoint ab9d575f4cad27f9574e0d85191007ade782497c; this branch reserves the identity without importing its unrelated implementation or claiming that repair is installed on main. Original experiment status is investigating, with owner verification pending. See the linked allocation section for scope.
-- Owner verification: pending
-- Push approval: not_granted
+- Next action: Publish the owner-accepted signal repair and meaningful regressions through a scoped PR. Keep issue34 open for311/697; main merge requires its own authorization.
+- Verification: Successful native return/displaced-action capture proves PIPE ignore and CHLD default overwritten by per-frame restoration. Clean final sourcee562/app69730 passes canonical Release build,4affected CTests/no skips,281normal/5Sentry ownership checks and bundle/source/decoder/signature/symbol gates. Plain startup plus owner login has0takeover/installation warnings; owner confirms normal behavior. Original normal-log correlation and debugger logging limit remain in history.
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
@@ -16896,6 +16896,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-01: Actual sourcec349/69723 PID31436 bounded ordinary LLDB callsite stepping qualifies two successful replacements in the same post-CEF restoration invocation: SIGPIPE13 returns0, oldSIG_IGN1/flags2 becomes viewer handler/flags0x40; SIGCHLD20 returns0, oldSIG_DFL0/flags0 becomes the viewer handler. An earlier pre-CEF SIGPIPE call matches unchanged. Parent signal() entry stack is LLProcess::launch691 with arguments13/1. This proves live ownership conflict; CHLD was default at the observed replacement, not a retained Boost callback. No live syscall failure718 is observed. [Signal task](work/active/issue-34-signal-handler.md) retains proof/limits before policy repair.
 
 - 2026-12-01: Implemented local per-frame ownership repair: remove only SIGPIPE/SIGCHLD reinstallation, retain startup/fatal/watchdog/graceful/Sentry policy. Actual extracted-body ASan/UBSan normal test is green281checks/17cases versus frozen baseline40failures; Sentry5checks remain green. Integrated app/build/plain-startup qualification and owner acceptance remain pending.
+
+- 2026-12-01: Finale562/app69730 canonical doctor/configure/full Release build,4affected suites,346ARM64/source/OpenHT/signature/matching-symbol checks pass. Plain normal-profile startup launches CEF and reaches logged-in state with0handler takeover/installation warnings; owner answers “Yes, looks normal”. Accepted scope permits branch publication/PR under the standing issue workflow, not an unrequested main merge. No debugging/tracing code ships.
 
 ## PPD-692 — Floating-point images bypass CPU alpha and picking-mask analysis
 
@@ -17461,22 +17463,24 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Registered before workflow repair. This is a scoped regression wiring gap in issue32, separate from the already merged716 seed fixture correction. Owner authorizes issue32 publication/main merge; no viewer code or acceptance is changed by CI selection.
 ## PPD-718 — Signal restoration reads old action without checking sigaction failure
 
-- Status: open
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Issue34 diagnostic intake
 - Discovered: 2026-11-30
 - Original reference: llappviewersdl.cpp restoreErrorTrap compares old_act after sigaction without testing its return value. On failure old_act need not be initialized.
 - Evidence: [Issue34 intake](work/active/issue-34-warning-diagnostics.md).
-- Next action: Handle installation failures explicitly without changing supported signal restoration/chaining. No live sigaction failure is observed; issue34 diagnostics must not inspect an unsuccessful result.
-- Verification: Source finding only; no repair or runtime failure claimed.
-- Owner verification: pending
-- Push approval: not_granted
+- Next action: Retain the accepted failed-sigaction guard, saved errno and deterministic failure controls with the signal repair; no live kernel failure was observed.
+- Verification: Actual generated restoration body checks success before old_act, saves errno before logging and continues remaining signals. Normal281checks/17cases and Sentry5checks/1case pass ASan/UBSan in finale562 canonical Release tests; original failure-looking-success controls fail against baseline. Owner accepts69730 normal behavior.
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
 - 2026-11-30: Registered before repair while tracing the existing warning. Independent from confirmed PPD691/697 observations.
 
 - 2026-12-01: Local restoration now checks sigaction return before old_act access, reports permanent installation failure and continues other signals. Deterministic failure control populates old_act with success-looking data and returns failure; baseline14false-success assertions fail, repaired281-check suite passes. No live syscall failure is claimed; canonical build/startup and owner acceptance remain pending.
+
+- 2026-12-01: Finale562/app69730 canonical doctor/configure/full Release build,4affected suites,346ARM64/source/OpenHT/signature/matching-symbol checks pass. Plain normal-profile startup launches CEF and reaches logged-in state with0handler takeover/installation warnings; owner answers “Yes, looks normal”. Accepted scope permits branch publication/PR under the standing issue workflow, not an unrequested main merge. No debugging/tracing code ships.
 
 ## PPD-719 — Sound prefetch callback handles only block zero of variable DataBlock
 
@@ -17704,19 +17708,21 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-730 — Initial signal-contract fixture links unpinned historical libraries
 
-- Status: investigating
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Signal691 qualification lineage
 - Discovered: 2026-12-01
 - Original reference: Private baseline-03 receipt compiles the current extracted restoration body but links llcommon/Boost from the original dirty a6089 worktree's build-Darwin-ninja-os-arm64, not the current sourcec349 canonical build-clean-viewer. Its label calling these current canonical libraries is unsupported.
 - Evidence: [Signal task](work/active/issue-34-signal-handler.md); private issue-34-signal-handler-contract/baseline-03/receipt.json retains exact paths and commands.
-- Next action: Retain the mixed-lineage receipt and rerun against the source-pinned current canonical llcommon/Boost. Qualify new registered targets in the actual candidate build before using consumer behavior as evidence.
-- Verification: Extracted restore-body negative assertions are informative, but the initial linked process behavior is not authoritative current-candidate LLProcess proof. No app was launched or source repair accepted from it.
-- Owner verification: pending
-- Push approval: not_granted
+- Next action: Retain pinned corrected baseline-04 and final canonical sourcee562 CTest receipts; keep historical mixed-library01–03 excluded from candidate proof.
+- Verification: Corrected baseline pins clean canonicalc349 library tree/archive/dependency hashes, and finale562 registered native/Sentry targets link the current build directly. All4affected CTests pass without skips; actual281/17 plus5/1 ownership checks pass. Owner confirms69730 behaves normally. No old library receipt is used as current-candidate evidence.
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
 - 2026-12-01: Root discovered the path mismatch while reviewing exact commands before using the fixture as integrated evidence. Registered before correction; no viewer code or accepted issue38 package is affected.
 
 - 2026-12-01: Corrected baseline-04 pins clean canonicalc349 library tree/archive/dependency hashes; corrected baseline281checks retains40expected failures, Sentry5checks passes. Local repaired-body green-01links the same pinned candidate libraries and passes281/17 plus5/1 under ASan/UBSan. Registered candidate targets still require canonical execution. Mixed01–03receipts remain excluded.
+
+- 2026-12-01: Finale562/app69730 canonical doctor/configure/full Release build,4affected suites,346ARM64/source/OpenHT/signature/matching-symbol checks pass. Plain normal-profile startup launches CEF and reaches logged-in state with0handler takeover/installation warnings; owner answers “Yes, looks normal”. Accepted scope permits branch publication/PR under the standing issue workflow, not an unrequested main merge. No debugging/tracing code ships.
