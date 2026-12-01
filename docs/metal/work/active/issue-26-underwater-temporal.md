@@ -1652,3 +1652,65 @@ retained. Non-Temporal subjective comparison is not a measured quality/FPS claim
 No whole-issue closure, further owner reconfirmation, source repair or push is
 inferred. The final coherent local commit changes only the five owned canonical
 documentation/index paths after index, harness and whitespace checks.
+
+
+## Owner reboot/reload resumes existing-trace inspection
+
+Owner rebooted, reloaded the existing trace and resumed the last attempt. This
+supersedes the prior stop/handoff intent without erasing its failed exports and
+sample history. Root uses Xcode UI only; no new capture, CLI GPU session or source
+mutation is performed. Performance now populates96.58ms replay cost, not live
+viewer FPS. At phase2 RGB draw API67361 the original texture and RGB composite
+actually display after double-clicking original. This supersedes the earlier
+spinning-grid observation for that selection, without qualifying a numeric pixel
+comparison, all3phases/history or any flicker cause.
+
+KTX Save still remains disabled despite33.7MB reported file size, native path and
+simple filename. EXR is attempted too, but no export or actual pixel comparison
+is available yet. Mac is now locked; root has an async unlock request pending and
+performs no further CUA while awaiting return of control. New private restart-
+analysis pixel comparison is planned, not complete. Do not reuse the earlier
+samples to attribute the current tooling state or infer GPU/viewer/memory cause.
+
+Next obtain qualified actual source HDR/water coverage-reactive-motion/MetalFX
+pixels across3recorded phases, with metadata1frame/history limits explicit.733
+stays open;737 remains narrowly verified and735/736 histories remain intact. No
+renderer repair, cause, performance result or push is claimed. This docs update
+uses only canonical documentation tools and holds the final commit for root's
+actual comparison outcome; no UI/app/GPU/build/source action is performed here.
+
+
+## Pending-unlock CPU preparation checkpoint
+
+Mac remains locked and owner unlock request is pending. No further CUA, CLI
+replay, new capture or renderer mutation occurs. Root verifies the private export
+folder writable by uid501/mode700 with5514GiB free; this does not support a disk-
+permission/full-disk explanation for disabled Save. No actual KTX/PNG export or
+pixel comparison exists, and the current tooling cause remains unknown.
+
+Private trace-parent `restart-analysis/compare_exports.py`, `prepared-01/` and
+`checkpoint.json` are ready. The source-selected common contact domain has220,240
+native input samples after a one-pixel outer-boundary inset, no diagonal inset.
+Self-test03 passes KTX endian/half parsing, all PNG8/16 row filters and explicit
+orientation/jitter/extent mapping. Initial self-test01's synthetic square below
+64samples remains failed history; the synthetic square changes, not that minimum.
+No test operates on actual exported pixels or proves incident cause. The eventual
+manifest requires like encodings/precision, explicit native/flip_y orientation,
+input2592×1626/output3456×2168 and identified captured group. One group supports
+spatial comparison only; cross-phase interpretation needs at least two groups.
+
+Private `analysis-cpu/opaque-control/control-candidate.json` records a conditional
+208-inset-sample geometric control. Actual selected front-facing primitive/MVP,
+position/index/vertex-colour ranges are stable across3groups; the rectangle is
+away from contact and nearer captured canonicalH20 by>.001294reverse-Z. This is
+not a proved opaque control: PBR alpha-mask flag/cutoff.5 remains, sampled texture
+alpha and immutable opaque depth/actual water coverage are unqualified. Comparator
+execution stays HOLD until those visibility gates and actual exports qualify; do
+not label masked holes as solid control or infer opacity from RGB. No texture-
+decoder expansion or GPU experiment follows from this bounded CPU preparation.
+
+Owner resumption remains active; save this coherent local canonical checkpoint
+while awaiting unlock, without marking the task paused/complete. Next qualify
+actual source HDR, water mask/reactive/motion and MetalFX output across recorded
+phases, then find earliest incorrect producer/output before repair.733 remains
+open,737 narrowly verified,735/736 retained; no performance/cause/fix/push claim.

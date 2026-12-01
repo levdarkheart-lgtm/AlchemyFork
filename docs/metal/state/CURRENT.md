@@ -4,12 +4,12 @@
 
 ## Issue26 —737 verified narrowly; active75% Temporal flicker remains
 
-[Issue26 task](../work/active/issue-26-underwater-temporal.md): owner69783 non-Temporal scene accepted; PID14495/main d57ac/source3867/runtime captured shader175d joined.
+[Issue26 task](../work/active/issue-26-underwater-temporal.md): owner69783 non-Temporal scene accepted; capture pins PID14495/main d57ac/source3867/runtime shader175d, not a post-reboot live PID.
 Actual MetalFX Temporal setters bind2592×1626 inputs→3456×2168 output (75% both axes); sole OpenHTJ2K0.27.0 runtime decoding confirmed.
-Supplied capture6,254,676,456B collector0/reported3drawables, metadataframes1; Xcode opened/replayed but disabled/spinning grids and2KTX saves produced no files/pixel proof.
-Phase2 API67361 binds output0x76145f8780 and original0x762105f700; gpudebug lists no sessions/no CLI replay. Saved16:38samples show idle/waits, not a proved GPU/viewer fault.
+Owner rebooted/reloaded existing trace and resumed investigation: phase2/API67361 original and RGB composite now display;96.58ms is replay cost, not viewer FPS.
+KTX/PNG exports absent; Save disabled, EXR attempted. Mac locked/unlock pending; comparator CPU self-test03 passes, but masked opaque-control coverage unqualified.
 737verified/ownerpassed for numerical fog/non-Temporal scope only;733Temporal investigating,735failed-history/736priorcapturefreeze stay open; no issue-wide acceptance.
-Owner requests AI handoff: stop GPU investigation, leave Xcode replay open unchanged. Next obtain sourceHDR/watermask/reactive/motion/MetalFX pixels across3phases; no cause/fix/push claim.
+Resume supersedes prior stop; checkpoint local while unlock pending. Next qualified sourceHDR/watermask/reactive/motion/MetalFX pixels across3recorded phases; no cause/fix/push claim.
 
 ## Issue34 — signal repair merged
 
