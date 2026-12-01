@@ -556,6 +556,9 @@ struct WaterFixture : Fixture
         REQUIRE(renderer->commitCommandBatch(&error));
         REQUIRE(renderer->beginMainFrameBatch(world, "Water native Aurora and normal presentation", &error));
         ALMetalAuroraFrame a;
+        // These water/SSR stability oracles were qualified without output RCAS.
+        // Keep that control explicit as the viewer's sharpening default changes.
+        a.sharpness = 0.f;
         alMetalAuroraSetViewerCamera(a, p.data(), history.clipToPrevious().data());
         a.jitter_x = pixels.jitter[0]; a.jitter_y = pixels.jitter[1]; a.jitter_phase_count = WP; a.reset = history.resetRequired();
         ALMetalAuroraReconstructor::Ticket ticket = 0;

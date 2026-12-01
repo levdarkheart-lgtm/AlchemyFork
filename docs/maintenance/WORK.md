@@ -2,6 +2,15 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
+## Issue38 — Aurora sharpening enhancement
+
+[Task](../metal/work/active/issue-38-aurora-sharpening.md) tracks owner-requested
+0–100% RCAS,80default,0off, separate pushed branch and source-pinned test build.
+Preserve effective-mode/fallback controls and normal CAS; no MetalFX change yet.
+Owner accepts sourcec349/app69723 and authorizes cleanup/push/main merge/closure.
+14affected suites/bundle/runtime gates pass; no added production tracing found.
+Integrate, retain610/311/691/697, then resume signal691 on current main.
+
 ## Owner-requested Alpha11 release
 
 [Release ledger](../metal/work/active/release-alpha11-main-20261130.md) records the

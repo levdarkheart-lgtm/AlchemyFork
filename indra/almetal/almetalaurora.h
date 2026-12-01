@@ -42,6 +42,9 @@ struct ALMetalAuroraFrame
     // Actual Metal [0,1] reverse-Z perspective projection (not an invented near plane).
     std::array<float, 16> projection{ 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1 };
     float                 jitter_x = 0.f, jitter_y = 0.f; // raster image displacement, input pixels, Y down
+    // Normalized RCAS control. Zero skips the pass; positive values use the
+    // pinned upstream exp2(2 * sharpness - 2) strength without altering history.
+    float                 sharpness = .8f;
     std::uint32_t         jitter_phase_count = 0;         // zero derives pinned Aurora width-based phase count
     bool                  reset              = false;
 };

@@ -75,6 +75,7 @@ bool LLFloaterPreferenceGraphicsAdvanced::postBuild()
     mAntialiasing = getChild<LLComboBox>("fsaa");
     mAntialiasingQuality = getChild<LLComboBox>("fsaa quality");
     mSharpening = getChild<LLSliderCtrl>("RenderSharpness");
+    mAuroraSharpening = getChild<LLSliderCtrl>("RenderAuroraSharpness");
     refreshMainResolutionStatus();
 
     mComplexityChangedSignal = gSavedSettings.getControl("RenderAvatarMaxComplexity")->getCommitSignal()->connect(
@@ -124,6 +125,12 @@ void LLFloaterPreferenceGraphicsAdvanced::refreshMainResolutionStatus()
     mAntialiasing->setEnabled(post_aa_available);
     mAntialiasingQuality->setEnabled(post_aa_available && post_aa_selected);
     mSharpening->setEnabled(is_not_vintage && cas_available);
+    mAuroraSharpening->setEnabled(controls.allowsAuroraSharpening());
+    mAuroraSharpening->setToolTip(getString(controls.allowsAuroraSharpening()
+        ? "main_resolution_aurora_sharpening"
+        : !controls.effective ? "main_resolution_pending"
+        : policy.usesAurora() ? "main_resolution_aurora_sharpening_fallback"
+        : "main_resolution_aurora_sharpening_select"));
 
     const std::string aa_tooltip = !post_aa_available ? getString("main_resolution_temporal_aa") :
         spatial_requires_aa ? getString("main_resolution_spatial_aa_required") : std::string{};
@@ -175,7 +182,9 @@ void LLFloaterPreferenceGraphicsAdvanced::refreshMainResolutionStatus()
         {
             text = getString("main_resolution_active", args);
         }
-        if (!post_aa_available)
+        if (*controls.effective == Method::Aurora)
+            text += "\n" + getString("main_resolution_aurora_controls");
+        else if (!post_aa_available)
             text += "\n" + getString("main_resolution_temporal_controls");
         else if (!cas_available)
             text += "\n" + cas_tooltip;

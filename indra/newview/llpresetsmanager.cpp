@@ -547,6 +547,7 @@ void LLPresetsManager::getGraphicsControlNames(std::vector<std::string>& names)
         "RenderReflectionProbeLevel",
         "RenderMirrors",
         "RenderCASSharpness",
+        "RenderAuroraSharpness",
         "RenderMetalMainResolutionMode",
         "RenderHeroProbeResolution",
         "RenderHeroProbeUpdateRate",

@@ -23,7 +23,7 @@ def result():
       "upstream":"ee458fbf1d95e98c5b3a55c0027a523bb28d7e7f",
       "naga":"6c13013b3f9c8a7e45154d45d120ada0cbe55a23",
       "msl_version":"4.0", "evaluated_wgpu_msl_version":"4.0 on macOS26", "runtime_compile_options":{"preserveInvariance":True,"floating_point":"Metal defaults (same as evaluated wgpu Metal backend)"},
-      "rcas":"OFF (no pipeline created or executed)",
+      "rcas":"Optional native output pass; default 0.8; 0 skips; positive strength exp2(2*s-2); history remains unsharpened",
       "sha256":{p:sha(p) for p in paths}}
 def main():
     p=argparse.ArgumentParser();p.add_argument("--write",action="store_true");args=p.parse_args()

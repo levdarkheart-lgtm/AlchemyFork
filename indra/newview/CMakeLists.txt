@@ -3056,7 +3056,9 @@ if(AL_BUILD_TESTS)
       COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/graphics_preset_roundtrip_test.py"
         --emit-source "${graphics_preset_roundtrip_source}"
-      DEPENDS llpresetsmanager.cpp llpresetsmanager.h llagentcamera.h tests/graphics_preset_roundtrip_test.py
+      DEPENDS llpresetsmanager.cpp llpresetsmanager.h llagentcamera.h llfloaterpreference.cpp
+        app_settings/settings.xml skins/default/xui/en/floater_preferences_graphics_advanced.xml
+        tests/graphics_preset_roundtrip_test.py
         tests/graphics_preset_roundtrip_fixture.cpp
       VERBATIM)
     add_executable(algraphics_preset_roundtrip_tests "${graphics_preset_roundtrip_source}")

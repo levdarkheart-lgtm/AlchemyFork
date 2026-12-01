@@ -135,10 +135,13 @@ void selection_and_status_identity()
         CHECK(result.admitsTemporal() == policy.usesTemporal());
         ALMainResolutionStatus status{choice, static_cast<S32>(methods[choice]), true, 1, 1, 2, 2, 0.f, Cause::Unavailable};
         CHECK(status.controlsFor(selected, false).effective == methods[choice]);
+        CHECK(status.controlsFor(selected, false).allowsAuroraSharpening() == (choice == 8));
+        CHECK(!status.controlsFor(selected, true).allowsAuroraSharpening());
         CHECK(!status.controlsFor(selected, true).effective);
         CHECK(!status.controlsFor(Inputs::mainResolutionModeFromSetting((choice + 1) % 9), false).effective);
         status.known = false;
         CHECK(!status.controlsFor(selected, false).effective);
+        CHECK(!status.controlsFor(selected, false).allowsAuroraSharpening());
     }
     for (S32 invalid : {-1, 9, 99}) CHECK(Inputs::mainResolutionModeFromSetting(invalid) == Mode::Native);
 }

@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-728 -->
+<!-- next-defect-id: PPD-730 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -8021,6 +8021,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-18 source audit confirms original/current PNG wrapper identity; retained libpng1.6.58 exact literals map ICC metadata rejection and an interlace warning path that repairs row count then enables interlace handling. This narrows the caller-order concern without proving observed pixels or exact input/call stacks. Three69277stderr warnings remain separate from317structured rows. [Warning audit](research/log-warning-port-audit-20261118.md).
 
+- 2026-11-30: Issue38 sourcec349/app69723 owner session stderr repeats2grayICC/RGB and1interlace warnings. Owner reports image looks OK; input/emitter and visual impact remain unattributed. [Session review](work/active/issue-38-aurora-sharpening.md#owner-world-observation-and-session-log-review) retains private evidence; no PNG code change or closure.
+
 ## PPD-313 — Skin default and empty-input paths violate initialization/indexing contracts
 
 - Status: ready_for_owner
@@ -15021,6 +15023,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-26 owner69516 review: substantial foliage improvement reported with native Aurora. Strong through-glass jitter remains and is separately registered as PPD619. This positive scoped observation does not waive the frozen recovered-area or movement-stop failures or close PPD610.
 
+- 2026-11-30 issue38 qualification: explicitly selected the existing MetalFX foliage quality fixture on sourcea3f2069b4f with API/shader validation. It still fails5/5cases,54/70785assertions (70731pass), including edge/coverage/settling bounds. This fixture uses ALMetalTemporalScalerFrame/encodeTemporalUpscale, not Aurora; no strength default or foliage source is changed by issue38. Preserve the private temporal-ctest.log and original thresholds. This is a retained PPD610 quality failure, not evidence that the new Aurora RCAS pass changed MetalFX.
+
 
 - 2026-11-25: Registered owner-reported Temporal quality defect before repair. Treat grass, dense leaf interiors and silhouettes separately; use pillar/trunk/fence as controls. Existing ownership/allocation tests do not close this rendered-quality defect. Preserve69501 app/evidence and Spatial/usual branches.
 
@@ -16885,6 +16889,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-11-30: Owner explicitly keeps this item open during publication of the separate terrain, CA and compiler fixes. Investigation-only additions are excluded from the clean main-based branch; the pre-existing protection/behavior remains byte-identical to mainfcb7203506. Private captures and conclusions remain available through the issue34 ledger. No repair or harmlessness claim for this item.
 
+- 2026-11-30: Issue38 sourcec349/app69723 owner session again emits1startup handler-replacement notice. [Session review](work/active/issue-38-aurora-sharpening.md#owner-world-observation-and-session-log-review) records no ERROR/FATAL or failed native submissions through23:54:44UTC, with positive owner image feedback. Attribution/impact remain unresolved; keep this item open as requested, without changing handler behavior.
+
 ## PPD-692 — Floating-point images bypass CPU alpha and picking-mask analysis
 
 - Status: verified
@@ -17643,3 +17649,47 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Registered before changing the notes. Owner explicitly requests a release of main; preparing accurate release metadata does not change viewer code or authorize an unrelated product repair.
 
 - 2026-11-30: Corrected release metadata before dispatch under the explicit owner release request. No feature, shader, sharpening, decoder or workflow behavior is changed. The new source-derived revision will be pinned in the dispatch receipt; publication must complete its existing package gates.
+
+## PPD-728 — RCAS input-range regression can fail for unrelated empty inputs
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue38 independent native regression review
+- Discovered: 2026-11-30
+- Original reference: New issue38 invalid-sharpness test draft calls Aurora encode with empty texture inputs. Missing-texture rejection can make the test pass even if the new finite/range guard is removed.
+- Evidence: [Issue38 ledger](work/active/issue-38-aurora-sharpening.md); independent source review before native qualification.
+- Next action: Retain the corrected range-control regression with the owner-accepted issue38 production change.
+- Verification: Corrected control uses valid prepared inputs, checks the sharpness-specific error, zero ticket and unchanged encoded-call count for negative/>1/NaN/positive and negative infinity. Integrated a3f2069b4f actual Metal API/shader validated Aurora suite passes; initial weak draft is not counted as evidence.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered before correction and before the integrated build. Scope is test qualification, not a reported live rendering failure. Owner authorizes issue38 implementation/progress branch.
+
+- 2026-11-30: Corrected before build, then executed successfully on M1Max under Metal API/shader validation. No owner world-quality acceptance is inferred from this input-guard test.
+
+- 2026-12-01: Owner explicitly accepts the tested issue38 sharpening and authorizes clean production branch push, main merge and issue closure. Candidate69723/sourcec349 and its meaningful corrected controls are unchanged; acceptance does not waive historical Off/80 quality differences or PPD610.
+
+## PPD-729 — Existing water stability control changes under the new RCAS default
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: Issue38 native qualification
+- Discovered: 2026-11-30
+- Original reference: Integrated a3f2069b4f Metal API/shader validation run fails the existing water-inclusive SSR history stationary temporal RMS check: .00448754397666826 exceeds .003; the other10 water cases pass. The fixture constructs ALMetalAuroraFrame without an explicit strength, so the new default80 may change its historical unsharpened measurement. Attribution remains under investigation.
+- Evidence: [Issue38 ledger](work/active/issue-38-aurora-sharpening.md); private issue-38-integration/temporal-ctest.log retains the failed22583776-assertion run.
+- Next action: Retain the explicit Off historical control and both measured populations with the accepted issue38 change; do not claim80% meets the old Off threshold.
+- Verification: Sourcec349670b80 explicit0 water control passes22583776assertions/11cases with original limits under Metal API/shader validation: RMS .00294699<.003, mean .267644, spatial contrast .0107991. All14 affected CTests pass. Initial implicit80 RMS .00448754397666826 and1failure remain retained; there is no production SSR/history change.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-11-30: Registered before any repair. Source-qualified candidate remains withheld while root and independent review trace the exact fixture and original unsharpened oracle. No live owner report or production attribution is inferred.
+
+- 2026-11-30: Independent source review confirms the presented-output RMS oracle was frozen with RCAS Off, while the otherwise unchanged fixture inherited the new80default. Set the fixture strength explicitly0 and retain all thresholds. SSR feedback publishes the low-resolution pre-Aurora HDR/depth target; output RCAS cannot contaminate that history. Native rerun pending; preserve the observed80% RMS and do not claim it meets the Off threshold.
+
+- 2026-11-30: Exact otherwise-identical Off rerun succeeds on sourcec349670b80, proving the control configuration drift. Candidate69723 also passes the independent0/80/100 RCAS output/history controls. This preserves the historical water test and requested new filter separately; it does not establish live world-quality acceptance or close PPD610.
+
+- 2026-12-01: Owner explicitly accepts the tested issue38 sharpening and authorizes clean production branch push, main merge and issue closure. Candidate69723/sourcec349 and its meaningful corrected controls are unchanged; acceptance does not waive historical Off/80 quality differences or PPD610.

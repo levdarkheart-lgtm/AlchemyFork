@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
@@ -40,6 +41,17 @@ def generate(revision=None):
         'LLPresetsManager::~LLPresetsManager()',
     )
     methods = '\n\n'.join(block(source, name) for name in signatures)
+    preferences = read('indra/newview/llfloaterpreference.cpp')
+    methods += '\n\n' + '\n\n'.join(block(preferences, name) for name in (
+        'void LLPanelPreference::saveSettings()', 'void LLPanelPreference::cancel('))
+    settings = list(ET.fromstring(read('indra/newview/app_settings/settings.xml')).find('map'))
+    declared = {key.text: value for key, value in zip(settings[::2], settings[1::2])}
+    aurora = list(declared['RenderAuroraSharpness'])
+    fields = {key.text: value for key, value in zip(aurora[::2], aurora[1::2])}
+    assert fields['Type'].text == 'S32' and fields['Persist'].text == '1'
+    advanced = ET.fromstring(read('indra/newview/skins/default/xui/en/floater_preferences_graphics_advanced.xml'))
+    binding = advanced.find(".//slider[@name='RenderAuroraSharpness']").get('control_name')
+    assert binding == 'RenderAuroraSharpness'
     header = read('indra/newview/llpresetsmanager.h')
     constants = '\n'.join(re.findall(r'^static const std::string [A-Z_]+ = .*?;', header, re.MULTILINE))
     camera_enum = block(read('indra/newview/llagentcamera.h'), 'enum ECameraPreset') + ';'
@@ -47,6 +59,9 @@ def generate(revision=None):
     generated = fixture.replace('// @PRESET_CONSTANTS@', constants)
     generated = generated.replace('// @CAMERA_PRESET_ENUM@', camera_enum)
     generated = generated.replace('// @PRODUCTION_METHODS@', methods)
+    generated = generated.replace('// @AURORA_SETTING@',
+        'constexpr const char* AURORA = ' + json.dumps(binding) + ';\n' +
+        'constexpr S32 AURORA_DEFAULT = ' + str(int(fields['Value'].text)) + ';')
     return generated
 
 

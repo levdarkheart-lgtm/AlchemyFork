@@ -77,6 +77,17 @@ def verify_packaging(read, advanced):
                  "ReflectionDetail", "ReflectionLevel", "ProbeCount", "Mirrors", "MirrorResolution"):
         assert name in controls, f"native quality control lost: {name}"
     assert {node.get("value") for node in controls["fsaa"]} == {"0", "1", "2"}, "native AA choices lost"
+    aurora = controls["RenderAuroraSharpness"]
+    assert aurora.tag == "slider" and aurora.get("control_name") == "RenderAuroraSharpness"
+    assert {key: aurora.get(key) for key in ("min_val", "max_val", "increment", "decimal_digits", "initial_value")} == {
+        "min_val": "0", "max_val": "100", "increment": "1", "decimal_digits": "0", "initial_value": "80"}
+    assert "%" in aurora.get("label", "") and aurora.get("show_text") == "true"
+    sharpness = llsd_map(settings["RenderAuroraSharpness"])
+    assert sharpness["Type"].text == "S32" and sharpness["Value"].text == "80" and sharpness["Persist"].text == "1"
+    # The extra row must leave the established footer and column spacing intact.
+    assert int(advanced.get("height")) - int(controls["horiz_border"].get("top")) == 37
+    assert int(controls["vert_border"].get("height")) == int(controls["horiz_border"].get("top")) - 38
+    assert "sharpening off" not in controls["main resolution mode"].get("tool_tip", "").lower()
     if "main resolution status" in controls:
         status = controls["main resolution status"]
         children = list(advanced)
@@ -115,7 +126,7 @@ def verify_packaging(read, advanced):
     names = set(re.findall(r'"([A-Za-z0-9_]+)"', presets))
     assert names <= settings.keys(), "preset refers to a removed setting"
     assert {"RenderFSAAType", "RenderFSAASamples", "RenderDepthOfField", "RenderDeferredSSAO",
-            "RenderShadowDetail", "RenderMirrors", "RenderReflectionProbeCount"} <= names
+            "RenderShadowDetail", "RenderMirrors", "RenderReflectionProbeCount", "RenderAuroraSharpness"} <= names
     print("native graphics packaging: settings, bindings, translations, feature tables and presets passed")
 
 
@@ -176,6 +187,7 @@ def main():
         "{" + json.dumps(key) + ", " + json.dumps(value) + "}" for key, value in strings.items()))
     generated = generated.replace("// @RESOLUTION_STATUS_TESTS@", "checkResolutionStatus();" if has_resolution_status else "")
     generated = "#define HAS_RESOLUTION_STATUS " + str(int(has_resolution_status)) + "\n" + generated
+    generated = "#define HAS_AURORA_SHARPNESS " + str(int(advanced.find(".//slider[@control_name='RenderAuroraSharpness']") is not None)) + "\n" + generated
     generated = "#define HAS_RECONSTRUCTION_CONTROLS " + str(int(has_reconstruction_controls)) + "\n" + generated
     generated = "#define HAS_AURORA_RESOLUTION " + str(int("main_resolution_aurora" in strings)) + "\n" + generated
     generated = "#define HAS_TEMPORAL_RESOLUTION " + str(int("main_resolution_temporal" in strings)) + "\n" + generated

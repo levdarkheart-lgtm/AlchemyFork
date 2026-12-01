@@ -25,7 +25,10 @@ backend's normal checked shader translation
 policies, including its selected MSL 4.0 language on this macOS26 host. This
 uses classic Metal APIs; it is not a Metal 4 command-system migration. Full
 chronological output parity is checked independently. Whole modules retain all entry
-points, including RCAS; the viewer never creates or executes RCAS pipelines.
+points, including RCAS. The viewer optionally executes RCAS after accumulation:
+the saved 0–100% control defaults to80%, and0% skips the pass. RCAS reads the
+current unsharpened internal image and writes display output, preserving temporal
+feedback. Its positive strength uses the pinned upstream exponential mapping.
 
 Bindings are intentionally auditable: uniform buffer 0, sampler 0, texture N
 for WGSL binding N, storage buffer N for binding N. Runtime-array byte lengths

@@ -2,40 +2,36 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Requested Alpha11 release
+## Issue38 — accepted production integration
 
-Owner authorizes publication from main. [Release ledger](../work/active/release-alpha11-main-20261130.md)
-retains verified actor, prior Alpha10/tag inventory and exact dispatch inputs.
-PPD727 corrects stale Alpha9 notes before dispatch; only release metadata/evidence
-changes. Pin the post-preparation main SHA and actual version/revision, alpha11,
-Alchemy Native Preview, publish=true. Hosted publication remains unverified
-until the run completes its own gates; no new viewer/benchmark acceptance.
+[Issue38 task](../work/active/issue-38-aurora-sharpening.md) records owner acceptance
+of69723/sourcec349670b80 and explicit clean branch push/main merge/closure
+authorization. Full diff has no new troubleshooting/debug/tracing hooks; qualified
+indra treec0186775378f041ed0f7bbd6ca1c1bb0b1a0c476 is unchanged.
+0–100% Aurora RCAS/default80/true0off, presets and effective-mode controls pass
+14affected native suites with API/shader validation;267tool tests/1optional skip,
+4translation checks and app346ARM64/OpenHT/signature/symbol gates pass.
+Owner reports image looks OK; runtime Aurora67 has0ERROR/FATAL/failed submissions
+in retained health snapshot. PPD728/729 are owner-verified. Existing610 quality
+failure, asset warnings and691/312 remain. Current main base94b3; execute guarded
+PR merge, verify closure and record actual public identity. Then resume PPD691
+on a separate current-main branch; preserve311/697 and the accepted viewer.
 
-## Issue34 — clean repairs merged; workflow cleanup rule
+## Release and prior merged repairs
 
-[PR37](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/37) merged clean head
-9e7a14e396 as maind0994ddb37. Whole tree equals the reviewed prospective merge;
-indra/tools equal native-qualified7d2a4d15ff/69716. Only terrain692 alpha-demand,
-CA690 expired-anchor removal and724 runtime Metal3.1 production fixes are added.
-12 baseline paths restored;9 investigation helpers/tools/tests absent. Pre-existing
-9-kind gate, guards and supported behavior remain verbatim.690/692/724 verified;
-311/691/697 stay open by owner request in umbrella34.725 owner-dismissed one-off;
-original delay cause unknown. Private diagnostic branch/raw data remain retained.
+Alpha11 dispatch46533574263 pins main94b3b07c89/tag26.4.0.69718-alpha11 with
+publish=true. [Release ledger](../work/active/release-alpha11-main-20261130.md)
+retains metadata/PPD727 correction and source identity; publication completion is
+not yet verified. Feature branch does not alter that immutable release source.
 
-Clean doctor/configure/build,13focused native suites,267tool tests/1optional skip,
-strict source/app346ARM64/OpenHT/license/signature and51-file harness pass.
-Accepted shader b849 unchanged.69733 owner Club→Home→Club and normal shutdown
-acceptance is retained at its actual source. No live viewer/build/test or new
-screenshot/performance claim. Optional hosted jobs were in progress at merge;
-no required checks/rulesets and no hosted pass claimed.
-
-Owner additionally authorizes workflow skill cleanup gate directly on main.
-Canonical/installed SKILL copies match67ab673e5fe5 SHA prefix; skill validation
-and independent six-scenario review pass. Requires temporary-code removal and
-cleaned-candidate validation before publication, preserving production features,
-regressions and authorization. Task-specific direct-main exception is not standing
-policy. This instruction/evidence-only direct-main follow-up preserves the viewer/
-tool trees; GitHub34 remains open for unresolved warnings. [Task](../work/active/issue-34-warning-diagnostics.md).
+[PR37](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/37) merged terrain692,
+CA690 and compiler724 asd0994ddb37. Native-qualified7d2/69716 has13focused native
+suites,267tool tests/1optional skip and app346ARM64/OpenHT/signature checks pass.
+All newly added investigation code excluded; accepted shader b849 retained.
+311/691/697 remain open in34;725 owner-dismissed one-off. Private evidence and
+exact source limits stay in [issue34 ledger](../work/active/issue-34-warning-diagnostics.md).
+Cleanup workflow skill update dc4dd33888 is installed and matches canonical.
+Prior issue34 repairs remain accepted; resume signal691 after issue38 integration.
 
 ## Prior completed scopes
 
@@ -136,7 +132,8 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Continue issue34. Retained maintenance gates remain in WORK; tags, releases and
+Finish authorized issue38 integration, then trace PPD691 signal disposition.
+Retained maintenance gates remain in WORK; tags, releases and
 repository settings require separate explicit owner authorization.
 
 These results do not establish whole-product feature parity, prolonged stability,

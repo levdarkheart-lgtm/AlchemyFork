@@ -25,6 +25,11 @@ struct ALMainResolutionControls
     {
         return allowsPostAA() && effective != Method::MetalFX;
     }
+
+    bool allowsAuroraSharpening() const
+    {
+        return effective == Method::Aurora;
+    }
 };
 
 struct ALMainResolutionStatus
