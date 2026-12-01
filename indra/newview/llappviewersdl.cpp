@@ -860,9 +860,10 @@ bool LLAppViewerSDL::restoreErrorTrap()
 #define SET_SIG(SIGNAL) \
     if (sigaction(SIGNAL, &act, &old_act) != 0) \
     { \
+        const int signal_error = errno; \
         ++reset_count; \
         LL_WARNS() << "Failed to restore signal handler for " << SIGNAL \
-                   << ": " << strerror(errno) << LL_ENDL; \
+                   << ": " << strerror(signal_error) << LL_ENDL; \
     } \
     else if (act.sa_sigaction != old_act.sa_sigaction) ++reset_count;
     // Synchronous signals

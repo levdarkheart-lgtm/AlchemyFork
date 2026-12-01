@@ -151,3 +151,9 @@ CLI main PID absent. Root's extra poll of the already-exited LLDB session failed
 as unknown session; it performed no process operation. Native detach receipt and
 actual continued PID proof precede the owned shutdown. No world login or UI-Quit
 acceptance is claimed for this causal startup. Canonical full build is next.
+
+Independent final source review finds no ownership/cleanup blocker. It suggests
+saving errno immediately after a failed sigaction, before logger callsite/stream
+work can affect it. Applied this narrow failure-reporting hardening locally;
+canonical candidate must include the final body. First19c build/symbol receipts
+remain preliminary and are not relabelled as the hardened source.
