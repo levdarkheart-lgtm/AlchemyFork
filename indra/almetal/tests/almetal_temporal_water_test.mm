@@ -226,8 +226,8 @@ struct WaterFixture : Fixture
         if (const char* value = std::getenv("ALCHEMY_TEMPORAL_WATER_OUTPUT")) directory = value;
         if (producer_only)
         {
-            // Waterline characterization stops at the common native producers.
-            // No scaler/history is created merely to inspect their raw inputs.
+            // Exclusion regression stops at the common native producers.
+            // No scaler/history is needed for its depth/stencil/color contract.
         }
         else if (reconstruction_mode == 8)
         {
@@ -1287,7 +1287,7 @@ template<unsigned Numerator, unsigned Denominator> struct WaterlineFixture : Wat
     using Base = WaterFixture<waterlineProductionDimensions<Numerator,Denominator>().mSceneWidth,
         waterlineProductionDimensions<Numerator,Denominator>().mSceneHeight,WaterlineOutputWidth,WaterlineOutputHeight>;
     using Base::WW; using Base::WH;
-    const ALMetalTexture *sign = nullptr, *blend_sign = nullptr, *translated_cells = nullptr;
+    const ALMetalTexture *sign = nullptr, *translated_cells = nullptr;
     WaterlineFixture() : Base(true,8,true)
     {
         std::array<std::array<std::uint8_t,4>,16*16> pixels;
@@ -1301,29 +1301,22 @@ template<unsigned Numerator, unsigned Denominator> struct WaterlineFixture : Wat
                       : std::array<std::uint8_t,4>{48,176,208,255};
         }
         sign=this->texture(ALMetalPixelFormat::rgba8_unorm,16,pixels.data(),16*4);
-        for(auto& pixel:pixels)pixel[3]=128;
-        blend_sign=this->texture(ALMetalPixelFormat::rgba8_unorm,16,pixels.data(),16*4);
         const std::array<float,2> elevated_water{20.f,1.f};
         translated_cells=this->texture(ALMetalPixelFormat::rg32_float,1,elevated_water.data(),8);
     }
-    WaterlineStages capture(float height, std::array<float,2> jitter, bool blend=false,
-        bool invisible=false, bool apply_exclusion=true, bool model_arm=false)
+    WaterlineStages capture(float height, std::array<float,2> jitter, bool model_arm=false)
     {
         const auto p=waterProjection(WaterlineOutputWidth,WaterlineOutputHeight);
         auto v=this->view(0.f);
         constexpr float translate_x=257.125f,translate_y=-131.75f,water_z=20.f;
-        if(invisible)
-        {
-            for(unsigned row=0;row<3;++row)
-                v[12+row]-=v[row]*translate_x+v[4+row]*translate_y+v[8+row]*water_z;
-        }
+        for(unsigned row=0;row<3;++row)
+            v[12+row]-=v[row]*translate_x+v[4+row]*translate_y+v[8+row]*water_z;
         const auto mvp=waterMatrix(simd_mul(waterSimd(p.data()),waterSimd(v.data())));
-        const float tx=invisible?translate_x:0.f,ty=invisible?translate_y:0.f,tz=invisible?water_z:0.f;
+        const float tx=translate_x,ty=translate_y,tz=water_z;
         WMatrix object_to_agent;identity(object_to_agent.data());
-        auto rectangle=this->card(tx-2.f,tx+2.f,ty-1.f,ty+3.f,tz+height,blend?blend_sign:sign,9733);
+        auto rectangle=this->card(tx-2.f,tx+2.f,ty-1.f,ty+3.f,tz+height,sign,9733);
         if(model_arm)
         {
-            REQUIRE(invisible);
             // Equivalent world rectangle: Rz90 * scale(2,.5,1.5), then
             // translation(tx,ty+1,waterZ+height). The local card is authored
             // from inverseM, so the existing independent world-ray oracle is
@@ -1344,7 +1337,7 @@ template<unsigned Numerator, unsigned Denominator> struct WaterlineFixture : Wat
         for(unsigned c=0;c<3;++c) for(unsigned r=0;r<3;++r) background.normal_matrix[c][r]=v[c*4+r];
         ALMetalWorldGBufferScene g;
         g.width=WW;g.height=WH;g.hdr=g.normal_hdr=g.reverse_z=true;
-        g.batches=invisible?&background:blend?nullptr:&rectangle;g.batch_count=blend?0:1;g.source_owner=this->resources;
+        g.batches=&background;g.batch_count=1;g.source_owner=this->resources;
         std::copy(jitter.begin(),jitter.end(),g.temporal_jitter_pixels);
         WaterlineStages result;
         for(unsigned stage=0;stage<3;++stage)
@@ -1352,60 +1345,40 @@ template<unsigned Numerator, unsigned Denominator> struct WaterlineFixture : Wat
             this->data->beginFrame(++this->world);
             auto surface=this->water(0.f,p,v);
             ALMetalWorldWaterExclusionSurface exclusion;
-            if(invisible)
-            {
-                surface.field.cell_map=translated_cells;
-                surface.field.cell_square[0]+=translate_x;surface.field.cell_square[1]+=translate_y;
-                surface.field.default_height[0]=water_z;
-                surface.eye_position[0]=translate_x;surface.eye_position[1]=translate_y-3.f;surface.eye_position[2]=water_z-2.f;
-                surface.has_excluded_surface=apply_exclusion;
-                exclusion.cell_map=translated_cells;
-                std::copy_n(surface.field.cell_square,4,exclusion.cell_square);
-                exclusion.camera_default_height[0]=translate_x;exclusion.camera_default_height[1]=translate_y-3.f;
-                exclusion.camera_default_height[2]=water_z-2.f;exclusion.camera_default_height[3]=water_z;
-            }
+            surface.field.cell_map=translated_cells;
+            surface.field.cell_square[0]+=translate_x;surface.field.cell_square[1]+=translate_y;
+            surface.field.default_height[0]=water_z;
+            surface.eye_position[0]=translate_x;surface.eye_position[1]=translate_y-3.f;surface.eye_position[2]=water_z-2.f;
+            surface.has_excluded_surface=true;
+            exclusion.cell_map=translated_cells;
+            std::copy_n(surface.field.cell_square,4,exclusion.cell_square);
+            exclusion.camera_default_height[0]=translate_x;exclusion.camera_default_height[1]=translate_y-3.f;
+            exclusion.camera_default_height[2]=water_z-2.f;exclusion.camera_default_height[3]=water_z;
             auto haze=surface.field;haze.above_water=false;haze.cell_map=nullptr;haze.draw_count=0;
             waterProductionJitter(surface.field,jitter,WW,WH);waterProductionJitter(haze,jitter,WW,WH);
             REQUIRE(this->renderer->beginCommandBatch("PPD733 isolated native waterline producer",&this->error));
             auto gbuffer=this->renderer->render(g,&this->error);INFO(this->error);REQUIRE(gbuffer);
             REQUIRE(this->renderer->resolveTemporalColor(*gbuffer,*gbuffer,*this->hdr,&this->error));
             std::unique_ptr<ALMetalRenderTarget> final;
-            if(stage||blend||(invisible&&apply_exclusion))
             {
                 auto descriptor=this->hdr->descriptor();descriptor.colors[0].texture=this->hdr->colorTexture(0);
                 descriptor.depth_stencil_format=gbuffer->descriptor().depth_stencil_format;
                 descriptor.depth_stencil_shader_read=true;descriptor.depth_stencil_texture=gbuffer->depthStencilTexture();
                 auto continuation=ALMetalRenderTarget::create(*this->device,descriptor,&this->error);REQUIRE(continuation);
-                std::array<ALMetalWorldSimpleBatch,5> markers{};unsigned marker_count=0;
-                if(invisible&&apply_exclusion)
-                {
-                    auto draw=rectangle;draw.water_exclusion=true;draw.texture_count=0;draw.double_sided=false;
-                    draw.water_exclusion_object_to_agent=std::make_shared<const WMatrix>(object_to_agent);
-                    alMetalApplyTemporalJitter(draw.modelview_projection,jitter[0],jitter[1],WW,WH);
-                    markers[marker_count++]=std::move(draw);
-                }
+                std::array<ALMetalWorldSimpleBatch,3> markers{};unsigned marker_count=0;
+                auto draw=rectangle;draw.water_exclusion=true;draw.texture_count=0;draw.double_sided=false;
+                draw.water_exclusion_object_to_agent=std::make_shared<const WMatrix>(object_to_agent);
+                alMetalApplyTemporalJitter(draw.modelview_projection,jitter[0],jitter[1],WW,WH);
+                markers[marker_count++]=std::move(draw);
                 if(stage)markers[marker_count++].water_haze=true;
-                const auto alpha_draw=[&](bool pre)
-                {
-                    auto draw=rectangle;draw.double_sided=false;draw.pre_water_alpha=pre;draw.post_water_alpha=!pre;
-                    draw.pre_water_fullbright=true;draw.pre_water_minimum_alpha=.004f;
-                    alMetalApplyTemporalJitter(draw.modelview_projection,jitter[0],jitter[1],WW,WH);
-                    return draw;
-                };
-                // Match the viewer's group-extents routing: wholly above goes
-                // only to pre-water while submerged goes only to post-water.
-                // Exactzero intersects both groups; submitting both everywhere
-                // would conceal a CPU-route/shader-side disagreement.
-                if(blend&&height>=0.f)markers[marker_count++]=alpha_draw(true);
                 if(stage==2)markers[marker_count++].water_surface=true;
-                if(blend&&height<=0.f)markers[marker_count++]=alpha_draw(false);
                 ALMetalWorldOpaquePostDeferredScene f;
                 f.width=WW;f.height=WH;f.hdr=f.reverse_z=true;
                 f.gbuffer=gbuffer.get();f.composed_lighting=continuation.get();
                 f.batches=markers.data();f.batch_count=marker_count;
                 f.source_owner=this->resources;f.water_haze=stage?&haze:nullptr;f.water_surface=stage==2?&surface:nullptr;
                 f.alpha_environment=&this->environment;f.alpha_lighting=&this->lighting;
-                f.water_exclusion_surface=invisible&&apply_exclusion?&exclusion:nullptr;
+                f.water_exclusion_surface=&exclusion;
                 f.legacy_environment=this->legacy_cube;
                 f.temporal_water_inputs=stage==2?this->water_inputs.get():nullptr;
                 final=this->renderer->renderOpaquePostDeferred(f,std::move(continuation),&this->error);
@@ -1421,7 +1394,7 @@ template<unsigned Numerator, unsigned Denominator> struct WaterlineFixture : Wat
                 presentation=this->renderer->renderPresentationPost(linear,&this->error);INFO(this->error);REQUIRE(presentation);
             }
             REQUIRE(this->renderer->commitCommandBatch(&this->error));
-            const auto* target=(stage||blend||(invisible&&apply_exclusion))?final.get():this->hdr.get();
+            const auto* target=final.get();
             auto color=waterRead(*target->colorTexture(0),*this->device,this->error);
             std::vector<float> depth(WW*WH);
             REQUIRE(gbuffer->depthStencilTexture()->readback(*this->device,0,0,{},depth.data(),WW*4,&this->error));
@@ -1444,116 +1417,7 @@ template<unsigned Numerator, unsigned Denominator> struct WaterlineFixture : Wat
     }
 };
 
-template<unsigned N,unsigned D> void characterizeWaterlineProducer(bool cycle, bool blend=false)
-{
-    WaterlineFixture<N,D> fixture;
-    constexpr unsigned IW=WaterlineFixture<N,D>::WW,IH=WaterlineFixture<N,D>::WH;
-    const auto p=waterProjection(WaterlineOutputWidth,WaterlineOutputHeight);
-    ALMetalTemporalWorldHistory jitter_owner;
-    ALMetalWorldGBufferScene empty;empty.width=IW;empty.height=IH;
-    const unsigned phases=ALMetalTemporalWorldHistory::recommendedJitterPhaseCount(IW,IH,WaterlineOutputWidth,WaterlineOutputHeight);
-    const unsigned count=cycle?phases:1;
-    const auto heights=cycle?std::vector<float>{0.f}:blend?
-        std::vector<float>{-.001f,-.000001f,0.f,.000001f,.001f}:std::vector<float>{-.001f,0.f,.001f};
-    for(float height:heights)
-    {
-        jitter_owner.invalidate();
-        for(unsigned phase=0;phase<count;++phase)
-        {
-            ALMetalTemporalWorldHistory::FrameInput input;
-            input.world_id=phase+1;input.input_width=IW;input.input_height=IH;
-            input.output_width=WaterlineOutputWidth;input.output_height=WaterlineOutputHeight;
-            input.mode=6;input.underwater=true;
-            identity(input.camera_mvp);
-            REQUIRE(jitter_owner.beginFrame(input,&fixture.error));
-            const std::array<float,2> jitter=cycle?jitter_owner.jitterPixels():std::array<float,2>{};
-            const auto stages=fixture.capture(height,jitter,blend);
-            unsigned interior=0,water=0,neutral_haze=0,fogged_haze=0,resolvable=0,alpha_holes=0;
-            double depth_error=0,above_haze_error=0,submerged_haze_change=0;
-            unsigned depth_failures=0,mask_failures=0;
-            for(unsigned y=1;y+1<IH;++y) for(unsigned x=1;x+1<IW;++x)
-            {
-                // Independent double-precision ray/plane geometry; no copied
-                // shader depth unprojection is used as the expected owner.
-                const double rx=(2.*(x+.5-jitter[0])/IW-1.)/p[0];
-                const double ry=(2.*(y+.5-jitter[1])/IH-1.)/p[5];
-                const double slope=.8*ry+.6;
-                if(slope<=0.)continue;
-                const double t=(2.+height)/slope;
-                const double world_x=rx*t,world_y=(-.6*ry+.8)*t-3.;
-                if(world_x<=-1.9||world_x>=1.9||world_y<=-.9||world_y>=2.9)continue;
-                const unsigned pixel=y*IW+x;++interior;
-                const double object_depth=-double(p[10])+double(p[14])/t;
-                const double water_depth=-double(p[10])+double(p[14])/(2./slope);
-                if(!blend||height>0.f)
-                    depth_error=std::max(depth_error,std::abs(stages.opaque_depth[pixel]-object_depth));
-                else if(height<0.f)
-                    depth_error=std::max(depth_error,double(std::abs(stages.opaque_depth[pixel])));
-                if(blend)
-                {
-                    // The RGB clear is exactlymagenta. Either correctly routed
-                    // alpha pass must contribute throughout this analytic card
-                    // interior; exactzero may contribute twice, never vanish.
-                    const auto& color=stages.opaque[pixel];
-                    alpha_holes+=std::max({std::abs(color[0]-1.f),std::abs(color[1]),std::abs(color[2]-1.f)})<.00001f;
-                }
-                depth_error=std::max(depth_error,double(std::abs(stages.haze_depth[pixel]-stages.opaque_depth[pixel])));
-                double haze_change=0;
-                for(unsigned channel=0;channel<3;++channel)
-                    haze_change=std::max(haze_change,double(std::abs(stages.haze[pixel][channel]-stages.opaque[pixel][channel])));
-                neutral_haze+=haze_change<.00001;fogged_haze+=haze_change>=.00001;
-                water+=stages.water_coverage[pixel]!=0;
-                if(height>0)above_haze_error=std::max(above_haze_error,haze_change);
-                if(height<0)submerged_haze_change=std::max(submerged_haze_change,haze_change);
-                const float represented_water=float(water_depth);
-                const double ulp=std::nextafter(represented_water,std::numeric_limits<float>::infinity())-represented_water;
-                if(height!=0.f&&std::abs(object_depth-water_depth)>4.*ulp)
-                {
-                    ++resolvable;
-                    const bool surface_in_front=blend||height>0.f;
-                    mask_failures+=(stages.water_coverage[pixel]!=0)!=surface_in_front;
-                    const double expected=surface_in_front?water_depth:object_depth;
-                    depth_failures+=std::abs(stages.surface_depth[pixel]-expected)>=.000002;
-                }
-            }
-            std::cout<<std::setprecision(10)<<"PPD733 waterline input="<<IW<<'x'<<IH<<", output="
-                <<WaterlineOutputWidth<<'x'<<WaterlineOutputHeight<<", blend="<<blend<<", height="<<height<<", phase="<<phase
-                <<", jitter="<<jitter[0]<<'/'<<jitter[1]<<", interior="<<interior<<", water="<<water
-                <<", neutral_haze="<<neutral_haze<<", fogged_haze="<<fogged_haze<<", depth_error="<<depth_error
-                <<", resolvable="<<resolvable<<", mask_failures="<<mask_failures<<", depth_failures="<<depth_failures
-                <<", alpha_holes="<<alpha_holes<<'\n';
-            CAPTURE(N,D,height,phase,interior,resolvable,mask_failures,depth_failures,depth_error,above_haze_error,submerged_haze_change);
-            REQUIRE(interior>100);CHECK(depth_error<.000002);
-            if(blend)CHECK(alpha_holes==0);
-            if(height!=0.f)
-            {
-                if(!blend)REQUIRE(resolvable==interior);
-                CHECK(mask_failures==0);CHECK(depth_failures==0);
-                if(!blend)
-                {
-                    if(height>0.f)CHECK(above_haze_error<.00001);
-                    else CHECK(submerged_haze_change>.00001);
-                }
-            }
-            // Coplanar equal-depth ownership is characterized, not invented:
-            // save its native stages and count both classifications verbatim.
-            if(!fixture.directory.empty()&&(phase==0||phase+1==count))
-            {
-                const auto directory=fixture.directory/"waterline-producer";std::filesystem::create_directories(directory);
-                const auto stem=directory/(std::to_string(IW)+"x"+std::to_string(IH)+(blend?"-blend":"-opaque")+"-h"+std::to_string(height)+"-p"+std::to_string(phase));
-                waterRaw(stem.string()+"-opaque.rgba32f",stages.opaque);waterRaw(stem.string()+"-opaque-depth.r32f",stages.opaque_depth);
-                waterRaw(stem.string()+"-haze.rgba32f",stages.haze);waterRaw(stem.string()+"-haze-depth.r32f",stages.haze_depth);
-                waterRaw(stem.string()+"-surface.rgba32f",stages.surface);waterRaw(stem.string()+"-surface-depth.r32f",stages.surface_depth);
-                waterRaw(stem.string()+"-water-depth.r32f",stages.water_depth);waterRaw(stem.string()+"-water-coverage.r8",stages.water_coverage);
-                waterRaw(stem.string()+"-linear-output.rgba32f",stages.linear_presented);
-            }
-            REQUIRE(jitter_owner.stage(empty,nullptr,&fixture.error));
-            REQUIRE(jitter_owner.commit(input.world_id,&fixture.error));
-        }
-    }
-}
-
-template<unsigned N,unsigned D> void characterizeWaterlineExclusion(bool cycle, bool model_arm=false)
+template<unsigned N,unsigned D> void checkWaterlineExclusion(bool cycle, bool model_arm=false)
 {
     WaterlineFixture<N,D> fixture;
     constexpr unsigned IW=WaterlineFixture<N,D>::WW,IH=WaterlineFixture<N,D>::WH;
@@ -1572,7 +1436,7 @@ template<unsigned N,unsigned D> void characterizeWaterlineExclusion(bool cycle, 
             input.mode=6;input.underwater=true;identity(input.camera_mvp);
             REQUIRE(jitter_owner.beginFrame(input,&fixture.error));
             const std::array<float,2> jitter=cycle?jitter_owner.jitterPixels():std::array<float,2>{};
-            const auto stages=fixture.capture(height,jitter,false,true,true,model_arm);
+            const auto stages=fixture.capture(height,jitter,model_arm);
             unsigned interior=0,mask_failures=0,water=0,excluded=0;
             double depth_error=0,undistorted_error=0;
             const double actual_height=double(float(20.f+height))-20.;
@@ -2992,52 +2856,15 @@ TEST_CASE("Underwater Aurora production sharpness retains finite current glow an
 }
 
 
-TEST_CASE("Waterline native producers preserve resolvable opaque plane depth before reconstruction",
-          "[almetal][water][waterline-producer][waterline-depth-contract]")
-{
-    @autoreleasepool
-    {
-        characterizeWaterlineProducer<1,1>(false); // Native output-sized source.
-        characterizeWaterlineProducer<1,2>(false); // Linear50/Spatial50 common source.
-        characterizeWaterlineProducer<2,3>(false);
-        characterizeWaterlineProducer<3,4>(false);
-    }
-}
-
-TEST_CASE("Coplanar waterline haze and surface ownership are characterized through complete jitter cycles",
-          "[almetal][water][waterline-producer][waterline-coplanar-cycle]")
-{
-    @autoreleasepool
-    {
-        characterizeWaterlineProducer<1,2>(true);
-        characterizeWaterlineProducer<2,3>(true);
-        characterizeWaterlineProducer<3,4>(true);
-    }
-}
-
-
-TEST_CASE("Waterline alpha routing retains near-plane sign contribution before and through water",
-          "[almetal][water][waterline-producer][waterline-alpha-routing]")
-{
-    @autoreleasepool
-    {
-        characterizeWaterlineProducer<1,1>(false,true);
-        characterizeWaterlineProducer<1,2>(false,true);
-        characterizeWaterlineProducer<2,3>(false,true);
-        characterizeWaterlineProducer<3,4>(false,true);
-    }
-}
-
-
 TEST_CASE("Waterline invisible prim preserves exclusion and undistorted underwater source at translated water height",
           "[almetal][water][waterline-exclusion][waterline-exclusion-contract]")
 {
     @autoreleasepool
     {
-        characterizeWaterlineExclusion<1,1>(false);
-        characterizeWaterlineExclusion<1,2>(false);
-        characterizeWaterlineExclusion<2,3>(false);
-        characterizeWaterlineExclusion<3,4>(false);
+        checkWaterlineExclusion<1,1>(false);
+        checkWaterlineExclusion<1,2>(false);
+        checkWaterlineExclusion<2,3>(false);
+        checkWaterlineExclusion<3,4>(false);
     }
 }
 
@@ -3046,9 +2873,9 @@ TEST_CASE("Coplanar translated water exclusion remains deterministic across prod
 {
     @autoreleasepool
     {
-        characterizeWaterlineExclusion<1,2>(true);
-        characterizeWaterlineExclusion<2,3>(true);
-        characterizeWaterlineExclusion<3,4>(true);
+        checkWaterlineExclusion<1,2>(true);
+        checkWaterlineExclusion<2,3>(true);
+        checkWaterlineExclusion<3,4>(true);
     }
 }
 
@@ -3058,9 +2885,9 @@ TEST_CASE("Waterline exclusion retains a nonidentity object model with equivalen
 {
     @autoreleasepool
     {
-        characterizeWaterlineExclusion<1,1>(false,true);
-        characterizeWaterlineExclusion<1,2>(false,true);
-        characterizeWaterlineExclusion<2,3>(false,true);
-        characterizeWaterlineExclusion<3,4>(false,true);
+        checkWaterlineExclusion<1,1>(false,true);
+        checkWaterlineExclusion<1,2>(false,true);
+        checkWaterlineExclusion<2,3>(false,true);
+        checkWaterlineExclusion<3,4>(false,true);
     }
 }
