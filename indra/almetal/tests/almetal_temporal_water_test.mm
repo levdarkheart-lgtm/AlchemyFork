@@ -220,11 +220,16 @@ struct WaterFixture : Fixture
         return result;
     }
 
-    explicit WaterFixture(bool below_water = false, unsigned mode = 8)
+    explicit WaterFixture(bool below_water = false, unsigned mode = 8, bool producer_only = false)
         : underwater_view(below_water), reconstruction_mode(mode)
     {
         if (const char* value = std::getenv("ALCHEMY_TEMPORAL_WATER_OUTPUT")) directory = value;
-        if (reconstruction_mode == 8)
+        if (producer_only)
+        {
+            // Waterline characterization stops at the common native producers.
+            // No scaler/history is created merely to inspect their raw inputs.
+        }
+        else if (reconstruction_mode == 8)
         {
             aurora = ALMetalAuroraReconstructor::create(*device, &error); INFO(error); REQUIRE(aurora);
             aurora->setFrameData(data);
@@ -1256,6 +1261,204 @@ template<UnderwaterMode Mode> void checkActualWaterSideSequence()
     CHECK(fixture.history.stats().resets == 3); CHECK(fixture.history.stats().submitted_worlds == 9);
     const auto resets = fixture.metalfx ? fixture.metalfx->stats().reset_calls : fixture.aurora->stats().reset_calls;
     CHECK(resets == 3);
+}
+
+// PPD733: keep the common water/opaque producers separate from reconstruction.
+// This odd-height viewport is exactly one eighth of the observed3456x2168
+// output, so all input grids share one fixed output-aspect projection.
+constexpr unsigned WaterlineOutputWidth = 432, WaterlineOutputHeight = 271;
+struct WaterlineStages
+{
+    std::vector<WColor> opaque, haze, surface, linear_presented;
+    std::vector<float> opaque_depth, haze_depth, surface_depth, water_depth;
+    std::vector<std::uint8_t> water_coverage;
+};
+template<unsigned Numerator, unsigned Denominator> struct WaterlineFixture : WaterFixture<
+    (WaterlineOutputWidth*Numerator+Denominator-1)/Denominator,
+    (WaterlineOutputHeight*Numerator+Denominator-1)/Denominator,
+    WaterlineOutputWidth,WaterlineOutputHeight>
+{
+    using Base = WaterFixture<(WaterlineOutputWidth*Numerator+Denominator-1)/Denominator,
+        (WaterlineOutputHeight*Numerator+Denominator-1)/Denominator,WaterlineOutputWidth,WaterlineOutputHeight>;
+    using Base::WW; using Base::WH;
+    const ALMetalTexture* sign = nullptr;
+    WaterlineFixture() : Base(true,8,true)
+    {
+        std::array<std::array<std::uint8_t,4>,16*16> pixels;
+        for (unsigned y=0;y<16;++y) for (unsigned x=0;x<16;++x)
+        {
+            // Broad opaque regions distinguish unintended water/geometry
+            // disappearance from legitimately undersampled fine lettering.
+            const bool border=x<2||y<2||x>=14||y>=14;
+            pixels[y*16+x] = border ? std::array<std::uint8_t,4>{230,230,230,255}
+                : x<8 ? std::array<std::uint8_t,4>{208,72,48,255}
+                      : std::array<std::uint8_t,4>{48,176,208,255};
+        }
+        sign=this->texture(ALMetalPixelFormat::rgba8_unorm,16,pixels.data(),16*4);
+    }
+    WaterlineStages capture(float height, std::array<float,2> jitter)
+    {
+        const auto p=waterProjection(WaterlineOutputWidth,WaterlineOutputHeight),v=this->view(0.f);
+        const auto mvp=waterMatrix(simd_mul(waterSimd(p.data()),waterSimd(v.data())));
+        auto rectangle=this->card(-2.f,2.f,-1.f,3.f,height,sign,9733);
+        rectangle.double_sided=true;
+        std::copy(mvp.begin(),mvp.end(),rectangle.modelview_projection);
+        std::copy(v.begin(),v.end(),rectangle.modelview);
+        for(unsigned c=0;c<3;++c) for(unsigned r=0;r<3;++r) rectangle.normal_matrix[c][r]=v[c*4+r];
+        ALMetalWorldGBufferScene g;
+        g.width=WW;g.height=WH;g.hdr=g.normal_hdr=g.reverse_z=true;
+        g.batches=&rectangle;g.batch_count=1;g.source_owner=this->resources;
+        std::copy(jitter.begin(),jitter.end(),g.temporal_jitter_pixels);
+        WaterlineStages result;
+        for(unsigned stage=0;stage<3;++stage)
+        {
+            this->data->beginFrame(++this->world);
+            auto surface=this->water(0.f,p,v);
+            auto haze=surface.field;haze.above_water=false;haze.cell_map=nullptr;haze.draw_count=0;
+            waterProductionJitter(surface.field,jitter,WW,WH);waterProductionJitter(haze,jitter,WW,WH);
+            REQUIRE(this->renderer->beginCommandBatch("PPD733 isolated native waterline producer",&this->error));
+            auto gbuffer=this->renderer->render(g,&this->error);INFO(this->error);REQUIRE(gbuffer);
+            REQUIRE(this->renderer->resolveTemporalColor(*gbuffer,*gbuffer,*this->hdr,&this->error));
+            std::unique_ptr<ALMetalRenderTarget> final;
+            if(stage)
+            {
+                auto descriptor=this->hdr->descriptor();descriptor.colors[0].texture=this->hdr->colorTexture(0);
+                descriptor.depth_stencil_format=gbuffer->descriptor().depth_stencil_format;
+                descriptor.depth_stencil_shader_read=true;descriptor.depth_stencil_texture=gbuffer->depthStencilTexture();
+                auto continuation=ALMetalRenderTarget::create(*this->device,descriptor,&this->error);REQUIRE(continuation);
+                std::array<ALMetalWorldSimpleBatch,2> markers{};markers[0].water_haze=true;markers[1].water_surface=true;
+                ALMetalWorldOpaquePostDeferredScene f;
+                f.width=WW;f.height=WH;f.hdr=f.reverse_z=true;
+                f.gbuffer=gbuffer.get();f.composed_lighting=continuation.get();
+                f.batches=markers.data();f.batch_count=stage;
+                f.source_owner=this->resources;f.water_haze=&haze;f.water_surface=stage==2?&surface:nullptr;
+                f.alpha_environment=&this->environment;f.alpha_lighting=&this->lighting;
+                f.legacy_environment=this->legacy_cube;
+                f.temporal_water_inputs=stage==2?this->water_inputs.get():nullptr;
+                final=this->renderer->renderOpaquePostDeferred(f,std::move(continuation),&this->error);
+                INFO(this->error);REQUIRE(final);
+            }
+            std::unique_ptr<ALMetalRenderTarget> display,presentation;
+            if(stage==2)
+            {
+                ALMetalWorldDisplayPostScene d;d.source=final.get();d.hdr=true;
+                display=this->renderer->renderDisplayPost(d,&this->error);INFO(this->error);REQUIRE(display);
+                ALMetalWorldPresentationScene linear;linear.source=display.get();
+                linear.output_width=WaterlineOutputWidth;linear.output_height=WaterlineOutputHeight;
+                presentation=this->renderer->renderPresentationPost(linear,&this->error);INFO(this->error);REQUIRE(presentation);
+            }
+            REQUIRE(this->renderer->commitCommandBatch(&this->error));
+            const auto* target=stage?final.get():this->hdr.get();
+            auto color=waterRead(*target->colorTexture(0),*this->device,this->error);
+            std::vector<float> depth(WW*WH);
+            REQUIRE(gbuffer->depthStencilTexture()->readback(*this->device,0,0,{},depth.data(),WW*4,&this->error));
+            REQUIRE(std::all_of(color.begin(),color.end(),[](const WColor& value)
+                {return std::all_of(value.begin(),value.end(),[](float v){return std::isfinite(v);});}));
+            REQUIRE(std::all_of(depth.begin(),depth.end(),[](float v){return std::isfinite(v);}));
+            if(stage==0){result.opaque=std::move(color);result.opaque_depth=std::move(depth);}
+            if(stage==1){result.haze=std::move(color);result.haze_depth=std::move(depth);}
+            if(stage==2)
+            {
+                result.surface=std::move(color);result.surface_depth=std::move(depth);
+                result.linear_presented=waterReadDisplay(*presentation->colorTexture(0),*this->device,this->error);
+                result.water_depth.resize(WW*WH);result.water_coverage.resize(WW*WH);
+                REQUIRE(this->water_inputs->colorTexture(0)->readback(*this->device,0,0,{},result.water_depth.data(),WW*4,&this->error));
+                REQUIRE(this->water_inputs->colorTexture(1)->readback(*this->device,0,0,{},result.water_coverage.data(),WW,&this->error));
+                REQUIRE(std::all_of(result.water_depth.begin(),result.water_depth.end(),[](float value){return std::isfinite(value);}));
+            }
+        }
+        return result;
+    }
+};
+
+template<unsigned N,unsigned D> void characterizeWaterlineProducer(bool cycle)
+{
+    WaterlineFixture<N,D> fixture;
+    constexpr unsigned IW=WaterlineFixture<N,D>::WW,IH=WaterlineFixture<N,D>::WH;
+    const auto p=waterProjection(WaterlineOutputWidth,WaterlineOutputHeight);
+    ALMetalTemporalWorldHistory jitter_owner;
+    ALMetalWorldGBufferScene empty;empty.width=IW;empty.height=IH;
+    const unsigned phases=ALMetalTemporalWorldHistory::recommendedJitterPhaseCount(IW,IH,WaterlineOutputWidth,WaterlineOutputHeight);
+    const unsigned count=cycle?phases:1;
+    for(float height:cycle?std::vector<float>{0.f}:std::vector<float>{-.001f,0.f,.001f})
+    {
+        jitter_owner.invalidate();
+        for(unsigned phase=0;phase<count;++phase)
+        {
+            ALMetalTemporalWorldHistory::FrameInput input;
+            input.world_id=phase+1;input.input_width=IW;input.input_height=IH;
+            input.output_width=WaterlineOutputWidth;input.output_height=WaterlineOutputHeight;
+            input.mode=6;input.underwater=true;
+            identity(input.camera_mvp);
+            REQUIRE(jitter_owner.beginFrame(input,&fixture.error));
+            const std::array<float,2> jitter=cycle?jitter_owner.jitterPixels():std::array<float,2>{};
+            const auto stages=fixture.capture(height,jitter);
+            unsigned interior=0,water=0,neutral_haze=0,fogged_haze=0,resolvable=0;
+            double depth_error=0,above_haze_error=0,submerged_haze_change=0;
+            unsigned depth_failures=0,mask_failures=0;
+            for(unsigned y=1;y+1<IH;++y) for(unsigned x=1;x+1<IW;++x)
+            {
+                // Independent double-precision ray/plane geometry; no copied
+                // shader depth unprojection is used as the expected owner.
+                const double rx=(2.*(x+.5-jitter[0])/IW-1.)/p[0];
+                const double ry=(2.*(y+.5-jitter[1])/IH-1.)/p[5];
+                const double slope=.8*ry+.6;
+                if(slope<=0.)continue;
+                const double t=(2.+height)/slope;
+                const double world_x=rx*t,world_y=(-.6*ry+.8)*t-3.;
+                if(world_x<=-1.9||world_x>=1.9||world_y<=-.9||world_y>=2.9)continue;
+                const unsigned pixel=y*IW+x;++interior;
+                const double object_depth=-double(p[10])+double(p[14])/t;
+                const double water_depth=-double(p[10])+double(p[14])/(2./slope);
+                depth_error=std::max(depth_error,std::abs(stages.opaque_depth[pixel]-object_depth));
+                depth_error=std::max(depth_error,double(std::abs(stages.haze_depth[pixel]-stages.opaque_depth[pixel])));
+                double haze_change=0;
+                for(unsigned channel=0;channel<3;++channel)
+                    haze_change=std::max(haze_change,double(std::abs(stages.haze[pixel][channel]-stages.opaque[pixel][channel])));
+                neutral_haze+=haze_change<.00001;fogged_haze+=haze_change>=.00001;
+                water+=stages.water_coverage[pixel]!=0;
+                if(height>0)above_haze_error=std::max(above_haze_error,haze_change);
+                if(height<0)submerged_haze_change=std::max(submerged_haze_change,haze_change);
+                const float represented_water=float(water_depth);
+                const double ulp=std::nextafter(represented_water,std::numeric_limits<float>::infinity())-represented_water;
+                if(height!=0.f&&std::abs(object_depth-water_depth)>4.*ulp)
+                {
+                    ++resolvable;
+                    const bool surface_in_front=height>0.f;
+                    mask_failures+=(stages.water_coverage[pixel]!=0)!=surface_in_front;
+                    const double expected=surface_in_front?water_depth:object_depth;
+                    depth_failures+=std::abs(stages.surface_depth[pixel]-expected)>=.000002;
+                }
+            }
+            std::cout<<std::setprecision(10)<<"PPD733 waterline input="<<IW<<'x'<<IH<<", output="
+                <<WaterlineOutputWidth<<'x'<<WaterlineOutputHeight<<", height="<<height<<", phase="<<phase
+                <<", jitter="<<jitter[0]<<'/'<<jitter[1]<<", interior="<<interior<<", water="<<water
+                <<", neutral_haze="<<neutral_haze<<", fogged_haze="<<fogged_haze<<", depth_error="<<depth_error
+                <<", resolvable="<<resolvable<<", mask_failures="<<mask_failures<<", depth_failures="<<depth_failures<<'\n';
+            CAPTURE(N,D,height,phase,interior,resolvable,mask_failures,depth_failures,depth_error,above_haze_error,submerged_haze_change);
+            REQUIRE(interior>100);CHECK(depth_error<.000002);
+            if(height!=0.f)
+            {
+                REQUIRE(resolvable==interior);CHECK(mask_failures==0);CHECK(depth_failures==0);
+                if(height>0.f)CHECK(above_haze_error<.00001);
+                else CHECK(submerged_haze_change>.00001);
+            }
+            // Coplanar equal-depth ownership is characterized, not invented:
+            // save its native stages and count both classifications verbatim.
+            if(!fixture.directory.empty()&&(phase==0||phase+1==count))
+            {
+                const auto directory=fixture.directory/"waterline-producer";std::filesystem::create_directories(directory);
+                const auto stem=directory/(std::to_string(IW)+"x"+std::to_string(IH)+"-h"+std::to_string(height)+"-p"+std::to_string(phase));
+                waterRaw(stem.string()+"-opaque.rgba32f",stages.opaque);waterRaw(stem.string()+"-opaque-depth.r32f",stages.opaque_depth);
+                waterRaw(stem.string()+"-haze.rgba32f",stages.haze);waterRaw(stem.string()+"-haze-depth.r32f",stages.haze_depth);
+                waterRaw(stem.string()+"-surface.rgba32f",stages.surface);waterRaw(stem.string()+"-surface-depth.r32f",stages.surface_depth);
+                waterRaw(stem.string()+"-water-depth.r32f",stages.water_depth);waterRaw(stem.string()+"-water-coverage.r8",stages.water_coverage);
+                waterRaw(stem.string()+"-linear-output.rgba32f",stages.linear_presented);
+            }
+            REQUIRE(jitter_owner.stage(empty,nullptr,&fixture.error));
+            REQUIRE(jitter_owner.commit(input.world_id,&fixture.error));
+        }
+    }
 }
 }
 
@@ -2613,4 +2816,28 @@ TEST_CASE("Underwater Aurora production sharpness retains finite current glow an
           "[almetal][temporal][water][underwater-temporal][underwater-aurora80]")
 {
     @autoreleasepool { checkUnderwaterProjectionAndStream<UnderwaterMode::Aurora67>(.8f); }
+}
+
+
+TEST_CASE("Waterline native producers preserve resolvable opaque plane depth before reconstruction",
+          "[almetal][water][waterline-producer][waterline-depth-contract]")
+{
+    @autoreleasepool
+    {
+        characterizeWaterlineProducer<1,1>(false); // Native output-sized source.
+        characterizeWaterlineProducer<1,2>(false); // Linear50/Spatial50 common source.
+        characterizeWaterlineProducer<2,3>(false);
+        characterizeWaterlineProducer<3,4>(false);
+    }
+}
+
+TEST_CASE("Coplanar waterline haze and surface ownership are characterized through complete jitter cycles",
+          "[almetal][water][waterline-producer][waterline-coplanar-cycle]")
+{
+    @autoreleasepool
+    {
+        characterizeWaterlineProducer<1,2>(true);
+        characterizeWaterlineProducer<2,3>(true);
+        characterizeWaterlineProducer<3,4>(true);
+    }
 }
