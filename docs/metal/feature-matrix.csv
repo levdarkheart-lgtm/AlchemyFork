@@ -1,4 +1,5 @@
 id,area,scenario,critical,reference,metal,evidence,notes
+underwater_temporal,render,Underwater MetalFX Temporal and Aurora with surface crossings,no,unverified,unverified,docs/metal/work/active/issue-26-underwater-temporal.md,Issue26 native integration and qualification in progress; existing Standard Linear Spatial preserved; owner underwater appearance and repeated crossing acceptance pending
 login,session,Startup login and MFA where applicable,yes,unverified,unverified,docs/metal/state/archive/CURRENT-through-2026-11-01.md#2026-10-31-accepted-rollback-baseline-and-presentation-off-control,Authenticated startup observed with authorized account; MFA/restart reference comparison remains
 inventory,session,Inventory search fetch and outfit changes,yes,unverified,unverified,,Account data excluded from logs
 movement,world,Movement camera controls and teleport,yes,unverified,unverified,docs/metal/state/archive/CURRENT-through-2026-11-01.md#2026-10-31-accepted-rollback-baseline-and-presentation-off-control,Camera and movement responsive; teleport and region crossing remain
