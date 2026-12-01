@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-732 -->
+<!-- next-defect-id: PPD-733 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -17753,3 +17753,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-01: Registered before correction. This is newly authored test code, not a confirmed production rendering defect. Preserve original draft in Git; root corrects result ownership before native execution.
 
 - 2026-12-01: 08cd retains the pending matrix beside rendered jitter/reset before commit. Expanded7ff8 native run passes all6underwater cases with explicit API/GPU validation; nonzero-motion and analytic displacement checks pass. No production shader change or threshold relaxation follows from this correction.
+
+## PPD-732 — Computer Use preflight counts a symbol tool's path argument as a viewer
+
+- Status: open
+- Confirmation: reproduced
+- Owner: Isolated viewer validation tooling
+- Discovered: 2026-12-01
+- Original reference: cua_preflight.command_is_viewer_main searches the complete command for an Alchemy .app/Contents/MacOS path. read_process_table obtains kernel paths, but the sibling census still classifies by the argument string alone.
+- Evidence: [Underwater task](work/active/issue-26-underwater-temporal.md); first staged69745 isolated startup preflight rejects the census while owned dsymutil2742 names the candidate executable as an input. Kernel viewer2776 alone runs the candidate; the symbol process executable is Xcode dsymutil. Private preflight-symbol-census-repro.json returns true for that symbol command.
+- Next action: In a separate tooling correction require actual executable identity for census membership. For issue26 finish symbol generation before retrying the unchanged fail-closed preflight; do not terminate a tool or another viewer based on this classification.
+- Verification: Source and pure classifier reproduction establish the false positive. No tool repair is included in the underwater renderer candidate; post-symbol preflight and owner appearance remain separate checks.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-01: Registered before handoff. Stage69745 passes static identity/decoder/signature checks and reaches isolated STATE_LOGIN_WAIT with sole OpenHTJ2K0.27.0; GUI binding is withheld on the failed census. Serialize symbol generation and retry, preserving the initial failure. This does not establish a second actual viewer or a renderer defect.

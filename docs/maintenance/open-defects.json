@@ -3517,6 +3517,12 @@
       "title": "Underwater GPU fixture reads cleared history for its motion oracle",
       "status": "ready_for_owner",
       "next_action": "Retain the corrected precommit result ownership and positive-motion assertions during issue26 owner review. Do not attribute this test-oracle error to viewer rendering."
+    },
+    {
+      "id": "PPD-732",
+      "title": "Computer Use preflight counts a symbol tool's path argument as a viewer",
+      "status": "open",
+      "next_action": "In a separate tooling correction require actual executable identity for census membership. For issue26 finish symbol generation before retrying the unchanged fail-closed preflight; do not terminate a tool or another viewer based on this classification."
     }
   ]
 }
