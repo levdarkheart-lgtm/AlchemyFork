@@ -5,11 +5,11 @@
 ## Issue26 — underwater temporal support
 
 [Task](../metal/work/active/issue-26-underwater-temporal.md) retains failed69757/rollback77f6336951.
-Nine owner69718 stills show pre-overnight artifact including Standard and active
-Linear fallback for selected Temporal/Aurora; Spatial75/activeLinear75 are clear.
-Source/runtime/camera match unproved; retain initial report and failed69757 history.
-Actual69745 geometry/library match but matrices/coverage differ; clip witness running
-now baseline hold lifts. Results pending; both capture freezes unresolved/owner-closed.
+Owner69718 baseline/history and Linden transparent-sign description retained; UUID unjoined.
+Both additive interior witnesses pass (Standard667324/Linear165748); full-ROI replay
+stays exact, each full-raw missing1/FALSE/exit3 retained. Fragment water-side cancellation
+predicts qualified-interior depth holes. Registered ordinary nonrigged alpha source-plane
+repair in progress; owner acceptance pending. Outer/global witness and capture freezes open.
 
 ## Issue34 — signal691
 

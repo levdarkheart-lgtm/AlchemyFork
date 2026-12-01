@@ -4,12 +4,12 @@
 
 ## Issue26 — failed candidate withdrawn; actual-frame diagnosis required
 
-`codex/issue-26-underwater-temporal`: reverted indra77f6336951 equals69745/8100.
+`codex/issue-26-underwater-temporal`:43ae rollback base indra77f6336951; new alpha repair in progress.
 [Task](../work/active/issue-26-underwater-temporal.md) retains69757 failure/withdrawal.
-Owner69718 pre-overnight stills reproduce the artifact including Standard; selected Temporal/Aurora are active Linear fallback.
-Spatial75 and selected Temporal75→active Linear75 are clear; stills are not paired-camera/source/runtime proof. Original history retained.
-Actual69745 geometry/library match but matrices/eye plane differ and pre-water depth coverage94.18%/5.04%; clip cause unproved.
-Baseline hold lifted; authorized private Standard/Linear witness running, results pending. Both capture freezes remain unresolved/owner-closed.
+Owner69718 artifact predates overnight; fallback matrix/history retained. Linden transparent prim-sign UUID remains unjoined.
+Additive interior witnesses pass Standard667324/Linear165748; full-ROI exact gates0, each old full-raw FALSE/exit3 retained.
+Fragment water-side cancellation predicts captured qualified-interior depth holes; outer border/global raw witness remains unqualified.
+Root ordinary nonrigged alpha source-plane repair in progress; strict sides/rigged/exclusion/depth retained. Owner acceptance pending; freezes open.
 
 ## Issue34 — signal repair merged
 

@@ -198,21 +198,21 @@ coplanar/nearby geometry. A separate agent owns only the water-test source on
 
 ## Next action
 
-Keep failed69757 withdrawn and43ae rollback intact. Owner69718 baseline results
-now show the artifact before overnight support, including Standard; retain the
-initial Standard-working report and failed69757 history without attributing origin
-to overnight/direct-model work. Selected Temporal/Aurora baseline stills are active
-Linear fallback, not execution evidence for those reconstruction methods. Baseline
-source/runtime shader and paired-camera equivalence remain unestablished.
-The baseline result lifts the GPU hold. Root-authorized private Standard/Linear
-witness execution is running: first reproduce the exact captured masks before
-interpreting diagnostic clip outputs. No result or new viewer/capture is claimed.
-Actual69745 consumed geometry/library bytes match, but MV/MVP/eye plane differ;
-coverage differences do not isolate resolution. Continue the actual producer
-investigation from qualified witness results before selecting a behavioral repair.
-Both capture-freeze sessions remain owner-closed/unresolved under PPD736; preserve
-receipts and investigate without treating closure as recovery. Root owns probe/
-capture plans and live-session operations; issue26/PPD733/735/736 remain open.
+Keep failed69757 withdrawn and43ae rollback history intact; preserve the
+pre-overnight69718 matrix and all original reports. Both additive Standard/Linear
+interior qualifications now pass, with original full-raw missing1/FALSE/exit3
+unchanged and full-ROI write/marker/after-D32 replay still exact. Fragment water-side
+cancellation predicts the actual captured interior depth holes; this qualifies
+the geometric interiors, not the excluded outer border or every material.
+Root starts the previously registered ordinary nonrigged forward-alpha source-plane
+repair after Standard qualification; Linear now qualifies too. Use authoritative
+water height H/raw model M and exact strict sides; retain rigged/avatar rule with
+no exclusion, epsilon or depth-policy change. Complete scoped implementation review,
+relevant build/tests and source-pinned candidate verification, then require owner
+actual-sign retest before closure. No repair validation is claimed yet. Owner's
+transparent Linden prim-sign description fits capture; world UUID remains unjoined.
+Root owns production/probe/capture plans and live-session operations. Both capture
+freezes remain unresolved/owner-closed; issue26/PPD733/735/736 stay open.
 
 ## Water-exclusion counterexample and local repair
 
@@ -584,3 +584,78 @@ Index regeneration retains591 unresolved records/statuses unchanged. Harness
 validation passes51 required files, CURRENT/WORK remain160/180 lines, and
 `git diff --check` passes. No renderer/probe source, build, UI or capture action
 is performed by this documentation update.
+
+## Private Standard witness failure and next attempt
+
+Private Standard witness build finishes all7 commands with exit0. Retained
+run-standard-01 exits3: across the full671,611-pixel underside-interior ROI,
+write/marker mismatch count is0, reconstructed after-D32 bit differences are0,
+and classifier mismatches are0. However raw missing count1 sets **raw_witness
+FALSE**. Preserve this failed run and its full domain; exact rendered replay is
+not a passing raw-value witness. CPU-only geometry places the missing sample
+.000722633 native pixel from the outer silhouette. An adjacent actual interior
+hole/neighbor pair has raw side−9.536743e-7 versus0, with alpha.078431375 above
+cutoff.004. This supports a clip-classification hypothesis without qualifying a
+global causal claim from the failed raw witness.
+
+Independent readiness review approves a new geometric qualification domain:
+exclude one native pixel from the **outer quad** silhouette, using the same rule
+for Standard and Linear. It is computed from retained raw geometry, without
+per-triangle/shared-edge insets or mask/raw-value filtering. Full-ROI exact
+write/marker/after-depth gates and the original failure remain required. The
+new interior Standard result and Linear result/rationale are pending; neither
+a successful witness nor incident cause is claimed yet.
+
+Register the new repair attempt before production: ordinary nonrigged forward
+alpha would use a source-plane scalar from authoritative water height H and raw
+model matrix M, retaining exact strict side comparisons. Rigged/avatar keep their
+existing rule. The scope changes no exclusion path, comparison epsilon or depth
+policy. Root is preparing production only after interior qualification; no such
+production edit or new viewer/capture is claimed at this checkpoint.
+
+The owner describes the Linden rezz-zone object as a transparent-textured prim
+sign that looks normal above water. Captured thin-box sign faces and low-alpha
+bottom support this description; world UUID/face identity is still unjoined.
+This adds actual incident context without reviving the earlier guessed invisible
+exclusion attribution. All baseline limits and failed-repair histories remain.
+
+This documentation-only checkpoint regenerates591 unresolved records with statuses
+unchanged. Harness validation passes51 required files; CURRENT/WORK remain160/180
+lines and whitespace checks pass. No renderer/probe source, build, UI or capture
+action is performed by this update.
+
+## Qualified interior witnesses and production repair in progress
+
+The additive geometric-interior qualification now passes both captured cases:
+
+| Actual case | Full ROI exact write/marker/after-D32 differences | Qualified interior | Interior raw/prediction errors |
+| --- | --- | --- | --- |
+| Standard |0 across671,611 pixels |667,324 pixels |0 missing/nonfinite/classifier/prediction mismatches |
+| Linear50 |0 across167,887 pixels |165,748 pixels;8,239 depth writes |0 missing/nonfinite/classifier/prediction mismatches |
+
+Both retain the original captured b849 vertex function and diagnostic fragments
+with library hash prefix da6226. Each old full-raw run still has one missing raw
+sample, raw_witness FALSE and exit3; no failure is overwritten. The new receipt
+qualifies only the uniform one-native-pixel outer-quad inset, with no per-triangle/
+shared-edge inset or data filtering. The unchanged full-ROI replay gates continue
+to cover every original pixel. This separates exact replay from the scope where
+raw interpolation is observed and finite.
+
+Within those qualified interiors, fragment water-side cancellation fully predicts
+the actual captured depth-write failure. This is evidence for the actual ordinary
+alpha producer, not the earlier unmatched exclusion proxy. It does not qualify
+the excluded outer border or a global raw witness. Root begins production after
+the registered attempt and Standard pass; the Linear interior report now passes
+too. The repair scope remains ordinary nonrigged forward-alpha source-plane scalar
+from authoritative water height H/raw model M with strict side comparisons;
+rigged/avatar, exclusion and depth-policy contracts stay unchanged; no epsilon
+is introduced.
+
+Production edits are in progress. No repair test/build result, owner acceptance,
+new viewer/capture or defect closure is claimed. All baseline/source/camera limits
+and failed-repair histories remain retained.
+
+Final docs checks retain591 unresolved records/statuses unchanged, validate51
+required harness files, keep CURRENT/WORK at160/180 lines and pass whitespace
+checks. The local documentation commit includes only the five owned docs/index
+paths; root's concurrent renderer edits remain outside this commit.
