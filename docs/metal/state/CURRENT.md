@@ -2,14 +2,14 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue26 —69783 ready for owner review;737 remains open
+## Issue26 —737 verified narrowly; active75% Temporal flicker remains
 
-[Issue26 task](../work/active/issue-26-underwater-temporal.md):69783/source3867e6feea/indrad87cd79c3fd57c951e01a85609e3a82e40ba0e39; shader175d unchanged after test-only rounding fix.
-Final234341assertions/2cases API1/GPU1 pass.295s; underwater57766626/18 API1/GPU0 pass61.627s; prior60f contact/world passes stay source-pinned.
-Canonical build03/static346ARM64/source/OpenHT/ad-hoc gates pass; main/dSYM UUID4BF7744C-C8B0-37F1-9FE0-7A6D6FD96616 matches, spctl3 retained.
-Original223-D32 fixture FMA failure/CPU cause/test-only3867 correction and all prior baseline/reader/owner failures remain retained; no tolerance relaxation.
-DELIVERY ready_for_owner/pending;69783 is narrow737, not full rectangle/Temporal acceptance. App unlaunched; runtime decoder/owner result unobserved.
-737ready_for_owner/pending;733/735/736 open. Next fixed-environment all-mode stationary/turn/stop/above-water review; no push/performance/closure claim.
+[Issue26 task](../work/active/issue-26-underwater-temporal.md): owner69783 non-Temporal scene accepted; PID14495/main d57ac/source3867/runtime captured shader175d joined.
+Actual MetalFX Temporal setters bind2592×1626 inputs→3456×2168 output (75% both axes); sole OpenHTJ2K0.27.0 runtime decoding confirmed.
+Supplied capture6,254,676,456B collector0/reported3drawables, metadataframes1; Xcode opened/replayed but disabled/spinning grids and2KTX saves produced no files/pixel proof.
+Phase2 API67361 binds output0x76145f8780 and original0x762105f700; gpudebug lists no sessions/no CLI replay. Saved16:38samples show idle/waits, not a proved GPU/viewer fault.
+737verified/ownerpassed for numerical fog/non-Temporal scope only;733Temporal investigating,735failed-history/736priorcapturefreeze stay open; no issue-wide acceptance.
+Owner requests AI handoff: stop GPU investigation, leave Xcode replay open unchanged. Next obtain sourceHDR/watermask/reactive/motion/MetalFX pixels across3phases; no cause/fix/push claim.
 
 ## Issue34 — signal repair merged
 

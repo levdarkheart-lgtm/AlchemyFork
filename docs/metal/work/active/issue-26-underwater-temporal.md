@@ -1515,3 +1515,140 @@ harness files and pass whitespace checks with CURRENT160/WORK180. Commit only
 the register, CURRENT, issue26 task, maintenance WORK and generated index; app
 source stays3867/indrad87 rather than the later documentation-only HEAD. This
 update performs no source/GPU/build/app action and closes no defect.
+
+## Owner69783 partial acceptance and remaining Temporal flicker
+
+Before any further repair, retain the new owner feedback: non-Temporal rendering
+in this scene is accepted as imperfect but substantially improved; Temporal-family
+choices still flicker and the owner is unsure whether that can be solved. The
+comparison with other viewers is the owner's subjective visual judgment, not a
+quantified comparative quality/FPS or performance measurement. This is not
+all-mode or whole-issue acceptance and does not erase the earlier failed candidates.
+
+Owner supplies a Desktop screen recording timestamped15:18:08, says the viewer
+remains open and explicitly invites observation. Private intake is being prepared
+under `artifacts/metal/issue-26-underwater/owner-69783-temporal-flicker-20261201/`.
+Root owns runtime/source/library join and authorized live read-only observation;
+a separate agent owns recording analysis. At this checkpoint the new PID/loaded
+library, raw video/hash/metadata and independent observations are not yet joined.
+Do not treat the recording's existence or stills as independent dynamic-flicker
+measurement before that analysis, or ask the owner to reconfirm the invitation.
+
+Scoped interim status:733 stays investigating, with latest whole-scope owner
+verification pending because non-Temporal controls are accepted but Temporal
+flicker remains.737 numerical corrective tests/delivery remain qualified; owner
+non-Temporal acceptance is recorded while ready_for_owner/pending awaits runtime
+join and scoped disposition.735retains failed-repair/control/rollback/causal
+history, not retroactive success or automatic erasure;736capture freeze stays
+open, since an open current viewer is not a capture/resume retest. No new defect
+ID is allocated for the same remaining733symptom. No push or all-mode closure.
+
+Next isolate the remaining Temporal input/reconstruction/history contribution
+from actual video/frame/control evidence while preserving accepted non-Temporal
+scene controls. Do not infer either unfixability or successful Temporal repair,
+and do not use subjective comparison as a measured claim. This docs update does
+no source/GPU/UI/app action and holds its final commit for root's runtime/video
+observations and raw intake hash.
+
+## Supplied active Temporal75 capture and scoped737 verification
+
+Owner provides an explicit existing capture path collected through another chat.
+Root does not perform a replacement recording/capture; setup delay is not presented
+as successful root collection. No further viewer action is needed to analyze this
+supplied data. Private capture-receipt.json/HANDOFF.txt are under
+`artifacts/metal/issue-26-underwater/metal75-temporal-flicker-20261201T154833Z/`.
+The receipt pins69783/PID14495, source3867, exact executable d57ac and candidate
+path.15:48:32runtime log verifies active MetalFX Temporal;15:44:48startup/pixel
+logs identify sole OpenHTJ2K0.27.0 decoding. The OpenJPEG runtime string is not a
+pixel-decoder fallback. This capture identity is not silently assigned to the
+separate earlier15:18recording/session, whose intake/hash remains separate.
+
+Collector command uses gpucapture on boundary3/CAMetalLayer/ALMetalOverlayView,
+count3, exit0/10.634s; trace size is6,254,676,456bytes. It reports3CAMetalDrawable,
+but metadata `DYCaptureEngine.captured_frames_count=1` and replay unverified.
+Do not call this three independently verified replayable frames or infer valid
+pre-capture MetalFX history. Three recorded setter sequences are also not by
+themselves such replay verification. The collector exposes no explicit history
+capture option. Continued post-capture logs show3300/3400reconstruction counters,
+not3,000additional frames, a UI responsiveness test or repair of prior736.
+
+CPU-only `analysis-cpu/resource-catalog/` directly joins captured library
+F63C26608AD230E6,2,893,685bytes, SHA256
+`175d552758a470db07a7a68e8d4bbdb435de428b16e91f4033cda0558d2a29f9`.
+Five recorded library objects reference those bytes. The capture is mixed storage:
+large materialized flat snapshots plus xdic index/small compressed store metadata.
+Missing flat descriptors require the native-proven hash(name→file index) and
+recognized1internal/2external flags; old direct read_flat stays unchanged. No
+positional zip, synthetic resource data or mutable trace rewrite is used.
+
+`active-metalfx-resource-join.json` cross-references actual typed MetalFX setters
+with actual texture descriptors. Active colour is0x762105f700 (base-light HDR
+allocation), depth0x761f5d2a80, motion0x761f789e00 and reactive0x761f5d3c00, all
+2592×1626; output0x76145f8780 is3456×2168. Both ratios are exactly.75, now
+independently confirming active75% rather than relying only on owner wording.
+This supersedes earlier Aurora collection assumptions. Exposure-hint objects are
+1×1 and differ by sequence; their values are not proved by these descriptors.
+A second allocated HDR output/main.screen colour
+is not misidentified as active input/output. Explicitly labeled SSR histories do
+not establish absence or validity of opaque native MetalFX internal history.
+Resource catalogs decode755functions/64render PSOs/580textures/225views with0
+errors across114,653device+5,504delta+124,936capture records. These describe
+objects/functions/allocations, not rendered pixel contents or a complete system
+MetalFX compute graph. Motion0x75eadc5800 is contact fragment,0x75eadaa400 ordinary;
+0x761cc4b000 is fullscreen WATER haze, not atmospheric haze. Other agents own
+actual draw/constant/frame/history attribution; no cause is inferred from labels.
+
+With actual executable/source/decoder/shader joined,737 is verified narrowly for
+the independent frozen-source fog numerical contract and owner-accepted non-
+Temporal69783 rendering in this scene. Corrective tests and all failed attempts
+remain retained. This is not acceptance of remaining Temporal flicker, complete
+rectangle removal, a quantified comparison or push authorization.733remains
+investigating/latest partial ownerpending;735failed-repair history and736earlier
+capture freeze remain open. No owner reconfirmation is requested.
+
+Next analyze actual pre-reconstruction colour/depth/motion/reactive/exposure and
+MetalFX/history/output evidence from this trace to locate the first bad producer,
+without another collection or speculative source repair. Hold final five-doc
+commit for root's analysis outcome. This update performs only CPU evidence reads
+and private catalogs/canonical docs, with no UI/GPU/replay/build/source/app action.
+
+
+## Replay/export limit and requested another-AI handoff
+
+Owner now requests a complete copy/paste handoff for another AI and stops GPU
+investigation. Xcode actually opens the supplied trace and starts replay; this
+supersedes the earlier not-opened checkpoint, without qualifying completed pixel
+replay or three independently replayable frames/history. Selected phase2 RGB draw
+API67361 binds texture0 `0x76145f8780` (MetalFX HDR output3456×2168) and texture1
+`0x762105f700` (original scene HDR2592×1626). Resource grids remain disabled or
+spinning. Two KTX save attempts produce no files: no rendered-pixel comparison,
+flicker cause, successful extraction or renderer fix is claimed. No new capture
+is collected. `gpudebug --list-sessions` reports none and no CLI replay starts;
+that result does not mean Xcode has not opened/replayed the trace.
+
+Private trace-parent `replay-stall-sample.txt`, `xcode-stall-sample.txt` and
+`replay-stall-log.txt` are retained. The16:38:26 samples show ReplayService loader
+workers idle on semaphores, Xcode's main thread idle in AppKit and canvas threads
+waiting in nextDrawable. The lone shader-compiling log at16:37:41.779 has no error
+or completed result. This does not prove active GPU hang, viewer fault, memory
+cause or recurrence/repair of the older736 viewer freeze. Do not invent a tooling
+root cause from these waits. Xcode is left open with replay unchanged; this final
+documentation work performs no app/UI/GPU/replay/build/source action.
+
+Next AI should preserve the current accepted69783/source3867/d87/175d baseline,
+private evidence and owner session. Obtain actual source HDR, water coverage/mask,
+reactive, motion and MetalFX output pixels for each of the3recorded phases, at the
+proved input/output extents, and qualify available replay/history. Locate the
+first incorrect colour/input/output before a behavioral repair. CPU bindings,
+shader identities and selected textures already qualify the actual75% path; they
+do not replace pixel evidence. Do not begin another speculative renderer change
+or silently reinterpret3drawables as3verified replay frames.
+
+PPD733 remains investigating with owner-reported Temporal flicker. PPD737 is
+verified only for its independent numerical fog repair and accepted non-Temporal
+scene appearance. PPD735 failed-repair/control history and736 previous capture
+freeze remain open; all failed fixture/build/parser/candidate observations remain
+retained. Non-Temporal subjective comparison is not a measured quality/FPS claim.
+No whole-issue closure, further owner reconfirmation, source repair or push is
+inferred. The final coherent local commit changes only the five owned canonical
+documentation/index paths after index, harness and whitespace checks.
