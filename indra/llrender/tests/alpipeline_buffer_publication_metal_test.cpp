@@ -299,11 +299,13 @@ struct LLPipeline
 };
 bool gCubeSnapshot=false;
 U64 matrix_builds=0;
-// Named identity-camera inputs shared identically by raw and group capture.
+// Controlled camera inputs shared identically by raw and group capture. Most
+// cases retain identity; exclusion capture also proves M is distinct from MV.
+LLMatrix4a capture_camera_modelview=LLMatrix4a::identity();
 // These preserve the actual owner model values, including region rebases;
 // camera/gGL policy itself is outside this fixture's declared frontier.
 void buildMetalWorldDrawMatrices(const LLMatrix4a* model,LLMatrix4a& view,LLMatrix4a& mvp)
-{++matrix_builds;view=model?*model:LLMatrix4a::identity();mvp=view;}
+{++matrix_builds;view=capture_camera_modelview;if(model)view.setMul(*model,view);mvp=view;}
 bool buildMetalWorldDrawMatrices(const LLMatrix4a* model,LLMatrix4a& view,LLMatrix4a& inverse,LLMatrix4a& mvp)
 {buildMetalWorldDrawMatrices(model,view,mvp);return inverse.setAffineInverse(view);}
 void buildMetalWorldDrawMatrices(const LLDrawInfo& info,LLMatrix4a& view,LLMatrix4a& mvp)
@@ -589,9 +591,69 @@ TEST_CASE("Actual opaque capture prepares before copying a handle that later set
     CHECK(capture.batches[0].temporal_instance_id==info.metalSourcePublication()->identity());
     CHECK(capture.batches[0].temporal_generation==info.mVertexBuffer->nativePublication().publishedRevision());
     CHECK(capture.batches[0].temporal_generation!=0);
+    CHECK_FALSE(capture.batches[0].water_exclusion_object_to_agent);
     CHECK(f.copied<F32>(*capture.batches[0].vertices,capture.batches[0].position_offset,4)[0]==.1f);
     const auto pixels=f.render(capture.batches[0]);
     CHECK(pixels[4*Publication::side+2][0]==0);CHECK(pixels[4*Publication::side+10][0]==255);
+}
+
+TEST_CASE("Actual water exclusion capture retains the exact model independently of camera and source lifetime",
+          "[almetal][pipeline-buffer-publication][water-exclusion-model]")
+{
+    Publication f;
+    struct CameraScope
+    {
+        LLMatrix4a previous=Inputs::capture_camera_modelview;
+        CameraScope()
+        { Inputs::capture_camera_modelview=LLMatrix4a::translation(-91.25f,37.5f,-18.75f); }
+        ~CameraScope() { Inputs::capture_camera_modelview=previous; }
+    } camera_scope;
+    Inputs::LLPipeline pipeline;Inputs::LLDrawInfo info;
+    info.mVertexBuffer=f.buffer();
+    auto& capture=*pipeline.mMetalWorldSimpleCapture;capture.water_exclusion=true;
+
+    // Null LLDrawInfo model means the vertex stream already uses agent space.
+    pipeline.captureMetalWorldGBufferBatch(info,false);
+    REQUIRE(capture.complete);REQUIRE(capture.batches.size()==1);
+    const std::array<float,16> identity{1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1};
+    REQUIRE(capture.batches[0].water_exclusion_object_to_agent);
+    CHECK(std::memcmp(capture.batches[0].water_exclusion_object_to_agent->data(),identity.data(),sizeof(identity))==0);
+    CHECK(std::memcmp(capture.batches[0].modelview,identity.data(),sizeof(identity))!=0);
+    capture.batches.clear();
+
+    // Rotation, nonuniform scale and translation ensure this is not an
+    // identity-only check. Its water-level Z is an exact authored coordinate.
+    const std::array<float,16> authored{0,1.5f,0,0,-.75f,0,0,0,0,0,2,0,123.25f,-44.5f,20,1};
+    LLMatrix4a model(authored.data());info.mModelMatrix=&model;
+    pipeline.captureMetalWorldGBufferBatch(info,false);
+    REQUIRE(capture.complete);REQUIRE(capture.batches.size()==1);
+    REQUIRE(capture.batches[0].water_exclusion_object_to_agent);
+    CHECK(std::memcmp(capture.batches[0].water_exclusion_object_to_agent->data(),authored.data(),sizeof(authored))==0);
+    CHECK(std::memcmp(capture.batches[0].modelview,authored.data(),sizeof(authored))!=0);
+    CHECK(capture.batches[0].water_exclusion_object_to_agent->data()!=model.getF32ptr());
+
+    ALMetalWorldSimpleBatch copied=capture.batches[0];
+    std::weak_ptr<const std::array<float,16>> lifetime=copied.water_exclusion_object_to_agent;
+    const auto* original=copied.water_exclusion_object_to_agent.get();
+    std::array<float,16> changed=authored;changed[12]=-5.5f;changed[14]=21.f;
+    model.loadu(changed.data());
+    CHECK(std::memcmp(capture.batches[0].water_exclusion_object_to_agent->data(),authored.data(),sizeof(authored))==0);
+    capture.batches.clear();
+    CHECK_FALSE(lifetime.expired());
+    REQUIRE(copied.water_exclusion_object_to_agent);
+    CHECK(copied.water_exclusion_object_to_agent.get()==original);
+    CHECK(std::memcmp(copied.water_exclusion_object_to_agent->data(),authored.data(),sizeof(authored))==0);
+
+    // A later capture sees the changed producer, while the copied old batch
+    // keeps its previous immutable value after capture storage is recycled.
+    pipeline.captureMetalWorldGBufferBatch(info,false);
+    REQUIRE(capture.complete);REQUIRE(capture.batches.size()==1);
+    REQUIRE(capture.batches[0].water_exclusion_object_to_agent);
+    CHECK(std::memcmp(capture.batches[0].water_exclusion_object_to_agent->data(),changed.data(),sizeof(changed))==0);
+    CHECK(capture.batches[0].water_exclusion_object_to_agent.get()!=original);
+    CHECK(std::memcmp(copied.water_exclusion_object_to_agent->data(),authored.data(),sizeof(authored))==0);
+    capture.batches.clear();copied.water_exclusion_object_to_agent.reset();
+    CHECK(lifetime.expired());
 }
 
 TEST_CASE("Actual indexed capture rejects warm failed stores and retries only its own producer",
@@ -621,6 +683,7 @@ TEST_CASE("Actual indexed capture rejects warm failed stores and retries only it
         CHECK(info.mVertexBuffer->hasPublishedMetalVertexBuffer());CHECK(info.mVertexBuffer->hasPublishedMetalIndexBuffer());
         CHECK_FALSE(unrelated->hasPublishedMetalVertexBuffer()); // No global dirty-buffer veto or global flush.
         CHECK(capture.batches[0].water_exclusion==water);
+        CHECK(bool(capture.batches[0].water_exclusion_object_to_agent)==water);
         if(vertex) CHECK(f.copied<F32>(*capture.batches[0].vertices,0,4)[0]==.1f);
         else CHECK((f.copied<U32>(*capture.batches[0].indices,0,1)[0]&0xffffu)==2);
     }
