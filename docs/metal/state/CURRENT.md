@@ -2,13 +2,13 @@
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue26 — overnight underwater temporal implementation
+## Issue26 — local candidate ready for morning verification
 
-Owner requests morning verification on2026-12-01. New isolated
 `codex/issue-26-underwater-temporal` starts updated main1c9976b677.
-[Task](../work/active/issue-26-underwater-temporal.md) retains scope and evidence:
-M1Max doctor/bootstrap and6newGPUcases pass; affected suites/build are running.
-Stage a source-pinned local candidate; owner acceptance/push remain pending.
+[Task](../work/active/issue-26-underwater-temporal.md) pins local69745/source d2363c26ae:
+underwater Temporal/Aurora, crossing history,15suites/native control and app checks pass.
+Isolated login/OpenHT startup observed and closed; owner underwater review pending.
+PPD731 corrected;732helper follow-up open. No push/release; preserve610/696.
 
 ## Issue34 — signal repair merged
 

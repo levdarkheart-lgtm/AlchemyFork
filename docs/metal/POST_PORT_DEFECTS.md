@@ -17770,3 +17770,5 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-01: Registered before handoff. Stage69745 passes static identity/decoder/signature checks and reaches isolated STATE_LOGIN_WAIT with sole OpenHTJ2K0.27.0; GUI binding is withheld on the failed census. Serialize symbol generation and retry, preserving the initial failure. This does not establish a second actual viewer or a renderer defect.
+
+- 2026-12-01: Symbol generation finishes0 with matching UUID. The unchanged preflight immediately passes and exact69745login UI is observed; no sibling viewer was terminated. Owned startup smoke is subsequently closed with bounded SIGTERM and all candidate helpers exit. This validates the serialized workaround; the classifier defect remains open and is not included as a repair in issue26.

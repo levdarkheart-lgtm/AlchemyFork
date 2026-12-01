@@ -4,10 +4,10 @@
 
 ## Issue26 — underwater temporal support
 
-Owner requests overnight implementation for morning review. [Task](../metal/work/active/issue-26-underwater-temporal.md)
-starts isolated `codex/issue-26-underwater-temporal` from updated main1c9976b677.
-Integrate water inputs/history, run affected GPU/CPU/build checks and stage a
-local source-pinned candidate; owner visual acceptance remains pending.
+Local69745/source d2363c26ae ready for morning review. [Task](../metal/work/active/issue-26-underwater-temporal.md)
+pins isolated `codex/issue-26-underwater-temporal`, main1c9976,15affected suites,
+native control/build/app/smoke checks and exact delivery. Owner underwater
+appearance/crossing acceptance pending; keep local. PPD731corrected/732separate.
 
 ## Issue34 — signal691
 

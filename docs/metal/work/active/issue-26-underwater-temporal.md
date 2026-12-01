@@ -25,22 +25,18 @@ Register separately any confirmed defect discovered during implementation.
 Root owns viewer capture/reconstruction integration, shared shaders/resources,
 CMake, canonical build, register/state/ledger and candidate staging. Independent
 history agent owns the history header/implementation and its CPU tests in a
-separate worktree. Independent read-only audits cover underwater native
-shader/input semantics and GPU regression design before test ownership is assigned.
+separate worktree. Separate agents own admission fixtures and rendered GPU tests;
+their scoped commits are reviewed and integrated. Root alone builds and stages.
 
-- doing: Trace current underwater haze/surface/refraction/alpha order, depth,
-  exposure, copied raster jitter and motion/reactivity producers.
-- doing: Add submission-owned medium identity so entering/leaving water resets
-  history without advancing state for an abandoned world.
-- todo: Enable only the proven underwater path, with actual water input coverage
-  and conservative protection for animated/refracted surfaces.
-- todo: Actual-body admission and physical-GPU regression checks: all MetalFX
-  scales, Aurora, stationary/move/stop, water crossings, alpha/animated geometry,
-  haze/refraction and cancellation/recovery. Preserve meaningful failing controls.
-- todo: Canonical Release build, affected CPU/API/GPU tests, strict owned-source
-  audit, ARM64/OpenHTJ2K/signature/symbol checks, harness and independent review.
-- todo: Stage a new source-pinned local owner-test candidate and concise morning
-  test steps. In-world appearance and issue closure remain owner verification.
+- complete: Native underwater producer/consumer and pass-order audit.
+- complete: Submission-owned medium identity and crossing/abandonment tests.
+- complete: Underwater admission and both-side actual water inputs/rejection.
+- complete: Actual-body red/green and physical-GPU fixtures for all MetalFX
+  scales/Aurora, motion/stop, waves, haze, alpha, crossings and sharpening.
+- complete: Canonical Release,15affected suites, native control, strict audit,
+  ARM64/OpenHTJ2K/signature/symbol checks, harness and independent cleanup review.
+- ready_for_owner: Local exact-source69745 candidate. Live scene appearance,
+  smooth near-surface crossings and owner acceptance remain pending.
 
 ## Initial observed facts
 
@@ -119,15 +115,70 @@ above/below/above stream transitions and Aurora80% sharpening. PPD731's retained
 precommit matrix supports positive nonzero-motion checks. Fixed base sky,
 constant displacement texture and stepped±2m crossings are fixture limits;
 continuous surface proximity, animated sky and owner-scene quality remain review.
+The new reconstruction fixtures use120×80output with rationally scaled inputs;
+they do not establish full-resolution scene performance or prolonged stability.
 
 The initial combined viewer/test build was deliberately interrupted130 after
 1416/1810steps to finish the GPU test target first; existing fresh objects were
 retained. Test-target rebuild/link passes, viewer build resumes independently.
 Twelve affected existing native renderer suites and the accepted native G-buffer
-control are running; no timing collected here is a performance claim.
+control pass below; no timing collected here is a performance claim.
+
+## Qualified local candidate and exact evidence
+
+Application source `d2363c26ae93fd606696d559d7fd82d3a5654661`, version
+26.4.0.69745. Later documentation commits preserve the same indra tree
+77f633695177534c068891f3455b665a2b3ed2a3. Final canonical configure/build exit0;
+actual pipeline/history/test commands use-O3/-DNDEBUG/ARM64 with no-O0.
+
+- `MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1 AL_METAL_MODE=tests tools/metal/build.sh test`
+  with exact affected renderer regex:12/12pass, no skips. Water includes both
+  original above-water and6newunderwater cases. Glass, visibility, presentation,
+  orchestration, scaler, motion, history, Aurora, SSR coordinates, Spatial
+  presentation and haze projection all pass. `ctest-renderer.log` retains names.
+- Same validation variables, actual native four-attachment G-buffer control:
+  36,426assertions/1case pass; `native-world-control.log`.
+- Canonical3registered CPU suites pass: reconstruction eligibility, native
+  graphics preferences and graphics-preset roundtrip; `ctest-cpu.log`.
+- Tool tests267/oneoptionalskip, strict source3659files/0blocking/0scan errors,
+  harness and diff whitespace pass. Independent production cleanup review passes:
+  no runtime diagnostic/capture helper, hidden option or shader change added.
+
+Local delivery directory:
+`/Users/dekstroza/Alchemy-candidates/issue-26-underwater-temporal-26.4.0.69745-d2363c26ae/`.
+The app is `Alchemy Underwater Temporal Review.app`; DELIVERY.json retains all
+commands/exits, source/decoder receipts, identities and known limits.
+
+- Executable SHA256 ef71ce344219739610c4cabf1bfb724a4400d09e3c5f9efad62ac4635a3b1074.
+- Executable/dSYM UUID F667C73D-E58A-339C-9050-401225E462A9 matches.
+- Builtin metallib SHA256 b849a3cb9003d4f325155f7d770899050d4bce4d96b452fbb6027630225d1047
+  remains identical to the accepted baseline. No shader formula changes.
+- All346Mach-O slices are ARM64; owned import/source/compiled-feature/OpenHT
+  receipt/license checks and deep strict codesign verification pass. Ad-hoc signed;
+  no notarization or public release is claimed. The verifier's alpha11-format tag
+  argument only validates the local version; no tag/ref/release was created.
+
+Isolated candidate PID2776 reaches STATE_LOGIN_WAIT and the exact69745login UI
+is visually observed. Runtime logs independently verify sole OpenHTJ2K0.27.0 pixel
+decoding and AppleM1Max Metal; no STATE_STARTED/account login. Startup/shutdown
+retained log has0ERROR/FATAL. Initial preflight while dsymutil ran exposed PPD732;
+unchanged preflight passes after symbols finish. A UI quit shortcut did not produce
+exit, with delivery unproved; owned bounded SIGTERM closes the smoke. CLI confirms
+zero candidate/helper processes afterward. No post-Quit AX call or normal-profile
+change. This is startup validation, not live underwater or normal-world Quit proof.
+
+PPD731's fixture oracle is corrected/ready_for_owner; PPD732 remains open as a
+separate helper follow-up with serialized workaround. PPD610 foliage quality,
+PPD696 historical view attribution and other existing issues remain separate.
+Feature matrix intentionally stays unverified pending owner acceptance.
 
 ## Next action
 
-Complete the producer/consumer audit and implement the bounded integration;
-run native fixtures and prepare the exact candidate. Build/test results do not
-close issue26 or establish whole-product production readiness.
+Owner opens the exact69745local candidate with normal account/profile. With HDR/
+Emissive and atmospheric rendering enabled, select underwater Temporal50/67/75
+and Aurora67 and verify Active names; pan/stop and cross the surface repeatedly
+with waves, avatars/hair and glass visible. Compare Standard/Spatial controls.
+Retain any trails, flicker, black frames or unexpected Linear fallback by exact
+version/settings/scene. Issue26 stays open until owner acceptance; changes remain
+local. Existing standing publication authority applies only after confirmation.
+No whole-product production-readiness or performance claim follows from this work.
