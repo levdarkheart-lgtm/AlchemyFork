@@ -6,10 +6,10 @@
 
 [Issue26 task](../work/active/issue-26-underwater-temporal.md): owner69783 non-Temporal scene accepted; capture pins PID14495/main d57ac/source3867/runtime shader175d, not a post-reboot live PID.
 Actual MetalFX Temporal setters bind2592×1626 inputs→3456×2168 output (75% both axes); sole OpenHTJ2K0.27.0 runtime decoding confirmed.
-Owner rebooted/reloaded existing trace and resumed investigation: phase2/API67361 original and RGB composite now display;96.58ms is replay cost, not viewer FPS.
-KTX/PNG exports absent; Save disabled, EXR attempted. Mac locked/unlock pending; comparator CPU self-test03 passes, but masked opaque-control coverage unqualified.
+CLI workaround exports6RGB8+18stage/maskPNGs from existing trace after lock; own13idle-expires/16terminated0, no new capture/UI/source change;96.58ms was replay cost.
+220240contact samples show upstream water/atmo variation; nativeMetalFX+composite all3sameSHA6f4a9a8b, history/freshness unqualified; PNG code values, not nativeHDR.
 737verified/ownerpassed for numerical fog/non-Temporal scope only;733Temporal investigating,735failed-history/736priorcapturefreeze stay open; no issue-wide acceptance.
-Resume supersedes prior stop; checkpoint local while unlock pending. Next qualified sourceHDR/watermask/reactive/motion/MetalFX pixels across3recorded phases; no cause/fix/push claim.
+No behavioral change justified. If resumed: qualify nativeHDR/event-history/output generations and actual atmoD32 side classification;733 open, no flicker cause/fix/push claim.
 
 ## Issue34 — signal repair merged
 

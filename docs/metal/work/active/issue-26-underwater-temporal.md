@@ -1714,3 +1714,65 @@ while awaiting unlock, without marking the task paused/complete. Next qualify
 actual source HDR, water mask/reactive/motion and MetalFX output across recorded
 phases, then find earliest incorrect producer/output before repair.733 remains
 open,737 narrowly verified,735/736 retained; no performance/cause/fix/push claim.
+
+
+## Existing-trace CLI export succeeds; bounded pixel conclusion
+
+The CLI workaround succeeds after the locked-Mac Xcode Save limitation. Private
+`restart-analysis/cli-replay-01/` startup/export receipts show own session13 ready
+and6RGB8/GenericRGB original/MetalFX PNGs fetched at the three selected RGB draws.
+Session13 subsequently idle-expires and is verified absent. A second own session16
+in `cli-replay-02/` exports18stage/mask PNGs in7.866s/exit0; cleanup receipt records
+session16 termination0. No other replay or UI is changed, no new capture is made
+and source3867/d87/175d remains unchanged. This supersedes previous no-export
+checkpoints without erasing their disabled-Save/EXR/sample evidence.96.58ms remains
+replay cost, not a live viewer FPS measurement.
+
+Readiness's actual `actual-png-comparison-01/report.json` and
+`actual-stage-comparison-02/report.json` retain input hashes, native orientation,
+220,240 common source-selected contact samples and code-value-only analysis.
+Original contact means are.312832/.316297/.314853. These three snapshots do not
+show a whole-contact uniform brightness pulse; local variation is upstream.
+For phase1→2/2→3,32input-pixel-tile RMS grows from haze.002318/.002330 to atmosphere
+.005389/.004423, water.047112/.043603 and final original.044245/.040951. The water
+stage carries the larger source change; a smaller broad atmosphere darkening is
+also observed and remains unexplained. This does not classify changing waves,
+refraction or jitter aliasing as normal versus defective, or explain owner-visible
+Temporal flicker. No exposure/opaque-control normalization is claimed: the208-
+sample masked geometry control remains conditional and is not used to normalize
+primary metrics. The prior prepared strict comparator and its requirements are
+retained; these raw-code-value reports have explicit narrower interpretation.
+
+Actual coverage and reactive PNGs agree at every contact ROI point in each phase.
+About99.5% of samples are255, with zeros confined to upper-boundary bands y672–695;
+there are no observed interior rejection stripes in this domain. This qualifies
+these exported masks, not every native resource/history decision. Native MetalFX
+output PNGs and later composite PNGs for all3selected phases are byte-identical:
+SHA256 `6f4a9a8b4b337475a3e8b7836eba923529fea5e8052c91cfd8773a34f11421b0`.
+The original PNGs differ. Output/history/replay generation is not independently
+qualified, so the frozen output is a replay-evidence limitation, not proof the
+live viewer freezes output or MetalFX skips encoding. CLI API33595 formats
+`encodeToCommandBuffer:(unresolved)`; that formatter text alone proves neither
+missing encoding nor its success. Metadata1frame versus3reported drawables and
+pre-capture history limits remain explicit.
+
+`actual-stage-comparison-02/contact-stages-native-sheet-tagged.png` preserves the
+input GenericRGB iCCP and native orientation for inspection. PNG RGB8/gray8 values
+can clip/convert HDR; no native-linear radiance or measured quality/FPS conclusion
+is inferred. [Official Apple capture guidance](https://developer.apple.com/documentation/xcode/capturing-a-metal-workload-in-xcode)
+describes including MetalFX temporal scaler history to improve replay quality,
+with slower capture; absence of that setting is not a proved cause
+of this export behavior or owner symptom. Source `almetal_builtin.metal` atmosphere
+fragment still reconstructs eye position from D32 and selects above water with a
+strict plane dot>0. That is a possible coplanar consumer to qualify independently,
+not an actual pixel-level precision/discard proof or a contradiction of737's
+separate frozen-alpha-fog repair.
+
+Both source contributions are observed; remaining displayed-flicker mechanism is
+unproved. No behavioral change is justified by present evidence. If future work
+resumes, obtain native HDR input and event/history-qualified output generations,
+then prove actual atmosphere D32 reconstruction/classification at the same pixels
+and the water contribution before repair. Preserve accepted non-Temporal scene
+controls and source3867/d87/175d;733remains open,737narrowly verified and735/736
+histories retained. No new capture/rebuild/owner request/source fix/push follows.
+Final local five-doc index/harness/whitespace checks save this coherent conclusion.

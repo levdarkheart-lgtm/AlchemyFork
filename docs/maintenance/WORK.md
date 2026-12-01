@@ -6,10 +6,10 @@
 
 [Task](../metal/work/active/issue-26-underwater-temporal.md):69783 non-Temporal scene accepted;737verified numerical fog scope after PID14495/d57ac/actual175d join.
 Actual MetalFX Temporal75% confirmed by setter-bound2592×1626→3456×2168 resources; runtime soleOpenHT0.27, source3867/d87 unchanged.
-Owner reboot/reload resumes existing trace; phase2/API67361 original and RGB composite display, performance96.58ms is replay cost rather than viewerFPS.
-No KTX/PNG export; Mac locked/unlock pending. Comparator CPU self-test03 passes;208-sample masked geometry control is conditional, actual opaque coverage unproved.
+Existing-trace CLI exports6RGB8+18stage/maskPNGs;13idle-expired,16terminated0; no new capture/UI/source change,96.58ms replay cost not viewerFPS.
+Source water/atmo variations observed, coverage==reactive~99.5%255/no interior stripes; nativeMetalFX+composite all3frozen, history/freshness unqualified/PNGcodeonly.
 733Temporal investigating/ownerpartialpending;735failed-history/736capturefreeze retained open, no whole-issue acceptance or measured comparative quality.
-Resume supersedes prior stop; save local checkpoint while awaiting unlock. Next qualified3phase sourceHDR/mask/reactive/motion/MetalFX pixels; no new capture/source/fix/push/closure.
+No behavioral repair justified; future nativeHDR/event-history/output generation+atmoD32classification proof.733 stays open; no displayed-flicker attribution/fix/push/closure.
 
 ## Issue34 — signal691
 
