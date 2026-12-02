@@ -18119,21 +18119,25 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-740 — Offline Xcode GPU profiling stalls in shader-sample streaming
 
-- Status: deferred
+- Status: investigating
 - Confirmation: reproduced
 - Owner: Issue46 render-pass diagnosis
 - Discovered: 2026-12-02
 - Original reference: Xcode27.2/macOS27.2.1 on M1Max remains at85% / Collecting performance data for over7hours on the saved Club frame. Viewer9860 was normally quit. No completed replay profile is available.
 - Evidence: [Saved frame and recovery context](research/issue-46-render-pass-attachments-20261202.md); private club-warning-01/xcode-profile-progress retains two process13128 samples taken hours apart, the Xcode teardown sample and targeted cancellation receipt. Profiling/shader-sample streaming workers wait in both samples. No viewer-renderer cause is established.
-- Next action: No active work. Owner stopped/reverted issue46 and will initiate a clean restart on return; preserve capture and failure receipts. Do not automatically retry profiling or launch a viewer.
+- Next action: Owner explicitly requires a usable profiler and internet issue research. Source access742 now works in the new Home trace, but full-workload shader collection again stalls85%. Scoped worker67921 is stopped/verified absent after UI Stop; next test the existing smaller main-base capture for actual inner-shader attribution, retaining batching limitations and complete-display evidence. No exact public fix/version found; deployment-target match and configuration/version isolation remain hypotheses. No unbounded full-frame repeat or unrelated issue43 work.
 - Verification: Incomplete offline profiling only. Owned13128 ignores SIGTERM, then targeted SIGKILL verifies absence; scoped CLI86 reaches Ready and is subsequently terminated. Xcode itself/unrelated workspaces are preserved. No repair or performance claim.
-- Resolution: Deferred on explicit owner stop/revert2026-12-02. Current source checkout is clean latest main; this record preserves discovered tooling failure/history rather than an active assignment.
+- Resolution: Reopened2026-12-02 on explicit owner continuation and profiler-repair direction. The original owner-stop deferral/history is retained; no completed source-profile result or repair is claimed.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-02: Registered before recovery in68b95bd12a; further native qualification is retained in reverted Git commitb886c89ecb. Owner then explicitly stops and reverts work. Revert the resumed-turn findings changes, retain this stable record and raw evidence, and pause all issue46 tasks. No new Club session or selector trial was launched. This is separate from738HUD-report crash and parked issue43.
+
+- 2026-12-02 resumed Home source-bearing trace: replay and embedded exact fragment access succeed. Medium/Overlapping profiling starts17:18:54.644UTC, reaches85% and yields no completed statistics. Two samples show collectGPUShaderTimelineData/StreamShaderProfilingData and GTMMappedBuffer Allocate/Deallocate waits, not compiler work;73%free memory reported. UI Stop returnsFinished; capture-close/accessibility timeouts follow, while Xcode main-thread sample is mostly its ordinary event loop. Owned service67921 persists; SIGTERM then scopedSIGKILL verifies absence, preserving unrelated services1172/7228. Internet research finds no exact acknowledged fix. Owner requests smaller selected-pass capture if sufficient; it can answer inner-shader cost after verifying captured inputs/pipeline. [Shareable troubleshooting brief](research/issue-46-profiler-troubleshooting-20261202.md).
+
+- 2026-12-02 targeted workaround: fresh Xcode plus existing main-base capture profiles successfully as1CB/1render/1draw, actual base geometry fragment with bound inputs, Medium/Overlapping17.62ms and visible source weights/pies. Same26.0target/library/tool/OS; no update or source change. This proves a usable targeted route, not exact cause/full-frame repair. Automatic selected capture is before owner's settled cue and remains loading/tool validation; fresh complete frame is saved after cue. Embedded-profile export is in progress. [Updated brief](research/issue-46-profiler-troubleshooting-20261202.md#update--selected-pass-profiling-succeeds).
 
 ## PPD-741 — Home HUD-report retry session crashes while binding a shadow pipeline
 
@@ -18158,13 +18162,13 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-742 — Home capture lacks shader metadata for source-level cost attribution
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue46 Home cost attribution
 - Discovered: 2026-12-02
 - Original reference: Exact69791/source252 candidate-home.gputrace replays in Xcode27.2/M1Max, but main-base draw API87662 fragment source cannot open. This is a diagnostic-workflow limitation, not an observed renderer defect or proof of the earlier740stall cause.
 - Evidence: [Home component costs and shader prerequisite](research/issue-46-home-component-costs-20261202.md); observed Shader source not found alert and Import Sources11libraries/Invalid UUID/external source unavailable. Existing CMake source-recording option and current OFF cache are inspected.
-- Next action: Optimized source-recording diagnostic copy is prepared and statically verified. Preserve device PSO archives before its launch, obtain one metadata-bearing frame and verify Xcode source access before profiling. Preserve owner review app and normal rendering defaults. Profile offline with viewer closed; never substitute new-library symbols for the old capture or assign source-line weights without completed tool output.
+- Next action: Keep the verified source-recording diagnostic route and embedded profile; Xcode source access and targeted line profiling now complete. Continue inner-stage attribution in the legacy M1 GUI: installed gpudebug rejects loading the saved M1 profile as older thanM3/A17Pro. Preserve original traces and normal defaults; full-workload stall740 remains separate.
 - Verification: Replay succeeds with Profile after replay unchecked. Source lookup fails as described; no imported source, shader edit or completed GPU profile. Exact inspected library matches baseline SHA175d5527; its compiler-options stamp omits source/line flags, read-only debug map exposes no source/object entries, and bounded roots contain no metallibsym. Inspected trace tab closes, owner viewer/current view untouched; no renderer/source/default repair attempted.
 - Owner verification: pending
 - Push approval: not_granted
@@ -18174,3 +18178,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-02: Register missing diagnostic metadata before any build/configuration remedy. Existing source option adds optimized line tables/recorded sources; bounded exact-build/cache/artifact inspection finds no companion. This record remains separate from738/741HUD crashes and740deferred Club profiling stall. Findings publication is authorized; no production fix publication or performance acceptance follows.
 
 - 2026-12-02 diagnostic preparation: canonical doctor/configure/source-enabled shader target all exit0 with testsON/optimization retained. New library41f54d5b overlays a separate exact69791clone; re-sign/deep signature and346ARM64 checks pass. Original owner app remains preserved and running in Club. No relink/source/default change, runtime launch or source-profile success. Debug-map output alone still exposes no object/source entries; Xcode source access remains required before closing742. [Task5](work/active/issue-46-task-5-main-base-cost.md) records exact identities, cache precaution and next focused frame.
+
+- 2026-12-02 actual source-access retest: new normal-profile Home capture66716 completes0, then UI Quit/kernel absence precedes replay. Xcode opens MTLLibrary1/almetal_builtin.metal at the exact base fragment14235/API78501. Missing-source prerequisite repaired for this capture; Medium/Overlapping profile starts17:18:54.644UTC and has not completed at the latest85%observation. Source access is verified; line-weight/cost diagnosis is not. Preserve original failed trace and separate740history. [Task5 execution](work/active/issue-46-task-5-main-base-cost.md#continued-source-profile-execution).
+
+- 2026-12-02 selected-pass retest completes source profiling: exact base fragment in embedded source has actual line weights/category pies and17.62ms isolated workload result. Source metadata remedy is verified for this diagnostic route; original capture remains unrepairable by raw-source import. Profile export pending. No shipping/default/source repair or full-scene gain claim.
+
+- 2026-12-02 preservation: Embed performance data export completes3,886,603,885bytes; UI Stop/normal Xcode Quit/kernel absence verified. CLI142lists saved profile but load explicitly rejects M1recordings; no CLI line-cost output. Actual source/targeted profile proves742remedy, so markready_for_owner without changing shippingdefaults or claiming full-scene gain.

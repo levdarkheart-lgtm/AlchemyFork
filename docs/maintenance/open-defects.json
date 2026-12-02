@@ -3533,8 +3533,8 @@
     {
       "id": "PPD-740",
       "title": "Offline Xcode GPU profiling stalls in shader-sample streaming",
-      "status": "deferred",
-      "next_action": "No active work. Owner stopped/reverted issue46 and will initiate a clean restart on return; preserve capture and failure receipts. Do not automatically retry profiling or launch a viewer."
+      "status": "investigating",
+      "next_action": "Owner explicitly requires a usable profiler and internet issue research. Source access742 now works in the new Home trace, but full-workload shader collection again stalls85%. Scoped worker67921 is stopped/verified absent after UI Stop; next test the existing smaller main-base capture for actual inner-shader attribution, retaining batching limitations and complete-display evidence. No exact public fix/version found; deployment-target match and configuration/version isolation remain hypotheses. No unbounded full-frame repeat or unrelated issue43 work."
     },
     {
       "id": "PPD-741",
@@ -3545,8 +3545,8 @@
     {
       "id": "PPD-742",
       "title": "Home capture lacks shader metadata for source-level cost attribution",
-      "status": "investigating",
-      "next_action": "Optimized source-recording diagnostic copy is prepared and statically verified. Preserve device PSO archives before its launch, obtain one metadata-bearing frame and verify Xcode source access before profiling. Preserve owner review app and normal rendering defaults. Profile offline with viewer closed; never substitute new-library symbols for the old capture or assign source-line weights without completed tool output."
+      "status": "ready_for_owner",
+      "next_action": "Keep the verified source-recording diagnostic route and embedded profile; Xcode source access and targeted line profiling now complete. Continue inner-stage attribution in the legacy M1 GUI: installed gpudebug rejects loading the saved M1 profile as older thanM3/A17Pro. Preserve original traces and normal defaults; full-workload stall740 remains separate."
     }
   ]
 }

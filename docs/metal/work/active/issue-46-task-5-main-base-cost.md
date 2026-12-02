@@ -1,6 +1,6 @@
 # Issue 46, Task 5 — Main base-lighting GPU execution cost
 
-Status: diagnostic copy prepared; no new capture or source-profile result yet. This is the next component after the owner-requested [lighting-pass checkpoint](../../research/issue-46-home-lighting-checkpoint-20261202.json). The owner keeps the current candidate and supplies a Club HUD observation while this preparation proceeds; preserve that live session.
+Status: targeted source profiling now completes; full-workload stall remains under PPD740. Completed profile export is saved; saved-data GUI attribution is next. This is the next component after the owner-requested [lighting-pass checkpoint](../../research/issue-46-home-lighting-checkpoint-20261202.json). The owner keeps the current candidate and supplies a Club HUD observation while this preparation proceeds; preserve that live session.
 
 ## Specific question
 
@@ -44,3 +44,33 @@ Keep PPD742 investigating until source access and the supported M1 profile actua
 ## Focus/insight interpretation update
 
 Owner confirms sustained foreground Club use shows no warning; occasional recurrence accompanies switching to Codex/hidden fullscreen viewer and reduced render rate, which recovers on return. Source deliberately background-yields (BackgroundYieldTime default40ms), while hidden/minimized/inactive rendering has separate early returns. Actual live flags/setting were not queried. Apple evaluates insights over a default5-second/half-frames window and retains the overlay by default10seconds, so warning appearance can lag relevant frames. Retain the preceding window and focus/visibility transitions in any future targeted collection. Treat this as a separate background-state observation, preserving the candidate checkpoint; do not require another broad or paired Club run.
+
+## Continued source-profile execution
+
+Owner explicitly resumes. The prior review process exited normally at17:09; no existing viewer was killed. Source-enabled overlay PID66716 uses the normal profile, Home login from the saved form, native fullscreen (Exit Full Screen menu and3456×2168HUD), and Midday applied after world start. Runtime sole pixel decoder logsOpenHTJ2K0.27.0; live controls read main selectortrue and small-tile diagnostic0. Two existing PSO archives are preserved before launch and restored after Quit. No scene/camera/avatar-count gates or family-split diagnostics.
+
+One complete-layer capture starts17:15:42.553 and finishes17:16:01.938UTC, collector19.384s/exit0, requested/completed1drawable,10,990,230,557bytes. This is diagnostic collection time, not GPU duration. HUD report/API/shader-validation are absent; capture wrapper is enabled for this separate launch. UI Quit and kernel absence66716 precede replay.
+
+Xcode replay succeeds. Actual main-base draw API78501 uses Alchemy HDR world base-light geometry pipeline; MTLLibrary1/almetal_builtin.metal opens the exact fragment at14235. **The missing-source prerequisite is resolved for this new capture**; profiling completion remains separate. Overview25command buffers,57render/9compute/15blit encoders,12,553draws,9dispatches. These are capture statistics, not a live FPS comparison. Xcode shows late-object-creation and potential missing-binding insights that are not yet attributed as defects.
+
+Medium/Overlapping profiling starts17:18:54.644UTC, progresses83→85% and remains collecting at the latest observation. Scoped replay service67921 is actively using CPU; a one-second sample is retained to distinguish useful processing from the prior streaming-wait failure. No profile weights or selected inner-stage bottleneck are claimed before completion. Preserve unrelated idle services1172/7228.
+
+The side question is answered in [current tile usage](../../research/issue-46-current-tile-usage-20261202.md): actual memoryless probe/shadow paths are active; automatic hardware tiling is distinct from the off16×16diagnostic and optional explicit tile kernels.
+
+## Selected-pass workaround succeeds
+
+Owner prefers a smaller selected pass if it retains the required data. Existing main-base mode is launched with the same69791source-recording overlay. Native fullscreen is verified before releasing a saved-form login gate; Midday is applied. Benchmark provenance is disabled (no camera/avatar data), one sample serves only as an arming condition after20s, then the native60eligible-interval cooldown captures main base. Source-owned mode deliberately bypasses the selected frame's merged main-lighting batch; no ordinary frame-time result follows.
+
+The one-shot selected capture completes at frame626 before the owner reports that the scene has only now settled. It is explicitly retained as loading/tool-validation evidence. On the owner's record-now cue, an additional full layer frame starts17:34:54.018UTC and finishes17:35:13.684,19.665s collector/exit0,10,708,891,512bytes; requested/completed1drawable. Do not substitute the earlier automatic result for this settled cue. No competing native capture controller is active. UI Quit/kernel absence69944 and PSO-archive restoration precede profiling.
+
+Xcode is normally restarted after accessibility queries time out following full-profile teardown. In the fresh session the selected capture replays as **1command buffer,1render encoder,1draw**,2592×1626RGBA16Float. API30 uses Alchemy HDR world base-light geometry pipeline and almetal_world_base_light_geometry_fragment. All13textures and four fragment buffers plus carried depth/stencil are present; embedded source opens. The file remains11,456,803,263bytes because it retains resident resource state; the command workload, rather than total resource bytes, is small.
+
+Medium/Overlapping profiling starts17:39:34.931UTC and **completes**, showing17.62ms in Performance, source-line percentages and category pie charts. The current proof establishes usable M1 profiling and correct target selection; it does not yet rank the inner helper costs or prove a settled-scene cost. NoOS/Xcode/renderer/default change or deployment-target27variant was needed. Xcode export with Embed performance data checked targets frame-capture/main-base-profiled-loading.gputrace and is still writing at the latest observation. Preserve that archive and profile results before further changes.
+
+[Shareable profiler brief](../../research/issue-46-profiler-troubleshooting-20261202.md) retains exact failure/success procedures, primary research, cleanup and current limits. The prepared one-draw standalone control is compiled only, not executed; no additional control capture is needed now. Next read/export source/counter attribution, then validate any candidate against the actual settled workload.
+
+## Profile preserved; legacy GUI is the supported analysis route
+
+The embedded-profile export finishes3,886,603,885bytes. Stop GPU Workload returnsFinished, normal Xcode Quit succeeds and71507is absent. The source/profile result is preserved without another profile run. gpudebug142can list the one saved session but rejects loading it because the recording device is older thanM3/A17Pro; no CLI cost/counter result is inferred. This restriction is observed even though the installed manual only explicitly restricts profile run. Use Xcode's legacy saved-profile GUI.
+
+Static inspection confirms no existing manual-ready/rearm hook for main-base mode. Future settled selected capture needs an explicit ready trigger; automatic/timed arming is not a substitute for the owner's cue. The one-shot loading capture is tool-workflow evidence, with actual shader inputs/profile retained; the fresh on-cue full-frame capture is the settled-scene evidence. No new trigger or renderer change has been implemented.
