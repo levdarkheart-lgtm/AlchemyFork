@@ -7878,7 +7878,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Original reference: Original1eb44 ordered base/sky/local/projector accumulation and later post-deferred haze-depth synchronization remain authoritative. Preserve currently accepted native order and arithmetic; do not opportunistically reorder light families.
 - Evidence: [Architecture implementation status](work/active/apple-first-architecture-status.md); private lighting-renderpass-coalescing-source-review-20261116.{json,md}. Actual native main base, modern sky, point and projector calls share one RGBA16F accumulation target and command batch, but create separate render encoders. Point/projector do not sample accumulated color. Existing point/projector PSOs have no depth attachment; shared-pass variants require exact depth32FloatStencil8 compatibility.
 - Next action: Preserve the diagnostic and existing standalone comparators. Require complete current producer/owner/GPU/settlement evidence before selecting it; rejected307 overlap is not a dependency to restore.
-- Verification: Main-only compound lighting exists through renderMainLightingChain, native output/depth/query tests and its caller gate. RenderMetalMainLightingRenderPass remains a packaged defaultOFF diagnostic; it is not an accepted production speedup. Haze retains its later ordered continuation boundary.
+- Verification: Main-only compound lighting exists through renderMainLightingChain, native output/depth/query tests and its caller gate. RenderMetalMainLightingCompound remains a packaged defaultOFF diagnostic; it is not an accepted production speedup. Haze retains its later ordered continuation boundary.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -7908,10 +7908,6 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 
 - 2026-11-22 current-truth reconciliation: Current Verification/Next action now distinguish the implemented or completed scoped result from retained failures and unexecuted owner/runtime gates. Source/history proof: pipeline.cpp:17547 renderMainLightingChain;17959 gate;settings.xml:7996 default0;4da1017af8. No new build, viewer run, GPU measurement, owner acceptance or push scope is inferred by this documentation correction.
-
-- 2026-12-02 issue46 follows the Apple similar-attachment warning to actual Club CB8 base/sky/point/projector encoders, which all use the same HDR @tex2239 with Clear/Store then three Load/Store pairs. Current source still has the guarded renderMainLightingChain defaultOFF implementation; source names the control RenderMetalMainLightingRenderPass (older Current Verification spelling corrected). Actual dependency/source checks preserve borrowed G-buffer depth and additive order; no present replay timing, new native qualification, owner acceptance, activation or promotion is claimed. Next inspect matched live trace intervals and qualify this retained implementation on current source.
-
-- 2026-12-02 current-source884qualification: canonical almetal_tests target builds0/96.914s; main lighting6126assertions/8cases and SMAA2552/4 pass with API1/GPU1. Existing native frontier0/2.001s,989/1 retains176rows and8cells/64measured pairs: GPU command medians improve1.64–14.37%, owner CPU16.53–37.30%; settled wall worsens3cells (maximum+49.79%). This supports a focused same-app Club selector trial only, not production activation or FPS benefit. Exact same-HDR chain and independent59-chain live timeline are in issue46 Task2 findings; no millisecond boundary stalls are shown.
 
 ## PPD-309 — Runtime phase controller waits for a nonexistent recorder message
 
@@ -8307,6 +8303,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-12-02: Local884/69800/PID2982 reaches Club with actual OpenHT, native fullscreen/Midday/HUD. Same subscription counter gives98180/30s=3272.7calls/s versus recent3189.4/s; no rate reduction or live CPU gain is established. Targeted CPU trace/export succeeds with1130main observations,36dependency/topology; unequal historical populations are not causal proof. First read-only CPU/display-frame window gives509frames/45.117s and63.62whole-process CPU seconds; control comparison pending. Owner directs stay Club/no TP; navigation helper is stopped and no teleport completes. Preserve missing Home/underwater candidate checks, source hashes and all evidence in [Task1findings](research/issue-46-cpu-preparation-encoding-20261201.md); no owner acceptance, closure or production push.
 
 - 2026-12-02: Completed Club B/A/B windows give124.99/118.54/131.17whole-process CPU ms/application display frame (509/526/512frames,≈45.117s each).44graphics controls match reconnect A/B2; no call reduction or live CPU/FPS benefit is demonstrated. Candidate884 is rejected for promotion and retained privately, without claiming a proved causal regression. Owner redirects work to [Task2 Apple-guided render-pass analysis](research/issue-46-render-pass-attachments-20261202.md).10sGame Performance and one complete display-frame capture succeed; Xcode replay/profile is running, and viewer9860normal UI Quit/kernel absence is verified. No Home cause/fix, owner acceptance or production push.
+
+- 2026-12-02 owner stop/revert: Temporary issue46 diagnostic e6a1dc8527 and CPUcandidate88446285 are reverted by local93679f3fca. Current source checkout is clean latest main e05edc92; indra matches main exactly. No production fix was pushed, no new live Club selector trial was launched, and no defect closure is claimed. Preserve prior evidence and await the owner's clean restart; no automatic continuation.
 
 ## PPD-320 — Quiet diagnostic sequence can miss between-capture world invalidation
 
@@ -18095,19 +18093,18 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-740 — Offline Xcode GPU profiling stalls in shader-sample streaming
 
-- Status: investigating
+- Status: deferred
 - Confirmation: reproduced
 - Owner: Issue46 render-pass diagnosis
 - Discovered: 2026-12-02
-- Original reference: Xcode27.2/macOS27.2.1 on M1Max opens the complete Club frame and starts Profile after replay, but remains at85% / Collecting performance data for over7hours. The captured viewer9860 is normally quit and absent throughout offline analysis. No completed replay timings or performance counters are available.
-- Evidence: [Task2 findings](research/issue-46-render-pass-attachments-20261202.md); private club-warning-01/xcode-profile-progress retains two process13128 samples taken hours apart and observed UI status. Profiling coordinator waits on a semaphore; shader-sample streaming workers wait in mapped-buffer allocation/deallocation and condition variables in both samples. No viewer-renderer cause is established.
-- Next action: Preserve the incomplete attempt, stop only this owned GPU workload, and recover the same saved capture for resource/dependency inspection. Select any bounded offline retry from actual Apple-supported controls; do not record another viewer session to mask a profiling failure.
-- Verification: Incomplete offline profiling only. Static Summary/Bandwidth Insights and Dependencies are accessible. No product repair, recovered profile or performance gain claimed.
+- Original reference: Xcode27.2/macOS27.2.1 on M1Max remains at85% / Collecting performance data for over7hours on the saved Club frame. Viewer9860 was normally quit. No completed replay profile is available.
+- Evidence: [Saved frame and recovery context](research/issue-46-render-pass-attachments-20261202.md); private club-warning-01/xcode-profile-progress retains two process13128 samples taken hours apart, the Xcode teardown sample and targeted cancellation receipt. Profiling/shader-sample streaming workers wait in both samples. No viewer-renderer cause is established.
+- Next action: No active work. Owner stopped/reverted issue46 and will initiate a clean restart on return; preserve capture and failure receipts. Do not automatically retry profiling or launch a viewer.
+- Verification: Incomplete offline profiling only. Owned13128 ignores SIGTERM, then targeted SIGKILL verifies absence; scoped CLI86 reaches Ready and is subsequently terminated. Xcode itself/unrelated workspaces are preserved. No repair or performance claim.
+- Resolution: Deferred on explicit owner stop/revert2026-12-02. Current source checkout is clean latest main; this record preserves discovered tooling failure/history rather than an active assignment.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
-- 2026-12-02: Register the observed tooling stall before recovery. Current85% UI and the original203-sample versus resumed215-sample worker stacks agree on shader-sample-streaming waits. Preserve the capture and all failed attempts; this is separate from PPD738 HUD-report crash and parked issue43.
-
-- 2026-12-02 PPD740 recovery: GUI Stop workload and further AX queries time out; Xcode main-thread sample is inside GPU profiler teardown. Owned13128 ignores SIGTERM, then targeted SIGKILL verifies kernel absence. Preserve capture, both streaming samples, Xcode teardown sample and cancellation receipt. Xcode is not force-quit; independent gpudebug86 reaches Ready and provides actual captured attachment/binding data. No completed profile or repair claimed.
+- 2026-12-02: Registered before recovery in68b95bd12a; further native qualification is retained in reverted Git commitb886c89ecb. Owner then explicitly stops and reverts work. Revert the resumed-turn findings changes, retain this stable record and raw evidence, and pause all issue46 tasks. No new Club session or selector trial was launched. This is separate from738HUD-report crash and parked issue43.

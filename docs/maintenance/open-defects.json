@@ -3533,8 +3533,8 @@
     {
       "id": "PPD-740",
       "title": "Offline Xcode GPU profiling stalls in shader-sample streaming",
-      "status": "investigating",
-      "next_action": "Preserve the incomplete attempt, stop only this owned GPU workload, and recover the same saved capture for resource/dependency inspection. Select any bounded offline retry from actual Apple-supported controls; do not record another viewer session to mask a profiling failure."
+      "status": "deferred",
+      "next_action": "No active work. Owner stopped/reverted issue46 and will initiate a clean restart on return; preserve capture and failure receipts. Do not automatically retry profiling or launch a viewer."
     }
   ]
 }

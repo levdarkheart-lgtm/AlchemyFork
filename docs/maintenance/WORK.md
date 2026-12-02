@@ -1,12 +1,11 @@
 # Maintenance transition work
 
-## Issue 46 — Apple-guided render-pass Task 2 active
+## Issue 46 — stopped and reverted at owner request
 
-[Findings](../metal/research/issue-46-cross-scene-gpu-efficiency-20261201.md) reviewed across all three workloads.
-All 23 phase gates pass: 18,132 stationary / 29,162 total intervals, exact 69791/source252.
-Home BASE fragment cost differs from Club shadow/dependency CPU and geometry work.
-[Task2](../metal/work/active/issue-46-task-2-render-passes.md) follows Apple HUD guidance through captured CPU/GPU and Xcode replay/profile/Insights; no general rerun.
-Task1 fresh candidate rejected for promotion(no live benefit); viewer9860closed afterCPU/GPU(5.510scommon)+oneframe. Xcode profile stalled740; captured4pass HDR chain under source/timeline investigation; no TP. Push findings; preserve739/738/319/733park/736dismissal.
+2026-12-02 owner stops all issue46 work; do not auto-resume. Source93679f3fca reverts the temporary diagnostic and CPUcandidate; current checkout is clean main e05edc92 on codex/issue-46-clean-restart.
+Published resumed-turn findings changes are reverted; raw captures/prior findings/Git history remain available for the owner's clean restart.
+No new viewer/Club selector trial was launched; viewer and owned replay sessions are closed. PPD740 tooling failure is deferred; no production source change was pushed.
+
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

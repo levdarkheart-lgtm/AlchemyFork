@@ -1,14 +1,13 @@
 # Current maintenance state
 
-## Issue 46 — Apple-guided render-pass Task 2 active
+## Issue 46 — stopped at owner request; clean restart pending
 
-[Findings](../research/issue-46-cross-scene-gpu-efficiency-20261201.md) reviewed across Home, Club and underwater, exact 69791/source252.
-Normal profile, fullscreen, Midday, Spatial 75%, HUD/Insights; all 16 selected recordings succeed.
-All 23 phase gates pass: 18,132 stationary / 29,162 total presentation intervals.
-Home BASE fragment cost differs from Club shadow/dependency CPU and geometry work.
-[Task 2](../work/active/issue-46-task-2-render-passes.md) now follows the HUD warning through Apple guidance and Xcode replay/profile/Insights.
-Task1 fresh candidate rejected for promotion:124.99/118.54/131.17CPUms/display-frame B/A/B; no call reduction or benefit proved.
-Club5.510scommonCPU/GPU+oneframe(38render/2compute/5blit);9860UIQuit/kernelabsent. Profile740stalled/ownedserviceclosed; CLIReady. SameHDR4passchain traced; shadow/SMAA consumers retained. NoTP; preserve739/738/319/733park/736dismissal.
+Owner says stop and revert on2026-12-02. Do not resume testing or investigation until the owner returns and explicitly restarts.
+Temporary e6a1 diagnostic and8844CPUcandidate are reverted in local93679f3fca; no production fix was pushed.
+Source checkout is clean on codex/issue-46-clean-restart at latest main e05edc92b665ff324b98b33909491c35ae307173; entire indra tree matches main.
+This resumed turn's published findings changes are reverted, with prior findings/raw captures/Git history preserved. Task1/2/3 are paused.
+No Club selector trial or new viewer session was launched. Viewer9860 remains closed; owned replay86 terminated and stalled13128 removed. Unrelated Xcode/workspaces preserved.
+PPD740 records the deferred tooling failure without a repair claim; preserve319/738/739/733park/736dismissal. Next action is the owner's clean restart, not automatic continuation.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

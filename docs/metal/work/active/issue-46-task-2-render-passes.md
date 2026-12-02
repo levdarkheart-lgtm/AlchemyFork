@@ -1,11 +1,13 @@
 # Issue 46, Task 2 — Render-pass and attachment structure
 
-Status: **in progress; current priority**. Parent: [issue 46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46).
+**Owner stop — 2026-12-02:** paused. Temporary source changes reverted; source checkout is clean at latest main e05edc92. Do not resume until the owner returns and restarts. Raw evidence and prior history are preserved. No new Club trial was launched.
+
+Historical status: **in progress; current priority**. Parent: [issue 46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46).
 Owner redirects work to the HUD warning and Apple's documented drill-down after
 the Task1 fresh-observer candidate fails to demonstrate a live benefit.
 
 [Current findings](../../research/issue-46-render-pass-attachments-20261202.md)
-retain Apple guidance, requested10sCPU/GPU recording (5.510s common coverage), complete display-frame capture,
+retain the Apple guidance,10sCPU/GPU recording, complete display-frame capture,
 Xcode replay/profile and specific pass/dependency investigation. The viewer is
 closed after capture; continue offline analysis, stay Club/no TP for any later session.
 
@@ -37,20 +39,3 @@ Record findings, failed candidates, next action and acceptance here and in issue
 push sanitized findings as work proceeds. No renderer change is selected yet.
 Any candidate must retain all supported features and pass Home/Club/underwater,
 including loading, motion and stop settling. No gain or safe fusion is established.
-
-## Current drill-down — 2026-12-02
-
-- Actual captured lighting chain shares HDR @tex2239 across base/sky/point/projector,
-  with one Clear/Store then three Load/Store encoders. Check its recorded boundary
-  costs and current retained PPD308 compound implementation before choosing a change.
-- Shadow unused-texture lead has a matching later @tex2234 binding and enabled
-  directional flags. SMAA edge/weight share @tex11742 stencil; its Store/Load and
-  Equal/ref1 test are confirmed. Neither hint alone justifies removing stores.
-- Profile stalls85% for7hours in shader-sample streaming; PPD740 retains failure
-  and targeted service cleanup. CLI static analysis is Ready; no new viewer run,
-  teleport, completed GPU-profile claim or production source change.
-
-- Current source native qualification: canonical test-target build0/96.914s; API1/
-  GPU1 lighting6126/8 and SMAA2552/4 pass. Existing64-pair native frontier retains
-  all8cells: CPU/GPU medians improve, settled wall worsens3/8. Next one same-app
-  Club selector comparison answers the live benefit gap; no general rerun or TP.

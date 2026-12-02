@@ -1,6 +1,8 @@
 # Issue 46, Task 3 — Runtime shader compilation and cache behavior
 
-Status: **queued**. Parent: [issue 46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46).
+**Owner stop — 2026-12-02:** paused. Temporary source changes reverted; source checkout is clean at latest main e05edc92. Do not resume until the owner returns and restarts. Raw evidence and prior history are preserved. No new Club trial was launched.
+
+Historical status: **queued**. Parent: [issue 46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46).
 This task is independently updateable; Task 2 is the current investigation priority.
 
 ## Scope and checkpoints

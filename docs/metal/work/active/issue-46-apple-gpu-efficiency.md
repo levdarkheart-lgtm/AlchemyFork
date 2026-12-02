@@ -1,5 +1,7 @@
 # Issue 46 — Apple GPU efficiency across Home, club and underwater
 
+**Owner stop — 2026-12-02:** paused. Temporary source changes reverted; source checkout is clean at latest main e05edc92. Do not resume until the owner returns and restarts. Raw evidence and prior history are preserved. No new Club trial was launched.
+
 ## Current disposition: findings published; Task 2 active
 
 Owner requires three independently updateable tasks and continued publication of

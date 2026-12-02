@@ -1,5 +1,8 @@
 # Issue 46, Task 1 — CPU preparation and Metal encoding
 
+**Owner stop — 2026-12-02:** paused. Temporary diagnostic and CPUcandidate are reverted; source checkout is clean latest main. Do not resume until the owner returns and restarts. Raw evidence and prior history remain.
+
+
 Status: **open; fresh-observer candidate rejected for promotion**. Parent: [issue 46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46).
 Owner starts this task on 2026-12-01 and requires findings to be pushed as work proceeds.
 Autonomous saved-profile login and navigation are authorized. Fullscreen/Midday
