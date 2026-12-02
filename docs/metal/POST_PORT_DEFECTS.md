@@ -7911,6 +7911,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-12-02 issue46 follows the Apple similar-attachment warning to actual Club CB8 base/sky/point/projector encoders, which all use the same HDR @tex2239 with Clear/Store then three Load/Store pairs. Current source still has the guarded renderMainLightingChain defaultOFF implementation; source names the control RenderMetalMainLightingRenderPass (older Current Verification spelling corrected). Actual dependency/source checks preserve borrowed G-buffer depth and additive order; no present replay timing, new native qualification, owner acceptance, activation or promotion is claimed. Next inspect matched live trace intervals and qualify this retained implementation on current source.
 
+- 2026-12-02 current-source884qualification: canonical almetal_tests target builds0/96.914s; main lighting6126assertions/8cases and SMAA2552/4 pass with API1/GPU1. Existing native frontier0/2.001s,989/1 retains176rows and8cells/64measured pairs: GPU command medians improve1.64–14.37%, owner CPU16.53–37.30%; settled wall worsens3cells (maximum+49.79%). This supports a focused same-app Club selector trial only, not production activation or FPS benefit. Exact same-HDR chain and independent59-chain live timeline are in issue46 Task2 findings; no millisecond boundary stalls are shown.
+
 ## PPD-309 — Runtime phase controller waits for a nonexistent recorder message
 
 - Status: investigating

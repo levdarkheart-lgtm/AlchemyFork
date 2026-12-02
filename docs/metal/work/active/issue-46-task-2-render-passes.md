@@ -49,3 +49,8 @@ including loading, motion and stop settling. No gain or safe fusion is establish
 - Profile stalls85% for7hours in shader-sample streaming; PPD740 retains failure
   and targeted service cleanup. CLI static analysis is Ready; no new viewer run,
   teleport, completed GPU-profile claim or production source change.
+
+- Current source native qualification: canonical test-target build0/96.914s; API1/
+  GPU1 lighting6126/8 and SMAA2552/4 pass. Existing64-pair native frontier retains
+  all8cells: CPU/GPU medians improve, settled wall worsens3/8. Next one same-app
+  Club selector comparison answers the live benefit gap; no general rerun or TP.

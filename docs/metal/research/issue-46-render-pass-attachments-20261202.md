@@ -100,6 +100,66 @@ Next examine the actual chain's recorded CPU/GPU intervals and qualify the retai
 implementation/contracts on current source before choosing any change. Keep shadow,
 SMAA, light-map/SSAO production and later haze/history dependencies intact.
 
+### Exact-ID timeline and current native qualification
+
+A separate reproducible reducer reads four raw XML exports directly, joins exact
+command-buffer/encoder IDs and retains all59complete main-lighting chains in the
+5.510s common window. Verification exits0/2.086s. All3446CPU encoder IDs are unique;
+matched GPU rows have zero frame/command-buffer mismatches. Other-view/probe base
+passes are not pooled with the main chain. Seventy-one contained CPU frame-number
+groups are not proof of complete presented frames.
+
+| Pass | Median CPU encoder-open wall interval | Median fragment-active union |
+| --- | ---: | ---: |
+| Base light |41.041µs|4.873708ms|
+| Sky |29.042µs|0.115333ms|
+| Point lights |36.208µs|2.151542ms|
+| Projectors |37.916µs|6.273667ms|
+
+CPU chain envelope median215.458µs; three gap medians15.291/25.417/27.750µs.
+Across177gaps,4.145248ms partitions4.141373msRunning and0.003875msInterrupted,
+with0Blocked. Median fragment gap is0at each boundary; positive maxima are under
+0.1ms. This does not show millisecond idle bubbles or CPU stalls between passes.
+Load/store work may occur within active GPU intervals. The13.651001ms whole-chain
+GPU-active union and20.099209ms envelope are not removable boundary cost, CPU time
+or a display critical path.
+
+Current-source canonical `build.sh build --target almetal_tests` exits0/96.914s.
+Canonical two-suite CTest exits0/9.168s with Metal API and GPU Shader Validation
+both1: main render-pass6126assertions/8cases and SMAA stencil2552/4. Main tests
+retain exact serial color/depth/stencil/query equality, positive sky/point/projector
+contribution, native-prefix cancellation/retry, cookies/shadows and physical census:
+serial2/3/3/4→one encoder with unchanged actual draw and command counts.
+Test executable SHAace897764fa443c09e489c5ba239e6b3ba823d2eba5024ce73f86e49b4538b10;
+metallib remains175d. The tested renderer, pipeline and settings sources are
+byte-identical between source88446285 and latest main e05edc92.
+
+The existing opt-in native cost case exits0/2.001s,989assertions/1case, with
+capture/HUD/API/GPU validation off. All176raw rows remain private:16cold,32warmup,
+128measured rows /64paired measurements across8cells. This is a bounded component
+check; it excludes scene gather/culling, publication, G-buffer/light-map production
+and does not establish viewer FPS.
+
+| Resolution | Point/projector lists | Owner CPU change | Exact command GPU change | Settled wall change |
+| --- | --- | ---: | ---: | ---: |
+|1920×1080|none|-17.20%|-14.37%|-5.85%|
+|1920×1080|point|-30.28%|-5.40%|-24.91%|
+|1920×1080|projector|-29.28%|-5.02%|+49.79%|
+|1920×1080|both|-19.72%|-4.81%|+10.18%|
+|2560×1440|none|-18.17%|-12.35%|-6.89%|
+|2560×1440|point|-16.53%|-2.60%|+6.64%|
+|2560×1440|projector|-18.66%|-4.62%|-20.19%|
+|2560×1440|both|-37.30%|-1.64%|-25.56%|
+
+GPU command medians and owner CPU medians improve in all8cells, but settled wall
+medians worsen in3cells, including+49.79%. Preserve these adverse results. Native
+parity plus component timing justifies one focused live Club comparison of the
+existing selector; it does not select production behavior or establish overall gain.
+No new broad scene matrix is assigned. Keep the same app, normal profile, fullscreen,
+Midday and existing scene; vary only RenderMetalMainLightingRenderPass and restore
+its original value afterward. Stay Club/no TP. The rejected fresh-subscription
+candidate is excluded from that live comparison.
+
 ### Failed offline profile and recovery
 
 Two3s samples of owned replay service13128, at00:48:56 and07:38:02UTC, show the
