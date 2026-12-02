@@ -160,7 +160,9 @@ struct History
         REQUIRE(input.vertices->write(input.batches[0].texcoord_offset,uv.data(),sizeof(uv),&f.error));
         for(auto& batch:input.batches)
         {
-            batch.pre_water_minimum_alpha=.05f;
+            // Production ordinary material alpha threshold (PPD-751). The
+            // renderer deliberately accepts only its defined pool cutoffs.
+            batch.pre_water_minimum_alpha=.004f;
             for(unsigned slot=0;slot<2;++slot)
             {
                 auto& material=batch.materialSlots()[slot];
