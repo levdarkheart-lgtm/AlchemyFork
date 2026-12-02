@@ -15,6 +15,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 #include <iomanip>
 #include <iostream>
 #include <memory>
@@ -1115,5 +1116,312 @@ TEST_CASE("almetal: opt-in completion-owned direct and indirect shadow slab cost
         std::cout<<"SHADOW_STABLE_DATA_LIMIT headless_mechanism_only;not_live_FPS;R32_parity_not_private_D32;"
             "GPU_intervals_not_busy_time;independent_intervals_may_overlap_do_not_sum_as_frame_span;"
             "body_cloth_terrain_keep_existing_bindings\n";
+    }
+}
+
+namespace
+{
+enum class ConstantPattern { repeated, unique, aaba };
+
+struct ConstantReusePhase
+{
+    double thread_ms = 0, wall_ms = 0;
+};
+
+double constantReuseThreadMilliseconds()
+{
+    timespec value{};
+    if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &value) != 0)
+        throw std::runtime_error("Shadow constant fixture thread CPU clock is unavailable");
+    return double(value.tv_sec) * 1000. + double(value.tv_nsec) * 1.e-6;
+}
+
+template<class Work>
+ConstantReusePhase constantReuseMeasure(Work&& work)
+{
+    const auto wall = Clock::now();
+    const double thread = constantReuseThreadMilliseconds();
+    work();
+    const double thread_end = constantReuseThreadMilliseconds();
+    const auto wall_end = Clock::now();
+    return {thread_end - thread, ms(wall, wall_end)};
+}
+
+struct ConstantReuseSample
+{
+    ConstantReusePhase prepare, render, commit, wait;
+    std::uint64_t direct_executions = 0, direct_draws = 0;
+    std::uint64_t indirect_executions = 0, indirect_draws = 0;
+    std::uint64_t source_records = 0, encoded_records = 0, coalesced = 0, commands = 0;
+};
+
+struct ConstantReuseFixture
+{
+    Fixture fixture;
+    std::vector<Batch> batches;
+    std::array<ALMetalWorldVisibilityQuery, 2> queries{};
+    std::array<std::uint64_t, 2> query_values{};
+    std::shared_ptr<const ALMetalBuffer> joined_indices;
+    std::shared_ptr<const ALMetalBuffer> grid_vertices;
+    std::vector<std::array<std::shared_ptr<const Record>, 2>> grid_sources;
+
+    explicit ConstantReuseFixture(std::size_t count = 256)
+    {
+        // The ordinary workload repeats the same index range: its draws cannot
+        // merge even when all constants match. This separate control admits the
+        // existing contiguous-range join and protects its native draw count.
+        std::vector<std::uint16_t> indices(count * 3);
+        for (std::size_t n = 0; n < indices.size(); ++n) indices[n] = static_cast<std::uint16_t>(n);
+        ALMetalBufferDescriptor descriptor;
+        descriptor.length = indices.size() * sizeof(indices.front());
+        auto buffer = ALMetalBuffer::create(*fixture.device, descriptor, &fixture.error);
+        REQUIRE(buffer);
+        REQUIRE(buffer->write(0, indices.data(), descriptor.length, &fixture.error));
+        joined_indices = std::move(buffer);
+        // Give every logical draw its own nonoverlapping cell. Incorrectly
+        // reusing B for a later A must change a visible pixel, rather than hide
+        // under an earlier, nearer triangle with the same geometry.
+        const auto side = std::size_t(std::ceil(std::sqrt(double(count))));
+        const float cell = 2.f / float(side);
+        std::vector<float> positions(count * 12);
+        for (std::size_t n = 0; n < count; ++n)
+        {
+            const float x = -1.f + (float(n % side) + .5f) * cell;
+            const float y = -1.f + (float(n / side) + .5f) * cell;
+            const std::array<float, 12> triangle{{
+                x - cell * .4f, y - cell * .4f, 0.f, 1.f,
+                x + cell * .4f, y - cell * .4f, 0.f, 1.f,
+                x, y + cell * .4f, 0.f, 1.f}};
+            std::copy(triangle.begin(), triangle.end(), positions.begin() + n * 12);
+        }
+        descriptor.length = positions.size() * sizeof(positions.front());
+        buffer = ALMetalBuffer::create(*fixture.device, descriptor, &fixture.error);
+        REQUIRE(buffer);
+        REQUIRE(buffer->write(0, positions.data(), descriptor.length, &fixture.error));
+        grid_vertices = std::move(buffer);
+        grid_sources.resize(count);
+        for (std::size_t n = 0; n < count; ++n)
+        for (unsigned wide = 0; wide < 2; ++wide)
+        {
+            auto prototype = fixture.sources[0][wide]->prototype();
+            prototype.vertices = grid_vertices.get();
+            prototype.position_offset = n * 12 * sizeof(float);
+            grid_sources[n][wide] = Record::create(1, prototype, grid_vertices,
+                wide ? fixture.indices32 : fixture.indices16, {}, &fixture.error);
+            INFO(fixture.error);
+            REQUIRE(grid_sources[n][wide]);
+        }
+    }
+
+    ConstantReuseSample frame(ConstantPattern pattern, Mode mode, std::size_t count,
+        bool reverse = false, bool boundaries = false, bool joined = false)
+    {
+        ConstantReuseSample sample;
+        ALMetalWorldSpotShadowScene scene;
+        const auto before = fixture.renderer->shadowIndirectStats();
+        const auto commands_before = ALMetalDevice::committedCommandBufferCount();
+        const auto must = [&](bool ok) {
+            if (!ok) throw std::runtime_error(fixture.error);
+        };
+        sample.prepare = constantReuseMeasure([&] {
+            batches.resize(count);
+            for (std::size_t n = 0; n < count; ++n)
+            {
+                const bool wide = boundaries && n % 2;
+                auto& batch = batches[n];
+                batch = joined ? fixture.sources[0][wide]->prototype()
+                               : grid_sources[n][wide]->prototype();
+                std::memcpy(batch.modelview_projection, alMetalShadowIdentity.data(), 64);
+                batch.modelview_projection[14] = pattern == ConstantPattern::unique
+                    ? -.25f + float(n) * .0002f
+                    : pattern == ConstantPattern::aaba && n % 4 == 2 ? .25f : -.25f;
+                if (boundaries) batch.double_sided = n < count / 2;
+                if (joined)
+                {
+                    batch.vertices = grid_vertices.get();
+                    batch.position_offset = 0;
+                    batch.vertex_count = static_cast<std::uint32_t>(count * 3);
+                    batch.indices = joined_indices.get();
+                    batch.index_offset = n * 3 * sizeof(std::uint16_t);
+                }
+            }
+            scene.batches = batches.data();
+            scene.batch_count = batches.size();
+            scene.width = Fixture::width;
+            scene.height = Fixture::height;
+            scene.reverse_z = reverse;
+            scene.bulk_draws = mode != scalar;
+            scene.indirect_draws = mode == cpu_icb;
+            // Match the viewer's selected policy. These 256/1024-record runs
+            // remain below selective ICB admission; counters verify that below.
+            scene.opaque_indirect_draws = mode != scalar;
+            if (boundaries)
+            {
+                for (std::size_t q = 0; q < queries.size(); ++q)
+                {
+                    queries[q] = {};
+                    queries[q].batch_offset = q ? count * 3 / 4 : count / 4;
+                    queries[q].count_samples = 1;
+                    std::memcpy(queries[q].modelview_projection, alMetalShadowIdentity.data(), 64);
+                    queries[q].modelview_projection[14] = -.6f;
+                    queries[q].half_extent[0] = queries[q].half_extent[1] = queries[q].half_extent[2] = .2f;
+                }
+                scene.visibility_queries = queries.data();
+                scene.visibility_query_count = queries.size();
+            }
+            fixture.arena->beginFrame(++fixture.generation);
+            must(fixture.renderer->beginShadowFrameBatch(
+                fixture.generation, "Shadow constant reuse fixture", &fixture.error));
+        });
+        std::shared_ptr<ALMetalVisibilityResultBatch> results;
+        sample.render = constantReuseMeasure([&] {
+            must(fixture.renderer->renderSpotShadow(*fixture.target, 0, scene,
+                &fixture.error, boundaries ? &results : nullptr));
+        });
+        const auto completion = fixture.renderer->commandBatchCompletion();
+        if (!completion) throw std::runtime_error("Shadow constant fixture has no command completion");
+        sample.commit = constantReuseMeasure([&] {
+            must(fixture.renderer->commitCommandBatch(&fixture.error));
+        });
+        sample.wait = constantReuseMeasure([&] {
+            must(completion->waitUntilCompleted(&fixture.error));
+        });
+        if (!completion->isComplete())
+            throw std::runtime_error("Shadow constant fixture completion was not observed");
+        if (boundaries)
+        {
+            if (!results) throw std::runtime_error("Shadow constant fixture has no query results");
+            for (std::size_t q = 0; q < queries.size(); ++q)
+                if (!results->result(q, query_values[q]))
+                    throw std::runtime_error("Shadow constant fixture query result is unavailable");
+        }
+        const auto after = fixture.renderer->shadowIndirectStats();
+        sample.direct_executions = after.direct_executions - before.direct_executions;
+        sample.direct_draws = after.direct_executed_draws - before.direct_executed_draws;
+        sample.indirect_executions = after.executions - before.executions;
+        sample.indirect_draws = after.executed_draws - before.executed_draws;
+        sample.source_records = after.source_records - before.source_records;
+        sample.encoded_records = after.encoded_records - before.encoded_records;
+        sample.coalesced = after.direct_coalesced_draws - before.direct_coalesced_draws;
+        sample.commands = ALMetalDevice::committedCommandBufferCount() - commands_before;
+        return sample;
+    }
+
+    std::vector<float> pixels()
+    {
+        std::vector<float> result(Fixture::width * Fixture::height);
+        REQUIRE(fixture.target->readback(*fixture.device, 0, 0, {}, result.data(),
+            Fixture::width * sizeof(float), &fixture.error));
+        return result;
+    }
+};
+}
+
+TEST_CASE("almetal: adjacent shadow constant payloads preserve pixels and draw boundaries",
+          "[almetal][shadow-constant-reuse-parity]")
+{
+    @autoreleasepool
+    {
+        ConstantReuseFixture test;
+        constexpr std::size_t count = 256;
+        std::array<std::array<std::vector<float>, 2>, 2> repeated_pixels;
+        for (const auto pattern : {ConstantPattern::repeated, ConstantPattern::unique, ConstantPattern::aaba})
+        for (const bool reverse : {false, true})
+        for (const bool boundaries : {false, true})
+        {
+            CAPTURE(pattern, reverse, boundaries);
+            const auto reference = test.frame(pattern, scalar, count, reverse, boundaries);
+            const auto pixels = test.pixels();
+            const auto query_values = test.query_values;
+            REQUIRE(std::all_of(pixels.begin(), pixels.end(), [](float v) { return std::isfinite(v); }));
+            REQUIRE(std::any_of(pixels.begin(), pixels.end(), [reverse](float v) { return v != (reverse ? 0.f : 1.f); }));
+            if (pattern == ConstantPattern::repeated) repeated_pixels[reverse][boundaries] = pixels;
+            else REQUIRE(pixels != repeated_pixels[reverse][boundaries]);
+            for (const auto mode : {bulk, cpu_icb})
+            {
+                CAPTURE(mode);
+                const auto actual = test.frame(pattern, mode, count, reverse, boundaries);
+                CHECK(test.pixels() == pixels);
+                if (boundaries) CHECK(test.query_values == query_values);
+                CHECK(actual.commands == 1);
+                CHECK(actual.source_records == count);
+                CHECK(actual.encoded_records == reference.encoded_records);
+                CHECK(actual.encoded_records == count);
+                CHECK(actual.coalesced == 0);
+                CHECK(actual.direct_draws == (mode == bulk ? count : 0));
+                CHECK(actual.indirect_draws == (mode == cpu_icb ? count : 0));
+                CHECK(actual.direct_executions == (mode == bulk ? (boundaries ? 4 : 1) : 0));
+                CHECK(actual.indirect_executions == (mode == cpu_icb ? (boundaries ? 4 : 1) : 0));
+            }
+        }
+        for (const auto pattern : {ConstantPattern::repeated, ConstantPattern::aaba})
+        for (const bool reverse : {false, true})
+        {
+            CAPTURE(pattern, reverse);
+            test.frame(pattern, scalar, count, reverse, false, true);
+            const auto reference = test.pixels();
+            const auto joined = test.frame(pattern, bulk, count, reverse, false, true);
+            const auto emitted = pattern == ConstantPattern::repeated ? 1u : count / 2 + 1;
+            CHECK(test.pixels() == reference);
+            CHECK(joined.direct_executions == 1);
+            CHECK(joined.direct_draws == emitted);
+            CHECK(joined.coalesced == count - emitted);
+            CHECK(joined.encoded_records == emitted);
+            CHECK(joined.source_records == count);
+            CHECK(joined.indirect_draws == 0);
+        }
+    }
+}
+
+TEST_CASE("almetal: opt-in direct shadow repeated and unique constant cost",
+          "[.][almetal][shadow-constant-reuse-cost]")
+{
+    @autoreleasepool
+    {
+#ifndef NDEBUG
+        SKIP("Shadow constant timing requires Release");
+#endif
+        REQUIRE_FALSE(enabled("MTL_DEBUG_LAYER"));
+        REQUIRE_FALSE(enabled("MTL_SHADER_VALIDATION"));
+        REQUIRE_FALSE(enabled("MTL_CAPTURE_ENABLED"));
+        REQUIRE_FALSE(enabled("MTL_HUD_ENABLED"));
+        constexpr std::size_t count = 1024;
+        std::array<std::unique_ptr<ConstantReuseFixture>, 2> tests;
+        for (auto& test : tests) test = std::make_unique<ConstantReuseFixture>(count);
+        std::cout << std::setprecision(12)
+            << "SHADOW_CONSTANT_REUSE_COST source="
+            << (std::getenv("ALCHEMY_BENCHMARK_SOURCE") ? std::getenv("ALCHEMY_BENCHMARK_SOURCE") : "unspecified")
+            << " draws=" << count << " warmup=4 measured=12 bulk=1 opaque_indirect=1 indirect=0 stable=0"
+               " preparation=fixture_packet_and_frame_begin render=actual_renderSpotShadow_preparation_and_encoding"
+               " cpu=CLOCK_THREAD_CPUTIME_ID wall=steady_clock wait=retained_command_completion"
+               " excludes=initial_resource_PSO_creation_readback_and_statistics\n";
+        for (unsigned iteration = 0; iteration < 16; ++iteration)
+        for (unsigned position = 0; position < tests.size(); ++position)
+        {
+            const unsigned workload = iteration % 2 ? 1 - position : position;
+            const auto sample = tests[workload]->frame(
+                workload ? ConstantPattern::unique : ConstantPattern::repeated, bulk, count);
+            REQUIRE(sample.commands == 1);
+            REQUIRE(sample.source_records == count);
+            REQUIRE(sample.encoded_records == count);
+            REQUIRE(sample.direct_executions == 1);
+            REQUIRE(sample.direct_draws == count);
+            REQUIRE(sample.indirect_executions == 0);
+            REQUIRE(sample.indirect_draws == 0);
+            REQUIRE(sample.coalesced == 0);
+            std::cout << "SHADOW_CONSTANT_REUSE_SAMPLE workload=" << (workload ? "unique" : "repeated")
+                << " phase=" << (iteration < 4 ? "warmup" : "measured")
+                << " iteration=" << iteration << " position=" << position
+                << " prepare_thread_ms=" << sample.prepare.thread_ms << " prepare_wall_ms=" << sample.prepare.wall_ms
+                << " render_prepare_encode_thread_ms=" << sample.render.thread_ms << " render_prepare_encode_wall_ms=" << sample.render.wall_ms
+                << " commit_thread_ms=" << sample.commit.thread_ms << " commit_wall_ms=" << sample.commit.wall_ms
+                << " wait_thread_ms=" << sample.wait.thread_ms << " wait_wall_ms=" << sample.wait.wall_ms
+                << " direct_executions=" << sample.direct_executions << " direct_draws=" << sample.direct_draws
+                << " indirect_executions=" << sample.indirect_executions << " indirect_draws=" << sample.indirect_draws
+                << " source_records=" << sample.source_records << " encoded_records=" << sample.encoded_records
+                << " coalesced=" << sample.coalesced << " commands=" << sample.commands << '\n';
+        }
+        std::cout << "SHADOW_CONSTANT_REUSE_LIMIT component_workloads_only;duplicate_frequency_unknown;"
+            "render_span_combines_production_preparation_and_encoding;no_live_FPS_or_speed_assertion\n";
     }
 }
