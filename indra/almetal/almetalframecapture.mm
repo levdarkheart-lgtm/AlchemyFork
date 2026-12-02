@@ -98,6 +98,7 @@ struct ALMetalFrameCapture::Impl
     Mode mode = Mode::display;
     unsigned records = 0;
     std::uint64_t last_frame = 0;
+    struct stat ready_marker{};
 
     ~Impl()
     {
@@ -131,6 +132,29 @@ struct ALMetalFrameCapture::Impl
             same(parent, path_parent) && same(session, path_session) && same(session, child);
     }
 
+    enum class ReadyMarker { missing, valid, invalid };
+
+    ReadyMarker readyMarker(struct stat* observed = nullptr) const noexcept
+    {
+        // A fixed basename under the already reserved private session avoids
+        // arbitrary external paths. NONBLOCK prevents a planted FIFO from
+        // blocking the main CPU owner before fstat can reject it.
+        Descriptor marker{openat(directory, ready_marker_name,
+            O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)};
+        if (marker.value < 0)
+            return errno == ENOENT && !stats.ready_marker_observed
+                ? ReadyMarker::missing : ReadyMarker::invalid;
+        struct stat status{};
+        if (fstat(marker.value, &status) != 0 || !S_ISREG(status.st_mode) ||
+            status.st_uid != geteuid() || (status.st_mode & 07777) != 0600 ||
+            status.st_nlink != 1 || status.st_size != 0 ||
+            (stats.ready_marker_observed &&
+                (status.st_dev != ready_marker.st_dev || status.st_ino != ready_marker.st_ino)))
+            return ReadyMarker::invalid;
+        if (observed) *observed = status;
+        return ReadyMarker::valid;
+    }
+
     bool record(const char* status, std::uint64_t frame,
                 std::int64_t native_error = 0) noexcept
     {
@@ -143,6 +167,7 @@ struct ALMetalFrameCapture::Impl
             "\"start_frame\":%llu,\"stop_frame\":%llu,\"device_registry_id\":%llu,"
             "\"cooldown_eligible_intervals\":%u,\"eligible_intervals_waited\":%u,"
             "\"start_attempts\":%u,\"native_error_code\":%lld,"
+            "\"ready_marker_required\":%s,\"ready_marker_observed\":%s,"
             "\"quiet_trigger\":\"%s\","
             "\"quiet_cpu_clock\":\"mach_absolute_time_ns\","
             "\"quiet_start_request_monotonic_ns\":%llu,"
@@ -160,6 +185,8 @@ struct ALMetalFrameCapture::Impl
             static_cast<unsigned long long>(registry_id), cooldown_frames,
             stats.eligible_intervals_waited, stats.start_attempts,
             static_cast<long long>(native_error),
+            stats.ready_marker_required ? "true" : "false",
+            stats.ready_marker_observed ? "true" : "false",
             triggerName(stats.trigger),
             static_cast<unsigned long long>(stats.start_request_monotonic_ns),
             static_cast<unsigned long long>(stats.start_return_monotonic_ns),
@@ -190,6 +217,9 @@ struct ALMetalFrameCapture::Impl
         if (!outputLocationUnchanged())
             return fail("Frame capture output path changed during warm-up; no capture attempted",
                         "path_changed", frame, error);
+        if (stats.ready_marker_required && readyMarker() != ReadyMarker::valid)
+            return fail("Selected-pass ready marker changed; no capture attempted",
+                        "ready_marker_invalid", frame, error);
         struct stat existing{};
         if (fstatat(directory, trace_name, &existing, AT_SYMLINK_NOFOLLOW) == 0 || errno != ENOENT)
             return fail("Frame capture trace already exists; no overwrite attempted",
@@ -278,10 +308,22 @@ std::unique_ptr<ALMetalFrameCapture> ALMetalFrameCapture::createIfRequested(
         setError(error, "Frame capture mode must be display, main-base or hero-forward");
         return nullptr;
     }
+    const char* wait = std::getenv(wait_ready_environment);
+    const bool wait_ready = wait && std::strcmp(wait, "1") == 0;
+    if (wait && *wait && !wait_ready && std::strcmp(wait, "0") != 0)
+    {
+        setError(error, "Frame capture WAIT_READY must be unset, empty, 0 or 1");
+        return nullptr;
+    }
+    if (wait_ready && !selected_pass)
+    {
+        setError(error, "Frame capture WAIT_READY requires main-base or hero-forward mode");
+        return nullptr;
+    }
     return create(device, path, session_directory,
                   hero_forward ? Mode::hero_forward
                       : selected_pass ? Mode::main_base : Mode::display,
-                  Trigger::legacy, error);
+                  Trigger::legacy, wait_ready, error);
 }
 
 std::unique_ptr<ALMetalFrameCapture> ALMetalFrameCapture::createTriggeredDisplay(
@@ -295,19 +337,21 @@ std::unique_ptr<ALMetalFrameCapture> ALMetalFrameCapture::createTriggeredDisplay
     }
     const char* legacy_directory = std::getenv(directory_environment);
     const char* legacy_mode = std::getenv(mode_environment);
-    if ((legacy_directory && *legacy_directory) || (legacy_mode && *legacy_mode))
+    const char* wait = std::getenv(wait_ready_environment);
+    if ((legacy_directory && *legacy_directory) || (legacy_mode && *legacy_mode) ||
+        (wait && *wait && std::strcmp(wait, "0") != 0))
     {
         setError(error, "Quiet frame capture conflicts with a configured legacy capture controller");
         return nullptr;
     }
     return create(device, path,
                   trigger == Trigger::quiet_early ? quiet_early_directory : quiet_late_directory,
-                  Mode::display, trigger, error);
+                  Mode::display, trigger, false, error);
 }
 
 std::unique_ptr<ALMetalFrameCapture> ALMetalFrameCapture::create(
     ALMetalDevice& device, const char* path, const char* child,
-    Mode mode, Trigger trigger, std::string* error) noexcept
+    Mode mode, Trigger trigger, bool wait_ready, std::string* error) noexcept
 {
     try
     {
@@ -381,6 +425,7 @@ std::unique_ptr<ALMetalFrameCapture> ALMetalFrameCapture::create(
                 impl->selected_pass = mode != Mode::display;
                 impl->mode = mode;
                 impl->stats.trigger = trigger;
+                impl->stats.ready_marker_required = wait_ready;
                 if (trigger != Trigger::legacy) impl->stats.state = State::ready_for_display;
                 impl->registry_id = device.info().registry_id;
                 // Atomic exclusive reservation: even two helpers targeting
@@ -468,7 +513,15 @@ bool ALMetalFrameCapture::advanceDisplayInterval(
                     return true;
                 }
                 if (mImpl->stats.state == State::waiting_for_timing) return true;
-                if (mImpl->stats.state == State::ready_for_pass) return true;
+                if (mImpl->stats.state == State::ready_for_pass)
+                {
+                    if (mImpl->stats.ready_marker_required &&
+                        (!mImpl->outputLocationUnchanged() ||
+                            mImpl->readyMarker() != Impl::ReadyMarker::valid))
+                        return mImpl->fail("Selected-pass ready marker or output path changed",
+                                           "ready_marker_invalid", frame, error);
+                    return true;
+                }
                 if (mImpl->stats.state == State::waiting_for_disarm)
                 {
                     mImpl->stats.state = State::cooling_down;
@@ -480,9 +533,31 @@ bool ALMetalFrameCapture::advanceDisplayInterval(
                     return true;
                 }
                 if (!eligible) return true;
-                if (++mImpl->stats.eligible_intervals_waited < cooldown_frames) return true;
+                if (mImpl->stats.state != State::waiting_for_ready &&
+                    ++mImpl->stats.eligible_intervals_waited < cooldown_frames) return true;
                 if (mImpl->selected_pass)
                 {
+                    if (mImpl->stats.ready_marker_required)
+                    {
+                        if (!mImpl->outputLocationUnchanged())
+                            return mImpl->fail("Frame capture output path changed while waiting for ready",
+                                               "path_changed", frame, error);
+                        struct stat marker{};
+                        const auto ready = mImpl->readyMarker(&marker);
+                        if (ready == Impl::ReadyMarker::invalid)
+                            return mImpl->fail("Selected-pass ready marker must be an empty owned mode0600 regular file",
+                                               "ready_marker_invalid", frame, error);
+                        if (ready == Impl::ReadyMarker::missing)
+                        {
+                            // No extra metadata row: timing rearm already uses
+                            // the full eight-row lifecycle budget. Existing
+                            // rows retain required/observed marker state.
+                            mImpl->stats.state = State::waiting_for_ready;
+                            return true;
+                        }
+                        mImpl->ready_marker = marker;
+                        mImpl->stats.ready_marker_observed = true;
+                    }
                     mImpl->stats.state = State::ready_for_pass;
                     return mImpl->record("ready_for_pass", frame) ||
                         mImpl->fail("Could not write selected-pass readiness metadata",
@@ -579,7 +654,10 @@ bool ALMetalFrameCapture::selectedPassReady() const noexcept
 {
     return mImpl->selected_pass &&
         mImpl->stats.state == State::ready_for_pass &&
-        !ALMetalDevice::commandTimingEnabled();
+        !ALMetalDevice::commandTimingEnabled() &&
+        (!mImpl->stats.ready_marker_required ||
+            (mImpl->outputLocationUnchanged() &&
+                mImpl->readyMarker() == Impl::ReadyMarker::valid));
 }
 
 bool ALMetalFrameCapture::beginSelectedPass(

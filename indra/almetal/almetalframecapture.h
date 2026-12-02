@@ -22,9 +22,12 @@ public:
         "ALCHEMY_METAL_FRAME_CAPTURE_DIRECTORY";
     static constexpr const char* mode_environment =
         "ALCHEMY_METAL_FRAME_CAPTURE_MODE";
+    static constexpr const char* wait_ready_environment =
+        "ALCHEMY_METAL_FRAME_CAPTURE_WAIT_READY";
     static constexpr const char* session_directory = "frame-capture";
     static constexpr const char* trace_name = "display-interval.gputrace";
     static constexpr const char* metadata_name = "metadata.jsonl";
+    static constexpr const char* ready_marker_name = "ready";
     static constexpr const char* quiet_early_directory = "quiet-early-frame-capture";
     static constexpr const char* quiet_late_directory = "quiet-late-frame-capture";
     static constexpr std::uint32_t cooldown_frames = 60;
@@ -46,7 +49,8 @@ public:
         stopped,
         failed,
         ready_for_pass,
-        ready_for_display
+        ready_for_display,
+        waiting_for_ready
     };
 
     enum class Trigger : std::uint8_t
@@ -65,6 +69,8 @@ public:
         std::uint64_t start_frame = 0;
         std::uint64_t stop_frame = 0;
         Trigger trigger = Trigger::legacy;
+        bool ready_marker_required = false;
+        bool ready_marker_observed = false;
         // mach_absolute_time converted to ns around native start/stop calls;
         // CPU observation bounds, not GPU execution timestamps.
         std::uint64_t start_request_monotonic_ns = 0;
@@ -78,6 +84,12 @@ public:
     // requires an absolute, existing, user-owned mode0700 directory and
     // MTL_CAPTURE_ENABLED=1 at PROCESS LAUNCH. A fixed child directory is
     // reserved exclusively; an existing child is never reused or overwritten.
+    // WAIT_READY=1 additionally gates selected-pass modes on an empty, owned,
+    // single-link mode0600 regular file named frame-capture/ready. Create it
+    // only after the scene-ready cue. The helper never creates/deletes it.
+    // Unset/empty/0 retains legacy behavior; other values and display mode
+    // with an enabled gate are rejected. The marker cannot replace timing
+    // arm/disarm or the 60 eligible intervals, and cannot rearm a terminal helper.
     // Capture uses the supplied device and ALL of its command queues.
     // The caller must retain exclusive ownership of this directory/path for
     // the helper's lifetime. Paths are revalidated before start, but Metal's
@@ -140,7 +152,7 @@ private:
     struct Impl;
     static std::unique_ptr<ALMetalFrameCapture> create(
         ALMetalDevice& device, const char* path, const char* child,
-        Mode mode, Trigger trigger, std::string* error) noexcept;
+        Mode mode, Trigger trigger, bool wait_ready, std::string* error) noexcept;
     explicit ALMetalFrameCapture(std::unique_ptr<Impl> impl);
     std::unique_ptr<Impl> mImpl;
 };
