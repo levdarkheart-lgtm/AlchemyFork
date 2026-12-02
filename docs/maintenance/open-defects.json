@@ -3595,6 +3595,18 @@
       "title": "New material-SSR parity fixture authors inputs outside production contracts",
       "status": "ready_for_owner",
       "next_action": "Retain the original failed receipt and corrected actual-contract fixture through candidate delivery; owner review remains separate. No production validation was weakened."
+    },
+    {
+      "id": "PPD-752",
+      "title": "Buffer bindings repeatedly query immutable native device ownership",
+      "status": "investigating",
+      "next_action": "Add a narrow cached nativeDevice accessor, preserve all state/range/registry/generation checks, and compare actual binding/draw CPU cost with identical baseline/candidate fixtures. Keep facade identity separate from physical MTLDevice and preserve PPD435 foreign-registry rejection. Select only on qualified evidence; no FPS gain assumed."
+    },
+    {
+      "id": "PPD-753",
+      "title": "Adjacent identical direct opaque-shadow constants get distinct offsets",
+      "status": "investigating",
+      "next_action": "Independently qualify adjacent equal-payload slice reuse only in direct prepare_static. Preserve draw count/order, index ranges, run/cull/visibility boundaries, alpha/rigged/terrain and indirect paths. Compare repeated versus unique transforms and exact output before selection."
     }
   ]
 }

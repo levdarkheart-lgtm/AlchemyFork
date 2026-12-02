@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-752 -->
+<!-- next-defect-id: PPD-754 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18378,3 +18378,38 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-02 preflight audit before a second native attempt also identifies authoredRGBA16SSRhistory where the real validator permits RG11B10/RGBA8, invalid simultaneouslegacycube+probe/SSR resources, underwaterhaze with retainedcellmap/draws, and unsupportedsourcewaterclip onriggedContact geometry. These are fixture errors, not shader mismatches. Author repairs validaccepted-input cells while retaining independent rigged/noncontact coverage and strict production validation; do not generate predictable sequential failing GPU runs.
 
 - 2026-12-02: Correct authored min-alpha, SSR history format, legacy-only resource selection, underwater haze and rigid-only contact contract together. Preserve strict validators; water S8 retains its real bit2. Native frozen production PSO parity/motion/DoF and cost now execute successfully. No candidate mismatch was observed; the original failed test remains evidence.
+
+
+## PPD-752 — Buffer bindings repeatedly query immutable native device ownership
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue46 CPU binding path
+- Discovered: 2026-12-02
+- Original reference: Current462171 ALMetalBuffer has one private factory, immutable retained native buffer/device and no import/adoption/move path. Vertex/fragment binding and indexed draw methods repeatedly read native MTLBuffer.device to compare the same immutable ownership already stored by the wrapper.
+- Evidence: [Shadow CPU ledger](work/active/issue-46-shadow-cpu.md); retained884 same-trace CPU audit identifies binding/draw work in spotlight shadows; instrumentation prevents current normal CPU-cost attribution. Current resource.mm571–638, resource.h73–136 and pipeline.mm1295/1329/1780/1840 establish the concrete repeated query. Existing upload/fill/copy/readback already validate cached native identity. Apple SDK MTLResource.device is readonly and is the creation device.
+- Next action: Add a narrow cached nativeDevice accessor, preserve all state/range/registry/generation checks, and compare actual binding/draw CPU cost with identical baseline/candidate fixtures. Keep facade identity separate from physical MTLDevice and preserve PPD435 foreign-registry rejection. Select only on qualified evidence; no FPS gain assumed.
+- Verification: Independent full source ownership census passes; no implementation or cost result yet. Real foreign physical GPU rejection cannot be tested on this single-device M1 Max; same-device facade and registry contracts can be tested.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register before editing. Owner explicitly asks continued implementation after the report checkpoint. Existing same-handle binding cache is retained; Task1's failed subscription candidate stays reverted. This targets a distinct native ownership-property query, not residency registration or draw reduction.
+
+## PPD-753 — Adjacent identical direct opaque-shadow constants get distinct offsets
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue46 direct spotlight-shadow preparation
+- Discovered: 2026-12-02
+- Original reference: Current462171 prepare_static appends one80-byte MVP/reverse-Z record per emitted draw and assigns a distinct offset. Adjacent equal records that cannot join geometry therefore force executeDirect's constant offset update even though the shader input bytes are identical.
+- Evidence: [Shadow CPU ledger](work/active/issue-46-shadow-cpu.md); world.cpp9484–9542 and shadowindirect.mm859–862. Full payload is initialized and immutable; only direct static opaque runs are eligible. Retained CPU traces contain executeDirect, but duplicate frequency and benefit are unmeasured. Unique-transform comparison adds work and must be retained as an adverse candidate case.
+- Next action: Independently qualify adjacent equal-payload slice reuse only in direct prepare_static. Preserve draw count/order, index ranges, run/cull/visibility boundaries, alpha/rigged/terrain and indirect paths. Compare repeated versus unique transforms and exact output before selection.
+- Verification: Independent source/original-reference audit supports bounded experiment; no implementation, native parity or cost result yet. No source fix is selected solely from observed function samples.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register before editing. Separate local experiment from752 so each result and rejection can be tracked independently. Existing offset cache is correct; this changes immutable payload preparation to let it reuse equal inputs. No new renderer setting or quality change.
