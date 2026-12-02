@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-747 -->
+<!-- next-defect-id: PPD-748 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18272,7 +18272,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Issue46 diagnostic workflow
 - Discovered: 2026-12-02
 - Original reference: Root's private selected-only retry preparation creates frame-capture before launch and initially omits its referenced login helper. The capture controller correctly refuses its existing reserved child; this run supplies no capture or crash discriminator.
-- Evidence: Private selected-only-ready-lldb-01 retains launch, log, setup and cleanup receipts; no metadata/capture attempt. Saved-form login reaches Home and normal UI Quit exits0/PID9616absent.
+- Evidence: [Controlled capture investigation](work/active/issue-46-task-5-main-base-cost.md#controlled-first-fault-ppd745); private selected-only-ready-lldb-01 retains launch, log, setup and cleanup receipts; no metadata/capture attempt. Saved-form login reaches Home and normal UI Quit exits0/PID9616absent.
 - Next action: Keep capture parent0700 but leave reserved frame-capture child absent; prepare the referenced helper before launch. Preflight both conditions before the corrected selected-only retry.
 - Verification: Corrected selected-only-ready-lldb-02 preparation asserts output child absent/helper present and preserves identical source/app. Runtime capture remains pending. Earlier failed setup is retained rather than counted as a negative crash reproduction.
 - Owner verification: pending
