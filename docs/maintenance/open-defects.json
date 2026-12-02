@@ -3546,7 +3546,7 @@
       "id": "PPD-742",
       "title": "Home capture lacks shader metadata for source-level cost attribution",
       "status": "investigating",
-      "next_action": "Bounded build/cache/issue-artifact search finds no matching companion. Prepare the same optimized code with existing AL_METAL_RECORD_SHADER_SOURCES=ON and one focused metadata-bearing frame. Preserve owner review app and normal rendering defaults. Profile offline with viewer closed; never substitute new-library symbols for the old capture or assign source-line weights without completed tool output."
+      "next_action": "Optimized source-recording diagnostic copy is prepared and statically verified. Preserve device PSO archives before its launch, obtain one metadata-bearing frame and verify Xcode source access before profiling. Preserve owner review app and normal rendering defaults. Profile offline with viewer closed; never substitute new-library symbols for the old capture or assign source-line weights without completed tool output."
     }
   ]
 }

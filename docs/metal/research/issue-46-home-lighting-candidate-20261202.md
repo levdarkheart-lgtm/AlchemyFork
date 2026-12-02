@@ -253,3 +253,9 @@ The original structural metric was four same-HDR lighting encoders, now one; ave
 ## Owner-requested commit checkpoint
 
 The owner requests a checkpoint of the demonstrated pass-count improvement before the next component. The [checkpoint manifest](issue-46-home-lighting-checkpoint-20261202.json) pins exact renderer/tree, executable/library/source hashes, launch selector and local helper hashes. The retained app signature and hashes are reverified. It records the existing selected implementation and its results; it does not change the production default or claim a speedup. The owner app/launcher remain preserved while the separate main-base shader diagnostic is prepared.
+
+## Owner Club observation — 17:01 screenshot
+
+The owner supplies a Club HUD crop from the retained candidate: **17.70FPS**, **51.77ms GPU**, **56.49ms Frame Interval**, **45render encoders /17.80ms CPU duration**, **20command buffers /31.78ms**,5compute/.02ms and10blit/.11ms. Drawable3456×2168; Spatial2592×1626→3456×2168. Pipeline states1900, cached shaders3608, compiled shaders33/196.40ms, current compilation graph0.00ms. The owner explicitly confirms the previously seen HUD warning has not appeared even once in the current Club candidate session and accepts that as a good indication for this checkpoint. No additional before/after run is requested or required to retain this owner observation. No exact scene/camera/avatar counts are recorded.
+
+This is a positive owner-tested Club warning result. The45encoder count is consistent with the earlier candidate result. Preserve this checkpoint and move to the next component; do not make a further Club A/B comparison a gate for recording it. GPU and frame interval remain distinct; their difference is not CPU time. The owner session is preserved while the separate [main-base diagnostic](../work/active/issue-46-task-5-main-base-cost.md) is prepared. Raw screenshot remains private.

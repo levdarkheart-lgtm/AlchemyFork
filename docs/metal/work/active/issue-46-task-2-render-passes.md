@@ -1,5 +1,7 @@
 # Issue 46, Task 2 — Render-pass and attachment structure
 
+**Owner Club result:** previously seen HUD warning has not appeared even once in the current candidate session. Owner accepts that as a good indication and directs moving on without another before/after run. Record this positive result; do not gate it on further comparison.
+
 **Checkpoint:** [owner-requested source/app/selection manifest](../../research/issue-46-home-lighting-checkpoint-20261202.json) records the verified4→1 /48→45 count improvement. Owner requests preserving this checkpoint and proceeding to the next component; broader acceptance limits remain.
 
 **Current result:** [Home candidate evaluated and preserved](../../research/issue-46-home-lighting-candidate-20261202.md). Actual4→1 activation/native correctness pass; no demonstrated frame-time or CPU gain. Owner explicitly requests keeping the app/launcher regardless for review after work. No production-default/source change; regional/other-scene and active probe-array parity remain open. Earlier priorities/stops below are history.

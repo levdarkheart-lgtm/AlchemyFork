@@ -22,6 +22,7 @@ or candidate. No renderer change in the crash-workaround test.
 - [ ] [Task 2 — Render-pass/attachment structure](issue-46-task-2-render-passes.md): Home candidate evaluated and preserved for owner review; no production promotion.
 - [ ] [Task 3 — Runtime shader compilation/cache](issue-46-task-3-shader-compilation.md): paused.
 - [x] [Task 4 — Usable HUD report workflow](issue-46-task-4-hud-report-crash.md): two successful30sreports;738/741 attribution/acceptance remain open.
+- [ ] [Task 5 — Main base-lighting GPU execution cost](issue-46-task-5-main-base-cost.md): source-recording diagnostic copy prepared; source access/profile remain unverified.
 
 [Task 1 findings](../../research/issue-46-cpu-preparation-encoding-20261201.md)
 reuse existing CPU/encoder/log evidence. No new general measurement round is

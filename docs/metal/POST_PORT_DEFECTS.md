@@ -7919,6 +7919,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-12-02 owner requests a commit checkpoint of the established pass-count improvement before the next component. Exact source/tree/executable/library/selector/helper hashes are pinned in the [checkpoint manifest](research/issue-46-home-lighting-checkpoint-20261202.json); retained app signature is reverified. This accepts the count observation and retention request, not whole-product visual/performance acceptance or a default change.
 
+- 2026-12-02 owner Club test: owner explicitly confirms the previously seen HUD warning has not appeared even once in the current candidate session, considers this a good indication and does not request another before/after run. Preserve this positive owner-tested warning result and checkpoint; move to the next component. This does not erase the earlier intermittent Home warning observation.
+
 ## PPD-309 — Runtime phase controller waits for a nonexistent recorder message
 
 - Status: investigating
@@ -18158,7 +18160,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-02
 - Original reference: Exact69791/source252 candidate-home.gputrace replays in Xcode27.2/M1Max, but main-base draw API87662 fragment source cannot open. This is a diagnostic-workflow limitation, not an observed renderer defect or proof of the earlier740stall cause.
 - Evidence: [Home component costs and shader prerequisite](research/issue-46-home-component-costs-20261202.md); observed Shader source not found alert and Import Sources11libraries/Invalid UUID/external source unavailable. Existing CMake source-recording option and current OFF cache are inspected.
-- Next action: Bounded build/cache/issue-artifact search finds no matching companion. Prepare the same optimized code with existing AL_METAL_RECORD_SHADER_SOURCES=ON and one focused metadata-bearing frame. Preserve owner review app and normal rendering defaults. Profile offline with viewer closed; never substitute new-library symbols for the old capture or assign source-line weights without completed tool output.
+- Next action: Optimized source-recording diagnostic copy is prepared and statically verified. Preserve device PSO archives before its launch, obtain one metadata-bearing frame and verify Xcode source access before profiling. Preserve owner review app and normal rendering defaults. Profile offline with viewer closed; never substitute new-library symbols for the old capture or assign source-line weights without completed tool output.
 - Verification: Replay succeeds with Profile after replay unchecked. Source lookup fails as described; no imported source, shader edit or completed GPU profile. Exact inspected library matches baseline SHA175d5527; its compiler-options stamp omits source/line flags, read-only debug map exposes no source/object entries, and bounded roots contain no metallibsym. Inspected trace tab closes, owner viewer/current view untouched; no renderer/source/default repair attempted.
 - Owner verification: pending
 - Push approval: not_granted
@@ -18166,3 +18168,5 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-02: Register missing diagnostic metadata before any build/configuration remedy. Existing source option adds optimized line tables/recorded sources; bounded exact-build/cache/artifact inspection finds no companion. This record remains separate from738/741HUD crashes and740deferred Club profiling stall. Findings publication is authorized; no production fix publication or performance acceptance follows.
+
+- 2026-12-02 diagnostic preparation: canonical doctor/configure/source-enabled shader target all exit0 with testsON/optimization retained. New library41f54d5b overlays a separate exact69791clone; re-sign/deep signature and346ARM64 checks pass. Original owner app remains preserved and running in Club. No relink/source/default change, runtime launch or source-profile success. Debug-map output alone still exposes no object/source entries; Xcode source access remains required before closing742. [Task5](work/active/issue-46-task-5-main-base-cost.md) records exact identities, cache precaution and next focused frame.

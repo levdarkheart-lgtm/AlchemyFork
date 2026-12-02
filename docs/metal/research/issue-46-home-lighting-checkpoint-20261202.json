@@ -29,7 +29,7 @@
   },
   "session": {
     "normal_saved_profile": true,
-    "native_fullscreen": true,
+    "native_fullscreen": "Required and separately UI-verified for the recorded Home comparison; launcher does not enforce it",
     "actively_applied_environment": "Midday",
     "hud": true,
     "scene": "Home"
@@ -52,5 +52,6 @@
     "issue-46-home-lighting-candidate-20261202.md",
     "issue-46-home-component-costs-20261202.md"
   ],
-  "privacy": "No credentials, account identifiers, scene URLs or raw capture data in this checkpoint"
+  "privacy": "No credentials, account identifiers, scene URLs or raw capture data in this checkpoint",
+  "owner_club_result": "Previously seen HUD warning has not appeared even once in the current candidate Club session; owner accepts this as a good indication and requests moving on without another before/after run"
 }
