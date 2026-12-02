@@ -85,6 +85,8 @@ public:
         std::string* error = nullptr);
 
     void* nativeHandle() const noexcept;
+    // Immutable creation-device identity; no native property query at bind time.
+    void* nativeDevice() const noexcept;
     const ALMetalResourcePlanning::View& resourceView() const noexcept;
     std::size_t length() const noexcept;
     ALMetalStorageMode storageMode() const noexcept;

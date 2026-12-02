@@ -649,6 +649,11 @@ void* ALMetalBuffer::nativeHandle() const noexcept
     return mImpl ? (__bridge void*)mImpl->buffer : nullptr;
 }
 
+void* ALMetalBuffer::nativeDevice() const noexcept
+{
+    return mImpl ? (__bridge void*)mImpl->device : nullptr;
+}
+
 const RP::View& ALMetalBuffer::resourceView() const noexcept
 { static const RP::View unavailable; return mImpl ? mImpl->resource_view : unavailable; }
 
