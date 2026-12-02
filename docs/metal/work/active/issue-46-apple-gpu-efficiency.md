@@ -1,6 +1,6 @@
 # Issue 46 — Apple GPU efficiency across Home, club and underwater
 
-## Current disposition: findings published; Task 1 active
+## Current disposition: findings published; Task 2 active
 
 Owner requires three independently updateable tasks and continued publication of
 sanitized findings. Raw evidence stays private. Findings publication does not
@@ -15,8 +15,8 @@ environments and use focused non-Midday checks when affected. Existing historica
 pose/population/coordinate protocol below is superseded for further work. No new
 general profiling round; additional capture needs a specific question or candidate.
 
-- [ ] [Task 1 — CPU preparation and encoding](issue-46-task-1-cpu-encoding.md): **in progress**, all three scenes.
-- [ ] [Task 2 — Render-pass/attachment structure](issue-46-task-2-render-passes.md): queued.
+- [ ] [Task 1 — CPU preparation and encoding](issue-46-task-1-cpu-encoding.md): open; fresh-observer candidate rejected for promotion.
+- [ ] [Task 2 — Render-pass/attachment structure](issue-46-task-2-render-passes.md): **in progress**, current priority.
 - [ ] [Task 3 — Runtime shader compilation/cache](issue-46-task-3-shader-compilation.md): queued.
 
 [Task 1 findings](../../research/issue-46-cpu-preparation-encoding-20261201.md)
@@ -27,6 +27,13 @@ Club log-counter observations on diagnostic69799/e6a1 identify initial subscript
 and topology reuse. Local884/69800 fresh-owner candidate passes canonical qualification;
 no viewer speedup or render-pass warning repair is established. PPD739 retains
 native automatic-login failures and the verified direct-from-login API workaround.
+
+2026-12-02 supersedes that candidate checkpoint: the live Club B/A/B CPU/display-frame
+comparison shows no benefit, so source884 remains private rejected history. Owner
+directs Apple-guided drill-down from the render-pass HUD warning. Targeted10s
+Game Performance and one complete Metal display frame are saved. Viewer9860
+closes normally before offline Xcode replay/profile/Insights. Current owner
+navigation direction is stay Club/no TP. [Task2findings](../../research/issue-46-render-pass-attachments-20261202.md).
 
 The fresh Home → busy Club → underwater exercise is collected and analyzed.
 [Cross-scene findings](../../research/issue-46-cross-scene-gpu-efficiency-20261201.md)

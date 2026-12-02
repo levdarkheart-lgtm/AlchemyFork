@@ -13,6 +13,12 @@ GUI control surface only when window manipulation or attended steps are needed.
 
 ## Owner session defaults — 2026-12-01
 
+Owner offline-analysis default (2026-12-02): after all required live captures are
+saved, normally quit the authorized test viewer and verify kernel exit before
+replay/profiling. Free its CPU/GPU/memory rather than leaving it idle during
+offline analysis. Retain a session only when the next selected diagnostic needs
+it or the owner directs otherwise; preserve other applications and sessions.
+
 For ordinary authorized viewer testing and benchmarks, use the existing normal
 AlchemyNext profile with remembered login, preferences and cache. Use an empty
 isolated profile only for an explicitly selected isolation/clean-start task.

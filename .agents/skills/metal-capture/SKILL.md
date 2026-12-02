@@ -5,6 +5,15 @@ description: Inspect actual Alchemy GPU frames or bounded CPU/GPU recordings for
 
 # Capture for a question
 
+Follow the [owner's Apple-guided method](../../../docs/DIAGNOSTICS.md#owner-diagnostic-method--2026-12-02):
+warning/finding → Apple guidance → relevant live CPU/GPU evidence → completed
+Xcode replay/profile and Insights → actual pass/dependency/resource/source cause.
+Once the required live captures are saved, normally quit the authorized test
+viewer and verify exit before offline analysis. Keep it only for a selected live
+diagnostic or owner direction. Use existing captures first; no arbitrary byte
+abort supersedes the owner's available-storage direction. Continue the active
+issue after an intermediate diagnostic rather than treating it as cancellation.
+
 Inputs: diagnostic question, exact app/PID/executable hash/source, actual decoder,
 settings/reconstruction path, scene/camera and existing recordings. Prerequisites:
 Apple Silicon, Xcode Instruments/Metal tooling for collection; Python requirements

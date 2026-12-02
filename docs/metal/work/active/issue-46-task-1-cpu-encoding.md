@@ -1,6 +1,6 @@
 # Issue 46, Task 1 — CPU preparation and Metal encoding
 
-Status: **in progress**. Parent: [issue 46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46).
+Status: **open; fresh-observer candidate rejected for promotion**. Parent: [issue 46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46).
 Owner starts this task on 2026-12-01 and requires findings to be pushed as work proceeds.
 Autonomous saved-profile login and navigation are authorized. Fullscreen/Midday
 are comparison requirements; camera position and avatar counts must not be recorded.
@@ -51,9 +51,16 @@ component orders favor fresh registration; this is not frame/FPS evidence.
 Candidate69800/PID2982 runs in Club with verified OpenHT/fullscreen/Midday/HUD.
 Current subscription rate3272.7/s versus recent3189.4/s demonstrates no call reduction;
 the optimization is inside each registration. Total live CPU saving is unproved.
-Next finish the bounded Club CPU/application-frame control comparison. Owner says
-stay in Club/do not teleport; navigation helper is stopped, Home/underwater remain
-unperformed. Reconnect using Last Location only, preserving normal quality.
+Bounded Club CPU/display-frame comparison completes B1/A/B2:124.99/118.54/131.17ms
+whole-process CPU per application display frame,509/526/512frames over≈45s each.
+44selected graphics controls agree between reconnect A/B2; fullscreen/Midday/HUD
+and actual OpenHT are verified. No call-rate reduction or live CPU benefit is
+demonstrated. Do not promote this candidate from its favorable synthetic result;
+retain source884 privately as rejected investigation history. No more variant runs.
+Owner redirects the active investigation to Task2's Apple HUD render-pass warning
+and documented Xcode drill-down. Viewer9860 quits normally after the CPU/GPU and
+frame captures are saved; kernel exit is verified. Stay Club/no TP remains current;
+Home/underwater candidate checks are unperformed.
 Remove temporary cause diagnostics before final production publication and requalify
 the affected boundary. No live speedup, owner acceptance or production push yet.
 

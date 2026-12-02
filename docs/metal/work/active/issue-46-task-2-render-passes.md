@@ -1,7 +1,13 @@
 # Issue 46, Task 2 — Render-pass and attachment structure
 
-Status: **queued**. Parent: [issue 46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46).
-This task is independently updateable; Task 1 remains the active investigation.
+Status: **in progress; current priority**. Parent: [issue 46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46).
+Owner redirects work to the HUD warning and Apple's documented drill-down after
+the Task1 fresh-observer candidate fails to demonstrate a live benefit.
+
+[Current findings](../../research/issue-46-render-pass-attachments-20261202.md)
+retain the Apple guidance,10sCPU/GPU recording, complete display-frame capture,
+Xcode replay/profile and specific pass/dependency investigation. The viewer is
+closed after capture; continue offline analysis, stay Club/no TP for any later session.
 
 ## Scope and checkpoints
 
@@ -28,6 +34,6 @@ candidate resolves this warning. The owner explicitly asks about this distinctio
 ## Publication and acceptance
 
 Record findings, failed candidates, next action and acceptance here and in issue 46;
-push sanitized findings as work proceeds. No renderer change is active in this task.
+push sanitized findings as work proceeds. No renderer change is selected yet.
 Any candidate must retain all supported features and pass Home/Club/underwater,
 including loading, motion and stop settling. No gain or safe fusion is established.

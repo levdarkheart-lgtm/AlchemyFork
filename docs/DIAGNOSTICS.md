@@ -6,6 +6,40 @@ viewer is the comparison baseline. [Current issues](ISSUES.md) locate active wor
 [retained PPD records](metal/POST_PORT_DEFECTS.md) preserve original evidence,
 failures and owner acceptance. A warning or timing coincidence is not a cause.
 
+## Owner diagnostic method — 2026-12-02
+
+For Apple GPU performance investigations, start with the actual HUD warning or
+Xcode finding and follow Apple's documented drill-down. This is the investigation
+method, not a request to launch another tool whenever the owner discusses it.
+
+1. Retain the exact warning and consult its current Apple guidance. Reuse existing
+   evidence and name the specific missing observation before recording again.
+2. Correlate CPU work/waits, GPU execution and display timing in Instruments Game
+   Performance. A short targeted interval can answer a scheduling question; CPU
+   samples remain statistical, and frame interval minus GPU time is not CPU time.
+3. Use the actual Metal frame in Xcode: replay and profile it, inspect Summary /
+   Insights and Performance, then follow relevant passes through Dependencies,
+   attachment load/store, resources, shaders and source. Inspect completed results;
+   pass counts or generic API hints alone do not establish the costly cause.
+4. Once all required live captures are saved and the next step is offline replay /
+   profiling, normally quit the authorized test viewer and verify kernel exit.
+   Free its CPU/GPU/memory for analysis. Keep it running only when the next selected
+   diagnostic actually needs the live process or the owner directs otherwise.
+5. Link a proposed change to the cost and dependency evidence the method identifies.
+   Preserve correctness and all environments; validate the relevant benefit before
+   calling it an optimization. Do not select fixes from a high call count alone.
+
+Use the Apple tools and views suited to the evidence gap, including Xcode's GPU
+profiling and Insights; do not replace them with speculative source tuning. Verify
+real capture coverage and replay/profiling completion, keep replay costs distinct
+from live FPS, and preserve failed attempts. Choose frame/time bounds for the
+question; do not impose arbitrary trace-size aborts unrelated to available storage.
+After answering an intermediate question, continue the authorized investigation.
+
+Primary guidance: [HUD insights](https://developer.apple.com/documentation/xcode/gaining-performance-insights-with-metal-performance-hud),
+[CPU/GPU performance analysis](https://developer.apple.com/documentation/xcode/analyzing-the-performance-of-your-metal-app),
+[HUD metric definitions](https://developer.apple.com/documentation/xcode/understanding-metal-performance-hud-metrics).
+
 ## Find the right session
 
 For a workflow launched through `tools/metal/viewer_session.py`, use its private

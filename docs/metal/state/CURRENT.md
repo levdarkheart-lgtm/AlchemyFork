@@ -1,14 +1,14 @@
 # Current maintenance state
 
-## Issue 46 — findings published; CPU Task 1 active
+## Issue 46 — Apple-guided render-pass Task 2 active
 
 [Findings](../research/issue-46-cross-scene-gpu-efficiency-20261201.md) reviewed across Home, Club and underwater, exact 69791/source252.
 Normal profile, fullscreen, Midday, Spatial 75%, HUD/Insights; all 16 selected recordings succeed.
 All 23 phase gates pass: 18,132 stationary / 29,162 total presentation intervals.
 Home BASE fragment cost differs from Club shadow/dependency CPU and geometry work.
-[Task 1](../work/active/issue-46-task-1-cpu-encoding.md) reuses existing data; Tasks 2/3 are separately tracked and queued.
-Owner requires findings pushed; no general rerun. Club69799/e6a1 counters show initial subscriptions and revision topology reuse.
-Local884/69800 runs Club/fullscreen/Midday/OpenHT;3272.7subs/s,no call reduction or CPU gain proved. Stay Club/no TP; CPU/frame comparison active. Preserve739/738/319/733park/736dismissal.
+[Task 2](../work/active/issue-46-task-2-render-passes.md) now follows the HUD warning through Apple guidance and Xcode replay/profile/Insights.
+Task1 fresh candidate rejected for promotion:124.99/118.54/131.17CPUms/display-frame B/A/B; no call reduction or benefit proved.
+Club10sCPU/GPU+oneframe saved(38render/2compute/5blit);9860UIQuit/kernel exit verified. Xcode profiling active; no TP. Preserve739/738/319/733park/736dismissal.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

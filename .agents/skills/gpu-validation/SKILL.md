@@ -5,6 +5,15 @@ description: Validate and optimize the Metal-native Alchemy viewer on real Apple
 
 # Native GPU evidence
 
+Owner method (2026-12-02): follow the actual Apple HUD/Xcode finding through
+Apple's documented diagnostic path, correlated CPU/GPU/display evidence and
+completed Xcode replay/profiling/Insights to specific passes, dependencies and
+source before proposing a fix. Use [diagnostics](../../../docs/DIAGNOSTICS.md#owner-diagnostic-method--2026-12-02).
+After all required live captures are saved, normally quit the authorized test
+viewer and verify exit before offline replay/profiling; retain it only when the
+next diagnostic needs it or the owner directs otherwise. Do not infer CPU time
+by subtracting HUD GPU time from frame interval, or select fixes from call counts.
+
 Inputs: a specific correctness or comparative performance question, exact builds and matched scenario. Read only relevant `docs/metal/VALIDATION.md`, `PERFORMANCE.md`, `APPLE_SILICON.md` and benchmark scenario guidance. Prerequisites: Apple Silicon Metal hardware and the tools needed by the selected check. Use `metal-capture` for bounded collection; a routine maintenance bugfix does not trigger a full performance investigation.
 
 1. Inspect real Mac GPU/Metal capability with `tools/metal/doctor.sh`; identify device/system/build configuration. Do not use benchmarks from a different machine as M1 Max evidence.

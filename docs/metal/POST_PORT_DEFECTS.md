@@ -8302,6 +8302,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-12-02: Local884/69800/PID2982 reaches Club with actual OpenHT, native fullscreen/Midday/HUD. Same subscription counter gives98180/30s=3272.7calls/s versus recent3189.4/s; no rate reduction or live CPU gain is established. Targeted CPU trace/export succeeds with1130main observations,36dependency/topology; unequal historical populations are not causal proof. First read-only CPU/display-frame window gives509frames/45.117s and63.62whole-process CPU seconds; control comparison pending. Owner directs stay Club/no TP; navigation helper is stopped and no teleport completes. Preserve missing Home/underwater candidate checks, source hashes and all evidence in [Task1findings](research/issue-46-cpu-preparation-encoding-20261201.md); no owner acceptance, closure or production push.
 
+- 2026-12-02: Completed Club B/A/B windows give124.99/118.54/131.17whole-process CPU ms/application display frame (509/526/512frames,≈45.117s each).44graphics controls match reconnect A/B2; no call reduction or live CPU/FPS benefit is demonstrated. Candidate884 is rejected for promotion and retained privately, without claiming a proved causal regression. Owner redirects work to [Task2 Apple-guided render-pass analysis](research/issue-46-render-pass-attachments-20261202.md).10sGame Performance and one complete display-frame capture succeed; Xcode replay/profile is running, and viewer9860normal UI Quit/kernel absence is verified. No Home cause/fix, owner acceptance or production push.
+
 ## PPD-320 — Quiet diagnostic sequence can miss between-capture world invalidation
 
 - Status: ready_for_owner

@@ -364,3 +364,25 @@ Comparison reconnects use Last Location and a connection-only helper; no navigat
 operation is sent. No camera position or avatar count is recorded. Private runtime
 receipts, current counter window, CPU trace/exports and row assignments are retained
 under `task-1-fresh-subscriptions/runtime-01/` and are not uploaded.
+
+### Completed Club control comparison: candidate not promoted
+
+| Window | Application display frames | Window seconds | Whole-process CPU ms/display frame | Application display frames/s |
+| --- | ---: | ---: | ---: | ---: |
+| Fresh B1, long-running session | 509 | 45.117 | 124.99 | 11.28 |
+| Pre-change A, reconnect | 526 | 45.117 | 118.54 | 11.66 |
+| Fresh B2, reconnect | 512 | 45.119 | 131.17 | 11.35 |
+
+All three frame-counter reads and debugger detach operations succeed. The control
+retains object-file/debug-map warnings caused by later build objects; global symbol
+reads succeed.44selected graphics controls match A/B2, including active shader
+cache=true; fullscreen/Midday/HUD and runtime OpenHT are verified. No destination
+change or teleport is performed; reconnects use Last Location. B1 has a longer
+loaded-session history, and live scene work changes between windows. These values
+do not establish an exact causal regression, but **do not demonstrate a live CPU
+or frame-rate benefit**. Favorable component timings are insufficient for promotion.
+
+Source884 remains private rejected investigation history; no production fix is
+pushed and no further variants are planned. Owner redirects work to the documented
+Apple render-pass warning method in [Task2findings](issue-46-render-pass-attachments-20261202.md).
+The later captures are saved and the viewer is closed for offline Xcode analysis.

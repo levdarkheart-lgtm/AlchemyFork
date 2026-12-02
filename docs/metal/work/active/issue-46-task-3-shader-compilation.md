@@ -1,7 +1,7 @@
 # Issue 46, Task 3 — Runtime shader compilation and cache behavior
 
 Status: **queued**. Parent: [issue 46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46).
-This task is independently updateable; Task 1 remains the active investigation.
+This task is independently updateable; Task 2 is the current investigation priority.
 
 ## Scope and checkpoints
 
