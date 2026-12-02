@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-743 -->
+<!-- next-defect-id: PPD-744 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18184,3 +18184,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-02 selected-pass retest completes source profiling: exact base fragment in embedded source has actual line weights/category pies and17.62ms isolated workload result. Source metadata remedy is verified for this diagnostic route; original capture remains unrepairable by raw-source import. Profile export pending. No shipping/default/source repair or full-scene gain claim.
 
 - 2026-12-02 preservation: Embed performance data export completes3,886,603,885bytes; UI Stop/normal Xcode Quit/kernel absence verified. CLI142lists saved profile but load explicitly rejects M1recordings; no CLI line-cost output. Actual source/targeted profile proves742remedy, so markready_for_owner without changing shippingdefaults or claiming full-scene gain.
+
+## PPD-743 — Selected-pass capture cannot wait for the owner scene-ready cue
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Issue46 selected-capture diagnostic workflow
+- Discovered: 2026-12-02
+- Original reference: Existing source e05 selected main-base controller is startup-configured and one-shot. It automatically captures after benchmark completion/cooldown; it has no manual-ready gate or runtime rearm. Frame626 fires before the owner reports that the scene has only now settled.
+- Evidence: [Task5 execution](work/active/issue-46-task-5-main-base-cost.md#selected-pass-workaround-succeeds); selected native metadata records frame626; a separate complete frame is saved after the owner cue. Source advanceDisplayInterval/selectedPassReady and initialization were inspected.
+- Next action: Add a narrowly scoped opt-in ready marker for the existing selected-pass diagnostic, retaining normal/default rendering and one-shot/capture security. Verify no capture/selected-path batching change before the marker, normal existing cooldown, and actual selected capture only after an explicit ready signal. Keep the owner app/checkpoint and original captures intact.
+- Verification: Current absence of a manual trigger is source-confirmed; no repair attempted yet. Smaller selected profile succeeds, but its early timing cannot stand in for the owner's settled cue. No new renderer optimization or performance claim.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register diagnostic readiness limitation before implementation. This supports valid targeted profiler use; it does not change rendering quality, shader math, normal defaults or the previous count checkpoint. Proposed source fix remains local until appropriate owner review/publication authority.
