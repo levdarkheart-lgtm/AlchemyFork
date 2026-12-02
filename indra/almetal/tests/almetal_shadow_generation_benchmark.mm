@@ -1167,6 +1167,7 @@ struct ConstantReuseFixture
 
     explicit ConstantReuseFixture(std::size_t count = 256)
     {
+        REQUIRE(fixture.device->resourcePlanningMode() == ALMetalResourcePlanMode::enabled);
         // The ordinary workload repeats the same index range: its draws cannot
         // merge even when all constants match. This separate control admits the
         // existing contiguous-range join and protects its native draw count.
@@ -1391,7 +1392,7 @@ TEST_CASE("almetal: opt-in direct shadow repeated and unique constant cost",
         std::cout << std::setprecision(12)
             << "SHADOW_CONSTANT_REUSE_COST source="
             << (std::getenv("ALCHEMY_BENCHMARK_SOURCE") ? std::getenv("ALCHEMY_BENCHMARK_SOURCE") : "unspecified")
-            << " draws=" << count << " warmup=4 measured=12 bulk=1 opaque_indirect=1 indirect=0 stable=0"
+            << " draws=" << count << " warmup=4 measured=12 planning=enabled bulk=1 opaque_indirect=1 indirect=0 stable=0"
                " preparation=fixture_packet_and_frame_begin render=actual_renderSpotShadow_preparation_and_encoding"
                " cpu=CLOCK_THREAD_CPUTIME_ID wall=steady_clock wait=retained_command_completion"
                " excludes=initial_resource_PSO_creation_readback_and_statistics\n";
