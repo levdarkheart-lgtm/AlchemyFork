@@ -161,3 +161,25 @@ root releases GPU only after restoredA2 completes. Focused capture/native-defaul
 fixtures are now executing. No new viewer login/ready-marker runtime proof yet.
 Read-only follow-up checks raw nearest-depth access across callers before any
 separate sample→read idea; point filtering/edge equivalence must be demonstrated.
+
+## Scene-ready capture exit — PPD745
+
+Normal-profile69793/aca00c viewer5481 verifies soleOpenHTJ2K0.27.0, native
+fullscreen3456×2168 and active Midday. Gate remains closed through loading with
+zero attempts. Owner reports the similar-attachment warning again while viewing
+Home; do not dismiss it as focus-related. The launch comparison establishes a
+material diagnostic difference: owner's69791launcher removesMTL_CAPTURE_ENABLED,
+while this capture launch enables it. Both explicitly set the same main-lighting
+selector1 and keep validation/family-split off. The new warning is not a matched
+normal-launch regression or proof capture caused it.
+
+Ordinary full-layer CLI capture while the selected marker is absent completes0,
+one drawable,10,835,517,044bytes,18:48:55.277–18:49:14.863UTC. It is preserved for
+remaining-pass inspection, not full-workload shader profiling. Then root signals
+readiness based on the loaded world and owner viewing it, not a timed warmup.
+Marker18:50:15.096 is observed; native capture beginsframe4558/one attempt, but
+never records a stop. Owner asks Viewer died; kernel confirms5481absent. No new
+matching IPS at first check; selected file is partial/unqualified. PPD745 retains
+unknown first fault and sequential-controller context. No relaunch or failed
+capture repetition; independent log/first-fault and source/caller audits proceed.
+Existing ordinary trace supports independent analysis while diagnosing this exit.

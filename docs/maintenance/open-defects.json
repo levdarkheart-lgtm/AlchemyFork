@@ -3559,6 +3559,12 @@
       "title": "Xcode crashes while loading saved M1 shader profiling data during replay",
       "status": "investigating",
       "next_action": "Preserve crash/source/tool identities; use the successful fresh live profile and inspect attribution before export/reload. Do not claim a public Apple fix or blame the viewer/target from this stack. Retain the export for offline counters and avoid the failed replay-plus-import route while investigating."
+    },
+    {
+      "id": "PPD-745",
+      "title": "Viewer exits during scene-ready selected capture after ordinary CLI frame",
+      "status": "investigating",
+      "next_action": "Preserve actual first-fault/crash/exit artifacts and match executableUUID. Audit ready-gate/caller and sequential CLI\u2192native capture without assuming an Apple-only or gate cause. Do not relaunch/repeat the failed capture until this evidence is classified; inspect the already completed ordinary frame independently."
     }
   ]
 }

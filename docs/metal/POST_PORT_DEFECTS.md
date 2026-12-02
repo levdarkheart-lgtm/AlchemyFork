@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-745 -->
+<!-- next-defect-id: PPD-746 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18208,6 +18208,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-02 local gateaca00c8602 independently reviewed and integrated; actual almetalframecapture.mm and new fixture compile in the canonical26.0Release build. Build/test execution and runtime scene-ready capture remain pending; do not infer acceptance from compilation. Same-target live profiler now works, so no27.2app-target change is needed. Source remains local.
 
+- 2026-12-02 actual native qualification completes0/no skips: ordinary API+shader validation161assertions/4cases; gated real-capture21,796/1 (main-base and hero, each one start/eight rows after timing rearm); legacy selected2,112/1. Total24,069/6cases; both gated traces retained and all owned test PIDs absent. Controller gate behavior is qualified;69793normal-profile Home integration is now starting, with native fullscreen verified before login and capture-ready marker absent. Runtime capture/owner acceptance remains open.
+
 ## PPD-744 — Xcode crashes while loading saved M1 shader profiling data during replay
 
 - Status: investigating
@@ -18224,3 +18226,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-02: Retain the confirmed saved-data Xcode crash separately before any proposed repair. A bounded primary release-note/forum search finds no exact acknowledged match or advertised fix. Offline embedded-data viewing is Apple-supported; its saved line-data warning is not evidence this workflow is unsupported. Fresh live retry succeeds with unchanged tool/OS/26.0source-recording library. No Feedback/raw trace upload, renderer fix or global profiler-reliability claim.
+
+## PPD-745 — Viewer exits during scene-ready selected capture after ordinary CLI frame
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue46 capture/runtime investigation
+- Discovered: 2026-12-02
+- Original reference: Owner reports Viewer died during69793/sourceaca00c8602 Home run. Kernel confirms PID5481 absent; no completed selected-capture stop is recorded. Exit classification and fault attribution remain unknown at intake.
+- Evidence: [Task5 current exit investigation](work/active/issue-46-task-5-main-base-cost.md#scene-ready-capture-exit-ppd745); private selected-main-base-ready-01 retains exact launch, ready signal, ordinary capture receipt, native metadata, logs and process census.
+- Next action: Preserve actual first-fault/crash/exit artifacts and match executableUUID. Audit ready-gate/caller and sequential CLI→native capture without assuming an Apple-only or gate cause. Do not relaunch/repeat the failed capture until this evidence is classified; inspect the already completed ordinary frame independently.
+- Verification: New69793/aca app passes canonical build/static checks and24,069native assertions/6cases; normal-profile Home/fullscreen/Midday logs actualOpenHTJ2K0.27.0. Ordinary CLI layer capture18:48:55.277–18:49:14.863UTC completes0/one drawable/10,835,517,044bytes while native ready marker is absent and start count0. Explicit marker18:50:15.096 starts native main-base at4558, ready observed/one attempt; last metadata remainscapturing with stop0, then process absence confirmed. No new matching IPS is available at initial bounded check; that does not establish a normal exit. Selected trace is partial/unqualified; ordinary trace not yet replayed.
+- Owner verification: failed
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register the actual exit immediately before diagnosis/repair. Keep this distinct from738/741HUD-report crashes,740full-profile wait and744Xcode saved-import failure until actual signature evidence supports a relationship. No source fix, successful selected stop or attribution is claimed. Preserve both traces and restore only missing backed-up PSOarchives after kernel absence.
