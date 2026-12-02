@@ -249,9 +249,70 @@ retained same-trace CPU/encoder intervals and their source owners, distinguishin
 actual CPU work, waits and gaps before choosing a change or requesting one narrowly
 needed recording. Do not select a fix from counts or derive CPU time asGPU−interval.
 
+The22:31:27screenshot overlaps local Vision OCR processing (22:30:59–22:31:29,
+retained file timestamps). Its CPU/GPU effect is unmeasured, but this is a concrete
+possible host-load confounder; do not treat that FPS dip as a clean candidate
+regression. The22:27clip predates extraction/OCR. No replacement measurement is
+requested merely to remove this supplied-snapshot limitation.
+
 GPU/fragment readings are directionally lower than the earlier Club clip, but FPS
 ranges overlap and the later screenshot is16.17FPS. The main merged encoder and
 some buffer spans are higher, so retain those adverse observations. These dynamic
 unpaired clips do not quantify a causal combined-candidate gain or prove a purely
 CPU/GPU bottleneck. Owner Home feel is positive; Club still needs specific drill-down.
 No broad baseline or source publication approval is implied by this feedback.
+
+
+### Retained same-trace CPU drill-down completed
+
+Reuse existing exports only, pinning source88446285da2bf7a3ec0dcb87d7b020c40aaf06b4,
+PID9860/mainTID712019 and the common4.482775708–9.993229958s window (5.51045425s).
+Join exact command/encoder IDs, scheduler intervals and resolved TimeProfiler
+sample timestamps on that one timeline. Do not join the separate cross-scene
+PID50813GPU-only run or the new69804HUD to these historical CPU durations.
+
+| Retained encoder owner | Records | Median open elapsed ms | Scheduler Running overlap across window |
+| --- | ---: | ---: | ---: |
+| Direct spotlight shadows | 378 | 4.606 | 1432.521ms |
+| Main GBuffer | 59 | 6.607 | 395.192ms |
+| UI | 60 | 3.245 | 195.112ms |
+| Main atmospheric-haze/alpha continuation | 60 | 2.860 | 172.757ms |
+| Initial opaque post | 60 | .797 | 47.442ms |
+
+Each open union has exact scheduler coverage in the retained exports. These
+intervals contain recorded on-CPU work, not just waits; the table is not pure
+Metal-driver self time, a per-frame sum or a current69804cost estimate. Spot-shadow
+Running samples have392ms app-binary leaf/307ms driver leaf/147ms instrumentation
+leaf/551ms shared-runtime leaf/31ms unknown. Instrumentation occurs somewhere in
+879of1428shadow stacks; those inclusive stack counts overlap the leaf categories.
+Leaf figures are1ms sample-weight estimates, not exact function durations. They
+cannot quantify removable capture overhead. MainGBuffer and UI also contain
+application, driver, runtime and capture/tool frames. Keep unknowns explicit.
+
+The optical/post owner is concretely mapped to initial opaque plus the main
+atmospheric-haze continuation, which continues later alpha draws. Historical
+medians.797/2.860ms are not an exact sum explaining the current3.87ms HUD CPU
+value. GPU-ranked top buffers are not a complete list of CPU-cost owners, consistent
+with [Apple's definitions](https://developer.apple.com/documentation/xcode/understanding-metal-performance-hud-metrics).
+
+The next specific source-reading lead is
+ALMetalWorldGBufferRenderer::renderSpotShadow (world.cpp10004encoder begin,
+10077onward direct/bulk draw emission) into ALMetalRenderEncoder::setVertexBuffer
+(pipeline.mm1271) and drawIndexed/resource-use ownership. Current pipeline,
+resource-plan and UI files match the retained source; world differs only in the
+8-line sky-allocation change outside these owners. This locates current source
+boundaries without transferring historical timings to normal69804.
+
+Source inspection confirms the per-slot same-buffer cache already returns before
+graphUse at pipeline.mm1281–1290. Do not propose adding that cache again, removing
+required lifetime/usage registration or reviving Task1's failed subscription
+candidate. Determine real handle/offset/state changes and direct versus bulk draws
+before a distinct remedy. No new source fix, capture, export, baseline or old
+candidate reactivation is selected from this read-only audit. The unresolved gap
+is normal current-source CPU cost versus the capture-instrumented historical path.
+
+Private reproducible reduction, input SHA256s, exact owner intervals, resolved
+sample classes and scope-correction note are retained under
+artifacts/metal/issue-46-club-encoding-audit-20261202/source-audit. The root inspected
+the actual cache source and independent review checked the owner-video metrics;
+no private raw trace is published. Findings remain separate from production edits.

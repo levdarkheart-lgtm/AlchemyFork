@@ -189,3 +189,7 @@ SSR/sky contributions and causal live FPS percentage remain unproved; formal
 image acceptance and explicit source push approval are not inferred. Preserve all
 runs, adverse named costs and prior apps. Continue from concrete retained CPU/
 encoder evidence rather than another general scene measurement cycle.
+
+The later22:31:27snapshot overlaps local video OCR (22:30:59–22:31:29); host-load
+effect is unmeasured. Retain the numbers with this confounder rather than treating
+the FPS dip as a clean regression. The owner22:27clip predates that processing.
