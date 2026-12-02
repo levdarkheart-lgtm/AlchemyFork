@@ -324,3 +324,37 @@ Use a separate local source worktree and independent math/caller review, compile
 optimized with the proven flags, then same-input Xcode Reload controls. Reject on
 no benefit or failed intended metric. Do not mix in the rejected scheduling reorder
 or the unqualified sample→read idea. No new viewer launch or broad recording.
+
+
+## Origin-transform replay result — promising, correctness qualification next
+
+Local one-shader candidate d209cfd22d31733459a8e5c349a94e8553d19c74 (+6/−3)
+passes optimized source-recording compile and independent source/caller review.
+It preserves the original1eb44bbd transform/endpoint arithmetic and accepted SSR
+history, minimum-four-ray and water receiver contracts. Same-input Xcode Reload:
+
+| Sequence | Replay GPU ms | Allocated/high registers |
+| --- | ---: | ---: |
+| A1 original with whitespace-only recompilation control |31.24|214/214|
+| B exact source-position hoist |26.31|214/214|
+| A2 four source edits undone and original reloaded |31.13|214/214|
+
+Control drift is−0.352%; candidate is15.633%below the control mean, about4.875ms
+for this isolated pass. This is a promising component result, **not live viewer
+FPS, ordinary merged-frame cost or a demonstrated CPU saving**. Spilled Bytes is
+blank/unavailable. No pixel-parity result is yet claimed. The original source is
+restored and temporary whitespace discarded; Xcode stopsFinished and quits
+normally, PID10862absence verified. Original live profile export completes
+4,058,752,214bytes with profiler_raw; raw captures stay private.
+
+The UI connection interrupted a multi-action temporary edit; two edits including
+one incorrect replacement were observed and undone before applying the four
+reviewed chunks directly to visible source selections. No malformed source was
+reloaded/profiled. The private comparison receipt retains that failure. Independent
+review's initially empty diff hash is corrected against the committed1983byte
++6/−3patch, b8609a1487ab7f9542cdcff98a0b773bd541716f26773c78365d2fd573da8171;
+original receipt/history retained. Candidate source0c3968f2 remains the reviewed
+and compiled source. Do not hide these workflow failures or attribute them to the
+renderer. Next prepare the exact local app and run existing actual-shader SSR/
+history/rough-ray/water/base correctness oracles before any runtime selection.
+Preserve the owner's existing main-lighting review app unchanged; no source push.
