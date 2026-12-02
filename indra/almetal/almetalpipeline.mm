@@ -1292,7 +1292,7 @@ bool ALMetalRenderEncoder::setVertexBuffer(std::uint32_t index, const ALMetalBuf
         return true;
     }
     id<MTLBuffer> native_buffer = (__bridge id<MTLBuffer>)handle;
-    if (!native_buffer || native_buffer.device != mImpl->device)
+    if (!native_buffer || buffer.nativeDevice() != (__bridge void*)mImpl->device)
     {
         setError(error, "Metal vertex buffer belongs to another device");
         return false;
@@ -1326,7 +1326,7 @@ bool ALMetalRenderEncoder::setFragmentBuffer(std::uint32_t index, const ALMetalB
         return true;
     }
     id<MTLBuffer> native_buffer = (__bridge id<MTLBuffer>)handle;
-    if (!native_buffer || native_buffer.device != mImpl->device)
+    if (!native_buffer || buffer.nativeDevice() != (__bridge void*)mImpl->device)
     {
         setError(error, "Metal fragment buffer belongs to another device");
         return false;
@@ -1777,7 +1777,7 @@ bool ALMetalRenderEncoder::drawIndexed(ALMetalPrimitiveType primitive, std::uint
     }
     if (!mImpl->useIndexRead(index_buffer.resourceView(), error)) return false;
     id<MTLBuffer> native_buffer = (__bridge id<MTLBuffer>)index_buffer.nativeHandle();
-    if (!native_buffer || native_buffer.device != mImpl->device)
+    if (!native_buffer || index_buffer.nativeDevice() != (__bridge void*)mImpl->device)
     {
         setError(error, "Metal index buffer belongs to another device");
         return false;
@@ -1837,7 +1837,7 @@ bool ALMetalRenderEncoder::drawIndexedWithBaseInstance(ALMetalPrimitiveType prim
     }
     if (!mImpl->useIndexRead(index_buffer.resourceView(), error)) return false;
     id<MTLBuffer> native_buffer = (__bridge id<MTLBuffer>)index_buffer.nativeHandle();
-    if (!native_buffer || native_buffer.device != mImpl->device)
+    if (!native_buffer || index_buffer.nativeDevice() != (__bridge void*)mImpl->device)
     {
         setError(error, "Metal source-row index buffer belongs to another device");
         return false;
