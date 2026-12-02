@@ -117,8 +117,8 @@ TEST_CASE("Native complete sky-cube bake records encoding and completion costs",
             const char* mode_name = mode == ALMetalResourcePlanMode::disabled ? "disabled" : "enabled";
             const auto directory = root / mode_name;
             REQUIRE(std::filesystem::create_directory(directory));
-            // Disabled is the normal viewer fallback. Enabled is a separate backing-census
-            // cell whose accounting/ownership overhead must not be called normal viewer cost.
+            // Viewer/device automatic creation defaults to enabled unless overridden.
+            // Disabled remains a separate cell without resource-planning overhead.
             sky_test::Fixture fixture(mode);
             const auto scene = fixture.scene();
             std::array<Sample, sample_count> samples{};
@@ -204,7 +204,7 @@ TEST_CASE("Native complete sky-cube bake records encoding and completion costs",
                         "excludes=renderer_PSO_setup_readback_hash_file_IO_result_destruction_autorelease_pool_drain\n"
                         "GPU_ms=not_measured\nviewer_FPS_or_bake_frequency=not_measured\n";
             metadata << "backing_creations_available=" << (mode == ALMetalResourcePlanMode::enabled ? "true" : "false")
-                     << "\nnormal_default_cost=" << (mode == ALMetalResourcePlanMode::disabled ? "true" : "false") << '\n';
+                     << "\nnormal_default_cost=" << (mode == ALMetalResourcePlanMode::enabled ? "true" : "false") << '\n';
             metadata.close(); REQUIRE(metadata.good());
             std::cout << "MODERN_SKY_CUBE_BAKE_COST samples=" << sample_count
                       << " resource_planning=" << mode_name << " GPU_ms=not_measured output=" << directory << '\n';
