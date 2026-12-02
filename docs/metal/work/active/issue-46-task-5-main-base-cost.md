@@ -358,3 +358,24 @@ and compiled source. Do not hide these workflow failures or attribute them to th
 renderer. Next prepare the exact local app and run existing actual-shader SSR/
 history/rough-ray/water/base correctness oracles before any runtime selection.
 Preserve the owner's existing main-lighting review app unchanged; no source push.
+
+
+## Native-qualified SSR review candidate
+
+[Candidate report](../../research/issue-46-ssr-origin-hoist-candidate-20261202.md)
+records positive31.24/26.31/31.13ms replay, exact source476f464abf,69794app and
+librarybf14de5d identical in viewer/test bundles. Canonical doctor/configure/build,
+346ARM64/strict signature and10native GPU cases pass2,359,941assertions/no skips
+with API/shader validation. The wrapper's false fixture-publication skip match
+is corrected without rerunning passed tests; original wrapper1 remains retained.
+Normal-profile Home25912observes soleOpenHT, nativefullscreen3456/Midday, loaded
+pool/foliage/water and normal Quit/kernelabsence. HUD22.84FPS/81.13GPUms/43.78
+interval is an unpaired snapshot;2startupcompiles/309.50ms is retained separately.
+No broad rerun, CPU/FPS gain, universal parity, owner acceptance or source push.
+
+Separate69794review app/launcher is retained in Alchemy-candidates/issue-46-ssr-
+origin-20261202; earlier69791owner candidate untouched. Proposed source and raw
+captures remain local; push this sanitized report/findings and update issue46.
+Next boundary is owner review plus affected broader scene/environment/live
+performance qualification before production selection. Do not silently resume
+paused Task3 or change renderer residency policy from the capture-tool stack.
