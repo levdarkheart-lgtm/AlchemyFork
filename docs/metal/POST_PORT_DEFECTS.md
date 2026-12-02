@@ -7923,6 +7923,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-12-02 subsequent owner Club update: warning now appears once or twice after the initial absence. Owner suspects switching focus to Codex while viewer is not visible. Record intermittent recurrence and the unconfirmed focus/visibility hypothesis; preserve prior observation/history and the count checkpoint. No repeated broad comparison or live control follows. Future focused evidence must distinguish foreground/visible and background/occluded rendering.
 
+- 2026-12-02 focus follow-up: owner reports sustained foreground Club use warning-free, reduced rendering when Codex has focus/fullscreen viewer is not showing and normal rate on return. Source confirms deliberate background yield/default40ms, not the live setting or exact warning cause. Apple default insight interval5s/half-frames and overlay timeout10s mean observation time can include prior frames. Retain this separate state and preceding-window requirement; no throttle/default change or additional broad comparison.
+
 ## PPD-309 — Runtime phase controller waits for a nonexistent recorder message
 
 - Status: investigating

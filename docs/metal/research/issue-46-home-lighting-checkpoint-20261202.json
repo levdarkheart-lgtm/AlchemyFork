@@ -53,7 +53,7 @@
     "issue-46-home-component-costs-20261202.md"
   ],
   "privacy": "No credentials, account identifiers, scene URLs or raw capture data in this checkpoint",
-  "owner_club_result": "Warning initially absent, then appeared once or twice; owner suspects switching focus away while fullscreen viewer is not visible. Focus causality unconfirmed.",
+  "owner_club_result": "Owner observes no warning during sustained foreground Club use; occasional warning around switching focus away/hidden viewer, with background slowdown and normal rate on return. Exact HUD trigger unconfirmed.",
   "owner_club_observations": [
     {
       "sequence": 1,
@@ -66,6 +66,10 @@
     {
       "sequence": 3,
       "observation": "Owner suggests recurrence may relate to switching focus to Codex while viewer is not visible; hypothesis unconfirmed"
+    },
+    {
+      "sequence": 4,
+      "observation": "Owner confirms sustained viewer focus remains warning-free; fullscreen viewer slows when focus moves to Codex and returns to normal rate when focus returns"
     }
   ]
 }
