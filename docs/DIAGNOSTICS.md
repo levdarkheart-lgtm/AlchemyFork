@@ -42,6 +42,27 @@ Primary guidance: [HUD insights](https://developer.apple.com/documentation/xcode
 
 ## Find the right session
 
+### Metal HUD report launch workaround — verified 2026-12-02
+
+On M1Max/macOS27.2.1, two30-second HUD reports succeed with capture and
+API-validation layers absent after earlier capture-enabled crashes. See the
+[source-pinned findings](metal/research/issue-46-hud-crash-workaround-20261202.md).
+A [public native reproduction](https://github.com/athei/mtld3d/issues/1083) closely
+matches PPD738; this is not an Apple-confirmed diagnosis or a proven741repair.
+
+For HUD reports, launch the exact viewer directly with `MTL_CAPTURE_ENABLED`,
+`MTL_DEBUG_LAYER` and `MTL_SHADER_VALIDATION` absent. Check `DebugSession`,
+`RenderDebugMetalSession` and legacy `RenderDebugGLSession`: the app can set
+`MTL_DEBUG_LAYER=1` from these saved controls before creating its device. Do not
+silently alter an owner-requested validation session; use a separate launch.
+HUD/Insights and optional encoder timing can remain on when viewer stage-counter
+buffers are unused. Verify actual saved HTML and process survival. For GPU frame
+capture/API validation, use a separate fresh launch with its required layers.
+If the wrapper-free report crashes, preserve the original first fault rather
+than repeating the same action or guessing a resource/renderer fix.
+
+### Session identity
+
 For a workflow launched through `tools/metal/viewer_session.py`, use its private
 `attempt.json`/`run.json`, `viewer.log`, `stdout-stderr.log`, and `profile/logs`.
 The helper resolves CFBundleExecutable, hashes it, records PID/start identity and

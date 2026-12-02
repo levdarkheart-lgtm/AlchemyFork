@@ -1,28 +1,25 @@
 # Issue 46 — Apple GPU efficiency across Home, club and underwater
 
-**Owner restart — 2026-12-02:** active Home-only HUD-guided diagnosis and separate crash-log check. Supersedes the earlier stop for this scope only; normal profile/fullscreen/Midday, no exact camera/spot/avatar gates. Preserve other/regional environments. Reverted CPUcandidate and old lighting trial remain unselected. [Home restart](../../research/issue-46-home-hud-report-20261202.md).
+**Owner priority update — 2026-12-02:** crash first; Home only, normal saved profile,
+native fullscreen and actively applied Midday. No exact camera/spot/avatar gates.
+[Task4 findings](../../research/issue-46-hud-crash-workaround-20261202.md) verify two
+saved30sHUD reports on unchanged69791 with capture/API-validation layers absent.
+HUD/Insights/encoder timing remain on; normal Quit/kernel absence is verified.
+PPD738/741 remain investigating, with different signatures and no Apple acknowledgment.
 
+## Current disposition: findings published; usable report workflow
 
-**Owner stop — 2026-12-02:** paused. Temporary source changes reverted; source checkout is clean at latest main e05edc92. Do not resume until the owner returns and restarts. Raw evidence and prior history are preserved. No new Club trial was launched.
+Owner requires independently updateable tasks and continued sanitized findings
+publication. Raw reports/captures remain private. Production fixes stay local until
+owner verification and explicit push approval. Current Home-only scope supersedes
+historical Club/no-TP and broad scene collection below. Preserve regional/all-time
+lighting. No general profiling round; each additional capture needs a specific gap
+or candidate. No renderer change in the crash-workaround test.
 
-## Current disposition: findings published; Task 2 active
-
-Owner requires three independently updateable tasks and continued publication of
-sanitized findings. Raw evidence stays private. Findings publication does not
-authorize publishing an untested production fix.
-
-Owner authorizes autonomous continuation, saved normal-profile login and travel
-to the three privately supplied destinations, including while unavailable/asleep.
-Private route manifest: `/Users/dekstroza/.codex/private/alchemy/issue-46-scene-access.json`.
-Do not record camera position or avatar counts, or require exact coordinates or
-pose. Fullscreen and Midday are the comparison setup; preserve other/regional
-environments and use focused non-Midday checks when affected. Existing historical
-pose/population/coordinate protocol below is superseded for further work. No new
-general profiling round; additional capture needs a specific question or candidate.
-
-- [ ] [Task 1 — CPU preparation and encoding](issue-46-task-1-cpu-encoding.md): open; fresh-observer candidate rejected for promotion.
-- [ ] [Task 2 — Render-pass/attachment structure](issue-46-task-2-render-passes.md): **in progress**, current priority.
-- [ ] [Task 3 — Runtime shader compilation/cache](issue-46-task-3-shader-compilation.md): queued.
+- [ ] [Task 1 — CPU preparation and encoding](issue-46-task-1-cpu-encoding.md): paused; fresh-observer candidate rejected.
+- [ ] [Task 2 — Render-pass/attachment structure](issue-46-task-2-render-passes.md): Home candidate separately queued; existing4→1 not activated.
+- [ ] [Task 3 — Runtime shader compilation/cache](issue-46-task-3-shader-compilation.md): paused.
+- [x] [Task 4 — Usable HUD report workflow](issue-46-task-4-hud-report-crash.md): two successful30sreports;738/741 attribution/acceptance remain open.
 
 [Task 1 findings](../../research/issue-46-cpu-preparation-encoding-20261201.md)
 reuse existing CPU/encoder/log evidence. No new general measurement round is
@@ -60,11 +57,12 @@ Baseline collection closes when the owner logs out and50813is absent; the later
 focused Club diagnostic uses distinct69799/PID81486 and does not replace that baseline.
 
 Compare the complete matrix before choosing a change. Retain normal quality,
-fullscreen/Midday/HUD and normal profile/cache. Do not repeat the crashing HUD report
-or impose generic file-size aborts;5.4TiB was free. Any later candidate must retain
+fullscreen/Midday/HUD and normal profile/cache. Historical no-report restriction is
+superseded only by the explicit crash investigation and verified separate-launch
+workaround above. Do not impose generic file-size aborts;5.4TiB was free. Any later candidate must retain
 visual correctness and pass Home/Club/underwater plus movement/transition checks.
 Issue46 remains open for the ranked investigations. PPD319 remains unresolved;
-PPD738 has no repaired report-generation action. Issue43 remains owner-parked.
+PPD738 now has a locally verified report-launch workaround, not a proved renderer repair. Issue43 remains owner-parked.
 
 ## Ownership and exact source
 

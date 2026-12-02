@@ -3522,7 +3522,7 @@
       "id": "PPD-738",
       "title": "Home viewer session ends during HUD diagnostic investigation",
       "status": "investigating",
-      "next_action": "Preserve the exact original IPS/log/UUID and missing HUD download texture/render-pass attachment evidence. If retained report/descriptor data becomes available, inspect format, dimensions, device and lifetime before proposing a repair. Do not repeat report generation or change framebufferOnly/ownership/synchronization speculatively; ordinary monitoring and issue46 performance evidence are separate."
+      "next_action": "Use the [verified separate-launch HUD-report workflow](research/issue-46-hud-crash-workaround-20261202.md): capture/API/shader-validation overrides absent, saved debug-session gates false, viewer counters unarmed. Two30sreports now succeed unchanged at Home. Keep attribution and owner acceptance open; if this wrapper-free workflow fails, preserve the original first fault and resource/device identities. No speculative framebuffer/ownership change or identical failing loop."
     },
     {
       "id": "PPD-739",
@@ -3540,7 +3540,7 @@
       "id": "PPD-741",
       "title": "Home HUD-report retry session crashes while binding a shadow pipeline",
       "status": "investigating",
-      "next_action": "Preserve this new signature separately from738; the bounded temp-folder search finds no completed report. Successful ordinary Home frame/timeline fallback supplies the pass investigation. Further crash diagnosis needs specific failing pipeline/resource evidence; do not repeat HUD reports in a loop or alter shadow ownership/pipelines from the stack alone."
+      "next_action": "Preserve this signature separately from738. Use the now-successful wrapper-free HUD-report workflow; do not claim741 shares738's cause or is fixed. If it recurs without capture/API-validation layers, stop at original first fault and inspect exact device/pipeline/resource identities, including application encoder/PSO ownership. No speculative shadow change or automatic extra crash reproduction after successful collection."
     }
   ]
 }

@@ -1,5 +1,14 @@
 # Issue 46, Task 2 — Render-pass and attachment structure
 
+**Owner priority update — 2026-12-02:** Home four-to-one candidate is queued as a separate task. [HUD-report crash Task4](issue-46-task-4-hud-report-crash.md) has first priority; do not activate the lighting selector or combine its performance test with crash diagnosis.
+
+**Crash-workflow result:** [two saved30sHUD reports](../../research/issue-46-hud-crash-workaround-20261202.md)
+complete with capture/API-validation layers absent, encoder timing on and no
+renderer change. Viewer closes normally before offline analysis. The separate
+Home candidate can proceed from existing pass/dependency evidence; report
+collection itself is no longer blocked.738/741 attribution remains open.
+
+
 **Owner restart — 2026-12-02:** active Home-only HUD diagnostic. This supersedes the earlier stop and Club/no-TP scope below. Normal profile/fullscreen/Midday, no exact camera/spot/avatar gates. One HUD report retry is authorized; it ends in a different confirmed741crash. Review old/new logs separately and obtain equivalent pass evidence with one ordinary Home display-frame capture if no report is saved. No renderer change or old lighting trial selected. [Restart findings](../../research/issue-46-home-hud-report-20261202.md).
 
 

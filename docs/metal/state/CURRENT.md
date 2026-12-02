@@ -1,13 +1,13 @@
 # Current maintenance state
 
-## Issue46 — Home-only HUD-guided restart active
+## Issue46 — HUD report workaround verified; Home candidate separate
 
-Owner explicitly resumes Home only on2026-12-02: normal profile/fullscreen/Midday, short HUD report and separate crash review. No exact camera/spot/avatar gates; preserve regional/all-time lighting.
-Clean source main e05edc92; baseline69791/source252 has identical complete indra d87. No reverted diagnostic/CPUcandidate or selected renderer change.
-PID34235 verifies Home/OpenHT0.27.0, fullscreen3456×2168/Midday, HUD warning/encoder timing; inherited POST_FAMILY_ENCODERS absent.
-30sreport-menu retry ends in confirmed new741main-thread shadow-pipeline/capture/AGX crash; distinct from738completion-thread HUD-download0x20. Report causality unproved.
-[Home restart](../research/issue-46-home-hud-report-20261202.md) retains identities/failures. Fallback35131records10s(3.9976scommon)+one complete frame(24CB/65encoders); normalQuit/kernelabsent and CLI101terminated. Same-HDR4pass chain/source/cost mapped; first proposal existing eligible4→1, not activated. No other scenes.
-Tasks1/3 and old lighting activation remain paused/unselected; preserve319/738/739/740deferred/741/733park/736dismissal. Push sanitized findings as work proceeds.
+Owner prioritizes crash diagnosis on2026-12-02, Home only: normal profile/fullscreen/Midday; no exact camera/spot/avatar gates.
+[Crash findings](../research/issue-46-hud-crash-workaround-20261202.md): unchanged69791/source252/full-indra-equivalent main e05 generates two30sHTML reports with capture/API/shader-validation absent, HUD/Insights/encoder timing on. Saved debug gates false, no viewer counters/family split. PID38137 quits normally/kernelabsent14:13:39UTC before offline analysis.
+Public native1083 closely matches738; no public Apple acknowledgment/listed fix/Feedback ID found. Local workaround verified,738/741 remain investigating;741different shadow stack did not recur, not proved repaired.
+[Task4](../work/active/issue-46-task-4-hud-report-crash.md) owns workflow/remaining attribution; no automatic debugger reproduction after success.
+[Home candidate/Task2](../work/active/issue-46-task-2-render-passes.md) retains complete65encoder frame/3.9976scommon timing, exact same-HDR4pass chain/source/cost and required water/probe dependencies. Existing eligible4→1 is not activated; separate candidate validation next, no broad measuring round.
+No renderer change or other-scene travel. Tasks1/3 paused/unselected; preserve319/738/739/740deferred/741/733park/736dismissal. Push sanitized findings, keep raw reports/captures private.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

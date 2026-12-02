@@ -1,10 +1,12 @@
 # Maintenance transition work
 
-## Issue46 — Home-only HUD-guided restart active
+## Issue46 — HUD report workaround verified; Home candidate separate
 
-Owner explicitly resumes Home only on2026-12-02: normal profile/fullscreen/Midday, short report and separate crash review; no exact camera/spot/avatar gates.
-Baseline69791/source252 is full-indra-identical to latest main e05. New741shadow/capture/AGX crash follows report retry; distinguish738HUD-download0x20, no successful report or cause claim.
-[Home restart](../metal/research/issue-46-home-hud-report-20261202.md): preserve failure; successful ordinary Home frame(65encoders)/3.9976scommon CPU/GPU maps same-HDR4pass/source/cost. First bounded proposal existing4→1 route, not activated. No further HUD report loop/other scenes/renderer change; tasks1/3 and old lighting activation remain unselected. Push sanitized findings.
+Owner prioritizes crash diagnosis on2026-12-02, Home only: normal profile/fullscreen/Midday; no exact camera/spot/avatar gates.
+[Crash findings](../metal/research/issue-46-hud-crash-workaround-20261202.md): unchanged69791/source252/full-indra-equivalent main e05 generates two30sHTML reports with capture/API/shader-validation absent, HUD/Insights/encoder timing on. Saved debug gates false, no viewer counters/family split. PID38137 quits normally/kernelabsent14:13:39UTC before offline analysis.
+Public native1083 closely matches738; no public Apple acknowledgment/listed fix/Feedback ID found. Local workaround verified,738/741 remain investigating;741different shadow stack did not recur, not proved repaired. [Task4](../metal/work/active/issue-46-task-4-hud-report-crash.md) owns workflow/remaining attribution; no automatic debugger reproduction after success.
+[Home candidate/Task2](../metal/work/active/issue-46-task-2-render-passes.md) retains complete65encoder frame/3.9976scommon timing, exact same-HDR4pass chain/source/cost and required water/probe dependencies. Existing eligible4→1 is not activated; separate candidate validation next, no broad measuring round.
+No renderer change or other-scene travel. Tasks1/3 paused/unselected; preserve319/738/739/740deferred/741/733park/736dismissal. Push sanitized findings, keep raw reports/captures private.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
