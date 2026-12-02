@@ -13,6 +13,8 @@
 #include "../almetalresource.h"
 
 #include <catch2/catch_test_macros.hpp>
+#import <Foundation/Foundation.h>
+#import <IOSurface/IOSurface.h>
 #import <Metal/Metal.h>
 
 #include <algorithm>
@@ -42,6 +44,7 @@ vertex CacheVertex cache_vertex(uint id [[vertex_id]],
     const float2 points[3] = {float2(-1,-1), float2(3,-1), float2(-1,3)};
     return {float4(points[id], 0.5f, 1.f), value};
 }
+
 fragment float4 cache_color(CacheVertex in [[stage_in]],
     constant float4& color [[buffer(0)]]) { return in.value * color; }
 fragment float4 cache_inverse(CacheVertex in [[stage_in]],
@@ -598,5 +601,354 @@ TEST_CASE("almetal: complete native buffer binding CPU cost keeps cached and swi
                  "speed_threshold_assertions=none\n";
         scope.close(); REQUIRE(scope.good());
         std::cout << "BUFFER_OWNER_COST rows=" << rows.size() << " output=" << directory << '\n';
+    }
+}
+
+namespace texture_owner_test
+{
+using Clock = std::chrono::steady_clock;
+constexpr unsigned width = 16, height = 4, draws = 2048, warmups = 4, measured = 12;
+using Color = std::array<std::uint8_t, 4>;
+using Pixels = std::array<std::uint8_t, width * height * 4>;
+constexpr Color red{128, 0, 0, 255}, green{0, 128, 0, 255};
+constexpr Color decoded_red{55, 0, 0, 255}, decoded_green{0, 55, 0, 255};
+const char* source = R"metal(
+#include <metal_stdlib>
+using namespace metal;
+vertex float4 texture_owner_vertex(uint id [[vertex_id]])
+{
+    const float2 p[3] = {float2(-1,-1), float2(3,-1), float2(-1,3)};
+    return float4(p[id], 0.5f, 1.f);
+}
+fragment float4 texture_owner_fragment(texture2d<float> image [[texture(0)]])
+{
+    constexpr sampler point(coord::normalized, filter::nearest,
+        mip_filter::none, address::clamp_to_edge);
+    return image.sample(point, float2(.5f), level(0.f));
+}
+)metal";
+
+void checkOwner(const ALMetalTexture& texture, const ALMetalDevice& device)
+{
+    id<MTLTexture> native = (__bridge id<MTLTexture>)texture.nativeHandle();
+    id<MTLTexture> linear = (__bridge id<MTLTexture>)texture.nativeLinearHandle();
+    REQUIRE(native != nil); REQUIRE(linear != nil);
+    // Both real views are observed before cost intervals; this does not rely
+    // on whether the production encoder uses native.device or nativeDevice().
+    REQUIRE(texture.nativeDevice() == (__bridge void*)native.device);
+    REQUIRE(texture.nativeDevice() == (__bridge void*)linear.device);
+    REQUIRE(texture.nativeDevice() == device.nativeHandle());
+}
+
+struct Fixture
+{
+    std::string error;
+    std::unique_ptr<ALMetalDevice> device;
+    std::unique_ptr<ALMetalShaderLibrary> library;
+    std::unique_ptr<ALMetalRenderPipeline> pipeline;
+    std::unique_ptr<ALMetalRenderTarget> target;
+    std::array<std::unique_ptr<ALMetalTexture>, 2> textures;
+
+    std::unique_ptr<ALMetalTexture> texture(const ALMetalDevice& owner, Color bytes,
+        ALMetalStorageMode storage = ALMetalStorageMode::private_gpu, bool swizzled = false)
+    {
+        ALMetalTextureDescriptor descriptor;
+        descriptor.format = ALMetalPixelFormat::rgba8_unorm_srgb;
+        descriptor.storage = storage;
+        descriptor.label = "Texture owner sampled sRGB input";
+        if (swizzled) descriptor.swizzle = {ALMetalTextureSwizzle::blue, ALMetalTextureSwizzle::one,
+            ALMetalTextureSwizzle::red, ALMetalTextureSwizzle::alpha};
+        auto result = ALMetalTexture::create(owner, descriptor, &error); INFO(error); REQUIRE(result);
+        auto command = owner.makeCommandBuffer("Texture owner input upload", &error); REQUIRE(command);
+        REQUIRE(result->upload(*command, 0, 0, {}, bytes.data(), bytes.size(), &error));
+        REQUIRE(command->commitAndWait(&error));
+        checkOwner(*result, owner); // Also precreates the lazy linear view.
+        REQUIRE(result->nativeHandle() != result->nativeLinearHandle());
+        return result;
+    }
+
+    Fixture()
+    {
+        device = ALMetalDevice::create(&error, ALMetalResourcePlanMode::enabled); INFO(error); REQUIRE(device);
+        library = ALMetalShaderLibrary::compileSource(*device, source, "Texture owner binding", &error);
+        INFO(error); REQUIRE(library);
+        pipeline = cachePipeline(*device, *library, "texture_owner_vertex", "texture_owner_fragment", false, error);
+        INFO(error); REQUIRE(pipeline);
+        const auto validation = [(__bridge id<MTLRenderPipelineState>)pipeline->nativeHandle() shaderValidation];
+        std::cout << "texture_owner_shader_validation=" << unsigned(validation) << '\n';
+        if (const char* requested = std::getenv("MTL_SHADER_VALIDATION"))
+            if (std::strcmp(requested, "1") == 0) REQUIRE(validation == MTLShaderValidationEnabled);
+        ALMetalRenderTargetDescriptor descriptor;
+        descriptor.width = width; descriptor.height = height;
+        descriptor.colors[0].format = ALMetalPixelFormat::rgba8_unorm;
+        descriptor.label = "Texture owner sampling output";
+        target = ALMetalRenderTarget::create(*device, descriptor, &error); REQUIRE(target);
+        textures[0] = texture(*device, red); textures[1] = texture(*device, green);
+    }
+
+    static bool bind(ALMetalRenderEncoder& encoder, const ALMetalTexture* texture,
+                     bool linear, std::string* error)
+    { return linear ? encoder.setFragmentTextureLinear(0, texture, error)
+                    : encoder.setFragmentTexture(0, texture, error); }
+
+    std::unique_ptr<ALMetalRenderEncoder> begin(ALMetalCommandBuffer& command, bool linear = false)
+    {
+        error.clear();
+        ALMetalRenderPassConfig config;
+        config.colors[0].load = ALMetalLoadAction::clear;
+        config.colors[0].store = ALMetalStoreAction::store;
+        config.colors[0].clear = {0, 0, 0, 1};
+        auto pass = target->makeRenderPass(config, &error); REQUIRE(pass);
+        auto encoder = ALMetalRenderEncoder::begin(command, *pass, "Texture owner fragment binding", &error);
+        INFO(error); REQUIRE(encoder);
+        REQUIRE(encoder->setPipeline(*pipeline, &error));
+        REQUIRE(encoder->setIndexedTriangleJoining(false, &error));
+        REQUIRE(encoder->setViewport({0, 0, width, height, 0, 1}, &error));
+        REQUIRE(encoder->setScissor({0, 0, width, height}, &error));
+        REQUIRE(encoder->setCullMode(ALMetalCullMode::none, &error));
+        REQUIRE(bind(*encoder, textures[0].get(), linear, &error));
+        return encoder;
+    }
+
+    Pixels read()
+    {
+        Pixels result{};
+        REQUIRE(target->colorTexture(0)->readback(*device, 0, 0, {}, result.data(), width * 4, &error));
+        return result;
+    }
+    static Pixels solid(Color color)
+    {
+        Pixels result{};
+        for (unsigned pixel = 0; pixel < width * height; ++pixel)
+            std::copy(color.begin(), color.end(), result.begin() + pixel * 4);
+        return result;
+    }
+    Pixels render(const ALMetalTexture& input, bool linear)
+    {
+        auto command = device->makeCommandBuffer("Texture owner pixels", &error); REQUIRE(command);
+        auto encoder = begin(*command);
+        REQUIRE(bind(*encoder, &input, linear, &error));
+        REQUIRE(encoder->draw(ALMetalPrimitiveType::triangle, 0, 3, 1, &error));
+        REQUIRE(encoder->end(&error)); REQUIRE(command->commitAndWait(&error));
+        return read();
+    }
+    Pixels precheck()
+    {
+        auto command = device->makeCommandBuffer("Texture owner native view and nil transitions", &error); REQUIRE(command);
+        auto encoder = begin(*command);
+        Pixels expected{};
+        for (unsigned band = 0; band < 4; ++band)
+        {
+            const bool linear = (band & 1u) != 0;
+            const unsigned slot = band == 3 ? 1u : 0u;
+            if (band == 0 || band == 3)
+            {
+                // Clear both methods through their shared slot cache, and
+                // rebind before drawing: sampling nil is not valid input.
+                REQUIRE(bind(*encoder, nullptr, !linear, &error));
+                REQUIRE(bind(*encoder, nullptr, linear, &error));
+            }
+            // Bands 0/1/2 switch one wrapper normal->linear->normal without a
+            // clear, so comparing only wrapper identity cannot satisfy pixels.
+            REQUIRE(bind(*encoder, textures[slot].get(), linear, &error));
+            REQUIRE(encoder->setScissor({band * width / 4, 0, width / 4, height}, &error));
+            REQUIRE(encoder->draw(ALMetalPrimitiveType::triangle, 0, 3, 1, &error));
+            const Color color = linear ? (slot ? green : red) : (slot ? decoded_green : decoded_red);
+            for (unsigned y = 0; y < height; ++y) for (unsigned x = band * width / 4; x < (band + 1) * width / 4; ++x)
+                std::copy(color.begin(), color.end(), expected.begin() + (y * width + x) * 4);
+        }
+        CHECK_FALSE(encoder->setFragmentTexture(128, textures[0].get(), &error));
+        CHECK_FALSE(encoder->setFragmentTextureLinear(128, textures[0].get(), &error));
+        REQUIRE(encoder->end(&error));
+        CHECK_FALSE(bind(*encoder, textures[0].get(), false, &error));
+        CHECK_FALSE(bind(*encoder, textures[0].get(), true, &error));
+        REQUIRE(command->commitAndWait(&error));
+        const auto actual = read(); REQUIRE(bool(actual == expected));
+        return actual;
+    }
+};
+
+enum class Cell : unsigned { cached, normal, linear };
+const char* cellName(Cell cell)
+{ return cell == Cell::cached ? "cached_same_normal" : cell == Cell::normal ? "alternating_normal" : "alternating_linear"; }
+std::uint64_t cpuNS()
+{
+    timespec stamp{};
+    if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &stamp) != 0)
+        throw std::runtime_error("Texture owner thread CPU clock is unavailable");
+    return std::uint64_t(stamp.tv_sec) * 1'000'000'000ull + std::uint64_t(stamp.tv_nsec);
+}
+double ms(Clock::time_point first, Clock::time_point last)
+{ return std::chrono::duration<double, std::milli>(last - first).count(); }
+bool enabled(const char* key)
+{ const char* value = std::getenv(key); return value && *value && std::strcmp(value, "0") != 0; }
+struct Cost
+{
+    Cell cell = Cell::cached;
+    unsigned block = 0, order = 0;
+    double encode_wall = 0, encode_cpu = 0, commit_wall = 0, commit_cpu = 0, wait_wall = 0, wait_cpu = 0;
+};
+Cost sample(Fixture& fixture, Cell cell)
+{
+    const bool linear = cell == Cell::linear;
+    auto command = fixture.device->makeCommandBuffer("Texture owner cost command", &fixture.error); REQUIRE(command);
+    auto encoder = fixture.begin(*command, linear);
+    auto completion = command->completionToken(); REQUIRE(completion);
+    const auto cpu_start = cpuNS(); const auto start = Clock::now();
+    bool accepted = true;
+    for (unsigned draw = 0; draw < draws; ++draw)
+    {
+        const unsigned slot = cell == Cell::cached ? 0u : draw & 1u;
+        accepted &= Fixture::bind(*encoder, fixture.textures[slot].get(), linear, &fixture.error);
+        accepted &= encoder->draw(ALMetalPrimitiveType::triangle, 0, 3, 1, &fixture.error);
+    }
+    const auto encoded = Clock::now(); const auto cpu_encoded = cpuNS();
+    INFO(fixture.error); REQUIRE(accepted); REQUIRE(encoder->end(&fixture.error));
+    const auto cpu_commit_start = cpuNS(); const auto commit_start = Clock::now();
+    const bool committed = command->commit(&fixture.error);
+    const auto committed_at = Clock::now(); const auto cpu_committed = cpuNS();
+    INFO(fixture.error); REQUIRE(committed);
+    const auto cpu_wait_start = cpuNS(); const auto wait_start = Clock::now();
+    const bool completed = completion->waitUntilCompleted(&fixture.error);
+    const auto finished = Clock::now(); const auto cpu_finished = cpuNS();
+    INFO(fixture.error); REQUIRE(completed);
+    Cost result; result.cell = cell;
+    result.encode_wall = ms(start, encoded); result.encode_cpu = (cpu_encoded - cpu_start) / 1e6;
+    result.commit_wall = ms(commit_start, committed_at); result.commit_cpu = (cpu_committed - cpu_commit_start) / 1e6;
+    result.wait_wall = ms(wait_start, finished); result.wait_cpu = (cpu_finished - cpu_wait_start) / 1e6;
+    const Color expected = cell == Cell::cached ? decoded_red : linear ? green : decoded_green;
+    REQUIRE(bool(fixture.read() == Fixture::solid(expected))); // Outside all timing.
+    return result;
+}
+}
+
+TEST_CASE("almetal: texture owners preserve native views imports aliases and registry rejection",
+          "[almetal][encoder-cache][texture-owner]")
+{
+    using namespace texture_owner_test;
+    @autoreleasepool
+    {
+        Fixture fixture;
+        const auto expected = fixture.precheck();
+        for (const auto storage : {ALMetalStorageMode::shared, ALMetalStorageMode::private_gpu})
+        {
+            auto facade = ALMetalDevice::create(&fixture.error, ALMetalResourcePlanMode::enabled); REQUIRE(facade);
+            REQUIRE(facade.get() != fixture.device.get());
+            REQUIRE(facade->nativeHandle() == fixture.device->nativeHandle());
+            REQUIRE(facade->nativeCommandQueue() == fixture.device->nativeCommandQueue());
+            REQUIRE(facade->resourcePlan() == fixture.device->resourcePlan());
+            auto original = fixture.texture(*facade, {128, 64, 192, 224}, storage, true);
+            auto alias = ALMetalTexture::retainSharedBacking(*original, &fixture.error); REQUIRE(alias);
+            const auto native = original->nativeHandle(), linear = original->nativeLinearHandle();
+            original.reset(); facade.reset();
+            checkOwner(*alias, *fixture.device);
+            REQUIRE(alias->nativeHandle() == native); REQUIRE(alias->nativeLinearHandle() == linear);
+            REQUIRE(bool(fixture.render(*alias, false) == Fixture::solid({134, 255, 55, 224})));
+            REQUIRE(bool(fixture.render(*alias, true) == Fixture::solid({192, 255, 128, 224})));
+        }
+
+        const auto row_bytes = IOSurfaceAlignProperty(kIOSurfaceBytesPerRow, 4);
+        NSDictionary* properties = @{
+            (__bridge NSString*)kIOSurfaceWidth: @1, (__bridge NSString*)kIOSurfaceHeight: @1,
+            (__bridge NSString*)kIOSurfaceBytesPerElement: @4,
+            (__bridge NSString*)kIOSurfaceBytesPerRow: @(row_bytes),
+            (__bridge NSString*)kIOSurfacePixelFormat: @(0x42475241u)};
+        struct SurfaceOwner
+        {
+            IOSurfaceRef value;
+            ~SurfaceOwner() { if (value) CFRelease(value); }
+        } surface{IOSurfaceCreate((__bridge CFDictionaryRef)properties)};
+        REQUIRE(surface.value);
+        REQUIRE(IOSurfaceLock(surface.value, 0, nullptr) == kIOReturnSuccess);
+        auto* bytes = IOSurfaceGetBaseAddress(surface.value); REQUIRE(bytes);
+        const Color bgra{17, 37, 89, 255}; std::memcpy(bytes, bgra.data(), bgra.size());
+        REQUIRE(IOSurfaceUnlock(surface.value, 0, nullptr) == kIOReturnSuccess);
+        ALMetalTextureDescriptor imported_descriptor;
+        imported_descriptor.format = ALMetalPixelFormat::bgra8_unorm;
+        imported_descriptor.storage = ALMetalStorageMode::shared;
+        auto imported = ALMetalTexture::createFromIOSurface(*fixture.device, surface.value, 0,
+            imported_descriptor, &fixture.error); INFO(fixture.error); REQUIRE(imported);
+        checkOwner(*imported, *fixture.device);
+        REQUIRE(imported->nativeHandle() == imported->nativeLinearHandle());
+        REQUIRE(bool(fixture.render(*imported, false) == Fixture::solid({89, 37, 17, 255})));
+        REQUIRE(bool(fixture.render(*imported, true) == Fixture::solid({89, 37, 17, 255})));
+
+        auto foreign_owner = ALMetalDevice::create(&fixture.error, ALMetalResourcePlanMode::accounting_only);
+        REQUIRE(foreign_owner); REQUIRE(foreign_owner->nativeHandle() == fixture.device->nativeHandle());
+        REQUIRE(foreign_owner->resourcePlan() != fixture.device->resourcePlan());
+        auto foreign = fixture.texture(*foreign_owner, green);
+        for (const bool linear : {false, true})
+        {
+            auto command = fixture.device->makeCommandBuffer("Texture owner rejected registry", &fixture.error); REQUIRE(command);
+            auto encoder = fixture.begin(*command);
+            CHECK_FALSE(Fixture::bind(*encoder, foreign.get(), linear, &fixture.error));
+            REQUIRE(command->resourceUsePlan()); CHECK_FALSE(command->resourceUsePlan()->stats().valid);
+            REQUIRE(encoder->end(&fixture.error));
+            const auto before = ALMetalDevice::committedCommandBufferCount();
+            CHECK_FALSE(command->commit(&fixture.error));
+            CHECK(ALMetalDevice::committedCommandBufferCount() == before);
+            encoder.reset(); command.reset();
+            CHECK(fixture.device->uniqueResourceStats().uncommitted_uses == 0);
+            REQUIRE(bool(fixture.precheck() == expected));
+        }
+    }
+}
+
+TEST_CASE("almetal: native fragment texture binding CPU cost keeps cached normal and linear cells",
+          "[.texture-owner-cost][almetal]")
+{
+    using namespace texture_owner_test;
+#ifndef NDEBUG
+    FAIL("Texture owner cost requires optimized Release test objects and libraries");
+#endif
+    REQUIRE_FALSE(enabled("MTL_DEBUG_LAYER")); REQUIRE_FALSE(enabled("MTL_SHADER_VALIDATION"));
+    REQUIRE_FALSE(enabled("MTL_CAPTURE_ENABLED")); REQUIRE_FALSE(enabled("MTL_HUD_ENABLED"));
+    REQUIRE_FALSE(ALMetalDevice::commandTimingEnabled());
+    const char* output = std::getenv("ALCHEMY_TEXTURE_OWNER_COST_OUTPUT"); REQUIRE(output); REQUIRE(*output);
+    const std::filesystem::path directory(output); REQUIRE(directory.is_absolute());
+    std::filesystem::create_directories(directory); REQUIRE(std::filesystem::is_empty(directory));
+    @autoreleasepool
+    {
+        Fixture fixture;
+        REQUIRE([(__bridge id<MTLRenderPipelineState>)fixture.pipeline->nativeHandle() shaderValidation] == MTLShaderValidationDisabled);
+        const auto pixels = fixture.precheck();
+        constexpr std::array<std::array<Cell, 3>, 6> orders{{
+            {Cell::cached, Cell::normal, Cell::linear}, {Cell::normal, Cell::linear, Cell::cached},
+            {Cell::linear, Cell::cached, Cell::normal}, {Cell::linear, Cell::normal, Cell::cached},
+            {Cell::cached, Cell::linear, Cell::normal}, {Cell::normal, Cell::cached, Cell::linear}}};
+        std::array<Cost, (warmups + measured) * 3> rows{};
+        unsigned row = 0;
+        for (unsigned block = 0; block < warmups + measured; ++block)
+            for (unsigned order = 0; order < 3; ++order)
+            {
+                auto result = sample(fixture, orders[block % orders.size()][order]);
+                result.block = block; result.order = order; rows[row++] = result;
+            }
+        std::ofstream csv(directory / "texture-owner-cost.csv"); REQUIRE(csv.good());
+        csv << std::setprecision(12)
+            << "cell,phase,block,order,draws,encode_wall_ms,encode_thread_cpu_ms,commit_wall_ms,commit_thread_cpu_ms,wait_wall_ms,wait_thread_cpu_ms\n";
+        for (const auto& result : rows)
+            csv << cellName(result.cell) << ',' << (result.block < warmups ? "warmup" : "measured") << ','
+                << result.block << ',' << result.order << ',' << draws << ',' << result.encode_wall << ',' << result.encode_cpu << ','
+                << result.commit_wall << ',' << result.commit_cpu << ',' << result.wait_wall << ',' << result.wait_cpu << '\n';
+        csv.close(); REQUIRE(csv.good());
+        std::ofstream raw(directory / "precheck.rgba8", std::ios::binary); REQUIRE(raw.good());
+        raw.write(reinterpret_cast<const char*>(pixels.data()), static_cast<std::streamsize>(pixels.size()));
+        raw.close(); REQUIRE(raw.good());
+        std::ofstream scope(directory / "scope.txt"); REQUIRE(scope.good());
+        scope << "resource_planning=enabled\nwidth=" << width << "\nheight=" << height << "\ndraws_per_sample=" << draws
+              << "\nwarmups_per_cell=" << warmups << "\nmeasured_per_cell=" << measured
+              << "\ncell_order=three_rotations_and_reversals_six_block_cycle\n"
+                 "encode_scope=actual_ALMetalRenderEncoder_fragment_texture_bind_and_direct_triangle_draw_loop\n"
+                 "PSO=texture_owner_sample_explicit_LOD0_nearest_clamp\nindexed_triangle_joining=disabled\n"
+                 "cached_cell=same_normal_handle\nswitched_cells=two_real_sRGB_handles_normal_or_linear\n"
+                 "first_draw=prebound_in_each_cell\nlinear_views=precreated_outside_timing\n"
+                 "CPU_clock=CLOCK_THREAD_CPUTIME_ID\ncommit_and_command_completion_wait=separate\n"
+                 "excluded=PSO_textures_upload_views_target_pass_encoder_setup_end_readback_IO_retirement\n"
+                 "positive_exact_pixels=every_sample_outside_timing\nvalidation=off\ncapture=off\nHUD=off\n"
+                 "GPU_ms=not_measured\nviewer_FPS=not_measured\nphysical_foreign_device=not_exercised_on_single_native_device\n"
+                 "speed_threshold_assertions=none\n";
+        scope.close(); REQUIRE(scope.good());
+        std::cout << "TEXTURE_OWNER_COST rows=" << rows.size() << " output=" << directory << '\n';
     }
 }
