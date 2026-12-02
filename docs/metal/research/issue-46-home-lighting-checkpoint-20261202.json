@@ -53,5 +53,19 @@
     "issue-46-home-component-costs-20261202.md"
   ],
   "privacy": "No credentials, account identifiers, scene URLs or raw capture data in this checkpoint",
-  "owner_club_result": "Previously seen HUD warning has not appeared even once in the current candidate Club session; owner accepts this as a good indication and requests moving on without another before/after run"
+  "owner_club_result": "Warning initially absent, then appeared once or twice; owner suspects switching focus away while fullscreen viewer is not visible. Focus causality unconfirmed.",
+  "owner_club_observations": [
+    {
+      "sequence": 1,
+      "observation": "Owner initially reports no warning even once in current Club session and accepts this as a good indication; no extra before/after run requested"
+    },
+    {
+      "sequence": 2,
+      "observation": "Owner then reports warning appeared once or twice"
+    },
+    {
+      "sequence": 3,
+      "observation": "Owner suggests recurrence may relate to switching focus to Codex while viewer is not visible; hypothesis unconfirmed"
+    }
+  ]
 }

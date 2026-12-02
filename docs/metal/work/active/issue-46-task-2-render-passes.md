@@ -1,6 +1,6 @@
 # Issue 46, Task 2 — Render-pass and attachment structure
 
-**Owner Club result:** previously seen HUD warning has not appeared even once in the current candidate session. Owner accepts that as a good indication and directs moving on without another before/after run. Record this positive result; do not gate it on further comparison.
+**Owner Club result:** warning initially absent, then reported once or twice. Owner suggests it may relate to switching focus to Codex while fullscreen viewer is not visible; correlation/cause remain unverified. Keep the pass-count checkpoint and these observations without another before/after round. The initial positive no-warning period is retained in history; no universal suppression claim.
 
 **Checkpoint:** [owner-requested source/app/selection manifest](../../research/issue-46-home-lighting-checkpoint-20261202.json) records the verified4→1 /48→45 count improvement. Owner requests preserving this checkpoint and proceeding to the next component; broader acceptance limits remain.
 

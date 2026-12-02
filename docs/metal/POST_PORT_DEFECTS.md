@@ -7921,6 +7921,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-12-02 owner Club test: owner explicitly confirms the previously seen HUD warning has not appeared even once in the current candidate session, considers this a good indication and does not request another before/after run. Preserve this positive owner-tested warning result and checkpoint; move to the next component. This does not erase the earlier intermittent Home warning observation.
 
+- 2026-12-02 subsequent owner Club update: warning now appears once or twice after the initial absence. Owner suspects switching focus to Codex while viewer is not visible. Record intermittent recurrence and the unconfirmed focus/visibility hypothesis; preserve prior observation/history and the count checkpoint. No repeated broad comparison or live control follows. Future focused evidence must distinguish foreground/visible and background/occluded rendering.
+
 ## PPD-309 — Runtime phase controller waits for a nonexistent recorder message
 
 - Status: investigating
