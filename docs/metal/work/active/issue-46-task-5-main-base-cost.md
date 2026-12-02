@@ -209,3 +209,44 @@ continuations. Exact attachment mip/slice are not exposed by thisCLI; do not
 invent subresource equality. Detailed private attachment/source receipts remain
 separate. Warning recurrence does not establish which boundaries can be removed
 or an FPS saving; the merge is actually enabled. First-fault crash work is current.
+
+## Controlled first fault — PPD745
+
+The69793/aca00c8602 LLDB run9066 uses the same normal profile, actual OpenHTJ2K,
+native fullscreen and actively applied Midday. Ordinary CLI layer capture finishes
+0/one drawable/9,857,011,743bytes at19:06:53.601UTC with the native marker absent.
+Home continues rendering. Explicit marker19:10:59.425 starts selected frame5877.
+The debugger stops at **EXC_BAD_ACCESS, address0x8**, on the main thread:
+
+```
+GTTraceStream_deviceObject+36
+name_array
+WriteGTSMMTLResidencySet
+DumpDeviceResources
+GTTraceDump_writeUnusedDeviceResources
+GTMTLCaptureManager_stopActiveCapture
+-[CaptureMTLCaptureManager stopCapture]
+ALMetalFrameCapture::Impl::stop (almetalframecapture.mm:262)
+ALMetalFrameCapture::finishSelectedPass (almetalframecapture.mm:707)
+```
+
+AppUUID1283F82F-9CB6-3246-9411-79B1E6007F7B and Apple capture-moduleUUID
+D8B3175E-4D9D-3D23-A82B-7034ADAA1EA9 are recorded. x0 is null; bounded
+instruction inspection confirms the failed read at0x8. The failure is inside
+Apple capture finalization while serializing residency-set resources. This does
+not establish why its stream is null, a viewer ownership defect, or a required
+renderer architecture change. It also explains why no stopped metadata appears:
+stopCapture never returns. No selected trace is qualified from this run.
+
+Private raw transcript, bounded stacks, relevant images, metadata and exact
+identity are retained under selected-main-base-ready-lldb-01. The unrecoverable
+faulted inferior is terminated throughLLDB; kernel absence of9066/debugserver9067
+and restoration of only missing backed-up PSOarchives are verified. No normal
+Quit claim. PPD746 reporting failure remains open; the debugger route obtains
+first-fault evidence without depending on it.
+
+Next audit actual residency-set ownership and perform one fresh selected-only
+process without a preceding CLI capture. That discriminates the observed
+sequential-controller condition; it is not another scene benchmark. Keep the
+source and owner candidate unchanged pending evidence. No exact public Apple
+acknowledgment or workaround is established at this point.

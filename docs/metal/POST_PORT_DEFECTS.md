@@ -18235,8 +18235,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-02
 - Original reference: Owner reports Viewer died during69793/sourceaca00c8602 Home run. Kernel confirms PID5481 absent; no completed selected-capture stop is recorded. Exit classification and fault attribution remain unknown at intake.
 - Evidence: [Task5 current exit investigation](work/active/issue-46-task-5-main-base-cost.md#scene-ready-capture-exit-ppd745); private selected-main-base-ready-01 retains exact launch, ready signal, ordinary capture receipt, native metadata, logs and process census.
-- Next action: Preserve actual first-fault/crash/exit artifacts and match executableUUID. Audit ready-gate/caller and sequential CLI→native capture without assuming an Apple-only or gate cause. Do not relaunch/repeat the failed capture until this evidence is classified; inspect the already completed ordinary frame independently.
-- Verification: New69793/aca app passes canonical build/static checks and24,069native assertions/6cases; normal-profile Home/fullscreen/Midday logs actualOpenHTJ2K0.27.0. Ordinary CLI layer capture18:48:55.277–18:49:14.863UTC completes0/one drawable/10,835,517,044bytes while native ready marker is absent and start count0. Explicit marker18:50:15.096 starts native main-base at4558, ready observed/one attempt; last metadata remainscapturing with stop0, then process absence confirmed. No new matching IPS is available at initial bounded check; that does not establish a normal exit. Selected trace is partial/unqualified; ordinary trace not yet replayed.
+- Next action: Preserve the captured first fault and audit residency-set ownership. Test one fresh selected-only process without a preceding CLI capture to distinguish the sequential-controller condition. Keep ordinary and selected collection in separate processes if that succeeds; do not infer a renderer repair or change residency policy from the Apple stack alone.
+- Verification: New69793/aca app passes canonical build/static checks and24,069native assertions/6cases; normal-profile Home/fullscreen/Midday logs actualOpenHTJ2K0.27.0. Ordinary CLI layer capture18:48:55.277–18:49:14.863UTC completes0/one drawable/10,835,517,044bytes while native ready marker is absent and start count0. Explicit marker18:50:15.096 starts native main-base at4558, ready observed/one attempt; last metadata remainscapturing with stop0, then process absence confirmed. No new matching IPS is available at initial bounded check; that does not establish a normal exit. Selected trace is partial/unqualified. Subsequent ordinary replay confirms the38-draw merged main encoder and required snapshot consumers; it does not identify a removable boundary cost.
 - Owner verification: failed
 - Push approval: not_granted
 
@@ -18245,6 +18245,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-02: Register the actual exit immediately before diagnosis/repair. Keep this distinct from738/741HUD-report crashes,740full-profile wait and744Xcode saved-import failure until actual signature evidence supports a relationship. No source fix, successful selected stop or attribution is claimed. Preserve both traces and restore only missing backed-up PSOarchives after kernel absence.
 
 - 2026-12-02 OS confirms kernel corpse5481 at18:50:16.590102UTC and proc_exit16.611455. ReportCrashService6929 processes that target then times out120s (separate746), so no first-fault stack is available. App setPurgeableState unsupported messages precede exit but do not establish cause. Source audit finds marker-absent helper cannot stop CLIcapture/bypass batching; successful start metadata is after startCapture returns. stopCapture could fault before stoppedmetadatawrite, so current row does not locate the failure phase. Sequential CLI→native/full-viewer capture remains a coverage gap, not attribution. Controlled debugger plan prepared before any repeat.
+
+- 2026-12-02 controlled LLDB rerun9066 reproduces after ordinary CLI capture completes0/one drawable/9,857,011,743bytes. Ready marker19:10:59.425 startsframe5877. Debugger intercepts EXC_BAD_ACCESS address0x8 on the main thread inside AppleGPUToolsCapture GTTraceStream_deviceObject+36, called by name_array → WriteGTSMMTLResidencySet → DumpDeviceResources → GTTraceDump_writeUnusedDeviceResources → stopActiveCapture → stopCapture. Viewer caller is almetalframecapture.mm262/finishSelectedPass707. x0 is null; bounded disassembly confirms the failing read at0x8. AppUUID1283F82F-9CB6-3246-9411-79B1E6007F7B matches69793; capture moduleD8B3175E-4D9D-3D23-A82B-7034ADAA1EA9. This localizes failure to capture finalization, not rendering or marker polling; why the serializer receives a null stream remains unproved. First-fault stacks/images retained privately. Root terminates the unrecoverable stopped inferior throughLLDB, verifies inferior/debugserver absence, restores only missing PSOarchives; no normal Quit claim. Selected trace remains unqualified.
 
 ## PPD-746 — macOS crash reporter times out before writing viewer first-fault report
 
@@ -18255,10 +18257,27 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Original reference: ReportCrashService6929 receives the kernel corpse for viewer5481 but times out before producing a matching IPS, leaving745 without a first-fault stack. This is a reporting failure, not evidence the viewer exited normally.
 - Evidence: [Task5 crash-report limitation and debugger plan](work/active/issue-46-task-5-main-base-cost.md#crash-reporter-timeout-and-first-fault-plan); private crash-review sanitized-result and raw bounded system logs/CPU report retain exact service/target join.
 - Next action: Preserve the failed reporter evidence; one controlled CLI LLDB run should intercept actual fatal signals before viewer handlers and retain bounded thread stacks/imageUUIDs. Do not rely on another report-generation attempt, collect credentials/core memory, or attribute the viewer fault from the reporter's own CPU sample.
-- Verification: Kernel allows corpse5481 at18:50:16.590102UTC; runningboard proc_exit18:50:16.611455. Service6929 parses that target18:50:16.726, reads the exact new app, then logs watchdog timeout120s/still dirty/forcing exit at18:52:24.660069. Reporter cpu_resource.diag shows CoreSymbolication/action_taken none and is not a viewerCPU-kill or viewer fault stack. No matched new IPS/minidump/loaded-image UUID table at bounded check; service6929absent afterward. Debugger plan not yet executed.
+- Verification: Kernel allows corpse5481 at18:50:16.590102UTC; runningboard proc_exit18:50:16.611455. Service6929 parses that target18:50:16.726, reads the exact new app, then logs watchdog timeout120s/still dirty/forcing exit at18:52:24.660069. Reporter cpu_resource.diag shows CoreSymbolication/action_taken none and is not a viewerCPU-kill or viewer fault stack. No matched new IPS/minidump/loaded-image UUID table at bounded check; service6929absent afterward. Controlled LLDB run9066 subsequently captures the actual745first fault and matching imageUUIDs before OS reporting; the report-generation defect is not repaired.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-02: Register the actual report-generation failure separately from the viewer capture exit745 before using a first-fault debugger route. App/reporter logs remain private. No Apple acknowledgment, root cause, reporter fix, successful debugger capture or renderer repair is claimed.
+
+## PPD-747 — Selected-only retry preparation pre-creates reserved capture output
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue46 diagnostic workflow
+- Discovered: 2026-12-02
+- Original reference: Root's private selected-only retry preparation creates frame-capture before launch and initially omits its referenced login helper. The capture controller correctly refuses its existing reserved child; this run supplies no capture or crash discriminator.
+- Evidence: Private selected-only-ready-lldb-01 retains launch, log, setup and cleanup receipts; no metadata/capture attempt. Saved-form login reaches Home and normal UI Quit exits0/PID9616absent.
+- Next action: Keep capture parent0700 but leave reserved frame-capture child absent; prepare the referenced helper before launch. Preflight both conditions before the corrected selected-only retry.
+- Verification: Corrected selected-only-ready-lldb-02 preparation asserts output child absent/helper present and preserves identical source/app. Runtime capture remains pending. Earlier failed setup is retained rather than counted as a negative crash reproduction.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register the orchestration error separately from viewer745 and reporter746; no renderer fix or overwritten capture. Initial helper exits2; manual saved-form login is recorded. Normal Quit0 and only-missing PSO restoration verified before corrected preparation.
