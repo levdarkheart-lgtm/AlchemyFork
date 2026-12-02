@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-744 -->
+<!-- next-defect-id: PPD-745 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18162,13 +18162,13 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-742 — Home capture lacks shader metadata for source-level cost attribution
 
-- Status: ready_for_owner
+- Status: investigating
 - Confirmation: reproduced
 - Owner: Issue46 Home cost attribution
 - Discovered: 2026-12-02
 - Original reference: Exact69791/source252 candidate-home.gputrace replays in Xcode27.2/M1Max, but main-base draw API87662 fragment source cannot open. This is a diagnostic-workflow limitation, not an observed renderer defect or proof of the earlier740stall cause.
 - Evidence: [Home component costs and shader prerequisite](research/issue-46-home-component-costs-20261202.md); observed Shader source not found alert and Import Sources11libraries/Invalid UUID/external source unavailable. Existing CMake source-recording option and current OFF cache are inspected.
-- Next action: Keep the verified source-recording diagnostic route and embedded profile; Xcode source access and targeted line profiling now complete. Continue inner-stage attribution in the legacy M1 GUI: installed gpudebug rejects loading the saved M1 profile as older thanM3/A17Pro. Preserve original traces and normal defaults; full-workload stall740 remains separate.
+- Next action: Retain the successful fresh live source/call-stack attribution and confirm the named SSR hotspot with a scene-ready selected capture. Saved-data import crashes separately under744; prefer live inspection. CLI legacy M1 load remains unsupported. A target-matched diagnostic is being qualified but was not required for this successful retry; retain all source/tool/capture identities and740 separately.
 - Verification: Replay succeeds with Profile after replay unchecked. Source lookup fails as described; no imported source, shader edit or completed GPU profile. Exact inspected library matches baseline SHA175d5527; its compiler-options stamp omits source/line flags, read-only debug map exposes no source/object entries, and bounded roots contain no metallibsym. Inspected trace tab closes, owner viewer/current view untouched; no renderer/source/default repair attempted.
 - Owner verification: pending
 - Push approval: not_granted
@@ -18184,6 +18184,10 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-02 selected-pass retest completes source profiling: exact base fragment in embedded source has actual line weights/category pies and17.62ms isolated workload result. Source metadata remedy is verified for this diagnostic route; original capture remains unrepairable by raw-source import. Profile export pending. No shipping/default/source repair or full-scene gain claim.
 
 - 2026-12-02 preservation: Embed performance data export completes3,886,603,885bytes; UI Stop/normal Xcode Quit/kernel absence verified. CLI142lists saved profile but load explicitly rejects M1recordings; no CLI line-cost output. Actual source/targeted profile proves742remedy, so markready_for_owner without changing shippingdefaults or claiming full-scene gain.
+
+- 2026-12-02 saved GUI caveat: per-draw hardware counters and17.11ms saved result are available, but a disjunctive source banner says per-line data unavailable because debug information is missing or target is below deviceOS. This qualifies earlier live gutter/source-weight wording; no helper hotspot has been established. Reopen742investigating for actual per-line validation. Same-source27.2shader library86cab585is compiled separately with both source/line flags, not yet tested as a remedy.
+
+- 2026-12-02 owner-requested retry: fresh Xcode75286 profiles original selected capture in a new Medium/Overlapping session,18.09ms, then actual live Call Stack/source weights resolve SSR91.07%, trace87.71%, linear-depth58.30%. This verifies inner-helper attribution for the loading/tool-validation draw with unchanged26.0target/library. Earlier saved-view caveat and744import crash remain retained; neither invalidates this directly observed live result. Keep investigating until ready-cue workflow and owner review, without claiming settled-scene or FPS proof. [Live attribution](research/issue-46-live-ssr-attribution-20261202.md).
 
 ## PPD-743 — Selected-pass capture cannot wait for the owner scene-ready cue
 
@@ -18201,3 +18205,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-02: Register diagnostic readiness limitation before implementation. This supports valid targeted profiler use; it does not change rendering quality, shader math, normal defaults or the previous count checkpoint. Proposed source fix remains local until appropriate owner review/publication authority.
+
+## PPD-744 — Xcode crashes while loading saved M1 shader profiling data during replay
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue46 Apple tooling investigation
+- Discovered: 2026-12-02
+- Original reference: Xcode27.2/macOS27.2.1 successfully replays the selected main-base export, then crashes after Load saved data1 / Start new session0. This is distinct from full-workload85%streaming wait740 and viewerHUD crashes738/741.
+- Evidence: [Exact crash and successful live retry](research/issue-46-live-ssr-attribution-20261202.md#separate-saved-data-crash-ppd744); raw IPS and sanitized selected-main-base GUI receipt remain private.
+- Next action: Preserve crash/source/tool identities; use the successful fresh live profile and inspect attribution before export/reload. Do not claim a public Apple fix or blame the viewer/target from this stack. Retain the export for offline counters and avoid the failed replay-plus-import route while investigating.
+- Verification: IPS17:59:54.7815Z/PID74805 confirms EXC_BREAKPOINT/SIGTRAP, libmalloc invalid/likely double free on gputools.MTLShaderProfiler.parallelQueue, evaluateStreamingSamples through USC preprocessing and analysis-container destruction. Subsequent owner-requested fresh session75286 profiles live successfully18.09ms and exposes SSR call-stack/line costs; no saved import retest or crash repair is claimed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Retain the confirmed saved-data Xcode crash separately before any proposed repair. A bounded primary release-note/forum search finds no exact acknowledged match or advertised fix. Offline embedded-data viewing is Apple-supported; its saved line-data warning is not evidence this workflow is unsupported. Fresh live retry succeeds with unchanged tool/OS/26.0source-recording library. No Feedback/raw trace upload, renderer fix or global profiler-reliability claim.

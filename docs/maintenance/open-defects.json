@@ -3545,14 +3545,20 @@
     {
       "id": "PPD-742",
       "title": "Home capture lacks shader metadata for source-level cost attribution",
-      "status": "ready_for_owner",
-      "next_action": "Keep the verified source-recording diagnostic route and embedded profile; Xcode source access and targeted line profiling now complete. Continue inner-stage attribution in the legacy M1 GUI: installed gpudebug rejects loading the saved M1 profile as older thanM3/A17Pro. Preserve original traces and normal defaults; full-workload stall740 remains separate."
+      "status": "investigating",
+      "next_action": "Retain the successful fresh live source/call-stack attribution and confirm the named SSR hotspot with a scene-ready selected capture. Saved-data import crashes separately under744; prefer live inspection. CLI legacy M1 load remains unsupported. A target-matched diagnostic is being qualified but was not required for this successful retry; retain all source/tool/capture identities and740 separately."
     },
     {
       "id": "PPD-743",
       "title": "Selected-pass capture cannot wait for the owner scene-ready cue",
       "status": "open",
       "next_action": "Add a narrowly scoped opt-in ready marker for the existing selected-pass diagnostic, retaining normal/default rendering and one-shot/capture security. Verify no capture/selected-path batching change before the marker, normal existing cooldown, and actual selected capture only after an explicit ready signal. Keep the owner app/checkpoint and original captures intact."
+    },
+    {
+      "id": "PPD-744",
+      "title": "Xcode crashes while loading saved M1 shader profiling data during replay",
+      "status": "investigating",
+      "next_action": "Preserve crash/source/tool identities; use the successful fresh live profile and inspect attribution before export/reload. Do not claim a public Apple fix or blame the viewer/target from this stack. Retain the export for offline counters and avoid the failed replay-plus-import route while investigating."
     }
   ]
 }

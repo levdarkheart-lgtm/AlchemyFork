@@ -1,6 +1,6 @@
 # Issue 46, Task 5 — Main base-lighting GPU execution cost
 
-Status: targeted source profiling now completes; full-workload stall remains under PPD740. Completed profile export is saved; saved-data GUI attribution is next. This is the next component after the owner-requested [lighting-pass checkpoint](../../research/issue-46-home-lighting-checkpoint-20261202.json). The owner keeps the current candidate and supplies a Club HUD observation while this preparation proceeds; preserve that live session.
+Status: fresh live source attribution succeeds and identifies SSR tracing as the next source investigation; full-workload stall740 and saved-profile import crash744 remain separate. The loading-only selected capture is not settled-scene or live FPS proof. This is the next component after the owner-requested [lighting-pass checkpoint](../../research/issue-46-home-lighting-checkpoint-20261202.json). The owner keeps the current candidate and supplies a Club HUD observation while this preparation proceeds; preserve that live session.
 
 ## Specific question
 
@@ -78,3 +78,36 @@ Static inspection confirms no existing manual-ready/rearm hook for main-base mod
 ## Ready-cue capture correction — PPD743
 
 The on-cue full-frame recording is preserved. To obtain a valid selected pass after readiness without a timed guess, implement one opt-in ready marker in the existing one-shot selected-capture controller. Normal capture/default behavior stays selected only as before. Root owns integration/build/runtime; a disjoint source worktree owns almetalframecapture.h/.mm and its native tests. Verify wait-before-marker/cooldown/path security and actual single-pass capture after signaling; do not claim the loading profile is a settled substitute. No source fix is published by the existing findings authority.
+
+## Saved-data attribution caveat and diagnostic target
+
+Earlier saved GUI observation shows17.11ms (distinct from live17.62), per-draw counters and99.98%fragment-entry attribution. It warns per-line data unavailable due to missing debug information or a lower deployment target. At that point no trustworthy inner-function ranking had been read. Replay plus cached-data inspection subsequently crashes Xcode (744); the later fresh live retry below establishes the actual ranking. Source/line metadata flags are present; shader deployment26.0versus runtime27.2.1 is an actual documented compatibility variable.
+
+The scoped draw reports4,230,144FS invocations,33.07sampler calls/invocation,17.09billion ALU instructions,14.33%FS occupancy,49.50%texture-cache miss rate and2.78GiB device/8.51GiB last-level-cache reads. Do not infer a specific helper, register spill or cache bottleneck from those counters alone. Exact table/units remain in the private GUI receipt and shareable brief.
+
+Canonical configure/build of only the optimized shader target27.2 succeeds; same source17bbed93produces library86cab585df4a7a4384c0fe17f517e2b50a88f7b6743a5292473b5bf336c38e64, preserved separately. Existing C++application configuration returns26.0before any viewer build. This library is not installed into the retained owner app. The later successful live26.0target retry means a target change is unnecessary for that route.
+
+## Owner-requested fresh live retry — SSR identified
+
+[Actual live attribution](../../research/issue-46-live-ssr-attribution-20261202.md)
+records the successful18.09ms Medium/Overlapping retry in fresh Xcode75286.
+Call Stack/source lines work with the unchanged26.0target/library: SSR91.07%,
+ray tracer87.71%, linear-depth58.30%; base probes3.52%. Runtime instruction costs
+show59.325%WaitMemory,18.688%Sample; registers214. This identifies the next
+source investigation without claiming an additive budget, matrix-ALU cause,
+settled result or whole-frame gain. Source review must preserve original SSR
+history, hit/refinement, receiver rejection and quality contracts.
+
+Replay-plus-load-saved-data previously crashes Xcode74805 in Apple shader-data
+analysis (invalid/likely double-free), registered744. Fresh live profiling is
+successful; avoid the saved-import path and retain separate failures. Export
+main-base-profiled-live-retry.gputrace completes3,878,088,475bytes with performance embedded;
+live session remains open for inspection. No private trace upload.
+
+PPD743 local gate commitaca00c86022b6200bf5b9ab9884ab00ad1337409 is integrated
+from independently reviewed7f226e45. Opt-in WAIT_READY permits only selected
+main-base/hero-forward and validates an owned empty0600regular marker, retaining
+cooldown/normal batching while waiting. Since live attribution succeeds with target26.0, that diagnostic target change
+is unnecessary. Qualify the gate at the proven26.0target with source recording
+and native tests in the existing build tree; preserve fresh27.2configure logs.
+no new app launch, ready-gate runtime success or source push is claimed yet.

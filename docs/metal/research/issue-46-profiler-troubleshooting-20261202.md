@@ -8,6 +8,25 @@ In a fresh Xcode session, the existing main-base capture replays as exactly **on
 
 The automatic selected capture predates the owner's settled-scene cue and is used here as a profiler/workflow test. A separate complete frame was captured immediately after that cue. Do not call the selected result a settled-scene baseline or a whole-frame/FPS result. Export with Embed performance data checked completes as main-base-profiled-loading.gputrace,3,886,603,885bytes. UI Stop returnsFinished; Xcode then quits normally and process absence is verified. The prepared tiny control was compiled but never executed and is now unnecessary for this successful route.
 
+## Owner-requested retry — live inner attribution succeeds
+
+A fresh new-session retry in Xcode75286 completes **18.09ms**. After processing,
+the live shader editor's **Call Stack** and source gutter work: SSR91.07%,
+trace87.71%, linear-depth58.30%; probe helper3.52%. Shader instruction costs
+include59.325%WaitMemory and18.688%Sample; allocated/high registers214.
+These are nested shader costs, not additive frame fractions or live FPS.
+The depth consumer's wait attribution does not prove expensive matrix arithmetic.
+[Exact live observations/procedure](issue-46-live-ssr-attribution-20261202.md)
+retains source lines, tables and the loading-only qualification. No target/tool/
+OS/renderer change is required for this directly observed live success.
+
+The preceding replay-plus-Load saved data path crashes Xcode74805 in Apple
+shader-profile sample processing (PPD744), with invalid/likely double-free.
+The supported offline route can still expose counters; live inspection before
+save/reload is the successful local handling route. It is not an Apple-published
+fix or a guarantee against recurrence. Export of the successful retry completes3,878,088,475bytes with embedded performance data;
+the successful live session remains open for inspection.
+
 ## Exact setup
 
 - Apple M1 Max/64GB RAM; macOS27.2.1(26B131); Xcode27.2(27B52).
@@ -43,12 +62,20 @@ A [firsthand recent report](https://github.com/pragyaangaur/VIctory-macOS/issues
 
 ## Controlled recovery path
 
-The profiler remains required. Prepare a tiny native pre–Metal4one-draw control with the same optimized source/debug flags and macOS26target. That distinguishes a tool-wide failure from the viewer workload before more viewer recordings. No result is claimed until Xcode profiling completes.
+The profiler remains required. The actual selected viewer pass now completes profiling and live inner attribution, so the prepared tiny standalone control is not needed for this successful route and was never executed. Investigate the observed SSR hotspot next; keep the full-workload and saved-import failures separate.
 
 The existing main-base capture mode can later bound real shader work. It intentionally bypasses the selected frame's merged main-lighting batch, so it is suitable only for inner-shader attribution after verifying the actual pipeline/inputs. The normal complete-display trace remains the source of ordinary pass/dependency evidence. Deployment-target27 and Serial execution are controlled diagnostic variables, not fixes already proved. No production renderer/default change follows from this tooling work.
+
+## Saved GUI attribution qualification
+
+The embedded profile reopens with a saved17.11ms value, separately from the live17.62ms observation. It retains1CB/1render/1draw and attributes99.98%to the fragment entry point. The saved source-only view displays: **Per line performance data is not available due to missing debug info or deployment target is lower than device OS version.** At that observation, no reliable inner-helper breakdown had been read. The later owner-requested fresh live retry independently establishes actual inner-helper/line attribution; this saved-view warning remains a limitation of that saved session. This banner is disjunctive and does not by itself isolate the cause. The replay-plus-load-saved-data check subsequently crashes Xcode in shader-profiler sample processing; it cannot resolve the banner cause (PPD744).
+
+Actual scoped draw counters include4,230,144fragment invocations,33.07sampler calls/invocation,17,087,710,000FS ALU instructions,14.33%FS occupancy,49.50%texture-cache miss rate,2.78GiB FS device reads and8.51GiB FS last-level-cache reads. LLC limiter/utilization67.63%andMMU24.77%are reported. These are diagnostic signals, not additive frame-time fractions or proof of a particular helper/cache cause; Xcode says No potential bottlenecks detected. Allocated-register columns are unavailable. All refer to the early selected/tool-validation draw.
+
+A separate same-source optimized shader library is compiled with deploymenttarget27.2 and source/line flags, SHA86cab585df4a7a4384c0fe17f517e2b50a88f7b6743a5292473b5bf336c38e64. Source hash remains17bbed93. This is a prepared diagnostic variable, not a verified per-line remedy. The application/C++configuration was restored26.0 afterward; no shipping target or library changed.
 
 ## CLI compatibility retest
 
 The saved export contains one embedded profiling session. Installed gpudebug session142 lists it, but `profile load` returns `success:false`: **profiling data was recorded on a device older than Apple M3 / A17 Pro**. Thus this installed CLI restricts legacy embedded loads as well as profile run, even though its manual does not state that load restriction. No CLI source weights/counters are obtained. The successful M1 data remain usable through Xcode's legacy GUI; use that route rather than repeating an unsupported CLI load. Session142cleanup/absence is retained separately.
 
-The existing selected capture is one-shot and has no manual-ready/rearm hook. Its automatic frame626 is not a settled-scene capture. The owner-cue complete frame stays separate. A future owner-cue selected capture needs a deliberately implemented ready trigger; a timed20second warmup cannot establish owner readiness. No such hook is added or shipping renderer change made here.
+The existing selected capture is one-shot and has no manual-ready/rearm hook. Its automatic frame626 is not a settled-scene capture. The owner-cue complete frame stays separate. A future owner-cue selected capture needs a deliberately implemented ready trigger; a timed20second warmup cannot establish owner readiness. A local opt-in ready-marker implementation is now integrated as aca00c8602 and in build/test qualification (PPD743). No source fix is pushed; no shipping renderer/default change follows.
