@@ -390,3 +390,12 @@ projectors/haze/blur. Reuse corrected prior Club positive execution: atmospheric
 continuation3.8635ms Fragment per9encoder IDs is the next forward/alpha contents
 question; retained scaling.1292ms in that older trace disproves treating a15ms CB
 envelope as standalone scaling cost. No new capture, code or broad rerun.
+
+
+Owner adds Home shared-regional75%Spatial photo/video. The same [HUD review](../../research/issue-46-club-hud-review-20261202.md#home-shared-regional-comparison-added-by-the-owner)
+retains26samples: persistent Fragment47.47–49.11ms vsClub28.46–29.63; merged main
+14.62–15.03vs12.41–12.48. Sky dome cube-bake and hero-probe-face transaction labels
+enter the Home topCBlist, requiring actual execution attribution rather than
+adding envelope times. Full opening Home frame visibly shows similar-attachments
+warning; Task2 remains open. Use existing Home/Club captures for these distinct
+work families, without another broad baseline or CPU inference by subtraction.

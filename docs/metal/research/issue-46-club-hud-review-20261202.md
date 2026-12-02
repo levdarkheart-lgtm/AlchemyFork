@@ -1,4 +1,4 @@
-# Issue46 — Club HUD recording and snapshots
+# Issue46 — Club and Home HUD recordings and snapshots
 
 ## Evidence and scope
 
@@ -100,3 +100,61 @@ the exact multi-buffer aggregation and top-label window are not specified.
 Thus this recording gives concrete GPU groups to inspect and leaves CPU/scheduling/
 presentation attribution open. No FPS gain, architectural rewrite or new defect
 is inferred from these HUD figures alone.
+
+
+## Home shared-regional comparison added by the owner
+
+Owner also supplies a Home photo and25.906667-second screen recording, same75%
+Spatial input2592×1626/output3456×2168. Review26HUDsamples at1Hz plus the full
+opening frame and independent first/middle/last visual checks. Media/provenance/
+OCR stay private under issue-46-home-hud-video-20261202; no live viewer changes,
+new captures or additional profile process. This is observational scene evidence,
+not an identical-view comparison, candidate speedup or raw frame distribution.
+
+|Displayed metric|Home photo|Home video sampled range|Club video sampled range|
+|---|---:|---:|---:|
+|FPS|17.16|14.25–19.92|15.95–18.16|
+|Frame Interval ms|58.26|50.21–70.20|55.07–62.71|
+|GPU ms, buffer-based|78.02|78.48–95.70|46.98–48.85|
+|Encoder GPU ms|54.92|55.40–63.21|38.70–40.17|
+|Vertex GPU ms|10.30|6.70–14.64|11.78–12.92|
+|Fragment GPU ms|45.34|47.47–49.11|28.46–29.63|
+|Merged main encoder GPU ms|13.30|14.62–15.03|12.41–12.48|
+
+The full opening frame precedes the first1Hz sample:13.79FPS/72.52msinterval/
+76.47msGPU. Preserve it; it is not included in the26sample range above.
+Home's larger fragment-stage figure persists throughout the sampled recording,
+while main merged lighting is only about2–3ms higher. The extra total fragment
+work is therefore not explained by assigning every millisecond to that named
+encoder. No single crowd/geometry-only explanation or purely CPU/GPU bottleneck
+claim is justified. Home GPU time also exceeds its displayed frame interval;
+this reinforces why GPU subtraction cannot establish CPU time.
+
+Home opaque/optical-post shows26.14→26.91msGPU and4.12→4.04msCPU in the inspected
+first/middle/last crops. Haze-start continuation stays about3.28–3.29ms there,
+below its Club figure, so do not explain all the Home increase with haze alone.
+The Home top-buffer list changes to show:
+
+- **…dome cube bake44.64msGPU/201.18µsCPU** in the middle crop.
+  Source's unique name is Alchemy ray dome cube bake, almetalworld.cpp28175–28176.
+- **…e transaction29.78msGPU/8.05msCPU** in the last crop.
+  Source label is Alchemy native hero-probe face transaction, pipeline.cpp4005.
+- Presentation UI frame and retained scaling also appear at other updates.
+
+These supply a separate sky/reflection-update work-family lead. Their GPU values
+are still buffer envelopes, not proof either consumes that much isolated GPU
+execution or causes all extra Home fragment time. Inspect existing Home positive
+execution/timestamps and actual contained draw/pipeline work before selecting a
+change. Top labels are incomplete and their averaging/window remains unspecified.
+
+**Similar-attachment warning is visibly present in the full opening Home frame.**
+The Club clip's sampled absence is not a global fix, and focus-associated recurrence
+remains an observation rather than an established explanation. Task2 stays open.
+Keep verified748mode activation separate: this clip remains actively Spatial and
+does not retest or refute that repaired missing-resource defect.
+
+Updated next scope: use existing Club data for forward/transparent continuation
+and existing Home data for sky/reflection-update attribution, preserving the
+already-isolated main-lighting/SSR family. Compare candidate correctness and
+cost across affected environments/scenes when warranted; no broad rerun or
+single-scene architectural rewrite is selected from these recordings.
