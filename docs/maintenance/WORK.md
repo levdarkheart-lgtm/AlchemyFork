@@ -1,11 +1,10 @@
 # Maintenance transition work
 
-## Issue 46 — stopped and reverted at owner request
+## Issue46 — Home-only HUD-guided restart active
 
-2026-12-02 owner stops all issue46 work; do not auto-resume. Source93679f3fca reverts the temporary diagnostic and CPUcandidate; current checkout is clean main e05edc92 on codex/issue-46-clean-restart.
-Published resumed-turn findings changes are reverted; raw captures/prior findings/Git history remain available for the owner's clean restart.
-No new viewer/Club selector trial was launched; viewer and owned replay sessions are closed. PPD740 tooling failure is deferred; no production source change was pushed.
-
+Owner explicitly resumes Home only on2026-12-02: normal profile/fullscreen/Midday, short report and separate crash review; no exact camera/spot/avatar gates.
+Baseline69791/source252 is full-indra-identical to latest main e05. New741shadow/capture/AGX crash follows report retry; distinguish738HUD-download0x20, no successful report or cause claim.
+[Home restart](../metal/research/issue-46-home-hud-report-20261202.md): preserve failure, seek report, else one ordinary Home frame plus bounded CPU/GPU recording. No further HUD report loop/other scenes/renderer change; tasks1/3 and old lighting activation remain unselected. Push sanitized findings.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

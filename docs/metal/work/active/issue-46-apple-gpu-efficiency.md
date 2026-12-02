@@ -1,5 +1,8 @@
 # Issue 46 — Apple GPU efficiency across Home, club and underwater
 
+**Owner restart — 2026-12-02:** active Home-only HUD-guided diagnosis and separate crash-log check. Supersedes the earlier stop for this scope only; normal profile/fullscreen/Midday, no exact camera/spot/avatar gates. Preserve other/regional environments. Reverted CPUcandidate and old lighting trial remain unselected. [Home restart](../../research/issue-46-home-hud-report-20261202.md).
+
+
 **Owner stop — 2026-12-02:** paused. Temporary source changes reverted; source checkout is clean at latest main e05edc92. Do not resume until the owner returns and restarts. Raw evidence and prior history are preserved. No new Club trial was launched.
 
 ## Current disposition: findings published; Task 2 active

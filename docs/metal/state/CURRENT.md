@@ -1,13 +1,13 @@
 # Current maintenance state
 
-## Issue 46 — stopped at owner request; clean restart pending
+## Issue46 — Home-only HUD-guided restart active
 
-Owner says stop and revert on2026-12-02. Do not resume testing or investigation until the owner returns and explicitly restarts.
-Temporary e6a1 diagnostic and8844CPUcandidate are reverted in local93679f3fca; no production fix was pushed.
-Source checkout is clean on codex/issue-46-clean-restart at latest main e05edc92b665ff324b98b33909491c35ae307173; entire indra tree matches main.
-This resumed turn's published findings changes are reverted, with prior findings/raw captures/Git history preserved. Task1/2/3 are paused.
-No Club selector trial or new viewer session was launched. Viewer9860 remains closed; owned replay86 terminated and stalled13128 removed. Unrelated Xcode/workspaces preserved.
-PPD740 records the deferred tooling failure without a repair claim; preserve319/738/739/733park/736dismissal. Next action is the owner's clean restart, not automatic continuation.
+Owner explicitly resumes Home only on2026-12-02: normal profile/fullscreen/Midday, short HUD report and separate crash review. No exact camera/spot/avatar gates; preserve regional/all-time lighting.
+Clean source main e05edc92; baseline69791/source252 has identical complete indra d87. No reverted diagnostic/CPUcandidate or selected renderer change.
+PID34235 verifies Home/OpenHT0.27.0, fullscreen3456×2168/Midday, HUD warning/encoder timing; inherited POST_FAMILY_ENCODERS absent.
+30sreport-menu retry ends in confirmed new741main-thread shadow-pipeline/capture/AGX crash; distinct from738completion-thread HUD-download0x20. Report causality unproved.
+[Home restart](../research/issue-46-home-hud-report-20261202.md) retains identities/failures. Viewer closed; seek saved report, else one ordinary complete Home frame with HUD encoder timing off. No report-retry loop or other scenes.
+Tasks1/3 and old lighting activation remain paused/unselected; preserve319/738/739/740deferred/741/733park/736dismissal. Push sanitized findings as work proceeds.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

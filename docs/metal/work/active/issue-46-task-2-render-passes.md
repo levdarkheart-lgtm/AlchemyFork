@@ -1,5 +1,8 @@
 # Issue 46, Task 2 — Render-pass and attachment structure
 
+**Owner restart — 2026-12-02:** active Home-only HUD diagnostic. This supersedes the earlier stop and Club/no-TP scope below. Normal profile/fullscreen/Midday, no exact camera/spot/avatar gates. One HUD report retry is authorized; it ends in a different confirmed741crash. Review old/new logs separately and obtain equivalent pass evidence with one ordinary Home display-frame capture if no report is saved. No renderer change or old lighting trial selected. [Restart findings](../../research/issue-46-home-hud-report-20261202.md).
+
+
 **Owner stop — 2026-12-02:** paused. Temporary source changes reverted; source checkout is clean at latest main e05edc92. Do not resume until the owner returns and restarts. Raw evidence and prior history are preserved. No new Club trial was launched.
 
 Historical status: **in progress; current priority**. Parent: [issue 46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46).

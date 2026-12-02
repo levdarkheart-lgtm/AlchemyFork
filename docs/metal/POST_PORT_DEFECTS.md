@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-741 -->
+<!-- next-defect-id: PPD-742 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18074,6 +18074,10 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-01: Fresh50813 completes the full Home/Club/underwater timing and ordinary HUD/Insights exercise without repeating report generation; owner then logs out and kernel census finds50813absent. [Cross-scene findings](research/issue-46-cross-scene-gpu-efficiency-20261201.md) remain separate from the original41621SIGSEGV. Successful normal monitoring does not repair or retest the failed five-second report action; PPD738 stays investigating. Root's later size-aborted GPU traces are collector failures, not new viewer crashes.
 
+- 2026-12-02 explicit owner restart supersedes the earlier no-repeat instruction for one focused Home HUD-report retry. Use normal profile, fullscreen and actively applied Midday; no exact camera/spot/avatar-count requirements. Owner requests separate review of the saved crash log and comparison if the report fails again. No report retry result, renderer change, new crash or fix is claimed at preparation. Other scenes and rejected CPU/lighting trials remain unselected.
+
+- 2026-12-02 authorized retry69791/PID34235 logs into Home, verifies OpenHT0.27.0, native fullscreen3456×2168/Midday, visible similar-attachment warning and working HUD encoder timing. Selecting30Seconds is followed by confirmed process loss; new IPS11:59:30.6594UTC has a different shadow-pipeline-binding stack, recorded separately as741. No completed report found yet; do not call this reproduction of the old completion-thread HUD-download signature or conclude Apple-only cause. Preserve both incidents.
+
 ## PPD-739 — Saved-profile command-line automatic login stalls or uses the last destination
 
 - Status: investigating
@@ -18108,3 +18112,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-02: Registered before recovery in68b95bd12a; further native qualification is retained in reverted Git commitb886c89ecb. Owner then explicitly stops and reverts work. Revert the resumed-turn findings changes, retain this stable record and raw evidence, and pause all issue46 tasks. No new Club session or selector trial was launched. This is separate from738HUD-report crash and parked issue43.
+
+## PPD-741 — Home HUD-report retry session crashes while binding a shadow pipeline
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue46 Home-only restart
+- Discovered: 2026-12-02
+- Original reference: Owner authorizes retrying the short HUD report at Home and separately reviewing crash logs. Baseline69791/PID34235, source252/code-identical latest main e05, reaches Home/fullscreen/Midday with the similar-attachment warning. After30Seconds report-menu selection, the viewer is absent at the first kernel check; matching IPS captures11:59:30.6594UTC. Report causality remains unproved.
+- Evidence: [Home-only HUD restart](research/issue-46-home-hud-report-20261202.md); private issue-46-home-restart-20261202 retains launch/preflight/liveness, session logs and original/new IPS comparison. Actual executable aa7ad6.../UUID8FCFF4A0-5A05-3A4E-80E1-6D7A8A763CF0 matches the new report.
+- Next action: Preserve this new signature separately from738. Locate any saved HUD report; if unavailable, obtain the encoder/attachment evidence from one complete Home display-frame capture using ordinary batching and HUD encoder timing off. No repeated HUD-report loop or shadow ownership/pipeline change without a specific cause.
+- Verification: New EXC_CRASH/SIGSEGV raw codes0/0 on main thread passes through AGX updateVirtualMapping/setRenderPipelineState, GPUToolsCapture, ALMetalRenderEncoder::setPipeline, renderSpotShadow, endMetalSpotShadowCapture and generateSunShadow. Unlike738, this stack contains viewer frames and no HUDUIDownloadTexture frames. Raw zero codes do not establish a null fault address. No root cause, successful report, repair or performance result claimed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register confirmed retry-session crash before another diagnostic session. Fresh normal-profile launch explicitly removes inherited ALCHEMY_METAL_* diagnostic variables, including POST_FAMILY_ENCODERS; no viewer stage-counter diagnostic is armed. HUD encoder timing is enabled and visibly working. Native fullscreen is verified by Exit Full Screen menu and3456×2168 HUD dimensions; CommandShiftY applies Midday. No camera position/avatar count collection or other-scene travel. Earlier738 Apple-only completion-thread fault is preserved and not conflated with this different stack.

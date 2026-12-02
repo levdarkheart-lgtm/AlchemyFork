@@ -3535,6 +3535,12 @@
       "title": "Offline Xcode GPU profiling stalls in shader-sample streaming",
       "status": "deferred",
       "next_action": "No active work. Owner stopped/reverted issue46 and will initiate a clean restart on return; preserve capture and failure receipts. Do not automatically retry profiling or launch a viewer."
+    },
+    {
+      "id": "PPD-741",
+      "title": "Home HUD-report retry session crashes while binding a shadow pipeline",
+      "status": "investigating",
+      "next_action": "Preserve this new signature separately from738. Locate any saved HUD report; if unavailable, obtain the encoder/attachment evidence from one complete Home display-frame capture using ordinary batching and HUD encoder timing off. No repeated HUD-report loop or shadow ownership/pipeline change without a specific cause."
     }
   ]
 }
