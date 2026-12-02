@@ -1123,6 +1123,17 @@ namespace
 {
 enum class ConstantPattern { repeated, unique, aaba };
 
+void constantReuseReverseProjection(float* matrix, bool reverse)
+{
+    if (!reverse) return;
+    // Forward shadow vertices map authored GL [-w,+w] depth in MSL. Reverse
+    // vertices instead require an already reversed [0,w] projection. Transform
+    // the complete clip-z row so caster vertices and query boxes share that
+    // contract, including their nonzero z extents: z_reverse = .5*w - .5*z_GL.
+    for (std::size_t column = 0; column < 4; ++column)
+        matrix[column * 4 + 2] = .5f * matrix[column * 4 + 3] - .5f * matrix[column * 4 + 2];
+}
+
 struct ConstantReusePhase
 {
     double thread_ms = 0, wall_ms = 0;
@@ -1236,6 +1247,7 @@ struct ConstantReuseFixture
                 batch.modelview_projection[14] = pattern == ConstantPattern::unique
                     ? -.25f + float(n) * .0002f
                     : pattern == ConstantPattern::aaba && n % 4 == 2 ? .25f : -.25f;
+                constantReuseReverseProjection(batch.modelview_projection, reverse);
                 if (boundaries) batch.double_sided = n < count / 2;
                 if (joined)
                 {
@@ -1265,6 +1277,7 @@ struct ConstantReuseFixture
                     queries[q].count_samples = 1;
                     std::memcpy(queries[q].modelview_projection, alMetalShadowIdentity.data(), 64);
                     queries[q].modelview_projection[14] = -.6f;
+                    constantReuseReverseProjection(queries[q].modelview_projection, reverse);
                     queries[q].half_extent[0] = queries[q].half_extent[1] = queries[q].half_extent[2] = .2f;
                 }
                 scene.visibility_queries = queries.data();
@@ -1334,6 +1347,8 @@ TEST_CASE("almetal: adjacent shadow constant payloads preserve pixels and draw b
             const auto reference = test.frame(pattern, scalar, count, reverse, boundaries);
             const auto pixels = test.pixels();
             const auto query_values = test.query_values;
+            if (boundaries)
+                for (const auto value : query_values) REQUIRE(value > 0);
             REQUIRE(std::all_of(pixels.begin(), pixels.end(), [](float v) { return std::isfinite(v); }));
             REQUIRE(std::any_of(pixels.begin(), pixels.end(), [reverse](float v) { return v != (reverse ? 0.f : 1.f); }));
             if (pattern == ConstantPattern::repeated) repeated_pixels[reverse][boundaries] = pixels;
