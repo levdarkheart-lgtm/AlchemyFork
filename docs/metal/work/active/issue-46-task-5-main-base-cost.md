@@ -379,3 +379,14 @@ captures remain local; push this sanitized report/findings and update issue46.
 Next boundary is owner review plus affected broader scene/environment/live
 performance qualification before production selection. Do not silently resume
 paused Task3 or change renderer residency policy from the capture-tool stack.
+
+
+## Owner Club GPU HUD recording —2026-12-02
+
+[Recording/snapshot review](../../research/issue-46-club-hud-review-20261202.md)
+retains40sampledHUDframes, fragment28–30ms/mainmerged12.4–12.5ms and the broad
+opaque/optical-post22–23ms envelope with its limits. Source suffixes do not isolate
+projectors/haze/blur. Reuse corrected prior Club positive execution: atmospheric
+continuation3.8635ms Fragment per9encoder IDs is the next forward/alpha contents
+question; retained scaling.1292ms in that older trace disproves treating a15ms CB
+envelope as standalone scaling cost. No new capture, code or broad rerun.
