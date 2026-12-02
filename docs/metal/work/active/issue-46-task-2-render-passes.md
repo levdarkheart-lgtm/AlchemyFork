@@ -1,5 +1,18 @@
 # Issue 46, Task 2 — Render-pass and attachment structure
 
+**Current result:** [Home candidate evaluated and preserved](../../research/issue-46-home-lighting-candidate-20261202.md). Actual4→1 activation/native correctness pass; no demonstrated frame-time or CPU gain. Owner explicitly requests keeping the app/launcher regardless for review after work. No production-default/source change; regional/other-scene and active probe-array parity remain open. Earlier priorities/stops below are history.
+
+**Evaluation protocol executed — 2026-12-02:** report workflow is qualified; now test the
+existing main4→1 selector on exact baseline69791 at Home before a production
+source/default change. Root owns runtime/build/source and canonical findings.
+Run existing native chain correctness tests, then a focused same-process A/B/B/A
+comparison without capture/API-validation layers, unchanged graphics and camera,
+normal profile/fullscreen/Midday. Confirm actual combined encoder/acceptance rather
+than flag intent or stale encoding-list entries. A separate capture-enabled
+launch supplies candidate dependency/output inspection if the route qualifies.
+No broad scene rerun or source promotion is assigned by this preparation; any
+candidate gain remains subject to affected environment/scene correctness checks.
+
 **Owner priority update — 2026-12-02:** Home four-to-one candidate is queued as a separate task. [HUD-report crash Task4](issue-46-task-4-hud-report-crash.md) has first priority; do not activate the lighting selector or combine its performance test with crash diagnosis.
 
 **Crash-workflow result:** [two saved30sHUD reports](../../research/issue-46-hud-crash-workaround-20261202.md)
@@ -31,9 +44,9 @@ Map actual attachment lifetime, load/store, intervening reads and encoder bounda
 with costly Home lighting and Club geometry/shadows as context. Include ordinary
 probes, forward/alpha, water and downstream post-processing consumers.
 
-- [ ] Correlate actual complete-display attachments with retained encoder evidence.
-- [ ] Identify required boundaries and credible fusion/attachment-mapping candidates.
-- [ ] Evaluate one bounded candidate at unchanged rendering quality.
+- [x] Correlate actual complete-display attachments with retained encoder evidence.
+- [x] Identify required boundaries and credible fusion/attachment-mapping candidates.
+- [x] Evaluate one bounded candidate at unchanged configured quality; retain actual visual-proof limits.
 - [ ] Validate output, depth/stencil, blending, later reads and all-scene pacing.
 
 The HUD similar-attachment warning does not prove a safe merge. Conditional probe

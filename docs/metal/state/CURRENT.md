@@ -1,13 +1,12 @@
 # Current maintenance state
 
-## Issue46 — HUD report workaround verified; Home candidate separate
+## Issue46 — Home candidate preserved for owner review
 
-Owner prioritizes crash diagnosis on2026-12-02, Home only: normal profile/fullscreen/Midday; no exact camera/spot/avatar gates.
-[Crash findings](../research/issue-46-hud-crash-workaround-20261202.md): unchanged69791/source252/full-indra-equivalent main e05 generates two30sHTML reports with capture/API/shader-validation absent, HUD/Insights/encoder timing on. Saved debug gates false, no viewer counters/family split. PID38137 quits normally/kernelabsent14:13:39UTC before offline analysis.
-Public native1083 closely matches738; no public Apple acknowledgment/listed fix/Feedback ID found. Local workaround verified,738/741 remain investigating;741different shadow stack did not recur, not proved repaired.
-[Task4](../work/active/issue-46-task-4-hud-report-crash.md) owns workflow/remaining attribution; no automatic debugger reproduction after success.
-[Home candidate/Task2](../work/active/issue-46-task-2-render-passes.md) retains complete65encoder frame/3.9976scommon timing, exact same-HDR4pass chain/source/cost and required water/probe dependencies. Existing eligible4→1 is not activated; separate candidate validation next, no broad measuring round.
-No renderer change or other-scene travel. Tasks1/3 paused/unselected; preserve319/738/739/740deferred/741/733park/736dismissal. Push sanitized findings, keep raw reports/captures private.
+[Home candidate result](../research/issue-46-home-lighting-candidate-20261202.md): unchanged69791/source252/full-indra-equivalent main e05; existing selector4→1 is evaluated, not a source/default change. Owner explicitly requires keeping it regardless of timings; named normal-profile launcher/app preserved in local Alchemy-candidates.
+Six native Release suites pass under API/GPU validation. Same-process Home/fullscreen/Midday30sABBA distribution means49.868/50.971/52.580/51.681ms, render averages48/45/45/48; control drift3.64%, no demonstrated speedup or CPU gain. Selected FrameTiming/counters prove activation; stale reportencoding5842is qualified. Separate candidate capture0 confirms one70draw main encoder and required later snapshots; viewers close normally before offline analysis.
+[Crash workflow/Task4](../work/active/issue-46-task-4-hud-report-crash.md): wrapper-free HUDreports succeed twice then four more; capture uses separate launch.738/741 remain investigating, no public Apple acknowledgment/listed fix/FeedbackID. Warning absent B report windows but visible in fresh capture session; no universal fix claim.
+[Task2](../work/active/issue-46-task-2-render-passes.md) next is owner review; active probe-array fixture parity and broader scene/environment validation remain before production selection. Current scope Home only, normal profile/native fullscreen/actively applied Midday; no exact camera/spot/avatar gates.
+No renderer change, other-scene travel or broad recording round. Tasks1/3 paused; preserve308/319/738/739/740deferred/741/733park/736dismissal. Push sanitized findings; proposed fixes/raw evidence stay local.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

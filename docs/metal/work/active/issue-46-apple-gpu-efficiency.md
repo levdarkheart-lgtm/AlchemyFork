@@ -1,5 +1,7 @@
 # Issue 46 — Apple GPU efficiency across Home, club and underwater
 
+**Latest result — 2026-12-02:** [Home candidate evaluated](../../research/issue-46-home-lighting-candidate-20261202.md): combined route runs, no demonstrated speedup; owner explicitly requires retaining app/launcher regardless for after-work review. Six native suites and one actual merged-frame capture pass. No production default/source change; owner review remains pending.
+
 **Owner priority update — 2026-12-02:** crash first; Home only, normal saved profile,
 native fullscreen and actively applied Midday. No exact camera/spot/avatar gates.
 [Task4 findings](../../research/issue-46-hud-crash-workaround-20261202.md) verify two
@@ -17,7 +19,7 @@ lighting. No general profiling round; each additional capture needs a specific g
 or candidate. No renderer change in the crash-workaround test.
 
 - [ ] [Task 1 — CPU preparation and encoding](issue-46-task-1-cpu-encoding.md): paused; fresh-observer candidate rejected.
-- [ ] [Task 2 — Render-pass/attachment structure](issue-46-task-2-render-passes.md): Home candidate separately queued; existing4→1 not activated.
+- [ ] [Task 2 — Render-pass/attachment structure](issue-46-task-2-render-passes.md): Home candidate evaluated and preserved for owner review; no production promotion.
 - [ ] [Task 3 — Runtime shader compilation/cache](issue-46-task-3-shader-compilation.md): paused.
 - [x] [Task 4 — Usable HUD report workflow](issue-46-task-4-hud-report-crash.md): two successful30sreports;738/741 attribution/acceptance remain open.
 
