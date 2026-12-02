@@ -6,7 +6,7 @@ Owner explicitly resumes Home only on2026-12-02: normal profile/fullscreen/Midda
 Clean source main e05edc92; baseline69791/source252 has identical complete indra d87. No reverted diagnostic/CPUcandidate or selected renderer change.
 PID34235 verifies Home/OpenHT0.27.0, fullscreen3456×2168/Midday, HUD warning/encoder timing; inherited POST_FAMILY_ENCODERS absent.
 30sreport-menu retry ends in confirmed new741main-thread shadow-pipeline/capture/AGX crash; distinct from738completion-thread HUD-download0x20. Report causality unproved.
-[Home restart](../research/issue-46-home-hud-report-20261202.md) retains identities/failures. Viewer closed; seek saved report, else one ordinary complete Home frame with HUD encoder timing off. No report-retry loop or other scenes.
+[Home restart](../research/issue-46-home-hud-report-20261202.md) retains identities/failures. Fallback35131records10s(3.9976scommon)+one complete frame(24CB/65encoders); normalQuit/kernelabsent and CLI101terminated. Same-HDR4pass chain/source/cost mapped; first proposal existing eligible4→1, not activated. No other scenes.
 Tasks1/3 and old lighting activation remain paused/unselected; preserve319/738/739/740deferred/741/733park/736dismissal. Push sanitized findings as work proceeds.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`

@@ -4,7 +4,7 @@
 
 Owner explicitly resumes Home only on2026-12-02: normal profile/fullscreen/Midday, short report and separate crash review; no exact camera/spot/avatar gates.
 Baseline69791/source252 is full-indra-identical to latest main e05. New741shadow/capture/AGX crash follows report retry; distinguish738HUD-download0x20, no successful report or cause claim.
-[Home restart](../metal/research/issue-46-home-hud-report-20261202.md): preserve failure, seek report, else one ordinary Home frame plus bounded CPU/GPU recording. No further HUD report loop/other scenes/renderer change; tasks1/3 and old lighting activation remain unselected. Push sanitized findings.
+[Home restart](../metal/research/issue-46-home-hud-report-20261202.md): preserve failure; successful ordinary Home frame(65encoders)/3.9976scommon CPU/GPU maps same-HDR4pass/source/cost. First bounded proposal existing4→1 route, not activated. No further HUD report loop/other scenes/renderer change; tasks1/3 and old lighting activation remain unselected. Push sanitized findings.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

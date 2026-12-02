@@ -7909,6 +7909,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-22 current-truth reconciliation: Current Verification/Next action now distinguish the implemented or completed scoped result from retained failures and unexecuted owner/runtime gates. Source/history proof: pipeline.cpp:17547 renderMainLightingChain;17959 gate;settings.xml:7996 default0;4da1017af8. No new build, viewer run, GPU measurement, owner acceptance or push scope is inferred by this documentation correction.
 
+- 2026-12-02 fresh Home-only diagnosis (source252, full-indra-identical latest main e05) captures main CB19 base/sky/point/projector reusing exact HDR2150/allocation10285139, one Clear/Store then three Load/Store encoders and no intervening copy. Complete selected bindings/source explain the API division; actual separate water/haze copies remain required. Independent70-chain/3.9976s timeline has CPU envelope218.4165µs and no millisecond fragment-boundary bubbles. This supports evaluating the existing eligible four-to-one route as the first bounded proposal; no activation, new implementation, owner acceptance or speedup claim. [Home findings](research/issue-46-home-hud-report-20261202.md) and complete published attachment table retain limits.
+
 ## PPD-309 — Runtime phase controller waits for a nonexistent recorder message
 
 - Status: investigating
@@ -18121,7 +18123,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-02
 - Original reference: Owner authorizes retrying the short HUD report at Home and separately reviewing crash logs. Baseline69791/PID34235, source252/code-identical latest main e05, reaches Home/fullscreen/Midday with the similar-attachment warning. After30Seconds report-menu selection, the viewer is absent at the first kernel check; matching IPS captures11:59:30.6594UTC. Report causality remains unproved.
 - Evidence: [Home-only HUD restart](research/issue-46-home-hud-report-20261202.md); private issue-46-home-restart-20261202 retains launch/preflight/liveness, session logs and original/new IPS comparison. Actual executable aa7ad6.../UUID8FCFF4A0-5A05-3A4E-80E1-6D7A8A763CF0 matches the new report.
-- Next action: Preserve this new signature separately from738. Locate any saved HUD report; if unavailable, obtain the encoder/attachment evidence from one complete Home display-frame capture using ordinary batching and HUD encoder timing off. No repeated HUD-report loop or shadow ownership/pipeline change without a specific cause.
+- Next action: Preserve this new signature separately from738; the bounded temp-folder search finds no completed report. Successful ordinary Home frame/timeline fallback supplies the pass investigation. Further crash diagnosis needs specific failing pipeline/resource evidence; do not repeat HUD reports in a loop or alter shadow ownership/pipelines from the stack alone.
 - Verification: New EXC_CRASH/SIGSEGV raw codes0/0 on main thread passes through AGX updateVirtualMapping/setRenderPipelineState, GPUToolsCapture, ALMetalRenderEncoder::setPipeline, renderSpotShadow, endMetalSpotShadowCapture and generateSunShadow. Unlike738, this stack contains viewer frames and no HUDUIDownloadTexture frames. Raw zero codes do not establish a null fault address. No root cause, successful report, repair or performance result claimed.
 - Owner verification: pending
 - Push approval: not_granted
@@ -18129,3 +18131,5 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-02: Register confirmed retry-session crash before another diagnostic session. Fresh normal-profile launch explicitly removes inherited ALCHEMY_METAL_* diagnostic variables, including POST_FAMILY_ENCODERS; no viewer stage-counter diagnostic is armed. HUD encoder timing is enabled and visibly working. Native fullscreen is verified by Exit Full Screen menu and3456×2168 HUD dimensions; CommandShiftY applies Midday. No camera position/avatar count collection or other-scene travel. Earlier738 Apple-only completion-thread fault is preserved and not conflated with this different stack.
+
+- 2026-12-02 successful independent fallback35131 uses normal Home/fullscreen/Midday, HUD/Insights on and optional encoder timing off. GamePerformance and one complete-display capture finish0, then normal UI Quit/kernel absence is verified; gpudebug101 inspection/termination finish0. This preserves a usable pass table and timing packet without another HUD-report attempt, but does not repair or reproduce741's exact crash mechanism. No source change.

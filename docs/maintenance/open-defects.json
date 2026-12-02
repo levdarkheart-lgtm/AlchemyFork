@@ -3540,7 +3540,7 @@
       "id": "PPD-741",
       "title": "Home HUD-report retry session crashes while binding a shadow pipeline",
       "status": "investigating",
-      "next_action": "Preserve this new signature separately from738. Locate any saved HUD report; if unavailable, obtain the encoder/attachment evidence from one complete Home display-frame capture using ordinary batching and HUD encoder timing off. No repeated HUD-report loop or shadow ownership/pipeline change without a specific cause."
+      "next_action": "Preserve this new signature separately from738; the bounded temp-folder search finds no completed report. Successful ordinary Home frame/timeline fallback supplies the pass investigation. Further crash diagnosis needs specific failing pipeline/resource evidence; do not repeat HUD reports in a loop or alter shadow ownership/pipelines from the stack alone."
     }
   ]
 }

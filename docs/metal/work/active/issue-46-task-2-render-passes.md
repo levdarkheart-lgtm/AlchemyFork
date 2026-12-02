@@ -42,3 +42,17 @@ Record findings, failed candidates, next action and acceptance here and in issue
 push sanitized findings as work proceeds. No renderer change is selected yet.
 Any candidate must retain all supported features and pass Home/Club/underwater,
 including loading, motion and stop settling. No gain or safe fusion is established.
+
+## Home diagnostic deliverable — 2026-12-02
+
+Complete [Home findings](../../research/issue-46-home-hud-report-20261202.md) and
+[65-encoder table](../../research/issue-46-home-frame-encoding-20261202.md) identify
+the same-HDR base/sky/point/projector chain, exact source reopen points, required
+water/refraction/probe dependencies and actual timing limits. One report retry fails
+with distinct741signature; old738review remains separate. Fallback frame/timeline
+succeed; viewer and owned101replayer are closed. No renderer/source/selector change.
+
+Next bounded proposal: evaluate existing eligible main4→1 lighting route with
+unchanged output/quality, native transaction guards and actual frame/pacing evidence
+at Home. The small218µs CPU envelope does not promise a large CPU gain. Broader
+scene/environment validation comes later; Home-only scope remains current.
