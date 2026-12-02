@@ -13,11 +13,22 @@
 #include "../almetalresource.h"
 
 #include <catch2/catch_test_macros.hpp>
+#import <Metal/Metal.h>
 
+#include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <stdexcept>
 #include <string>
+#include <time.h>
 
 namespace
 {
@@ -296,5 +307,296 @@ TEST_CASE("almetal: repeated pipelines retain tessellation factor preconditions"
         REQUIRE(target->colorTexture(0)->readback(
             *device, 0, 0, {}, pixels.data(), 8 * 4, &error));
         CHECK(pixels[(4 * 8 + 4) * 4] == 255);
+    }
+}
+
+namespace buffer_owner_test
+{
+using Clock = std::chrono::steady_clock;
+constexpr unsigned width = 16, height = 4, draws = 2048, warmups = 4, measured = 12;
+using Pixels = std::array<std::uint8_t, width * height * 4>;
+using Color = std::array<std::uint8_t, 4>;
+constexpr Color red{255, 0, 0, 255}, green{0, 255, 0, 255};
+
+void checkOwner(const ALMetalBuffer& buffer, const ALMetalDevice& device)
+{
+    id<MTLBuffer> native = (__bridge id<MTLBuffer>)buffer.nativeHandle();
+    REQUIRE(native != nil);
+    // Observe the actual native property outside every cost interval. This is
+    // independent of whether the encoder uses that property or the accessor.
+    REQUIRE(buffer.nativeDevice() == (__bridge void*)native.device);
+    REQUIRE(buffer.nativeDevice() == device.nativeHandle());
+}
+
+struct Fixture
+{
+    std::string error;
+    std::unique_ptr<ALMetalDevice> device;
+    std::unique_ptr<ALMetalShaderLibrary> library;
+    std::unique_ptr<ALMetalRenderPipeline> pipeline;
+    std::unique_ptr<ALMetalRenderTarget> target;
+    std::array<std::unique_ptr<ALMetalBuffer>, 2> vertex, fragment, index;
+
+    template<class T>
+    std::unique_ptr<ALMetalBuffer> buffer(const ALMetalDevice& owner, const T& values,
+                                        ALMetalStorageMode storage = ALMetalStorageMode::shared)
+    {
+        ALMetalBufferDescriptor descriptor;
+        descriptor.length = 256; descriptor.storage = storage;
+        descriptor.label = "Buffer owner binding input";
+        auto result = ALMetalBuffer::create(owner, descriptor, &error);
+        INFO(error); REQUIRE(result);
+        checkOwner(*result, owner);
+        if (storage == ALMetalStorageMode::private_gpu)
+        {
+            auto command = owner.makeCommandBuffer("Buffer owner private upload", &error); REQUIRE(command);
+            REQUIRE(result->upload(*command, 0, &values, sizeof(values), &error));
+            REQUIRE(command->commitAndWait(&error));
+        }
+        else REQUIRE(result->write(0, &values, sizeof(values), &error));
+        return result;
+    }
+
+    Fixture()
+    {
+        device = ALMetalDevice::create(&error, ALMetalResourcePlanMode::enabled);
+        INFO(error); REQUIRE(device);
+        library = ALMetalShaderLibrary::compileSource(*device, cacheTestSource, "Buffer owner binding", &error);
+        INFO(error); REQUIRE(library);
+        pipeline = cachePipeline(*device, *library, "cache_vertex", "cache_color", false, error);
+        INFO(error); REQUIRE(pipeline);
+        const auto validation = [(__bridge id<MTLRenderPipelineState>)pipeline->nativeHandle() shaderValidation];
+        std::cout << "buffer_owner_shader_validation=" << unsigned(validation) << '\n';
+        if (const char* requested = std::getenv("MTL_SHADER_VALIDATION"))
+            if (std::strcmp(requested, "1") == 0) CHECK(validation == MTLShaderValidationEnabled);
+        ALMetalRenderTargetDescriptor descriptor;
+        descriptor.width = width; descriptor.height = height;
+        descriptor.colors[0].format = ALMetalPixelFormat::rgba8_unorm;
+        descriptor.label = "Buffer owner binding pixels";
+        target = ALMetalRenderTarget::create(*device, descriptor, &error); REQUIRE(target);
+        const std::array<float, 4> one{1, 1, 1, 1}, only_green{0, 1, 0, 1}, only_red{1, 0, 0, 1};
+        const std::array<std::uint16_t, 3> indices{0, 1, 2};
+        vertex[0] = buffer(*device, one); vertex[1] = buffer(*device, only_green);
+        fragment[0] = buffer(*device, only_red); fragment[1] = buffer(*device, one);
+        index[0] = buffer(*device, indices); index[1] = buffer(*device, indices);
+    }
+
+    std::unique_ptr<ALMetalRenderEncoder> begin(ALMetalCommandBuffer& command)
+    {
+        error.clear();
+        ALMetalRenderPassConfig config;
+        config.colors[0].load = ALMetalLoadAction::clear;
+        config.colors[0].store = ALMetalStoreAction::store;
+        config.colors[0].clear = {0, 0, 0, 1};
+        auto pass = target->makeRenderPass(config, &error); REQUIRE(pass);
+        auto encoder = ALMetalRenderEncoder::begin(command, *pass, "Buffer owner native binding", &error);
+        INFO(error); REQUIRE(encoder);
+        REQUIRE(encoder->setPipeline(*pipeline, &error));
+        REQUIRE(encoder->setIndexedTriangleJoining(false, &error));
+        REQUIRE(encoder->setViewport({0, 0, width, height, 0, 1}, &error));
+        REQUIRE(encoder->setScissor({0, 0, width, height}, &error));
+        REQUIRE(encoder->setCullMode(ALMetalCullMode::none, &error));
+        REQUIRE(encoder->setVertexBuffer(0, *vertex[0], 0, &error));
+        REQUIRE(encoder->setFragmentBuffer(0, *fragment[0], 0, &error));
+        return encoder;
+    }
+
+    Pixels read()
+    {
+        Pixels result{};
+        REQUIRE(target->colorTexture(0)->readback(*device, 0, 0, {}, result.data(), width * 4, &error));
+        return result;
+    }
+
+    static Pixels solid(Color color)
+    {
+        Pixels result{};
+        for (unsigned pixel = 0; pixel < width * height; ++pixel)
+            std::copy(color.begin(), color.end(), result.begin() + pixel * 4);
+        return result;
+    }
+
+    Pixels precheck()
+    {
+        auto command = device->makeCommandBuffer("Buffer owner exact binding precheck", &error); REQUIRE(command);
+        auto encoder = begin(*command);
+        REQUIRE(encoder->setScissor({0, 0, width / 2, height}, &error));
+        REQUIRE(encoder->drawIndexed(ALMetalPrimitiveType::triangle, 3, ALMetalIndexType::uint16,
+                                     *index[0], 0, 1, &error));
+        REQUIRE(encoder->setVertexBuffer(0, *vertex[1], 0, &error));
+        REQUIRE(encoder->setFragmentBuffer(0, *fragment[1], 0, &error));
+        REQUIRE(encoder->setScissor({width / 2, 0, width / 2, height}, &error));
+        REQUIRE(encoder->drawIndexedWithBaseInstance(ALMetalPrimitiveType::triangle, 3,
+                    ALMetalIndexType::uint16, *index[1], 0, 7, &error));
+        REQUIRE(encoder->end(&error)); REQUIRE(command->commitAndWait(&error));
+        auto expected = solid(red);
+        for (unsigned y = 0; y < height; ++y) for (unsigned x = width / 2; x < width; ++x)
+            std::copy(green.begin(), green.end(), expected.begin() + (y * width + x) * 4);
+        const auto actual = read();
+        REQUIRE(bool(actual == expected));
+        return actual;
+    }
+};
+
+std::uint64_t cpuNS()
+{
+    timespec stamp{};
+    if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &stamp) != 0)
+        throw std::runtime_error("Buffer owner calling-thread CPU clock is unavailable");
+    return std::uint64_t(stamp.tv_sec) * 1'000'000'000ull + std::uint64_t(stamp.tv_nsec);
+}
+double ms(Clock::time_point first, Clock::time_point last)
+{ return std::chrono::duration<double, std::milli>(last - first).count(); }
+bool enabled(const char* key)
+{ const char* value = std::getenv(key); return value && *value && std::strcmp(value, "0") != 0; }
+struct Cost
+{
+    unsigned block = 0, order = 0;
+    bool alternating = false;
+    double encode_wall = 0, encode_cpu = 0, commit_wall = 0, commit_cpu = 0, wait_wall = 0, wait_cpu = 0;
+};
+
+Cost sample(Fixture& fixture, bool alternating)
+{
+    auto command = fixture.device->makeCommandBuffer("Buffer owner cost command", &fixture.error); REQUIRE(command);
+    auto encoder = fixture.begin(*command);
+    auto completion = command->completionToken(); REQUIRE(completion);
+    const auto cpu_start = cpuNS(); const auto start = Clock::now();
+    bool accepted = true;
+    for (unsigned draw = 0; draw < draws; ++draw)
+    {
+        const unsigned slot = alternating ? draw & 1u : 0u;
+        accepted &= encoder->setVertexBuffer(0, *fixture.vertex[slot], 0, &fixture.error);
+        accepted &= encoder->setFragmentBuffer(0, *fixture.fragment[slot], 0, &fixture.error);
+        accepted &= encoder->drawIndexed(ALMetalPrimitiveType::triangle, 3, ALMetalIndexType::uint16,
+                                         *fixture.index[slot], 0, 1, &fixture.error);
+    }
+    const auto encoded = Clock::now(); const auto cpu_encoded = cpuNS();
+    INFO(fixture.error); REQUIRE(accepted); REQUIRE(encoder->end(&fixture.error));
+    const auto cpu_commit_start = cpuNS(); const auto commit_start = Clock::now();
+    const bool committed = command->commit(&fixture.error);
+    const auto committed_at = Clock::now(); const auto cpu_committed = cpuNS();
+    INFO(fixture.error); REQUIRE(committed);
+    const auto cpu_wait_start = cpuNS(); const auto wait_start = Clock::now();
+    const bool completed = completion->waitUntilCompleted(&fixture.error);
+    const auto finished = Clock::now(); const auto cpu_finished = cpuNS();
+    INFO(fixture.error); REQUIRE(completed);
+    Cost result;
+    result.alternating = alternating;
+    result.encode_wall = ms(start, encoded); result.encode_cpu = (cpu_encoded - cpu_start) / 1e6;
+    result.commit_wall = ms(commit_start, committed_at); result.commit_cpu = (cpu_committed - cpu_commit_start) / 1e6;
+    result.wait_wall = ms(wait_start, finished); result.wait_cpu = (cpu_finished - cpu_wait_start) / 1e6;
+    // Positive readback is outside all timing. A skipped vertex or fragment
+    // switch would make the alternating final pixel white or black, not green.
+    REQUIRE(bool(fixture.read() == Fixture::solid(alternating ? green : red)));
+    return result;
+}
+}
+
+TEST_CASE("almetal: immutable buffer owners survive facades and retain registry validation",
+          "[almetal][encoder-cache][buffer-owner]")
+{
+    using namespace buffer_owner_test;
+    @autoreleasepool
+    {
+        Fixture fixture;
+        auto facade = ALMetalDevice::create(&fixture.error, ALMetalResourcePlanMode::enabled); REQUIRE(facade);
+        REQUIRE(facade.get() != fixture.device.get());
+        REQUIRE(facade->nativeHandle() == fixture.device->nativeHandle());
+        REQUIRE(facade->nativeCommandQueue() == fixture.device->nativeCommandQueue());
+        REQUIRE(facade->resourcePlan() == fixture.device->resourcePlan());
+        const std::array<float, 4> one{1, 1, 1, 1}, only_red{1, 0, 0, 1};
+        const std::array<std::uint16_t, 3> indices{0, 1, 2};
+        fixture.vertex[0] = fixture.buffer(*facade, one);
+        fixture.fragment[0] = fixture.buffer(*facade, only_red, ALMetalStorageMode::private_gpu);
+        fixture.index[0] = fixture.buffer(*facade, indices);
+        facade.reset();
+        // Actual draws consume the shared vertex/index and private fragment
+        // buffers after the creating C++ facade has been destroyed.
+        const auto expected = fixture.precheck();
+
+        auto foreign_owner = ALMetalDevice::create(&fixture.error, ALMetalResourcePlanMode::accounting_only);
+        REQUIRE(foreign_owner);
+        REQUIRE(foreign_owner->nativeHandle() == fixture.device->nativeHandle());
+        REQUIRE(foreign_owner->resourcePlan() != fixture.device->resourcePlan());
+        auto foreign = fixture.buffer(*foreign_owner, one);
+        // This is a real foreign registry on the SAME physical GPU, not a
+        // claim that two facades represent distinct physical Metal devices.
+        for (bool vertex : {true, false})
+        {
+            auto command = fixture.device->makeCommandBuffer("Buffer owner rejected registry", &fixture.error); REQUIRE(command);
+            auto encoder = fixture.begin(*command);
+            const bool bound = vertex ? encoder->setVertexBuffer(0, *foreign, 0, &fixture.error)
+                                      : encoder->setFragmentBuffer(0, *foreign, 0, &fixture.error);
+            CHECK_FALSE(bound); REQUIRE(command->resourceUsePlan());
+            CHECK_FALSE(command->resourceUsePlan()->stats().valid);
+            REQUIRE(encoder->end(&fixture.error));
+            const auto before = ALMetalDevice::committedCommandBufferCount();
+            CHECK_FALSE(command->commit(&fixture.error));
+            CHECK(ALMetalDevice::committedCommandBufferCount() == before);
+            encoder.reset(); command.reset();
+            CHECK(fixture.device->uniqueResourceStats().uncommitted_uses == 0);
+            REQUIRE(bool(fixture.precheck() == expected));
+        }
+    }
+}
+
+TEST_CASE("almetal: complete native buffer binding CPU cost keeps cached and switched cells",
+          "[.buffer-owner-cost][almetal]")
+{
+    using namespace buffer_owner_test;
+#ifndef NDEBUG
+    FAIL("Buffer owner cost requires optimized Release test objects and libraries");
+#endif
+    REQUIRE_FALSE(enabled("MTL_DEBUG_LAYER")); REQUIRE_FALSE(enabled("MTL_SHADER_VALIDATION"));
+    REQUIRE_FALSE(enabled("MTL_CAPTURE_ENABLED")); REQUIRE_FALSE(enabled("MTL_HUD_ENABLED"));
+    REQUIRE_FALSE(ALMetalDevice::commandTimingEnabled());
+    const char* output = std::getenv("ALCHEMY_BUFFER_OWNER_COST_OUTPUT"); REQUIRE(output); REQUIRE(*output);
+    const std::filesystem::path directory(output); REQUIRE(directory.is_absolute());
+    std::filesystem::create_directories(directory);
+    REQUIRE_FALSE(std::filesystem::exists(directory / "buffer-owner-cost.csv"));
+    REQUIRE_FALSE(std::filesystem::exists(directory / "scope.txt"));
+    @autoreleasepool
+    {
+        Fixture fixture;
+        const auto pixels = fixture.precheck();
+        std::array<Cost, (warmups + measured) * 2> rows{};
+        unsigned row = 0;
+        for (unsigned block = 0; block < warmups + measured; ++block)
+            for (unsigned order = 0; order < 2; ++order)
+            {
+                // Rotate both cells' physical order; baseline/candidate source
+                // comparison is performed externally with unchanged fixtures.
+                auto result = sample(fixture, bool(order ^ (block & 1u)));
+                result.block = block; result.order = order; rows[row++] = result;
+            }
+        std::ofstream csv(directory / "buffer-owner-cost.csv"); REQUIRE(csv.good());
+        csv << std::setprecision(12)
+            << "cell,phase,block,order,draws,encode_wall_ms,encode_thread_cpu_ms,commit_wall_ms,commit_thread_cpu_ms,wait_wall_ms,wait_thread_cpu_ms\n";
+        for (const auto& result : rows)
+            csv << (result.alternating ? "alternating_two_handles" : "cached_same_handle") << ','
+                << (result.block < warmups ? "warmup" : "measured") << ',' << result.block << ',' << result.order << ',' << draws << ','
+                << result.encode_wall << ',' << result.encode_cpu << ',' << result.commit_wall << ',' << result.commit_cpu << ','
+                << result.wait_wall << ',' << result.wait_cpu << '\n';
+        csv.close(); REQUIRE(csv.good());
+        std::ofstream raw(directory / "precheck.rgba8", std::ios::binary); REQUIRE(raw.good());
+        raw.write(reinterpret_cast<const char*>(pixels.data()), static_cast<std::streamsize>(pixels.size()));
+        raw.close(); REQUIRE(raw.good());
+        std::ofstream scope(directory / "scope.txt"); REQUIRE(scope.good());
+        scope << "resource_planning=enabled\nwidth=" << width << "\nheight=" << height << "\ndraws_per_sample=" << draws
+              << "\nwarmups_per_cell=" << warmups << "\nmeasured_per_cell=" << measured
+              << "\ncell_order=alternates_each_block\n"
+                 "encode_scope=actual_ALMetalRenderEncoder_vertex_fragment_bind_and_indexed_draw_loop\n"
+                 "PSO=existing_cache_vertex_and_cache_color_test_shader\nindexed_triangle_joining=disabled\n"
+                 "cached_cell=same_vertex_fragment_index_handles_and_offsets\n"
+                 "alternating_cell=two_real_handles_per_stage_first_draw_is_prebound\n"
+                 "index_scope=ordinary_uint16_indexed_draw_each_iteration\n"
+                 "CPU_clock=CLOCK_THREAD_CPUTIME_ID\ncommit_and_command_completion_wait=separate\n"
+                 "excluded=PSO_buffers_target_pass_encoder_setup_end_readback_IO_retirement\n"
+                 "validation=off\ncapture=off\nHUD=off\nGPU_ms=not_measured\nviewer_FPS=not_measured\n"
+                 "physical_cross_device_rejection=not_exercised_on_single_native_device\n"
+                 "speed_threshold_assertions=none\n";
+        scope.close(); REQUIRE(scope.good());
+        std::cout << "BUFFER_OWNER_COST rows=" << rows.size() << " output=" << directory << '\n';
     }
 }
