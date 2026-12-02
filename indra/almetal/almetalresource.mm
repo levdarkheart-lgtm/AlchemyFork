@@ -1467,6 +1467,11 @@ void* ALMetalTexture::nativeHandle() const noexcept
     return (__bridge void*)(mImpl->shader_view ? mImpl->shader_view : mImpl->texture);
 }
 
+void* ALMetalTexture::nativeDevice() const noexcept
+{
+    return mImpl ? (__bridge void*)mImpl->device : nullptr;
+}
+
 void* ALMetalTexture::nativeLinearHandle() const noexcept
 {
     if (!mImpl)

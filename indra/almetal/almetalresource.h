@@ -367,6 +367,8 @@ public:
         std::string* error = nullptr);
 
     void* nativeHandle() const noexcept;
+    // Immutable native creation device, shared by the backing and its views.
+    void* nativeDevice() const noexcept;
     const ALMetalResourcePlanning::View& resourceView() const noexcept;
     // Shader-compatible view that suppresses automatic RGBA/BGRA sRGB
     // decoding while retaining any channel swizzle. Equal to nativeHandle for
