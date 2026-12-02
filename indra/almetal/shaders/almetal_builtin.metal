@@ -9335,25 +9335,26 @@ static float4 almetal_world_pre_water_material_shade(
             ambient_environment, gloss_environment,
             legacy_environment);
     }
-    if (!legacy_environment_path && glossiness > 0.0)
+    if (!legacy_environment_path &&
+        (glossiness > 0.0 || environment_intensity > 0.0))
     {
-        gloss_environment = almetal_finish_legacy_ssr(
-            gloss_environment,
+        const float4 ssr_sample = almetal_sample_ssr(
             float2(input.position.x, ssr.screen.z - input.position.y) /
                 ssr.screen.xy,
-            input.eye_position, normal, glossiness,
+            input.eye_position, normal,
+            normalize(reflect(input.eye_position, normal)), glossiness, true,
             ssr_scene_color, ssr_scene_depth,
             ssr_color_sampler, ssr_depth_sampler, ssr);
-    }
-    if (!legacy_environment_path && environment_intensity > 0.0)
-    {
-        legacy_environment = almetal_finish_legacy_ssr(
-            legacy_environment,
-            float2(input.position.x, ssr.screen.z - input.position.y) /
-                ssr.screen.xy,
-            input.eye_position, normal, glossiness,
-            ssr_scene_color, ssr_scene_depth,
-            ssr_color_sampler, ssr_depth_sampler, ssr);
+        if (glossiness > 0.0)
+        {
+            gloss_environment = mix(
+                gloss_environment, ssr_sample.rgb, ssr_sample.a);
+        }
+        if (environment_intensity > 0.0)
+        {
+            legacy_environment = mix(
+                legacy_environment, ssr_sample.rgb, ssr_sample.a);
+        }
     }
     if (!legacy_environment_path)
     {
