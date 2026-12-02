@@ -172,3 +172,20 @@ Preserve69798/69796/69794/69791 review apps. Do not restart three-scene baseline
 change quality to obtain better figures. Next issue work should follow a named
 remaining encoder/CPU cost or warning boundary from actual evidence; this small
 SSR change does not resolve every similar-attachment boundary or shader workload.
+
+
+## Owner working-session feedback — late2026-12-02
+
+Owner runs the retained69804 candidate (normal-launch receipt22:19:01/PID78604)
+and reports Home feels “much much better FPS”, supplying a30.73sClub
+clip and later screenshot. [HUD review](../../research/issue-46-club-hud-review-20261202.md#owner-club-recording-at2227-and-screenshot-at2231)
+retains31sampled Club frames:17.50–17.94FPS/43.15–45.32msGPU/26.22–27.16msFragment;
+later snapshot16.17FPS/45.10msGPU/34.54msCPU command encoding. Top labeled buffers
+and changing ranks are explicitly reviewed. Shader counter32/1.81s is unchanged
+with a flat compile graph. Normal owner viewer remains running and untouched.
+
+This is positive owner-observed Home feedback on the combined build. Individual
+SSR/sky contributions and causal live FPS percentage remain unproved; formal
+image acceptance and explicit source push approval are not inferred. Preserve all
+runs, adverse named costs and prior apps. Continue from concrete retained CPU/
+encoder evidence rather than another general scene measurement cycle.

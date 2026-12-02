@@ -172,3 +172,86 @@ shown in these samples. Mainmergedlabel reads23.83–24.04msGPU, hero-face trans
 so do not assign an A/Bspeedup/regression or exact recurringworkfrequency. Retain
 these as additional evidence for pixel-shading/lighting and probe-update work;
 continue actual source/native qualification rather than another HUD summary stop.
+
+
+## Owner Club recording at22:27 and screenshot at22:31
+
+The owner reports Home feels “much much better FPS” and supplies a
+30.733333-second Club clip, then a later Club HUD screenshot. Preserve this as
+positive practical Home feedback on the combined candidate; no per-change speedup
+percentage or uniform scene benefit follows. Build69804 includes the earlier SSR
+origin hoist/stars repair,749sky initialization and328material SSR sharing. Neither
+new optimization's individual share of the Home improvement is isolated.
+
+The current owner-started process78604 begins22:19:01 using the retained69804 app,
+source462171f1ab3b286e62bce084de4be1515285335c and exact executable19151af6…1968a40.
+Its launch receipt, process start and recording time correlate this review with
+that candidate; the cropped video does not itself print the build number. The
+normal profile is active, capture/validation and family-encoder split are off,
+main merge is on. The owner viewer is left untouched and running. No new viewer
+recording, build, teleport, graphics/environment override or camera/population
+recording is performed. Active shared regional context follows the owner's run;
+this review makes no independently verified environment/fullscreen gate claim.
+
+Extract31 real source frames from0.000 to30.550seconds with source PTS, about1Hz.
+Inspect first/middle/last HUD, all31upper numeric crops and top warning strips.
+Vision OCR supplies candidate values; manually read all31frame intervals and CPU
+render/blit intervals where graph crossings or separators corrupt OCR. Retain raw
+OCR and unreviewed output alongside explicit manual corrections. Private source
+video SHA256 is6ca2a48c0bed8c3fde72f1b3535fc24fd003c895cd01ae6c71eed745aaf0ac0e;
+media, source times, OCR, crops and typed snapshot stay under ignored
+artifacts/metal/issue-46-owner-club-review-20261202-2227. None are uploaded.
+
+| Displayed metric | Earlier Club clip | New31-sample clip | Later22:31 screenshot |
+| --- | ---: | ---: | ---: |
+| FPS | 15.95–18.16 | 17.50–17.94 (median17.74) | 16.17 |
+| Frame interval ms | 55.07–62.71 | 55.73–57.15 | 61.84 |
+| Buffer-based GPU ms | 46.98–48.85 | 43.15–45.32 | 45.10 |
+| Encoder GPU ms | 38.70–40.17 | 35.70–36.81 | 37.39 |
+| Vertex GPU ms | 11.78–12.92 | 11.19–11.66 | 13.07 |
+| Fragment GPU ms | 28.46–29.63 | 26.22–27.16 | 26.44 |
+| Compute GPU ms | 2.49–2.83 | 2.43–2.52 | 2.44 |
+| Blit GPU ms | 1.31–2.05 | 1.09–1.33 | .92 |
+| Command-buffer CPU encoding ms | Not selected in old clip | 31.00–31.51 | 34.54 |
+| Render-encoder CPU elapsed ms | Not selected in old clip | 15.18–15.60 | 18.05 |
+| Main merged lighting encoder GPU ms | 12.41–12.48 | 15.10–15.34 | 14.16 |
+
+All inspected new HUD samples retain75%Spatial2592×1626→3456×2168 and Thermal
+Nominal. Counts vary21–22command buffers and47–48render encoders; no calls/second
+claim. Shader counter/time stays32/1.81s across all31samples and the later shot,
+with a flat0.00mscompile graph: no new compilation increment is shown. Do not treat
+1.81s as per-frame steady-state cost. Only the existing Game Mode metadata warning
+is visible in the31top strips; no sampled similar-attachment/encoding warning is
+seen, which does not establish a universal repair or exclude a brief unsampled one.
+
+### Top labeled command buffers and contained work
+
+The owner specifically asks whether these are being inspected. Yes: keep names,
+CPU encoding, GPU envelopes, ranked-slot changes and contained encoders distinct.
+
+| Repeated command-buffer label | New clip CPU encoding | New clip GPU span | Later screenshot GPU span |
+| --- | ---: | ---: | ---: |
+| Opaque/optical post | 3.86–3.87ms | 31.83–32.47ms | 29.50ms |
+| Deferred-light chain | about.31ms | 23.62–24.07ms | 21.86ms |
+| Retained world scale | about.026ms | 17.85–18.19ms in30matching samples | 17.17ms |
+
+Sample23's third buffer instead shows history publication20.57ms; exclude it from
+the world-scale range. The third encoder also switches among blur, light-map and
+GBuffer labels. Main merged base/sky/point/projector is15.10–15.34msGPU; the truncated
+haze encoder is2.84–2.85ms. Preserve the existing source/dependency mapping above:
+projector suffix does not isolate projector cost, haze can contain later material
+draws, retained scale is not the MetalFX scaler, and CB envelopes are not isolated
+shader execution. Never add nested/overlapping spans into a frame budget.
+
+The later snapshot confirms substantial CPU encoding alongside fragment work.
+The top-by-GPU buffers are not a complete list of CPU-cost owners. Next inspect
+retained same-trace CPU/encoder intervals and their source owners, distinguishing
+actual CPU work, waits and gaps before choosing a change or requesting one narrowly
+needed recording. Do not select a fix from counts or derive CPU time asGPU−interval.
+
+GPU/fragment readings are directionally lower than the earlier Club clip, but FPS
+ranges overlap and the later screenshot is16.17FPS. The main merged encoder and
+some buffer spans are higher, so retain those adverse observations. These dynamic
+unpaired clips do not quantify a causal combined-candidate gain or prove a purely
+CPU/GPU bottleneck. Owner Home feel is positive; Club still needs specific drill-down.
+No broad baseline or source publication approval is implied by this feedback.

@@ -8560,6 +8560,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-12-02: Integrate3b4→fa9 and corrected final test462171; PPD751 retains initial invalid-fixture failure. Frozen production outputs remain exact across lobe/mixed/SSR/hero/contact/rigged/shadow/DoF and motion states. Independent review accepts bounded candidate selection with all three cost runs and both-hit uncertainty retained. Keep69804 local for owner review; no source publication approval.
 
+- 2026-12-02 late owner review: normal retained69804 run correlates with the supplied Club clip/snapshot. Owner reports Home “definitely feels much much better FPS”. Retain as positive combined-build feedback, not isolated328 attribution, universal visual acceptance or push approval. New Club31samples17.50–17.94FPS/26.22–27.16msFragment; later16.17FPS/34.54msCPUencoding leaves further concrete CPU/GPU attribution open. See updated HUD review; owner viewer untouched.
+
 ## PPD-329 — Native simple-alpha loses the reference compile-time classic variant
 
 - Status: investigating
@@ -18333,6 +18335,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 
 - 2026-12-02: Minimal8c6 source qualifies as896/69798. Existingbootstrap remainsinitialized; allbakedsubresourcesbyte-identical and actualcommit/backingreductions measured. Barrierwaitincreases while totalcall→completionimproves; publishfullmetricmatrix, notselectedpositivecolumns. Normalreviewapp retained separately; source unpushed/ownerpending.
+
+- 2026-12-02 late owner review: Home feels “much much better FPS” on combined69804, which includes this sky change and materialSSR328. Positive practical feedback is retained; no per-bake frequency, individual749 liveFPS contribution, broad visual acceptance or source push approval is inferred.
 
 ## PPD-750 — New sky-bake cost fixture mislabels the source-default planning mode
 
