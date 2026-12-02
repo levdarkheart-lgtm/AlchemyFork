@@ -7044,6 +7044,7 @@ static bool almetal_ssr_sample_matches_receiver_band(
 
 static bool almetal_ssr_trace(
     float3 position, float3 reflection,
+    float3 source_position_in_history,
     thread float4& hit_color, thread float& hit_depth,
     texture2d<float> scene_color, texture2d<float> scene_depth,
     sampler color_sampler, sampler depth_sampler,
@@ -7054,8 +7055,7 @@ static bool almetal_ssr_trace(
     const bool constrain_receiver = any(receiver_geometric_normal != float3(0.0));
     hit_color = 0.0;
     reflection += position;
-    position = (ssr.inverse_modelview_delta *
-                float4(position, 1.0)).xyz;
+    position = source_position_in_history;
     reflection = (ssr.inverse_modelview_delta *
                   float4(reflection, 1.0)).xyz;
     reflection -= position;
@@ -7232,6 +7232,8 @@ static float4 almetal_sample_ssr_pattern(
         int(ceil(ssr.sampling.x * roughness)), minimum_samples, maximum_samples);
     float4 collected = 0.0;
     int hits = 0;
+    const float3 source_position_in_history = (ssr.inverse_modelview_delta *
+        float4(position, 1.0)).xyz;
     for (int index = 0; index < total_samples; ++index)
     {
         const float3 poisson = almetal_ssr_poisson[index] * 2.0 - 1.0;
@@ -7250,7 +7252,8 @@ static float4 almetal_sample_ssr_pattern(
         float4 hit_color = 0.0;
         float hit_depth = 0.0;
         if (almetal_ssr_trace(
-                position, normalize(randomized), hit_color, hit_depth,
+                position, normalize(randomized), source_position_in_history,
+                hit_color, hit_depth,
                 scene_color, scene_depth, color_sampler, depth_sampler,
                 ssr, receiver_geometric_normal))
         {
