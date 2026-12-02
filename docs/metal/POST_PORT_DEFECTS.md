@@ -18191,20 +18191,22 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-743 — Selected-pass capture cannot wait for the owner scene-ready cue
 
-- Status: open
+- Status: investigating
 - Confirmation: source_confirmed
 - Owner: Issue46 selected-capture diagnostic workflow
 - Discovered: 2026-12-02
 - Original reference: Existing source e05 selected main-base controller is startup-configured and one-shot. It automatically captures after benchmark completion/cooldown; it has no manual-ready gate or runtime rearm. Frame626 fires before the owner reports that the scene has only now settled.
 - Evidence: [Task5 execution](work/active/issue-46-task-5-main-base-cost.md#selected-pass-workaround-succeeds); selected native metadata records frame626; a separate complete frame is saved after the owner cue. Source advanceDisplayInterval/selectedPassReady and initialization were inspected.
-- Next action: Add a narrowly scoped opt-in ready marker for the existing selected-pass diagnostic, retaining normal/default rendering and one-shot/capture security. Verify no capture/selected-path batching change before the marker, normal existing cooldown, and actual selected capture only after an explicit ready signal. Keep the owner app/checkpoint and original captures intact.
-- Verification: Current absence of a manual trigger is source-confirmed; no repair attempted yet. Smaller selected profile succeeds, but its early timing cannot stand in for the owner's settled cue. No new renderer optimization or performance claim.
+- Next action: Complete focused native gate/default fixtures, then verify the source-pinned69793/aca00c viewer captures the actual selected pass only after an explicit ready signal. Retain normal batching/cooldown/security while waiting, original owner app/checkpoint and captures. No source publication before appropriate owner review.
+- Verification: Local opt-in gateaca00c8602 is independently reviewed; canonical69793/26.0/source-recording viewer+native tests build0, app346ARM64/0invalid and strict signature0, exact library41f54d5b. Gate and new test fixture compile; focused native execution and viewer ready-cue capture remain pending. Initial frame626 remains loading-only. No renderer optimization/performance claim or owner acceptance.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-02: Register diagnostic readiness limitation before implementation. This supports valid targeted profiler use; it does not change rendering quality, shader math, normal defaults or the previous count checkpoint. Proposed source fix remains local until appropriate owner review/publication authority.
+
+- 2026-12-02 local gateaca00c8602 independently reviewed and integrated; actual almetalframecapture.mm and new fixture compile in the canonical26.0Release build. Build/test execution and runtime scene-ready capture remain pending; do not infer acceptance from compilation. Same-target live profiler now works, so no27.2app-target change is needed. Source remains local.
 
 ## PPD-744 — Xcode crashes while loading saved M1 shader profiling data during replay
 

@@ -111,3 +111,53 @@ cooldown/normal batching while waiting. Since live attribution succeeds with tar
 is unnecessary. Qualify the gate at the proven26.0target with source recording
 and native tests in the existing build tree; preserve fresh27.2configure logs.
 no new app launch, ready-gate runtime success or source push is claimed yet.
+
+## Continued implementation — bounded SSR scheduling candidate
+
+The owner explicitly requires continuing after the successful retry. Read-only
+source/original mapping finds the sample→inverse-projection structure inherited
+from original1eb44bbd1bdc76d0100c75699bad1fb337e8cb45, not a Metal-only redundant
+fetch. Main already shares one SSR result across gloss/legacy lobes; water already
+shares raw depth with receiver rejection. No ray-count reduction or scalar-matrix
+assumption is selected.
+
+The first **unmeasured enhancement hypothesis** delays independent albedo,
+emissive, sun/ambient and probe-lobe work until after SSR in the existing shared
+base helper, reducing values potentially held across the long march. Keep the
+same position/normal/specular/PBR/glossiness/SSR inputs before it; afterward keep
+probe→SSR mix→hero finish exactly. No new flag, variant, pass, sample count,
+precision, sampler/LOD or new divergent sampling scope. Leave the entry's
+light-map/MRT contract alone. Compiler scheduling/register allocation and measured
+component cost decide whether this helps; current214register observation alone
+does not prove a causal register limit. Nested profile shares remain loading-only.
+
+Exclusive local candidate branchcodex/issue-46-ssr-live-ranges startsaca00c8602;
+only almetal_builtin.metal is assigned to its author. Independent review,
+optimized shader compile, existing actual-shader SSR/history/water/base parity
+oracles and the same bounded replay workload precede selection. No performance
+defect or gain is invented; no candidate source is published. Per-ray invariant
+hoisting stays a separate later hypothesis. Preserve owner-accepted PPD497/623/
+628/630 contracts, including the minimum-four rough rays.
+
+PPD743 gate code and new native fixture compile in the ongoing26.0canonical
+viewer/test build (aca00c8602); execution/app qualification remains pending.
+The successful live Xcode session is retained while collection/export are idle.
+The root continues source/test/replay work; no broad three-scene rerun is assigned.
+
+## Reorder replay result — rejected, investigation continues
+
+First candidate65276d610c compiles optimized and passes independent source
+review, then same-input Xcode Reload A1/B/A2 completes18.81/18.84/19.30ms.
+Registers214→230→214 reject its intended liveness benefit; timing lies inside
+controls with2.605%drift. Original source restored by four Undo operations and
+Reload; no shipping/default/candidate integration. [Full result](../../research/issue-46-live-ssr-attribution-20261202.md#first-bounded-candidate-rejected--same-input-shader-editor-test)
+retains negative evidence and unexecuted pixel/occupancy checks. Do not run
+extra parity tests for this rejected reorder or claim its source order saved work.
+
+Ready-gate canonical69793/aca00c8602 build and static qualification pass: app346
+ARM64/0invalid, strict signature0, metallib41f54d5b, sole compiled OpenHT decoder.
+Runtime decoder is not yet observed for this new app. Native tests linked fresh;
+root releases GPU only after restoredA2 completes. Focused capture/native-default
+fixtures are now executing. No new viewer login/ready-marker runtime proof yet.
+Read-only follow-up checks raw nearest-depth access across callers before any
+separate sample→read idea; point filtering/edge equivalence must be demonstrated.

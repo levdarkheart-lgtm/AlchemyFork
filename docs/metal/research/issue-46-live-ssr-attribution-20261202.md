@@ -106,3 +106,45 @@ Apple fix or proof that the saved-data crash cannot recur.
 Private evidence root: `artifacts/metal/issue-46-main-base-shader-20261202/selected-main-base-01/`.
 The live retry receipt, original saved GUI counters, sanitized Xcode crash and
 public-source search are retained separately. No Feedback or raw trace upload.
+
+## First bounded candidate rejected — same-input Shader Editor test
+
+Following Apple's [Shader Editor reload workflow](https://developer.apple.com/documentation/xcode/inspecting-shaders),
+root tests a local ordering-only candidate against the captured inputs, without
+another viewer login/recording. Original1eb44bbd1b SSR sample/unprojection and
+shared gloss/legacy semantics are traced before editing. The local one-file
+candidate65276d610c delays independent albedo/emissive/sun/ambient/probe work
+until after SSR, preserving the original probe→SSR mix→hero composition, all
+ray/sample counts, math, samplers/LOD, input/binding and quality contracts.
+Optimized Metal26.0/source-recording compile+metallib pass0; independent review
+finds no blockers. Four fragment entries share this helper.
+
+The hypothesis is fewer values held across the ray march. It is not a confirmed
+register bottleneck: Apple says low occupancy alone is insufficient, and
+[the M1Pro/Max register guidance](https://developer.apple.com/videos/play/tech-talks/10580/?time=1150)
+notes allocation in blocks. An actual generated-register/timing change is needed.
+
+| Same captured workload, Medium/Overlapping | Replay ms | Allocated / high registers |
+| --- | ---: | ---: |
+| A1 original, whitespace-only Reload control | 18.81 | 214 / 214 |
+| B reviewed SSR-before-lighting reorder | 18.84 | 230 / 230 |
+| A2 original restored with four Undo operations, Reload | 19.30 | 214 / 214 |
+
+**Reject this reorder.** It increases register allocation by16 rather than
+reducing it; its scoped time lies inside the controls, whose drift is2.605%.
+No timing, occupancy, CPU or FPS benefit is demonstrated. Do not select the
+candidate by comparing onlyB to the slowerA2. No live viewer/default/shipping
+shader changes; runtime source remainsaca00c8602. The rejected source stays
+local in its research branch; the owner main-pass candidate remains intact.
+
+Xcode's Spilled Bytes cells show no numeric value; this is not reported as zero.
+No matched occupancy/wait-category reduction or pixel-parity result is claimed.
+An attachment OpenEXR export attempt is cancelled because Save/New Folder stay
+disabled, even at an owned0700 destination; no exported image is invented.
+The performance rejection makes further parity tests of this reorder unnecessary.
+All three Reload operations complete without the saved-import crash. Root
+retains private exact UI/code/receipt evidence and restores the original control
+before releasing GPU ownership to the ready-gate native fixtures.
+
+Next examine the actual history-depth access and the now-qualified scene-ready
+capture workflow. Do not lower accepted SSR quality or restart broad profiling.

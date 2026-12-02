@@ -3551,8 +3551,8 @@
     {
       "id": "PPD-743",
       "title": "Selected-pass capture cannot wait for the owner scene-ready cue",
-      "status": "open",
-      "next_action": "Add a narrowly scoped opt-in ready marker for the existing selected-pass diagnostic, retaining normal/default rendering and one-shot/capture security. Verify no capture/selected-path batching change before the marker, normal existing cooldown, and actual selected capture only after an explicit ready signal. Keep the owner app/checkpoint and original captures intact."
+      "status": "investigating",
+      "next_action": "Complete focused native gate/default fixtures, then verify the source-pinned69793/aca00c viewer captures the actual selected pass only after an explicit ready signal. Retain normal batching/cooldown/security while waiting, original owner app/checkpoint and captures. No source publication before appropriate owner review."
     },
     {
       "id": "PPD-744",
