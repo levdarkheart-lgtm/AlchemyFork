@@ -2,15 +2,9 @@
 
 **Current result:** [Home candidate evaluated and preserved](../../research/issue-46-home-lighting-candidate-20261202.md). Actual4→1 activation/native correctness pass; no demonstrated frame-time or CPU gain. Owner explicitly requests keeping the app/launcher regardless for review after work. No production-default/source change; regional/other-scene and active probe-array parity remain open. Earlier priorities/stops below are history.
 
-**Owner review16:16UTC:** same warning recurs intermittently. Exact review69791/
-PID52872 main encoded acceptance advances1800→2040 without declines/failures;
-the combined route is active. Saved candidate frame retains two separate
-reflection/hero-context lighting chains, with non-main attachment details still
-unqueried. Main-only selection preserves the separate eligible probe light-map/
-base fusion. Next inspect those eight encoders in the existing trace before any
-probe-continuation proposal; no new general recording. Owner viewer is preserved,
-with no control/camera/environment/location or lifecycle change. This is not a
-visual/performance acceptance or a new source fix.
+**Current drill-down:** [component costs and remaining probe dependencies](../../research/issue-46-home-component-costs-20261202.md) are now published. Actual eight-encoder attachment queries support a smaller probe suffix while preserving the fused memoryless producer and real publication/copy boundaries. No new probe implementation. Existing suffix Fragment-active unions are~0.166/0.188ms; main base is16.961ms under instrumentation. These are component scales, not predicted savings. Xcode identifies the exact base shader, but missing source metadata/invalid UUIDs block line attribution (PPD742); no new GPU profile completed. Exact baseline-library hash/flags and bounded symbol search confirm no companion available there; next prepare optimized source-recording build/frame, preserving testsON. Preserve owner candidate/view; no broad recording or default change.
+
+**Owner review16:16UTC:** same warning recurs intermittently despite live main combined acceptance1800→2040/zero failures. The main4→1 change is active, with no demonstrated CPU/frame-time gain. The following earlier checkpoints remain history.
 
 **Evaluation protocol executed — 2026-12-02:** report workflow is qualified; now test the
 existing main4→1 selector on exact baseline69791 at Home before a production

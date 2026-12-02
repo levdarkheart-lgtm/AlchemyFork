@@ -1524,7 +1524,7 @@
       "id": "PPD-308",
       "title": "Main lighting reopens render encoders on one accumulation target",
       "status": "ready_for_owner",
-      "next_action": "Preserve the owner-review candidate; warning remains intermittent with the main chain actively merged. Inspect actual attachments/subresources/actions for the two saved non-main lighting groups CB3\u20136 and CB9/re3\u20136 before any smaller probe continuation proposal. Preserve the eligible probe light-map/base memoryless producer and real water/haze snapshot dependencies. Owner acceptance and complete-path gain remain unproved; no broad recording or automatic default change."
+      "next_action": "Preserve the owner-review candidate and no-gain result. Remaining probe suffix attachments/dependencies are now inspected, with producer/publication boundaries retained; no suffix implementation or cost saving established. Prioritize measured component cost: main base Fragment-active median16.961ms versus~0.166/0.188ms probe suffix unions. Resolve source-profile metadata prerequisite742 for the exact main shader; active probe-array and broader scene/environment parity still gate production selection. No broad rerun/default change. See [component-cost map](research/issue-46-home-component-costs-20261202.md)."
     },
     {
       "id": "PPD-309",
@@ -3541,6 +3541,12 @@
       "title": "Home HUD-report retry session crashes while binding a shadow pipeline",
       "status": "investigating",
       "next_action": "Preserve this signature separately from738. Use the now-successful wrapper-free HUD-report workflow; do not claim741 shares738's cause or is fixed. If it recurs without capture/API-validation layers, stop at original first fault and inspect exact device/pipeline/resource identities, including application encoder/PSO ownership. No speculative shadow change or automatic extra crash reproduction after successful collection."
+    },
+    {
+      "id": "PPD-742",
+      "title": "Home capture lacks shader metadata for source-level cost attribution",
+      "status": "investigating",
+      "next_action": "Bounded build/cache/issue-artifact search finds no matching companion. Prepare the same optimized code with existing AL_METAL_RECORD_SHADER_SOURCES=ON and one focused metadata-bearing frame. Preserve owner review app and normal rendering defaults. Profile offline with viewer closed; never substitute new-library symbols for the old capture or assign source-line weights without completed tool output."
     }
   ]
 }

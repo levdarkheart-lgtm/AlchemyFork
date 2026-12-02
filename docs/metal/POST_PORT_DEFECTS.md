@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-742 -->
+<!-- next-defect-id: PPD-743 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -7877,7 +7877,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Discovered: 2026-11-16
 - Original reference: Original1eb44 ordered base/sky/local/projector accumulation and later post-deferred haze-depth synchronization remain authoritative. Preserve currently accepted native order and arithmetic; do not opportunistically reorder light families.
 - Evidence: [Architecture implementation status](work/active/apple-first-architecture-status.md); private lighting-renderpass-coalescing-source-review-20261116.{json,md}. Actual native main base, modern sky, point and projector calls share one RGBA16F accumulation target and command batch, but create separate render encoders. Point/projector do not sample accumulated color. Existing point/projector PSOs have no depth attachment; shared-pass variants require exact depth32FloatStencil8 compatibility.
-- Next action: Preserve the owner-review candidate; warning remains intermittent with the main chain actively merged. Inspect actual attachments/subresources/actions for the two saved non-main lighting groups CB3–6 and CB9/re3–6 before any smaller probe continuation proposal. Preserve the eligible probe light-map/base memoryless producer and real water/haze snapshot dependencies. Owner acceptance and complete-path gain remain unproved; no broad recording or automatic default change.
+- Next action: Preserve the owner-review candidate and no-gain result. Remaining probe suffix attachments/dependencies are now inspected, with producer/publication boundaries retained; no suffix implementation or cost saving established. Prioritize measured component cost: main base Fragment-active median16.961ms versus~0.166/0.188ms probe suffix unions. Resolve source-profile metadata prerequisite742 for the exact main shader; active probe-array and broader scene/environment parity still gate production selection. No broad rerun/default change. See [component-cost map](research/issue-46-home-component-costs-20261202.md).
 - Verification: Current RenderMetalMainLightingRenderPass is a nonpersistent/default0 selector for renderMainLightingChain. Fresh e05 native Release build and six focused suites pass with API/GPU validation. Exact baseline69791 Home ABBA verifies selected combined encoder/counters, same45controls apart from selector, mean render count48→45→45→48, but no demonstrated frame-time/CPU gain. Distinct capture-enabled candidate frame proves one70draw main encoder and preserved downstream water/haze boundaries. Owner acceptance remains pending; no source/default change. [Current Home result](research/issue-46-home-lighting-candidate-20261202.md).
 - Owner verification: pending
 - Push approval: not_granted
@@ -7914,6 +7914,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-12-02 actual Home evaluation reuses unchanged69791/source252/full-indra-equivalent e05. Six freshly built native suites pass under API/shader validation. Same-process30sA/B/B/A reports retain2340rawintervals; distribution means49.868/50.971/52.580/51.681ms, with3.64%control drift and no reliable gain. Combined frame timing7505/9538 and zero-failure acceptance counters prove selection; reports' encoding5842is stale and not activation proof. Warning present A/absent B, but fresh capture session still displays it; no universal-warning-removal claim. Separate GPUcapture51528finishes0, normalQuit/kernelabsence precede replay, actual main4→1 retains70draws. Owner explicitly requires keeping candidate regardless for after-work review; app/hash/signature and named normal-profile launcher are preserved. No production source/default change, owner acceptance or repair push.
 
 - 2026-12-02 owner screenshot16:16UTC reports the same similar-attachment warning intermittently in retained candidate. Read-only verification of exact69791/PID52872 normal-profile/OpenHT session shows main accepted encoding1800→2040 over16:17:12–23, zero declines/prefix/serial/input failures. This disproves an inactive main selector as explanation; it does not merge separate probe captures. Retained frame has two serial lighting groups next to reflection/hero publication, but their eight exact attachment/subresource/action sets were not collected. Source main-view exclusion preserves a different eligible probe light-map/base memoryless fusion; do not broaden it blindly. [Owner-review evidence](research/issue-46-home-lighting-candidate-20261202.md#owner-review--intermittent-warning-1616utc) records the source map, unknown trigger and next bounded existing-trace inspection. No new GPU collection/replay/source change, viewer interference or owner acceptance; candidate is kept as requested.
+
+- 2026-12-02 continued owner review: exact eight-pass attachment/dependency queries complete; suffix186fragment binding lists exclude accumulated HDR. Existing memoryless tile-map/base fusion and later face copies are preserved in the design. Saved timeline reproduces70main chains and qualifies44hero/37standalone sequences; small probe-scale costs do not predict removable savings. Xcode base source inspection fails at missing debug metadata742 before a new profile; no renderer change, new recording or live performance result.
 
 ## PPD-309 — Runtime phase controller waits for a nonexistent recorder message
 
@@ -18145,3 +18147,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-02 successful independent fallback35131 uses normal Home/fullscreen/Midday, HUD/Insights on and optional encoder timing off. GamePerformance and one complete-display capture finish0, then normal UI Quit/kernel absence is verified; gpudebug101 inspection/termination finish0. This preserves a usable pass table and timing packet without another HUD-report attempt, but does not repair or reproduce741's exact crash mechanism. No source change.
 
 - 2026-12-02 exact-binary analysis proves69791 installs the nonSentry SIGSEGV handler and contains clear_signals→raise; its execution during741 is unproved. EXC_CRASH0/0 and FAR0 do not establish original fault type/address. Separate controlled Home69791/PID38137 generates two30sreports with HUD/Insights/encoder timing on and capture/API/shader-validation layers absent, then quits normally.741does not recur, but this is not proof of shared cause or long-term resolution. [Crash-workaround findings](research/issue-46-hud-crash-workaround-20261202.md) preserve actual reports, first-fault fallback and attribution limits. Keep investigating; no renderer fix/owner acceptance.
+
+## PPD-742 — Home capture lacks shader metadata for source-level cost attribution
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue46 Home cost attribution
+- Discovered: 2026-12-02
+- Original reference: Exact69791/source252 candidate-home.gputrace replays in Xcode27.2/M1Max, but main-base draw API87662 fragment source cannot open. This is a diagnostic-workflow limitation, not an observed renderer defect or proof of the earlier740stall cause.
+- Evidence: [Home component costs and shader prerequisite](research/issue-46-home-component-costs-20261202.md); observed Shader source not found alert and Import Sources11libraries/Invalid UUID/external source unavailable. Existing CMake source-recording option and current OFF cache are inspected.
+- Next action: Bounded build/cache/issue-artifact search finds no matching companion. Prepare the same optimized code with existing AL_METAL_RECORD_SHADER_SOURCES=ON and one focused metadata-bearing frame. Preserve owner review app and normal rendering defaults. Profile offline with viewer closed; never substitute new-library symbols for the old capture or assign source-line weights without completed tool output.
+- Verification: Replay succeeds with Profile after replay unchecked. Source lookup fails as described; no imported source, shader edit or completed GPU profile. Exact inspected library matches baseline SHA175d5527; its compiler-options stamp omits source/line flags, read-only debug map exposes no source/object entries, and bounded roots contain no metallibsym. Inspected trace tab closes, owner viewer/current view untouched; no renderer/source/default repair attempted.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register missing diagnostic metadata before any build/configuration remedy. Existing source option adds optimized line tables/recorded sources; bounded exact-build/cache/artifact inspection finds no companion. This record remains separate from738/741HUD crashes and740deferred Club profiling stall. Findings publication is authorized; no production fix publication or performance acceptance follows.

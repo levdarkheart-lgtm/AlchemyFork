@@ -18,7 +18,7 @@ collection was needed.
 Exact app26.4.0.69791, embedded source
 `2521868948c34ceeabc6aee32a29540ba9f5ecf0`, executable SHA256
 `aa7ad6c053469f7e7a1465090f9a05176eb32e539794d8fe81ff5615396786e7`.
-Its complete application tree `d87cd79c3fd57c951e01a85609e3a82e40ba0e39` equals
+Its complete indra tree `d87cd79c3fd57c951e01a85609e3a82e40ba0e39` equals
 current main `e05edc92b665ff324b98b33909491c35ae307173`. M1Max/64GiB,
 macOS27.2.1(26B131), Xcode27.2(27B52). Sole runtime pixel decoder is OpenHTJ2K0.27.0.
 
@@ -85,7 +85,7 @@ Distribution averages are used here; the separate Metrics table can differ
 slightly after rounding/aggregation (for example B1 shows50.98ms there).
 
 B1 is2.21% slower than A1 but1.37% faster than A2. B2 is5.44% slower than A1 and
-1.74% slower than A2. The control itself drifts3.64% from A1 to A2. These changing
+1.74% slower than A2. The control itself drifts3.635% from A1 to A2. These changing
 live windows establish neither a reliable improvement nor an exact causal
 regression. Controls are not pooled to manufacture a favorable result.
 
@@ -245,3 +245,7 @@ The screenshot/log verification and retained-only/source reviews stay private in
 `artifacts/metal/issue-46-recurring-warning-20261202/`. The owner viewer remains
 running and untouched. Candidate retention and pending acceptance are unchanged;
 the intermittent warning remains unresolved rather than globally repaired.
+
+## Original metric and subsequent cost map
+
+The original structural metric was four same-HDR lighting encoders, now one; average total render encoders per frame changed48→45. The warning and compatible dependencies justified a bounded test, without establishing a costly bottleneck. Reported encoder CPU duration stayed about12.4ms and frame intervals did not improve reliably. The [component-cost follow-up](issue-46-home-component-costs-20261202.md) publishes the explicit before/after table, completed probe dependency inspection and separate larger main-stage costs. No subsequent source change or performance gain is inferred.
