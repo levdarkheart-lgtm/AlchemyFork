@@ -181,12 +181,14 @@ struct History
             d.usage=ALMetalTextureUsage::shader_read;
             auto result=ALMetalTexture::create(*f.device,d,&f.error);INFO(f.error);REQUIRE(result);return result;
         };
-        color=texture(ALMetalPixelFormat::rgba16_float,1,2);
+        // Match the existing accepted material SSR oracle and the production
+        // history validator: RGBA8 (or packed RGB HDR), never RGBA16 here.
+        color=texture(ALMetalPixelFormat::rgba8_unorm,1,2);
         depth=texture(ALMetalPixelFormat::r32_float,1,2);
         // Lower-row-first red history and dark upper row, as in the existing
         // production material positive oracle (almetal_gpu_test.mm:14870).
-        const std::array<Pixel,2> colors{{{{0x4400,0,0,0x3c00}},{{0,0,0,0x3c00}}}};
-        REQUIRE(color->upload(*upload,0,0,{},colors.data(),8,&f.error));
+        const std::array<std::array<std::uint8_t,4>,2> colors{{{{255,0,0,255}},{{0,0,0,255}}}};
+        REQUIRE(color->upload(*upload,0,0,{},colors.data(),4,&f.error));
         ALMetalTextureDescriptor cube;cube.type=ALMetalTextureType::texture_cube;
         cube.format=ALMetalPixelFormat::rgba8_unorm;
         hero_cube=ALMetalTexture::create(*f.device,cube,&f.error);REQUIRE(hero_cube);
@@ -248,7 +250,8 @@ struct History
     }
 };
 
-void exact(const Planes& baseline,const Planes& candidate,bool reverse,bool writes_depth=true)
+void exact(const Planes& baseline,const Planes& candidate,bool reverse,bool writes_depth=true,
+           bool water_stencil=false)
 {
     REQUIRE(baseline.color.size()==candidate.color.size());
     // Includes glare/coverage alpha, every RGBA16 bit and exact D32/S8 planes.
@@ -268,7 +271,14 @@ void exact(const Planes& baseline,const Planes& candidate,bool reverse,bool writ
             positive_rgb+=pixel!=seed&&rgb;
         }
         CHECK(finite_failures==0);CHECK(changed>planes->color.size()/10);CHECK(positive_rgb>planes->color.size()/10);
-        CHECK(std::all_of(planes->stencil.begin(),planes->stencil.end(),[](auto value){return value==0;}));
+        if(water_stencil)
+        {
+            // The real underwater surface retains its WATER bit. Alpha keeps
+            // that stencil; it does not restore the no-water all-zero plane.
+            CHECK(std::all_of(planes->stencil.begin(),planes->stencil.end(),[](auto value){return value==0||value==2;}));
+            CHECK(std::any_of(planes->stencil.begin(),planes->stencil.end(),[](auto value){return value==2;}));
+        }
+        else CHECK(std::all_of(planes->stencil.begin(),planes->stencil.end(),[](auto value){return value==0;}));
         CHECK(std::all_of(planes->depth.begin(),planes->depth.end(),[](auto value){return std::isfinite(std::bit_cast<float>(value));}));
         const auto far=std::bit_cast<std::uint32_t>(reverse?0.f:1.f);
         if(writes_depth)
@@ -351,7 +361,10 @@ struct Contact
         identity(water.modelview);water.eye_position[2]=0.f;
         water.normal_maps={normal.get(),normal.get()};water.water_far[0]=10000.f;water.parameters[2]=1.f;
         water.underwater=true;
-        haze=field;haze.above_water=false;identity(haze.inverse_projection);
+        // Underwater haze is a fullscreen depth consumer, not a second field
+        // draw. Its producer contract forbids a cell map or field draw list.
+        haze=field;haze.above_water=false;haze.cell_map=nullptr;haze.draw_count=0;
+        identity(haze.inverse_projection);
         batches[0].water_haze=true;batches[1].water_surface=true;batches[2]=input.batches[0];
         auto& material=batches[2];material.pre_water_alpha=false;material.post_water_alpha=true;
         material.source_water_clip=true;material.source_water_plane[2]=1.f;material.source_water_plane[3]=4.f;
@@ -471,19 +484,23 @@ TEST_CASE("Frozen production material SSR preserves lobes, mixed guards and cove
                 input.scene.hero_probe=nullptr;
                 CHECK(heroBaseline!=pair.render(input,0).planes);
             }
-            // Real legacy-environment consumer deliberately bypasses SSR.
-            input.scene.hero_probe=nullptr;input.scene.legacy_environment=history.hero_cube.get();
+            // Production chooses exactly one environment. Legacy sky has no
+            // simultaneous probe/hero/SSR pack; exercise its valid consumer,
+            // rather than inventing a legacy+SSR state rejected at preflight.
+            input.scene.hero_probe=nullptr;input.scene.reflection_probes=nullptr;
+            input.scene.screen_space_reflections=nullptr;
+            input.scene.legacy_environment=history.hero_cube.get();
             const auto legacyBaseline=pair.render(input,0).planes,legacyCandidate=pair.render(input,1).planes;
             exact(legacyBaseline,legacyCandidate,cell.reverse);
-            input.scene.screen_space_reflections=nullptr;
-            CHECK(legacyBaseline==pair.render(input,0).planes);
         }
         for(bool reverse:{false,true})
         {
-            Inputs input(*pair.f,{true,true,reverse,false,true,97,65});
+            // Source-water planes are published only for rigid alpha. Rigged
+            // material remains covered independently in the matrix above.
+            Inputs input(*pair.f,{false,true,reverse,false,true,97,65});
             History history(input,Lobes::mixed,1);Contact contact(input);
             const auto baseline=pair.render(input,0).planes,candidate=pair.render(input,1).planes;
-            exact(baseline,candidate,reverse);
+            exact(baseline,candidate,reverse,true,true);
             input.scene.screen_space_reflections=nullptr;
             reflected(pair.render(input,0).planes,baseline);
         }
@@ -540,6 +557,7 @@ TEST_CASE("Frozen production material SSR bounded ABBA command GPU cost",
              <<"\nresource_planning=enabled\nproduction_PSO=almetal_world_pre_water_material_fragment"
                "\nwidth=1024\nheight=576\nwarmup_ABBA_blocks="<<warmups<<"\nmeasured_ABBA_blocks="<<repeats
              <<"\ninputs=synthetic_same_resources_per_pair_one_rigid_unshadowed_material_draw"
+               "\nSSR_history=production_supported_RGBA8_lower_row_red1_upper_row_black_R32_depth"
                "\ncommand_gpu_ms=exact_production_command_batch_completion_timestamps"
                "\nGPU_scope=post_deferred_owner_including_retained_depth_color_copy_and_material_draw"
                "\nwall_scope=begin_batch_render_encode_commit_idle_barrier_and_completion_wait"
