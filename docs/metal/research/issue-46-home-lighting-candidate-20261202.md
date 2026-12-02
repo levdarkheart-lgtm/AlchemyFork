@@ -249,3 +249,7 @@ the intermittent warning remains unresolved rather than globally repaired.
 ## Original metric and subsequent cost map
 
 The original structural metric was four same-HDR lighting encoders, now one; average total render encoders per frame changed48→45. The warning and compatible dependencies justified a bounded test, without establishing a costly bottleneck. Reported encoder CPU duration stayed about12.4ms and frame intervals did not improve reliably. The [component-cost follow-up](issue-46-home-component-costs-20261202.md) publishes the explicit before/after table, completed probe dependency inspection and separate larger main-stage costs. No subsequent source change or performance gain is inferred.
+
+## Owner-requested commit checkpoint
+
+The owner requests a checkpoint of the demonstrated pass-count improvement before the next component. The [checkpoint manifest](issue-46-home-lighting-checkpoint-20261202.json) pins exact renderer/tree, executable/library/source hashes, launch selector and local helper hashes. The retained app signature and hashes are reverified. It records the existing selected implementation and its results; it does not change the production default or claim a speedup. The owner app/launcher remain preserved while the separate main-base shader diagnostic is prepared.

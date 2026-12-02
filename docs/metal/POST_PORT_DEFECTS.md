@@ -7917,6 +7917,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-12-02 continued owner review: exact eight-pass attachment/dependency queries complete; suffix186fragment binding lists exclude accumulated HDR. Existing memoryless tile-map/base fusion and later face copies are preserved in the design. Saved timeline reproduces70main chains and qualifies44hero/37standalone sequences; small probe-scale costs do not predict removable savings. Xcode base source inspection fails at missing debug metadata742 before a new profile; no renderer change, new recording or live performance result.
 
+- 2026-12-02 owner requests a commit checkpoint of the established pass-count improvement before the next component. Exact source/tree/executable/library/selector/helper hashes are pinned in the [checkpoint manifest](research/issue-46-home-lighting-checkpoint-20261202.json); retained app signature is reverified. This accepts the count observation and retention request, not whole-product visual/performance acceptance or a default change.
+
 ## PPD-309 — Runtime phase controller waits for a nonexistent recorder message
 
 - Status: investigating
