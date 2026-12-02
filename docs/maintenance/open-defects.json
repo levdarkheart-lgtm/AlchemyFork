@@ -3582,7 +3582,7 @@
       "id": "PPD-748",
       "title": "Temporal and Aurora stay pending while motion inputs reject world publication",
       "status": "investigating",
-      "next_action": "Identify the actual failed renderTemporalMotion predicate and resource/producer join before changing code. Preserve owner scene/session and compare existing source/test contracts; do not assume the SSR hoist caused it or bypass motion validity."
+      "next_action": "Finish canonical app qualification and fullscreen regional Temporal/Aurora live retest of local47d55d9d78; retain exact-source old red/repaired green and preserve sky/environment policy. Source remains local pending owner review."
     }
   ]
 }

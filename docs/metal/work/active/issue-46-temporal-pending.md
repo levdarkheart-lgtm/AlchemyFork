@@ -54,3 +54,39 @@ regression that executes the actual production staging block before merged
 lighting and motion on the original stars-enabled scene, with serial/reactive
 pixel checks. Integrate test first and record old-source red before repair green.
 No code repair, new build, runtime setting change or retest has occurred yet.
+
+
+## Exact-source native regression and local repair
+
+Original-reference gate uses pre-removal1eb44bbd1bdc76d0100c75699bad1fb337e8cb45:
+starsF.glsl199–211 publishes the current view attachment3(or0), and original
+pipeline.cpp11443–11477 binds that same attachment for later sky lighting.
+Temporal/Aurora are native-only; no original temporal contract is invented.
+The native repair restores the same-current-view resource ownership invariant.
+
+Test-only commit5e1c768067 was independently reviewed and integrated as6acd27a4f0.
+Configure-time extraction compiles the actual production staging and serial binding
+blocks, with source/generator dependencies. Each arm starts with a fresh null
+canonical stars pointer; real stars, lighting and motion execute on Metal, with
+private ready copy destroyed before motion consumes the original scene.
+
+- Old source6acd27a4f0: native regression exits42,631assertions/2failures.
+  Canonical stars is actually null and renderTemporalMotion returns exactly
+  **Temporal motion inputs are incomplete or incompatible**, matching the owner log.
+- Local repair47d55d9d7847c99d3469a15ba02963b20ff68611 changes only the binding owner
+  and order: publish stars into capture.modern_sky.scene, then copy to ready->sky.
+  No layer/shader/quality/validation/environment policy changes.
+- Automatic regeneration and rebuilt regression exit0:2305assertions/1case.
+  Dark/bright stars, opaque occlusion, reactive pixels, original depth/stencil and
+  exact merged/serial output comparisons pass.
+- Existing merged-lighting and directional/dynamic-sky motion tests exit0:
+  6353assertions/10cases. All11cases run with Metal API+shader validation enabled,
+  capture disabled. Test and canonical build commands/exit receipts are retained
+  privately under issue-46-aurora-pending-20261202.
+
+The reported viewer was normally quit before GPU tests/build; kernel exit is
+verified. Both prior copied candidates are retained, and69794 is marked as failing
+regional activation without discarding its earlier SSR qualification history.
+Full app build and fullscreen regional Temporal/Aurora runtime checks are next.
+This proves the native missing-resource path; the exact original live flag/pointer
+join remains unobserved, and owner acceptance/source push remain pending.
