@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-749 -->
+<!-- next-defect-id: PPD-750 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18308,3 +18308,21 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-02: Normal UI Quit/kernel exit before build. Native production-staging regression6acd reproduces exactly; minimal canonical resource repair47d55 passes all11focused GPU cases/8658assertions with API/shader validation. Original sky producer/consumer gate pinned1eb44bbd. Both copied candidates retained; no environment workaround, source push or owner acceptance. Canonical app/regional live qualification follows.
 
 - 2026-12-02:69796source47d55 canonical app/native/signature checks and focused normal regional runtime pass. Live matched effective UI status confirms50/67/75%Temporal plus67%Aurora;0motion-publication rejections. Owner reports “seems to be ok”. Mark reported activation defect verified, retain original failure/source-proof limits, local code and prior apps. Observer stops and owner viewer remains open; no source push approval.
+
+
+## PPD-749 — Sky-cubemap bake uploads neutral texels that it fully overwrites
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue46 sky-update efficiency
+- Discovered: 2026-12-02
+- Original reference: Accepted native47d55 bakeModernSkyCube calls neutral bootstrap creation, then overwrites every cube baseface and generates all lower mips before returning. Neutral bootstrap remains required before a successful bake; its reuse inside bake is redundant.
+- Evidence: [Sky-bake initialization task](work/active/issue-46-sky-bake-initialization.md); Home HUD names sky-bake work. Source28143–28194 plus private texture upload1628–1678 proves42staging allocations/blit encoders and a neutral command on every bake, all overwritten before consumers.
+- Next action: Allocate the same private cube without neutral uploads only in the fully-overwriting bake path; retain bootstrap initialization, failure/old-cube retention, cache keys and actual sky shaders. Execute old/new component-cost and face/mip/neutral GPU oracles before a source-pinned owner candidate.
+- Verification: Redundant work source-confirmed; actual sky-bake frequency, cost savings and live FPS contribution unproved. No code change/build/native test for this record yet. Existing neutral and sky-face/mip tests identify the required output contracts.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register before repair. This removes blit initialization, not the HUD's similar-render-pass pattern. Keep verified748 and prior SSR/lighting candidates; owner asks continuing investigation and implementation rather than stopping at HUD summaries. Viewer normally shut down20:53:25; no new capture or relaunch for source attribution.

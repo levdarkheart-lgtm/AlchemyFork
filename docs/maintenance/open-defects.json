@@ -3577,6 +3577,12 @@
       "title": "Selected-only retry preparation pre-creates reserved capture output",
       "status": "ready_for_owner",
       "next_action": "Retain the successful preflight pattern: capture parent0700, reserved child absent, helper present before launch. Preserve failed receipts and do not count them as a crash discriminator."
+    },
+    {
+      "id": "PPD-749",
+      "title": "Sky-cubemap bake uploads neutral texels that it fully overwrites",
+      "status": "investigating",
+      "next_action": "Allocate the same private cube without neutral uploads only in the fully-overwriting bake path; retain bootstrap initialization, failure/old-cube retention, cache keys and actual sky shaders. Execute old/new component-cost and face/mip/neutral GPU oracles before a source-pinned owner candidate."
     }
   ]
 }
