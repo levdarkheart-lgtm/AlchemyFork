@@ -18288,15 +18288,15 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-748 — Temporal and Aurora stay pending while motion inputs reject world publication
 
-- Status: investigating
-- Confirmation: source_confirmed
+- Status: verified
+- Confirmation: reproduced
 - Owner: Issue46 owner-candidate regression investigation
 - Discovered: 2026-12-02
 - Original reference: Owner69794SSR candidate reports Aurora Pending next world frame, then same for Temporal. CurrentPID27146/source476f464abf is normal-profile/capture-validation off/mainmerge1.
 - Evidence: [Pending-mode investigation](work/active/issue-46-temporal-pending.md); private issue-46-aurora-pending-20261202 intake/source-pinned owner log snapshot retains exact runtime identity and repeated temporal rejection.
-- Next action: Finish canonical app qualification and fullscreen regional Temporal/Aurora live retest of local47d55d9d78; retain exact-source old red/repaired green and preserve sky/environment policy. Source remains local pending owner review.
-- Verification: Owner reports both modes; normal run repeatedly rejects temporal publication. Actual-source native staging reproduces null canonical stars and the exact motion error (631assertions/2failures). Local47d55d9d78 binds canonical before staging; regression passes2305assertions and10existing lighting/sky-motion cases pass6353, API+shader validation on/capture off. Actual original live flag/pointer join remains unobserved. Full app/runtime and owner acceptance pending.
-- Owner verification: failed
+- Next action: Retain qualified69796/source47d55 and both prior candidates; preserve regional behavior. Findings publish independently; source remains local without push approval. No broad performance rerun follows this activation repair.
+- Verification: Exact-source old regression reproduces null canonical stars and the owner motion error; local47d55 passes2305new and6353existing GPU assertions under API/shader validation. Canonical69796build/signature/346ARM64checks pass. Normal saved-profile/capture-off/shared-regional run shows Active for all4Temporal/Aurora modes with0motion-publication rejections; owner says “seems to be ok”. Native fullscreen entry/3456HUD observed; later Exit-menu recheck canceled by owner activity. No universal image/FPS claim; original live mask/pointer remains unobserved.
+- Owner verification: passed
 - Push approval: not_granted
 
 ### History
@@ -18306,3 +18306,5 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-02 owner confirms Middayworks/regionalfails for every temporal choice. Independent source audits prove merged staging binds stars only into private ready->sky while temporal motion validates canonical capture.modern_sky.scene; serial path binds canonical. NativeView reset clears that pointer and STARS policy enables it for night/regional conditions. This source defect predates476SSRhoist; actual live mask/pointer values remain unobserved. Plan exact canonical-publication repair and actual-production-staging/native-motion red→green regression without weakening validation or forcing Midday. Owner candidate remains untouched.
 
 - 2026-12-02: Normal UI Quit/kernel exit before build. Native production-staging regression6acd reproduces exactly; minimal canonical resource repair47d55 passes all11focused GPU cases/8658assertions with API/shader validation. Original sky producer/consumer gate pinned1eb44bbd. Both copied candidates retained; no environment workaround, source push or owner acceptance. Canonical app/regional live qualification follows.
+
+- 2026-12-02:69796source47d55 canonical app/native/signature checks and focused normal regional runtime pass. Live matched effective UI status confirms50/67/75%Temporal plus67%Aurora;0motion-publication rejections. Owner reports “seems to be ok”. Mark reported activation defect verified, retain original failure/source-proof limits, local code and prior apps. Observer stops and owner viewer remains open; no source push approval.

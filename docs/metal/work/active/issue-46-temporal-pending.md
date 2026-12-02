@@ -90,3 +90,51 @@ regional activation without discarding its earlier SSR qualification history.
 Full app build and fullscreen regional Temporal/Aurora runtime checks are next.
 This proves the native missing-resource path; the exact original live flag/pointer
 join remains unobserved, and owner acceptance/source push remain pending.
+
+
+## Regional live qualification and owner feedback
+
+Canonical Release69796/source47d55d9d7847c99d3469a15ba02963b20ff68611 builds0;
+verify_app checks346ARM64slices/0invalid and deep/strict signature exits0.
+Viewer executableSHA256f33115ffe7bc42bc119f520b2d1b0d31ec270e1744e1012934a272a695a60ffe,
+UUID66C57862-7E89-37D7-8F66-594BB8F0FE39. Viewer and test libraries both remain
+bf14de5dfaf1f99084ed576f523303681fbbf52bb3dc2214ef7bd3f3c0ba0388;
+this repair changes no shader. Independent final ownership/lifetime review accepts
+47d55: no extra pass/allocation, same staged texture, canonical alias remains owned
+by current GBuffer, and frame-owned stars do not trigger temporal sky identity reset.
+
+A separate source/hash-guarded69796review app is retained in local
+Alchemy-candidates/issue-46-regional-temporal-20261202 with a named launcher.
+ActualPID40780 uses the normal profile and soleOpenHTJ2K0.27.0 pixel decoder;
+capture/API/shader validation and post-family splits are off, mainmerge is1.
+Saved-form login succeeds. The native fullscreen entry action is observed, window
+close/minimize controls disappear and HUD reports3456×2168. A later Exit-menu
+recheck is canceled by concurrent owner activity; do not claim that menu observation.
+The helper requests shared regional environment after STATE_STARTED, and again
+before focused mode checks; no Midday request, teleport or camera change by root.
+The owner travels/interacts during the live check, so this is not a paired benchmark.
+
+Actual live UI status matches each selected mode after publication:
+
+| Mode | Effective status | Scene → output |
+| --- | --- | --- |
+|5|Active:50%MetalFXTemporal|1728×1084→3456×2168|
+|6|Active:67%MetalFXTemporal|2304×1446→3456×2168|
+|7|Active:75%MetalFXTemporal|2592×1626→3456×2168|
+|8|Active:67%AuroraTemporal(Experimental)|2304×1446→3456×2168|
+
+Raw samples with mismatched setting/status during transitions are excluded from
+mode proof; matched per-mode status receipts are retained privately. The normal
+run has **zero temporal-publication rejections** through the completed checks.
+Owner says **“seems to be ok”** after the repaired viewer is running. This verifies
+the reported activation repair, not universal image parity or an FPS gain.
+Root restores mode7 once, then preserves the owner's subsequent Spatial choice.
+The short-lived observer is stopped after evidence collection; the viewer stays
+open for owner use. Both prior copied candidates are untouched.
+
+PPD748 is verified for this reported pending-mode defect. Proposed source remains
+local without push approval; sanitized findings are published independently.
+The earlier original live mask/pointer was never sampled, and its limit remains
+retained alongside the exact-source red/green proof and live repaired behavior.
+Issue46's broader performance tasks, remaining warning patterns and crash issues
+are not closed by this correctness repair.

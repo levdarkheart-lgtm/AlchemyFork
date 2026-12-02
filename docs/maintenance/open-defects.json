@@ -3577,12 +3577,6 @@
       "title": "Selected-only retry preparation pre-creates reserved capture output",
       "status": "ready_for_owner",
       "next_action": "Retain the successful preflight pattern: capture parent0700, reserved child absent, helper present before launch. Preserve failed receipts and do not count them as a crash discriminator."
-    },
-    {
-      "id": "PPD-748",
-      "title": "Temporal and Aurora stay pending while motion inputs reject world publication",
-      "status": "investigating",
-      "next_action": "Finish canonical app qualification and fullscreen regional Temporal/Aurora live retest of local47d55d9d78; retain exact-source old red/repaired green and preserve sky/environment policy. Source remains local pending owner review."
     }
   ]
 }
