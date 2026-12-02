@@ -322,3 +322,45 @@ This enters Club directly from login using the existing remembered credentials;
 it is not a post-login teleport or a fix to native automatic startup. No credentials
 are read or copied. Private receipts retain failed attempts and the successful
 PID 81486/source/executable/decoder join. No login production change is proposed.
+
+## Live Club candidate checkpoint — 2026-12-02
+
+CPU Candidate69800/source884 runs as PID2982 in the normal profile. Kernel path,
+executable hash and actual startup OpenHTJ2K0.27.0 pixel-decoder markers match.
+Native fullscreen3456×2168, Spatial2592×1626, HUD/Insights and actively applied
+Midday are observed. Club loading, avatar/material updates and motion/stop execute
+without recorded dependency-refresh failures. This is a functional observation,
+not owner visual acceptance or a performance comparison. The render-pass warning
+remains visible, as expected from this CPU-only change.
+
+At the owner's request, the same actual subscription counter is read over
+00:02:52–00:03:22UTC:98180calls/30s = **3272.7calls/s**,18582relay completions,
+5739topology reuses and0failures. The recent pre-change interior window was
+95683/30 =3189.4calls/s; the original longer Club capture was≈2557.1calls/s.
+**No call-rate reduction is demonstrated.** The selected change removes a scan
+inside registration; it does not eliminate registrations. These live windows have
+different workload populations and cannot establish a regression or gain.
+
+A targeted five-second Time Profiler capture completes/export exits0; actual
+main-sample span is5.650000875s,6859target/1130main observations. The same exclusive
+classifier assigns335scene/shadow preparation,200native publication,119resource
+planning,102actual driver encoding and374waits/other. Dependency/topology accounts
+for36/1130observations(3.2%), versus148/652(22.7%) in the historical Club clip.
+Fresh-registration/prune context appears in19observations; those inclusive contexts
+overlap and must not be added. Different live windows and sample weights do not
+prove lower total CPU, exact function CPU time or a per-frame improvement.
+
+A direct CPU/frame comparison is now being prepared in Club. The first candidate
+window uses a read-only debugger observation of the source-verified U32gFrameCount
+and cumulative whole-process CPU time:509application display frames/45.117s,
+63.62CPU seconds,124.99CPU ms/application frame. This sums viewer worker threads,
+excludes media child processes and is not GPU time or guaranteed fresh-world FPS.
+Debugger detaches successfully, without writing target memory. The pre-change
+control and return candidate window remain pending; this first value is not a win.
+
+Owner directs **stay in Club; do not teleport**. The navigation helper is stopped,
+no teleport is completed, and Home/underwater candidate checks remain unperformed.
+Comparison reconnects use Last Location and a connection-only helper; no navigation
+operation is sent. No camera position or avatar count is recorded. Private runtime
+receipts, current counter window, CPU trace/exports and row assignments are retained
+under `task-1-fresh-subscriptions/runtime-01/` and are not uploaded.

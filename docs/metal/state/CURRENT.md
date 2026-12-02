@@ -8,7 +8,7 @@ All 23 phase gates pass: 18,132 stationary / 29,162 total presentation intervals
 Home BASE fragment cost differs from Club shadow/dependency CPU and geometry work.
 [Task 1](../work/active/issue-46-task-1-cpu-encoding.md) reuses existing data; Tasks 2/3 are separately tracked and queued.
 Owner requires findings pushed; no general rerun. Club69799/e6a1 counters show initial subscriptions and revision topology reuse.
-Local884/69800 passes160/16 CPU checks per mode,2CTests and native app checks; runtime pending. PPD739/738/319 open; preserve733park/736dismissal.
+Local884/69800 runs Club/fullscreen/Midday/OpenHT;3272.7subs/s,no call reduction or CPU gain proved. Stay Club/no TP; CPU/frame comparison active. Preserve739/738/319/733park/736dismissal.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

@@ -8300,6 +8300,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-12-01: Exact local884/CPU Candidate69800 passes canonical build,2/2publication/pipeline CTests with Metal API validation,494assertions/11direct topology cases,346ARM64/source/OpenHT/archive/license/strict-signature checks. Built-in metallib remains175d; separate candidate is unlaunched and existing69799 Club executable remains unchanged. One bounded ABBA/BAAB fresh-registration comparison favors the new operation at synthetic8/64/512fanouts; all observations and thread/wall times are retained. No actual fanout, total frame cost, live performance, runtime candidate decoder, Home cause or owner acceptance follows. Next targeted live qualification at unchanged quality; preserve temporary-diagnostic cleanup before publication and all rejected candidates.
 
+- 2026-12-02: Local884/69800/PID2982 reaches Club with actual OpenHT, native fullscreen/Midday/HUD. Same subscription counter gives98180/30s=3272.7calls/s versus recent3189.4/s; no rate reduction or live CPU gain is established. Targeted CPU trace/export succeeds with1130main observations,36dependency/topology; unequal historical populations are not causal proof. First read-only CPU/display-frame window gives509frames/45.117s and63.62whole-process CPU seconds; control comparison pending. Owner directs stay Club/no TP; navigation helper is stopped and no teleport completes. Preserve missing Home/underwater candidate checks, source hashes and all evidence in [Task1findings](research/issue-46-cpu-preparation-encoding-20261201.md); no owner acceptance, closure or production push.
+
 ## PPD-320 — Quiet diagnostic sequence can miss between-capture world invalidation
 
 - Status: ready_for_owner

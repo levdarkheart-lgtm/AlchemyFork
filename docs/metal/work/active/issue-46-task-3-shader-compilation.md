@@ -20,6 +20,13 @@ assertions. Do not assert the active cache was disabled. Memory allocation snaps
 are context for transition/lifetime work, not proof of a leak or a cache-budget defect.
 Keep GPU shader execution/specialization work separate from compilation scheduling.
 
+Candidate69800 startup HUD observation recovers the owner's missing suggestion:
+144shaders/2218.62ms, with advice to adopt `MTL4Compiler` for finer compilation
+control. The HUD's aggregation extent is unqualified; do not treat this as total
+session cost or blocking wall time. This is a new channel/app identity and startup,
+so inspect cache scope/invalidation before attributing recurring scene stutters or
+choosing a compiler API migration. No cache/compiler change is selected.
+
 ## Publication and acceptance
 
 Record findings, failed candidates, next action and acceptance here and in issue 46;

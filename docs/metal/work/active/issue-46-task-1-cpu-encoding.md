@@ -48,8 +48,12 @@ Root owns all four changed source/test files and the canonical build tree. Separ
 CPU Candidate69800 passes canonical build,2/2publication/pipeline CTests,494/11direct
 topology checks and346ARM64/source/OpenHT/signature verification. Both bounded
 component orders favor fresh registration; this is not frame/FPS evidence.
-Next qualify live behavior/cost across the three workloads at unchanged quality.
-Candidate remains unlaunched; owner-positioned Club diagnostic remains running.
+Candidate69800/PID2982 runs in Club with verified OpenHT/fullscreen/Midday/HUD.
+Current subscription rate3272.7/s versus recent3189.4/s demonstrates no call reduction;
+the optimization is inside each registration. Total live CPU saving is unproved.
+Next finish the bounded Club CPU/application-frame control comparison. Owner says
+stay in Club/do not teleport; navigation helper is stopped, Home/underwater remain
+unperformed. Reconnect using Last Location only, preserving normal quality.
 Remove temporary cause diagnostics before final production publication and requalify
 the affected boundary. No live speedup, owner acceptance or production push yet.
 
