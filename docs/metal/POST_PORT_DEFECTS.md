@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-751 -->
+<!-- next-defect-id: PPD-752 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -8540,14 +8540,14 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-328 — Material-alpha source samples the same SSR ray for two lobes
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Codex Home shader repair
 - Discovered: 2026-11-16
 - Original reference: Pinned1eb44 class3/deferred/reflectionProbeF.glsl928–958 legacyProbeFinish samples SSR once and blends gloss/legacy lobes with that result. Native almetal_builtin.metal material-alpha fragment calls almetal_finish_legacy_ssr twice with identical screen/ray/normal/gloss/texture inputs, differing only incoming lobe color, when glossiness and environment intensity are both positive.
 - Evidence: [Home repair ledger](work/active/quiet-home-performance-fix-20261116.md); source audit in private quiet-frame-analysis-20261116T174649Z and current source baseline285c85e7df. Native deferred-base already shares its SSR sample. Saved replay material-alpha approximately1–2% shader cost; simple-alpha does not march SSR.
-- Next action: Issue46 actual Club census includes303material draws within616draw continuation. Qualify one shared SSR sample against frozen optimized production libraries, actual material PSO image/coverage gates and component GPU timing; preserve each lobe guard, derivative behavior and hero order. Source/cost failure means reject, not a feature reduction.
-- Verification: Duplicate source calls confirmed; compiler CSE, extra executed ray cost and live FPS contribution unproved. No implementation or runtime acceptance yet.
+- Next action: Owner reviews separately retained69804/source462171 material-SSR candidate; proposed source stays local until agreement and push approval. Preserve earlier accepted behavior and all review apps. Live FPS/pacing benefit remains unmeasured.
+- Verification: Source fa9shares sample without quality/per-sample ray-budget changes; optimized frozenbf14/b918 actual PSO parity21972, motion18808 and existingtemporal11082assertions pass with API/shader validation. Three bounded cost runs show repeatable lower command-GPU medians for both-miss11.38–11.87%, mixed-hit4.02–5.38%, mixed-miss6.94–7.29%; both-hit nonstationary/unresolved, adverse pairs retained. Canonical69804 build/346ARM64/signature pass. Normal saved-profile/fullscreen run advances and quits; screenshot unavailable, environment only requested, owner visual pending. No CSE, isolatedfragment or liveFPS claim.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -8557,6 +8557,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 
 - 2026-12-02: Reactivate bounded qualification after mainSSRorigin candidate and actual Club616-draw pipeline census.303material draws and realSSRhistory bindings establish selected production usage, not pixel weight or repeatedcompiled rays. [Current experiment](work/active/issue-46-material-ssr-sharing.md) pins source896a8636ce with749skychange/748repair preserved. Independent source review confirms identical sample inputs/final mix-only color; original1eb44gate already mapped. No shader edit/build/new GPU result yet.
+
+- 2026-12-02: Integrate3b4→fa9 and corrected final test462171; PPD751 retains initial invalid-fixture failure. Frozen production outputs remain exact across lobe/mixed/SSR/hero/contact/rigged/shadow/DoF and motion states. Independent review accepts bounded candidate selection with all three cost runs and both-hit uncertainty retained. Keep69804 local for owner review; no source publication approval.
 
 ## PPD-329 — Native simple-alpha loses the reference compile-time classic variant
 
@@ -18340,7 +18342,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-02
 - Original reference: Cost fixturec425 labels its disabled resource-planning cell as normal_default_cost. Actual native device automatic and viewer SDL creation resolve environment fallback enabled; normal launch scrubs the override.
 - Evidence: [Sky-bake qualification](work/active/issue-46-sky-bake-initialization.md); source llwindowsdl.cpp165/almetaldevice.mm654 versus new fixture metadata. Both explicit modes were actually executed in A1/B1/B2/A2 and raw rows are valid; source-default attribution is incorrect.
-- Next action: Correct fixture metadata/comment and comparative summary to enabled-as-source-default. Preserve original receipts and record the qualification correction rather than rerunning unchanged workloads or relabeling raw inputs.
+- Next action: Review the corrected22e78 metadata and enabled-as-source-default summary alongside retained original receipts. No repeat workload is required solely for relabeling; production renderer behavior is unchanged.
 - Verification: Independent review detects the wrong label before publication of comparative results; public preliminary0.34→0.10ms is consistent with both actual mode cells. No production renderer behavior is affected. Source metadata corrected22e78; original raw scope files retained with explicit overlay correction and normal-enabled summary.
 - Owner verification: pending
 - Push approval: not_granted
@@ -18350,3 +18352,25 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-02: Register classification defect before repair. Root inferred a default from the function declaration instead of its actual callsite fallback; retain explicit per-cell resource_planning values and exact binary/source receipts. Scope is test metadata and interpretation, not invalid actual cost samples or a viewer defect.
 
 - 2026-12-02:22e78fixesonlytestcomment/normal_default_cost metadata to enabled. Sourcecaller proof retained; all actual mode inputs/counts/outputs/costs unchanged, so do not rerun identical work solely for relabeling. Both original comparison and corrected qualification are private; published matrix names actual source-default enabled. No renderer behavior changed.
+
+
+## PPD-751 — New material-SSR parity fixture authors inputs outside production contracts
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Issue46 material qualification fixture
+- Discovered: 2026-12-02
+- Original reference: First native9163075/3a26material parity invocation fails while authoring its first baseline output, before frozen-control/candidate shader comparison. Actual production renderer rejects opaque post-deferred batch0 attribute contract.
+- Evidence: [Material qualification](work/active/issue-46-material-ssr-sharing.md); private issue-46-material-ssr-qualification-20261202/parity.log and exact source/executable/library receipt. Native exits42 after92.132s,483of484assertions pass; textures2/materialslots2/PBRslots0/alpha1/rigged0/min-alpha.05.
+- Next action: Retain the original failed receipt and corrected actual-contract fixture through candidate delivery; owner review remains separate. No production validation was weakened.
+- Verification: Initial baseline rejection retained. Corrections integrate through0b505; parity-02 passes20020assertions, actual motion18808; final462171 parity-03 adds DoF depth-only coverage and passes21972. All API/shader validation enabled. Three bounded cost runs pass7731assertions each with validation off; exact frozen-library outputs and positive SSR signal pass.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register before fixture correction. This is a new test-authoring defect, not evidence that the SSR source candidate changes output or that the viewer fails this valid owner scene. Root preserves API/shader-validation failure and pauses later cost/motion runs until actual inputs qualify.
+
+- 2026-12-02 preflight audit before a second native attempt also identifies authoredRGBA16SSRhistory where the real validator permits RG11B10/RGBA8, invalid simultaneouslegacycube+probe/SSR resources, underwaterhaze with retainedcellmap/draws, and unsupportedsourcewaterclip onriggedContact geometry. These are fixture errors, not shader mismatches. Author repairs validaccepted-input cells while retaining independent rigged/noncontact coverage and strict production validation; do not generate predictable sequential failing GPU runs.
+
+- 2026-12-02: Correct authored min-alpha, SSR history format, legacy-only resource selection, underwater haze and rigid-only contact contract together. Preserve strict validators; water S8 retains its real bit2. Native frozen production PSO parity/motion/DoF and cost now execute successfully. No candidate mismatch was observed; the original failed test remains evidence.

@@ -1643,8 +1643,8 @@
     {
       "id": "PPD-328",
       "title": "Material-alpha source samples the same SSR ray for two lobes",
-      "status": "investigating",
-      "next_action": "Issue46 actual Club census includes303material draws within616draw continuation. Qualify one shared SSR sample against frozen optimized production libraries, actual material PSO image/coverage gates and component GPU timing; preserve each lobe guard, derivative behavior and hero order. Source/cost failure means reject, not a feature reduction."
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews separately retained69804/source462171 material-SSR candidate; proposed source stays local until agreement and push approval. Preserve earlier accepted behavior and all review apps. Live FPS/pacing benefit remains unmeasured."
     },
     {
       "id": "PPD-329",
@@ -3588,7 +3588,13 @@
       "id": "PPD-750",
       "title": "New sky-bake cost fixture mislabels the source-default planning mode",
       "status": "ready_for_owner",
-      "next_action": "Correct fixture metadata/comment and comparative summary to enabled-as-source-default. Preserve original receipts and record the qualification correction rather than rerunning unchanged workloads or relabeling raw inputs."
+      "next_action": "Review the corrected22e78 metadata and enabled-as-source-default summary alongside retained original receipts. No repeat workload is required solely for relabeling; production renderer behavior is unchanged."
+    },
+    {
+      "id": "PPD-751",
+      "title": "New material-SSR parity fixture authors inputs outside production contracts",
+      "status": "ready_for_owner",
+      "next_action": "Retain the original failed receipt and corrected actual-contract fixture through candidate delivery; owner review remains separate. No production validation was weakened."
     }
   ]
 }
