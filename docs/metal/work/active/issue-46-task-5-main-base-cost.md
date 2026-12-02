@@ -183,3 +183,29 @@ matching IPS at first check; selected file is partial/unqualified. PPD745 retain
 unknown first fault and sequential-controller context. No relaunch or failed
 capture repetition; independent log/first-fault and source/caller audits proceed.
 Existing ordinary trace supports independent analysis while diagnosing this exit.
+
+## Crash reporter timeout and first-fault plan
+
+Kernel confirms corpse5481 at18:50:16.590102UTC and runningboard exit16.611455.
+ReportCrashService6929 explicitly parses that target, then its120second watchdog
+forces it out at18:52:24.660069. Its CPU report shows CoreSymbolication with
+no action taken, not the viewer fault stack or proof of a viewerCPUkill. PPD746
+records missing report generation separately. ExitStatus0 cannot establish clean
+shutdown; no matching new IPS/minidump or image table exists at this check.
+
+Private first-fault CLI LLDB plan is being prepared for one controlled rerun,
+stopping fatal signals before handlers and retaining bounded thread stacks/image
+UUIDs. No broad locals/core/credential collection. Normal profile/fullscreen/
+Midday and exact69793app retained. No actual rerun yet. Existing ordinary trace
+inspection has completed and owned CLI171 is terminated/list and targeted absence
+verified; Xcode/viewer absent before any new controlled launch.
+
+Ordinary frame confirms21command buffers/56encoders/8,363draws/5dispatches,
+main combined CB16/re3 with38draws and zeroDIAGNOSTIC matches. Main same-HDR
+continuations include stencil reset, depth snapshot, water-haze, HDR/depth
+refraction snapshots and refresh before atmosphere; actual later bindings read
+those snapshots. A probe256²group still has base/sky/point/opaque/water/haze
+continuations. Exact attachment mip/slice are not exposed by thisCLI; do not
+invent subresource equality. Detailed private attachment/source receipts remain
+separate. Warning recurrence does not establish which boundaries can be removed
+or an FPS saving; the merge is actually enabled. First-fault crash work is current.

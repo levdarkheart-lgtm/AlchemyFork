@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-746 -->
+<!-- next-defect-id: PPD-747 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18243,3 +18243,22 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-02: Register the actual exit immediately before diagnosis/repair. Keep this distinct from738/741HUD-report crashes,740full-profile wait and744Xcode saved-import failure until actual signature evidence supports a relationship. No source fix, successful selected stop or attribution is claimed. Preserve both traces and restore only missing backed-up PSOarchives after kernel absence.
+
+- 2026-12-02 OS confirms kernel corpse5481 at18:50:16.590102UTC and proc_exit16.611455. ReportCrashService6929 processes that target then times out120s (separate746), so no first-fault stack is available. App setPurgeableState unsupported messages precede exit but do not establish cause. Source audit finds marker-absent helper cannot stop CLIcapture/bypass batching; successful start metadata is after startCapture returns. stopCapture could fault before stoppedmetadatawrite, so current row does not locate the failure phase. Sequential CLI→native/full-viewer capture remains a coverage gap, not attribution. Controlled debugger plan prepared before any repeat.
+
+## PPD-746 — macOS crash reporter times out before writing viewer first-fault report
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue46 crash diagnostic tooling
+- Discovered: 2026-12-02
+- Original reference: ReportCrashService6929 receives the kernel corpse for viewer5481 but times out before producing a matching IPS, leaving745 without a first-fault stack. This is a reporting failure, not evidence the viewer exited normally.
+- Evidence: [Task5 crash-report limitation and debugger plan](work/active/issue-46-task-5-main-base-cost.md#crash-reporter-timeout-and-first-fault-plan); private crash-review sanitized-result and raw bounded system logs/CPU report retain exact service/target join.
+- Next action: Preserve the failed reporter evidence; one controlled CLI LLDB run should intercept actual fatal signals before viewer handlers and retain bounded thread stacks/imageUUIDs. Do not rely on another report-generation attempt, collect credentials/core memory, or attribute the viewer fault from the reporter's own CPU sample.
+- Verification: Kernel allows corpse5481 at18:50:16.590102UTC; runningboard proc_exit18:50:16.611455. Service6929 parses that target18:50:16.726, reads the exact new app, then logs watchdog timeout120s/still dirty/forcing exit at18:52:24.660069. Reporter cpu_resource.diag shows CoreSymbolication/action_taken none and is not a viewerCPU-kill or viewer fault stack. No matched new IPS/minidump/loaded-image UUID table at bounded check; service6929absent afterward. Debugger plan not yet executed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register the actual report-generation failure separately from the viewer capture exit745 before using a first-fault debugger route. App/reporter logs remain private. No Apple acknowledgment, root cause, reporter fix, successful debugger capture or renderer repair is claimed.

@@ -3565,6 +3565,12 @@
       "title": "Viewer exits during scene-ready selected capture after ordinary CLI frame",
       "status": "investigating",
       "next_action": "Preserve actual first-fault/crash/exit artifacts and match executableUUID. Audit ready-gate/caller and sequential CLI\u2192native capture without assuming an Apple-only or gate cause. Do not relaunch/repeat the failed capture until this evidence is classified; inspect the already completed ordinary frame independently."
+    },
+    {
+      "id": "PPD-746",
+      "title": "macOS crash reporter times out before writing viewer first-fault report",
+      "status": "investigating",
+      "next_action": "Preserve the failed reporter evidence; one controlled CLI LLDB run should intercept actual fatal signals before viewer handlers and retain bounded thread stacks/imageUUIDs. Do not rely on another report-generation attempt, collect credentials/core memory, or attribute the viewer fault from the reporter's own CPU sample."
     }
   ]
 }

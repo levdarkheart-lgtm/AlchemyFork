@@ -144,7 +144,10 @@ disabled, even at an owned0700 destination; no exported image is invented.
 The performance rejection makes further parity tests of this reorder unnecessary.
 All three Reload operations complete without the saved-import crash. Root
 retains private exact UI/code/receipt evidence and restores the original control
-before releasing GPU ownership to the ready-gate native fixtures.
+before releasing GPU ownership to the ready-gate native fixtures. Xcode75286
+then quits through the UI; kernel absence is verified. Temporary replay-only
+shader edits are discarded at Quit; the original captures, embedded export,
+local candidate source and comparison receipt remain intact.
 
 Next examine the actual history-depth access and the now-qualified scene-ready
 capture workflow. Do not lower accepted SSR quality or restart broad profiling.
