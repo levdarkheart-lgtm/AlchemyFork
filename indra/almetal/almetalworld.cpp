@@ -9478,7 +9478,6 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
         for (ShadowRun& run : runs)
         {
             run.command_first = draws.size();
-            const std::size_t constant_run_first = constants.size();
             for (std::size_t n = 0; n < run.count; ++n)
             {
                 const auto& batch = scene.batches[run.first + n];
@@ -9519,14 +9518,7 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
                         continue;
                     }
                 }
-                // Equal adjacent payloads may share their immutable slice even
-                // when geometry cannot join. Keep run boundaries and every ICB
-                // record distinct; the existing direct binding cache can then
-                // retain slot 1 without an otherwise redundant offset update.
-                if (indirect || constants.size() == constant_run_first ||
-                    std::memcmp(&constants.back(), &data, sizeof(data)) != 0)
-                    constants.push_back(data);
-                draw.constant_offset = (constants.size() - 1) * sizeof(data);
+                constants.push_back(data);
                 draws.push_back(draw);
             }
             run.command_count = draws.size() - run.command_first;
@@ -9546,7 +9538,7 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
         for (std::size_t n = 0; n < draws.size(); ++n)
         {
             draws[n].constants = slice.buffer;
-            draws[n].constant_offset += slice.offset;
+            draws[n].constant_offset = slice.offset + n * sizeof(constants.front());
         }
         if (preparation_failure && mImpl->opaque_failure_for_testing != ALMetalShadowPrepareFailure::none)
         {
