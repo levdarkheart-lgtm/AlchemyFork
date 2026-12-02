@@ -504,6 +504,30 @@ TEST_CASE("Frozen production material SSR preserves lobes, mixed guards and cove
             input.scene.screen_space_reflections=nullptr;
             reflected(pair.render(input,0).planes,baseline);
         }
+        for(bool reverse:{false,true})for(const auto lobes:{Lobes::both,Lobes::mixed})
+        {
+            INFO("post-water material DoF depth-only reverse="<<reverse<<" lobe="<<lobeName(lobes));
+            Inputs input(*pair.f,{false,false,reverse,false,true,97,65});
+            History history(input,lobes,1);input.postWaterOnly();
+            // Production depth replay follows a rigid post-water color draw.
+            // Source-water/contact and coverage-alpha writes are not selected.
+            REQUIRE_FALSE(input.batches[0].skin_palette);
+            REQUIRE_FALSE(input.batches[0].source_water_clip);
+            const auto colorBaseline=pair.render(input,0).planes,colorCandidate=pair.render(input,1).planes;
+            exact(colorBaseline,colorCandidate,reverse,false);
+            std::array<ALMetalWorldSimpleBatch,2> batches{input.batches[0],input.batches[0]};
+            auto& depth=batches[1];depth.post_water_depth_only=true;
+            depth.pre_water_alpha_writes_coverage=false;depth.pre_water_minimum_alpha=.004f;
+            input.scene.batches=batches.data();input.scene.batch_count=batches.size();
+            // Selects post_water_depth_pipelines.material (world.cpp:22643),
+            // whose unchanged production material fragment has a zero color
+            // write mask (world.cpp:7366). Its coverage/discards still decide
+            // which hardware depth values the DoF owner receives.
+            const auto depthBaseline=pair.render(input,0).planes,depthCandidate=pair.render(input,1).planes;
+            exact(depthBaseline,depthCandidate,reverse,true);
+            CHECK(depthBaseline.color==colorBaseline.color);
+            CHECK(depthBaseline.stencil==colorBaseline.stencil);
+        }
     }
 }
 
@@ -530,7 +554,7 @@ TEST_CASE("Frozen material SSR preserves actual temporal motion and reactive cov
     }
 }
 
-TEST_CASE("Frozen production material SSR bounded ABBA command GPU cost",
+TEST_CASE("Frozen production material SSR bounded ABBA/BAAB command GPU cost",
           "[.material-ssr-cost][almetal]")
 {
     using namespace material_ssr_test;
@@ -545,7 +569,7 @@ TEST_CASE("Frozen production material SSR bounded ABBA command GPU cost",
     REQUIRE_FALSE(std::filesystem::exists(std::filesystem::path(output)/"material-ssr-cost.csv"));
     REQUIRE_FALSE(std::filesystem::exists(std::filesystem::path(output)/"scope.txt"));
     std::ofstream csv(std::filesystem::path(output)/"material-ssr-cost.csv");REQUIRE(csv.good());
-    csv<<std::setprecision(12)<<"cell,phase,block,order,arm,width,height,command_gpu_ms,encode_commit_wall_ms,call_through_completion_wall_ms,calling_thread_cpu_ms,gpu_start_seconds,gpu_end_seconds\n";
+    csv<<std::setprecision(12)<<"cell,phase,block,order,sequence,arm,width,height,command_gpu_ms,encode_commit_wall_ms,call_through_completion_wall_ms,calling_thread_cpu_ms,gpu_start_seconds,gpu_end_seconds\n";
     @autoreleasepool
     {
         Pair pair;
@@ -555,7 +579,8 @@ TEST_CASE("Frozen production material SSR bounded ABBA command GPU cost",
              <<"\ndevice="<<pair.device->info().name<<"\nregistry_id="<<pair.device->info().registry_id
              <<"\napple_family="<<pair.device->info().highest_apple_family
              <<"\nresource_planning=enabled\nproduction_PSO=almetal_world_pre_water_material_fragment"
-               "\nwidth=1024\nheight=576\nwarmup_ABBA_blocks="<<warmups<<"\nmeasured_ABBA_blocks="<<repeats
+               "\nwidth=1024\nheight=576\nwarmup_blocks="<<warmups<<"\nmeasured_blocks="<<repeats
+             <<"\nblock_sequences=even_ABBA_odd_BAAB"
              <<"\ninputs=synthetic_same_resources_per_pair_one_rigid_unshadowed_material_draw"
                "\nSSR_history=production_supported_RGBA8_lower_row_red1_upper_row_black_R32_depth"
                "\ncommand_gpu_ms=exact_production_command_batch_completion_timestamps"
@@ -583,10 +608,13 @@ TEST_CASE("Frozen production material SSR bounded ABBA command GPU cost",
             for(unsigned block=0;block<warmups+repeats;++block)
             for(unsigned order=0;order<4;++order)
             {
-                // Every block is A-B-B-A, retaining both flanking controls.
-                const unsigned arm=order==0||order==3?0u:1u;
+                // Rotate both nesting positions: even A-B-B-A, odd B-A-A-B.
+                // Physical order, actual arm and sequence remain explicit.
+                const bool baab=(block&1u)!=0;
+                const unsigned arm=(order==0||order==3?0u:1u)^unsigned(baab);
                 const auto result=pair.render(input,arm,false);
                 csv<<cell<<','<<(block<warmups?"warmup":"measured")<<','<<block<<','<<order<<','
+                   <<(baab?"BAAB":"ABBA")<<','
                    <<(arm?'B':'A')<<",1024,576,"<<result.gpu_ms<<','<<result.encode_commit_wall_ms<<','
                    <<result.completion_wall_ms<<','<<result.thread_cpu_ms<<','<<result.timestamps.start_seconds
                    <<','<<result.timestamps.end_seconds<<'\n';
