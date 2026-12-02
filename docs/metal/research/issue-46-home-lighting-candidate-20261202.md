@@ -189,3 +189,59 @@ selection still needs the missing correctness coverage and affected scene/
 environment validation. This result is not an optimization acceptance or an
 instruction to start another general profiling exercise. PPD-308 remains open;
 PPD-738/741 attribution remains separate and unresolved.
+
+## Owner review — intermittent warning, 16:16UTC
+
+The owner supplies a screenshot showing the same similar-attachment warning while
+the retained candidate runs. Read-only verification joins review PID52872 to the
+preserved69791 executable hash, normal profile and runtime OpenHTJ2K0.27.0. Its
+actual main lighting acceptance advances1800→1920→2040 between16:17:12–16:17:23UTC,
+with0structural declines, encoded-prefix failures, serial failures or missing
+inputs. The candidate's combined main route is active. This counter belongs to
+the main capture object; it does not prove that separate probe views are merged.
+No viewer controls, camera, environment, location or lifecycle were changed.
+
+Apple describes a rolling API-pattern detector: by default, an insight appears
+when the pattern occurs in at least half the frames over five seconds. The
+[official insight guidance](https://developer.apple.com/documentation/xcode/gaining-performance-insights-with-metal-performance-hud)
+identifies sequential encoders with similar color attachments as investigation
+candidates. Intermittency is consistent with that detector and changing workloads;
+the screenshot does not identify a particular encoder, cost or removable boundary.
+
+Retained candidate-frame command lists contain these other lighting sequences:
+
+| Captured sequence | Base / sky / point / projector draws | Following context |
+| --- | --- | --- |
+| CB3/re0 → CB4/re0 → CB5/re0 → CB6/re0 | 2 / 1 / 39 / 77 | CB7 continuation; CB8 reflection-probe Gaussian/downsample/publication |
+| CB9/re3 → re4 → re5 → re6 | 2 / 1 / 13 / 55 | CB9 continuation and hero-probe mip-zero conversion/publication |
+
+Their labels/context support reflection/hero-probe attribution. Exact view/face,
+color/depth identities, load/store actions and selected subresources for these
+eight non-main encoders were not retained by the earlier focused inspection.
+They remain plausible groups to investigate, not a proven HUD trigger or safe
+merge. IDs from other captures or stale HUD encoding5842 cannot fill this gap.
+Known main CB20 HDR reopens instead have the explicit snapshot consumers already
+documented above; its later water-provenance mask is a different RGBA8 target,
+not another continuation of the HDR image.
+
+Source explains the main/probe difference. `pipeline.cpp:18410–18416` excludes
+reflection/hero views and a pending probe light-map. `renderMainLightingChain`
+requires view_kind1 (`almetalworld.cpp:26641`), while `renderProbeLighting`
+supports eligible view_kind2/3 light-map+base memoryless fusion (`:26540–26548`;
+producer `pipeline.cpp:18220`). Broadening the main gate would not preserve that
+producer contract. Probe depth is already carried/borrowed; missing depth is not
+the reason for exclusion. The subsequent sky/point/projector native helpers still
+have their own encoders.
+
+Next bounded evidence: query the eight named encoders in this existing trace for
+actual attachments/subresources/actions and intervening work, then explain each
+boundary. Only if compatible and worthwhile should a smaller probe continuation
+(for example sky+point+projector after the existing fused base producer) be
+evaluated. Calling the public main function on an already-lit target would clear
+and redraw base lighting; it is not that continuation operation. No new capture,
+replayer, source change or claim of improved FPS follows from this owner report.
+
+The screenshot/log verification and retained-only/source reviews stay private in
+`artifacts/metal/issue-46-recurring-warning-20261202/`. The owner viewer remains
+running and untouched. Candidate retention and pending acceptance are unchanged;
+the intermittent warning remains unresolved rather than globally repaired.

@@ -2,6 +2,16 @@
 
 **Current result:** [Home candidate evaluated and preserved](../../research/issue-46-home-lighting-candidate-20261202.md). Actual4→1 activation/native correctness pass; no demonstrated frame-time or CPU gain. Owner explicitly requests keeping the app/launcher regardless for review after work. No production-default/source change; regional/other-scene and active probe-array parity remain open. Earlier priorities/stops below are history.
 
+**Owner review16:16UTC:** same warning recurs intermittently. Exact review69791/
+PID52872 main encoded acceptance advances1800→2040 without declines/failures;
+the combined route is active. Saved candidate frame retains two separate
+reflection/hero-context lighting chains, with non-main attachment details still
+unqueried. Main-only selection preserves the separate eligible probe light-map/
+base fusion. Next inspect those eight encoders in the existing trace before any
+probe-continuation proposal; no new general recording. Owner viewer is preserved,
+with no control/camera/environment/location or lifecycle change. This is not a
+visual/performance acceptance or a new source fix.
+
 **Evaluation protocol executed — 2026-12-02:** report workflow is qualified; now test the
 existing main4→1 selector on exact baseline69791 at Home before a production
 source/default change. Root owns runtime/build/source and canonical findings.
