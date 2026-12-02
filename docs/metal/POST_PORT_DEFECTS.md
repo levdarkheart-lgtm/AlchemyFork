@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-748 -->
+<!-- next-defect-id: PPD-749 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18285,3 +18285,22 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-02: Register the orchestration error separately from viewer745 and reporter746; no renderer fix or overwritten capture. Initial helper exits2; manual saved-form login is recorded. Normal Quit0 and only-missing PSO restoration verified before corrected preparation.
+
+## PPD-748 — Temporal and Aurora stay pending while motion inputs reject world publication
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue46 owner-candidate regression investigation
+- Discovered: 2026-12-02
+- Original reference: Owner69794SSR candidate reports Aurora Pending next world frame, then same for Temporal. CurrentPID27146/source476f464abf is normal-profile/capture-validation off/mainmerge1.
+- Evidence: [Pending-mode investigation](work/active/issue-46-temporal-pending.md); private issue-46-aurora-pending-20261202 intake/source-pinned owner log snapshot retains exact runtime identity and repeated temporal rejection.
+- Next action: Identify the actual failed renderTemporalMotion predicate and resource/producer join before changing code. Preserve owner scene/session and compare existing source/test contracts; do not assume the SSR hoist caused it or bypass motion validity.
+- Verification: Owner reports both modes. Actual running candidate log repeatedly cancels Temporal world publication because motion inputs are incomplete or incompatible, retaining the previous display. Exact failed field and baseline reproduction remain unknown; no repair/build/retest or owner acceptance for this incident.
+- Owner verification: failed
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register the report before repair. Ten prior GPU correctness cases qualify the bounded SSR candidate inputs but do not establish live resolution-mode switching. This activation symptom is separate from parked733flicker and745capture serialization crash. Root preserves normal capture-disabled session and assigns disjoint read-only source/history audits.
+
+- 2026-12-02 owner confirms Middayworks/regionalfails for every temporal choice. Independent source audits prove merged staging binds stars only into private ready->sky while temporal motion validates canonical capture.modern_sky.scene; serial path binds canonical. NativeView reset clears that pointer and STARS policy enables it for night/regional conditions. This source defect predates476SSRhoist; actual live mask/pointer values remain unobserved. Plan exact canonical-publication repair and actual-production-staging/native-motion red→green regression without weakening validation or forcing Midday. Owner candidate remains untouched.

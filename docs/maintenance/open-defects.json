@@ -3577,6 +3577,12 @@
       "title": "Selected-only retry preparation pre-creates reserved capture output",
       "status": "ready_for_owner",
       "next_action": "Retain the successful preflight pattern: capture parent0700, reserved child absent, helper present before launch. Preserve failed receipts and do not count them as a crash discriminator."
+    },
+    {
+      "id": "PPD-748",
+      "title": "Temporal and Aurora stay pending while motion inputs reject world publication",
+      "status": "investigating",
+      "next_action": "Identify the actual failed renderTemporalMotion predicate and resource/producer join before changing code. Preserve owner scene/session and compare existing source/test contracts; do not assume the SSR hoist caused it or bypass motion validity."
     }
   ]
 }
