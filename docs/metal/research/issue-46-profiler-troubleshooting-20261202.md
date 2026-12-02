@@ -79,3 +79,18 @@ A separate same-source optimized shader library is compiled with deploymenttarge
 The saved export contains one embedded profiling session. Installed gpudebug session142 lists it, but `profile load` returns `success:false`: **profiling data was recorded on a device older than Apple M3 / A17 Pro**. Thus this installed CLI restricts legacy embedded loads as well as profile run, even though its manual does not state that load restriction. No CLI source weights/counters are obtained. The successful M1 data remain usable through Xcode's legacy GUI; use that route rather than repeating an unsupported CLI load. Session142cleanup/absence is retained separately.
 
 The existing selected capture is one-shot and has no manual-ready/rearm hook. Its automatic frame626 is not a settled-scene capture. The owner-cue complete frame stays separate. A future owner-cue selected capture needs a deliberately implemented ready trigger; a timed20second warmup cannot establish owner readiness. A local opt-in ready-marker implementation is now integrated as aca00c8602 and in build/test qualification (PPD743). No source fix is pushed; no shipping renderer/default change follows.
+
+
+## Capture finalization crash and fresh-process route
+
+Controlled first-fault debugging of69793/aca catches745 inside Apple capture
+residency-resource serialization at stopCapture: GTTraceStream_deviceObject reads
+address0x8 from a null private stream input. The original viewer failure is
+separate from the debugger's later explicit cleanup kill. Two ordinary-CLI→native
+selected runs fail; a fresh native-selected-only run9829 completes stopframe984,
+normal Quit0, exact1draw Xcode replay and fresh live31.40ms Medium/Overlapping
+profile. SSR78.42% remains the largest named source region. Use separate fresh
+processes operationally; causality and a resource-level fix remain unproved.
+[Full evidence and limits](../work/active/issue-46-task-5-main-base-cost.md#fresh-selected-only-capture-and-live-profile).
+No exact public Apple signature/fix/workaround found. No renderer residency change,
+shipping target update or private upload is required for this successful route.

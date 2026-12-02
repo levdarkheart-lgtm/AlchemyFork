@@ -250,3 +250,77 @@ process without a preceding CLI capture. That discriminates the observed
 sequential-controller condition; it is not another scene benchmark. Keep the
 source and owner candidate unchanged pending evidence. No exact public Apple
 acknowledgment or workaround is established at this point.
+
+## Fresh selected-only capture and live profile
+
+The first selected-only preparation is excluded: root pre-created the reserved
+output child and initially omitted its referenced login helper. The controller
+correctly refuses to arm. Manual saved-form login and normal Quit0/PID9616
+absence are retained; this is PPD747, not a negative crash reproduction.
+Corrected preparation checks the child is absent and helper present before launch.
+
+Fresh69793/aca run9829 performs **only native selected capture**, with no preceding
+CLI capture. Normal profile/OpenHTJ2K0.27.0, native fullscreen3456×2168 and
+actively applied Midday are verified. Explicit ready marker19:18:41.919 follows
+loaded Home observation with no loading overlay. Selected frame984 starts once
+and stopCapture returns after8.226406seconds, saving12,028,302,648bytes. This
+is finalization wall time, not GPU execution. Viewer remains alive, then normal
+UI Quit exits0; inferior/debugserver absence and missing-only PSO restoration
+precede replay. No renderer/source/settings change is needed for this success.
+
+This gives a locally successful workflow: collect ordinary and selected captures
+in separate fresh processes. Two ordinary→selected runs failed, one fresh
+selected-only run succeeds. The association is useful operationally but does not
+prove the earlier CLI capture corrupted tracking or identify the offending object.
+PPD745 remains investigating. A source audit finds the sole explicit app residency
+set constructor belongs to lazy experimental shadow visibility with defaults off
+and production rejection; its involvement is unproved. The captured null value is
+an internal trace-stream input, not proof of a dangling native allocation.
+
+A bounded primary Apple search finds no exact acknowledged serializer crash or
+published workaround. [Apple programmatic capture guidance](https://developer.apple.com/documentation/xcode/capturing-a-metal-workload-programmatically)
+requires included command buffers created after start and committed before stop;
+its example does not require waiting for GPU completion. Do not invent a required
+wait or change renderer residency policy from this stack. No Feedback or raw
+capture is uploaded.
+
+Fresh Xcode replay verifies1command buffer/1render encoder/1draw, API30, actual
+base geometry fragment,13textures/fourbuffers/depth,2592×1626RGBA16Float.
+Medium/Overlapping profiling completes **31.40ms**; fragment root31.39ms and
+live source/Call Stack work with the unchanged26.0library. Inclusive source shares:
+
+| Helper | Sampled cost share |
+| --- | ---: |
+| Base geometry |99.61%|
+| SSR |78.42%|
+| SSR pattern |78.31%|
+| SSR ray tracer |74.84%|
+| SSR linear-depth helper |48.81%|
+| Base probes |14.70%|
+| Probe tap |9.85%|
+| Probe SH irradiance |4.52%|
+
+These are nested weights, not additive frame budgets. This is the explicitly
+cued loaded Home pass, not frame626. Bound probe textures still carry warming
+labels; do not claim every background producer finished warming. The different
+replay time versus the earlier loading capture is not a matched before/after
+comparison or FPS regression. Both recordings identify SSR as the largest named
+base-shader region. The previous register-increasing reorder remains rejected.
+Export with performance embedded is requested; completion is recorded separately.
+Next investigate exact SSR depth-access/invariant work against this preserved
+workload, preserving all history/receiver/quality contracts; no broad rerun.
+
+
+## Next bounded replay hypothesis — SSR source-position transform
+
+The ready Home profile independently confirms the named SSR region dominates.
+One exact candidate hoists the original history source-position matrix expression
+out of the rough-ray loop and passes that value to the tracer. Endpoint add →
+transform → subtract, original types, all depth samples, refinement, ray count,
+receiver rejection and history transforms remain identical. Compiler hoisting may
+already remove this redundancy; carrying a value longer can also increase registers.
+This is an unmeasured enhancement hypothesis, not a diagnosed arithmetic bottleneck.
+Use a separate local source worktree and independent math/caller review, compile
+optimized with the proven flags, then same-input Xcode Reload controls. Reject on
+no benefit or failed intended metric. Do not mix in the rejected scheduling reorder
+or the unqualified sample→read idea. No new viewer launch or broad recording.

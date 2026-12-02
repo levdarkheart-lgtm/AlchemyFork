@@ -3551,8 +3551,8 @@
     {
       "id": "PPD-743",
       "title": "Selected-pass capture cannot wait for the owner scene-ready cue",
-      "status": "investigating",
-      "next_action": "Complete focused native gate/default fixtures, then verify the source-pinned69793/aca00c viewer captures the actual selected pass only after an explicit ready signal. Retain normal batching/cooldown/security while waiting, original owner app/checkpoint and captures. No source publication before appropriate owner review."
+      "status": "ready_for_owner",
+      "next_action": "Retain qualified local gate/source69793/aca00c and fresh-process selected-only workflow; owner review remains pending. Keep the owner app/checkpoint and private captures. No source publication before explicit approval."
     },
     {
       "id": "PPD-744",
@@ -3564,7 +3564,7 @@
       "id": "PPD-745",
       "title": "Viewer exits during scene-ready selected capture after ordinary CLI frame",
       "status": "investigating",
-      "next_action": "Preserve the captured first fault and audit residency-set ownership. Test one fresh selected-only process without a preceding CLI capture to distinguish the sequential-controller condition. Keep ordinary and selected collection in separate processes if that succeeds; do not infer a renderer repair or change residency policy from the Apple stack alone."
+      "next_action": "Use separate fresh processes for ordinary and selected captures, as locally successful on9829. Preserve actual fault/source/Apple research and investigate a resource-level join only if needed; no repeated crash collection or speculative residency repair is justified. Continue the named SSR investigation using the successful preserved profile."
     },
     {
       "id": "PPD-746",
@@ -3575,8 +3575,8 @@
     {
       "id": "PPD-747",
       "title": "Selected-only retry preparation pre-creates reserved capture output",
-      "status": "investigating",
-      "next_action": "Keep capture parent0700 but leave reserved frame-capture child absent; prepare the referenced helper before launch. Preflight both conditions before the corrected selected-only retry."
+      "status": "ready_for_owner",
+      "next_action": "Retain the successful preflight pattern: capture parent0700, reserved child absent, helper present before launch. Preserve failed receipts and do not count them as a crash discriminator."
     }
   ]
 }

@@ -18191,14 +18191,14 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-743 — Selected-pass capture cannot wait for the owner scene-ready cue
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue46 selected-capture diagnostic workflow
 - Discovered: 2026-12-02
 - Original reference: Existing source e05 selected main-base controller is startup-configured and one-shot. It automatically captures after benchmark completion/cooldown; it has no manual-ready gate or runtime rearm. Frame626 fires before the owner reports that the scene has only now settled.
 - Evidence: [Task5 execution](work/active/issue-46-task-5-main-base-cost.md#selected-pass-workaround-succeeds); selected native metadata records frame626; a separate complete frame is saved after the owner cue. Source advanceDisplayInterval/selectedPassReady and initialization were inspected.
-- Next action: Complete focused native gate/default fixtures, then verify the source-pinned69793/aca00c viewer captures the actual selected pass only after an explicit ready signal. Retain normal batching/cooldown/security while waiting, original owner app/checkpoint and captures. No source publication before appropriate owner review.
-- Verification: Local opt-in gateaca00c8602 is independently reviewed; canonical69793/26.0/source-recording viewer+native tests build0, app346ARM64/0invalid and strict signature0, exact library41f54d5b. Gate and new test fixture compile; focused native execution and viewer ready-cue capture remain pending. Initial frame626 remains loading-only. No renderer optimization/performance claim or owner acceptance.
+- Next action: Retain qualified local gate/source69793/aca00c and fresh-process selected-only workflow; owner review remains pending. Keep the owner app/checkpoint and private captures. No source publication before explicit approval.
+- Verification: Local opt-in gateaca00c8602 is independently reviewed; canonical69793/26.0/source-recording viewer+native tests build0, app346ARM64/0invalid and strict signature0, exact library41f54d5b. Focused native execution passes24,069assertions/6cases/no skips. Corrected fresh selected-only run9829 waits until explicit cue, completes selectedframe984/one attempt and normal Quit0; Xcode replay and live source profile complete. Sequential ordinary→selected crash745 is retained separately. Initial frame626 remains loading-only. No renderer optimization/performance claim or owner acceptance.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -18209,6 +18209,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-02 local gateaca00c8602 independently reviewed and integrated; actual almetalframecapture.mm and new fixture compile in the canonical26.0Release build. Build/test execution and runtime scene-ready capture remain pending; do not infer acceptance from compilation. Same-target live profiler now works, so no27.2app-target change is needed. Source remains local.
 
 - 2026-12-02 actual native qualification completes0/no skips: ordinary API+shader validation161assertions/4cases; gated real-capture21,796/1 (main-base and hero, each one start/eight rows after timing rearm); legacy selected2,112/1. Total24,069/6cases; both gated traces retained and all owned test PIDs absent. Controller gate behavior is qualified;69793normal-profile Home integration is now starting, with native fullscreen verified before login and capture-ready marker absent. Runtime capture/owner acceptance remains open.
+
+- 2026-12-02 actual fresh-process ready-cue main-base capture succeeds after the separate745fault diagnosis. Source/defaults remain unchanged; gating, completed stop, exact target/input replay and live source attribution are observed. Owner acceptance/source push remain pending.
 
 ## PPD-744 — Xcode crashes while loading saved M1 shader profiling data during replay
 
@@ -18235,7 +18237,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-02
 - Original reference: Owner reports Viewer died during69793/sourceaca00c8602 Home run. Kernel confirms PID5481 absent; no completed selected-capture stop is recorded. Exit classification and fault attribution remain unknown at intake.
 - Evidence: [Task5 current exit investigation](work/active/issue-46-task-5-main-base-cost.md#scene-ready-capture-exit-ppd745); private selected-main-base-ready-01 retains exact launch, ready signal, ordinary capture receipt, native metadata, logs and process census.
-- Next action: Preserve the captured first fault and audit residency-set ownership. Test one fresh selected-only process without a preceding CLI capture to distinguish the sequential-controller condition. Keep ordinary and selected collection in separate processes if that succeeds; do not infer a renderer repair or change residency policy from the Apple stack alone.
+- Next action: Use separate fresh processes for ordinary and selected captures, as locally successful on9829. Preserve actual fault/source/Apple research and investigate a resource-level join only if needed; no repeated crash collection or speculative residency repair is justified. Continue the named SSR investigation using the successful preserved profile.
 - Verification: New69793/aca app passes canonical build/static checks and24,069native assertions/6cases; normal-profile Home/fullscreen/Midday logs actualOpenHTJ2K0.27.0. Ordinary CLI layer capture18:48:55.277–18:49:14.863UTC completes0/one drawable/10,835,517,044bytes while native ready marker is absent and start count0. Explicit marker18:50:15.096 starts native main-base at4558, ready observed/one attempt; last metadata remainscapturing with stop0, then process absence confirmed. No new matching IPS is available at initial bounded check; that does not establish a normal exit. Selected trace is partial/unqualified. Subsequent ordinary replay confirms the38-draw merged main encoder and required snapshot consumers; it does not identify a removable boundary cost.
 - Owner verification: failed
 - Push approval: not_granted
@@ -18247,6 +18249,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-02 OS confirms kernel corpse5481 at18:50:16.590102UTC and proc_exit16.611455. ReportCrashService6929 processes that target then times out120s (separate746), so no first-fault stack is available. App setPurgeableState unsupported messages precede exit but do not establish cause. Source audit finds marker-absent helper cannot stop CLIcapture/bypass batching; successful start metadata is after startCapture returns. stopCapture could fault before stoppedmetadatawrite, so current row does not locate the failure phase. Sequential CLI→native/full-viewer capture remains a coverage gap, not attribution. Controlled debugger plan prepared before any repeat.
 
 - 2026-12-02 controlled LLDB rerun9066 reproduces after ordinary CLI capture completes0/one drawable/9,857,011,743bytes. Ready marker19:10:59.425 startsframe5877. Debugger intercepts EXC_BAD_ACCESS address0x8 on the main thread inside AppleGPUToolsCapture GTTraceStream_deviceObject+36, called by name_array → WriteGTSMMTLResidencySet → DumpDeviceResources → GTTraceDump_writeUnusedDeviceResources → stopActiveCapture → stopCapture. Viewer caller is almetalframecapture.mm262/finishSelectedPass707. x0 is null; bounded disassembly confirms the failing read at0x8. AppUUID1283F82F-9CB6-3246-9411-79B1E6007F7B matches69793; capture moduleD8B3175E-4D9D-3D23-A82B-7034ADAA1EA9. This localizes failure to capture finalization, not rendering or marker polling; why the serializer receives a null stream remains unproved. First-fault stacks/images retained privately. Root terminates the unrecoverable stopped inferior throughLLDB, verifies inferior/debugserver absence, restores only missing PSOarchives; no normal Quit claim. Selected trace remains unqualified.
+
+- 2026-12-02 fresh selected-only9829 succeedsframe984/one attempt/12,028,302,648bytes, normal UI Quit0 and absence before successful Xcode replay/profile31.40ms. No preceding CLI capture, identical app/source/normal profile/fullscreen/Midday. This is a local working route, not proof the sequence alone caused the earlier null stream. Source audit finds no confirmed live app lifetime violation; no exact public Apple match/workaround found.
 
 ## PPD-746 — macOS crash reporter times out before writing viewer first-fault report
 
@@ -18267,14 +18271,14 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-747 — Selected-only retry preparation pre-creates reserved capture output
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue46 diagnostic workflow
 - Discovered: 2026-12-02
 - Original reference: Root's private selected-only retry preparation creates frame-capture before launch and initially omits its referenced login helper. The capture controller correctly refuses its existing reserved child; this run supplies no capture or crash discriminator.
 - Evidence: [Controlled capture investigation](work/active/issue-46-task-5-main-base-cost.md#controlled-first-fault-ppd745); private selected-only-ready-lldb-01 retains launch, log, setup and cleanup receipts; no metadata/capture attempt. Saved-form login reaches Home and normal UI Quit exits0/PID9616absent.
-- Next action: Keep capture parent0700 but leave reserved frame-capture child absent; prepare the referenced helper before launch. Preflight both conditions before the corrected selected-only retry.
-- Verification: Corrected selected-only-ready-lldb-02 preparation asserts output child absent/helper present and preserves identical source/app. Runtime capture remains pending. Earlier failed setup is retained rather than counted as a negative crash reproduction.
+- Next action: Retain the successful preflight pattern: capture parent0700, reserved child absent, helper present before launch. Preserve failed receipts and do not count them as a crash discriminator.
+- Verification: Corrected selected-only-ready-lldb-02 preparation asserts output child absent/helper present and preserves identical source/app. Actual corrected9829 captures selectedframe984 once, stops, normal Quit0 and successful Xcode replay/profile; the earlier setup failure is excluded. Earlier failed setup is retained rather than counted as a negative crash reproduction.
 - Owner verification: pending
 - Push approval: not_granted
 
