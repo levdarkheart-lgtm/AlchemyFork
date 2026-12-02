@@ -23,9 +23,14 @@ actively applied Midday and HUD/Insights are verified. No camera position or ava
 count is recorded. Owner says stay Club/no TP; no teleport is completed.
 
 - `xcrun xctrace record --template 'Game Performance' --attach 9860 --time-limit 10s --output <cpu-gpu.trace> --no-prompt`:
-  exit0,37.733s including startup/finalization. Actual stream coverage is under review;
-  requested10s alone is not coverage proof. Exports exit0 for CPU samples, thread
+  exit0,37.733s including startup/finalization. Actual common CPU/GPU coverage is
+  **5.51045425s**, from4.482775708s to9.993229958s after recorder start.
+  Requested10s includes instrument startup. Exports exit0 for CPU samples, thread
   states, Metal application/GPU intervals, encoder lists, frame assignments and display swaps.
+  The main thread is Running5255.810ms and Blocked213.711ms in that common window;
+  the five scheduling states partition5510.454ms. This is measured scheduling,
+  not subtraction of HUD GPU time from frame interval. Seventy-one CPU encoder
+  groups lie inside the window; they are not71verified complete display frames.
 - `gpucapture start --pid 9860 --boundary 3 --count 1 --output <frame.gputrace>`:
   exit0,27.099s. Actual collector reports1/1CAMetalDrawable,168304/168304resources
   and25278MiBdownloaded GPU data. No arbitrary file-size cap is imposed.
@@ -33,9 +38,10 @@ count is recorded. Owner says stay Club/no TP; no teleport is completed.
  14336draw calls and2dispatches. Deduplicated encoder enumeration totals45.
   The helper's `go` command also lists children; duplicate listings are not extra passes.
 - Xcode opens this exact frame with **Profile after replay** checked. Replay starts
-  and GPU profiling runs in the background. Summary confirms38render,2compute and
- 5blit encoders. Completed Performance/Insights results are still pending; no replay
-  timing or performance improvement is claimed yet.
+  and GPU profiling starts in the background. Summary confirms38render,2compute and
+ 5blit encoders. The profile stalls at85% for over7hours (PPD740), so no completed
+  replay timing or performance improvement is claimed. Static Bandwidth Insights
+  and Dependencies remain inspectable.
 - After both captures are saved, normal UI Quit closes9860; kernel PID absence is
   verified at00:33:31UTC. The owned CLI replayer is terminated before Xcode replay;
   the viewer remains closed for offline analysis.
@@ -57,11 +63,58 @@ base-light encoder creation API92171, Bound Resources shows HDR color0
 The depth/stencil rows alias the same allocation; do not add them as separate memory.
 The CLI identifies the same2592×1626RGBA16Float color andDepth32Float_Stencil8 target.
 
-Next use the completed Xcode profile/Insights to rank relevant costs, then compare
-the sequential lighting passes' actual attachment identities/actions and resource
-dependencies, followed by their source ownership. Check whether a boundary is
-required for a read/copy/history/visibility effect before considering fusion or
-attachment mapping. No merge is declared safe from matching labels or counts.
+### Following Bandwidth Insights to actual resources
+
+Xcode reports530.38MiB potential Bandwidth savings. These estimates are leads,
+not measured traffic or independently additive allocations. Expanded findings:
+
+| Apple finding | Actual capture drill-down | Consequence |
+| --- | --- | --- |
+| Spot-shadow(3):118.88MiB, two unused textures | Color0 is @tex2234, four-slice R32Float directional array,3472×2176, Private, Clear/Store. Depth is @tex11730, Memoryless Depth32Float, Clear/DontCare,0allocated bytes. | Two attachments do not mean two persistent stores. |
+| Same directional array called unused | Later CB8/re0/draw0 fragment texture2 is the exact same @tex2234. Actual208/320-byte constants are light-map config[1,1,1,1] and shadow config[4,0,1,2]: enabled, four cascades, zero unbuilt mask. | A real binding and enabled consumer exist; per-pixel/cascade execution still determines actual sampling. Do not discard the output based only on the hint. |
+| SMAA edge:42.84MiB, two unused resources | Depth/stencil alias @tex11742 / allocation9269213,2592×1626 D32FloatS8. Depth DontCare/DontCare; stencil Clear/Store. Weight pass binds that exact texture with stencil Load/Store and Equal/ref1 state. | The two21.42MiB rows alias one allocation. Stencil is a required downstream hardware-mask input. |
+
+These are retained in private static-resource-check JSON/inline-constant exports,
+using Apple gpudebug session86 after the failed Xcode profile. Static browsing
+and captured attachment information work without completed performance profiling.
+The ordinary SMAA test explicitly distinguishes edge RGB from the stencil mask;
+removing the edge stencil store would break its supported contract.
+
+### Concrete similar-attachment chain
+
+CB8/re3 base light, re4 sky, re5 point lights and re6 projectors all write the
+**same @tex2239 / allocation8980594**,2592×1626 RGBA16Float. Base is Clear/Store;
+the next three are Load/Store. Base/sky bind G-buffer @tex2232 depth/stencil;
+point/projector unbind it as an attachment and sample it instead. Neither additive
+family samples accumulated HDR color. This establishes a concrete four-pass chain
+relevant to the HUD warning; physical bandwidth and improvement remain unmeasured.
+
+Source88446285 already contains renderMainLightingChain, with compatible point/
+projector pipelines and state resets. Current control is
+RenderMetalMainLightingRenderPass, default false/nonpersistent; main-view and
+preflight guards also apply. It is the retained PPD308 implementation, not the
+rejected PPD307 CPU-overlap experiment. Prior fixture parity/cost evidence does
+not establish present whole-viewer benefit or authorize blind activation.
+
+Next examine the actual chain's recorded CPU/GPU intervals and qualify the retained
+implementation/contracts on current source before choosing any change. Keep shadow,
+SMAA, light-map/SSAO production and later haze/history dependencies intact.
+
+### Failed offline profile and recovery
+
+Two3s samples of owned replay service13128, at00:48:56 and07:38:02UTC, show the
+profiling coordinator and shader-sample streaming workers waiting in mapped-buffer
+allocation/deallocation and condition variables. This supports a stalled profiler,
+not viewer CPU cost, shader compilation or a proved renderer GPU fault. Apple
+provides performance-state and concurrent/serial controls, but no verified remedy
+for this stall was identified. A blind profile retry is not selected.
+
+Xcode Stop GPU Workload times out; its main-thread sample is inside profiler
+teardown. SIGTERM does not stop13128; targeted SIGKILL removes only that owned
+service and kernel absence is verified. Xcode itself remains unresponsive to AX;
+it is not force-quit because other workspaces may contain owner state. The saved
+capture is preserved and a new scoped CLI session reaches Ready for static resource
+analysis. PPD740 retains the incomplete attempt, receipts and recovery limits.
 
 The owner's standing method is saved in [diagnostics](../../DIAGNOSTICS.md#owner-diagnostic-method--2026-12-02)
 and the canonical/installed capture and viewer skills. Reuse these captures; any

@@ -3529,6 +3529,12 @@
       "title": "Saved-profile command-line automatic login stalls or uses the last destination",
       "status": "investigating",
       "next_action": "Use the verified login-screen API sequence for focused issue46 work. Before a native auto-start repair, trace saved-account selection and effective start destination; do not infer a root cause or broaden the current CPU optimization into a login rewrite."
+    },
+    {
+      "id": "PPD-740",
+      "title": "Offline Xcode GPU profiling stalls in shader-sample streaming",
+      "status": "investigating",
+      "next_action": "Preserve the incomplete attempt, stop only this owned GPU workload, and recover the same saved capture for resource/dependency inspection. Select any bounded offline retry from actual Apple-supported controls; do not record another viewer session to mask a profiling failure."
     }
   ]
 }

@@ -6,7 +6,7 @@
 All 23 phase gates pass: 18,132 stationary / 29,162 total intervals, exact 69791/source252.
 Home BASE fragment cost differs from Club shadow/dependency CPU and geometry work.
 [Task2](../metal/work/active/issue-46-task-2-render-passes.md) follows Apple HUD guidance through captured CPU/GPU and Xcode replay/profile/Insights; no general rerun.
-Task1 fresh candidate rejected for promotion(no live benefit); viewer9860closed after10sCPU/GPU+oneframe. Xcode profiling active; no TP. Push findings; preserve739/738/319/733park/736dismissal.
+Task1 fresh candidate rejected for promotion(no live benefit); viewer9860closed afterCPU/GPU(5.510scommon)+oneframe. Xcode profile stalled740; captured4pass HDR chain under source/timeline investigation; no TP. Push findings; preserve739/738/319/733park/736dismissal.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

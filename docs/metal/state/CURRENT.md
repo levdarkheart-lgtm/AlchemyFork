@@ -8,7 +8,7 @@ All 23 phase gates pass: 18,132 stationary / 29,162 total presentation intervals
 Home BASE fragment cost differs from Club shadow/dependency CPU and geometry work.
 [Task 2](../work/active/issue-46-task-2-render-passes.md) now follows the HUD warning through Apple guidance and Xcode replay/profile/Insights.
 Task1 fresh candidate rejected for promotion:124.99/118.54/131.17CPUms/display-frame B/A/B; no call reduction or benefit proved.
-Club10sCPU/GPU+oneframe saved(38render/2compute/5blit);9860UIQuit/kernel exit verified. Xcode profiling active; no TP. Preserve739/738/319/733park/736dismissal.
+Club5.510scommonCPU/GPU+oneframe(38render/2compute/5blit);9860UIQuit/kernelabsent. Profile740stalled/ownedserviceclosed; CLIReady. SameHDR4passchain traced; shadow/SMAA consumers retained. NoTP; preserve739/738/319/733park/736dismissal.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

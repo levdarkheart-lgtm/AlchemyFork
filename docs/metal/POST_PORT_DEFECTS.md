@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-740 -->
+<!-- next-defect-id: PPD-741 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -7878,7 +7878,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Original reference: Original1eb44 ordered base/sky/local/projector accumulation and later post-deferred haze-depth synchronization remain authoritative. Preserve currently accepted native order and arithmetic; do not opportunistically reorder light families.
 - Evidence: [Architecture implementation status](work/active/apple-first-architecture-status.md); private lighting-renderpass-coalescing-source-review-20261116.{json,md}. Actual native main base, modern sky, point and projector calls share one RGBA16F accumulation target and command batch, but create separate render encoders. Point/projector do not sample accumulated color. Existing point/projector PSOs have no depth attachment; shared-pass variants require exact depth32FloatStencil8 compatibility.
 - Next action: Preserve the diagnostic and existing standalone comparators. Require complete current producer/owner/GPU/settlement evidence before selecting it; rejected307 overlap is not a dependency to restore.
-- Verification: Main-only compound lighting exists through renderMainLightingChain, native output/depth/query tests and its caller gate. RenderMetalMainLightingCompound remains a packaged defaultOFF diagnostic; it is not an accepted production speedup. Haze retains its later ordered continuation boundary.
+- Verification: Main-only compound lighting exists through renderMainLightingChain, native output/depth/query tests and its caller gate. RenderMetalMainLightingRenderPass remains a packaged defaultOFF diagnostic; it is not an accepted production speedup. Haze retains its later ordered continuation boundary.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -7908,6 +7908,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 
 - 2026-11-22 current-truth reconciliation: Current Verification/Next action now distinguish the implemented or completed scoped result from retained failures and unexecuted owner/runtime gates. Source/history proof: pipeline.cpp:17547 renderMainLightingChain;17959 gate;settings.xml:7996 default0;4da1017af8. No new build, viewer run, GPU measurement, owner acceptance or push scope is inferred by this documentation correction.
+
+- 2026-12-02 issue46 follows the Apple similar-attachment warning to actual Club CB8 base/sky/point/projector encoders, which all use the same HDR @tex2239 with Clear/Store then three Load/Store pairs. Current source still has the guarded renderMainLightingChain defaultOFF implementation; source names the control RenderMetalMainLightingRenderPass (older Current Verification spelling corrected). Actual dependency/source checks preserve borrowed G-buffer depth and additive order; no present replay timing, new native qualification, owner acceptance, activation or promotion is claimed. Next inspect matched live trace intervals and qualify this retained implementation on current source.
 
 ## PPD-309 — Runtime phase controller waits for a nonexistent recorder message
 
@@ -18088,3 +18090,22 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-01: Register the reproduced setup failure before any production login repair. Retain all excluded attempts and normal UI Quit/kernel-absence receipts. Existing login-screen API sequence qualifies direct scene entry for the current focused diagnostic; native CLI-only automatic startup remains unresolved. No production login source change or closure.
+
+## PPD-740 — Offline Xcode GPU profiling stalls in shader-sample streaming
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue46 render-pass diagnosis
+- Discovered: 2026-12-02
+- Original reference: Xcode27.2/macOS27.2.1 on M1Max opens the complete Club frame and starts Profile after replay, but remains at85% / Collecting performance data for over7hours. The captured viewer9860 is normally quit and absent throughout offline analysis. No completed replay timings or performance counters are available.
+- Evidence: [Task2 findings](research/issue-46-render-pass-attachments-20261202.md); private club-warning-01/xcode-profile-progress retains two process13128 samples taken hours apart and observed UI status. Profiling coordinator waits on a semaphore; shader-sample streaming workers wait in mapped-buffer allocation/deallocation and condition variables in both samples. No viewer-renderer cause is established.
+- Next action: Preserve the incomplete attempt, stop only this owned GPU workload, and recover the same saved capture for resource/dependency inspection. Select any bounded offline retry from actual Apple-supported controls; do not record another viewer session to mask a profiling failure.
+- Verification: Incomplete offline profiling only. Static Summary/Bandwidth Insights and Dependencies are accessible. No product repair, recovered profile or performance gain claimed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register the observed tooling stall before recovery. Current85% UI and the original203-sample versus resumed215-sample worker stacks agree on shader-sample-streaming waits. Preserve the capture and all failed attempts; this is separate from PPD738 HUD-report crash and parked issue43.
+
+- 2026-12-02 PPD740 recovery: GUI Stop workload and further AX queries time out; Xcode main-thread sample is inside GPU profiler teardown. Owned13128 ignores SIGTERM, then targeted SIGKILL verifies kernel absence. Preserve capture, both streaming samples, Xcode teardown sample and cancellation receipt. Xcode is not force-quit; independent gpudebug86 reaches Ready and provides actual captured attachment/binding data. No completed profile or repair claimed.
