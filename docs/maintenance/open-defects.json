@@ -1644,7 +1644,7 @@
       "id": "PPD-328",
       "title": "Material-alpha source samples the same SSR ray for two lobes",
       "status": "investigating",
-      "next_action": "Inspect generated behavior and measure a single shared-sample exact-color implementation only after the dominant Home shader target. Preserve each lobe gate, SSR alpha and hero order; add actual production PSO parity if selected."
+      "next_action": "Issue46 actual Club census includes303material draws within616draw continuation. Qualify one shared SSR sample against frozen optimized production libraries, actual material PSO image/coverage gates and component GPU timing; preserve each lobe guard, derivative behavior and hero order. Source/cost failure means reject, not a feature reduction."
     },
     {
       "id": "PPD-329",
@@ -3581,8 +3581,14 @@
     {
       "id": "PPD-749",
       "title": "Sky-cubemap bake uploads neutral texels that it fully overwrites",
-      "status": "investigating",
-      "next_action": "Allocate the same private cube without neutral uploads only in the fully-overwriting bake path; retain bootstrap initialization, failure/old-cube retention, cache keys and actual sky shaders. Execute old/new component-cost and face/mip/neutral GPU oracles before a source-pinned owner candidate."
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews separately retained69798/source896sky-bake candidate; preserve neutral bootstrap, existing regional modes and prior apps. Continue328materialSSR experiment independently. Source stays local without push approval."
+    },
+    {
+      "id": "PPD-750",
+      "title": "New sky-bake cost fixture mislabels the source-default planning mode",
+      "status": "ready_for_owner",
+      "next_action": "Correct fixture metadata/comment and comparative summary to enabled-as-source-default. Preserve original receipts and record the qualification correction rather than rerunning unchanged workloads or relabeling raw inputs."
     }
   ]
 }

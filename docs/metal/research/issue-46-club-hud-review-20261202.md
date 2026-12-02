@@ -158,3 +158,17 @@ and existing Home data for sky/reflection-update attribution, preserving the
 already-isolated main-lighting/SSR family. Compare candidate correctness and
 cost across affected environments/scenes when warranted; no broad rerun or
 single-scene architectural rewrite is selected from these recordings.
+
+
+## Later owner working-session photos
+
+Three further Home photos show20.43/20.70/20.95FPS,48.96/48.30/47.74msFrameInterval,
+90.74–94.17msbuffer-basedGPU and47.27–48.06msFragment. CPU encoding figures are
+20.25–21.16msfor20commandbuffers and12.06–12.46msfor46–47renderencoders; those
+nested/elapsed figures do not sum to total threadCPU. The HUD shows0compiledshaders/
+0.00ms in allthree,1866PSOs/3319cachedshaders. No shader-compilation activity is
+shown in these samples. Mainmergedlabel reads23.83–24.04msGPU, hero-face transaction
+41.86–42.86msbuffer span. Sourcebuild/precisecapturetime is not shown in the photos,
+so do not assign an A/Bspeedup/regression or exact recurringworkfrequency. Retain
+these as additional evidence for pixel-shading/lighting and probe-update work;
+continue actual source/native qualification rather than another HUD summary stop.

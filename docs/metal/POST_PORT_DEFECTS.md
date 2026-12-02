@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-750 -->
+<!-- next-defect-id: PPD-751 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -8546,7 +8546,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Discovered: 2026-11-16
 - Original reference: Pinned1eb44 class3/deferred/reflectionProbeF.glsl928–958 legacyProbeFinish samples SSR once and blends gloss/legacy lobes with that result. Native almetal_builtin.metal material-alpha fragment calls almetal_finish_legacy_ssr twice with identical screen/ray/normal/gloss/texture inputs, differing only incoming lobe color, when glossiness and environment intensity are both positive.
 - Evidence: [Home repair ledger](work/active/quiet-home-performance-fix-20261116.md); source audit in private quiet-frame-analysis-20261116T174649Z and current source baseline285c85e7df. Native deferred-base already shares its SSR sample. Saved replay material-alpha approximately1–2% shader cost; simple-alpha does not march SSR.
-- Next action: Inspect generated behavior and measure a single shared-sample exact-color implementation only after the dominant Home shader target. Preserve each lobe gate, SSR alpha and hero order; add actual production PSO parity if selected.
+- Next action: Issue46 actual Club census includes303material draws within616draw continuation. Qualify one shared SSR sample against frozen optimized production libraries, actual material PSO image/coverage gates and component GPU timing; preserve each lobe guard, derivative behavior and hero order. Source/cost failure means reject, not a feature reduction.
 - Verification: Duplicate source calls confirmed; compiler CSE, extra executed ray cost and live FPS contribution unproved. No implementation or runtime acceptance yet.
 - Owner verification: pending
 - Push approval: not_granted
@@ -8555,6 +8555,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-16 registered before repair. This secondary source difference does not explain the dominant simple-alpha probe cost by itself. No quality change or architecture activation selected.
 
+
+- 2026-12-02: Reactivate bounded qualification after mainSSRorigin candidate and actual Club616-draw pipeline census.303material draws and realSSRhistory bindings establish selected production usage, not pixel weight or repeatedcompiled rays. [Current experiment](work/active/issue-46-material-ssr-sharing.md) pins source896a8636ce with749skychange/748repair preserved. Independent source review confirms identical sample inputs/final mix-only color; original1eb44gate already mapped. No shader edit/build/new GPU result yet.
 
 ## PPD-329 — Native simple-alpha loses the reference compile-time classic variant
 
@@ -18312,17 +18314,39 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-749 — Sky-cubemap bake uploads neutral texels that it fully overwrites
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue46 sky-update efficiency
 - Discovered: 2026-12-02
 - Original reference: Accepted native47d55 bakeModernSkyCube calls neutral bootstrap creation, then overwrites every cube baseface and generates all lower mips before returning. Neutral bootstrap remains required before a successful bake; its reuse inside bake is redundant.
 - Evidence: [Sky-bake initialization task](work/active/issue-46-sky-bake-initialization.md); Home HUD names sky-bake work. Source28143–28194 plus private texture upload1628–1678 proves42staging allocations/blit encoders and a neutral command on every bake, all overwritten before consumers.
-- Next action: Allocate the same private cube without neutral uploads only in the fully-overwriting bake path; retain bootstrap initialization, failure/old-cube retention, cache keys and actual sky shaders. Execute old/new component-cost and face/mip/neutral GPU oracles before a source-pinned owner candidate.
-- Verification: Redundant work source-confirmed; actual sky-bake frequency, cost savings and live FPS contribution unproved. No code change/build/native test for this record yet. Existing neutral and sky-face/mip tests identify the required output contracts.
+- Next action: Owner reviews separately retained69798/source896sky-bake candidate; preserve neutral bootstrap, existing regional modes and prior apps. Continue328materialSSR experiment independently. Source stays local without push approval.
+- Verification: A1/B1/B2/A2 normal-enabled encoding wall medians.33550/.10235/.10256/.33073ms,69.24%component reduction;2→1commits and43→1registered backings.672raw face/mip outputs match exactly;69335assertions/5native GPU cases pass API+shader validation, canonical69798build/346ARM64/signature pass. Normal saved-profile/shared-regional60629worldadvances/0bakefailurewarnings and fullscreen Exitmenu observed, then normal Quit/kernelabsence. CUA screenshot unavailable and owner visual acceptance pending. Actual bakefrequency, isolatedGPUtime and liveFPSbenefit unmeasured;750metadata correction retained.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-02: Register before repair. This removes blit initialization, not the HUD's similar-render-pass pattern. Keep verified748 and prior SSR/lighting candidates; owner asks continuing investigation and implementation rather than stopping at HUD summaries. Viewer normally shut down20:53:25; no new capture or relaunch for source attribution.
+
+
+- 2026-12-02: Minimal8c6 source qualifies as896/69798. Existingbootstrap remainsinitialized; allbakedsubresourcesbyte-identical and actualcommit/backingreductions measured. Barrierwaitincreases while totalcall→completionimproves; publishfullmetricmatrix, notselectedpositivecolumns. Normalreviewapp retained separately; source unpushed/ownerpending.
+
+## PPD-750 — New sky-bake cost fixture mislabels the source-default planning mode
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue46 qualification receipts
+- Discovered: 2026-12-02
+- Original reference: Cost fixturec425 labels its disabled resource-planning cell as normal_default_cost. Actual native device automatic and viewer SDL creation resolve environment fallback enabled; normal launch scrubs the override.
+- Evidence: [Sky-bake qualification](work/active/issue-46-sky-bake-initialization.md); source llwindowsdl.cpp165/almetaldevice.mm654 versus new fixture metadata. Both explicit modes were actually executed in A1/B1/B2/A2 and raw rows are valid; source-default attribution is incorrect.
+- Next action: Correct fixture metadata/comment and comparative summary to enabled-as-source-default. Preserve original receipts and record the qualification correction rather than rerunning unchanged workloads or relabeling raw inputs.
+- Verification: Independent review detects the wrong label before publication of comparative results; public preliminary0.34→0.10ms is consistent with both actual mode cells. No production renderer behavior is affected. Source metadata corrected22e78; original raw scope files retained with explicit overlay correction and normal-enabled summary.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register classification defect before repair. Root inferred a default from the function declaration instead of its actual callsite fallback; retain explicit per-cell resource_planning values and exact binary/source receipts. Scope is test metadata and interpretation, not invalid actual cost samples or a viewer defect.
+
+- 2026-12-02:22e78fixesonlytestcomment/normal_default_cost metadata to enabled. Sourcecaller proof retained; all actual mode inputs/counts/outputs/costs unchanged, so do not rerun identical work solely for relabeling. Both original comparison and corrected qualification are private; published matrix names actual source-default enabled. No renderer behavior changed.
