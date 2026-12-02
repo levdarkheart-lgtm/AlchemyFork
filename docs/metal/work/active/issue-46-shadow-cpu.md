@@ -28,3 +28,171 @@ comparison can lose on unique inputs; retain that result.
 Both experiments derive from retained source/correlated profile evidence, not
 current69804critical-path proof. Normal current-source CPU attribution remains
 unknown; no broad three-scene baseline is assigned. Proposed fixes stay local.
+
+Source proof accepts PPD752 accessor80ef33a823 and four-site comparison patch.
+Factory ownership is closed/immutable; no extra per-allocation native query is
+introduced. A fixture-only baseline keeps the original query paths. Owner69804
+run78604 has a clean22:46:22Goodbye/0ERROR-FATAL rows; no viewer process is present
+when native qualification preparation begins. No quit/relaunch by this phase.
+
+
+## First native checks
+
+Source0809fbbb01 (supportaccessor80ef, fixture28532/0809; production checks/world
+unchanged) passes752baseline9cases/9017assertions with API/shader validation.
+753baseline exits42 after1.181s,591/592assertions pass: repeated/reverse scalar
+reference is empty at far-clear0. Register754before correcting test clip/depth
+inputs; preserve positive/exact oracles and original renderer. No753source applied
+and no753cost conclusion. Continue752independently with identical frozen test code.
+
+
+## PPD752 actual qualification — source53331459eb
+
+Fixture-only control0809fbbb01 and candidate53331459eb both pass9native cases/
+9017assertions with API/shader validation. The four comparison expressions are
+the entire pipeline delta; resource/registry/range/state/queued-draw behavior stays
+unchanged. Frozen A/B test binaries have identical fixture source and metallibb918.
+A e64f67e1…bb0b804 and B f17b424b…21a5305 hashes/compiled-source receipts are retained.
+
+Four fixed outer runs A1/B1/B2/A2 each pass614assertions and save32raw cost rows
+(4warm+12measured/cell). Cost validation/capture/HUD are off; actual pipeline
+shader-validation enum2 is Disabled, not Enabled1. Cells alternate order each block.
+Both issue2048real indexed draws; joining is disabled. Getter/property equality,
+exact pixels and readback are outside the timed loop; per-sample final pixels
+prove vertex/fragment switching. All four raw precheck images match byte-for-byte.
+
+| Calling-thread encoding CPU ms | A1 | B1 | B2 | A2 |
+| --- | ---: | ---: | ---: | ---: |
+| Cached same handles | .169313 | .108730 | .106687 | .155792 |
+| Alternating two handles | .634646 | .504437 | .502146 | .580584 |
+
+Control drift is−7.99%/−8.52%; retain it rather than claiming exact viewer savings.
+Candidate medians remain below both controls. Mean-of-medians component reductions
+are33.74%/17.17%; versus the fasterA2control, candidate mean medians are30.86%/13.31%
+lower. This is measured calling-thread CPU for this specific actual encoder loop,
+not all renderer CPU or FPS. Source-level property queries are removed; the draw
+count stays2048, and no application calls-per-second reduction is measured.
+
+Commit/wait measurements remain separate and unselected adverse data are kept.
+For example cached-cell wait-wall mediansA1/B1/B2/A2 are.9553/.9599/.7018/.5216ms;
+alternating1.1191/1.1222/.8166/.6015ms. CPU encoding improves while wait changes;
+no whole-call/frame-pacing improvement is established. No extra repetitions are
+assigned. Independent result review accepts the bounded selection; source-pinned app delivery follows below.
+
+## PPD754 input repair
+
+Source MSL's reverse path consumes native[0,w]clip depth; the initial new test
+provided negative GL-space depth directly, which explains the empty baseline.
+Test-only86ae→fbc converts the full caster and visibility-query z row to.5*w−.5*z
+for reverse, leaves forward inputs unchanged, and requires positive scalar query
+counts. Source review accepts valid clip ranges and keeps every prior image/query
+oracle. Test-only102633→7c7 asserts actual enabled resource planning. Native rerun then passes906assertions on each arm before cost qualification. Original failure retained.
+
+
+## PPD753 disposition — reject this candidate
+
+Corrected baselinefbc46d9580 and candidate672cac6c37 each pass906assertions/1case
+with API/shader validation. Source752 is included identically on both sides;
+fixture, pipeline and metallib hashes match. Four fixed runs retain32rawrows each,
+4warm+12measured/workload, with1024source/encoded/directdraws,1command/execution
+and0indirect/coalescing. No source count reduction or quality trade is hidden.
+
+| Actual renderSpotShadow prep+encode CPU ms | A1 | B1 | B2 | A2 |
+| --- | ---: | ---: | ---: | ---: |
+| Repeated transform | .123292 | .119042 | .119459 | .123667 |
+| Unique transform | .123230 | .126792 | .126521 | .123562 |
+
+Repeated payloads save4.22925µs/3.425%; unique payloads cost3.26025µs/2.642% more.
+Control drift is.304%/.270%. Real duplicate frequency is unknown, so a beneficial
+net scene mix is not established. Independent review agrees: reject the current
+universally enabled change rather than tuning to the positive synthetic case.
+No further measurement or revision of this candidate is assigned. Findings/raw
+runs/author commits remain retained privately and in Git research history.
+
+Cleanup4a4bbe7161 restores world.cpp exactly to qualified53331459 and removes the
+exclusive753fixture, mode assertion and754correction from the selected candidate.
+A production-file diff against533 is empty for pipeline/resource/world; the only
+remaining indra difference is removal of the308line baseline-exclusive fixture.
+Qualified752/APIowner+four-site change and its meaningful regressions remain.
+Neither an abandoned shipping branch nor a new saved diagnostic preference is
+left. PPD753remains a recorded source lead with rejected remedy, not owner-deferred
+or verified. The native754failure/fix proofs remain historical after fixture removal.
+
+## App qualification and next normal CPU scope
+
+Canonical full build of selected4a4bbe7161 exits0 in171.418s, version26.4.0.69812,
+executable5b5e9aea267dfacbef814d38af2d2bed99e909218fb929c950f95c7c0f409963.
+Strict signature and346ARM64/0invalid app scan pass. Two existing high-level
+UI/world/temporal native cases pass3376assertions with API/shader validation.
+Preserve69804 and all prior review apps.
+After app qualification use a separately retained source-pinned copy for a normal
+Club session. A5second CPU-only TimeProfiler diagnostic answers the remaining
+named gap: current active CPU source stacks without Metal capture wrappers.
+Keep the owner's HUD choice; no HUD-off baseline, GPU frame capture or three-scene
+rerun is assigned. Waiting/context-switch sampling is off; this cannot attribute
+blocked wall time or establish FPS benefit. Record exact PID/UUID/coverage and
+normal launch flags, then normally quit before offline export/analysis.
+
+
+## Normal Club run and CPU recording
+
+69812copied app is hash-pinned5b5e…409963 with UUIDEAB4F77B-2C5D-380B-8E9B-
+543B0953AA36/metallibb918. Actual PID98323starts23:35:02Z with remembered normal
+profile/OpenHTJ2K0.27.0, HUD/insights/encoder timing on, capture/validation and
+family splitting off. Native fullscreen is observed via Exit Full Screen; CUA
+scene screenshot works after cancelling the open Window menu. Club is visually
+confirmed and its current region handle matches the owner-confirmed prior Club
+log; no camera/position/avatar count is recorded. Current owner regional context
+is requested after startup; mode75%Spatial/input2592×1626/output3456×2168 is live.
+No matched image comparison or environment baseline is claimed.
+
+Owner's23:37/23:39shots show19.19–20.40FPS/26.28–28.07msCPU encoding, directionally
+better than earlier dynamic31msClub snapshots; not causal752FPS evidence. Root's
+single observed preflight is19.11FPS/44.78msGPU/52.33msinterval/28.76msCPUencoding.
+The viewer then records CPU only; no Metal frame capture or ThreadActivity.
+Recorder exits0; TOC and time-profile exports each exit0. Receipt matches exact
+PID/start/path/hash before/after. Requested5s is separate from66.324s recorder
+startup/finalization. Actual positive coverage and stack reduction are checked
+before accepting source attribution. The template's waiting/context/kernel/high-
+frequency options are all false; this cannot attribute waits or frame costs.
+Normally Quit via CUA, kernelabsence and23:46:57Goodbye verified before exports;
+only two missing backed-up PSOarchives restored, no existing archive overwritten.
+Private raw traces/receipts remain under artifacts/metal/issue-46-normal-club-cpu-
+20261202. Findings push independently; selected source remains local for review.
+
+
+## PPD755 — Next current-profile source candidate
+
+The complete fresh trace has8075positive targetCPU observations/5614main/2461worker,
+all Running at1msreportedweight, with.300739375–5.971740375s positive timestamps:
+5.671001s span/max11.000708ms consecutive main gap. TOC records5.972457s total,
+not the66.324s recorder lifecycle. Globalid/ref resolution identifies mainTID1939160
+and matching UUID; applied waiting/context/kernel/high-frequency controls are off.
+No capture-layer binary is present among sampled frames; libMTLHud is present.
+Do not infer loaded-image absence or exact function durations from sampling.
+
+Main inclusive observations include generateSunShadow3059, spotlight renderer977,
+shadowcapture1013, stateSort1072, drawIndexed390, setVertexBuffer388 and resource-
+plan useLocked356; these overlap. Scene publication and resource-map insertion
+are real current CPU leads, not proof of removable work. Existing state/index
+caches and first-insertion-only shared ownership are retained. An allocator
+redesign is not selected without command-retirement/exception proof.
+
+The narrow next candidate is99native-device leaf samples (1.76%mainobservations):
+83normalfragmenttexture calls (renderSpotShadow40/GBuffer32/opaque11),16linearfragmentcalls
+(GBuffer9/UI5/opaque2). Static exact-exe caller disassembly confirms both call PCs
+return immediately after explicit objc_msgSend$device. Immutable texture backing
+already retains the native creation device across create/IOSurface/alias/derived
+views. Add an accessor and replace only those two sampled fragment checks; no
+rawdrawable/pass/compute/vertex check or graphUse change. Native correctness and
+cached-versus-switching CPU cost are required before selecting the new candidate.
+
+Owner separately requests the existing main-lighting-render-pass experiment.
+69812/source4a4b PID328 starts23:50:40Z normally, savedprofile/OpenHT/live75%Spatial,
+fullscreenExitmenu observed, actual RenderMetalMainLightingRenderPass=true. This
+was alreadytrue in the preceding69812launch and owner23:37/23:39screenshots, so
+those are not an offcontrol. Leave the viewer running for owner use; do not alter
+its settings or attach another profiler for this request. Proposed source stays
+separate/local and is not the currently running69812binary.
+
+Detailed [current CPU findings](../../research/issue-46-current-club-cpu-20261202.md) retain the valid trace, overlapping owners, observer/worker unknowns and next755scope.

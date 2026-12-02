@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-754 -->
+<!-- next-defect-id: PPD-756 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18382,20 +18382,24 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-752 — Buffer bindings repeatedly query immutable native device ownership
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue46 CPU binding path
 - Discovered: 2026-12-02
 - Original reference: Current462171 ALMetalBuffer has one private factory, immutable retained native buffer/device and no import/adoption/move path. Vertex/fragment binding and indexed draw methods repeatedly read native MTLBuffer.device to compare the same immutable ownership already stored by the wrapper.
 - Evidence: [Shadow CPU ledger](work/active/issue-46-shadow-cpu.md); retained884 same-trace CPU audit identifies binding/draw work in spotlight shadows; instrumentation prevents current normal CPU-cost attribution. Current resource.mm571–638, resource.h73–136 and pipeline.mm1295/1329/1780/1840 establish the concrete repeated query. Existing upload/fill/copy/readback already validate cached native identity. Apple SDK MTLResource.device is readonly and is the creation device.
-- Next action: Add a narrow cached nativeDevice accessor, preserve all state/range/registry/generation checks, and compare actual binding/draw CPU cost with identical baseline/candidate fixtures. Keep facade identity separate from physical MTLDevice and preserve PPD435 foreign-registry rejection. Select only on qualified evidence; no FPS gain assumed.
-- Verification: Independent full source ownership census passes; no implementation or cost result yet. Real foreign physical GPU rejection cannot be tested on this single-device M1 Max; same-device facade and registry contracts can be tested.
+- Next action: Owner reviews selected69812/source4a4b while independent current active-CPU attribution continues. Keep the qualified four-site change local; source push requires explicit approval. Retain all range/registry/queued-draw behavior and foreign-device test limits. No causal FPS gain assumed.
+- Verification: Accessor80ef and four-site53331459 retain validated identity semantics. Baseline/candidate both9017assertions/9cases pass with API/shader validation; shared/private/same-native-facade lifetime and foreign-registry rejection qualify. Fixed A1/B1/B2/A2 component CPU medians cached.16931/.10873/.10669/.15579ms and alternating.63465/.50444/.50215/.58058ms per2048draws. Controls drift8–8.5%, candidate remains below both; all exact precheckbytes match. No viewerFPS/calls-per-second claim. Foreign physical GPU remains unexercised. Canonical69812build,346ARM64/signature and3376UI/world assertions pass; normal fullscreen Club rendering/CPU recording/Quit observed, owner review pending.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-02: Register before editing. Owner explicitly asks continued implementation after the report checkpoint. Existing same-handle binding cache is retained; Task1's failed subscription candidate stays reverted. This targets a distinct native ownership-property query, not residency registration or draw reduction.
+
+- 2026-12-02: Native actual owner/registry/pixel/binding checks pass, and bounded normal-layer-off component CPU cost supports retaining the four-site change for app qualification. Commit/wait adverse changes and control drift remain in the ledger/raw rows. Do not equate this CPU-loop improvement to live viewerFPS.
+
+- 2026-12-02: Selected4a4/69812 app qualification passes and a normal fullscreen Club session renders, records CPU and quits cleanly before offline exports. Owner screenshots19.19–20.40FPS/26.28–28.07msCPU are directional dynamic evidence only. Ready for owner; no source push or causal scene speedup claim.
 
 ## PPD-753 — Adjacent identical direct opaque-shadow constants get distinct offsets
 
@@ -18405,11 +18409,53 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-02
 - Original reference: Current462171 prepare_static appends one80-byte MVP/reverse-Z record per emitted draw and assigns a distinct offset. Adjacent equal records that cannot join geometry therefore force executeDirect's constant offset update even though the shader input bytes are identical.
 - Evidence: [Shadow CPU ledger](work/active/issue-46-shadow-cpu.md); world.cpp9484–9542 and shadowindirect.mm859–862. Full payload is initialized and immutable; only direct static opaque runs are eligible. Retained CPU traces contain executeDirect, but duplicate frequency and benefit are unmeasured. Unique-transform comparison adds work and must be retained as an adverse candidate case.
-- Next action: Independently qualify adjacent equal-payload slice reuse only in direct prepare_static. Preserve draw count/order, index ranges, run/cull/visibility boundaries, alpha/rigged/terrain and indirect paths. Compare repeated versus unique transforms and exact output before selection.
-- Verification: Independent source/original-reference audit supports bounded experiment; no implementation, native parity or cost result yet. No source fix is selected solely from observed function samples.
+- Next action: Do not reintegrate the rejected current candidate. Retain all research and native proofs; any distinct future remedy needs real duplicate-frequency evidence and a mechanism avoiding the measured unique-transform penalty. No further variant or capture is assigned for this experiment.
+- Verification: Correctedbaselinefbc46/candidate672both906assertions pass with API/shader validation. Four fixed cost runs preserve1024draws and1command. Repeated prep+encodeCPU improves3.425%/4.229us, unique regresses2.642%/3.260us; controls drift.304%/.270%. Unknown scene mixture prevents net benefit. Independent review rejects remedy; cleanup4a4restores productionworld and removes exclusivefixture. No GPU/FPS gain claimed.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-02: Register before editing. Separate local experiment from752 so each result and rejection can be tracked independently. Existing offset cache is correct; this changes immutable payload preparation to let it reuse equal inputs. No new renderer setting or quality change.
+
+
+- 2026-12-02: Implement be163→672 and preserve failed initialfixture754/correctednative906 evidence. Actual repeated-versus-unique tradeoff rejects the always-enabled optimization. Rootreverts753 and its exclusive qualification code in4a4, retaining source/raw/Git history and selected752. This is engineering candidate rejection, not an owner deferral or defect closure.
+
+## PPD-754 — New shadow-constant fixture has an empty reverse-depth reference
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue46 shadow qualification fixture
+- Discovered: 2026-12-02
+- Original reference: First baseline753parity run uses original world.cpp at0809fbbb01, before applying the proposed constant-reuse change. Scalar repeated/reverse=true/boundaries=false returns all far-clear depth0 and fails the required positive-render oracle.
+- Evidence: [Shadow CPU ledger](work/active/issue-46-shadow-cpu.md); retained parity-shadow-baseline log/receipt exits42 after1.181s,591of592assertions pass, API/shader validation on. Proposed753source is not applied; this is not a candidate A/B mismatch.
+- Next action: Retain the original failed receipt and corrected906assertion baseline/candidate native proof. The exclusive fixture is removed with rejected753; no separate production rendering fix or new test cycle is assigned.
+- Verification: Test-only86ae→fbc corrects complete reverse caster/query clip rows and adds positive query results. Correctedbaseline and753candidate each pass906assertions/1case with API/shader validation. Native parity is established; separate cost rejects753 and removes its exclusivefixture in4a4. Original591/592failure retained; no viewer defect or source fix attributed to it.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register before fixture correction. Continue independent752qualification while the test author reviews actual reverse-depth inputs. Do not repair production rendering to accommodate an unqualified new synthetic fixture.
+
+- 2026-12-02: Source proves reverse vertex paths skip GL remapping and need native[0,w] coordinates; negative authored caster/query z is invalid. Test-only86ae→fbc applies the full correct reverse row and positive visibility oracle; original world unchanged. Corrected baseline GPU run begins before selecting753source.
+
+- 2026-12-02: Corrected fullforward/reverse/query/coalescing native comparisons pass906assertions on each arm. The subsequent753cost tradeoff rejects that source proposal; remove the nowexclusive fixture from selectedbuild while retaining originalfailure, correctivecommit and rawresults. Owner verification remains pending; no product defect closure implied.
+
+
+## PPD-755 — Fragment texture bindings repeat immutable native device queries
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue46 current normal CPU drill-down
+- Discovered: 2026-12-02
+- Original reference: Selected4a4b/69812 normal Club CPU trace98323/main1939160 contains99leaf samples in IOGPUMetalResource.device;83join setFragmentTexture and16setFragmentTextureLinear. Exact binary UUID EAB4F77B-2C5D-380B-8E9B-543B0953AA36 and static caller-PC disassembly prove both are application explicit device-selector calls, not driver-setter internal queries.
+- Evidence: [Current CPU findings](research/issue-46-current-club-cpu-20261202.md); [ledger](work/active/issue-46-shadow-cpu.md), pipeline.mm1406/1440, resource.mm1160–1507. Normal create and IOSurface import set retained Impl.device, shared-backing copy retains it, shader/swizzled/linear views derive from that same base texture. Private trace/export/global-ref reduction and two exact caller-PC disassemblies are retained. The99of5614sampledMainRunning observations are statistical CPU evidence, not exact time or FPS savings.
+- Next action: Prepare a narrow immutable texture nativeDevice accessor and replace only the two sampled fragment comparisons. Preserve shader/linear handles, same-handle caches, nil handling, graphUse/generation/foreign-registry and queued-draw flushes. Qualify actual texture sampling, views/IOSurface/shared backing/facade lifetime and cached-versus-switched component CPU before selection. Owner-requested viewer stays open; no concurrent GPU test or live settings change.
+- Verification: Source/native-callsite attribution only. No texture candidate tests, CPU cost or FPS result yet. Raw drawable/pass/compute/vertex-device checks are outside this scope; physical foreign GPU remains untested on this M1Max.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register before editing. A fresh CPU-only recording after752targets current normal execution with HUD retained and no Metal capture request. Resource-map allocation and scene-publication work are also observed; map allocator redesign is unselected because retirement/exception ownership needs broader work. Do not revive the rejected subscription candidate or remove resource registration. Owner separately requests69812with main-lighting-render-pass enabled; leave that exact local build running.

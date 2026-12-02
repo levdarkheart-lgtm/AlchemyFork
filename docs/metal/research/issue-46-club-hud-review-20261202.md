@@ -316,3 +316,35 @@ sample classes and scope-correction note are retained under
 artifacts/metal/issue-46-club-encoding-audit-20261202/source-audit. The root inspected
 the actual cache source and independent review checked the owner-video metrics;
 no private raw trace is published. Findings remain separate from production edits.
+
+
+### Owner Club screenshots23:37–23:39, selected69812
+
+Owner supplies two actual screenshots while the separately retained69812/source
+4a4bbe7161 build is running normally in Club. Resolution stays2592×1626→3456×2168,
+75%Spatial. Private copied originals, hashes and typed readings are retained in
+artifacts/metal/issue-46-owner-club-review-20261202-2337.
+
+| HUD snapshot |23:37:44|23:39:02|
+| --- | ---: | ---: |
+| FPS |20.40|19.19|
+| Frame interval ms |49.03|52.12|
+| GPU ms |47.32|46.13|
+| Command buffers / CPU ms |20 /26.28|21 /28.07|
+| Render encoders / CPU ms |46 /12.76|46 /13.81|
+| Fragment GPU ms |27.77|27.44|
+| Optical/post buffer GPU ms |23.20|23.37|
+| Light-chain buffer GPU ms |16.71|17.04|
+| World-scale buffer GPU ms |15.43|15.43|
+| Main merged encoder GPU ms |10.65|10.91|
+| Atmospheric continuation encoder GPU ms |3.92|3.63|
+| Light-map encoder GPU ms |1.93|1.90|
+
+CPU encoding and FPS are directionally better than the earlier22:27clip's
+31.00–31.51ms/17.50–17.94FPS; fragment work stays substantial around27ms. These
+unpaired dynamic observations do not isolate752 or establish a causal FPS gain.
+Both shots show2compiledshaders/8.05ms and a flat current compilation graph;
+that cumulative total is not an8.05ms recurring frame charge. Top command buffers
+are GPU-ranked spans, not independent additive budgets or a complete CPU ranking.
+A separate5second CPU-only TimeProfiler recording now locates actual current
+active CPU stacks; it does not subtract GPU time from frame interval.

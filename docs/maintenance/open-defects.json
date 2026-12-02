@@ -3599,14 +3599,26 @@
     {
       "id": "PPD-752",
       "title": "Buffer bindings repeatedly query immutable native device ownership",
-      "status": "investigating",
-      "next_action": "Add a narrow cached nativeDevice accessor, preserve all state/range/registry/generation checks, and compare actual binding/draw CPU cost with identical baseline/candidate fixtures. Keep facade identity separate from physical MTLDevice and preserve PPD435 foreign-registry rejection. Select only on qualified evidence; no FPS gain assumed."
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews selected69812/source4a4b while independent current active-CPU attribution continues. Keep the qualified four-site change local; source push requires explicit approval. Retain all range/registry/queued-draw behavior and foreign-device test limits. No causal FPS gain assumed."
     },
     {
       "id": "PPD-753",
       "title": "Adjacent identical direct opaque-shadow constants get distinct offsets",
       "status": "investigating",
-      "next_action": "Independently qualify adjacent equal-payload slice reuse only in direct prepare_static. Preserve draw count/order, index ranges, run/cull/visibility boundaries, alpha/rigged/terrain and indirect paths. Compare repeated versus unique transforms and exact output before selection."
+      "next_action": "Do not reintegrate the rejected current candidate. Retain all research and native proofs; any distinct future remedy needs real duplicate-frequency evidence and a mechanism avoiding the measured unique-transform penalty. No further variant or capture is assigned for this experiment."
+    },
+    {
+      "id": "PPD-754",
+      "title": "New shadow-constant fixture has an empty reverse-depth reference",
+      "status": "ready_for_owner",
+      "next_action": "Retain the original failed receipt and corrected906assertion baseline/candidate native proof. The exclusive fixture is removed with rejected753; no separate production rendering fix or new test cycle is assigned."
+    },
+    {
+      "id": "PPD-755",
+      "title": "Fragment texture bindings repeat immutable native device queries",
+      "status": "investigating",
+      "next_action": "Prepare a narrow immutable texture nativeDevice accessor and replace only the two sampled fragment comparisons. Preserve shader/linear handles, same-handle caches, nil handling, graphUse/generation/foreign-registry and queued-draw flushes. Qualify actual texture sampling, views/IOSurface/shared backing/facade lifetime and cached-versus-switched component CPU before selection. Owner-requested viewer stays open; no concurrent GPU test or live settings change."
     }
   ]
 }
