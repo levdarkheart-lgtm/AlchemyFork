@@ -18432,9 +18432,9 @@ void LLPipeline::renderMetalWorldBaseLighting(
             ready->has_sky = capture.modern_sky_valid && capture.modern_sky_drawn;
             if (ready->has_sky)
             {
-                ready->sky = capture.modern_sky.scene;
-                ready->sky.stars_texture = capture.target->colorTexture(
+                capture.modern_sky.scene.stars_texture = capture.target->colorTexture(
                     ALSkyLayers::starAttachment(mResourceInputs.mEmissive));
+                ready->sky = capture.modern_sky.scene;
             }
             capture.main_lighting_ready = std::move(ready);
             observe_base(BaseState::staged);
