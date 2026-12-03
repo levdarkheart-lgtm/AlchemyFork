@@ -1,6 +1,6 @@
 # Issue 46 — Apple GPU efficiency across Home, club and underwater
 
-**Latest checkpoint — 2026-12-03:** selected local752/755 ownership checks and760startup archive repair retain source-pinned review apps;753/756experiments are rejected. [Shader-cache report](../../research/issue-46-startup-shader-cache-20261203.md) proves actual warm archive reuse without an FPS claim. Owner's running69825 is inspected without changing their scene: [HUD](../../research/issue-46-club-hud-review-20261202.md#live-home-hud-inspection--2026-12-03) shows expensive fragment/likely merged-lighting work and the warning with GameModeon; [log](../../research/issue-46-live-home-log-20261203.md) confirms the merge is active, with source/target-cache churn as a separate lead. Source remains private; findings push; no broad recording or budget change is assigned.
+**Latest checkpoint — 2026-12-03:** [CPU reconstruction report](../../research/issue-46-source-rebuild-cost-20261203.md) qualifies local767/768 and retained69833/source2e507: cached immutable texture estimates and one PBR constant pack for both normal formats. Native checks, bounded actual CPU costs, package/signature/dSYM and normal Home/fullscreen/actualMidday/75%Spatial/Quit pass; no FPS claim, miss/control adverse results retained. [Source-cache census](../../research/issue-46-source-cache-pressure-20261203.md) finds no stale entry at3actual denials and a94.48%texture charge; pressure remains open with budgets/guard unchanged. Earlier763target-reuse/69827,752/755/760 and all owner apps/history are preserved. Source fixes remain private pending owner approval; sanitized findings push and every viewer run includes continuous log watch.
 
 **Owner priority update — 2026-12-02:** crash first; Home only, normal saved profile,
 native fullscreen and actively applied Midday. No exact camera/spot/avatar gates.
@@ -11,13 +11,7 @@ PPD738/741 remain investigating, with different signatures and no Apple acknowle
 
 ## Current disposition: findings published; usable report workflow
 
-**Active 2026-12-03:** owner selects source/target-cache turnover for investigation
-and requires live log watch on every future viewer run. Root owns integration,
-canonical docs and all runtime/build work. Independent read-only audits trace
-target descriptors/lifetimes and source-ledger work separately; another author
-implements the narrow log watcher under PPD761 in an isolated worktree. Reuse
-the retained current log/profile first; no cache-budget increase, broad rerun or
-source fix is selected from counts alone. Preserve the running owner session.
+**Active 2026-12-03:** [Resource-cache/reconstruction ledger](issue-46-resource-cache-turnover.md) owns qualified767/768, retained69833,763target reuse, source-pressure attribution and mandatory log watch. Viewer is closed after the completed normal Home smoke check; root owns integration and runtime. Owner review remains pending; further work uses specific retained evidence and preserves budgets, generations, regional lighting and rejected experiments.
 
 Owner requires independently updateable tasks and continued sanitized findings
 publication. Raw reports/captures remain private. Production fixes stay local until
@@ -26,7 +20,7 @@ historical Club/no-TP and broad scene collection below. Preserve regional/all-ti
 lighting. No general profiling round; each additional capture needs a specific gap
 or candidate. No renderer change in the crash-workaround test.
 
-- [ ] [Task 1 — CPU preparation and encoding](issue-46-task-1-cpu-encoding.md): active; selected752/755 and rejected753/756 are retained in the [execution ledger](issue-46-shadow-cpu.md). Current log adds resource-cache turnover; cost attribution remains open.
+- [ ] [Task 1 — CPU preparation and encoding](issue-46-task-1-cpu-encoding.md): active; selected752/755 and rejected753/756 are retained in the [execution ledger](issue-46-shadow-cpu.md). Qualified767/768 CPU reconstruction candidates and remaining source-cache cost are in the [cache ledger](issue-46-resource-cache-turnover.md); no whole-frame gain is claimed.
 - [ ] [Task 2 — Render-pass/attachment structure](issue-46-task-2-render-passes.md): Home candidate evaluated and preserved for owner review; no production promotion.
 - [ ] [Task 3 — Runtime shader compilation/cache](issue-46-task-3-shader-compilation.md): PPD760 ready for owner; warm archive reuse verified, broader stall attribution open.
 - [x] [Task 4 — Usable HUD report workflow](issue-46-task-4-hud-report-crash.md): two successful30sreports;738/741 attribution/acceptance remain open.

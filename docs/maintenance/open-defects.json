@@ -3685,6 +3685,18 @@
       "title": "Log watcher treats zero renderer-failure counters as a critical failure",
       "status": "ready_for_owner",
       "next_action": "Owner reviews retained69827 and automatic log watch. Preserve original false critical interpretations and failing regression; source/tool remain local pending approval."
+    },
+    {
+      "id": "PPD-767",
+      "title": "Immutable texture byte estimates repeat mip/format work during source rebuild",
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews retained69833/source2e507 with local76752b002. Preserve immutable accounting/resource lifetimes and all budgets; total CPU/FPS gain and comparative creation cost remain unproved. Keep source local pending agreement and explicit push approval."
+    },
+    {
+      "id": "PPD-768",
+      "title": "PBR source publication repacks the same constants for its two HDR variants",
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews retained69833/source2e507. Select only as a small PBR cache-hit CPU improvement: miss benefit remains unproved and all control drift/adverse results are retained. Preserve two immutable normal-format buffers and unchanged admission/hash/ownership; source local until explicit approval."
     }
   ]
 }

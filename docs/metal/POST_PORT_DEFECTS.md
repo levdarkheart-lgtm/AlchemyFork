@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-767 -->
+<!-- next-defect-id: PPD-769 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18679,3 +18679,42 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-03: Registered before correction. Initial16focused/283tool tests and peer source review did not cover this production census. Keep the existing watcher capturing until its corrected replacement is ready; never signal or restart the viewer merely to update monitoring.
+
+
+## PPD-767 — Immutable texture byte estimates repeat mip/format work during source rebuild
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Codex integrator
+- Discovered: 2026-12-03
+- Original reference: Actual retained normal Club CPU trace4a4b has41 main-thread observations outside retain in ALScenePublicationNative::textureBytes, all world/buildWorld/resolve; current helper loops mips and calls texture dimension/format helpers. Native descriptor dimensions/format/mips/slices/samples remain immutable after construction; only debug label changes.
+- Evidence: [Qualified source-rebuild report](research/issue-46-source-rebuild-cost-20261203.md), [source-cache follow-up](work/active/issue-46-resource-cache-turnover.md), prior exact census and native/CPU receipts.
+- Next action: Owner reviews retained69833/source2e507 with local76752b002. Preserve immutable accounting/resource lifetimes and all budgets; total CPU/FPS gain and comparative creation cost remain unproved. Keep source local pending agreement and explicit push approval.
+- Verification: Actual native118assertions/2cases and combined32487/20pass (overlap). Frozen production-helper versus real cachedAPI:96measured rows/4cells,14real resources, all6quartets/cell CPU+wall improve,81.89–97.06%helperCPU reduction. Linked calls/scalar load, exact byte/pixel parity and independent review pass.69833build/signature/346ARM64/dSYM and normal Home/fullscreen/actualMidday/75%Spatial/Quit qualify; no FPS or pressure-cure claim.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03 registered before implementation. Original1eb44bbd1b LLImageGL caches published mTextureMemory after allocation; native wrapper owns immutable descriptor until destruction. Current native estimate method also recomputes. Check format/mip/cube/array/MSAA and shared-backing identities plus upload/label stability; no image compression/quality/budget change.
+
+- 2026-12-03 integrated locally as52b002; registered/peer-reviewed before selection. Actual helper source/calls are frozen, tests use independent expected totals plus readback. Initial wrong-config build is interrupted130 and retained; correctReleasebuild passes106.996s. New8B creation metadata and creation-cost limit are explicit. Source policy/budget unchanged; no cache-pressure or whole-viewer gain inferred.
+
+## PPD-768 — PBR source publication repacks the same constants for its two HDR variants
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Codex material-source author / integrator
+- Discovered: 2026-12-03
+- Original reference: Exact69827 native code for almetalworld.cpp10868–10875 clears/packs1296-byte WorldPBRConstants twice for two HDR variants, differing only config[2]. Both builder calls and active-slot loops remain in optimized executable.
+- Evidence: [Qualified source-rebuild report](research/issue-46-source-rebuild-cost-20261203.md), [source-cache follow-up](work/active/issue-46-resource-cache-turnover.md), exact source and control/candidate linked instruction proofs.
+- Next action: Owner reviews retained69833/source2e507. Select only as a small PBR cache-hit CPU improvement: miss benefit remains unproved and all control drift/adverse results are retained. Preserve two immutable normal-format buffers and unchanged admission/hash/ownership; source local until explicit approval.
+- Verification: Actual465native assertions/1case pass before and after; combined32487/20pass (overlap), API/GPU validation. Two1296B packs become one actual outlined builder, preserving twoPBRcachequeries. FixedA1/B1/B2/A2 actual-publication384rows/288measured: hit CPU+wall medians improve1–3%vsbothcontrols; misses have5–6%control drift and B1adversevsA2, legacy/sealed mixed. Real stats/loop/binary gates+peer review pass.69833native/package/HomefullMidday75%Spatial/Quit qualify; no miss, frame/FPS or pressure-cure claim.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03 registered before edits. Author investigates nearest original material/HDR producer contract and receives exclusive separate-worktree ownership of almetalworld.cpp plus existing material-source tests. Root alone integrates and runs GPU/build/runtime checks.
+
+- 2026-12-03 author test989a/source291ec integrate as0ac2/2e507. Control/candidate native builds pass8.495/17.095s, same465assertions both. Root preserves initial inline-only disassembly gate rejection, then follows the candidate actual outlined builder before accepting two-to-one pack proof. All6cells/controls/adverse blocks remain; no reruns. Combined69833 normal watched run ends18:42:42/0ERROR-FATAL, source conflicts0; optional cohort2source_record failures remain separate.

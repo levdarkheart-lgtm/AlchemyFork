@@ -150,3 +150,44 @@ from zero inspected renderer execution-failure fields; lighting16320prepared/
 encoded. HTTP/material/texture warnings remain visible, no recovery inferred.
 Viewer closed before offline reduction;69827owner candidate retained unchanged.
 Private receipts/logs remain local; publish sanitized report and update issue46.
+
+## Next implementation — small repeated reconstruction work
+
+Owner explicitly continues. Source/retainedCPU audit identifies two independent
+small candidates, registered before edits: PPD767 caches immutable per-texture
+allocation estimates and reuses them in source accounting (41actual main samples
+outside retain); PPD768 removes one repeated1296B PBR constant clear/pack while
+preserving two HDR buffer publications. Neither changes residency budgets,
+current-frame guard, quality, producer revisions or weak overflow ownership.
+Root owns resource files/source-accounting include and shared integration. A
+separate author owns almetalworld.cpp/material-source tests only. Root alone
+runs GPU tests/builds/runtime; private host cost fixtures may be prepared in
+parallel. Keep fixes local, select only after correctness and bounded cost proof.
+Original generic world recipe and PPD762 remain unselected; no broad scene rerun.
+
+## Qualified reconstruction checkpoint — owner review
+
+[Complete report](../../research/issue-46-source-rebuild-cost-20261203.md) retains
+76752b002/7682e507, source2e507 and exact reviewapp69833/9ed796fea…7521d.
+Texture helper native118/2+14realresource parity and96measured cost rows show
+81.89–97.06%helperCPU reduction, all6balanced quartets/cell positive. PBRnative
+465/1botharms and actual-publication4process/384rows qualify1–3%hitCPU benefit
+againstbothcontrols; miss5–6%drift/B1adversevsA2 and legacy/sealed adverse remain.
+Combined32487/20native integration passes (overlap withfocusedcases). No whole
+factory/frame/FPS or cache-pressure cure; no budget/quality/shader change.
+
+CanonicalReleaseapp passes296.609s,346ARM64/signature and retainedmatching1.6GiB
+dSYM. Normal profile/Home/nativefullscreen/active75%Spatial/soleOpenHT0.27.0
+actualMidday and clean Quit18:42:42 are observed. Static reader965baca metadata
+repin passesoffline+peer gates then explicitly detaches/resumes; mirrorready
+scalars do not prove pixels/cachehits. Full watchraw==1,181,373B final log,
+SHA2b147c19…dcd2f,107WARN/0ERROR-FATAL/no criticalfamily; actual failure fields0,
+optionalCPUcohort2source_record failures retained. Source pressure956564byte
+rejections persists; invalid/conflict/exception0. Known network/content/callback
+warnings stay visible. Missing older PSO archives restored after kernel exit.
+
+New owner launcher: /Users/dekstroza/Alchemy-candidates/issue-46-source-rebuild-20261203/Launch Source Rebuild Candidate.command
+Earlier69827 preserved. Source private; sanitized report/findings push. Next
+owner reviews69833 and source-cache pressure remains open. Any further proposal
+must target a measured remaining operation, preserving prior rejected recipes/
+762 and current-frame/native-generation ownership. Do not start a broad rerun.
