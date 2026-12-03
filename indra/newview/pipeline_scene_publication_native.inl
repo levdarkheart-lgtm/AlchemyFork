@@ -204,30 +204,11 @@ inline void rememberRecipe(const LLDrawInfo&, const std::shared_ptr<Payload>&, U
 inline ShadowLease restoreShadowRecipe(const LLDrawInfo&, U32,
     ALMetalWorldSpotShadowCoverage, ALNativeSourceWorkingSet&, U64&, U32);
 
-inline U64 saturatedProduct(U64 a, U64 b) noexcept
-{
-    return b && a > std::numeric_limits<U64>::max() / b
-        ? std::numeric_limits<U64>::max() : a * b;
-}
 inline U64 textureBytes(const ALMetalTexture& texture) noexcept
 {
-    const auto& d = texture.descriptor();
-    U64 slices = d.array_length;
-    if (d.type == ALMetalTextureType::texture_cube) slices = 6;
-    else if (d.type == ALMetalTextureType::texture_cube_array) slices = saturatedProduct(slices, 6);
-    U64 bytes = 0;
-    for (U32 mip = 0; mip < d.mipmap_level_count; ++mip)
-    {
-        const U64 bw = llmax<U64>(texture.blockWidth(), 1);
-        const U64 bh = llmax<U64>(texture.blockHeight(), 1);
-        U64 level = saturatedProduct((U64(texture.width(mip)) + bw - 1) / bw,
-                                    (U64(texture.height(mip)) + bh - 1) / bh);
-        level = saturatedProduct(level, texture.bytesPerBlock());
-        level = saturatedProduct(level, saturatedProduct(llmax<U64>(slices, 1), llmax<U64>(d.sample_count, 1)));
-        if (level > std::numeric_limits<U64>::max() - bytes) return std::numeric_limits<U64>::max();
-        bytes += level;
-    }
-    return bytes;
+    // A created texture's dimensions, format, mip count and sample count are
+    // fixed. Reuse its creation estimate when rebuilding immutable sources.
+    return texture.estimatedAllocationBytes();
 }
 inline void account(Payload& value, std::shared_ptr<const void> allocation, U64 bytes)
 {

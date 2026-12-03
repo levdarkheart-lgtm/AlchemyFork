@@ -353,6 +353,7 @@ if(AL_BUILD_TESTS)
             tests/almetal_resource_plan_native_test.mm
 
             tests/almetal_surface_resource_native_test.mm
+            tests/almetal_texture_estimate_test.mm
             tests/almetal_retained_background_test.mm
             tests/almetal_scene_monitor_test.mm
             tests/almetal_render_info_test.mm

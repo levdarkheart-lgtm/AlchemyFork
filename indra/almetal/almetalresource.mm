@@ -1173,7 +1173,8 @@ struct ALMetalTexture::Impl
 
 ALMetalTexture::ALMetalTexture(std::unique_ptr<Impl> impl, ALMetalTextureDescriptor descriptor)
 : mImpl(std::move(impl)),
-  mDescriptor(std::move(descriptor))
+  mDescriptor(std::move(descriptor)),
+  mEstimatedAllocationBytes(textureAllocationBytes(mDescriptor))
 {
 }
 
@@ -1521,7 +1522,7 @@ const ALMetalTextureDescriptor& ALMetalTexture::descriptor() const noexcept
 
 std::uint64_t ALMetalTexture::estimatedAllocationBytes() const noexcept
 {
-    return textureAllocationBytes(mDescriptor);
+    return mEstimatedAllocationBytes;
 }
 
 void ALMetalTexture::setLabel(const std::string& label)

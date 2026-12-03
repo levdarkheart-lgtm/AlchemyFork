@@ -440,6 +440,8 @@ private:
     ALMetalTexture(std::unique_ptr<Impl> impl, ALMetalTextureDescriptor descriptor);
     std::unique_ptr<Impl> mImpl;
     ALMetalTextureDescriptor mDescriptor;
+    // Uploads and labels do not change the immutable backing dimensions/format.
+    const std::uint64_t mEstimatedAllocationBytes;
     bool issueResourceGeneration(const std::shared_ptr<ALMetalResourcePlanning::Command>&) noexcept;
 
     friend class ALMetalRenderTarget;
