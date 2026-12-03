@@ -2657,9 +2657,11 @@ TEST_CASE("Actual active native group stays budgeted beyond child cache age with
     ALNativeSourceWorkingSet bounded(8,1024*1024,2);
     auto packet=f.seal(bounded,1);REQUIRE(packet);REQUIRE(packet->sources.size()==2);
     const auto bytes=first.mVertexBuffer->getMetalVertexBuffer()->length()+
-        first.mVertexBuffer->getMetalIndexBuffer()->length()+
+        first.mVertexBuffer->getMetalIndexBuffer()->length();
+    const auto referenced_bytes=bytes+
         Inputs::ALScenePublicationNative::textureBytes(*f.white->getMetalTexture());
     CHECK(bounded.entryCount()==3);CHECK(bounded.estimatedRetainedBytes()==bytes);
+    CHECK(bounded.stats().referenced_estimated_bytes==referenced_bytes);
     CHECK(packet->resources.size()==3); // Group/source entries account shared control blocks once.
     const auto serial=packet->serial,revision=f.group->revision();
     const auto child_revision=first.state->revision();const auto reads=f.reads();
@@ -2669,6 +2671,7 @@ TEST_CASE("Actual active native group stays budgeted beyond child cache age with
         bounded.trim(frame); // Same owner ordering: the admitted group is touched before trimming.
         CHECK(f.group->publication().get()==packet.get());CHECK(f.group->revision()==revision);
         CHECK(active->serial==serial);CHECK(bounded.estimatedRetainedBytes()==bytes);
+        CHECK(bounded.stats().referenced_estimated_bytes==referenced_bytes);
         CHECK(f.reads()==reads);
         if(frame>=4)
         {
@@ -2684,6 +2687,7 @@ TEST_CASE("Actual active native group stays budgeted beyond child cache age with
     CHECK_FALSE(bounded.touch(f.group->identity(),serial,9));
     CHECK_FALSE(f.current(bounded,9));CHECK(bounded.entryCount()==0);
     CHECK(bounded.estimatedRetainedBytes()==0);CHECK(packet->sources[0].prototype->vertices);
+    CHECK(bounded.stats().referenced_estimated_bytes==0);
 }
 
 TEST_CASE("Actual native group byte count and age eviction drop only publisher residency",
