@@ -430,10 +430,20 @@ otherreleasecontrolsdriftsignificantly; allrawrows retained. No isolatedGPUtime,
 whole-engineCPU or FPS claim. Independentreviewacceptsboundedlivecensus/app
 qualification. Actualnonempty savedflushfrequency remainsunknown.
 
-Canonicalproductionbb9 fullbuild isrunning; sourceapp755/69815andallprior review
-apps remainretained. A separateprivate diagnostic-onlycpppatch isprepared, not
-appliedduringbuild: countactualguardfast/slow andempty/nonempty calls andaggregate
-once60authoritativeendcalls. Endcalls are notGPUcompletion; repeatedpendingvertex
+Canonicalproductionbb9/69823 fullbuild exits0 in758.577s, strictdeepsignature0,
+verify_app0 (346ARM64/0invalid). Exactexe2125cfb4…34322, UUID4056071B-C75B-3607-91D8-445B980AAF49
+andb918shader are retained in separate issue-46-ui-bind-20261203 app with hashguarded
+normalprofilelauncher; diagnosticcountersabsent. HomePID34463 reachesSTATE_STARTED
+andactualOpenHTJ2K0.27.0, nativefullscreenExitmenuobserved, active75%Spatial2592×1626
+to3456×2168/mainlightingtrue. Read-only staticLLDBcheck01:23:38Z verifies selected
+local/currentfixedMiddayasset; explicitdetachandkernelresumeverified. Text/UI/worn
+HUDs/world visible; no pixelparity orliveFPSclaim. NormalQuit/Goodbye01:24:03Z,
+kernelabsence and0ERROR/FATALverified. Restoreonly6missing backed-upPSOarchives.
+
+Sourceapp755/69815andallprior reviewapps remainretained. Independentlyreviewed
+private diagnostic-onlycpppatch isnowapplied aftercleanappretention to separate
+localbranche6b03e16fd; canonicaldiagnosticbuildrunning. It countsactualguardfast/slow
+andempty/nonempty calls andaggregatesonce60authoritativeendcalls. Endcalls are notGPUcompletion; repeatedpendingvertex
 observations are notuniquegeometry orsavedwork. Noextraencoders/resourceleases/
 settings; diagnosticcounts willnotbeFPS/CPUtime evidence andwillnotshipinselected
 production. Restoreproductionbranch/sourcebeforehandoff.
@@ -449,3 +459,42 @@ corrected828scriptusesstatic/raw/eNoDynamicValues andoutersetting, passeshost-ze
 schema evenunder run-target preference, andrejectsno-process. Independentreview
 accepts sourcecorrection before anyattach. Separate759recordseditordering; exact
 UUID/type gates mustberequalifiedfornewappbeforelivediagnostic. No shippingAPI.
+
+
+### PPD759 first exact runtime observation
+
+Newseparate69823reader cf079812…ebcb10 isqualifiedoffline againstexactUUID/type
+layout/symbols (3.41s/exit0; wrongUUID/no-process reject). PrivateLLDB attach/read/
+explicitdetach01:23:38Z exits0/4.116s; actualJSONstatusverified andfixed-localMidday
+flagtrue. SelectionENV_LOCAL, local/currentidentityequal, noDayCycle, bothskyasset
+IDs equal loadedKNOWN_SKY_MIDDAY c46226b4-0e43-5a56-9708-d27ca1df3292. Static/raw
+reader executesno targetcode; processresumesafterdetach. Thisprovescurrentselected
+skyidentity, notfullparameter-equivalence, renderingcorrectness orperformance.
+Old69815unverifiedstate remainsan honesthistoricallimit. No shippingAPIadded.
+
+
+## PPD756 live selection and cleanup
+
+[Cleanly formatted live report](../../research/issue-46-ui-bind-census-20261203.md)
+retains69823cleanapp/69824diagnostic identities, exactcounts andsource-call joins.
+Home10windows600ends1456valid binds andClub16windows960ends269410valid binds
+have0nonemptyfastreturns; all97rawwindows834900valid bindshave0. Emptyfastreturns
+are737/176965 inselectedscenes; Club20707slownonemptybinds areunchanged. Allrows
+conservepartitions; excludeexplicitdebugger/setup/transition/shutdownwindowsfrom
+selectedsceneaggregates, preserveallrawrowsseparately. Countsare notFPS/CPUtime.
+Independentrawlogreduction/source review acceptsrejectingproductionselection.
+32actualfontallocationobservations include4bind/18endList/10matrixpop; replay
+bypassesguard. Do notclaim thoseallocationsremoved oruniversallyunusedpath.
+
+NormaldiagnosticQuit/Goodbye01:32:30Z/absence/0ERROR-FATALverified; restoreonly8
+missingbacked-upPSOarchives, nooverwrite. Register756updatedbeforecleanup. Local
+736eb169d6 removesguard3files+exclusivefixture, no retaineddiagnosticcode inselected
+source. Entireindra treebfcb9b7be103e8be1d732645111eb14c773f6dec exactlymatches
+qualifiedbbe28d5/755, preserving752/755andallpreviousselectedchanges. Canonical
+cleanupappbuildrunning; retained69815remainsselectedreviewapp,69823markedresearch.
+
+Read-onlyshadow/materialauditsjustify nofurtheredit: unioncull/depth-onlyalpha
+skips andexactweakmaterialcachealreadyexist. MaterialgetOrPublish79inclusive
+observations include61Buffer::create (24cube/36ordinaryworld/1ordinarysun), not
+call/misscounts; livebytes/expiry/evictionunknown. No retentionpolicychange. Next
+finiteTask3audit explainsactualnormal-launcholdPSOarchivepruningbeforeanyremedy.
