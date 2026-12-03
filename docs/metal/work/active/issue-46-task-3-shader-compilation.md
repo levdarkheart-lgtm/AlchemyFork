@@ -1,9 +1,14 @@
 # Issue 46, Task 3 — Runtime shader compilation and cache behavior
 
-**Owner stop — 2026-12-02:** paused. Temporary source changes reverted; source checkout is clean at latest main e05edc92. Do not resume until the owner returns and restarts. Raw evidence and prior history are preserved. No new Club trial was launched.
+**Current — 2026-12-03:** PPD760 is ready for owner review. The narrow local
+69825 candidate removes the proven automatic mirror-startup archive purge.
+Native/app checks and exact same-build warm retention pass; actual mirror
+publication is ready in both normal Home starts. Owner visible-mirror review,
+broader environments and source publication remain pending. No live FPS,
+compilation-time saving or viewer cache-hit rate is established.
 
-Historical status: **queued**. Parent: [issue 46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46).
-This task is independently updateable; Task 2 is the current investigation priority.
+[Complete focused findings](../../research/issue-46-startup-shader-cache-20261203.md).
+Historical stop and later restart are retained below.
 
 ## Scope and checkpoints
 
@@ -12,13 +17,14 @@ pipeline creation and blocking behavior during loading and movement. Reuse the
 existing native cache. The old 11 compilations / 47.47 ms and five short fresh clips
 with zero compiler rows do not establish session-wide cost or per-frame stutters.
 
-- [ ] Explain startup cache clearing and verify effective cache configuration.
+- [x] Explain startup cache clearing and verify effective cache configuration: actual760mirror caller and both live controls qualified.
 - [ ] Correlate compilation/pipeline creation with actual presentation stalls.
-- [ ] Identify a bounded candidate if repeated/blocking work is demonstrated.
+- [x] Identify the bounded760automatic-purge remedy from source/runtime evidence; native and same-build warm retention pass without a blocking-time claim.
 - [ ] Validate loading/motion/steady-state behavior across all three workloads.
 
-`RenderShaderCacheEnabled` defaults true in source, but was not among the 43 live
-assertions. Do not assert the active cache was disabled. Memory allocation snapshots
+The historical full-scene run did not include `RenderShaderCacheEnabled` among
+its43live assertions, so it did not establish the active cache was disabled.
+The later760control and both candidate starts explicitly observe it enabled. Memory allocation snapshots
 are context for transition/lifetime work, not proof of a leak or a cache-budget defect.
 Keep GPU shader execution/specialization work separate from compilation scheduling.
 
@@ -35,3 +41,101 @@ Record findings, failed candidates, next action and acceptance here and in issue
 push sanitized findings as work proceeds. No cache or pipeline change is active.
 Do not rewrite caching or reduce quality without measured evidence. Any candidate
 must pass Home/Club/underwater, including loading, motion and stop settling.
+
+
+## Focused overnight restart — PPD760
+
+The owner subsequently returned, restarted the investigation and authorized
+continued overnight work. Resume the specific cache-removal gap only. Normal
+69823 and69824 logs explicitly show shader-cache clearing at01:21:48Z and
+01:27:13Z. Their private backups retain6/8archive files missing after exit;
+restore only missing files without overwriting current files.
+
+Source distinguishes two mechanisms: expected version/library/device/validation
+compatibility pruning in ALMetalPipelineCache::configure, and whole-directory
+purge in LLShaderMgr::clearShaderCache. The inherited default-true
+AlchemyRenderMirrorShaderReload path invokes the latter on its first eligible
+post-PRECACHE mirror update, then requests program rebuilding. Native mirrors
+now have separate resource reconciliation/readiness/publication, but whether
+all or part of this legacy workaround remains necessary must be traced rather
+than assumed. The precise running caller has not yet been stack-captured.
+
+PPD760 is registered before repair. Original/native history and dependency
+review are in progress. No source change, cache/compiler improvement or FPS
+claim is selected. Preserve explicit user purge behavior and mirror correctness;
+use focused native and startup/cache proof for any justified candidate.
+
+
+Apple's [binary archive workflow](https://developer.apple.com/documentation/metal/creating-binary-archives-from-device-built-pipeline-state-objects)
+describes serialization and descriptor attachment for reuse. Its
+[failOnBinaryArchiveMiss option](https://developer.apple.com/documentation/metal/mtlpipelineoption/failonbinaryarchivemiss)
+returns an error instead of compiling a missing function, allowing actual hits
+to be verified. Existing native pipeline-cache tests already exercise archive
+hits and persistence. Use those capabilities before proposing a compiler API
+migration; retained files alone do not prove reuse or a startup-time saving.
+
+
+Independent audits accept the narrow proposed local patch `8f70cf5a96`: remove
+only the automatic purge, preserving reset, deferred Programs rebuild, latch and
+the existing default-true setting. Descriptions are corrected; explicit user
+purges and native cache APIs are unchanged. Whole-workaround removal is not
+justified: original `ae7658de24`, deferred rebuild `841f722be8`, default-on gate
+`e564ebf8e9` and native readiness/publication commits retain an unresolved mirror
+startup dependency. No candidate build/runtime claim yet.
+
+The6/8missing older files can also result from expected application-build-version
+pruning. A constant metallib alone is insufficient to infer their compatibility
+or wasted compilation. The separately logged whole-directory purge is definite;
+its initiating caller needs the focused stack check. Qualify cache reuse using
+same-build starts and actual native archive-hit tests, not cross-build filenames.
+
+
+### Exact startup caller now observed
+
+Qualified control736eb169 has the same viewer source tree as selected755. Its
+canonical app build passes in632.902s, with strict signature/346ARM64 checks.
+Version69824 is also used by the distinct diagnostic branch, so pin exact exe
+b2b1e357…4350fd and full UUID5489082F-D59E-35AF-BBD0-D6A6828FCCE0. Private app identities retain the exact hash.
+
+Normal HomePID60506 reaches OpenHTJ2K0.27.0/STATE_STARTED, nativefullscreen and
+actual75%Spatial2592×1626→3456×2168. Live controls show both cache and mirror
+workaround enabled. LLDBbreakpoint at clearShaderCache catches actual caller
+LLHeroProbeManager::update98→display→doFrame; explicitdetach/resume isverified.
+Private static reader separately verifies actualfixedMiddayidentity. Files before
+launch10, afterstartup0, afterQuit2; no timing/FPS/cached-hit inference. Normal
+Goodbye01:51:55Z/kernelabsence/0ERROR-FATAL beforeofflinework, then restoreonly8
+missingbacked-uparchives withoutoverwritingcurrentfiles.
+
+Only after that control exits, root integrates8f70 asae0276a964. Two-file diff
+removesonlyautomaticpurge andupdatesdescriptions, keepingreset/programdirty/latch,
+manualpurge, archivecompatibility andnativeownership unchanged. Canonical app plus
+cache/render/newview testtargets arebuilding. Candidate runtime/mirror/cache-hit
+qualification hasnotrunyet. Rawbreakpoint/receipts/cachesnapshots remainprivate
+underartifacts/metal/issue-46-mirror-cache-20261203.
+
+
+## Earlier stop record
+
+**Historical owner stop — 2026-12-02:** paused at that time. Temporary source changes reverted; source checkout is clean at latest main e05edc92. Do not resume until the owner returns and restarts. Raw evidence and prior history are preserved. No new Club trial was launched.
+
+Historical status: **queued**. Parent: [issue 46](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/46).
+This task is independently updateable; Task 2 is the current investigation priority.
+
+## Qualified local candidate69825
+
+Canonicalbuild0/124.102s,346ARM64/0invalid/strictsignaturepass. Sixnativegroups
+330680assertions/84casespass: cache5905/6(APIonly),instrumented882/1,shaders+hero
+319369/10,publication/readiness632/11,capturereadiness116/5,renderinputs3776/51.
+Actualnativecachehitreceipt render1/compute1/misses0 isseparatefromlivefileproof.
+
+Twoexactae0276candidateHome normalprofile/fullscreen/activeMidday/75%Spatialstarts
+advanceandQuitwithoutERROR-FATAL. Firstnewversionstarts0files/Quitwrites2; exact
+warmstart2archivesremainidenticalthroughSTATE_STARTED/mirrorpublication. Both
+qualifiedstaticreadsshowresetfalse/startup+resourcesinitialized/radiancecomplete
+ready/heroCount1/ownerpresent/epoch2=published2; no pixelparityproof. Explicitdetach
+andkernelresumeverified, normalGoodbyes02:01:09Z/02:04:24Z; noactiveviewerafter.
+Restoreonly10missingolderfilesafterwarmcheck/nooverwrite; allapps/rawretained.
+
+Readyforowner760doesnotclosebroaderTask3compile/stallquestions. Proposedcodeand
+rawcapturesremainlocal; pushsanitizedfindingsonly. No furthermeasurementassigned
+tothisboundedcache-retentioncandidateuntilownerreviewornewrelevant evidence.

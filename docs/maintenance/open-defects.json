@@ -3643,6 +3643,12 @@
       "title": "Private environment reader inherited dynamic-value resolution",
       "status": "investigating",
       "next_action": "Retain the finding and correctedstatic/non-synthetic/eNoDynamicValues path plus outer no-dynamic-values debugger setting. Requalify exact executable UUID/type layout for each runtime target, then perform authorized stopped-state read and explicit detach outside measured phases. Reader JSON must verify actual selected/current fixedsky identity; LLDB exit0 alone is not success."
+    },
+    {
+      "id": "PPD-760",
+      "title": "Mirror startup workaround clears native shader archives",
+      "status": "ready_for_owner",
+      "next_action": "Ownerreviews visiblemirrors/broaderenvironments onretained69825/sourceae0276; keepfixlocaluntilagreement+explicitpushapproval. Preserveoriginalreset/programrebuild/default andexplicitpurgebehavior. Do notclaimliveFPS/startuptime/cachehitrate orrepeatbroadbaselines. Broadercompilation-stallquestion remainsopen."
     }
   ]
 }

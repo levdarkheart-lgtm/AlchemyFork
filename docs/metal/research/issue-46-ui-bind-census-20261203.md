@@ -104,7 +104,11 @@ the current remedy rather than extending it speculatively. Preserve source
 history, native proofs and clean 69823 app for inspection; keep diagnostic
 counters out of the selected production source. Cleanup `736eb169d6` restores
 the entire `indra` tree to qualified PPD755 source `bbe28d5`; its canonical app
-build is running. No further variant or capture
+build passes (632.902 seconds), with strict signature and 346 ARM64 checks. The
+retained cleanup app is also version69824, but has distinct exe SHA256
+`b2b1e357247c38c690c0a85e89485eda3339cb67cc99b86f6854dc14464350fd`
+and UUID `5489082F-D59E-35AF-BBD0-D6A6828FCCE0`; version alone cannot identify it.
+Normal Home/fullscreen/active-Midday rendering and Quit are verified. No further variant or capture
 is assigned to this experiment.
 
 Separate read-only reviews also find no justified shadow-culling or material

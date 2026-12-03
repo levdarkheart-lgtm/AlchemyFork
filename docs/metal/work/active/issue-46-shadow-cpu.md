@@ -498,3 +498,15 @@ skips andexactweakmaterialcachealreadyexist. MaterialgetOrPublish79inclusive
 observations include61Buffer::create (24cube/36ordinaryworld/1ordinarysun), not
 call/misscounts; livebytes/expiry/evictionunknown. No retentionpolicychange. Next
 finiteTask3audit explainsactualnormal-launcholdPSOarchivepruningbeforeanyremedy.
+
+
+## Selected local cache candidate after CPU work
+
+Cleanup736appbuild0/632.902s,346ARM64/signature andnormalHomefullMiddayQuit pass,
+withindratreeexactlyqualified755. Subsequent760actualstartupLLDBstackprovesmirror
+clearsnativearchives. Minimumae0276/69825removesonlyautomaticdiskpurge, retaining
+reset/programdirty/latch/nativeownership. [Cachefindings](../../research/issue-46-startup-shader-cache-20261203.md)
+retain330680/84nativeassertions, fullbuild124.102s/appchecks andsame-buildwarm
+2archiveidentityretentionthroughregisteredreadymirror (matchingepochs). Bothstarts
+Home/fullscreen/activeMidday/75%Spatial/normalQuitpass. No viewerleftactive; source
+local. Owner visiblemirror/broaderenvironmentreviewpending; noFPS/compiletimeclaim.

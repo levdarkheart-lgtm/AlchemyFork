@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-760 -->
+<!-- next-defect-id: PPD-761 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18542,3 +18542,23 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-03: Existing LEAP exposes no active-environment getter; UI menu queries returnnull. Private stopped-memory route resolves actual singleton data symbols and field layouts without getters. Review identifies inherited dynamic-value policy before any attachment. Corrected828script passes offline scope; no production API or shipping tool is added, and no existing source renderer candidate is implicated.
+
+
+## PPD-760 — Mirror startup workaround clears native shader archives
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue46 shader-cache startup
+- Discovered: 2026-12-03
+- Original reference: Current736eb169/bbe28 LLHeroProbeManager::update88–100 retains the inherited #3331 workaround behind default-true AlchemyRenderMirrorShaderReload. First post-PRECACHE update with hero resources calls reset(), clearShaderCache(), marks Programs dirty, then latches mInitialized. Current native clearShaderCache invalidates archive writers and deletes the whole shader_cache directory contents. Native resource initialization and publication have separate ownership/readiness paths.
+- Evidence: [Task3 ledger](work/active/issue-46-task-3-shader-compilation.md), private normal69823/69824 logs explicitly report shader-cache removal at01:21:48Z/01:27:13Z. Prior archive backups have6/8missing entries after exit, restored without overwriting existing files. Source independently has expected application-version/library/device/validation-key pruning; that is distinct from this whole-directory purge. Exactcontrol60506/736eb169 LLDBbreakpoint nowproves LLHeroProbeManager::update98→LLShaderMgr::clearShaderCache65; explicitdetach/resume, livecache+mirrorflags1, normalHome/fullscreen/activeMidday/render/Quit observed. Beforelaunch10archives, afterstartup0, afterQuit2; olderincompatiblefiles areseparatefromcurrentcache. No compile-stall or FPS cause is asserted.
+- Next action: Ownerreviews visiblemirrors/broaderenvironments onretained69825/sourceae0276; keepfixlocaluntilagreement+explicitpushapproval. Preserveoriginalreset/programrebuild/default andexplicitpurgebehavior. Do notclaimliveFPS/startuptime/cachehitrate orrepeatbroadbaselines. Broadercompilation-stallquestion remainsopen.
+- Verification: Minimum2filerepairae0276 canonicalbuild0/124.102s/346ARM64/signaturepasses. Sixnativegroups330680assertions/84cases pass; archiveAPI-onlyrealrender1/compute1hits/misses0; instrumentedbypassseparate. Same-buildHomewarmstart preservesbotharchives(name/size/mtime/inode/hash) throughSTATE_STARTED andactualmirrorpublication. Bothnormalcandidate starts OpenHTJ2K0.27.0/fullscreen/activeMidday/75%Spatial showinitialized/resourcesready/resetfalse/radiancecompleteReady/heroCount1/ownerpresent/epoch2=published2 inqualifiedstaticLLDBread, explicitdetachresume. NormalQuit/absence/0ERROR-FATALboth. No mirrorpixelparity, compilation-time, livehitrate orFPSproof. [Focusedfindings](research/issue-46-startup-shader-cache-20261203.md); source/rawprivate.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Register before any repair. Owner has returned/restarted issue46 and explicitly authorizes overnight continuation. This resumes only the concrete startup-cache gap from historical Task3 pause, not an unrestricted new measurement round. Source history/native dependency audit is in progress; no cache retention or compiler-work saving is assumed from missing files alone.
+
+- 2026-12-03: Exactcontrol60506 provesactualmirror→clearShaderCache stack, livebothflags1/poststartup0archives/Quit2. Candidate71698 firststartnewversionhas0filesuntilQuitwrites2; no purge. Samecandidate71921warmstart retains2identicalfiles throughreadyregisteredmirror. 41selectedmirrorbytes readwithoutspatialaggregate/IDs viaexactUUID/staticlayout, no targetcode. Goodbyes02:01:09Z/02:04:24Z; noactiveviewer beforeofflineanalysis. Restoreonly10missingolderarchivesafterwarmcheck, nooverwrite. Readyforowner; no nativecounterdiagnostic ships.
