@@ -85,17 +85,15 @@ void LLHeroProbeManager::update()
         return;
     }
 
-    // Part of a hacky workaround to fix #3331.
-    // For some reason clearing shaders will cause mirrors to actually work.
-    // There's likely some deeper state issue that needs to be resolved.
-    // - Geenz 2025-02-25
+    // Preserve the #3331 startup reset/program-rebuild workaround until its
+    // native mirror dependency is verified. Pipeline-cache configuration
+    // handles archive compatibility separately.
     static LLCachedControl<bool> shader_reload_workaround(gSavedSettings, "AlchemyRenderMirrorShaderReload", true);
     if (!mInitialized && shader_reload_workaround && LLStartUp::getStartupState() > STATE_PRECACHE)
     {
-        // The hero probes are rebuilt from nothing now, and every program from its sources by the next frame's
-        // application: which of the two the workaround needs is not known.
+        // Keep the hero reset and deferred native program rebuild together;
+        // the startup dependency on these steps is not yet resolved.
         reset();
-        LLViewerShaderMgr::instance()->clearShaderCache();
         gPipeline.markRenderInputsDirty(ALRenderInputRequests::Change::Programs);
         mInitialized = true;
     }
