@@ -128,8 +128,8 @@ class Census:
         elif (source.endswith('lleventpoll.cpp') and level == 'DEBUG'
               and message.startswith('No events, from:') and 'status:' in message):
             category, attention = 'event_poll_consumer_no_events', 'context'
-            evidence = {'source_contract_matches': self.source_contract['matches_audited_source'],
-                        'expected_no_events_proven': self.source_contract['matches_audited_source']}
+            evidence = {'audited_consumer_branch_source_matches': self.source_contract['matches_audited_source'],
+                        'expected_no_events_proven': False}
         elif (level == 'INFO' and source.endswith('llcorehttputil.cpp') and '[Easy_28]' in message
               and 'cannot POST url' in message):
             endpoint = re.search(r"url '([^']+)'", message)
@@ -218,13 +218,25 @@ class Follower:
         self.digest = hashlib.sha256()
 
     def pump(self):
+        total = 0
+        # A final drain must consume every replacement it opens. Bound only
+        # repeated discontinuities, never bytes retained from a stable file.
+        for _ in range(16):
+            count, replacement_opened = self._pump_once()
+            total += count
+            if not replacement_opened:
+                return total
+        self.emit({'kind': 'input_discontinuity_limit', 'reading_stopped': True})
+        raise ValueError('Input is continuously rotating')
+
+    def _pump_once(self):
         try:
             stat = self.source.stat()
         except FileNotFoundError:
             stat = None
         if self.stream is None:
             if stat is None:
-                return 0
+                return 0, False
             stream = self.source.open('rb')
             self._new(stream, os.fstat(stream.fileno()), 'initial_scan_from_byte_zero')
         elif stat is not None and (stat.st_dev, stat.st_ino) == self.identity:
@@ -263,7 +275,8 @@ class Follower:
             if renamed:
                 stream = self.source.open('rb')
                 self._new(stream, os.fstat(stream.fileno()), 'rotation')
-        return read
+                return read, True
+        return read, False
 
     def close(self):
         self._partial()
@@ -329,6 +342,8 @@ def watch(args, probe=process_identity, sleep=time.sleep, monotonic=time.monoton
                     end_reason = 'process_absent'
             elif current != initial:
                 end_reason = 'pid_identity_changed' if current.get('state') == 'running' else 'process_identity_unavailable'
+            else:
+                departed_at = None
             if stopped():
                 end_reason = 'watcher_stopped_viewer_not_signalled'
             report = {**base, 'updated_at_utc': now(), 'end_reason': end_reason,

@@ -57,11 +57,12 @@ class CensusTests(unittest.TestCase):
         self.assertNotIn('aaaaaaaa', public)
         self.assertEqual(2, census.severities['WARNING'])
 
-    def test_expected_no_events_requires_consumer_marker_and_source_contract(self):
-        for proof in (False, True):
+    def test_consumer_no_events_source_context_does_not_prove_binary_expectedness(self):
+        for proof in (True, False):
             census = self.census(proof)
             event = census.consume(line('No events, from: private-address status: 28', 'DEBUG', 'newview/lleventpoll.cpp(225) eventPollCoro'), 0, 1)
-            self.assertEqual(proof, event['evidence']['expected_no_events_proven'])
+            self.assertFalse(event['evidence']['expected_no_events_proven'])
+            self.assertEqual(proof, event['evidence']['audited_consumer_branch_source_matches'])
             self.assertNotIn('private-address', json.dumps(event))
         event = census.consume(line('received event poll with no events or id key; status200 contentnull', source='newview/lleventpoll.cpp(303) eventPollCoro'), 0, 2)
         self.assertEqual('event_poll_warning', event['family']['category'])
@@ -191,6 +192,41 @@ class WatchLifecycleTests(unittest.TestCase):
         Path(self.args.output_dir).mkdir()
         with self.assertRaises(FileExistsError):
             self.run_watch([self.alive], stopped=lambda: True)
+
+    def test_rotation_first_seen_in_final_drain_is_fully_consumed(self):
+        self.log.write_bytes(line('initial warning'))
+        replacement = line('late error', 'ERROR') + line('Goodbye!', 'INFO', 'newview/llappviewer.cpp(1) cleanup')
+        calls = 0
+        def probe(pid):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                return self.alive
+            if calls == 3:
+                self.log.rename(self.root / 'old.log')
+                self.log.write_bytes(replacement)
+            return {'state': 'absent'}
+        ticks = iter(index * 0.6 for index in range(100))
+        with mock.patch('sys.stdout', new=io.StringIO()):
+            report = watcher.watch(self.args, probe=probe, sleep=lambda _: None,
+                                   monotonic=lambda: next(ticks))
+        self.assertEqual(1, report['severity_counts'].get('ERROR', 0))
+        self.assertTrue(report['safe_quit_marker_seen'])
+        self.assertEqual(replacement, (Path(self.args.output_dir) / 'raw-001.log').read_bytes())
+        self.assertEqual(len(replacement), report['segments'][1]['bytes'])
+
+    def test_absence_grace_restarts_when_exact_identity_returns(self):
+        self.log.write_bytes(line('initial warning'))
+        calls = 0
+        def probe(pid):
+            nonlocal calls
+            calls += 1
+            return self.alive if calls in (1, 3) else {'state': 'absent'}
+        ticks = iter(index * 0.6 for index in range(100))
+        with mock.patch('sys.stdout', new=io.StringIO()):
+            watcher.watch(self.args, probe=probe, sleep=lambda _: None,
+                          monotonic=lambda: next(ticks))
+        self.assertGreaterEqual(calls, 5)
 
 
 if __name__ == '__main__':
