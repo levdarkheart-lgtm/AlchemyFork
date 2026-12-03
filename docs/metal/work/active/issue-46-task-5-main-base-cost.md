@@ -399,3 +399,15 @@ enter the Home topCBlist, requiring actual execution attribution rather than
 adding envelope times. Full opening Home frame visibly shows similar-attachments
 warning; Task2 remains open. Use existing Home/Club captures for these distinct
 work families, without another broad baseline or CPU inference by subtraction.
+
+2026-12-03 owner requests inspection of their running69825/ae0276 Home viewer.
+[Live HUD readings](../../research/issue-46-club-hud-review-20261202.md#live-home-hud-inspection--2026-12-03)
+verify exact8d004962exe/OpenHT/nativefullscreen/active75%Spatial, preserving their
+environment and scene. GameMode-on observations20.76–20.85FPS/47.95–48.16ms
+interval show Fragment46.00–47.20ms and dominant truncated...ector encoder
+26.37–26.39ms; optical/post44.09–44.20ms is a command-buffer envelope, not an
+isolated effect. Similar-attachments warning reappears with GameModeon; do not
+assign it solely to background throttling. All acquired views areComposited;
+the user's mode transition is not observed. No current CPU-total/compilation
+graph, active-Midday proof, new capture or FPS attribution. Reuse existing
+main-lighting execution/dependency evidence; leave owner viewer running.

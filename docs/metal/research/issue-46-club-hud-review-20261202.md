@@ -348,3 +348,65 @@ that cumulative total is not an8.05ms recurring frame charge. Top command buffer
 are GPU-ranked spans, not independent additive budgets or a complete CPU ranking.
 A separate5second CPU-only TimeProfiler recording now locates actual current
 active CPU stacks; it does not subtract GPU time from frame interval.
+
+### Live Home HUD inspection — 2026-12-03
+
+At the owner's request, inspect their already-running69825/sourceae0276 viewer
+without changing camera, location, environment or graphics. Exact retained
+executable SHA256 is8d00496235442caee974b52ecd20e79685389047295e9d234118c2d386e9668f;
+PID98096 and the physical file match. Runtime log confirms OpenHTJ2K0.27.0 pixel
+decoding. Native Window menu says Exit Full Screen. Fresh live receipt reports
+active75%Spatial2592×1626→3456×2168 and main-lighting enabled. Active environment
+is not independently established in this inspection; it is not a controlled
+Midday comparison. Preserve the owner's existing state.
+
+The first observations show Game Mode off; after foreground activation through
+the native menu and menu dismissal, two later observations show Game Mode on:
+
+| HUD metric | Foreground observation1 | Foreground observation2 |
+| --- | ---: | ---: |
+| FPS |20.76|20.85|
+| Frame interval ms |48.16|47.95|
+| GPU ms |92.32|91.81|
+| Encoder GPU ms |54.45|53.19|
+| Vertex GPU ms |6.82|6.91|
+| Fragment GPU ms |47.20|46.00|
+| Compute GPU ms |2.47|2.37|
+| Blit GPU ms |1.32|1.30|
+| Optical/post command buffer GPU ms |44.09|44.20|
+| Optical/post command buffer CPU ms |1.46|1.46|
+| Truncated ...ector encoder GPU ms |26.37|26.39|
+| Truncated ...ector encoder CPU µs |4.23|4.33|
+
+The similar-attachments warning disappears in one observation, then appears
+again while Game Mode remains on. Therefore this occurrence cannot be assigned
+solely to background throttling. Composited appears in every acquired view;
+Direct and the reported Direct→Composited transition are not witnessed. Menu
+interaction and screenshot observation are potential presentation confounders,
+so these views do not establish why macOS selected composition.
+
+Fragment work remains the prominent stage-level lead. The dominant encoder's
+truncated suffix is consistent with the selected source's main
+base/sky/point/projector label, but other projector-labelled encoders exist.
+A full-label current report is needed before treating that suffix as independent
+capture-level identity. The older Home capture identifies the merged label
+at /commands/cb19/re3 with70draws:1base,1sky,14point and54projector. That is
+historical captured identity/composition, not current per-family cost. Neither
+this single combined encoder nor
+the broad optical/post command-buffer span identifies an individual light,
+shader operation or removable pass boundary. Top command buffers are GPU-ranked;
+their spans and stage timings are not independent additive budgets. GPU time
+above frame interval is not a CPU duration or a reason to invert/subtract them.
+See [Apple's metric definitions](https://developer.apple.com/documentation/xcode/understanding-metal-performance-hud-metrics).
+
+These are manually read live HUD observations, not a persisted screen recording,
+GPU trace, benchmark or before/after result. No CPU-total encoding metric or
+current shader-compilation graph is enabled in the observed HUD. No source fix,
+settings change, profiler launch or new capture follows from these numbers.
+Reuse the existing main-lighting execution/dependency evidence for the next
+specific shader/pass question. Leave the owner's viewer running for their use.
+
+The separately requested [current log audit](issue-46-live-home-log-20261203.md)
+confirms merged-lighting acceptance without failures and identifies resource-cache
+turnover as a distinct CPU/resource lead. Expected simulator long-poll timeouts
+are distinguished from unsuccessful material/texture fetches.

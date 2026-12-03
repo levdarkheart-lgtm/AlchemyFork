@@ -1,6 +1,6 @@
 # Issue 46 — Apple GPU efficiency across Home, club and underwater
 
-**Latest result — 2026-12-02:** [Home candidate evaluated](../../research/issue-46-home-lighting-candidate-20261202.md): combined route runs, no demonstrated speedup; owner explicitly requires retaining app/launcher regardless for after-work review. Six native suites and one actual merged-frame capture pass. No production default/source change; owner review remains pending.
+**Latest checkpoint — 2026-12-03:** selected local752/755 ownership checks and760startup archive repair retain source-pinned review apps;753/756experiments are rejected. [Shader-cache report](../../research/issue-46-startup-shader-cache-20261203.md) proves actual warm archive reuse without an FPS claim. Owner's running69825 is inspected without changing their scene: [HUD](../../research/issue-46-club-hud-review-20261202.md#live-home-hud-inspection--2026-12-03) shows expensive fragment/likely merged-lighting work and the warning with GameModeon; [log](../../research/issue-46-live-home-log-20261203.md) confirms the merge is active, with source/target-cache churn as a separate lead. Source remains private; findings push; no broad recording or budget change is assigned.
 
 **Owner priority update — 2026-12-02:** crash first; Home only, normal saved profile,
 native fullscreen and actively applied Midday. No exact camera/spot/avatar gates.
@@ -18,11 +18,11 @@ historical Club/no-TP and broad scene collection below. Preserve regional/all-ti
 lighting. No general profiling round; each additional capture needs a specific gap
 or candidate. No renderer change in the crash-workaround test.
 
-- [ ] [Task 1 — CPU preparation and encoding](issue-46-task-1-cpu-encoding.md): paused; fresh-observer candidate rejected.
+- [ ] [Task 1 — CPU preparation and encoding](issue-46-task-1-cpu-encoding.md): active; selected752/755 and rejected753/756 are retained in the [execution ledger](issue-46-shadow-cpu.md). Current log adds resource-cache turnover; cost attribution remains open.
 - [ ] [Task 2 — Render-pass/attachment structure](issue-46-task-2-render-passes.md): Home candidate evaluated and preserved for owner review; no production promotion.
-- [ ] [Task 3 — Runtime shader compilation/cache](issue-46-task-3-shader-compilation.md): paused.
+- [ ] [Task 3 — Runtime shader compilation/cache](issue-46-task-3-shader-compilation.md): PPD760 ready for owner; warm archive reuse verified, broader stall attribution open.
 - [x] [Task 4 — Usable HUD report workflow](issue-46-task-4-hud-report-crash.md): two successful30sreports;738/741 attribution/acceptance remain open.
-- [ ] [Task 5 — Main base-lighting GPU execution cost](issue-46-task-5-main-base-cost.md): source-recording diagnostic copy prepared; source access/profile remain unverified.
+- [ ] [Task 5 — Main base-lighting GPU execution cost](issue-46-task-5-main-base-cost.md): capture route recovered and SSR candidate native-qualified locally; current HUD per-family GPU attribution remains open. Retain profiler failures and limits.
 
 [Task 1 findings](../../research/issue-46-cpu-preparation-encoding-20261201.md)
 reuse existing CPU/encoder/log evidence. No new general measurement round is

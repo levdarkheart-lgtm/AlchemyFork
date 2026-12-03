@@ -6999,6 +6999,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-16 valid fresh5min evidence: near-window byte rejects1,988,956quiet/3,970,763club; capacityevictions1,276,671/2,288,000; groupnative-retainfallback835/5731. BusyactualCPUcacheunion13.356s/retain7.681s overlaps engine passes. Work is real, but a larger cap is not justified; sourceaudit confirms revision guard already prevents repeated dependencywalk on cachewithdrawal. PPD316 isolates only redundant same-Signal subscriptions.
 
+- 2026-12-03 issue46 owner-requested [current69825Home log inspection](research/issue-46-live-home-log-20261203.md) again resolves byte-only source-ledger turnover:15:36:05–15:46:16 gives25,956,348pressure iterations =8,609,081capacity removals +17,347,267rejections. Separate main-target pool has121,680evictions/187,200acquires/65,520reuses. Counts are calls/ledger removals, not unique resources, physical allocations or timing. Preserve274ownerpending status and existing admission/reader contracts; identify costly current source/pass operations before any policy/cap change. No new fix or FPS claim.
+
 ## PPD-275 — New cache-lifetime fixture asserts retirement before releasing frame upload owners
 
 - Status: ready_for_owner
