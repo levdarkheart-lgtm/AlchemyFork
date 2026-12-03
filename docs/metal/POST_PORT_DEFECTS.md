@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-769 -->
+<!-- next-defect-id: PPD-771 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -6975,7 +6975,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Discovered: 2026-11-15
 - Original reference: Saved69085 NativeWorkingSet bytes reached3712MiB while entries stayed below8192; CPU layout entry limit is distinct. Existing aggregate census cannot separate byte/entry/age eviction and native touch misses.
 - Evidence: [Execution ledger](work/active/apple-first-direct-cohorts-20261114.md), saved69085 frozen log and exact6af308d165 source policy.
-- Next action: Preserve qualified diagnostic counters and owner-pending status. Follow actual texture-heavy byte reservation into CPU source-description reconstruction/reuse cost before selecting a narrow policy experiment; retain current-frame protection, budgets and independent reader lifetimes.
+- Next action: Retain qualified per-invocation diagnostics; exact69838 Club outcome census shows4.41%of removals on false return in22:46:01–51. Qualify ledger/current-image-owner intersection before a narrowly typed accounting proposal. Preserve budgets/reader lifetimes and the active owner scene.
 - Verification: Numeric-only35sample census confirms byte ceiling reached; individual miss causes remain unknown. No physical GPU-memory or FPS attribution.
 - Owner verification: pending
 - Push approval: not_granted
@@ -7008,6 +7008,10 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 
 - 2026-12-03 owner-running69833/PID49955 read-only log check22:05:09 again records byte-only saturation:3,478,924,214/3,478,924,288estimated bytes,4,077,331byte rejections and2,510,424capacity removals; invalid/conflict/oversize/exceptions0. Renderer execution-failure fields0, optional cohort18failures(5source_record/13native_retention) retained separately. Targetpool0evictions at22:09:20. No timing/unique-asset/physicalRAM/FPS attribution, policy edit or owner-session control. [Observation](research/issue-46-source-rebuild-cost-20261203.md#owner-running-log-check--22052209-dublin2026-12-03).
+- 2026-12-03 owner explicitly asks to get to the bottom of continuing pressure. Exact2e507 helper reproduction confirms an admission can remove eligible old entries and still reject against the protected current-frame subset. Shared-resource unions and reentrant withdrawal callbacks can also rescue admission, so unconditional feasibility shortcuts are unsafe. Aggregate removal/rejection totals cannot join these outcomes. Before a policy fix, add numeric per-invocation removal totals partitioned by success/false/exception, plus false-return calls that removed entries, with nested calls independently attributed. No budget, lifetime, resource-walk or retention change; root preserves the owner-running69833 session. Separate full-texture-charge/authoritative-owner lifetime audit remains unresolved, not permission to exempt images.
+
+- 2026-12-03 integrated0fcd7095/69838 passes742/19working-set checks plus native compilation/fullRelease/346ARM64/signature. Actual Club interval387491capacity removals partitions370394success/17097false/0exception,803false calls with removals; full row sums conserve. This is4.41%of removals, not CPU/FPS or dominant-cause proof. ExactMidday reader verifies currentlocalfixedsky and detaches; actual Club move22:43:08 corrects earlier Home label. Ownership intersection is the selected next observation; no cap/policy edit.
+
 ## PPD-275 — New cache-lifetime fixture asserts retirement before releasing frame upload owners
 
 - Status: ready_for_owner
@@ -18720,3 +18724,42 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-03 registered before edits. Author investigates nearest original material/HDR producer contract and receives exclusive separate-worktree ownership of almetalworld.cpp plus existing material-source tests. Root alone integrates and runs GPU/build/runtime checks.
 
 - 2026-12-03 author test989a/source291ec integrate as0ac2/2e507. Control/candidate native builds pass8.495/17.095s, same465assertions both. Root preserves initial inline-only disassembly gate rejection, then follows the candidate actual outlined builder before accepting two-to-one pack proof. All6cells/controls/adverse blocks remain; no reruns. Combined69833 normal watched run ends18:42:42/0ERROR-FATAL, source conflicts0; optional cohort2source_record failures remain separate.
+
+
+## PPD-769 — Application bundle omits explicit Game Mode support declaration
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Codex issue46 bundle metadata
+- Discovered: 2026-12-03
+- Original reference: Native app metadata; `indra/newview/Info-AlchemySDL.plist` declares the games category but no Game Mode support key. No inherited rendering behavior changes.
+- Evidence: [Apple LSSupportsGameMode documentation](https://developer.apple.com/documentation/bundleresources/information-property-list/lssupportsgamemode), [issue46 cache and metadata ledger](work/active/issue-46-resource-cache-turnover.md).
+- Next action: Owner checks missing-key HUD warning on retained69838. Canonical template and final signed bundle contain Boolean LSSupportsGameMode=true;346ARM64/signature pass. Visual HUD absence is not attested because screenshot unavailable; no forced activation or FPS claim.
+- Verification: Owner reports missing-key HUD warning; exact69833 Info.plist and selected template lack key. Existing games category is present. Apple documents Boolean true for eligibility; no FPS benefit or forced activation claim.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Registered before metadata edit. Use current LSSupportsGameMode, not deprecated GCSupportsGameMode. Separate from source-cache pressure; no running bundle mutation or owner restart authorized by this preparation.
+
+- 2026-12-03 local8550bed375 integrated into69838/source0fcd7095. Metadata-only69833repack and full canonical Release69838 both retain keytrue; normalprofile/nativefullscreen launch and HUDenabled confirmed. Source/packaging peerreview accepts single template through CMake regeneration/link/staging/signing. Screenshot unavailable, no visual warningabsence claim. Source private; owner acceptance pending.
+
+## PPD-770 — Owner-thread image destruction during an upload omits native withdrawal
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Codex issue46 source-resource lifetime audit
+- Discovered: 2026-12-03
+- Original reference: Native source invalidation before authoritative backing release; original LLImageGL destruction publishes absent image semantics. Current beginUpload preserves prior visible generation until publish/cancel, but explicit destroy/cleanup removes it.
+- Evidence: [Source-cache follow-up](work/active/issue-46-resource-cache-turnover.md), `indra/llrender/llimagegl.cpp` destroyGLTexture/beginUpload/endUpload and native texture-publication fixtures.
+- Next action: Owner reviews retained69838/source0fcd7095; narrow553b78 repair passes actual source/group/texture/worker pixel-lifetime regressions and full build. Keep separate from unresolved source-cache pressure and preserve packet lifetimes/worker staging; source remains local.
+- Verification: Source destroyGLTexture resets authoritative and pending native backing while mUploadInFlight suppresses both owner-thread willWrite/withdraw; endUpload does not revoke the old source. A source retained independently by State can remain clean until another event. Live occurrence and pressure cost are unproved.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Registered before repair. LLDrawInfo destruction and ordinary main-thread texture replacement already invalidate dependent sources. The missing explicit destruction edge blocks a universal independently-owned-texture accounting proof; no image-byte exemption, cap increase or current-pressure attribution follows from this finding.
+
+- 2026-12-03 test-firstb90fc635 actualimage/source/group8cells reproduces52failures/332assertions, exit42. Two-condition553b78 repair independently reviewed and passes923/15focused scopes plus79/4existing pending/worker checks under MetalAPI+GPUvalidation (overlapexplicit).742/19cache tests and canonical69838fullRelease/346ARM64/signature/matchingdSYM pass. Exact normalprofile/fullscreen/activeMidday run advances with inspected execution failures0, then movesClubwithoutrootTP. No live occurrence or pressure/FPS attribution is established; owner-pending, sourceprivate.

@@ -246,3 +246,14 @@ rendering defect. No native radiance-publication error line is present.
 Private fixed-prefix numeric/warning receipts are retained under
 artifacts/metal/issue-46-owner-log-20261203-2204. The owner viewer and continuous
 watcher remain running; no code or candidate change is made.
+
+
+## Follow-up — source admission and image ownership
+
+The owner explicitly continues pressure diagnosis. [The admission/ownership
+report](issue-46-source-pressure-followup-20261203.md) distinguishes our logical
+byte cap from physical GPU memory, reproduces removal-before-rejection, adds
+per-invocation outcome attribution and qualifies a separate image-withdrawal
+repair. It also tracks the requested Game Mode declaration. Budgets and actual
+rendered-reader lifetimes remain unchanged; follow its exact candidate/runtime
+qualification rather than inferring a pressure or FPS cure from these changes.

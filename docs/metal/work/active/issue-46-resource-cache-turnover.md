@@ -202,3 +202,19 @@ Targetpool233210/237336reuse,0evictions at22:09:20. Content-fetch403/material
 failures/timeouts continue. Later mirrorwarming after initial six-face success
 cannot establish current readiness because success logging is process-once.
 No new defect attribution/fix or app-control action; preserve owner session.
+
+
+## Admission and image-lifetime follow-up — owner continues
+
+[Source-pinned report](../../research/issue-46-source-pressure-followup-20261203.md)
+retains PPD274 outcome counters, PPD770imagewithdrawal and PPD769GameMode key.
+Integrated0fcd7095/sourceprivate69838/26b68c1f passes742/19working-set,923/15native
+and79/4worker controls(overlap), fullRelease34.656s,346ARM64/signature/matchingdSYM.
+Oldimagecontrol52/332fails. Normalprofile/Home starts22:40:29/PID77034; native
+fullscreen/HUD/75%Spatial andactualMiddayreaderverified/detached. Viewer movesClub
+22:43:08withoutrootTP; later intervals areClub, notHome. Sourcecensus22:46:01–51
+387491removals=370394success+17097false+0throws;803falsecalls removed entries.
+4.41%false-removal fraction is notCPU/FPS; policy/cap unchanged. Screenshots
+unavailable/menuclosetimeout, no visualGameModewarningabsenceclaim. Preserve
+current scene; selected next action qualified ledger/current-image-owner
+intersection. Reader preparation is private/noagentattach. Rootalone live.
