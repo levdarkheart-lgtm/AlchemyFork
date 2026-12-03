@@ -340,3 +340,303 @@ TEST_CASE("Image withdrawal during upload revokes actual source and group publis
         CHECK(backing.expired());
     }
 }
+
+namespace ObservedImageProducer
+{
+namespace Scene = Inputs::ALScenePublicationNative;
+namespace Group = Inputs::ALSceneGroupPublicationNative;
+using Charge = ALNativeSourceWorkingSet::Resource::Charge;
+template<class A, class B> bool sameOwner(const A& a, const B& b)
+{ return !a.owner_before(b) && !b.owner_before(a); }
+
+template<class Resources>
+void checkImage(const Resources& resources, const std::shared_ptr<const ALMetalTexture>& image,
+                Charge expected = Charge::authoritative_image)
+{
+    U32 images = 0;
+    for (const auto& resource : resources)
+    {
+        if (sameOwner(resource.allocation, image))
+        {
+            ++images;
+            CHECK(resource.bytes == image->estimatedAllocationBytes());
+            CHECK(resource.charge == expected);
+        }
+        else CHECK(resource.charge == Charge::full);
+    }
+    CHECK(images == 1); // Repeated authored image roles retain one owner/capacity.
+}
+std::array<U8, 4> pixel(Publication& f, const ALMetalTexture& image)
+{
+    std::array<U8, 4> result{};
+    REQUIRE(image.readback(*f.device, 0, 0, {}, result.data(), 4, &f.error));
+    return result;
+}
+}
+
+TEST_CASE("Observed image producers retain source and group under the exact native buffer budget",
+          "[almetal][pipeline-buffer-publication][observed-image-charge]")
+{
+    using namespace ObservedImageProducer;
+    SourceRecipes::Policy policy;
+    for (U32 family : {0u, 2u})
+    {
+        CAPTURE(family);
+        MaterialGroupPublication f(family);
+        f.flavor.native_resources = false; f.flavor.cohort_source = true;
+        auto& info = f.materialDraw(true);
+        auto flavor = f.flavor;
+        flavor.indexed_textures = family == 0; flavor.indexed_materials = family != 0;
+        U64 buffer_bytes = 0;
+        {
+            // Resolve actual native capacities first, without deriving a budget
+            // from the new charge flags or reproducing working-set accounting.
+            ALNativeSourceWorkingSet sizing(32, 8ULL * 1024 * 1024, 2);
+            auto seed = Scene::world(info, flavor, sizing, Inputs::sNativeSceneSerial, 1);
+            REQUIRE(seed);
+            buffer_bytes = seed.owner->vertices->length() + seed.owner->indices->length();
+            CHECK_FALSE(seed.prototype->native_resource_source);
+            if (family == 2)
+            {
+                const auto& material = seed.prototype->native_material_source;
+                REQUIRE(material); REQUIRE(material->pbrLease(false)); REQUIRE(material->pbrLease(true));
+                buffer_bytes += material->pbrLease(false)->length() + material->pbrLease(true)->length();
+            }
+            seed = {}; sizing.clear(); // No surviving transient may bypass the real retain below.
+        }
+        ALNativeSourceWorkingSet resident(32, buffer_bytes, 2);
+        auto source = Scene::world(info, flavor, resident, Inputs::sNativeSceneSerial, 2);
+        REQUIRE(source); REQUIRE(info.state->publication() == source.owner);
+        auto packet = f.sealMaterial(resident, 2);
+        REQUIRE(packet); REQUIRE(f.group->publication() == packet);
+        REQUIRE(packet->native_tuple); REQUIRE(f.group_layout); REQUIRE(f.group_layout->resources);
+        REQUIRE(f.group_layout->sources.size() == 1);
+        const auto image = f.white->getMetalTextureLease(); REQUIRE(image);
+        checkImage(source.owner->resources, image);
+        REQUIRE(source.owner->native_tuple);
+        checkImage(source.owner->native_tuple->resources, image);
+        checkImage(packet->resources, image); checkImage(packet->native_tuple->resources, image);
+        checkImage(*f.group_layout->resources, image);
+        checkImage(f.group_layout->sources[0]->resources, image);
+        const auto census = resident.stats();
+        CHECK(census.entries == 2);
+        CHECK(census.estimated_bytes == buffer_bytes);
+        CHECK(census.referenced_estimated_bytes == buffer_bytes + image->estimatedAllocationBytes());
+        CHECK(census.unique_resources == (family == 0 ? 3u : 5u));
+        CHECK(census.retain_failures == 0);
+
+        // The real source dedup and tuple reuse boundaries must retain a full
+        // reservation even if an observed-image row is subsequently appended.
+        auto mixed = *source.owner;
+        Scene::account(mixed, image, image->estimatedAllocationBytes(), Charge::full);
+        Scene::account(mixed, image, image->estimatedAllocationBytes(), Charge::authoritative_image);
+        checkImage(mixed.resources, image, Charge::full);
+        CHECK(Scene::nativeTuple(source.owner->resources, source.owner->native_tuple) == source.owner->native_tuple);
+        auto changed_tuple = Scene::nativeTuple(mixed.resources, source.owner->native_tuple);
+        REQUIRE(changed_tuple); CHECK(changed_tuple != source.owner->native_tuple);
+        checkImage(changed_tuple->resources, image, Charge::full);
+        CHECK(Scene::nativeTuple(changed_tuple->resources, changed_tuple) == changed_tuple);
+    }
+}
+
+TEST_CASE("Observed image cache ownership withdraws before COW while actual packets preserve old pixels",
+          "[almetal][pipeline-buffer-publication][observed-image-charge][native-publication]")
+{
+    using namespace ObservedImageProducer;
+    struct BeforeWrite final : ALNativePublication::Observer
+    {
+        LLImageGL* image = nullptr;
+        const ALMetalTexture* previous = nullptr;
+        std::shared_ptr<ALNativePublication::State> source, group;
+        U32 writes = 0; bool coherent = true;
+        void nativePublicationChanged(ALNativePublication::Phase phase) noexcept override
+        {
+            if (phase != ALNativePublication::Phase::will_write) return;
+            ++writes;
+            coherent = coherent && image->getMetalTexture() == previous &&
+                source->dirty() && !source->publication() && group->dirty() && !group->publication();
+        }
+    };
+    SourceRecipes::Policy policy;
+    for (bool retained_packet : {false, true})
+    {
+        CAPTURE(retained_packet);
+        GroupPublication f; auto& info = f.draw();
+        const U64 buffer_bytes = info.mVertexBuffer->getMetalVertexBuffer()->length() +
+            info.mVertexBuffer->getMetalIndexBuffer()->length();
+        ALNativeSourceWorkingSet resident(32, buffer_bytes, 2);
+        auto packet = f.seal(resident, 1); REQUIRE(packet);
+        REQUIRE(info.state->publication()); REQUIRE(f.group->publication());
+        const auto* previous = f.white->getMetalTexture(); REQUIRE(previous);
+        std::weak_ptr<const ALMetalTexture> weak_previous = f.white->getMetalTextureLease();
+        CHECK((pixel(f, *previous) == std::array<U8, 4>{255, 255, 255, 255}));
+        if (!retained_packet) packet.reset();
+        // Commands/fences from initialization are independent readers, not
+        // source-cache ownership. No extra image/tuple/source lease crosses the write.
+        REQUIRE(f.device->waitUntilIdle(&f.error)); gGL.frameFences().release();
+        auto observer = std::make_shared<BeforeWrite>();
+        observer->image = f.white; observer->previous = previous;
+        observer->source = info.state; observer->group = f.group;
+        f.white->nativePublication().observe(observer);
+        const auto cow_before = LLImageGL::metalPublicationStats();
+        const std::array<U8, 4> changed{96, 96, 96, 255};
+        REQUIRE(f.white->uploadMetalSubImage(changed.data(), 1, 1, 0, 0, 1, 1));
+        const auto cow_after = LLImageGL::metalPublicationStats();
+        CHECK(observer->writes == 1); CHECK(observer->coherent);
+        CHECK_FALSE(info.state->publication()); CHECK_FALSE(f.group->publication());
+        CHECK(cow_after.cow_attempts - cow_before.cow_attempts == (retained_packet ? 1u : 0u));
+        CHECK(cow_after.cow_replacements - cow_before.cow_replacements == (retained_packet ? 1u : 0u));
+        CHECK(cow_after.cow_allocation_failures == cow_before.cow_allocation_failures);
+        CHECK(cow_after.cow_copy_failures == cow_before.cow_copy_failures);
+        CHECK(cow_after.cow_retention_failures == cow_before.cow_retention_failures);
+        CHECK((f.white->getMetalTexture() != previous) == retained_packet);
+        REQUIRE(f.white->getMetalTexture()); CHECK(pixel(f, *f.white->getMetalTexture()) == changed);
+        if (retained_packet)
+        {
+            auto old = Group::resolveCohortTexture(packet->native_tuple, previous);
+            REQUIRE(old); CHECK((pixel(f, *old) == std::array<U8, 4>{255, 255, 255, 255}));
+        }
+        auto current = f.seal(resident, 2); REQUIRE(current);
+        REQUIRE(info.state->publication()); REQUIRE(f.group->publication() == current);
+        {
+            const auto image = f.white->getMetalTextureLease(); REQUIRE(image);
+            checkImage(current->resources, image); checkImage(current->native_tuple->resources, image);
+            CHECK(resident.stats().estimated_bytes == buffer_bytes);
+            CHECK(resident.stats().referenced_estimated_bytes == buffer_bytes + image->estimatedAllocationBytes());
+        }
+        packet.reset();
+        REQUIRE(f.device->waitUntilIdle(&f.error)); gGL.frameFences().release();
+        if (retained_packet)
+        {
+            const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+            while (!weak_previous.expired() && std::chrono::steady_clock::now() < deadline) std::this_thread::yield();
+            CHECK(weak_previous.expired());
+        }
+    }
+}
+
+TEST_CASE("Actual covered shadow recipes and membership preserve only matching observed image proof",
+          "[almetal][pipeline-buffer-publication][observed-image-charge][source-recipes]")
+{
+    using namespace ObservedImageProducer;
+    using Coverage = ALMetalWorldSpotShadowCoverage;
+    using Member = ALMetalShadowMembershipSource;
+    using Range = ALMetalShadowMembershipRange;
+    using Publisher = ALMetalShadowMembershipPublisher;
+    SourceRecipes::Policy policy; Publication f; Inputs::LLDrawInfo info;
+    info.mVertexBuffer = f.buffer(); info.mTexture.value = &f.image;
+    const U64 buffer_bytes = info.mVertexBuffer->getMetalVertexBuffer()->length() +
+        info.mVertexBuffer->getMetalIndexBuffer()->length();
+    ALNativeSourceWorkingSet denied(0, buffer_bytes, 2);
+    U32 builds = 0;
+    const auto build = [&](auto& value) { ++builds; value = SourceRecipes::covered(info, f.white->getMetalTexture()); return true; };
+    auto source = Scene::shadow(info, 7, Coverage::texture_mask, denied, Inputs::sNativeSceneSerial, 1, build);
+    REQUIRE(source); REQUIRE(source.record); CHECK(builds == 1);
+    const U64 identity = info.state->identity(), revision = info.state->revision();
+    CHECK((*source.record)->hasObservedImagesFor(identity, revision));
+    auto recipe = Scene::recipeFor(info, 1); REQUIRE(recipe); REQUIRE(recipe->shadows.size() == 1);
+    CHECK(recipe->shadows[0].source->hasObservedImagesFor(identity, revision));
+    std::weak_ptr<const Scene::Payload> expired = source.owner;
+    source = {}; CHECK(expired.expired());
+    ALNativeSourceWorkingSet resident(32, buffer_bytes, 2);
+    const auto restores = Scene::recipe_statistics.shadow_restores;
+    auto restored = Scene::shadow(info, 7, Coverage::texture_mask, resident, Inputs::sNativeSceneSerial, 2, build);
+    REQUIRE(restored); CHECK(restored.reused); CHECK(builds == 1);
+    CHECK(Scene::recipe_statistics.shadow_restores == restores + 1);
+    REQUIRE(info.state->publication() == restored.owner);
+    CHECK((*restored.record)->hasObservedImagesFor(identity, revision));
+    CHECK_FALSE((*restored.record)->hasObservedImagesFor(identity + 1, revision));
+    CHECK_FALSE((*restored.record)->hasObservedImagesFor(identity, revision + 1));
+    const auto image = f.white->getMetalTextureLease(); REQUIRE(image);
+    checkImage(restored.owner->resources, image); checkImage(restored.owner->native_tuple->resources, image);
+    ALNativeFrameBudget budget; budget.beginFrame({.frame = 2});
+    const auto record = *restored.record;
+    const std::array rows{Member{info.state, identity, revision, record}};
+    const std::array ranges{Range{7, Coverage::texture_mask, 0, 1}};
+    Publisher publisher;
+    auto membership = publisher.seal(rows, ranges, resident, budget, Inputs::sNativeSceneSerial, 2, 2);
+    REQUIRE(membership); CHECK(membership.outcome == Publisher::Outcome::retained);
+    checkImage(membership.membership->resources(), image);
+    REQUIRE(membership.membership->members().size() == 1);
+    CHECK(membership.membership->members()[0].record->hasObservedImagesFor(identity, revision));
+    CHECK(resident.stats().estimated_bytes == buffer_bytes);
+    CHECK(resident.stats().referenced_estimated_bytes == buffer_bytes + image->estimatedAllocationBytes());
+    for (bool generic_record : {false, true})
+    {
+        CAPTURE(generic_record);
+        auto other = std::make_shared<ALNativePublication::State>();
+        auto control = record;
+        if (generic_record)
+        {
+            std::vector<std::shared_ptr<const ALMetalTexture>> textures(record->textureLeases().begin(), record->textureLeases().end());
+            control = ALMetalShadowSourceRecord::create(++Inputs::sNativeSceneSerial, record->prototype(),
+                record->vertexLease(), record->indexLease(), std::move(textures));
+            REQUIRE(control); CHECK_FALSE(control->hasObservedImagesFor(identity, revision));
+        }
+        REQUIRE(other->publish(other->revision(), control));
+        // The SAME actual image backing gets no proof from native type, a
+        // generic record, or a record certified for a different producer.
+        const std::array mixed_rows{rows[0], Member{other, other->identity(), other->revision(), control}};
+        const std::array mixed_ranges{Range{7, Coverage::texture_mask, 0, 2}};
+        Publisher mixed_publisher;
+        auto mixed = mixed_publisher.seal(mixed_rows, mixed_ranges, resident, budget, Inputs::sNativeSceneSerial, 2, 2);
+        REQUIRE(mixed); CHECK(mixed.outcome == Publisher::Outcome::transient);
+        checkImage(mixed.membership->resources(), image, Charge::full);
+        CHECK(resident.stats().estimated_bytes == buffer_bytes);
+    }
+}
+
+TEST_CASE("Actual group union rejects an invalid charge before a duplicate full reservation can hide it",
+          "[almetal][pipeline-buffer-publication][observed-image-charge][resource-charge-boundary]")
+{
+    using namespace ObservedImageProducer;
+    SourceRecipes::Policy policy;
+    for (U32 family : {0u, 2u})
+    {
+        CAPTURE(family);
+        MaterialGroupPublication f(family); f.flavor.native_resources = false;
+        auto& info = f.materialDraw(true);
+        ALNativeSourceWorkingSet resident(32, 8ULL * 1024 * 1024, 2);
+        auto packet = f.sealMaterial(resident, 1); REQUIRE(packet);
+        REQUIRE(f.group_layout); REQUIRE(f.group_layout->sources.size() == 1);
+        const auto image = f.white->getMetalTextureLease(); REQUIRE(image);
+        const auto append_bad_then_full = [&](auto& values)
+        {
+            const auto found = std::find_if(values.begin(), values.end(), [&](const auto& r) { return sameOwner(r.allocation, image); });
+            REQUIRE(found != values.end());
+            auto full = *found; full.charge = Charge::full;
+            found->charge = static_cast<Charge>(255);
+            values.push_back(std::move(full));
+        };
+        const auto stage = static_cast<std::size_t>(Group::FailureStage::resource_union);
+        const auto before = Group::statistics.failure_stages[stage];
+        f.group->invalidate();
+        if (family == 0)
+        {
+            // Factory-created Source was originally nonconst. Corrupt only
+            // copied CPU metadata, keeping the real native inputs unchanged.
+            auto& values = const_cast<Group::Source&>(*f.group_layout->sources[0]).resources;
+            const auto saved = values;
+            append_bad_then_full(values); f.group_layout->resources.reset();
+            CHECK_FALSE(f.sealMaterial(resident, 2));
+            values = saved;
+        }
+        else
+        {
+            REQUIRE(packet->sources[0].world_owner);
+            auto& values = const_cast<Scene::Payload&>(*packet->sources[0].world_owner).resources;
+            const auto saved = values;
+            append_bad_then_full(values);
+            // Force the actual material world-source union, rather than a
+            // weak-layout restoration that could reject the bad row earlier.
+            f.group_layout.reset(); f.group_dependencies.reset();
+            CHECK_FALSE(f.sealMaterial(resident, 2));
+            values = saved;
+        }
+        CHECK(Group::statistics.failure_stages[stage] == before + 1);
+        CHECK_FALSE(f.group->publication()); CHECK(info.state->publication());
+        auto recovered = f.sealMaterial(resident, 3); REQUIRE(recovered);
+        REQUIRE(f.group->publication() == recovered);
+        checkImage(recovered->resources, image);
+    }
+}
