@@ -158,13 +158,80 @@ is real but not the dominant removal outcome here. This does not quantify CPU
 cost or rule out a different population in another scene/phase. No FPS gain is
 claimed. Main lighting/shadow execution-failure fields inspected remain0.
 
-The viewer remains active for the selected ownership census. Next compare the
-ledger's texture shared-control identities with current authoritative LLImageGL
-owners using a qualified static reader. Matched owners establish co-residency at
+The viewer remained active for the selected ownership census recorded below,
+comparing the ledger's texture shared-control identities with current
+authoritative LLImageGL owners using a qualified static reader. Matched owners establish co-residency at
 that stopped instant; unmatched owners are not automatically cache-exclusive
 because actual packets/commands may own them. Do not blanket-exempt images or
 raise the cache cap. Preserve source/native generation lifetimes and all prior
-unselected experiments. Final Quit/watch coverage is pending while viewer runs.
+unselected experiments. Its subsequent normal Quit and byte-exact full watch are recorded below.
+
+## Actual current-image ownership at a rejection — PPD771
+
+One qualified static census stops the exact69838 process at the real capacity
+rejection in ALNativeSourceWorkingSet::retain, source line209. It resumes and
+explicitly detaches after reading. All1574entries match clean current-frame
+publishers, with stale0; list/lookup/resource unions and image-registry invariants
+all pass. The ledger contains5247unique owners/3,478,922,158estimated bytes.
+
+| Kind | Unique ledger owners | Estimated bytes | Matching current LLImageGL owners |
+|---|---:|---:|---:|
+|Texture|1252|2676927136|1252 /2676927136B|
+|Buffer|3995|801995022|Not classified as image-owned|
+|Unknown|0|0|0|
+
+Every charged texture owner in this snapshot also has a current authoritative
+LLImageGL owner, accounting for76.95%of the ledger. This proves co-residency at
+this stopped instant. It does not prove a physical RAM saving, all-denial
+distribution, cache-exclusive buffer population or FPS cost. No stale cleanup,
+GPU texture deallocation or larger cap is inferred.
+
+The reader's complete Boost1.92 registry scan finds9060image instances,8737with
+current backing and323without; no duplicate current image owners. It reads905852
+bytes of metadata, invokes no target methods/refcounts/JIT and emits aggregates
+only. Exact69838DWARF/global/vtable qualification,34host byte fixtures, both
+dynamic-value preferences, wrongUUID/no-process gates and independent source
+review pass. Frozen reader57a1f602…169f8; snapshot SHA256
+17bd138793660c0b4da1e4e9a3f519b0801d93c47447271c0d76191167bf6ef0.
+
+### Narrow accounting candidate — qualification pending
+
+PPD771 distinguishes explicit producer-observed authoritative images from
+unproved native leases. Default is full charge. Capacity metadata remains exact;
+a resource with ANY full reference is fully charged. Only sources tied to the
+observed LLImageGL producer/revision may declare image co-residency, and existing
+publication invalidation must release their caches before replacement/withdrawal.
+PPD770 fixes the explicit active-upload destruction edge required by that contract.
+
+Corecca6f82ed3, shadow-proof608d162e8b and scene/group/membership propagation
+ad370c439d are integrated locally. Both default and mixed-reference promotion/
+demotion, full-wins owner deduplication, capacity/conflict/overflow checks and
+reentrant callbacks remain bounded. Count8192, age2 and configured byte cap stay
+unchanged. Referenced full capacity is a separate statistic from budget charge;
+its reduction is not claimed. Generic native textures/buffers remain fully charged.
+Covered recipes carry only exact-generation/producer proof; no additional viewer,
+State, image or parent Payload owner is added. No generic world recipe is revived.
+
+Independent review finds and corrects PPD772 in e4b98a32ea: both group unions now
+reject invalid charge values before full-wins merging. Source-only review accepts
+the correction and full propagation. The core author's actual helper tests pass
+901assertions/25cases, retaining all original742/19default-full checks; native
+shadow proof and production integration execution are still pending. Full native
+build, a bounded actual-factory CPU/control comparison and a new signed viewer
+are being qualified. Owner explicitly requests regional/shared environment testing
+in addition to fullscreen/Midday/HUD/log watch. No selection, live admission or
+FPS improvement is claimed before these checks.
+
+### 69838 diagnostic session closure
+
+Owner authorizes autonomous overnight continuation. Root requests normal Quit
+after the selected census. Goodbye23:08:24UTC and kernel absence are observed.
+Full watcher raw equals6,564,574final bytes, SHA256
+3fad8767d284eefa0bd2b4c52ea750362428dae91e079a63d25def687dbf7420;
+284WARNING/0ERROR-FATAL, no fatal/crash indication. Source/cache pressure is not
+fixed by this69838control. Raw warnings remain visible for review; a new accounting
+build must have its own identity/readiness/runtime checks. No viewer remains
+running during offline native qualification.
 
 ## Private evidence
 

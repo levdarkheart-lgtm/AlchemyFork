@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-771 -->
+<!-- next-defect-id: PPD-773 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18763,3 +18763,39 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-03: Registered before repair. LLDrawInfo destruction and ordinary main-thread texture replacement already invalidate dependent sources. The missing explicit destruction edge blocks a universal independently-owned-texture accounting proof; no image-byte exemption, cap increase or current-pressure attribution follows from this finding.
 
 - 2026-12-03 test-firstb90fc635 actualimage/source/group8cells reproduces52failures/332assertions, exit42. Two-condition553b78 repair independently reviewed and passes923/15focused scopes plus79/4existing pending/worker checks under MetalAPI+GPUvalidation (overlapexplicit).742/19cache tests and canonical69838fullRelease/346ARM64/signature/matchingdSYM pass. Exact normalprofile/fullscreen/activeMidday run advances with inspected execution failures0, then movesClubwithoutrootTP. No live occurrence or pressure/FPS attribution is established; owner-pending, sourceprivate.
+
+
+## PPD-771 — Source admission cannot distinguish current image co-residency from induced leases
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Codex issue46 source accounting
+- Discovered: 2026-12-03
+- Original reference: Native source-cache residency policy is new; preserve original current-image ownership and required rendering. PPD770 repairs the explicit image-withdrawal edge. Default-full accounting is conservative but forces CPU source rebuilding alongside current independently owned images.
+- Evidence: [Admission and image ownership report](research/issue-46-source-pressure-followup-20261203.md), exact69838 actual rejection census with qualified static ledger/current-image-owner intersection and source lifetime audit.
+- Next action: Implement narrowly explicit authoritative-image accounting only at observed LLImageGL producer frontier; preserve full capacity metadata, default-full arbitrary resources, full-wins unions, mixed-reference promotion/demotion, current-frame/count/age/buffer bounds, group/covered-shadow/membership propagation and producer revision checks. Qualify actual native lifetimes, controls and focused CPU/admission results before selecting; no cap raise or blanket texture exemption.
+- Verification: At actual69838 rejection line209 all1574entries match clean current-frame publishers, stale0. Ledger3,478,922,158B includes1252texture owners/2,676,927,136B, ALL matching current LLImageGL owners;3995buffer owners/801,995,022B remain conservatively unclassified. Complete9060image set,5247unique ledger owners and all size/union/list/map checks pass. This is one stopped ownership intersection, not physical/marginal RAM, all-denial distribution or FPS. Reader executes no target code and explicitly detaches.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Registered before policy edits. CurrentClub outcome census shows false-return removals4.41% in one interval, so do not select a speculative pre-eviction shortcut. Source/peer audit requires classification through scene/group/covered-shadow and independent shadow membership; any full reference must keep owner fully charged. Generic State::clean or native texture type alone is insufficient proof. Current/source private768/763/770 and reader evidence remain retained.
+
+
+## PPD-772 — Group resource unions can hide an invalid accounting declaration on duplicate ownership
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Codex issue46 source accounting integration
+- Discovered: 2026-12-03
+- Original reference: PPD771 ad370c439d integration; invalid accounting values must reach rejection rather than be laundered by duplicate-owner merges. No production caller is known to emit an invalid enum.
+- Evidence: [Admission/ownership report](research/issue-46-source-pressure-followup-20261203.md), independent source review of both pipeline_group_publication_native.inl resource unions.
+- Next action: Reject unknown Charge values before either group union merges duplicate owners; retain full-wins valid merges and capacity conflict rejection. Qualify boundary regression with native integration, not current-pressure attribution.
+- Verification: A duplicate owner row with unknown Charge followed by full can become valid full before retain(), hiding invalid_resources rejection. Source account() already preserves invalid rows; the two group loops need equivalent validation. Native/runtime effect not observed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Registered before repair during pre-runtime PPD771 review; retain the initial ad370 proposal and this correction. No owner scene defect or FPS attribution follows.

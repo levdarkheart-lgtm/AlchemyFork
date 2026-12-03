@@ -3709,6 +3709,18 @@
       "title": "Owner-thread image destruction during an upload omits native withdrawal",
       "status": "ready_for_owner",
       "next_action": "Owner reviews retained69838/source0fcd7095; narrow553b78 repair passes actual source/group/texture/worker pixel-lifetime regressions and full build. Keep separate from unresolved source-cache pressure and preserve packet lifetimes/worker staging; source remains local."
+    },
+    {
+      "id": "PPD-771",
+      "title": "Source admission cannot distinguish current image co-residency from induced leases",
+      "status": "investigating",
+      "next_action": "Implement narrowly explicit authoritative-image accounting only at observed LLImageGL producer frontier; preserve full capacity metadata, default-full arbitrary resources, full-wins unions, mixed-reference promotion/demotion, current-frame/count/age/buffer bounds, group/covered-shadow/membership propagation and producer revision checks. Qualify actual native lifetimes, controls and focused CPU/admission results before selecting; no cap raise or blanket texture exemption."
+    },
+    {
+      "id": "PPD-772",
+      "title": "Group resource unions can hide an invalid accounting declaration on duplicate ownership",
+      "status": "investigating",
+      "next_action": "Reject unknown Charge values before either group union merges duplicate owners; retain full-wins valid merges and capacity conflict rejection. Qualify boundary regression with native integration, not current-pressure attribution."
     }
   ]
 }

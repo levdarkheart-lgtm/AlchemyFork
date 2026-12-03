@@ -218,3 +218,10 @@ fullscreen/HUD/75%Spatial andactualMiddayreaderverified/detached. Viewer movesCl
 unavailable/menuclosetimeout, no visualGameModewarningabsenceclaim. Preserve
 current scene; selected next action qualified ledger/current-image-owner
 intersection. Reader preparation is private/noagentattach. Rootalone live.
+
+
+## Selected accounting follow-up — PPD771/772
+
+[Actual current-image census](../../research/issue-46-source-pressure-followup-20261203.md#actual-current-image-ownership-at-a-rejection--ppd771): at69838capacityrejection1574clean/currententries/stale0, all1252textureowners/2,676,927,136B matchcurrentLLImageGL;801,995,022Bbuffers remainunclassified. Fullledger3,478,922,158B,76.95%imageco-residency; notmarginalRAM/FPS/all-denialproof. Qualified57a1reader34fixtures/offline/peer checks thenrootexplicitdetach. Ownerautonomy nowincludesregionalsettings.69838normalQuit23:08:24; watchbyteequal6,564,574B/284WARN/0ERROR-FATAL, no currentviewer.
+
+771corecca6f82ed3 explicitResource::Charge defaultfull, fullwins/mixedrefs plusfullcapacitymetadata;608dshadowrecord/recipeproducerproof;ad370scene/group/membershippropagation.772e4b98rejectsunknownclassbeforegroupmerge; independent source reviewaccepts. Allsourceprivate. Authorcore901/25CPUchecks pass; native3targetbuild running. Integrationtestauthor owns onlyalpipeline_source_cache_lifetime_native.inl; private actualfactorycostauthor prepares64sources/16images legacy/PBR pressure+roomy cells,4fixedA1/B1/B2/A2processes, rootalonecompile/device. Rootowns pipeline*,membership.cpp/builds/docs. Nextnativecorrectness/controlcostthenfresh exactapp/fullscreen/Midday+regional/watchedQuit. No budgetraise orclaimpressure/FPSresolvedyet.
