@@ -367,10 +367,18 @@ namespace ui_bind_reassert_test
 {
 using Clock = std::chrono::steady_clock;
 constexpr unsigned quads = 128, warmups = 4, measured = 12;
-enum class Cell : unsigned { same, switched, empty };
+enum class Cell : unsigned { same, switched, empty, srgb };
 const char* cellName(Cell cell)
-{ return cell == Cell::same ? "same_image_list" : cell == Cell::switched ? "switched_image_list" : "same_image_empty_list"; }
+{
+    return cell == Cell::same ? "same_font_image_list" : cell == Cell::switched ? "switched_font_image_list"
+        : cell == Cell::empty ? "same_font_image_empty_list" : "same_sRGB_linear_read_list";
+}
 using List = std::list<LLVertexBufferData>;
+using FontTexels = std::array<U8, 8>;
+// Match LLFontBitmapCache::getNumComponents(Grayscale): luminance + alpha.
+constexpr FontTexels first_font{211,173, 43,191, 109,127, 7,63};
+constexpr FontTexels second_font{29,93, 173,191, 61,127, 239,63};
+constexpr Color first_font_color{211,211,211,173}, second_font_color{29,29,29,93};
 
 struct Fixture : NativeUI
 {
@@ -383,7 +391,50 @@ struct Fixture : NativeUI
         INFO(error); REQUIRE_FALSE(library_identity.empty());
         std::cout << "UI_BIND_REASSERT_LIBRARY identity=" << library_identity << '\n';
     }
+    static void inputMetadata(const LLImageGL& image, const char* role, bool eligible)
+    {
+        const auto* texture = image.getMetalTexture(); REQUIRE(texture);
+        const auto& descriptor = texture->descriptor();
+        const auto& signal = image.nativePublication();
+        REQUIRE(signal.identity() != 0); REQUIRE(signal.mutationRevision() != 0); REQUIRE(signal.publishedRevision() != 0);
+        REQUIRE(texture->nativeHandle() != nullptr);
+        REQUIRE_FALSE(ALSamplerCache::makeDesc(ALSamplers::PointClamp).mSRGBDecode);
+        if (eligible)
+        {
+            REQUIRE(image.getComponents() == 2); REQUIRE(image.getPrimaryFormat() == GL_RG);
+            REQUIRE(descriptor.format == ALMetalPixelFormat::rg8_unorm);
+            const std::array<ALMetalTextureSwizzle, 4> expected{ALMetalTextureSwizzle::red, ALMetalTextureSwizzle::red,
+                ALMetalTextureSwizzle::red, ALMetalTextureSwizzle::green};
+            REQUIRE(descriptor.swizzle == expected);
+            REQUIRE(texture->nativeLinearHandle() == texture->nativeHandle());
+        }
+        else
+        {
+            REQUIRE(image.getComponents() == 4);
+            REQUIRE(descriptor.format == ALMetalPixelFormat::rgba8_unorm_srgb);
+        }
+        std::cout << "UI_BIND_REASSERT_INPUT role=" << role << " eligible_font=" << eligible
+            << " components=" << U32(image.getComponents()) << " typed_format=" << U32(descriptor.format)
+            << " signal_identity=" << signal.identity() << " mutation=" << signal.mutationRevision()
+            << " published=" << signal.publishedRevision() << " ready=1 sampler_sRGB_decode=0\n";
+    }
+    LLPointer<LLImageGL> fontImage(const FontTexels& pixels)
+    {
+        LLPointer<LLImageRaw> raw = new LLImageRaw(2, 2, 2);
+        std::memcpy(raw->getData(), pixels.data(), pixels.size());
+        LLPointer<LLImageGL> result = new LLImageGL(raw, false);
+        inputMetadata(*result, "font", true);
+        return result;
+    }
 };
+
+LLPointer<LLImageRaw> fontRaw(S32 size, U8 luminance, U8 alpha)
+{
+    LLPointer<LLImageRaw> result = new LLImageRaw(size, size, 2);
+    for (S32 i = 0; i < result->getDataSize(); i += 2)
+    { result->getData()[i] = luminance; result->getData()[i + 1] = alpha; }
+    return result;
+}
 
 LLPointer<LLImageRaw> solidRaw(S32 size, Color color)
 {
@@ -444,12 +495,13 @@ struct Cost
 
 // Every cell uses the same real LLRender path and records a font-style list.
 // Seed rendering initializes the PSO/target/frame before the measured interval.
-Cost sample(NativeUI& ui, const std::array<LLPointer<LLImageGL>, 2>& images,
+Cost sample(NativeUI& ui, const std::array<LLPointer<LLImageGL>, 3>& images,
             Cell cell, bool counted = false)
 {
     auto* slot = gGL.getTextureSlot(0);
+    const unsigned primary = cell == Cell::srgb ? 2u : 0u;
     ui.begin();
-    REQUIRE(slot->bindSampled(images[0].get(), ALSamplers::PointClamp));
+    REQUIRE(slot->bindSampled(images[primary].get(), ALSamplers::PointClamp));
     ui.quad(0, width); gGL.flush();
     List list;
     gGL.beginList(&list);
@@ -460,7 +512,7 @@ Cost sample(NativeUI& ui, const std::array<LLPointer<LLImageGL>, 2>& images,
     result.encode = timed([&] {
         for (unsigned i = 0; i < quads; ++i)
         {
-            const unsigned image = cell == Cell::switched ? i & 1u : 0u;
+            const unsigned image = cell == Cell::switched ? i & 1u : primary;
             accepted &= slot->bindSampled(images[image].get(), ALSamplers::PointClamp);
             if (cell != Cell::empty) NativeUI::quad(0, width);
         }
@@ -509,7 +561,7 @@ Cost sample(NativeUI& ui, const std::array<LLPointer<LLImageGL>, 2>& images,
     result.release = timed([&] { list.clear(); });
     std::vector<U8> pixels(width * height * 4);
     REQUIRE(output->readback(*ui.device, 0, 0, {}, pixels.data(), width * 4, &error));
-    const Color expected = cell == Cell::switched ? Color{17,33,65,255} : Color{255,0,0,255};
+    const Color expected = cell == Cell::switched ? second_font_color : cell == Cell::srgb ? Color{17,33,65,255} : first_font_color;
     REQUIRE(pixels == solid(expected)); // Positive readback is outside every clock.
     return result;
 }
@@ -518,25 +570,32 @@ Cost sample(NativeUI& ui, const std::array<LLPointer<LLImageGL>, 2>& images,
 TEST_CASE("Published image UI reassertions preserve sampler image raw and unbind boundaries",
           "[ui-bind-reassert][almetal]")
 {
-    ui_bind_reassert_test::Fixture ui;
+    using namespace ui_bind_reassert_test;
+    Fixture ui;
     LLGLDisable blend(GL_BLEND), cull(GL_CULL_FACE), scissor(GL_SCISSOR_TEST);
     LLGLDepthTest depth(GL_FALSE);
-    auto image = ui.image(first_pixels), other = ui.image(second_pixels);
     auto raw = ui.texture(first_pixels);
     auto* slot = gGL.getTextureSlot(0);
-    ui.begin();
-    REQUIRE(slot->bindSampled(image.get(), ALSamplers::PointClamp)); ui.quad(0, 8, 1.25f);
-    REQUIRE(slot->bindSampled(image.get(), ALSamplers::PointClamp)); ui.quad(8, 16, 1.25f);
-    REQUIRE(slot->bindSampled(image.get(), ALSamplers::PointWrap)); ui.quad(16, 24, 1.25f);
-    REQUIRE(slot->bindSampled(other.get(), ALSamplers::PointClamp)); ui.quad(24, 32);
-    REQUIRE(slot->bindNative(raw.get(), ALTextureSlot::TT_TEXTURE, ALSamplers::PointClamp)); ui.quad(32, 40);
-    slot->unbind(); ui.quad(40, 48);
-    const auto pixels = ui.finish();
-    ui.checkStripe(pixels, 0, 16, {0,255,0,255});
-    ui.checkStripe(pixels, 16, 24, {255,0,0,255});
-    ui.checkStripe(pixels, 24, 32, {17,33,65,255});
-    ui.checkStripe(pixels, 32, 40, {255,0,0,255});
-    ui.checkStripe(pixels, 40, 48, {255,255,255,255});
+    for (const bool eligible : {false, true})
+    {
+        CAPTURE(eligible);
+        auto image = eligible ? ui.fontImage(first_font) : ui.image(first_pixels);
+        auto other = eligible ? ui.fontImage(second_font) : ui.image(second_pixels);
+        Fixture::inputMetadata(*image, "sampler_boundary", eligible);
+        ui.begin();
+        REQUIRE(slot->bindSampled(image.get(), ALSamplers::PointClamp)); ui.quad(0, 8, 1.25f);
+        REQUIRE(slot->bindSampled(image.get(), ALSamplers::PointClamp)); ui.quad(8, 16, 1.25f);
+        REQUIRE(slot->bindSampled(image.get(), ALSamplers::PointWrap)); ui.quad(16, 24, 1.25f);
+        REQUIRE(slot->bindSampled(other.get(), ALSamplers::PointClamp)); ui.quad(24, 32);
+        REQUIRE(slot->bindNative(raw.get(), ALTextureSlot::TT_TEXTURE, ALSamplers::PointClamp)); ui.quad(32, 40);
+        slot->unbind(); ui.quad(40, 48);
+        const auto pixels = ui.finish();
+        ui.checkStripe(pixels, 0, 16, eligible ? Color{43,43,43,191} : Color{0,255,0,255});
+        ui.checkStripe(pixels, 16, 24, eligible ? first_font_color : Color{255,0,0,255});
+        ui.checkStripe(pixels, 24, 32, eligible ? second_font_color : Color{17,33,65,255});
+        ui.checkStripe(pixels, 32, 40, {255,0,0,255});
+        ui.checkStripe(pixels, 40, 48, {255,255,255,255});
+    }
 }
 
 TEST_CASE("Image UI reassertions consume current publication and preserve cancelled or failed uploads",
@@ -547,16 +606,18 @@ TEST_CASE("Image UI reassertions consume current publication and preserve cancel
     LLGLDisable blend(GL_BLEND), cull(GL_CULL_FACE), scissor(GL_SCISSOR_TEST);
     LLGLDepthTest depth(GL_FALSE);
     auto* slot = gGL.getTextureSlot(0);
+    for (const bool eligible : {false, true})
     for (unsigned outcome = 0; outcome < 3; ++outcome)
     {
-        CAPTURE(outcome);
-        auto image = ui.image(first_pixels);
+        CAPTURE(eligible, outcome);
+        auto image = eligible ? ui.fontImage(first_font) : ui.image(first_pixels);
+        Fixture::inputMetadata(*image, "publication_before", eligible);
         auto old = image->getMetalTextureLease(); REQUIRE(old);
         const auto revision = image->nativePublication().publishedRevision();
         ui.begin();
         REQUIRE(slot->bindSampled(image.get(), ALSamplers::PointClamp)); ui.quad(0, 24);
         image->beginUpload();
-        auto replacement = solidRaw(4, {13,99,211,255});
+        auto replacement = eligible ? fontRaw(4, 13, 159) : solidRaw(4, {13,99,211,255});
         if (outcome == 2) CHECK_FALSE(image->createMetalTexture(0, static_cast<const LLImageRaw*>(nullptr)));
         else REQUIRE(image->createMetalTexture(0, replacement.get()));
         REQUIRE(image->getMetalTextureLease() == old);
@@ -569,10 +630,13 @@ TEST_CASE("Image UI reassertions consume current publication and preserve cancel
             REQUIRE(image->nativePublication().publishedRevision() > revision);
         }
         else REQUIRE(image->getMetalTextureLease() == old);
+        Fixture::inputMetadata(*image, "publication_after", eligible);
         REQUIRE(slot->bindSampled(image.get(), ALSamplers::PointClamp)); ui.quad(24, 48);
         // The preexisting contract resolves pending vertices at flush, after
         // publication, rather than pinning the backing seen when queued.
-        REQUIRE(ui.finish() == solid(outcome == 0 ? Color{13,99,211,255} : Color{255,0,0,255}));
+        const Color expected = outcome == 0 ? (eligible ? Color{13,13,13,159} : Color{13,99,211,255})
+            : (eligible ? first_font_color : Color{255,0,0,255});
+        REQUIRE(ui.finish() == solid(expected));
     }
 }
 
@@ -588,12 +652,12 @@ TEST_CASE("Image UI reassertions reject never published withdrawn and null bindi
     for (unsigned failure = 0; failure < 4; ++failure)
     {
         CAPTURE(failure);
-        auto ready = ui.image(first_pixels);
+        auto ready = ui.fontImage(first_font);
         LLPointer<LLImageGL> missing = new LLImageGL(false);
         if (failure == 1)
         {
             missing->beginUpload();
-            auto raw = solidRaw(2, {13,99,211,255});
+            auto raw = fontRaw(2, 13, 159);
             REQUIRE(missing->createMetalTexture(0, raw.get()));
             REQUIRE_FALSE(missing->getMetalTexture());
         }
@@ -616,7 +680,7 @@ TEST_CASE("Image UI reassertions preserve retained lists force boundaries and au
     Fixture ui;
     LLGLDisable blend(GL_BLEND), cull(GL_CULL_FACE), scissor(GL_SCISSOR_TEST);
     LLGLDepthTest depth(GL_FALSE);
-    auto image = ui.image(first_pixels), other = ui.image(second_pixels);
+    auto image = ui.fontImage(first_font), other = ui.fontImage(second_font);
     auto* slot = gGL.getTextureSlot(0);
     List list;
     slot->unbind(); ui.begin(); gGL.beginList(&list);
@@ -628,19 +692,19 @@ TEST_CASE("Image UI reassertions preserve retained lists force boundaries and au
     for (const auto& entry : list)
     { REQUIRE(entry.mTexImage == image.get()); REQUIRE(entry.mTexImageOwner.notNull()); vertices += entry.mCount; }
     REQUIRE(vertices == quads * 6u);
-    REQUIRE(ui.finish() == solid({255,0,0,255}));
+    REQUIRE(ui.finish() == solid(first_font_color));
     std::cout << "UI_BIND_REASSERT_LIST records=" << list.size() << " input_vertices=" << vertices << '\n';
     image = nullptr; // The retained entries now own the image through replay.
     ui.begin(); REQUIRE(slot->bindSampled(other.get(), ALSamplers::PointWrap));
     for (auto& entry : list) entry.drawWithMatrix();
-    REQUIRE(ui.finish() == solid({255,0,0,255}));
+    REQUIRE(ui.finish() == solid(first_font_color));
     list.clear();
 
     ui.begin(); gGL.beginList(&list);
     REQUIRE(slot->bindSampled(other.get(), ALSamplers::PointClamp)); ui.quad(0, 24);
     REQUIRE(slot->bindSampled(other.get(), ALSamplers::PointClamp, true)); ui.quad(24, 48);
     gGL.endList(); REQUIRE(list.size() == 2); // Existing forced boundary, valid in both arms.
-    REQUIRE(ui.finish() == solid({17,33,65,255})); list.clear();
+    REQUIRE(ui.finish() == solid(second_font_color)); list.clear();
 
     // Exceeds the immediate stream's primitive-aware automatic flush point;
     // do not assert that a coalesced candidate can emit this as one draw.
@@ -649,7 +713,7 @@ TEST_CASE("Image UI reassertions preserve retained lists force boundaries and au
         ui.begin();
         for (unsigned i = 0; i < 400; ++i)
         { REQUIRE(slot->bindSampled(other.get(), ALSamplers::PointClamp)); ui.quad(0, width); }
-        REQUIRE(ui.finish() == solid({17,33,65,255}));
+        REQUIRE(ui.finish() == solid(second_font_color));
         const auto info = ALMetalDevice::renderInfo();
         REQUIRE(info.input_elements_known);
         REQUIRE(info.input_elements == 400u * 6u);
@@ -665,8 +729,9 @@ TEST_CASE("Native image UI list bindings expose exact counted work without timin
     REQUIRE_FALSE(ALMetalDevice::commandTimingEnabled());
     LLGLDisable blend(GL_BLEND), cull(GL_CULL_FACE), scissor(GL_SCISSOR_TEST);
     LLGLDepthTest depth(GL_FALSE);
-    const std::array<LLPointer<LLImageGL>, 2> images{{ui.image(first_pixels), ui.image(second_pixels)}};
-    for (const auto cell : {Cell::same, Cell::switched, Cell::empty})
+    const std::array<LLPointer<LLImageGL>, 3> images{{ui.fontImage(first_font), ui.fontImage(second_font), ui.image(second_pixels)}};
+    Fixture::inputMetadata(*images[2], "sRGB_slow_control", false);
+    for (const auto cell : {Cell::same, Cell::switched, Cell::empty, Cell::srgb})
     { CountedFrame counted; sample(ui, images, cell, true); }
     REQUIRE_FALSE(ALMetalDevice::renderInfo().enabled);
 }
@@ -688,16 +753,18 @@ TEST_CASE("Native image UI list binding CPU cost keeps switched and empty queue 
     REQUIRE(ui.device->resourcePlanningMode() == ALMetalResourcePlanMode::enabled);
     LLGLDisable blend(GL_BLEND), cull(GL_CULL_FACE), scissor(GL_SCISSOR_TEST);
     LLGLDepthTest depth(GL_FALSE);
-    const std::array<LLPointer<LLImageGL>, 2> images{{ui.image(first_pixels), ui.image(second_pixels)}};
-    for (const auto cell : {Cell::same, Cell::switched, Cell::empty}) sample(ui, images, cell);
-    constexpr std::array<std::array<Cell, 3>, 6> orders{{
-        {Cell::same, Cell::switched, Cell::empty}, {Cell::switched, Cell::empty, Cell::same},
-        {Cell::empty, Cell::same, Cell::switched}, {Cell::empty, Cell::switched, Cell::same},
-        {Cell::same, Cell::empty, Cell::switched}, {Cell::switched, Cell::same, Cell::empty}}};
-    std::array<Cost, (warmups + measured) * 3> rows{};
+    const std::array<LLPointer<LLImageGL>, 3> images{{ui.fontImage(first_font), ui.fontImage(second_font), ui.image(second_pixels)}};
+    Fixture::inputMetadata(*images[2], "sRGB_slow_control", false);
+    for (const auto cell : {Cell::same, Cell::switched, Cell::empty, Cell::srgb}) sample(ui, images, cell);
+    constexpr std::array<std::array<Cell, 4>, 4> orders{{
+        {Cell::same, Cell::switched, Cell::srgb, Cell::empty},
+        {Cell::switched, Cell::empty, Cell::same, Cell::srgb},
+        {Cell::empty, Cell::srgb, Cell::switched, Cell::same},
+        {Cell::srgb, Cell::same, Cell::empty, Cell::switched}}};
+    std::array<Cost, (warmups + measured) * 4> rows{};
     unsigned row = 0;
     for (unsigned block = 0; block < warmups + measured; ++block)
-        for (unsigned order = 0; order < 3; ++order)
+        for (unsigned order = 0; order < 4; ++order)
         {
             auto result = sample(ui, images, orders[block % orders.size()][order]);
             result.block = block; result.order = order; rows[row++] = result;
@@ -716,7 +783,9 @@ TEST_CASE("Native image UI list binding CPU cost keeps switched and empty queue 
     scope << "resource_planning=enabled\nrender_info_collector=off\ncommand_timing=off\nwidth=" << width << "\nheight=" << height
           << "\nbuiltin_library_identity=" << ui.library_identity
           << "\nbinds_per_sample=" << quads << "\nwarmups_per_cell=" << warmups << "\nmeasured_per_cell=" << measured
-          << "\ncell_order=three_rotations_and_reversals_six_block_cycle\n"
+          << "\ncell_order=balanced_Williams_four_block_cycle_0132_1203_2310_3021\n"
+             "eligible_inputs=actual_two_component_luminance_alpha_RG8_RRRG_font_contract\n"
+             "sRGB_control=actual_four_component_RGBA8_sRGB_PointClamp_decode_false_conservative_slow_path\n"
              "encode_scope=actual_slot_bindSampled_LLRender_queued_geometry_and_endList_final_flush\n"
              "list_recording=active_all_cells\nsetup_seed=one_quad_and_flush_before_clock_and_allocation_snapshot\n"
              "end_submit_scope=whole_endMetalUITextureCapture_including_encoder_end_cache_state_restore_and_async_submit\n"
@@ -727,6 +796,17 @@ TEST_CASE("Native image UI list binding CPU cost keeps switched and empty queue 
              "excluded=initial_device_images_upload_PSO_and_per_sample_target_frame_seed_readback_IO\n"
              "native_draw_counts=separate_RenderInfo_structural_case_only\nvalidation=off\ncapture=off\nHUD=off\n"
              "GPU_ms=not_measured\nviewer_FPS=not_measured\nperformance_thresholds=none\n";
+    for (unsigned i = 0; i < images.size(); ++i)
+    {
+        const auto* texture = images[i]->getMetalTexture(); REQUIRE(texture);
+        const auto& signal = images[i]->nativePublication();
+        scope << "input_" << i << "_components=" << U32(images[i]->getComponents())
+            << "\ninput_" << i << "_typed_format=" << U32(texture->descriptor().format)
+            << "\ninput_" << i << "_signal_identity=" << signal.identity()
+            << "\ninput_" << i << "_mutation=" << signal.mutationRevision()
+            << "\ninput_" << i << "_published=" << signal.publishedRevision()
+            << "\ninput_" << i << "_native_ready=" << (texture->nativeHandle() != nullptr) << '\n';
+    }
     scope.close(); REQUIRE(scope.good());
     std::cout << "UI_BIND_REASSERT_COST rows=" << rows.size() << " output=" << directory << '\n';
 }
