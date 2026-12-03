@@ -32,8 +32,39 @@ query that currently marks a managed command opaque and can prevent pool reuse.
 Neither changes byte budgets or establishes a whole-viewer speedup. Authors work
 in separate selected-source worktrees; root integrates only qualified changes.
 
+PPD763 is integrated locally as554223 after test-only controld892298. Actual
+[native red/green and integration](../../research/issue-46-probe-target-reuse-20261203.md)
+prove avoidable target allocation for three managed helper paths while preserving
+external escape deferral, exact pixels/masks and lifetimes. Owner closes69825
+normally16:03:13UTC and explicitly permits autonomous testing; final interimwatch
+offset equals full8,779,757byte log/0ERROR-FATAL. Source762 cost qualification and
+maintained761 watcher tests proceed independently; app/live reuse qualification
+follows without a broad rerun.
+
 Identify the actual descriptor/pass or source operation causing avoidable work,
 preserve resource lifetime/image correctness and all environments, and qualify
 one narrow change if justified. Keep source fixes local for owner review.
 Push sanitized findings as work proceeds. Log watch must retain startup-to-exit
 coverage and actionable/expected classifications without masking unknowns.
+
+
+## Qualified checkpoint
+
+[PPD763 findings](../../research/issue-46-probe-target-reuse-20261203.md) retain
+69827/source554223/e30edd46 with app/signature/346ARM64 and actual normal-profile
+Home/fullscreen/Midday/75%Spatial checks. Owner movement/TP adds dynamic coverage.
+Postsetup120acceptances show2400acquires/2400reuses/0evictions (20/20/0), versus
+earlier distinct69825history20/7/13. No paired FPS claim; actual failure counters0.
+
+PPD762researchbdbba774 stays unselected: both helpers pass651assertions/17CPUcases;
+ABBA retains64raw rows/run across accepted, byte-denied, eviction and reentrant
+cells. Byte-denied mean CPU+0.88% adverse with material control drift; no stable
+benefit or further rerun. Source-admission/byte budgets remain unchanged.
+
+Watch761/764/765/766 is integrated locally throughcc02a104. Real run copies every
+byte through normalQuit16:29:47,0ERROR/FATAL/no criticalfamily; original false
+critical census interpretations and overlapping corrected replacement retained.
+Final20focused/287tool tests(1skip) and independent review pass. Mandatory watch
+is saved inAGENTS/canonical/installedskills and69825/69827launchers. Viewer closed;
+next owner reviews69827. Source/tool private; sanitized findings push. Source-cache
+cost and broader issue46 remain open and require specific evidence before edits.

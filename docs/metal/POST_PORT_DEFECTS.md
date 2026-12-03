@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-764 -->
+<!-- next-defect-id: PPD-767 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18569,14 +18569,14 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-761 — Viewer runs lack mandatory continuous log review
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reported
 - Owner: Issue46 integrator / log-watch tooling author
 - Discovered: 2026-12-03
 - Original reference: Owner requires all future viewer runs to include log watch after current69825HUD/log inspection identifies resource-cache churn and continuing fetch failures. Existing viewer_logs.py performs offline bounded-tail triage; it does not itself follow a running session from startup through exit.
 - Evidence: [Owner log-watch contract](../DIAGNOSTICS.md), [cache investigation](work/active/issue-46-resource-cache-turnover.md), [current log audit](research/issue-46-live-home-log-20261203.md).
-- Next action: Add a read-only incremental watcher with exact log/PID provenance, full initial scan, retained private summaries and explicit monitoring-gap/exit status. Apply the standing rule to canonical and installed launch/QA/capture skills. Test append/partial lines, rotation/truncation, unknown warnings and lifecycle without changing viewer settings or hiding unproved failures.
-- Verification: Not yet implemented or qualified. The existing current log audit establishes manually reviewed snapshots only, not continuous monitoring.
+- Next action: Owner reviews retained69827 and automatic log monitoring. Keep renderer/tool source local until explicit push approval; apply mandatory watch to every future viewer run.
+- Verification: Local watcher throughcc02a104 passes20focused and287tool tests/1skip. Real69827launch attaches watcher before initial-scan readiness; corrected overlapping replacement preserves every byte through normalQuit16:29:47. Raw copy equals2,317,409byte final log; zeroERROR/FATAL/no criticalfamily. Policy saved inAGENTS/canonical/installedskills and both69825/69827launchers. Preserve initial764/765/766failures and default-Python PyYAML import failure; configured-venv passes.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -18594,8 +18594,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-03
 - Original reference: Selectedae0276 WorkingSet::retain validates each unique candidate resource with resources.find(), then immediately calls additionalBytes() over the same resources/map before any eviction callback or ledger mutation. Post-eviction recalculation is separately necessary.
 - Evidence: [Cache investigation](work/active/issue-46-resource-cache-turnover.md), [current log audit](research/issue-46-live-home-log-20261203.md), retained normal Club CPU profile and selected source.
-- Next action: Accumulate initial additional bytes from the existing validation lookups; preserve every recomputation after removal/reentrant callbacks and final conflict checks. Qualify actual production retain semantics and accepted/rejected/evicting costs. Keep this separate from PPD295/rejected Inline16 and from any cache-policy change.
-- Verification: Read-only source review finds no intervening map mutation between the initial two walks. Existing normal profile contains320inclusive retain observations and33additionalBytes observations; their statistical overlap does not isolate removable cost. No fix or benefit yet qualified.
+- Next action: Retain researchbdbba774 and all raw CPU observations, unselected from69827. Investigate actual source-cache cost before another remedy; no extra rerun or budget change is assigned.
+- Verification: Both actual helper versions pass651assertions/17CPUcases. FixedABBA accepted/byte-denied/eviction/reentrant cells retain64raw rows/run with matching outcomes. Byte-denied candidate mean CPU+0.88% adverse and+20.51% versus fasterA2, with substantial control drift. Other cells improve conditionally; no stable denial or viewer gain established. Source/test remain research only.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -18605,14 +18605,14 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-763 — Probe-candidate validity query marks its managed command opaque
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue46 target-pool author / integrator
 - Discovered: 2026-12-03
 - Original reference: Selectedae0276 prepareProbeCandidates() tests command.nativeHandle() for nonnull before CPU-only unsupported/all-full/budget/cache-reuse exits. That accessor marks the command resource plan opaque. Render-target generation reuse rejects an opaque current command or another opaque uncommitted command, even when the query did not hand native work to an external consumer.
 - Evidence: [Cache investigation](work/active/issue-46-resource-cache-turnover.md), almetalworld.cpp2099–2101, almetaldevice.mm340–347 and almetalresourceplan.cpp101–110; [live turnover](research/issue-46-live-home-log-20261203.md).
-- Next action: Trace original producer/consumer and all helper native work; use the existing non-opaque accessor for this validity-only query if its managed ownership is proved. Exercise actual candidate early-return and preparation paths plus target-pool reuse and command lifecycle, keeping legitimate raw-handle escape conservatism intact.
-- Verification: Source confirms the accessor side effect and subsequent pool eligibility guard. Current log contains real helper reuse/declines, but does not yet attribute the exact13misses/encode or a CPU/GPU cost to this cause. No source edit or native proof yet.
+- Next action: Owner reviews retained69827/source554223. Preserve budgets/source admission and genuine native escape guards. Source remains local until owner agreement and explicit push approval; source-cache pressure and separate render-pass warning remain open.
+- Verification: Actual control21/673assertions fail across three managed reuse paths; repaired673/1pass, plus2354789/43integration and pool25/1 with API/GPU validation. Canonical app/signature/346ARM64 pass. Normal saved-profile Home/fullscreen/activeMidday/75%Spatial read/visible render/Quit pass. Independent postsetup120acceptances show2400pool acquires/2400reuses/0evictions, versus earlier distinct20/7/13 history; no paired FPS claim. Final copied log byte-exact/0ERROR-FATAL. Source-only one-query change; b918shader and source-admission/pool policies unchanged.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -18621,3 +18621,56 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-03: Registered before repair. This is a command-ownership classification defect, not permission to increase budgets, remove opaque-resource guards or infer that all observed evictions have this cause. A direct production-path witness is required.
 
 - 2026-12-03: API audit selects public nativeIdentity() for the validity-only check; nativeHandleForEncoding() is private and is not the proposed call. Existing typed compute encoding declares the helper's packet/mask resources. Preserve real nativeHandle() escape marking and all policy/prefix/cache semantics.
+
+- 2026-12-03: [Actual native red/green](research/issue-46-probe-target-reuse-20261203.md): control d892298 fails21/673assertions exactly across three managed reuse paths; repaired554223 passes673/1 with API/GPU validation. Managed extra texture allocations1→0 in each arm, real external escape remains1→1; exact pixels/masks/backing generations pass. Broader2354789assertions/43cases and existing pool25/1pass; overlapping coverage is not summed. Canonicalcontrol/candidate builds0/10.154s and0/18.043s. No live turnover/FPS attribution yet; app build and normal-profile Home/log-watch validation next, source private.
+
+## PPD-764 — New log watcher can omit a rotated file at its final drain
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue46 log-watch author / integrator
+- Discovered: 2026-12-03
+- Original reference: Independent review of unselected local18649fef2b finds that a replacement log discovered at the end of pump() is opened for the next pump, while exit performs only one final pump before close. A rotation first discovered there can omit replacement ERROR/Goodbye content. Continuous-absence grace also must reset if the exact identity returns.
+- Evidence: [Cache/log-watch ledger](work/active/issue-46-resource-cache-turnover.md), local18649fef2b watcher and retained peer review; no viewer session used that version.
+- Next action: Retain failing baseline and corrected lifecycle tests; owner reviews monitored candidate. No source/tool push approval is implied.
+- Verification: Retained18649 new16-case baseline fails final rotation/grace/provenance assertions; corrected96cb focused16pass. Final20focused and287tool tests/1skip pass after766. Actual corrected watcher captures byte-exact complete69827log through observed normal Quit; final-rotation lifecycle regression retains late ERROR/Goodbye data.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Peer reports the gap before root integration/live use. Author begins a correction while root records this new tool defect; preserve18649and its insufficient initial qualification, then require regression against it and corrected lifecycle proof. This is not a viewer crash or renderer fault.
+
+## PPD-765 — New log watcher overstates source-only expectedness evidence
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue46 log-watch author / integrator
+- Discovered: 2026-12-03
+- Original reference: Unselected18649 watcher sets expected_no_events_proven from an audited EventPoll source-file hash plus DEBUG consumer context, although the watcher cannot prove that source matches the running executable. Raw warnings remain visible, but the proof wording overstates attribution.
+- Evidence: [Cache/log-watch ledger](work/active/issue-46-resource-cache-turnover.md), local18649 and independent pre-integration review; private boundary-baseline proof retains the failing assertion.
+- Next action: Keep source/context annotations conservative and all unknown warnings visible; owner reviews monitor behavior with69827. Source/tool stay local.
+- Verification: Original source-only expectedness assertion fails in preserved16-case baseline; corrected96cb retains context with binary expectedness unproved. Final20focused/287tool tests(1skip) and independent review pass. Generic warning/timeout evidence remains visible in real monitored69827session.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Peer identifies the overclaim before root integration or live use; author starts the correction while root records it separately. First identity.json alone also does not prove a completed initial scan; launcher readiness must use first summary.json plus a live watcher process and matching identity.
+
+## PPD-766 — Log watcher treats zero renderer-failure counters as a critical failure
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Issue46 log-watch author / integrator
+- Discovered: 2026-12-03
+- Original reference: First real69827 watch classifies the periodic Native main lighting render-pass INFO census as render_execution_failure/critical because a lexical pattern matches the field name failed_after_prefix. Actual requested/prepared/encoded counters advance equally and every failure/decline field is zero.
+- Evidence: [Cache/log-watch ledger](work/active/issue-46-resource-cache-turnover.md), first watched69827session and selected local501a6f3280; [native target-reuse report](research/issue-46-probe-target-reuse-20261203.md).
+- Next action: Owner reviews retained69827 and automatic log watch. Preserve original false critical interpretations and failing regression; source/tool remain local pending approval.
+- Verification: Preserved20-case baseline has3failures; a647/cc02numeric classification passes20focused and287tool tests/1skip, plus independent review. Corrected watcher starts before original is stopped, rescans all prior bytes and completes normalQuit16:29:47. Final summary has184WARNING/0ERROR-FATAL/no criticalfamily, exact2,317,409byte raw match. Actual nonzero failure, missing-input, natural-failure and unknown-warning oracles remain.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Registered before correction. Initial16focused/283tool tests and peer source review did not cover this production census. Keep the existing watcher capturing until its corrected replacement is ready; never signal or restart the viewer merely to update monitoring.

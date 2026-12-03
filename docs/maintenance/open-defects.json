@@ -3653,20 +3653,38 @@
     {
       "id": "PPD-761",
       "title": "Viewer runs lack mandatory continuous log review",
-      "status": "investigating",
-      "next_action": "Add a read-only incremental watcher with exact log/PID provenance, full initial scan, retained private summaries and explicit monitoring-gap/exit status. Apply the standing rule to canonical and installed launch/QA/capture skills. Test append/partial lines, rotation/truncation, unknown warnings and lifecycle without changing viewer settings or hiding unproved failures."
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews retained69827 and automatic log monitoring. Keep renderer/tool source local until explicit push approval; apply mandatory watch to every future viewer run."
     },
     {
       "id": "PPD-762",
       "title": "Source admission repeats its unchanged initial resource-accounting walk",
       "status": "investigating",
-      "next_action": "Accumulate initial additional bytes from the existing validation lookups; preserve every recomputation after removal/reentrant callbacks and final conflict checks. Qualify actual production retain semantics and accepted/rejected/evicting costs. Keep this separate from PPD295/rejected Inline16 and from any cache-policy change."
+      "next_action": "Retain researchbdbba774 and all raw CPU observations, unselected from69827. Investigate actual source-cache cost before another remedy; no extra rerun or budget change is assigned."
     },
     {
       "id": "PPD-763",
       "title": "Probe-candidate validity query marks its managed command opaque",
-      "status": "investigating",
-      "next_action": "Trace original producer/consumer and all helper native work; use the existing non-opaque accessor for this validity-only query if its managed ownership is proved. Exercise actual candidate early-return and preparation paths plus target-pool reuse and command lifecycle, keeping legitimate raw-handle escape conservatism intact."
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews retained69827/source554223. Preserve budgets/source admission and genuine native escape guards. Source remains local until owner agreement and explicit push approval; source-cache pressure and separate render-pass warning remain open."
+    },
+    {
+      "id": "PPD-764",
+      "title": "New log watcher can omit a rotated file at its final drain",
+      "status": "ready_for_owner",
+      "next_action": "Retain failing baseline and corrected lifecycle tests; owner reviews monitored candidate. No source/tool push approval is implied."
+    },
+    {
+      "id": "PPD-765",
+      "title": "New log watcher overstates source-only expectedness evidence",
+      "status": "ready_for_owner",
+      "next_action": "Keep source/context annotations conservative and all unknown warnings visible; owner reviews monitor behavior with69827. Source/tool stay local."
+    },
+    {
+      "id": "PPD-766",
+      "title": "Log watcher treats zero renderer-failure counters as a critical failure",
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews retained69827 and automatic log watch. Preserve original false critical interpretations and failing regression; source/tool remain local pending approval."
     }
   ]
 }
