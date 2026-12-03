@@ -20,6 +20,13 @@ def line(message, severity='WARNING', source='newview/test.cpp(10) work'):
     return f'2026-12-03T15:00:00Z {severity} #Test# {source} : {message}\n'.encode()
 
 
+def lighting_census(values='3960/3960/0/3960/0/0/0/0'):
+    return ('Native main lighting render-pass: requested/prepared/owner_excluded/encoded/'
+            'structural_declined/failed_after_prefix/serial_failed/inputs_missing=' + values
+            + ', decline_reason(scope/diagnostic/inputs/preflight)=0/0/0/0, points/projectors=0/0,'
+              ' scope=cumulative_owner_acceptance_not_gpu_completion_or_fps')
+
+
 class CensusTests(unittest.TestCase):
     def census(self, proof=True):
         return watcher.Census({'matches_audited_source': proof})
@@ -38,6 +45,45 @@ class CensusTests(unittest.TestCase):
         self.assertEqual('critical', events[1]['family']['attention'])
         self.assertEqual({'INFO': 2, 'ERROR': 1, 'FATAL': 1, 'WARNING': 1}, dict(census.severities))
         self.assertTrue(census.crash_indicated)
+
+    def test_zero_main_lighting_failure_census_is_context(self):
+        census = self.census()
+        event = census.consume(line(lighting_census(), 'INFO', 'newview/pipeline.cpp(3496) render'), 0, 1)
+        self.assertEqual('main_lighting_census', event['family']['category'])
+        self.assertEqual('context', event['family']['attention'])
+        self.assertEqual(0, event['evidence']['reported_counters']['failed_after_prefix'])
+        self.assertEqual(3960, event['evidence']['reported_counters']['encoded'])
+
+    def test_main_lighting_reported_failures_are_actionable_numeric_evidence(self):
+        for index, name in [(5, 'failed_after_prefix'), (6, 'serial_failed')]:
+            values = [3960, 3960, 0, 3960, 0, 0, 0, 0]
+            values[index] = 2
+            event = self.census().consume(line(lighting_census('/'.join(map(str, values))), 'INFO',
+                                              'newview/pipeline.cpp(3496) render'), 0, 1)
+            self.assertEqual('main_lighting_reported_failures', event['family']['category'])
+            self.assertEqual('critical', event['family']['attention'])
+            self.assertEqual([name], event['evidence']['nonzero_failure_counters'])
+            self.assertIn('not_gpu_completion', event['evidence']['counter_scope'])
+
+    def test_main_lighting_missing_inputs_are_distinct_from_structural_fallback(self):
+        missing = self.census().consume(line(lighting_census('4/3/0/3/0/0/0/1'), 'INFO',
+                                            'newview/pipeline.cpp(3496) render'), 0, 1)
+        self.assertEqual('main_lighting_inputs_missing', missing['family']['category'])
+        self.assertEqual('review', missing['family']['attention'])
+        fallback = self.census().consume(line(lighting_census('4/4/0/4/2/0/0/0'), 'INFO',
+                                             'newview/pipeline.cpp(3496) render'), 0, 1)
+        self.assertEqual('context', fallback['family']['attention'])
+
+    def test_census_rule_preserves_real_failures_errors_and_unknown_warnings(self):
+        for severity in ('ERROR', 'FATAL'):
+            event = self.census().consume(line(lighting_census(), severity, 'newview/pipeline.cpp(3496) render'), 0, 1)
+            self.assertEqual('critical', event['family']['attention'])
+        failed = self.census().consume(line('Native main lighting render-pass failed after prefix', 'INFO',
+                                           'newview/pipeline.cpp(3496) render'), 0, 1)
+        self.assertEqual('render_execution_failure', failed['family']['category'])
+        warning = self.census().consume(line('unrecognized renderer condition'), 0, 1)
+        self.assertEqual('WARNING', warning['family']['severity'])
+        self.assertEqual('review', warning['family']['attention'])
 
     def test_endpoints_are_context_only_and_generic_timeout_is_never_hidden(self):
         census = self.census()

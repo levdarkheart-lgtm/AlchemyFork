@@ -35,6 +35,16 @@ RENDER_FAILURE = re.compile(r'command.?buffer.*(?:fail|error)|MTLCommandBufferEr
 CRASH = re.compile(r'\b(?:SIGSEGV|SIGBUS|SIGABRT|EXC_BAD_ACCESS|EXC_CRASH)\b|'
                    r'^(?:Exception Type|Termination Reason|Crashed Thread):')
 AUDITED_EVENTPOLL_SHA256 = "a1f1cb55f8553a50c0888c062f4d70ef474a789ec0b45fbdaba81841a4370357"
+MAIN_LIGHTING_FIELDS = ('requested', 'prepared', 'owner_excluded', 'encoded',
+                        'structural_declined', 'failed_after_prefix', 'serial_failed', 'inputs_missing')
+MAIN_LIGHTING_PREFIX = 'Native main lighting render-pass: ' + '/'.join(MAIN_LIGHTING_FIELDS) + '='
+
+
+def main_lighting_counters(message):
+    values = message[len(MAIN_LIGHTING_PREFIX):].split(',', 1)[0]
+    if not re.fullmatch(r'[0-9]+(?:/[0-9]+){7}', values):
+        return None
+    return dict(zip(MAIN_LIGHTING_FIELDS, map(int, values.split('/'))))
 
 
 def now():
@@ -120,6 +130,20 @@ class Census:
             category, attention = 'fatal_or_crash_indication', 'critical'
         elif level == 'ERROR':
             category, attention = 'error', 'critical'
+        elif level == 'INFO' and source.endswith('pipeline.cpp') and message.startswith(MAIN_LIGHTING_PREFIX):
+            counters = main_lighting_counters(message)
+            if counters is None:
+                category = 'main_lighting_census_unparsed'
+            else:
+                failed = [key for key in ('failed_after_prefix', 'serial_failed') if counters[key] != 0]
+                evidence = {'reported_counters': counters, 'nonzero_failure_counters': failed,
+                            'counter_scope': 'cumulative_owner_acceptance_not_gpu_completion_or_fps'}
+                if failed:
+                    category, attention = 'main_lighting_reported_failures', 'critical'
+                elif counters['inputs_missing']:
+                    category = 'main_lighting_inputs_missing'
+                else:
+                    category, attention = 'main_lighting_census', 'context'
         elif RENDER_FAILURE.search(message):
             category, attention = 'render_execution_failure', 'critical'
         elif source.endswith('lleventpoll.cpp') and level == 'WARNING':
