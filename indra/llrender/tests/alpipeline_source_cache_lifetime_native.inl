@@ -229,3 +229,114 @@ TEST_CASE("Actual same-frame main and probe source factories distinguish entry o
         CHECK(resources_retired());
     }
 }
+
+TEST_CASE("Image withdrawal during upload revokes actual source and group publishers but preserves packets",
+          "[almetal][pipeline-buffer-publication][native-publication][image-upload-withdraw]")
+{
+    struct WithdrawalObserver final : ALNativePublication::Observer
+    {
+        LLImageGL* image = nullptr;
+        const ALMetalTexture* previous = nullptr;
+        std::shared_ptr<ALNativePublication::State> source, group;
+        unsigned writes = 0, withdrawals = 0, publications = 0;
+        bool coherent = true;
+
+        void nativePublicationChanged(ALNativePublication::Phase phase) noexcept override
+        {
+            coherent = coherent && on_main_thread();
+            if (phase == ALNativePublication::Phase::will_write)
+            {
+                ++writes;
+                // The real source/group observers subscribed before this audit.
+                // Their publisher slots must be empty while backing is still live.
+                coherent = coherent && image->getMetalTexture() == previous &&
+                    source->dirty() && !source->publication() &&
+                    group->dirty() && !group->publication();
+            }
+            else if (phase == ALNativePublication::Phase::withdrawn)
+            {
+                ++withdrawals;
+                coherent = coherent && !image->getMetalTexture();
+            }
+            else ++publications;
+        }
+    };
+
+    for (bool during_upload : {false, true})
+        for (bool cleanup : {false, true})
+            for (bool retain_packet : {false, true})
+    {
+        CAPTURE(during_upload, cleanup, retain_packet);
+        GroupPublication f;
+        auto& info = f.draw();
+        auto packet = f.seal();
+        REQUIRE(packet);
+        REQUIRE(info.state->publication());
+        REQUIRE(f.group->publication());
+        REQUIRE_FALSE(info.state->dirty());
+        REQUIRE_FALSE(f.group->dirty());
+        REQUIRE(f.white->getMetalTexture());
+        const auto* previous = f.white->getMetalTexture();
+        std::weak_ptr<const ALMetalTexture> backing = f.white->getMetalTextureLease();
+        const auto mutation = f.white->nativePublication().mutationRevision();
+        const auto publication = f.white->nativePublication().publishedRevision();
+        const auto source_revision = info.state->revision();
+        const auto group_revision = f.group->revision();
+        if (!retain_packet) packet.reset();
+
+        // Initialization uploads have independent command/fence owners. Settle
+        // those before testing whether caches or the explicit packet retain it.
+        REQUIRE(f.device->waitUntilIdle(&f.error));
+        gGL.frameFences().release();
+
+        auto observer = std::make_shared<WithdrawalObserver>();
+        observer->image = f.white;
+        observer->previous = previous;
+        observer->source = info.state;
+        observer->group = f.group;
+        f.white->nativePublication().observe(observer);
+        if (during_upload) f.white->beginUpload();
+        CHECK(f.white->getMetalTexture() == previous);
+        if (cleanup) f.white->cleanup();
+        else f.white->destroyGLTexture();
+
+        // Inspect before endUpload: that method must not be needed to repair
+        // a missed authoritative withdrawal or revoke a stale source publisher.
+        CHECK_FALSE(f.white->getMetalTexture());
+        CHECK(info.state->dirty());
+        CHECK_FALSE(info.state->publication());
+        CHECK(f.group->dirty());
+        CHECK_FALSE(f.group->publication());
+        CHECK(info.state->revision() > source_revision);
+        CHECK(f.group->revision() > group_revision);
+        CHECK(observer->writes == 1);
+        CHECK(observer->withdrawals == 1);
+        CHECK(observer->publications == 0);
+        CHECK(observer->coherent);
+        CHECK(f.white->nativePublication().mutationRevision() > mutation);
+        CHECK(f.white->nativePublication().publishedRevision() > publication);
+        if (during_upload) f.white->endUpload();
+        CHECK_FALSE(f.white->getMetalTexture());
+        CHECK_FALSE(info.state->publication());
+        CHECK_FALSE(f.group->publication());
+
+        if (retain_packet)
+        {
+            // This is the actual sealed group packet, not an extra image lease.
+            // Its immutable native tuple must keep the withdrawn generation usable.
+            auto retained = backing.lock();
+            REQUIRE(retained);
+            std::array<U8, 4> pixels{};
+            REQUIRE(retained->readback(*f.device, 0, 0, {}, pixels.data(), 4, &f.error));
+            INFO(f.error);
+            CHECK((pixels == std::array<U8, 4>{255, 255, 255, 255}));
+        }
+        packet.reset();
+        REQUIRE(f.device->waitUntilIdle(&f.error));
+        gGL.frameFences().release();
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+        while (!backing.expired() && std::chrono::steady_clock::now() < deadline)
+            std::this_thread::yield();
+        CHECK(backing.expired());
+    }
+}
