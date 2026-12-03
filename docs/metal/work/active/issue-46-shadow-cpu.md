@@ -327,3 +327,125 @@ normalcost leavescollectors/commandtimingoff andreadsactual cumulativebacking_
 creations outsideclocks. Endcaptureincludesencoderend/state/cache/submission;
 reportit aswholeendCPU/wall, thenframes.waitUntilIdle separately—notpurecommit
 orGPUtime. Nativebenchmarkfixtures preservepositivepixels and alladversecells.
+
+
+Source audit additionally finds forceBind=true in real avatarcomposite callers.
+Originalunconditionalflush preserved thatboundary despite the authoritativebridge
+ignoring thebool.756mustforwardforce throughALTextureSlot rawimage andLLTexture
+helper todefaultfalse LLRenderargument, andgatefastpath !force_bind. Sourceagent
+owns thirdfilealtextureslot.cpp exclusively inadditiontoh/cpp. Nativefixtureadds
+baselinevalid forcedsameimage list case; no syntheticpositive canerase explicit
+force, fallbackrevival/defaultsampler, unsupportedslot or rawbind behavior.
+
+
+## PPD756 original-fixture control
+
+Test-only8f435→0756653passes canonical llrender_tests build0/7.997s with original
+LLRender/ALTextureSlot code. Root freezesA in a minimal nativeapp wrapper with
+exactshippingb918offlineasset; actualbuiltinCacheIdentity printsb918 in every
+fixture, so no silent compile-source library substitution. FrozenAexe b648b9a2…
+4b338b/fixture95251c98. API/GPU validation logs on;5cases/2269assertions pass.
+Originalsame-image list has128records/768vertices; countedRenderInfo includes
+setupseed1→129draws/774elements,128registeredbackingcreations/128typedbuffers.
+Switchedcase isidentical129draws/774elements/128records+backings; emptylistseedonly
+1draw/6elements and0records/backings. This is actualcountedwork, not unarmedzero.
+
+Sourcecandidate dbc5→0bbf414257 integrates3files only afterfrozenbaselineparity.
+Scalarstamp/readiness/sample-view/fullsampler andexplicitforce contract reviewed;
+no resource lease or fontposition change. Candidate llrender_tests and independent
+fontUI target nowbuild beforenative/cost selection. Anyfailure isretained and
+registered beforecorrection; no oldexecutable may supply newsource evidence.
+
+
+## PPD757 capacity-oracle strengthening
+
+Independent fixture review finds400identical fullscreen opaque quads cannot prove
+intermediatecapacity geometry survives: lateroverdraw hidesdrop. ExistingCountedFrame
+mustadd known nativeinput_elements==2400 while retainingpositivepixels. Testauthor
+commits5a4cae before a separate757entry; rootrecords this ordering honestly before
+integration/retest, not claiming retroactivepre-editregistration. No nativefailure
+has occurred. OriginalfrozenA/2269result stays retained, superseded onlyforcapacity
+coverage. Candidatebuild0bbf/oldfixturemaycomplete butwillnotqualifythe tightened
+fixture. Freeze fresh original-codeA and guardedB with identical strengthened
+fixture; CPUcost staysRenderInfooff. No newrendererchange or broad rerun.
+
+
+## PPD758 actual activation gap — no CPU runs yet
+
+StrengthenedA-v2/source2099 passes2272assertions/5cases (2b373d2a…6d7978c), with
+fixture6bdaf4 andb918asset. Guardreapplied04b3cfbb; B-v2exe779494d3…29fd38also
+passes2272, existingselectedintegration35cases/141331assertions andfontcache11cases/
+91assertions pass. However Bsame-image countedworkremains129draws/128records/
+128backings, exactlyA: no optimization activation. AllnewRGBA4componentimages
+resolveGL_SRGB8_ALPHA8 viaLLImageGL3135; samplerPointClamp skipsSRGBdecode, which
+conservative756guard deliberatelydoesnotoptimize. This proves testcoveragegap,
+not rendererfailure. No componentcostsrun and no756benefit/selection claimed.
+
+Register758beforecorrectingfixtures. Use actualfont-styleeligiblecomponentinput
+with explicitformat/publication/readiness checks forrepeat/list/force/capacity;
+retainordinarysRGBpixels. Add noneligible-sRGBcostcontrol ratherthan weakenguard:
+4cells,4warm+12measured/cell with balanced4Williamsorders/64fixedrows. Oldfrozen
+assets/results stay retained butsupersededforfastpathcoverage. Source756stays
+unchanged untilrelevantnative/cost evidence; source755appremainsreviewcandidate.
+
+
+## PPD756 actual qualified branch and fixed cost
+
+CorrectedfrozenA-v3sourcefcc8e7exe877adf…848fb6 andB-v3bb9cefexe2de817…41fbf0
+haveidenticalfixture146a7e andofflineb918asset. Actualmetadata RG8/RRRG fontinputs
+Signalidentity/mutation/published/nontrivialalpha validateeligibility; SRGB4component
+control remainsintentionallyineligible. NativeA3636/B3128assertions/5cases pass;
+assertcountdifference comesfromfewerper-recordownerchecks, notweakerpixeloracles.
+Eligible same-image128records/backings/typedbuffers→1; counted129draws→2including
+setupseed,774inputsunchanged. Changed/SRGB stay128records/129draws; empty0records/
+1seed. All768fontlistvertices and2400automaticcapacity inputs survive; force/list/
+publication/failure exactpixels pass. Prior141331/35integration+91/11fontresults
+usebyte-identical productionguardfiles; correctedfixturedoesnotalterthosepaths.
+
+FixedA1/B1/B2/A2 each retain64benchmarkrows,4warm+12measured/cell/128binds; four
+Williamsordersbalancemeasuredposition3each. CostRenderInfo/commandtiming/validation/
+capture/HUDoff; separatecountedproofusesRenderInfo. Initialcorrectnessconditioning
+precedesbenchmarkrows anddoesnotcontributeestimates. Exactpositivepixelreadback
+passes everyrow. No additional component repetitions assigned.
+
+| Actual UIbind/queue/listflush CPU ms |A1|B1|B2|A2|
+| --- | ---: | ---: | ---: | ---: |
+| Same eligible font |1.254708|.031104|.029396|1.147458|
+| Changed font image |1.225459|.967417|1.010229|1.121229|
+| Empty eligible queue |.001542|.002333|.002334|.001625|
+| Same ineligible SRGB |1.219208|.976917|1.010042|1.073855|
+
+Same-case mean-of-run-medians1.201083→.030250ms (97.48%lower),−8.55%controldrift;
+allcandidateobservationsbelowallcontrols. Actualstructuralcount reduction supports
+thatconditionalmechanism. Emptycasegrows.000750ms per128binds (~47%relative);
+retain thisrealoverhead. Changed/SRGB timingsdecreasewhilecountsunchanged; no
+causal reductionisclaimedforthosecontrols. Theircontroldrifts−8.51%/−11.92% matter.
+
+End/submit iswholeendcapture(includingstate/cache/native-submit), notbarecommit;
+waitandlistreleaseareseparate. SameendCPUmedians.007312/.006604/.007688/.007021ms;
+SRGB.008105/.009229/.007917/.006625ms isadverse(+16.4%meanCPU/+16.6%wall).
+Samewaitwall.312396/.274458/.266625/.288896ms; emptyB waits exceedA2. Same-record
+releaseCPU1.087667/.005438/.006500/.859854ms alsochangeswithbuffer count, while
+otherreleasecontrolsdriftsignificantly; allrawrows retained. No isolatedGPUtime,
+whole-engineCPU or FPS claim. Independentreviewacceptsboundedlivecensus/app
+qualification. Actualnonempty savedflushfrequency remainsunknown.
+
+Canonicalproductionbb9 fullbuild isrunning; sourceapp755/69815andallprior review
+apps remainretained. A separateprivate diagnostic-onlycpppatch isprepared, not
+appliedduringbuild: countactualguardfast/slow andempty/nonempty calls andaggregate
+once60authoritativeendcalls. Endcalls are notGPUcompletion; repeatedpendingvertex
+observations are notuniquegeometry orsavedwork. Noextraencoders/resourceleases/
+settings; diagnosticcounts willnotbeFPS/CPUtime evidence andwillnotshipinselected
+production. Restoreproductionbranch/sourcebeforehandoff.
+
+## Active-environment tool preparation (PPD759)
+
+No existingread-onlyLEAPenvironmentgetterfound; UIcallfire-and-forget andNoonroot
+querynull cannotproveactiveMidday, includingRLVearly-returnpossibility. Offline
+LLDB exact69815type/symbol route uses LLSimpletondata, selected/local/currentfixed
+sky pointers andassetbytes, no expressions/getters/JIT. Static-layoutqualification
+passes butactualstate remainsunobserved. Review catchesinheriteddynamic preference;
+corrected828scriptusesstatic/raw/eNoDynamicValues andoutersetting, passeshost-zero
+schema evenunder run-target preference, andrejectsno-process. Independentreview
+accepts sourcecorrection before anyattach. Separate759recordseditordering; exact
+UUID/type gates mustberequalifiedfornewappbeforelivediagnostic. No shippingAPI.

@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-757 -->
+<!-- next-defect-id: PPD-760 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18481,3 +18481,61 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-03: Register before editing under explicit overnight autonomy. Native buffer reuse, material weak cache and avatar palette guards already exist; fresh samples alone do not prove missing caches. Resource-map allocator/power-of-two proposals remain unselected after exact-PC analysis separates heap work from probing and valid strided keys expose collision risk. Choose the independently source-proved smaller UI no-op boundary, retaining original positioning/glyph semantics and every publication failure path.
+
+
+## PPD-757 — New UI capacity test cannot detect dropped intermediate geometry
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue46 UI qualification fixture
+- Discovered: 2026-12-03
+- Original reference: New test-only8f435→0756653 capacity block in alnative_ui_texture_binding_test.cpp645–650 draws400identical opaque fullscreen quads and checks only finalsolid pixels. Missing earlier capacity batches could still produce that finalimage.
+- Evidence: [Shadow CPU ledger](work/active/issue-46-shadow-cpu.md); independent source review before candidate native execution. Original baseline2269assertions passes, but its capacity assertion is insufficient. No observed native geometry-loss failure or attribution to756source.
+- Next action: Integrate test-only5a4cae strengthening with the existing counted correctness scope and require known native input_elements==2400 after the same positive pixel check. Freeze new identical control/candidate fixtures and rerun bounded native qualification; preserve original frozenA/logs as superseded capacity proof, not successful geometry census. Cost collectors remain off.
+- Verification: Testauthor5a4adds10/removes4lines; strengthened nativeA-v3/B-v3 cases now preserve2400capacity input elements with actualeligiblefontdata and exactpixels. The author committed the review tightening before this separate register entry; root records the gap before integration/retest. Do not claim original registration preceded that author edit. No production renderer repair or FPS claim.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Independent reviewer identifies the opaque-overdraw oracle gap after frozen original baseline and before Bnative. Author prepares5a4capacity census; root retains original source/2269result, registers this entry before integration, and requires fresh identical fixture/source-pinned arms. No test threshold is weakened and no lost-geometry incident has been observed.
+
+
+- 2026-12-03: Correctedfixture A-v3/B-v3 pass3636/3128assertions/5cases with API/GPU validation. Dynamic list-owner checks legitimately decrease after128→1coalescing; all768list vertices and2400capacity inputs remain. No geometry-loss incident or production fix attributed to757.
+
+## PPD-758 — UI no-op qualification images never enter the proposed fast path
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue46 UI qualification fixture
+- Discovered: 2026-12-03
+- Original reference: FrozenB-v2/source04b3cfbb0b native parity passes2272assertions, but same-image structural case stays129draws/128list records/128typedbuffers, exactly the control. New NativeUI::image helper builds4component LLImageGL inputs, whose authoritative resolveComponentFormat sets GL_SRGB8_ALPHA8 (llimagegl3135); PointClamp has SRGBDecode=false and756intentionally leaves that lazy-linear-view path unoptimized.
+- Evidence: [Shadow CPU ledger](work/active/issue-46-shadow-cpu.md); retained A/B-v2 structure logs and source conditional. Native pixel/force/capacity assertions cover the unchanged slow path, not fast-path activation. No CPU cost runs or performance selection have occurred.
+- Next action: Retain original source/results and prepare actual eligible font-style component inputs with explicit runtime format/publication/readiness assertions. Exercise eligible repeated-list, force and capacity paths while keeping sRGB pixel coverage. Add a bounded noneligible sRGB cost control alongside eligible-same, changed and empty cells; freeze fresh identical fixtures before original/candidate qualification. Do not remove the conservative production guard merely to make the synthetic fixture activate.
+- Verification: Correctedb3b→fcc8/bb9 fixtures verifyactualRG8/RRRG/Signalreadiness and nontrivialalpha. NativeA3636/B3128assertions pass, eligible128→1records/backings/buffers and129→2draws inclseed preserve774inputs; noneligibleSRGB/changed/empty controls retain counts. Fixed64row×4costruns retainallbenchmarkrows. No production rendering failure;755app remainsvalid. Entry precedes correction.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Root detects absent structural change after successful5case2272nativeA/B results and before anyCPUcost run. Source confirms all4component fixture images use an intentionally ineligible sRGB-linear view. Register before corrections; retain valid slow-path/otherintegration results but do not describe them as fast-path proof. No source optimization selection or claim of currentfontbenefit.
+
+- 2026-12-03: Correctedactualfont-component fixture activates the unchanged guard and proves its intended structural effect. Preserve earlier all-sRGBv1/v2 results as supersededfastpath evidence. Independent code/result reviews accept boundedcomponentqualification; no liveFPS or scene-frequency claim.
+
+
+## PPD-759 — Private environment reader inherited dynamic-value resolution
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue46 environment verification tooling
+- Discovered: 2026-12-03
+- Original reference: Private read_environment.py used GetNonSyntheticValue without explicit static/eNoDynamicValues child policy. LLDB child lookup inherits target dynamic preference; run-target preference conflicts with the reader's no-target-code guarantee.
+- Evidence: [Shadow CPU ledger](work/active/issue-46-shadow-cpu.md); independent source/API review and retained offline SBValue layout qualification. No viewer attachment, expression, target call or live-state verification occurred with the original helper. Finalscript hash82807da824c62b88d13c7fe4075dcbbb9a861b055df1a7196f8b7e0e1297ca36.
+- Next action: Retain the finding and correctedstatic/non-synthetic/eNoDynamicValues path plus outer no-dynamic-values debugger setting. Requalify exact executable UUID/type layout for each runtime target, then perform authorized stopped-state read and explicit detach outside measured phases. Reader JSON must verify actual selected/current fixedsky identity; LLDB exit0 alone is not success.
+- Verification: Author corrects raw access to GetStaticValue().GetNonSyntheticValue and explicit eNoDynamicValues named/indexed children; offline host-zero schema checks and no-process rejection pass even with run-target deliberately selected. Independent source review accepts correction. Author edit preceded this separate record; root records before live integration/use. No actual Midday state or no-code runtime verification yet.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Existing LEAP exposes no active-environment getter; UI menu queries returnnull. Private stopped-memory route resolves actual singleton data symbols and field layouts without getters. Review identifies inherited dynamic-value policy before any attachment. Corrected828script passes offline scope; no production API or shipping tool is added, and no existing source renderer candidate is implicated.

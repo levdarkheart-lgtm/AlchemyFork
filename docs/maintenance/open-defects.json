@@ -3625,6 +3625,24 @@
       "title": "Unchanged authoritative UI image binding flushes pending geometry",
       "status": "investigating",
       "next_action": "Prepare a stamp-only same-effective-image-bind guard in LLRender, without new resource leases/subscriptions/cache or altered font positioning. Preserve changed/never-published/unready/raw/list/failure/capacity/state paths and pending-vertex publication behavior. Freeze original-comparison fixture control; require actual native pixels/draw/allocation counts and repeated-versus-changed/empty CPU cost before selecting. Keep this separate from inherited position-regeneration PPD007, which is not repaired by this change."
+    },
+    {
+      "id": "PPD-757",
+      "title": "New UI capacity test cannot detect dropped intermediate geometry",
+      "status": "ready_for_owner",
+      "next_action": "Integrate test-only5a4cae strengthening with the existing counted correctness scope and require known native input_elements==2400 after the same positive pixel check. Freeze new identical control/candidate fixtures and rerun bounded native qualification; preserve original frozenA/logs as superseded capacity proof, not successful geometry census. Cost collectors remain off."
+    },
+    {
+      "id": "PPD-758",
+      "title": "UI no-op qualification images never enter the proposed fast path",
+      "status": "ready_for_owner",
+      "next_action": "Retain original source/results and prepare actual eligible font-style component inputs with explicit runtime format/publication/readiness assertions. Exercise eligible repeated-list, force and capacity paths while keeping sRGB pixel coverage. Add a bounded noneligible sRGB cost control alongside eligible-same, changed and empty cells; freeze fresh identical fixtures before original/candidate qualification. Do not remove the conservative production guard merely to make the synthetic fixture activate."
+    },
+    {
+      "id": "PPD-759",
+      "title": "Private environment reader inherited dynamic-value resolution",
+      "status": "investigating",
+      "next_action": "Retain the finding and correctedstatic/non-synthetic/eNoDynamicValues path plus outer no-dynamic-values debugger setting. Requalify exact executable UUID/type layout for each runtime target, then perform authorized stopped-state read and explicit detach outside measured phases. Reader JSON must verify actual selected/current fixedsky identity; LLDB exit0 alone is not success."
     }
   ]
 }
