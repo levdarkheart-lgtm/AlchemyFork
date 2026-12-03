@@ -18445,17 +18445,21 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-755 — Fragment texture bindings repeat immutable native device queries
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue46 current normal CPU drill-down
 - Discovered: 2026-12-02
 - Original reference: Selected4a4b/69812 normal Club CPU trace98323/main1939160 contains99leaf samples in IOGPUMetalResource.device;83join setFragmentTexture and16setFragmentTextureLinear. Exact binary UUID EAB4F77B-2C5D-380B-8E9B-543B0953AA36 and static caller-PC disassembly prove both are application explicit device-selector calls, not driver-setter internal queries.
 - Evidence: [Current CPU findings](research/issue-46-current-club-cpu-20261202.md); [ledger](work/active/issue-46-shadow-cpu.md), pipeline.mm1406/1440, resource.mm1160–1507. Normal create and IOSurface import set retained Impl.device, shared-backing copy retains it, shader/swizzled/linear views derive from that same base texture. Private trace/export/global-ref reduction and two exact caller-PC disassemblies are retained. The99of5614sampledMainRunning observations are statistical CPU evidence, not exact time or FPS savings.
-- Next action: Prepare a narrow immutable texture nativeDevice accessor and replace only the two sampled fragment comparisons. Preserve shader/linear handles, same-handle caches, nil handling, graphUse/generation/foreign-registry and queued-draw flushes. Qualify actual texture sampling, views/IOSurface/shared backing/facade lifetime and cached-versus-switched component CPU before selection. Owner-requested viewer stays open; no concurrent GPU test or live settings change.
-- Verification: Source/native-callsite attribution only. No texture candidate tests, CPU cost or FPS result yet. Raw drawable/pass/compute/vertex-device checks are outside this scope; physical foreign GPU remains untested on this M1Max.
+- Next action: Owner reviews retained69815/bbe28d5 app and two-site fix after completed native/app and normal Home runtime checks. Preserve the two-site scope and all native/cost evidence; source remains local for owner review and explicit push approval. No broad scene rerun or extra component repetitions.
+- Verification: Exact-PC/source proof plus318native assertions each control/candidate with API/shader validation;12497existing assertions/12cases pass. Frozen identicalfixture/resource/b918library fixedA1/B1/B2/A2 actual2048bind+draw cells show10.87%/12.00%lower switching CPU,6.07%/7.59%versus fasterA2control. Cached control has no attributable benefit;8.6–9.7%drift/linear tail overlap/adverse commit and wait data retained. Independent review accepts bounded CPU selection. Canonical69815build/346ARM64/signature and normal saved-profile Home/fullscreen/render/Quit pass; Midday requested but identity unverified, no matched environment comparison. No viewerCPU/GPU/FPS claim; actual foreign physical GPU remains untested.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-02: Register before editing. A fresh CPU-only recording after752targets current normal execution with HUD retained and no Metal capture request. Resource-map allocation and scene-publication work are also observed; map allocator redesign is unselected because retirement/exception ownership needs broader work. Do not revive the rejected subscription candidate or remove resource registration. Owner separately requests69812with main-lighting-render-pass enabled; leave that exact local build running.
+
+- 2026-12-03: Native and bounded actual-binding cost support selecting two fragment comparisonsbbe28d5; no further repetitions assigned. Commit medians worsen13.5–28.5% and wait varies, preventing whole-pass claims. Owner closes69812normally; kernelabsence/Goodbye and3720encoded/0declined lighting activation retained before tests. Canonical full build underway.
+
+- 2026-12-03: Canonical69815/sourcebbe28d5and separate retained app qualify. NormalHome15137renders actualtextures/UI/fullscreen, then normalQuit/absence/Goodbye/0ERROR-FATAL verified. Midday invoked but menucheck remains unresolved, so no matchedenvironment/FPS claim. Ready for owner; proposed source remains local.

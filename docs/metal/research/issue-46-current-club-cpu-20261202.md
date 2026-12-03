@@ -101,8 +101,9 @@ checks:
 | Forward continuation |11|2|
 | HUD/UI |0|5|
 
-All40shadow observations have generateSunShadow ancestry. Nine of the99are
-within cube snapshots. This is1.76%of sampled main observations, not a prediction
+All40shadow observations have generateSunShadow ancestry. Fourteen of the99are
+within cube snapshots (85ordinary/14cube); the original supplemental9count
+omitted5cube-sun observations and is corrected here. This is1.76%of sampled main observations, not a prediction
 of1.76%CPU or FPS savings.
 
 Static disassembly of the **exact retained executable** proves each sampled
@@ -154,6 +155,31 @@ source publication or general scene rerun follows from this diagnostic.
 At the owner's request the unchanged69812/source4a4bviewer is restarted normally
 in Club and fullscreen, with live RenderMetalMainLightingRenderPass=true. This
 setting was alreadytrue for the preceding69812recording and23:37/23:39screenshots;
-those are not an offcontrol. Leave this viewer running for owner inspection.
+those are not an offcontrol. The owner then closes it; kernel absence and23:54:36ZGoodbye are verified.
+The final activation census is3720requested/prepared/encoded,0declined/failures.
+That proves accepted-path activation, not GPU completion or an FPS gain.
 Prepared755source is separate and is not the running executable. No concurrent
 GPU test or new recording is part of that owner request.
+
+
+## PPD755 qualification completed — 2026-12-03
+
+The source-pinned controlceb1e3and candidatebbe28d5have identical native fixture,
+resource implementation and b918shader library. Both pass318native assertions;
+selected integration passes12497assertions/12cases. FixedA1/B1/B2/A2 actual2048bind+
+draw samples preserve exact pixels and all48rows/run. Normal switching CPU medians
+are.310667/.264105/.262730/.280438ms; linear.339021/.284979/.284542/.308146ms.
+Mean-of-run-medians reductions10.87%/12.00%retain9.73%/9.11%control drift; relative
+to fasterA2control,6.07%/7.59%lower. Cached control has no attributable benefit.
+One linear candidate observation overlaps the lowcontroltail; all normal candidate
+observations are below controls. Commit CPU/wall medians worsen13.5–28.5%, waits
+vary; no whole-pass/GPU/FPS benefit is established. Independent review accepts
+this boundedCPU selection without more repetitions.
+
+Canonical69815/bbe28d5passes build,346ARM64 and strict signature checks. A separate
+review app is retained. Normal saved-profile Home15137login/OpenHTJ2K/fullscreen/
+render and cleanQuit/absence/0ERROR-FATAL are observed. Midday is explicitly
+requested, but menu identity queries returnnull; no matchedenvironment comparison
+is accepted. [Full receipts and limits](../work/active/issue-46-shadow-cpu.md#selected755app69815)
+include unpaired changing HUD values and the still-visible attachment warning.
+Source remains local pending owner review and explicit push approval.

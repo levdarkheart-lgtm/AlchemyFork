@@ -196,3 +196,88 @@ its settings or attach another profiler for this request. Proposed source stays
 separate/local and is not the currently running69812binary.
 
 Detailed [current CPU findings](../../research/issue-46-current-club-cpu-20261202.md) retain the valid trace, overlapping owners, observer/worker unknowns and next755scope.
+
+
+Owner closes the requested main-lighting viewer. Actual PID328kernel absence and
+23:54:36ZGoodbye verified; finalcensus3720requested/prepared/encoded with0declines/
+failures proves selected-path activation, notGPUcompletion/FPS. Restore onlymissing
+PSOarchives. Resume755native qualification after independent fixture is ready.
+Supplemental texture-query ancestry is corrected to85ordinary/14cube; primary
+99/83normal/16linear attribution is unchanged (the prior9cube count omitted5sun).
+
+
+## PPD755 native and fixed component results
+
+Accessorc7e3 and identicalfixtureceb1e3 establish controlA with original two
+fragment ownership queries; candidatebbe28d5changes exactly those2comparisons.
+Frozen A6666c9eb…788f87/B15034d8b…fe4392 binaries retain identical fixture010ab9,
+resource6d7b18 and metallibb918. Actual baseline/candidate each pass318assertions
+with API/shader validation; selected12existing integration cases pass12497more.
+Independent fixture/source reviews find no material blocker. Physical foreign
+GPU remains unexercised; same-native/different-registry rejection is actual.
+
+Fixed A1/B1/B2/A2 each retain48rows/841assertions:3cells,4warm+12measured/cell,
+2048actualbinds+draws,6permutation schedule, no assertions inside timed loop.
+Linear views/setup/end/commit/wait/readback are excluded from encode interval;
+CPU is CLOCK_THREAD_CPUTIME_ID. Exact final pixels pass every sample and all
+precheck images are byte-identical. Cost validation/capture/HUD are off; actual
+PSOshader-validation enum2is Disabled, while parity observesEnabled1.
+
+| Actual bind+draw encoding CPU ms |A1|B1|B2|A2|
+| --- | ---: | ---: | ---: | ---: |
+| Cached normal |.0697085|.063896|.064313|.0637085|
+| Alternating normal |.310667|.2641045|.2627295|.2804375|
+| Alternating linear |.3390205|.284979|.284542|.308146|
+
+Controls drift−8.61%/−9.73%/−9.11%; cached control has no attributable benefit.
+Mean-of-run-medians switching CPU reductions are10.87%normal/12.00%linear;
+versus fasterA2control,6.07%/7.59%lower. Every normal B observation is below every
+normal A; linear observations overlap at the tails. Retain all rows and avoid an
+exact viewerCPU/FPS claim. This tests the real native binding/draw loop, not a
+getter-only loop and not current whole-engine shadow time.
+
+Adverse commit CPU remains: cachedA1/B1/B2/A2=.004271/.005688/.003333/.003583ms;
+normal.004084/.004896/.003855/.003625ms; linear.003980/.005875/.003729/.003584ms.
+Wait-wall medians cached.714604/.599229/.574709/.577500ms, normal.575292/.519062/
+.485313/.496188ms, linear.567104/.510333/.490626/.499188ms. Controls also change;
+no isolated completion or GPU benefit follows. Independent outcome review and
+canonical app qualification now continue, without adding repetitions.
+
+
+Independent755outcome review accepts the narrowCPU-only candidate: all normal B
+samples below controls; linear1/24candidate observations overlap lowcontroltail.
+CachedBmean is.62%slower than fasterA2amidcontrolwarming, so no cached benefit is
+claimed. CommitCPU/wall medians worsen13.5–28.5%; B1waitwall exceedsA2 too. No extra
+runs are needed. Sourcebbe28d5 stays local; canonical full app is building. Owner
+explicitly authorizes continued autonomous work overnight, findings still push.
+
+
+## Selected755app69815
+
+Canonical tools/metal/build.sh build exits0 in161.397s; verify_app exits0 in25.284s
+(346ARM64/0invalid), strict deep signature exits0. Sourcebbe28d5e38a2ee64bd6f31573eb071cb121a9e9d,
+version26.4.0.69815, executableb3232c4c6947ecf80461e7f6417ec261703ae1f3620916cd0360832c32bef46c,
+UUID153BB278-5995-36B9-87E9-662D33AAD861, metallibb918 unchanged. Separate retained
+Alchemy-candidates/issue-46-texture-owner-20261203 app/launcher/DELIVERY.json keeps
+69812/69804and all older reviewapps untouched. Source remains unpushed.
+
+Actual PID15137normal saved-profile Home login reachesSTATE_STARTED/OpenHTJ2K0.27.0;
+mainlighting1,75%Spatial2592×1626→3456×2168 live. Native fullscreenExitmenu observed;
+CUAscreenshots show Home/textures/UI and existingownerwornHUDs with no apparent
+new visual failure. Similar-attachments warning is visible initially, so no
+universal warning fix is claimed. One unpaired preflight22.73FPS/85.88msGPU/
+43.99msinterval/42.18msfragment; later18.75/102.71/53.33/51.61. These are changing
+observations, not matchedFPS regressions/gains or a CPU-subtraction budget.
+
+The helper explicitly requests verified World.EnvSettings noon at startup and
+again live; activeNoon/shared menu queries resolve null, so Midday identity is
+not claimed verified and no matched environment comparison is accepted. Native
+API/image/cost qualification remains valid independently. NormallyQuit viaCUA;
+kernelabsence/00:15:35ZGoodbye and0ERROR-FATAL rows verified before offline work.
+Only missing backed-up PSOarchives restored. Private runreceipts retain this
+limitation; future performance comparison needs actual environment verification.
+
+Owner's overnight autonomy does not authorize source publication. Findings push;
+keep selected755local for owner review. All scientific proof limits and rejected
+753history remain. The nextsourcechoice follows fresh stacks, not another broad
+three-scene capture or automatic allocator rewrite.

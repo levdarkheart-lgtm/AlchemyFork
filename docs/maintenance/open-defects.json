@@ -3617,8 +3617,8 @@
     {
       "id": "PPD-755",
       "title": "Fragment texture bindings repeat immutable native device queries",
-      "status": "investigating",
-      "next_action": "Prepare a narrow immutable texture nativeDevice accessor and replace only the two sampled fragment comparisons. Preserve shader/linear handles, same-handle caches, nil handling, graphUse/generation/foreign-registry and queued-draw flushes. Qualify actual texture sampling, views/IOSurface/shared backing/facade lifetime and cached-versus-switched component CPU before selection. Owner-requested viewer stays open; no concurrent GPU test or live settings change."
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews retained69815/bbe28d5 app and two-site fix after completed native/app and normal Home runtime checks. Preserve the two-site scope and all native/cost evidence; source remains local for owner review and explicit push approval. No broad scene rerun or extra component repetitions."
     }
   ]
 }
