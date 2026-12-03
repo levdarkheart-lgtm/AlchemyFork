@@ -281,3 +281,49 @@ Owner's overnight autonomy does not authorize source publication. Findings push;
 keep selected755local for owner review. All scientific proof limits and rejected
 753history remain. The nextsourcechoice follows fresh stacks, not another broad
 three-scene capture or automatic allocator rewrite.
+
+
+## PPD756 — Next source-proved UI boundary
+
+Read-only follow-up rejects invented missing caches. Actual resourceplan heap
+frames occur57/356useLocked samples (50rawheap leaves), allocator-context60,
+nodeconstruction73/rehash21 overlap. Of197genericemplaceleaves,94arechainloads,
+88miss-pathbranchbeforeallocation. Only24of63constrain-hash leaves jointhismap;
+PCs are comparisons, not directly division. Arena leaves lookupwork intact and
+needs transfer/exception/memory proof. Simplepower2bucket initialization collides
+badly for validstride256identities (maxchain64vsprime4 at256keys). Neither remedy
+is selected. Vertexbuffer generationreuse/materialweakcache/avatarpalette tuple
+guards alreadyexist; no cache removal, cross-frame palette reuse or blanketpool.
+
+A smaller distinct boundary is independently source-proved: original1eb44 image
+bind326/sampler105 andfont749 expect unchanged atlas reassertion to be a no-op;
+currentauthoritativeLLRender1018–1020flushes anyway. Nativefontflush758–760calls
+it, and nonemptyflush createsfreshnativevertexbuffers. This is separate756,
+not a fix claim for inherited position-regeneration007. The32fontallocation
+observations do not measure redundant frequency or expectedFPS.
+
+Prepare only a scalar stamp of Signal identity/mutation/published revisions and
+current native view, plus existing image/slot/sampler/readiness conditions. No
+new leases, subscriptions or resource cache. Never dereference a saved oldimage
+pointer; identity handles addressABA. Any uncertainty follows originalflushpath.
+Pending vertices currently resolve the image backing atflush, so preserve that
+baseline replacement behavior. Actual native UI fixture owns gGL; testpixels,
+trueencodeddraws, resourcecounts and realbind+geometryCPU beforeselection. Root
+owns integration/build/runtime/docs; isolated source and test ownership follow.
+
+
+756ownership is exclusive: home_evidence_review edits onlyllrender.h/.cpp in
+codex/issue-46-ui-bind-owner; profile_failure_readonly edits onlyexistingnativeUI
+fixture in codex/issue-46-ui-bind-test; bothbasebbe28d5. Rootalone integrates,
+builds/tests/launches andmaintainscanonicaldocs. ActualfontgenBuffers records
+image-owned lists; guard mustremaineligiblewithinonependinglist, while existing
+beginList/endListflushes preventcross-owner merges. No earlypinnedbacking added.
+For linear sRGBview readiness that wouldrequirelazycreation, keeporiginalpath;
+fontnon-sRGBatlases remaineligible. Fullsampler choosesnormal/linear explicitly.
+
+Counterqualification is explicit: encodedDrawCallCount is unarmedwithouttiming,
+so zero is not drawproof. Use a separate RenderInfocountednativecheck ifneeded;
+normalcost leavescollectors/commandtimingoff andreadsactual cumulativebacking_
+creations outsideclocks. Endcaptureincludesencoderend/state/cache/submission;
+reportit aswholeendCPU/wall, thenframes.waitUntilIdle separately—notpurecommit
+orGPUtime. Nativebenchmarkfixtures preservepositivepixels and alladversecells.

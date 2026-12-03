@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-756 -->
+<!-- next-defect-id: PPD-757 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18463,3 +18463,21 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-03: Native and bounded actual-binding cost support selecting two fragment comparisonsbbe28d5; no further repetitions assigned. Commit medians worsen13.5–28.5% and wait varies, preventing whole-pass claims. Owner closes69812normally; kernelabsence/Goodbye and3720encoded/0declined lighting activation retained before tests. Canonical full build underway.
 
 - 2026-12-03: Canonical69815/sourcebbe28d5and separate retained app qualify. NormalHome15137renders actualtextures/UI/fullscreen, then normalQuit/absence/Goodbye/0ERROR-FATAL verified. Midday invoked but menucheck remains unresolved, so no matchedenvironment/FPS claim. Ready for owner; proposed source remains local.
+
+
+## PPD-756 — Unchanged authoritative UI image binding flushes pending geometry
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue46 native UI batching
+- Discovered: 2026-12-03
+- Original reference: Exact original1eb44bbd1bdc76d0100c75699bad1fb337e8cb45 ALTextureSlot image binding326 flushes changed name/force only; sampler105 returns when unchanged, and LLFontGL749 explicitly expects atlas reassertion to be a cached no-op. Currentbbe28d5 LLFontGL758–760 reasserts the atlas but LLRender::bindMetalUITextureCapture1018–1020 unconditionally flushes.
+- Evidence: [Shadow CPU ledger](work/active/issue-46-shadow-cpu.md), [current profile](research/issue-46-current-club-cpu-20261202.md). Fresh normal profile contains32font-buffer creation observations; this establishes activity, not redundant-bind frequency or gain. Source proves a redundant boundary when image, logical binding, sampler, ready native view and publication tuple are unchanged. Existing publication Signal has scalar unique identity/mutation/published revisions; actual LLRender native UI fixtures already exist.
+- Next action: Prepare a stamp-only same-effective-image-bind guard in LLRender, without new resource leases/subscriptions/cache or altered font positioning. Preserve changed/never-published/unready/raw/list/failure/capacity/state paths and pending-vertex publication behavior. Freeze original-comparison fixture control; require actual native pixels/draw/allocation counts and repeated-versus-changed/empty CPU cost before selecting. Keep this separate from inherited position-regeneration PPD007, which is not repaired by this change.
+- Verification: Original/native source proof only; no source candidate, native or cost result yet. Current pending vertices resolve image backing at flush, so replacement tests must preserve that exact baseline behavior rather than require an invented old-backing snapshot. Source remains local; owner acceptance pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Register before editing under explicit overnight autonomy. Native buffer reuse, material weak cache and avatar palette guards already exist; fresh samples alone do not prove missing caches. Resource-map allocator/power-of-two proposals remain unselected after exact-PC analysis separates heap work from probing and valid strided keys expose collision risk. Choose the independently source-proved smaller UI no-op boundary, retaining original positioning/glyph semantics and every publication failure path.
