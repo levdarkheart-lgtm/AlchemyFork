@@ -2814,7 +2814,7 @@ void LLImageGL::destroyGLTexture()
 
 #if LL_DARWIN
     const bool had_native_texture = mMetalTexture || mPendingMetalTexture;
-    if (on_main_thread() && !mUploadInFlight && had_native_texture)
+    if (on_main_thread() && had_native_texture)
     {
         mNativePublication.willWrite();
     }
@@ -2845,7 +2845,7 @@ void LLImageGL::destroyGLTexture()
 
     // Invalidate pending jobs
     ++mAlphaAnalysisSerial;
-    if (on_main_thread() && !mUploadInFlight && had_native_texture)
+    if (on_main_thread() && had_native_texture)
         mNativePublication.withdraw();
 }
 
