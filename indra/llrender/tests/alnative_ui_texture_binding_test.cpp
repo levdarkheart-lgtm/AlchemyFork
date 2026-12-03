@@ -644,10 +644,16 @@ TEST_CASE("Image UI reassertions preserve retained lists force boundaries and au
 
     // Exceeds the immediate stream's primitive-aware automatic flush point;
     // do not assert that a coalesced candidate can emit this as one draw.
-    ui.begin();
-    for (unsigned i = 0; i < 400; ++i)
-    { REQUIRE(slot->bindSampled(other.get(), ALSamplers::PointClamp)); ui.quad(0, width); }
-    REQUIRE(ui.finish() == solid({17,33,65,255}));
+    {
+        CountedFrame counted;
+        ui.begin();
+        for (unsigned i = 0; i < 400; ++i)
+        { REQUIRE(slot->bindSampled(other.get(), ALSamplers::PointClamp)); ui.quad(0, width); }
+        REQUIRE(ui.finish() == solid({17,33,65,255}));
+        const auto info = ALMetalDevice::renderInfo();
+        REQUIRE(info.input_elements_known);
+        REQUIRE(info.input_elements == 400u * 6u);
+    }
 }
 
 TEST_CASE("Native image UI list bindings expose exact counted work without timing collection",
