@@ -7001,6 +7001,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-12-03 issue46 owner-requested [current69825Home log inspection](research/issue-46-live-home-log-20261203.md) again resolves byte-only source-ledger turnover:15:36:05–15:46:16 gives25,956,348pressure iterations =8,609,081capacity removals +17,347,267rejections. Separate main-target pool has121,680evictions/187,200acquires/65,520reuses. Counts are calls/ledger removals, not unique resources, physical allocations or timing. Preserve274ownerpending status and existing admission/reader contracts; identify costly current source/pass operations before any policy/cap change. No new fix or FPS claim.
 
+- 2026-12-03 owner explicitly continues the [source-cache follow-up](work/active/issue-46-resource-cache-turnover.md#active-source-cache-follow-up--owner-continues) after763target-reuse qualification. Existing accounting/ownership audits find no texture-view double-charge proof; current images have independent owners and ledger bytes are not marginal RAM. Originalhelper/lifetime tests confirm stale weak entries may remain charged after publisher withdrawal, with current-frame protection before stale testing. Actual stale population/unique stale-only bytes and denied-admission impact are not logged. Qualify an exact-UUID static-only census offline before live inspection; no budget/policy edit or further lookup experiment is selected.
+
 ## PPD-275 — New cache-lifetime fixture asserts retirement before releasing frame upload owners
 
 - Status: ready_for_owner

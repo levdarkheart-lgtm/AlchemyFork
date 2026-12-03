@@ -68,3 +68,54 @@ Final20focused/287tool tests(1skip) and independent review pass. Mandatory watch
 is saved inAGENTS/canonical/installedskills and69825/69827launchers. Viewer closed;
 next owner reviews69827. Source/tool private; sanitized findings push. Source-cache
 cost and broader issue46 remain open and require specific evidence before edits.
+
+## Active source-cache follow-up — owner continues
+
+The owner explicitly requires continued investigation of source-cache pressure.
+Keep the qualified target-pool repair and continuous monitoring; do not treat
+that checkpoint as completing the source-ledger work. Viewer is closed while
+existing source/log/CPU evidence is inspected.
+
+The69827log's578-second telemetry span records26,544,767retain calls,
+14,084,682byte rejections and9,477,449capacity removals. Covered-shadow recipes
+already restore13,237,893times; material publications/cache hits are distinct.
+Getter expiry counts include repeated getter/factory queries and are not unique
+rebuilds. Current images also have independent LLImageGL owners; ledger bytes
+are neither incremental cache RAM nor memory necessarily freed on eviction.
+
+Source and original-helper tests confirm that withdrawn/expired publications can
+leave weak ledger entries charged until touch/trim/removal. Current-frame
+protection can precede checking whether a protected entry still publishes the
+recorded payload. Removing a proven stale ledger charge need not wait for GPU
+completion because actual native readers retain their generations independently.
+This establishes a possible accounting opportunity, not its current population
+or a selected policy change.
+
+Next concrete gap: inspect actual matching versus stale entries, current-frame
+status and UNIQUE resource bytes referenced only by stale entries versus shared
+with live entries. An exact-build, static-only LLDB census is being qualified
+offline first; no target calls/JIT/synthetic values, source edits or new run yet.
+Later denial-branch evidence may be needed to prove that reclaimable charges
+block admission. Preserve PPD106/274/275, independent reader lifetimes, all byte
+budgets, prior adverse generic world-recipe work and unselected PPD762. Do not
+revive stronger retention, denial caching or a budget increase by assumption.
+
+
+### Retained CPU evidence for the follow-up
+
+Normal Club trace4a4b has5614main1ms-weight observations across5.671001seconds.
+The320retain-context observations split disjointly194other-retain/93remove/
+33additionalBytes. Disjoint raw-leaf bins are128accounting-tree searches,
+50allocator,44refcount,16owner comparisons,22ledger methods,6IOKit and54other/
+unresolved. State eviction/payload/material-source destruction overlap; do not
+add their inclusive counts. No Buffer::create appears below these retain stacks.
+This locates real lookup/destruction work, not per-call/wall costs or causality
+for later material allocations. Current source working-set/publication files are
+unchanged from that trace; actual source families/scene timing are separate.
+
+Final69827log has3,478,924,280estimated bytes against3,478,924,288budget (8bytes
+headroom),1741/8192entries and4440accounted owners. Entry pressure/invalid/conflict/
+oversize counters are0. The14,084,682byte rejections and9,477,449capacity removals
+show logical-byte saturation. Shared cached publisher accounting, independent
+image/command owners and known covered-shadow recipes must be distinguished
+before another change. Current static census qualification is the next action.
