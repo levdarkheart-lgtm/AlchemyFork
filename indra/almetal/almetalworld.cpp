@@ -2096,8 +2096,9 @@ ALMetalProbeCandidatePreparation ALMetalWorldFrameData::prepareProbeCandidates(
     };
     try
     {
+        // This is an identity check; typed candidate encoders declare their resources below.
         if (!mImpl || !pipeline || !library || !library->nativeHandle() ||
-            command.isCommitted() || !command.nativeHandle() ||
+            command.isCommitted() || !command.nativeIdentity() ||
             command.nativeDevice()!=mImpl->device->nativeHandle() ||
             packet.config[3]!=1 || !packet.config[1] || !packet.config[2] ||
             !finiteValues(probes.config,4) || probes.config[0]<0.f ||
