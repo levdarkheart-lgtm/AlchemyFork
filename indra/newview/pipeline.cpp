@@ -3010,8 +3010,10 @@ ALMetalTexture* LLPipeline::metalSkyEnvironment()
 void LLPipeline::beginMetalWorldGBufferCapture()
 {
     finishMetalShadowEncoding();
-    // Bound cached generations by the actual Apple GPU working-set advice.
-    // Count shared native resources once; active command leases are separate.
+    // Bound cache reservations by the actual Apple GPU working-set advice.
+    // Observed LLImageGL backings remain image-owned and revoke these sources
+    // before replacement/release; preserve their capacity metadata separately.
+    // Arbitrary resources keep full reservations, and command leases are separate.
     if (const auto* device = getViewerMetalDevice())
     {
         const auto bytes = std::clamp<std::uint64_t>(
@@ -3748,6 +3750,7 @@ void LLPipeline::beginMetalWorldGBufferCapture()
             LL_INFOS("MetalScene") << "Native source residency reasons: limits(entries/bytes/age)="
                 << source_cache.max_entries << '/' << source_cache.max_bytes << '/' << source_cache.max_age
                 << ", retained(entries/unique_resources/estimated_bytes)=" << source_cache.entries << '/' << source_cache.unique_resources << '/' << source_cache.estimated_bytes
+                << ", referenced_estimated_bytes=" << source_cache.referenced_estimated_bytes
                 << ", retain(calls/success/false/exception/new)=" << source_cache.retain_calls << '/' << source_cache.retain_successes
                 << '/' << source_cache.retain_failures << '/' << source_cache.retain_exceptions << '/' << source_cache.new_retains
                 << ", pressure_events(entry/byte/both)=" << source_cache.capacity_events[1] << '/' << source_cache.capacity_events[2] << '/' << source_cache.capacity_events[3]
