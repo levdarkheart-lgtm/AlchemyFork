@@ -76,12 +76,12 @@ namespace
 
     bool bind_native_ui_sampled(ALTextureSlot& slot, LLTexture* texture,
                                 LLImageGL* image, ALSampler key,
-                                bool fast, bool force_bind = false)
+                                bool fast)
     {
         // Preserve the capture's unsupported-slot guard: no other unit may
         // overwrite slot zero or silently make an incomplete capture publish.
         if (slot.getIndex() != 0 || !texture)
-            return gGL.bindMetalUITextureCapture(slot.getIndex(), image, key, force_bind);
+            return gGL.bindMetalUITextureCapture(slot.getIndex(), image, key);
 
         if (!image || !image->getMetalTexture())
         {
@@ -116,10 +116,10 @@ namespace
             // Original bindFast reapplies its caller's sampler after the
             // default bind; bindImpl returns the default binder's sampler.
             return !fast || gGL.bindMetalUITextureCapture(
-                slot.getIndex(), image, key, force_bind);
+                slot.getIndex(), image, key);
         }
         image->forceUpdateBindStats();
-        return gGL.bindMetalUITextureCapture(slot.getIndex(), image, key, force_bind);
+        return gGL.bindMetalUITextureCapture(slot.getIndex(), image, key);
     }
 
     bool matches_native_type(const ALMetalTexture& texture,
@@ -288,8 +288,9 @@ bool ALTextureSlot::bindSampled(LLImageGL* texture, ALSampler key, bool forceBin
 #if LL_DARWIN
     if (gGL.isMetalUITextureCaptureAuthoritative())
     {
+        (void)forceBind;
         if (mIndex != 0 || !texture)
-            return gGL.bindMetalUITextureCapture(mIndex, texture, key, forceBind);
+            return gGL.bindMetalUITextureCapture(mIndex, texture, key);
         if (!texture->getMetalTexture())
         {
             // Original raw-image bind substitutes the global ready default.
@@ -305,7 +306,7 @@ bool ALTextureSlot::bindSampled(LLImageGL* texture, ALSampler key, bool forceBin
             texture = fallback;
         }
         texture->forceUpdateBindStats();
-        return gGL.bindMetalUITextureCapture(mIndex, texture, key, forceBind);
+        return gGL.bindMetalUITextureCapture(mIndex, texture, key);
     }
     if (texture && texture->getMetalTexture())
     {
@@ -328,9 +329,10 @@ bool ALTextureSlot::bindImpl(LLTexture* texture, bool forceBind, ALSampler key)
 #if LL_DARWIN
     if (gGL.isMetalUITextureCaptureAuthoritative())
     {
+        (void)forceBind;
         return bind_native_ui_sampled(
             *this, texture, texture ? texture->getGLTexture() : nullptr,
-            key, false, forceBind);
+            key, false);
     }
 #endif
     if (mIndex < 0 || !texture)
