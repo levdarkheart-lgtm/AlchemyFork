@@ -133,3 +133,65 @@ breakpoint stack and reader evidence remain under ignored `artifacts/metal/`.
 PPD760 is ready for owner review, not closed or approved for source publication.
 The broader shader-stall question and issue46 remain open. No broad baseline
 rerun, universal warning removal, isolated GPU saving or FPS gain is established.
+
+
+## Actual viewer archive probes — separate private diagnostic
+
+A final focused follow-up reads the existing cache statistics once, immediately
+before the normal shutdown flush. Private diagnostic source
+`c459d796a176136a4f228326dbd7b3eda5a3a9f9` adds19lines in `llviewerwindow.cpp`
+(including an include); it makes no rendering, settings, per-frame counter or
+resource changes. Independent ownership review confirms this is the same device
+cache configured for main rendering and that it survives renderer cleanup.
+The cache's existing mutex protects the read. The69825review app is untouched.
+
+Diagnostic69826 exe SHA256 is
+`7fa53da8891fe181657679c48f9704f46ac91122183893ee5bfff6ecf1bc9784`,
+UUID `263459F5-D8FF-33C3-A7F3-4BF4D474D362`, with the sameb918 library.
+Canonical build40.822s, strict signature and346ARM64 checks pass. Two focused
+normal Home/fullscreen/active-Midday/75%Spatial starts use the exact same app;
+OpenHTJ2K0.27.0, cache/workaround enabled and ready published mirror/epoch2 are
+verified. Both quit normally without ERROR/FATAL, at02:21:56Z and02:25:25Z.
+
+| Existing helper counter at shutdown, before flush | Cold | Warm |
+| --- | ---: | ---: |
+| Disk archives loaded | 0 | 2 |
+| Render archive hits | 1,742 | 2,090 |
+| Compute archive hits | 30 | 45 |
+| Archive misses | 363 | **0** |
+| Total counted archive probes | 2,135 | 2,135 |
+| Archive errors / shader-validation bypasses | 0 / 0 | 0 / 0 |
+| Current cache generation | 1 | 1 |
+
+Enabled=1/read_only=0 in both. The warm run's loaded_from_disk flag is true.
+The logged render/compute keys match actual files; cold post-Quit, warm
+post-startup and warm post-Quit manifests match exactly. Both pre-flush
+serialization counts are0; the snapshot excludes the save immediately following.
+
+A hit increments only after successful native
+`MTLPipelineOptionFailOnBinaryArchiveMiss` creation. Thus **every one of the2,135
+counted warm helper probes hit an archive**, supplying actual viewer reuse
+evidence beyond file retention. Cold hits include reuse accumulated in that
+process without a disk archive. Counters accumulate through the helper lifetime;
+they are not unique PSOs, startup-only events, frames, draws or compiler calls.
+Equal totals do not prove identical probe sets. MetalFX/internal system-cache
+activity is outside this helper. Misses may still benefit from Metal's system
+cache; do not turn363→0 into363avoided compilations or a timing/FPS claim.
+These observations belong to the separate69826diagnostic, not telemetry emitted
+by the retained69825review app.
+
+Raw logs, reproducible reducer, identities and all manifests remain private in
+`artifacts/metal/issue-46-mirror-cache-live-stats-20261203`. Independent reduction
+accepts these counts, keys and inference limits. After collection, restore source
+exactly toae0276 and rebuild without the diagnostic (39.554s/exit0). The restored
+executable has no diagnostic marker; the retained review app hash remains8d004962…9668f.
+No viewer remains active, and only missing older backed-up archives are restored,
+without overwriting current files. No shutdown diagnostic is selected for shipping.
+
+
+The restored build-tree app also passes strict signature/346ARM64 checks. It is
+69825/sourceae0276 with new relink SHA256
+`d5afa9a0f6009c4a9dcb8ceab1e34007ecca0ad236e984462507c1dc5b03ea91`,
+UUID `E842C7B2-D2A1-38DB-B1EC-C5FD3BED167A`. This is not substituted for the
+retained/live-qualified8d004962…69825review app. No fresh world result is attributed
+to the restored relink. Exact source and diagnostic-marker absence are verified.

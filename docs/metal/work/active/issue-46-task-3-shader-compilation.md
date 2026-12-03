@@ -4,8 +4,9 @@
 69825 candidate removes the proven automatic mirror-startup archive purge.
 Native/app checks and exact same-build warm retention pass; actual mirror
 publication is ready in both normal Home starts. Owner visible-mirror review,
-broader environments and source publication remain pending. No live FPS,
-compilation-time saving or viewer cache-hit rate is established.
+broader environments and source publication remain pending. No live FPS or compilation-time saving is established. A separate private
+shutdown probe also verifies2,135counted warm archive probes hit with0misses;
+this is bounded helper reuse, not a universal shader-cache rate.
 
 [Complete focused findings](../../research/issue-46-startup-shader-cache-20261203.md).
 Historical stop and later restart are retained below.
@@ -139,3 +140,19 @@ Restoreonly10missingolderfilesafterwarmcheck/nooverwrite; allapps/rawretained.
 Readyforowner760doesnotclosebroaderTask3compile/stallquestions. Proposedcodeand
 rawcapturesremainlocal; pushsanitizedfindingsonly. No furthermeasurementassigned
 tothisboundedcache-retentioncandidateuntilownerreviewornewrelevant evidence.
+
+
+## Qualified actual viewer archive-probe follow-up
+
+Privatec459/69826addsone19line shutdown-onlystatsread/log, no renderingchanges.
+Build40.822s/346ARM64/signaturepasses. NormalHomefullMidday/75%Spatial/OpenHTstarts
+83240/83377 bothverifycache/workaround1 andregisteredmirrorready/epoch2, then
+normalQuit/absence/0ERROR-FATAL. Cold statsrender1742+compute30hits/misses363/
+archivesLoaded0; warmrender2090+compute45hits/misses0/archivesLoaded2. Both2135
+countedprobes, generation1/errors0/bypasses0/preflushserializations0. Loggedkeys
+joinexactsame2files retainedfromcoldQuitthroughwarmstartup+Quit. Nativefail-on-miss
+successsupportsactualreuse; nouniquePSO/frame/compiler-event/MetalFX/system-cache
+rate/timing/FPSclaim. Equalcountdoesnotproveidenticalprobe sets. Independentraw
+reductionacceptsdata. Allrawlocal. Restoresourceae exactly; canonicalnodiagnostic
+appbuild0/39.554s, markergone/69825reviewapp8dunchanged. Noactiveviewer. Seecomplete
+[cachefindings](../../research/issue-46-startup-shader-cache-20261203.md#actual-viewer-archive-probes--separate-private-diagnostic).
