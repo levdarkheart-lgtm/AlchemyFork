@@ -1344,7 +1344,7 @@
       "id": "PPD-274",
       "title": "Native source cache telemetry cannot attribute capacity withdrawal",
       "status": "ready_for_owner",
-      "next_action": "Count existing native rejection/eviction and touch-miss branches and report configured limits. Preserve all policy, resource accounting and reentrant publication semantics."
+      "next_action": "Preserve qualified diagnostic counters and owner-pending status. Follow actual texture-heavy byte reservation into CPU source-description reconstruction/reuse cost before selecting a narrow policy experiment; retain current-frame protection, budgets and independent reader lifetimes."
     },
     {
       "id": "PPD-275",

@@ -1,9 +1,10 @@
 # Issue46 — Resource-cache turnover and continuous log watch
 
 Owner selects the turnover found in the [running Home log](../../research/issue-46-live-home-log-20261203.md)
-and requires log watch for every future viewer run. Current selected source is
-ae0276, retained review app69825/8d004962…9668f. Preserve the running owner
-session, scene, settings and app. No broad rerun or arbitrary budget increase.
+and requires log watch for every future viewer run. Intake sourceae0276/app69825
+is preserved; qualified selected candidate is now69827/source554223, source/tool
+local throughcc02. Viewer closed normally after focused source-cache inspection.
+No broad rerun or arbitrary budget increase.
 
 ## Active ownership and proof
 
@@ -119,3 +120,33 @@ oversize counters are0. The14,084,682byte rejections and9,477,449capacity remova
 show logical-byte saturation. Shared cached publisher accounting, independent
 image/command owners and known covered-shadow recipes must be distinguished
 before another change. Current static census qualification is the next action.
+
+## Actual source-ledger census — completed follow-up
+
+[Source-pinned report](../../research/issue-46-source-cache-pressure-20261203.md)
+retains normal Home/nativefullscreen/actualMidday/active75%Spatial/OpenHTJ2K0.27.0
+run69827/PID29882. Exact-DWARF static reader passes12host cases, wrong-UUID/
+no-process gates and independent review. Four consistent stopped censuses execute
+no target code and explicitly detach. Between-frame363entries have6withdrawn
+entries/161,656stale-only bytes, belowcap. Three actual rejection-branch stops
+have2701/2794/2719entries, all matching clean/current publishers, stale0. No
+reclaimable stale ledger reservation explains these denials; retain current-frame
+protection and budgets. Optimized-out additional/source_bytes/frame remain unknown.
+One function-only stack locates a rejected request in PBR world capture.
+
+A separately qualified frozen kinds reader adds12base+6kind host fixtures, exact
+constructor-vtable proof and peer review. Final3,462,428,002B charge partitions
+texture987owners/3,271,262,756B(94.48%), buffer6196/191,165,246B(5.52%), unknown0.
+Unions count shared control owners once, not physical allocations/marginal RAM.
+No source-cache production repair or FPS gain is selected. Next identify how
+texture-heavy reservation changes CPU source-description reconstruction/reuse
+and qualify a specific cost before any retention-policy experiment. Existing
+PPD762/generic-recipe rejections remain retained; no blanket denial cache.
+
+Actual watched run ends normalQuit17:14:11UTC; kernel absent. Full3,980,984bytes
+match watcher raw exactly/hash088a1577…302f3;189WARN/0ERROR-FATAL/no criticalfamily.
+Optional CPUcohort290 failures(289source_record/1native_retain) remain distinct
+from zero inspected renderer execution-failure fields; lighting16320prepared/
+encoded. HTTP/material/texture warnings remain visible, no recovery inferred.
+Viewer closed before offline reduction;69827owner candidate retained unchanged.
+Private receipts/logs remain local; publish sanitized report and update issue46.
