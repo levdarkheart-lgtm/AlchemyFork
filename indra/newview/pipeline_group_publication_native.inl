@@ -637,6 +637,8 @@ try
         for (const auto& record : layout->sources)
             for (const auto& resource : record->resources)
             {
+                if (resource.charge != ResourceCharge::full && resource.charge != ResourceCharge::authoritative_image)
+                { recordFailure(FailureStage::resource_union); return {}; }
                 const auto [at, inserted] = resources.emplace(resource.allocation, resource);
                 if (!inserted && at->second.bytes != resource.bytes) { recordFailure(FailureStage::resource_union); return {}; }
                 if (!inserted && resource.charge == ResourceCharge::full)
@@ -990,6 +992,8 @@ try
     std::map<std::weak_ptr<const void>, WeakResource, std::owner_less<std::weak_ptr<const void>>> resources;
     for (const auto& source : value->sources) for (const auto& resource : source.world_owner->resources)
     {
+        if (resource.charge != ResourceCharge::full && resource.charge != ResourceCharge::authoritative_image)
+        { recordFailure(FailureStage::resource_union);return {}; }
         const auto [at, inserted] = resources.emplace(resource.allocation, WeakResource{resource.allocation, resource.bytes, resource.charge});
         if (!inserted && at->second.bytes != resource.bytes) { recordFailure(FailureStage::resource_union);return {}; }
         if (!inserted && resource.charge == ResourceCharge::full)
