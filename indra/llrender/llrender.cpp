@@ -949,7 +949,6 @@ bool LLRender::beginMetalUITextureCapture(
         return false;
     }
     mMetalUICaptureBatches = 0;
-    mMetalUIImageBindStamp = {};
     mMetalUICaptureAlphaShader = alpha_mask_shader;
     mMetalUICaptureUniformColorShader = uniform_color_shader;
     mMetalUICaptureMinimumAlpha = alpha_mask_shader->getMinimumAlpha();
@@ -1003,7 +1002,7 @@ bool LLRender::beginMetalUITextureCapture(
 }
 
 bool LLRender::bindMetalUITextureCapture(
-    S32 slot_index, LLImageGL* image, ALSampler sampler, bool force_bind)
+    S32 slot_index, LLImageGL* image, ALSampler sampler)
 {
     if (!mMetalUICaptureAuthoritative || !mMetalUICaptureRenderer)
     {
@@ -1016,47 +1015,17 @@ bool LLRender::bindMetalUITextureCapture(
         return false;
     }
 
-    const ALSamplerDesc requested_sampler = ALSamplerCache::makeDesc(sampler);
-    const auto current_stamp = [&]() -> MetalUIImageBindStamp
-    {
-        const ALMetalTexture* texture = image->getMetalTexture();
-        if (!native_ui_texture_supported(texture)) return {};
-        // The UI renderer selects the linear storage view when SRGBDecode is
-        // false. Do not create a lazy sRGB-compatible view merely to cache a
-        // bind: only certify views already available through nativeHandle().
-        if (!requested_sampler.mSRGBDecode &&
-            alMetalLinearFormat(texture->descriptor().format) != texture->descriptor().format)
-            return {};
-        const auto& publication = image->nativePublication();
-        MetalUIImageBindStamp stamp{publication.identity(), publication.mutationRevision(),
-                                   publication.publishedRevision(), texture->nativeHandle()};
-        if (!stamp.identity || !stamp.mutation || !stamp.publication || !stamp.view) return {};
-        return stamp;
-    };
-    ALTextureSlot& slot = mTextureSlots[0];
-    if (!force_bind && mMetalUICaptureComplete && mMetalUICaptureTextureBound &&
-        slot.mCurrTexture == 1 && slot.mCurrTexType == ALTextureSlot::TT_TEXTURE &&
-        slot.mCurrImage == image && !slot.mCurrNativeTexture &&
-        mMetalUICaptureSampler == requested_sampler)
-    {
-        const auto stamp = current_stamp();
-        if (stamp.view && stamp == mMetalUIImageBindStamp) return true;
-    }
-
     // Drain the preceding batch under its old image/sampler before replacing
-    // the logical binding consumed by drawMetalUIBuffer(). Pending vertices
-    // still resolve the image backing at flush; the stamp owns no old bytes.
-    mMetalUIImageBindStamp = {};
+    // the logical binding consumed by drawMetalUIBuffer().
     flush();
+    ALTextureSlot& slot = mTextureSlots[0];
     slot.mCurrTexture = 1; // logical native binding; never handed to GL
     slot.mCurrTexType = ALTextureSlot::TT_TEXTURE;
     slot.mCurrImage = image;
     slot.mCurrNativeTexture = nullptr;
-    mMetalUICaptureSampler = requested_sampler;
+    mMetalUICaptureSampler = ALSamplerCache::makeDesc(sampler);
     mMetalUICaptureTextureBound = true;
-    const bool ready = image->getMetalTexture() != nullptr;
-    if (ready && mMetalUICaptureComplete) mMetalUIImageBindStamp = current_stamp();
-    return ready;
+    return image->getMetalTexture() != nullptr;
 }
 
 bool LLRender::bindMetalUITextureCaptureNative(
@@ -1081,7 +1050,6 @@ bool LLRender::bindMetalUITextureCaptureNative(
         return false;
     }
     // Submit queued vertices with their preceding resource and sampler first.
-    mMetalUIImageBindStamp = {};
     flush();
     ALTextureSlot& slot = mTextureSlots[0];
     slot.mCurrTexture = 1; // logical binding, never an API object name
@@ -1101,7 +1069,6 @@ bool LLRender::unbindMetalUITextureCapture(S32 slot_index)
         return false;
     }
 
-    mMetalUIImageBindStamp = {};
     flush();
     ALTextureSlot& slot = mTextureSlots[0];
     slot.mCurrTexture = 0;
@@ -1568,7 +1535,6 @@ bool LLRender::drawMetalSelectionContour(
 
 void LLRender::invalidateMetalUITextureCapture(const char* reason)
 {
-    mMetalUIImageBindStamp = {};
     if (!mMetalUICaptureRenderer || !mMetalUICaptureComplete)
     {
         return;
@@ -1743,7 +1709,6 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
     mMetalUICaptureAlphaShader = nullptr;
     mMetalUICaptureUniformColorShader = nullptr;
     mMetalUICaptureFirstFailure.clear();
-    mMetalUIImageBindStamp = {};
     mMetalUICaptureComplete = false;
     mMetalUICaptureUsesDepth = false;
     mMetalUICaptureTargetWidth = 0;
