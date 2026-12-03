@@ -96,10 +96,20 @@ bool ALNativeSourceWorkingSet::retain(
     std::span<const Resource> resources, std::uint32_t frame)
 {
     ++mImpl->statistics.retain_calls;
+    std::uint64_t own_capacity_evictions = 0;
     const auto result = [&](bool accepted)
     {
-        if (accepted) ++mImpl->statistics.retain_successes;
-        else ++mImpl->statistics.retain_failures;
+        if (accepted)
+        {
+            ++mImpl->statistics.retain_successes;
+            mImpl->statistics.capacity_evictions_on_success += own_capacity_evictions;
+        }
+        else
+        {
+            ++mImpl->statistics.retain_failures;
+            mImpl->statistics.capacity_evictions_on_false += own_capacity_evictions;
+            if (own_capacity_evictions) ++mImpl->statistics.false_retains_with_capacity_evictions;
+        }
         return accepted;
     };
     if (!state || !serial || !publication) return result(false);
@@ -200,6 +210,7 @@ bool ALNativeSourceWorkingSet::retain(
                 return result(reject());
             }
             ++mImpl->statistics.capacity_evictions;
+            ++own_capacity_evictions;
             mImpl->remove(mImpl->entries.begin());
             const auto status = resume();
             if (status) return result(status > 0);
@@ -234,6 +245,7 @@ bool ALNativeSourceWorkingSet::retain(
     catch (...)
     {
         ++mImpl->statistics.retain_exceptions;
+        mImpl->statistics.capacity_evictions_on_exception += own_capacity_evictions;
         clear();
         if (current() && !mImpl->lookup.contains(state->identity())) state->evict();
         throw;

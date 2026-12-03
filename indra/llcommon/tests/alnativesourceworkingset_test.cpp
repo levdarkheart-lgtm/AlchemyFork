@@ -539,3 +539,125 @@ TEST_CASE("Native source admission freezes large input unions before eviction ca
         CHECK(*static_cast<const int*>(packet->back().allocation.get()) == static_cast<int>(count - 1));
     }
 }
+
+TEST_CASE("Native source removal attribution preserves rejected and viable resource unions",
+          "[native-source-working-set][residency-budget][capacity-attribution]")
+{
+    using Resource = ALNativeSourceWorkingSet::Resource;
+    for (unsigned scenario : {0u, 1u, 2u})
+    {
+        CAPTURE(scenario);
+        ALNativeSourceWorkingSet cache(8, 100, 100);
+        auto old = std::make_shared<State>(), protected_source = std::make_shared<State>();
+        auto incoming = std::make_shared<State>();
+        auto a = std::make_shared<int>(1), b = std::make_shared<int>(2);
+        auto shared = std::make_shared<int>(3), fresh = std::make_shared<int>(4);
+        const bool shared_old = scenario == 1;
+        const bool viable = scenario == 2;
+        auto old_packet = publish(old, a, shared_old ? shared : nullptr);
+        auto protected_packet = publish(protected_source, b, shared_old ? shared : nullptr);
+        auto incoming_packet = publish(incoming, fresh, viable ? b : nullptr);
+        std::vector<Resource> old_resources{{a, 20}};
+        std::vector<Resource> protected_resources{{b, shared_old ? 30u : 70u}};
+        if (shared_old)
+        {
+            old_resources.push_back({shared, 30});
+            protected_resources.push_back({shared, 30});
+        }
+        std::vector<Resource> incoming_resources{{fresh, viable ? 20u : shared_old ? 50u : 40u}};
+        if (viable) incoming_resources.push_back({b, 70});
+        REQUIRE(cache.retain(old, 1, old->publication(), old_resources, 1));
+        REQUIRE(cache.retain(protected_source, 2, protected_source->publication(), protected_resources, 2));
+        CHECK(cache.retain(incoming, 3, incoming->publication(), incoming_resources, 2) == viable);
+        CHECK_FALSE(old->publication()); CHECK(protected_source->publication());
+        CHECK(bool(incoming->publication()) == viable);
+        CHECK(cache.entryCount() == (viable ? 2u : 1u));
+        CHECK(cache.estimatedRetainedBytes() == (viable ? 90u : shared_old ? 60u : 70u));
+        CHECK(old_packet->geometry == a); CHECK(protected_packet->geometry == b);
+        CHECK(incoming_packet->geometry == fresh);
+        const auto census = cache.stats();
+        CHECK(census.capacity_evictions == 1);
+        CHECK(census.capacity_evictions_on_success == (viable ? 1u : 0u));
+        CHECK(census.capacity_evictions_on_false == (viable ? 0u : 1u));
+        CHECK(census.capacity_evictions_on_exception == 0);
+        CHECK(census.false_retains_with_capacity_evictions == (viable ? 0u : 1u));
+        CHECK(census.capacity_rejections[2] == (viable ? 0u : 1u));
+        CHECK(census.capacity_evictions == census.capacity_evictions_on_success +
+              census.capacity_evictions_on_false + census.capacity_evictions_on_exception);
+        CHECK(census.retain_calls == 3);
+        CHECK(census.retain_successes == (viable ? 3u : 2u));
+        CHECK(census.retain_failures == (viable ? 0u : 1u));
+        CHECK(census.retain_exceptions == 0);
+        const auto before_clear = census;
+        cache.clear();
+        CHECK(cache.stats().capacity_evictions_on_success == before_clear.capacity_evictions_on_success);
+        CHECK(cache.stats().capacity_evictions_on_false == before_clear.capacity_evictions_on_false);
+        CHECK(cache.stats().false_retains_with_capacity_evictions == before_clear.false_retains_with_capacity_evictions);
+    }
+}
+
+TEST_CASE("Native source callback rescue is attributed to the successful outer request",
+          "[native-source-working-set][publication-reentrancy][capacity-attribution]")
+{
+    using Resource = ALNativeSourceWorkingSet::Resource;
+    ALNativeSourceWorkingSet cache(8, 100, 100);
+    auto old = std::make_shared<State>(), protected_source = std::make_shared<State>();
+    auto incoming = std::make_shared<State>();
+    auto a = std::make_shared<int>(1), b = std::make_shared<int>(2), fresh = std::make_shared<int>(3);
+    auto old_packet = publish(old, a), protected_packet = publish(protected_source, b);
+    auto incoming_packet = publish(incoming, fresh);
+    const std::array<Resource, 1> ra{{{a, 20}}}, rb{{{b, 70}}}, rc{{{fresh, 40}}};
+    REQUIRE(cache.retain(old, 1, old->publication(), ra, 1));
+    REQUIRE(cache.retain(protected_source, 2, protected_source->publication(), rb, 2));
+    auto observer = std::make_shared<OnWithdrawal>();
+    observer->action = [&] { REQUIRE(cache.erase(protected_source->identity(), 2)); };
+    old->observe(observer);
+    REQUIRE(cache.retain(incoming, 3, incoming->publication(), rc, 2));
+    REQUIRE(observer->called); REQUIRE_FALSE(observer->error);
+    CHECK_FALSE(old->publication()); CHECK_FALSE(protected_source->publication());
+    CHECK(incoming->publication() == incoming_packet);
+    CHECK(cache.entryCount() == 1); CHECK(cache.estimatedRetainedBytes() == 40);
+    CHECK(old_packet->geometry == a); CHECK(protected_packet->geometry == b);
+    const auto census = cache.stats();
+    CHECK(census.capacity_evictions == 1); // The callback's explicit erase is not a capacity victim.
+    CHECK(census.capacity_evictions_on_success == 1);
+    CHECK(census.capacity_evictions_on_false == 0); CHECK(census.capacity_evictions_on_exception == 0);
+    CHECK(census.false_retains_with_capacity_evictions == 0); CHECK(census.capacity_rejections[2] == 0);
+    CHECK(census.retain_calls == 3); CHECK(census.retain_successes == 3); CHECK(census.retain_failures == 0);
+}
+
+TEST_CASE("Native source nested admissions attribute only their own capacity removals",
+          "[native-source-working-set][publication-reentrancy][capacity-attribution]")
+{
+    using Resource = ALNativeSourceWorkingSet::Resource;
+    ALNativeSourceWorkingSet cache(8, 100, 100);
+    auto first = std::make_shared<State>(), second = std::make_shared<State>();
+    auto protected_source = std::make_shared<State>(), outer = std::make_shared<State>(), nested = std::make_shared<State>();
+    auto a = std::make_shared<int>(1), b = std::make_shared<int>(2), c = std::make_shared<int>(3);
+    auto d = std::make_shared<int>(4), e = std::make_shared<int>(5);
+    auto first_packet = publish(first, a), second_packet = publish(second, b);
+    auto protected_packet = publish(protected_source, c);
+    auto outer_packet = publish(outer, d), nested_packet = publish(nested, e);
+    const std::array<Resource, 1> ra{{{a, 20}}}, rb{{{b, 20}}}, rc{{{c, 50}}}, rd{{{d, 40}}}, re{{{e, 40}}};
+    REQUIRE(cache.retain(first, 1, first->publication(), ra, 1));
+    REQUIRE(cache.retain(second, 2, second->publication(), rb, 1));
+    REQUIRE(cache.retain(protected_source, 3, protected_source->publication(), rc, 2));
+    auto observer = std::make_shared<OnWithdrawal>();
+    observer->action = [&] { REQUIRE(cache.retain(nested, 5, nested->publication(), re, 2)); };
+    first->observe(observer);
+    CHECK_FALSE(cache.retain(outer, 4, outer->publication(), rd, 2));
+    REQUIRE(observer->called); REQUIRE_FALSE(observer->error);
+    CHECK_FALSE(first->publication()); CHECK_FALSE(second->publication()); CHECK_FALSE(outer->publication());
+    CHECK(protected_source->publication() == protected_packet); CHECK(nested->publication() == nested_packet);
+    CHECK(cache.entryCount() == 2); CHECK(cache.estimatedRetainedBytes() == 90);
+    CHECK(first_packet->geometry == a); CHECK(second_packet->geometry == b); CHECK(outer_packet->geometry == d);
+    const auto census = cache.stats();
+    CHECK(census.retain_calls == 5); CHECK(census.retain_successes == 4); CHECK(census.retain_failures == 1);
+    CHECK(census.retain_exceptions == 0); CHECK(census.capacity_evictions == 2);
+    CHECK(census.capacity_evictions_on_success == 1); // Nested removes only second.
+    CHECK(census.capacity_evictions_on_false == 1); // Outer removes only first.
+    CHECK(census.capacity_evictions_on_exception == 0);
+    CHECK(census.false_retains_with_capacity_evictions == 1);
+    CHECK(census.capacity_evictions == census.capacity_evictions_on_success +
+          census.capacity_evictions_on_false + census.capacity_evictions_on_exception);
+}

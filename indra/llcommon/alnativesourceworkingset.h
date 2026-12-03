@@ -52,6 +52,13 @@ public:
         // need not still own a publisher when removed. Explicit erase, clear,
         // replacement and stale-publication cleanup are excluded.
         std::uint64_t age_evictions = 0, capacity_evictions = 0, budget_shrink_evictions = 0;
+        // Partition each invocation's own capacity-loop removals by its final
+        // outcome. Nested retains account only their own removals. At a
+        // quiescent owner boundary these three totals sum to capacity_evictions.
+        // False returns include observer replacement/invalidation, not just
+        // budget refusals; the fourth counter counts calls, not removed entries.
+        std::uint64_t capacity_evictions_on_success = 0, capacity_evictions_on_false = 0;
+        std::uint64_t capacity_evictions_on_exception = 0, false_retains_with_capacity_evictions = 0;
         // Oversized source visits include a resource exceeding the whole cap;
         // oversized_resources is that subset, observed during the existing
         // resource walk. A callback's cap shrink can reject an already-scanned
