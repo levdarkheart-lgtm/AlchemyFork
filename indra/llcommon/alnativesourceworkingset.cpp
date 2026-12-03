@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <list>
+#include <limits>
 #include <map>
 #include <unordered_map>
 #include <utility>
@@ -23,8 +24,13 @@ bool sameOwner(const Weak& a, const Weak& b) noexcept
 
 struct ALNativeSourceWorkingSet::Impl
 {
-    struct Resource { Weak allocation; std::uint64_t bytes; };
-    struct Accounting { std::size_t references = 0; std::uint64_t bytes = 0; };
+    using Charge = ALNativeSourceWorkingSet::Resource::Charge;
+    struct Resource { Weak allocation; std::uint64_t bytes; Charge charge; };
+    struct Accounting
+    {
+        std::size_t references = 0, full_references = 0;
+        std::uint64_t bytes = 0;
+    };
     struct Entry
     {
         std::shared_ptr<ALNativePublication::State> state;
@@ -41,6 +47,7 @@ struct ALNativeSourceWorkingSet::Impl
     std::uint64_t max_bytes;
     std::uint32_t max_age;
     std::uint64_t bytes = 0;
+    std::uint64_t referenced_bytes = 0;
     Stats statistics;
 
     unsigned capacityMask(std::uint64_t additional) const noexcept
@@ -59,10 +66,16 @@ struct ALNativeSourceWorkingSet::Impl
         for (const auto& resource : at->resources)
         {
             const auto found = resources.find(resource.allocation);
-            if (found != resources.end() && --found->second.references == 0)
+            if (found != resources.end())
             {
-                bytes -= found->second.bytes;
-                resources.erase(found);
+                auto& accounting = found->second;
+                if (resource.charge == Charge::full && --accounting.full_references == 0)
+                    bytes -= accounting.bytes;
+                if (--accounting.references == 0)
+                {
+                    referenced_bytes -= accounting.bytes;
+                    resources.erase(found);
+                }
             }
         }
         entries.erase(at);
@@ -75,7 +88,12 @@ struct ALNativeSourceWorkingSet::Impl
     {
         std::uint64_t additional = 0;
         for (const auto& resource : values)
-            if (!resources.contains(resource.allocation)) additional += resource.bytes;
+            if (resource.charge == Charge::full)
+            {
+                const auto existing = resources.find(resource.allocation);
+                if (existing == resources.end() || existing->second.full_references == 0)
+                    additional += resource.bytes;
+            }
         return additional;
     }
 };
@@ -168,9 +186,24 @@ bool ALNativeSourceWorkingSet::retain(
         }
         Impl::Entry candidate{state, requested, serial, frame, {}};
         std::uint64_t source_bytes = 0;
+        std::uint64_t referenced_source_bytes = 0, unreferenced_bytes = 0;
+        constexpr auto maximum = std::numeric_limits<std::uint64_t>::max();
+        using Charge = Resource::Charge;
+        const auto charge_source = [&](std::uint64_t bytes)
+        {
+            if (bytes > mImpl->max_bytes - source_bytes)
+            {
+                ++mImpl->statistics.oversized_sources;
+                if (bytes > mImpl->max_bytes) ++mImpl->statistics.oversized_resources;
+                return false;
+            }
+            source_bytes += bytes;
+            return true;
+        };
         for (const auto& resource : resources)
         {
-            if (!resource.allocation)
+            if (!resource.allocation ||
+                (resource.charge != Charge::full && resource.charge != Charge::authoritative_image))
             { ++mImpl->statistics.invalid_resources; return result(reject()); }
             const Weak weak(resource.allocation);
             const auto duplicate = std::find_if(candidate.resources.begin(), candidate.resources.end(),
@@ -179,22 +212,31 @@ bool ALNativeSourceWorkingSet::retain(
             {
                 if (duplicate->bytes != resource.bytes)
                 { ++mImpl->statistics.resource_size_conflicts; return result(reject()); }
+                if (duplicate->charge != Charge::full && resource.charge == Charge::full)
+                {
+                    if (!charge_source(resource.bytes)) return result(reject());
+                    duplicate->charge = Charge::full;
+                }
                 continue;
             }
-            if (resource.bytes > mImpl->max_bytes - source_bytes)
-            {
-                ++mImpl->statistics.oversized_sources;
-                if (resource.bytes > mImpl->max_bytes) ++mImpl->statistics.oversized_resources;
+            if (resource.bytes > maximum - referenced_source_bytes)
+            { ++mImpl->statistics.invalid_resources; return result(reject()); }
+            referenced_source_bytes += resource.bytes;
+            if (resource.charge == Charge::full && !charge_source(resource.bytes))
                 return result(reject());
-            }
             const auto existing = mImpl->resources.find(weak);
             // Native wrapper allocations have immutable capacity. An
             // inconsistent estimate must not silently under-account residency.
             if (existing != mImpl->resources.end() && existing->second.bytes != resource.bytes)
             { ++mImpl->statistics.resource_size_conflicts; return result(reject()); }
-            source_bytes += resource.bytes;
+            if (existing == mImpl->resources.end())
+            {
+                if (resource.bytes > maximum - mImpl->referenced_bytes - unreferenced_bytes)
+                { ++mImpl->statistics.invalid_resources; return result(reject()); }
+                unreferenced_bytes += resource.bytes;
+            }
             if (candidate.resources.empty()) candidate.resources.reserve(resources.size());
-            candidate.resources.push_back({weak, resource.bytes});
+            candidate.resources.push_back({weak, resource.bytes, resource.charge});
         }
         if (!mImpl->max_entries)
         { ++mImpl->statistics.entry_disabled_rejections; return result(reject()); }
@@ -222,15 +264,26 @@ bool ALNativeSourceWorkingSet::retain(
         if (status) return result(status > 0);
         // Victim notifications may also have admitted shared allocations.
         // Validate their capacity before changing any reference accounting.
+        unreferenced_bytes = 0;
         for (const auto& resource : candidate.resources)
-            if (const auto existing = mImpl->resources.find(resource.allocation);
-                existing != mImpl->resources.end() && existing->second.bytes != resource.bytes)
+        {
+            const auto existing = mImpl->resources.find(resource.allocation);
+            if (existing != mImpl->resources.end() && existing->second.bytes != resource.bytes)
             { ++mImpl->statistics.resource_size_conflicts; return result(reject()); }
+            if (existing == mImpl->resources.end())
+            {
+                if (resource.bytes > maximum - mImpl->referenced_bytes - unreferenced_bytes)
+                { ++mImpl->statistics.invalid_resources; return result(reject()); }
+                unreferenced_bytes += resource.bytes;
+            }
+        }
         for (const auto& resource : candidate.resources)
         {
             auto& accounting = mImpl->resources[resource.allocation];
             if (accounting.references++ == 0)
-            { accounting.bytes = resource.bytes; mImpl->bytes += resource.bytes; }
+            { accounting.bytes = resource.bytes; mImpl->referenced_bytes += resource.bytes; }
+            if (resource.charge == Charge::full && accounting.full_references++ == 0)
+                mImpl->bytes += resource.bytes;
         }
         mImpl->entries.push_back(std::move(candidate));
         const auto at = std::prev(mImpl->entries.end());
@@ -296,6 +349,7 @@ void ALNativeSourceWorkingSet::clear() noexcept
     mImpl->lookup.clear();
     mImpl->resources.clear();
     mImpl->bytes = 0;
+    mImpl->referenced_bytes = 0;
     for (const auto& entry : previous)
         if (sameOwner(entry.publication, Weak(entry.state->publication()))) entry.state->evict();
 }
@@ -320,6 +374,7 @@ ALNativeSourceWorkingSet::Stats ALNativeSourceWorkingSet::stats() const noexcept
     result.max_age = mImpl->max_age;
     result.entries = mImpl->entries.size();
     result.estimated_bytes = mImpl->bytes;
+    result.referenced_estimated_bytes = mImpl->referenced_bytes;
     result.unique_resources = mImpl->resources.size();
     return result;
 }

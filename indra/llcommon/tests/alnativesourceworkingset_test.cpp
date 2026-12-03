@@ -10,6 +10,7 @@
 #include <array>
 #include <exception>
 #include <functional>
+#include <limits>
 #include <vector>
 
 namespace
@@ -20,6 +21,8 @@ struct Source
     std::shared_ptr<const void> image;
 };
 using State = ALNativePublication::State;
+using Resource = ALNativeSourceWorkingSet::Resource;
+using Charge = Resource::Charge;
 struct OnWithdrawal final : ALNativePublication::Observer
 {
     std::function<void()> action;
@@ -39,6 +42,204 @@ std::shared_ptr<const Source> publish(const std::shared_ptr<State>& state,
     auto source = std::make_shared<const Source>(Source{geometry, image});
     REQUIRE(state->publish(state->revision(), source));
     return source;
+}
+
+TEST_CASE("Authoritative image accounting keeps full capacity and independent packet lifetime",
+          "[native-source-working-set][authoritative-image-accounting][publication-lifetime]")
+{
+    ALNativeSourceWorkingSet cache(4, 32, 2);
+    ALNativePublication::Signal image_signal;
+    auto a = std::make_shared<State>(), b = std::make_shared<State>();
+    image_signal.observe(a); image_signal.observe(b);
+    auto buffer = std::make_shared<int>(17), image = std::make_shared<int>(29);
+    auto packet_a = publish(a, buffer, image), packet_b = publish(b, image);
+    std::array<Resource, 2> mixed{{{buffer, 32}, {image, 200, Charge::authoritative_image}}};
+    std::array<Resource, 1> images{{{image, 200, Charge::authoritative_image}}};
+    REQUIRE(cache.retain(a, 1, a->publication(), mixed, 1));
+    REQUIRE(cache.retain(b, 2, b->publication(), images, 1));
+    CHECK(cache.entryCount() == 2);
+    CHECK(cache.estimatedRetainedBytes() == 32);
+    CHECK(cache.stats().referenced_estimated_bytes == 232);
+    CHECK(cache.stats().unique_resources == 2);
+    image_signal.willWrite();
+    CHECK_FALSE(a->publication()); CHECK_FALSE(b->publication());
+    CHECK_FALSE(cache.touch(a->identity(), 1, 1));
+    CHECK_FALSE(cache.touch(b->identity(), 2, 1));
+    CHECK(cache.estimatedRetainedBytes() == 0);
+    CHECK(cache.stats().referenced_estimated_bytes == 0);
+    std::weak_ptr<const void> weak_image = image, weak_buffer = buffer;
+    mixed = {}; images = {};
+    image.reset(); buffer.reset();
+    CHECK(*static_cast<const int*>(packet_a->image.get()) == 29);
+    CHECK(*static_cast<const int*>(packet_a->geometry.get()) == 17);
+    packet_a.reset();
+    CHECK(weak_buffer.expired()); CHECK_FALSE(weak_image.expired());
+    packet_b.reset(); CHECK(weak_image.expired());
+}
+
+TEST_CASE("Full resource references win mixed duplicates and promotion demotes only after the last full lease",
+          "[native-source-working-set][authoritative-image-accounting][residency-budget]")
+{
+    for (bool full_first : {false, true})
+    {
+        CAPTURE(full_first);
+        ALNativeSourceWorkingSet cache(8, 100, 100);
+        auto image = std::make_shared<int>(7);
+        auto co = std::make_shared<State>(), full = std::make_shared<State>(), other_full = std::make_shared<State>();
+        auto co_packet = publish(co, image), full_packet = publish(full, image);
+        auto other_packet = publish(other_full, image);
+        const Resource co_resource{image, 80, Charge::authoritative_image}, full_resource{image, 80};
+        const std::array<Resource, 1> co_resources{{co_resource}}, full_resources{{full_resource}};
+        const std::array<Resource, 3> duplicates{{full_first ? full_resource : co_resource,
+            full_first ? co_resource : full_resource, full_resource}};
+        REQUIRE(cache.retain(co, 1, co->publication(), co_resources, 1));
+        CHECK(cache.estimatedRetainedBytes() == 0);
+        CHECK(cache.stats().referenced_estimated_bytes == 80);
+        REQUIRE(cache.retain(full, 2, full->publication(), duplicates, 1));
+        REQUIRE(cache.retain(other_full, 3, other_full->publication(), full_resources, 1));
+        CHECK(cache.estimatedRetainedBytes() == 80);
+        REQUIRE(cache.erase(full->identity(), 2));
+        CHECK(cache.estimatedRetainedBytes() == 80);
+        REQUIRE(cache.erase(other_full->identity(), 3));
+        CHECK(cache.estimatedRetainedBytes() == 0);
+        CHECK(cache.stats().referenced_estimated_bytes == 80);
+        CHECK(co->publication() == co_packet);
+        cache.setByteBudget(64);
+        REQUIRE(full->publish(full->revision(), full_packet));
+        CHECK_FALSE(cache.retain(full, 4, full->publication(), duplicates, 1));
+        CHECK(cache.entryCount() == 1); CHECK(co->publication() == co_packet);
+        CHECK(cache.stats().referenced_estimated_bytes == 80);
+        cache.setByteBudget(0); // Co-resident references do not require byte eviction.
+        CHECK(cache.entryCount() == 1);
+        REQUIRE(cache.erase(co->identity(), 1));
+        CHECK(cache.stats().referenced_estimated_bytes == 0);
+        CHECK(*static_cast<const int*>(other_packet->geometry.get()) == 7);
+    }
+}
+
+TEST_CASE("Authoritative images retain count and age limits and reject capacity conflicts and unknown charges",
+          "[native-source-working-set][authoritative-image-accounting][residency-budget]")
+{
+    ALNativeSourceWorkingSet cache(1, 0, 2);
+    auto image = std::make_shared<int>(1);
+    auto a = std::make_shared<State>(), b = std::make_shared<State>();
+    auto pa = publish(a, image), pb = publish(b, image);
+    const std::array<Resource, 1> resources{{{image, 200, Charge::authoritative_image}}};
+    REQUIRE(cache.retain(a, 1, a->publication(), resources, 1));
+    CHECK_FALSE(cache.retain(b, 2, b->publication(), resources, 1));
+    CHECK(a->publication() == pa); CHECK(cache.stats().capacity_rejections[1] == 1);
+    REQUIRE(b->publish(b->revision(), pb));
+    REQUIRE(cache.retain(b, 3, b->publication(), resources, 2));
+    CHECK_FALSE(a->publication()); CHECK(cache.stats().capacity_evictions == 1);
+    cache.trim(5);
+    CHECK_FALSE(b->publication()); CHECK(cache.stats().age_evictions == 1);
+    CHECK(cache.stats().referenced_estimated_bytes == 0);
+
+    ALNativeSourceWorkingSet conflicts(8, 1000, 100);
+    auto resident = std::make_shared<State>(), incoming = std::make_shared<State>();
+    auto resident_packet = publish(resident, image), packet = publish(incoming, image);
+    REQUIRE(conflicts.retain(resident, 1, resident->publication(), resources, 1));
+    const std::array<Resource, 2> duplicates{{{image, 200, Charge::authoritative_image}, {image, 201}}};
+    CHECK_FALSE(conflicts.retain(incoming, 2, incoming->publication(), duplicates, 1));
+    REQUIRE(incoming->publish(incoming->revision(), packet));
+    const std::array<Resource, 1> mismatch{{{image, 201, Charge::authoritative_image}}};
+    CHECK_FALSE(conflicts.retain(incoming, 3, incoming->publication(), mismatch, 1));
+    REQUIRE(incoming->publish(incoming->revision(), packet));
+    const std::array<Resource, 1> unknown{{{image, 200, static_cast<Charge>(255)}}};
+    CHECK_FALSE(conflicts.retain(incoming, 4, incoming->publication(), unknown, 1));
+    CHECK(conflicts.stats().resource_size_conflicts == 2);
+    CHECK(conflicts.stats().invalid_resources == 1);
+    CHECK(conflicts.stats().referenced_estimated_bytes == 200);
+    CHECK(conflicts.estimatedRetainedBytes() == 0);
+    CHECK(resident->publication() == resident_packet);
+}
+
+TEST_CASE("Uncharged native capacity overflow rejects before changing the retained union",
+          "[native-source-working-set][authoritative-image-accounting][publication-edge]")
+{
+    constexpr auto maximum = std::numeric_limits<std::uint64_t>::max();
+    for (bool split_across_entries : {false, true})
+    {
+        CAPTURE(split_across_entries);
+        ALNativeSourceWorkingSet cache(8, 0, 100);
+        auto a = std::make_shared<int>(1), b = std::make_shared<int>(2);
+        auto resident = std::make_shared<State>(), incoming = std::make_shared<State>();
+        auto first = publish(resident, a), reader = publish(incoming, b);
+        const std::array<Resource, 1> large{{{a, maximum, Charge::authoritative_image}}};
+        const std::array<Resource, 1> small{{{b, 1, Charge::authoritative_image}}};
+        const std::array<Resource, 2> combined{{large[0], small[0]}};
+        if (split_across_entries)
+            REQUIRE(cache.retain(resident, 1, resident->publication(), large, 1));
+        CHECK_FALSE(cache.retain(incoming, 2, incoming->publication(),
+            split_across_entries ? std::span<const Resource>(small) : std::span<const Resource>(combined), 1));
+        CHECK_FALSE(incoming->publication());
+        CHECK(cache.entryCount() == (split_across_entries ? 1u : 0u));
+        CHECK(cache.stats().referenced_estimated_bytes == (split_across_entries ? maximum : 0));
+        CHECK(cache.estimatedRetainedBytes() == 0);
+        CHECK(cache.stats().invalid_resources == 1); CHECK(cache.stats().capacity_evictions == 0);
+        CHECK(*static_cast<const int*>(reader->geometry.get()) == 2);
+        cache.clear(); CHECK(cache.stats().referenced_estimated_bytes == 0);
+    }
+}
+
+TEST_CASE("Eviction callbacks can promote an already referenced image before outer admission",
+          "[native-source-working-set][authoritative-image-accounting][publication-reentrancy]")
+{
+    ALNativeSourceWorkingSet cache(8, 100, 100);
+    auto victim = std::make_shared<State>(), co = std::make_shared<State>();
+    auto nested = std::make_shared<State>(), incoming = std::make_shared<State>();
+    auto old = std::make_shared<int>(17), image = std::make_shared<int>(29);
+    auto old_packet = publish(victim, old), co_packet = publish(co, image);
+    auto nested_packet = publish(nested, image), incoming_packet = publish(incoming, image);
+    const std::array<Resource, 1> old_resources{{{old, 50}}};
+    const std::array<Resource, 1> co_resources{{{image, 80, Charge::authoritative_image}}};
+    const std::array<Resource, 1> full_resources{{{image, 80}}};
+    REQUIRE(cache.retain(victim, 1, victim->publication(), old_resources, 1));
+    REQUIRE(cache.retain(co, 2, co->publication(), co_resources, 2));
+    auto observer = std::make_shared<OnWithdrawal>();
+    observer->action = [&] { REQUIRE(cache.retain(nested, 3, nested->publication(), full_resources, 2)); };
+    victim->observe(observer);
+    REQUIRE(cache.retain(incoming, 4, incoming->publication(), full_resources, 2));
+    REQUIRE(observer->called); REQUIRE_FALSE(observer->error);
+    CHECK(cache.estimatedRetainedBytes() == 80);
+    CHECK(cache.stats().referenced_estimated_bytes == 80);
+    CHECK(cache.entryCount() == 3); CHECK(cache.stats().capacity_evictions == 1);
+    REQUIRE(cache.erase(nested->identity(), 3)); CHECK(cache.estimatedRetainedBytes() == 80);
+    REQUIRE(cache.erase(incoming->identity(), 4)); CHECK(cache.estimatedRetainedBytes() == 0);
+    CHECK(cache.stats().referenced_estimated_bytes == 80); CHECK(co->publication() == co_packet);
+    CHECK(*static_cast<const int*>(old_packet->geometry.get()) == 17);
+    CHECK(*static_cast<const int*>(incoming_packet->geometry.get()) == 29);
+}
+
+TEST_CASE("Reentrant image capacity growth cannot overflow the outer retained union",
+          "[native-source-working-set][authoritative-image-accounting][publication-reentrancy]")
+{
+    constexpr auto maximum = std::numeric_limits<std::uint64_t>::max();
+    ALNativeSourceWorkingSet cache(8, 2, 100);
+    auto victim = std::make_shared<State>(), resident = std::make_shared<State>();
+    auto nested = std::make_shared<State>(), incoming = std::make_shared<State>();
+    auto a = std::make_shared<int>(1), b = std::make_shared<int>(2);
+    auto c = std::make_shared<int>(3), d = std::make_shared<int>(4), e = std::make_shared<int>(5);
+    auto pa = publish(victim, a), pb = publish(resident, b);
+    auto pc = publish(nested, c), pd = publish(incoming, d, e);
+    const std::array<Resource, 1> ra{{{a, 2}}}, rb{{{b, maximum - 10, Charge::authoritative_image}}};
+    const std::array<Resource, 1> rc{{{c, 8, Charge::authoritative_image}}};
+    const std::array<Resource, 2> rd{{{d, 2}, {e, 4, Charge::authoritative_image}}};
+    REQUIRE(cache.retain(victim, 1, victim->publication(), ra, 1));
+    REQUIRE(cache.retain(resident, 2, resident->publication(), rb, 2));
+    auto observer = std::make_shared<OnWithdrawal>();
+    observer->action = [&] { REQUIRE(cache.retain(nested, 3, nested->publication(), rc, 2)); };
+    victim->observe(observer);
+    CHECK_FALSE(cache.retain(incoming, 4, incoming->publication(), rd, 2));
+    REQUIRE(observer->called); REQUIRE_FALSE(observer->error);
+    CHECK_FALSE(victim->publication()); CHECK_FALSE(incoming->publication());
+    CHECK(resident->publication() == pb); CHECK(nested->publication() == pc);
+    CHECK(cache.entryCount() == 2); CHECK(cache.estimatedRetainedBytes() == 0);
+    CHECK(cache.stats().referenced_estimated_bytes == maximum - 2);
+    CHECK(cache.stats().invalid_resources == 1);
+    CHECK(cache.stats().capacity_evictions_on_false == 1);
+    CHECK(*static_cast<const int*>(pd->geometry.get()) == 4);
+    CHECK(*static_cast<const int*>(pd->image.get()) == 5);
 }
 }
 

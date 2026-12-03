@@ -28,13 +28,23 @@ public:
     using Serial = std::uint64_t;
     struct Resource
     {
+        enum class Charge : std::uint8_t { full, authoritative_image };
         std::shared_ptr<const void> allocation;
         std::uint64_t bytes = 0;
+        // Only a producer observing the actual current LLImageGL backing may
+        // declare authoritative_image. Its State must invalidate before that
+        // image withdraws/replaces backing. Neither native type nor use_count
+        // proves this contract. Preserve this classification through derived
+        // publishers; any full lease for the same owner charges its full bytes.
+        Charge charge = Charge::full;
     };
     struct Stats
     {
         std::size_t max_entries = 0, entries = 0, unique_resources = 0;
         std::uint64_t max_bytes = 0, estimated_bytes = 0;
+        // Full unique capacity metadata, including authoritative images whose
+        // only ledger references are uncharged. This is not marginal RAM.
+        std::uint64_t referenced_estimated_bytes = 0;
         std::uint32_t max_age = 0;
         // Invocation totals include nested calls and retain's internal touch
         // calls. At a quiescent owner boundary calls = success + false + throw.
@@ -59,11 +69,14 @@ public:
         // budget refusals; the fourth counter counts calls, not removed entries.
         std::uint64_t capacity_evictions_on_success = 0, capacity_evictions_on_false = 0;
         std::uint64_t capacity_evictions_on_exception = 0, false_retains_with_capacity_evictions = 0;
-        // Oversized source visits include a resource exceeding the whole cap;
+        // Oversized source visits include a full-charge resource exceeding the cap;
         // oversized_resources is that subset, observed during the existing
         // resource walk. A callback's cap shrink can reject an already-scanned
         // source without another resource walk or resource-level attribution.
         std::uint64_t oversized_sources = 0, oversized_resources = 0;
+        // Invalid resources include unknown charge values and unrepresentable
+        // uint64 capacity unions. Conflicting capacities are rejected even if
+        // every reference to that owner declares authoritative_image.
         std::uint64_t invalid_resources = 0, resource_size_conflicts = 0, entry_disabled_rejections = 0;
         // Mutually exclusive touch outcomes, including internal touch calls.
         std::uint64_t touch_calls = 0, touch_hits = 0, touch_missing_identity = 0;
