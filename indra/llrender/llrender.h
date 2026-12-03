@@ -322,8 +322,7 @@ public:
     }
     // Record slot-zero sampled-image state without allocating or binding a GL
     // texture/sampler. Used only while an authoritative capture is active.
-    bool bindMetalUITextureCapture(S32 slot, LLImageGL* image, ALSampler sampler,
-                                  bool force_bind = false);
+    bool bindMetalUITextureCapture(S32 slot, LLImageGL* image, ALSampler sampler);
     // Borrow an explicitly owned sampled 2D resource through flush/end capture.
     // Encoded commands retain the native allocation; image display lists cannot
     // retain this raw binding and reject it rather than record an unowned pointer.
@@ -809,15 +808,6 @@ private:
     ALSamplerDesc mMetalUICaptureSampler =
         ALSamplerCache::makeDesc(ALSamplers::BilinearClamp);
     bool mMetalUICaptureTextureBound = false;
-    // Scalar evidence for an unchanged image bind, never an image/backing lease.
-    // Signal identity distinguishes producers even if their addresses recycle.
-    struct MetalUIImageBindStamp
-    {
-        U64 identity = 0, mutation = 0, publication = 0;
-        const void* view = nullptr;
-        bool operator==(const MetalUIImageBindStamp&) const = default;
-    };
-    MetalUIImageBindStamp mMetalUIImageBindStamp;
 
     struct MetalUICaptureSavedState
     {
