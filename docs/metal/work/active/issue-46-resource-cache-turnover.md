@@ -191,3 +191,14 @@ Earlier69827 preserved. Source private; sanitized report/findings push. Next
 owner reviews69833 and source-cache pressure remains open. Any further proposal
 must target a measured remaining operation, preserving prior rejected recipes/
 762 and current-frame/native-generation ownership. Do not start a broad rerun.
+
+## Owner live log observation —22:05–22:09UTC
+
+Owner49955 runs exact69833/9ed796 from21:59:53 with watcher49956 active.
+[Read-only findings](../../research/issue-46-source-rebuild-cost-20261203.md#owner-running-log-check--22052209-dublin2026-12-03)
+retain0ERROR/FATAL/no criticalfamily and zero inspected renderer execution
+failures; source byte-pressure rejection4.077M/capacity removal2.510M remains.
+Targetpool233210/237336reuse,0evictions at22:09:20. Content-fetch403/material
+failures/timeouts continue. Later mirrorwarming after initial six-face success
+cannot establish current readiness because success logging is process-once.
+No new defect attribution/fix or app-control action; preserve owner session.

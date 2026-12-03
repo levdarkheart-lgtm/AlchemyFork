@@ -208,3 +208,41 @@ Private evidence stays under the runtime worktree's
 source/archive/executable hashes, commands, actual call-path proofs, corrected
 host-reducer/proof failures, independent reviews and adverse results are retained.
 No additional timing run is required to improve these reported results.
+
+## Owner-running log check — 22:05–22:09 Dublin,2026-12-03
+
+Owner independently starts the retained69833 at21:59:53UTC. Kernel PID49955
+and executable SHA9ed796fea…7521d match the staged candidate; watcher49956 has
+startup readiness and remains active. This is read-only inspection of an owner
+session: no focus, settings, travel, camera, capture, debugger attachment or
+viewer lifecycle action. Fullscreen/Midday are not re-attested for this run.
+
+The22:05fixed prefix has0ERROR/FATAL and no critical watcher family. Main
+lighting accepts/prepares/encodes6600 with failure/input/decline fields0; main
+and probe shadow failed-view/stage/end-incomplete and shared-source failures
+are0. Optional cohort18failures split5source_record/13native_retention; these
+remain distinct from renderer execution failures. Source invalid/conflict/
+oversize/exception and native material-buffer/upload failure counters are0.
+
+Byte pressure persists:3,478,924,214estimated bytes against3,478,924,288budget,
+4,077,331rejected admission attempts and2,510,424capacity removals at22:05:09.
+These are cumulative calls/ledger removals, not unique objects, physical RAM or
+FPS costs. A separate22:09:20sample shows target-pool reuse233210/237336 and
+0evictions; the source-pressure lead stays separate from qualified target reuse.
+
+Content loading warnings include HTTP403 texture failures, GLTF material fetch
+failures/exhaustion and generic HTTP timeouts. Twenty600-byte/full-response
+messages are distinct from the403texture keys; do not call them403fallbacks or
+assert successful decode from this handling. Duplicate equal-version appearance
+messages are rejected by the existing protective stale-update guard.
+
+Mirror radiance first publishes from six complete faces at22:00:11. A later
+22:02:27warming warning reports faces_complete=1/owner_ready=1 and temporarily
+unadvertised mirror data. The success message is process-once, so this log cannot
+prove current readiness or persistence/recovery after the later warning. This
+is an observation to retain, not attribution to the CPU changes or a proved new
+rendering defect. No native radiance-publication error line is present.
+
+Private fixed-prefix numeric/warning receipts are retained under
+artifacts/metal/issue-46-owner-log-20261203-2204. The owner viewer and continuous
+watcher remain running; no code or candidate change is made.
