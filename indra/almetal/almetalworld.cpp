@@ -10867,9 +10867,10 @@ try
     }
     if (pbr)
     {
+        auto constants = buildWorldPBRConstants(*impl->pbr_slots,impl->pbr_count,impl->alpha_mask,false);
         for (unsigned hdr = 0; hdr < 2; ++hdr)
         {
-            const auto constants = buildWorldPBRConstants(*impl->pbr_slots,impl->pbr_count,impl->alpha_mask,hdr!=0);
+            constants.config[2] = hdr;
             impl->pbr[hdr] = cache.getOrPublish(std::as_bytes(std::span(&constants, 1)),
                 "Alchemy immutable PBR material uniforms", error);
             if (!impl->pbr[hdr]) return {};
