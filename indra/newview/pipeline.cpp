@@ -3753,6 +3753,10 @@ void LLPipeline::beginMetalWorldGBufferCapture()
                 << ", pressure_events(entry/byte/both)=" << source_cache.capacity_events[1] << '/' << source_cache.capacity_events[2] << '/' << source_cache.capacity_events[3]
                 << ", pressure_rejections(entry/byte/both)=" << source_cache.capacity_rejections[1] << '/' << source_cache.capacity_rejections[2] << '/' << source_cache.capacity_rejections[3]
                 << ", evictions(age/capacity/budget_shrink)=" << source_cache.age_evictions << '/' << source_cache.capacity_evictions << '/' << source_cache.budget_shrink_evictions
+                << ", capacity_evictions_by_retain_outcome(success/false/exception)="
+                << source_cache.capacity_evictions_on_success << '/' << source_cache.capacity_evictions_on_false << '/'
+                << source_cache.capacity_evictions_on_exception
+                << ", false_retains_with_capacity_evictions=" << source_cache.false_retains_with_capacity_evictions
                 << ", oversized(source/resource)/invalid/conflict/disabled=" << source_cache.oversized_sources << '/' << source_cache.oversized_resources
                 << '/' << source_cache.invalid_resources << '/' << source_cache.resource_size_conflicts << '/' << source_cache.entry_disabled_rejections
                 << ", touch(calls/hit/missing/serial/publication)=" << source_cache.touch_calls << '/' << source_cache.touch_hits
