@@ -1,5 +1,26 @@
 # Viewer diagnostics
 
+## Mandatory live log watch — owner direction, 2026-12-03
+
+Every viewer run must include continuous review of its actual session log, from
+startup through normal Quit or a crash. For an already-running owner session,
+verify the exact PID/executable and log path, scan the existing contents, then
+follow new entries. Preserve the log and a private running summary with warning
+families/counts, first/last occurrence, renderer failure counters and lifecycle.
+Check progress during the run, rather than discovering its warnings only at the
+end. Correlate actionable messages with source and existing PPD records; record
+new defects before repair. Report unexpected ERROR/FATAL, failed GPU work,
+repeated resource failures and continuing content failures promptly.
+
+A warning count is not a diagnosis. Keep expected messages visible but identify
+them only from verified caller/context evidence: for example, sufficiently held
+simulator event-poll timeouts are normal no-event completion, while an unrelated
+HTTP timeout may be a failure. Never blanket-ignore a severity, subsystem or
+timeout code. Log absence, truncation, rotation or a stopped watcher must be
+reported as a monitoring gap. This rule applies to normal saved-profile,
+isolated, owner-prepared, capture and smoke sessions. It does not authorize
+changing settings, ending an owner's viewer or publishing raw/private log data.
+
 Start with the question and existing evidence. Use the exact build, executable,
 source revision, shader library, profile and session times. The accepted native
 viewer is the comparison baseline. [Current issues](ISSUES.md) locate active work;

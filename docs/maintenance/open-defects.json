@@ -3649,6 +3649,24 @@
       "title": "Mirror startup workaround clears native shader archives",
       "status": "ready_for_owner",
       "next_action": "Ownerreviews visiblemirrors/broaderenvironments onretained69825/sourceae0276; keepfixlocaluntilagreement+explicitpushapproval. Preserveoriginalreset/programrebuild/default andexplicitpurgebehavior. Do notclaimliveFPS/startuptime/universalhitrate fromboundedhelpercounters orrepeatbroadbaselines. Broadercompilation-stallquestion remainsopen."
+    },
+    {
+      "id": "PPD-761",
+      "title": "Viewer runs lack mandatory continuous log review",
+      "status": "investigating",
+      "next_action": "Add a read-only incremental watcher with exact log/PID provenance, full initial scan, retained private summaries and explicit monitoring-gap/exit status. Apply the standing rule to canonical and installed launch/QA/capture skills. Test append/partial lines, rotation/truncation, unknown warnings and lifecycle without changing viewer settings or hiding unproved failures."
+    },
+    {
+      "id": "PPD-762",
+      "title": "Source admission repeats its unchanged initial resource-accounting walk",
+      "status": "investigating",
+      "next_action": "Accumulate initial additional bytes from the existing validation lookups; preserve every recomputation after removal/reentrant callbacks and final conflict checks. Qualify actual production retain semantics and accepted/rejected/evicting costs. Keep this separate from PPD295/rejected Inline16 and from any cache-policy change."
+    },
+    {
+      "id": "PPD-763",
+      "title": "Probe-candidate validity query marks its managed command opaque",
+      "status": "investigating",
+      "next_action": "Trace original producer/consumer and all helper native work; use the existing non-opaque accessor for this validity-only query if its managed ownership is proved. Exercise actual candidate early-return and preparation paths plus target-pool reuse and command lifecycle, keeping legitimate raw-handle escape conservatism intact."
     }
   ]
 }

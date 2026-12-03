@@ -5,6 +5,15 @@ description: Validate and optimize the Metal-native Alchemy viewer on real Apple
 
 # Native GPU evidence
 
+**Owner requirement, 2026-12-03:** every viewer run includes continuous log watch
+from startup through Quit/crash. For an existing session, verify its exact
+PID/executable/log, scan existing contents, then follow new entries. Review
+warning families, renderer failure counters and lifecycle during the run; retain
+private raw evidence and report monitoring gaps. Classify expected messages only
+from actual caller/context proof, never blanket-ignore timeouts or severities.
+See [the maintained log-watch contract](../../../docs/DIAGNOSTICS.md).
+
+
 Owner method (2026-12-02): follow the actual Apple HUD/Xcode finding through
 Apple's documented diagnostic path, correlated CPU/GPU/display evidence and
 completed Xcode replay/profiling/Insights to specific passes, dependencies and

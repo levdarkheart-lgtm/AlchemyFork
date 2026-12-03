@@ -11,6 +11,14 @@ PPD738/741 remain investigating, with different signatures and no Apple acknowle
 
 ## Current disposition: findings published; usable report workflow
 
+**Active 2026-12-03:** owner selects source/target-cache turnover for investigation
+and requires live log watch on every future viewer run. Root owns integration,
+canonical docs and all runtime/build work. Independent read-only audits trace
+target descriptors/lifetimes and source-ledger work separately; another author
+implements the narrow log watcher under PPD761 in an isolated worktree. Reuse
+the retained current log/profile first; no cache-budget increase, broad rerun or
+source fix is selected from counts alone. Preserve the running owner session.
+
 Owner requires independently updateable tasks and continued sanitized findings
 publication. Raw reports/captures remain private. Production fixes stay local until
 owner verification and explicit push approval. Current Home-only scope supersedes

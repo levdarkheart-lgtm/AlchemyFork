@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-761 -->
+<!-- next-defect-id: PPD-764 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18566,3 +18566,58 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-03: Exactcontrol60506 provesactualmirror→clearShaderCache stack, livebothflags1/poststartup0archives/Quit2. Candidate71698 firststartnewversionhas0filesuntilQuitwrites2; no purge. Samecandidate71921warmstart retains2identicalfiles throughreadyregisteredmirror. 41selectedmirrorbytes readwithoutspatialaggregate/IDs viaexactUUID/staticlayout, no targetcode. Goodbyes02:01:09Z/02:04:24Z; noactiveviewer beforeofflineanalysis. Restoreonly10missingolderarchivesafterwarmcheck, nooverwrite. Readyforowner; no nativecounterdiagnostic ships.
 
 - 2026-12-03: Closeactualreusegapwithseparateprivate19lineshutdownstatsread; normalHomefullMidday/OpenHT/registeredmirrorreadybothstarts, Goodbye02:21:56Z/02:25:25Z/absence/0ERROR-FATAL. Warmall2135countedhelperprobes nativefail-on-misshit, diskloaded2/currentkeysjoinexactfiles. Equalcountsnotmatchedprobes/compiler savings; excludeMetalFX/systemcache. Independentrawreviewaccepts. Restoresourceae/nodiagnosticbuild0/39.554s/markerabsent;69825reviewapphashunchanged. Raw/sourceprivate.
+
+## PPD-761 — Viewer runs lack mandatory continuous log review
+
+- Status: investigating
+- Confirmation: reported
+- Owner: Issue46 integrator / log-watch tooling author
+- Discovered: 2026-12-03
+- Original reference: Owner requires all future viewer runs to include log watch after current69825HUD/log inspection identifies resource-cache churn and continuing fetch failures. Existing viewer_logs.py performs offline bounded-tail triage; it does not itself follow a running session from startup through exit.
+- Evidence: [Owner log-watch contract](../DIAGNOSTICS.md), [cache investigation](work/active/issue-46-resource-cache-turnover.md), [current log audit](research/issue-46-live-home-log-20261203.md).
+- Next action: Add a read-only incremental watcher with exact log/PID provenance, full initial scan, retained private summaries and explicit monitoring-gap/exit status. Apply the standing rule to canonical and installed launch/QA/capture skills. Test append/partial lines, rotation/truncation, unknown warnings and lifecycle without changing viewer settings or hiding unproved failures.
+- Verification: Not yet implemented or qualified. The existing current log audit establishes manually reviewed snapshots only, not continuous monitoring.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Registered before implementation. Root owns policy/docs/runtime, independent author owns only the log-watch tool and focused tests in a separate selected-source worktree. Expected simulator long-poll timeouts need actual caller/context evidence; do not blanket suppress HTTP timeouts or publish raw/private logs.
+
+- 2026-12-03: CanonicalAGENTS/diagnostics and five scopedskills plus installedQA/capture skills now carry the owner rule; all seven skill validators and documentation harness pass. An interim read-only watcher scans byte0 then follows the exact owner log/PID while the maintained tool is authored. Raw logs remain private and unknown/new warning families stay visible; this interim process is not the final tool qualification.
+
+## PPD-762 — Source admission repeats its unchanged initial resource-accounting walk
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue46 source-ledger author / integrator
+- Discovered: 2026-12-03
+- Original reference: Selectedae0276 WorkingSet::retain validates each unique candidate resource with resources.find(), then immediately calls additionalBytes() over the same resources/map before any eviction callback or ledger mutation. Post-eviction recalculation is separately necessary.
+- Evidence: [Cache investigation](work/active/issue-46-resource-cache-turnover.md), [current log audit](research/issue-46-live-home-log-20261203.md), retained normal Club CPU profile and selected source.
+- Next action: Accumulate initial additional bytes from the existing validation lookups; preserve every recomputation after removal/reentrant callbacks and final conflict checks. Qualify actual production retain semantics and accepted/rejected/evicting costs. Keep this separate from PPD295/rejected Inline16 and from any cache-policy change.
+- Verification: Read-only source review finds no intervening map mutation between the initial two walks. Existing normal profile contains320inclusive retain observations and33additionalBytes observations; their statistical overlap does not isolate removable cost. No fix or benefit yet qualified.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Registered before source edits. Original1eb44draw/vertex-buffer ownership has no equivalent admission cache; preserve native PPD106/275 current-frame subset and independent reader lifetime. Existing tests cover duplicate/conflicting sizes, byte/entry capacity and reentrant callbacks; new policy/cap changes remain unselected.
+
+## PPD-763 — Probe-candidate validity query marks its managed command opaque
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue46 target-pool author / integrator
+- Discovered: 2026-12-03
+- Original reference: Selectedae0276 prepareProbeCandidates() tests command.nativeHandle() for nonnull before CPU-only unsupported/all-full/budget/cache-reuse exits. That accessor marks the command resource plan opaque. Render-target generation reuse rejects an opaque current command or another opaque uncommitted command, even when the query did not hand native work to an external consumer.
+- Evidence: [Cache investigation](work/active/issue-46-resource-cache-turnover.md), almetalworld.cpp2099–2101, almetaldevice.mm340–347 and almetalresourceplan.cpp101–110; [live turnover](research/issue-46-live-home-log-20261203.md).
+- Next action: Trace original producer/consumer and all helper native work; use the existing non-opaque accessor for this validity-only query if its managed ownership is proved. Exercise actual candidate early-return and preparation paths plus target-pool reuse and command lifecycle, keeping legitimate raw-handle escape conservatism intact.
+- Verification: Source confirms the accessor side effect and subsequent pool eligibility guard. Current log contains real helper reuse/declines, but does not yet attribute the exact13misses/encode or a CPU/GPU cost to this cause. No source edit or native proof yet.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Registered before repair. This is a command-ownership classification defect, not permission to increase budgets, remove opaque-resource guards or infer that all observed evictions have this cause. A direct production-path witness is required.
+
+- 2026-12-03: API audit selects public nativeIdentity() for the validity-only check; nativeHandleForEncoding() is private and is not the proposed call. Existing typed compute encoding declares the helper's packet/mask resources. Preserve real nativeHandle() escape marking and all policy/prefix/cache semantics.

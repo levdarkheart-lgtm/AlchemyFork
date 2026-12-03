@@ -5,6 +5,15 @@ description: Identify, launch, reuse, arrange and close the intended Alchemy vie
 
 # Exact viewer session
 
+**Owner requirement, 2026-12-03:** every viewer run includes continuous log watch
+from startup through Quit/crash. For an existing session, verify its exact
+PID/executable/log, scan existing contents, then follow new entries. Review
+warning families, renderer failure counters and lifecycle during the run; retain
+private raw evidence and report monitoring gaps. Classify expected messages only
+from actual caller/context proof, never blanket-ignore timeouts or severities.
+See [the maintained log-watch contract](../../../docs/DIAGNOSTICS.md).
+
+
 Inputs: intended `.app` or executable, expected executable hash/version/source,
 profile, window/fullscreen state and readiness goal. Discover candidate paths from
 [build instructions](../../../doc/BUILD.md) or an explicit receipt; never choose an
