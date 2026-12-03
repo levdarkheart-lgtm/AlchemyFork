@@ -34,6 +34,17 @@ analysis remain private under ignored artifacts/metal/issue-46-live-home-log-202
 - Native mirror warm-up is logged twice, the second as the10th occurrence.
   Absence of later warnings alone does not establish visible mirror correctness.
 
+A later fixed cutoff at15:51:42UTC has243WARNING/zeroERROR-FATAL lines,
+34material-load failure rows and seven texture403 responses. New material
+failures occur at15:51:09–16 and another texture403 at15:51:31, so unsuccessful
+fetches continue after the initial loading period. This does not identify their
+network/service/content cause. The earlier totals remain correctly scoped to
+their saved interval. Private follow-up snapshot SHA256 is
+83c9a6cde8644b4e1bccf69141d851975fbf490ba968a5cce1ee06c9644838b4.
+Independent review also finds a positive six-complete-face mirror radiance
+publication at15:33:55 between the warm-up warnings; neither a permanent mirror
+failure nor final visible correctness follows from those warnings.
+
 ## Useful renderer counters
 
 Compare existing periodic rows at15:36:05 and15:46:16,611seconds apart. No new
