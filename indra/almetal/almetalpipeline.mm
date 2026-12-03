@@ -1403,7 +1403,7 @@ bool ALMetalRenderEncoder::setFragmentTexture(std::uint32_t index, const ALMetal
         return true;
     }
     id<MTLTexture> native_texture = (__bridge id<MTLTexture>)native_handle;
-    if (native_texture && native_texture.device != mImpl->device)
+    if (native_texture && texture->nativeDevice() != (__bridge void*)mImpl->device)
     {
         setError(error, "Metal fragment texture belongs to another device");
         return false;
@@ -1437,7 +1437,7 @@ bool ALMetalRenderEncoder::setFragmentTextureLinear(std::uint32_t index,
         return true;
     }
     id<MTLTexture> native_texture = (__bridge id<MTLTexture>)native_handle;
-    if (native_texture && native_texture.device != mImpl->device)
+    if (native_texture && texture->nativeDevice() != (__bridge void*)mImpl->device)
     {
         setError(error, "Metal fragment texture belongs to another device");
         return false;
