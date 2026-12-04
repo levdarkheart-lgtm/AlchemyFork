@@ -1,5 +1,9 @@
 # Current maintenance state
 
+## Issue56 — ordinary Midday output
+
+[Ledger](../work/active/issue-56-midday-output.md) pins main985/current8817/69797: owner SSR-off removes reopened628grain; capture1/1displayframes/10.611GB verifies mainSSRcap4 and grain before reconstruction/post. PPD081brightness remains unproved; actual exposure1/ACESmix1 uses adaptation whose float value is unknown. No source fix; next inspect actual adaptation and SSR inputs. Both runs quit normally under byte0watch; viewer closed. Preserve47/51/52and69527acceptance.
+
 ## Issue47 accepted — integration verified
 
 Owner-authorized cleanup integration starts at main037b49e54b98c828cf1a5689ff6cc4c728f36964.

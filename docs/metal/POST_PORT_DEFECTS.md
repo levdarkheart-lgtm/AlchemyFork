@@ -2537,7 +2537,7 @@ Contracts include cylindrical/mirrored/creased normals, S/T seams, caps, zero-ar
 - Discovered: 2026-11-13
 - Original reference: Owner says sky and overall scene looked overexposed before the current upstream sky changes. Exact first affected build and a matched original-viewer runtime are unknown. Inspect native common exposure/bloom/tonemap/display against original1eb44bb and final408 before choosing a correction.
 - Evidence: [Overall exposure investigation](work/active/overall-exposure-investigation.md), [HDRI preview report](work/active/hdri-preview-exposure.md).
-- Next action: Compare original/native at the same verified effective environment, camera, diagnostic baseline and asset state, including actual adaptation/output values. Source audits found no cause; preserve current owner viewer and do not treat HDRI EV adjustment as global repair.
+- Next action: Continue the bounded ordinary-Midday recurrence investigation in [issue56 ledger](work/active/issue-56-midday-output.md): verify effective sky/post values and adapted exposure, then actual failing output against the accepted/original contract. Keep terrace grain PPD628 separate until a common cause is established; do not select a global brightness workaround.
 - Verification: Owner report plus images at global exposure1.0,ACESmix.70,auto exposure enabled; HDR/emissive enabled. Brighter-than-expected appearance is reported, but numerical clipping, double exposure, gamma mismatch and causal attribution to any specific commit are unproved. PPD-080 confirms the independent HDRI EV control responds.
 - Owner verification: pending
 - Push approval: not_granted
@@ -2553,6 +2553,11 @@ Contracts include cylindrical/mirrored/creased normals, S/T seams, caps, zero-ar
 - 2026-11-13: Owner disputes the asserted framing difference. Exact compared images confirmed as native14:08:20/reference14:31:18, shown side by side unaltered. Camera/framing cause was not measured and remains unknown; prior camera explanation was premature, not a validated reason for the visible differences.
 
 - 2026-11-13: After viewing the exact pair side by side, owner confirms matching framing and identifies the native exposure dialog as the visible obstruction. Framing objection withdrawn; do not discount the owner comparison on that basis. No numerical exposure delta, cause or repair is established by this correction.
+
+- 2026-12-04: Owner again reports ordinary Midday (explicitly not Legacy) looks excessively bright, supplying Home screenshots of the current69797/source8817 candidate, runtime-equivalent to main985. Screenshot controls show exposure1,ACESmix.7,HDR and Spatial75. Qualified read-only identity/routing verifies current known ordinary Midday at PID25252; continuous byte0 log watch is active and no ERROR/FATAL is seen in the inspected snapshot. The first nonclassic HDR presentation logs mix1, but its emission key omits mix/exposure changes, so this is not proof of a current mismatch. Read-only audits find common display-post/ACES/sRGB functions byte-identical to the Nov13 audit. No source fix, clipping proof, current adapted exposure readback or regression attribution. Issue56 records the bounded follow-up; raw evidence stays private.
+
+- 2026-12-04 focused evidence: Owner-approved single-frame capture on the identical app completes1/1drawables/10.611GB. Actual dynamic-exposure post constants are exposure1/ACESmix1/HDRnonclassic, with1x1RGBA16Float adaptation input. The CLI exports RGB8PNG despite.ktx suffix, so actual adaptation multiplier/EV remains unknown; no brightness repair or exposure-UI defect is claimed. See [issue56](work/active/issue-56-midday-output.md).
+
 
 ## PPD-082 — Classic-sky blend policy can stop exposure before history admission changes
 
@@ -15561,16 +15566,16 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-628 — Terrace tiles show conspicuous angle-dependent grain
 
-- Status: verified
+- Status: investigating
 - Confirmation: reproduced
 - Owner: Main-world material/reflection/presentation integration
 - Discovered: 2026-11-26
 - Original reference: Original rough SSR uses randomized glossy rays; PBR roughness filtering and final grain/dither controls must be traced before attributing speckles to reconstruction.
 - Evidence: [Water/history investigation](research/temporal-water-history-20261126.md). Owner supplies Aurora and Spatial75% recordings, reports steady peppering on foreground tiles/lounger strip and possible camera-angle dependence. The owner-scene ROI is opaque PBR (median roughness .20075); pepper is present in opaque HDR before reconstruction. Owner SSR-off observation removes the grain.
-- Next action: Preserve owner-accepted69527 tile result and sharedminimum-four sampling. Its performance-cost boundary remains documented separately; do not reopen the resolved visual incident.
+- Next action: Investigate the newly owner-reported recurrence through [issue56 ledger](work/active/issue-56-midday-output.md). Preserve prior69527 acceptance and sampling proof as historical evidence; isolate current SSR contribution and actual live sample cap before any repair.
 - Verification: Owner SSR-off removes grain in Aurora and Spatial75%. Actual-scene A0/four-ray/restored A1 final high-pass RMS .03139691/.01462076/.03125021, 53.2–53.4% reduction versus <.47% control drift. All phase-matched G-buffer/depth inputs exact; mean final luminance within .54%. Residual grain remains. Original tile regression fails three bounds, candidate passes; material target-sized BASE cost is +2.438ms, not viewer FPS. Twenty affected Metal suites with API/GPU validation and four CPU suites pass at the pinned code state. Final69525 Release/full-screenlogin-onlysmoke,346ARM64, mounted8293-entry/signature and ZIP110-file checks pass. All18settingsfiles/24entries restored; viewerclosed. All three iCloud uploads confirmed01:28:25UTC; no owner quality acceptance is claimed.
-- Owner verification: passed
-- Push approval: granted
+- Owner verification: pending
+- Push approval: not_granted
 
 ### History
 
@@ -15587,6 +15592,10 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-11-27 follow-up69527 preserves the sharedminimum-four rule acrossrenderingmodes/materials. Retainedactual-viewA0/B/A1cost isunqualified (A0quietinvalid, B/A1ROIreadbacks; no matchingordinarycontrol), and no live session was running. Dense+2.438ms component result remains separate.24regressions and69527package checks pass; this is not a new live tile-performance measurement.
 
 - 2026-11-27 owner confirms69527 pepperedtiles are resolved andaccepted. Preserve the result while PPD624 water remains open. This closes the tilevisualincident, not a newly measured actual-view performance claim.
+
+- 2026-12-04: Owner supplies current69797/source8817 ordinary-Midday screenshots with dense peppery grain across terrace paving, and reports toggling SSAO makes no visible difference. Reopen for this recurrence without withdrawing prior69527 acceptance or asserting a common cause with brightness PPD081. Source audit confirms accepted minimum-four rough-SSR arithmetic remains intact; its floor still respects the configured maximum, default4. Issue47 removes only abandoned shadow wrappers from the shader, not this repair. Current actual SSR off/on control, glossy cap, material inputs and first affected attachment remain unmeasured. No repair or current cause is claimed.
+
+- 2026-12-04 focused evidence: Owner confirms SSR-off removes current peppering and supplies on/off images; SSAO toggle has no reported effect. Captured main base-light geometry draw uses SSRcap4/historyActive1 at2592x1626, and exported base-light color already visibly contains peppering before reconstruction/post. Accepted minimum-four source rule is intact. This narrows the current producer; individual ray hit/miss and a justified mitigation remain open. No source fix or visual closure. See [issue56](work/active/issue-56-midday-output.md).
 
 
 ## PPD-629 — Runtime builtin source compilation does not pin the offline MSL dialect

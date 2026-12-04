@@ -456,7 +456,7 @@
       "id": "PPD-081",
       "title": "Owner reports pre-existing overall scene and sky overexposure",
       "status": "investigating",
-      "next_action": "Compare original/native at the same verified effective environment, camera, diagnostic baseline and asset state, including actual adaptation/output values. Source audits found no cause; preserve current owner viewer and do not treat HDRI EV adjustment as global repair."
+      "next_action": "Continue the bounded ordinary-Midday recurrence investigation in [issue56 ledger](work/active/issue-56-midday-output.md): verify effective sky/post values and adapted exposure, then actual failing output against the accepted/original contract. Keep terrace grain PPD628 separate until a common cause is established; do not select a global brightness workaround."
     },
     {
       "id": "PPD-082",
@@ -3121,6 +3121,12 @@
       "title": "Temporal water uses opaque depth and an infinite-plane rejection proxy",
       "status": "ready_for_owner",
       "next_action": "Owner reviews experimental69523 in the original scene, preserving69520; retain the passing source-contract regressions and keep PPD624/625 quality/attribution separate."
+    },
+    {
+      "id": "PPD-628",
+      "title": "Terrace tiles show conspicuous angle-dependent grain",
+      "status": "investigating",
+      "next_action": "Investigate the newly owner-reported recurrence through [issue56 ledger](work/active/issue-56-midday-output.md). Preserve prior69527 acceptance and sampling proof as historical evidence; isolate current SSR contribution and actual live sample cap before any repair."
     },
     {
       "id": "PPD-629",
