@@ -31,7 +31,7 @@ include Alchemy7263c2dc0343e76f42c1f3d2e819787c7f328ad4 and ViewerAsset
 841a177141d76abaa178a5c16b2c061497e97650. Reuse accepted PPD637/#9 and
 PPD643/#8 lifecycle tests. Any confirmed new defect is registered before repair.
 
-Next: qualify the local PPD775/776 repair and prepare an identifiable review app.
+Next: owner verification of retained PPD775/776 candidate; keep source local.
 For other failures, establish the requested asset type and producer before a
 focused live check; use normal profile, fullscreen and log watch for any new run.
 No live recovery, whole-session failure reduction or owner acceptance is claimed.
@@ -94,7 +94,7 @@ Root's fresh doctor/bootstrap pass. Initial default dependency configure starts
 rebuilding public packages and is deliberately stopped (143), not called a code
 failure. A copy-on-write reuse of the already-qualified public dependency tree
 is selected after exact manifest/triplet/status comparison. No old CMake cache
-or viewer/application objects are copied; canonical configure/build follow.
+or viewer/application objects are copied. Canonical qualification is recorded below.
 
 ## Local implementation and regression proof
 
@@ -117,14 +117,21 @@ or FPS result. Author controls/preparation failures remain privately retained.
 Fresh canonical configure passes in7.933s using qualified public dependencies.
 An initial baseline app build is deliberately stopped (143/85.913s) to integrate
 the completed repair before the final source-pinned build; it is not a code
-failure. Final243dc58 build is running with six jobs and the viewer closed.
-Receipts/logs are under private issue-49-build-qualification-20261204.
+failure. Final243dc58 Release build passes in867.457s with six jobs/viewer closed.
+The separate CMake route-test target builds in1.018s. Initial CTest runs four
+focused tests successfully but11HTTP entries are disabled because the selected
+Python lacks llsd. A new task-local venv installs the pinned build requirements;
+canonical reconfigure selects it (5.661s), then all15selected CTests pass in47.974s.
+Five individual HTTP cases remain explicitly skipped by existing suite policy;
+they are not claimed as exercised. No quarantine is bypassed. Receipts/logs remain
+private under issue-49-build-qualification-20261204.
 
 ## Additional bounded content classification
 
 Exact-path cache checks of48failed texture IDs find one existing543-byte
-LLSD/Binary GLTF2.0 wrapper containing a valid glTF2.0 material. The other47
-have no current LLDiskCache blob and remain unclassified; absence is not proof
+LLSD/Binary GLTF2.0 wrapper containing a material-format glTF2.0 document. The other47
+have no current LLDiskCache blob and remain unclassified; the separate texture
+cache was not censused. No complete TinyGLTF/render proof is claimed. Absence is not proof
 that they are textures. The material's cached image references overlap none of
 the48IDs. File birth predates this session and READ refreshes last_write_time;
 its modification time is not proof of a new network download. No cache index,
@@ -141,3 +148,37 @@ worker/cache/retry context but lack this producer join. Do not select general403
 retry, cache purge, local blank-material synthesis or warning suppression from
 unclassified status codes. This can be a focused check rather than a new broad
 scene/profile exercise.
+
+
+## Retained owner-review candidate
+
+Candidate26.4.0.69797/source243dc58b4dd9870a2dad646bdf8333fae877597c is retained
+separately from accepted69844 under local Alchemy-candidates. Executable SHA
+`a3a2dc0952d6b8835eb8942bc51f14481d4f11486fe3b2bee38bc3e9b57bc57d`,
+UUID3DB0057B-EF9D-32D9-80A2-E5B118019644 and matching dSYM are retained.
+Built-in metallib SHA
+`dda9fcd6863d3f953162cb74f4a5db0ec6d40e5096785d56449916bfdfd22855`.
+App346ARM64 slices, source/import/OpenHT receipt/license checks, strict signature
+and copied-app hash/signature pass. Signing is ad-hoc, not notarized. Strict
+source audit scans3660files with0blocking/0scan errors (925informational rows).
+The verifier's alpha-format tag is validation input only; no tag/release is
+created for this candidate. Main/Alpha12 remain unchanged by the local repair.
+
+Normal-profile saved login reaches STATE_STARTED with sole OpenHTJ2K0.27.0
+startup markers. Native fullscreen is observed by AX and HUD3456x2168. The owner
+is now driving at Club; preserve that session and do not teleport or quit it.
+Continuous log watch is active from byte0. An immutable11:02:35UTC snapshot is
+1,345,968B/SHA
+`2b2be1ced76d37beecf5ae2f545caaec4ca9de0d9451bd8976df9cd6c027dbcb`.
+Its watcher snapshot has3730INFO/180WARN/0ERROR-FATAL and no crash indication.
+This is ongoing-session evidence, not completed-run/Quit proof. Live UI requested
+Midday; menu getValue returns are not active-environment attestation, so no
+verified Midday or Home/performance comparison is claimed. No new bake404 path
+has been proved exercised. Owner acceptance remains pending; fix source is local.
+
+The log also reports one OpenHT malformed-packet-header decode failure, separate
+from the proved bake-route repair. A bounded read-only join reuses existing PPD495: the one discard0 failure has
+no matching HTTP/cache/range/recovery records, and discard0 does not prove complete
+input. The current wrapper propagates an actual OpenHT exception; source data,
+cache/partial assembly and decoder cause remain unclassified. No additional
+repair follows from this log, and no decoder fallback is selected.

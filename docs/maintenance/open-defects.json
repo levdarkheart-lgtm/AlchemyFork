@@ -3600,19 +3600,19 @@
       "id": "PPD-774",
       "title": "Material and texture HTTP403/404 deliveries fail during owner travel",
       "status": "investigating",
-      "next_action": "Trace failed request identities, URL/asset-type selection, capability generation, response metadata, retry and negative-cache behavior against inherited contracts. Distinguish invalid/denied/missing content or service failure from a client defect before selecting a local repair. Reuse saved evidence; no new renderer profiling or paused Issue47 work."
+      "next_action": "Trace failed request identities, URL/asset-type selection, capability generation, response metadata, retry and negative-cache behavior against inherited contracts. For remaining unclassified403s, distinguish invalid/denied/missing content or service failure from a further client defect; local PPD775/776 repairs are already selected. Reuse saved evidence; no new renderer profiling or paused Issue47 work."
     },
     {
       "id": "PPD-775",
       "title": "Baked-texture failure retry discards its appearance-service URL",
-      "status": "investigating",
-      "next_action": "Finish canonical app/integrated checks for local243dc58b4d, retain source-pinned candidate and obtain owner verification. Explicit bake/map routes are preserved; no general403 retry or missing-content recovery is claimed."
+      "status": "ready_for_owner",
+      "next_action": "Obtain owner verification of retained69797/source243dc58b4d, preserving ongoing owner-driven session/log watch. Source is local and unpushed; remaining PPD774 failures are separate. No all-403 recovery or FPS benefit is claimed."
     },
     {
       "id": "PPD-776",
       "title": "Capability-refresh retries retain HTTP admission through INIT",
-      "status": "investigating",
-      "next_action": "Finish canonical app/integrated checks for local243dc58b4d, then retain the candidate for owner verification. No current live frequency, starvation or FPS result is claimed."
+      "status": "ready_for_owner",
+      "next_action": "Obtain owner verification of retained69797/source243dc58b4d, preserving ongoing owner-driven session/log watch. Source is local and unpushed; remaining PPD774 failures are separate. No all-403 recovery or FPS benefit is claimed."
     }
   ]
 }
