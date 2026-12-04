@@ -811,4 +811,3 @@ TEST_CASE("almetal: opt-in complete mixed selective opaque command cost",
             "sum_of_overlapping_GPU_envelopes_is_not_GPU_busy_or_frame_span\n";
     }
 }
-

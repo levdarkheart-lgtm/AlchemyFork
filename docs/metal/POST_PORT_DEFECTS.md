@@ -18989,6 +18989,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-04T18:22:43.535486+00:00: Owner confirms cleanup/#47 complete and directs its main integration/merge. Exact latest main037b49e54b includes accepted51/52; the completed53-file bf989→6eda source delta applies cleanly.51paths exactly match qualified6eda; only pipeline.cpp/newview CMake combine later52changes, while every nonintersecting51/52file stays byte-identical to main. Preserve earlier branch/candidate/drafts and all known failures. Root owns combined build/docs; agents independently review retained shadow/cache contracts. No new implementation, performance study or owner-performed test is claimed.
 
+
+- Current-main integration8817: canonical doctor/configure/build pass;13focused API/shader CTests,2ordinary cache/constant CTests and separate instrumented/selective cache processes pass.346ARM64/signature/strict-source checks pass; builtin26c5library unchanged. Independent source review preserves51/52 and35retained reconstruction/environment files. Prior all9runtime and matched610failure retained; no broadnewcollection. Final change is testEOFwhitespace plus docs only, with no runtime/test-token changes. Authorized publication/guarded merge follows.
+
 ## PPD-778 — Mesh download rejects a non-overlapping Content-Range response
 
 - Status: investigating

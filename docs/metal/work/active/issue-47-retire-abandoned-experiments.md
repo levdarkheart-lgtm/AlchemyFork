@@ -30,10 +30,10 @@ pending-owner/no-merge statements below.
 publication/expected-head PR merge receipt and resulting main SHA.
 
 Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/47
-Current baseline: `bf9890945b89de3e91004ac4cd9feec8e5e1a9c6` (latest main fetched2026-12-04).
+Historical completion baseline: `bf9890945b89de3e91004ac4cd9feec8e5e1a9c6` (before accepted51/52).
 Includes accepted PR48 `47937802ee6a1d4c1ee5f79d49afb010a2ccd381` and owner-authorized
 PR50 texture retry repair. Baseline indra: `cbea3e7d43d2c85a40495f50ad945f21b6fe9cf3`.
-Branch: codex/issue-47-completion. Register: PPD777. Status: ready_for_owner; latest candidate69807.
+Historical completion branch: codex/issue-47-completion. Register: PPD777. Prior ready_for_owner candidate69807; owner acceptance/integration above supersedes this status.
 
 ## Scope and ownership
 
@@ -517,3 +517,50 @@ coverage/exit limitations and no fix/acceptance claim. Its sampling precision
 correction is applied to CURRENT/WORK:155 observations do not prove continuous
 state between reads. Final harness51required files, index604unresolved and
 `git diff --check` all exit0; no product/tool source changed or new build required.
+
+## Current-main integration qualification
+
+Source`8817e3b21454121d752daa47e4761351c60908b9` combines the exact completed
+retirement with main037b49/accepted51+52. Canonical doctor0/0.613s,
+configure0/5.469s and Release build0/240.175s pass with six workers, supported
+public dependency/OpenHT receipt and no numeric-version pin. Targets are
+alchemy-bin, almetal_tests, llrender_tests and reconstruction_eligibility_test.
+
+Thirteen focused CTests all pass0/105.827s with Metal API+shader validation1:
+resource plan, probe/avatar transparency, world draws, shader reload, retained
+shadow indirect/preparation/extended/CPU opaque, actual sun-projection producer,
+llrender buffer publication, native preferences, reconstruction eligibility and
+profile roundtrip. Separate ordinary cache+function-constant CTests pass2/2
+0/1.533s with API1/shader0, preserving genuine disk/recovery coverage. Cache
+instrumented and selectively instrumented processes also pass0/0.192s and
+0/0.167s with their explicit isolated profiles; the ordinary suite's two
+profile-conditional skips are covered by those runs. No new broad measurements
+or full116/all9repeat is performed. Earlier known matched610 remains recorded.
+
+App verification0/31.894s finds346ARM64 Mach-O files; deep/strict signature
+0/0.472s and strict graphics-source audit0/22.934s pass. Natural version69797
+is not a unique source ID: this executable SHA256
+1718f7941f2ac11786eef1f5a34830e4ad7276daeb799551e4c08be432c8b20e,
+UUID21009B9A-DE98-309E-B3E2-ABB570B58205 identifies the new combined build.
+Builtin metallib stays byte-identical to prior qualified69807 and current-main
+controls:26c5f7732e335bed9a70249869169c789fef92840c641198d0523aba860d6e82.
+App remains ad-hoc signed/not notarized; no new package/release is claimed.
+
+Independent source integration review confirms all four cache51files and PSO
+factory prefix/configuration are unchanged; the52projection helper/test and
+pre-view-mutation call are preserved. Thirty-five supported reconstruction/
+environment files match prior baseline exactly. Fifty-one retirement paths
+match qualified6eda before the final test-EOF whitespace correction; only
+pipeline.cpp/newview CMake combine later52changes. The prospective diff checker
+found an extra EOF blank line in the renamed opaque test; removed after
+qualification, with exact whitespace-only proof. No runtime source or test token
+changes after the successful build/tests. Final docs/harness/diff review follows.
+
+Private command/profile/source/exit/hash receipts are under
+artifacts/metal/issue-47-main-integration-20261204/. Accepted69807/6eda all-mode
+Home/Midday/Shared/runtime and accepted51/52runtime evidence remain source-pinned,
+with their stated limits; no new live scene/decoder/FPS or matching-dSYM claim
+is made for8817. Viewer remains closed. This completes the integration proof
+needed for the owner's authorized scoped push/PR/main merge.
+
+Final prospective-diff review passes: accepted51/52files and all35retained feature files are unchanged; completed retirement/deletions are intact. Compared with qualified integration8817, only one trailing blank line is removed from the opaque test (48971→48970bytes); no production behavior or test tokens change. No new temporary hook/control/private-capture path is tracked.

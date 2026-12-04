@@ -1,18 +1,19 @@
 # Current maintenance state
 
-## Issue47 accepted — current-main integration
+## Issue47 accepted — integration verified
 
-The owner accepts the completed cleanup and directs its main merge.
-[Ledger](../work/active/issue-47-retire-abandoned-experiments.md) pins latest main
-037b49e54b98c828cf1a5689ff6cc4c728f36964, including accepted51/52 (PR53/54).
-Branch codex/issue-47-main-integration applies only the qualified6eda53-file
-retirement delta; clean application preserves later cache/shadow repairs.51paths
-match6eda exactly; only pipeline.cpp/newview CMake combine newer52changes.
-PPD777 owner acceptance/publication granted. Canonical combined build and focused
-cache/sun-fit/shadow/resource/reconstruction checks are next; retain prior
-all9mode/runtime proof and matched baseline610. No broad new measurements.
-Root owns build/GPU/shared files/docs; agents review cache/shadow preservation.
-Viewer closed. Native AA/GTAO, parked43 and unrelated asset leads stay separate.
+Owner-authorized cleanup integration starts at main037b49e54b98c828cf1a5689ff6cc4c728f36964.
+[Issue47](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/47) retains the
+scoped publication/expected-head PR merge receipt and resulting main SHA.
+[Ledger](../work/active/issue-47-retire-abandoned-experiments.md) records8817combined
+source: exact retirement plus intact cache51/shadow52. Canonical Release build,
+13focused API/shader CTests,2ordinary cache/constant suites, both extra cache
+profiles, app346ARM64/signature/strict-source gates pass; builtin26c5unchanged.
+Independent review preserves all later repair contracts and35retained mode/
+environment files. Prior all9runtime proof and matched610failure stay recorded.
+PPD777 owner-verified/merge authorized. No new broad measurements or viewer run
+is needed. The only post-validation source change removes a testEOFblankline.
+Native AA/GTAO, parked43 and unrelated asset leads remain separate. Viewer closed.
 
 ## Issue49 — Investigating asset-download failures
 
