@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-777 -->
+<!-- next-defect-id: PPD-782 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18957,3 +18957,125 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-04: Canonical Release build867.457s,15focused CTests (five internal HTTP cases explicitly skipped), app346ARM64/source/OpenHT/signature/strict-source checks and matching-symbol retention pass. Normal-profile login reaches started state with byte0 log watch; owner drives Club. No live recurrence of the specific repaired failure path or owner acceptance is claimed.
 
 - 2026-12-04: The owner explicitly requests “include and merge the fix you just made for404/403”, accepting this retained69797/source243dc58b4d scope and authorizing its publication/merge before resumed issue47. Tested indra content remains byte-identical through documentation-only8ceb51efc2. This acceptance does not claim a newly observed live bake404 recovery or resolve every403; PPD774/495 remain open.
+
+## PPD-777 — Confirmed abandoned renderer experiments retain production wiring
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue47 retirement integration
+- Discovered: 2026-12-04
+- Original reference: Latest main bf9890945b89de3e91004ac4cd9feec8e5e1a9c6 includes accepted PR48 and PR50. Confirmed rejected shadow material-table, compact capture, indexed-joining and completed family-attribution experiments retain exclusive source/tests/wiring. The initial conservative full-shadow/visibility hold is historical and superseded by owner direction and exclusive-consumer closure; preserve selected CPU opaque/shared production helpers, CPU animated, overlap and group/tile paths.
+- Evidence: [Issue47 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/47), source/consumer and selection-history audits against latest main. Original unpublished issue47 used a conflicting local PPD738 draft; main738 belongs to the HUD crash and is preserved unchanged.
+- Next action: Owner reviews69807/source6eda24660b, including the completed rejected shadow retirement. Keep source local until acceptance; preserve supported Aurora/MetalFX, selected lighting/CPU opaque ICBs and shared production helpers. Native AA, GTAO and parked43 remain separate.
+- Verification: Current69807/source6eda24660b completes the original removals plus rejected full-indirect/GPUclassic/Metal4/global-stable shadow branches and proven orphan APIs. Canonical build/app346ARM64/OpenHT/signature/strict-source checks pass. API/GPU validation115/116pass; sole PPD610 failure exactly matches accepted control5cases/54assertions. Selected opaque1549/7, context356/5, task2439/5, mixed129482/65 and buffer publication9228/52 pass. Ordinary/instrumented/selective cache profiles pass with2explicit ordinary conditional skips. All9modes activate at Home in native fullscreen under verified Midday and regional Shared environment; complete byte0 log and normal Quit. Owner acceptance and FPS gain are not claimed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-04: The owner explicitly resumes issue47 from latest main, preserves Aurora67 and MetalFX, and bounds the task to confirmed abandoned experiments. PR50 texture retry fix is separately accepted/merged before this baseline. Preserve the paused e05 worktrees, incomplete edits and old conflicting PPD738 draft as historical evidence rather than importing them wholesale. Main's existing PPD738 identity/history is unchanged; this resumed record starts at777 before implementation.
+
+- 2026-12-04: Independent history review narrows scope: preserve full-shadow GPU-visibility/full-indirect/stable-data family because later Nov21 retains active ICB/visibility; earlier negative trials/no current assignment alone do not unambiguously retire it. CPU animated, groups/stability, tiles and bounded overlap are explicitly retained. Remove only independently proven material-table/compact/join/family-diagnostic and disabled splash paths with complete exclusive closure.
+
+
+- 2026-12-04: Candidate81f45e90e9 removes rejected compact capture/indexed joining/shadow material tables, completed family-attribution split and disabled SDL splash/font wiring. Mixed draw-count and CPU-lease coverage is preserved after independent review. Exact build/test failures, corrected profiles, matched foliage control, runtime mode observations and completed logs are retained in the ledger. Supported/ambiguous paths stay; source publication and owner visual acceptance remain pending.
+
+- 2026-12-04 owner clarification: rejected GPU shadow generation/visibility, Metal4 and global stable-data modes were not used by the morning viewer. Earlier retention was conservative ambiguity, not later selection evidence. Owner directs removal of inactive rejected variants. Resume bounded consumer tracing/removal of their exclusive wiring while preserving selected CPU opaque ICBs, shared slabs/preparation/leases and supported Aurora/MetalFX. Candidate69803 remains the prior qualified checkpoint; changed source requires new qualification.
+
+- 2026-12-04 consumer-closure audit also identifies orphaned drawIndexedIndirect and private native-handle bridges introduced for the already-retired world-visibility prototype (a69d6df872/24de2b2e99). Retire only after zero-consumer and shared-type checks; this is exclusive experiment wiring within47, not removal of the selected CPU ICB mechanism.
+
+- 2026-12-04: Final6eda/69807 qualification completes the owner-directed shadow closure. No retired symbols remain under indra; selected direct preparation/execution and35 reconstruction/environment/input files retain exact baseline identity. All affected shadow/resource tests pass; the unchanged foliage failure and new separate reported fetch guard780 remain. Normal cold-namespace shutdown does not reproduce779, without a cache repair claim. Prior69803 evidence/failures and the superseded conservative hold remain historical; owner review is now of69807.
+
+## PPD-778 — Mesh download rejects a non-overlapping Content-Range response
+
+- Status: investigating
+- Confirmation: reported
+- Owner: Asset-delivery follow-up; outside Issue47 retirement
+- Discovered: 2026-12-04
+- Original reference: Owner-driven69797/source243dc58b4d session logs one mesh response at10:58:59UTC that fails requested-origin Content-Range overlap validation, then LLMeshLODHandler::processFailure reports Core_4/no retry. Preserve the existing validation guard.
+- Evidence: [Prior-session log-close receipt](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/47), private completed log8,830,349B/SHA34739e77f66c01ead9702ea9ddcd32ffdab941b773db5bf7a19e11a5e27a9647, lines2267–2268. Root log-close review confirms normal exit11:29:14UTC and continuous watcher process_absent. Request/asset/URL data remain private.
+- Next action: In a separate asset-delivery follow-up, correlate the original mesh request range, returned Content-Range/body and resource length before selecting any repair or retry policy. No new request/cache mutation, retirement-code attribution or Issue47 scope expansion is selected.
+- Verification: Response rejection and no-retry completion are observed. Wrong client request formation, invalid content/service response and later mesh recovery remain unproved. No renderer execution failure or decoder relation is established.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-04: Registered during mandatory close review of the prior owner-driven viewer, before any repair. Existing PPD774 material/texture403 and PPD495 single OpenHT incident remain separate. Issue47 stays bounded to confirmed experiment retirement; this record does not assign a new implementation task.
+
+## PPD-779 — Metal pipeline archive cannot serialize one shutdown cache
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: Pipeline archive follow-up
+- Discovered: 2026-12-04
+- Original reference: Source81f45e90e9/build69803 normal-profile Home mode-check run reports a shutdown archive serialization failure. almetalpipelinecache.mm serializeToURL is unchanged from baseline bf9890945b89de3e91004ac4cd9feec8e5e1a9c6; attribution to issue47 or a specific PSO is unproved.
+- Evidence: [Issue51 archive investigation](work/active/issue-51-pipeline-archive-save.md), [issue51](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/51) and [Issue47 completed runtime/log review](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/47); private run20261204T122155Z viewer.log line7376 at12:31:00UTC retains the complete Metal error and final log hash.
+- Next action: Owner explicitly accepts the cache repair and authorizes merge to main on 2026-12-04. Integrate only the four accepted cache/source-test files onto latest main, qualify that integration, and publish/merge its scoped PR. PPD781 remains separate; no Apple-internal-cause or whole-product claim.
+- Verification: Clean sourceeb70/build69807 (numeric revision explicitly pinned for warm compatibility) passes canonical build/app346ARM64/signature/strict-source, cache13419assertions/8cases(2explicit conditional skips), transparency1829148/13, function constants431/1, instrumented882/1 and selective98/1. New recovery cases pass7214assertions versus14failures on originalcache. Actual original bdd873 archive triggers successful fresh rebuild at15:05:56, saves1fe393c9/10889920B and exits normally with0save warning. A separate exact previously failing PSO probe returns a real FailOnBinaryArchiveMiss HIT. Warm restart/regional→verifiedMidday exits normally with no save warning/rebuild and unchanged archive. Regional render warnings are separately PPD781; not a clean-regional or whole-product claim.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-04: Final byte0 log review discovers the warning after the focused issue47 mode checks. Registered before repair; retain it separately from the completed experiment-retirement scope and existing shader-validation archive-bypass test configuration. The viewer exits normally; raw cache paths and logs stay private.
+
+- 2026-12-04 prior-run control: completed accepted69844 runs000822/094100,69797/source243dc run105802 and the first69803 attempt have no matching archive-save/machO/fragment-stage error. Current evidence is one observed shutdown after all-mode checks; neither inherited behavior nor issue47 causation is established. Source failure handling keeps the ordinary fallback/error route; no cache repair attempted.
+
+- 2026-12-04 owner requests separate parallel investigation, tracked in issue51. Ten fresh/loaded SDK shape saves and copied actual archive load/save plus96 added pipelines all pass; original owner archives remain unchanged. No exact public Apple match or safe repair is established. The internal pipeline345 identifier is not mapped to an application descriptor. Private failure-only metadata probe f819d86ef2 is prepared but uncompiled/unrun, excluded from the69807 cleanup candidate. Observe its ordinary shutdown first; do not infer a fix from a negative control.
+
+
+- 2026-12-04 normal69807/source6eda all-mode Home smoke closes normally without any archive-save warning. Application version participates in compatibility, making its namespace cold and different from failed69803; no loaded-plus-incremental equivalence or repair follows. Full closed log/normal exit retained in issue47. No cache source/probe is included in69807.
+
+- 2026-12-04: Owner warm69807/source6eda session reproduces the same fragment-stage archive error at13:43:45UTC, now internal pipeline353, followed by normal Goodbye13:43:46 and independent kernel absence. All155 observed control samples remain75%Spatial/mode4, ShadowDetail2/MainLighting1; no all-mode switching is needed for this recurrence. Complete byte0 log3,048,496B/9853lines SHA224d99402b418d91fb498b83cf87e629ed6157472950f754d7d09eb816183210 has8240INFO/422WARN/0ERROR-FATAL. Same-version durable archives remain byte-identical to the prior successful cold save; error-named transient payload is already absent. One SDK-only disposable-copy control reconstructs all271 extracted production render descriptors against the exact26c5 library, including one valid nil-fragment descriptor, with0missing constants/0skips; save passes in1.211s. This excludes neither unsaved incremental descriptors nor a process-specific condition. Private probe stays uncompiled/unintegrated; no cause or repair claim. See issue51 ledger.
+
+- 2026-12-04 owner explicitly requests resolution. Root creates codex/issue-51-resolution from dfe8450ffa in the existing exclusively owned completion checkout, preserving codex/issue-47-completion and immutable69807 candidate. Prepare a temporary failure-only descriptor/NSError probe and in-process replay of retained specialized functions on private archive copies; prior271control only re-adds already-stored descriptors and cannot test missing incremental entries. Numeric revision69807 will be explicitly pinned for diagnostic build cache compatibility while actual source/executable identity remains recorded. Do not select archive partition/disablement or infer a cause before actual failure-set evidence.
+
+- 2026-12-04 exact diagnostic8b08/04739774club run captures just ONE unsaved render PSO: avatar-alpha shadow(prepared probes), VS almetal_world_avatar_alpha_skinned_vertex and FS almetal_world_pre_water_simple_shadow_candidates_fragment, specialized with empty bool values. Both loaded-copy add-only and production-sequence replays fail with actualMTLBinaryArchiveDomain/code3/internal353; the same retained functions/descriptor save successfully in a fresh archive. Explicit/destructor retries each reproduce with separate reports. Original durable cache hashes unchanged. This establishes a loaded-content interaction, not a bad shader or nil-fragment cause. SDK isolation is active; no repair yet. Home-only no-dirty-save run is retained as a coverage limit, not a passing save.
+
+- 2026-12-04 exact SDK controls reproduce original-loaded+one-empty-specialization failure and fresh success. Explicitfalse0/3/4 fails identically; reconstructed271withnilfragment and270withoutnilfragment both accept the delta, but their extracted descriptors do not reconstruct all original binary packing content/history. No shader recipe or class partition is justified. Root selects a bounded failure-recovery repair: journal all successful eligible factory descriptors (including hits), retain strong exact functions without archive cycles, rebuild a separate fresh archive only after a real compilationFailure, validate native save/file size and atomically replace only on success. Preserve original durable bytes/error if retry fails. A successful recovery may discard unvisited historical cache entries, which can later recompile; no rendering quality/feature change. Journal growth must be bounded because same-policy shader reload does not invalidate the cache. Temporary probes are removed before the repair build; implementation/runtime validation pending.
+
+
+- 2026-12-04: Final cleanup qualification sourceeb70 retains only cache recovery/necessary INFO/stat and meaningful tests; every temporary probe/environment hook is removed and builtin shader unchanged. First combined build047e failed a new Catch INFO ternary expression; corrected parenthesizationeb70 builds0/36.215s, failed receipt retained. Actual original failing cache now recovers durably and exact old PSO hits after reload; next warm shutdown needs no recovery. Matching UUID24498BED-547B-393F-A5C9-0B58094E44A7 symbols retained. Ready_for_owner, pending acceptance/publication. Preserve the new regional-warning finding781 as separate unresolved evidence; no blanket viewer/driver fix or FPS claim.
+
+- 2026-12-04: Owner directs “Merge the fix to main” after the recorded clean recovery and warm-save evidence. Acceptance/publication/merge authorization applies to issue51 only. Root creates codex/issue-51-archive-recovery from current main bf9890945b89de3e91004ac4cd9feec8e5e1a9c6; all four accepted source/test files are byte-identical to qualified eb70. Unaccepted issue47 source is excluded. Integration qualification and merge receipt follow.
+
+- 2026-12-04 main integration9624618743: canonical doctor/configure/build pass; three affected native CTests pass with API validation,346ARM64 app/deep-strict signature/source gates pass. Independent review proves only four accepted source/test files, each equal eb70; no retirement/probe leakage. Documentation formatting failures corrected; final harness passes. Authorized scoped push/PR/merge follows.
+
+## PPD-780 — Entire texture response reaches an unexpected completion guard
+
+- Status: open
+- Confirmation: reported
+- Owner: Asset response bookkeeping follow-up
+- Discovered: 2026-12-04
+- Original reference: Normal69807/source6eda Home run emits lltexturefetch.cpp onCompleted warning at13:13:03UTC, mFileSize0/formatted data size600, when a nonpartial HTTP body is no larger than the requested offset. The guarded branch matches original1eb/mainbf989 and has no issue47 change.
+- Evidence: [Issue47 runtime/log ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/47); private run20261204T131235Z viewer.log line1334 retains full response/asset context. Original branch retained; no private asset identity is published.
+- Next action: Trace response status/body/request offset and formatted-data ownership for this guard under the separate asset-download investigation. Establish whether the warning represents an incorrect completion before proposing a repair; do not merge it into unrelated403 or disk-cache size records solely by wording.
+- Verification: One observed guard marks HaveAllData and resets the prior formatted image. No later decoder failure is found in the current snapshot, and no broken texture, cause or issue47 regression is established. The asset does not join the observed403 rows; PPD340/774 remain separate.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-04: Mandatory parallel log review discovers the family during issue47 qualification. Source/older-register lookup finds no exact retained record. Register as reported context before any repair; no fetch code is changed or scope added to renderer retirement. Private raw evidence stays local.
+
+- 2026-12-04: Owner69807/source6eda warm-session closed log reproduces the whole-texture completion guard17times. No decoder failure or proved broken texture is found. Warning alone still does not establish a completion defect/cause; keep response metadata/offset ownership follow-up separate from403 delivery and unchanged renderer retirement.
+
+## PPD-781 — Nonfinite directional-shadow constants reject world and impostor rendering during regional QA
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Directional-shadow producer follow-up
+- Discovered: 2026-12-04
+- Original reference: Clean issue51 recovery candidate sourceeb70/build69807 warm club run150807. After Shared parcel/region selection and a read-only environment inspection, main base lighting and avatar-impostor alpha repeatedly reject invalid directional shadows. The actual scalar/producer cause, debugger-stop interaction and attribution to the cache repair are unproved.
+- Evidence: [Issue52](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/52), [Issue51 focused runtime ledger](work/active/issue-51-pipeline-archive-save.md); private completed log4,926,810B/22435lines/SHA020399604e1f02372a687967cde21c7ab961b4df1d359e9b5149792e65b786a2 and strict regional/restored-Midday reader receipts.
+- Next action: Reuse saved timing/source evidence to trace the directional-shadow producer and identify the specific nonfinite field; separate Shared-environment transition and debugger pause effects before a targeted reproduction or repair. Preserve rejection guards and original shader/environment semantics. Do not attribute this to archive recovery or declare regional QA clean from the absence of a cache-save warning.
+- Verification:18230impostor alpha-slice warnings,587base-light failures explicitly naming non-finite directional constants and16deferred impostor publications begin15:10:44UTC. Regional reader detached15:10:42.872; causal effect is unproved. The families stop15:11:27 around the Midday restore callback; fixed Midday is independently verified15:11:33.273. No later instance of these warning families is found before Quit. Log has18957WARNING/3166INFO/0ERROR-FATAL; watcher raw matches every byte. Source pipeline.cpp/almetalworld.cpp/builtin shader are unchanged from prior69807/dfe; no specific regression cause or visual extent is established. Cache51 exits normally with0save warning/0rebuild and its repaired archive unchanged.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-04: Mandatory log review discovers the repeated renderer families after the focused51warm/regional test. Register before further repair; do not close this separately from a successful51cache result. The environment reader is metadata-repinned, layout/24host/no-process/wrongUUID qualified, reads memory without target execution/writes, and explicitly detaches. Source finite guard rejects shadow matrices/clip/resolution/parameters; which scalar or producer is invalid remains unknown. No extra viewer, source fix, disabled guard or broad performance investigation is started within51.
+
+- 2026-12-04: Owner explicitly requests investigation and repair; issue52 is filed before further work. Saved census narrows 587 failures to probe output admission (stage5/PASS_SIMPLE21/directional map1), matching base-light warnings while main-shadow failures remain0. Original1eb and native share split/projection math; no finite field or cause is proved. Root owns producer diagnostics; parallel readers own source/timeline audits only. Preserve guards and all environments.

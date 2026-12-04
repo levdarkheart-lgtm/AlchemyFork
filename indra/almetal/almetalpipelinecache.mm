@@ -25,6 +25,9 @@ namespace
 namespace fs = std::filesystem;
 constexpr char prefix[] = "alchemy-metal-pipeline-v1-";
 constexpr std::uintmax_t maximum_archive_bytes = 256ULL * 1024 * 1024;
+// Repeated same-source shader reloads share this owner. Bound recovery metadata
+// rather than retaining retired native functions without limit.
+constexpr NSUInteger maximum_journal_descriptors = 65536;
 
 void setError(std::string* error, const std::string& message)
 {
@@ -128,7 +131,7 @@ struct ALMetalPipelineCache::Impl
     {
         id<MTLBinaryArchive> object = nil;
         bool dirty = false;
-        NSMutableArray* pending = nil;
+        NSMutableArray* journal = nil;
         std::string file_path;
     };
     // Keep pipeline kinds separate: extending a loaded mixed render/compute
@@ -147,7 +150,7 @@ struct ALMetalPipelineCache::Impl
         {
             archive.object = nil;
             archive.dirty = false;
-            archive.pending = nil;
+            archive.journal = nil;
         }
         statistics.loaded_from_disk = false;
         ++statistics.generation;
@@ -166,15 +169,56 @@ struct ALMetalPipelineCache::Impl
         return false;
     }
 
-    // A failed serialize can consume Metal's pending data (observed "Nothing
-    // to serialize" on retry). Retain only descriptors added since the last
-    // durable save, so a fresh archive can replay that exact incremental set.
-    bool restoreDirtyArchive(Archive& archive, bool compute)
+    // Keep actual eligible factory inputs, including warm hits and earlier
+    // flushes. A failed loaded-archive extension must be rebuildable without
+    // reopening that same packed input or losing the active working set.
+    template<class Descriptor>
+    void remember(Archive& archive, Descriptor* descriptor, bool dirty)
+    {
+        if (policy.read_only) return;
+        try
+        {
+            @try
+            {
+                if (archive.journal.count >= maximum_journal_descriptors)
+                {
+                    invalidate();
+                    recordError("Native shader cache recovery journal reached its bounded capacity");
+                    return;
+                }
+                Descriptor* copy = [descriptor copy];
+                copy.binaryArchives = nil; // No archive/function retention cycle.
+                if (!archive.journal) archive.journal = [[NSMutableArray alloc] init];
+                if (!copy || !archive.journal)
+                {
+                    invalidate();
+                    recordError("Could not retain native cache recovery descriptors");
+                    return;
+                }
+                [archive.journal addObject:copy];
+                archive.dirty = archive.dirty || dirty;
+            }
+            @catch (NSException* exception)
+            {
+                invalidate();
+                recordError(text(exception.reason));
+            }
+        }
+        catch (const std::bad_alloc&)
+        {
+            invalidate();
+            ++statistics.archive_errors;
+            statistics.last_error.clear();
+        }
+    }
+
+    id<MTLBinaryArchive> replayArchive(const Archive& archive, bool compute,
+                                     bool load_durable)
     {
         MTLBinaryArchiveDescriptor* descriptor = [[MTLBinaryArchiveDescriptor alloc] init];
         std::error_code ec;
         const auto status = fs::symlink_status(archive.file_path, ec);
-        if (!ec && fs::is_regular_file(status))
+        if (load_durable && !ec && fs::is_regular_file(status))
         {
             const auto bytes = fs::file_size(archive.file_path, ec);
             if (!ec && bytes > 0 && bytes <= maximum_archive_bytes)
@@ -187,13 +231,13 @@ struct ALMetalPipelineCache::Impl
             descriptor.url = nil;
             restored = [device newBinaryArchiveWithDescriptor:descriptor error:&native_error];
         }
-        if (!restored) return false;
-        for (id entry in archive.pending)
+        if (!restored) return nil;
+        for (id entry in archive.journal)
             if (compute ? ![restored addComputePipelineFunctionsWithDescriptor:entry error:&native_error]
                         : ![restored addRenderPipelineFunctionsWithDescriptor:entry error:&native_error])
-                return false;
-        archive.object = restored;
-        return true;
+                return nil;
+        restored.label = compute ? @"Alchemy application compute archive" : @"Alchemy application render archive";
+        return restored;
     }
 
     template<bool Compute, class Descriptor>
@@ -218,6 +262,7 @@ struct ALMetalPipelineCache::Impl
             {
                 if constexpr (Compute) ++statistics.compute_hits;
                 else ++statistics.render_hits;
+                if (!instrumented<Compute>(state)) remember(entry, descriptor, false);
                 return state;
             }
             ++statistics.misses;
@@ -254,41 +299,8 @@ struct ALMetalPipelineCache::Impl
                 invalidate();
                 return state;
             }
-            // Optional cache bookkeeping must not discard an already valid PSO.
-            try
-            {
-                @try
-                {
-                    Descriptor* copy = [descriptor copy];
-                    copy.binaryArchives = nil;
-                    if (!copy)
-                    {
-                        invalidate();
-                        recordError("Could not retain the native cache descriptor");
-                        return state;
-                    }
-                    if (!entry.pending) entry.pending = [[NSMutableArray alloc] init];
-                    if (!entry.pending)
-                    {
-                        invalidate();
-                        recordError("Could not retain native cache descriptors");
-                        return state;
-                    }
-                    [entry.pending addObject:copy];
-                    entry.dirty = true;
-                }
-                @catch (NSException* exception)
-                {
-                    invalidate();
-                    recordError(text(exception.reason));
-                }
-            }
-            catch (const std::bad_alloc&)
-            {
-                invalidate();
-                ++statistics.archive_errors;
-                statistics.last_error.clear();
-            }
+            // Optional bookkeeping never discards an already valid PSO.
+            remember(entry, descriptor, true);
         }
         return state;
     }
@@ -482,32 +494,66 @@ bool ALMetalPipelineCache::flush(std::string* error)
             auto& archive = mImpl->archives[i];
             if (!archive.dirty || !archive.object) continue;
             const fs::path path(archive.file_path);
-            const fs::path temporary(path.string() + ".tmp-" + text([NSUUID UUID].UUIDString));
             NSError* native_error = nil;
-            bool saved = [archive.object serializeToURL:[NSURL fileURLWithPath:string(temporary.string())]
-                                                 error:&native_error];
-            if (saved)
+            std::string failure;
+            auto persist = [&](id<MTLBinaryArchive> object)
             {
-                const auto bytes = fs::file_size(temporary, ec);
-                saved = !ec && bytes > 0 && bytes <= maximum_archive_bytes;
+                const fs::path temporary(path.string() + ".tmp-" + text([NSUUID UUID].UUIDString));
+                native_error = nil;
+                ec.clear();
+                bool saved = [object serializeToURL:[NSURL fileURLWithPath:string(temporary.string())]
+                                             error:&native_error];
                 if (saved)
                 {
-                    fs::rename(temporary, path, ec);
-                    saved = !ec;
+                    const auto status = fs::symlink_status(temporary, ec);
+                    const auto bytes = !ec && fs::is_regular_file(status) ? fs::file_size(temporary, ec) : 0;
+                    saved = !ec && bytes > 0 && bytes <= maximum_archive_bytes;
+                    if (saved)
+                    {
+                        fs::rename(temporary, path, ec);
+                        saved = !ec;
+                    }
                 }
+                if (!saved)
+                {
+                    failure = ec ? ec.message() : native_error ? describe(native_error)
+                        : "Native shader archive is not a bounded regular file";
+                    std::error_code cleanup;
+                    fs::remove(temporary, cleanup);
+                }
+                return saved;
+            };
+            bool saved = persist(archive.object);
+            if (!saved && [native_error.domain isEqualToString:MTLBinaryArchiveDomain] &&
+                native_error.code == MTLBinaryArchiveErrorCompilationFailure)
+            {
+                const std::string original_failure = failure;
+                // This driver failure reproduces when extending a valid loaded
+                // archive. Replaying into that input repeats the failure. Build
+                // a separate working-set archive and commit only a valid save.
+                auto replacement = mImpl->replayArchive(archive, i == 1, false);
+                if (replacement && persist(replacement))
+                {
+                    archive.object = replacement;
+                    mImpl->recordError(original_failure);
+                    ++mImpl->statistics.rebuild_recoveries;
+                    saved = true;
+                }
+                else
+                    failure = original_failure + "; fresh working-set archive rebuild did not save";
             }
             if (!saved)
             {
-                mImpl->recordError(ec ? ec.message() : native_error ? describe(native_error)
-                    : "Native shader archive exceeded its bounded file size");
-                const std::string failure = mImpl->statistics.last_error;
-                fs::remove(temporary, ec);
-                if (!mImpl->restoreDirtyArchive(archive, i == 1)) mImpl->invalidate();
+                mImpl->recordError(failure);
+                auto restored = mImpl->replayArchive(archive, i == 1, true);
+                if (restored) archive.object = restored;
+                else mImpl->invalidate();
                 setError(error, failure);
                 return false;
             }
             archive.dirty = false;
-            archive.pending = nil;
+            // Keep the journal: a later miss can require fresh recovery even
+            // after this successful flush. Purge/reconfiguration release it.
             ++mImpl->statistics.serializations;
         }
         return true;

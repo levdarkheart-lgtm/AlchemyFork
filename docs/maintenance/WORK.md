@@ -1,4 +1,18 @@
 # Maintenance transition work
+
+## Issue51 accepted merge; Issue52 shadow producer investigation
+
+[Cache ledger](../metal/work/active/issue-51-pipeline-archive-save.md) retains the exact failure, native recovery and owner
+acceptance. Root integrates only the four accepted cache files from eb70 onto
+latest main bf9890945b89de3e91004ac4cd9feec8e5e1a9c6, excluding pending47
+retirement. PPD779 is owner-verified; scoped qualification/PR merge are underway.
+PPD777/778/780 histories are retained without merging their candidate source.
+[Issue52](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/52) now owns
+PPD781: saved logs isolate probe output admission and nonfinite directional
+constants during Shared rendering. Exact first scalar/producer and debugger
+interaction remain unproved. Identify that producer before a repair; preserve
+guards and supported Aurora/MetalFX/environment behavior. Viewer is closed.
+
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 ## Issue49 — Investigating asset-download failures
 
@@ -124,15 +138,7 @@ hashes, sources, optional local-helper portability failure and receipt paths.
 
 ## Accepted review follow-up
 
-The owner accepts PR21's substantive corrections at code-review level. PPD-683
-corrects stale active issue status for accepted/pushed PPD-652/653/654. That narrow
-documentation follow-up follows the qualified source; its existing native/package
-jobs finished successfully without interruption. PR21 is merged into the transition
-at 8b5ac17329b9eff65f4efa324da83b9dacecbe28 (tree equals qualified head); the
-follow-up changes documentation only. Exact final identities/results are in PR21.
-Probe PR22 is closed unmerged after retaining its root-gitlink-only trigger proof;
-its duplicate native build was deliberately canceled, not counted as native
-compilation/test/analysis qualification.
+PR21/22 review history and exact evidence remain in [REVIEW_CORRECTIONS](REVIEW_CORRECTIONS.md).
 
 | State | Follow-up | Concrete next action |
 | --- | --- | --- |
@@ -150,12 +156,6 @@ all source-pinned CI/package proofs. See [MAIN_PROMOTION](MAIN_PROMOTION.md) for
 commands/checks and exact prior/source identities. PPD-683's requested wording is
 accepted for this promotion; its original history remains retained.
 
-## Next actions
-Continue issue26 on main1c9976; retain separate native-analysis/attended follow-ups.
-Prior owner acceptances retain their source/package identities; publication remains separate.
-
-Build/test success does not establish feature parity or publication permission.
-
 ## Issue 23 — verified shutdown recurrence repair
 
 Complete for the reported incident: [#23](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/23),
@@ -170,3 +170,8 @@ incremental build and static/decoder/signature/symbol checks pass. This is one
 successful normal exit, not broad latency/release qualification. No further owner
 collection is needed. Owner explicitly approves branch push, issue23 closure and merge into main;
 release/tag publication remains separate.
+
+## Next actions
+
+Finish the accepted issue51 merge, then repair issue52 from that exact main.
+Build/test success does not establish feature parity or publication permission.

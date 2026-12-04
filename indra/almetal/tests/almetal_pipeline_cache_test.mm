@@ -11,7 +11,9 @@
 #include <catch2/catch_test_macros.hpp>
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
+#import <objc/runtime.h>
 #include <array>
+#include <atomic>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -67,6 +69,77 @@ std::vector<char> fileBytes(const fs::path& path)
     std::ifstream file(path, std::ios::binary);
     return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
 }
+
+// Fail the public native save operation, without replacing archive creation,
+// additions, recovery or the eventual saved bytes. Calls outside this test's
+// unique directory always reach Metal. Restore the IMP on Catch assertion exits.
+// The injected NO does not emulate Metal consuming its internal pending data.
+class SerializationFailure
+{
+    using Serialize = BOOL (*)(id, SEL, NSURL*, NSError**);
+    struct State
+    {
+        std::atomic<unsigned> remaining;
+        std::atomic<unsigned> injected{0};
+        std::atomic<unsigned> native_saves{0};
+        explicit State(unsigned count) : remaining(count) {}
+    };
+    std::shared_ptr<State> state;
+    Method method = nullptr;
+    IMP original = nullptr, replacement = nullptr;
+public:
+    SerializationFailure(const SerializationFailure&) = delete;
+    SerializationFailure& operator=(const SerializationFailure&) = delete;
+    SerializationFailure(const ALMetalDevice& device, const fs::path& archive, unsigned count)
+        : state(std::make_shared<State>(count))
+    {
+        NSError* error = nil;
+        id<MTLDevice> native = (__bridge id<MTLDevice>)device.nativeHandle();
+        id<MTLBinaryArchive> probe = [native newBinaryArchiveWithDescriptor:
+            [[MTLBinaryArchiveDescriptor alloc] init] error:&error];
+        INFO((error ? error.localizedDescription.UTF8String : "Native archive save fault setup"));
+        REQUIRE(probe);
+        const SEL selector = @selector(serializeToURL:error:);
+        method = class_getInstanceMethod(object_getClass(probe), selector);
+        REQUIRE(method);
+        original = method_getImplementation(method);
+        REQUIRE(original);
+        const auto forward = reinterpret_cast<Serialize>(original);
+        NSString* directory = [NSString stringWithUTF8String:archive.parent_path().c_str()];
+        REQUIRE(directory);
+        const auto retained = state;
+        replacement = imp_implementationWithBlock(^BOOL(id object, NSURL* url, NSError** failure)
+        {
+            if ([url.path.stringByDeletingLastPathComponent isEqualToString:directory])
+            {
+                unsigned left = retained->remaining.load();
+                while (left && !retained->remaining.compare_exchange_weak(left, left - 1)) {}
+                if (left)
+                {
+                    ++retained->injected;
+                    if (failure) *failure = [NSError errorWithDomain:MTLBinaryArchiveDomain
+                        code:MTLBinaryArchiveErrorCompilationFailure userInfo:@{
+                            NSLocalizedDescriptionKey: @"Injected native archive compilation failure"}];
+                    return NO;
+                }
+                ++retained->native_saves;
+            }
+            return forward(object, selector, url, failure);
+        });
+        REQUIRE(replacement);
+        method_setImplementation(method, replacement);
+    }
+    ~SerializationFailure()
+    {
+        if (replacement)
+        {
+            method_setImplementation(method, original);
+            imp_removeBlock(replacement);
+        }
+    }
+    unsigned injected() const { return state->injected.load(); }
+    unsigned nativeSaves() const { return state->native_saves.load(); }
+};
 
 struct GPU
 {
@@ -136,7 +209,8 @@ struct GPU
             : blue ? std::array<std::uint8_t,4>{0,0,255,255}
                    : std::array<std::uint8_t,4>{255,0,0,255});
     }
-    void compute(unsigned add = 7, const std::string& label = "Archive actual compute output")
+    std::unique_ptr<ALMetalComputePipeline> computePipeline(
+        const std::string& label = "Archive actual compute output")
     {
         ALMetalComputePipelineDescriptor descriptor;
         descriptor.library = library.get(); descriptor.function = "cache_compute";
@@ -144,6 +218,10 @@ struct GPU
         auto pipeline = ALMetalComputePipeline::create(*device, descriptor, &error); INFO(error); REQUIRE(pipeline);
         compute_instrumented = ((__bridge id<MTLComputePipelineState>)pipeline->nativeHandle())
             .shaderValidation == MTLShaderValidationEnabled;
+        return pipeline;
+    }
+    void computeWithPipeline(const ALMetalComputePipeline& pipeline, unsigned add)
+    {
         ALMetalBufferDescriptor bd; bd.length = 16 * sizeof(unsigned); bd.storage = ALMetalStorageMode::shared;
         auto buffer = ALMetalBuffer::create(*device, bd, &error); REQUIRE(buffer);
         std::array<unsigned,16> input{};
@@ -151,13 +229,119 @@ struct GPU
         REQUIRE(buffer->write(0, input.data(), sizeof(input), &error));
         auto command = device->makeCommandBuffer("Archive actual compute output", &error); REQUIRE(command);
         auto encoder = ALMetalComputeEncoder::begin(*command, "Archive compute", &error); REQUIRE(encoder);
-        REQUIRE(encoder->setPipeline(*pipeline, &error)); REQUIRE(encoder->setBuffer(0, *buffer, 0, &error));
+        REQUIRE(encoder->setPipeline(pipeline, &error)); REQUIRE(encoder->setBuffer(0, *buffer, 0, &error));
         REQUIRE(encoder->dispatch(16,1,1,16,1,1,&error)); REQUIRE(encoder->end(&error));
         REQUIRE(command->commitAndWait(&error));
         const auto* actual = static_cast<const unsigned*>(buffer->mappedBytes()); REQUIRE(actual);
         for (unsigned i=0; i<input.size(); ++i) CHECK(actual[i] == i+add);
     }
+    void compute(unsigned add = 7, const std::string& label = "Archive actual compute output")
+    {
+        auto pipeline = computePipeline(label);
+        computeWithPipeline(*pipeline, add);
+    }
 };
+
+void archiveRecovery(bool compute, bool fail_recovery)
+{
+    Directory directory;
+    {
+        GPU cold; cold.configure(directory.policy()); cold.render(); cold.compute();
+        REQUIRE(cold.device->pipelineCache().flush(&cold.error));
+    }
+    GPU warm; warm.configure(directory.policy());
+    REQUIRE(warm.device->pipelineCache().stats().loaded_from_disk);
+    warm.render(); warm.compute();
+    const auto loaded = warm.device->pipelineCache().stats();
+    REQUIRE(loaded.render_hits == 1); REQUIRE(loaded.compute_hits == 1);
+    REQUIRE(loaded.misses == 0);
+
+    // Both hits and new descriptors must survive this successful save, not just
+    // the additions made after it. Release each old C++ library/PSO owner too.
+    warm.render(true);
+    warm.library = ALMetalShaderLibrary::compileSource(*warm.device, alteredSource(),
+        "First newly seen compute source", &warm.error);
+    REQUIRE(warm.library); warm.compute(11);
+    REQUIRE(warm.device->pipelineCache().flush(&warm.error));
+    const auto before = warm.device->pipelineCache().stats();
+    CHECK(before.rebuild_recoveries == 0);
+    const fs::path archive = compute ? before.compute_file_path : before.file_path;
+    const auto durable = fileBytes(archive); REQUIRE_FALSE(durable.empty());
+
+    std::unique_ptr<ALMetalRenderPipeline> render;
+    std::unique_ptr<ALMetalComputePipeline> kernel;
+    std::unique_ptr<ALMetalRenderTarget> output;
+    std::unique_ptr<ALMetalCommandBuffer> command;
+    std::string third(shader);
+    third.replace(third.find("7u"), 2, "13u");
+    if (compute)
+    {
+        warm.library = ALMetalShaderLibrary::compileSource(*warm.device, third,
+            "Later newly seen compute source", &warm.error);
+        REQUIRE(warm.library); kernel = warm.computePipeline();
+    }
+    else
+    {
+        render = warm.renderPipeline(); output = warm.target();
+        command = warm.encode(*render, *output);
+    }
+    warm.library.reset();
+    {
+        SerializationFailure fault(*warm.device, archive, fail_recovery ? 2 : 1);
+        const bool saved = warm.device->pipelineCache().flush(&warm.error);
+        INFO(warm.error);
+        CHECK(fault.injected() == (fail_recovery ? 2 : 1));
+        CHECK(saved == !fail_recovery);
+        CHECK(warm.device->pipelineCache().enabled());
+        if (fail_recovery)
+        {
+            CHECK(fault.nativeSaves() == 0);
+            CHECK(fileBytes(archive) == durable);
+            CHECK(warm.device->pipelineCache().stats().serializations == before.serializations);
+            CHECK(warm.device->pipelineCache().stats().rebuild_recoveries == 0);
+        }
+        else
+        {
+            CHECK(fault.nativeSaves() >= 1);
+            CHECK(warm.device->pipelineCache().stats().rebuild_recoveries == 1);
+        }
+    }
+    // Cache failure and rebuilding cannot invalidate an already-created PSO or
+    // its unsubmitted command. These execute after the old library is released.
+    if (compute) warm.computeWithPipeline(*kernel, 13);
+    else
+    {
+        REQUIRE(command->commitAndWait(&warm.error));
+        warm.pixels(*output, {0,0,255,255});
+    }
+    if (fail_recovery)
+    {
+        const bool retried = warm.device->pipelineCache().flush(&warm.error);
+        INFO(warm.error); REQUIRE(retried);
+    }
+    CHECK(warm.device->pipelineCache().stats().serializations == before.serializations + 1);
+
+    // A native archive hit (FailOnBinaryArchiveMiss), plus real GPU output,
+    // proves the rebuilt file kept the full working set rather than only the
+    // newest miss, or only entries since the preceding successful save.
+    GPU reloaded; reloaded.configure(directory.policy());
+    REQUIRE(reloaded.device->pipelineCache().stats().loaded_from_disk);
+    reloaded.render(); reloaded.render(true); reloaded.compute();
+    reloaded.library = ALMetalShaderLibrary::compileSource(*reloaded.device, alteredSource(),
+        "Reload prior compute source", &reloaded.error);
+    REQUIRE(reloaded.library); reloaded.compute(11);
+    if (compute)
+    {
+        reloaded.library = ALMetalShaderLibrary::compileSource(*reloaded.device, third,
+            "Reload later compute source", &reloaded.error);
+        REQUIRE(reloaded.library); reloaded.compute(13);
+    }
+    else reloaded.render(false, true);
+    const auto persisted = reloaded.device->pipelineCache().stats();
+    CHECK(persisted.render_hits == (compute ? 2 : 3));
+    CHECK(persisted.compute_hits == (compute ? 3 : 2));
+    CHECK(persisted.misses == 0);
+}
 }
 
 TEST_CASE("Native pipeline archive proves disk hits and source/specialization misses with exact GPU output",
@@ -208,6 +392,26 @@ TEST_CASE("Native pipeline archive proves disk hits and source/specialization mi
             auto stats = f.device->pipelineCache().stats();
             CHECK(stats.render_hits == 0); CHECK(stats.compute_hits == 0); CHECK(stats.misses == 2);
         }
+    }
+}
+
+TEST_CASE("Native archive compilation recovery retains loaded hits and prior-flush pipelines",
+          "[almetal][pipeline-cache][pipeline-cache-disk][recovery]")
+{
+    @autoreleasepool
+    {
+        SECTION("Render archive") { archiveRecovery(false, false); }
+        SECTION("Compute archive") { archiveRecovery(true, false); }
+    }
+}
+
+TEST_CASE("Failed native archive compilation recovery preserves durable data and live PSOs",
+          "[almetal][pipeline-cache][pipeline-cache-disk][recovery]")
+{
+    @autoreleasepool
+    {
+        SECTION("Render archive") { archiveRecovery(false, true); }
+        SECTION("Compute archive") { archiveRecovery(true, true); }
     }
 }
 
@@ -331,6 +535,7 @@ TEST_CASE("Native pipeline archive failed write preserves the last valid file",
         CHECK_FALSE(f.device->pipelineCache().flush(&f.error));
         CHECK_FALSE(f.error.empty());
         CHECK(fileBytes(archive) == original);
+        CHECK(f.device->pipelineCache().stats().rebuild_recoveries == 0);
         fs::permissions(directory.path, fs::perms::owner_all);
         const bool retry = f.device->pipelineCache().flush(&f.error);
         INFO(f.error); REQUIRE(retry);
