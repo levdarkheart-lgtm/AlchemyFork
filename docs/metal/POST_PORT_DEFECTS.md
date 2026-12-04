@@ -18914,16 +18914,16 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-775 — Baked-texture failure retry discards its appearance-service URL
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Issue49 texture HTTP routing
 - Discovered: 2026-12-04
 - Original reference: Current47937802ee LLTextureFetchWorker doWork gives FTT_SERVER_BAKE CAN_WRITE at1520, while404 NOT_WRITE bailout1712 therefore does not protect it. The404/503 region-retry branches clear any nonempty URL when mLastRegionId differs; explicit bake URLs never set that default-cap-only field. INIT then constructs ViewerAsset texture_id for the bake UUID.
 - Evidence: [Issue49 ledger](work/active/issue-49-asset-downloads.md), private saved-log joins show two aux2/aux3 bake404s, each followed by retry, non-default-by-UUID warning and same-ID publicCDN403. Source block is inherited from original1eb44; no Metal renderer dependency is established.
-- Next action: Obtain owner verification of retained69797/source243dc58b4d, preserving ongoing owner-driven session/log watch. Source is local and unpushed; remaining PPD774 failures are separate. No all-403 recovery or FPS benefit is claimed.
+- Next action: Publish and merge the owner-accepted bounded texture retry repair using the expected-head guard. Preserve remaining PPD774 and PPD495 investigations; no recovery of server-missing content or FPS benefit is claimed.
 - Verification: Saved two bake404-to-CDN403 sequences establish the route error. Actual-source75-case regression fails original30routing assertions, while fixed combined728assertions pass ASan/UBSan; root independently confirms the pass. Two source reviews accept the bounded change. Live path recovery and owner acceptance remain pending.
-- Owner verification: pending
-- Push approval: not_granted
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
@@ -18933,18 +18933,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-04: Canonical Release build867.457s,15focused CTests (five internal HTTP cases explicitly skipped), app346ARM64/source/OpenHT/signature/strict-source checks and matching-symbol retention pass. Normal-profile login reaches started state with byte0 log watch; owner drives Club. No live recurrence of the specific repaired failure path or owner acceptance is claimed.
 
+- 2026-12-04: The owner explicitly requests “include and merge the fix you just made for404/403”, accepting this retained69797/source243dc58b4d scope and authorizing its publication/merge before resumed issue47. Tested indra content remains byte-identical through documentation-only8ceb51efc2. This acceptance does not claim a newly observed live bake404 recovery or resolve every403; PPD774/495 remain open.
+
 ## PPD-776 — Capability-refresh retries retain HTTP admission through INIT
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Issue49 texture HTTP retry ownership
 - Discovered: 2026-12-04
 - Original reference: LLTextureFetchWorker doWork WAIT_HTTP_REQ404/503 region-refresh branches setState(INIT)/returnfalse without releaseHttpSemaphore, contrary to the enclosing transition contract. INIT1271–1316 resets state/data but does not release admission; acquire/release methods554–576 own mHttpHasResource/global semaphore and waiter wakeup.
 - Evidence: [Issue49 ledger](work/active/issue-49-asset-downloads.md), inherited current47937802ee HTTP state source. Existing WAIT_HTTP_RESOURCE can reuse a retained resource, so do not claim a permanent counter leak or observed whole-session starvation from source alone.
-- Next action: Obtain owner verification of retained69797/source243dc58b4d, preserving ongoing owner-driven session/log watch. Source is local and unpushed; remaining PPD774 failures are separate. No all-403 recovery or FPS benefit is claimed.
+- Next action: Publish and merge the owner-accepted bounded texture retry repair using the expected-head guard. Preserve remaining PPD774 and PPD495 investigations; no recovery of server-missing content or FPS benefit is claimed.
 - Verification: Actual-source control reproduces42semaphore assertion failures across14restart transitions (resource flag, global slot and waiter wakeup). Fixed75-case/728assertion combined fixture and root repeat pass ASan/UBSan, including exact-once release/reacquire. This proves bounded ownership behavior, not a permanent leak or live starvation cost.
-- Owner verification: pending
-- Push approval: not_granted
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
@@ -18953,3 +18955,5 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-04: Test-first0209671c48 and local repair243dc58b4d preserve the original failing control (75cases/72failures/755assertions) and fixed75/0/728. Conditional control-only continuations account for different assertion totals. Root fetch-result contract22cases/244checks passes. Source remains unpushed/ownerpending; canonical final build is in progress with the viewer closed.
 
 - 2026-12-04: Canonical Release build867.457s,15focused CTests (five internal HTTP cases explicitly skipped), app346ARM64/source/OpenHT/signature/strict-source checks and matching-symbol retention pass. Normal-profile login reaches started state with byte0 log watch; owner drives Club. No live recurrence of the specific repaired failure path or owner acceptance is claimed.
+
+- 2026-12-04: The owner explicitly requests “include and merge the fix you just made for404/403”, accepting this retained69797/source243dc58b4d scope and authorizing its publication/merge before resumed issue47. Tested indra content remains byte-identical through documentation-only8ceb51efc2. This acceptance does not claim a newly observed live bake404 recovery or resolve every403; PPD774/495 remain open.

@@ -3601,18 +3601,6 @@
       "title": "Material and texture HTTP403/404 deliveries fail during owner travel",
       "status": "investigating",
       "next_action": "Trace failed request identities, URL/asset-type selection, capability generation, response metadata, retry and negative-cache behavior against inherited contracts. For remaining unclassified403s, distinguish invalid/denied/missing content or service failure from a further client defect; local PPD775/776 repairs are already selected. Reuse saved evidence; no new renderer profiling or paused Issue47 work."
-    },
-    {
-      "id": "PPD-775",
-      "title": "Baked-texture failure retry discards its appearance-service URL",
-      "status": "ready_for_owner",
-      "next_action": "Obtain owner verification of retained69797/source243dc58b4d, preserving ongoing owner-driven session/log watch. Source is local and unpushed; remaining PPD774 failures are separate. No all-403 recovery or FPS benefit is claimed."
-    },
-    {
-      "id": "PPD-776",
-      "title": "Capability-refresh retries retain HTTP admission through INIT",
-      "status": "ready_for_owner",
-      "next_action": "Obtain owner verification of retained69797/source243dc58b4d, preserving ongoing owner-driven session/log watch. Source is local and unpushed; remaining PPD774 failures are separate. No all-403 recovery or FPS benefit is claimed."
     }
   ]
 }

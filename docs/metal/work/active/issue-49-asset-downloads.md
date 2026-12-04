@@ -4,8 +4,8 @@
 Base main47937802ee6a1d4c1ee5f79d49afb010a2ccd381. Published findings branch
 codex/issue-49-asset-downloads is separate from local source branch
 codex/issue-49-local-repair, isolated from paused Issue47 and older worktrees.
-Status: doing. Owner authorizes investigation; new code fixes remain local until
-owner acceptance. Publish sanitized findings as work proceeds.
+Status: bounded PPD775/776 repair accepted; publication/merge authorized.
+Remaining PPD774/495 causes stay open. Sanitized findings are published.
 
 ## Evidence and question
 
@@ -31,7 +31,8 @@ include Alchemy7263c2dc0343e76f42c1f3d2e819787c7f328ad4 and ViewerAsset
 841a177141d76abaa178a5c16b2c061497e97650. Reuse accepted PPD637/#9 and
 PPD643/#8 lifecycle tests. Any confirmed new defect is registered before repair.
 
-Next: owner verification of retained PPD775/776 candidate; keep source local.
+Next: publish/merge the accepted PPD775/776 repair before starting issue47
+from the resulting latest main.
 For other failures, establish the requested asset type and producer before a
 focused live check; use normal profile, fullscreen and log watch for any new run.
 No live recovery, whole-session failure reduction or owner acceptance is claimed.
@@ -182,3 +183,14 @@ no matching HTTP/cache/range/recovery records, and discard0 does not prove compl
 input. The current wrapper propagates an actual OpenHT exception; source data,
 cache/partial assembly and decoder cause remain unclassified. No additional
 repair follows from this log, and no decoder fallback is selected.
+
+## Owner acceptance and publication — 2026-12-04
+
+The owner explicitly requests inclusion and merge of the403/404 fix. This
+accepts retained69797/source243dc58b4d and authorizes pushing the bounded repair
+and its guarded PR merge. Head8ceb51efc2 changes only docs after that tested
+source; indra is identical. Regression fixtures/build wiring are permanent
+coverage of actual retry/route/admission contracts, not temporary instrumentation.
+No diagnostic renderer, cache purge or broad403retry is included. PPD774 and495
+remain open; issue49 must not close as if all delivery failures were resolved.
+Resumed issue47 starts from the actual merged main and preserves this repair.
