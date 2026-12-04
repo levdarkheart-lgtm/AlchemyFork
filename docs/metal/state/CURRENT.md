@@ -1,8 +1,18 @@
 # Current maintenance state
 
+## Issue 46 — Accepted fixes; publication authorized
+
+On 2026-12-04 the owner states “Merge all the fixes to main they are accepted” and explicitly authorizes push, PR and main merge. The selected production, reusable capture/log tools and associated qualification corrections are owner-accepted. The accepted branch is published in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48). All local gates pass; use the PR for actual remote merge state.
+
+Integration `bee95663e70b76c4d7a405a824f860de5598d9c9` includes the SSR/sky/material, immutable buffer/texture owner, mirror/archive, probe target reuse, byte-estimate/PBR packing, Game Mode, image withdrawal and typed source-accounting fixes. Main lighting now defaults true in XML/caller (`664823198c`), matching the accepted launcher path with guards unchanged. PPD743 ready-marker capture remains reusable opt-in; completed manual cost/external-library fixtures are retired, while ordinary correctness and the four owner test bodies remain intact. [Ledger](../work/active/issue-46-resource-cache-turnover.md).
+
+Final bee956 gates pass: Release build 44.141 s; core 901/25; API/GPU-validated almetal 2,889,298 assertions/84 cases and full pipeline 445,410/102. Python 287 tests/one optional skip, syntax 15 Python/six shell, strict source audit 3660 files/zero blocking/errors pass. Final signed 69911 is 346 ARM64/zero invalid, executable `d6836b62ff2f141ab1a08c82c654891b3fe946b16891eb3c06d37fcf542ecff5`, unchanged b918 metallib, Game Mode true/main-lighting default 1. Earlier fixture failures and initial host-parser/yaml failures remain retained, not relabeled passes.
+
+[The 69844/source177a live record](../research/issue-46-source-pressure-followup-20261203.md) retains Home/fullscreen/HUD/sole OpenHTJ2K, fixed Midday/regional routing, Spatial75/Temporal75/Aurora67 activation, restored settings, normal Quit 00:15:06 and byte-exact 2,054,085-byte watch. Final retains are 2,787,212/all success/zero byte-entry rejections or capacity evictions; age turnover persists. Charged/reference estimates are not marginal RAM; native snapshots exclude OS HUD and do not prove warning absence/live FPS. Incomplete-scene notices and admission declines remain distinct from execution failures. Issue 46 investigation stays open: keep unresolved capture/tool/private-reader759 records and rejected 753/756/762 separate, with parked issue43 unchanged. Consult [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48) and its publication receipts for the guarded merge and resulting main identity. Owner approval is granted; claim limits and all historical failures remain retained.
+
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Session complete — no active assignment
+## Issue 26 session complete — no active underwater assignment
 
 Issue 26 implementation and publication receipts are already merged through PRs 44/45 into main 2521868948c34ceeabc6aee32a29540ba9f5ecf0; do not remerge. Renderer indra d87 is unchanged.
 [Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) remains open as parked backlog only. [Its ledger](../work/active/issue-43-underwater-temporal-flicker.md) is reference material; resume only on an explicit owner return.
@@ -13,18 +23,7 @@ This closes only this session's unfinished work; other repository issues are pre
 
 ## Issue34 — signal repair merged
 
-[Signal task](../work/active/issue-34-signal-handler.md) pins main88560 and local
-codex/issue-34-signal-handler. Successful live69723/c349 callsite capture proves
-PIPE ignore/CHLD default are overwritten; LLProcess installer stack is recorded.
-Repair preserves these dispositions, other handlers/Sentry and checks syscall
-success before old_act with saved errno. Final69730/sourcee56229506d passes
-canonical Release build,4affected CTests/no skips,281normal/5Sentry ASan/UBSan
-checks and app346ARM64/OpenHT/signature/matching-symbol verification.
-Plain startup launches CEF and reaches logged-in state with0takeover/installation
-warnings or ERROR/FATAL in retained snapshot. Owner confirms “Yes, looks normal”.
-PPD691/718/730 verified; cleanup has no new trace/debug hooks. Branch is pushed;
-[PR40](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/40) merged as1c9976b677.
-311 remains in [41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41),697/719 in [42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42).
+[Signal task](../work/active/issue-34-signal-handler.md) pins main88560 and local codex/issue-34-signal-handler. Successful live69723/c349 callsite capture proves PIPE ignore/CHLD default are overwritten; LLProcess installer stack is recorded. Repair preserves these dispositions, other handlers/Sentry and checks syscall success before old_act with saved errno. Final69730/sourcee56229506d passes canonical Release build,4affected CTests/no skips,281normal/5Sentry ASan/UBSan checks and app346ARM64/OpenHT/signature/matching-symbol verification. Plain startup launches CEF and reaches logged-in state with0takeover/installation warnings or ERROR/FATAL in retained snapshot. Owner confirms “Yes, looks normal”. PPD691/718/730 verified; cleanup has no new trace/debug hooks. Branch is pushed; [PR40](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/40) merged as1c9976b677. 311 remains in [41](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/41),697/719 in [42](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/42).
 
 ## Issue38 — merged and closed
 

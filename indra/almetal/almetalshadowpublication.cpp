@@ -276,17 +276,30 @@ ALMetalShadowMembershipPublisher::Result ALMetalShadowMembershipPublisher::seal(
         value->mRanges.assign(ranges.begin(), ranges.end());
         // Native ownership/control blocks, not pointer addresses, define the
         // exact union. Descriptor walks happen only on this dirty path.
-        std::map<std::shared_ptr<const void>, std::uint64_t,
+        struct ResourceReservation
+        {
+            std::uint64_t bytes;
+            Resource::Charge charge;
+        };
+        std::map<std::shared_ptr<const void>, ResourceReservation,
             std::owner_less<std::shared_ptr<const void>>> resources;
-        const auto append = [&](std::shared_ptr<const void> allocation, std::uint64_t bytes) {
+        const auto append = [&](std::shared_ptr<const void> allocation, std::uint64_t bytes,
+                                Resource::Charge charge = Resource::Charge::full) {
             if (!allocation || !bytes) return false;
-            const auto [at, inserted] = resources.emplace(std::move(allocation), bytes);
-            return inserted || at->second == bytes;
+            const auto [at, inserted] = resources.emplace(std::move(allocation), ResourceReservation{bytes, charge});
+            if (!inserted)
+            {
+                if (at->second.bytes != bytes) return false;
+                if (charge == Resource::Charge::full) at->second.charge = charge;
+            }
+            return true;
         };
         for (const auto& input : snapshot)
         {
             input.producer->observe(child_dependencies);
             const auto& source = input.record;
+            const auto image_charge = source->hasObservedImagesFor(input.identity, input.revision)
+                ? Resource::Charge::authoritative_image : Resource::Charge::full;
             if (!source->vertexLease() || !source->indexLease() ||
                 !append(source->vertexLease(), source->vertexLease()->length()) ||
                 !append(source->indexLease(), source->indexLease()->length()))
@@ -294,14 +307,15 @@ ALMetalShadowMembershipPublisher::Result ALMetalShadowMembershipPublisher::seal(
             for (const auto& texture : source->textureLeases())
             {
                 std::uint64_t bytes = 0;
-                if (!texture || !textureBytes(*texture, bytes) || !append(texture, bytes))
+                if (!texture || !textureBytes(*texture, bytes) || !append(texture, bytes, image_charge))
                     return decline(Failure::resource_union);
             }
             value->mMembers.push_back({input.producer, input.identity, input.revision, source});
         }
         auto native_resources = std::make_shared<ALMetalShadowMembership::NativeResources>();
         native_resources->values.reserve(resources.size());
-        for (const auto& [allocation, bytes] : resources) native_resources->values.push_back({allocation, bytes});
+        for (const auto& [allocation, reservation] : resources)
+            native_resources->values.push_back({allocation, reservation.bytes, reservation.charge});
         value->mNativeMetadataBytes=sizeof(ALMetalShadowMembership::NativeResources)+
             sizeof(ALMetalShadowMembershipReservation)+2u*4u*sizeof(void*);
         if(!product(native_resources->values.capacity(),sizeof(Resource),rows)||

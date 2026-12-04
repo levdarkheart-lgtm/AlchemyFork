@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <array>
 #include <cstring>
+#include <type_traits>
 
 namespace
 {
@@ -62,13 +63,122 @@ struct RecipeFixture
         }
         return value;
     }
-    std::shared_ptr<const Record> source(const Batch& prototype)
+    std::shared_ptr<const Record> source(const Batch& prototype,
+        const Record::ImageOwner* observed_images = nullptr)
     {
         std::vector<std::shared_ptr<const ALMetalTexture>> images;
         if (prototype.texture_count) images.push_back(texture);
-        return Record::create(7, prototype, vertices, indices, std::move(images), &error);
+        return Record::create(7, prototype, vertices, indices, std::move(images), &error, observed_images);
     }
 };
+}
+
+TEST_CASE("almetal: shadow observed-image proof is explicit and copied through exact recipes",
+          "[almetal][shadow-recipe][shadow-image-owner-proof]")
+{
+    static_assert(sizeof(Record::ImageOwner) == 2 * sizeof(std::uint64_t));
+    static_assert(std::is_trivially_copyable_v<Record::ImageOwner>);
+    @autoreleasepool
+    {
+        RecipeFixture f;
+        for (bool covered : {false, true})
+        {
+            CAPTURE(covered);
+            const auto prototype = f.prototype(covered);
+            auto generic = f.source(prototype); REQUIRE(generic);
+            CHECK_FALSE(generic->hasObservedImagesFor(701, 11));
+            CHECK_FALSE(generic->hasObservedImagesFor(0, 0));
+            auto generic_recipe = Recipe::create(*generic); REQUIRE(generic_recipe);
+            CHECK_FALSE(generic_recipe->hasObservedImagesFor(701, 11));
+            CHECK_FALSE(generic_recipe->hasObservedImagesFor(0, 0));
+            auto generic_restored = generic_recipe->restore(8); REQUIRE(generic_restored);
+            CHECK_FALSE(generic_restored->hasObservedImagesFor(701, 11));
+            CHECK_FALSE(generic_restored->hasObservedImagesFor(0, 0));
+
+            Record::ImageOwner owner{701, 11};
+            auto source = f.source(prototype, &owner); INFO(f.error); REQUIRE(source);
+            CHECK(source->hasObservedImagesFor(701, 11));
+            CHECK_FALSE(source->hasObservedImagesFor(702, 11));
+            CHECK_FALSE(source->hasObservedImagesFor(701, 12));
+            CHECK_FALSE(source->hasObservedImagesFor(0, 11));
+            CHECK_FALSE(source->hasObservedImagesFor(701, 0));
+            owner = {702, 12}; // No caller storage is retained by the record.
+            CHECK(source->hasObservedImagesFor(701, 11));
+            CHECK_FALSE(source->hasObservedImagesFor(owner.identity, owner.revision));
+            const auto vertices_count = f.vertices.use_count(), texture_count = f.texture.use_count();
+            auto recipe = Recipe::create(*source); REQUIRE(recipe);
+            CHECK(recipe->hasObservedImagesFor(701, 11));
+            CHECK_FALSE(recipe->hasObservedImagesFor(702, 11));
+            CHECK_FALSE(recipe->hasObservedImagesFor(701, 12));
+            CHECK_FALSE(recipe->hasObservedImagesFor(0, 11));
+            CHECK_FALSE(recipe->hasObservedImagesFor(701, 0));
+            CHECK(f.vertices.use_count() == vertices_count);
+            CHECK(f.texture.use_count() == texture_count);
+            CHECK(source->ownedBytes() >= sizeof(Record));
+            CHECK(recipe->ownedBytes() >= sizeof(Recipe));
+            std::weak_ptr<const Record> weak_source = source;
+            source.reset(); CHECK(weak_source.expired());
+            auto restored = recipe->restore(8); INFO(f.error); REQUIRE(restored);
+            CHECK(restored->generation() == 8);
+            CHECK(restored->hasObservedImagesFor(701, 11));
+            CHECK_FALSE(restored->hasObservedImagesFor(701, 8)); // Restore serial is not producer revision.
+            CHECK(restored->vertexLease() == f.vertices);
+            CHECK(restored->indexLease() == f.indices);
+            CHECK(restored->textureLeases().size() == (covered ? 1u : 0u));
+        }
+    }
+}
+
+TEST_CASE("almetal: shadow observed-image proof rejects incomplete identity without weakening validation",
+          "[almetal][shadow-recipe][shadow-image-owner-proof]")
+{
+    @autoreleasepool
+    {
+        RecipeFixture f;
+        for (const Record::ImageOwner invalid : {Record::ImageOwner{}, Record::ImageOwner{701, 0}, Record::ImageOwner{0, 11}})
+        {
+            CAPTURE(invalid.identity, invalid.revision);
+            f.error.clear();
+            CHECK_FALSE(f.source(f.prototype(), &invalid));
+            CHECK_FALSE(f.error.empty());
+        }
+        const Record::ImageOwner owner{701, 11};
+        auto invalid_geometry = f.prototype(); invalid_geometry.vertices = nullptr;
+        CHECK_FALSE(f.source(invalid_geometry, &owner));
+        auto invalid_coverage = f.prototype(); invalid_coverage.texture_count = 2;
+        CHECK_FALSE(f.source(invalid_coverage, &owner));
+        auto valid = f.source(f.prototype(), &owner); REQUIRE(valid);
+        CHECK(valid->hasObservedImagesFor(701, 11));
+        auto still_generic = f.source(f.prototype()); REQUIRE(still_generic);
+        CHECK_FALSE(still_generic->hasObservedImagesFor(701, 11));
+    }
+}
+
+TEST_CASE("almetal: observed-image proof cannot restore an expired shadow backing generation",
+          "[almetal][shadow-recipe][shadow-image-owner-proof]")
+{
+    @autoreleasepool
+    {
+        RecipeFixture f;
+        const Record::ImageOwner owner{701, 11};
+        auto source = f.source(f.prototype(), &owner); REQUIRE(source);
+        auto recipe = Recipe::create(*source); REQUIRE(recipe);
+        source.reset();
+        SECTION("expired vertices") { f.vertices.reset(); }
+        SECTION("expired indices") { f.indices.reset(); }
+        SECTION("expired texture") { f.texture.reset(); }
+        SECTION("same descriptor replacement is a different texture generation")
+        {
+            f.texture.reset();
+            ALMetalTextureDescriptor image; image.width = image.height = 2;
+            image.format = ALMetalPixelFormat::rgba8_unorm;
+            f.texture = ALMetalTexture::create(*f.device, image, &f.error); REQUIRE(f.texture);
+        }
+        CHECK(recipe->hasObservedImagesFor(701, 11));
+        f.error.clear();
+        CHECK_FALSE(recipe->restore(8, &f.error));
+        CHECK_FALSE(f.error.empty());
+    }
 }
 
 TEST_CASE("almetal: shadow recipe survives record retirement without native ownership",

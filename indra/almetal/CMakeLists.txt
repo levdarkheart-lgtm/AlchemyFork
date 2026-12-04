@@ -285,6 +285,32 @@ if(AL_BUILD_TESTS)
     al::flags "-framework Foundation" "-framework Metal" "-framework MetalFX")
   # Catch assigns included cases the fragment's file tag. Register those
   # fragments explicitly, while compiling them only through their owning TU.
+  set(almetal_sky_pipeline "${CMAKE_CURRENT_SOURCE_DIR}/../newview/pipeline.cpp")
+  set(almetal_sky_extractor "${CMAKE_CURRENT_SOURCE_DIR}/tests/extract_main_lighting_sky.cmake")
+  set(almetal_sky_generated "${CMAKE_CURRENT_BINARY_DIR}/tests/viewer-sky-handoff")
+  set(almetal_sky_stage "${almetal_sky_generated}/main_lighting_sky_stage.inl")
+  set(almetal_sky_serial "${almetal_sky_generated}/serial_lighting_sky_binding.inl")
+  set(almetal_sky_receipt "${almetal_sky_generated}/sky_handoff_source.txt")
+  # Configure and incremental builds both follow the actual producer. A source
+  # repair must not leave the regression compiling a stale generated block.
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
+    "${almetal_sky_pipeline}" "${almetal_sky_extractor}")
+  execute_process(
+    COMMAND "${CMAKE_COMMAND}" "-DPIPELINE_SOURCE=${almetal_sky_pipeline}"
+            "-DOUTPUT_DIR=${almetal_sky_generated}" -P "${almetal_sky_extractor}"
+    RESULT_VARIABLE almetal_sky_extract_result)
+  if(NOT almetal_sky_extract_result EQUAL 0)
+    message(FATAL_ERROR "Could not extract the production viewer sky handoff")
+  endif()
+  add_custom_command(
+    OUTPUT "${almetal_sky_stage}" "${almetal_sky_serial}" "${almetal_sky_receipt}"
+    COMMAND "${CMAKE_COMMAND}" "-DPIPELINE_SOURCE=${almetal_sky_pipeline}"
+            "-DOUTPUT_DIR=${almetal_sky_generated}" -P "${almetal_sky_extractor}"
+    DEPENDS "${almetal_sky_pipeline}" "${almetal_sky_extractor}"
+    COMMENT "Extracting the viewer sky publication for the native regression"
+    VERBATIM)
+  add_custom_target(almetal_viewer_sky_handoff
+    DEPENDS "${almetal_sky_stage}" "${almetal_sky_serial}" "${almetal_sky_receipt}")
   set(almetal_native_case_fragments
     tests/almetal_empty_light_pass_native.inl
     tests/almetal_probe_lighting_fusion_test.inl
@@ -293,7 +319,14 @@ if(AL_BUILD_TESTS)
     tests/almetal_world_cpu_bound_intervals_test.inl
     tests/almetal_world_published_cpu_visibility_test.inl
     tests/almetal_world_scalar_recipe_test.inl
+    tests/almetal_main_lighting_sky_handoff_test.inl
   )
+  set_property(SOURCE tests/almetal_main_lighting_renderpass_test.mm APPEND
+    PROPERTY OBJECT_DEPENDS "${almetal_sky_stage}" "${almetal_sky_serial}")
+  set_property(SOURCE tests/almetal_main_lighting_renderpass_test.mm APPEND
+    PROPERTY COMPILE_DEFINITIONS
+      "AL_METAL_MAIN_LIGHTING_SKY_STAGE=\"${almetal_sky_stage}\""
+      "AL_METAL_SERIAL_LIGHTING_SKY_BINDING=\"${almetal_sky_serial}\"")
   set_source_files_properties(${almetal_native_case_fragments} PROPERTIES HEADER_FILE_ONLY TRUE)
   al_add_test_binary(
     almetal_tests
@@ -320,6 +353,7 @@ if(AL_BUILD_TESTS)
             tests/almetal_resource_plan_native_test.mm
 
             tests/almetal_surface_resource_native_test.mm
+            tests/almetal_texture_estimate_test.mm
             tests/almetal_retained_background_test.mm
             tests/almetal_scene_monitor_test.mm
             tests/almetal_render_info_test.mm
@@ -407,6 +441,7 @@ if(AL_BUILD_TESTS)
     # Correctness cases exercise the selected production consumer policy.
     RESOURCE_LOCK apple_gpu
   )
+  add_dependencies(almetal_tests almetal_viewer_sky_handoff)
   # This TU owns fixtures and included cases only; it has no direct file-tagged
   # cases and must not create an empty per-file CTest entry.
   target_sources(almetal_tests PRIVATE tests/almetal_world_visibility_test.mm)

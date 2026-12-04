@@ -23,6 +23,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <fcntl.h>
 #include <fstream>
 #include <optional>
 #include <string>
@@ -39,14 +40,17 @@ namespace
         std::optional<std::string> directory;
         std::optional<std::string> capture;
         std::optional<std::string> mode;
+        std::optional<std::string> wait_ready;
         bool timing = ALMetalDevice::commandTimingEnabled();
         Environment()
         {
             if (const char* value = std::getenv(ALMetalFrameCapture::directory_environment)) directory = value;
             if (const char* value = std::getenv("MTL_CAPTURE_ENABLED")) capture = value;
             if (const char* value = std::getenv(ALMetalFrameCapture::mode_environment)) mode = value;
+            if (const char* value = std::getenv(ALMetalFrameCapture::wait_ready_environment)) wait_ready = value;
             unsetenv(ALMetalFrameCapture::directory_environment);
             unsetenv(ALMetalFrameCapture::mode_environment);
+            unsetenv(ALMetalFrameCapture::wait_ready_environment);
             ALMetalDevice::setCommandTimingEnabled(false);
         }
         ~Environment()
@@ -57,6 +61,8 @@ namespace
             else unsetenv("MTL_CAPTURE_ENABLED");
             if (mode) setenv(ALMetalFrameCapture::mode_environment, mode->c_str(), 1);
             else unsetenv(ALMetalFrameCapture::mode_environment);
+            if (wait_ready) setenv(ALMetalFrameCapture::wait_ready_environment, wait_ready->c_str(), 1);
+            else unsetenv(ALMetalFrameCapture::wait_ready_environment);
             ALMetalDevice::setCommandTimingEnabled(timing);
         }
     };
@@ -94,7 +100,19 @@ namespace
         }
         fs::path session() const { return path / ALMetalFrameCapture::session_directory; }
         fs::path trace() const { return session() / ALMetalFrameCapture::trace_name; }
+        fs::path ready() const { return session() / ALMetalFrameCapture::ready_marker_name; }
     };
+
+    void signalReady(const Directory& directory)
+    {
+        const int marker = open(directory.ready().c_str(),
+            O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0600);
+        REQUIRE(marker >= 0);
+        const int secured = fchmod(marker, 0600);
+        const int closed = close(marker);
+        REQUIRE(secured == 0);
+        REQUIRE(closed == 0);
+    }
 
     std::vector<NSDictionary*> records(const Directory& directory,
                                       const char* child = ALMetalFrameCapture::session_directory)
@@ -730,6 +748,238 @@ TEST_CASE("almetal: selected capture mode preserves default-off and rejects inva
 // These fixtures verify the real producing command and capture lifecycle.
 // A trace file alone does NOT establish that Xcode replay or profiling succeeds.
 // Launch in a fresh process with capture/test flags; shader validation UNSET.
+TEST_CASE("almetal: selected capture ready gate rejects unsupported configuration",
+          "[almetal][frame-capture]")
+{
+    using Capture = ALMetalFrameCapture;
+    Environment environment;
+    std::string error = "unchanged";
+    auto device = ALMetalDevice::create(&error);
+    REQUIRE(device);
+    REQUIRE(setenv(Capture::wait_ready_environment, "invalid", 1) == 0);
+    error = "unchanged";
+    CHECK_FALSE(Capture::createIfRequested(*device, &error));
+    CHECK(error == "unchanged"); // Directory-unset default remains inert.
+    Directory directory;
+    REQUIRE(unsetenv("MTL_CAPTURE_ENABLED") == 0);
+    REQUIRE(setenv(Capture::mode_environment, "main-base", 1) == 0);
+    for (const char* value : {"true", "yes", "2", "-1", " 1"})
+    {
+        CAPTURE(value);
+        REQUIRE(setenv(Capture::wait_ready_environment, value, 1) == 0);
+        CHECK_FALSE(Capture::createIfRequested(*device, &error));
+        CHECK(error.find("WAIT_READY") != std::string::npos);
+        CHECK(fs::is_empty(directory.path));
+    }
+    REQUIRE(setenv(Capture::wait_ready_environment, "1", 1) == 0);
+    for (const char* mode : {"display", ""})
+    {
+        REQUIRE(setenv(Capture::mode_environment, mode, 1) == 0);
+        CHECK_FALSE(Capture::createIfRequested(*device, &error));
+        CHECK(error.find("requires main-base or hero-forward") != std::string::npos);
+        CHECK(fs::is_empty(directory.path));
+    }
+    REQUIRE(unsetenv(Capture::directory_environment) == 0);
+    REQUIRE(unsetenv(Capture::mode_environment) == 0);
+    CHECK_FALSE(Capture::createTriggeredDisplay(*device, directory.path.c_str(),
+        Capture::Trigger::quiet_early, &error));
+    CHECK(error.find("conflicts") != std::string::npos);
+    CHECK(fs::is_empty(directory.path));
+    for (const char* value : {"", "0"})
+    {
+        REQUIRE(setenv(Capture::directory_environment, directory.path.c_str(), 1) == 0);
+        REQUIRE(setenv(Capture::wait_ready_environment, value, 1) == 0);
+        CHECK_FALSE(Capture::createIfRequested(*device, &error));
+        CHECK(error.find("process launch") != std::string::npos);
+        CHECK(fs::is_empty(directory.path));
+    }
+}
+
+TEST_CASE("almetal: selected capture waits for a secure ready marker and retains cooldown",
+          "[.][almetal][frame-capture-gpu]")
+{
+    if (!captureTestRequested())
+    {
+        WARN("Selected ready-marker capture requires the explicit startup flags");
+        return;
+    }
+    using Capture = ALMetalFrameCapture;
+    const char* mode = GENERATE("main-base", "hero-forward");
+    CAPTURE(mode);
+    @autoreleasepool
+    {
+        Environment environment;
+        REQUIRE(environment.capture == std::optional<std::string>("1"));
+        REQUIRE(setenv(Capture::mode_environment, mode, 1) == 0);
+        REQUIRE(setenv(Capture::wait_ready_environment, "1", 1) == 0);
+        Directory directory;
+        std::string error;
+        auto device = ALMetalDevice::create(&error);
+        REQUIRE(device);
+        MTLCaptureManager* manager = [MTLCaptureManager sharedCaptureManager];
+        if (![manager supportsDestination:MTLCaptureDestinationGPUTraceDocument])
+        {
+            WARN("GPUTraceDocument unsupported; ready-marker capture was not executed");
+            return;
+        }
+        REQUIRE_FALSE(manager.isCapturing);
+        auto capture = Capture::createIfRequested(*device, &error);
+        INFO(error);
+        REQUIRE(capture);
+        REQUIRE(capture->stats().ready_marker_required);
+        CHECK_FALSE(capture->stats().ready_marker_observed);
+        // The gate is fixed at creation; environment changes cannot release it.
+        REQUIRE(unsetenv(Capture::wait_ready_environment) == 0);
+        for (std::uint64_t frame = 1; frame <= 70; ++frame)
+            REQUIRE(capture->advanceDisplayInterval(frame, true, &error));
+        CHECK(capture->stats().state == Capture::State::waiting_for_timing);
+        CHECK_FALSE(capture->selectedPassReady());
+
+        SECTION("a valid marker cannot bypass timing arm or any cooldown interval")
+        {
+            signalReady(directory);
+            REQUIRE(capture->advanceDisplayInterval(71, true, &error));
+            CHECK(capture->stats().state == Capture::State::waiting_for_timing);
+            CHECK_FALSE(capture->selectedPassReady());
+            ALMetalDevice::setCommandTimingEnabled(true);
+            REQUIRE(capture->advanceDisplayInterval(100, false, &error));
+            ALMetalDevice::setCommandTimingEnabled(false);
+            REQUIRE(capture->advanceDisplayInterval(101, true, &error));
+            CHECK(capture->stats().eligible_intervals_waited == 0);
+            for (std::uint64_t frame = 102; frame < 161; ++frame)
+                REQUIRE(capture->advanceDisplayInterval(frame, true, &error));
+            CHECK(capture->stats().eligible_intervals_waited == 59);
+            CHECK_FALSE(capture->selectedPassReady());
+            REQUIRE(capture->advanceDisplayInterval(161, true, &error));
+            CHECK(capture->selectedPassReady());
+            CHECK(capture->stats().ready_marker_observed);
+            CHECK(capture->stats().start_attempts == 0);
+            CHECK_FALSE(manager.isCapturing);
+        }
+
+        SECTION("late and unsafe markers are checked only after full cooldown")
+        {
+            ALMetalDevice::setCommandTimingEnabled(true);
+            REQUIRE(capture->advanceDisplayInterval(100, false, &error));
+            ALMetalDevice::setCommandTimingEnabled(false);
+            REQUIRE(capture->advanceDisplayInterval(101, false, &error));
+            for (std::uint64_t frame = 102; frame <= 400; ++frame)
+            {
+                REQUIRE(capture->advanceDisplayInterval(frame, true, &error));
+                CHECK_FALSE(capture->selectedPassReady());
+                CHECK_FALSE(capture->beginSelectedPass(frame, &error));
+                CHECK_FALSE(manager.isCapturing);
+            }
+            CHECK(capture->stats().state == Capture::State::waiting_for_ready);
+            CHECK(capture->stats().eligible_intervals_waited == Capture::cooldown_frames);
+            CHECK(capture->stats().start_attempts == 0);
+            CHECK(records(directory).size() == 3); // Waiting cannot exhaust metadata.
+
+            SECTION("valid signal and timing rearm allow exactly one capture")
+            {
+                signalReady(directory);
+                REQUIRE(capture->advanceDisplayInterval(401, false, &error));
+                CHECK_FALSE(capture->selectedPassReady());
+                REQUIRE(capture->advanceDisplayInterval(402, true, &error));
+                REQUIRE(capture->selectedPassReady());
+                REQUIRE(capture->stats().ready_marker_observed);
+                ALMetalDevice::setCommandTimingEnabled(true);
+                CHECK_FALSE(capture->selectedPassReady());
+                CHECK_FALSE(capture->beginSelectedPass(403, &error));
+                REQUIRE(capture->advanceDisplayInterval(403, false, &error));
+                ALMetalDevice::setCommandTimingEnabled(false);
+                REQUIRE(capture->advanceDisplayInterval(404, true, &error));
+                for (std::uint64_t frame = 405; frame < 464; ++frame)
+                    REQUIRE(capture->advanceDisplayInterval(frame, true, &error));
+                CHECK_FALSE(capture->selectedPassReady());
+                REQUIRE(capture->advanceDisplayInterval(464, true, &error));
+                REQUIRE(capture->selectedPassReady());
+                REQUIRE(capture->beginSelectedPass(465, &error));
+                ALMetalBufferDescriptor descriptor;
+                descriptor.length = 4;
+                descriptor.storage = ALMetalStorageMode::shared;
+                auto output = ALMetalBuffer::create(*device, descriptor, &error);
+                REQUIRE(output);
+                auto command = device->makeCommandBuffer("Ready-marker selected pass", &error);
+                REQUIRE(command);
+                auto native = (__bridge id<MTLCommandBuffer>)command->nativeHandle();
+                auto encoder = [native blitCommandEncoder];
+                REQUIRE(encoder);
+                [encoder fillBuffer:(__bridge id<MTLBuffer>)output->nativeHandle()
+                             range:NSMakeRange(0, 4) value:0x74];
+                [encoder endEncoding];
+                REQUIRE(command->commit(&error));
+                REQUIRE(capture->finishSelectedPass(465, &error));
+                REQUIRE(command->waitUntilCompleted(&error)); // Fixture-only, after stop.
+                CHECK(static_cast<const unsigned char*>(output->mappedBytes())[0] == 0x74);
+                CHECK(capture->stats().state == Capture::State::stopped);
+                CHECK(capture->stats().start_attempts == 1);
+                CHECK_FALSE(capture->selectedPassReady());
+                CHECK_FALSE(capture->beginSelectedPass(466, &error));
+                ALMetalDevice::setCommandTimingEnabled(true);
+                REQUIRE(capture->advanceDisplayInterval(467, true, &error));
+                CHECK(capture->stats().state == Capture::State::stopped);
+                const auto metadata = records(directory);
+                REQUIRE(metadata.size() == 8);
+                CHECK([metadata.back()[@"status"] isEqualToString:@"stopped"]);
+                CHECK([metadata.front()[@"ready_marker_required"] boolValue] == YES);
+                CHECK([metadata.front()[@"ready_marker_observed"] boolValue] == NO);
+                CHECK([metadata.back()[@"ready_marker_observed"] boolValue] == YES);
+                CHECK(fs::is_regular_file(directory.ready())); // Never consumed/deleted.
+                CHECK_FALSE(Capture::createIfRequested(*device, &error)); // No path reuse.
+            }
+
+            SECTION("unsafe marker fails closed without starting capture")
+            {
+                const char* kind = GENERATE("symlink", "shared", "directory", "fifo", "hardlink", "nonempty");
+                CAPTURE(kind);
+                if (std::strcmp(kind, "symlink") == 0)
+                {
+                    const auto target = directory.path / "external-marker";
+                    { std::ofstream file(target); }
+                    REQUIRE(chmod(target.c_str(), 0600) == 0);
+                    fs::create_symlink(target, directory.ready());
+                }
+                else if (std::strcmp(kind, "directory") == 0)
+                    REQUIRE(fs::create_directory(directory.ready()));
+                else if (std::strcmp(kind, "fifo") == 0)
+                    REQUIRE(mkfifo(directory.ready().c_str(), 0600) == 0);
+                else
+                {
+                    signalReady(directory);
+                    if (std::strcmp(kind, "shared") == 0)
+                        REQUIRE(chmod(directory.ready().c_str(), 0644) == 0);
+                    else if (std::strcmp(kind, "hardlink") == 0)
+                        fs::create_hard_link(directory.ready(), directory.path / "second-link");
+                    else { std::ofstream file(directory.ready()); file << "not-a-marker"; }
+                }
+                CHECK_FALSE(capture->advanceDisplayInterval(401, true, &error));
+                CHECK(capture->stats().state == Capture::State::failed);
+                CHECK(capture->stats().start_attempts == 0);
+                CHECK_FALSE(capture->selectedPassReady());
+                CHECK_FALSE(manager.isCapturing);
+                CHECK(fs::exists(directory.ready()));
+                CHECK_FALSE(fs::exists(directory.trace()));
+            }
+
+            SECTION("replacement after observation revokes readiness permanently")
+            {
+                signalReady(directory);
+                REQUIRE(capture->advanceDisplayInterval(401, true, &error));
+                REQUIRE(capture->selectedPassReady());
+                fs::rename(directory.ready(), directory.session() / "original-marker");
+                signalReady(directory);
+                CHECK_FALSE(capture->selectedPassReady());
+                CHECK_FALSE(capture->beginSelectedPass(402, &error));
+                CHECK_FALSE(capture->advanceDisplayInterval(402, true, &error));
+                CHECK(capture->stats().state == Capture::State::failed);
+                CHECK_FALSE(manager.isCapturing);
+                CHECK(capture->stats().start_attempts == 0);
+            }
+        }
+    }
+}
+
 TEST_CASE("almetal: selected pass modes capture a fresh consumer after an uncaptured producer",
           "[.][almetal][frame-capture-gpu]")
 {

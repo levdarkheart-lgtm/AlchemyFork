@@ -2096,8 +2096,9 @@ ALMetalProbeCandidatePreparation ALMetalWorldFrameData::prepareProbeCandidates(
     };
     try
     {
+        // This is an identity check; typed candidate encoders declare their resources below.
         if (!mImpl || !pipeline || !library || !library->nativeHandle() ||
-            command.isCommitted() || !command.nativeHandle() ||
+            command.isCommitted() || !command.nativeIdentity() ||
             command.nativeDevice()!=mImpl->device->nativeHandle() ||
             packet.config[3]!=1 || !packet.config[1] || !packet.config[2] ||
             !finiteValues(probes.config,4) || probes.config[0]<0.f ||
@@ -10866,9 +10867,10 @@ try
     }
     if (pbr)
     {
+        auto constants = buildWorldPBRConstants(*impl->pbr_slots,impl->pbr_count,impl->alpha_mask,false);
         for (unsigned hdr = 0; hdr < 2; ++hdr)
         {
-            const auto constants = buildWorldPBRConstants(*impl->pbr_slots,impl->pbr_count,impl->alpha_mask,hdr!=0);
+            constants.config[2] = hdr;
             impl->pbr[hdr] = cache.getOrPublish(std::as_bytes(std::span(&constants, 1)),
                 "Alchemy immutable PBR material uniforms", error);
             if (!impl->pbr[hdr]) return {};
@@ -28163,7 +28165,13 @@ std::unique_ptr<ALMetalTexture> ALMetalWorldGBufferRenderer::bakeModernSkyCube(
     const ALMetalWorldModernSkyScene& scene, std::string* error)
 {
     if (!mImpl || !mImpl->device || !modernSkyValid(scene, false, error)) return nullptr;
-    auto cube = createNeutralModernSkyCube(error);
+    // Full-face copies and mip generation initialize this cube before return.
+    // Neutral bootstrap uploads would be overwritten by the same bake.
+    ALMetalTextureDescriptor cube_desc;
+    cube_desc.type = ALMetalTextureType::texture_cube; cube_desc.format = ALMetalPixelFormat::rgba8_unorm;
+    cube_desc.width = cube_desc.height = 64; cube_desc.mipmap_level_count = 7;
+    cube_desc.usage = ALMetalTextureUsage::shader_read; cube_desc.label = "Alchemy WindLight dome environment cube";
+    auto cube = ALMetalTexture::create(*mImpl->device, cube_desc, error);
     ALMetalRenderTargetDescriptor desc;
     desc.width = 6 * 64; desc.height = 64; desc.colors[0].format = ALMetalPixelFormat::rgba8_unorm;
     desc.label = "Alchemy sky cube strip";

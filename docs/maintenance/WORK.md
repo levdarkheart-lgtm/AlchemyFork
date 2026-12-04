@@ -1,28 +1,28 @@
 # Maintenance transition work
-
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
+## Issue 46 — Accepted; push, PR and main merge authorized
 
-## Session complete — no active assignment
+The owner explicitly accepts all selected fixes on 2026-12-04: “Merge all the fixes to main they are accepted.” The accepted branch is pushed and [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48) is open with all local gates passed. Root is authorized to complete main merge; the PR is the pointer to actual remote merge state. Remaining investigation and unrelated issues are preserved.
 
-Issue 26 and its publication receipts are already merged in main 2521868948c34ceeabc6aee32a29540ba9f5ecf0 (PRs 44/45); renderer indra d87 is unchanged and no remerge is needed.
-[Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) stays open as owner-parked backlog. [Reference ledger](../metal/work/active/issue-43-underwater-temporal-flicker.md); no automatic resumption, investigation or owner request is queued.
-PPD-733 is deferred; PPD-731/732/734/735/736 are owner-dismissed, retaining failure history and PPD-731 corrected M1 fixture proof without a fix claim; PPD-737 remains narrowly verified.
-Xcode Insights and earlier tooling follow-ups are discarded by owner direction. No new issue, fix or future task; hosted CI is automatic with no agent monitoring assignment.
-[Final session disposition](../metal/work/active/issue-26-underwater-temporal.md#final-session-disposition--2026-12-01) supersedes this session's earlier next actions while preserving historical evidence and other repository issues.
-Session complete. No active source, GPU, build, research, publication or cleanup assignment remains here; further issue 43 work requires the owner to return explicitly.
+[Current integration](../metal/work/active/issue-46-resource-cache-turnover.md) is `bee95663e70b76c4d7a405a824f860de5598d9c9`, production tree `d541b767aa91172fdffd46a3d42556375bb0603f`. It carries accepted SSR origin/material sharing, regional sky/sky-bake, immutable buffer/texture owner checks, startup archive/probe target reuse, texture estimate/PBR pack, Game Mode, image withdrawal and typed source accounting. Main-lighting XML/caller defaults now true (`664823198c`), with existing guards unchanged. Selected owner verification and push approval are passed/granted, including 308 after final checks.
+
+Reusable PPD743 owner-cue capture remains explicit opt-in, inactive on ordinary launches. The maintained continuous watcher remains required for future agent viewer runs and never controls the viewer. Cleanup retires completed manual sky-cost/external-library SSR and hidden owner-cost fixtures; all production code and ordinary correctness remain. Four owner test bodies are byte-identical. PPD750/751 are accepted historical qualification corrections, not new renderer fixes; failed and corrected receipts remain in Git/private evidence.
+
+Final bee956 gates pass: Release build 44.141 s; core 901 assertions/25 cases; API/GPU-validated almetal 2,889,298/84 in 47.985 s; full pipeline 445,410/102 in 63.253 s. The old broad run's eight fixture failures and focused 104/1 repair are retained. Python 287 tests/one optional skip in 12.527 s, 15 Python/six shell syntax checks and strict source audit 3660 files/zero blocking/errors pass. Initial system-yaml/import and host LLSD/plist parsing failures are preserved separately from corrected qualification.
+
+Final signed app 69911 passes 346 ARM64/zero invalid and strict signature in 27.968 s. Executable SHA256 is `d6836b62ff2f141ab1a08c82c654891b3fe946b16891eb3c06d37fcf542ecff5`, metallib b918 is unchanged, packaged Game Mode is true and main-lighting default is 1. The preceding [69844/source177a runtime](../metal/research/issue-46-source-pressure-followup-20261203.md) verifies Home/fullscreen/HUD/sole OpenHTJ2K, fixed Midday/regional day cycle and active Spatial75/Temporal75/Aurora67 smoke, then restores defaults and quits normally at 00:15:06. All 2,054,085 watched bytes match the final log; 128 WARN/zero ERROR-FATAL. No new 69911 live run, FPS gain or HUD warning absence is invented.
+
+Accepted source accounting separates budget charge from full referenced capacity without changing limits. Final Home snapshots retain 2,787,212 successes/zero false, byte-entry rejection or capacity eviction; age turnover remains. Synthetic factory gains, small/adverse controls and earlier lighting no-gain evidence retain their limits. Two shutdown-adjacent incomplete-current-scene notices and shadow admission declines remain visible; no Quit/patch causality or every-frame completeness follows.
+
+Consult [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48) and publication receipts for the authorized expected-head merge and actual main identity. Keep unresolved capture/tool blockers and private-reader759 open, rejected 753/756/762 unselected, and parked issue43/PPD733 separate. No fresh owner-acceptance gate, broad rerun, blanket source-pressure cure, physical/marginal RAM saving or general performance claim is assigned by this approval. [Detailed qualification history](../metal/research/issue-46-source-pressure-followup-20261203.md) remains authoritative.
 
 ## Issue34 — signal691
 
-[Signal task](../metal/work/active/issue-34-signal-handler.md) resumes691 from
-main88560. Live ownership captured; clean69730/e562 passes4suites and app gates.
-Owner authorizes PR40 main merge/34closure; remaining311→41,697/719→42 stay open.
-No shipping debugging code; verify guarded merge and preserve accepted source.
+[Signal task](../metal/work/active/issue-34-signal-handler.md) resumes691 from main88560. Live ownership captured; clean69730/e562 passes4suites and app gates. Owner authorizes PR40 main merge/34closure; remaining311→41,697/719→42 stay open. No shipping debugging code; verify guarded merge and preserve accepted source.
 
 ## Issue38 — accepted and merged
 
-[PR39](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/39) merged9fea as
-main88560; issue38 closed. Qualified69723/c349 indra tree unchanged, cleanup
-passes. Preserve610/311/691/697; [task](../metal/work/active/issue-38-aurora-sharpening.md).
+[PR39](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/39) merged9fea as main88560; issue38 closed. Qualified69723/c349 indra tree unchanged, cleanup passes. Preserve610/311/691/697; [task](../metal/work/active/issue-38-aurora-sharpening.md).
 
 ## Owner-requested Alpha11 release
 

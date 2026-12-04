@@ -1341,12 +1341,6 @@
       "next_action": "Assert known union and two-of-three qualification while proving unknown row remains visible; compare raw against BOTH other arms in the cost parity footer."
     },
     {
-      "id": "PPD-274",
-      "title": "Native source cache telemetry cannot attribute capacity withdrawal",
-      "status": "ready_for_owner",
-      "next_action": "Count existing native rejection/eviction and touch-miss branches and report configured limits. Preserve all policy, resource accounting and reentrant publication semantics."
-    },
-    {
       "id": "PPD-275",
       "title": "New cache-lifetime fixture asserts retirement before releasing frame upload owners",
       "status": "ready_for_owner",
@@ -1521,12 +1515,6 @@
       "next_action": "Preserve serial owner execution and the31of32 adverse results. Do not reimplement the removed overlap without a new independent stage and full-cost justification."
     },
     {
-      "id": "PPD-308",
-      "title": "Main lighting reopens render encoders on one accumulation target",
-      "status": "ready_for_owner",
-      "next_action": "Preserve the diagnostic and existing standalone comparators. Require complete current producer/owner/GPU/settlement evidence before selecting it; rejected307 overlap is not a dependency to restore."
-    },
-    {
       "id": "PPD-309",
       "title": "Runtime phase controller waits for a nonexistent recorder message",
       "status": "investigating",
@@ -1639,12 +1627,6 @@
       "title": "Native simple-alpha spilling and generated texture-selector storage",
       "status": "ready_for_owner",
       "next_action": "Preserve selected low-selector output/activation tests and current source-pinned recurrence checks. Keep broad cadence319 and unmeasured spill causality separate."
-    },
-    {
-      "id": "PPD-328",
-      "title": "Material-alpha source samples the same SSR ray for two lobes",
-      "status": "investigating",
-      "next_action": "Inspect generated behavior and measure a single shared-sample exact-color implementation only after the dominant Home shader target. Preserve each lobe gate, SSR alpha and hero order; add actual production PSO parity if selected."
     },
     {
       "id": "PPD-329",
@@ -3517,6 +3499,102 @@
       "title": "Underwater water-level rezz-zone object breaks up across render modes",
       "status": "deferred",
       "next_action": "Keep issue 43 open as parked backlog only. Resume this residual flicker/waterline investigation only if the owner explicitly returns; no automatic diagnosis, capture, repair or owner request is queued. Retain the accepted merged issue 26 implementation, PPD-737 scope and all failed attempts. Existing evidence and possible qualification criteria are reference material, not active work."
+    },
+    {
+      "id": "PPD-738",
+      "title": "Home viewer session ends during HUD diagnostic investigation",
+      "status": "investigating",
+      "next_action": "Use the [verified separate-launch HUD-report workflow](research/issue-46-hud-crash-workaround-20261202.md): capture/API/shader-validation overrides absent, saved debug-session gates false, viewer counters unarmed. Two30sreports now succeed unchanged at Home. Keep attribution and owner acceptance open; if this wrapper-free workflow fails, preserve the original first fault and resource/device identities. No speculative framebuffer/ownership change or identical failing loop."
+    },
+    {
+      "id": "PPD-739",
+      "title": "Saved-profile command-line automatic login stalls or uses the last destination",
+      "status": "investigating",
+      "next_action": "Use the verified login-screen API sequence for focused issue46 work. Before a native auto-start repair, trace saved-account selection and effective start destination; do not infer a root cause or broaden the current CPU optimization into a login rewrite."
+    },
+    {
+      "id": "PPD-740",
+      "title": "Offline Xcode GPU profiling stalls in shader-sample streaming",
+      "status": "investigating",
+      "next_action": "Owner explicitly requires a usable profiler and internet issue research. Source access742 now works in the new Home trace, but full-workload shader collection again stalls85%. Scoped worker67921 is stopped/verified absent after UI Stop; next test the existing smaller main-base capture for actual inner-shader attribution, retaining batching limitations and complete-display evidence. No exact public fix/version found; deployment-target match and configuration/version isolation remain hypotheses. No unbounded full-frame repeat or unrelated issue43 work."
+    },
+    {
+      "id": "PPD-741",
+      "title": "Home HUD-report retry session crashes while binding a shadow pipeline",
+      "status": "investigating",
+      "next_action": "Preserve this signature separately from738. Use the now-successful wrapper-free HUD-report workflow; do not claim741 shares738's cause or is fixed. If it recurs without capture/API-validation layers, stop at original first fault and inspect exact device/pipeline/resource identities, including application encoder/PSO ownership. No speculative shadow change or automatic extra crash reproduction after successful collection."
+    },
+    {
+      "id": "PPD-742",
+      "title": "Home capture lacks shader metadata for source-level cost attribution",
+      "status": "investigating",
+      "next_action": "Retain the successful fresh live source/call-stack attribution and confirm the named SSR hotspot with a scene-ready selected capture. Saved-data import crashes separately under744; prefer live inspection. CLI legacy M1 load remains unsupported. A target-matched diagnostic is being qualified but was not required for this successful retry; retain all source/tool/capture identities and740 separately."
+    },
+    {
+      "id": "PPD-744",
+      "title": "Xcode crashes while loading saved M1 shader profiling data during replay",
+      "status": "investigating",
+      "next_action": "Preserve crash/source/tool identities; use the successful fresh live profile and inspect attribution before export/reload. Do not claim a public Apple fix or blame the viewer/target from this stack. Retain the export for offline counters and avoid the failed replay-plus-import route while investigating."
+    },
+    {
+      "id": "PPD-745",
+      "title": "Viewer exits during scene-ready selected capture after ordinary CLI frame",
+      "status": "investigating",
+      "next_action": "Use separate fresh processes for ordinary and selected captures, as locally successful on9829. Preserve actual fault/source/Apple research and investigate a resource-level join only if needed; no repeated crash collection or speculative residency repair is justified. Continue the named SSR investigation using the successful preserved profile."
+    },
+    {
+      "id": "PPD-746",
+      "title": "macOS crash reporter times out before writing viewer first-fault report",
+      "status": "investigating",
+      "next_action": "Preserve the failed reporter evidence; one controlled CLI LLDB run should intercept actual fatal signals before viewer handlers and retain bounded thread stacks/imageUUIDs. Do not rely on another report-generation attempt, collect credentials/core memory, or attribute the viewer fault from the reporter's own CPU sample."
+    },
+    {
+      "id": "PPD-747",
+      "title": "Selected-only retry preparation pre-creates reserved capture output",
+      "status": "ready_for_owner",
+      "next_action": "Retain the successful preflight pattern: capture parent0700, reserved child absent, helper present before launch. Preserve failed receipts and do not count them as a crash discriminator."
+    },
+    {
+      "id": "PPD-753",
+      "title": "Adjacent identical direct opaque-shadow constants get distinct offsets",
+      "status": "investigating",
+      "next_action": "Do not reintegrate the rejected current candidate. Retain all research and native proofs; any distinct future remedy needs real duplicate-frequency evidence and a mechanism avoiding the measured unique-transform penalty. No further variant or capture is assigned for this experiment."
+    },
+    {
+      "id": "PPD-754",
+      "title": "New shadow-constant fixture has an empty reverse-depth reference",
+      "status": "ready_for_owner",
+      "next_action": "Retain the original failed receipt and corrected906assertion baseline/candidate native proof. The exclusive fixture is removed with rejected753; no separate production rendering fix or new test cycle is assigned."
+    },
+    {
+      "id": "PPD-756",
+      "title": "Unchanged authoritative UI image binding flushes pending geometry",
+      "status": "investigating",
+      "next_action": "Reject the current remedy as a production selection: verifiedHome+Clubcensus has0nonemptyfastreturns, so the conditionalfixture reduction does not establish representativefontallocation benefit. Productionfiles/exclusivefixture restored736eb169d6; finishcleanupappbuild/checks and preserve69823app/raw/Githistory, and retain756asopen sourcepatternwithoutanassignedvariant. No broad rerun orguardextension."
+    },
+    {
+      "id": "PPD-757",
+      "title": "New UI capacity test cannot detect dropped intermediate geometry",
+      "status": "ready_for_owner",
+      "next_action": "Integrate test-only5a4cae strengthening with the existing counted correctness scope and require known native input_elements==2400 after the same positive pixel check. Freeze new identical control/candidate fixtures and rerun bounded native qualification; preserve original frozenA/logs as superseded capacity proof, not successful geometry census. Cost collectors remain off."
+    },
+    {
+      "id": "PPD-758",
+      "title": "UI no-op qualification images never enter the proposed fast path",
+      "status": "ready_for_owner",
+      "next_action": "Retain original source/results and prepare actual eligible font-style component inputs with explicit runtime format/publication/readiness assertions. Exercise eligible repeated-list, force and capacity paths while keeping sRGB pixel coverage. Add a bounded noneligible sRGB cost control alongside eligible-same, changed and empty cells; freeze fresh identical fixtures before original/candidate qualification. Do not remove the conservative production guard merely to make the synthetic fixture activate."
+    },
+    {
+      "id": "PPD-759",
+      "title": "Private environment reader inherited dynamic-value resolution",
+      "status": "investigating",
+      "next_action": "Retain the finding and correctedstatic/non-synthetic/eNoDynamicValues path plus outer no-dynamic-values debugger setting. Requalify exact executable UUID/type layout for each runtime target, then perform authorized stopped-state read and explicit detach outside measured phases. Reader JSON must verify actual selected/current fixedsky identity; LLDB exit0 alone is not success."
+    },
+    {
+      "id": "PPD-762",
+      "title": "Source admission repeats its unchanged initial resource-accounting walk",
+      "status": "investigating",
+      "next_action": "Retain researchbdbba774 and all raw CPU observations, unselected from69827. Investigate actual source-cache cost before another remedy; no extra rerun or budget change is assigned."
     }
   ]
 }

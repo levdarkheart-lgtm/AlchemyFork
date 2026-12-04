@@ -26,6 +26,7 @@
 
 namespace ALScenePublicationNative
 {
+using ResourceCharge = ALNativeSourceWorkingSet::Resource::Charge;
 // Miss events count getter/factory calls, not unique objects, builds or
 // failures. The cold factory calls current() again inside extend(), so getter
 // and factory arrays are deliberately separate denominators. Hits add no work.
@@ -157,7 +158,7 @@ inline std::shared_ptr<const NativeTuple> nativeTuple(
         for (std::size_t i = 0; i < resources.size(); ++i)
         {
             const auto& a = previous->resources[i]; const auto& b = resources[i];
-            if (a.bytes != b.bytes || a.allocation.get() != b.allocation.get() ||
+            if (a.bytes != b.bytes || a.charge != b.charge || a.allocation.get() != b.allocation.get() ||
                 a.allocation.owner_before(b.allocation) || b.allocation.owner_before(a.allocation))
             { same = false; break; }
         }
@@ -204,38 +205,29 @@ inline void rememberRecipe(const LLDrawInfo&, const std::shared_ptr<Payload>&, U
 inline ShadowLease restoreShadowRecipe(const LLDrawInfo&, U32,
     ALMetalWorldSpotShadowCoverage, ALNativeSourceWorkingSet&, U64&, U32);
 
-inline U64 saturatedProduct(U64 a, U64 b) noexcept
-{
-    return b && a > std::numeric_limits<U64>::max() / b
-        ? std::numeric_limits<U64>::max() : a * b;
-}
 inline U64 textureBytes(const ALMetalTexture& texture) noexcept
 {
-    const auto& d = texture.descriptor();
-    U64 slices = d.array_length;
-    if (d.type == ALMetalTextureType::texture_cube) slices = 6;
-    else if (d.type == ALMetalTextureType::texture_cube_array) slices = saturatedProduct(slices, 6);
-    U64 bytes = 0;
-    for (U32 mip = 0; mip < d.mipmap_level_count; ++mip)
-    {
-        const U64 bw = llmax<U64>(texture.blockWidth(), 1);
-        const U64 bh = llmax<U64>(texture.blockHeight(), 1);
-        U64 level = saturatedProduct((U64(texture.width(mip)) + bw - 1) / bw,
-                                    (U64(texture.height(mip)) + bh - 1) / bh);
-        level = saturatedProduct(level, texture.bytesPerBlock());
-        level = saturatedProduct(level, saturatedProduct(llmax<U64>(slices, 1), llmax<U64>(d.sample_count, 1)));
-        if (level > std::numeric_limits<U64>::max() - bytes) return std::numeric_limits<U64>::max();
-        bytes += level;
-    }
-    return bytes;
+    // A created texture's dimensions, format, mip count and sample count are
+    // fixed. Reuse its creation estimate when rebuilding immutable sources.
+    return texture.estimatedAllocationBytes();
 }
-inline void account(Payload& value, std::shared_ptr<const void> allocation, U64 bytes)
+inline void account(Payload& value, std::shared_ptr<const void> allocation, U64 bytes,
+                    ResourceCharge charge = ResourceCharge::full)
 {
     if (!allocation) return;
-    for (const auto& resource : value.resources)
+    for (auto& resource : value.resources)
         if (!resource.allocation.owner_before(allocation) &&
-            !allocation.owner_before(resource.allocation)) return;
-    value.resources.push_back({std::move(allocation), bytes});
+            !allocation.owner_before(resource.allocation))
+        {
+            // Preserve a conflicting/invalid row for retain() to reject;
+            // first-wins deduplication must never erase a full reservation.
+            if (resource.bytes != bytes ||
+                (charge != ResourceCharge::full && charge != ResourceCharge::authoritative_image) ||
+                (resource.charge != ResourceCharge::full && resource.charge != ResourceCharge::authoritative_image)) break;
+            if (charge == ResourceCharge::full) resource.charge = charge;
+            return;
+        }
+    value.resources.push_back({std::move(allocation), bytes, charge});
 }
 
 inline std::shared_ptr<const ALMetalTexture> imageLease(LLViewerTexture* texture)
@@ -256,7 +248,10 @@ inline const ALMetalTexture* resolve(Payload& value, LLViewerTexture* texture)
     if (!lease) return nullptr;
     const auto* result = lease.get();
     const U64 bytes = textureBytes(*lease);
-    account(value, std::move(lease), bytes);
+    // world() observes this image's producer before resolving it and checks
+    // that revision before publishing. LLImageGL revokes the source before
+    // releasing/replacing authoritative backing; packets keep separate leases.
+    account(value, std::move(lease), bytes, ResourceCharge::authoritative_image);
     return result;
 }
 
@@ -1003,12 +998,14 @@ ShadowLease shadow(const LLDrawInfo& info, U32 type,
         {
             auto lease = matchImage(info, static_cast<const ALMetalWorldSpotShadowBatch&>(prototype).coverageData().textures[slot]);
             if (!lease) return {{}, nullptr, "Native shadow texture lease is missing"};
-            account(*value, lease, textureBytes(*lease));
+            account(*value, lease, textureBytes(*lease), ResourceCharge::authoritative_image);
             // Keep every authored slot, including repeated white/default maps.
             textures.push_back(std::move(lease));
         }
+        const ALMetalShadowSourceRecord::ImageOwner image_owner{
+            info.metalSourcePublication()->identity(), value->producer_revision};
         auto record = ALMetalShadowSourceRecord::create(value->serial, prototype,
-            value->vertices, value->indices, std::move(textures));
+            value->vertices, value->indices, std::move(textures), nullptr, &image_owner);
         if (!record) return {{}, nullptr, "Native shadow source certification failed"};
         value->shadows.push_back({type, coverage, std::move(record)});
         if (!publish(info, value, working_set, frame))

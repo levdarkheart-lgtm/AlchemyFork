@@ -2369,7 +2369,7 @@
         <key>AlchemyRenderMirrorShaderReload</key>
         <map>
             <key>Comment</key>
-            <string>Debug: the first mirror update of a session purges the program binary cache, builds every program from its sources and rebuilds the mirrors (the #3331 workaround). Turn off and restart to see whether mirrors work without it.</string>
+            <string>Debug: reset mirror probes and request a native program rebuild on the first mirror update of a session (the #3331 workaround). Native pipeline-cache configuration manages archive compatibility separately. Turn off and restart to test whether mirrors work without the reset and rebuild.</string>
             <key>Persist</key>
             <integer>1</integer>
             <key>Type</key>

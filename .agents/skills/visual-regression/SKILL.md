@@ -5,6 +5,15 @@ description: Attribute unexplained Alchemy rendering defects and compare display
 
 # Displayed output comparison
 
+**Owner requirement, 2026-12-03:** every viewer run includes continuous log watch
+from startup through Quit/crash. For an existing session, verify its exact
+PID/executable/log, scan existing contents, then follow new entries. Review
+warning families, renderer failure counters and lifecycle during the run; retain
+private raw evidence and report monitoring gaps. Classify expected messages only
+from actual caller/context proof, never blanket-ignore timeouts or severities.
+See [the maintained log-watch contract](../../../docs/DIAGNOSTICS.md).
+
+
 Inputs: accepted reference and candidate executable/source hashes, selected scene
 and PPD, graphics/Looks profile, camera, display/drawable dimensions and the quality
 question. Prerequisites: `viewer-session`, macOS screenshot/recording capability,

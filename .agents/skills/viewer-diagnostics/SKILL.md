@@ -5,6 +5,15 @@ description: Triage Alchemy session logs and macOS crash reports using retained 
 
 # Bounded diagnostic triage
 
+**Owner requirement, 2026-12-03:** every viewer run includes continuous log watch
+from startup through Quit/crash. For an existing session, verify its exact
+PID/executable/log, scan existing contents, then follow new entries. Review
+warning families, renderer failure counters and lifecycle during the run; retain
+private raw evidence and report monitoring gaps. Classify expected messages only
+from actual caller/context proof, never blanket-ignore timeouts or severities.
+See [the maintained log-watch contract](../../../docs/DIAGNOSTICS.md).
+
+
 Inputs: symptom/question, app/build identity, session times/profile and available
 logs/crash reports. Prerequisites: Python3 and read access to retained evidence;
 macOS is needed only to discover current process/report locations. Read

@@ -15,6 +15,7 @@
 #include "../almetal/almetalworldcohort.h"
 namespace ALSceneGroupPublicationNative
 {
+using ResourceCharge = ALNativeSourceWorkingSet::Resource::Charge;
 // Cold optional GPU publication resolves only exact typed roles from the
 // already completed native union. The alias owns the original allocation's
 // control block, never the tuple or a CPU producer graph.
@@ -32,6 +33,7 @@ struct WeakResource
 {
     std::weak_ptr<const void> allocation;
     U64 bytes = 0;
+    ResourceCharge charge = ResourceCharge::full;
 };
 #include "pipeline_group_restore_tuple_native.inl"
 // Persistent owner-side CPU data has no strong native resource or viewer
@@ -457,7 +459,7 @@ inline bool sameResources(const std::vector<WeakResource>& a, const std::vector<
 {
     if (a.size() != b.size()) return false;
     for (std::size_t i = 0; i < a.size(); ++i)
-        if (a[i].bytes != b[i].bytes || a[i].allocation.owner_before(b[i].allocation) ||
+        if (a[i].bytes != b[i].bytes || a[i].charge != b[i].charge || a[i].allocation.owner_before(b[i].allocation) ||
             b[i].allocation.owner_before(a[i].allocation)) return false;
     return true;
 }
@@ -616,7 +618,7 @@ try
             { recordFailure(FailureStage::source_record);return {}; }
             next->resources.reserve(source.owner->resources.size());
             for (const auto& resource : source.owner->resources)
-                next->resources.push_back({resource.allocation, resource.bytes});
+                next->resources.push_back({resource.allocation, resource.bytes, resource.charge});
             resources_changed = resources_changed || !record || !sameResources(record->resources, next->resources);
             if (layout == layout_owner) layout = std::make_shared<Layout>(*layout);
             record = std::move(next);
@@ -635,8 +637,12 @@ try
         for (const auto& record : layout->sources)
             for (const auto& resource : record->resources)
             {
+                if (resource.charge != ResourceCharge::full && resource.charge != ResourceCharge::authoritative_image)
+                { recordFailure(FailureStage::resource_union); return {}; }
                 const auto [at, inserted] = resources.emplace(resource.allocation, resource);
                 if (!inserted && at->second.bytes != resource.bytes) { recordFailure(FailureStage::resource_union); return {}; }
+                if (!inserted && resource.charge == ResourceCharge::full)
+                    at->second.charge = ResourceCharge::full;
             }
         auto weak_union = std::make_shared<std::vector<WeakResource>>();
         weak_union->reserve(resources.size());
@@ -650,7 +656,7 @@ try
     {
         auto allocation = resource.allocation.lock();
         if (!allocation) { recordFailure(FailureStage::resource_union); return {}; }
-        value->resources.push_back({std::move(allocation), resource.bytes});
+        value->resources.push_back({std::move(allocation), resource.bytes, resource.charge});
     }
     value->native_tuple = ALScenePublicationNative::nativeTuple(value->resources);
     value->serial = ++source_serial;
@@ -875,7 +881,23 @@ inline ALScenePublicationNative::WorldLease restoreMaterial(
     buffer(prototype.native_material_source->materialLease());
     buffer(prototype.native_material_source->pbrLease(false));buffer(prototype.native_material_source->pbrLease(true));
     for (const auto& texture : textures)
-        ALScenePublicationNative::account(*value, texture, ALScenePublicationNative::textureBytes(*texture));
+    {
+        const auto bytes = ALScenePublicationNative::textureBytes(*texture);
+        bool found = false;
+        auto charge = ResourceCharge::authoritative_image;
+        for (const auto& resource : source.resources)
+            if (!resource.allocation.owner_before(texture) && !texture.owner_before(resource.allocation))
+            {
+                if (resource.bytes != bytes) return {};
+                found = true;
+                if (resource.charge == ResourceCharge::full) charge = ResourceCharge::full;
+                else if (resource.charge != ResourceCharge::authoritative_image) return {};
+            }
+        if (!found) return {};
+        // The source identity/revision above and exact weak generations carry
+        // the original image observation; a generic texture lease proves none.
+        ALScenePublicationNative::account(*value, texture, bytes, charge);
+    }
     if (!variant.cohort_source)
         ALScenePublicationNative::sealCohortSource(*value, variant, producer->identity(), source.revision);
     if (!variant.cohort_source) return {};
@@ -954,7 +976,7 @@ try
             if (!ALScenePublicationNative::collectWorldImages(*source.owner, *source.prototype, textures))
             { recordFailure(FailureStage::typed_native_proof);return {}; }
             for (const auto& texture : textures) next->textures.push_back(texture);
-            for (const auto& resource : source.owner->resources) next->resources.push_back({resource.allocation, resource.bytes});
+            for (const auto& resource : source.owner->resources) next->resources.push_back({resource.allocation, resource.bytes, resource.charge});
             if (layout == layout_owner) layout = std::make_shared<Layout>(*layout);
             record = std::move(next);layout->sources[row] = record;++statistics.cpu_source_builds;
         }
@@ -970,15 +992,19 @@ try
     std::map<std::weak_ptr<const void>, WeakResource, std::owner_less<std::weak_ptr<const void>>> resources;
     for (const auto& source : value->sources) for (const auto& resource : source.world_owner->resources)
     {
-        const auto [at, inserted] = resources.emplace(resource.allocation, WeakResource{resource.allocation, resource.bytes});
+        if (resource.charge != ResourceCharge::full && resource.charge != ResourceCharge::authoritative_image)
+        { recordFailure(FailureStage::resource_union);return {}; }
+        const auto [at, inserted] = resources.emplace(resource.allocation, WeakResource{resource.allocation, resource.bytes, resource.charge});
         if (!inserted && at->second.bytes != resource.bytes) { recordFailure(FailureStage::resource_union);return {}; }
+        if (!inserted && resource.charge == ResourceCharge::full)
+            at->second.charge = ResourceCharge::full;
     }
     auto weak_union = std::make_shared<std::vector<WeakResource>>();weak_union->reserve(resources.size());
     value->resources.reserve(resources.size());
     for (const auto& [identity, resource] : resources)
     {
         auto allocation = resource.allocation.lock();if (!allocation) { recordFailure(FailureStage::resource_union);return {}; }
-        weak_union->push_back(resource);value->resources.push_back({std::move(allocation), resource.bytes});
+        weak_union->push_back(resource);value->resources.push_back({std::move(allocation), resource.bytes, resource.charge});
     }
     if (layout == layout_owner) layout = std::make_shared<Layout>(*layout);
     layout->resources = std::move(weak_union);++statistics.resource_union_builds;

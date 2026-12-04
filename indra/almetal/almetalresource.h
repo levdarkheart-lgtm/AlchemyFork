@@ -85,6 +85,8 @@ public:
         std::string* error = nullptr);
 
     void* nativeHandle() const noexcept;
+    // Immutable creation-device identity; no native property query at bind time.
+    void* nativeDevice() const noexcept;
     const ALMetalResourcePlanning::View& resourceView() const noexcept;
     std::size_t length() const noexcept;
     ALMetalStorageMode storageMode() const noexcept;
@@ -365,6 +367,8 @@ public:
         std::string* error = nullptr);
 
     void* nativeHandle() const noexcept;
+    // Immutable native creation device, shared by the backing and its views.
+    void* nativeDevice() const noexcept;
     const ALMetalResourcePlanning::View& resourceView() const noexcept;
     // Shader-compatible view that suppresses automatic RGBA/BGRA sRGB
     // decoding while retaining any channel swizzle. Equal to nativeHandle for
@@ -436,6 +440,8 @@ private:
     ALMetalTexture(std::unique_ptr<Impl> impl, ALMetalTextureDescriptor descriptor);
     std::unique_ptr<Impl> mImpl;
     ALMetalTextureDescriptor mDescriptor;
+    // Uploads and labels do not change the immutable backing dimensions/format.
+    const std::uint64_t mEstimatedAllocationBytes;
     bool issueResourceGeneration(const std::shared_ptr<ALMetalResourcePlanning::Command>&) noexcept;
 
     friend class ALMetalRenderTarget;

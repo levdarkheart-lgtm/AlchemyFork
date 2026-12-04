@@ -649,6 +649,11 @@ void* ALMetalBuffer::nativeHandle() const noexcept
     return mImpl ? (__bridge void*)mImpl->buffer : nullptr;
 }
 
+void* ALMetalBuffer::nativeDevice() const noexcept
+{
+    return mImpl ? (__bridge void*)mImpl->device : nullptr;
+}
+
 const RP::View& ALMetalBuffer::resourceView() const noexcept
 { static const RP::View unavailable; return mImpl ? mImpl->resource_view : unavailable; }
 
@@ -1168,7 +1173,8 @@ struct ALMetalTexture::Impl
 
 ALMetalTexture::ALMetalTexture(std::unique_ptr<Impl> impl, ALMetalTextureDescriptor descriptor)
 : mImpl(std::move(impl)),
-  mDescriptor(std::move(descriptor))
+  mDescriptor(std::move(descriptor)),
+  mEstimatedAllocationBytes(textureAllocationBytes(mDescriptor))
 {
 }
 
@@ -1462,6 +1468,11 @@ void* ALMetalTexture::nativeHandle() const noexcept
     return (__bridge void*)(mImpl->shader_view ? mImpl->shader_view : mImpl->texture);
 }
 
+void* ALMetalTexture::nativeDevice() const noexcept
+{
+    return mImpl ? (__bridge void*)mImpl->device : nullptr;
+}
+
 void* ALMetalTexture::nativeLinearHandle() const noexcept
 {
     if (!mImpl)
@@ -1511,7 +1522,7 @@ const ALMetalTextureDescriptor& ALMetalTexture::descriptor() const noexcept
 
 std::uint64_t ALMetalTexture::estimatedAllocationBytes() const noexcept
 {
-    return textureAllocationBytes(mDescriptor);
+    return mEstimatedAllocationBytes;
 }
 
 void ALMetalTexture::setLabel(const std::string& label)

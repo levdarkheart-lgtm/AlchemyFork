@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-738 -->
+<!-- next-defect-id: PPD-774 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -161,6 +161,9 @@ reported behavior. PPD-003 limits the existing lighting-failure diagnostics.
 
 - 2026-11-19 exact69377 loading owner-positive, yet occasional Home turning freezes persist. A possible camera-triggered recovery is explicitly uncertain. Actual retained pre-UI world notices11:11:51/57 and11:12:01 bracket the11:11:55.814614 owner freeze mark. Source-confirmed PPD492 can veto main base lighting after mirror selection changes, but no runtime owner-identity join exists; preserve this symptom as unresolved. Owner authorizes offline investigation and targeted capture preparation after normal logout. [Exact run/limits](research/world-turn-freeze-69377-20261119.md).
 
+- 2026-12-04: Issue46/source177a/69844 complete normal-Home Midday/regional run retains two00:15:04 INFO records (first/tenth occurrence) publishing fresh UI over retained pre-UI world because current scene resources are incomplete. They follow00:15:03 Quit request during logout and precede00:15:06 Goodbye. Source guard compares retained background source_frame with gFrameCount; no freeze is reported and timing proves neither Quit nor PPD771 causality. Latest periodic main/probe/shadow execution-failure fields are0, not every-frame completeness proof. Preserve this occurrence and existing defect history without a new fix/closure claim. [Exact run and limits](research/issue-46-source-pressure-followup-20261203.md).
+
+
 ## PPD-003 — Continuous lighting retries can suppress failure warnings
 
 - Status: ready_for_owner
@@ -203,6 +206,9 @@ counter: some incomplete G-buffer retries can accumulate to their threshold.
 
 
 - 2026-11-19 owner explicitly instructs commit/push of the current checkpoint before later69390 scene testing. Push approval covers the existing qualified implementation/diagnostics only; status, unresolved causes and owner-verification result are unchanged. This supersedes the earlier publication hold, not the pending test. [Exact scope](research/water-ssr-history-69388-20261119.md#owner-publication-authorization-before-scene-retest).
+
+- 2026-12-04: Issue46/source177a/69844 complete normal-Home Midday/regional run retains two00:15:04 INFO records (first/tenth occurrence) publishing fresh UI over retained pre-UI world because current scene resources are incomplete. They follow00:15:03 Quit request during logout and precede00:15:06 Goodbye. Source guard compares retained background source_frame with gFrameCount; no freeze is reported and timing proves neither Quit nor PPD771 causality. Latest periodic main/probe/shadow execution-failure fields are0, not every-frame completeness proof. Preserve this occurrence and existing defect history without a new fix/closure claim. [Exact run and limits](research/issue-46-source-pressure-followup-20261203.md).
+
 
 ## PPD-004 — Missing native impostor data invalidates unrelated world batches
 
@@ -6969,16 +6975,16 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-274 — Native source cache telemetry cannot attribute capacity withdrawal
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Codex integrator / residency diagnostics author
 - Discovered: 2026-11-15
 - Original reference: Saved69085 NativeWorkingSet bytes reached3712MiB while entries stayed below8192; CPU layout entry limit is distinct. Existing aggregate census cannot separate byte/entry/age eviction and native touch misses.
 - Evidence: [Execution ledger](work/active/apple-first-direct-cohorts-20261114.md), saved69085 frozen log and exact6af308d165 source policy.
-- Next action: Count existing native rejection/eviction and touch-miss branches and report configured limits. Preserve all policy, resource accounting and reentrant publication semantics.
+- Next action: Publish the owner-accepted outcome telemetry with the selected Issue 46 fixes. Preserve nested-call conservation and the distinction between removal outcome, CPU cost and cache turnover; broader source-pressure questions remain open.
 - Verification: Numeric-only35sample census confirms byte ceiling reached; individual miss causes remain unknown. No physical GPU-memory or FPS attribution.
-- Owner verification: pending
-- Push approval: not_granted
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
@@ -6998,6 +7004,21 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 
 - 2026-11-16 valid fresh5min evidence: near-window byte rejects1,988,956quiet/3,970,763club; capacityevictions1,276,671/2,288,000; groupnative-retainfallback835/5731. BusyactualCPUcacheunion13.356s/retain7.681s overlaps engine passes. Work is real, but a larger cap is not justified; sourceaudit confirms revision guard already prevents repeated dependencywalk on cachewithdrawal. PPD316 isolates only redundant same-Signal subscriptions.
+
+- 2026-12-03 issue46 owner-requested [current69825Home log inspection](research/issue-46-live-home-log-20261203.md) again resolves byte-only source-ledger turnover:15:36:05–15:46:16 gives25,956,348pressure iterations =8,609,081capacity removals +17,347,267rejections. Separate main-target pool has121,680evictions/187,200acquires/65,520reuses. Counts are calls/ledger removals, not unique resources, physical allocations or timing. Preserve274ownerpending status and existing admission/reader contracts; identify costly current source/pass operations before any policy/cap change. No new fix or FPS claim.
+
+- 2026-12-03 owner explicitly continues the [source-cache follow-up](work/active/issue-46-resource-cache-turnover.md#active-source-cache-follow-up--owner-continues) after763target-reuse qualification. Existing accounting/ownership audits find no texture-view double-charge proof; current images have independent owners and ledger bytes are not marginal RAM. Originalhelper/lifetime tests confirm stale weak entries may remain charged after publisher withdrawal, with current-frame protection before stale testing. Actual stale population/unique stale-only bytes and denied-admission impact are not logged. Qualify an exact-UUID static-only census offline before live inspection; no budget/policy edit or further lookup experiment is selected.
+
+
+- 2026-12-03 [actual source-ledger rejection census](research/issue-46-source-cache-pressure-20261203.md), unchanged cache in69827/source554223: static exact-build inspection passes consistency/identity gates and explicitly detaches. Between-frame6withdrawn entries reference161,656stale-only bytes belowcap. Three actual byte rejections have2701/2794/2719matching clean/current entries and stale0; no stale-charge repair is justified at these stops. Final3,462,428,002B partitions94.48%texture owners(987)/5.52%buffers(6196), unknown0, using qualified static control-vtable classification. This is logical shared-owner charge, not physical/marginal RAM or all-denial distribution. One request maps PBR world capture; optimized locals remain unknown. Preserve current-frame guard, budgets, PPD762/generic-recipe rejection history and independent native readers. Full watched Home/fullMidday/75%Spatial run ends normalQuit17:14:11/0ERROR-FATAL; optional CPUcohort290 failures remain distinct from zero inspected execution-failure fields. Source-cache cost/policy lead stays open, no new fix/FPS claim.
+
+
+- 2026-12-03 owner-running69833/PID49955 read-only log check22:05:09 again records byte-only saturation:3,478,924,214/3,478,924,288estimated bytes,4,077,331byte rejections and2,510,424capacity removals; invalid/conflict/oversize/exceptions0. Renderer execution-failure fields0, optional cohort18failures(5source_record/13native_retention) retained separately. Targetpool0evictions at22:09:20. No timing/unique-asset/physicalRAM/FPS attribution, policy edit or owner-session control. [Observation](research/issue-46-source-rebuild-cost-20261203.md#owner-running-log-check--22052209-dublin2026-12-03).
+- 2026-12-03 owner explicitly asks to get to the bottom of continuing pressure. Exact2e507 helper reproduction confirms an admission can remove eligible old entries and still reject against the protected current-frame subset. Shared-resource unions and reentrant withdrawal callbacks can also rescue admission, so unconditional feasibility shortcuts are unsafe. Aggregate removal/rejection totals cannot join these outcomes. Before a policy fix, add numeric per-invocation removal totals partitioned by success/false/exception, plus false-return calls that removed entries, with nested calls independently attributed. No budget, lifetime, resource-walk or retention change; root preserves the owner-running69833 session. Separate full-texture-charge/authoritative-owner lifetime audit remains unresolved, not permission to exempt images.
+
+- 2026-12-03 integrated0fcd7095/69838 passes742/19working-set checks plus native compilation/fullRelease/346ARM64/signature. Actual Club interval387491capacity removals partitions370394success/17097false/0exception,803false calls with removals; full row sums conserve. This is4.41%of removals, not CPU/FPS or dominant-cause proof. ExactMidday reader verifies currentlocalfixedsky and detaches; actual Club move22:43:08 corrects earlier Home label. Ownership intersection is the selected next observation; no cap/policy edit.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+
 
 ## PPD-275 — New cache-lifetime fixture asserts retirement before releasing frame upload owners
 
@@ -7871,16 +7892,16 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-308 — Main lighting reopens render encoders on one accumulation target
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Codex main lighting render-pass author / root integration
 - Discovered: 2026-11-16
 - Original reference: Original1eb44 ordered base/sky/local/projector accumulation and later post-deferred haze-depth synchronization remain authoritative. Preserve currently accepted native order and arithmetic; do not opportunistically reorder light families.
 - Evidence: [Architecture implementation status](work/active/apple-first-architecture-status.md); private lighting-renderpass-coalescing-source-review-20261116.{json,md}. Actual native main base, modern sky, point and projector calls share one RGBA16F accumulation target and command batch, but create separate render encoders. Point/projector do not sample accumulated color. Existing point/projector PSOs have no depth attachment; shared-pass variants require exact depth32FloatStencil8 compatibility.
-- Next action: Preserve the diagnostic and existing standalone comparators. Require complete current producer/owner/GPU/settlement evidence before selecting it; rejected307 overlap is not a dependency to restore.
-- Verification: Main-only compound lighting exists through renderMainLightingChain, native output/depth/query tests and its caller gate. RenderMetalMainLightingCompound remains a packaged defaultOFF diagnostic; it is not an accepted production speedup. Haze retains its later ordered continuation boundary.
-- Owner verification: pending
-- Push approval: not_granted
+- Next action: Publish the accepted main-lighting selection. Commit 664823198c changes settings.xml default to 1 and the caller fallback to true, matching the accepted launcher path while preserving structural/serial guards and excluded owners. Final bee956 build and native gates pass; retain the earlier no-demonstrated-FPS-gain result.
+- Verification: Historical qualification used RenderMetalMainLightingRenderPass as a nonpersistent/default0 selector for renderMainLightingChain. Fresh e05 native Release build and six focused suites pass with API/GPU validation. Exact baseline69791 Home ABBA verifies selected combined encoder/counters, same45controls apart from selector, mean render count48→45→45→48, but no demonstrated frame-time/CPU gain. Distinct capture-enabled candidate frame proves one70draw main encoder and preserved downstream water/haze boundaries. Owner acceptance remains pending; no source/default change. [Current Home result](research/issue-46-home-lighting-candidate-20261202.md).
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
@@ -7908,6 +7929,27 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 
 - 2026-11-22 current-truth reconciliation: Current Verification/Next action now distinguish the implemented or completed scoped result from retained failures and unexecuted owner/runtime gates. Source/history proof: pipeline.cpp:17547 renderMainLightingChain;17959 gate;settings.xml:7996 default0;4da1017af8. No new build, viewer run, GPU measurement, owner acceptance or push scope is inferred by this documentation correction.
+
+- 2026-12-02 fresh Home-only diagnosis (source252, full-indra-identical latest main e05) captures main CB19 base/sky/point/projector reusing exact HDR2150/allocation10285139, one Clear/Store then three Load/Store encoders and no intervening copy. Complete selected bindings/source explain the API division; actual separate water/haze copies remain required. Independent70-chain/3.9976s timeline has CPU envelope218.4165µs and no millisecond fragment-boundary bubbles. This supports evaluating the existing eligible four-to-one route as the first bounded proposal; no activation, new implementation, owner acceptance or speedup claim. [Home findings](research/issue-46-home-hud-report-20261202.md) and complete published attachment table retain limits.
+
+- 2026-12-02 actual Home evaluation reuses unchanged69791/source252/full-indra-equivalent e05. Six freshly built native suites pass under API/shader validation. Same-process30sA/B/B/A reports retain2340rawintervals; distribution means49.868/50.971/52.580/51.681ms, with3.64%control drift and no reliable gain. Combined frame timing7505/9538 and zero-failure acceptance counters prove selection; reports' encoding5842is stale and not activation proof. Warning present A/absent B, but fresh capture session still displays it; no universal-warning-removal claim. Separate GPUcapture51528finishes0, normalQuit/kernelabsence precede replay, actual main4→1 retains70draws. Owner explicitly requires keeping candidate regardless for after-work review; app/hash/signature and named normal-profile launcher are preserved. No production source/default change, owner acceptance or repair push.
+
+- 2026-12-02 owner screenshot16:16UTC reports the same similar-attachment warning intermittently in retained candidate. Read-only verification of exact69791/PID52872 normal-profile/OpenHT session shows main accepted encoding1800→2040 over16:17:12–23, zero declines/prefix/serial/input failures. This disproves an inactive main selector as explanation; it does not merge separate probe captures. Retained frame has two serial lighting groups next to reflection/hero publication, but their eight exact attachment/subresource/action sets were not collected. Source main-view exclusion preserves a different eligible probe light-map/base memoryless fusion; do not broaden it blindly. [Owner-review evidence](research/issue-46-home-lighting-candidate-20261202.md#owner-review--intermittent-warning-1616utc) records the source map, unknown trigger and next bounded existing-trace inspection. No new GPU collection/replay/source change, viewer interference or owner acceptance; candidate is kept as requested.
+
+- 2026-12-02 continued owner review: exact eight-pass attachment/dependency queries complete; suffix186fragment binding lists exclude accumulated HDR. Existing memoryless tile-map/base fusion and later face copies are preserved in the design. Saved timeline reproduces70main chains and qualifies44hero/37standalone sequences; small probe-scale costs do not predict removable savings. Xcode base source inspection fails at missing debug metadata742 before a new profile; no renderer change, new recording or live performance result.
+
+- 2026-12-02 owner requests a commit checkpoint of the established pass-count improvement before the next component. Exact source/tree/executable/library/selector/helper hashes are pinned in the [checkpoint manifest](research/issue-46-home-lighting-checkpoint-20261202.json); retained app signature is reverified. This accepts the count observation and retention request, not whole-product visual/performance acceptance or a default change.
+
+- 2026-12-02 owner Club test: owner explicitly confirms the previously seen HUD warning has not appeared even once in the current candidate session, considers this a good indication and does not request another before/after run. Preserve this positive owner-tested warning result and checkpoint; move to the next component. This does not erase the earlier intermittent Home warning observation.
+
+- 2026-12-02 subsequent owner Club update: warning now appears once or twice after the initial absence. Owner suspects switching focus to Codex while viewer is not visible. Record intermittent recurrence and the unconfirmed focus/visibility hypothesis; preserve prior observation/history and the count checkpoint. No repeated broad comparison or live control follows. Future focused evidence must distinguish foreground/visible and background/occluded rendering.
+
+- 2026-12-02 focus follow-up: owner reports sustained foreground Club use warning-free, reduced rendering when Codex has focus/fullscreen viewer is not showing and normal rate on return. Source confirms deliberate background yield/default40ms, not the live setting or exact warning cause. Apple default insight interval5s/half-frames and overlay timeout10s mean observation time can include prior frames. Retain this separate state and preceding-window requirement; no throttle/default change or additional broad comparison.
+
+- 2026-12-04: Owner explicitly accepts all Issue46 fixes and instructs merging to main. Publication audit finds the tested main-lighting chain is still selected only by launch overrides: settings.xml default0/Persist0 and caller fallbackfalse. Before changing selection, record this delivery gap under308. Promote the already-qualified eligible main-view chain to the ordinary default, retaining its owner/snapshot/probe eligibility guards and explicit diagnostic control; run affected correctness and integrated build checks. This changes normal selection to the path used by the accepted69844 run, not shader arithmetic or merge dependencies. No new FPS result or every-frame warning-absence claim.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+  Default selection now matches the accepted true launcher path: settings.xml Value=1 and pipeline fallback=true in 664823198c. Existing eligibility, structural and serial guards remain unchanged; no new FPS gain follows.
+
 
 ## PPD-309 — Runtime phase controller waits for a nonexistent recorder message
 
@@ -8285,6 +8327,27 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-22 production-only consolidation: The owner selects production-only fixes and contradiction consolidation on the usual branch. Added Home diagnostics, private cap3/early-adoption/capture arms and one-off analysis tools remain review-only at immutable a608; this record retains their evidence without installing them or declaring Home FPS repaired.
 
+
+- 2026-12-01: Owner starts issue46 Home-first audit from latestmain2521868948c3. Fresh69791build,346ARM64/signature/source/shader/OpenHT receipt checks and explicit runtime OpenHTJ2K0.27.0 startup pass. Correct exact-app login screen has visible HUD; no account credentials copied. Owner authentication and live Home/camera/settings/path gates precede any measurement. No new Home performance or repaired-decline result; status remains investigating. [Task](work/active/issue-46-apple-gpu-efficiency.md) and [report](research/issue-46-home-gpu-efficiency-20261201.md) retain the single HUD-visible baseline protocol, rejected dual-HUD prerequisite, tool limits and failures.
+
+- 2026-12-01: Actual current-main69791/41621 Home qualification retains three90s windows/4908disjoint on-glass intervals, p50≈54.17ms; earlier held-drawable phase and scaler anomaly remain explicit. CPU/GPU attribution coverage is insufficient; no decline cause or fix. Owner then requests a fresh complete Home/Club/underwater exercise including movement and settling, with cross-scene evaluation before optimization conclusions. Treat the earlier Home data as tool qualification only. No rejected cap3/adoption trial is repeated.
+
+- 2026-12-01: Fresh exact69791/50813 full-matrix collection completes. [Cross-scene report](research/issue-46-cross-scene-gpu-efficiency-20261201.md) retains nine stationary windows/18132intervals and29162total intervals with motion/stop and Club/underwater loading. Homep50≈58.33ms,Club91.67→100ms,underwater25ms; CPU stacks and target-owned GPU events identify different workload pressure. No sole decline cause, accepted optimization or FPS repair; old pre-crash Home data is qualification only. Preserve absent fresh Home loading, unknown Club counts, ongoing decode work, observer limits and rejected cap3/adoption experiments.
+
+- 2026-12-01: Owner starts issue 46 Task 1 across all scenes and requires findings publication. [CPU/encoding findings](research/issue-46-cpu-preparation-encoding-20261201.md) separate exclusive source ownership, real stationary log counter deltas and encoder-open wall intervals. Source revision/topology guards remain intact. A private fused observer-list walk is evaluated as a bounded component candidate, not an installed repair or proof of the Home decline cause. No new general profiling round, live paired result or FPS gain.
+
+- 2026-12-01: Bounded private observer fusion is rejected. Baseline/manual/standard-library variants pass 147 assertions in 14 cases each, but the manual variant consistently regresses duplicate-first synthetic fanouts; the one alternate is mixed and its wall run has independent preview-viewer contention. Both remain private failed candidates, not installed repairs. Keep production unchanged and investigate actual content/topology refresh; no repeated general measurement, FPS claim or status closure.
+
+- 2026-12-01: Focused69799/e6a1 Club counter windows identify initial relay installation (23236/18612 completions,128881/95683 subscription calls); existing revision entries reuse topology (13062/6973), with no zero-latch/topology-change/failure deltas. This does not prove unnecessary draw creation or the Home decline cause. Local88446285da introduces a fresh-owner registration path only where the new private relay and Signal-role deduplication make duplicate lookup impossible; generic observe, pruning, notification and reentrant behavior stay intact. Both focused Release/assertions-enabled suites pass160assertions/16cases. Canonical build and live performance/owner validation are pending; no render-pass warning repair, FPS gain, closure or production push. [Task 1 findings](research/issue-46-cpu-preparation-encoding-20261201.md) retain exact windows, failed mock exclusion and next action.
+
+- 2026-12-01: Exact local884/CPU Candidate69800 passes canonical build,2/2publication/pipeline CTests with Metal API validation,494assertions/11direct topology cases,346ARM64/source/OpenHT/archive/license/strict-signature checks. Built-in metallib remains175d; separate candidate is unlaunched and existing69799 Club executable remains unchanged. One bounded ABBA/BAAB fresh-registration comparison favors the new operation at synthetic8/64/512fanouts; all observations and thread/wall times are retained. No actual fanout, total frame cost, live performance, runtime candidate decoder, Home cause or owner acceptance follows. Next targeted live qualification at unchanged quality; preserve temporary-diagnostic cleanup before publication and all rejected candidates.
+
+- 2026-12-02: Local884/69800/PID2982 reaches Club with actual OpenHT, native fullscreen/Midday/HUD. Same subscription counter gives98180/30s=3272.7calls/s versus recent3189.4/s; no rate reduction or live CPU gain is established. Targeted CPU trace/export succeeds with1130main observations,36dependency/topology; unequal historical populations are not causal proof. First read-only CPU/display-frame window gives509frames/45.117s and63.62whole-process CPU seconds; control comparison pending. Owner directs stay Club/no TP; navigation helper is stopped and no teleport completes. Preserve missing Home/underwater candidate checks, source hashes and all evidence in [Task1findings](research/issue-46-cpu-preparation-encoding-20261201.md); no owner acceptance, closure or production push.
+
+- 2026-12-02: Completed Club B/A/B windows give124.99/118.54/131.17whole-process CPU ms/application display frame (509/526/512frames,≈45.117s each).44graphics controls match reconnect A/B2; no call reduction or live CPU/FPS benefit is demonstrated. Candidate884 is rejected for promotion and retained privately, without claiming a proved causal regression. Owner redirects work to [Task2 Apple-guided render-pass analysis](research/issue-46-render-pass-attachments-20261202.md).10sGame Performance and one complete display-frame capture succeed; Xcode replay/profile is running, and viewer9860normal UI Quit/kernel absence is verified. No Home cause/fix, owner acceptance or production push.
+
+- 2026-12-02 owner stop/revert: Temporary issue46 diagnostic e6a1dc8527 and CPUcandidate88446285 are reverted by local93679f3fca. Current source checkout is clean latest main e05edc92; indra matches main exactly. No production fix was pushed, no new live Club selector trial was launched, and no defect closure is claimed. Preserve prior evidence and await the owner's clean restart; no automatic continuation.
+
 ## PPD-320 — Quiet diagnostic sequence can miss between-capture world invalidation
 
 - Status: ready_for_owner
@@ -8503,20 +8566,28 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 ## PPD-328 — Material-alpha source samples the same SSR ray for two lobes
 
-- Status: investigating
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Codex Home shader repair
 - Discovered: 2026-11-16
 - Original reference: Pinned1eb44 class3/deferred/reflectionProbeF.glsl928–958 legacyProbeFinish samples SSR once and blends gloss/legacy lobes with that result. Native almetal_builtin.metal material-alpha fragment calls almetal_finish_legacy_ssr twice with identical screen/ray/normal/gloss/texture inputs, differing only incoming lobe color, when glossiness and environment intensity are both positive.
 - Evidence: [Home repair ledger](work/active/quiet-home-performance-fix-20261116.md); source audit in private quiet-frame-analysis-20261116T174649Z and current source baseline285c85e7df. Native deferred-base already shares its SSR sample. Saved replay material-alpha approximately1–2% shader cost; simple-alpha does not march SSR.
-- Next action: Inspect generated behavior and measure a single shared-sample exact-color implementation only after the dominant Home shader target. Preserve each lobe gate, SSR alpha and hero order; add actual production PSO parity if selected.
-- Verification: Duplicate source calls confirmed; compiler CSE, extra executed ray cost and live FPS contribution unproved. No implementation or runtime acceptance yet.
-- Owner verification: pending
-- Push approval: not_granted
+- Next action: Publish the accepted shared material-SSR sample. Preserve both-lobe gates, ray budgets, required depth/motion paths and retained adverse/uncertain cost cells; acceptance does not create a live FPS attribution.
+- Verification: Source fa9shares sample without quality/per-sample ray-budget changes; optimized frozenbf14/b918 actual PSO parity21972, motion18808 and existingtemporal11082assertions pass with API/shader validation. Three bounded cost runs show repeatable lower command-GPU medians for both-miss11.38–11.87%, mixed-hit4.02–5.38%, mixed-miss6.94–7.29%; both-hit nonstationary/unresolved, adverse pairs retained. Canonical69804 build/346ARM64/signature pass. Normal saved-profile/fullscreen run advances and quits; screenshot unavailable, environment only requested, owner visual pending. No CSE, isolatedfragment or liveFPS claim.
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
 - 2026-11-16 registered before repair. This secondary source difference does not explain the dominant simple-alpha probe cost by itself. No quality change or architecture activation selected.
+
+
+- 2026-12-02: Reactivate bounded qualification after mainSSRorigin candidate and actual Club616-draw pipeline census.303material draws and realSSRhistory bindings establish selected production usage, not pixel weight or repeatedcompiled rays. [Current experiment](work/active/issue-46-material-ssr-sharing.md) pins source896a8636ce with749skychange/748repair preserved. Independent source review confirms identical sample inputs/final mix-only color; original1eb44gate already mapped. No shader edit/build/new GPU result yet.
+
+- 2026-12-02: Integrate3b4→fa9 and corrected final test462171; PPD751 retains initial invalid-fixture failure. Frozen production outputs remain exact across lobe/mixed/SSR/hero/contact/rigged/shadow/DoF and motion states. Independent review accepts bounded candidate selection with all three cost runs and both-hit uncertainty retained. Keep69804 local for owner review; no source publication approval.
+
+- 2026-12-02 late owner review: normal retained69804 run correlates with the supplied Club clip/snapshot. Owner reports Home “definitely feels much much better FPS”. Retain as positive combined-build feedback, not isolated328 attribution, universal visual acceptance or push approval. New Club31samples17.50–17.94FPS/26.22–27.16msFragment; later16.17FPS/34.54msCPUencoding leaves further concrete CPU/GPU attribution open. See updated HUD review; owner viewer untouched.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
 
 
 ## PPD-329 — Native simple-alpha loses the reference compile-time classic variant
@@ -18029,3 +18100,795 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-01: Owner explicitly approves publication and merge of the current implemented issue 26 source and closing issue 26 as implemented; set this accepted numerical repair's push approval to granted. This supersedes earlier no-push decisions prospectively, preserving them as historical facts. The separate remaining flicker / waterline scope is open issue 43 and PPD-733, whose owner verification remains pending. No new renderer change or broader visual/performance claim follows; publication execution is still pending.
 
 - 2026-12-01: Approved current-source publication completes through PR 44, expected head f3a13e4b1c, main merge 857d8541a28981b6954991fa6da2e1a0bad8b75f. Issue 26 is API-verified closed/completed at 19:27:30 UTC, issue 43 open, and the pushed issue branch retained. Hosted CI was queued/in progress without required branch gates; no hosted pass is claimed. Numerical-fog verification and indra d87 are unchanged, and remaining PPD-733 flicker plus PPD-735/736 histories stay separate.
+
+## PPD-738 — Home viewer session ends during HUD diagnostic investigation
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue46 Home profiling session
+- Discovered: 2026-12-01
+- Original reference: Owner reports viewer appears to have died after Home timing windows and HUD Insights inspection. Original normal-profile PID41621 is verified69791/source2521868948c3; a five-second HUD report was requested immediately before a login screen was observed. Initial intake left exit/classification unknown; the subsequent matching IPS confirms SIGSEGV as recorded below. Cause remains unqualified.
+- Evidence: [Home audit report](research/issue-46-home-gpu-efficiency-20261201.md); private issue-46-home/home-normal-session-01 retains executable/source/decoder identity, raw completed timing windows, recording failures and HUD observation.
+- Next action: Use the [verified separate-launch HUD-report workflow](research/issue-46-hud-crash-workaround-20261202.md): capture/API/shader-validation overrides absent, saved debug-session gates false, viewer counters unarmed. Two30sreports now succeed unchanged at Home. Keep attribution and owner acceptance open; if this wrapper-free workflow fails, preserve the original first fault and resource/device identities. No speculative framebuffer/ownership change or identical failing loop.
+- Verification: Exact69791/PID41621 IPS confirms EXC_BAD_ACCESS/SIGSEGV at0x20 on com.Metal.CompletionQueueDispatch; actual executableUUID8fcff4a0-5a05-3a4e-80e1-6d7a8a763cf0 matches. Fault path is AppleAGX FramebufferDriverConfig through libMetalMetricsInterpose and libMTLHud HUDUIDownloadTexture/HUDUIDrawFrames/presentation. This proves a CPU-address crash in report-associated driver/HUD work, not a proved shader/GPU execution fault, sole Apple bug or invalid viewer resource. No dSYM or repair/retest claim. Completed timing traces remain intact; replacement47003 at login is distinct from crashed41621.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-01: Registered immediately on owner report before diagnosis. All subsequent UI operations stop; original session and completed measurements are preserved. HUD report timing is context, not a proved cause.
+
+- 2026-12-01: Actual crash/UUID join establishes reproduced session failure. Five-second HUD-report request precedes the fault; no completed report located by bounded temporary-file search. Preserve all original timing data and failed sampler/Overview attempts. Do not repeat report-generation action or infer that ordinary HUD monitoring is itself unsafe.
+
+- 2026-12-01: Owner requests fresh full-matrix profiling rather than a partial Home conclusion. Original crash/measurements remain retained; old metrics are tool qualification only. Login-only replacement47003 closes through UI Quit (kernel census absent); new exact normal-profile69791/50813 starts with HUD/Insights visible and encoder timing off. No repeated HUD report, crash repair or successful retest is claimed.
+
+- 2026-12-01: Fresh50813 completes the full Home/Club/underwater timing and ordinary HUD/Insights exercise without repeating report generation; owner then logs out and kernel census finds50813absent. [Cross-scene findings](research/issue-46-cross-scene-gpu-efficiency-20261201.md) remain separate from the original41621SIGSEGV. Successful normal monitoring does not repair or retest the failed five-second report action; PPD738 stays investigating. Root's later size-aborted GPU traces are collector failures, not new viewer crashes.
+
+- 2026-12-02 explicit owner restart supersedes the earlier no-repeat instruction for one focused Home HUD-report retry. Use normal profile, fullscreen and actively applied Midday; no exact camera/spot/avatar-count requirements. Owner requests separate review of the saved crash log and comparison if the report fails again. No report retry result, renderer change, new crash or fix is claimed at preparation. Other scenes and rejected CPU/lighting trials remain unselected.
+
+- 2026-12-02 authorized retry69791/PID34235 logs into Home, verifies OpenHT0.27.0, native fullscreen3456×2168/Midday, visible similar-attachment warning and working HUD encoder timing. Selecting30Seconds is followed by confirmed process loss; new IPS11:59:30.6594UTC has a different shadow-pipeline-binding stack, recorded separately as741. No completed report found yet; do not call this reproduction of the old completion-thread HUD-download signature or conclude Apple-only cause. Preserve both incidents.
+
+- 2026-12-02 owner prioritizes finding/fixing the HUD-report crash and requests public Apple bug/workaround research. An independent native report1083 matches the original738HUD-download stack and reports crashes with capture/API-validation device wrappers, success without them. This is a third-party diagnosis on different OS/hardware, not public Apple confirmation. Both retained fault launches had MTL_CAPTURE_ENABLED=1. Next controlled Home trial removes capture and API-validation layers while keeping baseline69791/HUD encoder timing as the recent failed launch; also check next-session debug settings that can re-enable API validation. No workaround success or viewer-source cause is assumed.
+
+- 2026-12-02 controlled Home69791/PID38137 keeps HUD/Insights/encoder timing on and removes capture/API/shader-validation overrides; saved DebugSession/RenderDebugMetalSession/RenderDebugGLSession are unsaved/defaultfalse, no startup validation request, vmmap has noGPUToolsCapture. Two30sHUDmenu reports save actualHTML (1699686/1689864bytes, hashes in linked report) and are listed in the menu. NormalQuit14:13:28.223UTC, kernelabsent14:13:39.810UTC. No renderer change/new crash; practical local workaround verified. Public independent native1083 closely matches738, but no Apple acknowledgment/FeedbackID/listed fix found. Combined configuration does not isolate each variable or prove internal mismatch; keep investigating/owner pending. Raw reports include scene snapshots and stay private.
+
+- 2026-12-02 same-process Home49687 generates four additional30sHUDreports for the separately authorized lighting candidate, with capture/API-validation absent, then quits normally. Separate51528capture-enabled launch makes one GPUframe without any HUD-report action and quits normally. This extends practical separate-launch qualification; original738and different741causes/owner acceptance remain unresolved. [Candidate findings](research/issue-46-home-lighting-candidate-20261202.md).
+
+## PPD-739 — Saved-profile command-line automatic login stalls or uses the last destination
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue46 focused runtime setup
+- Discovered: 2026-12-01
+- Original reference: Owner requires restarting with the normal saved profile and entering the requested scene directly from the login screen. GPU Audit69799/sourcee6a1 remains at STATE_LOGIN_WAIT with parsed AutoLogin=true and a nonempty command-line destination. An earlier manual connection uses the previous destination despite the requested destination label. Native startup cause is unqualified.
+- Evidence: [Task 1 diagnostic and login qualification](research/issue-46-cpu-preparation-encoding-20261201.md); private task-1-diagnostic/targeted-session-01 through04 retain failed setup attempts, source/PID joins and the successful pre-login API receipt. No account data, URLs or credentials are published.
+- Next action: Use the verified login-screen API sequence for focused issue46 work. Before a native auto-start repair, trace saved-account selection and effective start destination; do not infer a root cause or broaden the current CPU optimization into a login rewrite.
+- Verification: Existing --autologin/--url options are source-verified and parsed. Current PID81486 reaches STATE_STARTED in Club after the existing requestTeleport pre-login branch calls LLPanelLogin::setLocation, then LLPanelLogin.onClickConnect uses the remembered form. No post-login teleport or credential read/copy; this is a working setup route, not a repair or successful native autologin retest.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-01: Register the reproduced setup failure before any production login repair. Retain all excluded attempts and normal UI Quit/kernel-absence receipts. Existing login-screen API sequence qualifies direct scene entry for the current focused diagnostic; native CLI-only automatic startup remains unresolved. No production login source change or closure.
+
+## PPD-740 — Offline Xcode GPU profiling stalls in shader-sample streaming
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue46 render-pass diagnosis
+- Discovered: 2026-12-02
+- Original reference: Xcode27.2/macOS27.2.1 on M1Max remains at85% / Collecting performance data for over7hours on the saved Club frame. Viewer9860 was normally quit. No completed replay profile is available.
+- Evidence: [Saved frame and recovery context](research/issue-46-render-pass-attachments-20261202.md); private club-warning-01/xcode-profile-progress retains two process13128 samples taken hours apart, the Xcode teardown sample and targeted cancellation receipt. Profiling/shader-sample streaming workers wait in both samples. No viewer-renderer cause is established.
+- Next action: Owner explicitly requires a usable profiler and internet issue research. Source access742 now works in the new Home trace, but full-workload shader collection again stalls85%. Scoped worker67921 is stopped/verified absent after UI Stop; next test the existing smaller main-base capture for actual inner-shader attribution, retaining batching limitations and complete-display evidence. No exact public fix/version found; deployment-target match and configuration/version isolation remain hypotheses. No unbounded full-frame repeat or unrelated issue43 work.
+- Verification: Incomplete offline profiling only. Owned13128 ignores SIGTERM, then targeted SIGKILL verifies absence; scoped CLI86 reaches Ready and is subsequently terminated. Xcode itself/unrelated workspaces are preserved. No repair or performance claim.
+- Resolution: Reopened2026-12-02 on explicit owner continuation and profiler-repair direction. The original owner-stop deferral/history is retained; no completed source-profile result or repair is claimed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Registered before recovery in68b95bd12a; further native qualification is retained in reverted Git commitb886c89ecb. Owner then explicitly stops and reverts work. Revert the resumed-turn findings changes, retain this stable record and raw evidence, and pause all issue46 tasks. No new Club session or selector trial was launched. This is separate from738HUD-report crash and parked issue43.
+
+- 2026-12-02 resumed Home source-bearing trace: replay and embedded exact fragment access succeed. Medium/Overlapping profiling starts17:18:54.644UTC, reaches85% and yields no completed statistics. Two samples show collectGPUShaderTimelineData/StreamShaderProfilingData and GTMMappedBuffer Allocate/Deallocate waits, not compiler work;73%free memory reported. UI Stop returnsFinished; capture-close/accessibility timeouts follow, while Xcode main-thread sample is mostly its ordinary event loop. Owned service67921 persists; SIGTERM then scopedSIGKILL verifies absence, preserving unrelated services1172/7228. Internet research finds no exact acknowledged fix. Owner requests smaller selected-pass capture if sufficient; it can answer inner-shader cost after verifying captured inputs/pipeline. [Shareable troubleshooting brief](research/issue-46-profiler-troubleshooting-20261202.md).
+
+- 2026-12-02 targeted workaround: fresh Xcode plus existing main-base capture profiles successfully as1CB/1render/1draw, actual base geometry fragment with bound inputs, Medium/Overlapping17.62ms and visible source weights/pies. Same26.0target/library/tool/OS; no update or source change. This proves a usable targeted route, not exact cause/full-frame repair. Automatic selected capture is before owner's settled cue and remains loading/tool validation; fresh complete frame is saved after cue. Embedded-profile export is in progress. [Updated brief](research/issue-46-profiler-troubleshooting-20261202.md#update--selected-pass-profiling-succeeds).
+
+## PPD-741 — Home HUD-report retry session crashes while binding a shadow pipeline
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue46 Home-only restart
+- Discovered: 2026-12-02
+- Original reference: Owner authorizes retrying the short HUD report at Home and separately reviewing crash logs. Baseline69791/PID34235, source252/code-identical latest main e05, reaches Home/fullscreen/Midday with the similar-attachment warning. After30Seconds report-menu selection, the viewer is absent at the first kernel check; matching IPS captures11:59:30.6594UTC. Report causality remains unproved.
+- Evidence: [Home-only HUD restart](research/issue-46-home-hud-report-20261202.md); private issue-46-home-restart-20261202 retains launch/preflight/liveness, session logs and original/new IPS comparison. Actual executable aa7ad6.../UUID8FCFF4A0-5A05-3A4E-80E1-6D7A8A763CF0 matches the new report.
+- Next action: Preserve this signature separately from738. Use the now-successful wrapper-free HUD-report workflow; do not claim741 shares738's cause or is fixed. If it recurs without capture/API-validation layers, stop at original first fault and inspect exact device/pipeline/resource identities, including application encoder/PSO ownership. No speculative shadow change or automatic extra crash reproduction after successful collection.
+- Verification: New EXC_CRASH/SIGSEGV raw codes0/0 on main thread passes through AGX updateVirtualMapping/setRenderPipelineState, GPUToolsCapture, ALMetalRenderEncoder::setPipeline, renderSpotShadow, endMetalSpotShadowCapture and generateSunShadow. Unlike738, this stack contains viewer frames and no HUDUIDownloadTexture frames. Raw zero codes do not establish a null fault address. No root cause, successful report, repair or performance result claimed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register confirmed retry-session crash before another diagnostic session. Fresh normal-profile launch explicitly removes inherited ALCHEMY_METAL_* diagnostic variables, including POST_FAMILY_ENCODERS; no viewer stage-counter diagnostic is armed. HUD encoder timing is enabled and visibly working. Native fullscreen is verified by Exit Full Screen menu and3456×2168 HUD dimensions; CommandShiftY applies Midday. No camera position/avatar count collection or other-scene travel. Earlier738 Apple-only completion-thread fault is preserved and not conflated with this different stack.
+
+- 2026-12-02 successful independent fallback35131 uses normal Home/fullscreen/Midday, HUD/Insights on and optional encoder timing off. GamePerformance and one complete-display capture finish0, then normal UI Quit/kernel absence is verified; gpudebug101 inspection/termination finish0. This preserves a usable pass table and timing packet without another HUD-report attempt, but does not repair or reproduce741's exact crash mechanism. No source change.
+
+- 2026-12-02 exact-binary analysis proves69791 installs the nonSentry SIGSEGV handler and contains clear_signals→raise; its execution during741 is unproved. EXC_CRASH0/0 and FAR0 do not establish original fault type/address. Separate controlled Home69791/PID38137 generates two30sreports with HUD/Insights/encoder timing on and capture/API/shader-validation layers absent, then quits normally.741does not recur, but this is not proof of shared cause or long-term resolution. [Crash-workaround findings](research/issue-46-hud-crash-workaround-20261202.md) preserve actual reports, first-fault fallback and attribution limits. Keep investigating; no renderer fix/owner acceptance.
+
+## PPD-742 — Home capture lacks shader metadata for source-level cost attribution
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue46 Home cost attribution
+- Discovered: 2026-12-02
+- Original reference: Exact69791/source252 candidate-home.gputrace replays in Xcode27.2/M1Max, but main-base draw API87662 fragment source cannot open. This is a diagnostic-workflow limitation, not an observed renderer defect or proof of the earlier740stall cause.
+- Evidence: [Home component costs and shader prerequisite](research/issue-46-home-component-costs-20261202.md); observed Shader source not found alert and Import Sources11libraries/Invalid UUID/external source unavailable. Existing CMake source-recording option and current OFF cache are inspected.
+- Next action: Retain the successful fresh live source/call-stack attribution and confirm the named SSR hotspot with a scene-ready selected capture. Saved-data import crashes separately under744; prefer live inspection. CLI legacy M1 load remains unsupported. A target-matched diagnostic is being qualified but was not required for this successful retry; retain all source/tool/capture identities and740 separately.
+- Verification: Replay succeeds with Profile after replay unchecked. Source lookup fails as described; no imported source, shader edit or completed GPU profile. Exact inspected library matches baseline SHA175d5527; its compiler-options stamp omits source/line flags, read-only debug map exposes no source/object entries, and bounded roots contain no metallibsym. Inspected trace tab closes, owner viewer/current view untouched; no renderer/source/default repair attempted.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register missing diagnostic metadata before any build/configuration remedy. Existing source option adds optimized line tables/recorded sources; bounded exact-build/cache/artifact inspection finds no companion. This record remains separate from738/741HUD crashes and740deferred Club profiling stall. Findings publication is authorized; no production fix publication or performance acceptance follows.
+
+- 2026-12-02 diagnostic preparation: canonical doctor/configure/source-enabled shader target all exit0 with testsON/optimization retained. New library41f54d5b overlays a separate exact69791clone; re-sign/deep signature and346ARM64 checks pass. Original owner app remains preserved and running in Club. No relink/source/default change, runtime launch or source-profile success. Debug-map output alone still exposes no object/source entries; Xcode source access remains required before closing742. [Task5](work/active/issue-46-task-5-main-base-cost.md) records exact identities, cache precaution and next focused frame.
+
+- 2026-12-02 actual source-access retest: new normal-profile Home capture66716 completes0, then UI Quit/kernel absence precedes replay. Xcode opens MTLLibrary1/almetal_builtin.metal at the exact base fragment14235/API78501. Missing-source prerequisite repaired for this capture; Medium/Overlapping profile starts17:18:54.644UTC and has not completed at the latest85%observation. Source access is verified; line-weight/cost diagnosis is not. Preserve original failed trace and separate740history. [Task5 execution](work/active/issue-46-task-5-main-base-cost.md#continued-source-profile-execution).
+
+- 2026-12-02 selected-pass retest completes source profiling: exact base fragment in embedded source has actual line weights/category pies and17.62ms isolated workload result. Source metadata remedy is verified for this diagnostic route; original capture remains unrepairable by raw-source import. Profile export pending. No shipping/default/source repair or full-scene gain claim.
+
+- 2026-12-02 preservation: Embed performance data export completes3,886,603,885bytes; UI Stop/normal Xcode Quit/kernel absence verified. CLI142lists saved profile but load explicitly rejects M1recordings; no CLI line-cost output. Actual source/targeted profile proves742remedy, so markready_for_owner without changing shippingdefaults or claiming full-scene gain.
+
+- 2026-12-02 saved GUI caveat: per-draw hardware counters and17.11ms saved result are available, but a disjunctive source banner says per-line data unavailable because debug information is missing or target is below deviceOS. This qualifies earlier live gutter/source-weight wording; no helper hotspot has been established. Reopen742investigating for actual per-line validation. Same-source27.2shader library86cab585is compiled separately with both source/line flags, not yet tested as a remedy.
+
+- 2026-12-02 owner-requested retry: fresh Xcode75286 profiles original selected capture in a new Medium/Overlapping session,18.09ms, then actual live Call Stack/source weights resolve SSR91.07%, trace87.71%, linear-depth58.30%. This verifies inner-helper attribution for the loading/tool-validation draw with unchanged26.0target/library. Earlier saved-view caveat and744import crash remain retained; neither invalidates this directly observed live result. Keep investigating until ready-cue workflow and owner review, without claiming settled-scene or FPS proof. [Live attribution](research/issue-46-live-ssr-attribution-20261202.md).
+
+## PPD-743 — Selected-pass capture cannot wait for the owner scene-ready cue
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue46 selected-capture diagnostic workflow
+- Discovered: 2026-12-02
+- Original reference: Existing source e05 selected main-base controller is startup-configured and one-shot. It automatically captures after benchmark completion/cooldown; it has no manual-ready gate or runtime rearm. Frame626 fires before the owner reports that the scene has only now settled.
+- Evidence: [Task5 execution](work/active/issue-46-task-5-main-base-cost.md#selected-pass-workaround-succeeds); selected native metadata records frame626; a separate complete frame is saved after the owner cue. Source advanceDisplayInterval/selectedPassReady and initialization were inspected.
+- Next action: Retain and publish the reusable owner-cue capture feature. WAIT_READY remains explicit opt-in and ordinary capture defaults remain unchanged; this is not a retired per-run helper. Preserve unresolved capture/tool crash records separately.
+- Verification: Local opt-in gateaca00c8602 is independently reviewed; canonical69793/26.0/source-recording viewer+native tests build0, app346ARM64/0invalid and strict signature0, exact library41f54d5b. Focused native execution passes24,069assertions/6cases/no skips. Corrected fresh selected-only run9829 waits until explicit cue, completes selectedframe984/one attempt and normal Quit0; Xcode replay and live source profile complete. Sequential ordinary→selected crash745 is retained separately. Initial frame626 remains loading-only. No renderer optimization/performance claim or owner acceptance.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-02: Register diagnostic readiness limitation before implementation. This supports valid targeted profiler use; it does not change rendering quality, shader math, normal defaults or the previous count checkpoint. Proposed source fix remains local until appropriate owner review/publication authority.
+
+- 2026-12-02 local gateaca00c8602 independently reviewed and integrated; actual almetalframecapture.mm and new fixture compile in the canonical26.0Release build. Build/test execution and runtime scene-ready capture remain pending; do not infer acceptance from compilation. Same-target live profiler now works, so no27.2app-target change is needed. Source remains local.
+
+- 2026-12-02 actual native qualification completes0/no skips: ordinary API+shader validation161assertions/4cases; gated real-capture21,796/1 (main-base and hero, each one start/eight rows after timing rearm); legacy selected2,112/1. Total24,069/6cases; both gated traces retained and all owned test PIDs absent. Controller gate behavior is qualified;69793normal-profile Home integration is now starting, with native fullscreen verified before login and capture-ready marker absent. Runtime capture/owner acceptance remains open.
+
+- 2026-12-02 actual fresh-process ready-cue main-base capture succeeds after the separate745fault diagnosis. Source/defaults remain unchanged; gating, completed stop, exact target/input replay and live source attribution are observed. Owner acceptance/source push remain pending.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+  The ready-marker capture remains a reusable, explicitly requested feature. Manual research-fixture retirement does not remove this opt-in owner-cue workflow.
+
+
+## PPD-744 — Xcode crashes while loading saved M1 shader profiling data during replay
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue46 Apple tooling investigation
+- Discovered: 2026-12-02
+- Original reference: Xcode27.2/macOS27.2.1 successfully replays the selected main-base export, then crashes after Load saved data1 / Start new session0. This is distinct from full-workload85%streaming wait740 and viewerHUD crashes738/741.
+- Evidence: [Exact crash and successful live retry](research/issue-46-live-ssr-attribution-20261202.md#separate-saved-data-crash-ppd744); raw IPS and sanitized selected-main-base GUI receipt remain private.
+- Next action: Preserve crash/source/tool identities; use the successful fresh live profile and inspect attribution before export/reload. Do not claim a public Apple fix or blame the viewer/target from this stack. Retain the export for offline counters and avoid the failed replay-plus-import route while investigating.
+- Verification: IPS17:59:54.7815Z/PID74805 confirms EXC_BREAKPOINT/SIGTRAP, libmalloc invalid/likely double free on gputools.MTLShaderProfiler.parallelQueue, evaluateStreamingSamples through USC preprocessing and analysis-container destruction. Subsequent owner-requested fresh session75286 profiles live successfully18.09ms and exposes SSR call-stack/line costs; no saved import retest or crash repair is claimed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Retain the confirmed saved-data Xcode crash separately before any proposed repair. A bounded primary release-note/forum search finds no exact acknowledged match or advertised fix. Offline embedded-data viewing is Apple-supported; its saved line-data warning is not evidence this workflow is unsupported. Fresh live retry succeeds with unchanged tool/OS/26.0source-recording library. No Feedback/raw trace upload, renderer fix or global profiler-reliability claim.
+
+## PPD-745 — Viewer exits during scene-ready selected capture after ordinary CLI frame
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue46 capture/runtime investigation
+- Discovered: 2026-12-02
+- Original reference: Owner reports Viewer died during69793/sourceaca00c8602 Home run. Kernel confirms PID5481 absent; no completed selected-capture stop is recorded. Exit classification and fault attribution remain unknown at intake.
+- Evidence: [Task5 current exit investigation](work/active/issue-46-task-5-main-base-cost.md#scene-ready-capture-exit-ppd745); private selected-main-base-ready-01 retains exact launch, ready signal, ordinary capture receipt, native metadata, logs and process census.
+- Next action: Use separate fresh processes for ordinary and selected captures, as locally successful on9829. Preserve actual fault/source/Apple research and investigate a resource-level join only if needed; no repeated crash collection or speculative residency repair is justified. Continue the named SSR investigation using the successful preserved profile.
+- Verification: New69793/aca app passes canonical build/static checks and24,069native assertions/6cases; normal-profile Home/fullscreen/Midday logs actualOpenHTJ2K0.27.0. Ordinary CLI layer capture18:48:55.277–18:49:14.863UTC completes0/one drawable/10,835,517,044bytes while native ready marker is absent and start count0. Explicit marker18:50:15.096 starts native main-base at4558, ready observed/one attempt; last metadata remainscapturing with stop0, then process absence confirmed. No new matching IPS is available at initial bounded check; that does not establish a normal exit. Selected trace is partial/unqualified. Subsequent ordinary replay confirms the38-draw merged main encoder and required snapshot consumers; it does not identify a removable boundary cost.
+- Owner verification: failed
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register the actual exit immediately before diagnosis/repair. Keep this distinct from738/741HUD-report crashes,740full-profile wait and744Xcode saved-import failure until actual signature evidence supports a relationship. No source fix, successful selected stop or attribution is claimed. Preserve both traces and restore only missing backed-up PSOarchives after kernel absence.
+
+- 2026-12-02 OS confirms kernel corpse5481 at18:50:16.590102UTC and proc_exit16.611455. ReportCrashService6929 processes that target then times out120s (separate746), so no first-fault stack is available. App setPurgeableState unsupported messages precede exit but do not establish cause. Source audit finds marker-absent helper cannot stop CLIcapture/bypass batching; successful start metadata is after startCapture returns. stopCapture could fault before stoppedmetadatawrite, so current row does not locate the failure phase. Sequential CLI→native/full-viewer capture remains a coverage gap, not attribution. Controlled debugger plan prepared before any repeat.
+
+- 2026-12-02 controlled LLDB rerun9066 reproduces after ordinary CLI capture completes0/one drawable/9,857,011,743bytes. Ready marker19:10:59.425 startsframe5877. Debugger intercepts EXC_BAD_ACCESS address0x8 on the main thread inside AppleGPUToolsCapture GTTraceStream_deviceObject+36, called by name_array → WriteGTSMMTLResidencySet → DumpDeviceResources → GTTraceDump_writeUnusedDeviceResources → stopActiveCapture → stopCapture. Viewer caller is almetalframecapture.mm262/finishSelectedPass707. x0 is null; bounded disassembly confirms the failing read at0x8. AppUUID1283F82F-9CB6-3246-9411-79B1E6007F7B matches69793; capture moduleD8B3175E-4D9D-3D23-A82B-7034ADAA1EA9. This localizes failure to capture finalization, not rendering or marker polling; why the serializer receives a null stream remains unproved. First-fault stacks/images retained privately. Root terminates the unrecoverable stopped inferior throughLLDB, verifies inferior/debugserver absence, restores only missing PSOarchives; no normal Quit claim. Selected trace remains unqualified.
+
+- 2026-12-02 fresh selected-only9829 succeedsframe984/one attempt/12,028,302,648bytes, normal UI Quit0 and absence before successful Xcode replay/profile31.40ms. No preceding CLI capture, identical app/source/normal profile/fullscreen/Midday. This is a local working route, not proof the sequence alone caused the earlier null stream. Source audit finds no confirmed live app lifetime violation; no exact public Apple match/workaround found.
+
+## PPD-746 — macOS crash reporter times out before writing viewer first-fault report
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue46 crash diagnostic tooling
+- Discovered: 2026-12-02
+- Original reference: ReportCrashService6929 receives the kernel corpse for viewer5481 but times out before producing a matching IPS, leaving745 without a first-fault stack. This is a reporting failure, not evidence the viewer exited normally.
+- Evidence: [Task5 crash-report limitation and debugger plan](work/active/issue-46-task-5-main-base-cost.md#crash-reporter-timeout-and-first-fault-plan); private crash-review sanitized-result and raw bounded system logs/CPU report retain exact service/target join.
+- Next action: Preserve the failed reporter evidence; one controlled CLI LLDB run should intercept actual fatal signals before viewer handlers and retain bounded thread stacks/imageUUIDs. Do not rely on another report-generation attempt, collect credentials/core memory, or attribute the viewer fault from the reporter's own CPU sample.
+- Verification: Kernel allows corpse5481 at18:50:16.590102UTC; runningboard proc_exit18:50:16.611455. Service6929 parses that target18:50:16.726, reads the exact new app, then logs watchdog timeout120s/still dirty/forcing exit at18:52:24.660069. Reporter cpu_resource.diag shows CoreSymbolication/action_taken none and is not a viewerCPU-kill or viewer fault stack. No matched new IPS/minidump/loaded-image UUID table at bounded check; service6929absent afterward. Controlled LLDB run9066 subsequently captures the actual745first fault and matching imageUUIDs before OS reporting; the report-generation defect is not repaired.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register the actual report-generation failure separately from the viewer capture exit745 before using a first-fault debugger route. App/reporter logs remain private. No Apple acknowledgment, root cause, reporter fix, successful debugger capture or renderer repair is claimed.
+
+## PPD-747 — Selected-only retry preparation pre-creates reserved capture output
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Issue46 diagnostic workflow
+- Discovered: 2026-12-02
+- Original reference: Root's private selected-only retry preparation creates frame-capture before launch and initially omits its referenced login helper. The capture controller correctly refuses its existing reserved child; this run supplies no capture or crash discriminator.
+- Evidence: [Controlled capture investigation](work/active/issue-46-task-5-main-base-cost.md#controlled-first-fault-ppd745); private selected-only-ready-lldb-01 retains launch, log, setup and cleanup receipts; no metadata/capture attempt. Saved-form login reaches Home and normal UI Quit exits0/PID9616absent.
+- Next action: Retain the successful preflight pattern: capture parent0700, reserved child absent, helper present before launch. Preserve failed receipts and do not count them as a crash discriminator.
+- Verification: Corrected selected-only-ready-lldb-02 preparation asserts output child absent/helper present and preserves identical source/app. Actual corrected9829 captures selectedframe984 once, stops, normal Quit0 and successful Xcode replay/profile; the earlier setup failure is excluded. Earlier failed setup is retained rather than counted as a negative crash reproduction.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register the orchestration error separately from viewer745 and reporter746; no renderer fix or overwritten capture. Initial helper exits2; manual saved-form login is recorded. Normal Quit0 and only-missing PSO restoration verified before corrected preparation.
+
+## PPD-748 — Temporal and Aurora stay pending while motion inputs reject world publication
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: Issue46 owner-candidate regression investigation
+- Discovered: 2026-12-02
+- Original reference: Owner69794SSR candidate reports Aurora Pending next world frame, then same for Temporal. CurrentPID27146/source476f464abf is normal-profile/capture-validation off/mainmerge1.
+- Evidence: [Pending-mode investigation](work/active/issue-46-temporal-pending.md); private issue-46-aurora-pending-20261202 intake/source-pinned owner log snapshot retains exact runtime identity and repeated temporal rejection.
+- Next action: Publish the owner-accepted canonical sky-publication repair and retain the original regional activation failure and successful Temporal/Aurora checks. Keep parked PPD733 flicker separate; no universal temporal-quality or FPS claim.
+- Verification: Exact-source old regression reproduces null canonical stars and the owner motion error; local47d55 passes2305new and6353existing GPU assertions under API/shader validation. Canonical69796build/signature/346ARM64checks pass. Normal saved-profile/capture-off/shared-regional run shows Active for all4Temporal/Aurora modes with0motion-publication rejections; owner says “seems to be ok”. Native fullscreen entry/3456HUD observed; later Exit-menu recheck canceled by owner activity. No universal image/FPS claim; original live mask/pointer remains unobserved.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-02: Register the report before repair. Ten prior GPU correctness cases qualify the bounded SSR candidate inputs but do not establish live resolution-mode switching. This activation symptom is separate from parked733flicker and745capture serialization crash. Root preserves normal capture-disabled session and assigns disjoint read-only source/history audits.
+
+- 2026-12-02 owner confirms Middayworks/regionalfails for every temporal choice. Independent source audits prove merged staging binds stars only into private ready->sky while temporal motion validates canonical capture.modern_sky.scene; serial path binds canonical. NativeView reset clears that pointer and STARS policy enables it for night/regional conditions. This source defect predates476SSRhoist; actual live mask/pointer values remain unobserved. Plan exact canonical-publication repair and actual-production-staging/native-motion red→green regression without weakening validation or forcing Midday. Owner candidate remains untouched.
+
+- 2026-12-02: Normal UI Quit/kernel exit before build. Native production-staging regression6acd reproduces exactly; minimal canonical resource repair47d55 passes all11focused GPU cases/8658assertions with API/shader validation. Original sky producer/consumer gate pinned1eb44bbd. Both copied candidates retained; no environment workaround, source push or owner acceptance. Canonical app/regional live qualification follows.
+
+- 2026-12-02:69796source47d55 canonical app/native/signature checks and focused normal regional runtime pass. Live matched effective UI status confirms50/67/75%Temporal plus67%Aurora;0motion-publication rejections. Owner reports “seems to be ok”. Mark reported activation defect verified, retain original failure/source-proof limits, local code and prior apps. Observer stops and owner viewer remains open; no source push approval.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+
+
+## PPD-749 — Sky-cubemap bake uploads neutral texels that it fully overwrites
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue46 sky-update efficiency
+- Discovered: 2026-12-02
+- Original reference: Accepted native47d55 bakeModernSkyCube calls neutral bootstrap creation, then overwrites every cube baseface and generates all lower mips before returning. Neutral bootstrap remains required before a successful bake; its reuse inside bake is redundant.
+- Evidence: [Sky-bake initialization task](work/active/issue-46-sky-bake-initialization.md); Home HUD names sky-bake work. Source28143–28194 plus private texture upload1628–1678 proves42staging allocations/blit encoders and a neutral command on every bake, all overwritten before consumers.
+- Next action: Publish the accepted removal of overwritten sky-bake initialization. Preserve neutral bootstrap, complete face/mip publication, regional updates and the retained completion-wait adverse result; no live bake-frequency/FPS claim.
+- Verification: A1/B1/B2/A2 normal-enabled encoding wall medians.33550/.10235/.10256/.33073ms,69.24%component reduction;2→1commits and43→1registered backings.672raw face/mip outputs match exactly;69335assertions/5native GPU cases pass API+shader validation, canonical69798build/346ARM64/signature pass. Normal saved-profile/shared-regional60629worldadvances/0bakefailurewarnings and fullscreen Exitmenu observed, then normal Quit/kernelabsence. CUA screenshot unavailable and owner visual acceptance pending. Actual bakefrequency, isolatedGPUtime and liveFPSbenefit unmeasured;750metadata correction retained.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-02: Register before repair. This removes blit initialization, not the HUD's similar-render-pass pattern. Keep verified748 and prior SSR/lighting candidates; owner asks continuing investigation and implementation rather than stopping at HUD summaries. Viewer normally shut down20:53:25; no new capture or relaunch for source attribution.
+
+
+- 2026-12-02: Minimal8c6 source qualifies as896/69798. Existingbootstrap remainsinitialized; allbakedsubresourcesbyte-identical and actualcommit/backingreductions measured. Barrierwaitincreases while totalcall→completionimproves; publishfullmetricmatrix, notselectedpositivecolumns. Normalreviewapp retained separately; source unpushed/ownerpending.
+
+- 2026-12-02 late owner review: Home feels “much much better FPS” on combined69804, which includes this sky change and materialSSR328. Positive practical feedback is retained; no per-bake frequency, individual749 liveFPS contribution, broad visual acceptance or source push approval is inferred.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+
+
+## PPD-750 — New sky-bake cost fixture mislabels the source-default planning mode
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue46 qualification receipts
+- Discovered: 2026-12-02
+- Original reference: Cost fixturec425 labels its disabled resource-planning cell as normal_default_cost. Actual native device automatic and viewer SDL creation resolve environment fallback enabled; normal launch scrubs the override.
+- Evidence: [Sky-bake qualification](work/active/issue-46-sky-bake-initialization.md); source llwindowsdl.cpp165/almetaldevice.mm654 versus new fixture metadata. Both explicit modes were actually executed in A1/B1/B2/A2 and raw rows are valid; source-default attribution is incorrect.
+- Next action: Retain the accepted historical source-default metadata correction and its original receipts. Completed manual research fixtures are retired in bee956; no renderer fix, new workload or new performance result is claimed.
+- Verification: Independent review detects the wrong label before publication of comparative results; public preliminary0.34→0.10ms is consistent with both actual mode cells. No production renderer behavior is affected. Source metadata corrected22e78; original raw scope files retained with explicit overlay correction and normal-enabled summary.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-02: Register classification defect before repair. Root inferred a default from the function declaration instead of its actual callsite fallback; retain explicit per-cell resource_planning values and exact binary/source receipts. Scope is test metadata and interpretation, not invalid actual cost samples or a viewer defect.
+
+- 2026-12-02:22e78fixesonlytestcomment/normal_default_cost metadata to enabled. Sourcecaller proof retained; all actual mode inputs/counts/outputs/costs unchanged, so do not rerun identical work solely for relabeling. Both original comparison and corrected qualification are private; published matrix names actual source-default enabled. No renderer behavior changed.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+  This is acceptance of a historical qualification correction. Completed manual cost/external-library fixtures are retired in bee956; no renderer fix is attributed to that correction.
+
+
+## PPD-751 — New material-SSR parity fixture authors inputs outside production contracts
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: Issue46 material qualification fixture
+- Discovered: 2026-12-02
+- Original reference: First native9163075/3a26material parity invocation fails while authoring its first baseline output, before frozen-control/candidate shader comparison. Actual production renderer rejects opaque post-deferred batch0 attribute contract.
+- Evidence: [Material qualification](work/active/issue-46-material-ssr-sharing.md); private issue-46-material-ssr-qualification-20261202/parity.log and exact source/executable/library receipt. Native exits42 after92.132s,483of484assertions pass; textures2/materialslots2/PBRslots0/alpha1/rigged0/min-alpha.05.
+- Next action: Retain the accepted historical qualification-input corrections, failed originals and corrected parity receipts. Their completed manual external-library fixtures are retired in bee956; ordinary correctness coverage remains, with no production renderer fix or weakened validation claimed for this record.
+- Verification: Initial baseline rejection retained. Corrections integrate through0b505; parity-02 passes20020assertions, actual motion18808; final462171 parity-03 adds DoF depth-only coverage and passes21972. All API/shader validation enabled. Three bounded cost runs pass7731assertions each with validation off; exact frozen-library outputs and positive SSR signal pass.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-02: Register before fixture correction. This is a new test-authoring defect, not evidence that the SSR source candidate changes output or that the viewer fails this valid owner scene. Root preserves API/shader-validation failure and pauses later cost/motion runs until actual inputs qualify.
+
+- 2026-12-02 preflight audit before a second native attempt also identifies authoredRGBA16SSRhistory where the real validator permits RG11B10/RGBA8, invalid simultaneouslegacycube+probe/SSR resources, underwaterhaze with retainedcellmap/draws, and unsupportedsourcewaterclip onriggedContact geometry. These are fixture errors, not shader mismatches. Author repairs validaccepted-input cells while retaining independent rigged/noncontact coverage and strict production validation; do not generate predictable sequential failing GPU runs.
+
+- 2026-12-02: Correct authored min-alpha, SSR history format, legacy-only resource selection, underwater haze and rigid-only contact contract together. Preserve strict validators; water S8 retains its real bit2. Native frozen production PSO parity/motion/DoF and cost now execute successfully. No candidate mismatch was observed; the original failed test remains evidence.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+  This is acceptance of a historical qualification correction. Completed manual cost/external-library fixtures are retired in bee956; no renderer fix is attributed to that correction.
+
+
+## PPD-752 — Buffer bindings repeatedly query immutable native device ownership
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue46 CPU binding path
+- Discovered: 2026-12-02
+- Original reference: Current462171 ALMetalBuffer has one private factory, immutable retained native buffer/device and no import/adoption/move path. Vertex/fragment binding and indexed draw methods repeatedly read native MTLBuffer.device to compare the same immutable ownership already stored by the wrapper.
+- Evidence: [Shadow CPU ledger](work/active/issue-46-shadow-cpu.md); retained884 same-trace CPU audit identifies binding/draw work in spotlight shadows; instrumentation prevents current normal CPU-cost attribution. Current resource.mm571–638, resource.h73–136 and pipeline.mm1295/1329/1780/1840 establish the concrete repeated query. Existing upload/fill/copy/readback already validate cached native identity. Apple SDK MTLResource.device is readonly and is the creation device.
+- Next action: Publish the accepted immutable buffer-owner accessor and four binding/draw sites. Preserve range/registry/queued-reader validation and foreign-device limits; ordinary owner cases remain byte-identical after completed cost-fixture cleanup.
+- Verification: Accessor80ef and four-site53331459 retain validated identity semantics. Baseline/candidate both9017assertions/9cases pass with API/shader validation; shared/private/same-native-facade lifetime and foreign-registry rejection qualify. Fixed A1/B1/B2/A2 component CPU medians cached.16931/.10873/.10669/.15579ms and alternating.63465/.50444/.50215/.58058ms per2048draws. Controls drift8–8.5%, candidate remains below both; all exact precheckbytes match. No viewerFPS/calls-per-second claim. Foreign physical GPU remains unexercised. Canonical69812build,346ARM64/signature and3376UI/world assertions pass; normal fullscreen Club rendering/CPU recording/Quit observed, owner review pending.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-02: Register before editing. Owner explicitly asks continued implementation after the report checkpoint. Existing same-handle binding cache is retained; Task1's failed subscription candidate stays reverted. This targets a distinct native ownership-property query, not residency registration or draw reduction.
+
+- 2026-12-02: Native actual owner/registry/pixel/binding checks pass, and bounded normal-layer-off component CPU cost supports retaining the four-site change for app qualification. Commit/wait adverse changes and control drift remain in the ledger/raw rows. Do not equate this CPU-loop improvement to live viewerFPS.
+
+- 2026-12-02: Selected4a4/69812 app qualification passes and a normal fullscreen Club session renders, records CPU and quits cleanly before offline exports. Owner screenshots19.19–20.40FPS/26.28–28.07msCPU are directional dynamic evidence only. Ready for owner; no source push or causal scene speedup claim.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+
+
+## PPD-753 — Adjacent identical direct opaque-shadow constants get distinct offsets
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue46 direct spotlight-shadow preparation
+- Discovered: 2026-12-02
+- Original reference: Current462171 prepare_static appends one80-byte MVP/reverse-Z record per emitted draw and assigns a distinct offset. Adjacent equal records that cannot join geometry therefore force executeDirect's constant offset update even though the shader input bytes are identical.
+- Evidence: [Shadow CPU ledger](work/active/issue-46-shadow-cpu.md); world.cpp9484–9542 and shadowindirect.mm859–862. Full payload is initialized and immutable; only direct static opaque runs are eligible. Retained CPU traces contain executeDirect, but duplicate frequency and benefit are unmeasured. Unique-transform comparison adds work and must be retained as an adverse candidate case.
+- Next action: Do not reintegrate the rejected current candidate. Retain all research and native proofs; any distinct future remedy needs real duplicate-frequency evidence and a mechanism avoiding the measured unique-transform penalty. No further variant or capture is assigned for this experiment.
+- Verification: Correctedbaselinefbc46/candidate672both906assertions pass with API/shader validation. Four fixed cost runs preserve1024draws and1command. Repeated prep+encodeCPU improves3.425%/4.229us, unique regresses2.642%/3.260us; controls drift.304%/.270%. Unknown scene mixture prevents net benefit. Independent review rejects remedy; cleanup4a4restores productionworld and removes exclusivefixture. No GPU/FPS gain claimed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register before editing. Separate local experiment from752 so each result and rejection can be tracked independently. Existing offset cache is correct; this changes immutable payload preparation to let it reuse equal inputs. No new renderer setting or quality change.
+
+
+- 2026-12-02: Implement be163→672 and preserve failed initialfixture754/correctednative906 evidence. Actual repeated-versus-unique tradeoff rejects the always-enabled optimization. Rootreverts753 and its exclusive qualification code in4a4, retaining source/raw/Git history and selected752. This is engineering candidate rejection, not an owner deferral or defect closure.
+
+## PPD-754 — New shadow-constant fixture has an empty reverse-depth reference
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue46 shadow qualification fixture
+- Discovered: 2026-12-02
+- Original reference: First baseline753parity run uses original world.cpp at0809fbbb01, before applying the proposed constant-reuse change. Scalar repeated/reverse=true/boundaries=false returns all far-clear depth0 and fails the required positive-render oracle.
+- Evidence: [Shadow CPU ledger](work/active/issue-46-shadow-cpu.md); retained parity-shadow-baseline log/receipt exits42 after1.181s,591of592assertions pass, API/shader validation on. Proposed753source is not applied; this is not a candidate A/B mismatch.
+- Next action: Retain the original failed receipt and corrected906assertion baseline/candidate native proof. The exclusive fixture is removed with rejected753; no separate production rendering fix or new test cycle is assigned.
+- Verification: Test-only86ae→fbc corrects complete reverse caster/query clip rows and adds positive query results. Correctedbaseline and753candidate each pass906assertions/1case with API/shader validation. Native parity is established; separate cost rejects753 and removes its exclusivefixture in4a4. Original591/592failure retained; no viewer defect or source fix attributed to it.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-02: Register before fixture correction. Continue independent752qualification while the test author reviews actual reverse-depth inputs. Do not repair production rendering to accommodate an unqualified new synthetic fixture.
+
+- 2026-12-02: Source proves reverse vertex paths skip GL remapping and need native[0,w] coordinates; negative authored caster/query z is invalid. Test-only86ae→fbc applies the full correct reverse row and positive visibility oracle; original world unchanged. Corrected baseline GPU run begins before selecting753source.
+
+- 2026-12-02: Corrected fullforward/reverse/query/coalescing native comparisons pass906assertions on each arm. The subsequent753cost tradeoff rejects that source proposal; remove the nowexclusive fixture from selectedbuild while retaining originalfailure, correctivecommit and rawresults. Owner verification remains pending; no product defect closure implied.
+
+
+## PPD-755 — Fragment texture bindings repeat immutable native device queries
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue46 current normal CPU drill-down
+- Discovered: 2026-12-02
+- Original reference: Selected4a4b/69812 normal Club CPU trace98323/main1939160 contains99leaf samples in IOGPUMetalResource.device;83join setFragmentTexture and16setFragmentTextureLinear. Exact binary UUID EAB4F77B-2C5D-380B-8E9B-543B0953AA36 and static caller-PC disassembly prove both are application explicit device-selector calls, not driver-setter internal queries.
+- Evidence: [Current CPU findings](research/issue-46-current-club-cpu-20261202.md); [ledger](work/active/issue-46-shadow-cpu.md), pipeline.mm1406/1440, resource.mm1160–1507. Normal create and IOSurface import set retained Impl.device, shared-backing copy retains it, shader/swizzled/linear views derive from that same base texture. Private trace/export/global-ref reduction and two exact caller-PC disassemblies are retained. The99of5614sampledMainRunning observations are statistical CPU evidence, not exact time or FPS savings.
+- Next action: Publish the accepted immutable texture-owner accessor and two fragment-binding sites. Preserve views/imports/aliases/registry and same-wrapper behavior; ordinary owner cases remain byte-identical after completed cost-fixture cleanup.
+- Verification: Exact-PC/source proof plus318native assertions each control/candidate with API/shader validation;12497existing assertions/12cases pass. Frozen identicalfixture/resource/b918library fixedA1/B1/B2/A2 actual2048bind+draw cells show10.87%/12.00%lower switching CPU,6.07%/7.59%versus fasterA2control. Cached control has no attributable benefit;8.6–9.7%drift/linear tail overlap/adverse commit and wait data retained. Independent review accepts bounded CPU selection. Canonical69815build/346ARM64/signature and normal saved-profile Home/fullscreen/render/Quit pass; Midday requested but identity unverified, no matched environment comparison. No viewerCPU/GPU/FPS claim; actual foreign physical GPU remains untested.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-02: Register before editing. A fresh CPU-only recording after752targets current normal execution with HUD retained and no Metal capture request. Resource-map allocation and scene-publication work are also observed; map allocator redesign is unselected because retirement/exception ownership needs broader work. Do not revive the rejected subscription candidate or remove resource registration. Owner separately requests69812with main-lighting-render-pass enabled; leave that exact local build running.
+
+- 2026-12-03: Native and bounded actual-binding cost support selecting two fragment comparisonsbbe28d5; no further repetitions assigned. Commit medians worsen13.5–28.5% and wait varies, preventing whole-pass claims. Owner closes69812normally; kernelabsence/Goodbye and3720encoded/0declined lighting activation retained before tests. Canonical full build underway.
+
+- 2026-12-03: Canonical69815/sourcebbe28d5and separate retained app qualify. NormalHome15137renders actualtextures/UI/fullscreen, then normalQuit/absence/Goodbye/0ERROR-FATAL verified. Midday invoked but menucheck remains unresolved, so no matchedenvironment/FPS claim. Ready for owner; proposed source remains local.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+
+
+## PPD-756 — Unchanged authoritative UI image binding flushes pending geometry
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue46 native UI batching
+- Discovered: 2026-12-03
+- Original reference: Exact original1eb44bbd1bdc76d0100c75699bad1fb337e8cb45 ALTextureSlot image binding326 flushes changed name/force only; sampler105 returns when unchanged, and LLFontGL749 explicitly expects atlas reassertion to be a cached no-op. Currentbbe28d5 LLFontGL758–760 reasserts the atlas but LLRender::bindMetalUITextureCapture1018–1020 unconditionally flushes.
+- Evidence: [Shadow CPU ledger](work/active/issue-46-shadow-cpu.md), [current profile](research/issue-46-current-club-cpu-20261202.md). Fresh normal profile contains32font-buffer creation observations; this establishes activity, not redundant-bind frequency or gain. Source proves a redundant boundary when image, logical binding, sampler, ready native view and publication tuple are unchanged. Existing publication Signal has scalar unique identity/mutation/published revisions; actual LLRender native UI fixtures already exist.
+- Next action: Reject the current remedy as a production selection: verifiedHome+Clubcensus has0nonemptyfastreturns, so the conditionalfixture reduction does not establish representativefontallocation benefit. Productionfiles/exclusivefixture restored736eb169d6; finishcleanupappbuild/checks and preserve69823app/raw/Githistory, and retain756asopen sourcepatternwithoutanassignedvariant. No broad rerun orguardextension.
+- Verification: Frozen nativeA3636/B3128assertions/5cases pass; actualeligiblefontfixture128→1backings/records,129→2draws inclseed/774inputs and2400capacityinputs preserved. Fixed componentCPU1.201083→.030250ms/128binds,8.55%controldrift; empty+.000750ms/adverseend retained. Full69823app/346ARM64/signature/Homefullscreen/activeMidday/render/Quit pass. Separate diagnostic69824selectedHome+Clubcensus proves0observednonemptyfastreturns, so rejectproductionremedy despiteconditionalfixturebenefit. Cleanup736eb169d6 restores entireindra treebfcb9b7be103e8be1d732645111eb14c773f6dec exactlyto qualified755; canonicalcleanupappbuildrunning. [Live findings](research/issue-46-ui-bind-census-20261203.md) retainsallproof/limits. Owneracceptance/sourcepushpending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Register before editing under explicit overnight autonomy. Native buffer reuse, material weak cache and avatar palette guards already exist; fresh samples alone do not prove missing caches. Resource-map allocator/power-of-two proposals remain unselected after exact-PC analysis separates heap work from probing and valid strided keys expose collision risk. Choose the independently source-proved smaller UI no-op boundary, retaining original positioning/glyph semantics and every publication failure path.
+
+
+
+- 2026-12-03: Before cleanup, record focused diagnostic69824/e6b03 live evidence. Native3128/5 and346ARM64/signature pass. Normalprofile/fullscreen/activeMidday/Home+Club verified, OpenHTJ2K0.27.0; normalQuit/Goodbye01:32:30Z/absence/0ERROR-FATAL. SelectedHome10windows600ends1456valid/737fastempty/0fastnonempty; Club16windows960ends269410valid/176965fastempty/20707slownonempty/0fastnonempty. All97retainedwindows834900valid/0fastnonempty (includestransitions/debugger/setup, separatefromselected). Ends are notframes/completions, noFPS/rateclaim. Exact32fontallocation observations map4to bind,18endList,10matrixpop; replaybypassesguard. Candidatecannotclaimthoseallocationsremoved. Emptycase addsmeasuredcost. Rejectcurrentremedy, keepitsnativeconditionalproof; noclosure/universalnonuseclaim.
+
+## PPD-757 — New UI capacity test cannot detect dropped intermediate geometry
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue46 UI qualification fixture
+- Discovered: 2026-12-03
+- Original reference: New test-only8f435→0756653 capacity block in alnative_ui_texture_binding_test.cpp645–650 draws400identical opaque fullscreen quads and checks only finalsolid pixels. Missing earlier capacity batches could still produce that finalimage.
+- Evidence: [Shadow CPU ledger](work/active/issue-46-shadow-cpu.md); independent source review before candidate native execution. Original baseline2269assertions passes, but its capacity assertion is insufficient. No observed native geometry-loss failure or attribution to756source.
+- Next action: Integrate test-only5a4cae strengthening with the existing counted correctness scope and require known native input_elements==2400 after the same positive pixel check. Freeze new identical control/candidate fixtures and rerun bounded native qualification; preserve original frozenA/logs as superseded capacity proof, not successful geometry census. Cost collectors remain off.
+- Verification: Testauthor5a4adds10/removes4lines; strengthened nativeA-v3/B-v3 cases now preserve2400capacity input elements with actualeligiblefontdata and exactpixels. The author committed the review tightening before this separate register entry; root records the gap before integration/retest. Do not claim original registration preceded that author edit. No production renderer repair or FPS claim.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Independent reviewer identifies the opaque-overdraw oracle gap after frozen original baseline and before Bnative. Author prepares5a4capacity census; root retains original source/2269result, registers this entry before integration, and requires fresh identical fixture/source-pinned arms. No test threshold is weakened and no lost-geometry incident has been observed.
+
+
+- 2026-12-03: Correctedfixture A-v3/B-v3 pass3636/3128assertions/5cases with API/GPU validation. Dynamic list-owner checks legitimately decrease after128→1coalescing; all768list vertices and2400capacity inputs remain. No geometry-loss incident or production fix attributed to757.
+
+## PPD-758 — UI no-op qualification images never enter the proposed fast path
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue46 UI qualification fixture
+- Discovered: 2026-12-03
+- Original reference: FrozenB-v2/source04b3cfbb0b native parity passes2272assertions, but same-image structural case stays129draws/128list records/128typedbuffers, exactly the control. New NativeUI::image helper builds4component LLImageGL inputs, whose authoritative resolveComponentFormat sets GL_SRGB8_ALPHA8 (llimagegl3135); PointClamp has SRGBDecode=false and756intentionally leaves that lazy-linear-view path unoptimized.
+- Evidence: [Shadow CPU ledger](work/active/issue-46-shadow-cpu.md); retained A/B-v2 structure logs and source conditional. Native pixel/force/capacity assertions cover the unchanged slow path, not fast-path activation. No CPU cost runs or performance selection have occurred.
+- Next action: Retain original source/results and prepare actual eligible font-style component inputs with explicit runtime format/publication/readiness assertions. Exercise eligible repeated-list, force and capacity paths while keeping sRGB pixel coverage. Add a bounded noneligible sRGB cost control alongside eligible-same, changed and empty cells; freeze fresh identical fixtures before original/candidate qualification. Do not remove the conservative production guard merely to make the synthetic fixture activate.
+- Verification: Correctedb3b→fcc8/bb9 fixtures verifyactualRG8/RRRG/Signalreadiness and nontrivialalpha. NativeA3636/B3128assertions pass, eligible128→1records/backings/buffers and129→2draws inclseed preserve774inputs; noneligibleSRGB/changed/empty controls retain counts. Fixed64row×4costruns retainallbenchmarkrows. No production rendering failure;755app remainsvalid. Entry precedes correction.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Root detects absent structural change after successful5case2272nativeA/B results and before anyCPUcost run. Source confirms all4component fixture images use an intentionally ineligible sRGB-linear view. Register before corrections; retain valid slow-path/otherintegration results but do not describe them as fast-path proof. No source optimization selection or claim of currentfontbenefit.
+
+- 2026-12-03: Correctedactualfont-component fixture activates the unchanged guard and proves its intended structural effect. Preserve earlier all-sRGBv1/v2 results as supersededfastpath evidence. Independent code/result reviews accept boundedcomponentqualification; no liveFPS or scene-frequency claim.
+
+
+## PPD-759 — Private environment reader inherited dynamic-value resolution
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue46 environment verification tooling
+- Discovered: 2026-12-03
+- Original reference: Private read_environment.py used GetNonSyntheticValue without explicit static/eNoDynamicValues child policy. LLDB child lookup inherits target dynamic preference; run-target preference conflicts with the reader's no-target-code guarantee.
+- Evidence: [Shadow CPU ledger](work/active/issue-46-shadow-cpu.md); independent source/API review and retained offline SBValue layout qualification. No viewer attachment, expression, target call or live-state verification occurred with the original helper. Finalscript hash82807da824c62b88d13c7fe4075dcbbb9a861b055df1a7196f8b7e0e1297ca36.
+- Next action: Retain the finding and correctedstatic/non-synthetic/eNoDynamicValues path plus outer no-dynamic-values debugger setting. Requalify exact executable UUID/type layout for each runtime target, then perform authorized stopped-state read and explicit detach outside measured phases. Reader JSON must verify actual selected/current fixedsky identity; LLDB exit0 alone is not success.
+- Verification: Author corrects raw access to GetStaticValue().GetNonSyntheticValue and explicit eNoDynamicValues named/indexed children; offline host-zero schema checks and no-process rejection pass even with run-target deliberately selected. Independent source review accepts correction. Author edit preceded this separate record; root records before live integration/use. Exact69823 reader cf079812 passes offline UUID/layout checks and authorized stopped-state read01:23:38Z: ENV_LOCAL/local=current/noDayCycle/knownMiddayIDs verified; explicitdetach/kernelresume and laternormalQuit verified. No targetcode byreader, nofullparameter orFPSproof. Ownerconfirmationpending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Existing LEAP exposes no active-environment getter; UI menu queries returnnull. Private stopped-memory route resolves actual singleton data symbols and field layouts without getters. Review identifies inherited dynamic-value policy before any attachment. Corrected828script passes offline scope; no production API or shipping tool is added, and no existing source renderer candidate is implicated.
+
+
+## PPD-760 — Mirror startup workaround clears native shader archives
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue46 shader-cache startup
+- Discovered: 2026-12-03
+- Original reference: Current736eb169/bbe28 LLHeroProbeManager::update88–100 retains the inherited #3331 workaround behind default-true AlchemyRenderMirrorShaderReload. First post-PRECACHE update with hero resources calls reset(), clearShaderCache(), marks Programs dirty, then latches mInitialized. Current native clearShaderCache invalidates archive writers and deletes the whole shader_cache directory contents. Native resource initialization and publication have separate ownership/readiness paths.
+- Evidence: [Task3 ledger](work/active/issue-46-task-3-shader-compilation.md), private normal69823/69824 logs explicitly report shader-cache removal at01:21:48Z/01:27:13Z. Prior archive backups have6/8missing entries after exit, restored without overwriting existing files. Source independently has expected application-version/library/device/validation-key pruning; that is distinct from this whole-directory purge. Exactcontrol60506/736eb169 LLDBbreakpoint nowproves LLHeroProbeManager::update98→LLShaderMgr::clearShaderCache65; explicitdetach/resume, livecache+mirrorflags1, normalHome/fullscreen/activeMidday/render/Quit observed. Beforelaunch10archives, afterstartup0, afterQuit2; olderincompatiblefiles areseparatefromcurrentcache. No compile-stall or FPS cause is asserted.
+- Next action: Publish the accepted narrow startup archive repair. Keep mirror reset, program rebuild, default-true workaround and explicit cache purge behavior; broader compilation-stall, universal hit-rate and live FPS questions remain open.
+- Verification: Minimum2filerepairae0276 canonicalbuild0/124.102s/346ARM64/signaturepasses. Sixnativegroups330680assertions/84cases pass; archiveAPI-onlyrealrender1/compute1hits/misses0; instrumentedbypassseparate. Same-buildHomewarmstart preservesbotharchives(name/size/mtime/inode/hash) throughSTATE_STARTED andactualmirrorpublication. Bothnormalcandidate starts OpenHTJ2K0.27.0/fullscreen/activeMidday/75%Spatial showinitialized/resourcesready/resetfalse/radiancecompleteReady/heroCount1/ownerpresent/epoch2=published2 inqualifiedstaticLLDBread, explicitdetachresume. NormalQuit/absence/0ERROR-FATALboth. Separateprivatec459/69826shutdownstats nowproveactualwarm2diskarchives/render2090+compute45hits/0misses (2135countedprobes); cold1742+30hits/363misses, gen1/errors0/bypasses0both. No mirrorpixelparity, compilation-time, universalhitrate orFPSproof. [Focusedfindings](research/issue-46-startup-shader-cache-20261203.md); source/rawprivate.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-03: Register before any repair. Owner has returned/restarted issue46 and explicitly authorizes overnight continuation. This resumes only the concrete startup-cache gap from historical Task3 pause, not an unrestricted new measurement round. Source history/native dependency audit is in progress; no cache retention or compiler-work saving is assumed from missing files alone.
+
+- 2026-12-03: Exactcontrol60506 provesactualmirror→clearShaderCache stack, livebothflags1/poststartup0archives/Quit2. Candidate71698 firststartnewversionhas0filesuntilQuitwrites2; no purge. Samecandidate71921warmstart retains2identicalfiles throughreadyregisteredmirror. 41selectedmirrorbytes readwithoutspatialaggregate/IDs viaexactUUID/staticlayout, no targetcode. Goodbyes02:01:09Z/02:04:24Z; noactiveviewer beforeofflineanalysis. Restoreonly10missingolderarchivesafterwarmcheck, nooverwrite. Readyforowner; no nativecounterdiagnostic ships.
+
+- 2026-12-03: Closeactualreusegapwithseparateprivate19lineshutdownstatsread; normalHomefullMidday/OpenHT/registeredmirrorreadybothstarts, Goodbye02:21:56Z/02:25:25Z/absence/0ERROR-FATAL. Warmall2135countedhelperprobes nativefail-on-misshit, diskloaded2/currentkeysjoinexactfiles. Equalcountsnotmatchedprobes/compiler savings; excludeMetalFX/systemcache. Independentrawreviewaccepts. Restoresourceae/nodiagnosticbuild0/39.554s/markerabsent;69825reviewapphashunchanged. Raw/sourceprivate.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+
+
+## PPD-761 — Viewer runs lack mandatory continuous log review
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue46 integrator / log-watch tooling author
+- Discovered: 2026-12-03
+- Original reference: Owner requires all future viewer runs to include log watch after current69825HUD/log inspection identifies resource-cache churn and continuing fetch failures. Existing viewer_logs.py performs offline bounded-tail triage; it does not itself follow a running session from startup through exit.
+- Evidence: [Owner log-watch contract](../DIAGNOSTICS.md), [cache investigation](work/active/issue-46-resource-cache-turnover.md), [current log audit](research/issue-46-live-home-log-20261203.md).
+- Next action: Publish the accepted standalone continuous log watcher and keep it mandatory for future agent viewer runs. Preserve initial-to-exit raw coverage, exact process identity, unknown warnings and the rule that the watcher never controls the viewer.
+- Verification: Local watcher throughcc02a104 passes20focused and287tool tests/1skip. Real69827launch attaches watcher before initial-scan readiness; corrected overlapping replacement preserves every byte through normalQuit16:29:47. Raw copy equals2,317,409byte final log; zeroERROR/FATAL/no criticalfamily. Policy saved inAGENTS/canonical/installedskills and both69825/69827launchers. Preserve initial764/765/766failures and default-Python PyYAML import failure; configured-venv passes.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-03: Registered before implementation. Root owns policy/docs/runtime, independent author owns only the log-watch tool and focused tests in a separate selected-source worktree. Expected simulator long-poll timeouts need actual caller/context evidence; do not blanket suppress HTTP timeouts or publish raw/private logs.
+
+- 2026-12-03: CanonicalAGENTS/diagnostics and five scopedskills plus installedQA/capture skills now carry the owner rule; all seven skill validators and documentation harness pass. An interim read-only watcher scans byte0 then follows the exact owner log/PID while the maintained tool is authored. Raw logs remain private and unknown/new warning families stay visible; this interim process is not the final tool qualification.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+
+
+## PPD-762 — Source admission repeats its unchanged initial resource-accounting walk
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue46 source-ledger author / integrator
+- Discovered: 2026-12-03
+- Original reference: Selectedae0276 WorkingSet::retain validates each unique candidate resource with resources.find(), then immediately calls additionalBytes() over the same resources/map before any eviction callback or ledger mutation. Post-eviction recalculation is separately necessary.
+- Evidence: [Cache investigation](work/active/issue-46-resource-cache-turnover.md), [current log audit](research/issue-46-live-home-log-20261203.md), retained normal Club CPU profile and selected source.
+- Next action: Retain researchbdbba774 and all raw CPU observations, unselected from69827. Investigate actual source-cache cost before another remedy; no extra rerun or budget change is assigned.
+- Verification: Both actual helper versions pass651assertions/17CPUcases. FixedABBA accepted/byte-denied/eviction/reentrant cells retain64raw rows/run with matching outcomes. Byte-denied candidate mean CPU+0.88% adverse and+20.51% versus fasterA2, with substantial control drift. Other cells improve conditionally; no stable denial or viewer gain established. Source/test remain research only.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Registered before source edits. Original1eb44draw/vertex-buffer ownership has no equivalent admission cache; preserve native PPD106/275 current-frame subset and independent reader lifetime. Existing tests cover duplicate/conflicting sizes, byte/entry capacity and reentrant callbacks; new policy/cap changes remain unselected.
+
+## PPD-763 — Probe-candidate validity query marks its managed command opaque
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue46 target-pool author / integrator
+- Discovered: 2026-12-03
+- Original reference: Selectedae0276 prepareProbeCandidates() tests command.nativeHandle() for nonnull before CPU-only unsupported/all-full/budget/cache-reuse exits. That accessor marks the command resource plan opaque. Render-target generation reuse rejects an opaque current command or another opaque uncommitted command, even when the query did not hand native work to an external consumer.
+- Evidence: [Cache investigation](work/active/issue-46-resource-cache-turnover.md), almetalworld.cpp2099–2101, almetaldevice.mm340–347 and almetalresourceplan.cpp101–110; [live turnover](research/issue-46-live-home-log-20261203.md).
+- Next action: Publish the accepted non-opaque probe identity query. Preserve genuine native escapes, target ownership and source-admission limits; retain bounded target-reuse evidence without a paired FPS claim.
+- Verification: Actual control21/673assertions fail across three managed reuse paths; repaired673/1pass, plus2354789/43integration and pool25/1 with API/GPU validation. Canonical app/signature/346ARM64 pass. Normal saved-profile Home/fullscreen/activeMidday/75%Spatial read/visible render/Quit pass. Independent postsetup120acceptances show2400pool acquires/2400reuses/0evictions, versus earlier distinct20/7/13 history; no paired FPS claim. Final copied log byte-exact/0ERROR-FATAL. Source-only one-query change; b918shader and source-admission/pool policies unchanged.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-03: Registered before repair. This is a command-ownership classification defect, not permission to increase budgets, remove opaque-resource guards or infer that all observed evictions have this cause. A direct production-path witness is required.
+
+- 2026-12-03: API audit selects public nativeIdentity() for the validity-only check; nativeHandleForEncoding() is private and is not the proposed call. Existing typed compute encoding declares the helper's packet/mask resources. Preserve real nativeHandle() escape marking and all policy/prefix/cache semantics.
+
+- 2026-12-03: [Actual native red/green](research/issue-46-probe-target-reuse-20261203.md): control d892298 fails21/673assertions exactly across three managed reuse paths; repaired554223 passes673/1 with API/GPU validation. Managed extra texture allocations1→0 in each arm, real external escape remains1→1; exact pixels/masks/backing generations pass. Broader2354789assertions/43cases and existing pool25/1pass; overlapping coverage is not summed. Canonicalcontrol/candidate builds0/10.154s and0/18.043s. No live turnover/FPS attribution yet; app build and normal-profile Home/log-watch validation next, source private.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+
+
+## PPD-764 — New log watcher can omit a rotated file at its final drain
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue46 log-watch author / integrator
+- Discovered: 2026-12-03
+- Original reference: Independent review of unselected local18649fef2b finds that a replacement log discovered at the end of pump() is opened for the next pump, while exit performs only one final pump before close. A rotation first discovered there can omit replacement ERROR/Goodbye content. Continuous-absence grace also must reset if the exact identity returns.
+- Evidence: [Cache/log-watch ledger](work/active/issue-46-resource-cache-turnover.md), local18649fef2b watcher and retained peer review; no viewer session used that version.
+- Next action: Publish the accepted final-drain rotation and continuous-absence corrections with their red/green lifecycle evidence. Preserve prior omitted-tail failure history and lossless raw coverage.
+- Verification: Retained18649 new16-case baseline fails final rotation/grace/provenance assertions; corrected96cb focused16pass. Final20focused and287tool tests/1skip pass after766. Actual corrected watcher captures byte-exact complete69827log through observed normal Quit; final-rotation lifecycle regression retains late ERROR/Goodbye data.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-03: Peer reports the gap before root integration/live use. Author begins a correction while root records this new tool defect; preserve18649and its insufficient initial qualification, then require regression against it and corrected lifecycle proof. This is not a viewer crash or renderer fault.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+
+
+## PPD-765 — New log watcher overstates source-only expectedness evidence
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue46 log-watch author / integrator
+- Discovered: 2026-12-03
+- Original reference: Unselected18649 watcher sets expected_no_events_proven from an audited EventPoll source-file hash plus DEBUG consumer context, although the watcher cannot prove that source matches the running executable. Raw warnings remain visible, but the proof wording overstates attribution.
+- Evidence: [Cache/log-watch ledger](work/active/issue-46-resource-cache-turnover.md), local18649 and independent pre-integration review; private boundary-baseline proof retains the failing assertion.
+- Next action: Publish the accepted conservative source/context evidence wording. Audited source is not proof of running-binary behavior; keep expectedness unproved and unknown warnings visible.
+- Verification: Original source-only expectedness assertion fails in preserved16-case baseline; corrected96cb retains context with binary expectedness unproved. Final20focused/287tool tests(1skip) and independent review pass. Generic warning/timeout evidence remains visible in real monitored69827session.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-03: Peer identifies the overclaim before root integration or live use; author starts the correction while root records it separately. First identity.json alone also does not prove a completed initial scan; launcher readiness must use first summary.json plus a live watcher process and matching identity.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+
+
+## PPD-766 — Log watcher treats zero renderer-failure counters as a critical failure
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: Issue46 log-watch author / integrator
+- Discovered: 2026-12-03
+- Original reference: First real69827 watch classifies the periodic Native main lighting render-pass INFO census as render_execution_failure/critical because a lexical pattern matches the field name failed_after_prefix. Actual requested/prepared/encoded counters advance equally and every failure/decline field is zero.
+- Evidence: [Cache/log-watch ledger](work/active/issue-46-resource-cache-turnover.md), first watched69827session and selected local501a6f3280; [native target-reuse report](research/issue-46-probe-target-reuse-20261203.md).
+- Next action: Publish the accepted numeric renderer-census classification. Zero failure fields remain context, nonzero failure fields remain actionable, and severity/ordinary failure precedence is preserved.
+- Verification: Preserved20-case baseline has3failures; a647/cc02numeric classification passes20focused and287tool tests/1skip, plus independent review. Corrected watcher starts before original is stopped, rescans all prior bytes and completes normalQuit16:29:47. Final summary has184WARNING/0ERROR-FATAL/no criticalfamily, exact2,317,409byte raw match. Actual nonzero failure, missing-input, natural-failure and unknown-warning oracles remain.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-03: Registered before correction. Initial16focused/283tool tests and peer source review did not cover this production census. Keep the existing watcher capturing until its corrected replacement is ready; never signal or restart the viewer merely to update monitoring.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+
+
+## PPD-767 — Immutable texture byte estimates repeat mip/format work during source rebuild
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Codex integrator
+- Discovered: 2026-12-03
+- Original reference: Actual retained normal Club CPU trace4a4b has41 main-thread observations outside retain in ALScenePublicationNative::textureBytes, all world/buildWorld/resolve; current helper loops mips and calls texture dimension/format helpers. Native descriptor dimensions/format/mips/slices/samples remain immutable after construction; only debug label changes.
+- Evidence: [Qualified source-rebuild report](research/issue-46-source-rebuild-cost-20261203.md), [source-cache follow-up](work/active/issue-46-resource-cache-turnover.md), prior exact census and native/CPU receipts.
+- Next action: Publish the accepted immutable texture-estimate cache and source helper use. Preserve mip/format/slice/sample/saturation semantics and resource lifetime; component CPU evidence is not viewer FPS or a pressure cure.
+- Verification: Actual native118assertions/2cases and combined32487/20pass (overlap). Frozen production-helper versus real cachedAPI:96measured rows/4cells,14real resources, all6quartets/cell CPU+wall improve,81.89–97.06%helperCPU reduction. Linked calls/scalar load, exact byte/pixel parity and independent review pass.69833build/signature/346ARM64/dSYM and normal Home/fullscreen/actualMidday/75%Spatial/Quit qualify; no FPS or pressure-cure claim.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-03 registered before implementation. Original1eb44bbd1b LLImageGL caches published mTextureMemory after allocation; native wrapper owns immutable descriptor until destruction. Current native estimate method also recomputes. Check format/mip/cube/array/MSAA and shared-backing identities plus upload/label stability; no image compression/quality/budget change.
+
+- 2026-12-03 integrated locally as52b002; registered/peer-reviewed before selection. Actual helper source/calls are frozen, tests use independent expected totals plus readback. Initial wrong-config build is interrupted130 and retained; correctReleasebuild passes106.996s. New8B creation metadata and creation-cost limit are explicit. Source policy/budget unchanged; no cache-pressure or whole-viewer gain inferred.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+
+
+## PPD-768 — PBR source publication repacks the same constants for its two HDR variants
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Codex material-source author / integrator
+- Discovered: 2026-12-03
+- Original reference: Exact69827 native code for almetalworld.cpp10868–10875 clears/packs1296-byte WorldPBRConstants twice for two HDR variants, differing only config[2]. Both builder calls and active-slot loops remain in optimized executable.
+- Evidence: [Qualified source-rebuild report](research/issue-46-source-rebuild-cost-20261203.md), [source-cache follow-up](work/active/issue-46-resource-cache-turnover.md), exact source and control/candidate linked instruction proofs.
+- Next action: Publish the accepted single PBR constant pack with two HDR publications. Preserve transactional cache requests, two immutable buffers and retained miss/control adverse results; no general miss or frame/FPS gain.
+- Verification: Actual465native assertions/1case pass before and after; combined32487/20pass (overlap), API/GPU validation. Two1296B packs become one actual outlined builder, preserving twoPBRcachequeries. FixedA1/B1/B2/A2 actual-publication384rows/288measured: hit CPU+wall medians improve1–3%vsbothcontrols; misses have5–6%control drift and B1adversevsA2, legacy/sealed mixed. Real stats/loop/binary gates+peer review pass.69833native/package/HomefullMidday75%Spatial/Quit qualify; no miss, frame/FPS or pressure-cure claim.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-03 registered before edits. Author investigates nearest original material/HDR producer contract and receives exclusive separate-worktree ownership of almetalworld.cpp plus existing material-source tests. Root alone integrates and runs GPU/build/runtime checks.
+
+- 2026-12-03 author test989a/source291ec integrate as0ac2/2e507. Control/candidate native builds pass8.495/17.095s, same465assertions both. Root preserves initial inline-only disassembly gate rejection, then follows the candidate actual outlined builder before accepting two-to-one pack proof. All6cells/controls/adverse blocks remain; no reruns. Combined69833 normal watched run ends18:42:42/0ERROR-FATAL, source conflicts0; optional cohort2source_record failures remain separate.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+
+
+## PPD-769 — Application bundle omits explicit Game Mode support declaration
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Codex issue46 bundle metadata
+- Discovered: 2026-12-03
+- Original reference: Native app metadata; `indra/newview/Info-AlchemySDL.plist` declares the games category but no Game Mode support key. No inherited rendering behavior changes.
+- Evidence: [Apple LSSupportsGameMode documentation](https://developer.apple.com/documentation/bundleresources/information-property-list/lssupportsgamemode), [issue46 cache and metadata ledger](work/active/issue-46-resource-cache-turnover.md).
+- Next action: Publish the accepted Boolean Game Mode declaration. The final signed 69911 bundle contains the key; actual Game Mode activation and visual HUD-warning absence remain unobserved, with no FPS claim.
+- Verification: Owner reports missing-key HUD warning; exact69833 Info.plist and selected template lack key. Existing games category is present. Apple documents Boolean true for eligibility; no FPS benefit or forced activation claim.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-03: Registered before metadata edit. Use current LSSupportsGameMode, not deprecated GCSupportsGameMode. Separate from source-cache pressure; no running bundle mutation or owner restart authorized by this preparation.
+
+- 2026-12-03 local8550bed375 integrated into69838/source0fcd7095. Metadata-only69833repack and full canonical Release69838 both retain keytrue; normalprofile/nativefullscreen launch and HUDenabled confirmed. Source/packaging peerreview accepts single template through CMake regeneration/link/staging/signing. Screenshot unavailable, no visual warningabsence claim. Source private; owner acceptance pending.
+
+- 2026-12-04: Exact69844/source177a/exe9f6a459f/UUID4F5C13E1 is retained with matching symbols,346ARM64/strict signature and normal-profile soleOpenHT0.27.0. Native fullscreen/HUD verified; actual fixedMidday and resolved ENV_REGION day cycle verified by qualified static reader with explicit detach. Spatial75 plus regional Temporal75/Aurora67 report active; ordinary snapshots show Home under both lighting conditions, without OS HUD or full pixel-parity proof. Defaults restored before normal Quit00:15:06/kernel absence. Full byte-identical watch2,054,085B,128WARN/0ERROR-FATAL, no fatal/crash indication. Source/helper policy and renderer candidates remain local, ownerpending.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+
+
+## PPD-770 — Owner-thread image destruction during an upload omits native withdrawal
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Codex issue46 source-resource lifetime audit
+- Discovered: 2026-12-03
+- Original reference: Native source invalidation before authoritative backing release; original LLImageGL destruction publishes absent image semantics. Current beginUpload preserves prior visible generation until publish/cancel, but explicit destroy/cleanup removes it.
+- Evidence: [Source-cache follow-up](work/active/issue-46-resource-cache-turnover.md), `indra/llrender/llimagegl.cpp` destroyGLTexture/beginUpload/endUpload and native texture-publication fixtures.
+- Next action: Publish the accepted owner-thread withdrawal during explicit image destruction in an upload. Preserve staged worker success/cancel and independent packet generations; live occurrence and pressure cost remain unproved.
+- Verification: Source destroyGLTexture resets authoritative and pending native backing while mUploadInFlight suppresses both owner-thread willWrite/withdraw; endUpload does not revoke the old source. A source retained independently by State can remain clean until another event. Live occurrence and pressure cost are unproved.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-03: Registered before repair. LLDrawInfo destruction and ordinary main-thread texture replacement already invalidate dependent sources. The missing explicit destruction edge blocks a universal independently-owned-texture accounting proof; no image-byte exemption, cap increase or current-pressure attribution follows from this finding.
+
+- 2026-12-03 test-firstb90fc635 actualimage/source/group8cells reproduces52failures/332assertions, exit42. Two-condition553b78 repair independently reviewed and passes923/15focused scopes plus79/4existing pending/worker checks under MetalAPI+GPUvalidation (overlapexplicit).742/19cache tests and canonical69838fullRelease/346ARM64/signature/matchingdSYM pass. Exact normalprofile/fullscreen/activeMidday run advances with inspected execution failures0, then movesClubwithoutrootTP. No live occurrence or pressure/FPS attribution is established; owner-pending, sourceprivate.
+
+- 2026-12-04: Exact69844/source177a/exe9f6a459f/UUID4F5C13E1 is retained with matching symbols,346ARM64/strict signature and normal-profile soleOpenHT0.27.0. Native fullscreen/HUD verified; actual fixedMidday and resolved ENV_REGION day cycle verified by qualified static reader with explicit detach. Spatial75 plus regional Temporal75/Aurora67 report active; ordinary snapshots show Home under both lighting conditions, without OS HUD or full pixel-parity proof. Defaults restored before normal Quit00:15:06/kernel absence. Full byte-identical watch2,054,085B,128WARN/0ERROR-FATAL, no fatal/crash indication. Source/helper policy and renderer candidates remain local, ownerpending.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+
+
+## PPD-771 — Source admission cannot distinguish current image co-residency from induced leases
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Codex issue46 source accounting
+- Discovered: 2026-12-03
+- Original reference: Native source-cache residency policy is new; preserve original current-image ownership and required rendering. PPD770 repairs the explicit image-withdrawal edge. Default-full accounting is conservative but forces CPU source rebuilding alongside current independently owned images.
+- Evidence: [Admission and image ownership report](research/issue-46-source-pressure-followup-20261203.md), exact69838 actual rejection census with qualified static ledger/current-image-owner intersection and source lifetime audit.
+- Next action: Publish the accepted explicit authoritative-image accounting. Preserve full-wins unions, complete referenced estimates, unchanged limits/current-frame protection and real reader leases. Home snapshots show no byte rejection, while age turnover and broader performance investigation remain open.
+- Verification: Pre-change actual 69838 rejection at line209 has 1,574 clean current-frame entries and stale0. Its 3,478,922,158B ledger includes 1,252 texture owners/2,676,927,136B, all matching current LLImageGL owners; 3,995 buffer owners/801,995,022B remain conservatively unclassified. Complete 9,060-image set, 5,247 unique ledger owners and size/union/list/map checks pass. This is one stopped ownership intersection, not physical or marginal RAM, all-denial distribution or FPS. Reader executes no target code and explicitly detaches. Local implementation, native/CPU checks and fixed component-cost results are retained below; live qualification is retained below.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-03: Registered before policy edits. CurrentClub outcome census shows false-return removals4.41% in one interval, so do not select a speculative pre-eviction shortcut. Source/peer audit requires classification through scene/group/covered-shadow and independent shadow membership; any full reference must keep owner fully charged. Generic State::clean or native texture type alone is insufficient proof. Current/source private768/763/770 and reader evidence remain retained.
+
+- 2026-12-04: Local implementation is integrated through `177aafd7b4a596bf64099b9368f2a7de65c36769`: core `cca6`, shadow proof `608d`, observed-frontier propagation `ad370` and PPD-772 correction `e4b98`. Resources default to full charge; only the observed current LLImageGL frontier carries an explicit authoritative-image declaration. Full capacity metadata, full-wins unions, mixed-reference promotion/demotion, current-frame/count/age limits and full buffer reservations are preserved. Checked capacity overflow is rejected before resource-accounting admission; existing prior-entry removal and age trimming are not transactional rollback guarantees. Scene/group/covered-shadow/membership propagation and independent source reviews pass.
+
+- 2026-12-04: Qualification passes core 901 assertions/25 cases, native shadow 975,419/44, and actual producer 443/4. The broad pipeline run retains 101/102 passing cases and 445,401 assertions with eight failures solely in the old 154B-versus-150B fixture (PPD-773); it is not relabeled a pass. Corrected fixture `177a` passes 104/1 without weakening lifetime or age checks. Canonical app build exits0 in 36.600s; exact new-app metadata, runtime Midday/regional checks and owner verification remain pending.
+
+- 2026-12-04: Fixed synthetic actual-factory A1/B1/B2/A2 qualification on frozen `177a` retains all 256 rows, excluding 64 warmups from 192 measured rows. Per 192 requests, old pressure accounting performs 165 source builds/27 hits, 156 failed retains and nine evictions; the candidate performs zero builds/192 hits with 64 retained entries. Across both B medians versus both A medians, pressure CPU reductions are 97.5568–97.6390% legacy and 98.7434–98.8497% PBR; corresponding wall reductions are 97.5104–97.5941% and 98.7237–98.8325%. Every row creates zero native buffers and publishes zero material-buffer bytes; real material-cache hits remain one per legacy rebuild and two per PBR rebuild. The PBR numeric pair is shared across sources, and capacity uses the actual owner union.
+
+- 2026-12-04: Roomy controls retain all sources in both arms. Their sub-microsecond median differences sit alongside A1/A2 CPU drift of −3.92% legacy/−2.17% PBR and one adverse ordinal wall comparison; all comparisons are retained and no general roomy gain is established. Positive timing rows are compatible with about 41.667ns quantization, without independent timer calibration. Per-call figures are averages over 192 requests. This qualifies a synthetic CPU source-factory component only: no current live frequency, viewer FPS, GPU-time or marginal-memory result is claimed.
+
+- 2026-12-04: Exact69844/source177a/exe9f6a459f/UUID4F5C13E1 is retained with matching symbols,346ARM64/strict signature and normal-profile soleOpenHT0.27.0. Native fullscreen/HUD verified; actual fixedMidday and resolved ENV_REGION day cycle verified by qualified static reader with explicit detach. Spatial75 plus regional Temporal75/Aurora67 report active; ordinary snapshots show Home under both lighting conditions, without OS HUD or full pixel-parity proof. Defaults restored before normal Quit00:15:06/kernel absence. Full byte-identical watch2,054,085B,128WARN/0ERROR-FATAL, no fatal/crash indication. Source/helper policy and renderer candidates remain local, ownerpending.
+
+- 2026-12-04: Final cumulative source row00:15:00 records2,787,212retains/all successful,0false/exceptions/entry-byte-pressure/capacity removals/invalid/conflict;3,082entries/9,850owners,210,182,678B charged and6,018,320,386B full referenced at unchanged8192/3,478,924,288B/age2. Age removals2,146,458 remain. Mainlighting7,918encoded/0execution failures. This is a new bounded Home validation run, not matched live FPS, a physical-memory saving or evidence of eliminating every cache cost.
+
+- 2026-12-04: Final log review additionally retains two00:15:04 INFO notices publishing fresh UI over retained pre-UI world because current scene resources are incomplete, after00:15:03 Quit request/during logout. Timing alone proves neither Quit nor patch cause; earlier zero execution-failure counters are not an every-frame-complete guarantee. Shadow group admission declines15,953main/102,287probe and age churn remain separate open cost leads. No new GPU execution defect is established and warnings are not suppressed.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+
+
+## PPD-772 — Group resource unions can hide an invalid accounting declaration on duplicate ownership
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Codex issue46 source accounting integration
+- Discovered: 2026-12-03
+- Original reference: PPD771 ad370c439d integration; invalid accounting values must reach rejection rather than be laundered by duplicate-owner merges. No production caller is known to emit an invalid enum.
+- Evidence: [Admission/ownership report](research/issue-46-source-pressure-followup-20261203.md), independent source review of both pipeline_group_publication_native.inl resource unions.
+- Next action: Publish the accepted pre-merge charge validation with PPD771. Preserve valid full-wins and capacity-conflict rejection; no production invalid-enum occurrence or live corruption cause is claimed.
+- Verification: Initial ad370 can turn an unknown Charge duplicate followed by full into valid full before retain(), hiding invalid-resource rejection. Local e4b98 rejects unknown values before both unions, so every stored row is valid and later full-wins merges cannot conceal an invalid input. Capacity conflicts still reject. Independent source review and native boundary regression pass; no production caller is known to emit an invalid enum and no runtime effect is observed.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-03: Registered before repair during pre-runtime PPD771 review; retain the initial ad370 proposal and this correction. No owner scene defect or FPS attribution follows.
+
+- 2026-12-04: Local `e4b98a32ead745c8f3b32bd15947895732555153` corrects both unions after registration. Independent reviewer confirms the sole integration blocker is addressed; native boundary regression passes with the actual producer qualification. Keep the original `ad370` finding and correction history. Combined app/runtime and owner qualification remain pending; no source publication is authorized.
+
+- 2026-12-04: Combined69844/source177a normal Home fullscreen/Midday/regional activation and log-watch qualification completes; normal Quit and kernel absence verified. This does not replace the original native regression evidence, establish production incidence or confer owner acceptance/push approval.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+
+
+## PPD-773 — Active-group fixture still equates image capacity with source budget charge
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: Codex issue46 native regression qualification
+- Discovered: 2026-12-03
+- Original reference: Existing native-group age/reader-lifetime regression; PPD771 separates retained reservation from full referenced capacity.
+- Evidence: [Admission/ownership report](research/issue-46-source-pressure-followup-20261203.md), private authoritative-image integration pipeline-test log/source46c275c43b.
+- Next action: Publish the accepted ordinary fixture correction separating 150 charged bytes from 154 referenced bytes. Preserve the initial eight-failure broad run and focused 104/1 correction; final bee956 full pipeline now passes 445410 assertions/102 cases.
+- Verification: Full pipeline scope445401assertions/102cases gives101pass and8failures in one old fixture, each150actual versus154expected. The4B authoritative image capacity remains referenced and must be checked through referenced_estimated_bytes; no production/lifetime failure is identified by these assertions.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-03: Registered before fixture correction. Core901/25, native shadow975419/44 and newproducer443/4 pass separately. Initial whole pipeline exit42/140.012s retained; do not relabel it as a pass or weaken age/reader assertions.
+
+- 2026-12-04: Fixture correction `177aafd7b4` checks the 150B buffer reservation and 154B full referenced capacity separately through retention, age and final release. The focused case passes 104 assertions/1 case; original 101/102-case broad run, eight failures and exit42/140.012s remain retained. No full broad rerun pass, production rendering repair or owner acceptance is inferred from this fixture correction.
+
+- 2026-12-04: Combined69844/source177a normal Home fullscreen/Midday/regional activation and log-watch qualification completes; normal Quit and kernel absence verified. This does not replace the original native regression evidence, establish production incidence or confer owner acceptance/push approval.
+- 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
+  Final full pipeline qualification passes 445410 assertions/102 cases at bee956, after the previously retained 445401-assertion run had eight failures in the old budget fixture.

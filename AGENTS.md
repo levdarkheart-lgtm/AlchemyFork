@@ -40,6 +40,12 @@ a reviewable handoff, without making the owner coordinate internal subtasks.
 
 ## Choose validation for the change
 
+Every viewer run requires continuous review of its actual session log, including
+startup, new warnings/failures and Quit/crash. For an already-running viewer,
+verify identity and scan existing contents before following new entries. Follow
+[the mandatory log-watch contract](docs/DIAGNOSTICS.md); retain private evidence
+and report coverage gaps. Expected warnings need caller/context proof.
+
 Check `git status --short --branch`, current SHA, relevant worktree ownership and
 host capability before editing. Preserve other tasks' work and personal settings.
 Before baseline/branch transitions, reconcile owner-accepted builds and repair

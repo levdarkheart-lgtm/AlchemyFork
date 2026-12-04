@@ -117,8 +117,10 @@ try
     // rescans neither texture mip/block descriptors nor mutable viewer inputs.
     account(*value,value->vertices,found->source->vertexBytes());
     account(*value,value->indices,found->source->indexBytes());
+    const auto image_charge = record->hasObservedImagesFor(state->identity(), recipe->revision)
+        ? ResourceCharge::authoritative_image : ResourceCharge::full;
     for (std::size_t slot = 0; slot < record->textureLeases().size(); ++slot)
-        account(*value,record->textureLeases()[slot],found->source->textureBytes(slot));
+        account(*value,record->textureLeases()[slot],found->source->textureBytes(slot),image_charge);
     std::erase_if(value->shadows,[&](const auto& shadow) { return shadow.type == type && shadow.coverage == coverage; });
     value->shadows.push_back({type,coverage,std::move(record)});
     if (state->identity() != recipe->identity || state->revision() != recipe->revision ||

@@ -168,6 +168,90 @@ TEST_CASE("almetal: sealed material tables reuse native bytes across direct and 
     }
 }
 
+TEST_CASE("almetal: paired PBR normal formats preserve material pixels and failed publication",
+          "[almetal][world-material-source][pbr-constant-pair]")
+{
+    @autoreleasepool
+    {
+        Fixture f;
+        ALMetalWorldMaterialDataCache cache(*f.device);
+        std::uint64_t frame = 5000;
+        for (unsigned count : {1u, 8u})
+        for (bool masked : {false, true})
+        {
+            CAPTURE(count, masked);
+            auto batch = materialBatch(f, 2, false);
+            batch.texture_count = batch.pbr_slot_count = count;
+            batch.alpha_mask = masked;
+            const auto first_slot = std::as_const(batch).pbrSlots()[0];
+            for (unsigned slot = 0; slot < count; ++slot)
+            {
+                batch.diffuse_textures[slot] = f.color;
+                auto& material = batch.pbrSlots()[slot];
+                material = first_slot;
+                material.roughness_factor = .15f + .08f * slot;
+                material.metallic_factor = .03f * slot;
+                material.emissive_color[0] = .02f * (slot + 1);
+                material.alpha_cutoff = masked ? .2f : -1.f;
+                for (unsigned texture = 0; texture != 4; ++texture)
+                    material.texture_transform[texture][2] = .01f * (slot + texture);
+            }
+            auto geometry = f.geometry;
+            const std::int32_t selected_slot = count - 1;
+            for (auto& position : geometry.positions)
+                std::memcpy(&position[3], &selected_slot, sizeof(selected_slot));
+            batch.vertices = f.buffer(&geometry, sizeof(geometry));
+            auto authored = batch;
+            auto source = ALMetalWorldMaterialSource::publish(*f.device, batch, cache, &f.error);
+            INFO(f.error); REQUIRE(source);
+            auto ldr = source->pbrLease(false), hdr = source->pbrLease(true);
+            REQUIRE(ldr); REQUIRE(hdr); REQUIRE(ldr != hdr);
+            REQUIRE(ldr->length() == 1296); REQUIRE(hdr->length() == ldr->length());
+            REQUIRE(ldr->mappedBytes()); REQUIRE(hdr->mappedBytes());
+            std::array<std::uint32_t, 4> ldr_config{}, hdr_config{};
+            const auto config_offset = ldr->length() - sizeof(ldr_config);
+            std::memcpy(ldr_config.data(), static_cast<const std::byte*>(ldr->mappedBytes()) + config_offset, sizeof(ldr_config));
+            std::memcpy(hdr_config.data(), static_cast<const std::byte*>(hdr->mappedBytes()) + config_offset, sizeof(hdr_config));
+            CHECK((ldr_config == std::array<std::uint32_t, 4>{count, masked, 0, 0}));
+            CHECK((hdr_config == std::array<std::uint32_t, 4>{count, masked, 1, 0}));
+            // The public shader ABI varies only this selector between the
+            // two immutable buffers; actual manual rendering checks the data.
+            CHECK(std::memcmp(ldr->mappedBytes(), hdr->mappedBytes(), config_offset) == 0);
+            for (bool normal_hdr : {false, true})
+            for (bool owned : {false, true})
+            {
+                CAPTURE(normal_hdr, owned);
+                auto scene = f.scene(); scene.hdr = true; scene.normal_hdr = normal_hdr;
+                const auto expected = renderMaterial(f, scene, authored, owned, ++frame).pixels;
+                const auto actual = renderMaterial(f, scene, batch, owned, ++frame).pixels;
+                CHECK(actual == expected);
+                CHECK(std::any_of(actual.depth.begin(), actual.depth.end(),
+                    [](auto value) { return value != 0x3f800000u; }));
+            }
+            auto invalid = authored;
+            invalid.pbrSlots()[count - 1].roughness_factor = 1.5f;
+            invalid.native_material_source = source;
+            const auto* old_authored = std::as_const(invalid).pbrSlots().data();
+            const auto before = cache.stats();
+            const auto buffers = alMetalResourceAllocationStats().buffers_created;
+            CHECK_FALSE(ALMetalWorldMaterialSource::publish(*f.device, invalid, cache, &f.error));
+            CHECK(invalid.native_material_source == source);
+            CHECK(std::as_const(invalid).pbrSlots().data() == old_authored);
+            CHECK(cache.stats().publications == before.publications);
+            CHECK(cache.stats().hits == before.hits);
+            CHECK(alMetalResourceAllocationStats().buffers_created == buffers);
+            invalid.pbrSlots()[count - 1].roughness_factor = std::as_const(authored).pbrSlots()[count - 1].roughness_factor;
+            f.error.clear();
+            auto recovered = ALMetalWorldMaterialSource::publish(*f.device, invalid, cache, &f.error);
+            INFO(f.error); REQUIRE(recovered);
+            CHECK(recovered->pbrLease(false) == ldr);
+            CHECK(recovered->pbrLease(true) == hdr);
+            CHECK(cache.stats().hits == before.hits + 2);
+            CHECK(cache.stats().publications == before.publications);
+        }
+    }
+}
+
 TEST_CASE("almetal: sealed material edits preserve pending native pixels and weak lease retirement",
           "[almetal][world-material-source]")
 {

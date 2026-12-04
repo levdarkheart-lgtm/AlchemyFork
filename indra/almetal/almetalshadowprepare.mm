@@ -168,10 +168,10 @@ ALMetalShadowSourceRecord::ALMetalShadowSourceRecord(
     std::uint64_t generation, ALMetalWorldSpotShadowBatch prototype,
     std::shared_ptr<const ALMetalBuffer> vertices,
     std::shared_ptr<const ALMetalBuffer> indices,
-    std::vector<std::shared_ptr<const ALMetalTexture>> textures, bool rigged)
+    std::vector<std::shared_ptr<const ALMetalTexture>> textures, bool rigged, ImageOwner image_owner)
     : mGeneration(generation), mPrototype(std::move(prototype)),
       mVertices(std::move(vertices)), mIndices(std::move(indices)),
-      mTextures(std::move(textures)), mRequiresPalette(rigged)
+      mTextures(std::move(textures)), mRequiresPalette(rigged), mImageOwner(image_owner)
 {}
 
 namespace
@@ -208,7 +208,7 @@ ALMetalShadowSourceRecipe::ALMetalShadowSourceRecipe(const ALMetalShadowSourceRe
     : mCertifiedGeneration(record.mGeneration), mPrototype(record.mPrototype),
       mVertices(record.mVertices), mIndices(record.mIndices),
       mVertexBytes(record.mVertices->length()), mIndexBytes(record.mIndices->length()),
-      mRequiresPalette(record.mRequiresPalette)
+      mRequiresPalette(record.mRequiresPalette), mImageOwner(record.mImageOwner)
 {
     mTextures.reserve(record.mTextures.size());
     for (const auto& texture : record.mTextures)
@@ -266,7 +266,7 @@ std::shared_ptr<const ALMetalShadowSourceRecord> ALMetalShadowSourceRecipe::rest
         // the current per-instance certified palette during preparation.
         return std::shared_ptr<const ALMetalShadowSourceRecord>(new ALMetalShadowSourceRecord(
             generation, mPrototype, std::move(vertices), std::move(indices),
-            std::move(textures), mRequiresPalette));
+            std::move(textures), mRequiresPalette, mImageOwner));
     }
     catch (const std::bad_alloc&)
     {
@@ -330,7 +330,8 @@ std::shared_ptr<const ALMetalShadowSourceRecord> ALMetalShadowSourceRecord::crea
     std::uint64_t generation, const ALMetalWorldSpotShadowBatch& prototype,
     std::shared_ptr<const ALMetalBuffer> vertices,
     std::shared_ptr<const ALMetalBuffer> indices,
-    std::vector<std::shared_ptr<const ALMetalTexture>> textures, std::string* error)
+    std::vector<std::shared_ptr<const ALMetalTexture>> textures, std::string* error,
+    const ImageOwner* observed_images)
 {
     const auto index_stride = prototype.index_type == ALMetalIndexType::uint32 ? 4u : 2u;
     const bool covered = prototype.coverage != ALMetalWorldSpotShadowCoverage::opaque;
@@ -392,6 +393,12 @@ std::shared_ptr<const ALMetalShadowSourceRecord> ALMetalShadowSourceRecord::crea
         fail(error, "Shadow source requires a certified attachment palette and valid weights");
         return {};
     }
+    if (observed_images && (!observed_images->identity || !observed_images->revision))
+    {
+        fail(error, "Shadow source observed-image owner identity and revision must be nonzero");
+        return {};
+    }
+    const ImageOwner image_owner = observed_images ? *observed_images : ImageOwner{};
     try
     {
         auto sealed = prototype;
@@ -408,7 +415,7 @@ std::shared_ptr<const ALMetalShadowSourceRecord> ALMetalShadowSourceRecord::crea
                     sizeof(sealed.modelview_projection));
         return std::shared_ptr<const ALMetalShadowSourceRecord>(
             new ALMetalShadowSourceRecord(generation, std::move(sealed),
-                std::move(vertices), std::move(indices), std::move(textures), rigged));
+                std::move(vertices), std::move(indices), std::move(textures), rigged, image_owner));
     }
     catch (const std::bad_alloc&)
     {

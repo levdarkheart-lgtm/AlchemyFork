@@ -5,6 +5,7 @@
  */
 #include "almetal_sky_modernization_fixture.h"
 #include "../almetalstagetiming.h"
+#include "alskylayers.h"
 
 #include <chrono>
 #include <cstdlib>
@@ -40,13 +41,16 @@ struct Inputs
     std::array<std::uint64_t, 2> query_values{};
     ALMetalWorldBaseLightingScene base;
     ALMetalWorldModernSkyScene sky;
+    ALMetalWorldSimpleBatch batch;
+    ALMetalWorldGBufferScene opaque_scene;
     bool all_fullscreen_points = false;
     std::vector<ALMetalWorldLocalLight> point_recipe;
     std::vector<ALMetalWorldProjectorLight> projector_recipe;
 
     Inputs(sky_test::Fixture& fixture, unsigned width = 32, unsigned height = 32,
            bool reverse = false, bool hdr = true, bool normal_hdr = true,
-           bool pbr = false, bool with_queries = false) : f(fixture)
+           bool pbr = false, bool with_queries = false,
+           int star_attachment = -1) : f(fixture)
     {
         // The fixture's real geometry/texture helpers author the inputs only.
         // Half the view is geometry; half is clear-depth sky.
@@ -67,7 +71,6 @@ struct Inputs
             std::fill_n(data.color[i], 4, std::uint8_t{255});
         }
         const std::array<std::uint16_t, 6> indices{0,1,2,2,1,3};
-        ALMetalWorldSimpleBatch batch;
         batch.vertices = f.buffer(data); batch.indices = f.buffer(indices);
         batch.vertex_count = 4; batch.index_count = 6; batch.double_sided = true;
         batch.normal_offset = offsetof(Streams, normal);
@@ -98,10 +101,11 @@ struct Inputs
             query.fan = 7;
         }
         visibility[0].count_samples = 1; visibility[1].center[0] = 4.f;
-        ALMetalWorldGBufferScene scene;
+        auto& scene = opaque_scene;
         scene.width = width; scene.height = height;
         scene.reverse_z = reverse; scene.hdr = hdr; scene.normal_hdr = normal_hdr;
         scene.batches = &batch; scene.batch_count = 1;
+        scene.sky_star_attachment = star_attachment;
         if (with_queries)
         { scene.visibility_queries = visibility.data(); scene.visibility_query_count = visibility.size(); }
         gbuffer = f.renderer->render(scene, &f.error, with_queries ? &queries : nullptr);
@@ -387,6 +391,8 @@ TEST_CASE("almetal: one main lighting renderpass preserves serial half output, s
         }
     }
 }
+
+#include "almetal_main_lighting_sky_handoff_test.inl"
 
 TEST_CASE("almetal: main lighting decline preserves prefix and cancellation permits exact retry",
           "[almetal][main-lighting-renderpass]")

@@ -3010,8 +3010,10 @@ ALMetalTexture* LLPipeline::metalSkyEnvironment()
 void LLPipeline::beginMetalWorldGBufferCapture()
 {
     finishMetalShadowEncoding();
-    // Bound cached generations by the actual Apple GPU working-set advice.
-    // Count shared native resources once; active command leases are separate.
+    // Bound cache reservations by the actual Apple GPU working-set advice.
+    // Observed LLImageGL backings remain image-owned and revoke these sources
+    // before replacement/release; preserve their capacity metadata separately.
+    // Arbitrary resources keep full reservations, and command leases are separate.
     if (const auto* device = getViewerMetalDevice())
     {
         const auto bytes = std::clamp<std::uint64_t>(
@@ -3748,11 +3750,16 @@ void LLPipeline::beginMetalWorldGBufferCapture()
             LL_INFOS("MetalScene") << "Native source residency reasons: limits(entries/bytes/age)="
                 << source_cache.max_entries << '/' << source_cache.max_bytes << '/' << source_cache.max_age
                 << ", retained(entries/unique_resources/estimated_bytes)=" << source_cache.entries << '/' << source_cache.unique_resources << '/' << source_cache.estimated_bytes
+                << ", referenced_estimated_bytes=" << source_cache.referenced_estimated_bytes
                 << ", retain(calls/success/false/exception/new)=" << source_cache.retain_calls << '/' << source_cache.retain_successes
                 << '/' << source_cache.retain_failures << '/' << source_cache.retain_exceptions << '/' << source_cache.new_retains
                 << ", pressure_events(entry/byte/both)=" << source_cache.capacity_events[1] << '/' << source_cache.capacity_events[2] << '/' << source_cache.capacity_events[3]
                 << ", pressure_rejections(entry/byte/both)=" << source_cache.capacity_rejections[1] << '/' << source_cache.capacity_rejections[2] << '/' << source_cache.capacity_rejections[3]
                 << ", evictions(age/capacity/budget_shrink)=" << source_cache.age_evictions << '/' << source_cache.capacity_evictions << '/' << source_cache.budget_shrink_evictions
+                << ", capacity_evictions_by_retain_outcome(success/false/exception)="
+                << source_cache.capacity_evictions_on_success << '/' << source_cache.capacity_evictions_on_false << '/'
+                << source_cache.capacity_evictions_on_exception
+                << ", false_retains_with_capacity_evictions=" << source_cache.false_retains_with_capacity_evictions
                 << ", oversized(source/resource)/invalid/conflict/disabled=" << source_cache.oversized_sources << '/' << source_cache.oversized_resources
                 << '/' << source_cache.invalid_resources << '/' << source_cache.resource_size_conflicts << '/' << source_cache.entry_disabled_rejections
                 << ", touch(calls/hit/missing/serial/publication)=" << source_cache.touch_calls << '/' << source_cache.touch_hits
@@ -18408,7 +18415,7 @@ void LLPipeline::renderMetalWorldBaseLighting(
         use_reflection_probes ? 0u : 1u;
 
     static LLCachedControl<bool> main_lighting_pass(
-        gSavedSettings, "RenderMetalMainLightingRenderPass", false);
+        gSavedSettings, "RenderMetalMainLightingRenderPass", true);
     const bool use_main_lighting_pass = main_lighting_pass && isMainWorldPass() && mRT == &mMainRT &&
         !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive &&
         !sCutoutRender && !gSnapshot && !gCubeSnapshot && !sRenderingHUDs &&
@@ -18432,9 +18439,9 @@ void LLPipeline::renderMetalWorldBaseLighting(
             ready->has_sky = capture.modern_sky_valid && capture.modern_sky_drawn;
             if (ready->has_sky)
             {
-                ready->sky = capture.modern_sky.scene;
-                ready->sky.stars_texture = capture.target->colorTexture(
+                capture.modern_sky.scene.stars_texture = capture.target->colorTexture(
                     ALSkyLayers::starAttachment(mResourceInputs.mEmissive));
+                ready->sky = capture.modern_sky.scene;
             }
             capture.main_lighting_ready = std::move(ready);
             observe_base(BaseState::staged);

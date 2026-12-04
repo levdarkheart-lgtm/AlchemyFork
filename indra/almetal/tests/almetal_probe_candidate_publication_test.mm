@@ -27,7 +27,7 @@ using Reason = ALMetalProbeCandidateReason;
 struct Fixture
 {
     std::string error;
-    std::unique_ptr<ALMetalDevice> device = ALMetalDevice::create(&error);
+    std::unique_ptr<ALMetalDevice> device;
     std::shared_ptr<ALMetalWorldFrameData> data;
     std::shared_ptr<const ALMetalShaderLibrary> library;
     std::unique_ptr<ALMetalComputePipeline> pipeline;
@@ -36,7 +36,8 @@ struct Fixture
     std::array<float,16> projection{}, inverse{};
     std::uint64_t library_epoch = 0;
     bool reverse_z = false;
-    Fixture()
+    explicit Fixture(ALMetalResourcePlanMode mode = ALMetalResourcePlanMode::automatic)
+        : device(ALMetalDevice::create(&error, mode))
     {
         INFO(error); REQUIRE(device);
         data = ALMetalWorldFrameData::create(*device, &error); REQUIRE(data);
@@ -645,6 +646,123 @@ TEST_CASE("Probe publication resident bounds include cache-evicted command and b
             CHECK(alMetalResourceAllocationStats().buffers_created == allocations);
             CHECK(f.data->stats().candidate_preparations == 3);
             producer.reset(); // No GPU dispatch execution needed to prove resident accounting.
+        }
+    }
+}
+
+TEST_CASE("Managed probe preparation preserves completed target reuse and explicit native escapes",
+          "[almetal][probe-candidate-publication][probe-command-owner]")
+{
+    @autoreleasepool
+    {
+        // The helper and pool are the actual production owners. Each arm starts
+        // with one GPU-used, completed, uniquely owned target in the same pool.
+        for (unsigned arm = 0; arm != 4; ++arm)
+        {
+            CAPTURE(arm);
+            Fixture f(ALMetalResourcePlanMode::enabled);
+            REQUIRE(f.device->resourcePlanningMode() == ALMetalResourcePlanMode::enabled);
+            auto pool = ALMetalRenderTargetPool::create(*f.device, 1u << 20);
+            REQUIRE(pool);
+            ALMetalRenderTargetDescriptor descriptor;
+            descriptor.width = descriptor.height = 8;
+            descriptor.colors[0].format = ALMetalPixelFormat::rgba8_unorm;
+            descriptor.label = "Probe owner exact completed target";
+            const auto clear = [&](ALMetalRenderTarget& target, ALMetalCommandBuffer& command,
+                                   ALMetalClearColor color)
+            {
+                ALMetalRenderPassConfig config;
+                config.colors[0].load = ALMetalLoadAction::clear;
+                config.colors[0].store = ALMetalStoreAction::store;
+                config.colors[0].clear = color;
+                auto pass = target.makeRenderPass(config, &f.error); REQUIRE(pass);
+                auto encoder = ALMetalRenderEncoder::begin(command, *pass,
+                    "Probe owner actual target clear", &f.error);
+                INFO(f.error); REQUIRE(encoder); REQUIRE(encoder->end(&f.error));
+            };
+            auto seed = pool->acquire(descriptor, &f.error); REQUIRE(seed);
+            const auto backing = seed->colorTexture(0)->nativeHandle();
+            const auto identity = seed->colorTexture(0)->resourceView().identity();
+            const auto generation = seed->colorTexture(0)->resourceView().generation();
+            auto seed_command = f.command();
+            clear(*seed, *seed_command, {1, 0, 1, 1});
+            REQUIRE(seed_command->commitAndWait(&f.error));
+            REQUIRE(seed_command->completionToken()->status() == ALMetalCommandStatus::completed);
+            seed.reset();
+            REQUIRE(pool->stats().cached_targets == 1);
+
+            Binding completed;
+            if (arm == 2)
+            {
+                auto producer = f.command();
+                REQUIRE(f.prepare(*producer, completed) == Result::ready);
+                REQUIRE(producer->commitAndWait(&f.error));
+                f.data->beginFrame(2);
+            }
+            auto command = f.command();
+            auto plan = command->resourceUsePlan(); REQUIRE(plan);
+            CHECK_FALSE(plan->stats().opaque);
+            CHECK(f.device->uniqueResourceStats().opaque_uncommitted_commands == 0);
+            if (arm == 0 || arm == 3) f.packet.bounds[1] = f.packet.bounds[0];
+            if (arm == 3) REQUIRE(command->nativeHandle()); // A real external escape stays conservative.
+            const auto preparation_before = f.data->stats();
+            Binding binding;
+            const auto result = f.prepare(*command, binding);
+            if (arm == 0 || arm == 3)
+            {
+                REQUIRE(result == Result::unavailable);
+                CHECK(binding.reason == Reason::all_full);
+                CHECK_FALSE(binding.native_prefix); CHECK_FALSE(binding.masks);
+                CHECK(f.data->stats().candidate_preparations == preparation_before.candidate_preparations);
+            }
+            else
+            {
+                REQUIRE(result == Result::ready); REQUIRE(binding.masks);
+                CHECK(binding.native_prefix == (arm == 1));
+                CHECK(f.data->stats().candidate_preparations == preparation_before.candidate_preparations + (arm == 1));
+                CHECK(f.data->stats().candidate_reuses == preparation_before.candidate_reuses + (arm == 2));
+                if (arm == 2) CHECK(binding.owner == completed.owner);
+            }
+            CHECK(plan->stats().valid);
+            CHECK(plan->stats().opaque == (arm == 3));
+            CHECK(plan->stats().active_pass == 0);
+            const auto before = pool->stats();
+            const auto textures = alMetalResourceAllocationStats().textures_created;
+            auto target = pool->acquire(descriptor, &f.error, plan);
+            INFO(f.error); REQUIRE(target);
+            const auto after = pool->stats();
+            CHECK(after.acquisitions == before.acquisitions + 1);
+            CHECK(after.reuses == before.reuses + (arm != 3));
+            CHECK(after.dependency_deferrals == before.dependency_deferrals + (arm == 3));
+            CHECK(alMetalResourceAllocationStats().textures_created == textures + (arm == 3));
+            if (arm == 3) CHECK(target->colorTexture(0)->nativeHandle() != backing);
+            else
+            {
+                CHECK(target->colorTexture(0)->nativeHandle() == backing);
+                CHECK(target->colorTexture(0)->resourceView().identity() == identity);
+                CHECK(target->colorTexture(0)->resourceView().generation() == generation + 1);
+            }
+            clear(*target, *command, {0, 1, 0, 1});
+            // This existing raw readback bridge deliberately escapes only AFTER
+            // the reuse witness. Its opaque classification remains required.
+            auto masks = binding.masks ? f.copyMasks(*command, binding) : nullptr;
+            if (masks) CHECK(plan->stats().opaque);
+            REQUIRE(command->commitAndWait(&f.error));
+            CHECK(command->completionToken()->status() == ALMetalCommandStatus::completed);
+            std::array<std::uint8_t, 8 * 8 * 4> pixels{};
+            REQUIRE(target->colorTexture(0)->readback(*f.device, 0, 0, {},
+                pixels.data(), 8 * 4, &f.error));
+            for (std::size_t offset = 0; offset < pixels.size(); offset += 4)
+                CHECK((std::array<std::uint8_t, 4>{pixels[offset], pixels[offset+1], pixels[offset+2], pixels[offset+3]} ==
+                    std::array<std::uint8_t, 4>{0, 255, 0, 255}));
+            if (masks)
+            {
+                std::array<std::uint32_t, 120> words{};
+                REQUIRE(masks->read(0, words.data(), sizeof(words), &f.error));
+                for (unsigned tile = 0; tile != 15; ++tile)
+                    for (unsigned word = 0; word != 8; ++word)
+                        CHECK(words[tile*8+word] == (word ? 0u : (tile ? 5u : 7u)));
+            }
         }
     }
 }

@@ -20,13 +20,23 @@ class ALMetalShadowSourceRecipe;
 class ALMetalShadowSourceRecord final
 {
 public:
+    // The scene producer supplies this only after observing the authoritative
+    // LLImageGL frontier for EVERY texture lease. The native layer does not
+    // infer this proof from texture type or retain the producer/viewer owner.
+    // Omitting it never certifies any image owner.
+    struct ImageOwner
+    {
+        std::uint64_t identity = 0;
+        std::uint64_t revision = 0;
+    };
     static std::shared_ptr<const ALMetalShadowSourceRecord> create(
         std::uint64_t generation,
         const ALMetalWorldSpotShadowBatch& prototype,
         std::shared_ptr<const ALMetalBuffer> vertices,
         std::shared_ptr<const ALMetalBuffer> indices,
         std::vector<std::shared_ptr<const ALMetalTexture>> textures,
-        std::string* error = nullptr);
+        std::string* error = nullptr,
+        const ImageOwner* observed_images = nullptr);
 
     ALMetalShadowSourceRecord(const ALMetalShadowSourceRecord&) = delete;
     ALMetalShadowSourceRecord& operator=(const ALMetalShadowSourceRecord&) = delete;
@@ -36,6 +46,10 @@ public:
     const std::shared_ptr<const ALMetalBuffer>& vertexLease() const noexcept { return mVertices; }
     const std::shared_ptr<const ALMetalBuffer>& indexLease() const noexcept { return mIndices; }
     std::span<const std::shared_ptr<const ALMetalTexture>> textureLeases() const noexcept { return mTextures; }
+    bool hasObservedImagesFor(std::uint64_t identity, std::uint64_t revision) const noexcept
+    {
+        return identity && revision && mImageOwner.identity == identity && mImageOwner.revision == revision;
+    }
     // Conservative record-owned CPU allocation charge, including reserved
     // texture slots and immutable coverage. Native resources have separate
     // working-set leases; this is neither their bytes nor physical RAM.
@@ -64,13 +78,14 @@ private:
     friend class ALMetalShadowSourceRecipe;
     ALMetalShadowSourceRecord(std::uint64_t, ALMetalWorldSpotShadowBatch,
         std::shared_ptr<const ALMetalBuffer>, std::shared_ptr<const ALMetalBuffer>,
-        std::vector<std::shared_ptr<const ALMetalTexture>>, bool);
+        std::vector<std::shared_ptr<const ALMetalTexture>>, bool, ImageOwner);
     const std::uint64_t mGeneration;
     const ALMetalWorldSpotShadowBatch mPrototype;
     const std::shared_ptr<const ALMetalBuffer> mVertices;
     const std::shared_ptr<const ALMetalBuffer> mIndices;
     const std::vector<std::shared_ptr<const ALMetalTexture>> mTextures;
     const bool mRequiresPalette;
+    const ImageOwner mImageOwner;
 };
 
 // CPU-only restoration certificate, made exclusively from a fully validated
@@ -90,6 +105,12 @@ public:
     ALMetalShadowSourceRecipe& operator=(const ALMetalShadowSourceRecipe&) = delete;
     bool requiresPalette() const noexcept { return mRequiresPalette; }
     std::uint64_t certifiedGeneration() const noexcept { return mCertifiedGeneration; }
+    // Producer-frontier metadata only; restore still acquires every exact
+    // weak native generation and the caller proves the producer is current.
+    bool hasObservedImagesFor(std::uint64_t identity, std::uint64_t revision) const noexcept
+    {
+        return identity && revision && mImageOwner.identity == identity && mImageOwner.revision == revision;
+    }
     // Logical CPU allocation charge and cached logical native byte operands,
     // not physical RAM/residency. Native descriptors are inspected only once
     // when creating the recipe, never by restore(). Repeated texture roles
@@ -110,6 +131,7 @@ private:
     const std::weak_ptr<const ALMetalBuffer> mVertices, mIndices;
     const std::uint64_t mVertexBytes, mIndexBytes;
     const bool mRequiresPalette;
+    const ALMetalShadowSourceRecord::ImageOwner mImageOwner;
     std::vector<Texture> mTextures;
 };
 

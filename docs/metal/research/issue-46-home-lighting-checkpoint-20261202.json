@@ -1,0 +1,75 @@
+{
+  "checkpoint": "issue-46-home-main-lighting-four-to-one",
+  "owner_requested": "2026-12-02",
+  "issue": 46,
+  "renderer_source_commit": "2521868948c34ceeabc6aee32a29540ba9f5ecf0",
+  "equivalent_main_commit": "e05edc92b665ff324b98b33909491c35ae307173",
+  "indra_tree": "d87cd79c3fd57c951e01a85609e3a82e40ba0e39",
+  "application_version": "26.4.0.69791",
+  "executable_sha256": "aa7ad6c053469f7e7a1465090f9a05176eb32e539794d8fe81ff5615396786e7",
+  "executable_uuid": "8FCFF4A0-5A05-3A4E-80E1-6D7A8A763CF0",
+  "builtin_library_sha256": "175d552758a470db07a7a68e8d4bbdb435de428b16e91f4033cda0558d2a29f9",
+  "builtin_source_sha256": "17bbed935d17142d88e54cc37a497befa55d1451a65ec2ead5d0ce3f4c5578ab",
+  "runtime_selection": {
+    "RenderMetalMainLightingRenderPass": 1
+  },
+  "selection_arguments": [
+    "--set",
+    "RenderMetalMainLightingRenderPass",
+    "1"
+  ],
+  "implementation": "Existing renderMainLightingChain in the pinned renderer source",
+  "production_default_changed": false,
+  "retained_local_directory": "Alchemy-candidates/issue-46-home-lighting-20261202",
+  "launch_entry": "Launch Home Lighting Candidate.command",
+  "local_helper_sha256": {
+    "launch.py": "e1be30e89ba39feeb50144028edab8f0c1e6d4c7eafff17f46c9c41c7db2f391",
+    "home-login.py": "8d4a81db31f69483edcb013e49ccc7c192c8d85dddf81c79581a140728535036",
+    "Launch Home Lighting Candidate.command": "8ee313dad6b219b7b985f88d6ba3b203c801ce21ef15c92bb9f5f7fccc6c6243"
+  },
+  "session": {
+    "normal_saved_profile": true,
+    "native_fullscreen": "Required and separately UI-verified for the recorded Home comparison; launcher does not enforce it",
+    "actively_applied_environment": "Midday",
+    "hud": true,
+    "scene": "Home"
+  },
+  "observed_improvement": {
+    "main_lighting_encoders_before": 4,
+    "main_lighting_encoders_candidate": 1,
+    "same_lighting_draws": 70,
+    "average_render_encoders_before": 48,
+    "average_render_encoders_candidate": 45
+  },
+  "performance_conclusion": "No demonstrated CPU, frame-time or FPS gain in the completed ABBA comparison",
+  "native_validation": "Six focused Release suites passed with Metal API and shader validation; owner-copy deep strict signature reverified",
+  "remaining": [
+    "Owner visual acceptance",
+    "Active reflection-probe-array chain fixture parity",
+    "Other scenes and regional/night environments before production selection"
+  ],
+  "evidence": [
+    "issue-46-home-lighting-candidate-20261202.md",
+    "issue-46-home-component-costs-20261202.md"
+  ],
+  "privacy": "No credentials, account identifiers, scene URLs or raw capture data in this checkpoint",
+  "owner_club_result": "Owner observes no warning during sustained foreground Club use; occasional warning around switching focus away/hidden viewer, with background slowdown and normal rate on return. Exact HUD trigger unconfirmed.",
+  "owner_club_observations": [
+    {
+      "sequence": 1,
+      "observation": "Owner initially reports no warning even once in current Club session and accepts this as a good indication; no extra before/after run requested"
+    },
+    {
+      "sequence": 2,
+      "observation": "Owner then reports warning appeared once or twice"
+    },
+    {
+      "sequence": 3,
+      "observation": "Owner suggests recurrence may relate to switching focus to Codex while viewer is not visible; hypothesis unconfirmed"
+    },
+    {
+      "sequence": 4,
+      "observation": "Owner confirms sustained viewer focus remains warning-free; fullscreen viewer slows when focus moves to Codex and returns to normal rate when focus returns"
+    }
+  ]
+}
