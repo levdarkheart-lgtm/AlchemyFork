@@ -95,3 +95,92 @@ meaningful CPU or GPU time in this run, using existing source/profile evidence
 first. Current HUD fragment/main-lighting cost is another distinct lead. The log
 does not identify the resource/pass responsible for that cost or the repeated
 attachment warning. No code change or performance improvement is claimed.
+
+## Owner travel session — 2026-12-04
+
+The owner reports Home, outside Home, near and under water, Club, then a final
+place while it loads. Review preserves the live scene/settings and follows the
+existing startup watcher; no restart, teleport, graphics change, debugger,
+GPU capture or camera/avatar collection is performed. Running accepted69844
+is source177aafd7b4/executable9f6a459f…3014d, with sole OpenHTJ2K0.27.0 pixel
+decoding, active75%Spatial2592x1626 to3456x2168 and main lighting enabled.
+The accepted implementation is already merged by PR48; this is a later owner
+runtime review, not a new code candidate or controlled FPS comparison.
+
+### Complete coverage and renderer observations
+
+The complete09:41:00–09:59:17UTC log has5,495,961bytes, SHA256
+`d1aee0fdfc5f9da6b2e05f138dea1caba3a6d345808f56dfefaf3f755b00cefd`.
+Its watcher raw copy is byte-for-byte identical from startup through the final
+Goodbye. It contains14,101INFO/451WARNING/0ERROR-FATAL records. The watcher ends
+conservatively with process_identity_unavailable; independent kernel inspection
+confirms PID32137 absent, and the final Goodbye is09:59:17. Do not relabel the
+watcher outcome or claim a measured process exit code. No missing log bytes or
+fatal/crash indication is observed.
+
+Independent source-based checks cover main/probe publication, lighting, resource
+preparation, shadow views and CPU stages. Checked execution-failure operands are
+zero. The latest lighting census09:59:13 records21,360requested/prepared/encoded,
+zero structural declines, post-prefix/serial failures or missing inputs. Nonzero
+shadow group admission/deferral counters remain distinct from execution failures.
+Three earlier mirror-radiance warming warnings and one successful publication
+are retained; the success logger is one-shot, so later mirror state and visible
+correctness are not established by silence.
+
+The final-place loading interval09:54:40–09:56:30 is reviewed separately:
+664,363bytes, SHA256
+`07c2d583590a885d2ece1bf196dc724c2766c0476af2c452d940bbc4cab953c5`.
+It has1,727INFO/110WARNING/0ERROR-FATAL records and zero checked execution failures,
+retained-world notices or new renderer-readiness warnings. Logs establish region
+owner changes, but contain no explicit waterline transition marker; no warning
+is attributed to underwater rendering merely from the owner's reported route.
+
+Two retained-pre-UI-world INFO records appear at09:59:14 during logout, after
+the last periodic renderer census. These preserve the existing PPD002/003
+observation and prevent an every-frame-current claim. No freeze is reported;
+Quit/patch causality and a new renderer defect are unproved.
+
+### Cache repairs across the owner route
+
+Final09:59:13 cumulative source-retain requests are7,685,252/all successful,
+with zero false returns, exceptions, entry/byte pressure, capacity rejections,
+capacity/budget-shrink removals, invalid-resource or conflicting-capacity counts.
+Limits remain8192entries/3,478,924,288charged bytes/age2. The final cache has
+6,194entries/20,045unique owners,599,067,484charged bytes and14,395,119,244full
+referenced bytes. These logical wrapper estimates are not marginal or physical RAM.
+
+The target pool records425,795reuses/431,411requests (98.70%), zero evictions,
+and16cached targets/284.105MiB. These observations support the repairs under
+natural movement/loading diversity; they are not paired FPS or per-scene timing
+measurements. Age-based source removals continue at6,298,094. Their CPU cost and
+necessity remain unmeasured; removal counts alone justify no new tuning change.
+
+### Remaining content-delivery warnings
+
+Across the complete session,61failed material callbacks cover15distinct assets;
+all join privately to HTTP403 responses, and11assets exhaust the existing bounded
+retry policy. Texture completions include49HTTP403 and2HTTP404 responses. These
+are content-retrieval failures, not GPU shader/compiler failures. Failure counters
+at overlapping fetch/coroutine/policy layers must not be added as distinct requests.
+No asset identities or service URLs are published.
+
+There are64terminal CoreHTTP Easy_28 timeout warnings; the coroutine layer logs
+65timeout INFO events, an overlapping observation. Their causes are unproved;
+they are not all declared expected event-poll completions. A403 response alone
+does not distinguish asset permission/server policy from client capability or
+request correctness. Similar delivery families predate this session; no new
+renderer regression or FPS cause is established. PPD122 delivery history and
+PPD637 material retry contracts are relevant existing records.
+
+The final arrival adds20HTTP403 texture completion warnings and3material403
+callbacks, with no retry-exhaustion notice in that interval. Capability timing
+and invalid-animation-joint notices also occur; source defaults allow invalid
+joints, so those warnings alone do not prove whole-animation rejection. A legacy
+teleport-request notice is emitted while sending, not as a failed response.
+Notification-removal and shutdown control-avatar/inventory/statistics notices
+remain in the private review. No decoder or mesh failure family is observed.
+
+The useful open leads are repeated content delivery failures and the separately
+unmeasured CPU cost of record expiry/admission work. Preserve complete raw logs
+privately and avoid a new renderer change based solely on these counts. No code,
+settings or paused worktrees are changed by this review.
