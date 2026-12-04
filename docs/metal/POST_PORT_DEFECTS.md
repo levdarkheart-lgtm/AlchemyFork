@@ -7946,6 +7946,9 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-12-02 focus follow-up: owner reports sustained foreground Club use warning-free, reduced rendering when Codex has focus/fullscreen viewer is not showing and normal rate on return. Source confirms deliberate background yield/default40ms, not the live setting or exact warning cause. Apple default insight interval5s/half-frames and overlay timeout10s mean observation time can include prior frames. Retain this separate state and preceding-window requirement; no throttle/default change or additional broad comparison.
 
+- 2026-12-04: Owner explicitly accepts all Issue46 fixes and instructs merging to main. Publication audit finds the tested main-lighting chain is still selected only by launch overrides: settings.xml default0/Persist0 and caller fallbackfalse. Before changing selection, record this delivery gap under308. Promote the already-qualified eligible main-view chain to the ordinary default, retaining its owner/snapshot/probe eligibility guards and explicit diagnostic control; run affected correctness and integrated build checks. This changes normal selection to the path used by the accepted69844 run, not shader arithmetic or merge dependencies. No new FPS result or every-frame warning-absence claim.
+
+
 ## PPD-309 — Runtime phase controller waits for a nonexistent recorder message
 
 - Status: investigating

@@ -18415,7 +18415,7 @@ void LLPipeline::renderMetalWorldBaseLighting(
         use_reflection_probes ? 0u : 1u;
 
     static LLCachedControl<bool> main_lighting_pass(
-        gSavedSettings, "RenderMetalMainLightingRenderPass", false);
+        gSavedSettings, "RenderMetalMainLightingRenderPass", true);
     const bool use_main_lighting_pass = main_lighting_pass && isMainWorldPass() && mRT == &mMainRT &&
         !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive &&
         !sCutoutRender && !gSnapshot && !gCubeSnapshot && !sRenderingHUDs &&

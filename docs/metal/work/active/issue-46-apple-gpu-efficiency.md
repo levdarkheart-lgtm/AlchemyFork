@@ -332,3 +332,30 @@ as levdarkheart-lgtm. Use a normal branch push; no force, PR merge or issue clos
 Publication verification receipts remain in `session-01/final-handoff/`; the issue
 checkpoint links to the published report after remote-head verification. This
 supersedes the earlier report-only no-push decision, not unresolved defect acceptance.
+
+## Accepted fixes publication — 2026-12-04
+
+The owner states: “Merge all the fixes to main they are accepted”. This accepts
+the selected cumulative Issue46 fixes and authorizes their push, pull request
+and main merge. It supersedes earlier pending owner/push gates prospectively;
+all original observations, rejected experiments, failed tests and performance
+limits remain history. Issue46 investigation and unresolved Apple tooling/
+retained-world/age-turnover leads are not automatically closed.
+
+Integration begins from accepted177a and published findings9ad9a43. Latest remote
+main remains e05edc92b665ff324b98b33909491c35ae307173; source and documentation
+merge without conflicts. The accepted indra tree is a418edb49cd49f0b2b93e0a9ce32d6ab2cd97a0c.
+Cleanup removes completed manual research-cost/external-frozen-library fixtures,
+preserving ordinary regression coverage and every selected production repair.
+The secure scene-ready capture control is retained as a reusable tool supporting
+the owner's targeted capture workflow, with no ordinary-rendering activation.
+The log watcher and numeric admission outcomes remain owner-directed production
+diagnostics; no per-run observer or private capture is published.
+
+PPD308 selection is normalized from launcher-only to the accepted ordinary
+default. Eligibility guards, explicit diagnostic override and shader math stay
+unchanged. Final affected correctness/build and guarded PR merge are pending.
+Initial system-Python tooling execution fails because PyYAML is absent; the
+existing pinned project environment is selected for the corrected run. This is
+an environment failure, not a viewer defect. Exact private receipts are under
+artifacts/metal/issue-46-accepted-integration-20261204.
