@@ -251,6 +251,7 @@ if(AL_BUILD_TESTS)
       tests/llfontregistry_test.cpp
       tests/llglfloor_test.cpp
       tests/llrendermatrix_test.cpp
+      tests/alpipeline_sun_shadow_projection_test.cpp
       tests/lluitransform_test.cpp
       ${llrender_native_test_sources}
     LIBRARIES llrender ll::icu
