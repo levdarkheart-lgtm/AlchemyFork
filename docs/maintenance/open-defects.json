@@ -3601,6 +3601,18 @@
       "title": "Material and texture HTTP403/404 deliveries fail during owner travel",
       "status": "investigating",
       "next_action": "Trace failed request identities, URL/asset-type selection, capability generation, response metadata, retry and negative-cache behavior against inherited contracts. Distinguish invalid/denied/missing content or service failure from a client defect before selecting a local repair. Reuse saved evidence; no new renderer profiling or paused Issue47 work."
+    },
+    {
+      "id": "PPD-775",
+      "title": "Baked-texture failure retry discards its appearance-service URL",
+      "status": "investigating",
+      "next_action": "Preserve URL-backed request provenance at the capability refresh boundary, with a failing original-source control and focused actual-state coverage of bake/map/default404/503, current/changed/no-region and semaphore retirement. Do not blanket-import upstream403 retry or claim recovery of absent bake content."
+    },
+    {
+      "id": "PPD-776",
+      "title": "Capability-refresh retries retain HTTP admission through INIT",
+      "status": "investigating",
+      "next_action": "Focused actual-state regression must establish retained admission on the retry path; release exactly once before a legitimate default-capability retry to INIT. Preserve URL-backed failure cleanup, global count and waiter wakeup; no CPU/FPS or live incidence claim."
     }
   ]
 }
