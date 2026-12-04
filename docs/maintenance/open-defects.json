@@ -3601,6 +3601,30 @@
       "title": "Material and texture HTTP403/404 deliveries fail during owner travel",
       "status": "investigating",
       "next_action": "Trace failed request identities, URL/asset-type selection, capability generation, response metadata, retry and negative-cache behavior against inherited contracts. For remaining unclassified403s, distinguish invalid/denied/missing content or service failure from a further client defect; local PPD775/776 repairs are already selected. Reuse saved evidence; no new renderer profiling or paused Issue47 work."
+    },
+    {
+      "id": "PPD-777",
+      "title": "Confirmed abandoned renderer experiments retain production wiring",
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews69807/source6eda24660b, including the completed rejected shadow retirement. Keep source local until acceptance; preserve supported Aurora/MetalFX, selected lighting/CPU opaque ICBs and shared production helpers. Native AA, GTAO and parked43 remain separate."
+    },
+    {
+      "id": "PPD-778",
+      "title": "Mesh download rejects a non-overlapping Content-Range response",
+      "status": "investigating",
+      "next_action": "In a separate asset-delivery follow-up, correlate the original mesh request range, returned Content-Range/body and resource length before selecting any repair or retry policy. No new request/cache mutation, retirement-code attribution or Issue47 scope expansion is selected."
+    },
+    {
+      "id": "PPD-780",
+      "title": "Entire texture response reaches an unexpected completion guard",
+      "status": "open",
+      "next_action": "Trace response status/body/request offset and formatted-data ownership for this guard under the separate asset-download investigation. Establish whether the warning represents an incorrect completion before proposing a repair; do not merge it into unrelated403 or disk-cache size records solely by wording."
+    },
+    {
+      "id": "PPD-781",
+      "title": "Nonfinite directional-shadow constants reject world and impostor rendering during regional QA",
+      "status": "investigating",
+      "next_action": "Reuse saved timing/source evidence to trace the directional-shadow producer and identify the specific nonfinite field; separate Shared-environment transition and debugger pause effects before a targeted reproduction or repair. Preserve rejection guards and original shader/environment semantics. Do not attribute this to archive recovery or declare regional QA clean from the absence of a cache-save warning."
     }
   ]
 }

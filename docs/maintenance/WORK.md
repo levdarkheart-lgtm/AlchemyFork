@@ -1,4 +1,18 @@
 # Maintenance transition work
+
+## Issue51 accepted merge; Issue52 shadow producer investigation
+
+[Cache ledger](../metal/work/active/issue-51-pipeline-archive-save.md) retains the exact failure, native recovery and owner
+acceptance. Root integrates only the four accepted cache files from eb70 onto
+latest main bf9890945b89de3e91004ac4cd9feec8e5e1a9c6, excluding pending47
+retirement. PPD779 is owner-verified; scoped qualification/PR merge are underway.
+PPD777/778/780 histories are retained without merging their candidate source.
+[Issue52](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/52) now owns
+PPD781: saved logs isolate probe output admission and nonfinite directional
+constants during Shared rendering. Exact first scalar/producer and debugger
+interaction remain unproved. Identify that producer before a repair; preserve
+guards and supported Aurora/MetalFX/environment behavior. Viewer is closed.
+
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 ## Issue49 — Investigating asset-download failures
 
@@ -149,12 +163,6 @@ and the manual-package source default, preserving viewer/tool implementation and
 all source-pinned CI/package proofs. See [MAIN_PROMOTION](MAIN_PROMOTION.md) for
 commands/checks and exact prior/source identities. PPD-683's requested wording is
 accepted for this promotion; its original history remains retained.
-
-## Next actions
-Continue issue26 on main1c9976; retain separate native-analysis/attended follow-ups.
-Prior owner acceptances retain their source/package identities; publication remains separate.
-
-Build/test success does not establish feature parity or publication permission.
 
 ## Issue 23 — verified shutdown recurrence repair
 

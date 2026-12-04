@@ -39,6 +39,8 @@ struct ALMetalPipelineCacheStats
     // Ordinary fallback PSOs whose actual validation skipped archive addition.
     std::uint64_t shader_validation_bypasses = 0;
     std::uint64_t serializations = 0;
+    // Successful fresh working-set saves after a native archive packing error.
+    std::uint64_t rebuild_recoveries = 0;
     // The two kinds are serialized independently; counts are per archive/PSO.
     std::string file_path; // Render archive.
     std::string compute_file_path;

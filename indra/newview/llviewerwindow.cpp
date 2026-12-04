@@ -2868,9 +2868,12 @@ void LLViewerWindow::shutdownGL()
     if (ALMetalDevice* device = mWindow ? mWindow->getMetalDevice() : nullptr)
     {
         std::string error;
+        const auto recoveries = device->pipelineCache().stats().rebuild_recoveries;
         if (!device->pipelineCache().flush(&error))
             LL_WARNS("ShaderCache") << "Could not save native pipeline cache: "
                                     << error << LL_ENDL;
+        else if (device->pipelineCache().stats().rebuild_recoveries != recoveries)
+            LL_INFOS("ShaderCache") << "Rebuilt native pipeline cache after failed archive extension" << LL_ENDL;
     }
 #endif
 }
