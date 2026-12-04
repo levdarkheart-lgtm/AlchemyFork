@@ -111,7 +111,7 @@ TEST_CASE("Sun shadow projection contains the actual zero-angle receiver bounds"
         DepthConvention convention(reverse);
         const Inputs input;
         const auto result = input.fit();
-        REQUIRE_FALSE(result.perspective);
+        CHECK_FALSE(result.perspective);
         finite(result.matrix);
         contained(result.matrix, input, reverse);
     }
@@ -176,7 +176,7 @@ TEST_CASE("Sun shadow projection rejects unusable perspective coefficients befor
         {
             CAPTURE(case_index);
             const auto result = cases[case_index].fit();
-            REQUIRE_FALSE(result.perspective);
+            CHECK_FALSE(result.perspective);
             finite(result.matrix);
             contained(result.matrix, cases[case_index], reverse);
         }
