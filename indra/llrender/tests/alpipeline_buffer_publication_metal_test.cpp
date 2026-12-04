@@ -268,10 +268,9 @@ struct Capture
     std::vector<ALMetalWorldDrawIndex> draw_order;
     std::size_t raw_draw_watermark=0;
     std::shared_ptr<WorldCpuLease> cpu_sources;
-    bool compact_gbuffer_active=false;
     std::shared_ptr<WorldResources> world_resources=std::make_shared<WorldResources>();
 #include "../../newview/pipeline_animated_capture_native.inl"
-#include "../../newview/pipeline_compact_capture_native.inl"
+#include "../../newview/pipeline_draw_capture_native.inl"
     void retainGeometry(LLVertexBuffer& buffer)
     {
         world_resources->retain(buffer.getMetalVertexBufferLease());
@@ -557,9 +556,8 @@ struct MaterialGroupPublication : GroupPublication
     std::shared_ptr<const NativeGroup> currentMaterial(ALNativeSourceWorkingSet& working_set=Inputs::sNativeSceneSources,U32 frame=Inputs::gFrameCount)
     {return type==Inputs::LLRenderPass::PASS_SIMPLE?current(working_set,frame):
         Inputs::ALSceneGroupPublicationNative::currentMaterial(group,region.snapshot(),flavor,working_set,frame);}
-    void configure(Inputs::Capture& capture,bool compact=true,bool =true)
+    void configure(Inputs::Capture& capture)
     {
-        capture.compact_gbuffer_active=compact;
         capture.material_normal_map=flavor.normal_map;capture.material_specular_map=flavor.specular_map;
         capture.material_alpha_mode=flavor.material_alpha_mode;capture.alpha_mask=flavor.alpha_mask;capture.pbr=type==Inputs::LLRenderPass::PASS_GLTF_PBR;
     }
@@ -1252,8 +1250,8 @@ TEST_CASE("Actual source before-write drops native group cache before COW but en
     CHECK(current[4*Publication::side+2][2]==255);CHECK(current[4*Publication::side+2][1]==0);
 }
 
-TEST_CASE("Actual compact source and group descriptions retire before native command generations",
-          "[almetal][pipeline-buffer-publication][native-tuple][compact-capture]")
+TEST_CASE("Actual source and group descriptions retire before native command generations",
+          "[almetal][pipeline-buffer-publication][native-tuple]")
 {
     struct Observe final : ALNativePublication::Observer
     {
@@ -1267,7 +1265,6 @@ TEST_CASE("Actual compact source and group descriptions retire before native com
         auto observer=std::make_shared<Observe>();info.state->observe(observer);
         std::weak_ptr<ALNativePublication::State> weak_state=info.state;
         Inputs::LLPipeline pipeline;auto& capture=*pipeline.mMetalWorldSimpleCapture;
-        capture.compact_gbuffer_active=true;
         Inputs::LLCullResult cull;
         std::shared_ptr<const NativeGroup> group;
         std::weak_ptr<const Inputs::ALSceneGroupPublicationNative::Source> weak_group_row;
@@ -1286,9 +1283,9 @@ TEST_CASE("Actual compact source and group descriptions retire before native com
             auto source=std::static_pointer_cast<const Inputs::ALScenePublicationNative::Payload>(info.state->publication());
             REQUIRE(source);tuple=source->native_tuple;cpu_description=source;
         }
-        REQUIRE(capture.complete);REQUIRE(tuple);CHECK(capture.source_references.size()==(grouped?0:1));
+        REQUIRE(capture.complete);REQUIRE(tuple);CHECK(capture.source_references.empty());
         CHECK(capture.source_cohorts.size()==(grouped?1:0));
-        CHECK(capture.batches.empty());REQUIRE(capture.flushDrawOrder());
+        CHECK(capture.batches.size()==(grouped?0:1));REQUIRE(capture.flushDrawOrder());
         CHECK((cpu_description.owner_before(tuple) || tuple.owner_before(cpu_description)));
         std::weak_ptr<const void> weak_description=cpu_description;
         std::weak_ptr<const Inputs::ALScenePublicationNative::NativeTuple> weak_tuple=tuple;
@@ -1301,7 +1298,7 @@ TEST_CASE("Actual compact source and group descriptions retire before native com
             std::move(capture.cpu_sources),capture.world_resources,1,&f.error);INFO(f.error);REQUIRE(inputs);
         scene={};capture.world_resources=std::make_shared<Inputs::WorldResources>();
         auto renderer=ALMetalWorldGBufferRenderer::create(*f.device,&f.error);INFO(f.error);REQUIRE(renderer);
-        REQUIRE(renderer->beginCommandBatch("Compact tuple independent retirement",&f.error));
+        REQUIRE(renderer->beginCommandBatch("Native tuple independent retirement",&f.error));
         auto target=renderer->renderOwnedInputs(*inputs,&f.error);
         INFO(f.error);REQUIRE(target);
         auto completion=renderer->commandBatchCompletion();REQUIRE(completion);CHECK_FALSE(completion->isComplete());
@@ -1329,13 +1326,13 @@ TEST_CASE("Actual compact source and group descriptions retire before native com
     }
 }
 
-TEST_CASE("Actual compact CPU lease collisions retain nonadjacent sources through pending and abandoned work",
-          "[almetal][pipeline-buffer-publication][compact-capture][cpu-source-lease]")
+TEST_CASE("Actual CPU lease collisions retain nonadjacent sources through pending and abandoned work",
+          "[almetal][pipeline-buffer-publication][cpu-source-lease]")
 {
     for(bool pending:{false,true})
     {
         CAPTURE(pending);GroupPublication f;Inputs::LLPipeline pipeline;
-        auto& capture=*pipeline.mMetalWorldSimpleCapture;capture.compact_gbuffer_active=true;
+        auto& capture=*pipeline.mMetalWorldSimpleCapture;
         std::array<Inputs::LLDrawInfo*,17> sources{};
         std::array<std::weak_ptr<const void>,17> descriptions;
         std::array<int,16> slots;slots.fill(-1);
@@ -1344,7 +1341,10 @@ TEST_CASE("Actual compact CPU lease collisions retain nonadjacent sources throug
         {
             sources[index]=&f.draw();pipeline.captureMetalWorldGBufferBatch(*sources[index],true);
             REQUIRE(capture.complete);const auto& owner=sources[index]->state->publication();REQUIRE(owner);
-            descriptions[index]=owner;
+            // The same CPU lease also owns animated source descriptions and
+            // pose palettes. Exercise it directly over actual publications,
+            // independently of the required raw draw representation.
+            capture.retainCpu(owner);descriptions[index]=owner;
             const auto bits=reinterpret_cast<std::uintptr_t>(owner.get());
             const auto slot=((bits>>4)^(bits>>12))&15;
             if(slots[slot]>=0 && first<0){first=slots[slot];second=static_cast<int>(index);}
@@ -1357,11 +1357,11 @@ TEST_CASE("Actual compact CPU lease collisions retain nonadjacent sources throug
         while(separator==first || separator==second)++separator;
         const auto before=capture.cpu_sources->owners.size();
         for(const int index:{first,separator,second,separator,first})
-            pipeline.captureMetalWorldGBufferBatch(*sources[index],true);
-        REQUIRE(capture.complete);CHECK(capture.logicalDrawCount()==22);
+            capture.retainCpu(sources[index]->state->publication());
+        REQUIRE(capture.complete);CHECK(capture.logicalDrawCount()==sources.size());
         CHECK(capture.cpu_sources->owners.size()>=before+2);
         const auto duplicate_pins=capture.cpu_sources->owners.size();
-        pipeline.captureMetalWorldGBufferBatch(*sources[first],true);
+        capture.retainCpu(sources[first]->state->publication());
         CHECK(capture.cpu_sources->owners.size()==duplicate_pins);
         for(auto* source:sources)source->state->invalidate();
         Inputs::sNativeSceneSources.clear();
@@ -1388,32 +1388,27 @@ TEST_CASE("Actual compact CPU lease collisions retain nonadjacent sources throug
     }
 }
 
-TEST_CASE("Actual compact raw reference raw capture preserves logical queries and every attachment",
-          "[almetal][pipeline-buffer-publication][compact-capture]")
+TEST_CASE("Actual raw cohort raw capture preserves logical queries and every attachment",
+          "[almetal][pipeline-buffer-publication][native-group]")
 {
-    for(bool grouped:{false,true})
     {
-        CAPTURE(grouped);GroupPublication f;
+        GroupPublication f;
         auto& before=f.draw(LLColor4U(255,0,0,255));auto& middle=f.draw(LLColor4U(0,0,255,255));
         auto& after=f.draw(LLColor4U(255,255,0,255));f.positions(*middle.mVertexBuffer,true);middle.mVertexBuffer->unmapBuffer();
-        Inputs::LLPipeline flat,compact;auto& capture=*compact.mMetalWorldSimpleCapture;
-        capture.compact_gbuffer_active=true;
+        Inputs::LLPipeline flat,grouped;auto& capture=*grouped.mMetalWorldSimpleCapture;
         for(auto* info:f.draws())flat.captureMetalWorldGBufferBatch(*info,true);
-        compact.captureMetalWorldGBufferBatch(before,true,true); // Editable/bump-style raw boundary.
-        if(grouped)
+        grouped.captureMetalWorldGBufferBatch(before,true,true); // Editable/bump-style raw boundary.
         {
             auto packet=Inputs::ALSceneGroupPublicationNative::seal(f.group,f.group_dependencies,f.group_layout,
                 f.model,f.region.snapshot(),std::vector<Inputs::LLDrawInfo*>{&middle},Inputs::sNativeSceneSources,Inputs::sNativeSceneSerial,1);REQUIRE(packet);
             Inputs::LLCullResult cull;REQUIRE(cull.pushNativeSimpleRange(packet,1,f.region.snapshot()));
-            CullScope scope(cull);compact.captureMetalWorldSimplePass();
+            CullScope scope(cull);grouped.captureMetalWorldSimplePass();
         }
-        else compact.captureMetalWorldGBufferBatch(middle,true);
-        CHECK(capture.logicalDrawCount()==2); // Query issue point counts the reference too.
-        compact.captureMetalWorldGBufferBatch(after,true,true);
+        CHECK(capture.logicalDrawCount()==2); // Query issue point counts the cohort too.
+        grouped.captureMetalWorldGBufferBatch(after,true,true);
         REQUIRE(capture.complete);REQUIRE(capture.flushDrawOrder());
-        REQUIRE(capture.batches.size()==2);CHECK(capture.source_references.size()==(grouped?0:1));
-        if(grouped){CHECK(capture.draw_order.empty());REQUIRE(capture.source_cohorts.size()==1);CHECK(capture.source_cohorts[0].logical_begin==1);}
-        else{REQUIRE(capture.draw_order.size()==3);CHECK(capture.draw_order[0]==0);CHECK(capture.draw_order[1]==alMetalWorldDrawReferenceBit);CHECK(capture.draw_order[2]==1);}
+        REQUIRE(capture.batches.size()==2);CHECK(capture.source_references.empty());
+        CHECK(capture.draw_order.empty());REQUIRE(capture.source_cohorts.size()==1);CHECK(capture.source_cohorts[0].logical_begin==1);
         auto renderer=ALMetalWorldGBufferRenderer::create(*f.device,&f.error);INFO(f.error);REQUIRE(renderer);
         std::array<ALMetalWorldVisibilityQuery,4> queries{};
         for(U32 index=0;index<queries.size();++index)
@@ -1442,8 +1437,8 @@ TEST_CASE("Actual compact raw reference raw capture preserves logical queries an
     }
 }
 
-TEST_CASE("Actual published compact families preserve masks and explicit raw consumer boundaries",
-          "[almetal][pipeline-buffer-publication][compact-capture]")
+TEST_CASE("Actual published families preserve masks across required capture consumers",
+          "[almetal][pipeline-buffer-publication][native-source]")
 {
     Publication f;
     for(U32 family=0;family<3;++family)for(bool masked:{false,true})
@@ -1456,24 +1451,16 @@ TEST_CASE("Actual published compact families preserve masks and explicit raw con
         for(U32 boundary=0;boundary<4;++boundary)
         {
             CAPTURE(boundary);Inputs::LLPipeline pipeline;auto& capture=*pipeline.mMetalWorldSimpleCapture;
-            capture.compact_gbuffer_active=true;
             capture.alpha_mask=family!=1 && masked;
             capture.material_alpha_mode=family==1 && masked?2:0;
             capture.world_post_deferred_active=boundary==2;capture.impostor_bake=boundary==3;
 
             pipeline.captureMetalPublishedWorldBatch(info,family,false,boundary==1);
             REQUIRE(capture.complete);
-            if(boundary==0)
-            {
-                REQUIRE(capture.source_references.size()==1);CHECK(capture.batches.empty());
-                const auto& source=*capture.source_references[0].source;
-                CHECK(source.material_slot_count==(family==1?1:0));CHECK(source.pbr_slot_count==(family==2?1:0));
-                CHECK(source.alpha_mask==(family!=1 && masked));CHECK(source.material_alpha_mode==(family==1 && masked?2:0));
-            }
-            else
-            {
-                REQUIRE(capture.batches.size()==1);CHECK(capture.source_references.empty());
-            }
+            REQUIRE(capture.batches.size()==1);CHECK(capture.source_references.empty());
+            const auto& source=capture.batches[0];
+            CHECK(source.material_slot_count==(family==1?1:0));CHECK(source.pbr_slot_count==(family==2?1:0));
+            CHECK(source.alpha_mask==(family!=1 && masked));CHECK(source.material_alpha_mode==(family==1 && masked?2:0));
         }
     }
 }
@@ -1541,13 +1528,13 @@ TEST_CASE("Actual scalar and indexed material cohorts preserve every legacy fami
         const U32 mask=family==1?masks[index]:index;CAPTURE(family,mask);
         MaterialGroupPublication f(family,mask);f.materialDraw();f.materialDraw(true);
         auto packet=f.sealMaterial();REQUIRE(packet);
-        Inputs::LLPipeline flat,grouped;f.configure(*flat.mMetalWorldSimpleCapture,true,false);
-        f.configure(*grouped.mMetalWorldSimpleCapture,true,false);
+        Inputs::LLPipeline flat,grouped;f.configure(*flat.mMetalWorldSimpleCapture);
+        f.configure(*grouped.mMetalWorldSimpleCapture);
         Inputs::LLCullResult raw,cohort;for(auto* info:f.draws())raw.pushDrawInfo(f.type,info);
         REQUIRE(cohort.pushNativeMaterialRange(f.type,packet,2,f.region.snapshot()));
         {CullScope scope(raw);f.capture(flat);}{CullScope scope(cohort);f.capture(grouped);}
         REQUIRE(flat.mMetalWorldSimpleCapture->complete);REQUIRE(grouped.mMetalWorldSimpleCapture->complete);
-        const auto& a=flat.mMetalWorldSimpleCapture->source_references;
+        const auto& a=flat.mMetalWorldSimpleCapture->batches;
         const auto& b=grouped.mMetalWorldSimpleCapture->source_cohorts;
         REQUIRE(a.size()==2);REQUIRE(b.size()==1);
         CHECK(b[0].cohort->source(0).texture_count==1);CHECK(b[0].cohort->source(1).texture_count==2);
@@ -1680,7 +1667,7 @@ TEST_CASE("Actual retained cohort native resources outlive CPU descriptors and p
         std::weak_ptr<const Inputs::ALScenePublicationNative::Payload> weak_source=std::static_pointer_cast<const Inputs::ALScenePublicationNative::Payload>(info.state->publication());
         std::weak_ptr<ALNativePublication::State> weak_state=info.state;
         Inputs::LLCullResult cull;REQUIRE((family?cull.pushNativeMaterialRange(f.type,packet,count,f.region.snapshot()):cull.pushNativeSimpleRange(packet,count,f.region.snapshot())));
-        Inputs::LLPipeline pipeline;auto& capture=*pipeline.mMetalWorldSimpleCapture;f.configure(capture,true,false);
+        Inputs::LLPipeline pipeline;auto& capture=*pipeline.mMetalWorldSimpleCapture;f.configure(capture);
         {CullScope scope(cull);f.capture(pipeline);}REQUIRE(capture.complete);
         REQUIRE(capture.source_cohorts.size()==1);
         const auto* original=capture.source_cohorts[0].cohort->source(0).vertices;
@@ -1772,7 +1759,7 @@ TEST_CASE("Actual material pass null rows retain direct-probe failure and ordina
     }
 }
 
-TEST_CASE("Actual direct material cohorts retain mixed raw reference order through adoption and reclamation",
+TEST_CASE("Actual direct material cohorts retain raw cohort order through adoption and reclamation",
           "[almetal][pipeline-buffer-publication][native-material-group][native-direct-cohort]")
 {
     for(U32 family:{1u,2u})
@@ -1782,14 +1769,14 @@ TEST_CASE("Actual direct material cohorts retain mixed raw reference order throu
         const auto packet=Inputs::ALSceneGroupPublicationNative::sealMaterial(f.group,f.group_dependencies,f.group_layout,
             f.model,f.region.snapshot(),std::vector<Inputs::LLDrawInfo*>{&a,&b},f.flavor,
             Inputs::sNativeSceneSources,Inputs::sNativeSceneSerial,Inputs::gFrameCount);REQUIRE(packet);REQUIRE(packet->cohort);
-        Inputs::LLPipeline pipeline;auto& capture=*pipeline.mMetalWorldSimpleCapture;f.configure(capture,true,false);
+        Inputs::LLPipeline pipeline;auto& capture=*pipeline.mMetalWorldSimpleCapture;f.configure(capture);
         pipeline.captureMetalPublishedWorldBatch(raw,family,false,true);
         Inputs::LLCullResult cull;REQUIRE(cull.pushNativeMaterialRange(f.type,packet,2,f.region.snapshot()));
         {CullScope scope(cull);f.capture(pipeline);}
         pipeline.captureMetalPublishedWorldBatch(reference,family,false);
         REQUIRE(capture.complete);REQUIRE(capture.flushDrawOrder());CHECK(capture.logicalDrawCount()==4);
-        REQUIRE(capture.batches.size()==1);REQUIRE(capture.source_references.size()==1);
-        REQUIRE(capture.draw_order.size()==2);REQUIRE(capture.source_cohorts.size()==1);
+        REQUIRE(capture.batches.size()==2);CHECK(capture.source_references.empty());
+        CHECK(capture.draw_order.empty());REQUIRE(capture.source_cohorts.size()==1);
         CHECK(capture.source_cohorts[0].logical_begin==1);CHECK(capture.source_cohorts[0].base_before==1);
         std::vector<ALMetalWorldVisibilityQuery> queries;
         auto inputs=ALMetalWorldViewInputs::adopt(f.scene(capture),std::move(capture.batches),
@@ -1890,7 +1877,7 @@ TEST_CASE("Actual retained visibility keeps mixed raw reference cohort order and
             :Inputs::ALSceneGroupPublicationNative::seal(f.group,f.group_dependencies,f.group_layout,f.model,f.region.snapshot(),rows,
                 Inputs::sNativeSceneSources,Inputs::sNativeSceneSerial,Inputs::gFrameCount,true);
         REQUIRE(packet);REQUIRE(packet->cohort->bounds(0).qualified);REQUIRE(packet->cohort->bounds(1).qualified);
-        Inputs::LLPipeline pipeline;auto& capture=*pipeline.mMetalWorldSimpleCapture;f.configure(capture,false,false);
+        Inputs::LLPipeline pipeline;auto& capture=*pipeline.mMetalWorldSimpleCapture;f.configure(capture);
         pipeline.captureMetalPublishedWorldBatch(raw,family,false,true);
         const auto before=f.reads();Inputs::LLCullResult cull;
         REQUIRE((family?cull.pushNativeMaterialRange(f.type,packet,2,f.region.snapshot()):cull.pushNativeSimpleRange(packet,2,f.region.snapshot())));
@@ -1902,7 +1889,10 @@ TEST_CASE("Actual retained visibility keeps mixed raw reference cohort order and
         REQUIRE(reference);auto view=capture.source_cohorts.front().view;
         std::memcpy(view.texture_matrix,reference.prototype->texture_matrix,sizeof(view.texture_matrix));
         capture.retainCpu(reference.owner);capture.world_resources->retain(reference.owner->native_tuple);
-        REQUIRE(capture.appendReference(*reference.prototype,view));REQUIRE(capture.flushDrawOrder());
+        REQUIRE(capture.flushRawDrawPrefix());
+        capture.source_references.push_back({reference.prototype,view});
+        capture.draw_order.push_back(alMetalWorldDrawReferenceBit);
+        REQUIRE(capture.flushDrawOrder());
         REQUIRE(capture.batches.size()==1);REQUIRE(capture.source_cohorts.size()==1);REQUIRE(capture.source_references.size()==1);
 
         std::array<ALMetalWorldVisibilityQuery,3> queries{};
@@ -1943,7 +1933,7 @@ TEST_CASE("Actual retained visibility keeps only native generations through pend
             std::static_pointer_cast<const Inputs::ALScenePublicationNative::Payload>(info.state->publication());
         Inputs::LLCullResult cull;REQUIRE((family?cull.pushNativeMaterialRange(f.type,packet,2,f.region.snapshot()):
             cull.pushNativeSimpleRange(packet,2,f.region.snapshot())));
-        Inputs::LLPipeline pipeline;auto& capture=*pipeline.mMetalWorldSimpleCapture;f.configure(capture,false,false);
+        Inputs::LLPipeline pipeline;auto& capture=*pipeline.mMetalWorldSimpleCapture;f.configure(capture);
         {CullScope scope(cull);f.capture(pipeline);}REQUIRE(capture.complete);CHECK(capture.batches.empty());
         const auto* original=packet->cohort->source(0).vertices;
         auto renderer=ALMetalWorldGBufferRenderer::create(*f.device,&f.error);INFO(f.error);REQUIRE(renderer);
@@ -2307,7 +2297,7 @@ TEST_CASE("Actual optional stable cohorts defer before factories while required 
         const auto raw_image=[&]
         {
             Inputs::LLCullResult cull;cull.pushDrawInfo(f.type,&info);
-            Inputs::LLPipeline pipeline;auto& capture=*pipeline.mMetalWorldSimpleCapture;f.configure(capture,false,false);
+            Inputs::LLPipeline pipeline;auto& capture=*pipeline.mMetalWorldSimpleCapture;f.configure(capture);
             {CullScope scope(cull);f.capture(pipeline);}REQUIRE(capture.complete);
             CHECK(capture.logicalDrawCount()==1);CHECK(capture.source_cohorts.empty());
             auto target=renderer->render(f.scene(capture),&f.error);INFO(f.error);REQUIRE(target);return f.read(*target);
@@ -2337,7 +2327,7 @@ TEST_CASE("Actual optional stable cohorts defer before factories while required 
         CHECK(budget.snapshot().scene_publications_in_flight==0);
         Inputs::LLCullResult cull;
         REQUIRE((family?cull.pushNativeMaterialRange(f.type,packet,1,f.region.snapshot()):cull.pushNativeSimpleRange(packet,1,f.region.snapshot())));
-        Inputs::LLPipeline pipeline;auto& capture=*pipeline.mMetalWorldSimpleCapture;f.configure(capture,false,false);
+        Inputs::LLPipeline pipeline;auto& capture=*pipeline.mMetalWorldSimpleCapture;f.configure(capture);
         {CullScope scope(cull);f.capture(pipeline);}REQUIRE(capture.complete);REQUIRE(capture.source_cohorts.size()==1);
         auto target=renderer->render(f.scene(capture),&f.error);INFO(f.error);REQUIRE(target);CHECK(f.read(*target)==right);
         const auto warm_reads=f.reads();CHECK(f.currentMaterial()==packet);CHECK(f.reads()==warm_reads);
@@ -2415,7 +2405,7 @@ TEST_CASE("Actual cold cohort owners use shared frame credits once and preserve 
         const auto denials=budget.snapshot().deferred;
         CHECK_FALSE(compile(owners[1]));CHECK(budget.snapshot().deferred==denials);
         Inputs::LLCullResult raw;raw.pushDrawInfo(f.type,owners[1].info);
-        Inputs::LLPipeline fallback;f.configure(*fallback.mMetalWorldSimpleCapture,false,false);
+        Inputs::LLPipeline fallback;f.configure(*fallback.mMetalWorldSimpleCapture);
         {CullScope scope(raw);f.capture(fallback);}REQUIRE(fallback.mMetalWorldSimpleCapture->complete);
         CHECK(fallback.mMetalWorldSimpleCapture->logicalDrawCount()==1);CHECK(fallback.mMetalWorldSimpleCapture->source_cohorts.empty());
         CHECK(f.reads()[0]>before_denied[0]); // Required source discovery was not hidden by denial.
@@ -2437,7 +2427,7 @@ TEST_CASE("Actual cold cohort owners use shared frame credits once and preserve 
             Inputs::ALSceneGroupPublicationNative::current(warm.state,f.region.snapshot(),Inputs::sNativeSceneSources,Inputs::gFrameCount);REQUIRE(packet);
         warm.admission.publicationCompleted();CHECK(budget.snapshot().scene_publications_this_frame==0);
         Inputs::LLCullResult cull;REQUIRE((family?cull.pushNativeMaterialRange(f.type,packet,1,f.region.snapshot()):cull.pushNativeSimpleRange(packet,1,f.region.snapshot())));
-        Inputs::LLPipeline pipeline;f.configure(*pipeline.mMetalWorldSimpleCapture,false,false);{CullScope scope(cull);f.capture(pipeline);}
+        Inputs::LLPipeline pipeline;f.configure(*pipeline.mMetalWorldSimpleCapture);{CullScope scope(cull);f.capture(pipeline);}
         auto renderer=ALMetalWorldGBufferRenderer::create(*f.device,&f.error);INFO(f.error);REQUIRE(renderer);
         REQUIRE(renderer->beginCommandBatch("CPU compile credit is not a GPU lease",&f.error));
         auto target=renderer->render(f.scene(*pipeline.mMetalWorldSimpleCapture),&f.error);INFO(f.error);REQUIRE(target);
@@ -2500,7 +2490,7 @@ TEST_CASE("Actual same-view material replacement preserves endpoint warm groups 
         Inputs::LLCullResult changed;changed.pushDrawInfo(f.type,&a);changed.pushDrawInfo(f.type,&b);
         CHECK_FALSE(changed.replaceNativeMaterialRange(f.type,packet,0,reversed,f.region.snapshot()));
         CHECK(changed.nativeMaterialRanges(f.type).empty());CHECK(changed.getRenderMapSize(f.type)==2);
-        Inputs::LLPipeline grouped,flat;f.configure(*grouped.mMetalWorldSimpleCapture,false,false);f.configure(*flat.mMetalWorldSimpleCapture,false,false);
+        Inputs::LLPipeline grouped,flat;f.configure(*grouped.mMetalWorldSimpleCapture);f.configure(*flat.mMetalWorldSimpleCapture);
         {CullScope scope(cull);f.capture(grouped);}REQUIRE(grouped.mMetalWorldSimpleCapture->complete);
         auto scene=f.scene(*grouped.mMetalWorldSimpleCapture);REQUIRE(scene.drawCount()==6);
         const std::array<Inputs::LLDrawInfo*,6> order{&before,&warm_info,&a,&b,&warm_info,&after};
@@ -2521,7 +2511,7 @@ TEST_CASE("Actual same-view material replacement preserves endpoint warm groups 
         CHECK_FALSE(inside.replaceNativeMaterialRange(f.type,packet,0,expected,f.region.snapshot()));
         CHECK(inside.getRenderMapSize(f.type)==3);CHECK(inside.nativeMaterialRanges(f.type).size()==1);
         CHECK(inside.beginRenderMap(f.type)[0]==&a);CHECK(inside.beginRenderMap(f.type)[1]==&b);
-        Inputs::LLPipeline fallback;f.configure(*fallback.mMetalWorldSimpleCapture,false,false);
+        Inputs::LLPipeline fallback;f.configure(*fallback.mMetalWorldSimpleCapture);
         {CullScope scope(inside);f.capture(fallback);}REQUIRE(fallback.mMetalWorldSimpleCapture->complete);
         auto unchanged=f.scene(*fallback.mMetalWorldSimpleCapture);REQUIRE(unchanged.drawCount()==3);
         CHECK(unchanged.draw(0).source().vertices==a.mVertexBuffer->getMetalVertexBuffer());
@@ -2565,7 +2555,7 @@ TEST_CASE("Actual same-view plain SIMPLE replacement preserves endpoint warm gro
         Inputs::LLCullResult changed;changed.pushDrawInfo(f.type,&a);changed.pushDrawInfo(f.type,&b);
         CHECK_FALSE(changed.replaceNativeSimpleRange(packet,0,reversed,f.region.snapshot()));
         CHECK(changed.nativeSimpleRanges().empty());CHECK(changed.getRenderMapSize(f.type)==2);
-        Inputs::LLPipeline grouped,flat;f.configure(*grouped.mMetalWorldSimpleCapture,false,false);f.configure(*flat.mMetalWorldSimpleCapture,false,false);
+        Inputs::LLPipeline grouped,flat;f.configure(*grouped.mMetalWorldSimpleCapture);f.configure(*flat.mMetalWorldSimpleCapture);
         {CullScope scope(cull);f.capture(grouped);}REQUIRE(grouped.mMetalWorldSimpleCapture->complete);
         auto scene=f.scene(*grouped.mMetalWorldSimpleCapture);REQUIRE(scene.drawCount()==6);
         const std::array<Inputs::LLDrawInfo*,6> order{&before,&warm_info,&a,&b,&warm_info,&after};
@@ -2586,7 +2576,7 @@ TEST_CASE("Actual same-view plain SIMPLE replacement preserves endpoint warm gro
         CHECK_FALSE(inside.replaceNativeSimpleRange(packet,0,expected,f.region.snapshot()));
         CHECK(inside.getRenderMapSize(f.type)==3);CHECK(inside.nativeSimpleRanges().size()==1);
         CHECK(inside.beginRenderMap(f.type)[0]==&a);CHECK(inside.beginRenderMap(f.type)[1]==&b);
-        Inputs::LLPipeline fallback;f.configure(*fallback.mMetalWorldSimpleCapture,false,false);
+        Inputs::LLPipeline fallback;f.configure(*fallback.mMetalWorldSimpleCapture);
         {CullScope scope(inside);f.capture(fallback);}REQUIRE(fallback.mMetalWorldSimpleCapture->complete);
         auto unchanged=f.scene(*fallback.mMetalWorldSimpleCapture);REQUIRE(unchanged.drawCount()==3);
         CHECK(unchanged.draw(0).source().vertices==a.mVertexBuffer->getMetalVertexBuffer());
@@ -3142,154 +3132,6 @@ TEST_CASE("Actual native group full capture and encode costs include cold warm c
     }
 }
 
-TEST_CASE("Actual published compact capture complete path costs",
-          "[almetal][.native-compact-capture-cost]")
-{
-    GroupPublication f;
-    auto main=ALMetalWorldGBufferRenderer::create(*f.device,&f.error);
-    auto probes=ALMetalWorldGBufferRenderer::create(*f.device,&f.error);
-    auto data=ALMetalWorldFrameData::create(*f.device,&f.error);
-    INFO(f.error);REQUIRE(main);REQUIRE(probes);REQUIRE(data);main->setFrameData(data);probes->setFrameData(data);
-    U64 native_epoch=0;
-    struct Arm
-    {
-        Inputs::LLPipeline pipeline;
-        std::vector<Inputs::LLDrawInfo*> sources;
-        std::vector<ALMetalWorldVisibilityQuery> queries;
-    };
-    const auto cpu_ns=[]
-    {
-        timespec value{};REQUIRE(clock_gettime(CLOCK_THREAD_CPUTIME_ID,&value)==0);
-        return U64(value.tv_sec)*1'000'000'000ULL+value.tv_nsec;
-    };
-    const auto median=[](auto values)
-    {std::sort(values.begin(),values.end());return (values[5]+values[6])*.5;};
-    constexpr U32 samples=12,warmups=2;
-    for(U32 count:{1u,4u,16u,512u})
-    {
-        std::array<Arm,2> arms;
-        for(auto& arm:arms)for(U32 source=0;source<count;++source)arm.sources.push_back(&f.draw());
-        for(U32 views:{1u,3u})for(U32 condition=0;condition<3;++condition)
-        {
-            for(auto& arm:arms)for(auto* info:arm.sources)info->state->invalidate();
-            struct Costs
-            {
-                std::array<double,samples> cpu{},encode{},complete{},gpu{};
-                U64 source_publications=0,native_bytes=0,raw_bytes=0,reference_bytes=0,order_bytes=0;
-                U64 source_getters=0,dependencies=0,image_getters=0,gpu_ready=0;
-                U64 cpu_description_owners=0,native_tuple_owners=0;
-            };
-            std::array<Costs,2> costs;
-            for(U32 sample=0;sample<samples+warmups;++sample)
-            {
-                std::array<std::array<GroupPublication::Image,3>,2> pixels;
-                ++Inputs::gFrameCount; // One logical viewer frame for the paired arms.
-                for(U32 position=0;position<2;++position)
-                {
-                    const U32 mode=(sample+position)%2;auto& arm=arms[mode];
-                    auto& capture=*arm.pipeline.mMetalWorldSimpleCapture;
-                    const auto before_reads=f.reads();const auto before_serial=Inputs::sNativeSceneSerial;
-                    const auto before_bytes=data->stats().published_bytes;
-                    U64 raw_bytes=0,reference_bytes=0,order_bytes=0,cpu_owners=0,native_owners=0;
-                    std::array<std::unique_ptr<ALMetalRenderTarget>,3> targets;
-                    std::array<std::shared_ptr<const ALMetalCommandCompletion>,3> completions;
-                    const auto begin=std::chrono::steady_clock::now();const auto begin_cpu=cpu_ns();
-                    data->beginFrame(++native_epoch); // Independent arm; shared by main plus both probes.
-                    if(condition==0)for(auto* info:arm.sources)info->state->invalidate();
-                    if(condition==2)
-                    {
-                        const LLColor4U tint=sample%2?LLColor4U(0,255,0,255):LLColor4U(0,0,255,255);
-                        const std::array<LLColor4U,3> changed{tint,tint,tint};
-                        for(U32 source=0;source<count;source+=16)
-                        {auto& vb=*arm.sources[source]->mVertexBuffer;vb.setColorData(changed.data());vb.unmapBuffer();}
-                    }
-                    for(U32 view=0;view<views;++view)
-                    {
-                        capture.clearDraws();capture.complete=true;capture.compact_gbuffer_active=mode!=0;
-                        capture.world_resources=std::make_shared<Inputs::WorldResources>();
-                        for(auto* info:arm.sources)arm.pipeline.captureMetalWorldGBufferBatch(*info,true);
-                        REQUIRE(capture.complete);REQUIRE(capture.logicalDrawCount()==count);REQUIRE(capture.flushDrawOrder());
-                        raw_bytes+=capture.batches.size()*sizeof(ALMetalWorldSimpleBatch);
-                        reference_bytes+=capture.source_references.size()*sizeof(ALMetalWorldSourceReference);
-                        order_bytes+=capture.draw_order.size()*sizeof(ALMetalWorldDrawIndex);
-                        cpu_owners+=capture.cpu_sources?capture.cpu_sources->owners.size():0;
-                        native_owners+=capture.world_resources->owners.size();
-                        auto scene=f.scene(capture);
-                        auto inputs=ALMetalWorldViewInputs::adopt(scene,std::move(capture.batches),
-                            std::move(capture.source_references),std::move(capture.draw_order),std::move(arm.queries),
-                            std::move(capture.cpu_sources),capture.world_resources,Inputs::gFrameCount,&f.error);
-                        INFO(f.error);REQUIRE(inputs);scene={};
-                        auto& renderer=view==0?*main:*probes;
-                        REQUIRE(renderer.beginCommandBatch("Actual published compact capture cost",&f.error));
-                        targets[view]=renderer.renderOwnedInputs(*inputs,&f.error);INFO(f.error);REQUIRE(targets[view]);
-                        completions[view]=renderer.commandBatchCompletion();
-                        // CPU retirement belongs to the measured interval and
-                        // does not await GPU completion or retain descriptions
-                        // through the native-only resource aggregate.
-                        REQUIRE(ALMetalWorldViewInputs::reclaimCpuStorage(inputs,capture.batches,
-                            capture.source_references,capture.draw_order,arm.queries));
-                        capture.clearDraws();capture.world_resources=std::make_shared<Inputs::WorldResources>();
-                        REQUIRE(renderer.commitCommandBatch(&f.error));
-                    }
-                    const auto owner_cpu=cpu_ns()-begin_cpu;const auto encoded=std::chrono::steady_clock::now();
-                    REQUIRE(f.device->waitUntilIdle(&f.error));const auto completed=std::chrono::steady_clock::now();
-                    gGL.frameFences().release();
-                    if(sample==warmups-1)for(U32 view=0;view<views;++view)pixels[mode][view]=f.read(*targets[view]);
-                    if(sample>=warmups)
-                    {
-                        const auto at=sample-warmups;auto& cost=costs[mode];const auto after_reads=f.reads();
-                        cost.cpu[at]=owner_cpu/1e6;
-                        cost.encode[at]=std::chrono::duration<double,std::milli>(encoded-begin).count();
-                        cost.complete[at]=std::chrono::duration<double,std::milli>(completed-begin).count();
-                        for(U32 view=0;view<views;++view)
-                        {
-                            ALMetalCommandGPUTime gpu;
-                            if(completions[view] && completions[view]->gpuTime(gpu)==ALMetalCommandTimingStatus::ready)
-                            {cost.gpu[at]+=gpu.elapsed_nanoseconds/1e6;++cost.gpu_ready;}
-                        }
-                        cost.source_publications+=Inputs::sNativeSceneSerial-before_serial;
-                        cost.native_bytes+=data->stats().published_bytes-before_bytes;
-                        cost.raw_bytes+=raw_bytes;cost.reference_bytes+=reference_bytes;cost.order_bytes+=order_bytes;
-                        cost.cpu_description_owners+=cpu_owners;cost.native_tuple_owners+=native_owners;
-                        cost.source_getters+=after_reads[0]-before_reads[0];cost.dependencies+=after_reads[1]-before_reads[1];
-                        cost.image_getters+=after_reads[2]-before_reads[2];
-                        const U64 expected_sources=condition==0?count:condition==1?0:(count+15)/16;
-                        CHECK(Inputs::sNativeSceneSerial-before_serial==expected_sources);
-                        if(mode)CHECK(raw_bytes==0);else CHECK(reference_bytes==0);
-                    }
-                }
-                if(sample==warmups-1)for(U32 view=0;view<views;++view)CHECK(pixels[0][view]==pixels[1][view]);
-            }
-            for(U32 mode=0;mode<2;++mode)
-            {
-                const auto& cost=costs[mode];
-                std::cout<<"NATIVE_COMPACT_CAPTURE_COST draws_per_view="<<count<<" views="<<views
-                    <<" condition="<<(condition==0?"cold_source_publication":condition==1?"warm":"churn")
-                    <<" update_stride=16 updated_sources_per_frame="<<(condition==2?(count+15)/16:0)
-                    <<" mode="<<(mode?"source_reference":"raw_batch")<<" samples="<<samples<<" warmups="<<warmups
-                    <<" owner_cpu_median_ms="<<median(cost.cpu)<<" owner_cpu_max_ms="<<*std::max_element(cost.cpu.begin(),cost.cpu.end())
-                    <<" capture_adopt_encode_retire_median_ms="<<median(cost.encode)
-                    <<" capture_adopt_encode_retire_max_ms="<<*std::max_element(cost.encode.begin(),cost.encode.end())
-                    <<" completion_envelope_median_ms="<<median(cost.complete)<<" completion_envelope_max_ms="<<*std::max_element(cost.complete.begin(),cost.complete.end())
-                    <<" gpu_sum_median_ms="<<median(cost.gpu)<<" gpu_sum_max_ms="<<*std::max_element(cost.gpu.begin(),cost.gpu.end())
-                    <<" gpu_ready_commands="<<cost.gpu_ready<<" source_publications="<<cost.source_publications
-                    <<" raw_value_bytes="<<cost.raw_bytes<<" reference_value_bytes="<<cost.reference_bytes<<" order_value_bytes="<<cost.order_bytes
-                    <<" cpu_description_owner_pins="<<cost.cpu_description_owners<<" native_tuple_owner_pins="<<cost.native_tuple_owners
-                    <<" native_frame_bytes="<<cost.native_bytes<<" source_getters="<<cost.source_getters
-                    <<" dependency_walks="<<cost.dependencies<<" image_getters="<<cost.image_getters
-                    <<" group_path=0 unique_drawinfo_sources="<<count
-                    <<" paired_logical_frame=1 separate_arm_native_epochs=1"
-                    <<" geometry_texture_drawinfo_creation_excluded=1 viewer_dependency_frontier=typed_native_signals whole_viewer_fps_claim=0\n";
-                for(U32 sample=0;sample<samples;++sample)
-                    std::cout<<"NATIVE_COMPACT_CAPTURE_RAW draws_per_view="<<count<<" views="<<views
-                        <<" condition="<<condition<<" mode="<<mode<<" sample="<<sample
-                        <<" owner_cpu_ms="<<cost.cpu[sample]<<" capture_adopt_encode_retire_ms="<<cost.encode[sample]
-                        <<" completion_envelope_ms="<<cost.complete[sample]<<" gpu_sum_ms="<<cost.gpu[sample]<<'\n';
-            }
-        }
-    }
-}
-
 static void actualDirectCohortCosts(std::initializer_list<U32> families,
     std::initializer_list<U32> counts={1u,4u,16u,512u},bool restoration_census=false,
     std::initializer_list<U32> conditions={0u,1u,2u})
@@ -3384,7 +3226,7 @@ static void actualDirectCohortCosts(std::initializer_list<U32> families,
                         }
                         for(U32 view=0;view<views;++view)
                         {
-                            capture.clearDraws();capture.complete=true;f.configure(capture,false,false);
+                            capture.clearDraws();capture.complete=true;f.configure(capture);
                             capture.world_resources=std::make_shared<Inputs::WorldResources>();
                             Inputs::LLCullResult cull;
                             struct Pending {U32 type,raw_begin,count;};

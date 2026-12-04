@@ -204,7 +204,6 @@ TEST_CASE("almetal: mixed compact sources preserve native MRT depth stencil UV a
                 CAPTURE(mask, format);
                 auto scene = f.scene(); scene.hdr = format & 1;
                 scene.normal_hdr = format & 2; scene.reverse_z = format & 4;
-                scene.join_adjacent_static_draws = true;
                 const auto expected = renderDraws(f, scene, baseline, {}, {}, queries, {}, false, ++serial);
                 REQUIRE(expected.queries.front() > 0);
                 const auto clear = scene.reverse_z ? 0u : 0x3f800000u;
@@ -483,7 +482,7 @@ TEST_CASE("almetal: compact CPU descriptions retire before pending native comman
     }
 }
 
-TEST_CASE("almetal: native adjacent joins span raw and compact references without changing query boundaries",
+TEST_CASE("almetal: native adjacent indexed draws preserve raw and compact reference boundaries",
           "[almetal][world-draws]")
 {
     @autoreleasepool
@@ -496,16 +495,16 @@ TEST_CASE("almetal: native adjacent joins span raw and compact references withou
         } timing;
         ALMetalDevice::setCommandTimingEnabled(true);
         const std::array<std::uint16_t, 6> indices{0,1,2,0,1,2};
-        const auto* joined_indices = f.buffer(indices.data(), sizeof(indices));
-        auto first = f.batch(0); first.indices = joined_indices;
+        const auto* adjacent_indices = f.buffer(indices.data(), sizeof(indices));
+        auto first = f.batch(0); first.indices = adjacent_indices;
         auto second = first; second.index_offset = 3 * sizeof(std::uint16_t);
         auto cpu = std::make_shared<DrawDescriptions>(); cpu->sources.push_back(second);
         const std::vector<ALMetalWorldSourceReference> refs{reference(cpu->sources[0], matrices(second))};
         const std::vector<ALMetalWorldDrawIndex> order{0, alMetalWorldDrawReferenceBit};
-        auto scene = f.scene(); scene.join_adjacent_static_draws = true;
+        auto scene = f.scene();
         const auto before = ALMetalDevice::encodedDrawCallCount();
         const auto expected = renderDraws(f, scene, {first, second}, {}, {}, {}, {}, false, 2);
-        REQUIRE(ALMetalDevice::encodedDrawCallCount() - before == 1);
+        REQUIRE(ALMetalDevice::encodedDrawCallCount() - before == 2);
         std::uint64_t serial = 3;
         for (unsigned path = 0; path < 2; ++path)
         {
@@ -514,7 +513,7 @@ TEST_CASE("almetal: native adjacent joins span raw and compact references withou
             const auto actual = renderDraws(f, scene, {first}, refs, order, {}, cpu,
                 path == 1, ++serial);
             CHECK(actual.pixels == expected.pixels);
-            CHECK(ALMetalDevice::encodedDrawCallCount() - start == 1);
+            CHECK(ALMetalDevice::encodedDrawCallCount() - start == 2);
         }
         const auto queries = orderedQueries(2);
         const auto query_start = ALMetalDevice::encodedDrawCallCount();
@@ -667,7 +666,6 @@ TEST_CASE("almetal: complete compact source packet costs retain small and advers
                         {
                             auto& capture = captures[compact][view];
                             auto scene = f.scene(); scene.hdr = true;
-                            scene.join_adjacent_static_draws = false;
                             // Region-space geometry has ONE camera per view,
                             // shared by all draws, never invented per-object
                             // transforms to manufacture constant churn.

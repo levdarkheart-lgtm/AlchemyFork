@@ -17,7 +17,7 @@ OBSOLETE = {
     "RenderMaxOpenGLVersion", "RenderGLContext10bitSDR", "RenderNsightDebugSupport",
     "RenderUseVAO", "RenderPreferStreamDraw", "RenderDeferred", "RenderTerrainDetail",
     "GPUBenchmarkResult", "SkipBenchmark", "RenderClass1MemoryBandwidth", "RenderCPUBasis",
-    "ALMesaRDNA35SettingsRestored",
+    "ALMesaRDNA35SettingsRestored", "RenderMetalCompactInputs", "RenderMetalJoinStaticDraws",
 }
 
 
@@ -60,6 +60,18 @@ def verify_packaging(read, advanced):
     for name in ("settings.xml", "settings_alchemy.xml"):
         settings.update(llsd_map(ET.fromstring(read("indra/newview/app_settings/" + name)).find("map")))
     assert not OBSOLETE.intersection(settings), "obsolete backend settings still exposed"
+    initialization = block(read("indra/newview/llappviewer.cpp"), "bool LLAppViewer::initConfiguration()")
+    retirement = statement(initialization, "for (const char* name : {")
+    assert re.search(r"\}\)\s*gSavedSettings\.retireControl\(name\);$", retirement), "startup retirement loop is not applied"
+    tombstones = set(re.findall(r'"([A-Za-z0-9_]+)"', retirement))
+    assert OBSOLETE <= tombstones, "obsolete backend settings can return through existing profiles"
+    retained_native = {"RenderMetalMainLightingRenderPass", "RenderMetalSmallLightingTiles",
+                       "RenderMetalShadowViewOverlap", "RenderMetalGroupSources",
+                       "RenderMetalGroupSourceStability", "RenderMetalAnimatedSources"}
+    assert retained_native <= settings.keys(), "selected native controls were removed"
+    assert not retained_native.intersection(tombstones), "selected native controls were retired"
+    main_lighting = llsd_map(settings["RenderMetalMainLightingRenderPass"])
+    assert main_lighting["Type"].text == "Boolean" and main_lighting["Value"].text == "1", "selected main lighting must stay enabled by default"
     commands = llsd_map(ET.fromstring(read("indra/newview/app_settings/cmd_line.xml")).find("map"))
     assert "gpubenchmark" not in commands, "retired automatic benchmark command still advertised"
     # GL-named settings with real native consumers must not be removed by a name sweep.
@@ -127,7 +139,7 @@ def verify_packaging(read, advanced):
     assert names <= settings.keys(), "preset refers to a removed setting"
     assert {"RenderFSAAType", "RenderFSAASamples", "RenderDepthOfField", "RenderDeferredSSAO",
             "RenderShadowDetail", "RenderMirrors", "RenderReflectionProbeCount", "RenderAuroraSharpness"} <= names
-    print("native graphics packaging: settings, bindings, translations, feature tables and presets passed")
+    print("native graphics packaging: settings, startup tombstones, retained controls, bindings, translations, feature tables and presets passed")
 
 
 def main():

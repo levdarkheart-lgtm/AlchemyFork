@@ -18960,16 +18960,16 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-777 — Confirmed abandoned renderer experiments retain production wiring
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Issue47 retirement integration
 - Discovered: 2026-12-04
 - Original reference: Latest main bf9890945b89de3e91004ac4cd9feec8e5e1a9c6 includes accepted PR48 and PR50. Confirmed rejected shadow material-table, compact capture, indexed-joining and completed family-attribution experiments retain exclusive source/tests/wiring. The initial conservative full-shadow/visibility hold is historical and superseded by owner direction and exclusive-consumer closure; preserve selected CPU opaque/shared production helpers, CPU animated, overlap and group/tile paths.
-- Evidence: [Issue47 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/47), source/consumer and selection-history audits against latest main. Original unpublished issue47 used a conflicting local PPD738 draft; main738 belongs to the HUD crash and is preserved unchanged.
-- Next action: Owner reviews69807/source6eda24660b, including the completed rejected shadow retirement. Keep source local until acceptance; preserve supported Aurora/MetalFX, selected lighting/CPU opaque ICBs and shared production helpers. Native AA, GTAO and parked43 remain separate.
+- Evidence: [Issue47 ledger](work/active/issue-47-retire-abandoned-experiments.md), source/consumer and selection-history audits against latest main. Original unpublished issue47 used a conflicting local PPD738 draft; main738 belongs to the HUD crash and is preserved unchanged.
+- Next action: Owner accepts completed cleanup and authorizes integration/publication/main merge. Preserve supported Aurora/MetalFX, selected CPU opaque/shared production helpers and accepted cache51/shadow52 repairs; complete scoped combined-source validation and record the guarded merge in issue47. No new broad measurements or AA/GTAO work.
 - Verification: Current69807/source6eda24660b completes the original removals plus rejected full-indirect/GPUclassic/Metal4/global-stable shadow branches and proven orphan APIs. Canonical build/app346ARM64/OpenHT/signature/strict-source checks pass. API/GPU validation115/116pass; sole PPD610 failure exactly matches accepted control5cases/54assertions. Selected opaque1549/7, context356/5, task2439/5, mixed129482/65 and buffer publication9228/52 pass. Ordinary/instrumented/selective cache profiles pass with2explicit ordinary conditional skips. All9modes activate at Home in native fullscreen under verified Midday and regional Shared environment; complete byte0 log and normal Quit. Owner acceptance and FPS gain are not claimed.
-- Owner verification: pending
-- Push approval: not_granted
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
@@ -18985,6 +18985,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-04 consumer-closure audit also identifies orphaned drawIndexedIndirect and private native-handle bridges introduced for the already-retired world-visibility prototype (a69d6df872/24de2b2e99). Retire only after zero-consumer and shared-type checks; this is exclusive experiment wiring within47, not removal of the selected CPU ICB mechanism.
 
 - 2026-12-04: Final6eda/69807 qualification completes the owner-directed shadow closure. No retired symbols remain under indra; selected direct preparation/execution and35 reconstruction/environment/input files retain exact baseline identity. All affected shadow/resource tests pass; the unchanged foliage failure and new separate reported fetch guard780 remain. Normal cold-namespace shutdown does not reproduce779, without a cache repair claim. Prior69803 evidence/failures and the superseded conservative hold remain historical; owner review is now of69807.
+
+
+- 2026-12-04T18:22:43.535486+00:00: Owner confirms cleanup/#47 complete and directs its main integration/merge. Exact latest main037b49e54b includes accepted51/52; the completed53-file bf989→6eda source delta applies cleanly.51paths exactly match qualified6eda; only pipeline.cpp/newview CMake combine later52changes, while every nonintersecting51/52file stays byte-identical to main. Preserve earlier branch/candidate/drafts and all known failures. Root owns combined build/docs; agents independently review retained shadow/cache contracts. No new implementation, performance study or owner-performed test is claimed.
 
 ## PPD-778 — Mesh download rejects a non-overlapping Content-Range response
 

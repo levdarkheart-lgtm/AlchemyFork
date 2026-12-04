@@ -156,7 +156,7 @@ void run(bool many)
                 for(U32 view=0;view<views;++view)
                 {
                     REQUIRE(f.region.update(f.model,LLVector3(.01f*view,0.f,0.f)));
-                    capture.clearDraws();capture.complete=true;selectFamily(shape.family?shape.family:1);f.configure(capture,false,false);
+                    capture.clearDraws();capture.complete=true;selectFamily(shape.family?shape.family:1);f.configure(capture);
                     capture.world_resources=std::make_shared<Inputs::WorldResources>();Inputs::LLCullResult cull;
                     struct Pending{U32 type,raw_begin,count;};
                     std::unordered_map<Group*,std::vector<Pending>> pending;

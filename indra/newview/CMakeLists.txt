@@ -118,15 +118,6 @@ if(AL_BUILD_VIEWER)
     )
   endif()
 
-  # Branded splash icon for the SDL splash screen (LLSplashScreenSDL loads this
-  # PNG at runtime from app_settings). Staged on all platforms so the SDL build
-  # finds it regardless of which backend the package ends up using.
-  file(
-    COPY_FILE "${BRANDING_SOURCE_DIR}/viewer/icons/${ICON_PATH}/alchemy_256.png"
-    "${CMAKE_CURRENT_SOURCE_DIR}/app_settings/alchemy_logo.png"
-    ONLY_IF_DIFFERENT
-  )
-
   set(
     viewer_SOURCES
     ao.cpp
@@ -3015,7 +3006,7 @@ if(AL_BUILD_TESTS)
       COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/native_graphics_preferences_test.py"
         --emit-source "${native_graphics_preferences_source}"
-      DEPENDS llfeaturemanager.cpp llfeaturemanager.h app_settings/cmd_line.xml
+      DEPENDS llfeaturemanager.cpp llfeaturemanager.h llappviewer.cpp app_settings/cmd_line.xml
         almainresolutionstatus.h
         llfloaterpreferencesgraphicsadvanced.cpp llfloaterpreferencesgraphicsadvanced.h pipeline.h llfloaterpreference.cpp
         llfloaterperformance.cpp llpresetsmanager.cpp app_settings/settings.xml

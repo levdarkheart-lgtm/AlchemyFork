@@ -235,7 +235,6 @@ TEST_CASE("almetal: early shadow coalescing preserves real GPU raw depth",
                         scene.reverse_z = reverse_z;
                         scene.depth_clamp = clamp;
                         scene.bulk_draws = false;
-                        scene.indirect_draws = false;
                         scene.batches = scalar.data();
                         scene.batch_count = scalar.size();
                         scene.source_batch_count = scalar_admission.sourceCount();

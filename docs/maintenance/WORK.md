@@ -1,21 +1,19 @@
 # Maintenance transition work
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue52 accepted — shadow projection repair
+## Issue47 accepted — current-main integration
 
-The owner accepts clean69800/sourcebc5e5c5903 and explicitly directs main merge.
-[Issue52](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/52) retains the
-scoped PR/publication receipt and resulting main SHA. PPD781 is owner-verified;
-[its ledger](../metal/work/active/issue-52-directional-shadow-constants.md) preserves the actual
-no-debugger zero-FOV producer, same-case finite repair and clean Midday/Shared/Quit.
-Canonical build, four API/shader suites (producer2990assertions), app346ARM64,
-signature, strict-source and matching-symbol checks pass. Publication review
-proves the qualified source tree is unchanged, with five source/build files and
-no temporary diagnostic/control or pending47retirement leakage. Latest base is
-unchanged main7ab17fe8c02b4c118243cd568221f09384a5e74c (accepted cache51/PR53).
-No additional viewer run is required. Hosted CI pending is not a pass.
-The retained Python/profile/autologin launcher remains consistent; viewer closed.
-Pending47retirement, AA/GTAO and unrelated asset-warning leads remain separate.
+The owner accepts the completed cleanup and directs its main merge.
+[Ledger](../metal/work/active/issue-47-retire-abandoned-experiments.md) pins latest main
+037b49e54b98c828cf1a5689ff6cc4c728f36964, including accepted51/52 (PR53/54).
+Branch codex/issue-47-main-integration applies only the qualified6eda53-file
+retirement delta; clean application preserves later cache/shadow repairs.51paths
+match6eda exactly; only pipeline.cpp/newview CMake combine newer52changes.
+PPD777 owner acceptance/publication granted. Canonical combined build and focused
+cache/sun-fit/shadow/resource/reconstruction checks are next; retain prior
+all9mode/runtime proof and matched baseline610. No broad new measurements.
+Root owns build/GPU/shared files/docs; agents review cache/shadow preservation.
+Viewer closed. Native AA/GTAO, parked43 and unrelated asset leads stay separate.
 
 ## Issue49 — Investigating asset-download failures
 

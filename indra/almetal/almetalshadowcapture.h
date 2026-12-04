@@ -62,8 +62,7 @@ private:
             (scene.visibility_query_count && (!queries ||
                 scene.visibility_query_count != queries->size() ||
                 scene.visibility_queries != queries->data())) ||
-            (queries && scene.visibility_query_count != queries->size()) || scene.visibility_bounds_count ||
-            scene.gpu_visibility || scene.metal4_visibility)
+            (queries && scene.visibility_query_count != queries->size()))
         {
             if (error) *error = "Captured shadow packet requires owned batch/query inputs";
             return nullptr;
@@ -202,7 +201,6 @@ private:
         mScene.batches = nullptr;
         mScene.source_owner.reset();
         mScene.visibility_queries = nullptr;
-        mScene.visibility_bounds = nullptr;
     }
 
     void releaseCPUReservationIfRecycled() noexcept

@@ -8,7 +8,6 @@
  */
 #include "../almetaldevice.h"
 #include "../almetalresource.h"
-#include "../almetalshadowmaterials.h"
 #include "../almetaluirenderer.h"
 #include "../almetalworld.h"
 #include <catch2/catch_test_macros.hpp>
@@ -58,22 +57,10 @@ TEST_CASE("World shader rebuild keeps existing targets and runtime sampling poli
         REQUIRE(source->upload(*upload, 0, 0, {}, authored.data(), 8, &error));
         REQUIRE(upload->commitAndWait(&error));
 
-        auto library = ALMetalShaderLibrary::loadBuiltin(*device, &error); REQUIRE(library);
-        auto* old_materials = data->shadowMaterials(*library, &error); REQUIRE(old_materials);
-        ALMetalSamplerDescriptor sampler_descriptor;
-        sampler_descriptor.support_argument_buffers = true;
-        auto sampler = ALMetalSamplerState::create(*device, sampler_descriptor, &error);
-        REQUIRE(sampler);
-        const std::array<const ALMetalTexture*, 2> textures{source.get(), source.get()};
-        const ALMetalShadowMaterialRequest request{textures.data(), 2, sampler.get()};
-        auto material_command = device->makeCommandBuffer("Pre-reload material lease", &error);
-        REQUIRE(material_command);
-        auto old_pass = old_materials->prepare(*material_command,
-            std::span<const ALMetalShadowMaterialRequest>(&request, 1), &error);
-        INFO(error); REQUIRE(old_pass);
-        const bool indirect = old_pass->usesArgumentBuffer(0);
+        auto arena_command = device->makeCommandBuffer("Pre-reload arena lease", &error);
+        REQUIRE(arena_command);
         ALMetalWorldDataSlice data_slice;
-        REQUIRE(data->publish(*material_command, authored.data(), authored.size(),
+        REQUIRE(data->publish(*arena_command, authored.data(), authored.size(),
                               data_slice, &error));
         const auto arena = data->stats();
 
@@ -93,11 +80,8 @@ TEST_CASE("World shader rebuild keeps existing targets and runtime sampling poli
         CHECK(world->shaderGeneration() == 2);
         CHECK(world->anisotropy() == 4);
         CHECK(world->renderTargetPoolStats().acquisitions == pool.acquisitions);
-        CHECK(data->shadowMaterials(*library, &error) != old_materials);
         CHECK(data->stats().published_bytes == arena.published_bytes);
-        CHECK(old_pass->requestCount() == 1);
-        CHECK(old_pass->usesArgumentBuffer(0) == indirect);
-        REQUIRE(material_command->commitAndWait(&error));
+        REQUIRE(arena_command->commitAndWait(&error));
         CHECK(retained->colorTexture(0) == retained_identity);
         CHECK(pixels(*device, *retained_identity) ==
               std::vector<std::uint8_t>(authored.begin(), authored.end()));

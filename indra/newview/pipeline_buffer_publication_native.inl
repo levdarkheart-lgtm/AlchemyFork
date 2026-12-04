@@ -141,20 +141,6 @@ try
         {capture.markIncomplete(__LINE__);capture.clearDraws();return;}
     }
     if(capture.tryCaptureAnimatedSource(params,source,flavor,view,palette,ordinary_animated))return;
-    const bool ordinary_source = !editable &&
-        !capture.rigged && !capture.impostor_bake &&
-        !capture.impostor_alpha_active && !capture.world_post_deferred_active &&
-        !capture.pbr_glow && !capture.impostor_fullbright &&
-        !capture.impostor_shiny && !capture.impostor_emboss &&
-        (family != 1 || capture.material_alpha_mode != 1);
-    const bool compact = capture.compact_gbuffer_active && ordinary_source;
-    if (compact)
-    {
-        capture.retainCpu(source.owner);
-        if (!capture.appendReference(*source.prototype, view))
-            capture.markIncomplete(__LINE__);
-        return;
-    }
     auto& batch = capture.batches.emplace_back(*source.prototype);
     batch.temporal_instance_id=params.metalSourcePublication()->identity();
     batch.temporal_generation=params.mVertexBuffer->nativePublication().publishedRevision();

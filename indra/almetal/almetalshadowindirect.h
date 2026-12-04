@@ -10,7 +10,6 @@
 #pragma once
 
 #include "almetalpipeline.h"
-#include "almetalshadowvisibility.h"
 
 #include <cstddef>
 #include <array>
@@ -105,9 +104,9 @@ struct ALMetalOpaqueIndirectDiagnostics
     std::uint64_t completed_views = 0;
     std::uint64_t no_candidate_views = 0;
     std::uint64_t fallback_views = 0;
-    // Exclusive gate reasons: disabled, full-indirect route, unsupported,
-    // missing frame arena. Gates are counted before packet selection.
-    std::array<std::uint64_t, 4> gate_views{};
+    // Exclusive gate reasons: disabled, unsupported, missing frame arena.
+    // Gates are counted before packet selection.
+    std::array<std::uint64_t, 3> gate_views{};
     std::array<std::uint64_t, family_count> input_draws{};
     // Exclusive input exclusions: covered, avatar, terrain, raw skin palette.
     std::array<std::uint64_t, 4> excluded_draws{};
@@ -164,15 +163,8 @@ struct ALMetalShadowIndirectStats
     std::uint64_t early_coalesced_records = 0;
     std::size_t direct_slot_count = 0;
     std::uint64_t extended_prepared_draws = 0;
-    std::uint64_t visibility_dispatches = 0;
-    std::uint64_t metal4_visibility_dispatches = 0;
-    std::uint64_t visibility_failures = 0;
-    // Admitted GPU-generation input records, not post-compaction visible draws.
-    std::uint64_t gpu_generated_draws = 0;
     std::uint64_t certified_source_validations = 0;
     std::uint64_t settlement_observer_failures = 0;
-    std::uint64_t metal4_timed_dispatches = 0;
-    std::uint64_t metal4_gpu_time_nanoseconds = 0;
     std::uint64_t stable_data_publications = 0;
     std::uint64_t stable_data_reuses = 0;
     std::uint64_t stable_data_fallbacks = 0;
@@ -225,15 +217,11 @@ public:
     std::unique_ptr<Batch> prepare(
         ALMetalCommandBuffer& command,
         std::span<const ALMetalShadowIndirectDraw> draws,
-        std::string* error = nullptr, bool gpu_generated = false,
+        std::string* error = nullptr,
         ALMetalShadowPrepareFailure* failure = nullptr);
     bool execute(ALMetalRenderEncoder& encoder, const Batch& batch,
                  std::size_t first, std::size_t count,
                  std::string* error = nullptr);
-    bool prepareVisibility(ALMetalCommandBuffer&, Batch&,
-        std::span<const ALMetalShadowVisibilityInput>,
-        std::span<const ALMetalShadowVisibilityRun>, bool request_metal4,
-        std::string* error = nullptr);
     // Ordinary native draws keep the same immutable packet/slab contract
     // without requiring ICB-compatible pipeline state or indirect resources.
     std::unique_ptr<Batch> prepareDirect(

@@ -117,9 +117,7 @@ target_sources(
     almetalscenemonitor.cpp
     almetalshadowcache.cpp
     almetalshadowindirect.mm
-    almetalshadowmaterials.mm
     almetalshadowprepare.mm
-    almetalshadowvisibility.mm
     almetalstagetiming.mm
     almetalsculptpreview.cpp
     almetalsurface.mm
@@ -165,7 +163,6 @@ target_sources(
       almetalscenemonitor.h
       almetalshadowcache.h
       almetalshadowindirect.h
-      almetalshadowmaterials.h
       almetalstagetiming.h
       almetalshadowcapture.h
       almetalshadowtask.h
@@ -186,20 +183,11 @@ target_sources(
       almetalworldcohort.h
       almetalworlddiagnostics.h
       almetalshadowprepare.h
-      almetalshadowvisibility.h
 )
 target_compile_definitions(
   almetal
   PRIVATE AL_METAL_BUILTIN_SOURCE_PATH="${AL_METAL_BUILTIN_SOURCE}"
 )
-set(AL_METAL_SHADOW_VISIBILITY_SHADER
-    "${CMAKE_CURRENT_SOURCE_DIR}/shaders/almetal_shadow_visibility.metal")
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-             "${AL_METAL_SHADOW_VISIBILITY_SHADER}")
-file(READ "${AL_METAL_SHADOW_VISIBILITY_SHADER}" AL_METAL_SHADOW_VISIBILITY_SOURCE)
-configure_file(almetalshadowvisibilitysource.h.in
-               "${CMAKE_CURRENT_BINARY_DIR}/almetalshadowvisibilitysource.h" @ONLY)
-target_include_directories(almetal PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_link_libraries(
   almetal
   PRIVATE
@@ -228,9 +216,7 @@ set_source_files_properties(
   almetalresource.mm
   almetalretainedbackground.mm
   almetalshadowindirect.mm
-  almetalshadowmaterials.mm
   almetalshadowprepare.mm
-  almetalshadowvisibility.mm
   almetalstagetiming.mm
   almetalsurface.mm
   almetaltexturebenchmark.mm
@@ -383,7 +369,6 @@ if(AL_BUILD_TESTS)
             tests/almetal_sky_modernization_test.mm
             tests/almetal_classic_avatar_pose_test.mm
             tests/almetal_avatar_resources_test.mm tests/almetal_gpu_test.mm tests/almetal_encoder_cache_test.mm
-            tests/almetal_indexed_join_test.mm
             tests/almetal_completion_test.mm tests/almetal_world_data_test.mm
             tests/almetal_submission_owner_test.mm
             tests/almetal_main_lighting_renderpass_test.mm
@@ -407,7 +392,6 @@ if(AL_BUILD_TESTS)
             tests/almetal_preview_reload_test.mm
             tests/almetal_hero_overwrite_test.mm
             tests/almetal_shadow_indirect_test.mm
-            tests/almetal_shadow_materials_test.mm
             tests/almetal_stage_timing_test.mm
             tests/almetal_frame_profile_test.mm
             tests/almetal_benchmark_test.mm
@@ -419,7 +403,7 @@ if(AL_BUILD_TESTS)
             tests/almetal_shadow_encoding_context_test.cpp
             tests/almetal_shadow_task_test.mm
             tests/almetal_shadow_extended_test.mm
-            tests/almetal_shadow_generation_benchmark.mm
+            tests/almetal_shadow_opaque_test.mm
             tests/almetal_shadow_source_benchmark.mm
             tests/almetal_frame_admission_test.cpp
 
@@ -498,7 +482,6 @@ if(AL_BUILD_TESTS)
   set_source_files_properties(tests/almetal_classic_avatar_pose_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_gpu_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_encoder_cache_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
-  set_source_files_properties(tests/almetal_indexed_join_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_completion_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_world_data_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_submission_owner_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
@@ -509,7 +492,7 @@ if(AL_BUILD_TESTS)
                               tests/almetal_shadow_encoding_context_test.cpp
                               tests/almetal_shadow_task_test.mm
                               tests/almetal_shadow_extended_test.mm
-                              tests/almetal_shadow_generation_benchmark.mm
+                              tests/almetal_shadow_opaque_test.mm
                               tests/almetal_shadow_source_benchmark.mm
                               tests/almetal_frame_admission_test.cpp
 
@@ -525,7 +508,6 @@ if(AL_BUILD_TESTS)
   set_source_files_properties(tests/almetal_utility_reload_test.mm tests/almetal_preview_reload_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_hero_overwrite_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_shadow_indirect_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
-  set_source_files_properties(tests/almetal_shadow_materials_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_stage_timing_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_frame_profile_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_benchmark_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)

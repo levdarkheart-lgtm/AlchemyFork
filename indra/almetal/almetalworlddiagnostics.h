@@ -165,9 +165,6 @@ struct ALMetalWorldPostDiagnostics
     std::uint32_t width = 0, height = 0, flags = 0, probe_count = 0;
     std::uint64_t batch_count = 0, initial_batch_count = 0;
     std::uint64_t auxiliary_items = 0;
-    // Last successful optional encoder diagnostic, independent of the sparse census.
-    // Zero encoders means unsplit. Nonzero counts actual initial family encoders.
-    std::uint64_t diagnostic_initial_family_encoders = 0;
     // Last successful render: disjoint unshadowed/shadowed draws using the
     // prepared simple-alpha entry points, independent of timing. Not GPU work.
     std::uint64_t probe_candidate_simple_batches = 0;
@@ -182,9 +179,6 @@ struct ALMetalWorldPostDiagnostics
     std::uint32_t probe_candidate_view_kind = 0, probe_candidate_view_index = 0;
     ALMetalWorldProbeCandidateActivity probe_candidate_activity;
     ALMetalWorldProbeCandidateDecision probe_candidate_decision;
-    std::uint64_t diagnostic_initial_family_frame = 0;
-    std::uint32_t diagnostic_initial_family_view_kind = 0;
-    std::uint32_t diagnostic_initial_family_view_index = 0;
     // Latest successfully encoded call per main(1), hero(6), ordinary(6)
     // view. Each entry has its own tuple; these are not synchronized frames.
     std::array<ALMetalWorldSimpleShadowPSOCensus, 13> simple_shadow_psos{};

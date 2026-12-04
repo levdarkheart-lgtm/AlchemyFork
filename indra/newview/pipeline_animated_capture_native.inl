@@ -2,7 +2,7 @@
  * @file pipeline_animated_capture_native.inl
  * @brief Owner-qualified CPU animated-source capture shared with fixtures.
  * SPDX-License-Identifier: LGPL-2.1-or-later
- * Include inside Capture before pipeline_compact_capture_native.inl.
+ * Include inside Capture before pipeline_draw_capture_native.inl.
  */
 bool animated_sources_active = false;
 bool animated_direct_stability = false;

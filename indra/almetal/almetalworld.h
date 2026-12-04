@@ -500,21 +500,8 @@ private:
 
 struct ALMetalWorldVisibilityQuery;
 
-struct ALMetalShadowBounds
-{
-    // Exact post-deformation space consumed by modelview_projection. Attachment
-    // bounds include their agent-space rebase origin. Unknown, moving body,
-    // cloth and terrain bounds must remain conservative=false (always visible).
-    float min[3]{};
-    float max[3]{};
-    bool conservative = false;
-};
-
 struct ALMetalWorldSpotShadowScene
 {
-    // Optional shared native visibility experiment. One membership/argument
-    // slot per original draw; null retains ordinary native encoding. Shadow
-    // callers explicitly select scalar mode (all bulk/ICB switches false).
     // The immutable admitted packet pins native producer generations through
     // encoded/uncommitted work and actual GPU completion. The renderer retains
     // this owner once per consuming command; source prototypes never own it.
@@ -526,25 +513,10 @@ struct ALMetalWorldSpotShadowScene
     bool reverse_z = false;
     bool depth_clamp = false;
     // Bulk native direct encoding preserves ordinary GPU draw commands.
-    // Indirect commands remain opt-in for isolated equivalence/perf tests;
-    // both switches off selects the original scalar reference encoder.
-    bool indirect_draws = false;
     // CPU-encoded ICBs only for eligible opaque runs of at least 2048 draws;
     // covered/body/terrain keep ordinary encoding. No GPU visibility implied.
     bool opaque_indirect_draws = false;
     bool bulk_draws = true;
-    // Completion-owned fixed constants/certified-palette slab experiment.
-    // Remains opt-in until its complete native cost gate passes.
-    bool stable_shadow_data = false;
-    // Material tables remain opt-in until whole-view measurements establish
-    // a benefit over the existing encoder-local direct binding cache.
-    bool material_buffers = false;
-    // Capability-tested native GPU visibility is opt-in. Missing/uncertain
-    // bounds remain visible, and this cannot reorder admitted source records.
-    bool gpu_visibility = false;
-    bool metal4_visibility = false;
-    const ALMetalShadowBounds* visibility_bounds = nullptr;
-    std::size_t visibility_bounds_count = 0;
     // Optional producer census. Zero source count means not supplied.
     std::uint64_t source_batch_count = 0;
     std::uint64_t early_merged_source_count = 0;
@@ -1387,9 +1359,6 @@ struct ALMetalWorldGBufferScene
     // exact-far coverage contract (forward 1, reverse 0).
     std::optional<float> opaque_coverage_depth;
     bool wireframe = false;
-    // Opt-in for immutable static ordinary triangle streams only. Native
-    // encoder state changes remain barriers; query/special scopes stay direct.
-    bool join_adjacent_static_draws = false;
     // Eye-space plane used by the authoritative GLSL MIRROR_CLIP variants.
     // Native G-buffer vertices emit the matching Metal clip distance only
     // for hero-mirror cube faces; ordinary world and impostor scenes leave
@@ -2860,9 +2829,6 @@ struct ALMetalWorldFrameDataStats
     std::uint64_t published_mask_bytes = 0;
 };
 
-class ALMetalShadowMaterials;
-struct ALMetalShadowMaterialStats;
-
 // Immutable draw data shared by main, ordinary probe and hero renderers. Each
 // frame owns its published ranges until every referencing command completes.
 enum class ALMetalProbeCandidatePreparation { unavailable, ready, failed };
@@ -2917,8 +2883,6 @@ public:
         const ALMetalWorldGBufferScene& scene, ALMetalWorldDataSlice& slice,
         std::string* error = nullptr);
     ALMetalWorldFrameDataStats stats() const noexcept;
-    ALMetalShadowMaterials* shadowMaterials(
-        const ALMetalShaderLibrary& library, std::string* error = nullptr);
     // Application-owner policy injection, normally before any source context
     // exists. Generic native callers have no global frame-budget dependency.
     void setSourcePublicationAdmission(ALMetalWorldPublicationAdmission);
@@ -2941,11 +2905,6 @@ public:
         std::span<const float,16> projection,
         std::span<const float,16> inverse_projection, bool reverse_z,
         ALMetalProbeCandidateBinding& binding, std::string* error = nullptr);
-    ALMetalShadowMaterialStats shadowMaterialStats() const noexcept;
-    // Retire only shader-derived material encoders/tables. Existing command
-    // leases remain valid; draw-data arenas and their frame generation stay.
-    bool reloadShadowMaterials(const ALMetalShaderLibrary& library,
-                               std::string* error = nullptr);
 private:
     struct Impl;
     explicit ALMetalWorldFrameData(std::unique_ptr<Impl> impl);
@@ -3035,7 +2994,6 @@ public:
         std::string* error = nullptr);
     std::uint32_t anisotropy() const noexcept;
     void setFrameData(std::shared_ptr<ALMetalWorldFrameData> data);
-    ALMetalShadowMaterialStats shadowMaterialStats() const noexcept;
 
     // Group a caller-owned sequence of dependent world encoders into one
     // command buffer. Standalone calls retain their existing immediate
@@ -3694,7 +3652,7 @@ public:
     // One captured view per begin. Nonempty views require source_owner; it
     // pins all borrowed batches' native generations and poses. CPU batches
     // need survive only this call. Frozen queries are supported; query tickets
-    // and pool mutations stay with the caller. Experimental visibility declines.
+    // and pool mutations stay with the caller.
     // Any failure poisons the transaction, including preflight failures.
     bool encode(ALMetalTexture& destination, std::uint32_t destination_slice,
                 const ALMetalWorldSpotShadowScene& scene,

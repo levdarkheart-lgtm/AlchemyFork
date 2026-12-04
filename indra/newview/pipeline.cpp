@@ -107,7 +107,6 @@
 #include "../almetal/almetalframecapture.h"
 #include "../almetal/almetalstagetiming.h"
 #include "../almetal/almetalshadowindirect.h"
-#include "../almetal/almetalshadowmaterials.h"
 #include "../almetal/almetalshadowcapture.h"
 #include "../almetal/almetalshadowtask.h"
 #include "alhexlattice.h"
@@ -1145,10 +1144,9 @@ struct LLPipeline::MetalWorldSimpleCapture
     std::vector<ALMetalWorldDrawIndex> draw_order;
     std::size_t raw_draw_watermark = 0;
     std::shared_ptr<WorldCpuLease> cpu_sources;
-    bool compact_gbuffer_active = false;
     U64 same_view_cohort_groups = 0, same_view_cohort_draws = 0;
 #include "pipeline_animated_capture_native.inl"
-#include "pipeline_compact_capture_native.inl"
+#include "pipeline_draw_capture_native.inl"
     std::vector<ALMetalWorldVisibilityQuery> visibility_queries;
     std::vector<ALQueryTicket> visibility_tickets;
     bool visibility_capture_active = false;
@@ -1654,100 +1652,9 @@ bool LLPipeline::canCaptureMetalScopeSample(bool require_due) const
     return due && sScopeCapture && canPrepareMetalWorldPresentation();
 }
 
-// Necessary geometry conditions only, NOT a merge predicate. The original
-// registerFace already combines many compatible faces; measure the remaining
-// upper bound before introducing another renderer batching path. No native
-// draw, state, resource or query is changed by this opt-in CPU census.
-template<class BatchAt>
-static void describe_metal_draw_join_upper_bound_at(
-    BatchAt batch_at, std::size_t count,
-    bool forward, U32 view_kind, U32 face, std::size_t queries)
-{
-    static const bool enabled = []
-    {
-        const char* value = std::getenv("ALCHEMY_METAL_DRAW_JOIN_CENSUS");
-        return value && value[0] == '1' && value[1] == '\0';
-    }();
-    if (!enabled || view_kind < 1 || view_kind > 3 ||
-        (view_kind == 1 ? face != 0 : face >= 6))
-    {
-        return;
-    }
-    const U32 slot = view_kind == 1 ? 0 :
-        1 + (view_kind - 2) * 6 + face;
-    static std::array<std::array<U32, 13>, 2> previous_frames{};
-    U32& previous = previous_frames[forward ? 1 : 0][slot];
-    if (previous != 0 && gFrameCount - previous < 120)
-    {
-        return;
-    }
-    previous = gFrameCount;
-    const auto in_scope = [forward](const ALMetalWorldSimpleBatch& batch)
-    {
-        return batch.vertices && batch.indices && batch.vertex_count != 0 &&
-            batch.index_count != 0 && batch.index_count % 3 == 0 &&
-            !batch.terrain && !batch.impostor && !batch.avatar_rigid &&
-            !batch.avatar_skinning && !batch.avatar_cloth && !batch.avatar_alpha &&
-            !batch.skin_palette && batch.skin_palette_float_count == 0 &&
-            batch.skin_joint_count == 0 &&
-            (!forward || (!batch.pre_water_alpha && !batch.post_water_alpha &&
-                !batch.post_water_depth_only && !batch.post_water_glow &&
-                !batch.water_exclusion && !batch.water_haze &&
-                !batch.atmospheric_haze && !batch.water_surface &&
-                !batch.legacy_glow && !batch.pbr_glow && !batch.impostor_emboss));
-    };
-    U64 static_batches = 0;
-    U64 adjacent_pairs_upper_bound = 0;
-    for (std::size_t index = 0; index < count; ++index)
-    {
-        const auto& batch = batch_at(index);
-        if (!in_scope(batch)) continue;
-        ++static_batches;
-        // A query event uses the ORIGINAL logical batch offset. Leave the
-        // entire query-bearing scene out of the proposed first merge scope.
-        if (queries != 0 || index == 0 || !in_scope(batch_at(index - 1))) continue;
-        const auto& prior = batch_at(index - 1);
-        const std::size_t stride = prior.index_type == ALMetalIndexType::uint32 ? 4 : 2;
-        const std::size_t bytes = static_cast<std::size_t>(prior.index_count) * stride;
-        if (batch.vertices == prior.vertices && batch.indices == prior.indices &&
-            batch.index_type == prior.index_type &&
-            prior.index_offset <= std::numeric_limits<std::size_t>::max() - bytes &&
-            batch.index_offset == prior.index_offset + bytes &&
-            batch.index_count <= std::numeric_limits<U32>::max() - prior.index_count)
-        {
-            ++adjacent_pairs_upper_bound;
-        }
-    }
-    LL_INFOS("MetalPost") << "Native draw-join upper bound: frame=" << gFrameCount
-        << ", view=" << view_kind << '/' << face
-        << ", phase=" << (forward ? "forward" : "gbuffer")
-        << ", batches=" << count << ", static_batches=" << static_batches
-        << ", queries=" << queries
-        << ", query_gated=" << (queries != 0)
-        << ", state_equality_checked=0"
-        << ", adjacent_pairs_upper_bound=" << adjacent_pairs_upper_bound
-        << LL_ENDL;
-}
-
-static void describe_metal_draw_join_upper_bound(
-    const ALMetalWorldSimpleBatch* batches, std::size_t count,
-    bool forward, U32 view_kind, U32 face, std::size_t queries)
-{
-    describe_metal_draw_join_upper_bound_at(
-        [batches](std::size_t index) -> const ALMetalWorldSimpleBatch& { return batches[index]; },
-        count, forward, view_kind, face, queries);
-}
-static void describe_metal_draw_join_upper_bound(
-    const ALMetalWorldGBufferScene& scene, U32 view_kind, U32 face)
-{
-    describe_metal_draw_join_upper_bound_at(
-        [&scene](std::size_t index) -> const ALMetalWorldSimpleBatch& { return scene.draw(index).source(); },
-        scene.drawCount(), false, view_kind, face, scene.visibility_query_count);
-}
-
 // Count actual CPU-encoded commands for each view, not fragment work or GPU
-// completion. Sampling both trial modes identically keeps the measurement
-// bounded; query/coverage/outline draws remain explicit auxiliary work.
+// completion. Sampling remains bounded; query/coverage/outline draws stay
+// explicit auxiliary work.
 static void describe_metal_gbuffer_draw_encoding(
     const ALMetalWorldGBufferScene& scene, U32 view_kind, U32 face,
     U64 encoded_draws)
@@ -1770,7 +1677,6 @@ static void describe_metal_gbuffer_draw_encoding(
     }
     LL_INFOS("MetalPost") << "Native G-buffer draw encoding: frame=" << gFrameCount
         << ", view=" << view_kind << '/' << face
-        << ", joining_requested=" << scene.join_adjacent_static_draws
         << ", source_batches=" << scene.drawCount()
         << ", raw_batches/references/cohorts=" << scene.batch_count << '/' << scene.reference_count << '/' << scene.cohort_count
         << ", cpu_draw_array_bytes=" << scene.batch_count * sizeof(ALMetalWorldSimpleBatch) +
@@ -3153,9 +3059,6 @@ void LLPipeline::beginMetalWorldGBufferCapture()
             const ALMetalShadowIndirectStats indirect = capture.renderer
                 ? capture.renderer->shadowIndirectStats()
                 : ALMetalShadowIndirectStats{};
-            const ALMetalShadowMaterialStats shadow_materials = capture.renderer
-                ? capture.renderer->shadowMaterialStats()
-                : ALMetalShadowMaterialStats{};
             const ALMetalShadowIndirectStats probe_indirect =
                 mMetalProbeWorldSimpleCapture &&
                     mMetalProbeWorldSimpleCapture->renderer
@@ -3227,15 +3130,6 @@ void LLPipeline::beginMetalWorldGBufferCapture()
                 << indirect.early_coalesced_records
                 << ", shadow_covered=" << indirect.covered_coalesced_draws
                 << '/' << indirect.covered_input_draws << " merged/input draws"
-                << ", shadow_materials=" << shadow_materials.table_creates << " tables/"
-                << shadow_materials.cache_hits << " hits/"
-                << shadow_materials.buffer_bind_calls << " bind calls/"
-                << shadow_materials.capacity_fallbacks << " capacity/"
-                << shadow_materials.allocation_fallbacks << " allocation fallbacks, slots="
-                << shadow_materials.cached_tables << '/'
-                << shadow_materials.allocated_slots << '/'
-                << shadow_materials.evicted_inflight_slots << " cached/allocated/retired, bytes="
-                << shadow_materials.allocated_buffer_bytes
                 << ", probe_shadow_direct=" << probe_indirect.direct_executed_draws
                 << '/' << probe_indirect.direct_prepared_draws << " draws, "
                 << probe_indirect.direct_executions << " runs, "
@@ -3274,7 +3168,7 @@ void LLPipeline::beginMetalWorldGBufferCapture()
                     << ", active=" << d.active_views << ", completed=" << d.completed_views
                     << ", no_candidate=" << d.no_candidate_views
                     << ", fallback_views=" << d.fallback_views
-                    << ", gates(disabled/full_indirect/unsupported/no_arena)=" << counts(d.gate_views)
+                    << ", gates(disabled/unsupported/no_arena)=" << counts(d.gate_views)
                     << ", inputs(static/rigged)=" << counts(d.input_draws)
                     << ", excluded(covered/avatar/terrain/raw_palette)=" << counts(d.excluded_draws)
                     << ", splits(query/state/gap)=" << counts(d.run_splits)
@@ -4022,12 +3916,10 @@ void LLPipeline::beginMetalWorldGBufferCapture()
     }
 
     capture.clearDraws();
-    // Keep the immutable reference consumer available for native scene work,
-    // but real unique-source costs have not earned unconditional activation.
-    static LLCachedControl<bool> compact_inputs(gSavedSettings, "RenderMetalCompactInputs", false);
+    // Retained animated certificates use the current pose and ordinary direct
+    // shaders; their optional capture policy remains separately controlled.
     static LLCachedControl<bool> animated_sources(gSavedSettings, "RenderMetalAnimatedSources", false);
     capture.beginAnimatedSources(animated_sources() && !capture.impostor_bake, nullptr, true);
-    capture.compact_gbuffer_active = compact_inputs();
     capture.world_resources = std::make_shared<MetalWorldSimpleCapture::WorldResourceLease>();
     capture.visibility_queries.clear();
     capture.visibility_tickets.clear();
@@ -9001,9 +8893,6 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
         else
         {
             mWaterDraws += encoded_water_draws;
-            describe_metal_draw_join_upper_bound(
-                scene.batches, scene.batch_count, true,
-                scene.diagnostic_view_kind, scene.diagnostic_view_index, 0);
             // Observe actual PBR color PSOs once per probe view in an opt-in
             // benchmark. Ordinary play never reads this diagnostic snapshot.
             if (ALMetalDevice::commandTimingEnabled() &&
@@ -15410,9 +15299,8 @@ void LLPipeline::endMetalSpotShadowCapture()
     }
 
     ALMetalWorldSpotShadowScene scene;
-    // The mixed-view gate supports only CPU-encoded opaque runs >=2048.
-    // Covered/body/terrain and ineligible/oversized runs retain native direct
-    // encoding; GPU generation and global stable-data mode stay independently off.
+    // CPU-encoded ICBs serve eligible opaque runs >=2048. Covered/body/terrain
+    // and ineligible/oversized runs retain native direct encoding.
     scene.opaque_indirect_draws = true;
     scene.source_owner = capture.shadow_source_lease;
     scene.batches = capture.spot_shadow_batches.data();
@@ -17294,15 +17182,6 @@ void LLPipeline::endMetalWorldGBufferCapture()
     // where muted/complexity colour and the original far pin are known.
     scene.stamp_opaque_coverage = false;
     scene.wireframe = capture.wireframe;
-    // CPU mechanism tests are positive, while GPU results depend on the
-    // workload. Keep this nonpersistent trial control off by default until
-    // a controlled viewer comparison establishes an end-to-end benefit.
-    static LLCachedControl<bool> join_static_draws(
-        gSavedSettings, "RenderMetalJoinStaticDraws", false);
-    // Moving the stamp must not enable joining that its previous presence
-    // excluded. Profile bakes did not stamp and retain their prior toggle.
-    scene.join_adjacent_static_draws =
-        !(impostor_bake && !capture.impostor_profile) && join_static_draws();
     if (scene.wireframe)
     {
         constexpr F32 gray = 0.5f;
@@ -17508,12 +17387,6 @@ void LLPipeline::endMetalWorldGBufferCapture()
                     native_draws_after - native_draws_before);
             }
         }
-        describe_metal_draw_join_upper_bound(
-            scene,
-            capture.hero_probe_face_capture ? 2 :
-                capture.reflection_probe_face_capture ? 3 : isMainWorldPass() ? 1 : 0,
-            capture.hero_probe_face_capture ? capture.hero_probe_face :
-                capture.reflection_probe_face_capture ? capture.reflection_probe_face : 0);
     }
     if (!target)
     {

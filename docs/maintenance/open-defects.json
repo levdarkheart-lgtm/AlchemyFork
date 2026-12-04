@@ -3603,12 +3603,6 @@
       "next_action": "Trace failed request identities, URL/asset-type selection, capability generation, response metadata, retry and negative-cache behavior against inherited contracts. For remaining unclassified403s, distinguish invalid/denied/missing content or service failure from a further client defect; local PPD775/776 repairs are already selected. Reuse saved evidence; no new renderer profiling or paused Issue47 work."
     },
     {
-      "id": "PPD-777",
-      "title": "Confirmed abandoned renderer experiments retain production wiring",
-      "status": "ready_for_owner",
-      "next_action": "Owner reviews69807/source6eda24660b, including the completed rejected shadow retirement. Keep source local until acceptance; preserve supported Aurora/MetalFX, selected lighting/CPU opaque ICBs and shared production helpers. Native AA, GTAO and parked43 remain separate."
-    },
-    {
       "id": "PPD-778",
       "title": "Mesh download rejects a non-overlapping Content-Range response",
       "status": "investigating",
