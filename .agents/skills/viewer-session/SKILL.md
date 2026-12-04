@@ -5,11 +5,54 @@ description: Identify, launch, reuse, arrange and close the intended Alchemy vie
 
 # Exact viewer session
 
+**Owner requirement, 2026-12-03:** every viewer run includes continuous log watch
+from startup through Quit/crash. For an existing session, verify its exact
+PID/executable/log, scan existing contents, then follow new entries. Review
+warning families, renderer failure counters and lifecycle during the run; retain
+private raw evidence and report monitoring gaps. Classify expected messages only
+from actual caller/context proof, never blanket-ignore timeouts or severities.
+See [the maintained log-watch contract](../../../docs/DIAGNOSTICS.md).
+
+
 Inputs: intended `.app` or executable, expected executable hash/version/source,
 profile, window/fullscreen state and readiness goal. Discover candidate paths from
 [build instructions](../../../doc/BUILD.md) or an explicit receipt; never choose an
 app from its registered display name. Prerequisites: native macOS, Python3, and a
 GUI control surface only when window manipulation or attended steps are needed.
+
+## Owner session defaults — 2026-12-01
+
+Owner offline-analysis default (2026-12-02): after all required live captures are
+saved, normally quit the authorized test viewer and verify kernel exit before
+replay/profiling. Free its CPU/GPU/memory rather than leaving it idle during
+offline analysis. Retain a session only when the next selected diagnostic needs
+it or the owner directs otherwise; preserve other applications and sessions.
+
+For ordinary authorized viewer testing and benchmarks, use the existing normal
+AlchemyNext profile with remembered login, preferences and cache. Use an empty
+isolated profile only for an explicitly selected isolation/clean-start task.
+Never copy credentials. The repository launch/launch-smoke helpers force an
+isolated profile; normal-profile sessions need an exact-binary direct launch
+without ALCHEMYNEXT_USER_DIR or preset/session/graphics overrides.
+
+Every test session uses **native fullscreen and World → Environment → Midday**,
+unless the owner selects another setup. Verify live fullscreen/drawable size and
+Midday each run rather than assuming saved settings applied. When the owner has
+prepared Home/camera/settings and says ready, preserve that preparation and
+proceed without another setup question. Keep exact app/PID/source/OpenHTJ2K and
+actual-profile evidence; never label a normal-profile session isolated or claim
+that the isolated-only preflight attests it. The isolated workflow below remains
+for tasks that actually require isolation.
+
+For issue 46 the owner authorizes autonomous continuation, normal-profile saved
+login and navigation to the supplied three scenes. Private destinations are in
+`/Users/dekstroza/.codex/private/alchemy/issue-46-scene-access.json`; never publish
+them. Do not record camera position or avatar counts, or gate work on exact
+coordinates/poses/population. Confirm the intended scene is reached normally.
+Fullscreen and actively applied Midday are the comparison setup. Midday is not an
+optimization target: preserve all environments and use focused regional/non-Midday
+correctness checks when affected. Reuse existing evidence; further captures must
+answer a specific question or validate a candidate, not restart general profiling.
 
 1. Inspect process state before launch. Respect an existing authorized session;
    identify its kernel executable and profile before reuse. Never kill another
