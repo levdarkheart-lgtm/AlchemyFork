@@ -3595,6 +3595,12 @@
       "title": "Source admission repeats its unchanged initial resource-accounting walk",
       "status": "investigating",
       "next_action": "Retain researchbdbba774 and all raw CPU observations, unselected from69827. Investigate actual source-cache cost before another remedy; no extra rerun or budget change is assigned."
+    },
+    {
+      "id": "PPD-774",
+      "title": "Material and texture HTTP403/404 deliveries fail during owner travel",
+      "status": "investigating",
+      "next_action": "Trace failed request identities, URL/asset-type selection, capability generation, response metadata, retry and negative-cache behavior against inherited contracts. For remaining unclassified403s, distinguish invalid/denied/missing content or service failure from a further client defect; local PPD775/776 repairs are already selected. Reuse saved evidence; no new renderer profiling or paused Issue47 work."
     }
   ]
 }

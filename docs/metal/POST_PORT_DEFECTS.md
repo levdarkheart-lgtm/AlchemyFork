@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-774 -->
+<!-- next-defect-id: PPD-777 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -12357,6 +12357,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-19 all395WARN/46sites accounted in the [final source audit](research/warning-runtime-69384-source-audit-20261119.md). Fresh request/error ownership excludes unrelated stale reason and proves actual OpenHT wrapper catch path, while full underlying exception detail remains recorded but unmapped. Longest literal/fragment matching includes decoded escaped/raw strings and normalized ANSI/whitespace; no stable source category found. No same-asset typed input or later success record, and caps/success suppression prevent an absence-based recovery claim. Original callback failure/retry contract retained. More raw error logging is unnecessary; matching input/provenance is the missing evidence. No payload export/cache probe/request or decoder switch.
 
+- 2026-12-04: Issue49 candidate69797/source243dc58b4d logs another actual OpenHT exception at10:59:13UTC/discard0 (private aliasD1): code-block missing-MSB/bit-plane/coding-pass consistency failure. D1 occurs once in the audited prefix; no matching HTTP/cache/range/full-response/recovery record is available. Discard0 does not prove complete encoded input. Current wrapper920–924 propagates the actual exception; callback2709–2713 removes nonlocal cache, while retry2044–2061 depends on unlogged cache/retry state. Reuse495, without a new decoder/root-cause claim, payload export, request/cache mutation or fallback. Owner drives the running viewer; log watch remains active.
+
 ## PPD-496 — Native legacy bump-map generation failed during69384 tour
 
 - Status: ready_for_owner
@@ -18892,3 +18894,66 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-04: Combined69844/source177a normal Home fullscreen/Midday/regional activation and log-watch qualification completes; normal Quit and kernel absence verified. This does not replace the original native regression evidence, establish production incidence or confer owner acceptance/push approval.
 - 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
   Final full pipeline qualification passes 445410 assertions/102 cases at bee956, after the previously retained 445401-assertion run had eight failures in the old budget fixture.
+
+## PPD-774 — Material and texture HTTP403/404 deliveries fail during owner travel
+
+- Status: investigating
+- Confirmation: reported
+- Owner: Issue49 content-delivery investigation
+- Discovered: 2026-12-04
+- Original reference: Accepted69844/source177a owner session09:41–09:59UTC; current main47937802ee contains accepted fixes. Server/provider responses and callback failures are observed. PPD775/776 separately establish two inherited client defects; causes of the remaining unclassified403s and renderer/FPS impact are unproved.
+- Evidence: [Issue49](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/49), [travel log findings](research/issue-46-live-home-log-20261203.md), private complete log5,495,961B/SHAd1aee0fdfc5f9da6b2e05f138dea1caba3a6d345808f56dfefaf3f755b00cefd.
+- Next action: Trace failed request identities, URL/asset-type selection, capability generation, response metadata, retry and negative-cache behavior against inherited contracts. For remaining unclassified403s, distinguish invalid/denied/missing content or service failure from a further client defect; local PPD775/776 repairs are already selected. Reuse saved evidence; no new renderer profiling or paused Issue47 work.
+- Verification:61failed material callbacks across15assets join privately toHTTP403;11assets exhaust retries. Texture completions include49HTTP403/twoHTTP404. Overlapping HTTP/fetch layers are not distinct requests. Checked renderer failure counters and ERROR/FATAL are0; rendering execution counts are positive. Existing PPD637/#9 retry and PPD643/#8 capability fixes remain accepted; no regression attribution is inferred.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-04: Registered before repair on a clean main47937802ee issue49 worktree. Three independent read-only audits cover saved request-route evidence, material/ViewerAsset lifecycle and texture/HTTP behavior. Raw URLs, capabilities, asset/account/location identities stay private. Prior release request is separately dispatched as Alpha12 and is not monitored.
+
+## PPD-775 — Baked-texture failure retry discards its appearance-service URL
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue49 texture HTTP routing
+- Discovered: 2026-12-04
+- Original reference: Current47937802ee LLTextureFetchWorker doWork gives FTT_SERVER_BAKE CAN_WRITE at1520, while404 NOT_WRITE bailout1712 therefore does not protect it. The404/503 region-retry branches clear any nonempty URL when mLastRegionId differs; explicit bake URLs never set that default-cap-only field. INIT then constructs ViewerAsset texture_id for the bake UUID.
+- Evidence: [Issue49 ledger](work/active/issue-49-asset-downloads.md), private saved-log joins show two aux2/aux3 bake404s, each followed by retry, non-default-by-UUID warning and same-ID publicCDN403. Source block is inherited from original1eb44; no Metal renderer dependency is established.
+- Next action: Publish and merge the owner-accepted bounded texture retry repair using the expected-head guard. Preserve remaining PPD774 and PPD495 investigations; no recovery of server-missing content or FPS benefit is claimed.
+- Verification: Saved two bake404-to-CDN403 sequences establish the route error. Actual-source75-case regression fails original30routing assertions, while fixed combined728assertions pass ASan/UBSan; root independently confirms the pass. Two source reviews accept the bounded change. Live path recovery and owner acceptance remain pending.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-04: Registered before repair. This is separate from intentional terrain texture/material type probing, generic material retry policy, denied public CDN resources and the open upstream403-retry proposal6329. Alpha12 remains pinned to earlier accepted main47937802ee and is not modified or monitored.
+
+- 2026-12-04: Test-first0209671c48 and local repair243dc58b4d preserve the original failing control (75cases/72failures/755assertions) and fixed75/0/728. Conditional control-only continuations account for different assertion totals. Root fetch-result contract22cases/244checks passes. Source remains unpushed/ownerpending; canonical final build is in progress with the viewer closed.
+
+- 2026-12-04: Canonical Release build867.457s,15focused CTests (five internal HTTP cases explicitly skipped), app346ARM64/source/OpenHT/signature/strict-source checks and matching-symbol retention pass. Normal-profile login reaches started state with byte0 log watch; owner drives Club. No live recurrence of the specific repaired failure path or owner acceptance is claimed.
+
+- 2026-12-04: The owner explicitly requests “include and merge the fix you just made for404/403”, accepting this retained69797/source243dc58b4d scope and authorizing its publication/merge before resumed issue47. Tested indra content remains byte-identical through documentation-only8ceb51efc2. This acceptance does not claim a newly observed live bake404 recovery or resolve every403; PPD774/495 remain open.
+
+## PPD-776 — Capability-refresh retries retain HTTP admission through INIT
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue49 texture HTTP retry ownership
+- Discovered: 2026-12-04
+- Original reference: LLTextureFetchWorker doWork WAIT_HTTP_REQ404/503 region-refresh branches setState(INIT)/returnfalse without releaseHttpSemaphore, contrary to the enclosing transition contract. INIT1271–1316 resets state/data but does not release admission; acquire/release methods554–576 own mHttpHasResource/global semaphore and waiter wakeup.
+- Evidence: [Issue49 ledger](work/active/issue-49-asset-downloads.md), inherited current47937802ee HTTP state source. Existing WAIT_HTTP_RESOURCE can reuse a retained resource, so do not claim a permanent counter leak or observed whole-session starvation from source alone.
+- Next action: Publish and merge the owner-accepted bounded texture retry repair using the expected-head guard. Preserve remaining PPD774 and PPD495 investigations; no recovery of server-missing content or FPS benefit is claimed.
+- Verification: Actual-source control reproduces42semaphore assertion failures across14restart transitions (resource flag, global slot and waiter wakeup). Fixed75-case/728assertion combined fixture and root repeat pass ASan/UBSan, including exact-once release/reacquire. This proves bounded ownership behavior, not a permanent leak or live starvation cost.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-04: Registered before admission repair while qualifying related URL-provenance PPD775. Treat retained admission as an ownership contract defect rather than an invented permanent leak; preserve default texture region-refresh behavior and all request lifetime contracts.
+
+- 2026-12-04: Test-first0209671c48 and local repair243dc58b4d preserve the original failing control (75cases/72failures/755assertions) and fixed75/0/728. Conditional control-only continuations account for different assertion totals. Root fetch-result contract22cases/244checks passes. Source remains unpushed/ownerpending; canonical final build is in progress with the viewer closed.
+
+- 2026-12-04: Canonical Release build867.457s,15focused CTests (five internal HTTP cases explicitly skipped), app346ARM64/source/OpenHT/signature/strict-source checks and matching-symbol retention pass. Normal-profile login reaches started state with byte0 log watch; owner drives Club. No live recurrence of the specific repaired failure path or owner acceptance is claimed.
+
+- 2026-12-04: The owner explicitly requests “include and merge the fix you just made for404/403”, accepting this retained69797/source243dc58b4d scope and authorizing its publication/merge before resumed issue47. Tested indra content remains byte-identical through documentation-only8ceb51efc2. This acceptance does not claim a newly observed live bake404 recovery or resolve every403; PPD774/495 remain open.

@@ -3242,6 +3242,23 @@ if(AL_BUILD_TESTS)
     target_link_options(selection_node_lifetime_test PRIVATE -fsanitize=address,undefined)
     add_test(NAME "newview/selection_node_lifetime" COMMAND selection_node_lifetime_test)
     set_tests_properties("newview/selection_node_lifetime" PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+    set(texture_http_route_source "${CMAKE_CURRENT_BINARY_DIR}/texture_http_route_generated.cpp")
+    add_custom_command(OUTPUT "${texture_http_route_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/texture_http_route_contract_test.py"
+        --emit-source "${texture_http_route_source}"
+      DEPENDS lltexturefetch.cpp
+        tests/texture_http_route_contract_test.py tests/texture_http_route_fixture.cpp
+      VERBATIM)
+    add_executable(texture_http_route_contract_test "${texture_http_route_source}")
+    target_compile_features(texture_http_route_contract_test PRIVATE cxx_std_20)
+    target_link_libraries(texture_http_route_contract_test PRIVATE al::flags)
+    target_compile_options(texture_http_route_contract_test PRIVATE
+      -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+    target_link_options(texture_http_route_contract_test PRIVATE -fsanitize=address,undefined)
+    add_test(NAME newview/texture_http_route_contract COMMAND texture_http_route_contract_test)
+    set_tests_properties(newview/texture_http_route_contract PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+
     set(viewerasset_region_source "${CMAKE_CURRENT_BINARY_DIR}/viewerasset_region_generated.cpp")
     add_custom_command(OUTPUT "${viewerasset_region_source}"
       COMMAND "${Python3_EXECUTABLE}"
