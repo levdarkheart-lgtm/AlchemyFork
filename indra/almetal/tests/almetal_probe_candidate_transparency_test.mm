@@ -340,11 +340,10 @@ struct Inputs
         }
         scene.alpha_directional_shadows=nullptr;
     }
-    std::unique_ptr<ALMetalRenderTarget> seeded(bool gbuffer,bool sample_depth=false)
+    std::unique_ptr<ALMetalRenderTarget> seeded(bool gbuffer)
     {
         ALMetalRenderTargetDescriptor descriptor;descriptor.width=cell.width;descriptor.height=cell.height;
         descriptor.color_attachment_count=gbuffer?4:1;descriptor.depth_stencil_format=ALMetalPixelFormat::depth32_float_stencil8;
-        descriptor.depth_stencil_shader_read=sample_depth;
         for(unsigned i=0;i<descriptor.color_attachment_count;++i)descriptor.colors[i].format=ALMetalPixelFormat::rgba16_float;
         auto result=ALMetalRenderTarget::create(*f.device,descriptor,&f.error);REQUIRE(result);
         ALMetalRenderPassConfig config;config.clear_depth=cell.reverse?0.:1.;config.clear_stencil=0x5a;
@@ -1279,6 +1278,3 @@ TEST_CASE("Above-water probe binding restores alpha and isolates pending view pa
                 }
     }
 }
-
-// Manual external-library material SSR qualification; no default CTest entry.
-#include "almetal_material_ssr_test.inl"

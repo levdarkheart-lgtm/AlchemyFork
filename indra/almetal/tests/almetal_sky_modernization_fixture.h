@@ -32,9 +32,9 @@ struct Fixture
     std::vector<std::unique_ptr<ALMetalTexture>> maps;
     std::vector<std::unique_ptr<ALMetalBuffer>> buffers;
     const ALMetalTexture* legacy_environment = nullptr;
-    explicit Fixture(ALMetalResourcePlanMode resource_mode = ALMetalResourcePlanMode::automatic)
+    Fixture()
     {
-        device = ALMetalDevice::create(&error, resource_mode); INFO(error); REQUIRE(device);
+        device = ALMetalDevice::create(&error); INFO(error); REQUIRE(device);
         INFO(device->info().name); REQUIRE(device->info().unified_memory);
         renderer = ALMetalWorldGBufferRenderer::create(*device, 1, &error); INFO(error); REQUIRE(renderer);
         auto arena = ALMetalWorldFrameData::create(*device, &error); REQUIRE(arena);

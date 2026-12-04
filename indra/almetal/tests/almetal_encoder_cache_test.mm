@@ -19,18 +19,12 @@
 
 #include <algorithm>
 #include <array>
-#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
-#include <filesystem>
-#include <fstream>
-#include <iomanip>
 #include <iostream>
-#include <stdexcept>
 #include <string>
-#include <time.h>
 
 namespace
 {
@@ -315,8 +309,7 @@ TEST_CASE("almetal: repeated pipelines retain tessellation factor preconditions"
 
 namespace buffer_owner_test
 {
-using Clock = std::chrono::steady_clock;
-constexpr unsigned width = 16, height = 4, draws = 2048, warmups = 4, measured = 12;
+constexpr unsigned width = 16, height = 4;
 using Pixels = std::array<std::uint8_t, width * height * 4>;
 using Color = std::array<std::uint8_t, 4>;
 constexpr Color red{255, 0, 0, 255}, green{0, 255, 0, 255};
@@ -325,8 +318,8 @@ void checkOwner(const ALMetalBuffer& buffer, const ALMetalDevice& device)
 {
     id<MTLBuffer> native = (__bridge id<MTLBuffer>)buffer.nativeHandle();
     REQUIRE(native != nil);
-    // Observe the actual native property outside every cost interval. This is
-    // independent of whether the encoder uses that property or the accessor.
+    // Observe the actual native property independently of whether the
+    // production encoder uses that property or the immutable owner accessor.
     REQUIRE(buffer.nativeDevice() == (__bridge void*)native.device);
     REQUIRE(buffer.nativeDevice() == device.nativeHandle());
 }
@@ -441,59 +434,6 @@ struct Fixture
     }
 };
 
-std::uint64_t cpuNS()
-{
-    timespec stamp{};
-    if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &stamp) != 0)
-        throw std::runtime_error("Buffer owner calling-thread CPU clock is unavailable");
-    return std::uint64_t(stamp.tv_sec) * 1'000'000'000ull + std::uint64_t(stamp.tv_nsec);
-}
-double ms(Clock::time_point first, Clock::time_point last)
-{ return std::chrono::duration<double, std::milli>(last - first).count(); }
-bool enabled(const char* key)
-{ const char* value = std::getenv(key); return value && *value && std::strcmp(value, "0") != 0; }
-struct Cost
-{
-    unsigned block = 0, order = 0;
-    bool alternating = false;
-    double encode_wall = 0, encode_cpu = 0, commit_wall = 0, commit_cpu = 0, wait_wall = 0, wait_cpu = 0;
-};
-
-Cost sample(Fixture& fixture, bool alternating)
-{
-    auto command = fixture.device->makeCommandBuffer("Buffer owner cost command", &fixture.error); REQUIRE(command);
-    auto encoder = fixture.begin(*command);
-    auto completion = command->completionToken(); REQUIRE(completion);
-    const auto cpu_start = cpuNS(); const auto start = Clock::now();
-    bool accepted = true;
-    for (unsigned draw = 0; draw < draws; ++draw)
-    {
-        const unsigned slot = alternating ? draw & 1u : 0u;
-        accepted &= encoder->setVertexBuffer(0, *fixture.vertex[slot], 0, &fixture.error);
-        accepted &= encoder->setFragmentBuffer(0, *fixture.fragment[slot], 0, &fixture.error);
-        accepted &= encoder->drawIndexed(ALMetalPrimitiveType::triangle, 3, ALMetalIndexType::uint16,
-                                         *fixture.index[slot], 0, 1, &fixture.error);
-    }
-    const auto encoded = Clock::now(); const auto cpu_encoded = cpuNS();
-    INFO(fixture.error); REQUIRE(accepted); REQUIRE(encoder->end(&fixture.error));
-    const auto cpu_commit_start = cpuNS(); const auto commit_start = Clock::now();
-    const bool committed = command->commit(&fixture.error);
-    const auto committed_at = Clock::now(); const auto cpu_committed = cpuNS();
-    INFO(fixture.error); REQUIRE(committed);
-    const auto cpu_wait_start = cpuNS(); const auto wait_start = Clock::now();
-    const bool completed = completion->waitUntilCompleted(&fixture.error);
-    const auto finished = Clock::now(); const auto cpu_finished = cpuNS();
-    INFO(fixture.error); REQUIRE(completed);
-    Cost result;
-    result.alternating = alternating;
-    result.encode_wall = ms(start, encoded); result.encode_cpu = (cpu_encoded - cpu_start) / 1e6;
-    result.commit_wall = ms(commit_start, committed_at); result.commit_cpu = (cpu_committed - cpu_commit_start) / 1e6;
-    result.wait_wall = ms(wait_start, finished); result.wait_cpu = (cpu_finished - cpu_wait_start) / 1e6;
-    // Positive readback is outside all timing. A skipped vertex or fragment
-    // switch would make the alternating final pixel white or black, not green.
-    REQUIRE(bool(fixture.read() == Fixture::solid(alternating ? green : red)));
-    return result;
-}
 }
 
 TEST_CASE("almetal: immutable buffer owners survive facades and retain registry validation",
@@ -544,70 +484,9 @@ TEST_CASE("almetal: immutable buffer owners survive facades and retain registry 
     }
 }
 
-TEST_CASE("almetal: complete native buffer binding CPU cost keeps cached and switched cells",
-          "[.buffer-owner-cost][almetal]")
-{
-    using namespace buffer_owner_test;
-#ifndef NDEBUG
-    FAIL("Buffer owner cost requires optimized Release test objects and libraries");
-#endif
-    REQUIRE_FALSE(enabled("MTL_DEBUG_LAYER")); REQUIRE_FALSE(enabled("MTL_SHADER_VALIDATION"));
-    REQUIRE_FALSE(enabled("MTL_CAPTURE_ENABLED")); REQUIRE_FALSE(enabled("MTL_HUD_ENABLED"));
-    REQUIRE_FALSE(ALMetalDevice::commandTimingEnabled());
-    const char* output = std::getenv("ALCHEMY_BUFFER_OWNER_COST_OUTPUT"); REQUIRE(output); REQUIRE(*output);
-    const std::filesystem::path directory(output); REQUIRE(directory.is_absolute());
-    std::filesystem::create_directories(directory);
-    REQUIRE_FALSE(std::filesystem::exists(directory / "buffer-owner-cost.csv"));
-    REQUIRE_FALSE(std::filesystem::exists(directory / "scope.txt"));
-    @autoreleasepool
-    {
-        Fixture fixture;
-        const auto pixels = fixture.precheck();
-        std::array<Cost, (warmups + measured) * 2> rows{};
-        unsigned row = 0;
-        for (unsigned block = 0; block < warmups + measured; ++block)
-            for (unsigned order = 0; order < 2; ++order)
-            {
-                // Rotate both cells' physical order; baseline/candidate source
-                // comparison is performed externally with unchanged fixtures.
-                auto result = sample(fixture, bool(order ^ (block & 1u)));
-                result.block = block; result.order = order; rows[row++] = result;
-            }
-        std::ofstream csv(directory / "buffer-owner-cost.csv"); REQUIRE(csv.good());
-        csv << std::setprecision(12)
-            << "cell,phase,block,order,draws,encode_wall_ms,encode_thread_cpu_ms,commit_wall_ms,commit_thread_cpu_ms,wait_wall_ms,wait_thread_cpu_ms\n";
-        for (const auto& result : rows)
-            csv << (result.alternating ? "alternating_two_handles" : "cached_same_handle") << ','
-                << (result.block < warmups ? "warmup" : "measured") << ',' << result.block << ',' << result.order << ',' << draws << ','
-                << result.encode_wall << ',' << result.encode_cpu << ',' << result.commit_wall << ',' << result.commit_cpu << ','
-                << result.wait_wall << ',' << result.wait_cpu << '\n';
-        csv.close(); REQUIRE(csv.good());
-        std::ofstream raw(directory / "precheck.rgba8", std::ios::binary); REQUIRE(raw.good());
-        raw.write(reinterpret_cast<const char*>(pixels.data()), static_cast<std::streamsize>(pixels.size()));
-        raw.close(); REQUIRE(raw.good());
-        std::ofstream scope(directory / "scope.txt"); REQUIRE(scope.good());
-        scope << "resource_planning=enabled\nwidth=" << width << "\nheight=" << height << "\ndraws_per_sample=" << draws
-              << "\nwarmups_per_cell=" << warmups << "\nmeasured_per_cell=" << measured
-              << "\ncell_order=alternates_each_block\n"
-                 "encode_scope=actual_ALMetalRenderEncoder_vertex_fragment_bind_and_indexed_draw_loop\n"
-                 "PSO=existing_cache_vertex_and_cache_color_test_shader\nindexed_triangle_joining=disabled\n"
-                 "cached_cell=same_vertex_fragment_index_handles_and_offsets\n"
-                 "alternating_cell=two_real_handles_per_stage_first_draw_is_prebound\n"
-                 "index_scope=ordinary_uint16_indexed_draw_each_iteration\n"
-                 "CPU_clock=CLOCK_THREAD_CPUTIME_ID\ncommit_and_command_completion_wait=separate\n"
-                 "excluded=PSO_buffers_target_pass_encoder_setup_end_readback_IO_retirement\n"
-                 "validation=off\ncapture=off\nHUD=off\nGPU_ms=not_measured\nviewer_FPS=not_measured\n"
-                 "physical_cross_device_rejection=not_exercised_on_single_native_device\n"
-                 "speed_threshold_assertions=none\n";
-        scope.close(); REQUIRE(scope.good());
-        std::cout << "BUFFER_OWNER_COST rows=" << rows.size() << " output=" << directory << '\n';
-    }
-}
-
 namespace texture_owner_test
 {
-using Clock = std::chrono::steady_clock;
-constexpr unsigned width = 16, height = 4, draws = 2048, warmups = 4, measured = 12;
+constexpr unsigned width = 16, height = 4;
 using Color = std::array<std::uint8_t, 4>;
 using Pixels = std::array<std::uint8_t, width * height * 4>;
 constexpr Color red{128, 0, 0, 255}, green{0, 128, 0, 255};
@@ -633,8 +512,8 @@ void checkOwner(const ALMetalTexture& texture, const ALMetalDevice& device)
     id<MTLTexture> native = (__bridge id<MTLTexture>)texture.nativeHandle();
     id<MTLTexture> linear = (__bridge id<MTLTexture>)texture.nativeLinearHandle();
     REQUIRE(native != nil); REQUIRE(linear != nil);
-    // Both real views are observed before cost intervals; this does not rely
-    // on whether the production encoder uses native.device or nativeDevice().
+    // Compare both real views independently of whether the production
+    // encoder uses native.device or the immutable nativeDevice() accessor.
     REQUIRE(texture.nativeDevice() == (__bridge void*)native.device);
     REQUIRE(texture.nativeDevice() == (__bridge void*)linear.device);
     REQUIRE(texture.nativeDevice() == device.nativeHandle());
@@ -768,58 +647,6 @@ struct Fixture
     }
 };
 
-enum class Cell : unsigned { cached, normal, linear };
-const char* cellName(Cell cell)
-{ return cell == Cell::cached ? "cached_same_normal" : cell == Cell::normal ? "alternating_normal" : "alternating_linear"; }
-std::uint64_t cpuNS()
-{
-    timespec stamp{};
-    if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &stamp) != 0)
-        throw std::runtime_error("Texture owner thread CPU clock is unavailable");
-    return std::uint64_t(stamp.tv_sec) * 1'000'000'000ull + std::uint64_t(stamp.tv_nsec);
-}
-double ms(Clock::time_point first, Clock::time_point last)
-{ return std::chrono::duration<double, std::milli>(last - first).count(); }
-bool enabled(const char* key)
-{ const char* value = std::getenv(key); return value && *value && std::strcmp(value, "0") != 0; }
-struct Cost
-{
-    Cell cell = Cell::cached;
-    unsigned block = 0, order = 0;
-    double encode_wall = 0, encode_cpu = 0, commit_wall = 0, commit_cpu = 0, wait_wall = 0, wait_cpu = 0;
-};
-Cost sample(Fixture& fixture, Cell cell)
-{
-    const bool linear = cell == Cell::linear;
-    auto command = fixture.device->makeCommandBuffer("Texture owner cost command", &fixture.error); REQUIRE(command);
-    auto encoder = fixture.begin(*command, linear);
-    auto completion = command->completionToken(); REQUIRE(completion);
-    const auto cpu_start = cpuNS(); const auto start = Clock::now();
-    bool accepted = true;
-    for (unsigned draw = 0; draw < draws; ++draw)
-    {
-        const unsigned slot = cell == Cell::cached ? 0u : draw & 1u;
-        accepted &= Fixture::bind(*encoder, fixture.textures[slot].get(), linear, &fixture.error);
-        accepted &= encoder->draw(ALMetalPrimitiveType::triangle, 0, 3, 1, &fixture.error);
-    }
-    const auto encoded = Clock::now(); const auto cpu_encoded = cpuNS();
-    INFO(fixture.error); REQUIRE(accepted); REQUIRE(encoder->end(&fixture.error));
-    const auto cpu_commit_start = cpuNS(); const auto commit_start = Clock::now();
-    const bool committed = command->commit(&fixture.error);
-    const auto committed_at = Clock::now(); const auto cpu_committed = cpuNS();
-    INFO(fixture.error); REQUIRE(committed);
-    const auto cpu_wait_start = cpuNS(); const auto wait_start = Clock::now();
-    const bool completed = completion->waitUntilCompleted(&fixture.error);
-    const auto finished = Clock::now(); const auto cpu_finished = cpuNS();
-    INFO(fixture.error); REQUIRE(completed);
-    Cost result; result.cell = cell;
-    result.encode_wall = ms(start, encoded); result.encode_cpu = (cpu_encoded - cpu_start) / 1e6;
-    result.commit_wall = ms(commit_start, committed_at); result.commit_cpu = (cpu_committed - cpu_commit_start) / 1e6;
-    result.wait_wall = ms(wait_start, finished); result.wait_cpu = (cpu_finished - cpu_wait_start) / 1e6;
-    const Color expected = cell == Cell::cached ? decoded_red : linear ? green : decoded_green;
-    REQUIRE(bool(fixture.read() == Fixture::solid(expected))); // Outside all timing.
-    return result;
-}
 }
 
 TEST_CASE("almetal: texture owners preserve native views imports aliases and registry rejection",
@@ -891,64 +718,5 @@ TEST_CASE("almetal: texture owners preserve native views imports aliases and reg
             CHECK(fixture.device->uniqueResourceStats().uncommitted_uses == 0);
             REQUIRE(bool(fixture.precheck() == expected));
         }
-    }
-}
-
-TEST_CASE("almetal: native fragment texture binding CPU cost keeps cached normal and linear cells",
-          "[.texture-owner-cost][almetal]")
-{
-    using namespace texture_owner_test;
-#ifndef NDEBUG
-    FAIL("Texture owner cost requires optimized Release test objects and libraries");
-#endif
-    REQUIRE_FALSE(enabled("MTL_DEBUG_LAYER")); REQUIRE_FALSE(enabled("MTL_SHADER_VALIDATION"));
-    REQUIRE_FALSE(enabled("MTL_CAPTURE_ENABLED")); REQUIRE_FALSE(enabled("MTL_HUD_ENABLED"));
-    REQUIRE_FALSE(ALMetalDevice::commandTimingEnabled());
-    const char* output = std::getenv("ALCHEMY_TEXTURE_OWNER_COST_OUTPUT"); REQUIRE(output); REQUIRE(*output);
-    const std::filesystem::path directory(output); REQUIRE(directory.is_absolute());
-    std::filesystem::create_directories(directory); REQUIRE(std::filesystem::is_empty(directory));
-    @autoreleasepool
-    {
-        Fixture fixture;
-        REQUIRE([(__bridge id<MTLRenderPipelineState>)fixture.pipeline->nativeHandle() shaderValidation] == MTLShaderValidationDisabled);
-        const auto pixels = fixture.precheck();
-        constexpr std::array<std::array<Cell, 3>, 6> orders{{
-            {Cell::cached, Cell::normal, Cell::linear}, {Cell::normal, Cell::linear, Cell::cached},
-            {Cell::linear, Cell::cached, Cell::normal}, {Cell::linear, Cell::normal, Cell::cached},
-            {Cell::cached, Cell::linear, Cell::normal}, {Cell::normal, Cell::cached, Cell::linear}}};
-        std::array<Cost, (warmups + measured) * 3> rows{};
-        unsigned row = 0;
-        for (unsigned block = 0; block < warmups + measured; ++block)
-            for (unsigned order = 0; order < 3; ++order)
-            {
-                auto result = sample(fixture, orders[block % orders.size()][order]);
-                result.block = block; result.order = order; rows[row++] = result;
-            }
-        std::ofstream csv(directory / "texture-owner-cost.csv"); REQUIRE(csv.good());
-        csv << std::setprecision(12)
-            << "cell,phase,block,order,draws,encode_wall_ms,encode_thread_cpu_ms,commit_wall_ms,commit_thread_cpu_ms,wait_wall_ms,wait_thread_cpu_ms\n";
-        for (const auto& result : rows)
-            csv << cellName(result.cell) << ',' << (result.block < warmups ? "warmup" : "measured") << ','
-                << result.block << ',' << result.order << ',' << draws << ',' << result.encode_wall << ',' << result.encode_cpu << ','
-                << result.commit_wall << ',' << result.commit_cpu << ',' << result.wait_wall << ',' << result.wait_cpu << '\n';
-        csv.close(); REQUIRE(csv.good());
-        std::ofstream raw(directory / "precheck.rgba8", std::ios::binary); REQUIRE(raw.good());
-        raw.write(reinterpret_cast<const char*>(pixels.data()), static_cast<std::streamsize>(pixels.size()));
-        raw.close(); REQUIRE(raw.good());
-        std::ofstream scope(directory / "scope.txt"); REQUIRE(scope.good());
-        scope << "resource_planning=enabled\nwidth=" << width << "\nheight=" << height << "\ndraws_per_sample=" << draws
-              << "\nwarmups_per_cell=" << warmups << "\nmeasured_per_cell=" << measured
-              << "\ncell_order=three_rotations_and_reversals_six_block_cycle\n"
-                 "encode_scope=actual_ALMetalRenderEncoder_fragment_texture_bind_and_direct_triangle_draw_loop\n"
-                 "PSO=texture_owner_sample_explicit_LOD0_nearest_clamp\nindexed_triangle_joining=disabled\n"
-                 "cached_cell=same_normal_handle\nswitched_cells=two_real_sRGB_handles_normal_or_linear\n"
-                 "first_draw=prebound_in_each_cell\nlinear_views=precreated_outside_timing\n"
-                 "CPU_clock=CLOCK_THREAD_CPUTIME_ID\ncommit_and_command_completion_wait=separate\n"
-                 "excluded=PSO_textures_upload_views_target_pass_encoder_setup_end_readback_IO_retirement\n"
-                 "positive_exact_pixels=every_sample_outside_timing\nvalidation=off\ncapture=off\nHUD=off\n"
-                 "GPU_ms=not_measured\nviewer_FPS=not_measured\nphysical_foreign_device=not_exercised_on_single_native_device\n"
-                 "speed_threshold_assertions=none\n";
-        scope.close(); REQUIRE(scope.good());
-        std::cout << "TEXTURE_OWNER_COST rows=" << rows.size() << " output=" << directory << '\n';
     }
 }

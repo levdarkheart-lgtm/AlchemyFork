@@ -448,10 +448,6 @@ if(AL_BUILD_TESTS)
   # External-input research fixtures are explicitly manual, never an empty default CTest suite.
   # Invoke the hidden .probe-accumulator-* tags with the four documented source/library inputs.
   target_sources(almetal_tests PRIVATE tests/almetal_probe_accumulator_test.mm)
-  target_sources(almetal_tests PRIVATE tests/almetal_sky_cube_bake_benchmark.mm)
-  # Included manual external-library cases; do not register an empty file-tagged CTest.
-  target_sources(almetal_tests PRIVATE tests/almetal_material_ssr_test.inl)
-  set_source_files_properties(tests/almetal_material_ssr_test.inl PROPERTIES HEADER_FILE_ONLY TRUE)
   set_source_files_properties(tests/almetal_command_timing_test.mm tests/almetal_avatar_resources_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_resource_plan_test.cpp tests/almetal_resource_plan_native_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_surface_resource_native_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
@@ -498,8 +494,6 @@ if(AL_BUILD_TESTS)
     SKIP_PRECOMPILE_HEADERS ON
     COMPILE_DEFINITIONS "AL_METAL_HDR_SOURCE_PATH=\"${AL_METAL_BUILTIN_SOURCE}\"")
   set_source_files_properties(tests/almetal_sky_modernization_test.mm PROPERTIES
-    SKIP_PRECOMPILE_HEADERS ON)
-  set_source_files_properties(tests/almetal_sky_cube_bake_benchmark.mm PROPERTIES
     SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_classic_avatar_pose_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_gpu_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
