@@ -1720,7 +1720,9 @@ bool LLTextureFetchWorker::doWork(S32 param)
                         return true;
                     }
 
-                    if (mCanUseHTTP && !mUrl.empty() && cur_size <= 0)
+                    // Explicit bake/map URLs are not region ViewerAsset routes.
+                    if (mFTType != FTT_SERVER_BAKE && mFTType != FTT_MAP_TILE &&
+                        mCanUseHTTP && !mUrl.empty() && cur_size <= 0)
                     {
                         LLViewerRegion* region = getRegion();
                         if (!region || mLastRegionId != region->getRegionID())
@@ -1730,6 +1732,7 @@ bool LLTextureFetchWorker::doWork(S32 param)
                                 LL_INFOS(LOG_TXT) << "Texture missing from server (404), retrying: " << mUrl << " mRetryAttempt " << mRetryAttempt << LL_ENDL;
                             }
                             // cap failure? try on new region.
+                            releaseHttpSemaphore();
                             mUrl.clear();
                             ++mRetryAttempt;
                             mLastRegionId.setNull();
@@ -1746,12 +1749,14 @@ bool LLTextureFetchWorker::doWork(S32 param)
                 else if (http_service_unavail == mGetStatus)
                 {
                     LL_INFOS_ONCE(LOG_TXT) << "Texture server busy (503): " << mUrl << LL_ENDL;
-                    if (mCanUseHTTP && !mUrl.empty() && cur_size <= 0)
+                    if (mFTType != FTT_SERVER_BAKE && mFTType != FTT_MAP_TILE &&
+                        mCanUseHTTP && !mUrl.empty() && cur_size <= 0)
                     {
                         LLViewerRegion* region = getRegion();
                         if (!region || mLastRegionId != region->getRegionID())
                         {
                             // try on new region.
+                            releaseHttpSemaphore();
                             mUrl.clear();
                             ++mRetryAttempt;
                             mLastRegionId.setNull();
