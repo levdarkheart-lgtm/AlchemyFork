@@ -26291,6 +26291,89 @@ void LLPipeline::renderFinalize()
     recordTrianglesDrawn();
 }
 
+namespace
+{
+bool ppd781ShadowDiagnosticsEnabled()
+{
+    static const bool enabled = []
+    {
+        const char* value = std::getenv("ALCHEMY_METAL_SHADOW_CONSTANT_DIAGNOSTICS");
+        return value && value[0] != '\0' && value[0] != '0';
+    }();
+    return enabled;
+}
+
+S32 ppd781FirstNonfinite(const F32* values, std::size_t count)
+{
+    for (std::size_t i = 0; i < count; ++i)
+        if (!std::isfinite(values[i])) return static_cast<S32>(i);
+    return -1;
+}
+
+bool ppd781AdmitDiagnostic(std::size_t site)
+{
+    // Split + four produced cascades + packed consumers: at most24 lines.
+    static std::array<U32, 6> emitted{};
+    if (site >= emitted.size() || emitted[site] >= 4) return false;
+    ++emitted[site];
+    return true;
+}
+
+void ppd781ObserveEnvironment(U32 pack, bool cube, const char* stage, bool failure = false)
+{
+    if (!ppd781ShadowDiagnosticsEnabled() || pack >= 3) return;
+    struct Snapshot
+    {
+        S32 selected, source;
+        bool transition, local_present, has_sky, has_day;
+        bool current_matches_resolved, current_matches_shared, fixed_midday, shared_verified;
+        bool operator==(const Snapshot&) const = default;
+    };
+    static std::array<Snapshot, 3> previous{};
+    static std::array<bool, 3> observed{}, failure_observed{};
+    static std::array<U32, 3> emitted{};
+    LLEnvironment& environment = LLEnvironment::instance();
+    const auto selected = environment.getSelectedEnvironment();
+    const auto resolved = environment.getSelectedEnvironmentInstance();
+    const auto current = environment.getCurrentEnvironmentInstance();
+    const auto shared = environment.getSharedEnvironmentInstance();
+    const bool local_present = environment.hasEnvironment(LLEnvironment::ENV_LOCAL);
+    const auto source = current ? current->getEnvironmentSelection() : LLEnvironment::ENV_NONE;
+    const auto sky = current ? current->getSky() : LLSettingsSky::ptr_t{};
+    const bool has_day = current && static_cast<bool>(current->getDayCycle());
+    const bool current_matches_resolved = current && current == resolved;
+    const bool current_matches_shared = current && current == shared;
+    const bool transition = current && current->isTransition();
+    const bool fixed_midday = selected == LLEnvironment::ENV_LOCAL && local_present &&
+        current_matches_resolved && source == LLEnvironment::ENV_LOCAL && !transition &&
+        !has_day && sky && sky->getAssetId() == LLEnvironment::KNOWN_SKY_MIDDAY;
+    const bool shared_verified = selected == LLEnvironment::ENV_LOCAL && !local_present &&
+        current_matches_resolved && current_matches_shared && !transition &&
+        (source == LLEnvironment::ENV_PARCEL || source == LLEnvironment::ENV_REGION);
+    const Snapshot snapshot{static_cast<S32>(selected), static_cast<S32>(source),
+        transition, local_present, static_cast<bool>(sky), has_day,
+        current_matches_resolved, current_matches_shared, fixed_midday, shared_verified};
+    const bool changed = !observed[pack] || !(previous[pack] == snapshot);
+    const bool first_failure = failure && !failure_observed[pack];
+    previous[pack] = snapshot; observed[pack] = true;
+    if (failure) failure_observed[pack] = true;
+    if ((!changed && !first_failure) || emitted[pack] >= 16) return;
+    ++emitted[pack];
+    // Keep only scalar routing facts. No sky asset IDs, raw pointers or
+    // retained DayInstance/sky owners survive this diagnostic call.
+    LL_INFOS("Metal") << "PPD781 environment-routing"
+        << ", frame=" << gFrameCount << ", pack=" << pack << ", cube=" << cube
+        << ", stage=" << stage << ", changed=" << changed << ", first_failure=" << first_failure
+        << ", selected=" << snapshot.selected << ", source=" << snapshot.source
+        << ", transition=" << snapshot.transition << ", local=" << snapshot.local_present
+        << ", sky=" << snapshot.has_sky << ", day=" << snapshot.has_day
+        << ", current_matches_resolved=" << snapshot.current_matches_resolved
+        << ", current_matches_shared=" << snapshot.current_matches_shared
+        << ", fixed_midday=" << snapshot.fixed_midday
+        << ", shared_verified=" << snapshot.shared_verified << LL_ENDL;
+}
+}
+
 void LLPipeline::packDeferredConstants()
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_PIPELINE;
@@ -26341,6 +26424,48 @@ void LLPipeline::packDeferredConstants()
     static LLCachedControl<F32> specular_exponent(gSavedSettings, "RenderSpecularExponent", 128.f);
     shadow.shadow_pcss_scale = pcss_scale;
     d.specular_exponent = specular_exponent;
+
+    if (ppd781ShadowDiagnosticsEnabled())
+    {
+        const char* group = nullptr;
+        S32 index = -1;
+        F32 value = 0.f;
+        const auto inspect = [&](const char* name, const F32* values,
+                                 std::size_t count, S32 base = 0)
+        {
+            if (group) return;
+            const S32 first = ppd781FirstNonfinite(values, count);
+            if (first < 0) return;
+            group = name; index = base + first; value = values[first];
+        };
+        for (U32 map = 0; map < 4; ++map)
+            inspect("sun_matrix", shadow.shadow_matrix[map], 16, map * 16);
+        inspect("shadow_clip", shadow.shadow_clip, 4);
+        const F32 directional_parameters[] = {
+            shadow.shadow_bias, shadow.shadow_offset, shadow.shadow_pcss_scale};
+        inspect("directional_parameters_bias_offset_pcss", directional_parameters, 3);
+        for (U32 map = 4; map < 6; ++map)
+            inspect("spot_matrix", shadow.shadow_matrix[map], 16, map * 16);
+        const F32 spot_parameters[] = {shadow.spot_shadow_bias, shadow.spot_shadow_offset};
+        inspect("spot_parameters_bias_offset", spot_parameters, 2);
+        if (group && ppd781AdmitDiagnostic(5))
+        {
+            ppd781ObserveEnvironment(static_cast<U32>(renderPack()), gCubeSnapshot, "pack_failure", true);
+            LL_WARNS("Metal") << "PPD781 first-nonfinite stage=pack"
+                << ", frame=" << gFrameCount
+                << ", pack=" << static_cast<U32>(renderPack())
+                << ", cube=" << gCubeSnapshot
+                << ", camera=" << LLViewerCamera::sCurCameraID
+                << ", unbuilt=" << unbuiltShadowMaps()
+                << ", group=" << group << ", index=" << index << ", value=" << value
+                << ", clip=" << mSunClipPlanes
+                << ", shadow_bias=" << shadow.shadow_bias
+                << ", shadow_offset=" << shadow.shadow_offset
+                << ", pcss=" << shadow.shadow_pcss_scale
+                << ", spot_bias=" << shadow.spot_shadow_bias
+                << ", spot_offset=" << shadow.spot_shadow_offset << LL_ENDL;
+        }
+    }
 
 }
 
@@ -27600,6 +27725,7 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
                     END_RENDER_TYPES);
 
     LLEnvironment& environment = LLEnvironment::instance();
+    ppd781ObserveEnvironment(static_cast<U32>(renderPack()), gCubeSnapshot, "shadow_invocation");
 
     //get sun view matrix
 
@@ -27607,7 +27733,8 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
     const LLCamera saved_camera = LLViewerCamera::getCurrent();
     const LLMatrix4a& saved_view = saved_camera.getModelview();
     LLMatrix4a inv_view;
-    inv_view.setInverse(saved_view);
+    const bool ppd781_inverse_ok = inv_view.setInverse(saved_view);
+    const bool ppd781_diagnostics = ppd781ShadowDiagnosticsEnabled();
 
     LLMatrix4a view[6];
     LLMatrix4a proj[6];
@@ -27761,6 +27888,33 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
         }
 
         mSunClipPlanes.mV[0] *= 1.25f; //bump back first split for transition padding
+        if (ppd781_diagnostics)
+        {
+            const S32 first = ppd781FirstNonfinite(mSunClipPlanes.mV, 4);
+            if (first >= 0 && ppd781AdmitDiagnostic(0))
+            {
+                ppd781ObserveEnvironment(static_cast<U32>(renderPack()), gCubeSnapshot, "split_failure", true);
+                LL_WARNS("Metal") << "PPD781 first-nonfinite stage=split"
+                    << ", frame=" << gFrameCount
+                    << ", pack=" << static_cast<U32>(renderPack())
+                    << ", cube=" << gCubeSnapshot
+                    << ", camera=" << LLViewerCamera::sCurCameraID
+                    << ", unbuilt=" << unbuiltShadowMaps()
+                    << ", group=shadow_clip, index=" << first
+                    << ", value=" << mSunClipPlanes.mV[first]
+                    << ", clip=" << mSunClipPlanes
+                    << ", near=" << near_clip << ", far=" << far_clip
+                    << ", nearest=" << nearest << ", farthest=" << farthest
+                    << ", camera_far=" << camera.getFar()
+                    << ", range=" << range << ", split_exp=" << split_exp
+                    << ", dot_up=" << lightDir * up
+                    << ", dot_left=" << lightDir * camera.getLeftAxis()
+                    << ", raw_da=" << 1.f - llmax(fabsf(lightDir * up), fabsf(lightDir * camera.getLeftAxis()))
+                    << ", pow_da=" << da << ", sxp=" << sxp
+                    << ", caster=" << caster_dir << ", light=" << lightDir
+                    << ", up=" << up << ", inverse_ok=" << ppd781_inverse_ok << LL_ENDL;
+            }
+        }
     }
 
     // The cascades this pass renders, which are those its pack has maps for.
@@ -28012,6 +28166,10 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
 
             //find a good origin for shadow projection
             LLVector3 origin;
+            const char* ppd781_branch = "not_selected";
+            F32 ppd781_fovx = 0.f, ppd781_fovz = 0.f;
+            F32 ppd781_ynear = 0.f, ppd781_yfar = 0.f;
+            F32 ppd781_fx = 0.f, ppd781_fz = 0.f;
 
             //get a temporary view projection
             view[j] = LLMatrix4a::lookDir(LLVector4a(camera.getOrigin().mV[0], camera.getOrigin().mV[1], camera.getOrigin().mV[2]), LLVector4a(lightDir.mV[0], lightDir.mV[1], lightDir.mV[2]), LLVector4a(-up.mV[0], -up.mV[1], -up.mV[2]));
@@ -28153,6 +28311,7 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
                 // seen straight along it is, the least squares divide zero by zero and the error is NaN.
                 if (!(mShadowError.mV[j] <= RenderShadowErrorCutoff))
                 { //just use ortho projection
+                    ppd781_branch = "ortho_fit_error";
                     mShadowFOV.mV[j] = -1.f;
                     origin.clearVec();
                     proj[j] = al_ortho(min.mV[0], max.mV[0],
@@ -28242,8 +28401,11 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
                         yfar += diff;
                     }
 
+                    ppd781_fovx = fovx; ppd781_fovz = fovz;
+                    ppd781_ynear = ynear; ppd781_yfar = yfar;
                     if (!(fovx <= cutoff))
                     { //just use ortho projection, also where the field of view came out NaN
+                        ppd781_branch = "ortho_fov";
                         origin.clearVec();
                         mShadowError.mV[j] = -1.f;
                         proj[j] = al_ortho(min.mV[0], max.mV[0],
@@ -28252,6 +28414,7 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
                     }
                     else
                     {
+                        ppd781_branch = "perspective";
                         //get perspective projection
                         view[j].invert();
                         //llassert(origin.isFinite());
@@ -28273,6 +28436,7 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
                         // MIN_SHADOW_DEPTH across at yfar, at least; also where the field of view came out NaN. The
                         // receivers then span normalized depth [0, 1]: narrowed to keep near_free clear at either end.
                         F32 fz = (1.f - 2.f * near_free) / tanf(llmax(fovz, atanf(MIN_SHADOW_DEPTH * 0.5f / yfar)));
+                        ppd781_fx = fx; ppd781_fz = fz;
 
                         proj[j].mMatrix[0].set(-fx, 0.f, 0.f, 0.f);
                         proj[j].mMatrix[1].set(0.f, (yfar + ynear) / (ynear - yfar), 0.f, -1.f);
@@ -28315,6 +28479,56 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
             mSunShadowMatrix[j].setMul(inv_view, view[j]);
             mSunShadowMatrix[j].setMul(mSunShadowMatrix[j], proj[j]);
             mSunShadowMatrix[j].setMul(mSunShadowMatrix[j], trans);
+
+            if (ppd781_diagnostics)
+            {
+                const char* group = nullptr;
+                S32 index = -1;
+                F32 value = 0.f;
+                const auto inspect = [&](const char* name, const F32* values, std::size_t count)
+                {
+                    if (group) return;
+                    const S32 first = ppd781FirstNonfinite(values, count);
+                    if (first < 0) return;
+                    group = name; index = first; value = values[first];
+                };
+                inspect("saved_view", saved_view.getF32ptr(), 16);
+                // A failed inverse leaves its destination untouched. Do not
+                // read that destination unless the original operation succeeded.
+                if (ppd781_inverse_ok) inspect("inverse_view", inv_view.getF32ptr(), 16);
+                inspect("shadow_clip", mSunClipPlanes.mV, 4);
+                inspect("light_view", view[j].getF32ptr(), 16);
+                inspect("light_projection", proj[j].getF32ptr(), 16);
+                inspect("receiver_matrix", mSunShadowMatrix[j].getF32ptr(), 16);
+                if (group && ppd781AdmitDiagnostic(1 + j))
+                {
+                    ppd781ObserveEnvironment(static_cast<U32>(renderPack()), gCubeSnapshot, "cascade_failure", true);
+                    LL_WARNS("Metal") << "PPD781 first-nonfinite stage=cascade"
+                        << ", frame=" << gFrameCount
+                        << ", pack=" << static_cast<U32>(renderPack())
+                        << ", cube=" << gCubeSnapshot
+                        << ", camera=" << LLViewerCamera::sCurCameraID
+                        << ", map=" << j << ", cascades=" << cascades
+                        << ", unbuilt=" << unbuiltShadowMaps()
+                        << ", group=" << group << ", index=" << index << ", value=" << value
+                        << ", branch=" << ppd781_branch
+                        << ", inverse_ok=" << ppd781_inverse_ok
+                        << ", projection_first=" << ppd781FirstNonfinite(proj[j].getF32ptr(), 16)
+                        << ", receiver_first=" << ppd781FirstNonfinite(mSunShadowMatrix[j].getF32ptr(), 16)
+                        << ", clip=" << mSunClipPlanes
+                        << ", light=" << lightDir << ", up=" << up
+                        << ", min=" << min << ", max=" << max
+                        << ", center=" << center << ", size=" << size
+                        << ", origin=" << origin << ", bfm=" << bfm << ", bfb=" << bfb
+                        << ", fit_error=" << mShadowError.mV[j]
+                        << ", error_cutoff=" << RenderShadowErrorCutoff
+                        << ", fov_cutoff=" << RenderShadowFOVCutoff
+                        << ", near_free=" << near_free << ", near_z=" << near_z
+                        << ", fovx=" << ppd781_fovx << ", fovz=" << ppd781_fovz
+                        << ", ynear=" << ppd781_ynear << ", yfar=" << ppd781_yfar
+                        << ", fx=" << ppd781_fx << ", fz=" << ppd781_fz << LL_ENDL;
+                }
+            }
 
             // A cascade whose map could not be built is not drawn, and its shadows are read lit (unbuiltShadowMaps).
             U32 shadow_width = 0;

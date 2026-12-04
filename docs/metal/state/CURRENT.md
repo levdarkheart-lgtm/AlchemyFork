@@ -1,18 +1,19 @@
 # Current maintenance state
 
-## Issue51 accepted merge; Issue52 shadow producer investigation
+## Issue51 merged; Issue52 shadow producer investigation
 
-[Cache ledger](../work/active/issue-51-pipeline-archive-save.md) retains the exact failure, native recovery and owner
-acceptance. Root integrates only the four accepted cache files from eb70 onto
-latest main bf9890945b89de3e91004ac4cd9feec8e5e1a9c6, excluding pending47
-retirement. PPD779 is owner-verified; scoped qualification/PR merge are underway.
-PPD777/778/780 histories are retained without merging their candidate source.
-[Issue52](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/52) now owns
-PPD781: saved logs isolate probe output admission and nonfinite directional
-constants during Shared rendering. Exact first scalar/producer and debugger
-interaction remain unproved. Identify that producer before a repair; preserve
-guards and supported Aurora/MetalFX/environment behavior. Viewer is closed.
-
+Owner-accepted cache51 is merged via [PR53](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/53)
+as main7ab17fe8c02b4c118243cd568221f09384a5e74c; issue51closed/PPD779verified.
+Local canonical/native/app/source checks pass; hosted CI pending at merge.
+[Issue52 ledger](../work/active/issue-52-directional-shadow-constants.md) starts at that
+exact main on codex/issue-52-directional-shadow-constants, excluding pending47
+retirement. PPD781 saved logs isolate probe output admission with nonfinite
+directional constants during Shared rendering. First scalar/producer and debugger
+interaction remain unproved. Root owns diagnostics/build/runtime and pipeline.cpp;
+parallel readers own artifact-only source/timeline audits. Next: bounded first-bad
+producer logging plus actual environment proof, then a targeted repair and clean
+review candidate. Preserve all guards, Aurora/MetalFX and regional environments.
+Viewer is closed; normal Python/profile/fullscreen/Midday/log-watch rules persist.
 
 ## Issue49 — Investigating asset-download failures
 
