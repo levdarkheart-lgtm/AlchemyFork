@@ -3606,13 +3606,13 @@
       "id": "PPD-775",
       "title": "Baked-texture failure retry discards its appearance-service URL",
       "status": "investigating",
-      "next_action": "Preserve URL-backed request provenance at the capability refresh boundary, with a failing original-source control and focused actual-state coverage of bake/map/default404/503, current/changed/no-region and semaphore retirement. Do not blanket-import upstream403 retry or claim recovery of absent bake content."
+      "next_action": "Finish canonical app/integrated checks for local243dc58b4d, retain source-pinned candidate and obtain owner verification. Explicit bake/map routes are preserved; no general403 retry or missing-content recovery is claimed."
     },
     {
       "id": "PPD-776",
       "title": "Capability-refresh retries retain HTTP admission through INIT",
       "status": "investigating",
-      "next_action": "Focused actual-state regression must establish retained admission on the retry path; release exactly once before a legitimate default-capability retry to INIT. Preserve URL-backed failure cleanup, global count and waiter wakeup; no CPU/FPS or live incidence claim."
+      "next_action": "Finish canonical app/integrated checks for local243dc58b4d, then retain the candidate for owner verification. No current live frequency, starvation or FPS result is claimed."
     }
   ]
 }

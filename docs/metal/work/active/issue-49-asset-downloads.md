@@ -1,8 +1,9 @@
 # Issue49 — HTTP403/404 asset delivery
 
 [Issue49](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/49), PPD774.
-Base main47937802ee6a1d4c1ee5f79d49afb010a2ccd381; branch
-codex/issue-49-asset-downloads, isolated from paused Issue47 and older worktrees.
+Base main47937802ee6a1d4c1ee5f79d49afb010a2ccd381. Published findings branch
+codex/issue-49-asset-downloads is separate from local source branch
+codex/issue-49-local-repair, isolated from paused Issue47 and older worktrees.
 Status: doing. Owner authorizes investigation; new code fixes remain local until
 owner acceptance. Publish sanitized findings as work proceeds.
 
@@ -30,10 +31,10 @@ include Alchemy7263c2dc0343e76f42c1f3d2e819787c7f328ad4 and ViewerAsset
 841a177141d76abaa178a5c16b2c061497e97650. Reuse accepted PPD637/#9 and
 PPD643/#8 lifecycle tests. Any confirmed new defect is registered before repair.
 
-Next: combine the audits into the earliest demonstrated failing boundary. If the
-saved log lacks decisive response details, specify the missing fact before a
+Next: qualify the local PPD775/776 repair and prepare an identifiable review app.
+For other failures, establish the requested asset type and producer before a
 focused live check; use normal profile, fullscreen and log watch for any new run.
-No code repair, build, client-cause proof or owner acceptance is claimed yet.
+No live recovery, whole-session failure reduction or owner acceptance is claimed.
 
 ## Narrow source-confirmed repair candidate — PPD775
 
@@ -54,7 +55,8 @@ texture, and206 for the correct-type terrain texture control at the SAMEplainHTT
 host/root. This excludes blanketplainHTTP/host failure for these probes; it does
 not identify the denial cause or provide logged-success evidence. HTTPS attempts
 are URLError/unqualified and no TLS validation is bypassed. Allraw URLs/error
-bodies remain private in issue-49-public-cdn-probes-20261204. No new code yet.
+bodies remain private in issue-49-public-cdn-probes-20261204. These probes alone
+do not establish a general client routing or retry defect.
 
 ## Request classification checkpoint
 
@@ -93,3 +95,49 @@ rebuilding public packages and is deliberately stopped (143), not called a code
 failure. A copy-on-write reuse of the already-qualified public dependency tree
 is selected after exact manifest/triplet/status comparison. No old CMake cache
 or viewer/application objects are copied; canonical configure/build follow.
+
+## Local implementation and regression proof
+
+Local source243dc58b4dd9870a2dad646bdf8333fae877597c follows test-first0209671c48.
+The production diff is seven insertions/two deletions in lltexturefetch.cpp:
+exclude explicit SERVER_BAKE/MAP_TILE routes from404/503 capability refresh and
+release HTTP admission before each legitimate retry to INIT. DEFAULT and legacy
+HOST_BAKE behavior, partial data handling, map404 and terminal403 policies remain.
+PPD776 is retained admission during restart, not a proved permanent slot leak.
+
+Both old-source control and fixed actual-source fixture execute75cases.
+The final control has72failed assertions/755total:30routing and42semaphore
+failures. The fixed candidate has0/728; differing totals follow conditional
+continuations on erroneous old INIT paths, not removed cases. ASan/UBSan are on.
+Root independently passes75cases/728assertions and the existing fetch-result
+contract22cases/244checks. Two independent source reviews accept the bounded
+change and extraction. This is component state-machine proof, not a live-service
+or FPS result. Author controls/preparation failures remain privately retained.
+
+Fresh canonical configure passes in7.933s using qualified public dependencies.
+An initial baseline app build is deliberately stopped (143/85.913s) to integrate
+the completed repair before the final source-pinned build; it is not a code
+failure. Final243dc58 build is running with six jobs and the viewer closed.
+Receipts/logs are under private issue-49-build-qualification-20261204.
+
+## Additional bounded content classification
+
+Exact-path cache checks of48failed texture IDs find one existing543-byte
+LLSD/Binary GLTF2.0 wrapper containing a valid glTF2.0 material. The other47
+have no current LLDiskCache blob and remain unclassified; absence is not proof
+that they are textures. The material's cached image references overlap none of
+the48IDs. File birth predates this session and READ refreshes last_write_time;
+its modification time is not proof of a new network download. No cache index,
+raw IDs, profile data or asset contents are published. Private aggregate receipt
+issue-49-cache-type-audit-20261204/cache-type-audit.json SHA
+`b97232a6102b85571ad73156d13b40f1dd06323488dde5591bd329b6c79f2c6c`.
+This material is separate from both bake reroutes; its consuming owner remains
+unjoined, so this is not proof of terrain provenance or complete needed pixels.
+
+No additional repair is justified yet for PPD774. The next evidence boundary is
+one concrete genuine-demand failure joined to its producer/required asset type
+and effective service route/response reason. Existing failure diagnostics give
+worker/cache/retry context but lack this producer join. Do not select general403
+retry, cache purge, local blank-material synthesis or warning suppression from
+unclassified status codes. This can be a focused check rather than a new broad
+scene/profile exercise.

@@ -18918,14 +18918,16 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-04
 - Original reference: Current47937802ee LLTextureFetchWorker doWork gives FTT_SERVER_BAKE CAN_WRITE at1520, while404 NOT_WRITE bailout1712 therefore does not protect it. The404/503 region-retry branches clear any nonempty URL when mLastRegionId differs; explicit bake URLs never set that default-cap-only field. INIT then constructs ViewerAsset texture_id for the bake UUID.
 - Evidence: [Issue49 ledger](work/active/issue-49-asset-downloads.md), private saved-log joins show two aux2/aux3 bake404s, each followed by retry, non-default-by-UUID warning and same-ID publicCDN403. Source block is inherited from original1eb44; no Metal renderer dependency is established.
-- Next action: Preserve URL-backed request provenance at the capability refresh boundary, with a failing original-source control and focused actual-state coverage of bake/map/default404/503, current/changed/no-region and semaphore retirement. Do not blanket-import upstream403 retry or claim recovery of absent bake content.
-- Verification: Exact two request sequences and source entry/transition conditions establish an incorrect route, independent of why the original bake returned404. URL-backed bakes must retain their appearance-service source; default textures must retain legitimate current-capability refresh. No repair or test pass yet.
+- Next action: Finish canonical app/integrated checks for local243dc58b4d, retain source-pinned candidate and obtain owner verification. Explicit bake/map routes are preserved; no general403 retry or missing-content recovery is claimed.
+- Verification: Saved two bake404-to-CDN403 sequences establish the route error. Actual-source75-case regression fails original30routing assertions, while fixed combined728assertions pass ASan/UBSan; root independently confirms the pass. Two source reviews accept the bounded change. Live path recovery and owner acceptance remain pending.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-04: Registered before repair. This is separate from intentional terrain texture/material type probing, generic material retry policy, denied public CDN resources and the open upstream403-retry proposal6329. Alpha12 remains pinned to earlier accepted main47937802ee and is not modified or monitored.
+
+- 2026-12-04: Test-first0209671c48 and local repair243dc58b4d preserve the original failing control (75cases/72failures/755assertions) and fixed75/0/728. Conditional control-only continuations account for different assertion totals. Root fetch-result contract22cases/244checks passes. Source remains unpushed/ownerpending; canonical final build is in progress with the viewer closed.
 
 ## PPD-776 — Capability-refresh retries retain HTTP admission through INIT
 
@@ -18935,11 +18937,13 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-04
 - Original reference: LLTextureFetchWorker doWork WAIT_HTTP_REQ404/503 region-refresh branches setState(INIT)/returnfalse without releaseHttpSemaphore, contrary to the enclosing transition contract. INIT1271–1316 resets state/data but does not release admission; acquire/release methods554–576 own mHttpHasResource/global semaphore and waiter wakeup.
 - Evidence: [Issue49 ledger](work/active/issue-49-asset-downloads.md), inherited current47937802ee HTTP state source. Existing WAIT_HTTP_RESOURCE can reuse a retained resource, so do not claim a permanent counter leak or observed whole-session starvation from source alone.
-- Next action: Focused actual-state regression must establish retained admission on the retry path; release exactly once before a legitimate default-capability retry to INIT. Preserve URL-backed failure cleanup, global count and waiter wakeup; no CPU/FPS or live incidence claim.
-- Verification: Source documents all transitions out of WAIT_HTTP_REQ must release the semaphore. Both region-refresh returns omit it, and INIT does not retire it. Actual negative/fixed test execution remains pending; failure cost and starvation frequency are unmeasured.
+- Next action: Finish canonical app/integrated checks for local243dc58b4d, then retain the candidate for owner verification. No current live frequency, starvation or FPS result is claimed.
+- Verification: Actual-source control reproduces42semaphore assertion failures across14restart transitions (resource flag, global slot and waiter wakeup). Fixed75-case/728assertion combined fixture and root repeat pass ASan/UBSan, including exact-once release/reacquire. This proves bounded ownership behavior, not a permanent leak or live starvation cost.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-04: Registered before admission repair while qualifying related URL-provenance PPD775. Treat retained admission as an ownership contract defect rather than an invented permanent leak; preserve default texture region-refresh behavior and all request lifetime contracts.
+
+- 2026-12-04: Test-first0209671c48 and local repair243dc58b4d preserve the original failing control (75cases/72failures/755assertions) and fixed75/0/728. Conditional control-only continuations account for different assertion totals. Root fetch-result contract22cases/244checks passes. Source remains unpushed/ownerpending; canonical final build is in progress with the viewer closed.
