@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-774 -->
+<!-- next-defect-id: PPD-775 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18892,3 +18892,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-04: Combined69844/source177a normal Home fullscreen/Midday/regional activation and log-watch qualification completes; normal Quit and kernel absence verified. This does not replace the original native regression evidence, establish production incidence or confer owner acceptance/push approval.
 - 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
   Final full pipeline qualification passes 445410 assertions/102 cases at bee956, after the previously retained 445401-assertion run had eight failures in the old budget fixture.
+
+## PPD-774 — Material and texture HTTP403/404 deliveries fail during owner travel
+
+- Status: investigating
+- Confirmation: reported
+- Owner: Issue49 content-delivery investigation
+- Discovered: 2026-12-04
+- Original reference: Accepted69844/source177a owner session09:41–09:59UTC; current main47937802ee contains accepted fixes. Server/provider responses and callback failures are observed; a viewer defect or renderer/FPS cause is unproved.
+- Evidence: [Issue49](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/49), [travel log findings](research/issue-46-live-home-log-20261203.md), private complete log5,495,961B/SHAd1aee0fdfc5f9da6b2e05f138dea1caba3a6d345808f56dfefaf3f755b00cefd.
+- Next action: Trace failed request identities, URL/asset-type selection, capability generation, response metadata, retry and negative-cache behavior against inherited contracts. Distinguish invalid/denied/missing content or service failure from a client defect before selecting a local repair. Reuse saved evidence; no new renderer profiling or paused Issue47 work.
+- Verification:61failed material callbacks across15assets join privately toHTTP403;11assets exhaust retries. Texture completions include49HTTP403/twoHTTP404. Overlapping HTTP/fetch layers are not distinct requests. Renderer execution counters/ERROR-FATAL are0. Existing PPD637/#9 retry and PPD643/#8 capability fixes remain accepted; no regression attribution is inferred.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-04: Registered before repair on a clean main47937802ee issue49 worktree. Three independent read-only audits cover saved request-route evidence, material/ViewerAsset lifecycle and texture/HTTP behavior. Raw URLs, capabilities, asset/account/location identities stay private. Prior release request is separately dispatched as Alpha12 and is not monitored.
