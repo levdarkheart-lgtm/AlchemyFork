@@ -27558,6 +27558,8 @@ static void bucketShadowCull(LLCullResult& src, LLCamera& cam, LLCullResult& dst
     }
 }
 
+#include "pipeline_sun_shadow_projection_native.inl"
+
 void LLPipeline::generateSunShadow(LLCamera& camera)
 {
 #if LL_DARWIN
@@ -28403,14 +28405,30 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
 
                     ppd781_fovx = fovx; ppd781_fovz = fovz;
                     ppd781_ynear = ynear; ppd781_yfar = yfar;
-                    if (!(fovx <= cutoff))
-                    { //just use ortho projection, also where the field of view came out NaN
+                    const auto fitted_projection = ALSunShadowProjection::fit(
+                        min, max, near_z, fovx, fovz, cutoff,
+                        ynear, yfar, near_free, MIN_SHADOW_DEPTH);
+                    proj[j] = fitted_projection.matrix;
+                    if (!fitted_projection.perspective)
+                    {
+                        // Decide before moving the view origin: a zero-width
+                        // perspective cannot represent the receiver footprint.
                         ppd781_branch = "ortho_fov";
                         origin.clearVec();
                         mShadowError.mV[j] = -1.f;
-                        proj[j] = al_ortho(min.mV[0], max.mV[0],
-                                min.mV[1], max.mV[1],
-                                -near_z, -min.mV[2]);
+                        if (ppd781_diagnostics && fovx == 0.f &&
+                            ppd781AdmitDiagnostic(1 + j))
+                        {
+                            LL_INFOS("Metal") << "PPD781 repaired-singular-fit"
+                                << ", frame=" << gFrameCount
+                                << ", pack=" << static_cast<U32>(renderPack())
+                                << ", cube=" << gCubeSnapshot << ", map=" << j
+                                << ", fovx=" << fovx << ", ynear=" << ynear
+                                << ", yfar=" << yfar
+                                << ", projection_first_nonfinite="
+                                << ppd781FirstNonfinite(proj[j].getF32ptr(), 16)
+                                << LL_ENDL;
+                        }
                     }
                     else
                     {
@@ -28432,23 +28450,9 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
 
                         view[j] = LLMatrix4a::lookDir(origin_agent, LLVector4a(lightDir.mV[0], lightDir.mV[1], lightDir.mV[2]), LLVector4a(-up.mV[0], -up.mV[1], -up.mV[2]));
 
-                        F32 fx = 1.f/tanf(fovx);
-                        // MIN_SHADOW_DEPTH across at yfar, at least; also where the field of view came out NaN. The
-                        // receivers then span normalized depth [0, 1]: narrowed to keep near_free clear at either end.
-                        F32 fz = (1.f - 2.f * near_free) / tanf(llmax(fovz, atanf(MIN_SHADOW_DEPTH * 0.5f / yfar)));
-                        ppd781_fx = fx; ppd781_fz = fz;
-
-                        proj[j].mMatrix[0].set(-fx, 0.f, 0.f, 0.f);
-                        proj[j].mMatrix[1].set(0.f, (yfar + ynear) / (ynear - yfar), 0.f, -1.f);
-                        proj[j].mMatrix[2].set(0.f, 0.f, -fz, 0.f);
-                        proj[j].mMatrix[3].set(0.f, (2.f * yfar * ynear) / (ynear - yfar), 0.f, 0.f);
-                        // Depth rides clip.w (= -view.y, the w column here); al_reverse_z_transform
-                        // rewrites the depth column to (1 - ndc_z)/2 using that same w column, so
-                        // it reverses this non-standard perspective correctly. Do not hand-derive.
-                        if (LLRender::sReverseZ)
-                        {
-                            proj[j] = al_reverse_z_transform(proj[j]);
-                        }
+                        ppd781_fx = 1.f / tanf(fovx);
+                        ppd781_fz = (1.f - 2.f * near_free) / tanf(llmax(
+                            fovz, atanf(MIN_SHADOW_DEPTH * 0.5f / yfar)));
                     }
                 }
             }
