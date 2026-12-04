@@ -1,20 +1,21 @@
 # Maintenance transition work
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue51 merged; Issue52 shadow producer investigation
+## Issue51 merged; Issue52 clean shadow review qualification
 
 Owner-accepted cache51 is merged via [PR53](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/53)
 as main7ab17fe8c02b4c118243cd568221f09384a5e74c; issue51closed/PPD779verified.
-Local canonical/native/app/source checks pass; hosted CI pending at merge.
+Local checks and hosted documentation pass; hosted native CI is still running.
 [Issue52 ledger](../metal/work/active/issue-52-directional-shadow-constants.md) starts at that
-exact main on codex/issue-52-directional-shadow-constants, excluding pending47
-retirement. PPD781 saved logs isolate probe output admission with nonfinite
-directional constants during Shared rendering. First scalar/producer and debugger
-interaction remain unproved. Root owns diagnostics/build/runtime and pipeline.cpp;
-parallel readers own artifact-only source/timeline audits. Next: bounded first-bad
-producer logging plus actual environment proof, then a targeted repair and clean
-review candidate. Preserve all guards, Aurora/MetalFX and regional environments.
-Viewer is closed; normal Python/profile/fullscreen/Midday/log-watch rules persist.
+exact main, excluding pending47retirement. No-debugger Shared reproduction proves
+probe cascade1 accepts FOV0 and creates an infinite projection before packing.
+Local repair selects the existing ortho fit before view mutation. Four API/shader
+validated suites pass; ed215 Club runtime encounters the same FOV0/range four
+times with finite results and0shadow/impostor failures, then verified Midday/Quit.
+Temporary diagnostics are removed; final clean build, red/green producer checks,
+retained candidate and focused log-watched review qualification are underway.
+Owner acceptance/publication remains pending for52. Guards and supported features
+are retained. Viewer closed; normal Python/profile/fullscreen/Midday/log-watch applies.
 
 ## Issue49 — Investigating asset-download failures
 

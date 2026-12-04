@@ -112,3 +112,54 @@ perspective matrix cannot represent the receiver extent. Decide before modifying
 the perspective view origin; preserve valid projection coefficients/depth
 conventions, all shadow guards and scene/environment selection. Remove temporary
 logging before delivering the clean owner candidate. Implementation follows.
+
+## Repaired producer and focused native/runtime validation
+
+Sourceed215c47be052d45dc806a67cd9b68844cff02a2 builds0/42.841s after
+doctor0/0.608s/configure0/5.511s. Four affected CTests pass in58.901s with
+Metal API and shader validation both1: actual projection producer, existing
+render matrices, shadow gather and prepared avatar/probe transparency.
+App346ARM640/30.612s and deep/strict signature0/0.506s pass. Version69798,
+exe SHA256dde059d67aa3f8d6b678f3d4798661ae691d3bd2212df6a26d70d79cdda74a58,
+UUID09151F52-0B3F-3EED-B5A2-58DD5F34AB83. Independent helper/caller review
+confirms projection selection happens before view inversion/translation, preserves
+ordinary coefficients/reverseZ/NaN-vertical-angle floor and keeps the original
+orthographic view/bounds on fallback. No guard is changed.
+
+Normal-profile Python Club run20261204T174311Z/PID91163 proves fullscreen
+3456x2168/GameModeOn, real OpenHT, same Spatial75/shadow2/mainLighting1 and
+actual fixed Midday followed by settled Shared/ENV_PARCEL17:43:50. Without
+a debugger, the same cascade1 probe zero-angle fit recurs17:45:14 and17:45:25
+(four bounded observations, ynear11.7011/yfar39.7622). Every returned matrix is
+finite. The17:45:26 census records main/probe failed_views0, every CPU failure
+bucket0 and end_incomplete0. There are0base-light nonfinite,0impostor-alpha
+rejections and0deferred publications throughout. This exercises the actual repair,
+rather than inferring it from a quiet different scene. Fixed Midday restored
+17:45:32 is proved; normal Quit and independent kernel absence follow.
+
+Complete byte0 raw log829282B/3022lines/SHA256
+28db7a1b9125b43f11fa89e7169ffbdfaf7cb30d8cb95052f8d01420d1a58eb6
+has2597INFO/171WARNING/0ERROR-FATAL; watcher ends process_absent and raw bytes
+match. Remaining inventory/asset/skinning warning families do not imply a globally
+clean log or expand this shadow repair. No FPS/whole-product claim is made.
+
+Temporary first-nonfinite/environment/repaired-fit diagnostics are now removed
+from the final source. The projection helper remains identical to this exercised
+repair; meaningful CPU tests retain the observed bounds, forward/reverse
+containment/depth, ordinary projection bits, invalid coefficients and the original
+vertical-angle floor. The original-admitting-zero helper is retained only as a
+private red control; it is not a shipping toggle/path. Final clean qualification
+and retained owner candidate follow.
+
+The private original-projection control compiles0/1.524s and links0/0.265s using
+the actual canonical test-TU flags/libraries, replacing only this test object in
+a separate executable. Source provenance checks the original cutoff and all six
+coefficient/row expressions; the original finite-output behavior is restored.
+The same four regression cases return42:775assertions/36failures,2cases fail
+(actual zero-angle matrix and invalid-coefficient geometry), while ordinary
+perspective and vertical-floor cases pass. Link map proves the private object
+replaces the canonical one, and canonical test executable SHA is unchanged.
+Final cleaned green uses the same test body (only private include paths differ).
+Initial metadata queries found the Release target under build-Release.ninja and
+actual /usr/bin/c++ driver; both discovery errors are retained and caused no build
+or canonical-output mutation.
