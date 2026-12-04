@@ -138,15 +138,7 @@ hashes, sources, optional local-helper portability failure and receipt paths.
 
 ## Accepted review follow-up
 
-The owner accepts PR21's substantive corrections at code-review level. PPD-683
-corrects stale active issue status for accepted/pushed PPD-652/653/654. That narrow
-documentation follow-up follows the qualified source; its existing native/package
-jobs finished successfully without interruption. PR21 is merged into the transition
-at 8b5ac17329b9eff65f4efa324da83b9dacecbe28 (tree equals qualified head); the
-follow-up changes documentation only. Exact final identities/results are in PR21.
-Probe PR22 is closed unmerged after retaining its root-gitlink-only trigger proof;
-its duplicate native build was deliberately canceled, not counted as native
-compilation/test/analysis qualification.
+PR21/22 review history and exact evidence remain in [REVIEW_CORRECTIONS](REVIEW_CORRECTIONS.md).
 
 | State | Follow-up | Concrete next action |
 | --- | --- | --- |
@@ -178,3 +170,8 @@ incremental build and static/decoder/signature/symbol checks pass. This is one
 successful normal exit, not broad latency/release qualification. No further owner
 collection is needed. Owner explicitly approves branch push, issue23 closure and merge into main;
 release/tag publication remains separate.
+
+## Next actions
+
+Finish the accepted issue51 merge, then repair issue52 from that exact main.
+Build/test success does not establish feature parity or publication permission.

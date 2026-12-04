@@ -28,7 +28,7 @@ Register: PPD779. Owner requests a separate parallel investigation on2026-12-04.
 Assigned branch: codex/ppd-779-archive-save, from local56489d2f53e86e84e1a185e5d2f50eed9df23260.
 Observed viewer:26.4.0.69803/source81f45e90e95ebee002f85f494b8f9240183f51d9.
 Accepted main baseline:bf9890945b89de3e91004ac4cd9feec8e5e1a9c6 (PR48/50).
-Status: ready_for_owner; clean application recovery is qualified below; owner acceptance/publication pending.
+Historical pre-acceptance status: ready_for_owner; superseded by the accepted integration section above.
 
 ## Observed failure and boundaries
 
@@ -520,3 +520,30 @@ The independently observed one-entry specialized export has zero scripts; this i
 separate evidence of extraction limits, not a reconstruction of original history.
 The owner-review handoff uses the retained launch.py, not a direct-app substitute.
 No code push, merge, acceptance or further viewer work occurs during handoff.
+
+## Main integration qualification
+
+Source `96246187432df282b5b1e019ae7df3a1ad67a63a` on current main baseline
+bf9890 passes canonical doctor0/0.604s, configure0/5.584s and Release
+build0/231.752s using six workers and the qualified public/OpenHT dependencies.
+No diagnostic numeric-version pin is used: natural version26.4.0.69795.
+Affected native cache/transparency/function-constant CTests pass3/3 in7.179s
+with Metal API validation1/shader validation0; the cache suite retains its two
+explicit profile-conditional skips, already separately qualified on eb70.
+verify_app exits0/29.809s with346ARM64 Mach-O files; codesign deep/strict exits0.
+Strict graphics source audit exits0/22.316s. Executable SHA256
+8848ee53a80573741e8aacdea2aa618bad9940d8c5b39e7d37b4d855e294efa6,
+UUID11B9024C-6352-3628-BC66-CC2FD8BFF187. This is compile/component/integration
+evidence; actual failing-cache repair and owner acceptance remain those of the
+byte-identical four-file eb70 implementation recorded above. No new scene/FPS
+claim is made for this rebuild.
+
+Independent four-file review confirms exact eb70 identity, bounded strong-function
+retention, cache-hit/prior-flush journaling, atomic persistence and failure retry,
+with no temporary probe or issue47 retirement leakage. Prospective source diff
+contains only the four accepted files plus retained/sanitized evidence documents.
+Initial documentation integration caught recovery-file line limits and then a
+missing required Next actions/invariant paragraph; corrected before publication.
+Final harness and whitespace checks pass. No tool implementation changed.
+
+Private command/log/hash receipts: artifacts/metal/issue-51-main-integration-20261204/.

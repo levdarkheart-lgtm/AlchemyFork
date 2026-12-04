@@ -19040,6 +19040,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-04: Owner directs “Merge the fix to main” after the recorded clean recovery and warm-save evidence. Acceptance/publication/merge authorization applies to issue51 only. Root creates codex/issue-51-archive-recovery from current main bf9890945b89de3e91004ac4cd9feec8e5e1a9c6; all four accepted source/test files are byte-identical to qualified eb70. Unaccepted issue47 source is excluded. Integration qualification and merge receipt follow.
 
+- 2026-12-04 main integration9624618743: canonical doctor/configure/build pass; three affected native CTests pass with API validation,346ARM64 app/deep-strict signature/source gates pass. Independent review proves only four accepted source/test files, each equal eb70; no retirement/probe leakage. Documentation formatting failures corrected; final harness passes. Authorized scoped push/PR/merge follows.
 
 ## PPD-780 — Entire texture response reaches an unexpected completion guard
 
@@ -19078,4 +19079,3 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-04: Mandatory log review discovers the repeated renderer families after the focused51warm/regional test. Register before further repair; do not close this separately from a successful51cache result. The environment reader is metadata-repinned, layout/24host/no-process/wrongUUID qualified, reads memory without target execution/writes, and explicitly detaches. Source finite guard rejects shadow matrices/clip/resolution/parameters; which scalar or producer is invalid remains unknown. No extra viewer, source fix, disabled guard or broad performance investigation is started within51.
 
 - 2026-12-04: Owner explicitly requests investigation and repair; issue52 is filed before further work. Saved census narrows 587 failures to probe output admission (stage5/PASS_SIMPLE21/directional map1), matching base-light warnings while main-shadow failures remain0. Original1eb and native share split/projection math; no finite field or cause is proved. Root owns producer diagnostics; parallel readers own source/timeline audits only. Preserve guards and all environments.
-
