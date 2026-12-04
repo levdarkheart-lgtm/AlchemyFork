@@ -359,3 +359,43 @@ Initial system-Python tooling execution fails because PyYAML is absent; the
 existing pinned project environment is selected for the corrected run. This is
 an environment failure, not a viewer defect. Exact private receipts are under
 artifacts/metal/issue-46-accepted-integration-20261204.
+
+### Final accepted integration qualification
+
+Sourcebee95663e70b76c4d7a405a824f860de5598d9c9 retains every selected fix. Its
+production delta from accepted177a is only main-lighting selection (XML1/caller
+true); cleanup changes six test/CMake/support paths and preserves all four
+ordinary encoder/owner case bodies byte-for-byte. Independent cleanup review
+accepts the full prospective diff. The reusable capture-ready marker and
+owner-directed numeric/log-watch diagnostics remain intentionally supported.
+
+Canonical Release build of alchemy-bin, llcommon_tests, llrender_tests and
+almetal_tests passes44.141s. With Metal API and shader validation enabled,
+source accounting passes901assertions/25cases, the affected native Metal scope
+passes2,889,298/84 (47.985s), and the complete pipeline scope passes445,410/102
+(63.253s). This final full scope closes the earlier fixture-only broad failure;
+all initial failures and corrected-case evidence remain history.
+
+Built69911/exe d6836b62ff2f141ab1a08c82c654891b3fe946b16891eb3c06d37fcf542ecff5
+passes346ARM64/0invalid and strict signature checks27.968s. Packaged Game Mode
+key istrue and main-lighting default1; libraryb918e697… is unchanged. Existing
+69844 live acceptance covers the selected path under normal profile, fullscreen,
+HUD, Midday/shared-regional and reconstruction checks; this is not a new69911
+runtime/FPS claim. A first receipt parser incorrectly treated LLSD settings as
+plist after successful native/signature checks; corrected XML parsing and the
+final explicit receipt are retained.
+
+Tooling287tests/1optional skip passes12.527s in the existing pinned project
+Python environment. Syntax checks pass15Python modules/6shell scripts. Strict
+graphics-source audit scans3660files with0blocking findings/0errors; source
+policy does not establish runtime GPU usage. Final harness and whitespace checks
+pass. No private captures or raw viewer logs are staged.
+
+[PR48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48) publishes the
+accepted implementation and source-pinned findings. The owner explicitly
+requests this main merge. Remote main e05edc92 remains the qualified base;
+its branch is unprotected and repository rulesets are empty. Hosted native and
+documentation checks start automatically; pending checks are not reported as
+passes. Exact final head, prospective merge and remote outcome are retained in
+private publication receipts and the issue. Issue46 stays open for unresolved
+investigation leads; issue43/PPD733 and rejected experiments are not reactivated.
