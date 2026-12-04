@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-773 -->
+<!-- next-defect-id: PPD-774 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -161,6 +161,9 @@ reported behavior. PPD-003 limits the existing lighting-failure diagnostics.
 
 - 2026-11-19 exact69377 loading owner-positive, yet occasional Home turning freezes persist. A possible camera-triggered recovery is explicitly uncertain. Actual retained pre-UI world notices11:11:51/57 and11:12:01 bracket the11:11:55.814614 owner freeze mark. Source-confirmed PPD492 can veto main base lighting after mirror selection changes, but no runtime owner-identity join exists; preserve this symptom as unresolved. Owner authorizes offline investigation and targeted capture preparation after normal logout. [Exact run/limits](research/world-turn-freeze-69377-20261119.md).
 
+- 2026-12-04: Issue46/source177a/69844 complete normal-Home Midday/regional run retains two00:15:04 INFO records (first/tenth occurrence) publishing fresh UI over retained pre-UI world because current scene resources are incomplete. They follow00:15:03 Quit request during logout and precede00:15:06 Goodbye. Source guard compares retained background source_frame with gFrameCount; no freeze is reported and timing proves neither Quit nor PPD771 causality. Latest periodic main/probe/shadow execution-failure fields are0, not every-frame completeness proof. Preserve this occurrence and existing defect history without a new fix/closure claim. [Exact run and limits](research/issue-46-source-pressure-followup-20261203.md).
+
+
 ## PPD-003 — Continuous lighting retries can suppress failure warnings
 
 - Status: ready_for_owner
@@ -203,6 +206,9 @@ counter: some incomplete G-buffer retries can accumulate to their threshold.
 
 
 - 2026-11-19 owner explicitly instructs commit/push of the current checkpoint before later69390 scene testing. Push approval covers the existing qualified implementation/diagnostics only; status, unresolved causes and owner-verification result are unchanged. This supersedes the earlier publication hold, not the pending test. [Exact scope](research/water-ssr-history-69388-20261119.md#owner-publication-authorization-before-scene-retest).
+
+- 2026-12-04: Issue46/source177a/69844 complete normal-Home Midday/regional run retains two00:15:04 INFO records (first/tenth occurrence) publishing fresh UI over retained pre-UI world because current scene resources are incomplete. They follow00:15:03 Quit request during logout and precede00:15:06 Goodbye. Source guard compares retained background source_frame with gFrameCount; no freeze is reported and timing proves neither Quit nor PPD771 causality. Latest periodic main/probe/shadow execution-failure fields are0, not every-frame completeness proof. Preserve this occurrence and existing defect history without a new fix/closure claim. [Exact run and limits](research/issue-46-source-pressure-followup-20261203.md).
+
 
 ## PPD-004 — Missing native impostor data invalidates unrelated world batches
 
@@ -6975,7 +6981,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Discovered: 2026-11-15
 - Original reference: Saved69085 NativeWorkingSet bytes reached3712MiB while entries stayed below8192; CPU layout entry limit is distinct. Existing aggregate census cannot separate byte/entry/age eviction and native touch misses.
 - Evidence: [Execution ledger](work/active/apple-first-direct-cohorts-20261114.md), saved69085 frozen log and exact6af308d165 source policy.
-- Next action: Retain qualified per-invocation diagnostics; exact69838 Club outcome census shows4.41%of removals on false return in22:46:01–51. Qualify ledger/current-image-owner intersection before a narrowly typed accounting proposal. Preserve budgets/reader lifetimes and the active owner scene.
+- Next action: Retain the per-invocation diagnostics and old 69838 Club outcome census (4.41% of removals on false return). PPD771 now qualifies a narrowly typed current-image accounting candidate on 69844; its Home run has zero byte/entry rejections or capacity evictions, while age removals continue. Owner reviews the combined candidate; no full-cache-turnover or FPS cure is claimed.
 - Verification: Numeric-only35sample census confirms byte ceiling reached; individual miss causes remain unknown. No physical GPU-memory or FPS attribution.
 - Owner verification: pending
 - Push approval: not_granted
@@ -7011,6 +7017,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-12-03 owner explicitly asks to get to the bottom of continuing pressure. Exact2e507 helper reproduction confirms an admission can remove eligible old entries and still reject against the protected current-frame subset. Shared-resource unions and reentrant withdrawal callbacks can also rescue admission, so unconditional feasibility shortcuts are unsafe. Aggregate removal/rejection totals cannot join these outcomes. Before a policy fix, add numeric per-invocation removal totals partitioned by success/false/exception, plus false-return calls that removed entries, with nested calls independently attributed. No budget, lifetime, resource-walk or retention change; root preserves the owner-running69833 session. Separate full-texture-charge/authoritative-owner lifetime audit remains unresolved, not permission to exempt images.
 
 - 2026-12-03 integrated0fcd7095/69838 passes742/19working-set checks plus native compilation/fullRelease/346ARM64/signature. Actual Club interval387491capacity removals partitions370394success/17097false/0exception,803false calls with removals; full row sums conserve. This is4.41%of removals, not CPU/FPS or dominant-cause proof. ExactMidday reader verifies currentlocalfixedsky and detaches; actual Club move22:43:08 corrects earlier Home label. Ownership intersection is the selected next observation; no cap/policy edit.
+
+
 
 ## PPD-275 — New cache-lifetime fixture asserts retirement before releasing frame upload owners
 
@@ -18734,7 +18742,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-03
 - Original reference: Native app metadata; `indra/newview/Info-AlchemySDL.plist` declares the games category but no Game Mode support key. No inherited rendering behavior changes.
 - Evidence: [Apple LSSupportsGameMode documentation](https://developer.apple.com/documentation/bundleresources/information-property-list/lssupportsgamemode), [issue46 cache and metadata ledger](work/active/issue-46-resource-cache-turnover.md).
-- Next action: Owner checks missing-key HUD warning on retained69838. Canonical template and final signed bundle contain Boolean LSSupportsGameMode=true;346ARM64/signature pass. Visual HUD absence is not attested because screenshot unavailable; no forced activation or FPS claim.
+- Next action: Owner checks the missing-key HUD warning on retained69844/source177a. Its final signed bundle contains Boolean LSSupportsGameMode=true;346ARM64/signature checks and normal fullscreen/HUD run pass. Native snapshots exclude the OS HUD, so warning absence remains visually unverified. No forced activation or FPS claim.
 - Verification: Owner reports missing-key HUD warning; exact69833 Info.plist and selected template lack key. Existing games category is present. Apple documents Boolean true for eligibility; no FPS benefit or forced activation claim.
 - Owner verification: pending
 - Push approval: not_granted
@@ -18745,6 +18753,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-03 local8550bed375 integrated into69838/source0fcd7095. Metadata-only69833repack and full canonical Release69838 both retain keytrue; normalprofile/nativefullscreen launch and HUDenabled confirmed. Source/packaging peerreview accepts single template through CMake regeneration/link/staging/signing. Screenshot unavailable, no visual warningabsence claim. Source private; owner acceptance pending.
 
+- 2026-12-04: Exact69844/source177a/exe9f6a459f/UUID4F5C13E1 is retained with matching symbols,346ARM64/strict signature and normal-profile soleOpenHT0.27.0. Native fullscreen/HUD verified; actual fixedMidday and resolved ENV_REGION day cycle verified by qualified static reader with explicit detach. Spatial75 plus regional Temporal75/Aurora67 report active; ordinary snapshots show Home under both lighting conditions, without OS HUD or full pixel-parity proof. Defaults restored before normal Quit00:15:06/kernel absence. Full byte-identical watch2,054,085B,128WARN/0ERROR-FATAL, no fatal/crash indication. Source/helper policy and renderer candidates remain local, ownerpending.
+
+
 ## PPD-770 — Owner-thread image destruction during an upload omits native withdrawal
 
 - Status: ready_for_owner
@@ -18753,7 +18764,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-03
 - Original reference: Native source invalidation before authoritative backing release; original LLImageGL destruction publishes absent image semantics. Current beginUpload preserves prior visible generation until publish/cancel, but explicit destroy/cleanup removes it.
 - Evidence: [Source-cache follow-up](work/active/issue-46-resource-cache-turnover.md), `indra/llrender/llimagegl.cpp` destroyGLTexture/beginUpload/endUpload and native texture-publication fixtures.
-- Next action: Owner reviews retained69838/source0fcd7095; narrow553b78 repair passes actual source/group/texture/worker pixel-lifetime regressions and full build. Keep separate from unresolved source-cache pressure and preserve packet lifetimes/worker staging; source remains local.
+- Next action: Owner reviews retained69844/source177a, including narrow553b78 image-withdrawal repair. Actual source/group/texture/worker pixel-lifetime regressions and full build pass; combined Home Midday/regional runtime ends normal Quit. Source remains local and packet lifetimes/worker staging are preserved.
 - Verification: Source destroyGLTexture resets authoritative and pending native backing while mUploadInFlight suppresses both owner-thread willWrite/withdraw; endUpload does not revoke the old source. A source retained independently by State can remain clean until another event. Live occurrence and pressure cost are unproved.
 - Owner verification: pending
 - Push approval: not_granted
@@ -18764,17 +18775,19 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-03 test-firstb90fc635 actualimage/source/group8cells reproduces52failures/332assertions, exit42. Two-condition553b78 repair independently reviewed and passes923/15focused scopes plus79/4existing pending/worker checks under MetalAPI+GPUvalidation (overlapexplicit).742/19cache tests and canonical69838fullRelease/346ARM64/signature/matchingdSYM pass. Exact normalprofile/fullscreen/activeMidday run advances with inspected execution failures0, then movesClubwithoutrootTP. No live occurrence or pressure/FPS attribution is established; owner-pending, sourceprivate.
 
+- 2026-12-04: Exact69844/source177a/exe9f6a459f/UUID4F5C13E1 is retained with matching symbols,346ARM64/strict signature and normal-profile soleOpenHT0.27.0. Native fullscreen/HUD verified; actual fixedMidday and resolved ENV_REGION day cycle verified by qualified static reader with explicit detach. Spatial75 plus regional Temporal75/Aurora67 report active; ordinary snapshots show Home under both lighting conditions, without OS HUD or full pixel-parity proof. Defaults restored before normal Quit00:15:06/kernel absence. Full byte-identical watch2,054,085B,128WARN/0ERROR-FATAL, no fatal/crash indication. Source/helper policy and renderer candidates remain local, ownerpending.
+
 
 ## PPD-771 — Source admission cannot distinguish current image co-residency from induced leases
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Codex issue46 source accounting
 - Discovered: 2026-12-03
 - Original reference: Native source-cache residency policy is new; preserve original current-image ownership and required rendering. PPD770 repairs the explicit image-withdrawal edge. Default-full accounting is conservative but forces CPU source rebuilding alongside current independently owned images.
 - Evidence: [Admission and image ownership report](research/issue-46-source-pressure-followup-20261203.md), exact69838 actual rejection census with qualified static ledger/current-image-owner intersection and source lifetime audit.
-- Next action: Implement narrowly explicit authoritative-image accounting only at observed LLImageGL producer frontier; preserve full capacity metadata, default-full arbitrary resources, full-wins unions, mixed-reference promotion/demotion, current-frame/count/age/buffer bounds, group/covered-shadow/membership propagation and producer revision checks. Qualify actual native lifetimes, controls and focused CPU/admission results before selecting; no cap raise or blanket texture exemption.
-- Verification: At actual69838 rejection line209 all1574entries match clean current-frame publishers, stale0. Ledger3,478,922,158B includes1252texture owners/2,676,927,136B, ALL matching current LLImageGL owners;3995buffer owners/801,995,022B remain conservatively unclassified. Complete9060image set,5247unique ledger owners and all size/union/list/map checks pass. This is one stopped ownership intersection, not physical/marginal RAM, all-denial distribution or FPS. Reader executes no target code and explicitly detaches.
+- Next action: Owner reviews retained69844/source177a after qualified normal-profile Home/fullscreen/HUD/Midday AND resolved regional day-cycle checks. Spatial75, MetalFX Temporal75 and Aurora67 activate; defaults restored and normal Quit verified. Preserve charge/reference distinction, unchanged limits, age churn and all controls; source remains local pending owner acceptance/push approval.
+- Verification: Pre-change actual 69838 rejection at line209 has 1,574 clean current-frame entries and stale0. Its 3,478,922,158B ledger includes 1,252 texture owners/2,676,927,136B, all matching current LLImageGL owners; 3,995 buffer owners/801,995,022B remain conservatively unclassified. Complete 9,060-image set, 5,247 unique ledger owners and size/union/list/map checks pass. This is one stopped ownership intersection, not physical or marginal RAM, all-denial distribution or FPS. Reader executes no target code and explicitly detaches. Local implementation, native/CPU checks and fixed component-cost results are retained below; live qualification is retained below.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -18782,20 +18795,60 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-03: Registered before policy edits. CurrentClub outcome census shows false-return removals4.41% in one interval, so do not select a speculative pre-eviction shortcut. Source/peer audit requires classification through scene/group/covered-shadow and independent shadow membership; any full reference must keep owner fully charged. Generic State::clean or native texture type alone is insufficient proof. Current/source private768/763/770 and reader evidence remain retained.
 
+- 2026-12-04: Local implementation is integrated through `177aafd7b4a596bf64099b9368f2a7de65c36769`: core `cca6`, shadow proof `608d`, observed-frontier propagation `ad370` and PPD-772 correction `e4b98`. Resources default to full charge; only the observed current LLImageGL frontier carries an explicit authoritative-image declaration. Full capacity metadata, full-wins unions, mixed-reference promotion/demotion, current-frame/count/age limits and full buffer reservations are preserved. Checked capacity overflow is rejected before resource-accounting admission; existing prior-entry removal and age trimming are not transactional rollback guarantees. Scene/group/covered-shadow/membership propagation and independent source reviews pass.
+
+- 2026-12-04: Qualification passes core 901 assertions/25 cases, native shadow 975,419/44, and actual producer 443/4. The broad pipeline run retains 101/102 passing cases and 445,401 assertions with eight failures solely in the old 154B-versus-150B fixture (PPD-773); it is not relabeled a pass. Corrected fixture `177a` passes 104/1 without weakening lifetime or age checks. Canonical app build exits0 in 36.600s; exact new-app metadata, runtime Midday/regional checks and owner verification remain pending.
+
+- 2026-12-04: Fixed synthetic actual-factory A1/B1/B2/A2 qualification on frozen `177a` retains all 256 rows, excluding 64 warmups from 192 measured rows. Per 192 requests, old pressure accounting performs 165 source builds/27 hits, 156 failed retains and nine evictions; the candidate performs zero builds/192 hits with 64 retained entries. Across both B medians versus both A medians, pressure CPU reductions are 97.5568–97.6390% legacy and 98.7434–98.8497% PBR; corresponding wall reductions are 97.5104–97.5941% and 98.7237–98.8325%. Every row creates zero native buffers and publishes zero material-buffer bytes; real material-cache hits remain one per legacy rebuild and two per PBR rebuild. The PBR numeric pair is shared across sources, and capacity uses the actual owner union.
+
+- 2026-12-04: Roomy controls retain all sources in both arms. Their sub-microsecond median differences sit alongside A1/A2 CPU drift of −3.92% legacy/−2.17% PBR and one adverse ordinal wall comparison; all comparisons are retained and no general roomy gain is established. Positive timing rows are compatible with about 41.667ns quantization, without independent timer calibration. Per-call figures are averages over 192 requests. This qualifies a synthetic CPU source-factory component only: no current live frequency, viewer FPS, GPU-time or marginal-memory result is claimed.
+
+- 2026-12-04: Exact69844/source177a/exe9f6a459f/UUID4F5C13E1 is retained with matching symbols,346ARM64/strict signature and normal-profile soleOpenHT0.27.0. Native fullscreen/HUD verified; actual fixedMidday and resolved ENV_REGION day cycle verified by qualified static reader with explicit detach. Spatial75 plus regional Temporal75/Aurora67 report active; ordinary snapshots show Home under both lighting conditions, without OS HUD or full pixel-parity proof. Defaults restored before normal Quit00:15:06/kernel absence. Full byte-identical watch2,054,085B,128WARN/0ERROR-FATAL, no fatal/crash indication. Source/helper policy and renderer candidates remain local, ownerpending.
+
+- 2026-12-04: Final cumulative source row00:15:00 records2,787,212retains/all successful,0false/exceptions/entry-byte-pressure/capacity removals/invalid/conflict;3,082entries/9,850owners,210,182,678B charged and6,018,320,386B full referenced at unchanged8192/3,478,924,288B/age2. Age removals2,146,458 remain. Mainlighting7,918encoded/0execution failures. This is a new bounded Home validation run, not matched live FPS, a physical-memory saving or evidence of eliminating every cache cost.
+
+- 2026-12-04: Final log review additionally retains two00:15:04 INFO notices publishing fresh UI over retained pre-UI world because current scene resources are incomplete, after00:15:03 Quit request/during logout. Timing alone proves neither Quit nor patch cause; earlier zero execution-failure counters are not an every-frame-complete guarantee. Shadow group admission declines15,953main/102,287probe and age churn remain separate open cost leads. No new GPU execution defect is established and warnings are not suppressed.
+
 
 ## PPD-772 — Group resource unions can hide an invalid accounting declaration on duplicate ownership
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Codex issue46 source accounting integration
 - Discovered: 2026-12-03
 - Original reference: PPD771 ad370c439d integration; invalid accounting values must reach rejection rather than be laundered by duplicate-owner merges. No production caller is known to emit an invalid enum.
 - Evidence: [Admission/ownership report](research/issue-46-source-pressure-followup-20261203.md), independent source review of both pipeline_group_publication_native.inl resource unions.
-- Next action: Reject unknown Charge values before either group union merges duplicate owners; retain full-wins valid merges and capacity conflict rejection. Qualify boundary regression with native integration, not current-pressure attribution.
-- Verification: A duplicate owner row with unknown Charge followed by full can become valid full before retain(), hiding invalid_resources rejection. Source account() already preserves invalid rows; the two group loops need equivalent validation. Native/runtime effect not observed.
+- Next action: Local e4b98 validates unknown Charge before both group unions; source review and native boundary regression pass. Combined69844 Home Midday/regional runtime qualification passes; owner reviews with PPD771. Retain valid full-wins/capacity-conflict behavior and the absence of a known production invalid-enum caller.
+- Verification: Initial ad370 can turn an unknown Charge duplicate followed by full into valid full before retain(), hiding invalid-resource rejection. Local e4b98 rejects unknown values before both unions, so every stored row is valid and later full-wins merges cannot conceal an invalid input. Capacity conflicts still reject. Independent source review and native boundary regression pass; no production caller is known to emit an invalid enum and no runtime effect is observed.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-03: Registered before repair during pre-runtime PPD771 review; retain the initial ad370 proposal and this correction. No owner scene defect or FPS attribution follows.
+
+- 2026-12-04: Local `e4b98a32ead745c8f3b32bd15947895732555153` corrects both unions after registration. Independent reviewer confirms the sole integration blocker is addressed; native boundary regression passes with the actual producer qualification. Keep the original `ad370` finding and correction history. Combined app/runtime and owner qualification remain pending; no source publication is authorized.
+
+- 2026-12-04: Combined69844/source177a normal Home fullscreen/Midday/regional activation and log-watch qualification completes; normal Quit and kernel absence verified. This does not replace the original native regression evidence, establish production incidence or confer owner acceptance/push approval.
+
+
+## PPD-773 — Active-group fixture still equates image capacity with source budget charge
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Codex issue46 native regression qualification
+- Discovered: 2026-12-03
+- Original reference: Existing native-group age/reader-lifetime regression; PPD771 separates retained reservation from full referenced capacity.
+- Evidence: [Admission/ownership report](research/issue-46-source-pressure-followup-20261203.md), private authoritative-image integration pipeline-test log/source46c275c43b.
+- Next action: Corrected177a fixture passes104assertions/1case while preserving age/rediscovery/reader checks and separately asserting150B charge/154B reference. Combined69844 runtime is qualified; owner reviews the candidate. Keep the original101/102-case broad run/eight failures, with no full broad rerun pass claim.
+- Verification: Full pipeline scope445401assertions/102cases gives101pass and8failures in one old fixture, each150actual versus154expected. The4B authoritative image capacity remains referenced and must be checked through referenced_estimated_bytes; no production/lifetime failure is identified by these assertions.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-03: Registered before fixture correction. Core901/25, native shadow975419/44 and newproducer443/4 pass separately. Initial whole pipeline exit42/140.012s retained; do not relabel it as a pass or weaken age/reader assertions.
+
+- 2026-12-04: Fixture correction `177aafd7b4` checks the 150B buffer reservation and 154B full referenced capacity separately through retention, age and final release. The focused case passes 104 assertions/1 case; original 101/102-case broad run, eight failures and exit42/140.012s remain retained. No full broad rerun pass, production rendering repair or owner acceptance is inferred from this fixture correction.
+
+- 2026-12-04: Combined69844/source177a normal Home fullscreen/Midday/regional activation and log-watch qualification completes; normal Quit and kernel absence verified. This does not replace the original native regression evidence, establish production incidence or confer owner acceptance/push approval.

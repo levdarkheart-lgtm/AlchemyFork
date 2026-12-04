@@ -1,10 +1,15 @@
-# Issue46 — Resource-cache turnover and continuous log watch
+# Issue 46 — Resource-cache turnover and continuous log watch
 
-Owner selects the turnover found in the [running Home log](../../research/issue-46-live-home-log-20261203.md)
-and requires log watch for every future viewer run. Intake sourceae0276/app69825
-is preserved; qualified selected candidate is now69827/source554223, source/tool
-local throughcc02. Viewer closed normally after focused source-cache inspection.
-No broad rerun or arbitrary budget increase.
+The owner selected turnover found in the [running Home log](../../research/issue-46-live-home-log-20261203.md)
+and requires continuous log watch for every future viewer run. Intake
+`ae0276` / 69825 and the qualified 69827 target-pool candidate remain preserved.
+The current local accounting candidate is `177aafd7b4` / retained 69844. Native
+qualification and bounded factory costs are recorded below; package checks pass,
+and fresh Home Midday/shared regional routing checks pass. The run restores
+75% Spatial/fixed Midday and closes normally with complete log coverage. The
+candidate is ready for owner review; source/tool fixes remain local. Earlier
+sections retain the history leading to this candidate. No broad scene rerun or
+arbitrary budget increase is selected.
 
 ## Active ownership and proof
 
@@ -220,8 +225,146 @@ current scene; selected next action qualified ledger/current-image-owner
 intersection. Reader preparation is private/noagentattach. Rootalone live.
 
 
-## Selected accounting follow-up — PPD771/772
+## Current accounting candidate — PPD771/772/773
 
-[Actual current-image census](../../research/issue-46-source-pressure-followup-20261203.md#actual-current-image-ownership-at-a-rejection--ppd771): at69838capacityrejection1574clean/currententries/stale0, all1252textureowners/2,676,927,136B matchcurrentLLImageGL;801,995,022Bbuffers remainunclassified. Fullledger3,478,922,158B,76.95%imageco-residency; notmarginalRAM/FPS/all-denialproof. Qualified57a1reader34fixtures/offline/peer checks thenrootexplicitdetach. Ownerautonomy nowincludesregionalsettings.69838normalQuit23:08:24; watchbyteequal6,564,574B/284WARN/0ERROR-FATAL, no currentviewer.
+[The source-pinned report](../../research/issue-46-source-pressure-followup-20261203.md#current-local-accounting-candidate--ppd771772)
+retains the actual 69838 rejection census: 1574 clean/current entries, stale zero;
+all 1252 texture owners / 2,676,927,136 bytes match current LLImageGL owners.
+Buffer capacity remains 801,995,022 bytes, conservatively unclassified as
+image-owned. This one stopped intersection proves image co-residency, not
+marginal RAM, all-denial distribution or FPS. The static reader's 34 fixtures,
+exact offline/peer gates and explicit detach remain retained. The 69838 session
+quits normally at 23:08:24 UTC; watcher raw equals all 6,564,574 final bytes,
+284 WARNING / 0 ERROR-FATAL. It is the old-policy control, not the new candidate.
 
-771corecca6f82ed3 explicitResource::Charge defaultfull, fullwins/mixedrefs plusfullcapacitymetadata;608dshadowrecord/recipeproducerproof;ad370scene/group/membershippropagation.772e4b98rejectsunknownclassbeforegroupmerge; independent source reviewaccepts. Allsourceprivate. Authorcore901/25CPUchecks pass; native3targetbuild running. Integrationtestauthor owns onlyalpipeline_source_cache_lifetime_native.inl; private actualfactorycostauthor prepares64sources/16images legacy/PBR pressure+roomy cells,4fixedA1/B1/B2/A2processes, rootalonecompile/device. Rootowns pipeline*,membership.cpp/builds/docs. Nextnativecorrectness/controlcostthenfresh exactapp/fullscreen/Midday+regional/watchedQuit. No budgetraise orclaimpressure/FPSresolvedyet.
+Current local source is `177aafd7b4a596bf64099b9368f2a7de65c36769`.
+PPD771 integrates explicit default-full `Resource::Charge` accounting, separate
+full referenced capacity, mixed-reference/full-wins promotion and demotion,
+shadow record/recipe proof, and scene/group/membership propagation. Only actual
+observed current LLImageGL producer/revision paths declare image co-residency;
+cache invalidation must precede backing mutation/withdrawal. Arbitrary native
+resources remain fully charged. Any full reference charges that owner fully.
+No byte cap, 8192-entry limit, age policy, current-frame protection, image quality
+or independent native reader lifetime is relaxed. Removing a duplicate logical
+reservation is not freeing texture storage or proving marginal memory savings.
+Both quantities deduplicate shared control owners and remain logical wrapper
+capacity estimates rather than physical allocation/residency measurements.
+
+PPD772 `e4b98a32ea` rejects unknown charge values before either group union can
+hide them in a duplicate-owner merge. Valid full-wins/conflict handling is
+preserved; no production invalid-enum occurrence is claimed. Independent source
+reviews accept the core, proof/propagation and actual producer fixtures.
+
+Native API/GPU validation passes core 901 assertions / 25 cases, shadow
+975,419 / 44 and new actual producer integration 443 / 4. These scopes overlap.
+The initial broad pipeline run at `46c275c43b` exits 42 after 140.012 s:
+101 / 102 cases and 445,393 / 445,401 assertions pass. Its eight failures all
+belong to an existing active-group fixture expecting 154 charged bytes rather
+than the actual 150 buffer charge. PPD773 was registered before the test-only
+correction. `177aafd7b4` retains age, rediscovery, independent-reader and final
+release checks while separately asserting 150 charged and 154 referenced bytes;
+the corrected case passes 104 assertions / 1 case. Preserve the broad failure;
+no full 102-case rerun after correction or production lifetime failure is claimed.
+
+The fixed actual factory comparison completes A1/B1/B2/A2 once, all exit 0:
+256 rows, 64 warmup rows excluded, 192 measured rows. Each row requests 64 stable
+sources over three views. Sixteen current 256 by 256 RGBA8 images exceed the
+unchanged 1 MiB fixture cap; full-charge native buffers fit, every source fits
+and the entry bound is never approached. Roomy 8 MiB controls apply to both
+legacy and PBR. Both arms use the same current producers/libraries: A compiles
+the exact `0fcd7095af` helper body against the new public header, B the new helper.
+All 15 helper/Impl definitions independently resolve to the private selected
+object, with no archive fallback. Native tuples survive preflight; CPU Payloads
+do not. Source fixes and all raw artifacts remain local.
+
+Old pressure rows rebuild 165 descriptions / 27 hits per 192 requests, with
+156 false retains and nine capacity evictions. Candidate rows have zero builds,
+192 hits, 64 retained entries and no admission churn. Every row creates zero
+native buffers/material-buffer publications/published bytes. Actual material
+cache hits are one per legacy rebuild and two per PBR rebuild. Repeated CPU
+source publication is not new native allocation. Correct image/revision/flavor
+and immutable numeric-byte checks pass; full capacity remains reported.
+
+For both B medians against both A medians, pressure factory-loop CPU decreases
+97.5568–97.6390% for legacy and 98.7434–98.8497% for PBR. Wall reductions are
+97.5104–97.5941% and 98.7237–98.8325%. The report retains every median and control:
+A2/A1 pressure CPU drift is +3.2280% / -2.7543%; roomy differences are below one
+microsecond alongside -3.9206% / -2.1739% control drift. One PBR-roomy ordinal
+wall comparison is adverse; none of the ordinal CPU comparisons is adverse.
+This is a fixed synthetic factory component result, not live frequency, frame,
+FPS, GPU-time or marginal-memory proof. No repeat or broad scene rerun is selected.
+Old referenced-byte statistics remain unavailable (`NA`). Timer quantization is
+compatible with about 41.667 ns, without an independent calibration; per-call
+numbers are 192-call averages. PBR numeric buffers are shared as actually
+published, not counted as 64 separate HDR pairs.
+
+The exact-source canonical Release app build exits 0 in 36.600 s at 23:57:11 UTC
+on 2026-12-03. Retained 26.4.0.69844 has executable SHA256
+`9f6a459f86e45aa4db3b755bede0ad94a12472aa178ea04f78cb7ef90d23014d`,
+UUID `4F5C13E1-7F20-33B3-800E-EED69A535235` and unchanged `b918e697…` metallib.
+`verify_app` passes in 31.996 s with 346 ARM64 / 0 invalid images; strict signature
+verification and doctor pass. Matching dSYM generation exits 0 in 153.408 s and
+its UUID matches. The unchanged-logic environment-reader repin `b017c074…`
+passes exact layouts under both preferences, 24 typed host cases, no-process
+modes and wrong-UUID rejection. Its earlier qualifier filename failure before
+LLDB remains retained separately.
+
+Fresh normal-profile PID 1600 is confirmed at Home through current simulator
+features. Native Exit Full Screen/Hide HUD menu items confirm fullscreen and
+enabled HUD. The active 75% Spatial status is 2592 by 1626 to 3456 by 2168;
+sole OpenHTJ2K 0.27.0 decoding is observed. Exact-app static reads verify fixed
+current/local Midday, then Shared routing with local cleared and current matching
+ENV_REGION with a day cycle. Both detach/resume explicitly. Mirror initialized,
+radiance ready/capture complete and published epoch two are scalar observations,
+not mirror pixels or cache hits. Reviewed native snapshots show scene geometry,
+avatar, foliage, water and UI; regional is darker. They re-render the scene and
+exclude OS HUD, so no whole-image parity/HUD-warning absence is claimed. Private
+region identity is omitted publicly; the QA receipt collects no camera/coordinates
+or avatar counts.
+
+At 00:11:49 UTC on 2026-12-04, cumulative Midday source retains are
+1,453,036 / all success, false/exception zero; 4470 entries / 12,432 unique
+owners, 253,631,916 charged bytes / 6,273,852,192 referenced bytes and 1,116,562
+age removals. At 00:13:05 regional they are 1,979,315 / all success,
+4705 / 13,099, 251,310,246 / 6,485,444,238 bytes and 1,519,907 age removals.
+At 00:15:00, final cumulative retains are 2,787,212 / all success, false/exception
+zero; 3082 entries / 9850 owners, 210,182,678 charged / 6,018,320,386 referenced
+bytes and 2,146,458 age removals. All three snapshots have zero entry/byte
+pressure, rejections and capacity removals; regional/final rows also have zero
+invalid/conflict counts. Bounds remain
+8192 / 3,478,924,288 charged bytes / age two. These cumulative calls/removals are
+not rates or unique sources. Full referenced capacity remains; age turnover
+continues. No FPS or paired old/new live performance conclusion follows.
+
+Regional readiness also passes active 75% MetalFX Temporal at 2592 by 1626 to
+3456 by 2168, then active 67% Aurora Temporal at 2304 by 1446 to 3456 by 2168,
+with frame progress. This is activation smoke, not temporal quality acceptance
+or all-mode pixel parity. Final active 75% Spatial and fixed Midday are restored
+and verified again by the exact-app static reader with explicit detach/resume.
+Main lighting finishes with 7920 requested / 7918 encoded / two owner exclusions
+and zero failed-after-prefix/serial/input failures; no per-event cause is assigned
+to the exclusions. Goodbye is 00:15:06 UTC on 2026-12-04, followed by confirmed
+kernel absence. Full watcher raw equals all 2,054,085 final log bytes, SHA256
+`7e952d4bade45dc99fe648369165d707d7e4e9b75725235e429db04422b47021`;
+5441 INFO / 128 WARNING / 0 ERROR-FATAL, safe Quit true, fatal/crash false.
+Warnings remain retained, without a recovery claim. The signed Game Mode key is
+true; HUD warning absence and actual Game Mode activation are unobserved.
+
+Final renderer-log review retains two INFO records at 00:15:04 UTC, marked
+first/tenth occurrence: fresh UI publishes over a retained pre-UI world because
+current scene resources are incomplete. Their shutdown proximity proves neither
+Quit nor patch causality; no every-frame completeness claim follows. Main/probe
+shadow group admission declines are 15,953 / 102,287, distinct from failed stages;
+other inspected execution failure fields remain zero. Private independent review
+`be29e1a2…926a68` retains the full aggregate evidence.
+
+Next owner reviews the exact retained 69844 candidate. Source and tool fixes
+remain local pending owner acceptance and explicit push approval; only sanitized
+findings publication is authorized. Root owns delivery/publication. No broad
+rerun, new profiling or claim that all source turnover is solved follows.
+
+Existing PPD-002/003 retain the shutdown-adjacent marker occurrence; it does not
+establish a freeze or Quit/patch cause. Warning families remain in the private
+review; no blanket-dismissal or every-frame completeness claim is made. Frozen
+final review JSON SHA256 is
+`be29e1a27cee4304fc0c53a16d22432828db89e5706ac0ddc895d37067926a68`.
