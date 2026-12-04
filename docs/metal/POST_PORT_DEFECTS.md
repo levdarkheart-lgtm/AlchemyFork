@@ -19066,16 +19066,16 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-781 — Nonfinite directional-shadow constants reject world and impostor rendering during regional QA
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: reproduced
 - Owner: Directional-shadow producer follow-up
 - Discovered: 2026-12-04
 - Original reference: Clean issue51 recovery candidate sourceeb70/build69807 warm club run150807. After Shared parcel/region selection and a read-only environment inspection, main base lighting and avatar-impostor alpha repeatedly reject invalid directional shadows. The actual scalar/producer cause, debugger-stop interaction and attribution to the cache repair are unproved.
 - Evidence: [Issue52 ledger](work/active/issue-52-directional-shadow-constants.md), [Issue52](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/52), [Issue51 focused runtime ledger](work/active/issue-51-pipeline-archive-save.md); private completed log4,926,810B/22435lines/SHA020399604e1f02372a687967cde21c7ab961b4df1d359e9b5149792e65b786a2 and strict regional/restored-Midday reader receipts.
-- Next action: Owner reviews clean69800/sourcebc5e5c5903 through the established Python normal-profile launcher. Preserve the actual no-debugger first producer, matched repaired witness and final clean Midday/Shared/Quit evidence. No source publication or issue closure until owner confirms this new repair.
+- Next action: Owner explicitly accepts the qualified69800 repair and authorizes push/main merge. Preserve the existing source/runtime proof; the issue52 publication record retains the scoped PR and exact resulting main commit. No further repair or viewer collection is required for this accepted case.
 - Verification:18230impostor alpha-slice warnings,587base-light failures explicitly naming non-finite directional constants and16deferred impostor publications begin15:10:44UTC. Regional reader detached15:10:42.872; causal effect is unproved. The families stop15:11:27 around the Midday restore callback; fixed Midday is independently verified15:11:33.273. No later instance of these warning families is found before Quit. Log has18957WARNING/3166INFO/0ERROR-FATAL; watcher raw matches every byte. Source pipeline.cpp/almetalworld.cpp/builtin shader are unchanged from prior69807/dfe; no specific regression cause or visual extent is established. Cache51 exits normally with0save warning/0rebuild and its repaired archive unchanged.
-- Owner verification: pending
-- Push approval: not_granted
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
@@ -19090,3 +19090,5 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-04 attempted repair ed215: actual singular perspective selects the existing ortho fit before view mutation. Four API/shader-validated native/CPU suites pass. Same Shared probe zero-angle case recurs four times with finite matrices; main/probe census failed_views/output/incomplete0, and all three warning families0 through verified Midday restoration/normal Quit. Closed raw829282B/SHA28db7a1b. Temporary diagnostic code removed before final candidate; owner acceptance still pending.
 
 - 2026-12-04 final cleanbc5/69800: no temporary diagnostic hooks remain. Four native/CPU suites pass with API/shader validation; producer2990assertions/4cases versus original36failures. Source/app346ARM64/signature/symbol checks pass. Retained normal-profile fullscreen Club Midday→verifiedShared→verifiedMidday run ends normally with0related warnings,0failed/incomplete probe views and0archive warnings; complete1071395B/SHAa2ec3826 watched/raw bytes match, independent kernel absence confirms exit despite watcher process_identity_unavailable. Local ready_for_owner; owner/push pending.
+
+- 2026-12-04T18:07:22.621822+00:00: Owner directs “Merge to main” for clean69800/sourcebc5 after the completed diagnosis, matched repaired witness and clean runtime handoff. This explicitly accepts the reported repair and authorizes its scoped push/PR/main merge; no additional owner-performed test is invented. Publication review confirms b639 and bc5 have identical indra tree04f3706415c19402a0c374aead6a3ba6347f07fc, exactly five changed source/build files and no temporary diagnostics or issue47 source. Latest main7ab17 is unchanged; reuse completed canonical/native/runtime validation. Publication and expected-head merge identity are retained in issue52.

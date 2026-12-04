@@ -3619,12 +3619,6 @@
       "title": "Entire texture response reaches an unexpected completion guard",
       "status": "open",
       "next_action": "Trace response status/body/request offset and formatted-data ownership for this guard under the separate asset-download investigation. Establish whether the warning represents an incorrect completion before proposing a repair; do not merge it into unrelated403 or disk-cache size records solely by wording."
-    },
-    {
-      "id": "PPD-781",
-      "title": "Nonfinite directional-shadow constants reject world and impostor rendering during regional QA",
-      "status": "ready_for_owner",
-      "next_action": "Owner reviews clean69800/sourcebc5e5c5903 through the established Python normal-profile launcher. Preserve the actual no-debugger first producer, matched repaired witness and final clean Midday/Shared/Quit evidence. No source publication or issue closure until owner confirms this new repair."
     }
   ]
 }

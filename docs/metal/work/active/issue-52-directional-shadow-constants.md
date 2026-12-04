@@ -1,5 +1,25 @@
 # Issue52 — nonfinite directional-shadow constants
 
+## Owner accepted; main merge authorized
+
+The owner explicitly requests “Merge to main” after the qualified69800 handoff.
+This accepts the reported repair and authorizes source publication and main merge.
+The clean application remains exactbc5; no further implementation or runtime
+collection is needed. Publication review proves HEADb639 and qualifiedbc5 share
+indra tree04f3706415c19402a0c374aead6a3ba6347f07fc. Latest main remains
+7ab17fe8c02b4c118243cd568221f09384a5e74c with no base delta.
+Only five source/build files change; independent cleanup review finds no temporary
+diagnostic/control or issue47 retirement leakage. Completed canonical,2990producer
+assertion/native-validation and Midday/Shared/Quit evidence remain applicable.
+Subsequent source changes are acceptance/documentation only. PPD781 is verified
+by that corrective evidence plus explicit owner acceptance, without inventing a
+separate owner-performed test. Earlier pending-owner statements below are history.
+
+[Issue52](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/52) retains the
+publication/expected-head PR merge receipt and resulting main SHA. Hosted CI
+status is reported separately from successful local qualification; no required
+branch checks/rulesets are configured at publication. No release is authorized.
+
 Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/52
 Register: PPD781. Owner requests investigation and repair on2026-12-04.
 Exact latest-main starting point: `7ab17fe8c02b4c118243cd568221f09384a5e74c`,

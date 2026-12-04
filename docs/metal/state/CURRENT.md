@@ -1,19 +1,20 @@
 # Current maintenance state
 
-## Issue51 merged; Issue52 ready for owner
+## Issue52 accepted — shadow projection repair
 
-Cache51 is merged via [PR53](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/53) as
-main7ab17fe8c02b4c118243cd568221f09384a5e74c; issue51closed/PPD779verified.
-Local checks/hosted docs pass; hosted native CI remains in progress.
-[Issue52 ledger](../work/active/issue-52-directional-shadow-constants.md) records the
-no-debugger Shared first producer: probe cascade1 accepts FOV0 and creates Inf.
-Local repair chooses the existing ortho fit before view mutation. Same singular
-fit recurs finite four times with0shadow/impostor failures; cleanbc5/69800 passes
-four API/shader suites, producer2990assertions, app/source/signature/symbol gates
-and final fullscreen Midday/Shared/Midday/Quit with0related failures. PPD781 is
-ready_for_owner; findings are on52, source local and acceptance/push pending.
-Review launcher: local Alchemy-candidates/issue-52-shadow-projection-bc5e5c5903-20261204/launch.py.
-Actual watched/raw bytes match through exit; kernel absent. Viewer is closed.
+The owner accepts clean69800/sourcebc5e5c5903 and explicitly directs main merge.
+[Issue52](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/52) retains the
+scoped PR/publication receipt and resulting main SHA. PPD781 is owner-verified;
+[its ledger](../work/active/issue-52-directional-shadow-constants.md) preserves the actual
+no-debugger zero-FOV producer, same-case finite repair and clean Midday/Shared/Quit.
+Canonical build, four API/shader suites (producer2990assertions), app346ARM64,
+signature, strict-source and matching-symbol checks pass. Publication review
+proves the qualified source tree is unchanged, with five source/build files and
+no temporary diagnostic/control or pending47retirement leakage. Latest base is
+unchanged main7ab17fe8c02b4c118243cd568221f09384a5e74c (accepted cache51/PR53).
+No additional viewer run or implementation is required for this accepted repair.
+Hosted CI remains separate from local qualification; pending is not pass.
+The retained Python/profile/autologin launcher remains consistent; viewer closed.
 Pending47retirement, AA/GTAO and unrelated asset-warning leads remain separate.
 
 ## Issue49 — Investigating asset-download failures
@@ -149,7 +150,7 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Finish the accepted issue51 merge, then repair issue52 from that exact main. Preserve open41/42.
+Accepted issue51/52 scopes have no further repair collection. Preserve separate open41/42.
 These results do not establish whole-product feature parity, prolonged stability,
 representative performance or strict no-GL runtime qualification. Hosted build and
 code-review evidence remain limited to the scope above. Requirements for
