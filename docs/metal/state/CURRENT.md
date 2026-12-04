@@ -1,18 +1,21 @@
 # Current maintenance state
 
-## Issue51 accepted merge; Issue52 shadow producer investigation
+## Issue52 accepted — shadow projection repair
 
-[Cache ledger](../work/active/issue-51-pipeline-archive-save.md) retains the exact failure, native recovery and owner
-acceptance. Root integrates only the four accepted cache files from eb70 onto
-latest main bf9890945b89de3e91004ac4cd9feec8e5e1a9c6, excluding pending47
-retirement. PPD779 is owner-verified; scoped qualification/PR merge are underway.
-PPD777/778/780 histories are retained without merging their candidate source.
-[Issue52](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/52) now owns
-PPD781: saved logs isolate probe output admission and nonfinite directional
-constants during Shared rendering. Exact first scalar/producer and debugger
-interaction remain unproved. Identify that producer before a repair; preserve
-guards and supported Aurora/MetalFX/environment behavior. Viewer is closed.
-
+The owner accepts clean69800/sourcebc5e5c5903 and explicitly directs main merge.
+[Issue52](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/52) retains the
+scoped PR/publication receipt and resulting main SHA. PPD781 is owner-verified;
+[its ledger](../work/active/issue-52-directional-shadow-constants.md) preserves the actual
+no-debugger zero-FOV producer, same-case finite repair and clean Midday/Shared/Quit.
+Canonical build, four API/shader suites (producer2990assertions), app346ARM64,
+signature, strict-source and matching-symbol checks pass. Publication review
+proves the qualified source tree is unchanged, with five source/build files and
+no temporary diagnostic/control or pending47retirement leakage. Latest base is
+unchanged main7ab17fe8c02b4c118243cd568221f09384a5e74c (accepted cache51/PR53).
+No additional viewer run or implementation is required for this accepted repair.
+Hosted CI remains separate from local qualification; pending is not pass.
+The retained Python/profile/autologin launcher remains consistent; viewer closed.
+Pending47retirement, AA/GTAO and unrelated asset-warning leads remain separate.
 
 ## Issue49 — Investigating asset-download failures
 
@@ -147,7 +150,7 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Finish the accepted issue51 merge, then repair issue52 from that exact main. Preserve open41/42.
+Accepted issue51/52 scopes have no further repair collection. Preserve separate open41/42.
 These results do not establish whole-product feature parity, prolonged stability,
 representative performance or strict no-GL runtime qualification. Hosted build and
 code-review evidence remain limited to the scope above. Requirements for

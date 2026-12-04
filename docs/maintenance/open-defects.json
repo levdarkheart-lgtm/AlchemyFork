@@ -3619,12 +3619,6 @@
       "title": "Entire texture response reaches an unexpected completion guard",
       "status": "open",
       "next_action": "Trace response status/body/request offset and formatted-data ownership for this guard under the separate asset-download investigation. Establish whether the warning represents an incorrect completion before proposing a repair; do not merge it into unrelated403 or disk-cache size records solely by wording."
-    },
-    {
-      "id": "PPD-781",
-      "title": "Nonfinite directional-shadow constants reject world and impostor rendering during regional QA",
-      "status": "investigating",
-      "next_action": "Reuse saved timing/source evidence to trace the directional-shadow producer and identify the specific nonfinite field; separate Shared-environment transition and debugger pause effects before a targeted reproduction or repair. Preserve rejection guards and original shader/environment semantics. Do not attribute this to archive recovery or declare regional QA clean from the absence of a cache-save warning."
     }
   ]
 }

@@ -19011,7 +19011,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-04
 - Original reference: Source81f45e90e9/build69803 normal-profile Home mode-check run reports a shutdown archive serialization failure. almetalpipelinecache.mm serializeToURL is unchanged from baseline bf9890945b89de3e91004ac4cd9feec8e5e1a9c6; attribution to issue47 or a specific PSO is unproved.
 - Evidence: [Issue51 archive investigation](work/active/issue-51-pipeline-archive-save.md), [issue51](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/51) and [Issue47 completed runtime/log review](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/47); private run20261204T122155Z viewer.log line7376 at12:31:00UTC retains the complete Metal error and final log hash.
-- Next action: Owner explicitly accepts the cache repair and authorizes merge to main on 2026-12-04. Integrate only the four accepted cache/source-test files onto latest main, qualify that integration, and publish/merge its scoped PR. PPD781 remains separate; no Apple-internal-cause or whole-product claim.
+- Next action: Completed owner-accepted cache scope via PR53/main7ab17fe8c02b4c118243cd568221f09384a5e74c; issue51 closed. Preserve the independent directional-shadow repair/review in issue52/PPD781.
 - Verification: Clean sourceeb70/build69807 (numeric revision explicitly pinned for warm compatibility) passes canonical build/app346ARM64/signature/strict-source, cache13419assertions/8cases(2explicit conditional skips), transparency1829148/13, function constants431/1, instrumented882/1 and selective98/1. New recovery cases pass7214assertions versus14failures on originalcache. Actual original bdd873 archive triggers successful fresh rebuild at15:05:56, saves1fe393c9/10889920B and exits normally with0save warning. A separate exact previously failing PSO probe returns a real FailOnBinaryArchiveMiss HIT. Warm restart/regional→verifiedMidday exits normally with no save warning/rebuild and unchanged archive. Regional render warnings are separately PPD781; not a clean-regional or whole-product claim.
 - Owner verification: passed
 - Push approval: granted
@@ -19042,6 +19042,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-04 main integration9624618743: canonical doctor/configure/build pass; three affected native CTests pass with API validation,346ARM64 app/deep-strict signature/source gates pass. Independent review proves only four accepted source/test files, each equal eb70; no retirement/probe leakage. Documentation formatting failures corrected; final harness passes. Authorized scoped push/PR/merge follows.
 
+
+- 2026-12-04: Authorized expected-head squash merge PR53 completes as7ab17fe8c02b4c118243cd568221f09384a5e74c, unchanged basebf9890/head4b0c8add19. Local canonical/affected native/source/app checks and hosted documentation pass; hosted native CI remains in progress. Issue51 closed with native packing-cause limits preserved.
+
 ## PPD-780 — Entire texture response reaches an unexpected completion guard
 
 - Status: open
@@ -19063,19 +19066,29 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-781 — Nonfinite directional-shadow constants reject world and impostor rendering during regional QA
 
-- Status: investigating
+- Status: verified
 - Confirmation: reproduced
 - Owner: Directional-shadow producer follow-up
 - Discovered: 2026-12-04
 - Original reference: Clean issue51 recovery candidate sourceeb70/build69807 warm club run150807. After Shared parcel/region selection and a read-only environment inspection, main base lighting and avatar-impostor alpha repeatedly reject invalid directional shadows. The actual scalar/producer cause, debugger-stop interaction and attribution to the cache repair are unproved.
-- Evidence: [Issue52](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/52), [Issue51 focused runtime ledger](work/active/issue-51-pipeline-archive-save.md); private completed log4,926,810B/22435lines/SHA020399604e1f02372a687967cde21c7ab961b4df1d359e9b5149792e65b786a2 and strict regional/restored-Midday reader receipts.
-- Next action: Reuse saved timing/source evidence to trace the directional-shadow producer and identify the specific nonfinite field; separate Shared-environment transition and debugger pause effects before a targeted reproduction or repair. Preserve rejection guards and original shader/environment semantics. Do not attribute this to archive recovery or declare regional QA clean from the absence of a cache-save warning.
+- Evidence: [Issue52 ledger](work/active/issue-52-directional-shadow-constants.md), [Issue52](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/52), [Issue51 focused runtime ledger](work/active/issue-51-pipeline-archive-save.md); private completed log4,926,810B/22435lines/SHA020399604e1f02372a687967cde21c7ab961b4df1d359e9b5149792e65b786a2 and strict regional/restored-Midday reader receipts.
+- Next action: Owner explicitly accepts the qualified69800 repair and authorizes push/main merge. Preserve the existing source/runtime proof; the issue52 publication record retains the scoped PR and exact resulting main commit. No further repair or viewer collection is required for this accepted case.
 - Verification:18230impostor alpha-slice warnings,587base-light failures explicitly naming non-finite directional constants and16deferred impostor publications begin15:10:44UTC. Regional reader detached15:10:42.872; causal effect is unproved. The families stop15:11:27 around the Midday restore callback; fixed Midday is independently verified15:11:33.273. No later instance of these warning families is found before Quit. Log has18957WARNING/3166INFO/0ERROR-FATAL; watcher raw matches every byte. Source pipeline.cpp/almetalworld.cpp/builtin shader are unchanged from prior69807/dfe; no specific regression cause or visual extent is established. Cache51 exits normally with0save warning/0rebuild and its repaired archive unchanged.
-- Owner verification: pending
-- Push approval: not_granted
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
 - 2026-12-04: Mandatory log review discovers the repeated renderer families after the focused51warm/regional test. Register before further repair; do not close this separately from a successful51cache result. The environment reader is metadata-repinned, layout/24host/no-process/wrongUUID qualified, reads memory without target execution/writes, and explicitly detaches. Source finite guard rejects shadow matrices/clip/resolution/parameters; which scalar or producer is invalid remains unknown. No extra viewer, source fix, disabled guard or broad performance investigation is started within51.
 
 - 2026-12-04: Owner explicitly requests investigation and repair; issue52 is filed before further work. Saved census narrows 587 failures to probe output admission (stage5/PASS_SIMPLE21/directional map1), matching base-light warnings while main-shadow failures remain0. Original1eb and native share split/projection math; no finite field or cause is proved. Root owns producer diagnostics; parallel readers own source/timeline audits only. Preserve guards and all environments.
+
+- 2026-12-04: Issue51 is accepted/merged through PR53 as7ab17fe8c02b4c118243cd568221f09384a5e74c. Issue52 starts from that exact main before temporary producer logging; pending47retirement source is excluded. No shadow repair selected yet.
+
+- 2026-12-04 no-debugger runtimebd67/69796 confirms actual producer: probe cascade1of2 accepts fovx0, computes fx+inf and light_projection[0]-inf, then packed sun_matrix[16]+inf. Shared/ENV_PARCEL is independently proved through public getters; inverse succeeds, clip/range finite. Closed log5093561B/SHAbd077e4c records540base failures/19600alpha rejections/16deferred publications; Middayrestore17:33:56 stops them. Byte0 watch/raw/kernel absence and normal Quit pass. Select existing ortho fit for singular perspective before view-origin mutation, with actual producer red/green coverage; no guard or quality workaround.
+
+- 2026-12-04 attempted repair ed215: actual singular perspective selects the existing ortho fit before view mutation. Four API/shader-validated native/CPU suites pass. Same Shared probe zero-angle case recurs four times with finite matrices; main/probe census failed_views/output/incomplete0, and all three warning families0 through verified Midday restoration/normal Quit. Closed raw829282B/SHA28db7a1b. Temporary diagnostic code removed before final candidate; owner acceptance still pending.
+
+- 2026-12-04 final cleanbc5/69800: no temporary diagnostic hooks remain. Four native/CPU suites pass with API/shader validation; producer2990assertions/4cases versus original36failures. Source/app346ARM64/signature/symbol checks pass. Retained normal-profile fullscreen Club Midday→verifiedShared→verifiedMidday run ends normally with0related warnings,0failed/incomplete probe views and0archive warnings; complete1071395B/SHAa2ec3826 watched/raw bytes match, independent kernel absence confirms exit despite watcher process_identity_unavailable. Local ready_for_owner; owner/push pending.
+
+- 2026-12-04T18:07:22.621822+00:00: Owner directs “Merge to main” for clean69800/sourcebc5 after the completed diagnosis, matched repaired witness and clean runtime handoff. This explicitly accepts the reported repair and authorizes its scoped push/PR/main merge; no additional owner-performed test is invented. Publication review confirms b639 and bc5 have identical indra tree04f3706415c19402a0c374aead6a3ba6347f07fc, exactly five changed source/build files and no temporary diagnostics or issue47 source. Latest main7ab17 is unchanged; reuse completed canonical/native/runtime validation. Publication and expected-head merge identity are retained in issue52.

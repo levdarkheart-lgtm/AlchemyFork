@@ -1885,6 +1885,7 @@ if(AL_BUILD_VIEWER)
     lutcube.h
     noise.h
     pipeline.h
+    pipeline_sun_shadow_projection_native.inl
     pipeline_lens_config.inl
     pipeline_finalize_config.inl
     pipeline_highlight_native.inl
