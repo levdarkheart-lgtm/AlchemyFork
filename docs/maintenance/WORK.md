@@ -1,21 +1,21 @@
 # Maintenance transition work
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue51 merged; Issue52 clean shadow review qualification
+## Issue51 merged; Issue52 ready for owner
 
-Owner-accepted cache51 is merged via [PR53](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/53)
-as main7ab17fe8c02b4c118243cd568221f09384a5e74c; issue51closed/PPD779verified.
-Local checks and hosted documentation pass; hosted native CI is still running.
-[Issue52 ledger](../metal/work/active/issue-52-directional-shadow-constants.md) starts at that
-exact main, excluding pending47retirement. No-debugger Shared reproduction proves
-probe cascade1 accepts FOV0 and creates an infinite projection before packing.
-Local repair selects the existing ortho fit before view mutation. Four API/shader
-validated suites pass; ed215 Club runtime encounters the same FOV0/range four
-times with finite results and0shadow/impostor failures, then verified Midday/Quit.
-Temporary diagnostics are removed; final clean build, red/green producer checks,
-retained candidate and focused log-watched review qualification are underway.
-Owner acceptance/publication remains pending for52. Guards and supported features
-are retained. Viewer closed; normal Python/profile/fullscreen/Midday/log-watch applies.
+Cache51 is merged via [PR53](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/53) as
+main7ab17fe8c02b4c118243cd568221f09384a5e74c; issue51closed/PPD779verified.
+Local checks/hosted docs pass; hosted native CI remains in progress.
+[Issue52 ledger](../metal/work/active/issue-52-directional-shadow-constants.md) records the
+no-debugger Shared first producer: probe cascade1 accepts FOV0 and creates Inf.
+Local repair chooses the existing ortho fit before view mutation. Same singular
+fit recurs finite four times with0shadow/impostor failures; cleanbc5/69800 passes
+four API/shader suites, producer2990assertions, app/source/signature/symbol gates
+and final fullscreen Midday/Shared/Midday/Quit with0related failures. PPD781 is
+ready_for_owner; findings are on52, source local and acceptance/push pending.
+Review launcher: local Alchemy-candidates/issue-52-shadow-projection-bc5e5c5903-20261204/launch.py.
+Actual watched/raw bytes match through exit; kernel absent. Viewer is closed.
+Pending47retirement, AA/GTAO and unrelated asset-warning leads remain separate.
 
 ## Issue49 — Investigating asset-download failures
 

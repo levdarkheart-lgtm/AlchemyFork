@@ -163,3 +163,59 @@ Final cleaned green uses the same test body (only private include paths differ).
 Initial metadata queries found the Release target under build-Release.ninja and
 actual /usr/bin/c++ driver; both discovery errors are retained and caused no build
 or canonical-output mutation.
+
+## Clean candidate69800 — ready for owner
+
+Final application source`bc5e5c590391c8d0c6a3e1727f58c3b631c59751` has no new
+diagnostic flag, environment logger, first-bad scanner or shipping red-control
+path. Only five source/build files change from main7ab17: pipeline fitting block,
+its private helper, real producer tests and their two build entries. Independent
+prospective-diff review passes. The helper is identical to exercised ed215.
+
+Canonical doctor0/0.501s, configure0/5.429s, build0/34.707s pass. Four focused
+API/shader-validation CTests pass0/14.991s: projection2990assertions/4cases,
+render matrices127/3, native shadow gather34626/1, probe/avatar transparency
+1829148/13. The private old-control test body equals this final test body except
+two include paths; its36failures/775completed assertions versus2990green
+assertions are retained. verify_app0/28.304s finds346ARM64 files, signature
+0/0.488s and strict graphics-source audit0/23.609s pass.
+
+Retained application26.4.0.69800/executable SHA256
+1e4fa881c4394112bc462aa00fe541de72bd1f1b476650b204ddb3b8c1879cd2,
+UUID5C04A41F-1F04-3D56-BDE5-B6117BD3F90C, is under the private local
+Alchemy-candidates/issue-52-shadow-projection-bc5e5c5903-20261204 directory.
+Matching dSYM generation exits0/154.592s; copied DWARF1759286440B/SHA256
+5732f612582f4dc960654410a116c5a00d82338543791a51838dc34d01d6c1d7
+and executable hashes match. DELIVERY.json and the established Python
+launch.py/session-ready.py route preserve normal saved profile/autologin, HUD,
+Home default, Midday request and byte-zero log watch. No numeric-version pin or
+functional renderer/capture override is used. App ad-hoc signed/not notarized.
+
+Final retained-app Club run20261204T175357Z/PID3248 confirms native fullscreen
+3456x2168/GameModeOn, actual OpenHTJ2K0.27.0, Spatial75%/mode4, shadow2 and
+mainLighting1. A metadata-only reader repin reverses byte-identically, retains
+six source/layout dependencies and passes24host/no-process/wrongUUID fixtures
+offline before use. Actual read-only Midday, Shared/ENV_PARCEL and restored-Midday
+reads return verified with explicit detach (4.780/4.305/4.206s); no target code
+executes or writes. The earlier causal reproduction and matched repair witness
+used no debugger, so these final verification pauses do not establish the cause.
+Shared night rendering is observed; main/probe census has0failed views/output
+failures/incomplete passes. Entire final log has0nonfinite base-light failures,
+0impostor-alpha rejections,0deferred publications and0archive/pipeline-cache
+warnings. Other asset/inventory/skinning/motion families remain; this is not a
+globally clean-log or FPS claim.
+
+Normal Quit ends17:57:29 with Goodbye then status:stopped. Final log1071395B/
+3738lines/SHA256a2ec3826237f424335726586ca8f70664fd6b57e19e412f1f64b225fd7ef2cc9
+has3231INFO/224WARNING/0ERROR-FATAL. The watcher ends process_identity_unavailable
+at normal exit; retain that actual outcome. Exact entire watched/raw byte equality
+and independent kernel absence establish complete collection with no missing tail.
+The close collector initially expected only process_absent, then Goodbye as last
+line; both overly narrow collection assertions were corrected against actual
+exit evidence, without changing viewer or watcher source. Viewer stays closed.
+
+PPD781 is ready_for_owner, not closed or accepted. Source remains local until
+owner review through the consistent Python launcher; findings are published to
+issue52. Issue51 is separately merged/closed through PR53/main7ab17. Hosted53
+documentation passes; native CI is still in progress at this handoff. No release
+was dispatched. Pending47retirement and separate AA/GTAO work are not included.

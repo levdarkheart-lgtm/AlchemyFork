@@ -3623,8 +3623,8 @@
     {
       "id": "PPD-781",
       "title": "Nonfinite directional-shadow constants reject world and impostor rendering during regional QA",
-      "status": "investigating",
-      "next_action": "Reuse saved timing/source evidence to trace the directional-shadow producer and identify the specific nonfinite field; separate Shared-environment transition and debugger pause effects before a targeted reproduction or repair. Preserve rejection guards and original shader/environment semantics. Do not attribute this to archive recovery or declare regional QA clean from the absence of a cache-save warning."
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews clean69800/sourcebc5e5c5903 through the established Python normal-profile launcher. Preserve the actual no-debugger first producer, matched repaired witness and final clean Midday/Shared/Quit evidence. No source publication or issue closure until owner confirms this new repair."
     }
   ]
 }
