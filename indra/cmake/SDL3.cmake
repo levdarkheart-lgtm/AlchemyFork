@@ -17,15 +17,7 @@ endif()
 
 target_link_libraries(ll::SDL3 INTERFACE ll::SDL3core)
 
-# SDL3_ttf renders the LLWindowSDL splash-screen text (see LLSplashScreenSDL).
-find_package(SDL3_ttf CONFIG REQUIRED)
-target_link_libraries(
-  ll::SDL3
-  INTERFACE
-    $<IF:$<TARGET_EXISTS:SDL3_ttf::SDL3_ttf-shared>,SDL3_ttf::SDL3_ttf-shared,SDL3_ttf::SDL3_ttf-static>
-)
-
-# SDL3_image loads the branded splash icon PNG (and, on macOS, the cursor TIFFs).
+# SDL3_image loads the native macOS cursor TIFFs.
 find_package(SDL3_image CONFIG REQUIRED)
 target_link_libraries(
   ll::SDL3

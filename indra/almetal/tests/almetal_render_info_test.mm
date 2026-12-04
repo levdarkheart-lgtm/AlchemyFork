@@ -136,7 +136,7 @@ void knownCounts(std::uint64_t calls, std::uint64_t elements, bool enabled = tru
 }
 }
 
-TEST_CASE("almetal: RenderInfo counts actual direct emissions and joined elements with timing off",
+TEST_CASE("almetal: RenderInfo counts actual direct emissions and indexed elements with timing off",
           "[almetal][render-info]")
 {
     @autoreleasepool
@@ -148,7 +148,7 @@ TEST_CASE("almetal: RenderInfo counts actual direct emissions and joined element
         auto target = fixture.target();
         const std::array<std::uint16_t, 6> values{0,1,2,0,1,2};
         auto indices = fixture.buffer(values.data(), sizeof(values));
-        auto command = fixture.device->makeCommandBuffer("RenderInfo direct and joined", &fixture.error);
+        auto command = fixture.device->makeCommandBuffer("RenderInfo direct and indexed", &fixture.error);
         REQUIRE(command);
         const auto timing_before = ALMetalDevice::commandTiming();
         const auto submissions = ALMetalDevice::committedCommandBufferCount();
@@ -162,19 +162,18 @@ TEST_CASE("almetal: RenderInfo counts actual direct emissions and joined element
         REQUIRE(encoder->draw(ALMetalPrimitiveType::triangle, 0, 3, 2, &fixture.error));
         REQUIRE(encoder->drawIndexed(ALMetalPrimitiveType::triangle, 3, ALMetalIndexType::uint16,
             *indices, 0, 3, &fixture.error));
-        REQUIRE(encoder->setIndexedTriangleJoining(true, &fixture.error));
         REQUIRE(encoder->drawIndexed(ALMetalPrimitiveType::triangle, 3, ALMetalIndexType::uint16,
             *indices, 0, 1, &fixture.error));
         REQUIRE(encoder->drawIndexed(ALMetalPrimitiveType::triangle, 3, ALMetalIndexType::uint16,
             *indices, 6, 1, &fixture.error));
-        // Two contiguous requests become one actual draw with six indices.
+        // Each contiguous indexed request is one actual native draw.
         // Encoder-local totals publish once, even before command submission.
         knownCounts(0, 0, enabled);
         REQUIRE(encoder->end(&fixture.error));
-        knownCounts(enabled ? 3 : 0, enabled ? 21 : 0, enabled);
+        knownCounts(enabled ? 4 : 0, enabled ? 21 : 0, enabled);
         CHECK_FALSE(encoder->end(&fixture.error));
         encoder.reset();
-        knownCounts(enabled ? 3 : 0, enabled ? 21 : 0, enabled);
+        knownCounts(enabled ? 4 : 0, enabled ? 21 : 0, enabled);
         CHECK(ALMetalDevice::committedCommandBufferCount() == submissions);
         CHECK(ALMetalDevice::encodedDrawCallCount() == timed_draws);
         CHECK_FALSE(ALMetalDevice::commandTimingEnabled());

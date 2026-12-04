@@ -388,7 +388,6 @@ struct Fixture
         auto encoder = ALMetalRenderEncoder::begin(command, *pass, "Buffer owner native binding", &error);
         INFO(error); REQUIRE(encoder);
         REQUIRE(encoder->setPipeline(*pipeline, &error));
-        REQUIRE(encoder->setIndexedTriangleJoining(false, &error));
         REQUIRE(encoder->setViewport({0, 0, width, height, 0, 1}, &error));
         REQUIRE(encoder->setScissor({0, 0, width, height}, &error));
         REQUIRE(encoder->setCullMode(ALMetalCullMode::none, &error));
@@ -581,7 +580,6 @@ struct Fixture
         auto encoder = ALMetalRenderEncoder::begin(command, *pass, "Texture owner fragment binding", &error);
         INFO(error); REQUIRE(encoder);
         REQUIRE(encoder->setPipeline(*pipeline, &error));
-        REQUIRE(encoder->setIndexedTriangleJoining(false, &error));
         REQUIRE(encoder->setViewport({0, 0, width, height, 0, 1}, &error));
         REQUIRE(encoder->setScissor({0, 0, width, height}, &error));
         REQUIRE(encoder->setCullMode(ALMetalCullMode::none, &error));

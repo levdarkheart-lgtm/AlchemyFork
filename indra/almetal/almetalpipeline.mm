@@ -908,7 +908,6 @@ struct ALMetalSamplerState::Impl
     id<MTLDevice> device = nil;
     id<MTLSamplerState> state = nil;
     std::uint32_t max_anisotropy = 1;
-    bool support_argument_buffers = false;
 };
 
 ALMetalSamplerState::ALMetalSamplerState(std::unique_ptr<Impl> impl)
@@ -946,7 +945,7 @@ std::unique_ptr<ALMetalSamplerState> ALMetalSamplerState::create(
         native_descriptor.rAddressMode = samplerAddressMode(descriptor.address_r);
         native_descriptor.maxAnisotropy = descriptor.max_anisotropy;
         native_descriptor.normalizedCoordinates = descriptor.normalized_coordinates;
-        native_descriptor.supportArgumentBuffers = descriptor.support_argument_buffers;
+        native_descriptor.supportArgumentBuffers = NO;
         id<MTLDevice> native_device = (__bridge id<MTLDevice>)device.nativeHandle();
         id<MTLSamplerState> state = [native_device newSamplerStateWithDescriptor:native_descriptor];
         if (!state)
@@ -958,7 +957,6 @@ std::unique_ptr<ALMetalSamplerState> ALMetalSamplerState::create(
         impl->device = native_device;
         impl->state = state;
         impl->max_anisotropy = descriptor.max_anisotropy;
-        impl->support_argument_buffers = descriptor.support_argument_buffers;
         return std::unique_ptr<ALMetalSamplerState>(new ALMetalSamplerState(std::move(impl)));
     }
 }
@@ -966,11 +964,6 @@ std::unique_ptr<ALMetalSamplerState> ALMetalSamplerState::create(
 std::uint32_t ALMetalSamplerState::maxAnisotropy() const noexcept
 {
     return mImpl ? mImpl->max_anisotropy : 1;
-}
-
-bool ALMetalSamplerState::supportsArgumentBuffers() const noexcept
-{
-    return mImpl && mImpl->support_argument_buffers;
 }
 
 void* ALMetalSamplerState::nativeHandle() const noexcept
@@ -991,7 +984,6 @@ struct ALMetalRenderEncoder::Impl
     id<MTLDevice> device = nil;
     id<MTLRenderCommandEncoder> encoder = nil;
     std::unique_ptr<ALMetalStageTimingWindow::PreparedPass> timed_pass;
-    std::shared_ptr<const void> declaration_identity;
     void* command_buffer = nullptr;
     // The exact OpenGL renderer caches texture and sampler identity per slot.
     // Keep the narrower Metal equivalent per encoder so repeated material
@@ -1025,13 +1017,6 @@ struct ALMetalRenderEncoder::Impl
     ALMetalRenderInfo render_info;
     bool tessellation_enabled = false;
     bool tessellation_factor_buffer_set = false;
-    bool indexed_triangle_joining = false;
-    // ARC retains the IBO until native encoding; a released C++ wrapper cannot
-    // invalidate a queued draw. All other resources are already native-bound.
-    id<MTLBuffer> pending_index_buffer = nil;
-    ALMetalIndexType pending_index_type = ALMetalIndexType::uint16;
-    std::size_t pending_index_offset = 0;
-    std::uint32_t pending_index_count = 0;
 
     bool useIndexRead(const RP::View& view, std::string* error)
     {
@@ -1074,21 +1059,6 @@ struct ALMetalRenderEncoder::Impl
         render_info_epoch = 0;
     }
 
-    void flushPendingIndexed() noexcept
-    {
-        if (!pending_index_buffer) return;
-        [encoder drawIndexedPrimitives:MTLPrimitiveTypeTriangle
-                            indexCount:pending_index_count
-                             indexType:pending_index_type == ALMetalIndexType::uint16
-                                 ? MTLIndexTypeUInt16 : MTLIndexTypeUInt32
-                           indexBuffer:pending_index_buffer
-                     indexBufferOffset:pending_index_offset
-                         instanceCount:1];
-        if (count_draws) ++encoded_draws;
-        recordDirect(1, pending_index_count);
-        pending_index_buffer = nil;
-        pending_index_count = 0;
-    }
 };
 
 ALMetalRenderEncoder::ALMetalRenderEncoder(std::unique_ptr<Impl> impl)
@@ -1100,14 +1070,12 @@ ALMetalRenderEncoder::~ALMetalRenderEncoder()
 {
     if (mImpl && mImpl->encoder && !mImpl->ended)
     {
-        mImpl->flushPendingIndexed();
         [mImpl->encoder endEncoding];
         mImpl->publishCounts();
         mImpl->ended = true;
         if (mImpl->resources && !mImpl->resources->endPass(mImpl->resource_pass))
             mImpl->resources->invalidate();
     }
-    if(mImpl)mImpl->declaration_identity.reset();
 }
 
 std::unique_ptr<ALMetalRenderEncoder> ALMetalRenderEncoder::begin(
@@ -1221,7 +1189,6 @@ bool ALMetalRenderEncoder::setPipeline(const ALMetalRenderPipeline& pipeline, st
     void* handle = pipeline.nativeHandle();
     if (mImpl->pipeline != handle)
     {
-        mImpl->flushPendingIndexed();
         [mImpl->encoder setRenderPipelineState:pipeline.mImpl->state];
         mImpl->pipeline = handle;
     }
@@ -1244,7 +1211,6 @@ bool ALMetalRenderEncoder::setDepthStencilState(const ALMetalDepthStencilState* 
     {
         return true;
     }
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setDepthStencilState:state ? state->mImpl->state : nil];
     mImpl->depth_stencil = handle;
     return true;
@@ -1262,7 +1228,6 @@ bool ALMetalRenderEncoder::setStencilReferenceValue(
     {
         return true;
     }
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setStencilReferenceValue:value];
     mImpl->stencil_reference = value;
     return true;
@@ -1285,7 +1250,6 @@ bool ALMetalRenderEncoder::setVertexBuffer(std::uint32_t index, const ALMetalBuf
         {
             // Constant arenas change ranges within one buffer frequently;
             // keep the existing resource binding and update only its range.
-            mImpl->flushPendingIndexed();
             [mImpl->encoder setVertexBufferOffset:offset atIndex:index];
             previous.offset = offset;
         }
@@ -1298,7 +1262,6 @@ bool ALMetalRenderEncoder::setVertexBuffer(std::uint32_t index, const ALMetalBuf
         return false;
     }
     if (!graphUse(mImpl->resources, buffer.resourceView(), RP::Access::read_write, error)) return false;
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setVertexBuffer:native_buffer offset:offset atIndex:index];
     mImpl->vertex_buffers[index] = {handle, offset};
     return true;
@@ -1319,7 +1282,6 @@ bool ALMetalRenderEncoder::setFragmentBuffer(std::uint32_t index, const ALMetalB
     {
         if (previous.offset != offset)
         {
-            mImpl->flushPendingIndexed();
             [mImpl->encoder setFragmentBufferOffset:offset atIndex:index];
             previous.offset = offset;
         }
@@ -1332,7 +1294,6 @@ bool ALMetalRenderEncoder::setFragmentBuffer(std::uint32_t index, const ALMetalB
         return false;
     }
     if (!graphUse(mImpl->resources, buffer.resourceView(), RP::Access::read_write, error)) return false;
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setFragmentBuffer:native_buffer offset:offset atIndex:index];
     mImpl->fragment_buffers[index] = {handle, offset};
     return true;
@@ -1347,7 +1308,6 @@ bool ALMetalRenderEncoder::setVertexBytes(std::uint32_t index, const void* bytes
         if (!bytes || length == 0 || length > 4096) setError(error, "Metal inline vertex data must be 1...4096 bytes");
         return false;
     }
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setVertexBytes:bytes length:length atIndex:index];
     // Inline bytes and explicit buffers share one Metal argument slot.
     mImpl->vertex_buffers[index] = {};
@@ -1363,7 +1323,6 @@ bool ALMetalRenderEncoder::setFragmentBytes(std::uint32_t index, const void* byt
         if (!bytes || length == 0 || length > 4096) setError(error, "Metal inline fragment data must be 1...4096 bytes");
         return false;
     }
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setFragmentBytes:bytes length:length atIndex:index];
     mImpl->fragment_buffers[index] = {};
     return true;
@@ -1387,7 +1346,6 @@ bool ALMetalRenderEncoder::setVertexTexture(std::uint32_t index, const ALMetalTe
     if (texture && !graphUse(mImpl->resources, texture->resourceView(),
         alMetalHasUsage(texture->descriptor().usage, ALMetalTextureUsage::shader_write)
             ? RP::Access::read_write : RP::Access::read, error)) return false;
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setVertexTexture:native_texture atIndex:index];
     mImpl->vertex_textures[index] = native_handle;
     return true;
@@ -1411,7 +1369,6 @@ bool ALMetalRenderEncoder::setFragmentTexture(std::uint32_t index, const ALMetal
     if (texture && !graphUse(mImpl->resources, texture->resourceView(),
         alMetalHasUsage(texture->descriptor().usage, ALMetalTextureUsage::shader_write)
             ? RP::Access::read_write : RP::Access::read, error)) return false;
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setFragmentTexture:native_texture atIndex:index];
     mImpl->fragment_textures[index] = native_handle;
     return true;
@@ -1445,7 +1402,6 @@ bool ALMetalRenderEncoder::setFragmentTextureLinear(std::uint32_t index,
     if (texture && !graphUse(mImpl->resources, texture->resourceView(),
         alMetalHasUsage(texture->descriptor().usage, ALMetalTextureUsage::shader_write)
             ? RP::Access::read_write : RP::Access::read, error)) return false;
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setFragmentTexture:native_texture atIndex:index];
     mImpl->fragment_textures[index] = native_handle;
     return true;
@@ -1475,7 +1431,6 @@ bool ALMetalRenderEncoder::setVertexSampler(std::uint32_t index, const ALMetalSa
         setError(error, "Metal vertex sampler belongs to another device");
         return false;
     }
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setVertexSamplerState:native_sampler atIndex:index];
     mImpl->vertex_samplers[index] = native_handle;
     return true;
@@ -1505,7 +1460,6 @@ bool ALMetalRenderEncoder::setFragmentSampler(std::uint32_t index, const ALMetal
         setError(error, "Metal fragment sampler belongs to another device");
         return false;
     }
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setFragmentSamplerState:native_sampler atIndex:index];
     mImpl->fragment_samplers[index] = native_handle;
     return true;
@@ -1527,7 +1481,6 @@ bool ALMetalRenderEncoder::setViewport(const ALMetalViewport& viewport, std::str
     {
         return true;
     }
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setViewport:MTLViewport{viewport.x, viewport.y, viewport.width, viewport.height,
                                             viewport.near_depth, viewport.far_depth}];
     mImpl->viewport = viewport;
@@ -1547,7 +1500,6 @@ bool ALMetalRenderEncoder::setScissor(const ALMetalScissorRect& scissor, std::st
     {
         return true;
     }
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setScissorRect:MTLScissorRect{scissor.x, scissor.y, scissor.width, scissor.height}];
     mImpl->scissor = scissor;
     return true;
@@ -1564,7 +1516,6 @@ bool ALMetalRenderEncoder::setCullMode(ALMetalCullMode mode, std::string* error)
     {
         return true;
     }
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setCullMode:cullMode(mode)];
     mImpl->cull_mode = mode;
     return true;
@@ -1582,7 +1533,6 @@ bool ALMetalRenderEncoder::setTriangleFillMode(
     {
         return true;
     }
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setTriangleFillMode:triangleFillMode(mode)];
     mImpl->fill_mode = mode;
     return true;
@@ -1599,7 +1549,6 @@ bool ALMetalRenderEncoder::setFrontFacingWinding(ALMetalWinding value, std::stri
     {
         return true;
     }
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setFrontFacingWinding:winding(value)];
     mImpl->front_winding = value;
     return true;
@@ -1617,7 +1566,6 @@ bool ALMetalRenderEncoder::setDepthClipMode(
     {
         return true;
     }
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setDepthClipMode:
         mode == ALMetalDepthClipMode::clamp
             ? MTLDepthClipModeClamp : MTLDepthClipModeClip];
@@ -1641,7 +1589,6 @@ bool ALMetalRenderEncoder::setDepthBias(float constant_bias,
     {
         return true;
     }
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setDepthBias:constant_bias
                       slopeScale:slope_scale
                             clamp:clamp];
@@ -1662,7 +1609,6 @@ bool ALMetalRenderEncoder::setVisibilityResultMode(
                  "Metal visibility result offset is unaligned or encoder has ended");
         return false;
     }
-    mImpl->flushPendingIndexed();
     if (mImpl->visibility_mode == mode && mImpl->visibility_offset == offset)
     {
         return true;
@@ -1704,7 +1650,6 @@ bool ALMetalRenderEncoder::setTessellationFactorBuffer(const ALMetalBuffer& buff
         return false;
     }
     if (!graphUse(mImpl->resources, buffer.resourceView(), RP::Access::read, error)) return false;
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setTessellationFactorBuffer:native_buffer
                                           offset:offset
                                   instanceStride:instance_stride];
@@ -1720,24 +1665,7 @@ bool ALMetalRenderEncoder::setTessellationFactorScale(float scale, std::string* 
         setError(error, "Metal tessellation factor scale requires an active pipeline and a positive normal value");
         return false;
     }
-    mImpl->flushPendingIndexed();
     [mImpl->encoder setTessellationFactorScale:scale];
-    return true;
-}
-
-bool ALMetalRenderEncoder::setIndexedTriangleJoining(bool enabled,
-                                                       std::string* error)
-{
-    if (!mImpl || mImpl->ended)
-    {
-        setError(error, "Metal indexed triangle joining requires an active encoder");
-        return false;
-    }
-    if (mImpl->indexed_triangle_joining != enabled)
-    {
-        mImpl->flushPendingIndexed();
-        mImpl->indexed_triangle_joining = enabled;
-    }
     return true;
 }
 
@@ -1751,7 +1679,6 @@ bool ALMetalRenderEncoder::draw(ALMetalPrimitiveType primitive, std::uint32_t ve
         setError(error, "Metal draw requires an active encoder, pipeline, vertices and instances");
         return false;
     }
-    mImpl->flushPendingIndexed();
     [mImpl->encoder drawPrimitives:primitiveType(primitive)
                        vertexStart:vertex_start
                        vertexCount:vertex_count
@@ -1782,35 +1709,6 @@ bool ALMetalRenderEncoder::drawIndexed(ALMetalPrimitiveType primitive, std::uint
         setError(error, "Metal index buffer belongs to another device");
         return false;
     }
-    // Still validate each logical request before queueing. Admission belongs
-    // to the caller: immutable inputs and no shader draw-boundary side effects.
-    if (mImpl->indexed_triangle_joining &&
-        primitive == ALMetalPrimitiveType::triangle && instance_count == 1 &&
-        index_count % 3 == 0 &&
-        (!mImpl->visibility_mode ||
-         *mImpl->visibility_mode == ALMetalVisibilityResultMode::disabled))
-    {
-        const std::size_t pending_bytes =
-            static_cast<std::size_t>(mImpl->pending_index_count) * index_size;
-        if (mImpl->pending_index_buffer == native_buffer &&
-            mImpl->pending_index_type == index_type &&
-            mImpl->pending_index_offset <=
-                std::numeric_limits<std::size_t>::max() - pending_bytes &&
-            index_buffer_offset == mImpl->pending_index_offset + pending_bytes &&
-            index_count <= std::numeric_limits<std::uint32_t>::max() -
-                mImpl->pending_index_count)
-        {
-            mImpl->pending_index_count += index_count;
-            return true;
-        }
-        mImpl->flushPendingIndexed();
-        mImpl->pending_index_buffer = native_buffer;
-        mImpl->pending_index_type = index_type;
-        mImpl->pending_index_offset = index_buffer_offset;
-        mImpl->pending_index_count = index_count;
-        return true;
-    }
-    mImpl->flushPendingIndexed();
     [mImpl->encoder drawIndexedPrimitives:primitiveType(primitive)
                                indexCount:index_count
                                 indexType:index_type == ALMetalIndexType::uint16 ? MTLIndexTypeUInt16 : MTLIndexTypeUInt32
@@ -1843,8 +1741,7 @@ bool ALMetalRenderEncoder::drawIndexedWithBaseInstance(ALMetalPrimitiveType prim
         return false;
     }
     // Source ID and bank/root identity are shader inputs. Emit this draw at
-    // its original boundary rather than reuse the ordinary pending join key.
-    mImpl->flushPendingIndexed();
+    // its original boundary.
     [mImpl->encoder drawIndexedPrimitives:primitiveType(primitive)
                                indexCount:index_count
                                 indexType:index_type == ALMetalIndexType::uint16 ? MTLIndexTypeUInt16 : MTLIndexTypeUInt32
@@ -1855,47 +1752,6 @@ bool ALMetalRenderEncoder::drawIndexedWithBaseInstance(ALMetalPrimitiveType prim
                              baseInstance:base_instance];
     if (mImpl->count_draws) ++mImpl->encoded_draws;
     mImpl->recordDirect(1, index_count);
-    return true;
-}
-
-bool ALMetalRenderEncoder::drawIndexedIndirect(ALMetalPrimitiveType primitive,
-    ALMetalIndexType index_type, const ALMetalBuffer& index_buffer,
-    std::size_t index_buffer_offset, const ALMetalBuffer& arguments,
-    std::size_t argument_offset, std::uint32_t maximum_index_count, std::string* error)
-{
-    constexpr std::size_t argument_size = 5 * sizeof(std::uint32_t);
-    const std::size_t index_size = index_type == ALMetalIndexType::uint16 ? 2 : 4;
-    if (!mImpl || mImpl->ended || !mImpl->pipeline_set || mImpl->tessellation_enabled ||
-        !maximum_index_count || index_buffer_offset % index_size || argument_offset % 4 ||
-        (index_type != ALMetalIndexType::uint16 && index_type != ALMetalIndexType::uint32) ||
-        index_buffer_offset > index_buffer.length() ||
-        maximum_index_count > (index_buffer.length() - index_buffer_offset) / index_size ||
-        argument_offset > arguments.length() || argument_size > arguments.length() - argument_offset)
-    {
-        setError(error, "Metal indexed indirect draw has invalid state or admitted range");
-        return false;
-    }
-    if (!mImpl->useIndexRead(index_buffer.resourceView(), error) ||
-        !graphUse(mImpl->resources, arguments.resourceView(), RP::Access::read, error)) return false;
-    id<MTLBuffer> native_indices = (__bridge id<MTLBuffer>)index_buffer.nativeHandle();
-    id<MTLBuffer> native_arguments = (__bridge id<MTLBuffer>)arguments.nativeHandle();
-    if (!native_indices || !native_arguments || native_indices.device != mImpl->device ||
-        native_arguments.device != mImpl->device)
-    {
-        setError(error, "Metal indexed indirect buffers belong to another device");
-        return false;
-    }
-    mImpl->flushPendingIndexed();
-    [mImpl->encoder drawIndexedPrimitives:primitiveType(primitive)
-        indexType:index_type == ALMetalIndexType::uint16 ? MTLIndexTypeUInt16 : MTLIndexTypeUInt32
-        indexBuffer:native_indices indexBufferOffset:index_buffer_offset
-        indirectBuffer:native_arguments indirectBufferOffset:argument_offset];
-    // encoded_draws counts this submitted draw command, while RenderInfo
-    // marks the GPU-selected actual draw/element counts unknown without readback.
-    if (mImpl->count_draws) ++mImpl->encoded_draws;
-    mImpl->render_info.draw_calls_known = false;
-    mImpl->render_info.input_elements_known = false;
-    Impl::addCount(mImpl->render_info.indirect_submissions, 1, mImpl->render_info.draw_calls_known);
     return true;
 }
 
@@ -1913,7 +1769,6 @@ bool ALMetalRenderEncoder::drawPatches(std::uint32_t control_point_count,
         setError(error, "Metal patch draw has invalid tessellation state or dimensions");
         return false;
     }
-    mImpl->flushPendingIndexed();
     [mImpl->encoder drawPatches:control_point_count
                      patchStart:patch_start
                      patchCount:patch_count
@@ -1937,28 +1792,12 @@ bool ALMetalRenderEncoder::end(std::string* error)
         setError(error, "Metal render encoder already ended");
         return false;
     }
-    mImpl->flushPendingIndexed();
     [mImpl->encoder endEncoding];
     mImpl->publishCounts();
     mImpl->ended = true;
     if (mImpl->resources && !mImpl->resources->endPass(mImpl->resource_pass))
     { mImpl->resources->invalidate(); return false; }
-    mImpl->declaration_identity.reset();
     return true;
-}
-
-std::shared_ptr<const void> ALMetalRenderEncoder::declarationIdentity(bool create)
-{
-    if(!mImpl || mImpl->ended || !mImpl->encoder)return {};
-    if(create && !mImpl->declaration_identity)
-        mImpl->declaration_identity=std::make_shared<const std::uint8_t>(0);
-    return mImpl->declaration_identity;
-}
-
-void* ALMetalRenderEncoder::nativeHandleForResources() const noexcept
-{
-    if (mImpl && mImpl->resources) mImpl->resources->markOpaque();
-    return mImpl && !mImpl->ended ? (__bridge void*)mImpl->encoder : nullptr;
 }
 
 bool ALMetalRenderEncoder::declareResourceUse(const RP::View& view, RP::Access access, std::string* error)
@@ -1975,10 +1814,6 @@ void* ALMetalRenderEncoder::nativeHandleForDeclaredResources() const noexcept
         const auto state = mImpl->resources->stats();
         if (!state.valid || state.retired || state.active_pass != mImpl->resource_pass) return nullptr;
     }
-    // A declared native draw has the same ordering boundary as the legacy
-    // indirect bridge: emit earlier joined draws before native state changes.
-    mImpl->flushPendingIndexed();
-    mImpl->indexed_triangle_joining = false;
     return (__bridge void*)mImpl->encoder;
 }
 
@@ -1992,27 +1827,9 @@ void* ALMetalRenderEncoder::nativeHandleForOpaqueResources() const noexcept
     return nativeHandleForDeclaredResources();
 }
 
-void* ALMetalRenderEncoder::nativeHandleForIndirect() const noexcept
-{
-    if (mImpl && mImpl->resources) mImpl->resources->markOpaque();
-    if (mImpl && !mImpl->ended)
-    {
-        mImpl->flushPendingIndexed();
-        mImpl->indexed_triangle_joining = false;
-    }
-    return mImpl && !mImpl->ended
-        ? (__bridge void*)mImpl->encoder : nullptr;
-}
-
 void* ALMetalRenderEncoder::nativeDeviceForIndirect() const noexcept
 {
     return mImpl ? (__bridge void*)mImpl->device : nullptr;
-}
-
-void* ALMetalRenderEncoder::nativeCommandBufferForIndirect() const noexcept
-{
-    if (mImpl && mImpl->resources) mImpl->resources->markOpaque();
-    return mImpl ? mImpl->command_buffer : nullptr;
 }
 
 bool ALMetalRenderEncoder::canExecuteIndirect() const noexcept
@@ -2030,8 +1847,6 @@ bool ALMetalRenderEncoder::canExecuteStaticDraws() const noexcept
 void ALMetalRenderEncoder::invalidateIndirectBufferBindings() noexcept
 {
     if (!mImpl) return;
-    if (!mImpl->ended) mImpl->flushPendingIndexed();
-    mImpl->indexed_triangle_joining = false;
     mImpl->vertex_buffers.fill({});
     mImpl->fragment_buffers.fill({});
 }
@@ -2039,11 +1854,6 @@ void ALMetalRenderEncoder::invalidateIndirectBufferBindings() noexcept
 void ALMetalRenderEncoder::recordPrevalidatedDraws(
     std::uint32_t count, std::uint64_t input_elements) noexcept
 {
-    if (mImpl && !mImpl->ended)
-    {
-        mImpl->flushPendingIndexed();
-        mImpl->indexed_triangle_joining = false;
-    }
     if (!mImpl || mImpl->ended) return;
     if (mImpl->count_draws) mImpl->encoded_draws += count;
     mImpl->recordDirect(count, input_elements);
@@ -2052,8 +1862,6 @@ void ALMetalRenderEncoder::recordPrevalidatedDraws(
 void ALMetalRenderEncoder::recordIndirectSubmission(std::uint32_t command_slots) noexcept
 {
     if (!mImpl || mImpl->ended) return;
-    mImpl->flushPendingIndexed();
-    mImpl->indexed_triangle_joining = false;
     // Preserve the independent benchmark collector's populated-range census.
     if (mImpl->count_draws) mImpl->encoded_draws += command_slots;
     if (mImpl->render_info_epoch == 0) return;
@@ -2262,12 +2070,6 @@ bool ALMetalComputeEncoder::end(std::string* error)
     if (mImpl->resources && !mImpl->resources->endPass(mImpl->resource_pass))
     { mImpl->resources->invalidate(); return false; }
     return true;
-}
-
-void* ALMetalComputeEncoder::nativeHandleForResources() const noexcept
-{
-    if (mImpl && mImpl->resources) mImpl->resources->markOpaque();
-    return mImpl && !mImpl->ended ? (__bridge void*)mImpl->encoder : nullptr;
 }
 
 bool ALMetalComputeEncoder::declareResourceUse(const RP::View& view, RP::Access access, std::string* error)

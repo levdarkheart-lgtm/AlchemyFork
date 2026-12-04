@@ -123,14 +123,6 @@ TEST_CASE("shadow capture: unsupported view handoff preserves the owner's inputs
     {
         input.visibility_query_count = 1;
     }
-    SECTION("Visibility bounds remain with their existing typed owner")
-    {
-        input.visibility_bounds_count = 2;
-    }
-    SECTION("GPU visibility is not silently disabled")
-    {
-        input.gpu_visibility = true;
-    }
     SECTION("A nonempty batch span requires its native producer lease")
     {
         input.source_owner.reset();
@@ -157,9 +149,7 @@ TEST_CASE("shadow capture: an empty admitted view still owns its clear dimension
     input.reverse_z = true;
     input.batches = batches.data();
     ALMetalWorldVisibilityQuery query{};
-    ALMetalShadowBounds bounds{};
     input.visibility_queries = &query; // Empty scratch spans may be nonnull.
-    input.visibility_bounds = &bounds;
     auto packet = ALMetalCapturedShadowView::take(input, batches, bodies);
     REQUIRE(packet);
     auto scene = packet->scene();
@@ -168,9 +158,7 @@ TEST_CASE("shadow capture: an empty admitted view still owns its clear dimension
     CHECK(scene.reverse_z);
     CHECK(scene.batch_count == 0);
     CHECK(scene.visibility_queries == nullptr);
-    CHECK(scene.visibility_bounds == nullptr);
     CHECK(scene.visibility_query_count == 0);
-    CHECK(scene.visibility_bounds_count == 0);
     REQUIRE(scene.source_owner);
     CHECK(packet->recycleBatches(batches));
     CHECK(batches.capacity() >= 4);

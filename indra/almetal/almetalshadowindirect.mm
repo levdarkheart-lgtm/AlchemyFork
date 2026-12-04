@@ -37,7 +37,6 @@ namespace
     struct IdentitySet
     {
         std::vector<void*> buckets;
-        std::vector<std::uint64_t> addresses;
         void reset(std::size_t maximum_entries)
         {
             std::size_t capacity = 8;
@@ -54,20 +53,7 @@ namespace
                 index = (index + 1) & mask;
             if (buckets[index]) return false;
             buckets[index] = handle;
-            if (index < addresses.size()) addresses[index] = 0;
             return true;
-        }
-        std::uint64_t gpuAddress(void* handle)
-        {
-            if (addresses.size() < buckets.size()) addresses.resize(buckets.size());
-            const std::size_t mask = buckets.size() - 1;
-            std::size_t index = ((reinterpret_cast<std::uintptr_t>(handle) >> 4) *
-                std::uintptr_t(0x9e3779b97f4a7c15ull)) & mask;
-            while (buckets[index] && buckets[index] != handle) index = (index + 1) & mask;
-            if (!buckets[index])
-            { buckets[index] = handle; addresses[index] = ((__bridge id<MTLBuffer>)handle).gpuAddress; }
-            else if (!addresses[index]) addresses[index] = ((__bridge id<MTLBuffer>)handle).gpuAddress;
-            return addresses[index];
         }
     };
 
@@ -109,12 +95,7 @@ namespace
     struct Slot
     {
         id<MTLIndirectCommandBuffer> buffer = nil;
-        id<MTLIndirectCommandBuffer> visible_buffer = nil;
-        RP::View buffer_view, visible_buffer_view;
-        std::shared_ptr<ALMetalShadowVisibility::Batch> visibility;
-        std::vector<NativeDraw> generated_draws;
-        std::vector<id<MTLBuffer>> generated_resources;
-        bool generated = false;
+        RP::View buffer_view;
         std::size_t capacity = 0;
         std::vector<CachedCommand> commands;
         std::vector<void*> resources;
@@ -147,11 +128,9 @@ namespace
         std::vector<std::shared_ptr<DirectSlot>> direct_slots;
         std::vector<NativeDraw> scratch;
         IdentitySet validated_resources;
-        IdentitySet gpu_addresses;
         std::vector<void*> validated_handles;
         std::vector<RP::View> validated_views;
         ALMetalShadowIndirectStats statistics;
-        std::unique_ptr<ALMetalShadowVisibility> visibility;
     };
 
     bool validateDraws(Pool& pool,
@@ -268,7 +247,7 @@ namespace
     }
 
     std::shared_ptr<Slot> makeSlot(Pool& pool, std::size_t count,
-                                   std::string* error, bool generated = false)
+                                   std::string* error)
     {
         std::size_t capacity = 128;
         while (capacity < count) capacity *= 2;
@@ -280,9 +259,6 @@ namespace
         descriptor.maxFragmentBufferBindCount = 2;
         auto slot = std::make_shared<Slot>();
         slot->capacity = capacity;
-        slot->generated = generated;
-        if (!generated)
-        {
         slot->buffer = [pool.device newIndirectCommandBufferWithDescriptor:descriptor
             maxCommandCount:capacity options:MTLResourceStorageModeShared];
         if (!slot->buffer)
@@ -306,7 +282,6 @@ namespace
             }
         }
         slot->resources.reserve(capacity * 10);
-        }
         ++pool.statistics.slot_allocations;
         pool.slots.push_back(slot);
         return slot;
@@ -329,7 +304,6 @@ struct ALMetalShadowIndirectCommands::Batch::Impl
     id<MTLRenderCommandEncoder> declared_encoder = nil;
     std::size_t count = 0;
     bool indirect = true;
-    std::vector<ALMetalShadowVisibilityRun> visibility_runs;
     ~Impl()
     {
         // The inner owner also covers failure of the final public Batch
@@ -397,7 +371,7 @@ void ALMetalShadowIndirectCommands::failNextWrapperAllocationForTesting() noexce
 std::unique_ptr<ALMetalShadowIndirectCommands::Batch>
 ALMetalShadowIndirectCommands::prepare(
     ALMetalCommandBuffer& command,
-    std::span<const ALMetalShadowIndirectDraw> draws, std::string* error, bool gpu_generated,
+    std::span<const ALMetalShadowIndirectDraw> draws, std::string* error,
     ALMetalShadowPrepareFailure* failure)
 try
 {
@@ -441,39 +415,22 @@ try
         std::shared_ptr<Slot> slot;
         for (const auto& candidate : pool.slots)
         {
-            if (!candidate->leased && candidate->generated == gpu_generated &&
+            if (!candidate->leased &&
                 candidate->capacity >= draws.size() &&
                 (!candidate->completion || candidate->completion->isComplete()) &&
-                (!candidate->visibility || candidate->visibility->computeComplete()) &&
                 (!slot || candidate->capacity < slot->capacity))
                 slot = candidate;
         }
-        if (!slot) slot = makeSlot(pool, draws.size(), error, gpu_generated);
+        if (!slot) slot = makeSlot(pool, draws.size(), error);
         if (!slot)
         {
             if (failure) *failure = ALMetalShadowPrepareFailure::native_allocation;
             return nullptr;
         }
         if (slot->used) ++pool.statistics.slot_reuses;
-        slot->visibility.reset();
         slot->used = true;
         slot->resources = pool.validated_handles;
         slot->resource_views = pool.validated_views;
-        slot->generated = gpu_generated;
-        if (gpu_generated)
-        {
-            // The immutable native record table is the GPU command source.
-            // No CPU setVertexBuffer/setFragmentBuffer/draw emission occurs.
-            slot->generated_draws.swap(pool.scratch);
-            slot->generated_resources.clear();
-            slot->generated_resources.reserve(pool.validated_handles.size());
-            for (void* handle : pool.validated_handles)
-                slot->generated_resources.push_back((__bridge id<MTLBuffer>)handle);
-        }
-        else
-        {
-        slot->generated_draws.clear();
-        slot->generated_resources.clear();
         for (std::size_t i = 0; i < draws.size(); ++i)
         {
             const auto& input = pool.scratch[i];
@@ -548,7 +505,6 @@ try
             cached.draw_set = false;
         }
         slot->previous_count = draws.size();
-        }
         slot->leased = true;
         slot->completion = std::move(completion);
         batch_impl->slot = std::move(slot);
@@ -558,7 +514,6 @@ try
     auto result = std::unique_ptr<Batch>(new Batch(std::move(batch_impl)));
     pool.statistics.prepared_draws += draws.size();
     pool.statistics.extended_prepared_draws += extended_count;
-    if (gpu_generated) pool.statistics.gpu_generated_draws += draws.size();
     return result;
 }
 catch (const std::bad_alloc&)
@@ -584,11 +539,6 @@ bool ALMetalShadowIndirectCommands::execute(
         return false;
     }
     if (count == 0) return true;
-    if (prepared.slot->generated && !prepared.slot->visibility)
-    {
-        setError(error, "GPU-generated shadow commands require their visibility preparation");
-        return false;
-    }
     id<MTLRenderCommandEncoder> __unsafe_unretained native =
         (__bridge id<MTLRenderCommandEncoder>)encoder.nativeHandleForDeclaredResources();
     if (!native)
@@ -600,11 +550,7 @@ bool ALMetalShadowIndirectCommands::execute(
     {
         for (const auto& view : prepared.slot->resource_views)
             if (!encoder.declareResourceUse(view, RP::Access::read, error)) return false;
-        const auto& commands = prepared.slot->visibility ? prepared.slot->visible_buffer_view
-                                                        : prepared.slot->buffer_view;
-        if (!encoder.declareResourceUse(commands, RP::Access::read, error)) return false;
-        if (prepared.slot->visibility && !encoder.declareResourceUse(
-                prepared.slot->visibility->executionRangesResourceView(), RP::Access::read, error)) return false;
+        if (!encoder.declareResourceUse(prepared.slot->buffer_view, RP::Access::read, error)) return false;
         const auto& resources = prepared.slot->resources;
         const auto* native_resources = reinterpret_cast<
             id<MTLResource> __unsafe_unretained const*>(resources.data());
@@ -613,108 +559,13 @@ bool ALMetalShadowIndirectCommands::execute(
         prepared.declared_encoder = native;
         mImpl->pool->statistics.resource_declarations += resources.size();
     }
-    if (prepared.slot->visibility)
-    {
-        const auto found=std::find_if(prepared.visibility_runs.begin(),prepared.visibility_runs.end(),
-            [&](const auto& run){return run.first==first && run.count==count;});
-        if(found==prepared.visibility_runs.end())
-        {setError(error,"Visible shadow execution must preserve a prepared state/query run");return false;}
-        const auto index=std::size_t(found-prepared.visibility_runs.begin());
-        [native executeCommandsInBuffer:prepared.slot->visible_buffer
-            indirectBuffer:(__bridge id<MTLBuffer>)prepared.slot->visibility->executionRanges()
-            indirectBufferOffset:index*sizeof(ALMetalShadowVisibilityRun)];
-    }
-    else [native executeCommandsInBuffer:prepared.slot->buffer withRange:NSMakeRange(first, count)];
+    [native executeCommandsInBuffer:prepared.slot->buffer withRange:NSMakeRange(first, count)];
     // A range submission does not expose post-reset/GPU-modified ICB contents.
     // Keep its range metadata distinct from exact direct draw/element totals.
     encoder.recordIndirectSubmission(static_cast<std::uint32_t>(count));
     encoder.invalidateIndirectBufferBindings();
     ++mImpl->pool->statistics.executions;
     mImpl->pool->statistics.executed_draws += count;
-    return true;
-}
-
-bool ALMetalShadowIndirectCommands::prepareVisibility(
-    ALMetalCommandBuffer& command,Batch& batch,
-    std::span<const ALMetalShadowVisibilityInput> inputs,
-    std::span<const ALMetalShadowVisibilityRun> runs,bool request_metal4,std::string* error)
-{
-    auto& prepared=*batch.mImpl;
-    if(!prepared.indirect || prepared.owner!=mImpl->pool || !prepared.slot ||
-        prepared.command!=(__bridge id<MTLCommandBuffer>)command.nativeIdentity() ||
-        inputs.size()!=prepared.count || prepared.slot->visibility)
-    {setError(error,"Shadow visibility requires its own unmodified indirect batch");return false;}
-    auto& pool=*mImpl->pool;
-    if(!pool.visibility)
-    {
-        pool.visibility=ALMetalShadowVisibility::create(*pool.device_wrapper,error);
-    }
-    if(!pool.visibility)return false;
-    if(!prepared.slot->visible_buffer)
-    {
-        auto descriptor=[MTLIndirectCommandBufferDescriptor new];
-        descriptor.commandTypes=MTLIndirectCommandTypeDrawIndexed;
-        descriptor.inheritPipelineState=YES;descriptor.inheritBuffers=NO;
-        descriptor.maxVertexBufferBindCount=7;descriptor.maxFragmentBufferBindCount=2;
-        id<MTLIndirectCommandBuffer> candidate=[pool.device newIndirectCommandBufferWithDescriptor:descriptor
-            maxCommandCount:prepared.slot->capacity options:MTLResourceStorageModePrivate];
-        if(!candidate)
-        {setError(error,"Could not allocate GPU-visible shadow commands");return false;}
-        RP::Description allocation;
-        allocation.kind = RP::Kind::indirect_commands;
-        RP::View candidate_view;
-        if (!pool.device_wrapper->registerNativeBacking((__bridge void*)candidate,
-                allocation, candidate_view, error)) return false;
-        prepared.slot->visible_buffer = candidate;
-        prepared.slot->visible_buffer_view = std::move(candidate_view);
-    }
-    prepared.visibility_runs.assign(runs.begin(),runs.end());
-    std::vector<ALMetalShadowVisibilityDraw> draws(prepared.count);
-    pool.gpu_addresses.reset(prepared.slot->resources.size());
-    const auto address = [&](void* handle, std::size_t offset) {
-        return pool.gpu_addresses.gpuAddress(handle) + offset;
-    };
-    for(std::size_t i=0;i<prepared.count;++i)
-    {
-        auto& draw=draws[i];
-        if(prepared.slot->generated)
-        {
-            const auto& input=prepared.slot->generated_draws[i];
-            draw.vertex_buffers[0]=address(input.positions,input.position_offset);
-            draw.vertex_buffers[1]=address(input.constants,input.constant_offset);
-            for(std::size_t binding=0;binding<7;++binding)
-            {
-                if(!(input.binding_mask&(1u<<binding)))continue;
-                const auto value=address(input.extra_buffers[binding],input.extra_offsets[binding]);
-                if(binding<5)draw.vertex_buffers[binding+2]=value;
-                else draw.fragment_buffers[binding-5]=value;
-            }
-            draw.indices=address(input.indices,input.index_offset);
-            draw.index_count=input.index_count;draw.index32=input.index_type==MTLIndexTypeUInt32;
-        }
-        else
-        {
-        const auto& input=prepared.slot->commands[i];
-        draw.vertex_buffers[0]=address((__bridge void*)input.positions,input.position_offset);
-        draw.vertex_buffers[1]=address((__bridge void*)input.constants,input.constant_offset);
-        for(std::size_t binding=0;binding<7;++binding)
-        {
-            if(!(input.binding_mask&(1u<<binding)))continue;
-            const auto value=address((__bridge void*)input.extra_buffers[binding],input.extra_offsets[binding]);
-            if(binding<5)draw.vertex_buffers[binding+2]=value;
-            else draw.fragment_buffers[binding-5]=value;
-        }
-        draw.indices=address((__bridge void*)input.indices,input.index_offset);
-        draw.index_count=input.index_count;draw.index32=input.index_type==MTLIndexTypeUInt32;
-        }
-    }
-    prepared.slot->visibility=pool.visibility->encode(command,
-        (__bridge void*)prepared.slot->visible_buffer,
-        inputs,runs,prepared.slot->resources,draws,request_metal4,error,
-        prepared.slot->resource_views, prepared.slot->visible_buffer_view);
-    if(!prepared.slot->visibility)return false;
-    ++pool.statistics.visibility_dispatches;
-    if(prepared.slot->visibility->usedMetal4())++pool.statistics.metal4_visibility_dispatches;
     return true;
 }
 
@@ -892,8 +743,5 @@ ALMetalShadowIndirectStats ALMetalShadowIndirectCommands::stats() const noexcept
     result.indirect_supported = mImpl->pool->supported;
     result.slot_count = mImpl->pool->slots.size();
     result.direct_slot_count = mImpl->pool->direct_slots.size();
-    result.visibility_failures = mImpl->pool->visibility ? mImpl->pool->visibility->failures() : 0;
-    result.metal4_timed_dispatches = mImpl->pool->visibility ? mImpl->pool->visibility->metal4TimedDispatches() : 0;
-    result.metal4_gpu_time_nanoseconds = mImpl->pool->visibility ? mImpl->pool->visibility->metal4GPUTimeNanoseconds() : 0;
     return result;
 }

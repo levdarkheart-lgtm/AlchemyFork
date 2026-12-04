@@ -299,7 +299,6 @@ struct Fixture
                 scene.source_owner = owner;
                 scene.batches = batches.data(); scene.batch_count = batches.size();
                 scene.width = width; scene.height = height;
-                scene.material_buffers = false; scene.indirect_draws = false;
                 if (!renderer->renderSpotShadow(*targets[retained], view, scene, &error))
                     throw std::runtime_error(error);
                 auto completion = renderer->commandBatchCompletion();

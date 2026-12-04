@@ -1,6 +1,6 @@
 /**
  * @file almetal_shadow_extended_test.mm
- * @brief Actual native attachment/cutout indirect ABI and depth parity.
+ * @brief Native opaque command and covered direct depth/lifetime parity.
  *
  * $LicenseInfo:firstyear=2026&license=viewerlgpl$
  * Alchemy Viewer Source Code
@@ -21,7 +21,7 @@
 #include <stdexcept>
 #include <vector>
 
-TEST_CASE("almetal: rigged and masked command tables preserve scalar shadow pixels",
+TEST_CASE("almetal: opaque command tables and covered fallback preserve scalar shadow pixels",
           "[almetal][shadow-extended]")
 {
     @autoreleasepool
@@ -84,8 +84,8 @@ TEST_CASE("almetal: rigged and masked command tables preserve scalar shadow pixe
             { pose[4+i*12]=1.f; pose[4+i*12+5]=1.f; pose[4+i*12+10]=1.f; }
             pose[4+11] = 0.125f;
             auto record = ALMetalAttachmentPaletteRecord::create(pose.data(),pose.size(),110,&error); REQUIRE(record);
-            std::vector<ALMetalWorldSpotShadowBatch> batches(256);
-            std::vector<ALMetalShadowBounds> bounds(batches.size());
+            std::vector<ALMetalWorldSpotShadowBatch> batches(
+                coverage==ALMetalWorldSpotShadowCoverage::opaque?4096:256);
             for (std::size_t i=0;i<batches.size();++i)
             {
                 auto& batch = batches[i];
@@ -107,10 +107,6 @@ TEST_CASE("almetal: rigged and masked command tables preserve scalar shadow pixe
                     batch.coverageData().textures[0]=(i%3==0 ? transparent.get():white.get());
                     batch.coverageData().alpha_cutoffs[0]=0.5f;
                 }
-                bounds[i].conservative=true;
-                bounds[i].min[0]=-0.7f; bounds[i].min[1]=-0.7f;
-                bounds[i].max[0]=0.7f; bounds[i].max[1]=0.7f;
-                bounds[i].min[2]=bounds[i].max[2]=rigged ? 0.125f : 0.f;
             }
             ALMetalWorldSpotShadowScene scene;
             scene.batches=batches.data(); scene.batch_count=batches.size();
@@ -119,7 +115,8 @@ TEST_CASE("almetal: rigged and masked command tables preserve scalar shadow pixe
             std::array<ALMetalWorldVisibilityQuery,2> queries{};
             for(std::size_t q=0;q<queries.size();++q)
             {
-                auto& query=queries[q];query.batch_offset=q==0?64:192;query.count_samples=1;
+                auto& query=queries[q];query.batch_offset=coverage==ALMetalWorldSpotShadowCoverage::opaque
+                    ? (q==0?2048:4096) : (q==0?64:192);query.count_samples=1;
                 for(std::size_t i=0;i<4;++i)query.modelview_projection[i*4+i]=1.f;
                 query.half_extent[0]=query.half_extent[1]=query.half_extent[2]=0.3f;
             }
@@ -131,48 +128,22 @@ TEST_CASE("almetal: rigged and masked command tables preserve scalar shadow pixe
             for(std::size_t q=0;q<queries.size();++q)
                 REQUIRE(scalar_queries->wait(q,expected_queries[q],&error));
             const auto before=renderer->shadowIndirectStats();
-            scene.indirect_draws=true;
+            scene.bulk_draws=true;scene.opaque_indirect_draws=true;
             REQUIRE(renderer->renderSpotShadow(*target,1,scene,&error,&indirect_queries));
             const auto after=renderer->shadowIndirectStats();
-            CHECK(after.extended_prepared_draws-before.extended_prepared_draws==batches.size());
+            CHECK(after.opaque_indirect_prepared_draws-before.opaque_indirect_prepared_draws==
+                (coverage==ALMetalWorldSpotShadowCoverage::opaque?batches.size():0));
             std::array<float,width*height> scalar{},indirect{};
             REQUIRE(target->readback(*device,0,0,{},scalar.data(),width*sizeof(float),&error));
             REQUIRE(target->readback(*device,0,1,{},indirect.data(),width*sizeof(float),&error));
             CHECK(scalar==indirect);
             CHECK(scalar[height/2*width+width/2] != (reverse ? 0.f : 1.f));
-            scene.gpu_visibility=true;
-            scene.visibility_bounds=bounds.data();scene.visibility_bounds_count=bounds.size();
-            for(const bool metal4:{false,true})
-            {
-                CAPTURE(metal4);
-                scene.metal4_visibility=metal4;
-                const auto visibility_before=renderer->shadowIndirectStats();
-                REQUIRE(renderer->renderSpotShadow(*target,1,scene,&error,&indirect_queries));
-                const auto visibility_after=renderer->shadowIndirectStats();
-                CHECK(visibility_after.visibility_dispatches==visibility_before.visibility_dispatches+1);
-                CHECK(visibility_after.gpu_generated_draws==visibility_before.gpu_generated_draws+batches.size());
-                REQUIRE(target->readback(*device,0,1,{},indirect.data(),width*sizeof(float),&error));
-                CHECK(scalar==indirect);
-                CHECK(visibility_after.visibility_failures==0);
-                REQUIRE(indirect_queries);
-                for(std::size_t q=0;q<queries.size();++q)
-                {
-                    std::uint64_t value=0;
-                    REQUIRE(indirect_queries->wait(q,value,&error));
-                    CHECK(value==expected_queries[q]);
-                }
-            }
-            scene.indirect_draws=false;scene.gpu_visibility=false;scene.stable_shadow_data=true;
-            REQUIRE(renderer->renderSpotShadow(*target,1,scene,&error,&indirect_queries));
-            REQUIRE(target->readback(*device,0,1,{},indirect.data(),width*sizeof(float),&error));
-            CHECK(scalar==indirect);
             REQUIRE(indirect_queries);
             for(std::size_t q=0;q<queries.size();++q)
             {
                 std::uint64_t value=0;REQUIRE(indirect_queries->wait(q,value,&error));
                 CHECK(value==expected_queries[q]);
             }
-            scene.indirect_draws=true;scene.gpu_visibility=true;scene.stable_shadow_data=false;
             if(rigged && coverage==ALMetalWorldSpotShadowCoverage::opaque && !reverse)
             {
                 auto owner=std::make_shared<int>(7);
@@ -184,81 +155,11 @@ TEST_CASE("almetal: rigged and masked command tables preserve scalar shadow pixe
                 CHECK_FALSE(lease.expired());
                 renderer->cancelCommandBatch();
                 CHECK(lease.expired());
-                // Metal4 compute has an independent lifetime pin. An abandoned
-                // consumer cannot recycle its source ICB/allocator prematurely.
+                // An abandoned CPU-encoded consumer must leave the next
+                // certified opaque publication intact.
                 REQUIRE(renderer->renderSpotShadow(*target,1,scene,&error));
                 REQUIRE(target->readback(*device,0,1,{},indirect.data(),width*sizeof(float),&error));
                 CHECK(scalar==indirect);
-            }
-        }
-    }
-}
-
-TEST_CASE("almetal: GPU visibility preserves conservative edges and ordered query runs",
-          "[almetal][shadow-extended]")
-{
-    @autoreleasepool
-    {
-        std::string error;
-        auto device=ALMetalDevice::create(&error);REQUIRE(device);
-        id<MTLDevice> native=(__bridge id<MTLDevice>)device->nativeHandle();
-        std::array<ALMetalShadowVisibilityInput,12> inputs{};
-        for(auto& input:inputs)
-        {
-            for(std::size_t i=0;i<4;++i)input.matrix[i*4+i]=1.f;
-            for(std::size_t i=0;i<3;++i){input.minimum[i]=-0.1f;input.maximum[i]=0.1f;}
-            input.config[0]=1;
-        }
-        inputs[1].matrix[12]=4.f; // culled X
-        inputs[2].matrix[12]=4.f;inputs[2].config[0]=0; // unknown stays visible
-        inputs[3].matrix[14]=4.f; // clipped Z
-        inputs[4].matrix[14]=4.f;inputs[4].config[1]=1; // depth clamp keeps it
-        inputs[5].matrix[15]=-1.f; // negative W fails visible
-        inputs[6].matrix[3]=20.f; // box crosses eye plane
-        inputs[7].minimum[0]=std::numeric_limits<float>::quiet_NaN();
-        inputs[8].minimum[0]=1.000001f;inputs[8].maximum[0]=1.000002f; // conservative margin
-        inputs[9].minimum[0]=1.f;inputs[9].maximum[0]=-1.f; // unknown invalid bounds
-        inputs[10].matrix[12]=-4.f;inputs[11].matrix[13]=4.f;
-        const std::array<ALMetalShadowVisibilityRun,3> runs{{{0,4},{4,4},{8,4}}};
-        const std::array<ALMetalShadowVisibilityRun,3> expected{{{0,2},{4,4},{8,2}}};
-        const std::array<ALMetalShadowVisibilityDraw,12> empty_draws{};
-        for(const bool metal4:{false,true})
-        {
-            CAPTURE(metal4);
-            auto visibility=ALMetalShadowVisibility::create(*device,&error);INFO(error);REQUIRE(visibility);
-            if(metal4 && [native supportsFamily:MTLGPUFamilyMetal4])
-                REQUIRE(visibility->metal4Supported());
-            auto descriptor=[MTLIndirectCommandBufferDescriptor new];
-            descriptor.commandTypes=MTLIndirectCommandTypeDrawIndexed;
-            descriptor.inheritPipelineState=YES;descriptor.inheritBuffers=NO;
-            descriptor.maxVertexBufferBindCount=7;descriptor.maxFragmentBufferBindCount=2;
-            id<MTLIndirectCommandBuffer> destination=[native newIndirectCommandBufferWithDescriptor:descriptor
-                maxCommandCount:inputs.size() options:MTLResourceStorageModePrivate];
-            REQUIRE(destination);
-            auto command=device->makeCommandBuffer("Conservative ordered visibility",&error);REQUIRE(command);
-            auto batch=visibility->encode(*command,(__bridge void*)destination,
-                inputs,runs,{},empty_draws,metal4,&error);INFO(error);REQUIRE(batch);
-            CHECK(batch->usedMetal4()==(metal4 && visibility->metal4Supported()));
-            REQUIRE(command->commitAndWait(&error));
-            id<MTLBuffer> ranges=(__bridge id<MTLBuffer>)batch->executionRanges();
-            REQUIRE(ranges.contents);
-            CHECK(std::memcmp(ranges.contents,expected.data(),sizeof(expected))==0);
-            CHECK(visibility->failures()==0);
-            if(batch->usedMetal4())
-            {
-                // Independent compute completion pins inputs, ICBs, pipelines
-                // and allocator even if its legacy consumer is abandoned and
-                // all public resource/helper owners disappear immediately.
-                auto abandoned=device->makeCommandBuffer("Abandoned Metal4 consumer",&error);REQUIRE(abandoned);
-                batch=visibility->encode(*abandoned,(__bridge void*)destination,
-                    inputs,runs,{},empty_draws,true,&error);REQUIRE(batch);
-                abandoned.reset();visibility.reset();destination=nil;
-                const auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(5);
-                while(!batch->computeComplete() && std::chrono::steady_clock::now()<deadline)
-                    std::this_thread::sleep_for(std::chrono::milliseconds(1));
-                REQUIRE(batch->computeComplete());
-                ranges=(__bridge id<MTLBuffer>)batch->executionRanges();
-                CHECK(std::memcmp(ranges.contents,expected.data(),sizeof(expected))==0);
             }
         }
     }
@@ -295,95 +196,6 @@ TEST_CASE("almetal: borrowed palette publication retains one immutable identity"
         CHECK(arena->stats().retired_pages==1);
         second.reset();arena->beginFrame(3);
         CHECK(arena->stats().retired_pages==0);
-    }
-}
-
-TEST_CASE("almetal: parallel command generation preserves tiled run order and partial tiles",
-          "[almetal][shadow-extended]")
-{
-    @autoreleasepool
-    {
-        std::string error;
-        auto device=ALMetalDevice::create(&error);REQUIRE(device);
-        auto indirect=ALMetalShadowIndirectCommands::create(*device,&error);REQUIRE(indirect);
-        const char* shader=R"metal(
-#include <metal_stdlib>
-using namespace metal;
-struct Constants { float4x4 mvp; uint4 config; };
-struct Out { float4 position [[position]]; float value; };
-vertex Out ordered_vertex(uint index [[vertex_id]],device const float4* positions [[buffer(0)]],
-                         constant Constants& constants [[buffer(1)]])
-{ return {constants.mvp*positions[index],float(constants.config.y)}; }
-fragment float ordered_fragment(Out in [[stage_in]]) { return in.value; }
-)metal";
-        auto library=ALMetalShaderLibrary::compileSource(*device,shader,"Tiled stable command order",&error);REQUIRE(library);
-        ALMetalRenderPipelineDescriptor pd;pd.library=library.get();pd.vertex_function="ordered_vertex";
-        pd.fragment_function="ordered_fragment";pd.colors[0].format=ALMetalPixelFormat::r32_float;
-        pd.depth_stencil_format=ALMetalPixelFormat::depth32_float;pd.support_indirect_commands=true;
-        auto pipeline=ALMetalRenderPipeline::create(*device,pd,&error);REQUIRE(pipeline);
-        ALMetalDepthStencilDescriptor dd;dd.depth_compare=ALMetalCompareFunction::always;
-        auto depth=ALMetalDepthStencilState::create(*device,dd,&error);REQUIRE(depth);
-        constexpr std::size_t count=1027;
-        struct alignas(16) Constants {float mvp[16]{};std::uint32_t config[4]{};};
-        static_assert(sizeof(Constants)==80);
-        std::vector<Constants> values(count);
-        for(std::size_t i=0;i<count;++i)
-        {std::memcpy(values[i].mvp,alMetalShadowIdentity.data(),64);values[i].config[1]=std::uint32_t(i+1);}
-        const std::array<float,12> triangle{{-1.f,-1.f,.5f,1.f,3.f,-1.f,.5f,1.f,-1.f,3.f,.5f,1.f}};
-        const std::array<std::uint16_t,3> elements{{0,1,2}};
-        const auto buffer=[&](const void* bytes,std::size_t length) {
-            ALMetalBufferDescriptor bd;bd.length=length;
-            auto result=ALMetalBuffer::create(*device,bd,&error);REQUIRE(result);
-            REQUIRE(result->write(0,bytes,length,&error));return result;
-        };
-        auto positions=buffer(triangle.data(),sizeof(triangle));
-        auto indices=buffer(elements.data(),sizeof(elements));
-        auto constants=buffer(values.data(),values.size()*sizeof(Constants));
-        std::vector<ALMetalShadowIndirectDraw> draws(count);
-        std::vector<ALMetalShadowVisibilityInput> inputs(count);
-        for(std::size_t i=0;i<count;++i)
-        {
-            auto& draw=draws[i];draw.positions=positions.get();draw.indices=indices.get();draw.constants=constants.get();
-            draw.vertex_count=3;draw.index_count=3;draw.constant_offset=i*sizeof(Constants);
-            std::memcpy(inputs[i].matrix,alMetalShadowIdentity.data(),64);
-            inputs[i].minimum[0]=inputs[i].minimum[1]=inputs[i].minimum[2]=-.1f;
-            inputs[i].maximum[0]=inputs[i].maximum[1]=inputs[i].maximum[2]=.1f;
-            inputs[i].config[0]=1;
-            // Classification is an independent helper contract here: actual
-            // triangles all cover the target, so any incorrect cull or source
-            // ordering is observable in the last source identity per run.
-            if(i%5==1)inputs[i].matrix[12]=4.f;
-        }
-        const std::array<ALMetalShadowVisibilityRun,3> runs{{{0,257},{257,511},{768,259}}};
-        std::array<float,3> expected_last{};
-        for(std::size_t r=0;r<runs.size();++r)
-        {
-            for(std::size_t i=runs[r].first;i<runs[r].first+runs[r].count;++i)
-                if(i%5!=1)expected_last[r]=float(i+1);
-        }
-        ALMetalRenderTargetDescriptor td;td.width=3;td.height=2;
-        td.colors[0].format=ALMetalPixelFormat::r32_float;td.depth_stencil_format=ALMetalPixelFormat::depth32_float;
-        auto target=ALMetalRenderTarget::create(*device,td,&error);REQUIRE(target);
-        for(const bool metal4:{false,true})
-        {
-            CAPTURE(metal4);
-            auto command=device->makeCommandBuffer("Parallel tiled run order",&error);REQUIRE(command);
-            auto batch=indirect->prepare(*command,draws,&error,true);REQUIRE(batch);
-            REQUIRE(indirect->prepareVisibility(*command,*batch,inputs,runs,metal4,&error));
-            auto pass=target->makeRenderPass({},&error);REQUIRE(pass);
-            auto encoder=ALMetalRenderEncoder::begin(*command,*pass,"Tiled run order output",&error);REQUIRE(encoder);
-            REQUIRE(encoder->setPipeline(*pipeline,&error));REQUIRE(encoder->setDepthStencilState(depth.get(),&error));
-            REQUIRE(encoder->setViewport({0.,0.,3.,2.,0.,1.},&error));REQUIRE(encoder->setCullMode(ALMetalCullMode::none,&error));
-            for(std::size_t r=0;r<runs.size();++r)
-            {
-                REQUIRE(encoder->setScissor({std::uint32_t(r),0,1,2},&error));
-                REQUIRE(indirect->execute(*encoder,*batch,runs[r].first,runs[r].count,&error));
-            }
-            REQUIRE(encoder->end(&error));REQUIRE(command->commitAndWait(&error));
-            std::array<float,6> pixels{};
-            REQUIRE(target->colorTexture(0)->readback(*device,0,0,{},pixels.data(),3*sizeof(float),&error));
-            for(std::size_t p=0;p<pixels.size();++p)CHECK(pixels[p]==expected_last[p%3]);
-        }
     }
 }
 

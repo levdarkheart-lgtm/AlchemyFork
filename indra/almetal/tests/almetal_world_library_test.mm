@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 #include "almetal_world_inputs_fixture.h"
-#include "../almetalshadowmaterials.h"
 #include "../almetalworldmaterialdata.h"
 #include <cstdlib>
 #include <filesystem>
@@ -85,7 +84,6 @@ TEST_CASE("almetal: failed second world shader stage preserves both owners and s
         const auto old = f.data->builtinLibrary(&f.error);
         const auto epoch = f.data->builtinLibraryEpoch();
 
-        auto* shadows = f.data->shadowMaterials(*old, &f.error); REQUIRE(shadows);
         auto scene = f.worldScene();
         auto main = f.renderer->render(scene, &f.error); INFO(f.error); REQUIRE(main);
         auto probe = f.probe->render(scene, &f.error); INFO(f.error); REQUIRE(probe);
@@ -96,7 +94,6 @@ TEST_CASE("almetal: failed second world shader stage preserves both owners and s
         CHECK_FALSE(f.probe->reloadShaders(&f.error));
         CHECK(f.data->builtinLibraryEpoch() == epoch);
         CHECK(f.renderer->shaderLibrary() == old); CHECK(f.probe->shaderLibrary() == old);
-        CHECK(f.data->shadowMaterials(*old, &f.error) == shadows);
 
         f.probe->failNextShaderReloadForTesting();
         CHECK_FALSE(ALMetalWorldGBufferRenderer::reloadSharedShaders(*f.data, owners, &f.error));
@@ -104,7 +101,6 @@ TEST_CASE("almetal: failed second world shader stage preserves both owners and s
         CHECK(f.data->builtinLibraryEpoch() == epoch); CHECK(f.data->builtinLibrary(&f.error) == old);
         CHECK(f.renderer->shaderLibrary() == old); CHECK(f.probe->shaderLibrary() == old);
         CHECK(f.renderer->shaderGeneration() == 1); CHECK(f.probe->shaderGeneration() == 1);
-        CHECK(f.data->shadowMaterials(*old, &f.error) == shadows);
 
 
         auto retained = f.probe->render(scene, &f.error); INFO(f.error); REQUIRE(retained);
@@ -119,7 +115,6 @@ TEST_CASE("almetal: failed second world shader stage preserves both owners and s
         CHECK(f.renderer->shaderLibrary() == fresh); CHECK(f.probe->shaderLibrary() == fresh);
         CHECK(f.renderer->shaderGeneration() == 2); CHECK(f.probe->shaderGeneration() == 2);
         CHECK(f.renderer->anisotropy() == 4); CHECK(f.probe->anisotropy() == 4);
-        CHECK(f.data->shadowMaterials(*fresh, &f.error) != shadows);
 
         auto continued = f.renderer->render(scene, &f.error); INFO(f.error); REQUIRE(continued);
         CHECK(f.read(*continued) == expected);
@@ -173,14 +168,12 @@ TEST_CASE("almetal: explicit older world library remains private to one renderer
         const auto shared = f.data->builtinLibrary(&f.error);
         const auto epoch = f.data->builtinLibraryEpoch();
 
-        auto* shadows = f.data->shadowMaterials(*shared, &f.error); REQUIRE(shadows);
         auto scene = f.worldScene();
         auto baseline = f.renderer->render(scene, &f.error); REQUIRE(baseline);
         const auto expected = f.read(*baseline);
         REQUIRE(f.renderer->reloadShaders(std::string(path), &f.error)); INFO(f.error);
         CHECK(f.renderer->shaderLibrary() != shared); CHECK(f.probe->shaderLibrary() == shared);
         CHECK(f.data->builtinLibrary(&f.error) == shared); CHECK(f.data->builtinLibraryEpoch() == epoch);
-        CHECK(f.data->shadowMaterials(*shared, &f.error) == shadows);
 
         auto private_old = f.renderer->render(scene, &f.error); INFO(f.error); REQUIRE(private_old);
         CHECK(f.read(*private_old) == expected);

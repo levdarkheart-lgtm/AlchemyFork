@@ -53,7 +53,7 @@ struct AttachmentPalettePublication : MaterialGroupPublication
     void captureRigged(Inputs::LLPipeline& pipeline,bool record=true,bool post=false,bool glow=false)
     {
         auto& capture=*pipeline.mMetalWorldSimpleCapture;capture.clearDraws();capture.complete=true;
-        configure(capture,false,false);capture.rigged=true;capture.world_post_deferred_active=post;capture.pbr_glow=glow;
+        configure(capture);capture.rigged=true;capture.world_post_deferred_active=post;capture.pbr_glow=glow;
         capture.world_resources=std::make_shared<Inputs::WorldResources>();
         for(const auto& info:infos)pipeline.captureMetalPublishedWorldBatch(*info,U32(flavor.family),false);
         REQUIRE(capture.complete);REQUIRE(capture.batches.size()==infos.size());

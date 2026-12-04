@@ -517,7 +517,6 @@ install(
   FILES_MATCHING
   PATTERN "*.ini"
   PATTERN "*.xml"
-  PATTERN "alchemy_logo.png"
   PATTERN "shaders" EXCLUDE
   PATTERN "camera" EXCLUDE
   PATTERN "windlight" EXCLUDE

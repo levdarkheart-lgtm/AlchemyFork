@@ -19,7 +19,6 @@
 #include "almetalworldsourcepolicy.h"
 #include "almetalworldmaterialdata.h"
 #include "almetalshadowindirect.h"
-#include "almetalshadowmaterials.h"
 #include "almetalshadowprepare.h"
 #include "almetalframeadmission.h"
 #include "almetalprobecandidates.h"
@@ -1833,7 +1832,6 @@ struct ALMetalWorldFrameData::Impl
     ALMetalWorldFrameDataStats statistics;
     std::shared_ptr<const ALMetalShaderLibrary> builtin_library;
     std::uint64_t builtin_library_epoch = 0;
-    std::unique_ptr<ALMetalShadowMaterials> shadow_materials;
     ALMetalWorldPublicationAdmission source_publication_admission;
     std::shared_ptr<ALMetalWorldPublicationAdmission> direct_source_admission;
     struct ProbeCandidateKey
@@ -1983,7 +1981,6 @@ void ALMetalWorldFrameData::beginFrame(std::uint64_t generation)
     if (mImpl->initialized && mImpl->generation == generation) return;
     mImpl->initialized = true;
     mImpl->generation = generation;
-    if (mImpl->shadow_materials) mImpl->shadow_materials->beginFrame(generation);
     mImpl->entries.clear();
     mImpl->palettes.clear();
     mImpl->terrain_passes.clear();
@@ -2004,26 +2001,6 @@ void ALMetalWorldFrameData::beginFrame(std::uint64_t generation)
     }
     // Retain a bounded spare working set after a transient heavy frame.
     if (mImpl->available.size() > 32) mImpl->available.resize(32);
-}
-
-ALMetalShadowMaterials* ALMetalWorldFrameData::shadowMaterials(
-    const ALMetalShaderLibrary& library, std::string* error)
-{
-    if (!mImpl->shadow_materials)
-    {
-        mImpl->shadow_materials = ALMetalShadowMaterials::create(
-            *mImpl->device, library, error);
-        if (!mImpl->shadow_materials) return nullptr;
-        if (mImpl->initialized)
-            mImpl->shadow_materials->beginFrame(mImpl->generation);
-    }
-    return mImpl->shadow_materials.get();
-}
-
-ALMetalShadowMaterialStats ALMetalWorldFrameData::shadowMaterialStats() const noexcept
-{
-    return mImpl->shadow_materials
-        ? mImpl->shadow_materials->stats() : ALMetalShadowMaterialStats{};
 }
 
 void ALMetalWorldFrameData::setSourcePublicationAdmission(
@@ -2242,19 +2219,6 @@ ALMetalProbeCandidatePreparation ALMetalWorldFrameData::prepareProbeCandidates(
         if (binding.native_prefix) return failure();
         return policy_decline(Reason::exception);
     }
-}
-
-bool ALMetalWorldFrameData::reloadShadowMaterials(
-    const ALMetalShaderLibrary& library, std::string* error)
-{
-    if (!mImpl->shadow_materials) return true;
-    auto replacement = ALMetalShadowMaterials::create(*mImpl->device, library, error);
-    if (!replacement) return false;
-    if (mImpl->initialized) replacement->beginFrame(mImpl->generation);
-    // Passes hold the old Pool; submitted commands independently retain their
-    // immutable entries, slots and resources. No GPU wait or arena reset.
-    mImpl->shadow_materials.swap(replacement);
-    return true;
 }
 
 bool ALMetalWorldFrameData::publish(
@@ -2812,8 +2776,6 @@ struct ALMetalWorldGBufferRenderer::Impl
         }
         auto completion = command.completionToken();
         if (!completion || !command.retainUntilCompletion(selected, error)) return false;
-        // A discarded legacy consumer is also safe: independent Metal4 work
-        // reads copied addresses/bounds, never these constant/pose bytes.
         // Actual render readers must have completed before this overwrite.
         selected->completion = std::move(completion);
         std::memcpy(selected->mapped, bytes, length);
@@ -3154,22 +3116,10 @@ struct ALMetalWorldGBufferRenderer::Impl
     std::array<ALMetalWorldSimpleShadowPSOCensus, 13> simple_shadow_pso_diagnostics{};
     std::array<ALMetalWorldPBRShadowPSOCensus, 13> pbr_shadow_pso_diagnostics{};
     ALMetalWorldWaterShadowPSOCensus water_shadow_pso_diagnostics;
-    bool opaque_family_split_requested = []()
-    {
-        const char* value = std::getenv("ALCHEMY_METAL_POST_FAMILY_ENCODERS");
-        return value && std::strcmp(value, "1") == 0;
-    }();
-    bool opaque_family_split_saw_timing = false;
     ALMetalWorldConstantStats constant_stats;
     std::unique_ptr<ALMetalProbeWorkloadCapture> probe_workload;
     std::array<std::array<std::shared_ptr<ALMetalRenderPipeline>, 3>, 2>
         spot_shadow_coverage_pipelines;
-    std::array<std::array<std::shared_ptr<ALMetalRenderPipeline>, 2>, 2>
-        spot_shadow_material_pipelines;
-    std::array<std::array<std::shared_ptr<ALMetalRenderPipeline>, 2>, 2>
-        spot_shadow_indirect_material_pipelines;
-    std::unique_ptr<ALMetalShadowMaterials> standalone_shadow_materials;
-    std::uint64_t standalone_shadow_material_generation = 0;
     std::array<std::array<std::shared_ptr<ALMetalRenderPipeline>, 3>, 2>
         spot_shadow_avatar_pipelines;
     std::array<std::shared_ptr<ALMetalRenderPipeline>, 2>
@@ -3511,7 +3461,6 @@ struct ALMetalWorldGBufferRenderer::Impl
     std::unique_ptr<ALMetalDepthStencilState>
         reverse_underwater_excluded_depth;
     std::unique_ptr<ALMetalSamplerState> diffuse_sampler;
-    std::unique_ptr<ALMetalSamplerState> shadow_material_sampler;
     std::unique_ptr<ALMetalSamplerState> probe_sampler;
     std::unique_ptr<ALMetalSamplerState> point_clamp_sampler;
     std::unique_ptr<ALMetalSamplerState> point_repeat_sampler;
@@ -3813,7 +3762,7 @@ struct ALMetalWorldGBufferRenderer::Impl
 namespace
 {
 ALMetalSamplerDescriptor worldDiffuseSamplerDescriptor(
-    std::uint32_t max_anisotropy, bool support_argument_buffers)
+    std::uint32_t max_anisotropy)
 {
     ALMetalSamplerDescriptor sampler;
     sampler.min_filter = ALMetalSamplerFilter::linear;
@@ -3823,10 +3772,7 @@ ALMetalSamplerDescriptor worldDiffuseSamplerDescriptor(
     sampler.address_t = ALMetalSamplerAddressMode::repeat;
     sampler.address_r = ALMetalSamplerAddressMode::repeat;
     sampler.max_anisotropy = max_anisotropy;
-    sampler.support_argument_buffers = support_argument_buffers;
-    sampler.label = support_argument_buffers
-        ? "Alchemy covered shadow material anisotropic wrap sampler"
-        : "Alchemy world diffuse anisotropic wrap sampler";
+    sampler.label = "Alchemy world diffuse anisotropic wrap sampler";
     return sampler;
 }
 
@@ -3845,14 +3791,13 @@ bool createWorldAnisotropicSamplers(
         return false;
     }
 
-    auto sampler = worldDiffuseSamplerDescriptor(max_anisotropy, false);
+    auto sampler = worldDiffuseSamplerDescriptor(max_anisotropy);
     auto diffuse = ALMetalSamplerState::create(device, sampler, error);
     if (!diffuse)
     {
         return false;
     }
 
-    sampler.support_argument_buffers = false;
     sampler.address_s = ALMetalSamplerAddressMode::clamp_to_edge;
     sampler.address_t = ALMetalSamplerAddressMode::clamp_to_edge;
     sampler.address_r = ALMetalSamplerAddressMode::clamp_to_edge;
@@ -3923,8 +3868,6 @@ ALMetalWorldGBufferRenderer::createShadowEncodingContext(std::string* error) con
     peer->spot_shadow_pipelines = mImpl->spot_shadow_pipelines;
     peer->spot_shadow_indirect_pipelines = mImpl->spot_shadow_indirect_pipelines;
     peer->spot_shadow_coverage_pipelines = mImpl->spot_shadow_coverage_pipelines;
-    peer->spot_shadow_material_pipelines = mImpl->spot_shadow_material_pipelines;
-    peer->spot_shadow_indirect_material_pipelines = mImpl->spot_shadow_indirect_material_pipelines;
     peer->spot_shadow_avatar_pipelines = mImpl->spot_shadow_avatar_pipelines;
     peer->spot_shadow_terrain_pipelines = mImpl->spot_shadow_terrain_pipelines;
     peer->forward_spot_shadow_depth = mImpl->forward_spot_shadow_depth;
@@ -3937,7 +3880,7 @@ ALMetalWorldGBufferRenderer::createShadowEncodingContext(std::string* error) con
     peer->render_target_pool = ALMetalRenderTargetPool::create(*peer->device);
     peer->shadow_indirect = ALMetalShadowIndirectCommands::create(*peer->device, error);
     peer->diffuse_sampler = ALMetalSamplerState::create(*peer->device,
-        worldDiffuseSamplerDescriptor(peer->max_anisotropy, false), error);
+        worldDiffuseSamplerDescriptor(peer->max_anisotropy), error);
     if (!peer->frame_data || !peer->render_target_pool ||
         !peer->shadow_indirect || !peer->diffuse_sampler) return nullptr;
     auto context = std::make_unique<ALMetalShadowEncodingContext::Impl>();
@@ -4030,11 +3973,10 @@ bool ALMetalShadowEncodingContext::encode(ALMetalTexture& destination,
     ALMetalWorldGBufferRenderer::Impl::GBufferFailureScope failure(&state, error);
     const bool already_attempted = mImpl->encode_attempted;
     mImpl->encode_attempted = true;
-    if (already_attempted || scene.visibility_bounds_count ||
-        scene.gpu_visibility || scene.metal4_visibility ||
+    if (already_attempted ||
         (scene.batch_count && !scene.source_owner))
     {
-        setError(error, "Metal shadow context requires one owned view without experimental visibility");
+        setError(error, "Metal shadow context requires one owned view");
         return false;
     }
     bool encoded = false;
@@ -4141,11 +4083,6 @@ bool ALMetalWorldGBufferRenderer::reloadShaders(const std::string& library_path,
     if (!replacement) return false;
     const bool legacy_arena = library_path.empty() && mImpl->frame_data &&
         !mImpl->frame_data->mImpl->builtin_library;
-    // Preserve standalone create()+fresh-arena callers. This arena has never
-    // published a shared builtin epoch, so its one shadow pool may be staged
-    // as before. A real shared epoch is never modified by a private reload.
-    if (legacy_arena &&
-        !mImpl->frame_data->reloadShadowMaterials(*replacement->mImpl->library, error)) return false;
     replacement->mImpl->private_library = !legacy_arena;
     commitShaderReload(std::move(replacement));
     return true;
@@ -4273,8 +4210,6 @@ void ALMetalWorldGBufferRenderer::commitShaderReload(
     next.shadow_data_statistics = mImpl->shadow_data_statistics;
     next.settlement_observer_failures = mImpl->settlement_observer_failures;
     next.probe_workload.swap(mImpl->probe_workload);
-    next.opaque_family_split_requested = mImpl->opaque_family_split_requested;
-    next.opaque_family_split_saw_timing = mImpl->opaque_family_split_saw_timing;
     next.opaque_diagnostic_calls = mImpl->opaque_diagnostic_calls;
     next.opaque_diagnostics = mImpl->opaque_diagnostics;
     next.probe_candidate_activity = mImpl->probe_candidate_activity;
@@ -4336,9 +4271,6 @@ try
         replacement->mImpl->shared_builtin_member = true;
         replacements.push_back(std::move(replacement));
     }
-    // This is the final fallible step, called once for the coherent group.
-    // Shadow Passes/commands independently retain the former immutable pool.
-    if (!data.reloadShadowMaterials(*library, error)) return false;
     for (std::size_t index = 0; index < owners.size(); ++index)
         owners[index]->commitShaderReload(std::move(replacements[index]));
     data.mImpl->builtin_library = std::move(library);
@@ -4369,14 +4301,6 @@ void ALMetalWorldGBufferRenderer::setFrameData(
     if (data && data->mImpl->builtin_library == mImpl->library)
         mImpl->shared_builtin_member = true;
     mImpl->frame_data = std::move(data);
-}
-
-ALMetalShadowMaterialStats ALMetalWorldGBufferRenderer::shadowMaterialStats() const noexcept
-{
-    if (mImpl->frame_data && !mImpl->private_library)
-        return mImpl->frame_data->shadowMaterialStats();
-    return mImpl->standalone_shadow_materials
-        ? mImpl->standalone_shadow_materials->stats() : ALMetalShadowMaterialStats{};
 }
 
 ALMetalShadowIndirectStats
@@ -4490,9 +4414,6 @@ bool ALMetalWorldGBufferRenderer::setAnisotropy(
         return false;
     }
     mImpl->max_anisotropy = max_anisotropy;
-    // Recreate the optional material sampler with the new filtering settings
-    // on its next use. Pending material tables own their previous sampler.
-    mImpl->shadow_material_sampler.reset();
     return true;
 }
 
@@ -5144,25 +5065,6 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
             if (!impl->spot_shadow_coverage_pipelines[rigged][slots])
             {
                 return nullptr;
-            }
-        }
-        constexpr std::array<const char*, 2> material_fragments{{
-            "almetal_world_spot_shadow_coverage_eight_material_fragment",
-            "almetal_world_spot_shadow_coverage_material_fragment",
-        }};
-        for (std::size_t slots = 0; slots < material_fragments.size(); ++slots)
-        {
-            descriptor.fragment_function = material_fragments[slots];
-            impl->spot_shadow_material_pipelines[rigged][slots] =
-                ALMetalRenderPipeline::create(device, descriptor, error);
-            if (!impl->spot_shadow_material_pipelines[rigged][slots]) return nullptr;
-            if (impl->shadow_indirect->supported())
-            {
-                descriptor.support_indirect_commands = true;
-                impl->spot_shadow_indirect_material_pipelines[rigged][slots] =
-                    ALMetalRenderPipeline::create(device, descriptor, error);
-                descriptor.support_indirect_commands = false;
-                if (!impl->spot_shadow_indirect_material_pipelines[rigged][slots]) return nullptr;
             }
         }
     }
@@ -8929,9 +8831,7 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
     constexpr std::size_t minimum_bulk_draws = 128;
     constexpr std::size_t minimum_opaque_indirect_run = 2048;
 
-    const bool use_indirect = scene.indirect_draws &&
-        mImpl->shadow_indirect && mImpl->shadow_indirect->supported();
-    const bool opaque_indirect = !use_indirect && scene.opaque_indirect_draws &&
+    const bool opaque_indirect = scene.opaque_indirect_draws &&
         mImpl->frame_data && mImpl->shadow_indirect && mImpl->shadow_indirect->supported();
     OpaqueDiagnosticView opaque_view(
         mImpl->shadow_data_statistics.opaque_diagnostics,
@@ -8940,19 +8840,11 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
     opaque_diagnostics.views = 1;
     opaque_diagnostics.requested_views = scene.opaque_indirect_draws;
     if (!scene.opaque_indirect_draws) ++opaque_diagnostics.gate_views[0];
-    else if (use_indirect) ++opaque_diagnostics.gate_views[1];
     else if (!mImpl->shadow_indirect || !mImpl->shadow_indirect->supported())
-        ++opaque_diagnostics.gate_views[2];
-    else if (!mImpl->frame_data) ++opaque_diagnostics.gate_views[3];
+        ++opaque_diagnostics.gate_views[1];
+    else if (!mImpl->frame_data) ++opaque_diagnostics.gate_views[2];
     else opaque_diagnostics.active_views = 1;
-    if (scene.gpu_visibility && ((scene.visibility_bounds == nullptr) !=
-            (scene.visibility_bounds_count == 0) ||
-            (scene.visibility_bounds && scene.visibility_bounds_count != scene.batch_count)))
-    {
-        setError(error, "Metal shadow visibility bounds must match the admitted source list");
-        return false;
-    }
-    const bool collect_bulk = (use_indirect || opaque_indirect || scene.bulk_draws) &&
+    const bool collect_bulk = (opaque_indirect || scene.bulk_draws) &&
         mImpl->frame_data && mImpl->shadow_indirect;
     std::vector<ShadowRun> bulk_runs;
     std::uint64_t opaque_considered=0,opaque_encoded=0;
@@ -8973,7 +8865,7 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
         const bool query_boundary = query_boundary_index < scene.visibility_query_count &&
             scene.visibility_queries[query_boundary_index].batch_offset == index;
         const ALMetalWorldSpotShadowBatch& batch = scene.batches[index];
-        if (scene.opaque_indirect_draws && !scene.indirect_draws)
+        if (scene.opaque_indirect_draws)
         {
             if (!batch.avatar && !batch.terrain &&
                 batch.coverage == ALMetalWorldSpotShadowCoverage::opaque)
@@ -9297,17 +9189,6 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
         }
     }
 
-    // Standalone owners have no external frame callback. Age their material
-    // cache on every admitted shadow invocation, including empty/direct-only
-    // views, so a former material cannot pin streamed images indefinitely.
-    if (!mImpl->frame_data || mImpl->private_library)
-    {
-        ++mImpl->standalone_shadow_material_generation;
-        if (mImpl->standalone_shadow_materials)
-            mImpl->standalone_shadow_materials->beginFrame(
-                mImpl->standalone_shadow_material_generation);
-    }
-
     std::size_t bulk_draw_count = 0;
     std::erase_if(bulk_runs, [&](ShadowRun& run)
     {
@@ -9465,7 +9346,7 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
     std::unique_ptr<ALMetalShadowIndirectCommands::Batch> opaque_static_batch;
     std::uint64_t coalesced_draws = 0;
     const auto prepare_static = [&](std::vector<ShadowRun>& runs,std::size_t draw_count,
-                                    bool indirect,bool stable,
+                                    bool indirect,
                                     ALMetalShadowPrepareFailure* preparation_failure = nullptr,
                                     bool* publication_failure = nullptr) -> std::unique_ptr<ALMetalShadowIndirectCommands::Batch>
     {
@@ -9531,7 +9412,7 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
             return nullptr;
         }
         if (!mImpl->publishShadowData(*command, constants.data(),
-                constants.size() * sizeof(constants.front()), slice, stable, error))
+                constants.size() * sizeof(constants.front()), slice, indirect, error))
         {
             if (publication_failure) *publication_failure = true;
             return nullptr;
@@ -9549,12 +9430,12 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
         }
         return indirect
             ? mImpl->shadow_indirect->prepare(*command, draws, error,
-                use_indirect&&scene.gpu_visibility, preparation_failure)
+                preparation_failure)
             : mImpl->shadow_indirect->prepareDirect(*command, draws, error, preparation_failure);
     };
     if (command && bulk_draw_count != 0)
     {
-        bulk_batch=prepare_static(bulk_runs,bulk_draw_count,use_indirect,scene.stable_shadow_data);
+        bulk_batch=prepare_static(bulk_runs,bulk_draw_count,false);
         if (!bulk_batch)
         {
             mImpl->finishCommandBuffer(owned_command, false, error);
@@ -9570,7 +9451,7 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
         try
         {
             opaque_static_batch = prepare_static(opaque_static_runs, opaque_static_count,
-                true, true, &preparation_failure, &publication_failure);
+                true, &preparation_failure, &publication_failure);
         }
         catch (const std::bad_alloc&)
         {
@@ -9596,83 +9477,17 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
             opaque_static_runs.clear();opaque_static_count=0;
         }
     }
-    // Material tables retain the exact native views and sampler. Prepare all
-    // applicable records only after whole-scene admission, before any clear
-    // or draw can modify the destination. The shared frame owner reuses them
-    // across main, ordinary-probe and hero-shadow views.
-    std::unique_ptr<ALMetalShadowMaterials::Pass> shadow_material_pass;
-    constexpr std::size_t no_material = std::numeric_limits<std::size_t>::max();
-    std::vector<std::size_t> material_requests;
-    if (command && (scene.material_buffers || use_indirect))
-    {
-        try
-        {
-            std::vector<ALMetalShadowMaterialRequest> requests;
-            for (std::size_t i = 0; i < scene.batch_count; ++i)
-            {
-                const auto& batch = scene.batches[i];
-                if (batch.terrain || batch.avatar || batch.texture_count == 0 ||
-                    (!use_indirect && batch.texture_count == 1) ||
-                    batch.coverage == ALMetalWorldSpotShadowCoverage::opaque)
-                    continue;
-                if (!mImpl->shadow_material_sampler)
-                {
-                    std::string sampler_error;
-                    mImpl->shadow_material_sampler = ALMetalSamplerState::create(
-                        *mImpl->device, worldDiffuseSamplerDescriptor(
-                            mImpl->max_anisotropy, true), &sampler_error);
-                    // Optional admission failure preserves every direct draw.
-                    // Whole-scene validation has already completed above.
-                    if (!mImpl->shadow_material_sampler) break;
-                }
-                if (material_requests.empty())
-                    material_requests.assign(scene.batch_count, no_material);
-                material_requests[i] = requests.size();
-                requests.push_back({batch.coverageData().textures.data(),
-                    batch.texture_count, mImpl->shadow_material_sampler.get(), use_indirect});
-            }
-            if (!requests.empty())
-            {
-                ALMetalShadowMaterials* materials = nullptr;
-                if (mImpl->frame_data && !mImpl->private_library)
-                    materials = mImpl->frame_data->shadowMaterials(*mImpl->library, error);
-                else
-                {
-                    if (!mImpl->standalone_shadow_materials)
-                        mImpl->standalone_shadow_materials = ALMetalShadowMaterials::create(
-                            *mImpl->device, *mImpl->library, error);
-                    materials = mImpl->standalone_shadow_materials.get();
-                    if (materials)
-                        materials->beginFrame(mImpl->standalone_shadow_material_generation);
-                }
-                if (!materials || !(shadow_material_pass = materials->prepare(
-                        *command, requests, error)))
-                {
-                    mImpl->finishCommandBuffer(owned_command, false, error);
-                    return false;
-                }
-            }
-        }
-        catch (const std::bad_alloc&)
-        {
-            // Optional CPU table preparation must not remove valid casters.
-            // Source admission is already complete; preserve direct emission.
-            shadow_material_pass.reset();
-            material_requests.clear();
-        }
-    }
     // Extended ICB commands retain the same scalar shader ABI. Per-command
-    // palette/material bindings let adjacent attachment and cutout casters
-    // execute together without changing admission or query ordering.
+    // palette bindings let adjacent opaque attachments execute together.
+    // Covered casters keep direct texture bindings and original query order.
     struct ExtendedRun
     {
         std::size_t first, count, command_first = 0;
-        bool rigged, covered, double_sided;
-        std::size_t material_family;
+        bool double_sided;
     };
     std::vector<ExtendedRun> extended_runs;
     std::unique_ptr<ALMetalShadowIndirectCommands::Batch> extended_batch;
-    if (command && (use_indirect||opaque_indirect) && mImpl->frame_data)
+    if (command && opaque_indirect)
     {
         std::size_t query = 0;
         for (std::size_t i = 0; i < scene.batch_count; ++i)
@@ -9682,19 +9497,12 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
                    scene.visibility_queries[query].batch_offset < i) ++query;
             const bool boundary = query < scene.visibility_query_count &&
                 scene.visibility_queries[query].batch_offset == i;
-            const bool rigged = batch.skin_palette != nullptr;
-            const bool covered = batch.coverage != ALMetalWorldSpotShadowCoverage::opaque;
-            const auto request = material_requests.empty() ? no_material : material_requests[i];
-            if (batch.terrain || batch.avatar || (!rigged && !covered) ||
-                (opaque_indirect&&(covered||!batch.skinPaletteRecord())) ||
-                (covered && (!shadow_material_pass || !shadow_material_pass->usesArgumentBuffer(request))))
-                continue;
-            const std::size_t family = batch.texture_count <= 8 ? 0 : 1;
+            if (batch.terrain || batch.avatar || !batch.skin_palette ||
+                batch.coverage != ALMetalWorldSpotShadowCoverage::opaque ||
+                !batch.skinPaletteRecord()) continue;
             if (!boundary && !extended_runs.empty() &&
                 extended_runs.back().first + extended_runs.back().count == i &&
-                extended_runs.back().rigged == rigged && extended_runs.back().covered == covered &&
-                extended_runs.back().double_sided == batch.double_sided &&
-                extended_runs.back().material_family == family)
+                extended_runs.back().double_sided == batch.double_sided)
                 ++extended_runs.back().count;
             else
             {
@@ -9703,13 +9511,13 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
                     const bool gap = extended_runs.back().first + extended_runs.back().count != i;
                     ++opaque_diagnostics.run_splits[boundary ? 0 : gap ? 2 : 1];
                 }
-                extended_runs.push_back({i, 1, 0, rigged, covered, batch.double_sided, family});
+                extended_runs.push_back({i, 1, 0, batch.double_sided});
             }
         }
         std::size_t count = 0;
         std::erase_if(extended_runs, [&](const auto& run) {
             if (opaque_indirect) recordOpaqueRun(opaque_diagnostics, 1, run.count);
-            if (run.count < (opaque_indirect?minimum_opaque_indirect_run:minimum_bulk_run))
+            if (run.count < minimum_opaque_indirect_run)
             {
                 if (opaque_indirect)
                 {
@@ -9738,7 +9546,7 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
             }
             return false;
         });
-        if (count < (opaque_indirect?minimum_opaque_indirect_run:minimum_bulk_draws)) extended_runs.clear();
+        if (count < minimum_opaque_indirect_run) extended_runs.clear();
         if (!extended_runs.empty())
         {
             if (opaque_indirect)
@@ -9754,7 +9562,7 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
                 std::vector<PendingPalette> palettes;
                 std::unordered_map<const ALMetalAttachmentPaletteRecord*,std::size_t> palette_indices;
                 draws.reserve(count);
-                constants.reserve(count * (sizeof(WorldSpotShadowConstants) + 16));
+                constants.reserve(count * (sizeof(WorldOpaqueShadowConstants) + 16));
                 for (auto& run : extended_runs)
                 {
                     run.command_first = draws.size();
@@ -9768,47 +9576,18 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
                         draw.index_type = batch.index_type;
                         draw.constant_offset = constants.size();
                         WorldOpaqueShadowConstants opaque{};
-                        WorldSpotShadowConstants covered{};
                         const void* bytes = &opaque;
                         draw.constant_length = sizeof(opaque);
                         std::memcpy(opaque.modelview_projection, batch.modelview_projection, sizeof(opaque.modelview_projection));
                         opaque.config[0] = scene.reverse_z;
-                        if (run.covered)
-                        {
-                            std::memcpy(covered.modelview_projection, batch.modelview_projection, sizeof(covered.modelview_projection));
-                            std::memcpy(covered.texture_matrix, batch.texture_matrix, sizeof(covered.texture_matrix));
-                            std::memcpy(covered.pbr_base_color_transforms, batch.coverageData().pbr_base_color_transforms.data(), sizeof(covered.pbr_base_color_transforms));
-                            std::memcpy(covered.alpha_cutoffs, batch.coverageData().alpha_cutoffs.data(), sizeof(covered.alpha_cutoffs));
-                            covered.config[0] = scene.reverse_z;
-                            covered.config[1] = static_cast<std::uint32_t>(batch.coverage);
-                            covered.config[2] = batch.texture_count; covered.config[3] = scene.height;
-                            bytes = &covered; draw.constant_length = sizeof(covered);
-                            draw.vertex_bindings[0] = {batch.vertices, batch.texcoord_offset, std::size_t(batch.vertex_count) * 8};
-                            draw.vertex_bindings[1] = {batch.vertices, batch.color_offset, std::size_t(batch.vertex_count) * 4};
-                            const auto* table = shadow_material_pass->argumentBuffer(material_requests[run.first + n]);
-                            draw.fragment_bindings[1] = {table, 0, table->length()};
-                        }
                         const auto* begin = static_cast<const std::uint8_t*>(bytes);
                         constants.insert(constants.end(), begin, begin + draw.constant_length);
-                        if (run.rigged)
                         {
-                            ALMetalWorldDataSlice palette;
                             const auto* palette_record = batch.skinPaletteRecord();
-                            const bool pending = (scene.stable_shadow_data||opaque_indirect) && palette_record;
-                            if (pending)
-                            {
-                                const auto [entry,inserted] = palette_indices.emplace(palette_record,palettes.size());
-                                if (inserted) palettes.push_back({palette_record});
-                                palette.offset = entry->second;
-                                palette.length = palette_record->size()*sizeof(float);
-                            }
-                            const bool published = pending || (palette_record
-                                ? mImpl->frame_data->publishPaletteRecord(*command, batch.skinPaletteRecord(), palette, error)
-                                : mImpl->frame_data->publish(*command, batch.skin_palette,
-                                    batch.skin_palette_float_count * sizeof(float), palette, error));
-                            if (!published) { mImpl->finishCommandBuffer(owned_command, false, error); return false; }
-                            const auto slot = run.covered ? 2u : 0u;
-                            draw.vertex_bindings[slot] = {palette.buffer, palette.offset, palette.length};
+                            const auto [entry, inserted] = palette_indices.emplace(palette_record, palettes.size());
+                            if (inserted) palettes.push_back({palette_record});
+                            constexpr std::size_t slot = 0;
+                            draw.vertex_bindings[slot] = {nullptr, entry->second, palette_record->size() * sizeof(float)};
                             draw.vertex_bindings[slot + 1] = {batch.vertices, batch.weight_offset, std::size_t(batch.vertex_count) * 16};
                             draw.vertex_bindings[slot + 2] = {nullptr, constants.size(), sizeof(std::uint32_t)};
                             const auto* joint_bytes = reinterpret_cast<const std::uint8_t*>(&batch.skin_joint_count);
@@ -9826,15 +9605,13 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
                     constants.resize((constants.size()+15)&~std::size_t(15));
                 }
                 ALMetalWorldDataSlice slab;
-                const bool publication_failure = opaque_indirect &&
+                const bool publication_failure =
                     std::exchange(mImpl->opaque_publication_failure_for_testing, false);
                 const bool published = !publication_failure &&
                     mImpl->publishShadowData(*command, constants.data(), constants.size(), slab,
-                        scene.stable_shadow_data || opaque_indirect, error);
+                        true, error);
                 if (!published)
                 {
-                    if (!opaque_indirect)
-                    { mImpl->finishCommandBuffer(owned_command, false, error); return false; }
                     ++mImpl->shadow_data_statistics.opaque_indirect_fallbacks;
                     recordOpaqueFallback(opaque_diagnostics, 1, ALMetalOpaqueIndirectFallback::data_publication);
                     if (error) error->clear();
@@ -9846,8 +9623,6 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
                     for (auto& draw : draws)
                     {
                         draw.constants = slab.buffer; draw.constant_offset += slab.offset;
-                        if (draw.constant_length == sizeof(WorldSpotShadowConstants))
-                            draw.fragment_bindings[0] = {slab.buffer, draw.constant_offset, draw.constant_length};
                         for (auto& binding : draw.vertex_bindings)
                             if (!binding.buffer && binding.length)
                             {
@@ -9860,20 +9635,19 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
                             }
                     }
                     ALMetalShadowPrepareFailure preparation_failure = ALMetalShadowPrepareFailure::none;
-                    if (opaque_indirect && mImpl->opaque_failure_for_testing != ALMetalShadowPrepareFailure::none)
+                    if (mImpl->opaque_failure_for_testing != ALMetalShadowPrepareFailure::none)
                         preparation_failure = std::exchange(mImpl->opaque_failure_for_testing, ALMetalShadowPrepareFailure::none);
                     else
                         extended_batch = mImpl->shadow_indirect->prepare(*command, draws, error,
-                            use_indirect && scene.gpu_visibility, &preparation_failure);
+                            &preparation_failure);
                     if (!extended_batch)
                     {
-                        if(!opaque_indirect){mImpl->finishCommandBuffer(owned_command,false,error);return false;}
                         ++mImpl->shadow_data_statistics.opaque_indirect_fallbacks;
                         recordOpaqueFallback(opaque_diagnostics, 1, opaquePreparationFallback(preparation_failure));
                         if (error) error->clear();
                         extended_runs.clear();
                     }
-                    else if (opaque_indirect)
+                    else
                     {
                         mImpl->shadow_data_statistics.opaque_indirect_prepared_draws += count;
                         ++opaque_diagnostics.prepared_packets[1];
@@ -9883,7 +9657,6 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
             }
             catch (const std::bad_alloc&)
             {
-                if (!opaque_indirect) throw;
                 ++mImpl->shadow_data_statistics.opaque_indirect_fallbacks;
                 recordOpaqueFallback(opaque_diagnostics, 1, ALMetalOpaqueIndirectFallback::host_allocation);
                 if (error) error->clear();
@@ -9892,115 +9665,6 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
         }
     }
     opaque_view.selection_complete = command != nullptr;
-    if (command && use_indirect && scene.gpu_visibility)
-    {
-        const auto prepare_visibility = [&](ALMetalShadowIndirectCommands::Batch& prepared,
-                                             const auto& runs) -> bool
-        {
-            std::vector<ALMetalShadowVisibilityInput> inputs;
-            std::vector<ALMetalShadowVisibilityRun> boundaries;
-            inputs.reserve(prepared.drawCount()); boundaries.reserve(runs.size());
-            for (const auto& run : runs)
-            {
-                boundaries.push_back({std::uint32_t(inputs.size()), std::uint32_t(run.count)});
-                for (std::size_t n = 0; n < run.count; ++n)
-                {
-                    const auto index = run.first + n;
-                    ALMetalShadowVisibilityInput input;
-                    std::memcpy(input.matrix, scene.batches[index].modelview_projection, sizeof(input.matrix));
-                    if (scene.visibility_bounds)
-                    {
-                        const auto& bounds = scene.visibility_bounds[index];
-                        std::copy_n(bounds.min, 3, input.minimum);
-                        std::copy_n(bounds.max, 3, input.maximum);
-                        input.config[0] = bounds.conservative;
-                    }
-                    input.config[1] = scene.depth_clamp;
-                    inputs.push_back(input);
-                }
-            }
-            return mImpl->shadow_indirect->prepareVisibility(*command, prepared, inputs,
-                boundaries, scene.metal4_visibility, error);
-        };
-        if ((bulk_batch && !prepare_visibility(*bulk_batch, bulk_runs)) ||
-            (extended_batch && !prepare_visibility(*extended_batch, extended_runs)))
-        { mImpl->finishCommandBuffer(owned_command, false, error); return false; }
-    }
-    struct DirectShadowData
-    {
-        ALMetalWorldDataSlice constants, palette, joints;
-    };
-    std::vector<DirectShadowData> direct_shadow_data;
-    if (command && scene.stable_shadow_data && !use_indirect && mImpl->frame_data)
-    {
-        // Preserve the ordinary direct PSOs, textures, query boundaries and
-        // draw ordering. Only immutable payload publication is consolidated.
-        direct_shadow_data.resize(scene.batch_count);
-        std::vector<std::uint8_t> bytes;
-        struct Palette {const ALMetalAttachmentPaletteRecord* record;std::size_t offset=0;};
-        std::vector<Palette> palettes;
-        std::unordered_map<const ALMetalAttachmentPaletteRecord*,std::size_t> palette_indices;
-        std::size_t bulk_index=0;
-        for(std::size_t index=0;index<scene.batch_count;++index)
-        {
-            while(bulk_index<bulk_runs.size()&&bulk_runs[bulk_index].first+bulk_runs[bulk_index].count<=index)++bulk_index;
-            if(bulk_index<bulk_runs.size()&&bulk_runs[bulk_index].first<=index)continue;
-            const auto& batch=scene.batches[index];
-            if(batch.avatar||batch.terrain)continue;
-            auto& data=direct_shadow_data[index];
-            WorldOpaqueShadowConstants opaque{};
-            WorldSpotShadowConstants covered{};
-            const void* constants=&opaque;
-            data.constants.offset=bytes.size();data.constants.length=sizeof(opaque);
-            std::memcpy(opaque.modelview_projection,batch.modelview_projection,sizeof(opaque.modelview_projection));
-            opaque.config[0]=scene.reverse_z;
-            if(batch.coverage!=ALMetalWorldSpotShadowCoverage::opaque)
-            {
-                std::memcpy(covered.modelview_projection,batch.modelview_projection,sizeof(covered.modelview_projection));
-                std::memcpy(covered.texture_matrix,batch.texture_matrix,sizeof(covered.texture_matrix));
-                std::memcpy(covered.pbr_base_color_transforms,batch.coverageData().pbr_base_color_transforms.data(),sizeof(covered.pbr_base_color_transforms));
-                std::memcpy(covered.alpha_cutoffs,batch.coverageData().alpha_cutoffs.data(),sizeof(covered.alpha_cutoffs));
-                covered.config[0]=scene.reverse_z;covered.config[1]=static_cast<std::uint32_t>(batch.coverage);
-                covered.config[2]=batch.texture_count;covered.config[3]=scene.height;
-                constants=&covered;data.constants.length=sizeof(covered);
-            }
-            const auto* start=static_cast<const std::uint8_t*>(constants);
-            bytes.insert(bytes.end(),start,start+data.constants.length);
-            if(batch.skin_palette)
-            {
-                data.joints.offset=bytes.size();data.joints.length=sizeof(batch.skin_joint_count);
-                start=reinterpret_cast<const std::uint8_t*>(&batch.skin_joint_count);
-                bytes.insert(bytes.end(),start,start+sizeof(batch.skin_joint_count));
-                bytes.resize((bytes.size()+15)&~std::size_t(15));
-                if(const auto* record=batch.skinPaletteRecord())
-                {
-                    const auto [entry,inserted]=palette_indices.emplace(record,palettes.size());
-                    if(inserted)palettes.push_back({record});
-                    data.palette.offset=entry->second;data.palette.length=record->size()*sizeof(float);
-                }
-            }
-        }
-        for(auto& palette:palettes)
-        {
-            palette.offset=bytes.size();
-            const auto* start=reinterpret_cast<const std::uint8_t*>(palette.record->data());
-            bytes.insert(bytes.end(),start,start+palette.record->size()*sizeof(float));
-            bytes.resize((bytes.size()+15)&~std::size_t(15));
-        }
-        if(!bytes.empty())
-        {
-            ALMetalWorldDataSlice slab;
-            if(!mImpl->publishShadowData(*command,bytes.data(),bytes.size(),slab,true,error))
-            {mImpl->finishCommandBuffer(owned_command,false,error);return false;}
-            mImpl->shadow_data_statistics.stable_palette_copies+=palettes.size();
-            for(auto& data:direct_shadow_data)
-            {
-                if(data.palette.length)data.palette.offset=palettes[data.palette.offset].offset;
-                for(auto* slice:{&data.constants,&data.palette,&data.joints})
-                    if(slice->length){slice->buffer=slab.buffer;slice->offset+=slab.offset;}
-            }
-        }
-    }
     auto encoder = command ? ALMetalRenderEncoder::begin(
         *command, *pass, "Alchemy direct spot-shadow encoder", error)
                            : nullptr;
@@ -10025,8 +9689,7 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
             scene.depth_clamp ? ALMetalDepthClipMode::clamp
                               : ALMetalDepthClipMode::clip,
             error) &&
-        encoder->setFrontFacingWinding(ALMetalWinding::clockwise, error) &&
-        (!shadow_material_pass || shadow_material_pass->declareResources(*encoder, error));
+        encoder->setFrontFacingWinding(ALMetalWinding::clockwise, error);
     std::size_t visibility_index = query_results ? 0 : scene.visibility_query_count;
     const auto encode_visibility_at = [&](std::size_t batch_offset) -> bool
     {
@@ -10103,9 +9766,7 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
         if (next_extended_run < extended_runs.size() && extended_runs[next_extended_run].first == index)
         {
             const auto& run = extended_runs[next_extended_run++];
-            const auto& pipeline = run.covered
-                ? mImpl->spot_shadow_indirect_material_pipelines[run.rigged][run.material_family]
-                : mImpl->spot_shadow_indirect_pipelines[run.rigged];
+            const auto& pipeline = mImpl->spot_shadow_indirect_pipelines[1];
             encoded = encoder->setCullMode(run.double_sided ? ALMetalCullMode::none : ALMetalCullMode::back, error) &&
                 encoder->setPipeline(*pipeline, error) &&
                 mImpl->shadow_indirect->execute(*encoder, *extended_batch, run.command_first, run.count, error);
@@ -10126,14 +9787,9 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
             encoded = encoder->setCullMode(
                 run.double_sided ? ALMetalCullMode::none : ALMetalCullMode::back,
                 error) &&
-                encoder->setPipeline(use_indirect
-                    ? *mImpl->spot_shadow_indirect_pipelines[0]
-                    : *mImpl->spot_shadow_pipelines[0], error) &&
-                (use_indirect
-                    ? mImpl->shadow_indirect->execute(*encoder, *bulk_batch,
-                        run.command_first, run.command_count, error)
-                    : mImpl->shadow_indirect->executeDirect(*encoder, *bulk_batch,
-                        run.command_first, run.command_count, error));
+                encoder->setPipeline(*mImpl->spot_shadow_pipelines[0], error) &&
+                mImpl->shadow_indirect->executeDirect(*encoder, *bulk_batch,
+                    run.command_first, run.command_count, error);
             index += run.count - 1;
             continue;
         }
@@ -10172,7 +9828,7 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
         std::size_t merged_batch_count = 1;
         // Full scene validation above remains authoritative for every source
         // record. Coalescing is a direct-only emission choice, after admission.
-        if (scene.bulk_draws && !use_indirect && covered && !rigged && !batch.avatar)
+        if (scene.bulk_draws && covered && !rigged && !batch.avatar)
         {
             while (merged_batch_count < scene.batch_count - index &&
                    (visibility_index == scene.visibility_query_count ||
@@ -10186,12 +9842,10 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
         }
         WorldOpaqueShadowConstants opaque_constants;
         WorldSpotShadowConstants constants;
-        const DirectShadowData empty_data;
-        const auto& fixed=direct_shadow_data.empty()?empty_data:direct_shadow_data[index];
         const bool full_constants = covered || batch.avatar;
         const void* constant_bytes = &opaque_constants;
         std::size_t constant_length = sizeof(opaque_constants);
-        if (!fixed.constants.buffer && full_constants)
+        if (full_constants)
         {
             constant_bytes = &constants;
             constant_length = sizeof(constants);
@@ -10222,7 +9876,7 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
             constants.config[2] = batch.texture_count;
             constants.config[3] = scene.height;
         }
-        else if (!fixed.constants.buffer)
+        else
         {
             std::memcpy(opaque_constants.modelview_projection,
                         batch.modelview_projection,
@@ -10286,10 +9940,6 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
                 1, error);
             continue;
         }
-        const std::size_t material_request = material_requests.empty()
-            ? no_material : material_requests[index];
-        const bool material_table = shadow_material_pass &&
-            shadow_material_pass->usesArgumentBuffer(material_request);
         encoded =
             encoder->setCullMode(
                 batch.double_sided ? ALMetalCullMode::none
@@ -10297,20 +9947,14 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
                 error) &&
             encoder->setPipeline(
                 *(covered
-                    ? (material_table
-                        ? mImpl->spot_shadow_material_pipelines[
-                              rigged ? 1 : 0][batch.texture_count <= 8 ? 0 : 1]
-                        : mImpl->spot_shadow_coverage_pipelines[
-                              rigged ? 1 : 0][batch.texture_count == 1 ? 0 :
-                                  (batch.texture_count <= 8 ? 1 : 2)])
+                    ? mImpl->spot_shadow_coverage_pipelines[
+                          rigged ? 1 : 0][batch.texture_count == 1 ? 0 :
+                              (batch.texture_count <= 8 ? 1 : 2)]
                     : mImpl->spot_shadow_pipelines[rigged ? 1 : 0]),
                 error) &&
             encoder->setVertexBuffer(
                 0, *batch.vertices, batch.position_offset, error) &&
-            (fixed.constants.buffer
-                ? encoder->setVertexBuffer(1,*fixed.constants.buffer,fixed.constants.offset,error) &&
-                    (!covered||encoder->setFragmentBuffer(0,*fixed.constants.buffer,fixed.constants.offset,error))
-                : covered
+            (covered
                 ? mImpl->setVertexAndFragmentData(*encoder, *command,
                       1, 0, constant_bytes, constant_length, error)
                 : mImpl->setVertexData(*encoder, *command,
@@ -10322,12 +9966,9 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
                     2, *batch.vertices, batch.texcoord_offset, error) &&
                 encoder->setVertexBuffer(
                     3, *batch.vertices, batch.color_offset, error) &&
-                (material_table
-                    ? shadow_material_pass->bind(*encoder, material_request, error)
-                    : encoder->setFragmentSampler(
-                          0, mImpl->diffuse_sampler.get(), error));
+                encoder->setFragmentSampler(0, mImpl->diffuse_sampler.get(), error);
             for (std::size_t texture = 0;
-                 encoded && !material_table && texture < (batch.texture_count == 1 ? 1u :
+                 encoded && texture < (batch.texture_count == 1 ? 1u :
                      (batch.texture_count <= 8 ? 8u : 32u));
                  ++texture)
             {
@@ -10341,38 +9982,30 @@ bool ALMetalWorldGBufferRenderer::renderSpotShadow(
         if (encoded && rigged && covered)
         {
             encoded =
-                (fixed.palette.buffer
-                     ? encoder->setVertexBuffer(4,*fixed.palette.buffer,fixed.palette.offset,error)
-                     : inline_palettes[index]
+                (inline_palettes[index]
                      ? mImpl->setShadowPalette(*encoder, *command,
                            4, batch, error)
                      : encoder->setVertexBuffer(
                            4, *palette_buffers[index], 0, error)) &&
                 encoder->setVertexBuffer(
                     5, *batch.vertices, batch.weight_offset, error) &&
-                (fixed.joints.buffer
-                    ? encoder->setVertexBuffer(6,*fixed.joints.buffer,fixed.joints.offset,error)
-                    : mImpl->setVertexData(*encoder, *command,
+                mImpl->setVertexData(*encoder, *command,
                     6, &batch.skin_joint_count,
-                    sizeof(batch.skin_joint_count), error));
+                    sizeof(batch.skin_joint_count), error);
         }
         else if (encoded && rigged)
         {
             encoded =
-                (fixed.palette.buffer
-                     ? encoder->setVertexBuffer(2,*fixed.palette.buffer,fixed.palette.offset,error)
-                     : inline_palettes[index]
+                (inline_palettes[index]
                      ? mImpl->setShadowPalette(*encoder, *command,
                            2, batch, error)
                      : encoder->setVertexBuffer(
                            2, *palette_buffers[index], 0, error)) &&
                 encoder->setVertexBuffer(
                     3, *batch.vertices, batch.weight_offset, error) &&
-                (fixed.joints.buffer
-                    ? encoder->setVertexBuffer(4,*fixed.joints.buffer,fixed.joints.offset,error)
-                    : mImpl->setVertexData(*encoder, *command,
+                mImpl->setVertexData(*encoder, *command,
                     4, &batch.skin_joint_count,
-                    sizeof(batch.skin_joint_count), error));
+                    sizeof(batch.skin_joint_count), error);
         }
         encoded = encoded && encoder->drawIndexed(ALMetalPrimitiveType::triangle, merged_index_count,
             batch.index_type, *batch.indices, batch.index_offset, 1, error);
@@ -11738,7 +11371,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
     ALMetalWorldSourceRoutingStats source_routing_stats;
     ALMetalWorldAnimatedStats animated_stats;
     const bool source_routing = scene.source_routing && !scene.wireframe &&
-        !scene.stamp_opaque_coverage && !scene.join_adjacent_static_draws;
+        !scene.stamp_opaque_coverage;
     std::vector<std::size_t> routed_cpu_cohorts;
     if (source_routing) try
     {
@@ -11989,22 +11622,6 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
         if(!animated_reference)
         {scalar_common_animated=nullptr;private_pose_record=nullptr;}
         const ALMetalWorldSimpleBatch& batch = draw.source();
-        const bool join_static = scene.join_adjacent_static_draws &&
-            scene.visibility_query_count == 0 && !scene.wireframe &&
-            !scene.stamp_opaque_coverage && !batch.terrain && !batch.impostor &&
-            !batch.avatar_rigid && !batch.avatar_skinning && !batch.avatar_cloth &&
-            !batch.avatar_alpha && !draw.skinPalette() &&
-            draw.skinPaletteFloatCount() == 0 && draw.skinJointCount() == 0 &&
-            !batch.water_exclusion && !batch.water_haze && !batch.water_surface &&
-            !batch.atmospheric_haze && !batch.pre_water_alpha &&
-            !batch.post_water_alpha && !batch.post_water_depth_only &&
-            !batch.post_water_glow && !batch.legacy_glow && !batch.pbr_glow &&
-            !batch.impostor_emboss;
-        if (!encoder->setIndexedTriangleJoining(join_static, error))
-        {
-            encoded = false;
-            break;
-        }
         if (batch.impostor)
         {
             if (batch.impostor_texture_owner &&
@@ -12481,8 +12098,7 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderInternal
         }
     }
 
-    encoded = encoded && encoder->setIndexedTriangleJoining(false, error) &&
-        encode_visibility_at(draw_count) &&
+    encoded = encoded && encode_visibility_at(draw_count) &&
         visibility_index == scene.visibility_query_count;
 
     if (!encoded || !encoder->end(error))
@@ -21316,61 +20932,6 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
         }
     }
 
-    // Explicit profiling diagnostic: added tile store/load boundaries are
-    // not production performance. Never enable during formal timing samples.
-    const bool request_family_split = mImpl->opaque_family_split_requested;
-    bool split_initial_families = false;
-    if (request_family_split && scene.diagnostic_view_kind == 1u)
-    {
-        const bool timing = ALMetalDevice::commandTimingEnabled();
-        if (timing) mImpl->opaque_family_split_saw_timing = true;
-        split_initial_families = mImpl->opaque_family_split_saw_timing && !timing;
-    }
-    const auto is_pass_boundary = [](const ALMetalWorldSimpleBatch& batch)
-    {
-        return batch.water_haze || batch.atmospheric_haze || batch.water_surface;
-    };
-    const auto post_family = [](const ALMetalWorldSimpleBatch& batch)
-    {
-        using F = ALMetalWorldPostFamily;
-        // Preserve renderer/opaque-census branch precedence; never regroup.
-        if (batch.avatar_alpha) return F::alpha_avatar;
-        if (batch.pre_water_alpha || batch.post_water_alpha)
-        {
-            if (batch.pre_water_pbr) return F::alpha_pbr;
-            if (batch.pre_water_material) return F::alpha_material;
-            if (batch.pre_water_fullbright) return F::alpha_fullbright;
-            return F::alpha_simple;
-        }
-        if (batch.water_exclusion) return F::water_exclusion;
-        if (batch.legacy_glow || batch.pbr_glow) return F::glow;
-        if (batch.impostor_emboss) return F::emboss;
-        if (batch.impostor_shiny) return F::shiny;
-        return F::fullbright;
-    };
-    std::size_t diagnostic_run_end = 0;
-    const auto family_label = [&](std::size_t first)
-    {
-        const auto family = post_family(scene.batches[first]);
-        std::uint64_t indices = 0;
-        diagnostic_run_end = first;
-        while (diagnostic_run_end < scene.batch_count &&
-               !is_pass_boundary(scene.batches[diagnostic_run_end]) &&
-               post_family(scene.batches[diagnostic_run_end]) == family)
-            indices += scene.batches[diagnostic_run_end++].index_count;
-        return std::string("Alchemy DIAGNOSTIC initial ") +
-            ALMetalWorldPostDiagnostics::family_names[static_cast<std::size_t>(family)] +
-            " first=" + std::to_string(first) + " end=" + std::to_string(diagnostic_run_end) +
-            " batches=" + std::to_string(diagnostic_run_end - first) +
-            " indices=" + std::to_string(indices) +
-            " frame=" + std::to_string(scene.diagnostic_frame_index);
-    };
-    std::string initial_encoder_label = "Alchemy world opaque post-deferred encoder";
-    split_initial_families = split_initial_families && scene.batch_count != 0 &&
-        !is_pass_boundary(scene.batches[0]);
-    if (split_initial_families) initial_encoder_label = family_label(0);
-    std::uint64_t diagnostic_initial_family_encoders = split_initial_families ? 1u : 0u;
-
     const auto lighting_raster_tile_size =
         scene.lighting_raster_tile_size == ALMetalRasterTileSize::tile16 &&
         mImpl->device->info().highest_apple_family < 4
@@ -21387,7 +20948,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
     auto pass = output->makeRenderPass(pass_config, error);
     auto encoder = pass ? ALMetalRenderEncoder::begin(
         *command, *pass,
-        initial_encoder_label, error) : nullptr;
+        "Alchemy world opaque post-deferred encoder", error) : nullptr;
     if (!encoder)
     {
         return fail_command();
@@ -21656,29 +21217,6 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
         if (!reconstruction_opaque_captured &&
             (batch.pre_water_alpha || batch.post_water_alpha || batch.avatar_alpha))
             if (!capture_reconstruction_opaque()) return fail_command();
-        if (split_initial_families && is_pass_boundary(batch))
-            split_initial_families = false; // Existing owner performs its original boundary.
-        if (split_initial_families && index == diagnostic_run_end)
-        {
-            if (!encoder->end(error)) return fail_command();
-            auto continuation = pass_config;
-            continuation.stencil_load = ALMetalLoadAction::load; // Clear only ONCE above.
-            auto continuation_pass = output->makeRenderPass(continuation, error);
-            encoder = continuation_pass ? ALMetalRenderEncoder::begin(
-                *command, *continuation_pass, family_label(index), error) : nullptr;
-            if (!encoder) return fail_command();
-            mImpl->noteLightingTiles(false, scene.lighting_raster_tile_size,
-                lighting_raster_tile_size, *encoder);
-            encoded = mImpl->setMaterialSampling(*encoder, scene.material_mip_bias, error) &&
-                encoder->setViewport(viewport, error) &&
-                encoder->setScissor(scissor, error) &&
-                encoder->setFrontFacingWinding(ALMetalWinding::clockwise, error) &&
-                encoder->setTriangleFillMode(ALMetalTriangleFillMode::fill, error) &&
-                encoder->setFragmentSampler(0, mImpl->diffuse_sampler.get(), error) &&
-                bind_forward_resources(*encoder);
-            if (!encoded) return fail_command();
-            ++diagnostic_initial_family_encoders;
-        }
         const bool rigged = batch.skin_palette != nullptr;
         if (batch.water_haze)
         {
@@ -24932,15 +24470,6 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
     {
         selected_water_shadow_pso->sample_sequence = mImpl->opaque_diagnostic_calls;
         mImpl->water_shadow_pso_diagnostics = *selected_water_shadow_pso;
-    }
-    if (request_family_split)
-    {
-        // Independent tuple: sparse census fields above retain their own source frame.
-        auto& stats = mImpl->opaque_diagnostics;
-        stats.diagnostic_initial_family_encoders = diagnostic_initial_family_encoders;
-        stats.diagnostic_initial_family_frame = scene.diagnostic_frame_index;
-        stats.diagnostic_initial_family_view_kind = scene.diagnostic_view_kind;
-        stats.diagnostic_initial_family_view_index = scene.diagnostic_view_index;
     }
     mImpl->opaque_diagnostics.probe_candidate_simple_batches=candidate_simple_batches;
     mImpl->opaque_diagnostics.probe_candidate_simple_shadow_batches=candidate_simple_shadow_batches;

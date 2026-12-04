@@ -541,7 +541,7 @@ TEST_CASE("Native supplied color backing preserves imported identity and rejects
     }
 }
 
-TEST_CASE("Native declared encoder bridge flushes earlier joined indexed draws before raw state changes",
+TEST_CASE("Native declared encoder bridge preserves indexed draw order before raw state changes",
           "[metal-resource-plan-native][PPD-424]")
 {
     @autoreleasepool
@@ -562,7 +562,7 @@ fragment float4 resource_plan_color(constant float4& color [[buffer(0)]]) { retu
         pd.vertex_function = "resource_plan_vertex"; pd.fragment_function = "resource_plan_color";
         pd.colors[0].format = ALMetalPixelFormat::rgba8_unorm;
         auto pipeline = ALMetalRenderPipeline::create(*f.device, pd, &f.error); REQUIRE(pipeline);
-        validation([(__bridge id<MTLRenderPipelineState>)pipeline->nativeHandle() shaderValidation], "joined_native_order");
+        validation([(__bridge id<MTLRenderPipelineState>)pipeline->nativeHandle() shaderValidation], "indexed_native_order");
         ALMetalBufferDescriptor bd; bd.length = 3 * sizeof(std::uint16_t); bd.storage = ALMetalStorageMode::shared;
         auto indices = ALMetalBuffer::create(*f.device, bd, &f.error); REQUIRE(indices);
         const std::array<std::uint16_t, 3> values{0,1,2};
@@ -578,7 +578,6 @@ fragment float4 resource_plan_color(constant float4& color [[buffer(0)]]) { retu
         REQUIRE(encoder->setViewport({0,0,side,side,0,1}, &f.error));
         const std::array<float,4> red{1,0,0,1}, blue{0,0,1,1};
         REQUIRE(encoder->setFragmentBytes(0, red.data(), sizeof(red), &f.error));
-        REQUIRE(encoder->setIndexedTriangleJoining(true, &f.error));
         REQUIRE(encoder->drawIndexed(ALMetalPrimitiveType::triangle, 3, ALMetalIndexType::uint16,
             *indices, 0, 1, &f.error));
         auto native = (__bridge id<MTLRenderCommandEncoder>)encoder->nativeHandleForDeclaredResources(); REQUIRE(native);
@@ -607,7 +606,7 @@ fragment float4 resource_plan_color(constant float4& color [[buffer(0)]]) { retu
     }
 }
 
-TEST_CASE("Native shadow direct ICB and same-queue visibility preserve exact typed resource closure",
+TEST_CASE("Native shadow direct and CPU ICB preserve exact typed resource closure",
           "[metal-resource-plan-native]")
 {
     @autoreleasepool
@@ -639,22 +638,13 @@ fragment float4 resource_plan_shadow_fragment() { return float4(1,0,1,1); }
         ALMetalShadowIndirectDraw draw; draw.positions = positions.get(); draw.constants = constants.get();
         draw.indices = indices.get(); draw.vertex_count = 3; draw.index_count = 3;
         const std::array draws{draw};
-        for (unsigned mode = 0; mode != 3; ++mode)
+        for (unsigned mode = 0; mode != 2; ++mode)
         {
             INFO("shadow closure mode=" << mode);
             auto command = f.device->makeCommandBuffer("Resource-plan shadow direct/indirect closure", &f.error); REQUIRE(command);
             auto batch = mode == 0 ? shadow->prepareDirect(*command, draws, &f.error)
-                                  : shadow->prepare(*command, draws, &f.error, mode == 2);
+                                  : shadow->prepare(*command, draws, &f.error);
             REQUIRE(batch);
-            if (mode == 2)
-            {
-                ALMetalShadowVisibilityInput input;
-                input.matrix[0]=input.matrix[5]=input.matrix[10]=input.matrix[15]=1;
-                input.minimum[0]=input.minimum[1]=-1; input.maximum[0]=input.maximum[1]=3;
-                input.maximum[2]=input.minimum[2]=0; input.config[0]=1;
-                const std::array inputs{input}; const std::array<ALMetalShadowVisibilityRun,1> runs{{{0,1}}};
-                REQUIRE(shadow->prepareVisibility(*command, *batch, inputs, runs, false, &f.error));
-            }
             auto target = ALMetalRenderTarget::create(*f.device, f.targetDescriptor(), &f.error); REQUIRE(target);
             ALMetalRenderPassConfig config; config.colors[0].load = ALMetalLoadAction::clear;
             config.colors[0].clear = {0,0,0,1}; config.colors[0].store = ALMetalStoreAction::store;
@@ -668,14 +658,12 @@ fragment float4 resource_plan_shadow_fragment() { return float4(1,0,1,1); }
             REQUIRE(encoder->end(&f.error));
             CHECK_FALSE(command->resourceUsePlan()->stats().opaque);
             CHECK(command->resourceUsePlan()->stats().resources >= 4);
-            if (mode == 2) CHECK(command->resourceUsePlan()->stats().passes == 3);
             REQUIRE(command->commitAndWait(&f.error));
             std::array<std::uint8_t, side * side * 4> pixels{};
             REQUIRE(target->colorTexture(0)->readback(*f.device, 0, 0, {}, pixels.data(), side * 4, &f.error));
             magenta(pixels);
         }
-        CHECK(shadow->stats().direct_executions == 1); CHECK(shadow->stats().executions == 2);
-        CHECK(shadow->stats().visibility_dispatches == 1);
+        CHECK(shadow->stats().direct_executions == 1); CHECK(shadow->stats().executions == 1);
         CHECK(eventually([&] { const auto s=f.device->uniqueResourceStats(); return s.uncommitted_uses==0 && s.submitted_uses==0; }));
     }
 }
@@ -1001,11 +989,10 @@ fragment float4 cache_fragment() { return float4(1,0,1,1); }
         ALMetalRenderPassConfig config;config.colors[0].load=ALMetalLoadAction::clear;
         config.colors[0].clear={0,0,0,1};config.colors[0].store=ALMetalStoreAction::store;
         auto pass=target->makeRenderPass(config,&f.error);REQUIRE(pass);
-        auto command=f.device->makeCommandBuffer("Index cache invalidated joined prefix",&f.error);REQUIRE(command);
+        auto command=f.device->makeCommandBuffer("Index cache invalidated direct prefix",&f.error);REQUIRE(command);
         auto encoder=ALMetalRenderEncoder::begin(*command,*pass,"Index registry failure",&f.error);REQUIRE(encoder);
         REQUIRE(encoder->setPipeline(*pipeline,&f.error));REQUIRE(encoder->setCullMode(ALMetalCullMode::none,&f.error));
         REQUIRE(encoder->setViewport({0,0,side,side,0,1},&f.error));
-        REQUIRE(encoder->setIndexedTriangleJoining(true,&f.error));
         REQUIRE(encoder->drawIndexed(ALMetalPrimitiveType::triangle,3,ALMetalIndexType::uint16,*index,0,1,&f.error));
         CHECK_FALSE(encoder->drawIndexed(ALMetalPrimitiveType::triangle,3,ALMetalIndexType::uint16,*foreign,0,1,&f.error));
         CHECK_FALSE(command->resourceUsePlan()->stats().valid);

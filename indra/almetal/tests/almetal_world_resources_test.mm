@@ -387,7 +387,7 @@ TEST_CASE("almetal: scalar resource publication rejects unowned generations with
     }
 }
 
-TEST_CASE("almetal: scalar resource bindings preserve adjacent native indexed joining",
+TEST_CASE("almetal: scalar resource bindings preserve separate adjacent indexed draws",
           "[almetal][world-resources]")
 {
     @autoreleasepool
@@ -402,25 +402,25 @@ TEST_CASE("almetal: scalar resource bindings preserve adjacent native indexed jo
         ALMetalDevice::setCommandTimingEnabled(true);
         std::array<std::uint16_t, WorldResourceFixture::slots * 3 * 2> indices;
         for (unsigned index = 0; index < indices.size(); ++index) indices[index] = index % (f.slots * 3);
-        const auto* joined_indices = f.buffer(indices.data(), sizeof(indices));
+        const auto* adjacent_indices = f.buffer(indices.data(), sizeof(indices));
         std::uint64_t frame = 1;
         for (unsigned family : {1u, 2u})
         {
             auto first = f.material(family, 8);
-            first.indices = joined_indices;
+            first.indices = adjacent_indices;
             publishResourceBatch(f, first, material_cache);
             auto second = first; second.index_offset = first.index_count * sizeof(std::uint16_t);
-            auto scene = f.scene(); scene.hdr = true; scene.join_adjacent_static_draws = true;
+            auto scene = f.scene(); scene.hdr = true;
             const auto before = ALMetalDevice::encodedDrawCallCount();
             const auto expected = renderResourceView(f, *f.renderer, scene, {first, second}, {}, false, ++frame);
-            REQUIRE(ALMetalDevice::encodedDrawCallCount() - before == 1);
+            REQUIRE(ALMetalDevice::encodedDrawCallCount() - before == 2);
             for (bool owned_input : {false, true})
             {
                 const auto draws_before = ALMetalDevice::encodedDrawCallCount();
 
                 const auto actual = renderResourceView(f, *f.renderer, scene, {first, second}, {}, owned_input, ++frame);
                 CHECK(actual.pixels == expected.pixels);
-                CHECK(ALMetalDevice::encodedDrawCallCount() - draws_before == 1);
+                CHECK(ALMetalDevice::encodedDrawCallCount() - draws_before == 2);
             }
         }
     }

@@ -30,7 +30,6 @@ TEST_CASE("almetal: small mixed owned views preserve query and special-state bou
         {
             CAPTURE(mode);
             auto s=f.scene();s.reverse_z=mode&1;s.wireframe=mode==2;s.stamp_opaque_coverage=mode==3;
-            s.join_adjacent_static_draws=true;
             std::vector<ALMetalWorldSimpleBatch> batches;
             for(unsigned family=0;family<10;++family)batches.push_back(f.batch(family));
             batches.back().impostor_debug_outline=mode==2;batches.back().impostor_debug_line_width=mode==2?2.f:0.f;

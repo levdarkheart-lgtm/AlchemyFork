@@ -319,7 +319,6 @@ struct ALMetalSamplerDescriptor
     ALMetalSamplerAddressMode address_r = ALMetalSamplerAddressMode::repeat;
     std::uint32_t max_anisotropy = 1;
     bool normalized_coordinates = true;
-    bool support_argument_buffers = false;
     std::string label;
 };
 
@@ -337,7 +336,6 @@ public:
 
     void* nativeHandle() const noexcept;
     std::uint32_t maxAnisotropy() const noexcept;
-    bool supportsArgumentBuffers() const noexcept;
 
 private:
     struct Impl;
@@ -433,12 +431,6 @@ public:
                                      std::size_t instance_stride = 0,
                                      std::string* error = nullptr);
     bool setTessellationFactorScale(float scale, std::string* error = nullptr);
-    // Opt-in only for immutable, side-effect-free indexed triangle streams.
-    // Disabling is also a barrier before externally mutating bound resources.
-    // All actual native state/command changes flush queued triangles first.
-    // Acquiring the private native interop bridge disables joining; controlled
-    // callers must opt in again after leaving that native-command scope.
-    bool setIndexedTriangleJoining(bool enabled, std::string* error = nullptr);
     bool draw(ALMetalPrimitiveType primitive, std::uint32_t vertex_start,
               std::uint32_t vertex_count, std::uint32_t instance_count = 1,
               std::string* error = nullptr);
@@ -447,20 +439,12 @@ public:
                      std::size_t index_buffer_offset = 0, std::uint32_t instance_count = 1,
                      std::string* error = nullptr);
     // One ordered source-row draw. base_instance reaches [[instance_id]];
-    // the source-row owner validates it against its inherited bank. Always
-    // flush pending joins: identical inherited buffers can select different
-    // sources, so ordinary index adjacency is insufficient for merging.
+    // the source-row owner validates it against its inherited bank. Preserve
+    // each source boundary even when inherited buffer ranges are adjacent.
     bool drawIndexedWithBaseInstance(ALMetalPrimitiveType primitive,
         std::uint32_t index_count, ALMetalIndexType index_type,
         const ALMetalBuffer& index_buffer, std::size_t index_buffer_offset,
         std::uint32_t base_instance, std::string* error = nullptr);
-    // Trusted same-command GPU arguments may reduce the validated maximum
-    // indexed count to zero. The writer must keep instanceCount=1 and the
-    // index/base offsets zero. No CPU readback is performed by this call.
-    bool drawIndexedIndirect(ALMetalPrimitiveType primitive, ALMetalIndexType index_type,
-        const ALMetalBuffer& index_buffer, std::size_t index_buffer_offset,
-        const ALMetalBuffer& arguments, std::size_t argument_offset,
-        std::uint32_t maximum_index_count, std::string* error = nullptr);
     bool drawPatches(std::uint32_t control_point_count, std::uint32_t patch_start,
                      std::uint32_t patch_count, std::uint32_t instance_count = 1,
                      std::uint32_t base_instance = 0, std::string* error = nullptr);
@@ -471,8 +455,8 @@ public:
     bool declareResourceUse(const ALMetalResourcePlanning::View&, ALMetalResourcePlanning::Access,
                             std::string* error = nullptr);
     void* nativeHandleForDeclaredResources() const noexcept;
-    // Unknown/legacy native closures remain explicitly opaque. This flushes
-    // earlier joined draws and prevents optimistic pool reuse until commit.
+    // Unknown/legacy native closures remain explicitly opaque and prevent
+    // optimistic pool reuse until commit.
     void* nativeHandleForOpaqueResources() const noexcept;
     const void* nativeCommandBufferIdentity() const noexcept;
 
@@ -484,15 +468,7 @@ private:
 
     // Narrow native bridge for the owned shadow-command helper. Indirect
     // execution must preserve the parent state and invalidate buffer caches.
-    void* nativeHandleForIndirect() const noexcept;
-    // Read-only encoder access for resource declarations, never command/state
-    // emission. Actual binding changes retain the wrapper's join barriers.
-    void* nativeHandleForResources() const noexcept;
-    // Inert active-encoder identity; never owns a native encoder/resource.
-    // Creation is lazy and private to the owned declaration scope.
-    std::shared_ptr<const void> declarationIdentity(bool create);
     void* nativeDeviceForIndirect() const noexcept;
-    void* nativeCommandBufferForIndirect() const noexcept;
     bool canExecuteIndirect() const noexcept;
     bool canExecuteStaticDraws() const noexcept;
     void invalidateIndirectBufferBindings() noexcept;
@@ -500,7 +476,6 @@ private:
                                 std::uint64_t input_elements) noexcept;
     void recordIndirectSubmission(std::uint32_t command_slots) noexcept;
     friend class ALMetalShadowIndirectCommands;
-    friend class ALMetalShadowMaterials;
     friend class ALMetalWorldSourceFrameView;
 };
 
@@ -542,6 +517,4 @@ private:
     struct Impl;
     explicit ALMetalComputeEncoder(std::unique_ptr<Impl> impl);
     std::unique_ptr<Impl> mImpl;
-    // Resource declarations only; bindings and dispatch remain wrapper-owned.
-    void* nativeHandleForResources() const noexcept;
 };

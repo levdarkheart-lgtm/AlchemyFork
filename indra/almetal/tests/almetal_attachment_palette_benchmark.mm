@@ -221,7 +221,6 @@ struct Fixture
                 ALMetalWorldSpotShadowScene scene;
                 scene.batches = batches.data(); scene.batch_count = batches.size();
                 scene.width = width; scene.height = height;
-                scene.material_buffers = false;
                 if (!renderer->renderSpotShadow(use_records ? *record_target : *raw_target,
                         view, scene, &error))
                     throw std::runtime_error(error);

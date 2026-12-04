@@ -1,21 +1,20 @@
 # Maintenance transition work
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue52 accepted — shadow projection repair
+## Issue47 accepted — integration verified
 
-The owner accepts clean69800/sourcebc5e5c5903 and explicitly directs main merge.
-[Issue52](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/52) retains the
-scoped PR/publication receipt and resulting main SHA. PPD781 is owner-verified;
-[its ledger](../metal/work/active/issue-52-directional-shadow-constants.md) preserves the actual
-no-debugger zero-FOV producer, same-case finite repair and clean Midday/Shared/Quit.
-Canonical build, four API/shader suites (producer2990assertions), app346ARM64,
-signature, strict-source and matching-symbol checks pass. Publication review
-proves the qualified source tree is unchanged, with five source/build files and
-no temporary diagnostic/control or pending47retirement leakage. Latest base is
-unchanged main7ab17fe8c02b4c118243cd568221f09384a5e74c (accepted cache51/PR53).
-No additional viewer run is required. Hosted CI pending is not a pass.
-The retained Python/profile/autologin launcher remains consistent; viewer closed.
-Pending47retirement, AA/GTAO and unrelated asset-warning leads remain separate.
+Owner-authorized cleanup integration starts at main037b49e54b98c828cf1a5689ff6cc4c728f36964.
+[Issue47](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/47) retains the
+scoped publication/expected-head PR merge receipt and resulting main SHA.
+[Ledger](../metal/work/active/issue-47-retire-abandoned-experiments.md) records8817combined
+source: exact retirement plus intact cache51/shadow52. Canonical Release build,
+13focused API/shader CTests,2ordinary cache/constant suites, both extra cache
+profiles, app346ARM64/signature/strict-source gates pass; builtin26c5unchanged.
+Independent review preserves all later repair contracts and35retained mode/
+environment files. Prior all9runtime proof and matched610failure stay recorded.
+PPD777 owner-verified/merge authorized. No new broad measurements or viewer run
+is needed. The only post-validation source change removes a testEOFblankline.
+Native AA/GTAO, parked43 and unrelated asset leads remain separate. Viewer closed.
 
 ## Issue49 — Investigating asset-download failures
 

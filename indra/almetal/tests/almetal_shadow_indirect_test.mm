@@ -665,7 +665,7 @@ TEST_CASE("almetal: failed shadow packet wrappers release leases without bypassi
                                      ALMetalShadowPrepareFailure& reason)
             {
                 return indirect
-                    ? fixture.indirect->prepare(command, draws.values, &fixture.error, false, &reason)
+                    ? fixture.indirect->prepare(command, draws.values, &fixture.error, &reason)
                     : fixture.indirect->prepareDirect(command, draws.values, &fixture.error, &reason);
             };
             const auto slots = [indirect](const ALMetalShadowIndirectStats& stats)
@@ -726,13 +726,13 @@ TEST_CASE("almetal: failed shadow packet wrappers release leases without bypassi
             auto invalid_command = fixture.device->makeCommandBuffer("Typed invalid packet reason", &fixture.error);
             REQUIRE(invalid_command);
             auto invalid_batch = indirect
-                ? fixture.indirect->prepare(*invalid_command, invalid, &fixture.error, false, &reason)
+                ? fixture.indirect->prepare(*invalid_command, invalid, &fixture.error, &reason)
                 : fixture.indirect->prepareDirect(*invalid_command, invalid, &fixture.error, &reason);
             CHECK_FALSE(invalid_batch);
             CHECK(reason == ALMetalShadowPrepareFailure::validation);
             REQUIRE(invalid_command->commitAndWait(&fixture.error));
             auto after_commit = indirect
-                ? fixture.indirect->prepare(*invalid_command, draws.values, &fixture.error, false, &reason)
+                ? fixture.indirect->prepare(*invalid_command, draws.values, &fixture.error, &reason)
                 : fixture.indirect->prepareDirect(*invalid_command, draws.values, &fixture.error, &reason);
             CHECK_FALSE(after_commit);
             CHECK(reason == ALMetalShadowPrepareFailure::unavailable);

@@ -18,7 +18,7 @@ Rendered render(MaterialGroupPublication& f,const std::shared_ptr<const NativeGr
                 ALMetalWorldGBufferRenderer& renderer)
 {
     Inputs::LLPipeline pipeline;auto& capture=*pipeline.mMetalWorldSimpleCapture;
-    f.configure(capture,false,false);Inputs::LLCullResult cull;
+    f.configure(capture);Inputs::LLCullResult cull;
     if(packet)
         REQUIRE((f.type==Inputs::LLRenderPass::PASS_SIMPLE?
             cull.pushNativeSimpleRange(packet,U32(packet->sources.size()),f.region.snapshot()):

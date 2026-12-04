@@ -187,7 +187,7 @@ TEST_CASE("almetal: shadow context failure and cancellation cannot submit a pref
     auto changed = fixture.scene(changed_batch, 32, 32);
     CHECK_FALSE(context->begin(1, {}, "Missing outer owner", &fixture.error));
     std::uint64_t frame = 2;
-    for (unsigned failure = 0; failure < 8; ++failure)
+    for (unsigned failure = 0; failure < 5; ++failure)
     {
         CAPTURE(failure);
         auto owner = std::make_shared<const std::uint64_t>(frame);
@@ -213,15 +213,11 @@ TEST_CASE("almetal: shadow context failure and cancellation cannot submit a pref
         else
         {
             auto invalid = changed;
-            ALMetalShadowBounds bounds;
             switch (failure)
             {
                 case 2: invalid.width = 0; break; // Actual encoder preflight.
                 case 3: invalid.visibility_query_count = 1; break;
-                case 4: invalid.visibility_bounds = &bounds; invalid.visibility_bounds_count = 1; break;
-                case 5: invalid.gpu_visibility = true; break;
-                case 6: invalid.metal4_visibility = true; break;
-                case 7: invalid.source_owner.reset(); break;
+                case 4: invalid.source_owner.reset(); break;
             }
             CHECK_FALSE(context->encode(*target, 0, invalid, &fixture.error));
             // A failed first attempt cannot be repaired into a submitted
@@ -242,11 +238,9 @@ TEST_CASE("almetal: shadow context failure and cancellation cannot submit a pref
     // followed by commit without an encode. Cleared producer vectors may keep
     // non-null data() pointers; zero-count optional inputs are never consumed.
     ALMetalWorldVisibilityQuery unused_query;
-    ALMetalShadowBounds unused_bounds;
     ALMetalWorldSpotShadowScene empty;
     empty.width = empty.height = 32;
     empty.visibility_queries = &unused_query;
-    empty.visibility_bounds = &unused_bounds;
     REQUIRE(context->begin(++frame, std::make_shared<const int>(1), "Empty captured view", &fixture.error));
     REQUIRE(context->encode(*target, 1, empty, &fixture.error));
     REQUIRE(context->commit(&fixture.error));
@@ -415,9 +409,7 @@ TEST_CASE("almetal: covered shadow contexts preserve cutout sampling after reloa
     REQUIRE(fixture.read(*reference, 1) == expected);
     fixture.renderer.reset(); fixture.main_data.reset();
 
-    // The contexts first create/use their covered material resources only
-    // after the parent renderer and its frame arena have been destroyed.
-    scene.material_buffers = true;
+    // Covered resources remain valid after parent and frame-arena destruction.
     auto target = fixture.target(width, height);
     REQUIRE(old_context->begin(1, owner, "Old cutout context", &fixture.error));
     REQUIRE(new_context->begin(1, owner, "Reloaded cutout context", &fixture.error));
