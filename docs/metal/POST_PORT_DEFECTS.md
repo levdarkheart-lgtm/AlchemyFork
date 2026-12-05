@@ -15603,6 +15603,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-12-05: Raw captured material/normal/HDR history and exact336BBASE constants are decoded; paving interior median roughness.20560/metallic.4 traces four rays with actual cap4. Current/history inverse projections match exactly and history is finite. Authored fine detail exists but is not causal proof. Production-helper diagnostic runner builds/imports correctly and its MSL compiles/links; GPU execution awaits raw depth inputs blocked by Xcode export. No sampling change, performance claim or visual closure.
 
+- 2026-12-05 owner-requested cross-viewer audit: [Pinned comparison](research/issue-56-cross-viewer-ssr-20261205.md) traces official Firestorm Release/Beta/master and Aurora0.9.14/main selected SSR. Firestorm's PBR roughness<=0.1 gate excludes all318463captured paving-interior pixels under a CPU policy projection; native admits all and Aurora's ordinary mirror-ray path admits all with a weaker roughness fade. Both external defaults are SSR-off; neither ordinary selected path has a dedicated denoiser. This does not establish better external appearance or a Metal regression: native broader coverage predates Metal. Aurora's additional normal-length AA and open/unmerged5745roughness/TAA proposal are leads requiring input/contract checks, not fixes to copy. No external viewer/new capture/GPU run or production edit; preserve current repair acceptance and open recurrence.
+
 
 ## PPD-629 — Runtime builtin source compilation does not pin the offline MSL dialect
 

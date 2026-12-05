@@ -259,3 +259,43 @@ viewer capture. PPD-782 retains this diagnostic obstruction, with actual depth
 timing and exact current meter/prior still open. No SSR candidate has run or been
 selected; production-helper library preparation is complete. Further GPU work
 must avoid competing with the retained Xcode replay/manual check.
+
+## Firestorm and external Aurora Viewer comparison — 2026-12-05
+
+Owner requests comparison of how both viewers implement SSR and whether their
+approaches can inform the terrace investigation. The
+[source-pinned report](../../research/issue-56-cross-viewer-ssr-20261205.md)
+records release/development identities, selected consumers, defaults, source
+links and limits. This is separate from the retained Aurora temporal upscaler.
+Root owns documentation; agents read independent reference sources and write
+only ignored artifacts. No external viewer, new capture or GPU run is used.
+
+Firestorm's released/current opaque PBR SSR gate requires approximately
+roughness <= 0.1. Our captured paving interior has median roughness 0.205598;
+applying that policy to all 318,463 existing interior pixels admits none.
+Native admits all. Aurora's ordinary SSR also admits all under its 0.5 gate,
+but its roughness-only fade averages 0.334790 versus native 0.666598. These are
+CPU policy projections on our inputs, not external image or total-energy
+measurements. Firestorm and Aurora both default SSR off in the examined
+settings/presets, so default-looking images are not enabled-SSR controls.
+
+Neither selected ordinary path provides a dedicated SSR denoiser to transplant.
+Firestorm uses four randomized rays where eligible and previous completed scene
+history. Aurora ordinary SSR uses one deterministic mirror-direction ray, 48 march
+steps and a current opaque scene copy; its separate ray-traced path must not be
+conflated with ordinary SSR. Source alone does not establish pepper-free output.
+
+Aurora also accounts for sampled-normal-length variance before widening shading
+roughness; native PBR has derivative-only filtering. Its open PR5745 instead
+proposes separating widened shading roughness from reflection roughness while
+addressing a different polished-rim/TAA sparkle report. This is an unmerged
+proposal, not a validated cure for our tiles. Inspect actual material mip inputs
+and producer/consumer semantics before selecting such a change.
+
+The wider native coverage already exists in original Alchemy references and is
+not an established Metal regression. Any narrower-coverage/fade trial must be
+identified as a reflection-policy change. Continue bounded estimator/hit-input
+work with mean/detail checks; do not silently omit supported rough reflections,
+copy a different ray distribution or begin a larger denoiser from this audit.
+No renderer repair, FPS gain or defect closure is claimed. Findings publication
+follows the owner's standing instruction to keep investigation results on GitHub.

@@ -2,7 +2,7 @@
 
 ## Issue56 — ordinary Midday output
 
-[Ledger](../work/active/issue-56-midday-output.md) pins main985/current8817/69797: reopened628SSRgrain precedes post; cap4 verified. Actual exposure3.703125×/targetEV-1.89355 uses original defaults. Fresh original/native audit plus exact26c5library active-probe/alpha fixture passes494074checks of serial/combined HDR→meter/history; water/live parity remains open. Initial scene-meter target matches original equations at half precision; current inputs remain distinct. PPD782disabled Xcode Save blocks current raw export; owner UI check pending/capture intact. No renderer fix/closure; viewer closed/logs retained. Preserve47/51/52and69527acceptance.
+[Ledger](../work/active/issue-56-midday-output.md) pins main985/current8817/69797: reopened628SSRgrain precedes post/cap4 verified; exposure3.703125× uses original controls and combined/probe/alpha parity passes494074checks. [Cross-viewer SSR audit](../research/issue-56-cross-viewer-ssr-20261205.md): Firestorm PBR policy excludes captured paving; Aurora uses one deterministic mirror ray/weaker fade, both default off/no ordinary denoiser. Native wider coverage predates Metal; normal-AA/roughness contracts need targeted checks, not blind copying. PPD782 current raw export/owner UI check pending; initial snapshots remain distinct. No renderer fix/closure; viewer closed/logs retained. Preserve47/51/52and69527acceptance.
 
 ## Issue47 accepted — integration verified
 
