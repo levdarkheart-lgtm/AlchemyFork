@@ -126,3 +126,136 @@ regenerating the index and compacting CURRENT to160lines corrects both.
 are part of this findings-only checkpoint. Publication covers sanitized findings
 under the owner's standing instruction to keep investigation results on GitHub;
 it grants no approval for a future renderer repair or main merge.
+
+## Original exposure and combined-lighting audit — 2026-12-05
+
+Owner explicitly requests fresh comparison against original auto exposure,
+including whether the accepted combined-lighting path changes its input.
+Reference 67611 maps to source f66dedb2615be7981a5c30327c8fb5fe333bebde;
+its relevant exposure/pipeline blobs match 1eb44bb. Final upstream 408fd6c014
+is also inspected because its later depth/stencil sky provenance is the native
+PPD-070 contract. The historical external 67611 executable is no longer present;
+this is fresh source comparison, not a fresh original-viewer runtime comparison.
+
+Actual Xcode raw KTX export resolves the previously unknown adaptation. Verified
+KTX1 / 1×1 / RGBA16F bytes decode to **(3.703125,-1.888671875,-1.8935546875,1)**:
+multiplier, adaptedEV, targetEV, validity. File SHA256 is
+`71363c63ba9a89320d95c2da374f95e46222f6b81cc7e5df8db36c9fb31c3d0c`.
+The display applies static 1 times this dynamic multiplier once before ACES;
+the result is about +1.89 stops. Adaptation is close to target, and targetEV is
+inside the actual [−2,+2] range. This establishes brightening, not an incorrect
+exposure algorithm or incorrect scene input.
+
+The actual 48-byte history constants are exported independently through Apple CLI:
+key log2(.18), min EV −2, max EV +2, dt .327639 s, trim 10–95%, rates 3/1, sky weight .25,
+center weight mode 1. Compensation is 0 within float rounding. Source comparison
+finds matching meter weighting, 64-bin [−16,+12] histogram, trimmed geometric
+mean, exposure key, adaptation rates/history and post order for ordinary finite
+inputs. Native 32-byte meter / 48-byte history layouts agree with their consumers. The tiny
+GLSL .41666 versus exact1/2.4 sRGB exponent difference is insufficient to explain
+the measured gain; no double application or gamma-gain repair is selected.
+
+Both original and native meter the completed HDR scene after forward
+alpha/water/haze and before DOF/bloom/tone mapping/AA. Combined base→sky→point→
+projector uses the same helpers/fragments and additive factors as separate
+lighting, then carries the same target into the load-preserving forward
+continuation and common meter. Active probe constants are copied into owned
+storage and pointers rebound; no combined-only pre-exposure, duplicate lighting
+or stale pre-lighting meter copy was found. The relevant producer bodies are
+unchanged from accepted PR #48 through 8817/main 985. Existing exact-output fixtures
+use legacy environment inputs and an empty downstream continuation, so they do
+not establish live active-probe+alpha/water→meter parity. That gap remains
+explicit rather than treating source agreement as visual closure.
+
+The 128×72 RGBA16F meter and previous 1×1 exposure bindings are identified. Their
+raw export is pending: Xcode's native Save/Export is disabled on repeated attempts
+including a graceful application restart and alternate writable destinations.
+The console is observed unlocked; no filesystem-permission cause or Apple defect
+is established. CLI `fetch ?` confirms textures export PNG only. Saved PNG
+previews are not raw floating-point data. The independent original-equation
+evaluator passes four hand-equation CPU controls but has not yet evaluated the
+actual raw meter/prior. Raw capture remains intact; no extra viewer run is needed.
+
+## Actual SSR inputs and bounded experiment preparation — 2026-12-05
+
+Three Xcode raw KTX inputs are retained: material RGBA8, normal RGBA16UNORM and
+packed RG11B10Float history color, all 2592×1626. Exact 336-byte BASE and 256-byte SSR constants
+are exported. Current/history inverse projections match exactly; all decoded
+history values are finite. The paving interior has median roughness .20560,
+95th percentile .24092 and metallic .4; cap 4 therefore supplies four rays there.
+Fine authored normal/roughness detail is present, but it does not establish the
+pepper source. Individual hit/miss outcomes remain unmeasured.
+
+An artifact-only runner invokes the pinned production SSR helper against actual
+captured textures, keeping current and history transforms distinct. Its native
+CPU build/import checks and diagnostic MSL compilation/linking exit0. It has not
+run on the GPU: raw current/history depth exports remain missing. Candidate
+sampling patterns are hypotheses, not a selected shipping change; comparisons
+must preserve the mean and cost as well as measure noise on actual inputs.
+
+CLI session 222 is explicitly terminated after inline-buffer export; a later PNG preview
+fetch uses oneshot cleanup. Xcode replay is stopped before independent native
+checks. Viewer stays closed. No renderer source, default quality change, new
+capture, FPS gain or defect closure is claimed. Private raw resources, audit
+notes and failed export attempts remain under the issue56 artifact directory.
+
+## Focused combined/exposure qualification — 2026-12-05
+
+The private extension of the existing main-lighting fixture now exercises 20
+active radiance/SH probes, both generic and certified prepared opaque selection,
+and a real simple-alpha forward continuation. Serial and combined arms own
+independent resources. Completed HDR,depth,stencil,every 128×72 meter texel,
+initial adaptation and second-frame history agree exactly. Dark-probe and
+alpha-enabled/disabled controls establish that the authored inputs affect the
+outputs; the bounded candidate mask check inspects only active probe entries.
+
+Final corrected run04 passes 494,074 assertions / 1 case in .738 s, exit 0, with
+`MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1`. The executable prints and asserts
+the selected bundled library SHA256
+`26c5f7732e335bed9a70249869169c789fef92840c641198d0523aba860d6e82`,
+exactly the captured app's library. Source/executable/native-library/selected-
+library hashes and compile/link/run commands/exits are retained in its final
+manifest. This is native serial-versus-combined integration evidence, not an
+original-GL runtime comparison, water/haze coverage or live Home parity.
+
+Failed run 01 rejects the private alpha descriptor before rendering because its
+double-sided choice violates the existing batch contract. The fixture is
+corrected to established culling/UV rules. Run 02 passes but source-loads its
+shader library; it is retained separately from run 03's exact-library pass.
+Run 04 narrows a positive-control bound check to the 19 active non-fallback probe
+entries and passes again. All original attempts remain private. Production and
+tracked test source remain unchanged; the reviewed test extension is retained
+as an artifact patch rather than dormant application instrumentation.
+
+The ordinary native display caller executes environment.update before rendering;
+its unconditional settings update calls the virtual current VOSky.applySpecial,
+which sets the same sky later consumed by display-post. This path does not rely
+on retired shader binding. Selected-only parsing of the normal profile after
+Quit confirms RenderTonemapMix=1, matching captured post mix 1. The earlier UI .7
+history is unresolved, but no current control-propagation mismatch is observed.
+
+## Export workaround limits and remaining action — 2026-12-05
+
+CPU-only direct bundle inspection validates the full byte payload of all three
+known command-point KTX exports against texture snapshot files at offset 256.
+Resource labels,allocation IDs,object pointers and snapshot filenames are joined
+before recovering initial meter/current-depth/SSR-depth data. The previous 1×1
+initial exposure is recovered through the exact index filename and compressed
+store entry rather than a guessed numerical match. This is private bundle
+forensics, not a documented Apple raw-export API.
+
+These recovered files remain explicitly marked INITIAL. Known payload matches
+do not establish the command timing of every new resource. The initial meter's
+independent original histogram target rounds to −1.8974609375, exactly matching
+the retained initial exposure's target channel. Current captured target is
+−1.8935546875; the four-half-step difference prevents silently substituting
+initial meter contents for current compute input. No synthetic prior texture,
+current-dispatch parity or shader defect follows. CLI PNG previews are proven
+rescaled per resource and cannot replace these floating-point inputs.
+
+Xcode is left at a prepared raw current-meter save dialog for an optional owner
+check of its disabled Export button. CPU/source work continues without another
+viewer capture. PPD-782 retains this diagnostic obstruction, with actual depth
+timing and exact current meter/prior still open. No SSR candidate has run or been
+selected; production-helper library preparation is complete. Further GPU work
+must avoid competing with the retained Xcode replay/manual check.

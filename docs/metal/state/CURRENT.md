@@ -2,7 +2,7 @@
 
 ## Issue56 — ordinary Midday output
 
-[Ledger](../work/active/issue-56-midday-output.md) pins main985/current8817/69797: owner SSR-off removes reopened628grain; capture1/1displayframes/10.611GB verifies mainSSRcap4 and grain before reconstruction/post. PPD081brightness remains unproved; actual exposure1/ACESmix1 uses adaptation whose float value is unknown. No source fix; next inspect actual adaptation and SSR inputs. Both runs quit normally under byte0watch; viewer closed. Preserve47/51/52and69527acceptance.
+[Ledger](../work/active/issue-56-midday-output.md) pins main985/current8817/69797: reopened628SSRgrain precedes post; cap4 verified. Actual exposure3.703125×/targetEV-1.89355 uses original defaults. Fresh original/native audit plus exact26c5library active-probe/alpha fixture passes494074checks of serial/combined HDR→meter/history; water/live parity remains open. Initial scene-meter target matches original equations at half precision; current inputs remain distinct. PPD782disabled Xcode Save blocks current raw export; owner UI check pending/capture intact. No renderer fix/closure; viewer closed/logs retained. Preserve47/51/52and69527acceptance.
 
 ## Issue47 accepted — integration verified
 

@@ -456,7 +456,7 @@
       "id": "PPD-081",
       "title": "Owner reports pre-existing overall scene and sky overexposure",
       "status": "investigating",
-      "next_action": "Continue the bounded ordinary-Midday recurrence investigation in [issue56 ledger](work/active/issue-56-midday-output.md): verify effective sky/post values and adapted exposure, then actual failing output against the accepted/original contract. Keep terrace grain PPD628 separate until a common cause is established; do not select a global brightness workaround."
+      "next_action": "Continue the bounded ordinary-Midday investigation in [issue56 ledger](work/active/issue-56-midday-output.md): compare actual meter/prior inputs with original exposure equations and close the active-probe+forward-continuation coverage gap. Actual multiplier3.703125 is resolved; its correctness is not. Keep terrace grain PPD628 separate until a common cause is established; do not select a global brightness workaround."
     },
     {
       "id": "PPD-082",
@@ -3126,7 +3126,7 @@
       "id": "PPD-628",
       "title": "Terrace tiles show conspicuous angle-dependent grain",
       "status": "investigating",
-      "next_action": "Investigate the newly owner-reported recurrence through [issue56 ledger](work/active/issue-56-midday-output.md). Preserve prior69527 acceptance and sampling proof as historical evidence; isolate current SSR contribution and actual live sample cap before any repair."
+      "next_action": "Continue the recurrence through [issue56 ledger](work/active/issue-56-midday-output.md) using the actual captured material, normal, history and cap4. Export current/history depth, then inspect hit variance and qualify a bounded candidate. Preserve prior69527 acceptance; no repair follows from sample count alone."
     },
     {
       "id": "PPD-629",
@@ -3619,6 +3619,12 @@
       "title": "Entire texture response reaches an unexpected completion guard",
       "status": "open",
       "next_action": "Trace response status/body/request offset and formatted-data ownership for this guard under the separate asset-download investigation. Establish whether the warning represents an incorrect completion before proposing a repair; do not merge it into unrelated403 or disk-cache size records solely by wording."
+    },
+    {
+      "id": "PPD-782",
+      "title": "Native Xcode Save/Export remains disabled during retained-frame resource inspection",
+      "status": "investigating",
+      "next_action": "Establish why the native save dialog rejects export or obtain a supported raw-resource route. Reuse the saved trace; do not start a new viewer capture or treat RGB8 PNG as raw floating-point data."
     }
   ]
 }

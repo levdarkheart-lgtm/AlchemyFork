@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-782 -->
+<!-- next-defect-id: PPD-783 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -2537,7 +2537,7 @@ Contracts include cylindrical/mirrored/creased normals, S/T seams, caps, zero-ar
 - Discovered: 2026-11-13
 - Original reference: Owner says sky and overall scene looked overexposed before the current upstream sky changes. Exact first affected build and a matched original-viewer runtime are unknown. Inspect native common exposure/bloom/tonemap/display against original1eb44bb and final408 before choosing a correction.
 - Evidence: [Overall exposure investigation](work/active/overall-exposure-investigation.md), [HDRI preview report](work/active/hdri-preview-exposure.md).
-- Next action: Continue the bounded ordinary-Midday recurrence investigation in [issue56 ledger](work/active/issue-56-midday-output.md): verify effective sky/post values and adapted exposure, then actual failing output against the accepted/original contract. Keep terrace grain PPD628 separate until a common cause is established; do not select a global brightness workaround.
+- Next action: Continue the bounded ordinary-Midday investigation in [issue56 ledger](work/active/issue-56-midday-output.md): compare actual meter/prior inputs with original exposure equations and close the active-probe+forward-continuation coverage gap. Actual multiplier3.703125 is resolved; its correctness is not. Keep terrace grain PPD628 separate until a common cause is established; do not select a global brightness workaround.
 - Verification: Owner report plus images at global exposure1.0,ACESmix.70,auto exposure enabled; HDR/emissive enabled. Brighter-than-expected appearance is reported, but numerical clipping, double exposure, gamma mismatch and causal attribution to any specific commit are unproved. PPD-080 confirms the independent HDRI EV control responds.
 - Owner verification: pending
 - Push approval: not_granted
@@ -2557,6 +2557,10 @@ Contracts include cylindrical/mirrored/creased normals, S/T seams, caps, zero-ar
 - 2026-12-04: Owner again reports ordinary Midday (explicitly not Legacy) looks excessively bright, supplying Home screenshots of the current69797/source8817 candidate, runtime-equivalent to main985. Screenshot controls show exposure1,ACESmix.7,HDR and Spatial75. Qualified read-only identity/routing verifies current known ordinary Midday at PID25252; continuous byte0 log watch is active and no ERROR/FATAL is seen in the inspected snapshot. The first nonclassic HDR presentation logs mix1, but its emission key omits mix/exposure changes, so this is not proof of a current mismatch. Read-only audits find common display-post/ACES/sRGB functions byte-identical to the Nov13 audit. No source fix, clipping proof, current adapted exposure readback or regression attribution. Issue56 records the bounded follow-up; raw evidence stays private.
 
 - 2026-12-04 focused evidence: Owner-approved single-frame capture on the identical app completes1/1drawables/10.611GB. Actual dynamic-exposure post constants are exposure1/ACESmix1/HDRnonclassic, with1x1RGBA16Float adaptation input. The CLI exports RGB8PNG despite.ktx suffix, so actual adaptation multiplier/EV remains unknown; no brightness repair or exposure-UI defect is claimed. See [issue56](work/active/issue-56-midday-output.md).
+
+- 2026-12-05: Xcode raw KTX resolves actual adaptation to3.703125×/EV-1.88867,targetEV-1.89355; actual48B constants confirm original defaults and an unclamped, nearly settled target. Fresh exact-source original1eb/f66/final408 versus native8817/main985 audits find no double exposure, material gamma gain, combined-only pre-exposure or meter-order divergence. Combined uses the same fragments/blending and completed HDR continuation; existing fixtures do not cover actual active probes plus nonempty alpha/water→meter. Raw meter/prior comparison remains pending because Xcode disables Save/Export; no permission cause or Apple defect established. No renderer change, matched original runtime or visual closure. See issue56 ledger.
+
+- 2026-12-05 focused follow-up: New private native fixture with exact captured26c5library passes494074assertions/API+shader validation:20active probes, generic/prepared opaque selection and real alpha continuation produce exact serial/combined HDR/depth/stencil/meter/initial/history agreement with meaningful probe/alpha controls. Failed authored descriptor and qualification corrections are retained. Water/haze/live Home parity remain untested. Original histogram reconstruction from actual INITIAL meter matches retained INITIAL exposure target at half precision; current output differs four half steps and is not substituted. Captured tone-mapmix1 matches selected saved control1, and its update remains on the live native caller. No source fix or visual closure.
 
 
 ## PPD-082 — Classic-sky blend policy can stop exposure before history admission changes
@@ -15572,7 +15576,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - Discovered: 2026-11-26
 - Original reference: Original rough SSR uses randomized glossy rays; PBR roughness filtering and final grain/dither controls must be traced before attributing speckles to reconstruction.
 - Evidence: [Water/history investigation](research/temporal-water-history-20261126.md). Owner supplies Aurora and Spatial75% recordings, reports steady peppering on foreground tiles/lounger strip and possible camera-angle dependence. The owner-scene ROI is opaque PBR (median roughness .20075); pepper is present in opaque HDR before reconstruction. Owner SSR-off observation removes the grain.
-- Next action: Investigate the newly owner-reported recurrence through [issue56 ledger](work/active/issue-56-midday-output.md). Preserve prior69527 acceptance and sampling proof as historical evidence; isolate current SSR contribution and actual live sample cap before any repair.
+- Next action: Continue the recurrence through [issue56 ledger](work/active/issue-56-midday-output.md) using the actual captured material, normal, history and cap4. Export current/history depth, then inspect hit variance and qualify a bounded candidate. Preserve prior69527 acceptance; no repair follows from sample count alone.
 - Verification: Owner SSR-off removes grain in Aurora and Spatial75%. Actual-scene A0/four-ray/restored A1 final high-pass RMS .03139691/.01462076/.03125021, 53.2–53.4% reduction versus <.47% control drift. All phase-matched G-buffer/depth inputs exact; mean final luminance within .54%. Residual grain remains. Original tile regression fails three bounds, candidate passes; material target-sized BASE cost is +2.438ms, not viewer FPS. Twenty affected Metal suites with API/GPU validation and four CPU suites pass at the pinned code state. Final69525 Release/full-screenlogin-onlysmoke,346ARM64, mounted8293-entry/signature and ZIP110-file checks pass. All18settingsfiles/24entries restored; viewerclosed. All three iCloud uploads confirmed01:28:25UTC; no owner quality acceptance is claimed.
 - Owner verification: pending
 - Push approval: not_granted
@@ -15596,6 +15600,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 - 2026-12-04: Owner supplies current69797/source8817 ordinary-Midday screenshots with dense peppery grain across terrace paving, and reports toggling SSAO makes no visible difference. Reopen for this recurrence without withdrawing prior69527 acceptance or asserting a common cause with brightness PPD081. Source audit confirms accepted minimum-four rough-SSR arithmetic remains intact; its floor still respects the configured maximum, default4. Issue47 removes only abandoned shadow wrappers from the shader, not this repair. Current actual SSR off/on control, glossy cap, material inputs and first affected attachment remain unmeasured. No repair or current cause is claimed.
 
 - 2026-12-04 focused evidence: Owner confirms SSR-off removes current peppering and supplies on/off images; SSAO toggle has no reported effect. Captured main base-light geometry draw uses SSRcap4/historyActive1 at2592x1626, and exported base-light color already visibly contains peppering before reconstruction/post. Accepted minimum-four source rule is intact. This narrows the current producer; individual ray hit/miss and a justified mitigation remain open. No source fix or visual closure. See [issue56](work/active/issue-56-midday-output.md).
+
+- 2026-12-05: Raw captured material/normal/HDR history and exact336BBASE constants are decoded; paving interior median roughness.20560/metallic.4 traces four rays with actual cap4. Current/history inverse projections match exactly and history is finite. Authored fine detail exists but is not causal proof. Production-helper diagnostic runner builds/imports correctly and its MSL compiles/links; GPU execution awaits raw depth inputs blocked by Xcode export. No sampling change, performance claim or visual closure.
 
 
 ## PPD-629 — Runtime builtin source compilation does not pin the offline MSL dialect
@@ -19107,3 +19113,22 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-04 final cleanbc5/69800: no temporary diagnostic hooks remain. Four native/CPU suites pass with API/shader validation; producer2990assertions/4cases versus original36failures. Source/app346ARM64/signature/symbol checks pass. Retained normal-profile fullscreen Club Midday→verifiedShared→verifiedMidday run ends normally with0related warnings,0failed/incomplete probe views and0archive warnings; complete1071395B/SHAa2ec3826 watched/raw bytes match, independent kernel absence confirms exit despite watcher process_identity_unavailable. Local ready_for_owner; owner/push pending.
 
 - 2026-12-04T18:07:22.621822+00:00: Owner directs “Merge to main” for clean69800/sourcebc5 after the completed diagnosis, matched repaired witness and clean runtime handoff. This explicitly accepts the reported repair and authorizes its scoped push/PR/main merge; no additional owner-performed test is invented. Publication review confirms b639 and bc5 have identical indra tree04f3706415c19402a0c374aead6a3ba6347f07fc, exactly five changed source/build files and no temporary diagnostics or issue47 source. Latest main7ab17 is unchanged; reuse completed canonical/native/runtime validation. Publication and expected-head merge identity are retained in issue52.
+
+## PPD-782 — Native Xcode Save/Export remains disabled during retained-frame resource inspection
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue56 diagnostic workflow
+- Discovered: 2026-12-05
+- Original reference: Xcode27.2/27B52 on macOS27.2.1 replays the retained69797 Home frame. Several raw resource exports succeed, then native Save/Export is disabled despite a populated filename and selectable PNG/KTX formats. No application renderer defect or Apple root cause is established.
+- Evidence: [Issue56 ledger](work/active/issue-56-midday-output.md); private raw KTX files, CLI receipts, native UI observations and bounded system-log review. Capture is intact and CLI replay/inline-buffer export succeeds.
+- Next action: Establish why the native save dialog rejects export or obtain a supported raw-resource route. Reuse the saved trace; do not start a new viewer capture or treat RGB8 PNG as raw floating-point data.
+- Verification: Disabled action recurs with resource-context and loaded-image export, graceful Xcode restart, valid names and alternate artifact/Downloads/tmp destinations. Console lock state is false. Directory ownership/write checks and free space do not establish an application access cause; no permission reset is selected. Apple CLI help explicitly exports textures as PNG only. Required actual meter/prior and SSR depth raw inputs remain missing.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-05: Register the observed diagnostic failure after bounded alternative attempts. Xcode GPU replay is stopped before independent native checks; viewer stays closed. Existing raw1x1 exposure and material/normal/HDR history exports remain usable. No profiler crash, new viewer defect, OS permission change or capture deletion is inferred.
+
+- 2026-12-05 workaround investigation: Direct private bundle parsing recovers explicitly INITIAL snapshots after full known-payload validation and resource/index provenance joins. This is not a public Apple raw-export API and does not establish current command timing. Initial meter differs from the current target; no false exact-frame substitution is admitted. Xcode is left at the prepared current-meter save dialog and the owner is asked whether Export is also disabled manually. Remaining CPU checks proceed; no new viewer run or permission change.
