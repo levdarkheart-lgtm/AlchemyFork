@@ -11,7 +11,7 @@ actual point shader passes 60 cases / 4,768,232 raw half comparisons, then compl
 isolated cost loses 9.9–37.3% across all four active cells (300 samples/arm/cell).
 Reject this prototype; ordinary path stays selected. [Report](../metal/research/issue-58-point-clustering-20261206.md)
 retains independent audit and limits. No shipping wiring, scene remeasurement or
-FPS claim. Owner accepts no-go; publish report-only PR without merging or closing
+FPS claim. Owner accepts no-go; [report PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85) is open without merging or closing
 58/57. HDR/EDR61 starts separately from main; keep43/56and other57children separate.
 
 ## Issues75–82 — merged

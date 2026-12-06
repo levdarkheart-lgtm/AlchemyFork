@@ -174,5 +174,7 @@ See the [work ledger](../work/active/issue-58-clustered-point-lighting.md) and
 On 2026-12-06 the owner accepted this no-go result ("Ok rejected") and selected
 the separate HDR/EDR item from main. Publication covers this report and its
 history only; it does not authorize a main merge, release or private raw-data
-upload. Issue 58 remains open pending review/merge of its report. Issues 43/56
-and the other roadmap children are separate; roadmap 57 remains open.
+upload. The accepted report is pushed in
+[PR 85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85); issue 58 remains
+open pending review/merge. Issues 43/56 and the other roadmap children are
+separate; roadmap 57 remains open. No merge or release was performed.

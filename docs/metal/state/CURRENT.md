@@ -19,7 +19,7 @@ adverse in all 30 blocks; unchanged inside-only control stays flat. Reject this
 prototype; no shipping wiring exists. [Report](../research/issue-58-point-clustering-20261206.md)
 retains all samples, independent review and limits. No production source, default
 or FPS claim; viewer remains closed. Owner accepted the rejection on 2026-12-06;
-publish only its report/PPD history through review. PPD793 is deferred, not a
+accepted report/PPD history is pushed in [PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85). PPD793 is deferred, not a
 verified production repair. Do not retry sweeps or integrate this rejected path.
 Issue57 is16separate tasks; do not start all as one rewrite. Issues43/56 remain
 separate. Owner explicitly selected61 from main in a separate worktree. No
