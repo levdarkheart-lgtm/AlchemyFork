@@ -3613,6 +3613,60 @@
       "title": "Entire texture response reaches an unexpected completion guard",
       "status": "open",
       "next_action": "Trace response status/body/request offset and formatted-data ownership for this guard under the separate asset-download investigation. Establish whether the warning represents an incorrect completion before proposing a repair; do not merge it into unrelated403 or disk-cache size records solely by wording."
+    },
+    {
+      "id": "PPD-783",
+      "title": "WebRTC provisioning failures bypass retry and shutdown transitions",
+      "status": "investigating",
+      "next_action": "Recheck the selected producer/consumer contracts, adapt the bounded upstream behavior and retain meaningful regression and native build evidence before owner review."
+    },
+    {
+      "id": "PPD-791",
+      "title": "WebRTC shutdown callback dereferences a cleared agent region",
+      "status": "investigating",
+      "next_action": "Preserve participant removal and existing native drain while guarding region-dependent logging after region teardown; qualify region-cleared failure and shutdown callbacks together."
+    },
+    {
+      "id": "PPD-784",
+      "title": "Voice channel replies and session-map changes outlive their owners",
+      "status": "investigating",
+      "next_action": "Recheck the selected producer/consumer contracts, adapt the bounded upstream behavior and retain meaningful regression and native build evidence before owner review."
+    },
+    {
+      "id": "PPD-785",
+      "title": "Convex-hull Positions decoding lacks an aggregate byte bound",
+      "status": "investigating",
+      "next_action": "Recheck the selected producer/consumer contracts, adapt the bounded upstream behavior and retain meaningful regression and native build evidence before owner review."
+    },
+    {
+      "id": "PPD-786",
+      "title": "glTF material helper indexes textures and images without upper bounds",
+      "status": "investigating",
+      "next_action": "Recheck the selected producer/consumer contracts, adapt the bounded upstream behavior and retain meaningful regression and native build evidence before owner review."
+    },
+    {
+      "id": "PPD-787",
+      "title": "Outgoing region kills can remove a still-seated crossing vehicle",
+      "status": "investigating",
+      "next_action": "Recheck the selected producer/consumer contracts, adapt the bounded upstream behavior and retain meaningful regression and native build evidence before owner review."
+    },
+    {
+      "id": "PPD-788",
+      "title": "Focus-sensitive Inventory queries restore a minimized floater",
+      "status": "investigating",
+      "next_action": "Recheck the selected producer/consumer contracts, adapt the bounded upstream behavior and retain meaningful regression and native build evidence before owner review."
+    },
+    {
+      "id": "PPD-789",
+      "title": "Rejected conferences can be accepted by the invitation handler",
+      "status": "investigating",
+      "next_action": "Recheck the selected producer/consumer contracts, adapt the bounded upstream behavior and retain meaningful regression and native build evidence before owner review."
+    },
+    {
+      "id": "PPD-790",
+      "title": "Simulator ping RTT includes local message-processing time",
+      "status": "investigating",
+      "next_action": "Recheck the selected producer/consumer contracts, adapt the bounded upstream behavior and retain meaningful regression and native build evidence before owner review."
     }
   ]
 }
