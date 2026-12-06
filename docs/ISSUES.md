@@ -26,6 +26,13 @@ against the register by the harness.
 The full feature/release [qualification](metal/VALIDATION.md) remains separately
 scoped; this transition does not turn historic failed measurements into success.
 
+## Issues75–82 — active upstream maintenance
+
+The owner requests implementation of the eight selected source-confirmed fixes
+from current main985b21. [Batch ledger](metal/work/active/issues-75-82-review.md)
+links per-issue source attribution, changes and focused proof. Local integration, canonical build,24affected CTests and app gates pass;
+candidate69811 is ready. Live acceptance/publication remain pending. Issue83 is excluded, and parked43/renderer research stay separate.
+
 ## Session complete; issue 43 parked open — 2026-12-01
 
 The owner accepts the implemented [issue 26](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/26)

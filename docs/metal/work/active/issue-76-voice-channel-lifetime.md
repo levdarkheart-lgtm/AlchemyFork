@@ -1,6 +1,6 @@
 # Issue76 — Voice channel lifetime, dispatch and P2P calls
 
-Status: implemented locally; native integration and owner voice acceptance pending.
+Status: combined native integration passed; owner voice acceptance pending.
 Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/76. Register:
 PPD-784, maintained by the batch integrator; automated results do not close it.
 
@@ -75,3 +75,14 @@ scheduling, native audio or drain timing. Live group/ad-hoc/P2P answer, decline,
 near-simultaneous hangup, rejoin and nearby recovery remain for a logged owner
 session. Owner acceptance is pending; PPD-784 remains open. This local commit
 does not authorize a push, PR, merge or release; none was performed.
+
+## Combined review candidate
+
+Integrated code `e698ffe8b40b56204cd4220816bfe5a133afdaab`, candidate69811,
+passes the fresh canonical Release build,24affected CTests, ARM64/import/sole
+OpenHTJ2K/signature gates and bounded normal-profile Home/fullscreen/normal-Quit
+smoke. [Batch evidence](issues-75-82-review.md) records exact receipts, the helper
+CMake correction, remaining live acceptance and environment/symbol limitations.
+This supersedes earlier pending integration checks in this focused worktree
+history; it does not invent a live voice/crossing/focus case or owner acceptance.
+Fixes remain local; no issue closure, push, default merge or release.

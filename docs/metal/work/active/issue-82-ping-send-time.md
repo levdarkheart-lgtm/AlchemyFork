@@ -2,8 +2,8 @@
 
 [Issue #82](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/82), parent
 [intake #74](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/74), PPD-790.
-Status: locally implemented; focused CPU verification passed; combined canonical
-native build/app qualification and owner acceptance remain with the integrator.
+Status: focused CPU and combined canonical native build/app checks passed;
+owner acceptance remains pending.
 This corrects RTT measurement. No reduced network latency or FPS claim is made.
 
 ## Source and ownership
@@ -122,3 +122,14 @@ Next: integrate the exact upstream-attributed implementation plus this ledger,
 run the affected circuit CTest from the new canonical build, complete the assigned
 native app checks and record the source-pinned owner review boundary in the batch
 ledger and PPD-790.
+
+## Combined review candidate
+
+Integrated code `e698ffe8b40b56204cd4220816bfe5a133afdaab`, candidate69811,
+passes the fresh canonical Release build,24affected CTests, ARM64/import/sole
+OpenHTJ2K/signature gates and bounded normal-profile Home/fullscreen/normal-Quit
+smoke. [Batch evidence](issues-75-82-review.md) records exact receipts, the helper
+CMake correction, remaining live acceptance and environment/symbol limitations.
+This supersedes earlier pending integration checks in this focused worktree
+history; it does not invent a live voice/crossing/focus case or owner acceptance.
+Fixes remain local; no issue closure, push, default merge or release.

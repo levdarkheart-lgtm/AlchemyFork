@@ -1,6 +1,6 @@
 # Issue 77 — Convex-hull position bounds
 
-Status: local implementation and focused checks pass; combined native build and owner review pending. PPD-785 stays open.
+Status: local/focused and combined native checks pass; owner review pending. PPD-785 stays open.
 
 ## Source and adaptation
 
@@ -23,3 +23,14 @@ The donor build was queried read-only and no build was invoked there. New object
 ## Remaining acceptance
 
 Integrate this exact source and tests; run the fresh canonical native app/affected CPU build and checks. Owner review remains required. Do not equate this narrow hull validation with nonfinite skinning issue41. Keep source identity and all failed attempts in the parent ledger.
+
+## Combined review candidate
+
+Integrated code `e698ffe8b40b56204cd4220816bfe5a133afdaab`, candidate69811,
+passes the fresh canonical Release build,24affected CTests, ARM64/import/sole
+OpenHTJ2K/signature gates and bounded normal-profile Home/fullscreen/normal-Quit
+smoke. [Batch evidence](issues-75-82-review.md) records exact receipts, the helper
+CMake correction, remaining live acceptance and environment/symbol limitations.
+This supersedes earlier pending integration checks in this focused worktree
+history; it does not invent a live voice/crossing/focus case or owner acceptance.
+Fixes remain local; no issue closure, push, default merge or release.

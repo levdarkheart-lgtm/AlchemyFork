@@ -3623,62 +3623,62 @@
     {
       "id": "PPD-783",
       "title": "WebRTC provisioning failures bypass retry and shutdown transitions",
-      "status": "investigating",
-      "next_action": "Recheck the selected producer/consumer contracts, adapt the bounded upstream behavior and retain meaningful regression and native build evidence before owner review."
+      "status": "ready_for_owner",
+      "next_action": "Owner test spatial/group/ad-hoc behavior and retry/quit when naturally available; retain complete device/HTTP acceptance gaps."
     },
     {
       "id": "PPD-784",
       "title": "Voice channel replies and session-map changes outlive their owners",
-      "status": "investigating",
-      "next_action": "Recheck the selected producer/consumer contracts, adapt the bounded upstream behavior and retain meaningful regression and native build evidence before owner review."
+      "status": "ready_for_owner",
+      "next_action": "Owner test normal answer/decline/hang-up, group rejoin and simultaneous P2P hang-ups; preserve explicit untested multi-party boundary."
     },
     {
       "id": "PPD-785",
       "title": "Convex-hull Positions decoding lacks an aggregate byte bound",
-      "status": "investigating",
-      "next_action": "Recheck the selected producer/consumer contracts, adapt the bounded upstream behavior and retain meaningful regression and native build evidence before owner review."
+      "status": "ready_for_owner",
+      "next_action": "Owner review safe aggregate bound and retained empty/trailing policies; no link to issue41 nonfinite skinning is claimed."
     },
     {
       "id": "PPD-786",
       "title": "glTF material helper indexes textures and images without upper bounds",
-      "status": "investigating",
-      "next_action": "Recheck the selected producer/consumer contracts, adapt the bounded upstream behavior and retain meaningful regression and native build evidence before owner review."
+      "status": "ready_for_owner",
+      "next_action": "Owner review malformed-reference handling and valid material behavior; the independent material delivery failures remain PPD774."
     },
     {
       "id": "PPD-787",
       "title": "Outgoing region kills can remove a still-seated crossing vehicle",
-      "status": "investigating",
-      "next_action": "Recheck the selected producer/consumer contracts, adapt the bounded upstream behavior and retain meaningful regression and native build evidence before owner review."
+      "status": "ready_for_owner",
+      "next_action": "Owner test an actual seated multi-region crossing and ordinary current-region deletion. No simulated test is claimed as a live crossing."
     },
     {
       "id": "PPD-788",
       "title": "Focus-sensitive Inventory queries restore a minimized floater",
-      "status": "investigating",
-      "next_action": "Recheck the selected producer/consumer contracts, adapt the bounded upstream behavior and retain meaningful regression and native build evidence before owner review."
+      "status": "ready_for_owner",
+      "next_action": "Owner test minimized Inventory while using focus-sensitive pickers/give-inventory; no physical focus interaction was proved by the startup smoke."
     },
     {
       "id": "PPD-789",
       "title": "Rejected conferences can be accepted by the invitation handler",
-      "status": "investigating",
-      "next_action": "Recheck the selected producer/consumer contracts, adapt the bounded upstream behavior and retain meaningful regression and native build evidence before owner review."
+      "status": "ready_for_owner",
+      "next_action": "Owner verify accepted/rejected invitations under their normal conference preferences; real policy/network interaction remains a live boundary."
     },
     {
       "id": "PPD-790",
       "title": "Simulator ping RTT includes local message-processing time",
-      "status": "investigating",
-      "next_action": "Recheck the selected producer/consumer contracts, adapt the bounded upstream behavior and retain meaningful regression and native build evidence before owner review."
+      "status": "ready_for_owner",
+      "next_action": "Owner review the bounded ping-clock correction; do not claim a network latency/FPS improvement from the corrected diagnostic."
     },
     {
       "id": "PPD-791",
       "title": "WebRTC shutdown callback dereferences a cleared agent region",
-      "status": "investigating",
-      "next_action": "Preserve participant removal and existing native drain while guarding region-dependent logging after region teardown; qualify region-cleared failure and shutdown callbacks together."
+      "status": "ready_for_owner",
+      "next_action": "Retain the guard as the bounded75adaptation; owner review remains separate from automated callback evidence."
     },
     {
       "id": "PPD-792",
       "title": "New glTF helper regression target names a nonexistent project",
-      "status": "investigating",
-      "next_action": "Use the existing test_project target as neighboring newview tests do; rerun canonical generation/build and affected CTests. Keep failed receipt."
+      "status": "ready_for_owner",
+      "next_action": "Owner review the qualified helper test wiring with the batch; no runtime viewer defect attribution or test-only closure is claimed."
     }
   ]
 }

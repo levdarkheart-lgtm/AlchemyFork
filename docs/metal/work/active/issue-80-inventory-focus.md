@@ -41,3 +41,14 @@ The integrator will run the canonical `tools/metal/build.sh` configuration/build
 **Not run here:** a logged-in Settings-picker right-click with Inventory minimized, actual focus-manager/crash behavior, ordinary selection in the live viewer, multiple live Inventory floaters and runtime RLVa restrictions. These remain concrete owner/runtime acceptance checks. Automated checks do not close PPD-788. No viewer was launched or private runtime evidence collected; no decoder identity or in-world success is claimed.
 
 Keep the repair local for owner testing. No push, pull request, merge or release action is authorized by automated success.
+
+## Combined review candidate
+
+Integrated code `e698ffe8b40b56204cd4220816bfe5a133afdaab`, candidate69811,
+passes the fresh canonical Release build,24affected CTests, ARM64/import/sole
+OpenHTJ2K/signature gates and bounded normal-profile Home/fullscreen/normal-Quit
+smoke. [Batch evidence](issues-75-82-review.md) records exact receipts, the helper
+CMake correction, remaining live acceptance and environment/symbol limitations.
+This supersedes earlier pending integration checks in this focused worktree
+history; it does not invent a live voice/crossing/focus case or owner acceptance.
+Fixes remain local; no issue closure, push, default merge or release.

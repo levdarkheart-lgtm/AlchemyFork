@@ -3,7 +3,7 @@
 [Issue #78](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/78), parent
 [intake #74](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/74), PPD-786.
 Status: locally implemented; fixed-source ASan/UBSan verification passed;
-canonical native build/app qualification and owner acceptance remain pending.
+canonical native build/app qualification passed; owner acceptance remains pending.
 
 ## Source and bounded change
 
@@ -118,3 +118,14 @@ Keep PPD-786 open pending combined qualification and owner review. No push, merg
 release or raw-evidence publication was performed. Next: integrate the four-file
 implementation and this ledger, qualify its generated-source target in the new
 canonical graph and record the source-pinned owner review boundary.
+
+## Combined review candidate
+
+Integrated code `e698ffe8b40b56204cd4220816bfe5a133afdaab`, candidate69811,
+passes the fresh canonical Release build,24affected CTests, ARM64/import/sole
+OpenHTJ2K/signature gates and bounded normal-profile Home/fullscreen/normal-Quit
+smoke. [Batch evidence](issues-75-82-review.md) records exact receipts, the helper
+CMake correction, remaining live acceptance and environment/symbol limitations.
+This supersedes earlier pending integration checks in this focused worktree
+history; it does not invent a live voice/crossing/focus case or owner acceptance.
+Fixes remain local; no issue closure, push, default merge or release.

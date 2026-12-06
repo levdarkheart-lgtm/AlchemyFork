@@ -1,19 +1,26 @@
 # Current maintenance state
 
-## Issue47 accepted — integration verified
+## Issues75–82 — candidate69811 ready for owner
 
-Owner-authorized cleanup integration starts at main037b49e54b98c828cf1a5689ff6cc4c728f36964.
-[Issue47](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/47) retains the
-scoped publication/expected-head PR merge receipt and resulting main SHA.
-[Ledger](../work/active/issue-47-retire-abandoned-experiments.md) records8817combined
-source: exact retirement plus intact cache51/shadow52. Canonical Release build,
-13focused API/shader CTests,2ordinary cache/constant suites, both extra cache
-profiles, app346ARM64/signature/strict-source gates pass; builtin26c5unchanged.
-Independent review preserves all later repair contracts and35retained mode/
-environment files. Prior all9runtime proof and matched610failure stay recorded.
-PPD777 owner-verified/merge authorized. No new broad measurements or viewer run
-is needed. The only post-validation source change removes a testEOFblankline.
-Native AA/GTAO, parked43 and unrelated asset leads remain separate. Viewer closed.
+All eight bounded fixes are locally integrated from exact main
+`985b21e751137411656837959a3af9ec63f6c948` on `codex/issues-75-82-review`.
+[Batch ledger](../work/active/issues-75-82-review.md) links individual commits,
+upstream attribution, failures, tests, app identity and remaining acceptance.
+PPD783–790 plus adjacent791/test-wiring792 are ready_for_owner. Retained PPD782
+belongs to separate issue56; its record imports no issue56 implementation.
+
+Code `e698ffe8b40b56204cd4220816bfe5a133afdaab` builds canonically from fresh
+public dependencies;24affected CTests and287tool tests(1optional skip) pass.
+App346ARM64/import/source/OpenHTJ2K/signature gates pass. Local ad-hoc candidate
+26.4.0.69811 and actual Start Viewer.command use the established normal-profile
+Python route. Later CI/docs edits leave indra unchanged; main remains985b21.
+
+Home startup/native fullscreen/Quit smoke completes with exact-byte log watch,
+0ERROR-FATAL and no archive-save warning. Active Midday is requested, not read
+back; no spatial connected/call, vehicle crossing or Inventory-focus acceptance
+is proved. Known asset403/404delivery and cleanup warnings remain contextualized.
+The viewer is closed. Owner review remains required; no push, merge or release.
+Issue83, parked43, renderer/SSR, Native AA/GTAO remain separate.
 
 ## Issue49 — Investigating asset-download failures
 
@@ -25,14 +32,13 @@ The owner-requested Alpha12 release is dispatched from exact47937802ee by run473
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue 26 session complete — no active underwater assignment
+## Issue26 completed; issue43 parked
 
-Issue 26 implementation and publication receipts are already merged through PRs 44/45 into main 2521868948c34ceeabc6aee32a29540ba9f5ecf0; do not remerge. Renderer indra d87 is unchanged.
-[Issue 43](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/43) remains open as parked backlog only. [Its ledger](../work/active/issue-43-underwater-temporal-flicker.md) is reference material; resume only on an explicit owner return.
-PPD-733 is deferred. PPD-731/732/734/735/736 are owner-dismissed without a fix claim; PPD-731 retains its existing corrected M1 fixture proof. PPD-737's narrow acceptance is unchanged.
-The owner discards Xcode Insights and earlier tooling follow-ups; no new issue, repair or future task remains. Hosted CI is automatic and has no agent-monitoring task.
-[Issue 26 history](../work/active/issue-26-underwater-temporal.md) retains all observations, failed owner tests, reverts, proof limits and the final owner decision. No additional owner action is pending for this session.
-This closes only this session's unfinished work; other repository issues are preserved. No investigation, GPU/build activity, automatic resumption or further implementation is assigned.
+[Issue26 history](../work/active/issue-26-underwater-temporal.md) retains owner
+acceptance, merged44/45source, failed evidence and publication. Do not remerge.
+[Issue43](../work/active/issue-43-underwater-temporal-flicker.md) remains parked;
+PPD733 is deferred. PPD731/732/734/735/736 are owner-dismissed without a fix claim;
+PPD737 remains narrowly accepted. No automatic underwater/tooling task resumes.
 
 ## Issue34 — signal repair merged
 
@@ -132,12 +138,9 @@ retain exact identities, original failures and owner decisions.
 
 ## Retained native review and package evidence
 
-PR21 substantive review, native qualification, artifact-only package identities,
-PPD678–683 corrections and superseded PR22 trigger proof remain in
-[REVIEW_CORRECTIONS](../../maintenance/REVIEW_CORRECTIONS.md). Native scope was
-78 ordinary CTests and149 initial analyzer TUs; it did not establish runtime GPU,
-visual or whole-product performance acceptance. Historical packages retain their
-actual source identities; the current issue34 candidate is recorded above.
+[REVIEW_CORRECTIONS](../../maintenance/REVIEW_CORRECTIONS.md) retains PR21,
+artifact packages, PPD678–683,78ordinary CTests and149analyzer TUs. Those checks
+never established runtime GPU, whole-product performance or owner acceptance.
 
 ## Main promotion
 
@@ -148,9 +151,8 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Accepted issue51/52 scopes have no further repair collection. Preserve separate open41/42.
-These results do not establish whole-product feature parity, prolonged stability,
-representative performance or strict no-GL runtime qualification. Hosted build and
-code-review evidence remain limited to the scope above. Requirements for
-independent build/review evidence for a full release remain in the retained
-[release gates](../VALIDATION.md), which remain open.
+Finish the bounded75–82candidate and retain exact failures and acceptance gaps.
+Accepted51/52require no new repair collection. Preserve separate41/42 and parked43.
+Tests do not establish prolonged stability or strict no-GL runtime qualification.
+The [release gates](../VALIDATION.md), including independent build/review evidence,
+remain open; no whole-product completion claim.

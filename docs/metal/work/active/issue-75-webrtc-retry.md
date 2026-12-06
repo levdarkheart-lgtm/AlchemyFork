@@ -1,6 +1,6 @@
 # Issue75 — WebRTC provisioning and shutdown
 
-Status: implemented locally; native integration and owner voice acceptance pending.
+Status: combined native integration passed; owner voice acceptance pending.
 Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/75. Register IDs:
 PPD-783 and adjacent PPD-791 (registered by the batch integrator before repair).
 
@@ -53,3 +53,14 @@ owner acceptance. The batch integrator will wire the fixture into CTest after
 its exclusive CMake edits and run doctor/canonical build/app checks on the combined
 candidate. Live spatial/group/ad-hoc, P2P and Quit smoke checks remain required;
 any viewer run requires continuous actual session-log review. PPDs remain open.
+
+## Combined review candidate
+
+Integrated code `e698ffe8b40b56204cd4220816bfe5a133afdaab`, candidate69811,
+passes the fresh canonical Release build,24affected CTests, ARM64/import/sole
+OpenHTJ2K/signature gates and bounded normal-profile Home/fullscreen/normal-Quit
+smoke. [Batch evidence](issues-75-82-review.md) records exact receipts, the helper
+CMake correction, remaining live acceptance and environment/symbol limitations.
+This supersedes earlier pending integration checks in this focused worktree
+history; it does not invent a live voice/crossing/focus case or owner acceptance.
+Fixes remain local; no issue closure, push, default merge or release.
