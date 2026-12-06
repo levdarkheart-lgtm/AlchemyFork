@@ -3619,6 +3619,12 @@
       "title": "Native Xcode Save/Export remains disabled during retained-frame resource inspection",
       "status": "investigating",
       "next_action": "Establish why the native save dialog rejects export or obtain a supported raw-resource route. Reuse the saved trace; do not start a new viewer capture or treat RGB8 PNG as raw floating-point data."
+    },
+    {
+      "id": "PPD-793",
+      "title": "Private clustered-light blend models differ from actual RGBA16Float blending",
+      "status": "investigating",
+      "next_action": "Retain the rejected ordinary-cast models and qualify complete cost of the local-conversion point prototype. Any justified production integration still needs transaction/resource and actual-frame gates. Do not change global rounding or claim the existing renderer is defective."
     }
   ]
 }

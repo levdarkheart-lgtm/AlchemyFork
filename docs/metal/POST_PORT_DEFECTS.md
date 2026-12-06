@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-793 -->
+<!-- next-defect-id: PPD-794 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19340,3 +19340,22 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Local qualification: Combined source `e698ffe8b40b56204cd4220816bfe5a133afdaab`, candidate69811. Corrected existing test_project wiring now regenerates/builds canonically and both helper CTests pass within24/24affected suites. Canonical Release build,24affected CTests, ARM64/import/sole-OpenHT/signature gates pass. Details and failed attempts remain in the [batch ledger](work/active/issues-75-82-review.md). At qualification owner approval was pending; the later explicit decision below supersedes that publication hold. No release authorization.
 
 - 2026-12-06: Owner says “approved, merge to master” immediately after candidate69811/review02d329aca5 delivery. This explicitly accepts the reported bounded repair and authorizes its scoped push, PR and merge into the verified default branch main. Existing local evidence is reused unchanged; no invented live case, release, private capture publication or unrelated issue acceptance.
+
+## PPD-793 — Private clustered-light blend models differ from actual RGBA16Float blending
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue58 numerical prototype gate
+- Discovered: 2026-12-06
+- Original reference: Current main7101b076af, accepted point ONE+ONE accumulation into RGBA16Float; private headless programmable color0/ROG0 numerical oracle under issue58.
+- Evidence: [Issue58 contract and work ledger](work/active/issue-58-clustered-point-lighting.md), [issue58](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/58); private numerics-gate/validated-fast results, source and raw-half outputs.
+- Next action: Retain the rejected ordinary-cast models and qualify complete cost of the local-conversion point prototype. Any justified production integration still needs transaction/resource and actual-frame gates. Do not change global rounding or claim the existing renderer is defective.
+- Verification: Initial 69-case physical M1 Max test completed with API/Shader Validation and no command error: float-source/per-draw-half casts differed in 46 cases/4,725 components; pre-half-source casts differed in 31/3,150; one-store negative control differed in 47/4,025. A subsequent 71-case control matched all 9,940 raw half components using local RTZ16(float32(destination + full-float source)) after each original draw. Both production Fast+preserveInvariance and Safe controls passed; alpha was preserved. Pre-rounding the source still failed a finite positive discriminator. Independent fixture/raw-output review found no binding, completion or readback fault. This qualifies a finite blend-boundary model on M1 Max, not integrated lighting, other hardware or performance.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- Registered immediately after the first native strict comparison and before precision-control repair attempts. Current shader/renderer files and ordinary point path remain untouched. Existing PPD351 is a different earlier specialization failure; do not infer a shared cause. Preserve raw evidence, explicit GPU validation and valid no-go outcome.
+- Local integer conversion avoids the macOS 27-only global conversion-rounding option used as a diagnostic control. No global shader arithmetic or tolerance change was made. Private numerics-gate/README.md and oracle-peer-review.md retain exact source/report hashes, commands and all failures. A private output-directory naming collision was corrected and the earlier successful control recreated; it was not an SDK getter defect. Actual point-shader qualification remains pending.
+- Subsequent actual-point fixture passes 60 cases / 4,768,232 raw half components against the frozen accepted library, including both large positive planes and unchanged inside groups. Independent raw review confirms exact equality and actual positive candidate work in 50 cases. See the [research report](research/issue-58-point-clustering-20261206.md). This remains private shader evidence: sampled depth is not a carried main-pass attachment and no production transaction, live frame or performance is qualified.
