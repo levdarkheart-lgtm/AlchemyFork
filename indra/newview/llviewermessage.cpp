@@ -4019,6 +4019,7 @@ void process_kill_object(LLMessageSystem *mesgsys, void **user_data)
         }
 
         LLViewerObject *objectp = gObjectList.findObject(id);
+        bool ignore_crossing_kill = false;
         if (objectp)
         {
 // [SL:KB] - Patch: Appearance-TeleportAttachKill | Checked: Catznip-4.0
@@ -4029,6 +4030,25 @@ void process_kill_object(LLMessageSystem *mesgsys, void **user_data)
                 }
 // [/SL:KB]
 
+            // The outgoing simulator may kill the vehicle after the agent has crossed.
+            if (regionp && regionp != gAgent.getRegion() &&
+                isAgentAvatarValid() && gAgentAvatarp->isSitting())
+            {
+                LLViewerObject* rootp = objectp->getRootEdit();
+                if (rootp && gAgentAvatarp->getRoot() == rootp)
+                {
+                    ignore_crossing_kill = true;
+                    if (objectp == rootp)
+                    {
+                        LL_INFOS("Avatar") << "Ignoring vehicle kill from outgoing region " << regionp->getName()
+                            << " for seated root object " << rootp->getID() << LL_ENDL;
+                    }
+                }
+            }
+        }
+
+        if (objectp && !ignore_crossing_kill)
+        {
             // Display green bubble on kill
             if ( gShowObjectUpdates )
             {
@@ -4043,6 +4063,7 @@ void process_kill_object(LLMessageSystem *mesgsys, void **user_data)
 
         if (regionp)
         {
+            // Ignored outgoing vehicle kills must still invalidate the sender's cache.
             // Refusals are tracked even when cache visibility culling is off.
             const LLVOCacheEntry* cached = delete_object ? nullptr : regionp->getCacheEntry(local_id, false);
             const bool tracks_kill = delete_object || (cached && cached->hasRefusedBytes());
@@ -4055,7 +4076,7 @@ void process_kill_object(LLMessageSystem *mesgsys, void **user_data)
         // We should remove the object from selection after it is marked dead by gObjectList to make LLToolGrab,
         // which is using the object, release the mouse capture correctly when the object dies.
         // See LLToolGrab::handleHoverActive() and LLToolGrab::handleHoverNonPhysical().
-        if (id.notNull())
+        if (!ignore_crossing_kill && id.notNull())
         {
             LLSelectMgr::getInstance()->removeObjectFromSelections(id);
         }
