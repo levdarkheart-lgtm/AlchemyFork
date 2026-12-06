@@ -3673,6 +3673,12 @@
       "title": "WebRTC shutdown callback dereferences a cleared agent region",
       "status": "investigating",
       "next_action": "Preserve participant removal and existing native drain while guarding region-dependent logging after region teardown; qualify region-cleared failure and shutdown callbacks together."
+    },
+    {
+      "id": "PPD-792",
+      "title": "New glTF helper regression target names a nonexistent project",
+      "status": "investigating",
+      "next_action": "Use the existing test_project target as neighboring newview tests do; rerun canonical generation/build and affected CTests. Keep failed receipt."
     }
   ]
 }

@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-792 -->
+<!-- next-defect-id: PPD-793 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19280,3 +19280,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-06: Registered before the additional guard after the assigned voice agent identifies it during the authorized issue75 callback audit. Treat as a bounded adaptation of region-cleared shutdown coverage, not a WebRTC subsystem rewrite.
+
+## PPD-792 — New glTF helper regression target names a nonexistent project
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issues75–82 integrator
+- Discovered: 2026-12-06
+- Original reference: Local combined source1bc5c61e93232458075f40dac2c4bed99a7f2507, newview/CMakeLists.txt lltinygltfhelper_tests uses PROJECT newview; actual viewer target is alchemy-bin.
+- Evidence: [Batch ledger](work/active/issues-75-82-review.md), [issue78](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/78); private build.log/build.json retain CMake generation failure before compilation.
+- Next action: Use the existing test_project target as neighboring newview tests do; rerun canonical generation/build and affected CTests. Keep failed receipt.
+- Verification: Fresh baseline configure succeeds, but combined source auto-regeneration fails target-property lookup because target newview does not exist. This is newly introduced test wiring, not a viewer runtime defect or an inherited issue78 symptom.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- Registered before correcting the new test target after first combined native build fails in generation. Private fixed-source helper tests already pass; they did not qualify CMake integration.

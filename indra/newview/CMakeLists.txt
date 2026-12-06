@@ -3018,7 +3018,7 @@ if(AL_BUILD_TESTS)
       VERBATIM)
     al_add_test_binary(
       lltinygltfhelper_tests
-      PROJECT newview
+      PROJECT ${test_project}
       SOURCES tests/lltinygltfhelper_test.cpp
       UNIT "${tinygltf_helper_source}"
       LIBRARIES llcommon ll::tinygltf
