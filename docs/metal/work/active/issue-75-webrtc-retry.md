@@ -1,0 +1,55 @@
+# Issue75 — WebRTC provisioning and shutdown
+
+Status: implemented locally; native integration and owner voice acceptance pending.
+Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/75. Register IDs:
+PPD-783 and adjacent PPD-791 (registered by the batch integrator before repair).
+
+Base: main `985b21e751137411656837959a3af9ec63f6c948`;
+branch `codex/issue-75-webrtc-retry`, isolated worktree
+`/Users/dekstroza/Programming/AI/Secondlife/Alchemy-issue-75-webrtc-retry`.
+Host: arm64 MacBookPro18,2. Initial worktree clean. Shared canonical build,
+register/CURRENT/WORK and viewer are owned by the batch integrator.
+
+## Source and adaptation
+
+Production behavior adapted in order from secondlife/viewer commits
+`45aea65c0366f3f6390f1773ff4191bc9afa6ba2`,
+`b4543c3b211308eea278366edcff827573fae49f`, and
+`7d22b93e0352d2a854eca36f696f75c88e7c0cc4` (Roxie Linden,
+LGPL-2.1-or-later source headers retained). Git objects were absent; fetched
+these exact commits from the official repository. No wholesale branch import.
+
+Rejected spatial/ad-hoc provisioning and malformed answers report through the
+existing randomized growing retry path. Each attempt clears its previous viewer
+session; logout requires a non-null session. Quit leaves retry and logout-wait
+states without waiting for unnecessary HTTP work. Obsolete capability/logout
+completions change only their still-current wait state and retire their request.
+The failure callback and adjacent shutdown callback tolerate a cleared agent
+region; shutdown still removes participants. Existing drainConnections, native
+CoreAudio/device ownership, explicit native peer close and request accounting
+remain intact. No decoder or renderer changes.
+
+## Executed evidence
+
+- `git diff --check`: exit0.
+- `python3 indra/newview/tests/voice_provisioning_test.py --output-dir artifacts/metal/issue-75/fixed`:
+  exit0, **90 state/request/logout checks plus 2 cleared-region callback checks**,
+  native clang++ C++20 with AddressSanitizer and UndefinedBehaviorSanitizer.
+  Actual production methods are extracted unchanged; HTTP, WebRTC and observer
+  boundaries are deterministic CPU substitutes. No viewer/network/device action.
+- Same command with `--revision 985b21e751137411656837959a3af9ec63f6c948`
+  and `--output-dir artifacts/metal/issue-75/original`: expected exit1;
+  **52 failures in 90 checks**, plus UBSan null-region dereference in the separate
+  callback process. Original/fixed logs retained under that artifact directory.
+  The initial fixture compile exposed a missing fake state-member name; the fake
+  was corrected before the reported behavioral runs.
+
+Coverage includes both provisioning owners, full/locked/unknown statuses, five
+malformed-answer forms, successful answer forwarding, reconnect identity reset,
+retry notification/backoff, initial-failure no-logout, quit/late logout behavior,
+request retirement, retained peer-close path, and both region-cleared callbacks.
+This fixture does not establish real HTTP timing, audio devices, live voice or
+owner acceptance. The batch integrator will wire the fixture into CTest after
+its exclusive CMake edits and run doctor/canonical build/app checks on the combined
+candidate. Live spatial/group/ad-hoc, P2P and Quit smoke checks remain required;
+any viewer run requires continuous actual session-log review. PPDs remain open.
