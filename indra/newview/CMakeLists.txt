@@ -2956,6 +2956,21 @@ if(AL_BUILD_TESTS)
   )
   if(DARWIN AND Python3_Interpreter_FOUND)
     find_package(Threads REQUIRED)
+    set(tinygltf_helper_source "${CMAKE_CURRENT_BINARY_DIR}/tinygltf_helper_generated.cpp")
+    add_custom_command(OUTPUT "${tinygltf_helper_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/tinygltf_helper_source.py"
+        --emit-source "${tinygltf_helper_source}"
+      DEPENDS lltinygltfhelper.cpp tests/tinygltf_helper_source.py
+      VERBATIM)
+    al_add_test_binary(
+      lltinygltfhelper_tests
+      PROJECT newview
+      SOURCES tests/lltinygltfhelper_test.cpp
+      UNIT "${tinygltf_helper_source}"
+      LIBRARIES llcommon ll::tinygltf
+    )
+
     set(texture_scheduling_source "${CMAKE_CURRENT_BINARY_DIR}/texture_scheduling_generated.cpp")
     add_custom_command(OUTPUT "${texture_scheduling_source}"
       COMMAND "${Python3_EXECUTABLE}"
