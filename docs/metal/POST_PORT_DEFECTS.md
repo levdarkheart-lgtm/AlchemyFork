@@ -53,7 +53,6 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- PPD-782 is already allocated on the retained issue56 findings branch. -->
 <!-- next-defect-id: PPD-792 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
@@ -19101,6 +19100,27 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-04T18:07:22.621822+00:00: Owner directs “Merge to main” for clean69800/sourcebc5 after the completed diagnosis, matched repaired witness and clean runtime handoff. This explicitly accepts the reported repair and authorizes its scoped push/PR/main merge; no additional owner-performed test is invented. Publication review confirms b639 and bc5 have identical indra tree04f3706415c19402a0c374aead6a3ba6347f07fc, exactly five changed source/build files and no temporary diagnostics or issue47 source. Latest main7ab17 is unchanged; reuse completed canonical/native/runtime validation. Publication and expected-head merge identity are retained in issue52.
 
 
+## PPD-782 — Native Xcode Save/Export remains disabled during retained-frame resource inspection
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue56 diagnostic workflow
+- Discovered: 2026-12-05
+- Original reference: Xcode27.2/27B52 on macOS27.2.1 replays the retained69797 Home frame. Several raw resource exports succeed, then native Save/Export is disabled despite a populated filename and selectable PNG/KTX formats. No application renderer defect or Apple root cause is established.
+- Evidence: [Issue56](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/56), retained issue56 findings branch `codex/midday-exposure-triage`; its issue56 ledger and private raw KTX files, CLI receipts, native UI observations and bounded system-log review. Capture is intact and CLI replay/inline-buffer export succeeds.
+- Next action: Establish why the native save dialog rejects export or obtain a supported raw-resource route. Reuse the saved trace; do not start a new viewer capture or treat RGB8 PNG as raw floating-point data.
+- Verification: Disabled action recurs with resource-context and loaded-image export, graceful Xcode restart, valid names and alternate artifact/Downloads/tmp destinations. Console lock state is false. Directory ownership/write checks and free space do not establish an application access cause; no permission reset is selected. Apple CLI help explicitly exports textures as PNG only. Required actual meter/prior and SSR depth raw inputs remain missing.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-05: Register the observed diagnostic failure after bounded alternative attempts. Xcode GPU replay is stopped before independent native checks; viewer stays closed. Existing raw1x1 exposure and material/normal/HDR history exports remain usable. No profiler crash, new viewer defect, OS permission change or capture deletion is inferred.
+
+- 2026-12-05 workaround investigation: Direct private bundle parsing recovers explicitly INITIAL snapshots after full known-payload validation and resource/index provenance joins. This is not a public Apple raw-export API and does not establish current command timing. Initial meter differs from the current target; no false exact-frame substitution is admitted. Xcode is left at the prepared current-meter save dialog and the owner is asked whether Export is also disabled manually. Remaining CPU checks proceed; no new viewer run or permission change.
+
+- Integration note: Preserve the existing issue56 record/ID here to keep the global register contiguous; this issues75–82 batch imports no issue56 implementation or new investigation. Original evidence and workflow remain on that retained branch.
+
 ## PPD-783 — WebRTC provisioning failures bypass retry and shutdown transitions
 
 - Status: investigating
@@ -19117,25 +19137,6 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-06: Registered before implementation after the owner directs work on issues75–82. Separate issue worktrees start from exact current main; preserve accepted native and prior intake behavior. Root owns the canonical register and combined build; no push, merge or release authorization is inferred.
-
-
-## PPD-791 — WebRTC shutdown callback dereferences a cleared agent region
-
-- Status: investigating
-- Confirmation: source_confirmed
-- Owner: Issue75 shutdown intake
-- Discovered: 2026-12-06
-- Original reference: Current native main985b21e751137411656837959a3af9ec63f6c948, LLWebRTCVoiceClient::OnConnectionShutDown; adjacent to the selected upstream OnConnectionFailure guard.
-- Evidence: [Issue75](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/75), [batch ledger](work/active/issues-75-82-review.md).
-- Next action: Preserve participant removal and existing native drain while guarding region-dependent logging after region teardown; qualify region-cleared failure and shutdown callbacks together.
-- Verification: With a matching current session, OnConnectionShutDown reads gAgent.getRegion()->getRegionID() without a null check. This source-confirmed adjacent hazard would remain in the issue75 shutdown acceptance path even after the upstream failure callback repair. No runtime crash or broad teardown attribution is claimed.
-- Owner verification: pending
-- Push approval: not_granted
-
-### History
-
-- 2026-12-06: Registered before the additional guard after the assigned voice agent identifies it during the authorized issue75 callback audit. Treat as a bounded adaptation of region-cleared shutdown coverage, not a WebRTC subsystem rewrite.
-
 
 
 ## PPD-784 — Voice channel replies and session-map changes outlive their owners
@@ -19263,3 +19264,19 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-06: Registered before implementation after the owner directs work on issues75–82. Separate issue worktrees start from exact current main; preserve accepted native and prior intake behavior. Root owns the canonical register and combined build; no push, merge or release authorization is inferred.
 
+## PPD-791 — WebRTC shutdown callback dereferences a cleared agent region
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue75 shutdown intake
+- Discovered: 2026-12-06
+- Original reference: Current native main985b21e751137411656837959a3af9ec63f6c948, LLWebRTCVoiceClient::OnConnectionShutDown; adjacent to the selected upstream OnConnectionFailure guard.
+- Evidence: [Issue75](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/75), [batch ledger](work/active/issues-75-82-review.md).
+- Next action: Preserve participant removal and existing native drain while guarding region-dependent logging after region teardown; qualify region-cleared failure and shutdown callbacks together.
+- Verification: With a matching current session, OnConnectionShutDown reads gAgent.getRegion()->getRegionID() without a null check. This source-confirmed adjacent hazard would remain in the issue75 shutdown acceptance path even after the upstream failure callback repair. No runtime crash or broad teardown attribution is claimed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-06: Registered before the additional guard after the assigned voice agent identifies it during the authorized issue75 callback audit. Treat as a bounded adaptation of region-cleared shutdown coverage, not a WebRTC subsystem rewrite.

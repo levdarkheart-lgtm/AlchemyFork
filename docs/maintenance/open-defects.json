@@ -3615,16 +3615,16 @@
       "next_action": "Trace response status/body/request offset and formatted-data ownership for this guard under the separate asset-download investigation. Establish whether the warning represents an incorrect completion before proposing a repair; do not merge it into unrelated403 or disk-cache size records solely by wording."
     },
     {
+      "id": "PPD-782",
+      "title": "Native Xcode Save/Export remains disabled during retained-frame resource inspection",
+      "status": "investigating",
+      "next_action": "Establish why the native save dialog rejects export or obtain a supported raw-resource route. Reuse the saved trace; do not start a new viewer capture or treat RGB8 PNG as raw floating-point data."
+    },
+    {
       "id": "PPD-783",
       "title": "WebRTC provisioning failures bypass retry and shutdown transitions",
       "status": "investigating",
       "next_action": "Recheck the selected producer/consumer contracts, adapt the bounded upstream behavior and retain meaningful regression and native build evidence before owner review."
-    },
-    {
-      "id": "PPD-791",
-      "title": "WebRTC shutdown callback dereferences a cleared agent region",
-      "status": "investigating",
-      "next_action": "Preserve participant removal and existing native drain while guarding region-dependent logging after region teardown; qualify region-cleared failure and shutdown callbacks together."
     },
     {
       "id": "PPD-784",
@@ -3667,6 +3667,12 @@
       "title": "Simulator ping RTT includes local message-processing time",
       "status": "investigating",
       "next_action": "Recheck the selected producer/consumer contracts, adapt the bounded upstream behavior and retain meaningful regression and native build evidence before owner review."
+    },
+    {
+      "id": "PPD-791",
+      "title": "WebRTC shutdown callback dereferences a cleared agent region",
+      "status": "investigating",
+      "next_action": "Preserve participant removal and existing native drain while guarding region-dependent logging after region teardown; qualify region-cleared failure and shutdown callbacks together."
     }
   ]
 }

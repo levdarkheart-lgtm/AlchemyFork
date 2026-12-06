@@ -16,7 +16,7 @@ Production behavior adapted in order from secondlife/viewer commits
 `45aea65c0366f3f6390f1773ff4191bc9afa6ba2`,
 `b4543c3b211308eea278366edcff827573fae49f`, and
 `7d22b93e0352d2a854eca36f696f75c88e7c0cc4` (Roxie Linden,
-LGPL-2.1-or-later source headers retained). Git objects were absent; fetched
+LGPL-2.1-only source headers retained). Git objects were absent; fetched
 these exact commits from the official repository. No wholesale branch import.
 
 Rejected spatial/ad-hoc provisioning and malformed answers report through the
