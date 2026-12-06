@@ -1881,6 +1881,9 @@ struct ALMetalWorldDisplayPostScene
     // Optional half-resolution RGBA16F sum of the cross-filter arms.
     const ALMetalTexture* cross_filter_texture = nullptr;
     bool hdr = false;
+    // Opt-in extended-linear sRGB display output; independent of scene HDR.
+    bool edr_output = false;
+    float edr_headroom = 1.f;
     // Snapshot clean plates keep the HDR source/storage contract but select
     // colorCorrectF's modern gamma-only permutation: no exposure or tonemap,
     // just linear clamping followed by the display transfer. This is distinct
@@ -2034,6 +2037,9 @@ struct ALMetalWorldSpatialUpscaleResult
 struct ALMetalWorldPresentationScene
 {
     const ALMetalRenderTarget* source = nullptr;
+    // Qualified float display path; SDR artistic effects require the SDR route.
+    bool edr_output = false;
+    float edr_headroom = 1.f;
     // Optional perceptually encoded MetalFX result. The original internal
     // source remains authoritative for scopes/reference capture. Final lens,
     // print and dither still run at output resolution, before native UI.

@@ -104,6 +104,12 @@ bool LLFloaterPreferenceGraphicsAdvanced::postBuild()
 void LLFloaterPreferenceGraphicsAdvanced::draw()
 {
     refreshMainResolutionStatus();
+    const auto& output = gPipeline.getMetalDisplayOutputStatus();
+    std::string display_status = output.reason;
+    if (output.edr)
+        display_status += llformat("\nDisplay headroom: %.2fx; UI white unchanged", output.headroom);
+    getChild<LLTextBox>("display output status")->setValue(display_status);
+
     LLFloater::draw();
 }
 

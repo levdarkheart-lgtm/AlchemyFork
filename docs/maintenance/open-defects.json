@@ -3619,6 +3619,30 @@
       "title": "Native Xcode Save/Export remains disabled during retained-frame resource inspection",
       "status": "investigating",
       "next_action": "Establish why the native save dialog rejects export or obtain a supported raw-resource route. Reuse the saved trace; do not start a new viewer capture or treat RGB8 PNG as raw floating-point data."
+    },
+    {
+      "id": "PPD-793",
+      "title": "Private clustered-light blend models differ from actual RGBA16Float blending",
+      "status": "deferred",
+      "next_action": "Keep the accepted report under review in PR85, retaining all failed models and limits. Do not merge without separate authorization, close58/57 early, integrate or remeasure this prototype. Any different future clustered design needs a new hypothesis and qualification; no global rounding change or existing-renderer defect is established."
+    },
+    {
+      "id": "PPD-794",
+      "title": "Failed ordered UI pixel readback retains stale request metadata",
+      "status": "investigating",
+      "next_action": "Retire oldest coordinates/format metadata exactly when a failed ring collection actually retires that oldest slot. Preserve metadata when a slot is merely not ready or validation rejects collection before retirement. Test failed-then-success ordering and pending mixed-format reads."
+    },
+    {
+      "id": "PPD-795",
+      "title": "EDR eligibility rejects inactive SDR presentation controls later",
+      "status": "investigating",
+      "next_action": "Add native inactive-control regressions, retain their failing control, then align preflight with effective controls without deleting reference state or ignoring active effects."
+    },
+    {
+      "id": "PPD-796",
+      "title": "EDR UI conversion changes neutral HUD emboss multiplication",
+      "status": "investigating",
+      "next_action": "Add an actual native HUD emboss neutral-multiply regression before fixing. Keep data coefficients outside authored-color decoding and preserve ordinary SDR behavior and qualified linear EDR blend factors."
     }
   ]
 }

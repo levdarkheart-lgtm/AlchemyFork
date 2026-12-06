@@ -554,8 +554,10 @@ namespace
         float grade_lut[4];
         // Curve half-texel scale/bias, amount, reserved.
         float grade_curve[4];
+        // Current display headroom, remaining components reserved.
+        float edr_output[4];
     };
-    static_assert(sizeof(WorldDisplayPostConstants) == 464);
+    static_assert(sizeof(WorldDisplayPostConstants) == 480);
 
     struct alignas(16) WorldRlvSphereConstants
     {
@@ -3201,6 +3203,9 @@ struct ALMetalWorldGBufferRenderer::Impl
     std::array<std::array<
         std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>, 2>, 2>
         display_post_pipelines;
+    std::array<std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>, 2>
+        edr_display_post_pipelines;
+    std::unique_ptr<ALMetalRenderPipeline> edr_presentation_pipeline;
     std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>
         rlv_sphere_pipelines;
     std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>
@@ -13879,10 +13884,19 @@ ALMetalWorldGBufferRenderer::renderDisplayPost(
     std::string* error, std::unique_ptr<ALMetalRenderTarget> prepared_output)
 {
     Impl::GBufferFailureScope temporal_transaction(
-        mImpl && mImpl->command_batch_temporal_encoded ? mImpl.get() : nullptr, error);
+        mImpl && (scene.edr_output || mImpl->command_batch_temporal_encoded) ? mImpl.get() : nullptr, error);
     if (!mImpl || !mImpl->device || !scene.source)
     {
         setError(error, "Metal world display-post scene is incomplete");
+        return nullptr;
+    }
+
+    if (scene.edr_output && (!scene.hdr || scene.legacy_gamma ||
+            scene.bypass_tonemap || scene.cutout_premultiplied ||
+            scene.color_grade.enabled || !std::isfinite(scene.edr_headroom) ||
+            scene.edr_headroom < 1.f || scene.edr_headroom > 64.f))
+    {
+        setError(error, "EDR requires a modern HDR display scene without SDR grading/cutout and finite headroom in [1,64]");
         return nullptr;
     }
 
@@ -14113,13 +14127,40 @@ ALMetalWorldGBufferRenderer::renderDisplayPost(
         }
     }
 
+    const std::size_t dynamic_exposure = scene.adapted_exposure_texture ? 1u : 0u;
+    const std::size_t bloom = scene.bloom_texture ? 1u : 0u;
+    ALMetalRenderPipeline* display_pipeline = nullptr;
+    if (scene.edr_output)
+    {
+        auto& pipeline = mImpl->edr_display_post_pipelines[bloom][dynamic_exposure];
+        if (!pipeline)
+        {
+            constexpr const char* functions[2][2] = {
+                {"almetal_world_display_post_fragment", "almetal_world_display_post_exposure_fragment"},
+                {"almetal_world_display_post_bloom_fragment", "almetal_world_display_post_bloom_exposure_fragment"}};
+            ALMetalRenderPipelineDescriptor descriptor;
+            descriptor.library = mImpl->library.get();
+            descriptor.vertex_function = "almetal_resample_vertex";
+            descriptor.fragment_function = functions[bloom][dynamic_exposure];
+            descriptor.colors[0].format = ALMetalPixelFormat::rgba16_float;
+            descriptor.fragment_bool_constants.push_back({6u, true});
+            descriptor.label = "Alchemy linear-sRGB EDR display transform";
+            pipeline = ALMetalRenderPipeline::create(*mImpl->device, descriptor, error);
+            if (!pipeline) return nullptr;
+        }
+        display_pipeline = pipeline.get();
+    }
+    else display_pipeline = mImpl->display_post_pipelines[scene.hdr ? 1 : 0][bloom][dynamic_exposure].get();
+
     ALMetalRenderTargetDescriptor output_descriptor;
     output_descriptor.width = source.width;
     output_descriptor.height = source.height;
-    output_descriptor.colors[0].format = scene.hdr
+    output_descriptor.colors[0].format = scene.edr_output
+        ? ALMetalPixelFormat::rgba16_float : scene.hdr
         ? ALMetalPixelFormat::rgb10a2_unorm
         : ALMetalPixelFormat::rgba8_unorm;
-    output_descriptor.colors[0].label = scene.hdr
+    output_descriptor.colors[0].label = scene.edr_output
+        ? "Alchemy linear-sRGB EDR RGBA16Float post color" : scene.hdr
         ? "Alchemy HDR world RGB10_A2 post color"
         : "Alchemy world RGBA8 post color";
     output_descriptor.label = scene.hdr
@@ -14144,6 +14185,7 @@ ALMetalWorldGBufferRenderer::renderDisplayPost(
     constants.post[3] = static_cast<float>(scene.tonemap_type);
     std::memcpy(constants.tonemap_params, scene.tonemap_params,
                 sizeof(constants.tonemap_params));
+    constants.edr_output[0] = scene.edr_output ? scene.edr_headroom : 1.f;
     constants.display[0] = scene.dither_amount;
     constants.display[1] = scene.bloom_strength;
     constants.display[2] = scene.halation_strength;
@@ -14269,17 +14311,12 @@ ALMetalWorldGBufferRenderer::renderDisplayPost(
     const ALMetalScissorRect scissor{
         0, 0, source.width, source.height,
     };
-    const std::size_t dynamic_exposure =
-        scene.adapted_exposure_texture ? 1u : 0u;
-    const std::size_t bloom = scene.bloom_texture ? 1u : 0u;
     bool encoded =
         encoder->setViewport(viewport, error) &&
         encoder->setScissor(scissor, error) &&
         encoder->setCullMode(ALMetalCullMode::none, error) &&
         encoder->setPipeline(
-            *mImpl->display_post_pipelines
-                [scene.hdr ? 1 : 0]
-                [bloom][dynamic_exposure], error) &&
+            *display_pipeline, error) &&
         encoder->setFragmentTexture(
             0, scene.source->colorTexture(0), error);
     if (encoded && scene.adapted_exposure_texture)
@@ -14760,8 +14797,88 @@ ALMetalWorldGBufferRenderer::renderPresentationPost(
     // already replaced HDR color, so it does not use Spatial's late upscaled_color handoff. A failure after
     // its stateful encode must still reject the outer commit. Native/cutout preflight semantics remain intact.
     Impl::GBufferFailureScope transaction(
-        scene.upscaled_color || prepared_output || (mImpl && mImpl->command_batch_temporal_encoded)
+        scene.edr_output || scene.upscaled_color || prepared_output || (mImpl && mImpl->command_batch_temporal_encoded)
             ? mImpl.get() : nullptr, error);
+    if (scene.edr_output)
+    {
+        // Preflight the complete supported float path before any native work.
+        if (!mImpl || !mImpl->device || !scene.source ||
+            !std::isfinite(scene.edr_headroom) || scene.edr_headroom < 1.f ||
+            scene.edr_headroom > 64.f || scene.upscaled_color ||
+            scene.reference_mode != 0 ||
+            scene.cutout_coverage_texture || scene.lens_distortion_amount != 0.f ||
+            scene.vignette_amount != 0.f ||
+            (scene.cvd_mode != 0 && scene.cvd_amount != 0.f) ||
+            scene.grain_amount != 0.f || scene.preview_mode != 0 ||
+            (scene.output_width == 0) != (scene.output_height == 0))
+        {
+            setError(error, "EDR presentation requires a qualified float main view without SDR display effects");
+            return nullptr;
+        }
+        const auto& input = scene.source->descriptor();
+        const auto* color = scene.source->colorTexture(0);
+        if (!input.width || !input.height || input.sample_count != 1 ||
+            input.color_attachment_count != 1 ||
+            input.colors[0].format != ALMetalPixelFormat::rgba16_float ||
+            !sampleableTexture(color))
+        {
+            setError(error, "EDR presentation requires linear-sRGB RGBA16Float input");
+            return nullptr;
+        }
+        if (!mImpl->edr_presentation_pipeline)
+        {
+            ALMetalRenderPipelineDescriptor descriptor;
+            descriptor.library = mImpl->library.get();
+            descriptor.vertex_function = "almetal_resample_vertex";
+            descriptor.fragment_function = "almetal_resample_fragment";
+            descriptor.colors[0].format = ALMetalPixelFormat::rgba16_float;
+            descriptor.label = "Alchemy float EDR presentation";
+            mImpl->edr_presentation_pipeline = ALMetalRenderPipeline::create(
+                *mImpl->device, descriptor, error);
+            if (!mImpl->edr_presentation_pipeline) return nullptr;
+        }
+        ALMetalRenderTargetDescriptor descriptor;
+        descriptor.width = scene.output_width ? scene.output_width : input.width;
+        descriptor.height = scene.output_height ? scene.output_height : input.height;
+        descriptor.colors[0].format = ALMetalPixelFormat::rgba16_float;
+        descriptor.label = "Alchemy linear-sRGB EDR presentation target";
+        if (prepared_output && !preparedPostTargetMatches(*prepared_output, descriptor))
+        {
+            setError(error, "Prepared EDR presentation target has an incompatible output tuple");
+            return nullptr;
+        }
+        auto output = prepared_output ? std::move(prepared_output)
+            : mImpl->makeRenderTarget(*mImpl->device, descriptor, error);
+        if (!output) return nullptr;
+        std::unique_ptr<ALMetalCommandBuffer> owned_command;
+        auto* command = mImpl->acquireCommandBuffer(
+            "Alchemy float EDR presentation", owned_command, error);
+        if (!command) return nullptr;
+        ALMetalRenderPassConfig pass_config;
+        pass_config.colors[0].load = ALMetalLoadAction::dont_care;
+        pass_config.colors[0].store = ALMetalStoreAction::store;
+        auto pass = output->makeRenderPass(pass_config, error);
+        auto encoder = pass ? ALMetalRenderEncoder::begin(
+            *command, *pass, "Alchemy float EDR presentation encoder", error) : nullptr;
+        if (!encoder)
+        {
+            mImpl->finishCommandBuffer(owned_command, false, error);
+            return nullptr;
+        }
+        const ALMetalViewport viewport{0., 0., double(descriptor.width), double(descriptor.height), 0., 1.};
+        const ALMetalScissorRect scissor{0, 0, descriptor.width, descriptor.height};
+        const bool encoded = encoder->setViewport(viewport, error) &&
+            encoder->setScissor(scissor, error) &&
+            encoder->setCullMode(ALMetalCullMode::none, error) &&
+            encoder->setPipeline(*mImpl->edr_presentation_pipeline, error) &&
+            encoder->setFragmentTexture(0, color, error) &&
+            encoder->setFragmentSampler(0, mImpl->point_clamp_sampler.get(), error) &&
+            encoder->draw(ALMetalPrimitiveType::triangle, 0, 3, 1, error);
+        const bool ended = encoder->end(error);
+        if (!mImpl->finishCommandBuffer(owned_command, encoded && ended, error)) return nullptr;
+        transaction.succeeded = true;
+        return output;
+    }
     const auto finite = [](const float* values, std::size_t count)
     {
         for (std::size_t index = 0; index < count; ++index)

@@ -8000,6 +8000,13 @@
     <key>Type</key><string>Boolean</string>
     <key>Value</key><integer>1</integer>
   </map>
+  <key>RenderMetalDisplayOutput</key>
+  <map>
+    <key>Comment</key><string>Display output: 0 SDR (default), 1 automatic EDR on a capable display, 2 requested EDR. Effective HDR requires a qualified modern HDR main view at native resolution without SDR-only effects; unsupported combinations retain their complete SDR route and report the reason. EDR uses a reference-white highlight shoulder independent of the SDR artistic tone curve. Scene exposure and UI reference white are unchanged.</string>
+    <key>Persist</key><integer>1</integer>
+    <key>Type</key><string>S32</string>
+    <key>Value</key><integer>0</integer>
+  </map>
   <key>RenderMetalMainResolutionMode</key>
   <map>
     <key>Comment</key>

@@ -1487,7 +1487,9 @@ ALMetalRetainedBackground::Lease LLPipeline::acquireMetalSceneMonitorFrame()
     const auto& info = surface->info();
     const ALMetalRetainedBackground::Context context{
         capture.device, surface, info.generation, info.width, info.height,
-        LLRender::sReverseZ};
+        LLRender::sReverseZ,
+        info.extended_dynamic_range ? ALMetalPixelFormat::rgba16_float : ALMetalPixelFormat::bgra8_unorm,
+        info.extended_dynamic_range, mMetalDisplayOutputStatus.output_epoch};
     auto frame = capture.ui_background.find(context);
     if (frame && frame->source_frame == gFrameCount) return frame;
     // Share the UI's actual surface-size normalization, including its
@@ -2876,7 +2878,9 @@ bool LLPipeline::hasPresentedMetalStartupWorld() const
         return false;
     const auto& info = surface->info();
     const ALMetalRetainedBackground::Context context{
-        device, surface, info.generation, info.width, info.height, LLRender::sReverseZ};
+        device, surface, info.generation, info.width, info.height, LLRender::sReverseZ,
+        info.extended_dynamic_range ? ALMetalPixelFormat::rgba16_float : ALMetalPixelFormat::bgra8_unorm,
+        info.extended_dynamic_range, mMetalDisplayOutputStatus.output_epoch};
     return *capture.startup_world_context == context;
 }
 
@@ -9604,6 +9608,10 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                 display.cross_filter_strength = cross_filter_target
                     ? native_cross_filter_strength : 0.f;
                 display.hdr = capture.hdr;
+                display.edr_output = mMetalDisplayOutputStatus.edr && !cutout_snapshot &&
+                    !gSnapshot && !gCubeSnapshot && mRT == &mMainRT &&
+                    !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive;
+                display.edr_headroom = mMetalDisplayOutputStatus.headroom;
                 display.bypass_tonemap = capture.hdr && no_post;
                 display.cutout_premultiplied = cutout_snapshot;
                 display.legacy_gamma = legacy_gamma;
@@ -10319,6 +10327,8 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                         }
                         ALMetalWorldPresentationScene presentation;
                         presentation.source = capture.display_post_target.get();
+                        presentation.edr_output = display.edr_output;
+                        presentation.edr_headroom = display.edr_headroom;
                         presentation.upscaled_color = spatial_target ? spatial_target.color->colorTexture(0) : nullptr;
                         // Original late alpha copy reads sharp float coverage.
                         presentation.cutout_coverage_texture =
@@ -11221,7 +11231,9 @@ bool LLPipeline::beginMetalWorldUICompositionCapture()
         const auto& info = surface->info();
         const ALMetalRetainedBackground::Context context{
             device, surface, info.generation, info.width, info.height,
-            LLRender::sReverseZ};
+            LLRender::sReverseZ,
+        info.extended_dynamic_range ? ALMetalPixelFormat::rgba16_float : ALMetalPixelFormat::bgra8_unorm,
+        info.extended_dynamic_range, mMetalDisplayOutputStatus.output_epoch};
         if (info.width == 0 || info.height == 0) return false;
 
         // renderFinalize has already committed the world transaction. Keep
@@ -11287,12 +11299,16 @@ bool LLPipeline::beginMetalWorldUICompositionCapture()
     // This transaction owns the HUD fills as well as the interface. HUD draw
     // pools require native authority; mirror mode captures selection outlines
     // but silently skips the attached HUD surfaces.
+    if (capture.world_ui_target &&
+        capture.world_ui_target->descriptor().colors[0].format != background->descriptor().format)
+        capture.world_ui_target.reset();
     if (!gGL.beginMetalUITextureCapture(
-            ALMetalPixelFormat::bgra8_unorm, &gAlphaMaskProgram,
+            background->descriptor().format, &gAlphaMaskProgram,
             background, depth, &gDebugProgram,
             LLRender::EMetalUICaptureMode::NATIVE_AUTHORITATIVE,
             LLRender::EMetalUICaptureStorage::FORMAT_NATIVE,
-            &capture.world_ui_target))
+            &capture.world_ui_target,
+            background->descriptor().format == ALMetalPixelFormat::rgba16_float))
     {
         capture.ui_frame_background.reset();
         return false;
@@ -18506,6 +18522,96 @@ ALMainResolutionControls LLPipeline::getMetalMainResolutionControls() const
     return mMetalMainResolutionStatus.controlsFor(
         ALRenderResourceInputs::mainResolutionModeFromSetting(selected()),
         mRenderInputRequests.pending());
+}
+
+bool LLPipeline::prepareMetalDisplayOutput(bool for_snapshot)
+{
+#if LL_DARWIN
+    static LLCachedControl<S32> request(gSavedSettings, "RenderMetalDisplayOutput", 0);
+    const S32 requested = llclamp(request(), 0, 2);
+    const auto* surface = gGL.getMetalPresentationSurface();
+    if (!surface) return true;
+    // The disabled default performs no display query, layer work or allocations.
+    if (requested == 0 && !surface->info().extended_dynamic_range &&
+        mMetalDisplayOutputStatus.requested == 0) return true;
+    MetalDisplayOutputStatus next;
+    next.requested = requested;
+    next.output_epoch = mMetalDisplayOutputStatus.output_epoch;
+    const auto sky = LLEnvironment::instance().getCurrentSky();
+    const bool legacy = sky && sky->getReflectionProbeAmbiance(
+        gSavedSettings.getBOOL("RenderSkyAutoAdjustLegacy")) == 0.f;
+    const auto incompatible = [&]() -> const char*
+    {
+        if (requested == 0) return "SDR";
+        if (LLStartUp::getStartupState() != STATE_STARTED || !mInitialized)
+            return "SDR: login or logout";
+        if (for_snapshot || gSnapshotNoPost || gCubeSnapshot || sCutoutRender ||
+            mMetalWorldSnapshotRequested || RenderBufferVisualization >= 0)
+            return "SDR: snapshot or debug view";
+        if (!mLatchedInputs.mHDR) return "SDR: HDR scene rendering is off";
+        if (legacy || (gSavedSettings.getBOOL("RenderDisablePostProcessing") &&
+                gFloaterTools && gFloaterTools->isAvailable()))
+            return "SDR: legacy environment or post processing bypass";
+        if (mLatchedInputs.mMainResolutionMode != ALRenderResourceInputs::MainResolutionMode::Native ||
+            mLatchedInputs.mResolutionDivisor != 1 || mLatchedInputs.mResolutionMultiplier != 1.f)
+            return "SDR: HDR display requires 100% native world resolution";
+        if (mResourceInputs.mFSAAType != 0)
+            return "SDR: HDR display is not yet qualified with FXAA or SMAA";
+        if (gSavedSettings.getF32("RenderCASSharpness") > 0.f)
+            return "SDR: HDR display requires sharpening set to zero";
+        if (colorGradeConfig(true).enabled)
+            return "SDR: color grading requires the SDR display transform";
+        if (RlvActions::hasBehaviour(RLV_BHVR_SETSPHERE))
+            return "SDR: RLVa screen effects require the SDR display transform";
+        if (gSavedSettings.getF32("RenderLensDistortionAmount") > 0.f ||
+            gSavedSettings.getF32("RenderVignetteAmount") > 0.f ||
+            gSavedSettings.getF32("RenderFilmGrainAmount") > 0.f ||
+            (gSavedSettings.getS32("RenderCVDMode") != 0 && gSavedSettings.getF32("RenderCVDAmount") > 0.f) ||
+            gSavedSettings.getS32("RenderEffectPreviewMode") != 0)
+            return "SDR: selected lens or display effect is not HDR qualified";
+        if (mReferenceStillWanted ||
+            (hasReferenceStill() && gSavedSettings.getS32("RenderReferenceWipeMode") != 0) ||
+            sScopeCapture || mScenePixelPending ||
+            gSavedSettings.getBOOL("SceneLoadingMonitorEnabled") ||
+            (gSceneMonitorView && gSceneMonitorView->getVisible()))
+            return "SDR: reference, scope or color inspection requires SDR";
+        return nullptr;
+    };
+    if (const char* reason = incompatible()) next.reason = reason;
+    else
+    {
+        const auto capability = surface->displayCapabilities();
+        next.display_id = capability.display_id;
+        next.potential_headroom = capability.potential_headroom;
+        if (!capability.known) next.reason = "SDR: display capability is not available";
+        else if (capability.potential_headroom <= 1.f) next.reason = "SDR: display has no EDR headroom";
+        else
+        {
+            next.edr = true;
+            next.headroom = llclamp(capability.current_headroom, 1.f,
+                llmin(capability.potential_headroom, 64.f));
+            next.reason = "HDR (EDR) active";
+        }
+    }
+    std::string error;
+    if (!gGL.setMetalDisplayOutput(next.edr, &error))
+    {
+        LL_WARNS_ONCE("Metal") << "Display-output transition deferred before rendering: " << error << LL_ENDL;
+        return false;
+    }
+    if (next.edr != mMetalDisplayOutputStatus.edr ||
+        (next.edr && next.display_id != mMetalDisplayOutputStatus.display_id)) ++next.output_epoch;
+    if (next.reason != mMetalDisplayOutputStatus.reason ||
+        next.display_id != mMetalDisplayOutputStatus.display_id ||
+        std::abs(next.headroom - mMetalDisplayOutputStatus.headroom) > 0.01f)
+        LL_INFOS("Metal") << "Display output: " << next.reason
+            << "; display=" << next.display_id << "; headroom=" << next.headroom
+            << "; potential=" << next.potential_headroom
+            << "; format=" << (next.edr ? "RGBA16Float extended-linear sRGB" : "BGRA8 sRGB")
+            << "; epoch=" << next.output_epoch << LL_ENDL;
+    mMetalDisplayOutputStatus = std::move(next);
+#endif
+    return true;
 }
 
 bool LLPipeline::reloadMetalShaders(std::string* error)

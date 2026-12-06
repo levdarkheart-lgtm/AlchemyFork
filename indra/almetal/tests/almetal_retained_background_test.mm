@@ -63,7 +63,7 @@ struct Fixture
     ALMetalRenderTargetDescriptor descriptor(const Backing::Context& c)
     {
         ALMetalRenderTargetDescriptor d; d.width=c.width; d.height=c.height;
-        d.colors[0].format=ALMetalPixelFormat::bgra8_unorm;
+        d.colors[0].format=c.color_format;
         d.depth_stencil_format=ALMetalPixelFormat::depth32_float_stencil8;
         d.depth_stencil_shader_read=true; d.label="Retained immutable world pair";
         return d;
@@ -326,5 +326,241 @@ TEST_CASE("almetal: retained aliases outlive borrowed wrappers and resize uses f
         std::vector<float> depth(resized.width*resized.height);
         REQUIRE(cleared->depthTexture()->readback(*f.device,0,0,{},depth.data(),resized.width*4,&f.error));
         for(float z:depth) CHECK(z==(reverse?0.f:1.f));
+    }
+}
+
+TEST_CASE("almetal: retained linear display color preserves highlights and rejects stale output epochs",
+          "[almetal][retained-background][edr]")
+{
+    Fixture f;
+    auto c=f.context(false,8,4);
+    c.color_format=ALMetalPixelFormat::rgba16_float;
+    c.linear_display=true;
+    c.output_epoch=7;
+    auto small=c; small.width=4; small.height=2;
+    auto world=std::shared_ptr<ALMetalRenderTarget>(
+        ALMetalRenderTarget::create(*f.device,f.descriptor(small),&f.error));
+    REQUIRE(world);
+    ALMetalRenderPassConfig pc;
+    pc.colors[0].clear={4.0,2.0,1.0,1.0};
+    pc.depth_store=ALMetalStoreAction::store;
+    pc.stencil_store=ALMetalStoreAction::store;
+    pc.clear_depth=.375;
+    auto pass=world->makeRenderPass(pc,&f.error); REQUIRE(pass);
+    auto command=f.device->makeCommandBuffer("EDR retained highlight producer",&f.error);
+    REQUIRE(command);
+    auto encoder=ALMetalRenderEncoder::begin(*command,*pass,"EDR world clear",&f.error);
+    REQUIRE(encoder); REQUIRE(encoder->end(&f.error)); REQUIRE(command->commit(&f.error));
+
+    Backing cache;
+    REQUIRE(cache.publish(c,81,world,world,&f.error));
+    auto retained=cache.find(c); INFO(f.error); REQUIRE(retained);
+    CHECK(retained->colorTexture()->descriptor().format==ALMetalPixelFormat::rgba16_float);
+    std::vector<std::uint16_t> color(c.width*c.height*4);
+    REQUIRE(retained->colorTexture()->readback(*f.device,0,0,{},color.data(),c.width*8,&f.error));
+    const auto widen=[](std::uint16_t bits) {
+        __fp16 value; std::memcpy(&value,&bits,sizeof(value)); return float(value);
+    };
+    for(unsigned i=0;i<c.width*c.height;++i)
+    {
+        CHECK(widen(color[i*4])==4.f);
+        CHECK(widen(color[i*4+1])==2.f);
+        CHECK(widen(color[i*4+2])==1.f);
+        CHECK(widen(color[i*4+3])==1.f);
+    }
+    auto mismatch=c; ++mismatch.output_epoch; CHECK_FALSE(cache.find(mismatch));
+    mismatch=c; mismatch.linear_display=false; CHECK_FALSE(cache.find(mismatch));
+    CHECK_FALSE(Backing::makeCleared(mismatch,&f.error));
+    mismatch=c; mismatch.color_format=ALMetalPixelFormat::bgra8_unorm;
+    CHECK_FALSE(cache.find(mismatch));
+    CHECK_FALSE(Backing::makeCleared(mismatch,&f.error));
+    CHECK(cache.find(c)==retained);
+    auto clear=Backing::makeCleared(c,&f.error); REQUIRE(clear);
+    CHECK(clear->colorTexture()->descriptor().format==ALMetalPixelFormat::rgba16_float);
+    REQUIRE(clear->colorTexture()->readback(*f.device,0,0,{},color.data(),c.width*8,&f.error));
+    for(unsigned i=0;i<c.width*c.height;++i)
+    {
+        CHECK(widen(color[i*4])==0.f);
+        CHECK(widen(color[i*4+1])==0.f);
+        CHECK(widen(color[i*4+2])==0.f);
+        CHECK(widen(color[i*4+3])==1.f);
+    }
+}
+
+TEST_CASE("almetal: linear display UI keeps reference white and blends over extended world color",
+          "[almetal][retained-background][edr]")
+{
+    Fixture f;
+    CHECK_FALSE(ALMetalUIRenderer::createForTexture(*f.device,*f.scheduler,
+        ALMetalPixelFormat::rgba16_float,&f.error));
+    CHECK_FALSE(ALMetalUIRenderer::createForTexture(*f.device,*f.scheduler,
+        ALMetalPixelFormat::bgra8_unorm,&f.error,false,true));
+    auto ui=ALMetalUIRenderer::createForTexture(*f.device,*f.scheduler,
+        ALMetalPixelFormat::rgba16_float,&f.error,false,true);
+    INFO(f.error); REQUIRE(ui);
+    auto c=f.context(false,8,4);
+    c.color_format=ALMetalPixelFormat::rgba16_float;
+    c.linear_display=true;
+    c.output_epoch=3;
+    auto world=std::shared_ptr<ALMetalRenderTarget>(
+        ALMetalRenderTarget::create(*f.device,f.descriptor(c),&f.error));
+    REQUIRE(world);
+    ALMetalRenderPassConfig pc;
+    pc.colors[0].clear={4.0,2.0,1.0,1.0};
+    pc.depth_store=ALMetalStoreAction::store;
+    pc.stencil_store=ALMetalStoreAction::store;
+    pc.clear_depth=.375;
+    auto pass=world->makeRenderPass(pc,&f.error); REQUIRE(pass);
+    auto command=f.device->makeCommandBuffer("EDR UI world producer",&f.error); REQUIRE(command);
+    auto encoder=ALMetalRenderEncoder::begin(*command,*pass,"EDR UI clear",&f.error);
+    REQUIRE(encoder); REQUIRE(encoder->end(&f.error)); REQUIRE(command->commit(&f.error));
+    Backing backing; REQUIRE(backing.publish(c,90,world,world,&f.error));
+    auto record=backing.find(c); REQUIRE(record);
+    const auto draw=[&](unsigned x,const std::array<float,4>& rgba,bool blend) {
+        ALMetalUIBatch batch; batch.vertices=f.vertices.get(); batch.vertex_count=3;
+        batch.shader=ALMetalUIShader::uniform_color;
+        batch.blend.enabled=blend;
+        batch.target_width=c.width; batch.target_height=c.height;
+        batch.viewport={0,0,double(c.width),double(c.height),0,1};
+        batch.scissor={x,0,2,c.height};
+        std::copy(rgba.begin(),rgba.end(),batch.solid_color);
+        for(unsigned i=0;i<4;++i)
+            batch.matrices.modelview_projection[i*4+i]=1;
+        REQUIRE(ui->draw(batch,&f.error));
+    };
+    const auto check=[&] {
+        std::vector<std::uint16_t> pixels(c.width*c.height*4);
+        REQUIRE(ui->outputTexture()->readback(*f.device,0,0,{},pixels.data(),c.width*8,&f.error));
+        for(unsigned y=0;y<c.height;++y) for(unsigned x=0;x<c.width;++x)
+        {
+            const std::array<float,4> expected=x<2 ? std::array<float,4>{1,1,1,1}
+                : x<4 ? std::array<float,4>{.21404114f,.21404114f,.21404114f,1}
+                : x<6 ? std::array<float,4>{2.5f,1.5f,1,.75f}
+                : std::array<float,4>{4,2,1,1};
+            for(unsigned k=0;k<4;++k)
+            {
+                __fp16 value;
+                std::memcpy(&value,&pixels[(y*c.width+x)*4+k],sizeof(value));
+                // One FP16 render-store quantum; distinct from any SDR oracle.
+                CHECK(std::abs(float(value)-expected[k])<=.001f);
+            }
+        }
+        std::vector<float> old_depth(c.width*c.height), new_depth(c.width*c.height);
+        REQUIRE(record->depthTexture()->readback(*f.device,0,0,{},old_depth.data(),c.width*4,&f.error));
+        REQUIRE(ui->outputDepthTexture()->readback(*f.device,0,0,{},new_depth.data(),c.width*4,&f.error));
+        CHECK(old_depth==new_depth);
+    };
+    const auto compose=[&] {
+        REQUIRE(ui->setFrameBackground(record->colorTexture(),&f.error));
+        REQUIRE(ui->setFrameDepth(record->depthTexture(),&f.error));
+        draw(0,{1,1,1,1},false);
+        draw(2,{.5,.5,.5,1},false);
+        draw(4,{1,1,1,.5},true);
+        REQUIRE(ui->endFrame(&f.error));
+        check();
+    };
+    compose();
+    const auto generation=ui->shaderGeneration();
+    REQUIRE(ui->reloadShaders(&f.error));
+    CHECK(ui->shaderGeneration()==generation+1);
+    compose();
+}
+
+TEST_CASE("almetal: HUD emboss neutral multiplier preserves SDR and extended display color",
+          "[almetal][retained-background][edr][emboss]")
+{
+    for(bool linear_display:{false,true})
+    {
+        INFO("linear display: " << linear_display);
+        Fixture f;
+        auto c=f.context(false,8,4);
+        if(linear_display)
+        {
+            c.color_format=ALMetalPixelFormat::rgba16_float;
+            c.linear_display=true;
+            c.output_epoch=17;
+        }
+        auto ui=ALMetalUIRenderer::createForTexture(*f.device,*f.scheduler,
+            c.color_format,&f.error,false,linear_display);
+        INFO(f.error); REQUIRE(ui);
+        auto world=std::shared_ptr<ALMetalRenderTarget>(
+            ALMetalRenderTarget::create(*f.device,f.descriptor(c),&f.error));
+        REQUIRE(world);
+        ALMetalTextureDescriptor td;
+        td.width=2; td.height=1;
+        td.format=ALMetalPixelFormat::rgba8_unorm;
+        td.storage=ALMetalStorageMode::private_gpu;
+        td.usage=ALMetalTextureUsage::shader_read;
+        td.label="HUD emboss alpha coefficients";
+        auto bump=ALMetalTexture::create(*f.device,td,&f.error); REQUIRE(bump);
+        const std::array<std::uint8_t,8> texels{0,0,0,255,0,0,0,0};
+        auto command=f.device->makeCommandBuffer("HUD emboss background and coefficients",&f.error);
+        REQUIRE(command);
+        REQUIRE(bump->upload(*command,0,0,{},texels.data(),8,&f.error));
+        ALMetalRenderPassConfig pc;
+        pc.colors[0].clear=linear_display ? ALMetalClearColor{4,2,1,1}
+            : ALMetalClearColor{.125,.25,.5,1};
+        pc.depth_store=ALMetalStoreAction::store;
+        pc.stencil_store=ALMetalStoreAction::store;
+        pc.clear_depth=.375;
+        auto pass=world->makeRenderPass(pc,&f.error); REQUIRE(pass);
+        auto encoder=ALMetalRenderEncoder::begin(*command,*pass,"Emboss background",&f.error);
+        REQUIRE(encoder); REQUIRE(encoder->end(&f.error)); REQUIRE(command->commit(&f.error));
+        Backing backing; REQUIRE(backing.publish(c,101,world,world,&f.error));
+        auto record=backing.find(c); REQUIRE(record);
+        const std::size_t pixel_bytes=linear_display?8:4;
+        std::vector<std::uint8_t> before(c.width*c.height*pixel_bytes);
+        REQUIRE(record->colorTexture()->readback(*f.device,0,0,{},before.data(),
+            c.width*pixel_bytes,&f.error));
+
+        // Two constant coordinate streams let the control exercise the same
+        // actual shader/pipeline with a non-neutral multiplier.
+        const float data[24]={
+            -1,-1,0,1, 3,-1,0,1, -1,3,0,1,
+            .25f,.5f, .25f,.5f, .25f,.5f,
+            .75f,.5f, .75f,.5f, .75f,.5f};
+        ALMetalBufferDescriptor bd;
+        bd.length=sizeof(data); bd.storage=ALMetalStorageMode::shared;
+        bd.label="HUD emboss independent UV streams";
+        auto vertices=ALMetalBuffer::create(*f.device,bd,&f.error); REQUIRE(vertices);
+        REQUIRE(vertices->write(0,data,sizeof(data),&f.error));
+        const auto compose=[&](bool neutral) {
+            REQUIRE(ui->setFrameBackground(record->colorTexture(),&f.error));
+            REQUIRE(ui->setFrameDepth(record->depthTexture(),&f.error));
+            ALMetalHUDIndexedBatch batch;
+            batch.vertices=vertices.get(); batch.vertex_count=3;
+            batch.texcoord_offset=48; batch.texcoord1_offset=neutral?48:72;
+            batch.indices=f.indices.get(); batch.index_count=3;
+            batch.shader=ALMetalHUDShader::emboss;
+            batch.textures[0]=bump.get(); batch.texture_count=1;
+            batch.double_sided=true;
+            batch.target_width=c.width; batch.target_height=c.height;
+            batch.viewport={0,0,double(c.width),double(c.height),0,1};
+            batch.scissor={0,0,c.width,c.height};
+            // Actual BT_MULT_X2 factors and their alpha counterparts.
+            batch.blend.source_rgb=ALMetalBlendFactor::destination_color;
+            batch.blend.destination_rgb=ALMetalBlendFactor::source_color;
+            batch.blend.source_alpha=ALMetalBlendFactor::destination_alpha;
+            batch.blend.destination_alpha=ALMetalBlendFactor::source_alpha;
+            batch.sampler.min_filter=batch.sampler.mag_filter=ALMetalSamplerFilter::nearest;
+            for(unsigned i=0;i<4;++i)
+            {
+                batch.matrices.modelview_projection[i*4+i]=1;
+                batch.matrices.texture0[i*4+i]=1;
+            }
+            REQUIRE(ui->drawHUDIndexed(batch,&f.error));
+            REQUIRE(ui->endFrame(&f.error));
+            std::vector<std::uint8_t> pixels(before.size());
+            REQUIRE(ui->outputTexture()->readback(*f.device,0,0,{},pixels.data(),
+                c.width*pixel_bytes,&f.error));
+            return pixels;
+        };
+        const auto neutral=compose(true);
+        // Equal bump samples emit0.5: 0.5*D + D*0.5 must preserve every stored
+        // component, including values above SDRwhite in the float target.
+        CHECK(neutral==before);
+        const auto changed=compose(false);
+        CHECK_FALSE(std::equal(changed.begin(),changed.begin()+(linear_display?6:3),before.begin()));
+        CHECK(ui->stats().batches==2);
     }
 }

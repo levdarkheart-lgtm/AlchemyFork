@@ -34,6 +34,28 @@ namespace
         }
     }
 
+    bool surfaceOutput(const ALMetalSurfaceInfo& info,
+                       ALMetalPixelFormat& format, bool& linear_display,
+                       std::string* error)
+    {
+        if (info.format == ALMetalSurfaceFormat::bgra8_unorm &&
+            !info.extended_dynamic_range)
+        {
+            format = ALMetalPixelFormat::bgra8_unorm;
+            linear_display = false;
+            return true;
+        }
+        if (info.format == ALMetalSurfaceFormat::rgba16_float &&
+            info.extended_dynamic_range)
+        {
+            format = ALMetalPixelFormat::rgba16_float;
+            linear_display = true;
+            return true;
+        }
+        setError(error, "Metal UI surface output format and color interpretation disagree");
+        return false;
+    }
+
     bool sameBlend(const ALMetalUIBlendState& lhs, const ALMetalUIBlendState& rhs)
     {
         return lhs.enabled == rhs.enabled &&
@@ -204,6 +226,7 @@ struct ALMetalUIRenderer::Impl
     ALMetalPixelFormat output_format = ALMetalPixelFormat::bgra8_unorm;
     ALMetalPixelFormat render_format = ALMetalPixelFormat::bgra8_unorm;
     bool linear_storage_view = false;
+    bool linear_display = false;
     std::unique_ptr<ALMetalShaderLibrary> library;
     std::uint64_t shader_generation = 1;
     std::unique_ptr<ALMetalRenderPipeline> background_pipeline;
@@ -262,6 +285,16 @@ struct ALMetalUIRenderer::Impl
     // world inputs stay borrowed under setFrameBackground's existing contract.
     std::unique_ptr<ALMetalTexture> frame_background_owner;
     const ALMetalTexture* frame_depth = nullptr;
+
+    void specializeDisplayOutput(ALMetalRenderPipelineDescriptor& descriptor) const
+    {
+        // Optional constant5 leaves the existing encoded SDR shader untouched.
+        // Emboss emits a blend coefficient (0.5 is neutral for BT_MULT_X2),
+        // not authored color; its shader must not receive the color constant.
+        if (linear_display &&
+            descriptor.fragment_function != "almetal_hud_emboss_fragment")
+            descriptor.fragment_bool_constants.push_back({5u, true});
+    }
 
     ALMetalPixelFormat frameDepthFormat() const noexcept
     {
@@ -336,7 +369,7 @@ struct ALMetalUIRenderer::Impl
         descriptor.library = library.get();
         descriptor.vertex_function = "almetal_resample_vertex";
         descriptor.fragment_function = "almetal_present_gl_rows_fragment";
-        descriptor.colors[0].format = ALMetalPixelFormat::bgra8_unorm;
+        descriptor.colors[0].format = output_format;
         descriptor.label =
             "Alchemy fused world/UI drawable presentation pipeline";
         drawable_presentation_pipeline = ALMetalRenderPipeline::create(
@@ -370,10 +403,13 @@ struct ALMetalUIRenderer::Impl
                      "Fused drawable presentation requires a finished offscreen UI frame");
             return false;
         }
-        const ALMetalSurfaceInfo& surface_info = presentation_surface.info();
+        const ALMetalSurfaceInfo surface_info = presentation_surface.info();
+        ALMetalPixelFormat surface_format;
+        bool surface_linear;
+        if (!surfaceOutput(surface_info, surface_format, surface_linear, error)) return false;
         const ALMetalTexture* source = target->colorTexture(0);
-        if (!source || output_format != ALMetalPixelFormat::bgra8_unorm ||
-            surface_info.format != ALMetalSurfaceFormat::bgra8_unorm ||
+        if (!source || output_format != surface_format ||
+            linear_display != surface_linear ||
             surface_info.width != frame_width ||
             surface_info.height != frame_height ||
             source->descriptor().width != frame_width ||
@@ -405,7 +441,7 @@ struct ALMetalUIRenderer::Impl
         if (!drawable->prepareResourceUse(*device, error)) return false;
         auto drawable_pass = ALMetalRenderPass::createForColorAttachment(
             *device, drawable->nativeTexture(),
-            ALMetalPixelFormat::bgra8_unorm, color_config, drawable->resourceView(), error);
+            output_format, color_config, drawable->resourceView(), error);
         if (!drawable_pass)
         {
             return false;
@@ -642,6 +678,7 @@ struct ALMetalUIRenderer::Impl
         descriptor.colors[0].write_mask = target_blend.write_mask;
         descriptor.depth_stencil_format = depth_format;
         descriptor.label = "Alchemy production UI pipeline";
+        specializeDisplayOutput(descriptor);
 
         auto state = ALMetalRenderPipeline::create(*device, descriptor, error);
         if (!state)
@@ -717,6 +754,7 @@ struct ALMetalUIRenderer::Impl
         descriptor.colors[0].alpha_operation = target_blend.alpha_operation;
         descriptor.colors[0].write_mask = target_blend.write_mask;
         descriptor.depth_stencil_format = depth_format;
+        specializeDisplayOutput(descriptor);
         switch (shader)
         {
             case ALMetalHUDShader::fullbright_alpha_mask:
@@ -968,6 +1006,7 @@ struct ALMetalUIRenderer::Impl
                         ALMetalColorWriteMask::blue));
             descriptor.depth_stencil_format = depth_format;
             descriptor.label = labels[index];
+            specializeDisplayOutput(descriptor);
             selection_wire_pipelines[index] =
                 ALMetalRenderPipeline::create(
                     *device, descriptor, error);
@@ -1041,6 +1080,7 @@ struct ALMetalUIRenderer::Impl
             static_cast<std::uint8_t>(ALMetalColorWriteMask::blue));
         descriptor.depth_stencil_format = depth_format;
         descriptor.label = "Alchemy selection contour pipeline";
+        specializeDisplayOutput(descriptor);
         selection_contour_pipeline = ALMetalRenderPipeline::create(
             *device, descriptor, error);
         if (!selection_contour_pipeline)
@@ -1104,6 +1144,7 @@ struct ALMetalUIRenderer::Impl
             "almetal_selection_backdrop_fragment";
         descriptor.colors[0].format = ALMetalPixelFormat::bgra8_unorm;
         descriptor.label = "Alchemy selection contrast backdrop pipeline";
+        specializeDisplayOutput(descriptor);
         selection_backdrop_pipeline = ALMetalRenderPipeline::create(
             *device, descriptor, error);
         if (!selection_backdrop_pipeline)
@@ -1334,12 +1375,22 @@ struct ALMetalUIRenderer::Impl
 
         if (surface)
         {
+            ALMetalPixelFormat surface_format;
+            bool surface_linear;
+            const ALMetalSurfaceInfo info = surface->info();
+            if (!surfaceOutput(info, surface_format, surface_linear, error) ||
+                surface_format != output_format || surface_linear != linear_display)
+            {
+                setError(error, "Metal UI surface output changed before the frame boundary");
+                return false;
+            }
             drawable = surface->nextDrawable(error);
             if (!drawable)
             {
                 return false;
             }
-            if (drawable->width() != width || drawable->height() != height)
+            if (drawable->width() != width || drawable->height() != height ||
+                drawable->generation() != info.generation)
             {
                 setError(error, "Metal UI batch dimensions do not match the window drawable");
                 drawable.reset();
@@ -1485,7 +1536,7 @@ struct ALMetalUIRenderer::Impl
         {
             if (!drawable->prepareResourceUse(*device, error)) return false;
             pass = ALMetalRenderPass::createForColorAttachment(
-                *device, drawable->nativeTexture(), ALMetalPixelFormat::bgra8_unorm,
+                *device, drawable->nativeTexture(), output_format,
                 color_config, drawable->resourceView(), error);
         }
         else
@@ -1576,14 +1627,18 @@ std::unique_ptr<ALMetalUIRenderer> ALMetalUIRenderer::createForTexture(
     ALMetalFrameScheduler& scheduler,
     ALMetalPixelFormat format,
     std::string* error,
-    bool linear_storage_view)
+    bool linear_storage_view,
+    bool linear_display)
 {
-    if (format != ALMetalPixelFormat::rgba8_unorm &&
-        format != ALMetalPixelFormat::rgba8_unorm_srgb &&
-        format != ALMetalPixelFormat::bgra8_unorm &&
-        format != ALMetalPixelFormat::bgra8_unorm_srgb)
+    const bool encoded_format = format == ALMetalPixelFormat::rgba8_unorm ||
+        format == ALMetalPixelFormat::rgba8_unorm_srgb ||
+        format == ALMetalPixelFormat::bgra8_unorm ||
+        format == ALMetalPixelFormat::bgra8_unorm_srgb;
+    if (linear_display
+            ? format != ALMetalPixelFormat::rgba16_float || linear_storage_view
+            : !encoded_format)
     {
-        setError(error, "Metal UI offscreen target requires an RGBA8 or BGRA8 format");
+        setError(error, "Metal UI requires encoded RGBA8/BGRA8 or explicit linear-display RGBA16Float");
         return nullptr;
     }
     auto library = ALMetalShaderLibrary::loadBuiltin(device, error);
@@ -1628,6 +1683,7 @@ std::unique_ptr<ALMetalUIRenderer> ALMetalUIRenderer::createForTexture(
     impl->device = &device;
     impl->scheduler = &scheduler;
     impl->output_format = format;
+    impl->linear_display = linear_display;
     impl->linear_storage_view = linear_storage_view &&
         alMetalLinearFormat(format) != format;
     impl->render_format = impl->linear_storage_view
@@ -1642,17 +1698,51 @@ std::unique_ptr<ALMetalUIRenderer> ALMetalUIRenderer::createForSurface(
     ALMetalSurface& surface,
     std::string* error)
 {
-    if (surface.info().format != ALMetalSurfaceFormat::bgra8_unorm)
-    {
-        setError(error, "Production UI renderer requires a BGRA8-unorm Metal surface");
-        return nullptr;
-    }
-    auto renderer = create(device, scheduler, error);
+    ALMetalPixelFormat format;
+    bool linear_display;
+    if (!surfaceOutput(surface.info(), format, linear_display, error)) return nullptr;
+    auto renderer = createForTexture(device, scheduler, format, error, false, linear_display);
     if (renderer)
     {
         renderer->mImpl->surface = &surface;
     }
     return renderer;
+}
+
+bool ALMetalUIRenderer::reconfigureSurfaceOutput(std::string* error)
+{
+    if (!mImpl || !mImpl->surface || mImpl->frame || mImpl->encoder ||
+        mImpl->pass || mImpl->drawable || mImpl->frame_background || mImpl->frame_depth)
+    {
+        setError(error, "Metal UI output reconfiguration requires a closed surface frame without staged inputs");
+        return false;
+    }
+    ALMetalPixelFormat format;
+    bool linear_display;
+    if (!surfaceOutput(mImpl->surface->info(), format, linear_display, error)) return false;
+    if (mImpl->output_format == format && mImpl->linear_display == linear_display) return true;
+
+    // Drop only this owner's references. Submitted commands retain their
+    // imported resources and native executable states through completion.
+    mImpl->pipelines.clear();
+    mImpl->hud_pipelines.clear();
+    mImpl->background_pipeline.reset();
+    mImpl->drawable_presentation_pipeline.reset();
+    mImpl->background_depth_format = ALMetalPixelFormat::invalid;
+    mImpl->depth_clear_pipeline.reset();
+    mImpl->depth_restore_pipeline.reset();
+    mImpl->depth_region_format = ALMetalPixelFormat::invalid;
+    for (auto& pipeline : mImpl->selection_wire_pipelines) pipeline.reset();
+    mImpl->selection_wire_depth_format = ALMetalPixelFormat::invalid;
+    mImpl->selection_contour_pipeline.reset();
+    mImpl->selection_contour_depth_format = ALMetalPixelFormat::invalid;
+    mImpl->selection_backdrop_pipeline.reset();
+    mImpl->selection_target.reset();
+    mImpl->output_format = mImpl->render_format = format;
+    mImpl->linear_storage_view = false;
+    mImpl->linear_display = linear_display;
+    mImpl->refreshPipelineCount();
+    return true;
 }
 
 bool ALMetalUIRenderer::reloadShaders(std::string* error)
@@ -1664,7 +1754,7 @@ bool ALMetalUIRenderer::reloadShaders(std::string* error)
         return false;
     }
     auto replacement = createForTexture(*mImpl->device, *mImpl->scheduler,
-        mImpl->output_format, error, mImpl->linear_storage_view);
+        mImpl->output_format, error, mImpl->linear_storage_view, mImpl->linear_display);
     if (!replacement) return false;
     auto& next = *replacement->mImpl;
     const auto rebuild = [&](const auto& old, auto& fresh)

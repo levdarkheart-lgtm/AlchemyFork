@@ -300,15 +300,17 @@ public:
         ALMetalFrameScheduler& scheduler,
         std::string* error = nullptr);
 
-    // Offscreen path with an explicit destination format. RGBA is used by
-    // viewer-owned render textures such as appearance bakes, while BGRA is
-    // retained by create() and the window surface path.
+    // Offscreen path with an explicit destination format. Encoded RGBA/BGRA8
+    // remains the default for ordinary captures and appearance bakes. Explicit
+    // linear_display requires RGBA16Float and linearizes authored UI color;
+    // it does not change exposure or scale UI reference white above 1.0.
     static std::unique_ptr<ALMetalUIRenderer> createForTexture(
         const ALMetalDevice& device,
         ALMetalFrameScheduler& scheduler,
         ALMetalPixelFormat format,
         std::string* error = nullptr,
-        bool linear_storage_view = false);
+        bool linear_storage_view = false,
+        bool linear_display = false);
 
     // Production path: encode the same batches directly into the window's
     // CAMetalLayer drawable and schedule presentation with the frame command
@@ -318,6 +320,11 @@ public:
         ALMetalFrameScheduler& scheduler,
         ALMetalSurface& surface,
         std::string* error = nullptr);
+
+    // At a closed-frame boundary, adopt the surface's complete output tuple.
+    // Linear display RGB uses RGBA16Float and SDR reference white 1.0; it is
+    // distinct from a linear storage view of an encoded 8-bit texture.
+    bool reconfigureSurfaceOutput(std::string* error = nullptr);
 
     // Stage a new native library and every currently used pipeline before
     // publishing either. Call only between frames; outputs, depth, selection

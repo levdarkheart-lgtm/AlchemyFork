@@ -356,6 +356,21 @@ static float4 almetal_shadow_clip_from_gl(
 static float3 almetal_srgb_to_linear(float3 encoded);
 static float3 almetal_linear_to_srgb(float3 linear);
 
+// Undefined specialization preserves the established SDR shader exactly.
+constant bool almetal_ui_linear_display [[function_constant(5)]];
+static bool almetal_ui_is_linear_display()
+{
+    if (is_function_constant_defined(almetal_ui_linear_display))
+        return almetal_ui_linear_display;
+    return false;
+}
+static float4 almetal_ui_display_output(float4 color)
+{
+    return almetal_ui_is_linear_display()
+        ? float4(almetal_srgb_to_linear(clamp(color.rgb, 0.0, 1.0)), color.a)
+        : color;
+}
+
 struct ALMetalObjectSkinnedVertex
 {
     float4 position;
@@ -15652,6 +15667,7 @@ struct ALMetalWorldDisplayPostConstants
     float4 grade_display1;
     float4 grade_lut;
     float4 grade_curve;
+    float4 edr_output;
 };
 
 static float4 almetal_chromatic_aberration(
@@ -16083,6 +16099,27 @@ static float3 almetal_world_lens_flare(
                float3(0.0));
 }
 
+constant bool almetal_world_edr_display_output [[function_constant(6)]];
+static bool almetal_world_is_edr_display()
+{
+    if (is_function_constant_defined(almetal_world_edr_display_output))
+        return almetal_world_edr_display_output;
+    return false;
+}
+
+// Display-referred EDR transform. Scene/exposure history stays in its original
+// linear-sRGB domain; white 1 and sub-white values do not move with headroom.
+static float3 almetal_edr_display(float3 rgb, float headroom)
+{
+    rgb = almetal_bounded_radiance(rgb, 65024.0);
+    const float peak = max(rgb.r, max(rgb.g, rgb.b));
+    if (peak <= 1.0) return rgb;
+    const float range = headroom - 1.0;
+    const float mapped = range > 0.0
+        ? 1.0 + range * (1.0 - exp(-(peak - 1.0) / range)) : 1.0;
+    return min(rgb * (mapped / peak), float3(headroom));
+}
+
 static float4 almetal_world_display_post(
     ALMetalResampleVaryings input,
     texture2d<float> source,
@@ -16149,6 +16186,12 @@ static float4 almetal_world_display_post(
     if (color_grade)
     {
         color.rgb = almetal_world_grade_linear_pre(color.rgb, constants);
+    }
+
+    if (almetal_world_is_edr_display())
+    {
+        // No SDR tone curve, transfer, normalized storage or output dither.
+        return float4(almetal_edr_display(color.rgb, constants.edr_output.x), color.a);
     }
 
     if (hdr && !legacy_gamma && !bypass_tonemap)
@@ -19612,7 +19655,9 @@ fragment float4 almetal_selection_backdrop_fragment(
         {
             const int2 position = min(origin + int2(x, y), size - int2(1));
             const float4 texel = id_map.read(uint2(position));
-            color += current_map.read(uint2(position)).rgb;
+            const float3 sample = current_map.read(uint2(position)).rgb;
+            color += almetal_ui_is_linear_display()
+                ? almetal_linear_to_srgb(clamp(sample, 0.0, 1.0)) : sample;
             selected = selected ||
                 (almetal_selection_decode_id(texel) != 0u &&
                  !almetal_selection_is_glow(texel) &&
@@ -20061,7 +20106,7 @@ fragment float4 almetal_selection_wire_fragment(
         color.rgb,
         almetal_selection_backdrop_color(
             position, backdrop, constants.draw.y != 0u, false));
-    return float4(color.rgb, color.a * coverage);
+    return almetal_ui_display_output(float4(color.rgb, color.a * coverage));
 }
 
 static float4 almetal_selection_contour_layer(
@@ -20349,7 +20394,7 @@ fragment float4 almetal_selection_contour_fragment(
     {
         discard_fragment();
     }
-    return float4(rgb / max(alpha, 0.000001), alpha);
+    return almetal_ui_display_output(float4(rgb / max(alpha, 0.000001), alpha));
 }
 
 vertex ALMetalUIVaryings almetal_ui_vertex(
@@ -20455,8 +20500,8 @@ fragment float4 almetal_hud_fullbright_fragment(
         discard_fragment();
     }
     const float output_alpha = constants.config.w == 3u ? 1.0 : final_alpha;
-    return max(float4(texture_color.rgb * input.color.rgb, output_alpha),
-               float4(0.0));
+    return almetal_ui_display_output(max(float4(texture_color.rgb * input.color.rgb, output_alpha),
+               float4(0.0)));
 }
 
 struct ALMetalHUDEmbossVaryings
@@ -20499,6 +20544,7 @@ fragment float4 almetal_hud_emboss_fragment(
         bump_sampler, input.texcoord0).a;
     const float tex1 = bump_texture.sample(
         bump_sampler, input.texcoord1).a;
+    // Emboss is a BT_MULT_X2 coefficient, not an authored display color.
     return max(float4(tex0 + (1.0 - tex1) - 0.5), float4(0.0));
 }
 
@@ -20625,7 +20671,7 @@ vertex ALMetalHUDFullbrightVaryings almetal_hud_debug_skinned_vertex(
 fragment float4 almetal_hud_debug_fragment(
     ALMetalHUDFullbrightVaryings input [[stage_in]])
 {
-    return max(input.color, float4(0.0));
+    return almetal_ui_display_output(max(input.color, float4(0.0)));
 }
 
 fragment float4 almetal_hud_highlight_fragment(
@@ -20633,9 +20679,9 @@ fragment float4 almetal_hud_highlight_fragment(
     texture2d<float> diffuse_texture [[texture(0)]],
     sampler diffuse_sampler [[sampler(0)]])
 {
-    return max(input.color *
+    return almetal_ui_display_output(max(input.color *
                diffuse_texture.sample(diffuse_sampler, input.texcoord),
-               float4(0.0));
+               float4(0.0)));
 }
 
 struct ALMetalHUDPBRConstants
@@ -20728,8 +20774,8 @@ fragment float4 almetal_hud_pbr_alpha_fragment(
         discard_fragment();
     }
     const float3 linear = input.color.rgb * base_color.rgb + emissive;
-    return max(float4(almetal_linear_to_srgb(linear), coverage),
-               float4(0.0));
+    return almetal_ui_display_output(max(float4(almetal_linear_to_srgb(linear), coverage),
+               float4(0.0)));
 }
 
 // Exact deferred/pbropaqueF.glsl IS_HUD branch. Keep its cutoff bias,
@@ -20754,7 +20800,7 @@ fragment float4 almetal_hud_pbr_opaque_fragment(
     emissive *= emissive_texture.sample(
         color_sampler, input.emissive_texcoord).rgb;
     color += emissive;
-    return float4(almetal_linear_to_srgb(color), 0.0);
+    return almetal_ui_display_output(float4(almetal_linear_to_srgb(color), 0.0));
 }
 
 fragment float4 almetal_ui_fragment(
@@ -20765,7 +20811,7 @@ fragment float4 almetal_ui_fragment(
 {
     if (constants.text_shadow_mode == 0)
     {
-        return input.color * diffuse_map.sample(diffuse_sampler, input.texcoord);
+        return almetal_ui_display_output(input.color * diffuse_map.sample(diffuse_sampler, input.texcoord));
     }
 
     const float2 atlas_texel_size = 1.0 / float2(diffuse_map.get_width(), diffuse_map.get_height());
@@ -20796,7 +20842,7 @@ fragment float4 almetal_ui_fragment(
             diffuse_map.sample(diffuse_sampler,
                                input.texcoord + atlas_texel_size * float2( 0.0,  2.0)).a;
     }
-    return float4(input.color.rgb, 1.0 - product);
+    return almetal_ui_display_output(float4(input.color.rgb, 1.0 - product));
 }
 
 fragment float4 almetal_ui_vertex_color_fragment(
@@ -20804,7 +20850,7 @@ fragment float4 almetal_ui_vertex_color_fragment(
 {
     // ALTextureSlot::unbind leaves GL's opaque-white placeholder bound. The
     // exact uiF.glsl result is consequently the streamed vertex colour.
-    return input.color;
+    return almetal_ui_display_output(input.color);
 }
 
 vertex ALMetalUIVaryings almetal_uniform_color_vertex(
@@ -20834,7 +20880,7 @@ fragment float4 almetal_uniform_color_fragment(
     // interface/debugF.glsl ignores the streamed vertex colour and emits the
     // current diffuse-color uniform. The position-only debug vertex contract
     // is otherwise identical to the established immediate-mode transform.
-    return max(constants.color, float4(0.0));
+    return almetal_ui_display_output(max(constants.color, float4(0.0)));
 }
 
 fragment float4 almetal_alpha_mask_fragment(
@@ -20849,7 +20895,7 @@ fragment float4 almetal_alpha_mask_fragment(
     {
         discard_fragment();
     }
-    return max(color, float4(0.0));
+    return almetal_ui_display_output(max(color, float4(0.0)));
 }
 
 fragment float4 almetal_alpha_mask_solid_fragment(
@@ -20860,7 +20906,7 @@ fragment float4 almetal_alpha_mask_solid_fragment(
     {
         discard_fragment();
     }
-    return max(input.color, float4(0.0));
+    return almetal_ui_display_output(max(input.color, float4(0.0)));
 }
 
 vertex ALMetalUIVaryings almetal_solid_vertex(
@@ -20892,7 +20938,7 @@ fragment float4 almetal_solid_fragment(
     constant ALMetalSolidFragmentConstants& constants [[buffer(0)]])
 {
     const float alpha = alpha_map.sample(alpha_sampler, input.texcoord).a * constants.color.a;
-    return float4(constants.color.rgb, alpha);
+    return almetal_ui_display_output(float4(constants.color.rgb, alpha));
 }
 
 // Keep the world's stored GL row orientation. Only final drawable

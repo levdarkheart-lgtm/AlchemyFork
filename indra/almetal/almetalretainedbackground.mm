@@ -26,7 +26,10 @@ namespace
 bool validContext(const ALMetalRetainedBackground::Context& c)
 {
     return c.device && c.device->nativeHandle() && c.surface_identity &&
-        c.surface_generation != 0 && c.width != 0 && c.height != 0;
+        c.surface_generation != 0 && c.width != 0 && c.height != 0 &&
+        (c.linear_display
+            ? c.color_format == ALMetalPixelFormat::rgba16_float
+            : c.color_format == ALMetalPixelFormat::bgra8_unorm);
 }
 
 bool validTexture(const ALMetalTexture* texture,
@@ -39,7 +42,7 @@ bool validTexture(const ALMetalTexture* texture,
     const bool format = depth
         ? d.format == ALMetalPixelFormat::depth32_float ||
           d.format == ALMetalPixelFormat::depth32_float_stencil8
-        : d.format == ALMetalPixelFormat::bgra8_unorm;
+        : d.format == c.color_format;
     return format && d.type == ALMetalTextureType::texture_2d &&
         d.width == width && d.height == height &&
         d.sample_count == 1 && d.array_length == 1 &&
@@ -59,18 +62,19 @@ struct ALMetalRetainedBackground::ScaleState
     std::unique_ptr<ALMetalDepthStencilState> depth_state;
     std::shared_ptr<ALMetalRenderTargetPool> pool;
     std::uint64_t shader_generation = 0;
+    ALMetalPixelFormat color_format = ALMetalPixelFormat::invalid;
 
-    bool reloadShaders(std::string* error)
+    bool reloadShaders(ALMetalPixelFormat format, std::string* error)
     {
         const auto generation = ALMetalShaderLibrary::builtinReloadGeneration();
-        if (shader_generation == generation) return true;
+        if (shader_generation == generation && color_format == format) return true;
         auto candidate_library = ALMetalShaderLibrary::loadBuiltin(*device, error);
         if (!candidate_library) return false;
         ALMetalRenderPipelineDescriptor descriptor;
         descriptor.library = candidate_library.get();
         descriptor.vertex_function = "almetal_resample_vertex";
         descriptor.fragment_function = "almetal_retained_background_scale_fragment";
-        descriptor.colors[0].format = ALMetalPixelFormat::bgra8_unorm;
+        descriptor.colors[0].format = format;
         descriptor.depth_stencil_format = ALMetalPixelFormat::depth32_float_stencil8;
         descriptor.label = "Alchemy retained world normalized color/depth scale";
         auto candidate = ALMetalRenderPipeline::create(*device, descriptor, error);
@@ -78,6 +82,7 @@ struct ALMetalRetainedBackground::ScaleState
         library = std::move(candidate_library);
         pipeline = std::move(candidate);
         shader_generation = generation;
+        color_format = format;
         return true;
     }
 };
@@ -167,7 +172,7 @@ ALMetalRetainedBackground::Lease ALMetalRetainedBackground::resample(
         {
             auto state = std::make_unique<ScaleState>();
             state->device = context.device;
-            if (!state->reloadShaders(error)) return {};
+            if (!state->reloadShaders(context.color_format, error)) return {};
             ALMetalSamplerDescriptor sampler;
             sampler.min_filter = sampler.mag_filter = ALMetalSamplerFilter::linear;
             sampler.mip_filter = ALMetalSamplerMipFilter::none;
@@ -191,10 +196,10 @@ ALMetalRetainedBackground::Lease ALMetalRetainedBackground::resample(
             mScale = std::move(state);
         }
         // Keep the target pool and published leases across a shader-only reload.
-        if (!mScale->reloadShaders(error)) return {};
+        if (!mScale->reloadShaders(context.color_format, error)) return {};
         ALMetalRenderTargetDescriptor d;
         d.width = context.width; d.height = context.height;
-        d.colors[0].format = ALMetalPixelFormat::bgra8_unorm;
+        d.colors[0].format = context.color_format;
         d.depth_stencil_format = ALMetalPixelFormat::depth32_float_stencil8;
         d.depth_stencil_shader_read = true;
         d.label = "Alchemy surface-size retained world pair";
@@ -239,11 +244,7 @@ ALMetalRetainedBackground::Lease ALMetalRetainedBackground::find(
     const Context& c) const noexcept
 {
     if (!mRecord) return {};
-    const auto& old = mRecord->context;
-    return c.device == old.device && c.surface_identity == old.surface_identity &&
-        c.surface_generation == old.surface_generation &&
-        c.width == old.width && c.height == old.height && c.reverse_z == old.reverse_z
-            ? mRecord : Lease{};
+    return c == mRecord->context ? mRecord : Lease{};
 }
 
 ALMetalRetainedBackground::Lease ALMetalRetainedBackground::makeCleared(
@@ -256,7 +257,7 @@ ALMetalRetainedBackground::Lease ALMetalRetainedBackground::makeCleared(
     }
     ALMetalRenderTargetDescriptor d;
     d.width = context.width; d.height = context.height;
-    d.colors[0].format = ALMetalPixelFormat::bgra8_unorm;
+    d.colors[0].format = context.color_format;
     d.depth_stencil_format = ALMetalPixelFormat::depth32_float_stencil8;
     d.depth_stencil_shader_read = true;
     d.label = "Alchemy current-size cleared UI background";

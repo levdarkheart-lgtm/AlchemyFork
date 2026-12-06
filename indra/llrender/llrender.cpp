@@ -46,6 +46,7 @@
 #include "almetalresource.h"
 #include "almetalsurface.h"
 #include "almetaluirenderer.h"
+#include "llmetaluicaptureformat.h"
 #endif
 
 #include <algorithm>
@@ -117,29 +118,6 @@ namespace
             default:
                 return true;
         }
-    }
-    U32 metal_ui_capture_cache_index(
-        ALMetalPixelFormat format, bool linear_storage)
-    {
-        U32 index = 8;
-        switch (format)
-        {
-            case ALMetalPixelFormat::rgba8_unorm:
-                index = 0;
-                break;
-            case ALMetalPixelFormat::rgba8_unorm_srgb:
-                index = 1;
-                break;
-            case ALMetalPixelFormat::bgra8_unorm:
-                index = 2;
-                break;
-            case ALMetalPixelFormat::bgra8_unorm_srgb:
-                index = 3;
-                break;
-            default:
-                break;
-        }
-        return index < 4 && linear_storage ? index + 4 : index;
     }
 }
 #endif
@@ -875,7 +853,8 @@ bool LLRender::beginMetalUITextureCapture(
     LLGLSLShader* uniform_color_shader,
     EMetalUICaptureMode mode,
     EMetalUICaptureStorage storage,
-    std::unique_ptr<ALMetalTexture>* reusable_output)
+    std::unique_ptr<ALMetalTexture>* reusable_output,
+    bool linear_display)
 {
     const bool authoritative =
         mode == EMetalUICaptureMode::NATIVE_AUTHORITATIVE;
@@ -886,7 +865,8 @@ bool LLRender::beginMetalUITextureCapture(
         flush();
     }
     if (!mMetalDevice || !mMetalFrames || !alpha_mask_shader ||
-        mMetalUICaptureRenderer)
+        mMetalUICaptureRenderer ||
+        (linear_display && storage != EMetalUICaptureStorage::FORMAT_NATIVE))
     {
         return false;
     }
@@ -897,8 +877,9 @@ bool LLRender::beginMetalUITextureCapture(
     const bool linear_storage =
         storage == EMetalUICaptureStorage::LINEAR_STORAGE &&
         alMetalLinearFormat(format) != format;
-    const U32 cache_index =
-        metal_ui_capture_cache_index(format, linear_storage);
+    static_assert(METAL_UI_CAPTURE_CACHE_SIZE == LLMetalUICaptureFormat::cache_size);
+    const U32 cache_index = LLMetalUICaptureFormat::cacheIndex(
+        format, linear_storage, linear_display);
     if (cache_index >= mMetalUICaptureCache.size())
     {
         return false;
@@ -913,7 +894,8 @@ bool LLRender::beginMetalUITextureCapture(
     else
     {
         mMetalUICaptureRenderer = ALMetalUIRenderer::createForTexture(
-            *mMetalDevice, *mMetalFrames, format, &error, linear_storage);
+            *mMetalDevice, *mMetalFrames, format, &error, linear_storage,
+            linear_display);
         if (mMetalUICaptureRenderer)
         {
             ++mMetalUICaptureRendererCreations;
@@ -954,6 +936,7 @@ bool LLRender::beginMetalUITextureCapture(
     mMetalUICaptureMinimumAlpha = alpha_mask_shader->getMinimumAlpha();
     mMetalUICaptureFirstFailure.clear();
     mMetalUICaptureComplete = true;
+    mMetalUICaptureLinearDisplay = linear_display;
     mMetalUICaptureUsesDepth = depth != nullptr;
     if (depth)
     {
@@ -1358,7 +1341,8 @@ bool LLRender::requestMetalUITextureCapturePixel(S32 x, S32 y)
             << error << LL_ENDL;
         return false;
     }
-    mMetalUICapturePixelAt = {x, y};
+    mMetalUICapturePixelAt = {x, y,
+        mMetalUICapturePixel->descriptor().format, mMetalUICaptureLinearDisplay};
     return true;
 }
 
@@ -1370,11 +1354,16 @@ bool LLRender::collectMetalUITextureCapturePixel(
     {
         return false;
     }
-    U8 bgra[4]{};
+    std::array<U8, 8> bytes{};
     std::string error;
+    const auto pending_before = mMetalUICapturePixelReads->pending();
     if (!mMetalUICapturePixelReads->collect(
-            bgra, sizeof(bgra), false, &error))
+            bytes.data(), bytes.size(), false, &error))
     {
+        // A failed command retires its slot. Not-ready and destination
+        // validation failures do not; keep metadata paired in both cases.
+        if (mMetalUICapturePixelReads->pending() < pending_before)
+            mMetalUICapturePixelReadAt.pop_front();
         if (!error.empty())
         {
             LL_WARNS("Metal")
@@ -1385,9 +1374,24 @@ bool LLRender::collectMetalUITextureCapturePixel(
     }
     const auto at = mMetalUICapturePixelReadAt.front();
     mMetalUICapturePixelReadAt.pop_front();
-    x = at.first;
-    y = at.second;
-    color.set(bgra[2], bgra[1], bgra[0], bgra[3]);
+    x = at.x;
+    y = at.y;
+    if (at.format == ALMetalPixelFormat::rgba16_float && at.linear_display)
+    {
+        std::array<std::uint16_t, 4> pixel{};
+        std::memcpy(pixel.data(), bytes.data(), sizeof(pixel));
+        const auto rgba = LLMetalUICaptureFormat::linearDisplayHalfToRGBA8(pixel);
+        color.set(rgba[0], rgba[1], rgba[2], rgba[3]);
+    }
+    else if (at.format == ALMetalPixelFormat::rgba8_unorm ||
+             at.format == ALMetalPixelFormat::rgba8_unorm_srgb)
+    {
+        color.set(bytes[0], bytes[1], bytes[2], bytes[3]);
+    }
+    else
+    {
+        color.set(bytes[2], bytes[1], bytes[0], bytes[3]);
+    }
     return true;
 }
 
@@ -1711,6 +1715,7 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
     mMetalUICaptureFirstFailure.clear();
     mMetalUICaptureComplete = false;
     mMetalUICaptureUsesDepth = false;
+    mMetalUICaptureLinearDisplay = false;
     mMetalUICaptureTargetWidth = 0;
     mMetalUICaptureTargetHeight = 0;
     mMetalUICapturePixel.reset();
@@ -1794,6 +1799,48 @@ bool LLRender::setMetalPresentationOpaque(bool opaque)
                            << error << LL_ENDL;
         return false;
     }
+    return true;
+}
+
+bool LLRender::setMetalDisplayOutput(bool edr, std::string* error)
+{
+    const auto fail = [&](const std::string& message) {
+        if (error) *error = message;
+        return false;
+    };
+    if (!mMetalUISurface || !mMetalUIRenderer || !mMetalFrames)
+        return fail("Metal display output requires an initialized presentation backend");
+    const auto& previous = mMetalUISurface->info();
+    const auto desired = edr ? ALMetalSurfaceFormat::rgba16_float
+                             : ALMetalSurfaceFormat::bgra8_unorm;
+    if (previous.format == desired && previous.extended_dynamic_range == edr)
+        return true;
+    if (mMetalUICaptureRenderer || mMetalUIRenderer->hasOpenFrame() ||
+        mMetalUISurfaceFrameSubmitted || mCount != 0)
+        return fail("Metal display output cannot change during an open UI transaction");
+    for (const auto& cached : mMetalUICaptureCache)
+        if (cached && cached->hasOpenFrame())
+            return fail("Metal display output cannot change during a cached UI transaction");
+
+    // The frame owner calls before opening the new world/UI transaction.
+    // Settle already-submitted presentation work only at an actual descriptor
+    // transition, never while one of our own unsubmitted UI frames is open.
+    if (!mMetalFrames->waitUntilIdle(5000, error)) return false;
+    const bool previous_edr = previous.extended_dynamic_range;
+    if (!mMetalUISurface->setDisplayOutput(edr, error)) return false;
+    std::string renderer_error;
+    if (!mMetalUIRenderer->reconfigureSurfaceOutput(&renderer_error))
+    {
+        // Reconfiguration declines before modifying the UI owner's state.
+        // Restore the layer tuple; no candidate command has been encoded.
+        std::string rollback_error;
+        if (!mMetalUISurface->setDisplayOutput(previous_edr, &rollback_error))
+            renderer_error += "; surface rollback failed: " + rollback_error;
+        return fail(renderer_error);
+    }
+    // release() settles outstanding readback commands. Drop their metadata in
+    // the same operation so no old sample survives with a new interpretation.
+    releaseMetalUITextureCapturePixels();
     return true;
 }
 #endif

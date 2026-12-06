@@ -194,6 +194,20 @@ public:
     using MetalMainResolutionStatus = ALMainResolutionStatus;
     const MetalMainResolutionStatus& getMetalMainResolutionStatus() const { return mMetalMainResolutionStatus; }
     ALMainResolutionControls getMetalMainResolutionControls() const;
+    struct MetalDisplayOutputStatus
+    {
+        S32 requested = 0;
+        bool edr = false;
+        F32 headroom = 1.f;
+        F32 potential_headroom = 1.f;
+        U64 display_id = 0;
+        U64 output_epoch = 0;
+        std::string reason = "SDR";
+    };
+    const MetalDisplayOutputStatus& getMetalDisplayOutputStatus() const { return mMetalDisplayOutputStatus; }
+    // Called after render inputs/snapshot policy are known, before native work.
+    bool prepareMetalDisplayOutput(bool for_snapshot);
+
 
     /// The auto-exposure's adapted state and the lens flare's history, as a first frame finds them.
     void resetExposureHistory();
@@ -277,6 +291,7 @@ private:
     // The inputs as the last latch read them, which the next reconcile and reload are asked for.
     ALRenderResourceInputs mLatchedInputs;
     ALShaderInputs         mLatchedShaderInputs;
+    MetalDisplayOutputStatus mMetalDisplayOutputStatus;
     U32                    mMaxFramesAhead = 0;
     bool                   mPacingSlackWork = false;
     // Whether the last reconcile built the render size in full, which a snapshot at the size it was built for finds.

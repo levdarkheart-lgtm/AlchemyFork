@@ -1,24 +1,35 @@
 # Current maintenance state
 
-## Issues75–82 — owner accepted; main promotion authorized
+## Issue61 — opt-in display HDR/EDR
 
-Owner explicitly says “approved, merge to master” after candidate69811/review
-`02d329aca5a8aa4f865a4147fedce0ce800c909b`. Default branch is main, currently
-985b21. [Batch ledger](../work/active/issues-75-82-review.md) and linked issues/PR
-retain exact guarded promotion/merge receipts. PPD783–792 are owner-verified;
-no additional owner-performed live test or release authorization is inferred.
+Fresh `codex/issue-61-display-edr` starts at exact main
+`7101b076afacf38242df26d15cb73d31b70e45ab`. [Active contract](../work/active/issue-61-display-edr.md)
+freezes color/output policy before shader edits. Root owns world/shader/pipeline/
+preferences/build; disjoint platform/UI/native-test work is integrated locally.
+Scene exposure and supported reconstruction semantics remain unchanged. First
+slice is Native100 modernHDR; unqualified combinations keep complete SDR with
+an effective reason. No owner display acceptance or FPS claim.
 
-Accepted code `e698ffe8b40b56204cd4220816bfe5a133afdaab` and indra tree
-a5ebc5c8ea4b54663aab2410ec212b191d51efcb remain unchanged. Fresh canonical build,
-24affected CTests,287tool tests(1optional skip), app346ARM64/import/source/
-OpenHTJ2K/signature gates and bounded Home/fullscreen/normal-Quit smoke pass.
-The normal-profile Python launcher is retained; viewer is closed. Active Midday
-readback, connected voice/calls, real vehicle crossing and focus interaction were
-not proved; owner accepts the reported scope with those evidence limits retained.
+Initial canonical bootstrap/configure/native build and seven affected native
+suites pass under API/Shader Validation. PPD794 ordered-read metadata repair has
+actual-source CPU red/green proof; PPD795 inactive-control mismatch has regressions
+being qualified before repair. Fresh viewer build/live display proof remains.
+Keep proposed work local pending owner review. Every viewer run must use the
+normal wrapper/profile, fullscreen, ordinary Midday and continuous log watch.
 
-Publish/merge only this approved scope with expected-head/current-base/check
-verification; use the linked PR for the authoritative resulting main SHA. Existing
-PPD782/774/482, issue83, parked43, renderer/SSR and NativeAA/GTAO remain separate.
+Owner accepts rejection of issue58; its report-only branch is published in
+[PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85), not merged. No
+clustering code is carried here. Retain its PPD793 history without reusing IDs.
+
+## Issues75–82 — merged and closed
+
+[PR84](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/84) merged approved
+bcf3e62c83 as7101b076af; all8issues closed. Full tree matches approved branch,
+indra treea5ebc5c8 matches qualified e698/candidate69811. Native build/24CTest/
+287tool(1optional skip)/app346ARM64/source/OpenHTJ2K/signature and Home/fullscreen/
+normal-Quit proof remain in the [batch ledger](../work/active/issues-75-82-review.md).
+PPD783–792 are owner-verified; live omissions stay recorded, no new test invented.
+No release dispatched. Separate782/774/482,83, parked43 and NativeAA/GTAO remain.
 
 ## Issue49 — Investigating asset-download failures
 
@@ -83,56 +94,17 @@ remaining independent consumer boundaries; no repeated collection is required.
 
 ## Observed baseline
 
-The owner-pushed fa12e198ba is authoritative. This transition integration starts
-at that commit and merges the existing maintenance work without changing any
-viewer files. The complete indra tree is f2a6e493bdff89fe3d337a53dee0278e386578f5,
-byte-identical to pushed fa12 and the owner-tested 69660 application source 9a52b7d209.
-
-All three accepted local repairs are included in fa12: PPD-652 cache crash,
-PPD-653 prompt helper exit and PPD-654 authored tile/material overrides, with
-their regression fixtures and approved045 CEF behavior. Native acceptance records
-are retained verbatim. Earlier transition f1 omitted the local repair chain;
-that was an integration error, not a revoked owner acceptance.
-
-## Owner-tested clean build
-
-Clean Review26.4.0.69659 is freshly built from pushed transition source
-`5c769640f8be21401203ebb5d729564cc625e5f7` in a new independent checkout and
-CMake build directory. Every viewer object is freshly compiled; no compiler cache
-or old application objects are reused. Verified public third-party libraries use
-a private copy-on-write dependency copy; OpenHTJ2K is bootstrapped afresh.
-
-App/package/DMG source,346ARM64, decoder/import, checksum, strict signature and
-matching UUIDCAB2818C-7545-3C3E-B9AA-BC901DF61BCB checks pass. Ad-hoc/not notarized;
-Gatekeeper rejects3. Actual isolated login-wait startup verifies OpenHTJ2K 0.27.0
-and M1Max Metal; workflow-owned SIGTERM closure is verified without post-exit UI
-calls. No account login/world test or normal-UI-Quit acceptance is claimed here.
-Delivery is clean-viewer-5c769640f8-20261129 under local Alchemy-candidates;
-DELIVERY.json retains all paths, command/failure/parallelism-adjustment receipts,
-identities and matching symbols. No repository viewer code changed for this build.
-
-## Validation
-
-- Owner confirms 69654 world load, then 69660 “Tiles/glass and exit both fixed”.
-- Existing 69660 proof: 15 focused CTests/no skips, actual Metal API/GPU validation,
-  cache ASan/UBSan 102/102 and material red/green with three expected control
-  failures versus restored 0. These tested viewer files exactly equal fa12.
-- Actual helper exits 0.025054/0.023530s versus 10.025249/10.010170s in the old
-  control. Chromium host exits 0.825764s; five children are reaped in the next
-  bounded 5s check, without claiming that as an exact last-child timestamp.
-- Existing 69660 package/source/decoder/346ARM64/checksum/signature and matching
-  dSYM proof is preserved. Ad-hoc/no notarization; Gatekeeper rejects 3. It remains
-  package source 9a52, not a newly built fa12/transition executable.
-- Transition helper PPD-676 supports the launcher's explicit log while retaining
-  process/profile/hash/version/open-file gates; 248 Python tests/one optional skip.
-  PPD-677 uses CLI-only checks after Quit to avoid accidental app relaunch.
-- Final transition checks and publication receipt identify the actual integrated
-  commit. No new viewer behavior, scene result or benchmark is invented here.
-
 [Baseline provenance](../../maintenance/baseline.json),
 [transition evidence](../../maintenance/TRANSITION.md) and
 [repair/test history](../work/active/ppd652-live-parent-crash-20261129.md)
-retain exact identities, original failures and owner decisions.
+retain accepted fa12/69660, prior decoder/media/helper repairs and exact evidence.
+Current main and active task above supersede those historical source identities.
+
+## Validation
+
+Issue61 native color/surface/UI proof is scoped to the executed fixtures; no
+new live viewer or display acceptance yet. Retain unrun gates and all failures.
+Prior accepted native/app checks remain scoped to their exact source and ledger.
 
 ## Retained native review and package evidence
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes" ?>
 <floater
-  height="546"
+  height="616"
   layout="topleft"
   name="prefs_graphics_advanced"
   help_topic="Preferences_Graphics_Advanced"
@@ -1234,6 +1234,17 @@
    top_delta="20"
    width="260">
   </slider>
+  <text follows="left|top" height="16" layout="topleft" left="420"
+    name="DisplayOutputText" top_delta="25" width="170">Display output:</text>
+  <combo_box control_name="RenderMetalDisplayOutput" height="18" layout="topleft"
+    left_delta="175" top_delta="0" name="DisplayOutput" width="180"
+    tool_tip="HDR display uses a reference-white highlight shoulder; the tone-mapping controls above apply to SDR. Initially requires 100% native world resolution, antialiasing off and sharpening zero. Unsupported combinations retain SDR and report why.">
+    <combo_box.item label="SDR" name="sdr" value="0" />
+    <combo_box.item label="Automatic HDR (EDR)" name="automatic" value="1" />
+    <combo_box.item label="HDR (EDR) requested" name="edr" value="2" />
+  </combo_box>
+  <text follows="left|top" font="SansSerifSmall" height="42" layout="topleft"
+    left="420" name="display output status" top_delta="22" width="355" wrap="true">SDR</text>
   <!-- End of Tone Mapping Settings-->
   <!-- End of Advanced Settings block -->
 	<view_border
@@ -1242,7 +1253,7 @@
       layout="topleft"
       left="13"
       name="horiz_border"
-      top="509"
+      top="579"
       top_delta="5"
       width="774"/>
   <button

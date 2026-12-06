@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-793 -->
+<!-- next-defect-id: PPD-797 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19340,3 +19340,83 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Local qualification: Combined source `e698ffe8b40b56204cd4220816bfe5a133afdaab`, candidate69811. Corrected existing test_project wiring now regenerates/builds canonically and both helper CTests pass within24/24affected suites. Canonical Release build,24affected CTests, ARM64/import/sole-OpenHT/signature gates pass. Details and failed attempts remain in the [batch ledger](work/active/issues-75-82-review.md). At qualification owner approval was pending; the later explicit decision below supersedes that publication hold. No release authorization.
 
 - 2026-12-06: Owner says “approved, merge to master” immediately after candidate69811/review02d329aca5 delivery. This explicitly accepts the reported bounded repair and authorizes its scoped push, PR and merge into the verified default branch main. Existing local evidence is reused unchanged; no invented live case, release, private capture publication or unrelated issue acceptance.
+
+
+## PPD-793 — Private clustered-light blend models differ from actual RGBA16Float blending
+
+- Status: deferred
+- Confirmation: reproduced
+- Owner: Issue58 numerical prototype gate
+- Discovered: 2026-12-06
+- Original reference: Current main7101b076af, accepted point ONE+ONE accumulation into RGBA16Float; private headless programmable color0/ROG0 numerical oracle under issue58.
+- Evidence: [Issue58 contract and work ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/637800828d3b1d22f9bfc3934ba0bbe95bfca5e1/docs/metal/work/active/issue-58-clustered-point-lighting.md), [issue58](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/58); private numerics-gate/validated-fast results, source and raw-half outputs.
+- Next action: Keep the accepted report under review in PR85, retaining all failed models and limits. Do not merge without separate authorization, close58/57 early, integrate or remeasure this prototype. Any different future clustered design needs a new hypothesis and qualification; no global rounding change or existing-renderer defect is established.
+- Verification: Initial 69-case physical M1 Max test completed with API/Shader Validation and no command error: float-source/per-draw-half casts differed in 46 cases/4,725 components; pre-half-source casts differed in 31/3,150; one-store negative control differed in 47/4,025. A subsequent 71-case control matched all 9,940 raw half components using local RTZ16(float32(destination + full-float source)) after each original draw. Both production Fast+preserveInvariance and Safe controls passed; alpha was preserved. Pre-rounding the source still failed a finite positive discriminator. Independent fixture/raw-output review found no binding, completion or readback fault. This qualifies a finite blend-boundary model on M1 Max, not integrated lighting, other hardware or performance.
+- Owner verification: pending
+- Push approval: granted
+- Resolution: On 2026-12-06 the owner explicitly accepted the no-go result ("Ok rejected") and selected the separate HDR/EDR item from main. The tested CPU-bin/fetch consumer is rejected and remains outside shipping code. This is acceptance of the rejection report, not corrective production verification or visual acceptance; Owner verification therefore remains pending. Standing issue-workflow authority covers this report-only push/PR, not merging, closing the roadmap, a release or private-evidence upload.
+
+### History
+
+- Registered immediately after the first native strict comparison and before precision-control repair attempts. Current shader/renderer files and ordinary point path remain untouched. Existing PPD351 is a different earlier specialization failure; do not infer a shared cause. Preserve raw evidence, explicit GPU validation and valid no-go outcome.
+- Local integer conversion avoids the macOS 27-only global conversion-rounding option used as a diagnostic control. No global shader arithmetic or tolerance change was made. Private numerics-gate/README.md and oracle-peer-review.md retain exact source/report hashes, commands and all failures. A private output-directory naming collision was corrected and the earlier successful control recreated; it was not an SDK getter defect. Actual point-shader qualification remains pending.
+- Subsequent actual-point fixture passes 60 cases / 4,768,232 raw half components against the frozen accepted library, including both large positive planes and unchanged inside groups. Independent raw review confirms exact equality and actual positive candidate work in 50 cases. See the [research report](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/637800828d3b1d22f9bfc3934ba0bbe95bfca5e1/docs/metal/research/issue-58-point-clustering-20261206.md). This remains private shader evidence: sampled depth is not a carried main-pass attachment and no production transaction, live frame or performance is qualified.
+- The following complete isolated cost gate rejects the local-conversion prototype: four active 1024×576 cells lose owner wall 9.9–37.3%, CPU and GPU in all 30 paired blocks (300 measured samples/arm/cell); inside-only unchanged control remains flat. Independent audit verifies all 3,000 samples and measurement boundaries. No production implementation, new dormant flag or exclusive shipping test was added. This rejects the tested CPU-bin/fetch consumer, not all clustering or the accepted ordinary renderer. No further scene measurement is justified for this candidate.
+- 2026-12-06: Owner accepts rejection of the source-pinned prototype. Defer this experimental lead with all numerical/cost evidence retained; publish only the readable documentation through review. No production correction, owner-rendered success or main-merge authorization is claimed. PPD-793 remains reserved in subsequent worktrees; the next unallocated record is PPD-794.
+- 2026-12-06: Accepted report739356a4b68daf6fb7c802f282cebd7b9e8bec92 is pushed; [PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85) is open against main7101b076af. The issue now links the source-pinned no-go result and remains open. Publication includes six documentation/index files, no indra/tools changes and no private artifacts. No merge or release was performed; this receipt does not claim pending CI passed.
+
+## PPD-794 — Failed ordered UI pixel readback retains stale request metadata
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue 61 ordered UI pixel format integration
+- Discovered: 2026-12-06
+- Original reference: main 7101b076af; LLRender::collectMetalUITextureCapturePixel returns after a failed ring collect without retiring its coordinate metadata. ALMetalTextureReadbackRing::collect retires its slot on missing/failed command, failed completion wait or unmapped staging.
+- Evidence: [Issue 61 ledger](work/active/issue-61-display-edr.md); indra/llrender/llrender.cpp:1365 and indra/almetal/almetalresource.mm:2280 at the baseline. PPD-793 is reserved by the separate rejected issue-58 report and is not reused here.
+- Next action: Retire oldest coordinates/format metadata exactly when a failed ring collection actually retires that oldest slot. Preserve metadata when a slot is merely not ready or validation rejects collection before retirement. Test failed-then-success ordering and pending mixed-format reads.
+- Verification: Actual-source baseline fails 3/7 checks and fixed code passes 65,559 ASan/UBSan checks, including failed-then-success ordering, nonretiring not-ready/validation cases, mixed float/BGRA metadata and all half conversion bit patterns. No observed owner incident or actual GPU-command failure injection is claimed. EDR adds per-slot interpretation, making exact queue ownership necessary before decoding any successful later slot.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- Registered before changing the failed-read behavior. The repair belongs to ordered readback ownership, not a claim about scene HDR performance or issue 56 brightness. Preserve original evidence and failed retests.
+
+
+## PPD-795 — EDR eligibility rejects inactive SDR presentation controls later
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue 61 presentation policy
+- Discovered: 2026-12-06
+- Original reference: New uncommitted issue-61 implementation based on main 7101b076af. Eligibility permits cached reference with wipe mode 0 and CVD amount with mode 0, while renderPresentationPost's EDR preflight rejects any nonnull reference or positive CVD amount.
+- Evidence: [Issue 61 ledger](work/active/issue-61-display-edr.md); independent source review before repair. The existing scene builder preserves an unused reference pointer and CVD amount even when their effective modes are zero.
+- Next action: Add native inactive-control regressions, retain their failing control, then align preflight with effective controls without deleting reference state or ignoring active effects.
+- Verification: Two concrete selector/consumer contradictions found by independent review. No observed owner incident or native red/green result yet. Such a frame would select EDR, then fail presentation rather than publish the coherent qualified route.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- Registered before repair. This is a new EDR integration defect, not an accepted-main regression or issue 56 attribution. Preserve tests showing active unsupported controls still fail preflight and inactive controls preserve exact output.
+
+
+- Native red/green: the actual EDR suite fails three inactive-control sections (3 failures/3,855 assertions); after repair the seven-case suite passes while active unsupported controls retain rejection. The cached reference is preserved. Private ppd795-red.log/identity and ppd796-red-and-795-green.log retain original results. No physical display acceptance is inferred.
+
+## PPD-796 — EDR UI conversion changes neutral HUD emboss multiplication
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue 61 UI blend semantics
+- Discovered: 2026-12-06
+- Original reference: New issue-61 shader wrapper decodes almetal_hud_emboss_fragment's 0.5 neutral multiplier as authored sRGB. Existing BT_MULT_X2 uses source DST_COLOR and destination SRC_COLOR, so the correct neutral result is 2*0.5*destination.
+- Evidence: [Issue 61 ledger](work/active/issue-61-display-edr.md); independent source review of the new shader wrapper, lldrawpoolbump.cpp HUD emboss selection and LLRender blend mapping. Source/reference are baseline 7101b076af plus uncommitted EDR implementation.
+- Next action: Add an actual native HUD emboss neutral-multiply regression before fixing. Keep data coefficients outside authored-color decoding and preserve ordinary SDR behavior and qualified linear EDR blend factors.
+- Verification: Source algebra shows decoding 0.5 to about 0.214 scales the destination to about 0.428 instead of preserving it. No GPU red/green or observed owner incident is claimed yet.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- Registered before repair. This is a new EDR integration defect; multiplying data is not an authored UI color and must not cross that transfer function. Do not attribute it to accepted-main lighting or issue 56.
+- Native red: six-case retained suite has one neutral-emboss assertion failure out of 29,776 assertions; ordinary cases and SDR control pass. Root retains ppd796-red-and-795-green.log plus shader/backend/test/binary hashes before removing color decoding and FC5 from this data-valued shader. Final combined retest remains pending.

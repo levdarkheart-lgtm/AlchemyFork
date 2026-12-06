@@ -156,6 +156,14 @@ std::string getProfileStatsFilename();
 
 void display_startup()
 {
+#if LL_DARWIN
+    if (!gPipeline.prepareMetalDisplayOutput(true))
+    {
+        gGL.endFrame();
+        return;
+    }
+#endif
+
     if (   !gViewerWindow
         || !gViewerWindow->getActive()
         || !gViewerWindow->getWindow()->getVisible()
@@ -1636,6 +1644,14 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
     give_up_on_unanswered_local_teleport();
 
     gSnapshot = for_snapshot;
+#if LL_DARWIN
+    if (!gPipeline.prepareMetalDisplayOutput(for_snapshot))
+    {
+        gGL.endFrame();
+        return;
+    }
+#endif
+
 
     if (LLPipeline::sRenderDeferred)
     { //hack to make sky show up in deferred snapshots
