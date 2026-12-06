@@ -1739,6 +1739,23 @@ void LLModel::Decomposition::fromLLSD(LLSD& decomp)
         const U8* p_bytes = position.data();
         const size_t point_bytes = 3 * sizeof(U16);
 
+        // Validate every hull before resizing or publishing any decoded points.
+        // Bound each addition by the available whole points so neither the
+        // aggregate count nor a count-to-bytes multiplication can overflow.
+        const size_t available_points = position.size() / point_bytes;
+        size_t expected_points = 0;
+        for (const U8 encoded_count : hulls)
+        {
+            const size_t count = encoded_count == 0 ? 256 : encoded_count;
+            if (count > available_points - expected_points)
+            {
+                LL_WARNS("MESH") << "Decomposition::fromLLSD: Positions buffer too small for HullList ("
+                    << position.size() << " bytes available). Discarding malformed hull data." << LL_ENDL;
+                return;
+            }
+            expected_points += count;
+        }
+
         mHull.resize(hulls.size());
 
         LLVector3 min;

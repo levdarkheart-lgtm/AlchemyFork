@@ -40,6 +40,95 @@
 
 namespace
 {
+    LLSD::Binary hullPositions(size_t count)
+    {
+        LLSD::Binary positions(count * 3 * sizeof(U16));
+        for (size_t i = 0; i < count; ++i)
+        {
+            const U16 point[3] = {static_cast<U16>(i), 0, 65535};
+            std::memcpy(positions.data() + i * sizeof(point), point, sizeof(point));
+        }
+        return positions;
+    }
+
+    LLSD hullData(const LLSD::Binary& counts, const LLSD::Binary& positions)
+    {
+        LLSD data;
+        data["HullList"] = counts;
+        data["Positions"] = positions;
+        return data;
+    }
+
+    TEST_CASE("llmodel: truncated hull positions reject the whole decomposition before publication", "[llmodel][hull-bounds]")
+    {
+        for (size_t bytes : {0, 1, 5, 6, 23, 24, 41})
+        {
+            CAPTURE(bytes);
+            LLSD data = hullData({4, 3}, LLSD::Binary(bytes, 0));
+            // A malformed hull block must not continue into BoundingVerts.
+            data["BoundingVerts"] = hullPositions(4);
+            LLModel::Decomposition decoded(data);
+            CHECK(decoded.mHull.empty());
+            CHECK(decoded.mBaseHull.empty());
+
+            LLSD valid = hullData({4, 3}, hullPositions(7));
+            decoded.fromLLSD(valid);
+            REQUIRE(decoded.mHull.size() == 2);
+            CHECK(decoded.mHull[0].size() == 4);
+            CHECK(decoded.mHull[1].size() == 3);
+        }
+    }
+
+    TEST_CASE("llmodel: exact hull positions decode all hulls and retain trailing-data policy", "[llmodel][hull-bounds]")
+    {
+        for (size_t trailing : {0, 1, 6})
+        {
+            CAPTURE(trailing);
+            LLSD::Binary positions = hullPositions(7);
+            positions.insert(positions.end(), trailing, 0xff);
+            LLSD data = hullData({4, 3}, positions);
+            LLModel::Decomposition decoded(data);
+            REQUIRE(decoded.mHull.size() == 2);
+            REQUIRE(decoded.mHull[0].size() == 4);
+            REQUIRE(decoded.mHull[1].size() == 3);
+            CHECK(decoded.mHull[0][0] == LLVector3(-0.5f, -0.5f, 0.5f));
+            CHECK(decoded.mHull[1][0].mV[0] == 4.f / 65535.f - 0.5f);
+            CHECK(decoded.mHull[1][2].mV[0] == 6.f / 65535.f - 0.5f);
+        }
+    }
+
+    TEST_CASE("llmodel: zero hull count means two hundred fifty six bounded points", "[llmodel][hull-bounds]")
+    {
+        LLSD::Binary positions = hullPositions(256);
+        LLSD valid = hullData({0}, positions);
+        LLModel::Decomposition decoded(valid);
+        REQUIRE(decoded.mHull.size() == 1);
+        CHECK(decoded.mHull[0].size() == 256);
+
+        positions.pop_back();
+        LLSD invalid = hullData({0}, positions);
+        LLModel::Decomposition rejected(invalid);
+        CHECK(rejected.mHull.empty());
+        rejected.fromLLSD(valid);
+        REQUIRE(rejected.mHull.size() == 1);
+        CHECK(rejected.mHull[0].size() == 256);
+
+        // Rejection also preserves an already valid decomposition unchanged.
+        const auto previous = decoded.mHull;
+        decoded.fromLLSD(invalid);
+        CHECK(decoded.mHull == previous);
+    }
+
+    TEST_CASE("llmodel: an empty hull list still permits the independent bounding hull", "[llmodel][hull-bounds]")
+    {
+        LLSD data = hullData({}, {});
+        data["BoundingVerts"] = hullPositions(4);
+        LLModel::Decomposition decoded(data);
+        CHECK(decoded.mHull.empty());
+        REQUIRE(decoded.mBaseHull.size() == 4);
+        CHECK(decoded.mBaseHull[0] == LLVector3(-0.5f, -0.5f, 0.5f));
+    }
+
     LLVolumeParams meshParams()
     {
         LLVolumeParams params;
