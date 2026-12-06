@@ -19343,16 +19343,17 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-793 — Private clustered-light blend models differ from actual RGBA16Float blending
 
-- Status: investigating
+- Status: deferred
 - Confirmation: reproduced
 - Owner: Issue58 numerical prototype gate
 - Discovered: 2026-12-06
 - Original reference: Current main7101b076af, accepted point ONE+ONE accumulation into RGBA16Float; private headless programmable color0/ROG0 numerical oracle under issue58.
 - Evidence: [Issue58 contract and work ledger](work/active/issue-58-clustered-point-lighting.md), [issue58](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/58); private numerics-gate/validated-fast results, source and raw-half outputs.
-- Next action: Owner review of the source-pinned rejection report. Retain the failed ordinary-cast models and passing local-conversion evidence; the actual prototype fails complete cost and is not integrated. No global rounding change or existing-renderer defect is established. A different future design needs new qualification, not another sweep of this rejected path.
+- Next action: Publish the owner-accepted rejection report through its scoped documentation PR, retaining all failed models and limits. Do not integrate or remeasure this prototype. Any different future clustered design needs a new hypothesis and qualification; no global rounding change or existing-renderer defect is established.
 - Verification: Initial 69-case physical M1 Max test completed with API/Shader Validation and no command error: float-source/per-draw-half casts differed in 46 cases/4,725 components; pre-half-source casts differed in 31/3,150; one-store negative control differed in 47/4,025. A subsequent 71-case control matched all 9,940 raw half components using local RTZ16(float32(destination + full-float source)) after each original draw. Both production Fast+preserveInvariance and Safe controls passed; alpha was preserved. Pre-rounding the source still failed a finite positive discriminator. Independent fixture/raw-output review found no binding, completion or readback fault. This qualifies a finite blend-boundary model on M1 Max, not integrated lighting, other hardware or performance.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
+- Resolution: On 2026-12-06 the owner explicitly accepted the no-go result ("Ok rejected") and selected the separate HDR/EDR item from main. The tested CPU-bin/fetch consumer is rejected and remains outside shipping code. This is acceptance of the rejection report, not corrective production verification or visual acceptance; Owner verification therefore remains pending. Standing issue-workflow authority covers this report-only push/PR, not merging, closing the roadmap, a release or private-evidence upload.
 
 ### History
 
@@ -19360,3 +19361,4 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Local integer conversion avoids the macOS 27-only global conversion-rounding option used as a diagnostic control. No global shader arithmetic or tolerance change was made. Private numerics-gate/README.md and oracle-peer-review.md retain exact source/report hashes, commands and all failures. A private output-directory naming collision was corrected and the earlier successful control recreated; it was not an SDK getter defect. Actual point-shader qualification remains pending.
 - Subsequent actual-point fixture passes 60 cases / 4,768,232 raw half components against the frozen accepted library, including both large positive planes and unchanged inside groups. Independent raw review confirms exact equality and actual positive candidate work in 50 cases. See the [research report](research/issue-58-point-clustering-20261206.md). This remains private shader evidence: sampled depth is not a carried main-pass attachment and no production transaction, live frame or performance is qualified.
 - The following complete isolated cost gate rejects the local-conversion prototype: four active 1024×576 cells lose owner wall 9.9–37.3%, CPU and GPU in all 30 paired blocks (300 measured samples/arm/cell); inside-only unchanged control remains flat. Independent audit verifies all 3,000 samples and measurement boundaries. No production implementation, new dormant flag or exclusive shipping test was added. This rejects the tested CPU-bin/fetch consumer, not all clustering or the accepted ordinary renderer. No further scene measurement is justified for this candidate.
+- 2026-12-06: Owner accepts rejection of the source-pinned prototype. Defer this experimental lead with all numerical/cost evidence retained; publish only the readable documentation through review. No production correction, owner-rendered success or main-merge authorization is claimed. PPD-793 remains reserved in subsequent worktrees; the next unallocated record is PPD-794.

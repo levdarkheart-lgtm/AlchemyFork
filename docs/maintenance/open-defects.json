@@ -3623,8 +3623,8 @@
     {
       "id": "PPD-793",
       "title": "Private clustered-light blend models differ from actual RGBA16Float blending",
-      "status": "investigating",
-      "next_action": "Owner review of the source-pinned rejection report. Retain the failed ordinary-cast models and passing local-conversion evidence; the actual prototype fails complete cost and is not integrated. No global rounding change or existing-renderer defect is established. A different future design needs new qualification, not another sweep of this rejected path."
+      "status": "deferred",
+      "next_action": "Publish the owner-accepted rejection report through its scoped documentation PR, retaining all failed models and limits. Do not integrate or remeasure this prototype. Any different future clustered design needs a new hypothesis and qualification; no global rounding change or existing-renderer defect is established."
     }
   ]
 }

@@ -171,5 +171,8 @@ retained in point-native/cost-commands.json, cost-identity.json and cost-report.
 
 See the [work ledger](../work/active/issue-58-clustered-point-lighting.md) and
 [PPD-793](../POST_PORT_DEFECTS.md#ppd-793--private-clustered-light-blend-models-differ-from-actual-rgba16float-blending).
-Proposed work stays local pending owner acceptance. Issues 43/56 and the other
-roadmap children are separate.
+On 2026-12-06 the owner accepted this no-go result ("Ok rejected") and selected
+the separate HDR/EDR item from main. Publication covers this report and its
+history only; it does not authorize a main merge, release or private raw-data
+upload. Issue 58 remains open pending review/merge of its report. Issues 43/56
+and the other roadmap children are separate; roadmap 57 remains open.

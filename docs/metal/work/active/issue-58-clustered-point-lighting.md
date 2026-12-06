@@ -1,6 +1,6 @@
 # Issue58 — Conservative ordinary point-light clustering
 
-Status: prototype rejected after exact image parity but consistently adverse complete isolated cost. Ordinary point lighting stays selected. No shipping renderer/shader/preference/build wiring was added; readable local evidence is ready for owner review.
+Status: owner accepted the rejected prototype on 2026-12-06 after exact image parity but consistently adverse complete isolated cost. Ordinary point lighting stays selected. No shipping renderer/shader/preference/build wiring was added; publish only the accepted report and retained history through a scoped documentation PR.
 
 ## Assignment, baseline and ownership
 
@@ -71,4 +71,4 @@ Intervals include adapter/bin allocation/build, native uploads, output allocatio
 
 ## Next action
 
-Owner review of the local rejection report/checkpoint, with original failures and unchanged production behavior explicit. No push, main merge, issue closure or release is inferred. Roadmap57 and its other children remain open; no second child or unrelated43/56 task starts automatically. Do not resume implementation of this rejected consumer from a stale earlier paragraph.
+Owner said "Ok rejected" and explicitly selected the HDR/EDR roadmap item from main. Under standing issue-workflow publication authority, push this accepted report-only branch and open a PR; preserve numerical failures and the unchanged production tree. No main merge, issue closure, roadmap closure, private-evidence upload or release is authorized. Issue58 stays open until its accepted report is reviewed/merged. Separate issue61 starts in its own current-main worktree; unrelated43/56 and other roadmap items stay separate. Do not resume this rejected consumer from stale earlier paragraphs.

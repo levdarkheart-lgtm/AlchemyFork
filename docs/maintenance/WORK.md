@@ -1,7 +1,7 @@
 # Maintenance transition work
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue58 — active first roadmap57 item
+## Issue58 — owner-accepted rejection report
 
 [Point-light ledger](../metal/work/active/issue-58-clustered-point-lighting.md)
 starts from current main7101b076af. Preserve current fused lighting and ordinary
@@ -11,7 +11,8 @@ actual point shader passes 60 cases / 4,768,232 raw half comparisons, then compl
 isolated cost loses 9.9–37.3% across all four active cells (300 samples/arm/cell).
 Reject this prototype; ordinary path stays selected. [Report](../metal/research/issue-58-point-clustering-20261206.md)
 retains independent audit and limits. No shipping wiring, scene remeasurement or
-FPS claim. Local checkpoint awaits review; keep43/56and other57children separate.
+FPS claim. Owner accepts no-go; publish report-only PR without merging or closing
+58/57. HDR/EDR61 starts separately from main; keep43/56and other57children separate.
 
 ## Issues75–82 — merged
 
