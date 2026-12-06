@@ -1,20 +1,21 @@
 # Maintenance transition work
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
+## Issues75–82 — owner accepted; promotion authorized
+
+[Batch ledger](../metal/work/active/issues-75-82-review.md) pins main985b21,
+accepted codee698/candidate69811 and review02d329. Owner explicitly approves the
+scoped push/PR/default-main merge. PPD783–792 are verified; exact merge receipts
+belong to the linked issues/PR. Native build/24CTest/app gates pass; prior live
+omissions remain recorded. No further owner approval or new measurements needed.
+Separate782/774/482, issue83 and parked43 remain open. No release authorized.
+
 ## Issue47 accepted — integration verified
 
-Owner-authorized cleanup integration starts at main037b49e54b98c828cf1a5689ff6cc4c728f36964.
-[Issue47](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/47) retains the
-scoped publication/expected-head PR merge receipt and resulting main SHA.
-[Ledger](../metal/work/active/issue-47-retire-abandoned-experiments.md) records8817combined
-source: exact retirement plus intact cache51/shadow52. Canonical Release build,
-13focused API/shader CTests,2ordinary cache/constant suites, both extra cache
-profiles, app346ARM64/signature/strict-source gates pass; builtin26c5unchanged.
-Independent review preserves all later repair contracts and35retained mode/
-environment files. Prior all9runtime proof and matched610failure stay recorded.
-PPD777 owner-verified/merge authorized. No new broad measurements or viewer run
-is needed. The only post-validation source change removes a testEOFblankline.
-Native AA/GTAO, parked43 and unrelated asset leads remain separate. Viewer closed.
+[Issue47 ledger](../metal/work/active/issue-47-retire-abandoned-experiments.md)
+retains owner-approved retirement, exact8817combined native/runtime/source proof,
+accepted cache51/shadow52 and final PR/main integration. Main985contains the
+accepted scope. No new retirement collection is required; NativeAA/GTAO, parked43 and unrelated asset leads remain separate.
 
 ## Issue49 — Investigating asset-download failures
 

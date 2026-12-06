@@ -57,16 +57,29 @@ class ManualWorkflowTests(unittest.TestCase):
         self.assertIn('tools/metal/build.sh build --target alchemy-bin llcommon_tests llcorehttp_tests', runs)
         build = next(shlex.split(step['run']) for step in job['steps']
                      if step.get('run', '').startswith('tools/metal/build.sh build --target'))
-        self.assertIn('seed_capability_grant_contract_test', build)
-        self.assertIn('reconstruction_eligibility_test', build)
+        self.assertCountEqual(build[build.index('--target') + 1:], [
+            'alchemy-bin', 'llcommon_tests', 'llcorehttp_tests',
+            'seed_capability_grant_contract_test', 'reconstruction_eligibility_test',
+            'llprimitive_tests', 'llcircuit_test', 'lltinygltfhelper_tests',
+            'seated_crossing_kill_contract_test', 'inventory_focus_contract_test',
+        ])
         selection = next(shlex.split(step['run']) for step in job['steps']
                          if step.get('run', '').startswith('tools/metal/build.sh test -R'))
         pattern = selection[selection.index('-R') + 1]
-        for name in ('llcommon_tests/llsd', 'llcorehttp_tests/httprequest',
-                     'newview/seed_capability_grant_contract', 'newview/reconstruction_eligibility'):
+        exact_tests = (
+            'llprimitive_tests/llmodel_test', 'llcircuit_test/llcircuit_test',
+            'lltinygltfhelper_tests/lltinygltfhelper_test',
+            'newview/seed_capability_grant_contract', 'newview/reconstruction_eligibility',
+            'newview/voice_provisioning_contract', 'newview/voice_channel_lifetime_contract',
+            'newview/conference_invitation_contract', 'newview/seated_crossing_kill_contract',
+            'newview/inventory_focus_contract',
+        )
+        for name in ('llcommon_tests/llsd', 'llcorehttp_tests/httprequest') + exact_tests:
             self.assertIsNotNone(re.search(pattern, name), name)
         for name in ('almetal_tests/almetal_world_test', 'newview/other_test',
-                     'newview/seed_capability_grant_contract_extra', 'newview/reconstruction_eligibility_extra'):
+                     'llprimitive_tests/llmaterial_test', 'llprimitive_tests/stray_cases',
+                     'llcircuit_test/stray_cases', 'lltinygltfhelper_tests/stray_cases'
+                     ) + tuple(f'{name}_extra' for name in exact_tests):
             self.assertIsNone(re.search(pattern, name), name)
         self.assertNotIn('gh release', runs)
         for step in job['steps']:

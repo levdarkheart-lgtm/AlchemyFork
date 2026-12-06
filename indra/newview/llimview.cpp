@@ -823,6 +823,14 @@ void LLIMModel::LLIMSession::initVoiceChannel(const LLSD& voiceChannelInfo)
         if (!voiceChannelInfo.isMap())
         {
             LL_WARNS() << "initVoiceChannel called without voiceChannelInfo" << LL_ENDL;
+            if (mVoiceChannel->callStarted())
+            {
+                // No info isn't different info: keep the call in progress.
+                // (Auto-accepting an invite for a call already started gets
+                // here; rebuilding the channel would start a new call, whose
+                // request re-invites the other party, who then does the same.)
+                return;
+            }
         }
         if (mVoiceChannel->isThisVoiceChannel(voiceChannelInfo))
         {
@@ -4462,6 +4470,16 @@ public:
                 (U32)timestamp);
 
             if (LLMuteList::getInstance()->isMuted(from_id, name, LLMute::flagTextChat))
+            {
+                return;
+            }
+
+            // addMessage has left the session if it turned the invitation away,
+            // as it does for a conference that AlchemyIgnoreAdHocSessions or
+            // VoiceCallsFriendsOnly rejects or for a muted group's, and it holds
+            // none if it couldn't open one. Accepting would put the agent back in
+            // a session the viewer doesn't hold.
+            if (!gIMMgr->hasSession(session_id))
             {
                 return;
             }

@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-782 -->
+<!-- next-defect-id: PPD-793 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -11995,6 +11995,7 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-19 Private ppd482-cleanup-source-01 reportSHA3817f37a2f9f7e4485c7cf71e5f5d7ce75cf2c4ba989bc8be4fc20da6c9af88e retains exact source/order. TextureFetch destructor schedules remaining workers after other owners retire; queued thread identity is unlogged and could be another cancellation boundary. No source change is selected for this qualified cleanup concern, and no leak/UAF/corruption claim is made. [Integrated offline follow-up](research/warning-followup-integration-20261119.md).
 
+- Candidate69811 issues75–82 Home smoke normally quits with one TextureFetch delete-list cleanup warning and complete Goodbye/kernel absence. Existing clearDeleteList still deletes remaining workers; no leak/UAF/corruption or new repair is proved. Exact private log/watch and source review remain in the [batch ledger](work/active/issues-75-82-review.md).
 
 ## PPD-483 — Restored cinematic mode can reveal hidden floaters across mouselook
 
@@ -18912,6 +18913,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-04: Registered before repair on a clean main47937802ee issue49 worktree. Three independent read-only audits cover saved request-route evidence, material/ViewerAsset lifecycle and texture/HTTP behavior. Raw URLs, capabilities, asset/account/location identities stay private. Prior release request is separately dispatched as Alpha12 and is not monitored.
 
+- Candidate69811 issues75–82 Home smoke again records material/texture HTTP403 failures under the existing unresolved content-delivery families. The exact joined counts, caller classification and complete-byte log live in the [batch ledger](work/active/issues-75-82-review.md). No regression caused by the new maintenance fixes or new renderer/network repair is established; do not close this lead from successful build/startup/Quit.
+
 ## PPD-775 — Baked-texture failure retry discards its appearance-service URL
 
 - Status: verified
@@ -19098,3 +19101,242 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-04 final cleanbc5/69800: no temporary diagnostic hooks remain. Four native/CPU suites pass with API/shader validation; producer2990assertions/4cases versus original36failures. Source/app346ARM64/signature/symbol checks pass. Retained normal-profile fullscreen Club Midday→verifiedShared→verifiedMidday run ends normally with0related warnings,0failed/incomplete probe views and0archive warnings; complete1071395B/SHAa2ec3826 watched/raw bytes match, independent kernel absence confirms exit despite watcher process_identity_unavailable. Local ready_for_owner; owner/push pending.
 
 - 2026-12-04T18:07:22.621822+00:00: Owner directs “Merge to main” for clean69800/sourcebc5 after the completed diagnosis, matched repaired witness and clean runtime handoff. This explicitly accepts the reported repair and authorizes its scoped push/PR/main merge; no additional owner-performed test is invented. Publication review confirms b639 and bc5 have identical indra tree04f3706415c19402a0c374aead6a3ba6347f07fc, exactly five changed source/build files and no temporary diagnostics or issue47 source. Latest main7ab17 is unchanged; reuse completed canonical/native/runtime validation. Publication and expected-head merge identity are retained in issue52.
+
+
+## PPD-782 — Native Xcode Save/Export remains disabled during retained-frame resource inspection
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue56 diagnostic workflow
+- Discovered: 2026-12-05
+- Original reference: Xcode27.2/27B52 on macOS27.2.1 replays the retained69797 Home frame. Several raw resource exports succeed, then native Save/Export is disabled despite a populated filename and selectable PNG/KTX formats. No application renderer defect or Apple root cause is established.
+- Evidence: [Issue56](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/56), retained issue56 findings branch `codex/midday-exposure-triage`; its issue56 ledger and private raw KTX files, CLI receipts, native UI observations and bounded system-log review. Capture is intact and CLI replay/inline-buffer export succeeds.
+- Next action: Establish why the native save dialog rejects export or obtain a supported raw-resource route. Reuse the saved trace; do not start a new viewer capture or treat RGB8 PNG as raw floating-point data.
+- Verification: Disabled action recurs with resource-context and loaded-image export, graceful Xcode restart, valid names and alternate artifact/Downloads/tmp destinations. Console lock state is false. Directory ownership/write checks and free space do not establish an application access cause; no permission reset is selected. Apple CLI help explicitly exports textures as PNG only. Required actual meter/prior and SSR depth raw inputs remain missing.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-05: Register the observed diagnostic failure after bounded alternative attempts. Xcode GPU replay is stopped before independent native checks; viewer stays closed. Existing raw1x1 exposure and material/normal/HDR history exports remain usable. No profiler crash, new viewer defect, OS permission change or capture deletion is inferred.
+
+- 2026-12-05 workaround investigation: Direct private bundle parsing recovers explicitly INITIAL snapshots after full known-payload validation and resource/index provenance joins. This is not a public Apple raw-export API and does not establish current command timing. Initial meter differs from the current target; no false exact-frame substitution is admitted. Xcode is left at the prepared current-meter save dialog and the owner is asked whether Export is also disabled manually. Remaining CPU checks proceed; no new viewer run or permission change.
+
+- Integration note: Preserve the existing issue56 record/ID here to keep the global register contiguous; this issues75–82 batch imports no issue56 implementation or new investigation. Original evidence and workflow remain on that retained branch.
+
+## PPD-783 — WebRTC provisioning failures bypass retry and shutdown transitions
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue 75 native upstream intake
+- Discovered: 2026-12-06
+- Original reference: 45aea65c0366f3f6390f1773ff4191bc9afa6ba2 and the two companion changes recorded in issue75; affected existing owner llvoicewebrtc.cpp.
+- Evidence: [Issue #75](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/75), [batch ledger](work/active/issues-75-82-review.md).
+- Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
+- Verification: Current origin/main985b21e751137411656837959a3af9ec63f6c948 matches the issue's source-reviewed baseline. Rejected/malformed provisioning enters session exit; retry/exit waits and region callbacks lack the selected upstream shutdown guards. No repaired build, runtime reproduction or owner acceptance is claimed by this registration. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-06: Registered before implementation after the owner directs work on issues75–82. Separate issue worktrees start from exact current main; preserve accepted native and prior intake behavior. Root owns the canonical register and combined build; no push, merge or release authorization is inferred.
+
+
+- Local qualification: Combined source `e698ffe8b40b56204cd4220816bfe5a133afdaab`, candidate69811. 92 candidate provisioning/shutdown ASan/UBSan checks; combined voice tests and normal Home startup/Quit pass. Canonical Release build,24affected CTests, ARM64/import/sole-OpenHT/signature gates pass. Details and failed attempts remain in the [batch ledger](work/active/issues-75-82-review.md). At qualification owner approval was pending; the later explicit decision below supersedes that publication hold. No release authorization.
+
+- 2026-12-06: Owner says “approved, merge to master” immediately after candidate69811/review02d329aca5 delivery. This explicitly accepts the reported bounded repair and authorizes its scoped push, PR and merge into the verified default branch main. Existing local evidence is reused unchanged; no invented live case, release, private capture publication or unrelated issue acceptance.
+
+## PPD-784 — Voice channel replies and session-map changes outlive their owners
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue 76 native upstream intake
+- Discovered: 2026-12-06
+- Original reference: 0f858b1d6585289579de58ca844bffd783bcdd8b through edead3865c1dd3acf4d9112ed67bf4f3d6fec964, in issue76 order; affected existing owner llvoicechannel.cpp/.h and llimview.cpp.
+- Evidence: [Issue #76](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/76), [batch ledger](work/active/issues-75-82-review.md).
+- Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
+- Verification: Current origin/main985b21e751137411656837959a3af9ec63f6c948 matches the issue's source-reviewed baseline. The current map erasure is not ownership-aware, session-ID replacement erases an unchecked lookup, and request coroutines retain raw channel lifetime assumptions. No repaired build, runtime reproduction or owner acceptance is claimed by this registration. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-06: Registered before implementation after the owner directs work on issues75–82. Separate issue worktrees start from exact current main; preserve accepted native and prior intake behavior. Root owns the canonical register and combined build; no push, merge or release authorization is inferred.
+
+
+- Local qualification: Combined source `e698ffe8b40b56204cd4220816bfe5a133afdaab`, candidate69811. 63 candidate lifetime/dispatch ASan/UBSan checks; combined native compilation and affected CTests pass. Canonical Release build,24affected CTests, ARM64/import/sole-OpenHT/signature gates pass. Details and failed attempts remain in the [batch ledger](work/active/issues-75-82-review.md). At qualification owner approval was pending; the later explicit decision below supersedes that publication hold. No release authorization.
+
+- 2026-12-06: Owner says “approved, merge to master” immediately after candidate69811/review02d329aca5 delivery. This explicitly accepts the reported bounded repair and authorizes its scoped push, PR and merge into the verified default branch main. Existing local evidence is reused unchanged; no invented live case, release, private capture publication or unrelated issue acceptance.
+
+## PPD-785 — Convex-hull Positions decoding lacks an aggregate byte bound
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue 77 native upstream intake
+- Discovered: 2026-12-06
+- Original reference: 4a381131e4effeced7c08d389f807de92b788fbf; affected existing owner llmodel.cpp.
+- Evidence: [Issue #77](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/77), [batch ledger](work/active/issues-75-82-review.md).
+- Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
+- Verification: Current origin/main985b21e751137411656837959a3af9ec63f6c948 matches the issue's source-reviewed baseline. The byte cursor is unaligned-safe but no aggregate Positions length proof precedes count-driven copies. No repaired build, runtime reproduction or owner acceptance is claimed by this registration. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-06: Registered before implementation after the owner directs work on issues75–82. Separate issue worktrees start from exact current main; preserve accepted native and prior intake behavior. Root owns the canonical register and combined build; no push, merge or release authorization is inferred.
+
+
+- Local qualification: Combined source `e698ffe8b40b56204cd4220816bfe5a133afdaab`, candidate69811. 281 model assertions /10cases pass under ASan/UBSan; fresh native model suite passes. Missing dynamic old malformed-buffer control remains explicit. Canonical Release build,24affected CTests, ARM64/import/sole-OpenHT/signature gates pass. Details and failed attempts remain in the [batch ledger](work/active/issues-75-82-review.md). At qualification owner approval was pending; the later explicit decision below supersedes that publication hold. No release authorization.
+
+- 2026-12-06: Owner says “approved, merge to master” immediately after candidate69811/review02d329aca5 delivery. This explicitly accepts the reported bounded repair and authorizes its scoped push, PR and merge into the verified default branch main. Existing local evidence is reused unchanged; no invented live case, release, private capture publication or unrelated issue acceptance.
+
+## PPD-786 — glTF material helper indexes textures and images without upper bounds
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue 78 native upstream intake
+- Discovered: 2026-12-06
+- Original reference: f279f07b2b3443bfb03c58cd429da3173eec97d0, helper hunk only; affected existing owner lltinygltfhelper.cpp.
+- Evidence: [Issue #78](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/78), [batch ledger](work/active/issues-75-82-review.md).
+- Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
+- Verification: Current origin/main985b21e751137411656837959a3af9ec63f6c948 matches the issue's source-reviewed baseline. The helper checks nonnegative indices then dereferences both vectors without checking their sizes. No repaired build, runtime reproduction or owner acceptance is claimed by this registration. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-06: Registered before implementation after the owner directs work on issues75–82. Separate issue worktrees start from exact current main; preserve accepted native and prior intake behavior. Root owns the canonical register and combined build; no push, merge or release authorization is inferred.
+
+
+- Local qualification: Combined source `e698ffe8b40b56204cd4220816bfe5a133afdaab`, candidate69811. 16 helper assertions /4cases pass under ASan/UBSan, followed by canonical helper test and app pass; materiallist untouched. Canonical Release build,24affected CTests, ARM64/import/sole-OpenHT/signature gates pass. Details and failed attempts remain in the [batch ledger](work/active/issues-75-82-review.md). At qualification owner approval was pending; the later explicit decision below supersedes that publication hold. No release authorization.
+
+- 2026-12-06: Owner says “approved, merge to master” immediately after candidate69811/review02d329aca5 delivery. This explicitly accepts the reported bounded repair and authorizes its scoped push, PR and merge into the verified default branch main. Existing local evidence is reused unchanged; no invented live case, release, private capture publication or unrelated issue acceptance.
+
+## PPD-787 — Outgoing region kills can remove a still-seated crossing vehicle
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue 79 native upstream intake
+- Discovered: 2026-12-06
+- Original reference: 0c5dfdf5a5aed3b38696865d13440601227ceaa7; affected existing owner llviewermessage.cpp.
+- Evidence: [Issue #79](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/79), [batch ledger](work/active/issues-75-82-review.md).
+- Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
+- Verification: Current origin/main985b21e751137411656837959a3af9ec63f6c948 matches the issue's source-reviewed baseline. The current kill handler lacks the upstream seated-linkset/outgoing-region guard while retaining teleport-held kills and cache-refusal logic. No repaired build, runtime reproduction or owner acceptance is claimed by this registration. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-06: Registered before implementation after the owner directs work on issues75–82. Separate issue worktrees start from exact current main; preserve accepted native and prior intake behavior. Root owns the canonical register and combined build; no push, merge or release authorization is inferred.
+
+
+- Local qualification: Combined source `e698ffe8b40b56204cd4220816bfe5a133afdaab`, candidate69811. 2,313 crossing sanitizer checks pass, baseline fails110; existing cache102checks and canonical affected suites pass. Canonical Release build,24affected CTests, ARM64/import/sole-OpenHT/signature gates pass. Details and failed attempts remain in the [batch ledger](work/active/issues-75-82-review.md). At qualification owner approval was pending; the later explicit decision below supersedes that publication hold. No release authorization.
+
+- 2026-12-06: Owner says “approved, merge to master” immediately after candidate69811/review02d329aca5 delivery. This explicitly accepts the reported bounded repair and authorizes its scoped push, PR and merge into the verified default branch main. Existing local evidence is reused unchanged; no invented live case, release, private capture publication or unrelated issue acceptance.
+
+## PPD-788 — Focus-sensitive Inventory queries restore a minimized floater
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue 80 native upstream intake
+- Discovered: 2026-12-06
+- Original reference: a0d172be4421666b61356b1694b04ea036d59f91; affected existing owner llinventorypanel.cpp/.h, llinventorybridge.cpp and llavataractions.cpp.
+- Evidence: [Issue #80](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/80), [batch ledger](work/active/issues-75-82-review.md).
+- Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
+- Verification: Current origin/main985b21e751137411656837959a3af9ec63f6c948 matches the issue's source-reviewed baseline. The active-panel query exposes only auto_open and restores a minimized chosen floater unconditionally. No repaired build, runtime reproduction or owner acceptance is claimed by this registration. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-06: Registered before implementation after the owner directs work on issues75–82. Separate issue worktrees start from exact current main; preserve accepted native and prior intake behavior. Root owns the canonical register and combined build; no push, merge or release authorization is inferred.
+
+
+- Local qualification: Combined source `e698ffe8b40b56204cd4220816bfe5a133afdaab`, candidate69811. 56 inventory sanitizer checks pass, baseline fails14; existing opening-policy300checks and canonical affected suites pass. Canonical Release build,24affected CTests, ARM64/import/sole-OpenHT/signature gates pass. Details and failed attempts remain in the [batch ledger](work/active/issues-75-82-review.md). At qualification owner approval was pending; the later explicit decision below supersedes that publication hold. No release authorization.
+
+- 2026-12-06: Owner says “approved, merge to master” immediately after candidate69811/review02d329aca5 delivery. This explicitly accepts the reported bounded repair and authorizes its scoped push, PR and merge into the verified default branch main. Existing local evidence is reused unchanged; no invented live case, release, private capture publication or unrelated issue acceptance.
+
+## PPD-789 — Rejected conferences can be accepted by the invitation handler
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue 81 native upstream intake
+- Discovered: 2026-12-06
+- Original reference: a2d4a9eb028e831c89da1ee96021d12342dd1f04; affected existing owner llimview.cpp.
+- Evidence: [Issue #81](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/81), [batch ledger](work/active/issues-75-82-review.md).
+- Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
+- Verification: Current origin/main985b21e751137411656837959a3af9ec63f6c948 matches the issue's source-reviewed baseline. After addMessage may reject/leave a conference, the handler checks mute state but not surviving session existence before launching acceptance. No repaired build, runtime reproduction or owner acceptance is claimed by this registration. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-06: Registered before implementation after the owner directs work on issues75–82. Separate issue worktrees start from exact current main; preserve accepted native and prior intake behavior. Root owns the canonical register and combined build; no push, merge or release authorization is inferred.
+
+
+- Local qualification: Combined source `e698ffe8b40b56204cd4220816bfe5a133afdaab`, candidate69811. 27 conference sanitizer checks pass, old source fails8; merged llimview voice/invitation fixtures and canonical affected checks pass. Canonical Release build,24affected CTests, ARM64/import/sole-OpenHT/signature gates pass. Details and failed attempts remain in the [batch ledger](work/active/issues-75-82-review.md). At qualification owner approval was pending; the later explicit decision below supersedes that publication hold. No release authorization.
+
+- 2026-12-06: Owner says “approved, merge to master” immediately after candidate69811/review02d329aca5 delivery. This explicitly accepts the reported bounded repair and authorizes its scoped push, PR and merge into the verified default branch main. Existing local evidence is reused unchanged; no invented live case, release, private capture publication or unrelated issue acceptance.
+
+## PPD-790 — Simulator ping RTT includes local message-processing time
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue 82 native upstream intake
+- Discovered: 2026-12-06
+- Original reference: 60aa3e2f7c47b0985996e27741836a1b2983a2e1; affected existing owner llcircuit.cpp and llcircuit_test.cpp.
+- Evidence: [Issue #82](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/82), [batch ledger](work/active/issues-75-82-review.md).
+- Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
+- Verification: Current origin/main985b21e751137411656837959a3af9ec63f6c948 matches the issue's source-reviewed baseline. pingTimerStart calls getMessageTimeSeconds() with its default cached-time argument instead of requesting the send timestamp. No repaired build, runtime reproduction or owner acceptance is claimed by this registration. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-06: Registered before implementation after the owner directs work on issues75–82. Separate issue worktrees start from exact current main; preserve accepted native and prior intake behavior. Root owns the canonical register and combined build; no push, merge or release authorization is inferred.
+
+- Local qualification: Combined source `e698ffe8b40b56204cd4220816bfe5a133afdaab`, candidate69811. All12circuit cases /51assertions pass; fixed send timestamp125ms versus old140ms truncation control, plus canonical circuit CTest. Canonical Release build,24affected CTests, ARM64/import/sole-OpenHT/signature gates pass. Details and failed attempts remain in the [batch ledger](work/active/issues-75-82-review.md). At qualification owner approval was pending; the later explicit decision below supersedes that publication hold. No release authorization.
+
+- 2026-12-06: Owner says “approved, merge to master” immediately after candidate69811/review02d329aca5 delivery. This explicitly accepts the reported bounded repair and authorizes its scoped push, PR and merge into the verified default branch main. Existing local evidence is reused unchanged; no invented live case, release, private capture publication or unrelated issue acceptance.
+
+## PPD-791 — WebRTC shutdown callback dereferences a cleared agent region
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue75 shutdown intake
+- Discovered: 2026-12-06
+- Original reference: Current native main985b21e751137411656837959a3af9ec63f6c948, LLWebRTCVoiceClient::OnConnectionShutDown; adjacent to the selected upstream OnConnectionFailure guard.
+- Evidence: [Issue75](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/75), [batch ledger](work/active/issues-75-82-review.md).
+- Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
+- Verification: With a matching current session, OnConnectionShutDown reads gAgent.getRegion()->getRegionID() without a null check. This source-confirmed adjacent hazard would remain in the issue75 shutdown acceptance path even after the upstream failure callback repair. No runtime crash or broad teardown attribution is claimed. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-06: Registered before the additional guard after the assigned voice agent identifies it during the authorized issue75 callback audit. Treat as a bounded adaptation of region-cleared shutdown coverage, not a WebRTC subsystem rewrite.
+
+- Local qualification: Combined source `e698ffe8b40b56204cd4220816bfe5a133afdaab`, candidate69811. Two actual shutdown/failure callback checks with a cleared region pass under ASan/UBSan, included in75; normal Quit also succeeds without proving a live null-region callback. Canonical Release build,24affected CTests, ARM64/import/sole-OpenHT/signature gates pass. Details and failed attempts remain in the [batch ledger](work/active/issues-75-82-review.md). At qualification owner approval was pending; the later explicit decision below supersedes that publication hold. No release authorization.
+
+- 2026-12-06: Owner says “approved, merge to master” immediately after candidate69811/review02d329aca5 delivery. This explicitly accepts the reported bounded repair and authorizes its scoped push, PR and merge into the verified default branch main. Existing local evidence is reused unchanged; no invented live case, release, private capture publication or unrelated issue acceptance.
+
+## PPD-792 — New glTF helper regression target names a nonexistent project
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: Issues75–82 integrator
+- Discovered: 2026-12-06
+- Original reference: Local combined source1bc5c61e93232458075f40dac2c4bed99a7f2507, newview/CMakeLists.txt lltinygltfhelper_tests uses PROJECT newview; actual viewer target is alchemy-bin.
+- Evidence: [Batch ledger](work/active/issues-75-82-review.md), [issue78](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/78); private build.log/build.json retain CMake generation failure before compilation.
+- Next action: No further repair assigned for the accepted scope. Preserve the recorded live-coverage limits and source-pinned proof; the linked issue/PR carries the publication and resulting main SHA.
+- Verification: Fresh baseline configure succeeds, but combined source auto-regeneration fails target-property lookup because target newview does not exist. This is newly introduced test wiring, not a viewer runtime defect or an inherited issue78 symptom. Current accepted qualification: code e698ffe8b40b56204cd4220816bfe5a133afdaab/candidate69811, fresh canonical build,24affected CTests and app gates pass; owner expressly approves the delivered review scope and default-branch merge. No additional owner-performed or live call/crossing/focus test is inferred.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- Registered before correcting the new test target after first combined native build fails in generation. Private fixed-source helper tests already pass; they did not qualify CMake integration.
+
+- Local qualification: Combined source `e698ffe8b40b56204cd4220816bfe5a133afdaab`, candidate69811. Corrected existing test_project wiring now regenerates/builds canonically and both helper CTests pass within24/24affected suites. Canonical Release build,24affected CTests, ARM64/import/sole-OpenHT/signature gates pass. Details and failed attempts remain in the [batch ledger](work/active/issues-75-82-review.md). At qualification owner approval was pending; the later explicit decision below supersedes that publication hold. No release authorization.
+
+- 2026-12-06: Owner says “approved, merge to master” immediately after candidate69811/review02d329aca5 delivery. This explicitly accepts the reported bounded repair and authorizes its scoped push, PR and merge into the verified default branch main. Existing local evidence is reused unchanged; no invented live case, release, private capture publication or unrelated issue acceptance.

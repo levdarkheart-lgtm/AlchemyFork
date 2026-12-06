@@ -26,6 +26,14 @@ against the register by the harness.
 The full feature/release [qualification](metal/VALIDATION.md) remains separately
 scoped; this transition does not turn historic failed measurements into success.
 
+## Issues75–82 — owner accepted
+
+The owner accepts candidate69811 and authorizes scoped push/PR/default-main
+merge. [Batch ledger](metal/work/active/issues-75-82-review.md) retains exact
+source, checks, coverage limits and publication authority. Linked #75–82 issues
+and their PR record the resulting main SHA. Separate issue83, parked43, renderer
+research and unresolved content delivery remain outside this acceptance.
+
 ## Session complete; issue 43 parked open — 2026-12-01
 
 The owner accepts the implemented [issue 26](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/26)

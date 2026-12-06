@@ -3613,6 +3613,12 @@
       "title": "Entire texture response reaches an unexpected completion guard",
       "status": "open",
       "next_action": "Trace response status/body/request offset and formatted-data ownership for this guard under the separate asset-download investigation. Establish whether the warning represents an incorrect completion before proposing a repair; do not merge it into unrelated403 or disk-cache size records solely by wording."
+    },
+    {
+      "id": "PPD-782",
+      "title": "Native Xcode Save/Export remains disabled during retained-frame resource inspection",
+      "status": "investigating",
+      "next_action": "Establish why the native save dialog rejects export or obtain a supported raw-resource route. Reuse the saved trace; do not start a new viewer capture or treat RGB8 PNG as raw floating-point data."
     }
   ]
 }

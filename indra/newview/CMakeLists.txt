@@ -2955,7 +2955,75 @@ if(AL_BUILD_TESTS)
     INCLUDES ${llui_headers}
   )
   if(DARWIN AND Python3_Interpreter_FOUND)
+    add_test(NAME "newview/voice_provisioning_contract"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/voice_provisioning_test.py")
+    set_tests_properties("newview/voice_provisioning_contract"
+      PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+    add_test(NAME "newview/voice_channel_lifetime_contract"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/voice_channel_lifetime_test.py")
+    set_tests_properties("newview/voice_channel_lifetime_contract"
+      PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+    add_test(NAME "newview/conference_invitation_contract"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/conference_invitation_test.py")
+    set_tests_properties("newview/conference_invitation_contract"
+      PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+    set(seated_crossing_kill_contract_source "${CMAKE_CURRENT_BINARY_DIR}/seated_crossing_kill_contract_generated.cpp")
+    add_custom_command(OUTPUT "${seated_crossing_kill_contract_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/seated_crossing_kill_contract_test.py"
+        --emit-source "${seated_crossing_kill_contract_source}"
+      DEPENDS llviewermessage.cpp llviewerobject.cpp llviewerobjectlist.cpp llvoavatarself.cpp
+        llvocache.h ../llmath/xform.cpp ../llprimitive/alobjectupdate.cpp
+        tests/seated_crossing_kill_contract_test.py tests/seated_crossing_kill_contract_fixture.cpp
+      VERBATIM)
+    add_executable(seated_crossing_kill_contract_test "${seated_crossing_kill_contract_source}")
+    target_link_libraries(seated_crossing_kill_contract_test PRIVATE al::flags)
+    target_compile_features(seated_crossing_kill_contract_test PRIVATE cxx_std_20)
+    target_compile_options(seated_crossing_kill_contract_test PRIVATE
+      -Wno-unused-parameter -fsanitize=address,undefined
+      -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+    target_link_options(seated_crossing_kill_contract_test PRIVATE -fsanitize=address,undefined)
+    add_test(NAME "newview/seated_crossing_kill_contract" COMMAND seated_crossing_kill_contract_test)
+    set_tests_properties("newview/seated_crossing_kill_contract"
+      PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+    set(inventory_focus_contract_source "${CMAKE_CURRENT_BINARY_DIR}/inventory_focus_contract_generated.cpp")
+    add_custom_command(OUTPUT "${inventory_focus_contract_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/inventory_focus_contract_test.py"
+        --emit-source "${inventory_focus_contract_source}"
+      DEPENDS llinventorypanel.cpp llinventorypanel.h llinventorybridge.cpp llavataractions.cpp
+        tests/inventory_focus_contract_test.py tests/inventory_focus_contract_fixture.cpp
+      VERBATIM)
+    add_executable(inventory_focus_contract_test "${inventory_focus_contract_source}")
+    target_link_libraries(inventory_focus_contract_test PRIVATE al::flags)
+    target_compile_features(inventory_focus_contract_test PRIVATE cxx_std_20)
+    target_compile_options(inventory_focus_contract_test PRIVATE
+      -Wno-unused-parameter -fsanitize=address,undefined
+      -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+    target_link_options(inventory_focus_contract_test PRIVATE -fsanitize=address,undefined)
+    add_test(NAME "newview/inventory_focus_contract" COMMAND inventory_focus_contract_test)
+    set_tests_properties("newview/inventory_focus_contract"
+      PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+
     find_package(Threads REQUIRED)
+    set(tinygltf_helper_source "${CMAKE_CURRENT_BINARY_DIR}/tinygltf_helper_generated.cpp")
+    add_custom_command(OUTPUT "${tinygltf_helper_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/tinygltf_helper_source.py"
+        --emit-source "${tinygltf_helper_source}"
+      DEPENDS lltinygltfhelper.cpp tests/tinygltf_helper_source.py
+      VERBATIM)
+    al_add_test_binary(
+      lltinygltfhelper_tests
+      PROJECT ${test_project}
+      SOURCES tests/lltinygltfhelper_test.cpp
+      UNIT "${tinygltf_helper_source}"
+      LIBRARIES llcommon ll::tinygltf
+    )
+
     set(texture_scheduling_source "${CMAKE_CURRENT_BINARY_DIR}/texture_scheduling_generated.cpp")
     add_custom_command(OUTPUT "${texture_scheduling_source}"
       COMMAND "${Python3_EXECUTABLE}"
