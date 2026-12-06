@@ -1,14 +1,25 @@
 # Maintenance transition work
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issues75–82 — owner accepted; promotion authorized
+## Issue58 — owner-accepted rejection report
 
-[Batch ledger](../metal/work/active/issues-75-82-review.md) pins main985b21,
-accepted codee698/candidate69811 and review02d329. Owner explicitly approves the
-scoped push/PR/default-main merge. PPD783–792 are verified; exact merge receipts
-belong to the linked issues/PR. Native build/24CTest/app gates pass; prior live
-omissions remain recorded. No further owner approval or new measurements needed.
-Separate782/774/482, issue83 and parked43 remain open. No release authorized.
+[Point-light ledger](../metal/work/active/issue-58-clustered-point-lighting.md)
+starts from current main7101b076af. Preserve current fused lighting and ordinary
+point/projector semantics. Private bins pass 41,868 sanitizer checks; local
+blend conversion passes 71 cases after ordinary cast failures (PPD793). The
+actual point shader passes 60 cases / 4,768,232 raw half comparisons, then complete
+isolated cost loses 9.9–37.3% across all four active cells (300 samples/arm/cell).
+Reject this prototype; ordinary path stays selected. [Report](../metal/research/issue-58-point-clustering-20261206.md)
+retains independent audit and limits. No shipping wiring, scene remeasurement or
+FPS claim. Owner accepts no-go; [report PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85) is open without merging or closing
+58/57. HDR/EDR61 starts separately from main; keep43/56and other57children separate.
+
+## Issues75–82 — merged
+
+[PR84](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/84) merges approved
+bcf3 as7101b076af; all8issues closed. [Batch evidence](../metal/work/active/issues-75-82-review.md)
+retains unchanged e698/candidate69811 code, checks and live limits. PPD783–792
+owner-verified; separate782/774/482/83and parked43 remain. No release dispatched.
 
 ## Issue47 accepted — integration verified
 
@@ -152,27 +163,16 @@ These are subsequent scoped tasks, not a new broad performance or visual study.
 
 ## Main promotion
 
-The owner explicitly requests merge into main after corrected9cd0c904c5 and its
-qualified implementation. The promotion applies already prepared main onboarding
-and the manual-package source default, preserving viewer/tool implementation and
-all source-pinned CI/package proofs. See [MAIN_PROMOTION](MAIN_PROMOTION.md) for
-commands/checks and exact prior/source identities. PPD-683's requested wording is
-accepted for this promotion; its original history remains retained.
+[MAIN_PROMOTION](MAIN_PROMOTION.md) retains accepted9cd0/fa12 identities and
+native onboarding/manual-package proofs. Historic packages retain their sources.
 
-## Issue 23 — verified shutdown recurrence repair
+## Issue23 — accepted shutdown repair
 
-Complete for the reported incident: [#23](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/23),
-PPD-653/687. The [task ledger](../metal/work/active/issue-23-viewer-background-exit.md)
-retains the failed69672, live duplicate-request root cause and separate684/685
-component proofs. Source `1ef9e0e83a` makes parent/child shutdown idempotent.
-
-Owner-tested Shutdown Review69675 closes promptly; CLI confirms main/all helpers
-gone. Remaining helper drain is about4–5s versus about16s in both earlier runs.
-Native regression452checks, three CTests,267Python tests/1optional skip, complete
-incremental build and static/decoder/signature/symbol checks pass. This is one
-successful normal exit, not broad latency/release qualification. No further owner
-collection is needed. Owner explicitly approves branch push, issue23 closure and merge into main;
-release/tag publication remains separate.
+[Issue23 ledger](../metal/work/active/issue-23-viewer-background-exit.md) retains
+owner69675 acceptance, merged1ef9 parent/child idempotent shutdown, failed69672,
+452native checks/3CTests/267tools(1skip), app/decoder/signature/symbol proof.
+Normal helper drain4–5s versus prior16s is scoped evidence, not release latency.
+No further owner collection; unrelated release/tag publication remains separate.
 
 ## Next actions
 
