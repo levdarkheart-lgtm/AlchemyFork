@@ -1,6 +1,6 @@
 # Issues 75–82 — Focused upstream implementation review
 
-Status: all eight fixes implemented locally; native build,24affected CTests, tooling and app gates pass. Candidate69811 is ready for owner review. No push, merge or release.
+Status: owner explicitly accepts candidate69811 and approves publication/default-branch merge of issues75–82. Code and completed checks are unchanged; no release authorization.
 
 ## Baseline and ownership
 
@@ -48,7 +48,7 @@ One normal-profile Home startup/fullscreen/Quit smoke is now complete; exact run
 
 Prepare a new named app and an actual executable Start Viewer.command using the established Python wrapper, adjacent DELIVERY manifest and normal profile/cache. Do not hand out a link to a bare Python script or select an old candidate. Ordinary runs use fullscreen and actively applied Midday; no diagnostic encoder-splitting/capture mode. Every run needs continuous actual-log review through Quit. No camera/avatar-count collection or broad measurement campaign is required.
 
-Owner testing/agreement remains required for publication of these new fixes. Keep all fixes local; no issue closure, push, PR/main merge, release or private capture upload is authorized by implementation/build success. Standing scoped publication authority activates only after the owner accepts the named repair and required checks pass. Main merge/release remain separately authorized.
+The original qualification held publication pending owner acceptance. That hold is superseded by the explicit owner decision below. Automated build success alone still authorizes neither unrelated publication nor private evidence/release distribution.
 
 ## Final local candidate and runtime evidence
 
@@ -66,6 +66,35 @@ Code source: `e698ffe8b40b56204cd4220816bfe5a133afdaab`, candidate **26.4.0.6981
 
 Private stage-checks.json and per-command logs retain copy/static/signature/launcher outcomes; delivery.json points to the immutable app. Runtime launch/login/smoke receipts and reviewer/review.md/final-review.json/final-coverage.json retain identity, exact log joins, failures and limitations. Raw account/log data stays private.
 
+## Owner acceptance and publication — 2026-12-06
+
+The owner replies **“approved, merge to master”** to delivery of candidate69811
+and review head `02d329aca5a8aa4f865a4147fedce0ce800c909b`. This accepts the
+reported #75–82 implementation plus its bounded791/792adaptations and expressly
+authorizes scoped push/PR/default-branch merge. GitHub repository metadata shows
+**main** is the default branch; there is no master branch. No new branch alias,
+release, issue83 intake or unrelated renderer work is authorized.
+
+Current remote main is independently fetched and remains exact985b21. The full
+43-file proposed diff and candidate equivalence are reviewed; application/test/
+CMake tree `a5ebc5c8ea4b54663aab2410ec212b191d51efcb` equals e698 exactly. New
+acceptance bookkeeping is documentation only, so completed native/CPU/app/smoke
+proof is reused without rebuilding or inventing owner-performed tests. All live
+coverage omissions above remain factual limits. PPD783–792 are owner-verified
+for this bounded repair; separate PPD782/774/482 and issue83 remain unchanged.
+
+The repository currently has no protected-main required checks and no rulesets
+(protection API404“Branch not protected”; rulesets[]). Preserve optional hosted
+CI state honestly; do not describe queued work as passed or bypass a later gate.
+Immediately before merge verify actual PR head, current base, prospective tree,
+mergeability and checks with an expected-head guard. Exact push/PR/main merge
+receipts are retained privately and in the linked issues/PR conversation, which
+records the authoritative resulting main SHA. No private raw logs/captures are
+published. No release/tag is dispatched by this approval.
+
 ## Next action
 
-Owner review candidate69811 using the actual executable launcher. Exercise normal voice/invitations, a seated region crossing and minimized-Inventory focus in ordinary use when available; these need real simulator/UI interaction. Keep each issue/PPD open at ready_for_owner until that acceptance. Apply standing scoped publication authority only after owner acceptance and required checks; default merge/release remain separately authorized. No new broad measurements, issue83 intake or renderer/SSR work is implied.
+Complete the owner-authorized publication using the guarded reviewed head. The
+linked #75–82 issues and PR retain the resulting main SHA and actual hosted CI
+status. No further repair collection or owner acceptance question is needed for
+this approved scope; unrelated investigations and full release gates remain open.

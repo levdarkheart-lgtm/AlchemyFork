@@ -1,26 +1,24 @@
 # Current maintenance state
 
-## Issues75–82 — candidate69811 ready for owner
+## Issues75–82 — owner accepted; main promotion authorized
 
-All eight bounded fixes are locally integrated from exact main
-`985b21e751137411656837959a3af9ec63f6c948` on `codex/issues-75-82-review`.
-[Batch ledger](../work/active/issues-75-82-review.md) links individual commits,
-upstream attribution, failures, tests, app identity and remaining acceptance.
-PPD783–790 plus adjacent791/test-wiring792 are ready_for_owner. Retained PPD782
-belongs to separate issue56; its record imports no issue56 implementation.
+Owner explicitly says “approved, merge to master” after candidate69811/review
+`02d329aca5a8aa4f865a4147fedce0ce800c909b`. Default branch is main, currently
+985b21. [Batch ledger](../work/active/issues-75-82-review.md) and linked issues/PR
+retain exact guarded promotion/merge receipts. PPD783–792 are owner-verified;
+no additional owner-performed live test or release authorization is inferred.
 
-Code `e698ffe8b40b56204cd4220816bfe5a133afdaab` builds canonically from fresh
-public dependencies;24affected CTests and287tool tests(1optional skip) pass.
-App346ARM64/import/source/OpenHTJ2K/signature gates pass. Local ad-hoc candidate
-26.4.0.69811 and actual Start Viewer.command use the established normal-profile
-Python route. Later CI/docs edits leave indra unchanged; main remains985b21.
+Accepted code `e698ffe8b40b56204cd4220816bfe5a133afdaab` and indra tree
+a5ebc5c8ea4b54663aab2410ec212b191d51efcb remain unchanged. Fresh canonical build,
+24affected CTests,287tool tests(1optional skip), app346ARM64/import/source/
+OpenHTJ2K/signature gates and bounded Home/fullscreen/normal-Quit smoke pass.
+The normal-profile Python launcher is retained; viewer is closed. Active Midday
+readback, connected voice/calls, real vehicle crossing and focus interaction were
+not proved; owner accepts the reported scope with those evidence limits retained.
 
-Home startup/native fullscreen/Quit smoke completes with exact-byte log watch,
-0ERROR-FATAL and no archive-save warning. Active Midday is requested, not read
-back; no spatial connected/call, vehicle crossing or Inventory-focus acceptance
-is proved. Known asset403/404delivery and cleanup warnings remain contextualized.
-The viewer is closed. Owner review remains required; no push, merge or release.
-Issue83, parked43, renderer/SSR, Native AA/GTAO remain separate.
+Publish/merge only this approved scope with expected-head/current-base/check
+verification; use the linked PR for the authoritative resulting main SHA. Existing
+PPD782/774/482, issue83, parked43, renderer/SSR and NativeAA/GTAO remain separate.
 
 ## Issue49 — Investigating asset-download failures
 

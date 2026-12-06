@@ -59,3 +59,12 @@ CMake correction, remaining live acceptance and environment/symbol limitations.
 This supersedes earlier pending integration checks in this focused worktree
 history; it does not invent a live voice/crossing/focus case or owner acceptance.
 Fixes remain local; no issue closure, push, default merge or release.
+
+## Owner acceptance — 2026-12-06
+
+Owner expressly approves delivered candidate69811/review02d329 and directs merge
+to the default branch. This supersedes this ledger's earlier publication/owner
+hold; it does not invent a personally performed live call/crossing/focus test.
+[Batch publication record](issues-75-82-review.md#owner-acceptance-and-publication--2026-12-06)
+and the linked issue/PR retain the guarded head and resulting main SHA. Approved
+scope may be pushed and merged; no release or unrelated repair is authorized.

@@ -1,14 +1,14 @@
 # Maintenance transition work
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issues75–82 — active local review
+## Issues75–82 — owner accepted; promotion authorized
 
-[Batch ledger](../metal/work/active/issues-75-82-review.md) pins current main985b21
-to the isolated `codex/issues-75-82-review` branch. Eight local upstream fixes and
-focused checks, canonical build/24CTest/app gates pass; candidate69811 is ready.
-PPD783–790 plus bounded791 and test-wiring792 remain open pending live acceptance
-and owner review. Preserve unrelated issue56 evidence and excluded83/parked43.
-No push/default merge/release is authorized for this new scope.
+[Batch ledger](../metal/work/active/issues-75-82-review.md) pins main985b21,
+accepted codee698/candidate69811 and review02d329. Owner explicitly approves the
+scoped push/PR/default-main merge. PPD783–792 are verified; exact merge receipts
+belong to the linked issues/PR. Native build/24CTest/app gates pass; prior live
+omissions remain recorded. No further owner approval or new measurements needed.
+Separate782/774/482, issue83 and parked43 remain open. No release authorized.
 
 ## Issue47 accepted — integration verified
 

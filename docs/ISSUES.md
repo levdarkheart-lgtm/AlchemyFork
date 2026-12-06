@@ -26,12 +26,13 @@ against the register by the harness.
 The full feature/release [qualification](metal/VALIDATION.md) remains separately
 scoped; this transition does not turn historic failed measurements into success.
 
-## Issues75–82 — active upstream maintenance
+## Issues75–82 — owner accepted
 
-The owner requests implementation of the eight selected source-confirmed fixes
-from current main985b21. [Batch ledger](metal/work/active/issues-75-82-review.md)
-links per-issue source attribution, changes and focused proof. Local integration, canonical build,24affected CTests and app gates pass;
-candidate69811 is ready. Live acceptance/publication remain pending. Issue83 is excluded, and parked43/renderer research stay separate.
+The owner accepts candidate69811 and authorizes scoped push/PR/default-main
+merge. [Batch ledger](metal/work/active/issues-75-82-review.md) retains exact
+source, checks, coverage limits and publication authority. Linked #75–82 issues
+and their PR record the resulting main SHA. Separate issue83, parked43, renderer
+research and unresolved content delivery remain outside this acceptance.
 
 ## Session complete; issue 43 parked open — 2026-12-01
 
