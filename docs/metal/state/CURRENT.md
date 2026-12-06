@@ -13,11 +13,13 @@ stable conservative bins, actual FP16 blending and retained #46 evidence.
 Private CPU bins pass 41,868 sanitizer checks. A local per-draw blend model
 passes 71 native cases after the ordinary half-cast models failed (PPD793).
 The actual point shader matches the frozen accepted library in 60 cases /
-4,768,232 raw half components, including two large positive planes. See the
-[research report](../research/issue-58-point-clustering-20261206.md). Costs and
-production transaction/lifetime gates remain pending; no selected path or FPS
-claim. No production source changed and the viewer remains closed. Keep proposed
-work local pending owner acceptance.
+4,768,232 raw half components, including two large positive planes. Complete
+isolated owner cost then regresses 9.9–37.3% in all four active cells, with CPU/GPU
+adverse in all 30 blocks; unchanged inside-only control stays flat. Reject this
+prototype; no shipping wiring exists. [Report](../research/issue-58-point-clustering-20261206.md)
+retains all samples, independent review and limits. No production source, default
+or FPS claim; viewer remains closed. Local rejection checkpoint awaits owner
+review. Do not retry tile/resolution/scene sweeps or integrate this rejected path.
 Issue57 is16separate tasks; do not start all as one rewrite. Issues43/56 remain
 separate. Existing sources/decoders/resource/history and failed experiments stay.
 
@@ -102,9 +104,10 @@ Current main and active task above supersede those historical source identities.
 
 ## Validation
 
-Active issue58 has no selected GPU candidate or performance result. Its private
-CPU/native oracle results are recorded in the research report; shared code is
-not yet qualified. Prior
+Issue58's private prototype is rejected by complete isolated cost; no production
+candidate is selected. Canonical baseline library build/no-op, accepted app346
+ARM64 recheck, strict source audit and harness pass; no fresh app/frame proof.
+Prior
 accepted native/app checks remain scoped to their exact source and ledger.
 
 ## Retained native review and package evidence

@@ -8,6 +8,9 @@
 `7101b076afacf38242df26d15cb73d31b70e45ab`, including accepted PR 84.
 The application source tree is `a5ebc5c8ea4b54663aab2410ec212b191d51efcb`.
 No production renderer, shader, preference or build wiring has changed.
+**Decision: reject this CPU-bin / programmable-blend prototype.** It passes the
+isolated image oracle but loses complete lighting-owner and GPU cost in every
+active comparison cell. The accepted ordinary route remains selected.
 
 The prototype bins only ordinary bounded point lights in stable original order.
 It decodes material inputs once per covered pixel, evaluates the original light
@@ -68,22 +71,73 @@ the production light record is 48 bytes and must be accessed with its real type.
 Physical allocation failure and production resource cancellation are not proved
 by the CPU reference.
 
-## Cost and integration gate
+## Executed cost gate and rejection
 
-Cost collection is pending. No candidate default, production policy, live FPS
-benefit or cross-device qualification follows from these correctness results.
-The next comparison includes bin preparation, allocation/upload, encoding,
-complete command GPU execution and retirement, with sparse/few-light and
-inside-only adverse controls. A synthetic win alone cannot select the product.
+Matched 1024×576 mixed-material cells use 20 warm-up samples per arm followed by
+300 measured samples per arm per cell: 30 alternating ABBA/BAAB blocks, five
+samples per slot. All 3,000 measured samples are retained; none was filtered.
+API/Shader Validation is off for cost, with the effective PSO state checked.
+Each active candidate sample actually dispatches the candidate; no fallback is
+timed as candidate. The host cost fixture compiles for macOS 26.0.
 
-Before any shared integration, prepare optional bins and their PSO before the
-existing native lighting prefix. Publish immutable data through the exact
-command-completion owner. Restore the ordinary additive PSO for inside lights
-and projectors. An actual binding/draw failure must cancel the transaction;
-never replay ordinary points over partial candidate output. Resize, concurrent
-pending frames, cancellation, reload, downstream readers and whole-frame costs
-remain required production gates. A failed gate permits rejection of this
-candidate, not a claim that every clustered approach is impossible.
+All values below are medians in milliseconds, ordinary → candidate. These are
+**isolated lighting-owner samples, not viewer frames or FPS**.
+
+| Workload | Owner wall time | Calling-thread CPU | Whole command GPU |
+| --- | ---: | ---: | ---: |
+| One sparse bounded light | 0.47590 → 0.54329 (+14.2%) | 0.03604 → 0.06356 | 0.04435 → 0.05952 |
+| Four sparse bounded lights | 0.45760 → 0.50310 (+9.9%) | 0.03304 → 0.06017 | 0.03790 → 0.05279 |
+| 64 overlapping bounded lights | 4.82485 → 6.62477 (+37.3%) | 0.04269 → 1.00058 | 4.34175 → 5.16281 |
+| 14 overlapping bounded + 17 inside lights | 2.14465 → 2.62267 (+22.3%) | 0.03673 → 0.26362 | 1.68800 → 1.91252 |
+| 17 inside lights, unchanged control | 1.19225 → 1.19265 (~0%) | 0.03429 → 0.03437 | 0.75075 → 0.75073 |
+
+All four active cells lose owner wall, calling-thread CPU and GPU time in every
+one of their 30 paired blocks. Their owner-wall p95 values also worsen. The
+inside-only control uses the same ordinary two-group route in both arms and
+has mixed block signs with near-zero median wall/GPU differences. Independent
+review recomputes these results and verifies CSV/JSON sample identity and order.
+
+Encoding alone improves for 64 lights: 0.01604 → 0.00800 ms. It does not pay for
+the candidate's 0.74613 ms median bin build, 0.22210 ms allocation/upload, or its
+slower GPU execution. Phase medians are separate summaries, not an additive
+accounting identity. No isolated draw-count/encoding improvement is selected as
+a viewer optimization.
+
+The wall and actual `CLOCK_THREAD_CPUTIME_ID` intervals start before rectangle
+adaptation, bin construction and allocation. They include shared light/bin
+buffer allocation/upload, fresh output-target allocation, clear, command/encoder
+creation, all lighting, commit, completion wait and scope/autorelease-pool
+retirement. GPU values are actual whole-command start/end intervals. Immutable
+input G-buffer/BRDF generation, light gathering and PSO compilation are setup
+outside both arms. Other driver threads' CPU consumption is not counted by the
+calling-thread clock. One command is in flight; this does not reproduce the
+production ResourcePlan, asynchronous retirement, presentation or frame pacing.
+
+The fixed 8×8 tiles use an 8 MiB logical new CPU payload budget. The 64-overlap
+cell produces 2,433,024 bytes of range/index payload, then copies it into equally
+sized native buffers. That budget is not total RSS or in-flight GPU residency.
+The same untested 64-light configuration at 2592×1626 would exceed this budget;
+it must not be presented as an active candidate result. Because every active
+cell already loses CPU and GPU cost, further resolution/scene/tile-size sweeps
+and production integration are unjustified for this prototype.
+
+There is no exclusive shipping wiring to remove. A future different clustered
+design needs new evidence; this result does not reject all clustering. It would
+still need exact main-pass prefix/depth/stencil/query and projector continuation
+proof, completion-owned publication, cancellation/pending-frame/reload tests,
+and whole-frame cost before selection. No fresh viewer campaign, default change,
+quality reduction or cross-device performance claim follows from this work.
+
+## Verification boundary
+
+The host doctor, private CPU sanitizer/native Metal fixtures, documentation
+harness and strict owned-graphics lexical audit pass. Canonical
+`tools/metal/build.sh build --target almetal` also exits 0 against the retained
+owned review build at `bcf3e62c8387ac944ea6533434bef80c49b4d142`; Ninja reports no
+work. Its application source tree equals baseline `7101b076af` exactly. Rechecking
+the accepted frozen app with `verify_app.sh` passes 346 ARM64 Mach-O files.
+These are unchanged-baseline checks, not a fresh issue-58 app build or runtime
+qualification. No new application candidate or owner visual acceptance exists.
 
 ## Evidence identity
 
@@ -104,6 +158,16 @@ its generated candidate-only shader SHA256 is
 Its host fixture has default host deployment 27; the shader is compiled with
 Metal 3.1, Fast math and preserveInvariance. Runtime observation on macOS 27 does
 not establish deployment-floor or other-device validation.
+The cost fixture source SHA256 is
+`e6c2b6919a7dd898b465062ce555693edf58360f3e01cf509c4c1676b56eee92`;
+its executable SHA256 is
+`f26efa375d7ab93dba234ef101ce036ab777e2a4df0824cbe32cc15aadeefb13`.
+The raw cost report SHA256 is
+`a20d263ebae6dea21e0b6d435174f8d963b67227f7b54e2ae7c815e48544e541`;
+the 3,000-row sample CSV SHA256 is
+`d3a21c8120aed63720aa3b080671c03526d6b03ea6a467269e35b1040fa98a98`.
+Exact commands, failed host-compile attempts, metadata and scope boundaries are
+retained in point-native/cost-commands.json, cost-identity.json and cost-report.md.
 
 See the [work ledger](../work/active/issue-58-clustered-point-lighting.md) and
 [PPD-793](../POST_PORT_DEFECTS.md#ppd-793--private-clustered-light-blend-models-differ-from-actual-rgba16float-blending).

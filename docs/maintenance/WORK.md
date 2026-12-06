@@ -7,11 +7,11 @@
 starts from current main7101b076af. Preserve current fused lighting and ordinary
 point/projector semantics. Private bins pass 41,868 sanitizer checks; local
 blend conversion passes 71 cases after ordinary cast failures (PPD793). The
-actual point shader passes 60 cases / 4,768,232 raw half comparisons against the
-accepted library. [Report](../metal/research/issue-58-point-clustering-20261206.md)
-retains limits. Complete cost and production ownership decide go/no-go; no
-shared renderer edit, viewer collection, default activation or FPS claim.
-Keep43/56and other57children separate.
+actual point shader passes 60 cases / 4,768,232 raw half comparisons, then complete
+isolated cost loses 9.9–37.3% across all four active cells (300 samples/arm/cell).
+Reject this prototype; ordinary path stays selected. [Report](../metal/research/issue-58-point-clustering-20261206.md)
+retains independent audit and limits. No shipping wiring, scene remeasurement or
+FPS claim. Local checkpoint awaits review; keep43/56and other57children separate.
 
 ## Issues75–82 — merged
 

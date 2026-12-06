@@ -1,6 +1,6 @@
 # Issue58 — Conservative ordinary point-light clustering
 
-Status: conservative CPU bins and a finite native blend model pass their focused gates. The actual point-light shader prototype is being qualified privately before shared renderer changes. No implementation is selected and no performance improvement is claimed.
+Status: prototype rejected after exact image parity but consistently adverse complete isolated cost. Ordinary point lighting stays selected. No shipping renderer/shader/preference/build wiring was added; readable local evidence is ready for owner review.
 
 ## Assignment, baseline and ownership
 
@@ -51,6 +51,24 @@ A successful first slice is a conservatively binned, numerical-qualified point p
 - Current attachment/evidence ledger is retained privately as existing-evidence-and-dependencies.md; persistent G-buffer and completion contracts remain unchanged. Current loading/setup count windows do not prove a settled workload cost/overlap.
 - Initial recovery-document edits exceeded the bounded section/heading contract; restored Observed baseline/Validation headings and condensed historical copies without removing linked evidence. Harness51 and diff check pass afterward.
 
+## Complete isolated cost and decision
+
+Separate point-cost.mm preserves the completed numerical fixture. It compiles with explicit macOS 26.0 deployment and uses Metal 3.1/Fast/preserveInvariance with API/Shader Validation disabled and checked. Five mixed-material 1024×576 cells each have 20 warm-up samples/arm and 300 measured samples/arm, in 30 alternating ABBA/BAAB blocks. All 3,000 raw records, source/binary/input hashes, exact commands, initial host compile failure and corrected run are retained. The candidate actually executes in all 300 samples of every active cell; no ordinary fallback is mislabeled.
+
+Median complete lighting-owner wall (ordinary → candidate): one sparse point 0.47590→0.54329 ms (+14.2%); four sparse 0.45760→0.50310 (+9.9%); 64 overlap 4.82485→6.62477 (+37.3%); 14 bounded+17 inside 2.14465→2.62267 (+22.3%). Calling-thread CPU and whole command GPU also lose in all 30 blocks of each active cell. Inside-only17 control uses the identical ordinary path and remains essentially flat. Independent audit recomputes all raw/CSV/JSON metrics, order, activation and hashes.
+
+Intervals include adapter/bin allocation/build, native uploads, output allocation/clear, encoding, commit/completion and scope retirement. Actual CPU clock is CLOCK_THREAD_CPUTIME_ID, not wall-minus-GPU. Encoding alone improves for 64 lights (0.01604→0.00800 ms), but bin build 0.74613 ms, allocation/upload 0.22210 ms and slower GPU defeat it. Immutable G-buffer/BRDF generation and PSO compilation are setup; one command is in flight. These are isolated owner costs, not production ResourcePlan, asynchronous retirement, viewer frame pacing or FPS. No timing is fabricated for the 2592×1626/64-overlap configuration that would exceed this fixture's 8 MiB logical bin budget.
+
+**No-go for this prototype.** Do not integrate it, tune a broad tile/resolution sweep or repeat live scenes to seek a win. No exclusive shipping path/test/preference exists to remove. A different future clustered design needs a new hypothesis and exact main-pass/resource/cost qualification; this result does not prove clustering universally ineffective.
+
+## Final verification and review boundary
+
+- Doctor exit 0; CPU 41,868 sanitizer checks and native blend/point strict comparisons pass as scoped above. All image and cost failures/controls remain retained.
+- Canonical `tools/metal/build.sh build --target almetal` with AL_METAL_MODE=tests and the owned retained review build directory exits 0 / Ninja no work. That build's source bcf3e62c8387ac944ea6533434bef80c49b4d142 has the exact same indra tree as baseline7101. This is unchanged library verification, not a fresh issue58 app build.
+- `verify_app.sh` on the frozen accepted e698/candidate69811 app exits 0: 346 ARM64 Mach-O files. Its baseline metallib/source identities are rechecked. No new application candidate or owner rendering proof is claimed.
+- Strict owned-graphics lexical audit exits 0. It is not runtime/import/foreign-process proof. Final harness and diff checks must pass before the local review commit.
+- Canonical reports/register/state are root-owned; agents have finished private work and no GPU run/viewer remains owned by this workflow. No personal settings, profile, launcher, captures or other worktree source was changed. Raw evidence stays private.
+
 ## Next action
 
-Finish the actual point-shader native comparison. Diagnose and retain any mismatch before cost collection; do not broaden the oracle. If it passes, include bin construction, allocation/upload, encoding, full command GPU execution and retirement in matched sparse/dense/inside controls before shared integration. A failed gate permits a source-pinned rejection of this candidate, not a claim that every clustered approach is impossible. No general scene remeasurement or roadmap-wide implementation starts automatically.
+Owner review of the local rejection report/checkpoint, with original failures and unchanged production behavior explicit. No push, main merge, issue closure or release is inferred. Roadmap57 and its other children remain open; no second child or unrelated43/56 task starts automatically. Do not resume implementation of this rejected consumer from a stale earlier paragraph.
