@@ -13,8 +13,9 @@ PPD814command-history profile retains this failure in44.53MB,0full/budget/IO los
 FPS counts skipped service iterations;817records masked UI command/missing explicit
 presentation join;818records missing same-extent fullscreen epoch fencing. Scoped
 corrections pass6CTests/163812assertions/52cases with API+Shader Validation.
-6d05ffapp69838build passes0;819corrects nominal FPS-log duration. Final app/static
-verification pending. No hang fix or actual fullscreen retest qualified.
+Local482261/69839build+346ARM64/source/OpenHT/signature/strict-source checks pass0;
+819corrects FPS-log duration; exact matching dSYM retained. App unlaunched. No hang fix or
+actual fullscreen retest qualified.
 [Earlier qualification](../work/active/issue-60-display-link.md) retains69834component
 checks and unqualified world/lifecycle gates. Branch: `codex/issue-60-display-link`.
 
@@ -146,7 +147,7 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Issue60: finish offline816/817/818corrections and inspect the captured UI command frontier.
+Issue60: retain offline816–819proof; actual UI encoder/resource fault evidence is missing.
 Retain both quarantines and61physical-display gaps; no further launch authorized.
 Accepted51/52require no new repair collection. Preserve separate41/42 and parked43.
 Tests do not establish prolonged stability or strict no-GL runtime qualification.

@@ -19814,8 +19814,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-07
 - Original reference: Owner reports launching candidate69834 kills WindowServer. Attached409stackshot incidentF15030D1-1FBD-4266-BD94-6ED57F945288 at12:41:32UTC records WindowServer404 WATCHDOG after40seconds without check-in, displayOFF/nominal thermal. Viewer70316 matches the exact12:40:28normal-profile linked launcher/source d5e922b1d3; component/root cause remains unknown.
 - Evidence: [Owner WindowServer incident intake](work/active/issue-60-windowserver-watchdog-20261207.md).
-- Next action: Retain the quarantined candidate and symbolicated reports; obtain incident-spanning command completion/submission and actual failing GPU/driver/resource context before choosing a renderer repair. Offline diagnostic69836 is not a hang fix or live-qualified replacement. No automatic relaunch.
-- Verification: Report identity and launchPID match; no corrective retest. Earlier isolated UI/build/native success does not qualify this owner failure or establish a cause. Candidate69834 is not accepted.
+- Next action: Retain both failed candidates, reports and the incident-spanning command trace. Actual stalled UI encoder/resource/driver context remains missing; any targeted capture needs a separately authorized live scope. Offline69839 is not a live-qualified hang fix. No further launch authorized.
+- Verification: Exact69834 and expressly authorized69836runs match two WindowServer watchdogs. Second trace retains a47.23s recorded-completion gap and downstream main-thread shadow wait; no shader/resource fault or full wait-owner chain is proved. Both failed apps are withdrawn; local816–819fixes compile as69839but have no corrective runtime retest or owner acceptance.
 - Owner verification: failed
 - Push approval: not_granted
 
@@ -19870,8 +19870,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-07
 - Original reference: Owner observes3535FPS before the69836freeze. LLStatusBar reads FPS_SAMPLE; update_statistics samples the FPS rate and unconditionally adds one FPS count from idle before doFrame's display demand gate. Each outer loop also advances the trace period. No-demand service iterations therefore inflate the statistic described as Frames rendered.
 - Evidence: [Owner replay and counter relationship](work/active/issue-60-windowserver-watchdog-20261207.md).
-- Next action: Retain the component-qualified elapsed-wall-time/submitted-surface correction and verify the full app offline. Owner FPS verification remains pending under the813quarantine; do not broaden the claim to service-loop duration/tuning or actual scanout.
-- Verification: Independent source trace identifies llstatusbar.cpp320, llviewerstats.cpp460–464, idle update_statistics5931, doFrame trace1541 and display gate1704. Exact3535 is owner-observed, not independently logged. No counter repair or corrective retest yet; no causal link to the GPU/WindowServer failure.
+- Next action: Retain component-qualified elapsed-wall-time/submitted-surface correction in compiled/static-verified69839. Owner FPS verification remains pending under the813quarantine; do not broaden the claim to service-loop duration/tuning or actual scanout. No further viewer launch authorized.
+- Verification: Source trace identifies pre-gate idle counting and per-outer-period averaging. Local elapsed-time/submitted-surface correction passes24581assertions/5CPU-LLTrace cases plus native submission controls;69839/482261build/static/symbol checks pass. Exact3535 remains owner-observed, not independently logged. No live FPS retest, scanout claim or causal link to813.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -19881,6 +19881,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Original408fd6c014preserves idle/network maintenance and one FPS count per outer turn with one display call. Issue60decouples those clocks. Moving count alone under the demand gate would still average per-outer-period reciprocals/zero periods; selected repair uses an FPS-only elapsed-wall-time window over successful CPU-submitted visible render transactions, with existing FPS_SAMPLE consumers. No actual scanout or source-world throughput claim.
 - 2026-12-07: First local816/817native component build passes0. API+Shader six-CTest batch exits8: five suites pass; new FPS fixture has24575/24576assertions pass, but its final last-recording pause check expects0 and observes120. Preserve test-offline-816817-01.log and investigate actual active/completed recording boundaries before qualifying the counter repair. No viewer replay or successful corrective owner test is claimed.
 - 2026-12-07: LLTrace sample replacement correctly leaves the completed transition period time-weighted at its earlier120value; fixture now checks lastValue0, bounds that transition mean and closes the following all-zero period before requiring mean0. The elapsed-wall-time helper needs no production clock change. Successful direct shutdown accounting is included. Second canonical component build and API+Shader six-CTest batch pass0; FPS24581assertions/5cases, real offscreen/rejected capture counters7921/8. All six total163812assertions/52cases with no reported skip. Full app build and owner verification remain pending; no further viewer launch.
+- 2026-12-07: Full69838/source6d05ffand final69839/source482261app builds pass0. Final346ARM64/source/OpenHT/import/compiled-feature/signature/strict-source checks and matching-symbol generation pass0 without launch. Component evidence remains scoped to the unchanged816code; owner/live FPS and813hang verification remain pending.
 
 ## PPD-817 — Incident telemetry obscures the production UI command and presentation join
 
@@ -19890,8 +19891,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-07
 - Original reference: The retained69836stall frontier contains main-view command21566 with masked label other_command. The program literal Alchemy production UI frame is absent from staticCommandLabel. Display-link presentation metrics retain frame/request/surface identity but reserve the last field as zero, so the producing command requires a temporal source join rather than an explicit command token.
 - Evidence: [Owner replay and command frontier](work/active/issue-60-windowserver-watchdog-20261207.md).
-- Next action: Retain the native-tested exact label/session-qualified producer join and verify the full app offline. Actual failing encoder/resource operands remain missing from813; choose further GPU evidence only under a separately authorized live scope, preserving dynamic-label privacy and current scheduling.
-- Verification: Source68358 creates the omitted fixed label at almetaluirenderer.cpp1540; telemetry redacts it at almetaldiagnostictelemetry.mm649. Command21566/frame368 commit and display request9657 present-call are1.375microseconds apart, a strong temporal join that does not capture pipeline/resource/drawable operands. No underlying GPU fault or API misuse is proved.
+- Next action: Retain the native-tested exact label/session-qualified producer join in compiled/static-verified69839. Actual failing encoder/resource operands remain missing from813; choose further GPU evidence only under a separately authorized live scope, preserving dynamic-label privacy and current scheduling.
+- Verification: Source68358omits the fixed UI label; replay21566/frame368 and request9657join only temporally. Local exact-label/command-token correction passes real native positive-presentation and expiry controls with session/privacy checks, then69839build/static/symbol verification. These tests do not capture the failed run's actual pipeline/resource operands or prove GPU fault/API misuse.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -19900,6 +19901,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Registered before adding attribution fields. The stalled shadow21567 is downstream of earlier uncompleted UI/main work. Apple CAMetalDisplayLink explicitly documents commit before ordinary present and GPU continuation after targetTimestamp; generic scheduled-present guidance and native timestamp ordering do not alone establish an application defect.
 - 2026-12-07: Local exact-label/immutable-token/session-qualified join change builds0. API+Shader real-layer surface suite passes128256assertions/12cases and telemetry564/12; positive actual presentation and expired demand join their real native command lifecycles. Dynamic-label privacy and stale/restart controls remain. Full application verification remains pending; no underlying hang repair or additional viewer launch.
 - 2026-12-07: After818integration, second canonical component build and API+Shader six-CTest batch pass0. Expanded surface128506assertions/14cases and telemetry564/12 retain the real command/presentation joins and privacy/session controls. No commit/presentation scheduling change or successful hang retest is claimed.
+- 2026-12-07: Final69839/source482261app build/static346ARM64/source/OpenHT/import/feature/signature/strict-source checks and matching dSYM pass0. App is unlaunched; actual faulting encoder/resource operands remain missing. New explicit joins do not retroactively strengthen the temporal21566join into captured native resource identity.
 
 ## PPD-818 — Display-link demand survives an observed fullscreen boundary at unchanged extent
 
@@ -19909,8 +19911,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-07
 - Original reference: Owner confirms fullscreen entry immediately before the second813freeze. ALMetalSurface observes no native fullscreen boundaries; LLWindowSDL handles no enter/leave events, and resize returns without demand invalidation at unchanged pixel extent. Replay policy/surface generation stays3 across fullscreen entry. This proves a missing lifecycle fence, not the WindowServer failure's cause.
 - Evidence: [Fullscreen replay and retained generations](work/active/issue-60-windowserver-watchdog-20261207.md).
-- Next action: Retain native-tested exact-window epoch fencing and verify the full app offline. Actual fullscreen transition ordering/owner verification remain pending under813; no additional viewer launch authorized. Preserve SDLdelegate, unmatched-will liveness and the narrow pre-boundary-request contract; do not claim a hang fix or suppress all mid-animation work.
-- Verification: SDL3.4.18Cocoa emits public SDL enter/leave at did completion, not will; failed entry/exit need not emit a matching did/end event. SDK exports four public will/did notifications. Epoch-only invalidation fits the existing generation owner and remains live after failed/unmatched will. No repair or corrective runtime retest yet; first813incident had no reported window/display change.
+- Next action: Retain native-tested exact-window epoch fencing in compiled/static-verified69839. Actual fullscreen transition ordering/owner verification remain pending under813; no additional viewer launch authorized. Preserve SDLdelegate, unmatched-will liveness and the narrow pre-boundary-request contract; do not claim a hang fix or suppress all mid-animation work.
+- Verification: SDL3.4.18Cocoa emits enter/leave at did completion; failure need not emit a matching end. Local exact-window will/did epoch fencing passes native fixed-extent/stale-demand/unmatched-will/window-isolation controls plus69839build/static/symbol checks. Actual fullscreen ordering and813correction remain untested; its first incident had no reported window/display change.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -19918,6 +19920,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Registered before lifecycle code changes. A separate transition-suspension latch would require supported failure cooperation from the native delegate owner; documented epoch-only invalidation avoids that extra policy and preserves current rendering selection. Keep the candidate withdrawn and GPU-cause attribution unproved.
 - 2026-12-07: Added exact-NSWindow synchronous main-thread public will/did observers, guarded teardown and existing epoch invalidation with no transition latch/delegate replacement. Independent source review finds no blocker. Canonical component build and API+Shader expanded surface suite pass0,128506assertions/14cases, including all four fixed-extent boundaries, pending/acquired stale demand, unmatched will freshness, feature-off native route and old/other-window isolation. These controls post notifications; actual fullscreen ordering and813hang correction remain unproved. No viewer launch.
+- 2026-12-07: Final69839/source482261app build/static346ARM64/source/OpenHT/import/feature/signature/strict-source checks and matching dSYM pass0. No actual fullscreen or world run follows the source change; component proof does not close813or establish that fullscreen explains its first no-transition failure.
 
 ## PPD-819 — Diagnostic FPS log divides delayed windows by a nominal ten seconds
 
@@ -19927,8 +19930,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-07
 - Original reference: llviewerdisplay.cpp display_stats checks elapsed time >=10seconds, then divides gRecentFrameCount by the constant10 even after a longer stall. The counter increments on admitted display-world attempts; it is separate from corrected816surface-submission FPS_SAMPLE and physical presentation.
 - Evidence: [Owner replay and FPS interpretation](work/active/issue-60-windowserver-watchdog-20261207.md).
-- Next action: Use the actual elapsed observation window as denominator while retaining the ten-second logging threshold, numerator, message shape and jitter fields. Compile the exact app offline; no new viewer launch or GPU-cause claim.
-- Verification: Inherited408fd6c014 and current6d05ff use the same nominal denominator. Replay's first post-watchdog FPS log is delayed across the47.23second completion gap, so its17.30value cannot be used as an actual per-second rate or as a contrary measurement of owner3535. Repair/app verification pending.
+- Next action: Retain actual-window logging in compiled/static-verified69839. Later owner observation remains pending under813; preserve admitted-attempt semantics, message shape/jitter fields and original logs. No new viewer launch or GPU-cause claim.
+- Verification: Inherited408fd6c014/current6d05ffuse the same nominal denominator; replay17.30log cannot establish a real rate across the long gap or refute owner3535. Local actual-elapsed correction compiles and passes static/symbol checks as482261/69839. No new test for this two-line arithmetic correction; live observation remains pending under813.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -19936,3 +19939,4 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Registered before arithmetic repair. Preserve failed run logs unchanged. This corrects a diagnostic window, not render ownership, scanout timing, the service-loop clock or the WindowServer failure.
 - 2026-12-07: After the6d05fffull app69838build passes0, the logger snapshots actual elapsed time once and uses it for the>=10s check and denominator. Numerator, cadence threshold, output/jitter shape and reset remain unchanged. No new test for this low-impact arithmetic change; final exact app compilation/static verification pending. No viewer run or GPU-hang fix claim.
+- 2026-12-07: Exact482261/69839canonical app compilation and static346ARM64/source/OpenHT/import/feature/signature/strict-source checks pass0; retained dSYM matches the executable UUID. No live logger observation or corrective hang retest is claimed. Original misleading run logs remain intact.

@@ -3678,7 +3678,7 @@
       "id": "PPD-813",
       "title": "Owner candidate launch coincides with WindowServer watchdog termination",
       "status": "investigating",
-      "next_action": "Retain the quarantined candidate and symbolicated reports; obtain incident-spanning command completion/submission and actual failing GPU/driver/resource context before choosing a renderer repair. Offline diagnostic69836 is not a hang fix or live-qualified replacement. No automatic relaunch."
+      "next_action": "Retain both failed candidates, reports and the incident-spanning command trace. Actual stalled UI encoder/resource/driver context remains missing; any targeted capture needs a separately authorized live scope. Offline69839 is not a live-qualified hang fix. No further launch authorized."
     },
     {
       "id": "PPD-814",
@@ -3696,25 +3696,25 @@
       "id": "PPD-816",
       "title": "Displayed FPS counts no-demand service iterations as rendered frames",
       "status": "investigating",
-      "next_action": "Retain the component-qualified elapsed-wall-time/submitted-surface correction and verify the full app offline. Owner FPS verification remains pending under the813quarantine; do not broaden the claim to service-loop duration/tuning or actual scanout."
+      "next_action": "Retain component-qualified elapsed-wall-time/submitted-surface correction in compiled/static-verified69839. Owner FPS verification remains pending under the813quarantine; do not broaden the claim to service-loop duration/tuning or actual scanout. No further viewer launch authorized."
     },
     {
       "id": "PPD-817",
       "title": "Incident telemetry obscures the production UI command and presentation join",
       "status": "investigating",
-      "next_action": "Retain the native-tested exact label/session-qualified producer join and verify the full app offline. Actual failing encoder/resource operands remain missing from813; choose further GPU evidence only under a separately authorized live scope, preserving dynamic-label privacy and current scheduling."
+      "next_action": "Retain the native-tested exact label/session-qualified producer join in compiled/static-verified69839. Actual failing encoder/resource operands remain missing from813; choose further GPU evidence only under a separately authorized live scope, preserving dynamic-label privacy and current scheduling."
     },
     {
       "id": "PPD-818",
       "title": "Display-link demand survives an observed fullscreen boundary at unchanged extent",
       "status": "investigating",
-      "next_action": "Retain native-tested exact-window epoch fencing and verify the full app offline. Actual fullscreen transition ordering/owner verification remain pending under813; no additional viewer launch authorized. Preserve SDLdelegate, unmatched-will liveness and the narrow pre-boundary-request contract; do not claim a hang fix or suppress all mid-animation work."
+      "next_action": "Retain native-tested exact-window epoch fencing in compiled/static-verified69839. Actual fullscreen transition ordering/owner verification remain pending under813; no additional viewer launch authorized. Preserve SDLdelegate, unmatched-will liveness and the narrow pre-boundary-request contract; do not claim a hang fix or suppress all mid-animation work."
     },
     {
       "id": "PPD-819",
       "title": "Diagnostic FPS log divides delayed windows by a nominal ten seconds",
       "status": "investigating",
-      "next_action": "Use the actual elapsed observation window as denominator while retaining the ten-second logging threshold, numerator, message shape and jitter fields. Compile the exact app offline; no new viewer launch or GPU-cause claim."
+      "next_action": "Retain actual-window logging in compiled/static-verified69839. Later owner observation remains pending under813; preserve admitted-attempt semantics, message shape/jitter fields and original logs. No new viewer launch or GPU-cause claim."
     }
   ]
 }

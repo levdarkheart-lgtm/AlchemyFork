@@ -256,3 +256,28 @@ threshold, admitted-attempt numerator, message/jitter fields and reset. This is
 separate from816submitted-surface FPS and from physical display cadence. No new
 test is added for this two-line arithmetic correction; exact app compilation and
 static source review are the verification boundary. Final app rebuild is pending.
+
+## Final offline application and next evidence
+
+Source`4822613859a5cdbde6f68c155c0ec7d2cb468bf1` canonical tests-mode/6jobs
+`build --target alchemy-bin` exits0 as69839. It includes the unchanged tested
+816–818code plus819logging arithmetic. `verify_app.sh` passes346ARM64/0invalid;
+source/import/compiled-feature/OpenHT receipt verification, deep strict ad-hoc
+signature and strict GL source audit exit0. Validator alpha1 is a format check;
+no tag/release is created. This is static provenance, not runtime decoder or
+rendering acceptance. App69839has not been launched.
+
+Executable SHA256 `051413f9485290de104a04ec61a427705dfb922fb176904f94fb9f4f1b71c0fb`,
+UUID `F6A0D4EA-F448-33BF-9C91-2E63A9E1A3DA`. Offline dsymutil exits0 with an
+empty diagnostic log and matching UUID; post-symbol hash remains unchanged.
+Exact receipts/logs/symbols are private in `offline-69839/`. Both failed apps and
+matching symbols remain preserved. No new owner launcher or further live scope.
+
+The focused checks establish rate accounting, explicit command joins and observed-
+boundary epoch retirement. They do not establish actual fullscreen event ordering,
+normal-world stability, physical presentation/latency improvement or813repair.
+Retain806unproved input relationship and815optional-admission follow-up. The next
+missing evidence is the actual stalled production-UI encoder/resource context;
+any further targeted GPU capture requires a separately authorized live scope.
+Keep the viewer closed and all changes local; no owner acceptance, push or issue
+closure is inferred from these builds/tests.
