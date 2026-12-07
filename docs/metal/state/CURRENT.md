@@ -4,7 +4,7 @@
 
 [PR87](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/87) merges the owner-accepted HDR and terrain fix as main
 `12be5c9111b97f2a4782e7b99059ebdd7f613335`; issues61/86 are closed/completed. Qualified69825/source
-`70e75746ce46c129013b6e6d803610dc2139e9ea`, is preserved byte-for-byte in application/test/tools source. Later changes are
+`70e75746ce46c129013b6e6d803610dc2139e9ea` is preserved byte-for-byte in application/test/tools source. Later changes are
 documentation only. [HDR evidence](../work/active/issue-61-hdr-feature-compatibility.md)
 and [terrain evidence](../work/active/issue-86-terrain-shadow-readiness.md) preserve
 original rejected69818, qualified69821, full quality and normal-profile69825.
@@ -19,9 +19,9 @@ still fails2640components, retained as a follow-up; encoded context is separate.
 External SDR-display movement/sleep-wake/physical luminance and FPS comparisons
 remain unqualified. No release requested. Expected head6aedd96117/base7101b0/prospective tree were verified; guarded
 merge succeeded. Hosted checks were pending with no required gates/rulesets.
-Next: open[#88](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/88)precision,
-[#89](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/89)input and
-[#90](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/90)projector follow-ups.
+Next: open [#88](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/88) precision,
+[#89](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/89) input and
+[#90](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/90) projector follow-ups.
 
 Issue58 rejection reportPR85 remains published/unmerged; no clustering code is
 introduced. Existing asset774/worker482/parked43 leads stay separate.
