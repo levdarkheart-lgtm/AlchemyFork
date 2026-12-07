@@ -153,3 +153,24 @@ surface capabilities/thread boundary, native float output, reconstruction and
 retained-background invalidation. No shader/graphics-quality change is made.
 Final source pin/build, static bundle checks and candidate foreground/background
 suppression/recovery are next; owner display acceptance remains pending.
+
+## PPD809 packaging failure exposed during source-pinned rebuild
+
+Final configure with qualified Python enables all peer generators. The pinned
+build fails before candidate launch in native_graphics_preferences_test.py's
+existing divider spacing assertion. Earlier successful viewer/full Metal builds
+do not establish that newly enabled peer generator passed. Retain the failed
+build-pinned.log. History proves actual layout omission: Aurora876ff7da98 grows
+footer/divider together by22; HDR98c7380232 grows footer509→579 by70 but leaves
+divider471. PPD809 registered before repair; only XUI divider471→541 changes.
+The original unchanged generator now passes, preserving established22pixel bottom
+gap. Agent review confirms origin and exact one-attribute change. Complete final
+pinned rebuild and live dialog inspection next.
+
+Baseline audit covers all16488lines/6180850bytes, identical watch/log;0ERROR/FATAL,
+all inspected renderer failure/cancel/allocation/upload/failed-view counters0,
+UI0/40204eligible batches rejected.95display status rows cover both HDR ramps.
+Nonzero admission declines are not failed captures. HTTP/material/texture403
+failures remain PPD774, shutdown TextureFetch residue1 remains PPD482, and the
+single mirror warmup lacks explicit recovery proof. No blanket warning dismissal.
+Strict lexical GL gate exits0; it is not runtime or third-party subprocess proof.

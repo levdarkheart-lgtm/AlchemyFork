@@ -3649,6 +3649,12 @@
       "title": "Persistent EDR headroom1 has no visual extension while status says HDR active",
       "status": "investigating",
       "next_action": "Qualify the locally repaired source-pinned candidate foreground/background HDR suppression and recovery, retain static app checks, and obtain owner display acceptance. Preserve the supported display-preset recovery procedure if the system state recurs; initial OS trigger remains unknown."
+    },
+    {
+      "id": "PPD-809",
+      "title": "HDR preference rows outgrow the advanced graphics column divider",
+      "status": "investigating",
+      "next_action": "Complete the source-pinned build and inspect the extended divider in the candidate preference dialog. The unchanged packaging gate now passes after the layout correction; owner verification remains pending."
     }
   ]
 }

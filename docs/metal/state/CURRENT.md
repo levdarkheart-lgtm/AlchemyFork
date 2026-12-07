@@ -16,6 +16,8 @@ implemented locally; canonical fresh-tree build passes. Native API+shader
 validation passes26cases/152091checks, childexit0. Actual baseline HDR/SDR/HDR
 window rendition peaks14.61/1/14.61 with normal Quit and byte0watch. Source-pinned
 candidate runtime/owner acceptance remain. Personal display preferences restored;
+PPD809 repairs a packaging-gate-confirmed divider omission in existing HDR XUI;
+unchanged packaging generator now passes, pinned rebuild underway. There is
 no capture permission change, push or merge. Private own-window helper is not
 shipping code. No physical-nit or performance claim.
 

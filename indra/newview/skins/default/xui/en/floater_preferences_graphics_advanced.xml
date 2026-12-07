@@ -728,7 +728,7 @@
   </text>
    <view_border
       bevel_style="in"
-      height="471"
+      height="541"
       layout="topleft"
       left="385"
       name="vert_border"

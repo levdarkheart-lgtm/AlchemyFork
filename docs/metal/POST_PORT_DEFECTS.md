@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-809 -->
+<!-- next-defect-id: PPD-810 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19733,3 +19733,22 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Registered before source repair after owner demands autonomous resolution. Earlier unpublished draft in stale issue61 checkout incorrectly used806; privately retained draft is reconciled to new808 while established input806/projector807 histories remain unchanged. CoreBrightness scalar is not a sanctioned current-headroom replacement. Actual/native control failures, inactive-policy discriminator and initial private helper cleanup failure remain in the task ledger/private receipts. Owner closes current viewer and authorizes normal-profile logged autonomous sessions as needed.
 
 - 2026-12-07: Supported display-preset roundtrip restores current HDR headroom with all original display preferences restored; unchanged accepted viewer and float-window A/B/A establish recovered output. Correct misleading active label and honor macOS application suppression locally. No potential fallback, shader rewrite or physical-nit claim. Build and26native cases pass; final pinned candidate runtime and owner verification remain.
+
+## PPD-809 — HDR preference rows outgrow the advanced graphics column divider
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue92 candidate qualification
+- Discovered: 2026-12-07
+- Original reference: Accepted main5aed0ec2 and earlier49810d07 enlarge the advanced graphics footer to579 but retain divider height471. Existing native_graphics_preferences packaging gate requires footer minus38 (541); canonical tests-mode pinned build exposes the mismatch.
+- Evidence: [Issue92 ledger](work/active/issue-92-edr-headroom.md); private build-pinned.log preserves failed generator assertion before candidate launch.
+- Next action: Complete the source-pinned build and inspect the extended divider in the candidate preference dialog. The unchanged packaging gate now passes after the layout correction; owner verification remains pending.
+- Verification: Python generator stops at existing vertical divider assertion; no native test or candidate pass inferred from the failed build. HDR runtime recovery808 is independent of this layout failure.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered before repair. Qualified Python configure newly enables the peer packaging generator that earlier successful viewer builds had not exercised. Preserve the failed build and original application source; choose a concrete layout correction rather than weaken the existing contract.
+
+- 2026-12-07: History confirms Aurora876ff7da98 grew footer/divider together by22. HDR98c7380232 grew footer509→579 by70 but omitted divider growth. Restore divider471→541 only; unchanged native_graphics_preferences generator passes with qualified Python, no contract weakening. Canonical full pinned build is rerun; earlier failed receipt retained.
