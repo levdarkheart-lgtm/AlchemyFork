@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-813 -->
+<!-- next-defect-id: PPD-816 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19693,6 +19693,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Open follow-up issue89 preserves this unresolved scope after accepted HDR/terrain PR87 merge. No fix or successful corrective retest is claimed.
 
+- 2026-12-07: Owner explicitly links the earlier temporary keyboard non-response with the later PPD813WindowServer incident. In813the viewer main thread is captured waiting for reflection-probe directional-shadow GPU completion, which prevents SDL input dispatch on that thread; there is no corresponding sample/key-delivery evidence for this earlier806episode. Retain the plausible relationship without declaring one root cause or changing keyboard policy. Earlier806source70e predates issue60's display-link change.
+
 
 ## PPD-807 — Transient projector-shadow validation rejects lighting during an owner movement test
 
@@ -19803,3 +19805,54 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-07: Registered after full startup-through-Quit watcher/source review. Keep normal cleanup proof, the unresolved modal warning and the separate expected Quit-prompt warning distinct. No speculative teardown fix.
+
+## PPD-813 — Owner candidate launch coincides with WindowServer watchdog termination
+
+- Status: investigating
+- Confirmation: reported
+- Owner: Issue60 native presentation and system-hang attribution
+- Discovered: 2026-12-07
+- Original reference: Owner reports launching candidate69834 kills WindowServer. Attached409stackshot incidentF15030D1-1FBD-4266-BD94-6ED57F945288 at12:41:32UTC records WindowServer404 WATCHDOG after40seconds without check-in, displayOFF/nominal thermal. Viewer70316 matches the exact12:40:28normal-profile linked launcher/source d5e922b1d3; component/root cause remains unknown.
+- Evidence: [Owner WindowServer incident intake](work/active/issue-60-windowserver-watchdog-20261207.md).
+- Next action: Withdraw candidate launchers, preserve live/retained state and stop the exact failed candidate; symbolicate WindowServer/viewer/driver waits and correlate actual path plus last submission/completion before choosing a repair. No automatic relaunch.
+- Verification: Report identity and launchPID match; no corrective retest. Earlier isolated UI/build/native success does not qualify this owner failure or establish a cause. Candidate69834 is not accepted.
+- Owner verification: failed
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered the owner report before containment or behavioral repair. Raw report and launch snapshots stay private with exact hashes. Keep PPD811's screenshot attribution separate; do not infer a shader, display-link, memory or OS root cause from temporal correlation alone.
+
+## PPD-814 — Startup telemetry exhausts its budget before the WindowServer incident
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Bounded native incident recording
+- Discovered: 2026-12-07
+- Original reference: Owner70316 diagnostic stream starts12:40:30.244865 and reaches64MiB at12:40:40.151438, before STATE_STARTED12:40:50 and watchdog12:41:32. Frequent outer-loop CPU/frame metrics dominate the stream; the fixed recording cannot identify GPU work at failure.
+- Evidence: [Owner WindowServer incident and coverage](work/active/issue-60-windowserver-watchdog-20261207.md).
+- Next action: Add an explicit bounded command-history profile that preserves native command/create/commit/completion/wait identities and presentation metrics while suppressing high-rate outer-loop frame/CPU records; qualify coverage with flood/session controls before any owner-authorized live retest.
+- Verification: Preserved footer reports byte_limit,26003full/257contention/5171budget drops, one created-uncommitted command and no committed command pending at cutoff. The later GPU stall is not covered; no root cause or performance result can be derived from this incomplete trace.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered before recorder changes. Full startup-to-exit viewer logs are a separate stream; the structured recorder stopped before world startup. Increasing the same flood budget alone is not qualified incident coverage. Existing raw failures stay private.
+
+## PPD-815 — Optional probe refresh can enter an unbounded main-thread GPU wait
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Ordinary-probe admission and UI responsiveness
+- Discovered: 2026-12-07
+- Original reference: Optional refresh uses LLReflectionMapManager admission/OptionalScope, then ordinary cubeSnapshot and shadow capture reach ALMetalWorldGBufferRenderer::Impl::reserveShadowFrame. Full older shadow groups cause unconditional waitUntilCompleted on the main thread. The lower API cannot report busy deferral separately from rendering error; current call ordering has already reset shadow validity before this reservation.
+- Evidence: [WindowServer and keyboard relationship](work/active/issue-60-windowserver-watchdog-20261207.md).
+- Next action: Add explicit admitted/deferred/error admission at the optional whole-face boundary before cubeSnapshot or slice reset. Preserve face/sequence/age/coherent generations, completion bounds and required bootstrap/hero distinctions; prove nonblocking deferral with real GPU-gated controls. Do not remove waits by returning a generic failure after mutation.
+- Verification: Source path and optional/required branch distinction inspected independently. PPD813samples this low-level wait, but its ordinary-probe identity does not prove optional refresh rather than required missing-default-probe bootstrap. No repair, reproduced806input correlation or WindowServer root cause is established.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered independent source-confirmed responsiveness risk while investigating813/806. Required-main and shadow group/invocation limits remain safety contracts. Fixing an application wait alone cannot qualify a driver/compositor hang repair.

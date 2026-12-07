@@ -44,6 +44,17 @@ struct FrameRecord
     bool native_exact = false;
 };
 
+enum class Profile : std::uint32_t
+{
+    full = 0,
+    // Retain every command/wait/marker boundary while excluding outer-loop
+    // frame rows and general metrics before queue admission. Metrics retained:
+    // display_link_callback/missed/presented, quiet_policy_config/stability,
+    // scene_resources, quiet_scene_started, quiet_capture_trigger/windows.
+    // This profile does not provide whole-app iteration or CPU-span coverage.
+    command_timeline = 1,
+};
+
 struct Config
 {
     std::string path; // Local new file only; existing files fail closed.
@@ -53,12 +64,15 @@ struct Config
     std::uint64_t max_bytes = 64u * 1024u * 1024u;
     std::uint32_t ring_records = 8192;
     std::uint32_t writer_interval_ms = 20;
+    Profile profile = Profile::full;
 };
 
 struct Statistics
 {
     std::uint64_t session_id = 0, attempted = 0, queued = 0, written = 0;
     std::uint64_t dropped_full = 0, dropped_contention = 0, dropped_budget = 0;
+    // Intentional pre-queue profile exclusions, separate from lost records.
+    std::uint64_t filtered_frames = 0, filtered_metrics = 0;
     std::uint64_t names_truncated = 0, command_labels_other = 0;
     std::uint64_t commands_created = 0, commands_committed = 0;
     std::uint64_t commands_completed = 0, commands_abandoned = 0;

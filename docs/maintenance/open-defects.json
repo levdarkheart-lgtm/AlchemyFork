@@ -3673,6 +3673,24 @@
       "title": "Pre-login Quit warns that a modal floater is absent from its stack",
       "status": "open",
       "next_action": "Trace the actual Quit notification/modal push-pop ownership before changing teardown; preserve both successful normal Quit controls and distinguish duplicate stop from earlier stack removal."
+    },
+    {
+      "id": "PPD-813",
+      "title": "Owner candidate launch coincides with WindowServer watchdog termination",
+      "status": "investigating",
+      "next_action": "Withdraw candidate launchers, preserve live/retained state and stop the exact failed candidate; symbolicate WindowServer/viewer/driver waits and correlate actual path plus last submission/completion before choosing a repair. No automatic relaunch."
+    },
+    {
+      "id": "PPD-814",
+      "title": "Startup telemetry exhausts its budget before the WindowServer incident",
+      "status": "investigating",
+      "next_action": "Add an explicit bounded command-history profile that preserves native command/create/commit/completion/wait identities and presentation metrics while suppressing high-rate outer-loop frame/CPU records; qualify coverage with flood/session controls before any owner-authorized live retest."
+    },
+    {
+      "id": "PPD-815",
+      "title": "Optional probe refresh can enter an unbounded main-thread GPU wait",
+      "status": "open",
+      "next_action": "Add explicit admitted/deferred/error admission at the optional whole-face boundary before cubeSnapshot or slice reset. Preserve face/sequence/age/coherent generations, completion bounds and required bootstrap/hero distinctions; prove nonblocking deferral with real GPU-gated controls. Do not remove waits by returning a generic failure after mutation."
     }
   ]
 }

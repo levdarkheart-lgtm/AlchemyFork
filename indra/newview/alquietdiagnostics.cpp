@@ -97,6 +97,20 @@ void alQuietDiagnosticsInitialize() noexcept
             }
             config.max_bytes = std::uint64_t(mib) * 1024u * 1024u;
         }
+        // A command incident must remain observable through a fast startup
+        // loop. Its explicit profile omits frame/CPU-span samples, preserving
+        // the bounded queue history and presentation identities (PPD814).
+        if (const char* requested = std::getenv("ALCHEMY_METAL_DIAGNOSTIC_PROFILE");
+            requested && *requested)
+        {
+            const std::string_view profile(requested);
+            if (profile == "command_timeline") config.profile = D::Profile::command_timeline;
+            else if (profile != "full")
+            {
+                warning("Diagnostic profile must be full or command_timeline; collection disabled");
+                return;
+            }
+        }
         std::string error;
         if (!D::start(config, &error))
         { warning("Could not start private diagnostic telemetry; collection disabled"); return; }

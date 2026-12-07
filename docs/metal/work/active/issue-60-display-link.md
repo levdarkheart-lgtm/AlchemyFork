@@ -1,7 +1,9 @@
 # Issue60 — bounded display-linked presentation
 
-Status: doing; first guarded implementation is local with candidate69834 prepared
-for owner testing. The issue's scene, latency and broad lifecycle gates remain open.
+Status: investigating; candidate69834 is WITHDRAWN after the owner's WindowServer
+watchdog report. Both launchers are quarantined. [PPD813 incident and diagnosis](issue-60-windowserver-watchdog-20261207.md)
+supersedes the earlier local component qualification below. PPD814 repairs the
+recorder's pre-world cutoff; no GPU/WindowServer repair or replacement acceptance.
 
 ## Source and scope
 

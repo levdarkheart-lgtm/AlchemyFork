@@ -62,6 +62,7 @@ struct Counters
 {
     std::atomic<std::uint64_t> attempted{0}, queued{0}, written{0};
     std::atomic<std::uint64_t> full{0}, contention{0}, budget{0};
+    std::atomic<std::uint64_t> filtered_frames{0}, filtered_metrics{0};
     std::atomic<std::uint64_t> truncated{0}, other_labels{0};
     std::atomic<std::uint64_t> created{0}, committed{0}, completed{0}, abandoned{0};
     std::atomic<std::uint64_t> bytes{0}, io_errors{0};
@@ -69,7 +70,7 @@ struct Counters
     {
         for (auto* value : {&attempted,&queued,&written,&full,&contention,&budget,
                            &truncated,&other_labels,&created,&committed,&completed,
-                           &abandoned,&bytes,&io_errors}) value->store(0);
+                           &abandoned,&bytes,&io_errors,&filtered_frames,&filtered_metrics}) value->store(0);
     }
 };
 
@@ -194,6 +195,41 @@ void copyName(State& s, char* destination, const char* name) noexcept
     if (name[i]) s.counters.truncated.fetch_add(1, std::memory_order_relaxed);
 }
 
+void incrementFiltered(std::atomic<std::uint64_t>& counter) noexcept
+{
+    auto value = counter.load(std::memory_order_relaxed);
+    while (value != std::numeric_limits<std::uint64_t>::max() &&
+           !counter.compare_exchange_weak(value, value + 1,
+               std::memory_order_relaxed, std::memory_order_relaxed)) {}
+}
+
+const char* profileName(Profile profile) noexcept
+{
+    switch (profile)
+    {
+        case Profile::full: return "full";
+        case Profile::command_timeline: return "command_timeline";
+    }
+    return "invalid";
+}
+
+bool retainMetric(State& s, const char* name) noexcept
+{
+    if (s.config.profile == Profile::full) return true;
+    // Exact program-authored labels only. In particular a CPU span cannot
+    // bypass the selected profile by sharing a prefix with an allowed label.
+    static constexpr const char* retained[] = {
+        "display_link_callback", "display_link_missed", "display_link_presented",
+        "quiet_policy_config", "quiet_policy_stability", "scene_resources",
+        "quiet_scene_started", "quiet_capture_trigger", "quiet_capture_windows",
+    };
+    if (name)
+        for (const auto* allowed : retained)
+            if (std::strcmp(name, allowed) == 0) return true;
+    incrementFiltered(s.counters.filtered_metrics);
+    return false;
+}
+
 const char* staticCommandLabel(const char* label) noexcept
 {
     // Exact program literals only. Unknown/dynamic native labels may contain
@@ -236,7 +272,7 @@ const char* staticCommandLabel(const char* label) noexcept
         "Alchemy static SSAO noise upload", "Alchemy native world light-map and deferred-light chain",
         "Alchemy image upload batch", "Alchemy image upload",
         "Alchemy native image subimage upload", "Alchemy image scale-down blit",
-        "Alchemy image scale-down bilinear render",
+        "Alchemy image scale-down bilinear render", "Alchemy streamed shadow view",
     };
     if (label)
         for (const auto* known : labels) if (std::strcmp(label, known) == 0) return known;
@@ -387,6 +423,7 @@ void footer(State& s)
         << "\",\"attempted\":" << count.attempted << ",\"queued\":" << count.queued
         << ",\"written\":" << count.written << ",\"dropped_full\":" << count.dropped_full
         << ",\"dropped_contention\":" << count.dropped_contention << ",\"dropped_budget\":" << count.dropped_budget
+        << ",\"filtered_frames\":" << count.filtered_frames << ",\"filtered_metrics\":" << count.filtered_metrics
         << ",\"names_truncated\":" << count.names_truncated << ",\"command_labels_other\":" << count.command_labels_other
         << ",\"commands_created\":" << count.commands_created << ",\"commands_committed\":" << count.commands_committed
         << ",\"commands_completed\":" << count.commands_completed << ",\"commands_abandoned\":" << count.commands_abandoned
@@ -492,7 +529,8 @@ bool start(const Config& config, std::string* error) noexcept
             config.build_id.find_first_not_of("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ._-") != std::string::npos ||
             !std::isfinite(config.max_duration_seconds) || config.max_duration_seconds <= 0 || config.max_duration_seconds > 3600 ||
             config.max_bytes < 8192 || config.ring_records < 2 || config.ring_records > maximum_ring_records ||
-            config.writer_interval_ms < 1 || config.writer_interval_ms > 100)
+            config.writer_interval_ms < 1 || config.writer_interval_ms > 100 ||
+            (config.profile != Profile::full && config.profile != Profile::command_timeline))
         { setError(error, "Diagnostic telemetry configuration is invalid"); return false; }
         s.config = config;
         StartupFile startup_file{s};
@@ -511,6 +549,7 @@ bool start(const Config& config, std::string* error) noexcept
         header << "{\"event\":\"header\",\"schema\":1,\"session_id\":" << s.session_id
             << ",\"process_id\":" << ::getpid()
             << ",\"source_sha\":" << quoted(config.source_sha.c_str()) << ",\"build_id\":" << quoted(config.build_id.c_str())
+            << ",\"profile\":" << quoted(profileName(config.profile))
             << ",\"cpu_clock\":\"mach_absolute_time_ns\",\"gpu_clock\":\"system_mach_seconds\""
             << ",\"calibration_before_mach_ns\":" << before << ",\"calibration_unix_ns\":" << utc_ns
             << ",\"calibration_after_mach_ns\":" << after << ",\"ring_records\":" << s.capacity
@@ -556,6 +595,7 @@ Statistics statistics() noexcept
     out.session_id = s.session_id; out.enabled = enabled();
     out.attempted = c.attempted.load(); out.queued = c.queued.load(); out.written = c.written.load();
     out.dropped_full = c.full.load(); out.dropped_contention = c.contention.load(); out.dropped_budget = c.budget.load();
+    out.filtered_frames = c.filtered_frames.load(); out.filtered_metrics = c.filtered_metrics.load();
     out.names_truncated = c.truncated.load(); out.command_labels_other = c.other_labels.load();
     out.commands_created = c.created.load(); out.commands_committed = c.committed.load();
     out.commands_completed = c.completed.load(); out.commands_abandoned = c.abandoned.load();
@@ -565,6 +605,11 @@ Statistics statistics() noexcept
 void recordFrame(const FrameRecord& frame) noexcept
 {
     Producer producer; if (!producer.sink) return;
+    if (producer.sink->config.profile == Profile::command_timeline)
+    {
+        incrementFiltered(producer.sink->counters.filtered_frames);
+        return;
+    }
     Record record; record.kind = Kind::frame; record.frame = current_frame; record.frame_record = frame;
     enqueue(*producer.sink, record);
 }
@@ -572,6 +617,7 @@ void recordFrame(const FrameRecord& frame) noexcept
 void recordMetrics(FrameTag frame, const char* name, const std::array<std::uint64_t, 8>& values) noexcept
 {
     Producer producer; if (!producer.sink) return;
+    if (!retainMetric(*producer.sink, name)) return;
     Record record; record.kind = Kind::metrics; record.frame = frame; record.values = values;
     copyName(*producer.sink, record.name, name); enqueue(*producer.sink, record);
 }
@@ -581,6 +627,7 @@ void recordMetricsForSession(std::uint64_t expected_session, FrameTag frame,
 {
     if (!expected_session) return;
     Producer producer(expected_session); if (!producer.sink) return;
+    if (!retainMetric(*producer.sink, name)) return;
     Record record; record.kind = Kind::metrics; record.frame = frame; record.values = values;
     copyName(*producer.sink, record.name, name); enqueue(*producer.sink, record);
 }

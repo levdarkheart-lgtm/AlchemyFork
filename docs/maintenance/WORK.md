@@ -1,5 +1,5 @@
 # Maintenance transition work
-[Issue60](../metal/work/active/issue-60-display-link.md): local69834/d5e default-off candidate passes build/native/UI controls; owner scenes/world-age/lifecycle remain. PPD808–812 retained; no push.
+[Issue60](../metal/work/active/issue-60-windowserver-watchdog-20261207.md):69834WITHDRAWN/launchers quarantined after owner WindowServer813;806input link unproved,814recorder correction local,815optional probe deferral open. No relaunch/push.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

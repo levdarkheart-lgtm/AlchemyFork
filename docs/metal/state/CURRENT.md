@@ -1,20 +1,24 @@
 # Current maintenance state
 
-## Issue60 — local display-link implementation
+## Issue60 — owner WindowServer failure; candidate withdrawn
 
-[Task](../work/active/issue-60-display-link.md) tracks branch
-`codex/issue-60-display-link` from main5aed0ec2e4. Doctor and fresh canonical
-configuration/full build and9focused CTests pass on M1 Max/macOS27.2.1/Xcode27.2.
-Default-off native presentation passes actual-layer/direct/fused/100ms producer
-controls. Candidate69834/code`d5e922b1d3` verifies346ARM64/source/OpenHT/ad-hoc
-signature/matching symbols.3isolated UI/Quit runs have full log review and no
-ERROR/FATAL; the corrected linked run verifies native fullscreen/actual display.
-PPD808 preserves gap history;809/810cache/proxy and812modal remain separate,
-811fullscreen-control capture strip has unknown origin. First linked telemetry
-hit its64MiB cap; all loss/coverage limits are retained. All owned viewers/watchers
-are absent. World-source join, scene/lifecycle and owner smoothness remain open;
-no timing benefit, owner acceptance, push or issue closure is claimed.
+[Incident](../work/active/issue-60-windowserver-watchdog-20261207.md) records
+PPD813: owner normal-profile linked69834/PID70316 coincides with WindowServer404
+WATCHDOG40s at12:41:32UTC. Exact binary/dSYM match; no window/display change by
+owner. Viewer main is waiting for ordinary-probe shadow GPU completion; its queue
+enters IOGPU/AGX. This localizes a wait, not the initiating draw or root cause.
+Candidate69834launchers are quarantined. After preserving report/log/live sample,
+the exact candidate receives SIGTERM and exits with Goodbye; no force kill or
+relaunch. Watcher ends process_identity_unavailable, so retain that monitoring
+limit separately from independently verified process absence.
+PPD806keyboard delay may share main-thread blocking but lacks matching samples.
+PPD814telemetry filled64MiB at12:40:40, before world startup/failure; command-only
+retention is being corrected offline. No fix or replacement is qualified yet.
 
+[Earlier qualification](../work/active/issue-60-display-link.md) retains exact
+69834/source`d5e922b1d3` build/346ARM64/symbols and9CTest/isolated UI results.
+Those component results do not override the owner failure. The branch remains
+`codex/issue-60-display-link`;808–812history and all world/lifecycle gates persist.
 
 ## Issues61/86 — accepted, merged and closed
 

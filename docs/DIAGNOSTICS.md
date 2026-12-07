@@ -140,6 +140,31 @@ with `trace_submissions.py`; matched frame CSV with `perf_compare.py`. Inspect e
 helper's `--help` and actual schema. Historical review-only tools are indexed in the
 [tool inventory](maintenance/LOCAL_TOOLS.md), with their source checkpoints.
 
+### Command history across startup
+
+For a selected command/progress incident, set
+`ALCHEMY_METAL_DIAGNOSTIC_PROFILE=command_timeline` alongside the existing owned
+mode0700 `ALCHEMY_METAL_DIAGNOSTIC_DIRECTORY`. Configuration is read once at
+startup; invalid values disable collection. Omitted or `full` retains the full
+existing recorder. Keep `ALCHEMY_METAL_QUIET_CAPTURE=off` unless an actual GPU
+capture is separately selected. Byte/duration/ring bounds remain enforced.
+
+`command_timeline` retains command creation, commit, completion, abandonment,
+waits and markers, with their original frame/view/session identities. It keeps
+only the fixed display-link callback/missed/presented, quiet-policy, scene-resource,
+scene-start and capture-control metrics. It excludes outer-loop frame rows and
+other CPU/general metrics before queue admission. Header `profile` and footer
+`filtered_frames`/`filtered_metrics` distinguish intentional exclusions from
+contention/full/budget losses. This mode cannot establish whole-app CPU cadence
+or iteration coverage; inspect retained timestamps, losses and pending commands.
+
+PPD814 records a normal-profile incident whose full recorder filled64MiB in
+9.91seconds, before world startup and the WindowServer watchdog. A larger budget
+alone is not proof of coverage. The command profile passes a bounded synthetic
+startup-flood fixture; live incident retention/cost remains unqualified. Never
+infer the GPU fault from the recorder's truncated tail or from an application
+completion wait. Preserve the OS report and exact command/resource evidence.
+
 ## Select a recording only when needed
 
 | Question | Evidence | Limits |

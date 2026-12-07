@@ -18,6 +18,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <numeric>
 #include <string>
 #include <thread>
@@ -158,6 +159,7 @@ TEST_CASE("almetal: diagnostic provenance numeric records and explicit nested wo
     CHECK([header[@"source_sha"] isEqual:@"92ddb0966c21677956eab3ecfe8dbee44a9ab813"]);
     CHECK([header[@"cpu_clock"] isEqual:@"mach_absolute_time_ns"]);
     CHECK([header[@"gpu_clock"] isEqual:@"system_mach_seconds"]);
+    CHECK([header[@"profile"] isEqual:@"full"]);
     CHECK(number(header,@"calibration_before_mach_ns") <= number(header,@"calibration_after_mach_ns"));
     CHECK(number(header,@"calibration_unix_ns") > 1'700'000'000'000'000'000ull);
     auto markers = events(rows,@"marker"); REQUIRE(markers.size() == 2);
@@ -177,6 +179,8 @@ TEST_CASE("almetal: diagnostic provenance numeric records and explicit nested wo
     CHECK(number(footer,@"attempted") == 4);
     CHECK(number(footer,@"written") == 4);
     CHECK(number(footer,@"dropped_full") == 0);
+    CHECK(number(footer,@"filtered_frames") == 0);
+    CHECK(number(footer,@"filtered_metrics") == 0);
     struct stat attributes{}; REQUIRE(::stat(session.config.path.c_str(), &attributes) == 0);
     CHECK((attributes.st_mode & 0777) == 0600);
 }
@@ -186,6 +190,10 @@ TEST_CASE("almetal: diagnostic configuration refuses overwrite and invalid prove
 {
     Session session; std::string error;
     auto invalid = session.config; invalid.source_sha = "not-a-source";
+    CHECK_FALSE(DT::start(invalid, &error));
+    CHECK_FALSE(std::filesystem::exists(session.config.path));
+    invalid = session.config;
+    invalid.profile = static_cast<DT::Profile>(2);
     CHECK_FALSE(DT::start(invalid, &error));
     CHECK_FALSE(std::filesystem::exists(session.config.path));
     session.start();
@@ -213,6 +221,151 @@ TEST_CASE("almetal: diagnostic pressure is bounded lossy and visible in footer",
     CHECK(number(footer,@"dropped_full") + number(footer,@"dropped_contention") > 0);
     CHECK(number(footer,@"queued") + number(footer,@"dropped_full") + number(footer,@"dropped_contention") == 40000);
     CHECK(number(footer,@"written") == number(footer,@"queued"));
+}
+
+TEST_CASE("almetal: command timeline retains command and presentation records after an outer-loop flood",
+          "[almetal][diagnostic-telemetry][diagnostic-command-timeline][ppd814]")
+{
+    Session first;
+    first.config.profile = DT::Profile::command_timeline;
+    first.config.max_bytes = 16 * 1024;
+    first.config.ring_records = 64;
+    first.config.writer_interval_ms = 100;
+    first.start();
+    const auto previous_session = DT::statistics().session_id;
+    const DT::FrameTag source{7001, DT::ViewKind::shadow, 3};
+    DT::CommandToken command;
+    {
+        ALMetalDiagnosticFrameScope scope(source);
+        // Actual pipeline beginShadowViewBatch -> beginShadowFrameBatch label.
+        command = DT::commandCreateBegin("Alchemy streamed shadow view");
+        DT::commandCreateEnd(command, true);
+        DT::commandCommitBegin(command);
+        DT::commandCommitEnd(command);
+    }
+    REQUIRE(command.session_id == previous_session);
+    REQUIRE(command.command_id != 0);
+
+    // Exceed the retained incident's 61k outer iterations, including three
+    // high-rate metrics per iteration. A 16KiB output budget cannot contain
+    // this population if any of these rows reaches the writer queue.
+    constexpr std::uint64_t iterations = 65536;
+    DT::FrameRecord frame;
+    for (std::uint64_t iteration = 0; iteration < iterations; ++iteration)
+    {
+        frame.iteration_id = iteration + 1;
+        DT::recordFrame(frame);
+        DT::recordMetrics({}, "cpu_idle", {iteration});
+        DT::recordMetrics({}, "cpu_display_and_end_frame", {iteration});
+        DT::recordMetrics({}, "required_main_pressure", {iteration});
+    }
+    CHECK(DT::enabled());
+    const auto after_flood = DT::statistics();
+    CHECK(after_flood.filtered_frames == iterations);
+    CHECK(after_flood.filtered_metrics == iterations * 3);
+    CHECK(after_flood.attempted == 4); // Filtering happens before enqueue.
+    CHECK(after_flood.dropped_budget == 0);
+
+    // Synthetic callbacks exercise the retention API, not GPU timing. Their
+    // exact command/session/frame identities must remain available after the
+    // unrelated outer-loop traffic has been intentionally excluded.
+    DT::commandWaitBegin(command);
+    DT::commandWaitEnd(command, 4);
+    DT::commandCompleted(command, 4, 1., 2.);
+    const auto abandoned = DT::commandCreateBegin("must-not-expose-asset-identifier");
+    DT::commandCreateEnd(abandoned, true);
+    DT::commandAbandoned(abandoned);
+    DT::recordMarker("timeline_after_flood", source, 9);
+    constexpr const char* retained[] = {
+        "display_link_callback", "display_link_missed", "display_link_presented",
+        "quiet_policy_config", "quiet_policy_stability", "scene_resources",
+        "quiet_scene_started", "quiet_capture_trigger", "quiet_capture_windows",
+    };
+    for (unsigned index = 0; index < std::size(retained); ++index)
+    {
+        if (index == 2)
+            DT::recordMetricsForSession(previous_session, source, retained[index], {42,43,44,45,46,47,48,49});
+        else DT::recordMetrics(source, retained[index], {index});
+    }
+    // Neither a shared prefix nor a null name is an allowlist entry. Exercise
+    // both ordinary and session-qualified metric entry points.
+    DT::recordMetrics({}, "display_link_presented_extra", {});
+    DT::recordMetricsForSession(previous_session, {}, nullptr, {});
+
+    auto rows = first.rows();
+    auto footer = rows.back();
+    CHECK([rows.front()[@"profile"] isEqual:@"command_timeline"]);
+    CHECK([footer[@"stop_reason"] isEqual:@"requested"]);
+    CHECK(number(footer, @"filtered_frames") == iterations);
+    CHECK(number(footer, @"filtered_metrics") == iterations * 3 + 2);
+    CHECK(number(footer, @"attempted") == 20);
+    CHECK(number(footer, @"queued") == 20);
+    CHECK(number(footer, @"written") == 20);
+    CHECK(number(footer, @"dropped_full") == 0);
+    CHECK(number(footer, @"dropped_contention") == 0);
+    CHECK(number(footer, @"dropped_budget") == 0);
+    CHECK(number(footer, @"io_errors") == 0);
+    CHECK(std::filesystem::file_size(first.config.path) <= first.config.max_bytes);
+    CHECK(events(rows, @"frame").empty());
+    auto creates = events(rows, @"command_create_begin");
+    REQUIRE(creates.size() == 2);
+    CHECK([creates[0][@"label"] isEqual:@"Alchemy streamed shadow view"]);
+    CHECK([creates[1][@"label"] isEqual:@"other_command"]);
+    CHECK(number(footer, @"command_labels_other") == 1);
+    CHECK(number(footer, @"commands_created") == 2);
+    CHECK(number(footer, @"commands_committed") == 1);
+    CHECK(number(footer, @"commands_completed") == 1);
+    CHECK(number(footer, @"commands_abandoned") == 1);
+    CHECK(number(footer, @"pending_created_at_cutoff") == 0);
+    CHECK(number(footer, @"pending_committed_at_cutoff") == 0);
+    for (NSString* event in @[@"command_create_end", @"command_commit_begin", @"command_commit_end",
+                              @"command_wait_begin", @"command_wait_end", @"command_complete", @"command_abandon"])
+        CHECK_FALSE(events(rows, event).empty());
+    auto completed = events(rows, @"command_complete");
+    REQUIRE(completed.size() == 1);
+    CHECK(number(completed[0], @"command_id") == command.command_id);
+    CHECK(number(completed[0], @"frame_id") == source.frame_id);
+    CHECK(number(completed[0], @"view_kind") == 4);
+    CHECK(number(completed[0], @"view_index") == 3);
+    auto metrics = events(rows, @"metrics");
+    REQUIRE(metrics.size() == std::size(retained));
+    for (unsigned index = 0; index < std::size(retained); ++index)
+        CHECK([metrics[index][@"name"] isEqual:[NSString stringWithUTF8String:retained[index]]]);
+    CHECK([metrics[2][@"name"] isEqual:@"display_link_presented"]);
+    CHECK(([metrics[2][@"values"] isEqual:@[@42,@43,@44,@45,@46,@47,@48,@49]]));
+    CHECK(number(metrics[2], @"frame_id") == source.frame_id);
+    CHECK(events(rows, @"marker").size() == 1);
+    for (auto row : rows) CHECK(number(row, @"session_id") == previous_session);
+
+    // Restart under the same retention policy. The old native callback must
+    // be rejected before it can enqueue a row OR alter filtered counters.
+    const auto stopped = DT::statistics();
+    DT::recordMetricsForSession(previous_session, source, "display_link_presented", {99});
+    CHECK(DT::statistics().attempted == stopped.attempted);
+    Session second;
+    second.config.profile = DT::Profile::command_timeline;
+    second.start();
+    const auto current_session = DT::statistics().session_id;
+    REQUIRE(current_session != previous_session);
+    std::thread stale_callback([&]
+    {
+        DT::recordMetricsForSession(previous_session, source, "display_link_presented", {99});
+        DT::recordMetricsForSession(previous_session, source, "cpu_idle", {99});
+    });
+    stale_callback.join();
+    DT::recordMetricsForSession(0, source, "display_link_presented", {99});
+    CHECK(DT::statistics().attempted == 0);
+    CHECK(DT::statistics().filtered_frames == 0);
+    CHECK(DT::statistics().filtered_metrics == 0);
+    DT::recordMetricsForSession(current_session, {8002, DT::ViewKind::main, -1},
+        "display_link_presented", {51,52,53,54,55,56,57,58});
+    auto restarted = second.rows();
+    auto current_metrics = events(restarted, @"metrics");
+    REQUIRE(current_metrics.size() == 1);
+    CHECK(number(current_metrics[0], @"session_id") == current_session);
+    CHECK(number(current_metrics[0], @"frame_id") == 8002);
+    CHECK(number(restarted.back(), @"attempted") == 1);
+    CHECK(number(restarted.back(), @"filtered_metrics") == 0);
 }
 
 TEST_CASE("almetal: diagnostic byte and duration limits stop independently of GPU progress",
