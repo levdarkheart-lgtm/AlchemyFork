@@ -3643,6 +3643,12 @@
       "title": "Transient projector-shadow validation rejects lighting during an owner movement test",
       "status": "investigating",
       "next_action": "Trace the projector texture/dimension/transform/constants validation and output-source admission to identify the actual rejected field/producer. Reuse retained logs/source and obtain only missing operand evidence if needed; preserve validation and transaction cancellation. Do not attribute this to terrain omission, HDR, keyboard delay or movement without proof."
+    },
+    {
+      "id": "PPD-808",
+      "title": "Display-demand skips must not end a render frame",
+      "status": "ready_for_owner",
+      "next_action": "Owner-test the local default-off display-link candidate for coherent UI and responsiveness during display-demand gaps; preserve physical/lifecycle/cadence gates separately."
     }
   ]
 }

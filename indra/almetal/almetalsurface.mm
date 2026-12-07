@@ -9,11 +9,14 @@
  */
 
 #include "almetalsurface.h"
+#include "almetaldisplaylinkpolicy.h"
+#include "almetaldiagnostictelemetry.h"
 
 #import <AppKit/AppKit.h>
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
 #import <QuartzCore/CATransaction.h>
+#import <QuartzCore/CAMetalDisplayLink.h>
 
 #include <SDL3/SDL.h>
 
@@ -21,6 +24,64 @@
 #include <cmath>
 #include <limits>
 #include <utility>
+#include <mutex>
+
+namespace
+{
+    NSString* const display_link_mode = @"AlchemyMetalPresentationDemand";
+
+    std::uint64_t timeNs(double seconds)
+    {
+        const double ns = seconds * 1.e9;
+        return std::isfinite(ns) && ns > 0. && ns < double(UINT64_MAX)
+            ? static_cast<std::uint64_t>(ns) : 0;
+    }
+
+    struct DisplayLinkState
+    {
+        // Policy/drawable mutation is confined to the main thread. Presented
+        // callbacks use only the separately locked, lifetime-detached census.
+        ALMetalDisplayLinkPolicy policy;
+        id<CAMetalDrawable> pending = nil;
+        std::uint64_t next_request = 0;
+        bool active = false;
+        mutable std::mutex mutex;
+        ALMetalDisplayLinkStats stats;
+    };
+}
+
+@interface ALMetalDisplayLinkDelegate : NSObject<CAMetalDisplayLinkDelegate>
+{
+@public
+    std::shared_ptr<DisplayLinkState> state;
+    std::uint64_t generation;
+}
+@end
+
+@implementation ALMetalDisplayLinkDelegate
+- (void)metalDisplayLink:(CAMetalDisplayLink*)link needsUpdate:(CAMetalDisplayLinkUpdate*)update
+{
+    (void)link;
+    if (![NSThread isMainThread] || !state || !state->active ||
+        generation != state->policy.generation()) return;
+    {
+        std::lock_guard lock(state->mutex);
+        ++state->stats.callbacks;
+    }
+    if (state->next_request == UINT64_MAX) return;
+    ALMetalDisplayLinkPolicy::Update demand{generation, ++state->next_request,
+        update.targetTimestamp, update.targetPresentationTimestamp};
+    const double now = CACurrentMediaTime();
+    const bool accepted = update.drawable && state->policy.offer(demand, now);
+    if (accepted)
+        state->pending = update.drawable; // Releases the superseded drawable now.
+    if (ALMetalDiagnosticTelemetry::enabled())
+        ALMetalDiagnosticTelemetry::recordMetrics({}, "display_link_callback",
+            {demand.request, demand.generation, timeNs(demand.target_timestamp),
+             timeNs(demand.target_presentation_timestamp), timeNs(now), accepted ? 1u : 0u,
+             state->policy.stats().superseded, state->policy.stats().expired});
+}
+@end
 
 // The product keeps SDL responsible for window/input lifecycle while this
 // non-interactive Cocoa child view owns the sole drawable CAMetalLayer. Using
@@ -107,6 +168,8 @@ struct ALMetalDrawable::Impl
     std::uint64_t generation = 0;
     bool presented = false;
     ALMetalResourcePlanning::View resource_view;
+    std::shared_ptr<DisplayLinkState> display_link;
+    ALMetalDisplayLinkPolicy::Update demand;
 };
 
 struct ALMetalSurface::Impl
@@ -115,6 +178,12 @@ struct ALMetalSurface::Impl
     NSView* view = nil;
     CAMetalLayer* layer = nil;
     id<MTLDevice> device = nil;
+    CAMetalDisplayLink* display_link = nil;
+    ALMetalDisplayLinkDelegate* delegate = nil; // The native delegate is weak.
+    std::shared_ptr<DisplayLinkState> demand;
+    bool link_enabled = false;
+    bool link_suspended = false;
+    bool servicing_link = false;
 };
 
 ALMetalDrawable::ALMetalDrawable(std::unique_ptr<Impl> impl)
@@ -196,6 +265,10 @@ ALMetalSurface::~ALMetalSurface()
         return;
     }
 
+    // Both callback delivery and lifecycle run on the main thread. Invalidation
+    // precedes layer removal; the detached presented census may outlive us.
+    if ([NSThread isMainThread]) stopDisplayLink();
+    else dispatch_sync(dispatch_get_main_queue(), ^{ stopDisplayLink(); });
     mImpl->layer = nil;
     NSView* view = mImpl->view;
     mImpl->view = nil;
@@ -375,6 +448,7 @@ bool ALMetalSurface::resize(std::uint32_t width, std::uint32_t height, std::stri
         return true;
     }
 
+    invalidateDisplayLinkUpdates();
     mImpl->layer.drawableSize = CGSizeMake(width, height);
     mInfo.width = width;
     mInfo.height = height;
@@ -395,7 +469,119 @@ bool ALMetalSurface::setDisplaySyncEnabled(bool enabled, std::string* error)
     }
     mImpl->layer.displaySyncEnabled = enabled;
     mInfo.display_sync_enabled = enabled;
+    return updateDisplayLink(error);
+}
+
+void ALMetalSurface::stopDisplayLink()
+{
+    if (!mImpl) return;
+    if (!mImpl->display_link) return;
+    if (mImpl->demand) mImpl->demand->active = false;
+    mImpl->display_link.delegate = nil;
+    [mImpl->display_link invalidate];
+    mImpl->display_link = nil;
+    mImpl->delegate = nil;
+    invalidateDisplayLinkUpdates();
+}
+
+bool ALMetalSurface::updateDisplayLink(std::string* error)
+{
+    const bool wanted = mImpl->link_enabled && !mImpl->link_suspended &&
+        mInfo.display_sync_enabled;
+    if (!wanted) { stopDisplayLink(); return true; }
+    if (mImpl->display_link) return true;
+    if (!mImpl->demand) mImpl->demand = std::make_shared<DisplayLinkState>();
+    auto delegate = [ALMetalDisplayLinkDelegate new];
+    delegate->state = mImpl->demand;
+    delegate->generation = mImpl->demand->policy.generation();
+    auto link = [[CAMetalDisplayLink alloc] initWithMetalLayer:mImpl->layer];
+    if (!link)
+    {
+        setError(error, "CAMetalDisplayLink setup unavailable; using ordinary native presentation");
+        return false;
+    }
+    link.preferredFrameLatency = 2.f;
+    link.delegate = delegate;
+    mImpl->delegate = delegate;
+    mImpl->display_link = link;
+    mImpl->demand->active = true;
+    [link addToRunLoop:[NSRunLoop mainRunLoop] forMode:display_link_mode];
     return true;
+}
+
+bool ALMetalSurface::setDisplayLinkEnabled(bool enabled, std::string* error)
+{
+    if (!requireMainThread(error) || !mImpl) return false;
+    mImpl->link_enabled = enabled;
+    return updateDisplayLink(error);
+}
+
+bool ALMetalSurface::setDisplayLinkSuspended(bool suspended, std::string* error)
+{
+    if (!requireMainThread(error) || !mImpl) return false;
+    mImpl->link_suspended = suspended;
+    return updateDisplayLink(error);
+}
+
+bool ALMetalSurface::displayLinkActive() const noexcept
+{
+    return mImpl && mImpl->display_link && mImpl->demand && mImpl->demand->active;
+}
+
+void ALMetalSurface::invalidateDisplayLinkUpdates()
+{
+    if (![NSThread isMainThread] || !mImpl || !mImpl->demand) return;
+    auto& state = *mImpl->demand;
+    if (state.policy.generation() == UINT64_MAX) { state.active = false; return; }
+    const bool restart = mImpl->display_link != nil;
+    if (restart)
+    {
+        // A queued callback retains its original delegate epoch. Recreate the
+        // link instead of relabeling pre-transition updates with a new epoch.
+        state.active = false;
+        mImpl->display_link.delegate = nil;
+        [mImpl->display_link invalidate];
+        mImpl->display_link = nil;
+        mImpl->delegate = nil;
+    }
+    state.policy.invalidate(state.policy.generation() + 1);
+    state.pending = nil;
+    if (restart) updateDisplayLink(nullptr);
+}
+
+void ALMetalSurface::serviceDisplayLink()
+{
+    if (![NSThread isMainThread] || !displayLinkActive() || mImpl->servicing_link) return;
+    mImpl->servicing_link = true;
+    // Never block SDL/simulation on the link and never run AppKit input from
+    // inside encoding. The private mode contains this link's source only.
+    CFRunLoopRunInMode((__bridge CFStringRef)display_link_mode, 0., true);
+    mImpl->servicing_link = false;
+}
+
+bool ALMetalSurface::hasPresentationDemand()
+{
+    if (!displayLinkActive()) return true;
+    if (![NSThread isMainThread]) return false;
+    serviceDisplayLink();
+    auto& state = *mImpl->demand;
+    const auto& pending = state.policy.pending();
+    if (pending && state.policy.eligible(*pending, CACurrentMediaTime())) return true;
+    state.policy.take(CACurrentMediaTime()); // Count expiry and release promptly.
+    state.pending = nil;
+    return false;
+}
+
+ALMetalDisplayLinkStats ALMetalSurface::displayLinkStats() const
+{
+    if (!mImpl || !mImpl->demand || ![NSThread isMainThread]) return {};
+    auto& state = *mImpl->demand;
+    std::lock_guard lock(state.mutex);
+    auto result = state.stats;
+    result.superseded = state.policy.stats().superseded;
+    result.expired = state.policy.stats().expired;
+    result.canceled += state.policy.stats().canceled;
+    return result;
 }
 
 bool ALMetalSurface::setOpaque(bool opaque, std::string* error)
@@ -471,6 +657,7 @@ bool ALMetalSurface::setDisplayOutput(bool edr, std::string* error)
 
     // Caller serializes this transition against frame acquisition/submission.
     // Keep Core Animation's format and interpretation in one layer update.
+    invalidateDisplayLinkUpdates();
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
     mImpl->layer.pixelFormat = pixelFormat(format);
@@ -487,8 +674,10 @@ bool ALMetalSurface::setDisplayOutput(bool edr, std::string* error)
     return true;
 }
 
-std::unique_ptr<ALMetalDrawable> ALMetalSurface::nextDrawable(std::string* error)
+std::unique_ptr<ALMetalDrawable> ALMetalSurface::nextDrawable(
+    std::string* error, bool* demand_unavailable)
 {
+    if (demand_unavailable) *demand_unavailable = false;
     @autoreleasepool
     {
         if (!mImpl || !mImpl->layer)
@@ -496,13 +685,31 @@ std::unique_ptr<ALMetalDrawable> ALMetalSurface::nextDrawable(std::string* error
             setError(error, "Metal surface has no CAMetalLayer");
             return nullptr;
         }
-        id<CAMetalDrawable> drawable = [mImpl->layer nextDrawable];
+        id<CAMetalDrawable> drawable = nil;
+        std::optional<ALMetalDisplayLinkPolicy::Update> demand;
+        if (displayLinkActive())
+        {
+            if (!requireMainThread(error)) return nullptr;
+            serviceDisplayLink();
+            demand = mImpl->demand->policy.take(CACurrentMediaTime());
+            if (demand) drawable = mImpl->demand->pending;
+            mImpl->demand->pending = nil;
+            if (!demand)
+            {
+                if (demand_unavailable) *demand_unavailable = true;
+                setError(error, "No eligible display-link presentation demand");
+                return nullptr;
+            }
+        }
+        else drawable = [mImpl->layer nextDrawable];
         if (!drawable)
         {
             setError(error, "CAMetalLayer returned no drawable (window may be occluded or drawable-starved)");
             return nullptr;
         }
-        if (!drawable.texture || drawable.texture.pixelFormat != pixelFormat(mInfo.format))
+        if (!drawable.texture || drawable.texture.device != mImpl->device ||
+            drawable.texture.width != mInfo.width || drawable.texture.height != mInfo.height ||
+            drawable.texture.pixelFormat != pixelFormat(mInfo.format))
         {
             setError(error, "CAMetalLayer returned a drawable with an obsolete output format");
             return nullptr;
@@ -514,6 +721,7 @@ std::unique_ptr<ALMetalDrawable> ALMetalSurface::nextDrawable(std::string* error
         impl->width = static_cast<std::uint32_t>(drawable.texture.width);
         impl->height = static_cast<std::uint32_t>(drawable.texture.height);
         impl->generation = mInfo.generation;
+        if (demand) { impl->display_link = mImpl->demand; impl->demand = *demand; }
         return std::unique_ptr<ALMetalDrawable>(new ALMetalDrawable(std::move(impl)));
     }
 }
@@ -574,8 +782,80 @@ bool ALMetalSurface::present(
         setError(error, "Metal command buffer has no native handle");
         return false;
     }
-    [native_command presentDrawable:drawable.mImpl->drawable];
     if (!command_buffer.endResourcePass(resource_pass, error)) return false;
+    if (drawable.mImpl->display_link)
+    {
+        auto state = drawable.mImpl->display_link;
+        const auto demand = drawable.mImpl->demand;
+        if (!requireMainThread(error) || !state->active ||
+            demand.generation != state->policy.generation())
+        {
+            setError(error, "Display-link drawable belongs to an inactive callback generation");
+            return false;
+        }
+        id<CAMetalDrawable> native_drawable = drawable.mImpl->drawable;
+        const auto frame_tag = ALMetalDiagnosticTelemetry::currentFrameTag();
+        const auto session = ALMetalDiagnosticTelemetry::enabled()
+            ? ALMetalDiagnosticTelemetry::statistics().session_id : 0;
+        const auto surface_generation = drawable.mImpl->generation;
+        // This capture owns the drawable through commit or abandonment. The
+        // hook runs synchronously AFTER commit, never at GPU scheduling time.
+        if (!command_buffer.setPresentationAfterCommit([state, demand, native_drawable,
+                frame_tag, session, surface_generation] {
+            __block double now = CACurrentMediaTime();
+            if (![NSThread isMainThread] || !state->active ||
+                demand.generation != state->policy.generation())
+            {
+                std::lock_guard lock(state->mutex);
+                ++state->stats.canceled;
+                return;
+            }
+            if (!state->policy.eligible(demand, now))
+            {
+                std::lock_guard lock(state->mutex);
+                ++state->stats.deadline_misses;
+                ALMetalDiagnosticTelemetry::recordMetricsForSession(session, frame_tag, "display_link_missed",
+                        {demand.request, demand.generation, timeNs(demand.target_timestamp),
+                         timeNs(demand.target_presentation_timestamp), timeNs(now), 0,
+                         surface_generation, 0});
+                return; // Submitted GPU work still retires normally.
+            }
+            [native_drawable addPresentedHandler:^(id<MTLDrawable> displayed) {
+                if (now <= 0.) return; // Deadline expired during handler installation.
+                std::lock_guard lock(state->mutex);
+                const double at = displayed.presentedTime;
+                if (at > 0.) ++state->stats.presented;
+                else ++state->stats.dropped;
+                auto& stats = state->stats;
+                stats.samples[stats.next_sample] = {demand.request,
+                    demand.target_timestamp, demand.target_presentation_timestamp, now, at};
+                stats.next_sample = (stats.next_sample + 1) % stats.samples.size();
+                stats.sample_count = std::min<std::uint32_t>(stats.sample_count + 1, stats.samples.size());
+                ALMetalDiagnosticTelemetry::recordMetricsForSession(session, frame_tag, "display_link_presented",
+                        {demand.request, demand.generation, timeNs(demand.target_timestamp),
+                         timeNs(demand.target_presentation_timestamp), timeNs(now), timeNs(at),
+                         surface_generation, 0});
+            }];
+            // Handler installation may itself incur driver/validation work.
+            // Recheck the CPU deadline at the actual ordinary-present boundary.
+            now = CACurrentMediaTime();
+            if (!state->policy.eligible(demand, now))
+            {
+                std::lock_guard lock(state->mutex);
+                ++state->stats.deadline_misses;
+                ALMetalDiagnosticTelemetry::recordMetricsForSession(session, frame_tag, "display_link_missed",
+                    {demand.request, demand.generation, timeNs(demand.target_timestamp),
+                     timeNs(demand.target_presentation_timestamp), timeNs(now), 0,
+                     surface_generation, 0});
+                now = 0.;
+                return;
+            }
+            [native_drawable present]; // Timed present variants are forbidden here.
+        }, error)) return false;
+        std::lock_guard lock(state->mutex);
+        ++state->stats.registered;
+    }
+    else [native_command presentDrawable:drawable.mImpl->drawable];
     drawable.mImpl->presented = true;
     return true;
 }

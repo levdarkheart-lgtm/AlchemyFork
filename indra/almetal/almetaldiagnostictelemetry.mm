@@ -576,6 +576,15 @@ void recordMetrics(FrameTag frame, const char* name, const std::array<std::uint6
     copyName(*producer.sink, record.name, name); enqueue(*producer.sink, record);
 }
 
+void recordMetricsForSession(std::uint64_t expected_session, FrameTag frame,
+    const char* name, const std::array<std::uint64_t, 8>& values) noexcept
+{
+    if (!expected_session) return;
+    Producer producer(expected_session); if (!producer.sink) return;
+    Record record; record.kind = Kind::metrics; record.frame = frame; record.values = values;
+    copyName(*producer.sink, record.name, name); enqueue(*producer.sink, record);
+}
+
 void recordMarker(const char* name, FrameTag frame, std::uint64_t reason) noexcept
 {
     Producer producer; if (!producer.sink) return;

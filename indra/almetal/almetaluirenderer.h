@@ -416,6 +416,7 @@ public:
         const ALMetalSelectionContourScene& scene,
         std::string* error = nullptr);
     bool endFrame(std::string* error = nullptr);
+    bool lastFramePresentationRegistered() const noexcept;
     // Offscreen exact-world path: finish the retained texture, append its
     // lower-left-row to CAMetalLayer presentation pass to the same command
     // buffer, and submit once. The offscreen output remains available for

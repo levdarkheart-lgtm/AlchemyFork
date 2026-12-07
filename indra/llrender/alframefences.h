@@ -81,6 +81,10 @@ public:
     /// fence must make room. Either way the frame's end is noted in slack().
     void endFrame(U32 frames_ahead = 0);
 
+    // Service an event-loop iteration with no new render frame. Never wait,
+    // open/end a logical frame, or alter pacing history.
+    void pollCompleted() { poll(); }
+
     /// Drains recorded submissions and forgets the logical timeline. Every
     /// frame so far, including the open one, is complete afterwards.
     void release();

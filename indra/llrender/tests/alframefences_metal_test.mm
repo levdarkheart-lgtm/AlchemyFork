@@ -211,6 +211,73 @@ TEST_CASE("ALFrameFences: native polls stop at the oldest pending frame then ret
     }
 }
 
+TEST_CASE("ALFrameFences: display-demand gap polls preserve the open frame and pacing history",
+          "[alframefences][almetal][display-link-gap][ppd808]")
+{
+    @autoreleasepool
+    {
+        Fixture fixture;
+        auto& gate=fixture.gate();
+        auto packet=fixture.submit(&gate);
+        auto& frames=fixture.frames;
+        const auto ended=frames.frame();
+        frames.endFrame();
+        const auto open=frames.frame();
+        REQUIRE(open==ended+1);
+
+        // Seed the existing CPU pacing policy with a nonzero history so that
+        // an accidental endUnpaced() during a demand gap cannot hide behind an
+        // already-zero budget. The pending GPU submission remains genuinely
+        // gated, independently of these explicit policy observations.
+        for (unsigned i=0;i<ALPacingSlack::FRAMES;++i)
+            frames.slack().endPaced(.004,true);
+        const auto budget=frames.slack().budget();
+        const auto reserve=frames.slack().reserve();
+        REQUIRE(budget>reserve);
+        const auto calls=frames.getCalls();
+        const auto stalls=frames.getStalls();
+        const auto pacing=frames.getPacingWaits();
+        const auto submissions=ALMetalDevice::committedCommandBufferCount();
+        const auto scheduler_stats=fixture.scheduler->stats();
+
+        // More iterations than either retained frame ring: no logical frame
+        // ends, reused slots, native waits or submissions are allowed here.
+        for (unsigned i=0;i<256;++i) frames.pollCompleted();
+        CHECK(frames.frame()==open);
+        CHECK_FALSE(frames.isComplete(ended));
+        CHECK_FALSE(frames.isComplete(open));
+        CHECK(frames.getCalls()==calls+256);
+        CHECK(frames.getStalls()==stalls);
+        CHECK(frames.getPacingWaits()==pacing);
+        CHECK(frames.slack().budget()==budget);
+        CHECK(frames.slack().reserve()==reserve);
+        CHECK(ALMetalDevice::committedCommandBufferCount()==submissions);
+        CHECK(fixture.scheduler->stats().begun==scheduler_stats.begun);
+        CHECK(fixture.scheduler->stats().submitted==scheduler_stats.submitted);
+        CHECK(gate.event.signaledValue==0);
+        fixture.pending(packet);
+        fixture.checkGates(); // A blocking poll would need the watchdog release.
+
+        gate.release();
+        fixture.finish(packet); // Exact native blit proves GPU completion.
+        frames.pollCompleted();
+        CHECK(frames.isComplete(ended));
+        CHECK_FALSE(frames.isComplete(open));
+        CHECK(frames.frame()==open);
+        CHECK(frames.getCalls()==calls+257);
+        CHECK(frames.getStalls()==stalls);
+        CHECK(frames.getPacingWaits()==pacing);
+        CHECK(frames.slack().budget()==budget);
+        CHECK(frames.slack().reserve()==reserve);
+        for (unsigned i=0;i<256;++i) frames.pollCompleted();
+        CHECK(frames.getCalls()==calls+257); // Completed history is CPU-only.
+        CHECK(frames.frame()==open);
+        CHECK_FALSE(frames.isComplete(open));
+        CHECK(ALMetalDevice::committedCommandBufferCount()==submissions);
+        fixture.checkGates();
+    }
+}
+
 TEST_CASE("ALFrameFences: native finite waits count every query and reject unsubmitted open frames",
           "[alframefences][almetal][frame-fences-call-count]")
 {

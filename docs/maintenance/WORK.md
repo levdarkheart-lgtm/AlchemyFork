@@ -1,4 +1,6 @@
 # Maintenance transition work
+[Issue60](../metal/work/active/issue-60-display-link.md): main5aed/default-off implementation; native/build/owner timing gates pending, prior work preserved.
+
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
 ## Issues61/86 — merged through PR87

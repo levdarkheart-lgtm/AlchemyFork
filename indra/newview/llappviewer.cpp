@@ -102,6 +102,7 @@
 #include "alrendercapabilities.h"
 #if LL_DARWIN
 #include "almetaldevice.h"
+#include "almetalsurface.h"
 #endif
 #include "llteleporthistory.h"
 #include "lltoast.h"
@@ -1668,13 +1669,57 @@ bool LLAppViewer::doFrame()
                 pingMainloopTimeout("Main:Display");
                 gGLActive = true;
 
+                bool display_admitted = true;
 #if LL_DARWIN
+                if (ALMetalSurface* surface = gViewerWindow->getWindow()
+                    ? gViewerWindow->getWindow()->getMetalSurface() : nullptr)
+                {
+                    static LLCachedControl<bool> display_link(
+                        gSavedSettings, "AlchemyRenderDisplayLink", false);
+                    bool native_dialog_open = false;
+#if LL_SDL_WINDOW
+                    native_dialog_open = LLWindowSDL::dialogOpen();
+#endif
+                    std::string error;
+                    if (!surface->setDisplayLinkEnabled(display_link, &error) ||
+                        !surface->setDisplayLinkSuspended(
+                            display_window_hidden() || gHeadlessClient || gNonInteractive || native_dialog_open,
+                            &error))
+                    {
+                        LL_WARNS_ONCE("Metal") << "Could not configure display-linked presentation: "
+                                               << error << LL_ENDL;
+                    }
+                    const bool active = surface->displayLinkActive();
+                    static int logged_display_mode = -1;
+                    if (logged_display_mode != static_cast<int>(active))
+                    {
+                        logged_display_mode = active;
+                        LL_INFOS("Metal") << "Effective presentation mode: "
+                            << (active ? "display linked" : "native surface")
+                            << LL_ENDL;
+                    }
+                    // Display demand controls visible rendering only. Input,
+                    // simulation, voice, network and asset service above and
+                    // below this block keep their normal main-loop owners.
+                    display_admitted = !active || surface->hasPresentationDemand();
+                }
                 {
                     ALQuietDiagnosticSpan quiet_display("cpu_display_and_end_frame");
 #endif
-                display();
-                // The frame display() showed, if paced, ends here: the main loop's work in its slack, then the wait.
-                display_end_frame();
+                if (display_admitted)
+                {
+                    display();
+                    // The frame display() showed, if paced, ends here: the main loop's work in its slack, then the wait.
+                    display_end_frame();
+                }
+                else
+                {
+                    // This is an event-loop iteration, not a render frame.
+                    // endFrame would advance visibility/fence history and
+                    // could lazily create an empty direct UI clear (PPD808).
+                    gGL.frameFences().pollCompleted();
+                    LLImageGL::pollUploads();
+                }
 #if LL_DARWIN
                 }
 #endif
@@ -1711,7 +1756,7 @@ bool LLAppViewer::doFrame()
                     pingMainloopTimeout("Main:Snapshot");
                     // Probes are captured only while the world is drawn: a hidden or minimized window shows none of
                     // them, so their captures would be GPU work for nothing.
-                    if (!display_window_hidden())
+                    if (display_admitted && !display_window_hidden())
                     {
 #if LL_DARWIN
                         ALMetalDiagnosticFrameScope quiet_probe_frame({gFrameCount,

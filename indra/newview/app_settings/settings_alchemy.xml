@@ -2311,6 +2311,17 @@
             <key>Value</key>
             <integer>0</integer>
         </map>
+        <key>AlchemyRenderDisplayLink</key>
+        <map>
+            <key>Comment</key>
+            <string>Use optional native display-linked presentation when VSync is enabled. Rendering follows bounded display demand; input and viewer services continue independently. Disabled by default while display and lifecycle qualification remains in progress. Takes effect at once.</string>
+            <key>Persist</key>
+            <integer>1</integer>
+            <key>Type</key>
+            <string>Boolean</string>
+            <key>Value</key>
+            <integer>0</integer>
+        </map>
         <key>AlchemyRenderMaxFramesAhead</key>
         <map>
             <key>Comment</key>

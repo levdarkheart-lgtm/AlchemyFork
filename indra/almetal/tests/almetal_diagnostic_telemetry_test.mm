@@ -109,6 +109,8 @@ TEST_CASE("almetal: diagnostic disabled path leaves scopes and sinks untouched",
         CHECK(DT::currentFrameTag().frame_id == 0);
         DT::recordMarker("disabled", {}, 1);
         DT::recordMetrics({}, "disabled", {});
+        DT::recordMetricsForSession(0, {}, "disabled_zero_session", {});
+        DT::recordMetricsForSession(before.session_id, {}, "disabled_previous_session", {});
         DT::recordFrame({});
         CHECK(DT::commandCreateBegin("Alchemy idle barrier").command_id == 0);
     }
@@ -270,6 +272,58 @@ TEST_CASE("almetal: diagnostic names truncate and old sessions cannot contaminat
     auto waits = events(rows,@"command_wait_begin"); REQUIRE(waits.size() == 1);
     CHECK(number(waits[0],@"command_id") == 0);
     CHECK(number(waits[0],@"frame_id") == 0);
+}
+
+TEST_CASE("almetal: delayed metrics retain their session across stop and restart",
+          "[almetal][diagnostic-telemetry][display-link]")
+{
+    Session first; first.start();
+    const auto previous = DT::statistics().session_id;
+    REQUIRE(previous != 0);
+    const DT::FrameTag previous_frame{201, DT::ViewKind::main, -1};
+    const auto delayed = [previous, previous_frame]
+    {
+        DT::recordMetricsForSession(previous, previous_frame,
+            "previous_presented", {17,18,19,20,21,22,23,24});
+    };
+    DT::recordMetricsForSession(previous, previous_frame,
+        "first_current", {1,2,3,4,5,6,7,8});
+    auto first_rows = first.rows(); // Stop and drain the original session.
+    auto first_metrics = events(first_rows, @"metrics");
+    REQUIRE(first_metrics.size() == 1);
+    CHECK([first_metrics[0][@"name"] isEqual:@"first_current"]);
+    CHECK(number(first_metrics[0], @"session_id") == previous);
+    const auto stopped_attempts = DT::statistics().attempted;
+    delayed();
+    CHECK(DT::statistics().attempted == stopped_attempts);
+
+    Session second; second.start();
+    const auto current = DT::statistics().session_id;
+    REQUIRE(current != previous);
+    REQUIRE(current != 0);
+    const auto before = DT::statistics().attempted;
+    // Model a native callback registered in the first session but delivered
+    // from another thread only after the new session is already running.
+    std::thread delayed_worker(delayed);
+    delayed_worker.join();
+    DT::recordMetricsForSession(0, {202, DT::ViewKind::ordinary_probe, 3},
+        "zero_session_presented", {99});
+    CHECK(DT::statistics().attempted == before);
+
+    std::array<std::uint64_t, 8> values{31,32,33,34,35,36,37,38};
+    DT::recordMetricsForSession(current, {203, DT::ViewKind::ordinary_probe, 2},
+        "current_presented", values);
+    values.fill(0); // The queued record owns its immutable numeric copy.
+    auto rows = second.rows();
+    auto metrics = events(rows, @"metrics");
+    REQUIRE(metrics.size() == 1);
+    CHECK([metrics[0][@"name"] isEqual:@"current_presented"]);
+    CHECK(number(metrics[0], @"session_id") == current);
+    CHECK(number(metrics[0], @"frame_id") == 203);
+    CHECK(number(metrics[0], @"view_index") == 2);
+    CHECK(([metrics[0][@"values"] isEqual:@[@31,@32,@33,@34,@35,@36,@37,@38]]));
+    CHECK(number(rows.back(), @"attempted") == before + 1);
+    CHECK(number(rows.back(), @"written") == 1);
 }
 
 TEST_CASE("almetal: native diagnostic completion preserves output and actual waits without timing mode",

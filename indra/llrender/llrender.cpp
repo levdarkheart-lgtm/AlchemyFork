@@ -1595,9 +1595,12 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
     {
         submitted = mMetalUICaptureRenderer->endFrameAndPresent(
             *mMetalUISurface, &error);
-        surface_submitted = submitted;
-        if (surface_submitted)
+        surface_submitted = submitted &&
+            mMetalUICaptureRenderer->lastFramePresentationRegistered();
+        if (submitted)
         {
+            // A completed display-linked transaction may deliberately omit an
+            // expired/missing request. Still suppress an empty direct redraw.
             mMetalUISurfaceFrameSubmitted = true;
         }
     }
@@ -1610,7 +1613,8 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
         *presented = surface_submitted;
     }
     const bool complete = exact && submitted &&
-                          (!present_surface || surface_submitted);
+                          (!present_surface || surface_submitted ||
+                           (mMetalUISurface && mMetalUISurface->displayLinkActive()));
     std::unique_ptr<ALMetalTexture> output;
     if (complete)
     {

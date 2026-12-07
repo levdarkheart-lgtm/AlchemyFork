@@ -17,6 +17,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 #include "almetalresourceplan.h"
@@ -198,6 +199,15 @@ public:
     // Their bytes are deliberately excluded from unique owned backing totals.
     bool registerExternalBacking(void* native_resource, ALMetalResourcePlanning::View& output,
                                  std::string* error = nullptr) const;
+
+    // Display-linked drawables require ordinary present() immediately after
+    // commit, rather than a scheduled handler. Register at most one nonempty
+    // hook before commit; it runs synchronously on the committing thread after
+    // native commit and resource submission accounting, and MUST NOT throw.
+    // Abandonment or failed precommit validation releases its captures without
+    // invoking it. Commands without a hook allocate no presentation state.
+    bool setPresentationAfterCommit(std::function<void()> present,
+                                    std::string* error = nullptr);
 
     bool commit(std::string* error = nullptr);
     bool waitUntilCompleted(std::string* error = nullptr);

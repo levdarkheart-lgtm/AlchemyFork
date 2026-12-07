@@ -212,6 +212,50 @@ struct Platform
     }
 };
 
+// A real layer/run-loop control. Missing display delivery is reported explicitly
+// rather than replacing the platform drawable with a fabricated update.
+std::unique_ptr<ALMetalDrawable> linkedDrawable(Platform& platform, Fixture& f)
+{
+    const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+    while (std::chrono::steady_clock::now() < until)
+    {
+        SDL_PumpEvents();
+        if (platform.surface->hasPresentationDemand())
+        {
+            auto drawable = platform.surface->nextDrawable(&f.error);
+            if (drawable) return drawable;
+        }
+        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    }
+    SKIP("Actual CAMetalDisplayLink drawable unavailable after 3s; window may be occluded: " << f.error);
+    return nullptr;
+}
+
+void enableDisplayLink(Platform& platform, Fixture& f)
+{
+    REQUIRE(SDL_ShowWindow(platform.window.get()));
+    REQUIRE(SDL_SyncWindow(platform.window.get()));
+    SDL_PumpEvents();
+    if (!platform.surface->setDisplayLinkEnabled(true, &f.error))
+        SKIP("Actual CAMetalDisplayLink setup unavailable: " << f.error);
+    REQUIRE(platform.surface->displayLinkActive());
+}
+
+std::unique_ptr<ALMetalRenderPass> clearDrawable(
+    Fixture& f, ALMetalFrame& frame, ALMetalDrawable& drawable)
+{
+    REQUIRE(drawable.prepareResourceUse(*f.device, &f.error));
+    auto pass = ALMetalRenderPass::createForColorAttachment(*f.device,
+        drawable.nativeTexture(), ALMetalPixelFormat::bgra8_unorm,
+        {}, drawable.resourceView(), &f.error);
+    INFO(f.error); REQUIRE(pass);
+    auto encoder = ALMetalRenderEncoder::begin(frame.commandBuffer(), *pass,
+        "Contained display-link drawable clear", &f.error);
+    INFO(f.error); REQUIRE(encoder);
+    REQUIRE(encoder->end(&f.error));
+    return pass;
+}
+
 std::unique_ptr<ALMetalBuffer> copyDrawable(
     Fixture& f, ALMetalCommandBuffer& command, ALMetalDrawable& drawable, std::size_t row_bytes)
 {
@@ -423,6 +467,394 @@ TEST_CASE("Actual drawable abandonment and resize do not retain a reader or exha
         CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
     }
 }
+
+TEST_CASE("Display-link drawables present after commit with one typed backing and actual timestamps",
+          "[surface-resource][surface-resource-platform][surface-resource-display-link]")
+{
+    @autoreleasepool
+    {
+        using namespace surface_resource;
+        Fixture f;
+        Platform platform(f);
+        enableDisplayLink(platform, f);
+        auto drawable = linkedDrawable(platform, f);
+        REQUIRE(drawable->prepareResourceUse(*f.device, &f.error));
+        const auto identity = drawable->resourceView().identity();
+        REQUIRE(identity != 0);
+        CHECK(drawable->resourceView().nativeIdentity() == drawable->nativeTexture());
+        REQUIRE(drawable->prepareResourceUse(*f.device, &f.error));
+        CHECK(drawable->resourceView().identity() == identity);
+        CHECK(f.device->uniqueResourceStats().external_unknown_records == 1);
+
+        // A second acquisition needs a different actual callback. It may not
+        // silently fall through to CAMetalLayer.nextDrawable in linked mode.
+        const auto callbacks = platform.surface->displayLinkStats().callbacks;
+        auto second = platform.surface->nextDrawable(&f.error);
+        if (second)
+        {
+            CHECK(platform.surface->displayLinkStats().callbacks > callbacks);
+            CHECK(second->nativeHandle() != drawable->nativeHandle());
+        }
+        second.reset();
+        drawable.reset();
+        CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
+
+        // The API/Shader validation layer may make an initial encoding exceed
+        // the supplied deadline. Keep those misses and retry a bounded number
+        // of real callbacks; none is fabricated as a presentation result.
+        for (unsigned attempt = 0;
+             attempt < 6 && platform.surface->displayLinkStats().presented == 0;
+             ++attempt)
+        {
+            drawable = linkedDrawable(platform, f);
+            auto frame = f.scheduler->beginFrame("Contained linked presentation", 1000, &f.error);
+            INFO(f.error); REQUIRE(frame);
+            auto graph = frame->commandBuffer().resourceUsePlan(); REQUIRE(graph);
+            auto pass = clearDrawable(f, *frame, *drawable);
+            const auto prior = platform.surface->displayLinkStats();
+            REQUIRE(platform.surface->present(frame->commandBuffer(), *drawable, &f.error));
+            CHECK(drawable->wasPresented()); // Registration, not actual display.
+            CHECK(platform.surface->displayLinkStats().registered == prior.registered + 1);
+            CHECK(platform.surface->displayLinkStats().presented == prior.presented);
+            CHECK_FALSE(platform.surface->present(frame->commandBuffer(), *drawable, &f.error));
+            CHECK(graph->stats().resources == 1);
+            CHECK(graph->stats().passes == 2);
+            f.completed(*frame, graph);
+            const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(500);
+            while (platform.surface->displayLinkStats().presented == prior.presented &&
+                   platform.surface->displayLinkStats().deadline_misses == prior.deadline_misses &&
+                   platform.surface->displayLinkStats().dropped == prior.dropped &&
+                   std::chrono::steady_clock::now() < until)
+            {
+                SDL_PumpEvents();
+                platform.surface->hasPresentationDemand();
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            }
+            pass.reset(); frame.reset(); drawable.reset();
+        }
+        const auto stats = platform.surface->displayLinkStats();
+        std::cout << "display_link_actual callbacks=" << stats.callbacks
+                  << " registered=" << stats.registered << " presented=" << stats.presented
+                  << " deadline_misses=" << stats.deadline_misses << " dropped=" << stats.dropped << '\n';
+        REQUIRE(stats.presented > 0);
+        REQUIRE(stats.sample_count > 0);
+        bool actual_sample = false;
+        for (const auto& sample : stats.samples)
+        {
+            if (sample.presented <= 0.) continue;
+            actual_sample = true;
+            CHECK(sample.request != 0);
+            CHECK(sample.present_called > 0.);
+            CHECK(sample.present_called < sample.deadline);
+            CHECK(sample.target >= sample.deadline);
+            CHECK(sample.presented >= sample.present_called);
+        }
+        CHECK(actual_sample);
+        CHECK(f.scheduler->stats().failed == 0);
+        CHECK(f.scheduler->stats().in_flight == 0);
+        CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
+        CHECK(f.device->uniqueResourceStats().uncommitted_uses == 0);
+    }
+}
+
+TEST_CASE("Display-link cancellation and deadline expiry retire real frame slots without presentation",
+          "[surface-resource][surface-resource-platform][surface-resource-display-link]")
+{
+    @autoreleasepool
+    {
+        using namespace surface_resource;
+        Fixture f;
+        Platform platform(f);
+        enableDisplayLink(platform, f);
+        auto drawable = linkedDrawable(platform, f);
+        auto frame = f.scheduler->beginFrame("Contained linked cancellation", 1000, &f.error);
+        REQUIRE(frame);
+        auto graph = frame->commandBuffer().resourceUsePlan(); REQUIRE(graph);
+        auto pass = clearDrawable(f, *frame, *drawable);
+        REQUIRE(platform.surface->present(frame->commandBuffer(), *drawable, &f.error));
+        const auto before_cancel = platform.surface->displayLinkStats();
+        frame.reset(); // Drops the post-commit hook without invoking present.
+        CHECK(graph->stats().retired);
+        pass.reset(); drawable.reset();
+        CHECK(f.scheduler->stats().submitted == 0);
+        CHECK(f.scheduler->stats().in_flight == 0);
+        CHECK(platform.surface->displayLinkStats().presented == before_cancel.presented);
+        CHECK(platform.surface->displayLinkStats().sample_count == before_cancel.sample_count);
+        CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
+        CHECK(f.device->uniqueResourceStats().uncommitted_uses == 0);
+
+        drawable = linkedDrawable(platform, f);
+        frame = f.scheduler->beginFrame("Contained linked deadline expiry", 1000, &f.error);
+        REQUIRE(frame); // The only scheduler slot was returned by cancellation.
+        graph = frame->commandBuffer().resourceUsePlan(); REQUIRE(graph);
+        pass = clearDrawable(f, *frame, *drawable);
+        REQUIRE(platform.surface->present(frame->commandBuffer(), *drawable, &f.error));
+        const auto before_expiry = platform.surface->displayLinkStats();
+        // Deliberately withhold an acquired live refresh request, independent
+        // of GPU completion. This is a failure control, not a cadence sample.
+        std::this_thread::sleep_for(std::chrono::seconds(1));
+        f.completed(*frame, graph);
+        const auto after_expiry = platform.surface->displayLinkStats();
+        CHECK(after_expiry.deadline_misses == before_expiry.deadline_misses + 1);
+        CHECK(after_expiry.presented == before_expiry.presented);
+        CHECK(after_expiry.sample_count == before_expiry.sample_count);
+        CHECK(f.scheduler->stats().submitted == 1);
+        CHECK(f.scheduler->stats().completed == 1);
+        CHECK(f.scheduler->stats().failed == 0);
+        CHECK(f.scheduler->stats().in_flight == 0);
+        pass.reset(); frame.reset(); drawable.reset();
+        CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
+        CHECK(f.device->uniqueResourceStats().uncommitted_uses == 0);
+        auto reused = f.scheduler->beginFrame("Contained linked expired slot reuse", 0, &f.error);
+        REQUIRE(reused);
+    }
+}
+
+TEST_CASE("Display-link lifecycle invalidates acquired demand and feature-off retains ordinary presentation",
+          "[surface-resource][surface-resource-platform][surface-resource-display-link]")
+{
+    @autoreleasepool
+    {
+        using namespace surface_resource;
+        Fixture f;
+        Platform platform(f);
+        enableDisplayLink(platform, f);
+        for (unsigned transition = 0; transition < 5; ++transition)
+        {
+            INFO("lifecycle transition " << transition);
+            auto stale = linkedDrawable(platform, f);
+            auto frame = f.scheduler->beginFrame("Contained stale linked demand", 1000, &f.error);
+            REQUIRE(frame);
+            auto graph = frame->commandBuffer().resourceUsePlan(); REQUIRE(graph);
+            switch (transition)
+            {
+            case 0: REQUIRE(platform.surface->setDisplayLinkSuspended(true, &f.error)); break;
+            case 1: REQUIRE(platform.surface->resize(80, 52, &f.error)); break;
+            case 2: REQUIRE(platform.surface->setDisplayOutput(true, &f.error)); break;
+            case 3: REQUIRE(platform.surface->setDisplaySyncEnabled(false, &f.error)); break;
+            case 4: platform.surface->invalidateDisplayLinkUpdates(); break;
+            }
+            CHECK_FALSE(platform.surface->present(frame->commandBuffer(), *stale, &f.error));
+            CHECK_FALSE(stale->wasPresented());
+            frame.reset(); stale.reset();
+            CHECK(graph->stats().retired);
+            CHECK(f.device->uniqueResourceStats().uncommitted_uses == 0);
+            REQUIRE(platform.surface->setDisplayLinkSuspended(false, &f.error));
+            REQUIRE(platform.surface->setDisplaySyncEnabled(true, &f.error));
+            REQUIRE(platform.surface->setDisplayOutput(false, &f.error));
+            REQUIRE(platform.surface->displayLinkActive());
+        }
+        CHECK(f.scheduler->stats().submitted == 0);
+        REQUIRE(platform.surface->setDisplayLinkEnabled(false, &f.error));
+        CHECK_FALSE(platform.surface->displayLinkActive());
+        CHECK(platform.surface->hasPresentationDemand());
+        const auto off_stats = platform.surface->displayLinkStats();
+        auto ordinary = platform.acquire(f);
+        auto frame = f.scheduler->beginFrame("Contained feature-off ordinary presentation", 1000, &f.error);
+        REQUIRE(frame);
+        auto graph = frame->commandBuffer().resourceUsePlan(); REQUIRE(graph);
+        auto pass = clearDrawable(f, *frame, *ordinary);
+        REQUIRE(platform.surface->present(frame->commandBuffer(), *ordinary, &f.error));
+        f.completed(*frame, graph);
+        CHECK(platform.surface->displayLinkStats().callbacks == off_stats.callbacks);
+        CHECK(platform.surface->displayLinkStats().registered == off_stats.registered);
+        CHECK(f.scheduler->stats().failed == 0);
+        CHECK(f.scheduler->stats().in_flight == 0);
+    }
+}
+
+TEST_CASE("Production UI linked direct and fused transactions preserve one drawable and absent-demand output",
+          "[surface-resource][surface-resource-platform][surface-resource-display-link][surface-resource-ui]")
+{
+    @autoreleasepool
+    {
+        using namespace surface_resource;
+        Fixture f;
+        Platform platform(f);
+        platform.acquire(f).reset(); // Warm only the ordinary route before enabling the link.
+        constexpr std::size_t uv_offset = 3 * 4 * sizeof(float);
+        constexpr std::size_t color_offset = uv_offset + 3 * 2 * sizeof(float);
+        std::array<std::uint8_t, color_offset + 3 * 4> bytes{};
+        const std::array<float, 12> positions{-1,-1,0,1, 3,-1,0,1, -1,3,0,1};
+        std::memcpy(bytes.data(), positions.data(), sizeof(positions));
+        for (unsigned i = 0; i < 3; ++i)
+        { bytes[color_offset + i * 4 + 1] = 255; bytes[color_offset + i * 4 + 3] = 255; }
+        ALMetalBufferDescriptor descriptor;
+        descriptor.length = bytes.size();
+        auto vertices = ALMetalBuffer::create(*f.device, descriptor, &f.error);
+        REQUIRE(vertices);
+        REQUIRE(vertices->write(0, bytes.data(), bytes.size(), &f.error));
+        auto batch = vertexColorBatch(*vertices, platform.surface->info().width, platform.surface->info().height);
+        auto direct = ALMetalUIRenderer::createForSurface(*f.device, *f.scheduler, *platform.surface, &f.error);
+        auto fused = ALMetalUIRenderer::createForTexture(*f.device, *f.scheduler, ALMetalPixelFormat::bgra8_unorm, &f.error);
+        INFO(f.error); REQUIRE(direct); REQUIRE(fused);
+        REQUIRE(direct->draw(batch, &f.error));
+        REQUIRE(direct->endFrame(&f.error));
+        REQUIRE(f.scheduler->waitUntilIdle(2000, &f.error));
+        REQUIRE(fused->draw(batch, &f.error));
+        REQUIRE(fused->endFrameAndPresent(*platform.surface, &f.error));
+        REQUIRE(f.scheduler->waitUntilIdle(2000, &f.error));
+        CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
+        enableDisplayLink(platform, f);
+
+        const auto demand = [&]
+        {
+            const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+            while (std::chrono::steady_clock::now() < until)
+            {
+                SDL_PumpEvents();
+                if (platform.surface->hasPresentationDemand()) return;
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            }
+            SKIP("Actual linked UI display demand unavailable after 3s; window may be occluded");
+        };
+        const auto observePresentation = [&](const ALMetalDisplayLinkStats& before)
+        {
+            const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(500);
+            while (std::chrono::steady_clock::now() < until)
+            {
+                const auto stats = platform.surface->displayLinkStats();
+                if (stats.presented > before.presented || stats.dropped > before.dropped ||
+                    stats.deadline_misses > before.deadline_misses) return;
+                SDL_PumpEvents();
+                platform.surface->hasPresentationDemand();
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            }
+        };
+
+        for (const bool direct_route : {true, false})
+        {
+            INFO("linked production UI direct=" << direct_route);
+            bool actual_presentation = false;
+            unsigned registered_frames = 0;
+            for (unsigned attempt = 0; attempt < 8 && !actual_presentation; ++attempt)
+            {
+                demand();
+                auto& ui = direct_route ? *direct : *fused;
+                const auto before_link = platform.surface->displayLinkStats();
+                const auto before_scheduler = f.scheduler->stats();
+                const auto before_resources = f.device->uniqueResourceStats();
+                const auto before_commits = ALMetalDevice::committedCommandBufferCount();
+                f.error.clear();
+                REQUIRE(ui.draw(batch, &f.error));
+                REQUIRE(ui.hasOpenFrame());
+                if (direct_route && f.scheduler->stats().begun > before_scheduler.begun)
+                    CHECK(f.device->uniqueResourceStats().external_unknown_records == 1);
+                if (!direct_route)
+                    CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
+                if (direct_route) REQUIRE(ui.endFrame(&f.error));
+                else REQUIRE(ui.endFrameAndPresent(*platform.surface, &f.error));
+                CHECK_FALSE(ui.hasOpenFrame());
+                REQUIRE(f.scheduler->waitUntilIdle(2000, &f.error));
+                const bool registered = ui.lastFramePresentationRegistered();
+                const auto after_link = platform.surface->displayLinkStats();
+                CHECK(after_link.registered == before_link.registered + (registered ? 1 : 0));
+                const auto submitted = f.scheduler->stats().submitted - before_scheduler.submitted;
+                CHECK(submitted == (direct_route && !registered ? 0 : 1));
+                CHECK(ALMetalDevice::committedCommandBufferCount() == before_commits + submitted);
+                // Both warmed owners reuse every viewer backing. Exactly one
+                // new external backing belongs to each imported callback
+                // drawable, shared by its color and presentation passes.
+                CHECK(f.device->uniqueResourceStats().backing_creations ==
+                      before_resources.backing_creations + (registered ? 1 : 0));
+                CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
+                if (!registered) continue;
+                ++registered_frames;
+                observePresentation(before_link);
+                actual_presentation = platform.surface->displayLinkStats().presented > before_link.presented;
+            }
+            std::cout << "display_link_ui direct=" << direct_route << " registered=" << registered_frames
+                      << " actual_presentation=" << actual_presentation << '\n';
+            REQUIRE(registered_frames > 0);
+            REQUIRE(actual_presentation);
+        }
+
+        bool completed_without_demand = false;
+        unsigned offscreen_callback_races = 0;
+        for (unsigned attempt = 0; attempt < 12 && !completed_without_demand; ++attempt)
+        {
+            REQUIRE(fused->draw(batch, &f.error));
+            linkedDrawable(platform, f).reset(); // Consume the currently eligible callback.
+            const auto before_link = platform.surface->displayLinkStats();
+            const auto before_resources = f.device->uniqueResourceStats();
+            const auto before_scheduler = f.scheduler->stats();
+            const auto before_ui = fused->stats();
+            const auto before_commits = ALMetalDevice::committedCommandBufferCount();
+            f.error.clear();
+            REQUIRE(fused->endFrameAndPresent(*platform.surface, &f.error));
+            REQUIRE(f.scheduler->waitUntilIdle(2000, &f.error));
+            CHECK(fused->stats().frames == before_ui.frames + 1);
+            CHECK(f.scheduler->stats().submitted == before_scheduler.submitted + 1);
+            CHECK(ALMetalDevice::committedCommandBufferCount() == before_commits + 1);
+            const auto after_link = platform.surface->displayLinkStats();
+            if (fused->lastFramePresentationRegistered())
+            {
+                // A genuinely newer callback is allowed to supply this frame.
+                CHECK(after_link.callbacks > before_link.callbacks);
+                ++offscreen_callback_races;
+                continue;
+            }
+            completed_without_demand = true;
+            CHECK(after_link.registered == before_link.registered);
+            CHECK(f.device->uniqueResourceStats().backing_creations == before_resources.backing_creations);
+            CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
+            REQUIRE(fused->outputTexture());
+            std::vector<std::uint8_t> pixels(static_cast<std::size_t>(batch.target_width) * batch.target_height * 4);
+            REQUIRE(fused->outputTexture()->readback(*f.device, 0, 0, {}, pixels.data(), batch.target_width * 4, &f.error));
+            for (std::size_t i = 0; i < pixels.size(); i += 4)
+            { CHECK(pixels[i] == 0); CHECK(pixels[i + 1] == 255); CHECK(pixels[i + 2] == 0); CHECK(pixels[i + 3] == 255); }
+        }
+        INFO("offscreen newer-callback races=" << offscreen_callback_races);
+        REQUIRE(completed_without_demand);
+
+        bool skipped_transaction = false;
+        unsigned direct_callback_races = 0;
+        for (unsigned attempt = 0; attempt < 12 && !skipped_transaction; ++attempt)
+        {
+            linkedDrawable(platform, f).reset();
+            const auto before_link = platform.surface->displayLinkStats();
+            const auto before_scheduler = f.scheduler->stats();
+            const auto before_ui = direct->stats();
+            const auto before_commits = ALMetalDevice::committedCommandBufferCount();
+            f.error.clear();
+            REQUIRE(direct->draw(batch, &f.error));
+            CHECK(f.error.empty());
+            REQUIRE(direct->hasOpenFrame());
+            if (f.scheduler->stats().begun > before_scheduler.begun)
+            {
+                CHECK(platform.surface->displayLinkStats().callbacks > before_link.callbacks);
+                REQUIRE(direct->endFrame(&f.error));
+                REQUIRE(f.scheduler->waitUntilIdle(2000, &f.error));
+                ++direct_callback_races;
+                continue;
+            }
+            skipped_transaction = true;
+            CHECK(direct->stats().frames == before_ui.frames);
+            CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
+            demand(); // A real newer callback arrives between batches.
+            CHECK(platform.surface->displayLinkStats().callbacks > before_link.callbacks);
+            REQUIRE(direct->draw(batch, &f.error));
+            CHECK(f.error.empty());
+            CHECK(direct->hasOpenFrame());
+            CHECK(f.scheduler->stats().begun == before_scheduler.begun);
+            REQUIRE(direct->endFrame(&f.error));
+            CHECK_FALSE(direct->hasOpenFrame());
+            CHECK_FALSE(direct->lastFramePresentationRegistered());
+            CHECK(direct->stats().frames == before_ui.frames);
+            CHECK(direct->stats().batches == before_ui.batches);
+            CHECK(f.scheduler->stats().submitted == before_scheduler.submitted);
+            CHECK(ALMetalDevice::committedCommandBufferCount() == before_commits);
+            CHECK(platform.surface->displayLinkStats().registered == before_link.registered);
+        }
+        INFO("direct newer-callback races=" << direct_callback_races);
+        REQUIRE(skipped_transaction);
+        CHECK(f.scheduler->stats().failed == 0);
+        CHECK(f.scheduler->stats().in_flight == 0);
+        CHECK(f.device->uniqueResourceStats().uncommitted_uses == 0);
+        CHECK(f.device->uniqueResourceStats().opaque_uncommitted_commands == 0);
+    }
+}
+
 
 TEST_CASE("Production UI direct and fused surface paths complete typed backing ownership",
           "[surface-resource][surface-resource-platform][surface-resource-ui]")

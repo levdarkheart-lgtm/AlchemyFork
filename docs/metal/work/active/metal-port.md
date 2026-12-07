@@ -1,5 +1,7 @@
 # Historical port work — maintained entry point
 
+- [Current issue60 display-linked presentation](issue-60-display-link.md).
+
 The viewer is now maintained as the current native product. Work follows the
 current request or selected [issue](../../../ISSUES.md), not the entire port.
 

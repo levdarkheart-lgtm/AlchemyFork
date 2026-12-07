@@ -1,5 +1,15 @@
 # Current maintenance state
 
+## Issue60 — local display-link implementation
+
+[Task](../work/active/issue-60-display-link.md) tracks branch
+`codex/issue-60-display-link` from main5aed0ec2e4. Doctor and fresh canonical
+configuration/focused build pass on M1 Max/macOS27.2.1/Xcode27.2. Default-off
+bounded native presentation passes actual-layer/direct/fused UI validation.
+PPD808 preserves render history during demand gaps. Complete build, viewer and
+owner timing qualification remain pending; no performance result or publication.
+
+
 ## Issues61/86 — accepted, merged and closed
 
 [PR87](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/87) merges the owner-accepted HDR and terrain fix as main

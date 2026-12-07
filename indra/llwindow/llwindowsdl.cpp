@@ -510,6 +510,12 @@ void LLWindowSDL::destroyContext()
     LL_INFOS() << "destroyContext begins" << LL_ENDL;
 
 #if LL_DARWIN
+    if (mMetalSurface)
+    {
+        // Stop callbacks and release pending drawable demand before detaching
+        // the renderer and draining work that still borrows this surface.
+        mMetalSurface->setDisplayLinkEnabled(false);
+    }
     // The renderer borrows the CAMetalLayer. End and detach it before the
     // layer/view is destroyed, then drain submitted drawables so no command
     // buffer can outlive its native surface.
@@ -2401,6 +2407,9 @@ SDL_AppResult LLWindowSDL::handleEvent(const SDL_Event& event)
             break;
         case SDL_EVENT_WINDOW_DISPLAY_CHANGED:
         {
+#if LL_DARWIN
+            if (mMetalSurface) mMetalSurface->invalidateDisplayLinkUpdates();
+#endif
             // Update refresh rate when changing monitors
             const SDL_DisplayMode* displayMode = SDL_GetCurrentDisplayMode(event.window.data1);
             if(displayMode)
@@ -2420,6 +2429,9 @@ SDL_AppResult LLWindowSDL::handleEvent(const SDL_Event& event)
         }
         case SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED:
         {
+#if LL_DARWIN
+            if (mMetalSurface) mMetalSurface->invalidateDisplayLinkUpdates();
+#endif
             S32 w = 0, h = 0;
             SDL_GetWindowSizeInPixels(mWindow, &w, &h);
             // Same as DISPLAY_CHANGED: the pixel-unit shadow tracks the
@@ -2433,6 +2445,9 @@ SDL_AppResult LLWindowSDL::handleEvent(const SDL_Event& event)
         case SDL_EVENT_DISPLAY_ORIENTATION:
         case SDL_EVENT_DISPLAY_CONTENT_SCALE_CHANGED:
         {
+#if LL_DARWIN
+            if (mMetalSurface) mMetalSurface->invalidateDisplayLinkUpdates();
+#endif
             // Display set changed (monitor plugged/unplugged, rotated, or scale changed).
             // Invalidate the cached resolution list so the next getSupportedResolutions()
             // rebuilds it from the current display set.

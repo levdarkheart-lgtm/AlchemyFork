@@ -88,6 +88,12 @@ void recordFrame(const FrameRecord& frame) noexcept;
 // units; no implicit conversion to physical allocation or GPU-busy time.
 void recordMetrics(FrameTag frame, const char* static_name,
                    const std::array<std::uint64_t, 8>& values) noexcept;
+// Delayed native callbacks carry the session captured when their work was
+// registered. Zero, stopped or superseded sessions are ignored; an old callback
+// cannot write into a restarted session. Values are copied before returning.
+void recordMetricsForSession(std::uint64_t expected_session, FrameTag frame,
+                             const char* static_name,
+                             const std::array<std::uint64_t, 8>& values) noexcept;
 void recordMarker(const char* static_name, FrameTag frame,
                   std::uint64_t reason = 0) noexcept;
 

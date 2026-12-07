@@ -224,6 +224,8 @@ struct ALMetalUIRenderer::Impl
     const ALMetalDevice* device = nullptr;
     ALMetalFrameScheduler* scheduler = nullptr;
     ALMetalSurface* surface = nullptr;
+    bool presentation_registered = false;
+    bool skip_surface_frame = false;
     ALMetalPixelFormat output_format = ALMetalPixelFormat::bgra8_unorm;
     ALMetalPixelFormat render_format = ALMetalPixelFormat::bgra8_unorm;
     bool linear_storage_view = false;
@@ -425,7 +427,17 @@ struct ALMetalUIRenderer::Impl
             return false;
         }
 
-        drawable = presentation_surface.nextDrawable(error);
+        // A completed offscreen world/UI transaction remains a valid producer
+        // when there is no eligible display request. Submit it normally; keep
+        // the previously displayed image and never acquire a second drawable.
+        if (!presentation_surface.hasPresentationDemand()) return true;
+        bool demand_unavailable = false;
+        drawable = presentation_surface.nextDrawable(error, &demand_unavailable);
+        if (!drawable && demand_unavailable)
+        {
+            if (error) error->clear();
+            return true;
+        }
         if (!drawable || drawable->width() != frame_width ||
             drawable->height() != frame_height ||
             drawable->generation() != surface_info.generation)
@@ -1337,6 +1349,7 @@ struct ALMetalUIRenderer::Impl
 
     bool beginFrame(std::uint32_t width, std::uint32_t height, std::string* error)
     {
+        if (skip_surface_frame) return false;
         if (frame)
         {
             if (frame_width != width || frame_height != height)
@@ -1391,9 +1404,12 @@ struct ALMetalUIRenderer::Impl
                 setError(error, "Metal UI surface output changed before the frame boundary");
                 return false;
             }
-            drawable = surface->nextDrawable(error);
+            bool demand_unavailable = false;
+            drawable = surface->nextDrawable(error, &demand_unavailable);
             if (!drawable)
             {
+                skip_surface_frame = demand_unavailable;
+                if (demand_unavailable && error) error->clear();
                 return false;
             }
             if (drawable->width() != width || drawable->height() != height ||
@@ -1718,7 +1734,7 @@ std::unique_ptr<ALMetalUIRenderer> ALMetalUIRenderer::createForSurface(
 
 bool ALMetalUIRenderer::reconfigureSurfaceOutput(std::string* error)
 {
-    if (!mImpl || !mImpl->surface || mImpl->frame || mImpl->encoder ||
+    if (!mImpl || !mImpl->surface || mImpl->frame || mImpl->skip_surface_frame || mImpl->encoder ||
         mImpl->pass || mImpl->drawable || mImpl->frame_background || mImpl->frame_depth)
     {
         setError(error, "Metal UI output reconfiguration requires a closed surface frame without staged inputs");
@@ -2148,9 +2164,12 @@ bool ALMetalUIRenderer::draw(const ALMetalUIBatch& batch, std::string* error)
         // transaction and leave the previous frame visible.
         return true;
     }
+    // Missing display demand discards this entire direct UI transaction. A
+    // callback arriving between batches must not display a partial interface.
+    if (mImpl->skip_surface_frame) return true;
     if (!mImpl->beginFrame(batch.target_width, batch.target_height, error))
     {
-        return false;
+        return mImpl->skip_surface_frame;
     }
 
     ALMetalRenderPipeline* pipeline = mImpl->pipeline(
@@ -2410,7 +2429,7 @@ bool ALMetalUIRenderer::drawHUDIndexed(
     }
     if (!mImpl->beginFrame(batch.target_width, batch.target_height, error))
     {
-        return false;
+        return mImpl->skip_surface_frame;
     }
 
     const ALMetalBuffer* palette_buffer = nullptr;
@@ -3449,6 +3468,16 @@ bool ALMetalUIRenderer::finishFrame(
     {
         return true;
     }
+    mImpl->presentation_registered = false;
+    if (mImpl->skip_surface_frame || (!mImpl->frame && mImpl->surface &&
+        !mImpl->surface->hasPresentationDemand()))
+    {
+        mImpl->skip_surface_frame = false;
+        mImpl->frame_background = nullptr;
+        mImpl->frame_depth = nullptr;
+        mImpl->selection_frame_palettes.clear();
+        return true;
+    }
     if (!mImpl->frame && mImpl->frame_background)
     {
         const ALMetalTextureDescriptor& source =
@@ -3459,7 +3488,9 @@ bool ALMetalUIRenderer::finishFrame(
             mImpl->frame_background = nullptr;
             mImpl->frame_depth = nullptr;
             mImpl->selection_frame_palettes.clear();
-            return false;
+            const bool skipped = mImpl->skip_surface_frame;
+            mImpl->skip_surface_frame = false;
+            return skipped;
         }
     }
     if (!mImpl->frame && mImpl->frame_depth)
@@ -3476,7 +3507,9 @@ bool ALMetalUIRenderer::finishFrame(
             mImpl->frame_background = nullptr;
             mImpl->frame_depth = nullptr;
             mImpl->selection_frame_palettes.clear();
-            return false;
+            const bool skipped = mImpl->skip_surface_frame;
+            mImpl->skip_surface_frame = false;
+            return skipped;
         }
     }
     if (!mImpl->frame)
@@ -3519,6 +3552,7 @@ bool ALMetalUIRenderer::finishFrame(
         mImpl->selection_frame_palettes.clear();
         return false;
     }
+    const bool registered = mImpl->drawable && mImpl->drawable->wasPresented();
     if (!mImpl->scheduler->submit(*mImpl->frame, error))
     {
         mImpl->frame.reset();
@@ -3529,6 +3563,7 @@ bool ALMetalUIRenderer::finishFrame(
         mImpl->selection_frame_palettes.clear();
         return false;
     }
+    mImpl->presentation_registered = registered;
     mImpl->frame.reset();
     mImpl->pass.reset();
     mImpl->drawable.reset();
@@ -3541,9 +3576,14 @@ bool ALMetalUIRenderer::finishFrame(
     return true;
 }
 
+bool ALMetalUIRenderer::lastFramePresentationRegistered() const noexcept
+{
+    return mImpl && mImpl->presentation_registered;
+}
+
 bool ALMetalUIRenderer::hasOpenFrame() const noexcept
 {
-    return mImpl && mImpl->frame != nullptr;
+    return mImpl && (mImpl->frame != nullptr || mImpl->skip_surface_frame);
 }
 
 const ALMetalTexture* ALMetalUIRenderer::outputTexture() const noexcept

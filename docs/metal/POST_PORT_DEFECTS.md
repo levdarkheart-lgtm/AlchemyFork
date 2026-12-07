@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-808 -->
+<!-- next-defect-id: PPD-809 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19714,3 +19714,22 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Read-only source review maps the exact error to validProjectorShadows in almetalworld.cpp12668 (resource shape/usages, finite transforms/clip/resolution/parameters, matching resolution/filter). No operand is captured. CPU stage5/13759 maps append_prepared/appendOpaque rejection, not terrain preflight. Projector FOV/scale/transform math reaches shadow_cam.setOrigin without an intervening finite/range guard; malformed/zero inputs are a bounded hypothesis only. Hero complete1/firstline0/post_attempted0/base1/composed0 is downstream unavailable post publication. Source files match exact running70e; no behavioral change or causal shortcut.
 
 - 2026-12-07: Open follow-up issue90 preserves this unresolved scope after accepted HDR/terrain PR87 merge. No fix or successful corrective retest is claimed.
+
+## PPD-808 — Display-demand skips must not end a render frame
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue60 presentation integration
+- Discovered: 2026-12-07
+- Original reference: Unpublished issue60 draft called gGL.endFrame(0) on every outer iteration without display demand. Existing LLRender::endFrame can create a direct empty UI clear and advances query/fence render histories; it is not a housekeeping-only operation. No accepted main regression or owner incident is attributed.
+- Evidence: [Issue60 implementation and qualification](work/active/issue-60-display-link.md).
+- Next action: Owner-test the local default-off display-link candidate for coherent UI and responsiveness during display-demand gaps; preserve physical/lifecycle/cadence gates separately.
+- Verification: Demand skips now poll completed fences/uploads only. Actual GPU-gated256poll regression preserves logical frame and nonzero pacing history, performs no wait/submission, and retires real completed work. Canonical native fence suite and linked direct/fused/no-demand UI controls pass under API+Shader Validation. No owner viewer acceptance yet.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered during independent review of the local default-off enhancement before corrective edits. Initial physical surface tests do not exercise this outer-loop path and cannot close this record. Keep it separate from baseline rendering defects and preserve the original draft in the task evidence.
+
+- 2026-12-07: Root replaces the draft frame-end call with nonblocking polling and integrates independent actual-GPU gap coverage. Focused canonical build and physical fence/UI controls pass; ready for owner review, not verified or published. Original draft diff and failed incremental link are retained privately.

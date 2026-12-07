@@ -20,6 +20,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <array>
 
 struct SDL_Window;
 
@@ -66,6 +67,32 @@ struct ALMetalDisplayCapabilities
     float potential_headroom = 1.f;
 };
 
+// Registration/submission are distinct from actual display. This bounded ring
+// retains timing identities only; it owns no drawable or world/history state.
+struct ALMetalPresentationSample
+{
+    std::uint64_t request = 0;
+    double deadline = 0.;
+    double target = 0.;
+    double present_called = 0.;
+    double presented = 0.;
+};
+
+struct ALMetalDisplayLinkStats
+{
+    std::uint64_t callbacks = 0;
+    std::uint64_t superseded = 0;
+    std::uint64_t expired = 0;
+    std::uint64_t registered = 0;
+    std::uint64_t deadline_misses = 0;
+    std::uint64_t canceled = 0;
+    std::uint64_t presented = 0;
+    std::uint64_t dropped = 0;
+    std::array<ALMetalPresentationSample, 256> samples{};
+    std::uint32_t sample_count = 0;
+    std::uint32_t next_sample = 0;
+};
+
 class ALMetalDrawable final
 {
 public:
@@ -105,7 +132,8 @@ public:
     ~ALMetalSurface();
 
     // Creation, mutation and destruction of the Cocoa overlay happen on the
-    // main thread. Drawable acquisition and command encoding may happen elsewhere.
+    // main thread. Ordinary drawable acquisition/encoding may happen elsewhere;
+    // display-linked acquisition, registration and commit stay on the main thread.
     static std::unique_ptr<ALMetalSurface> create(
         SDL_Window* window,
         const ALMetalDevice& device,
@@ -120,6 +148,17 @@ public:
     bool setDisplaySyncEnabled(bool enabled, std::string* error = nullptr);
     bool setOpaque(bool opaque, std::string* error = nullptr);
 
+    // Main-thread owner. The private run-loop mode is explicitly serviced by
+    // demand/acquisition, independent of SDL's callback-vs-poll event mode.
+    // Disabled/VSync-off/suspended routes have no active link and use the
+    // ordinary native layer path. No simulation runs in the delegate callback.
+    bool setDisplayLinkEnabled(bool enabled, std::string* error = nullptr);
+    bool setDisplayLinkSuspended(bool suspended, std::string* error = nullptr);
+    bool displayLinkActive() const noexcept;
+    bool hasPresentationDemand();
+    void invalidateDisplayLinkUpdates();
+    ALMetalDisplayLinkStats displayLinkStats() const;
+
     // Main-thread query of this overlay's actual window screen. A missing
     // screen or invalid native values returns unknown with safe unit headroom.
     // There is no screen inventory/main-screen substitute or background poll.
@@ -132,7 +171,8 @@ public:
     // descriptor invalidates older drawable and retained-color generations.
     bool setDisplayOutput(bool edr, std::string* error = nullptr);
 
-    std::unique_ptr<ALMetalDrawable> nextDrawable(std::string* error = nullptr);
+    std::unique_ptr<ALMetalDrawable> nextDrawable(std::string* error = nullptr,
+                                               bool* demand_unavailable = nullptr);
 
     // Encode presentation before committing. The command buffer and drawable
     // remain owned by the caller so completion/error state can be observed.
@@ -142,6 +182,9 @@ public:
         std::string* error = nullptr);
 
 private:
+    bool updateDisplayLink(std::string* error);
+    void stopDisplayLink();
+    void serviceDisplayLink();
     struct Impl;
     explicit ALMetalSurface(std::unique_ptr<Impl> impl, ALMetalSurfaceInfo info);
     std::unique_ptr<Impl> mImpl;
