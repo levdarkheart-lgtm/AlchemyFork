@@ -12,8 +12,9 @@ PPD814command-history profile retains this failure in44.53MB,0full/budget/IO los
 173contention drops. PPD806earlier input link stays unproved. New816confirms displayed
 FPS counts skipped service iterations;817records masked UI command/missing explicit
 presentation join;818records missing same-extent fullscreen epoch fencing. Scoped
-corrections pass6CTests/163812assertions/52cases with API+Shader Validation;
-full app verification is pending. No hang fix or actual fullscreen retest qualified.
+corrections pass6CTests/163812assertions/52cases with API+Shader Validation.
+6d05ffapp69838build passes0;819corrects nominal FPS-log duration. Final app/static
+verification pending. No hang fix or actual fullscreen retest qualified.
 [Earlier qualification](../work/active/issue-60-display-link.md) retains69834component
 checks and unqualified world/lifecycle gates. Branch: `codex/issue-60-display-link`.
 

@@ -247,3 +247,12 @@ verification remains next; it will not include a viewer launch.
 The failed69836app is copied byte-for-byte before rebuilding the build-tree app;
 failed-app-preservation.json identifies its unchanged executable hash and matching
 retained dSYM.69834also stays intact/quarantined. No failed evidence is overwritten.
+
+Source`6d05ff120a06501b0f75c137564319204708eeac` full canonical app build exits0,
+version69838, without launch. Final source review confirms inherited819logging
+uses nominal10seconds even when its elapsed check is much longer. The scoped
+repair snapshots actual elapsed time for both check/division, preserving the
+threshold, admitted-attempt numerator, message/jitter fields and reset. This is
+separate from816submitted-surface FPS and from physical display cadence. No new
+test is added for this two-line arithmetic correction; exact app compilation and
+static source review are the verification boundary. Final app rebuild is pending.

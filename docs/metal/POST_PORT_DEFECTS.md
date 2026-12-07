@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-819 -->
+<!-- next-defect-id: PPD-820 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19918,3 +19918,21 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Registered before lifecycle code changes. A separate transition-suspension latch would require supported failure cooperation from the native delegate owner; documented epoch-only invalidation avoids that extra policy and preserves current rendering selection. Keep the candidate withdrawn and GPU-cause attribution unproved.
 - 2026-12-07: Added exact-NSWindow synchronous main-thread public will/did observers, guarded teardown and existing epoch invalidation with no transition latch/delegate replacement. Independent source review finds no blocker. Canonical component build and API+Shader expanded surface suite pass0,128506assertions/14cases, including all four fixed-extent boundaries, pending/acquired stale demand, unmatched will freshness, feature-off native route and old/other-window isolation. These controls post notifications; actual fullscreen ordering and813hang correction remain unproved. No viewer launch.
+
+## PPD-819 — Diagnostic FPS log divides delayed windows by a nominal ten seconds
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Display-attempt logging accuracy
+- Discovered: 2026-12-07
+- Original reference: llviewerdisplay.cpp display_stats checks elapsed time >=10seconds, then divides gRecentFrameCount by the constant10 even after a longer stall. The counter increments on admitted display-world attempts; it is separate from corrected816surface-submission FPS_SAMPLE and physical presentation.
+- Evidence: [Owner replay and FPS interpretation](work/active/issue-60-windowserver-watchdog-20261207.md).
+- Next action: Use the actual elapsed observation window as denominator while retaining the ten-second logging threshold, numerator, message shape and jitter fields. Compile the exact app offline; no new viewer launch or GPU-cause claim.
+- Verification: Inherited408fd6c014 and current6d05ff use the same nominal denominator. Replay's first post-watchdog FPS log is delayed across the47.23second completion gap, so its17.30value cannot be used as an actual per-second rate or as a contrary measurement of owner3535. Repair/app verification pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered before arithmetic repair. Preserve failed run logs unchanged. This corrects a diagnostic window, not render ownership, scanout timing, the service-loop clock or the WindowServer failure.
+- 2026-12-07: After the6d05fffull app69838build passes0, the logger snapshots actual elapsed time once and uses it for the>=10s check and denominator. Numerator, cadence threshold, output/jitter shape and reset remain unchanged. No new test for this low-impact arithmetic change; final exact app compilation/static verification pending. No viewer run or GPU-hang fix claim.

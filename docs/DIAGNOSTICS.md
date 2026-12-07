@@ -178,6 +178,8 @@ elapsed wall-time window. Skipped service turns and offscreen-only transactions
 add no frames; a submitted image later dropped by presentation still counts as
 render work. It is not physical scanout or new-world throughput. Legacy service-
 loop timing statistics remain separate; do not infer them from this FPS sample.
+The legacy FPS log instead counts admitted display attempts over its actual
+elapsed observation window; its ten-second threshold is not the denominator.
 
 ## Select a recording only when needed
 

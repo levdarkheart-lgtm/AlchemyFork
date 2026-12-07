@@ -319,13 +319,14 @@ void display_stats()
 {
     LL_PROFILE_ZONE_SCOPED;
     constexpr F32 FPS_LOG_FREQUENCY = 10.f;
-    if (gRecentFPSTime.getElapsedTimeF32() >= FPS_LOG_FREQUENCY)
+    const F32 fps_elapsed = gRecentFPSTime.getElapsedTimeF32();
+    if (fps_elapsed >= FPS_LOG_FREQUENCY)
     {
         LL_PROFILE_ZONE_NAMED_CATEGORY_DISPLAY("DS - FPS");
         LLTrace::Recording& recording = LLTrace::get_frame_recording().getLastRecording();
         F64 normalized_session_jitter = recording.getLastValue(LLStatViewer::NOTRMALIZED_FRAMETIME_JITTER_SESSION);
         F64 normalized_period_jitter = recording.getLastValue(LLStatViewer::NORMALIZED_FRAMTIME_JITTER_PERIOD);
-        F32 fps = gRecentFrameCount / FPS_LOG_FREQUENCY;
+        F32 fps = gRecentFrameCount / fps_elapsed;
         LL_INFOS() << llformat("FPS: %.02f SESSION JITTER: %.4f PERIOD JITTER: %.4f", fps, normalized_session_jitter, normalized_period_jitter) << LL_ENDL;
         gRecentFrameCount = 0;
         gRecentFPSTime.reset();

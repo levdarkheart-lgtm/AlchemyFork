@@ -3709,6 +3709,12 @@
       "title": "Display-link demand survives an observed fullscreen boundary at unchanged extent",
       "status": "investigating",
       "next_action": "Retain native-tested exact-window epoch fencing and verify the full app offline. Actual fullscreen transition ordering/owner verification remain pending under813; no additional viewer launch authorized. Preserve SDLdelegate, unmatched-will liveness and the narrow pre-boundary-request contract; do not claim a hang fix or suppress all mid-animation work."
+    },
+    {
+      "id": "PPD-819",
+      "title": "Diagnostic FPS log divides delayed windows by a nominal ten seconds",
+      "status": "investigating",
+      "next_action": "Use the actual elapsed observation window as denominator while retaining the ten-second logging threshold, numerator, message shape and jitter fields. Compile the exact app offline; no new viewer launch or GPU-cause claim."
     }
   ]
 }
