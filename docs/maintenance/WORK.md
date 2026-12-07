@@ -1,6 +1,6 @@
 # Maintenance transition work
 
-Current: [Alpha14 release](../metal/work/active/release-alpha14-main-20261207.md) owner-authorized publish/no-watch dispatch; refresh stale PPD727 notes, pin source and verify dispatch only. Issue92/PPD808–810 remain published/closed; accepted69835 and limits are retained.
+Current: [Alpha14 release](../metal/work/active/release-alpha14-main-20261207.md) dispatched as run47937808112/source01c991/tag26.4.0.69839-alpha14/publish=true. Owner says no watch; no hosted success claimed. PPD727 notes refreshed; issue92 remains closed.
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
 ## Issues61/86 — merged through PR87

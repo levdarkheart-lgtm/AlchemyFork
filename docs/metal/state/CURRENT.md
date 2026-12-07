@@ -1,8 +1,8 @@
 # Current maintenance state
 
-## Alpha14 dispatch requested; issue92 remains closed
+## Alpha14 dispatched without monitoring; issue92 closed
 
-[Alpha14](../work/active/release-alpha14-main-20261207.md): owner requests publish/no watch; PPD727 notes refresh.
+[Alpha14](../work/active/release-alpha14-main-20261207.md): run47937808112/source01c991, publish=true; not watched.
 [Issue92](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/92)/PPD808–810:
 [ledger](../work/active/issue-92-edr-headroom.md) retains failures/source/private evidence.
 Original HDR/SDR shots had effective1; supported HDRVideo→XDR1600 roundtrip restores14.6093 to

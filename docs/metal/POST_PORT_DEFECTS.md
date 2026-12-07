@@ -17733,7 +17733,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: Recurring metadata defect: main300db7337d publishes metal-alpha.md identifying Alpha11 and obsolete Aurora sharpening/maintenance status while latest published release isAlpha13 and the next requested release isAlpha14. Original Alpha9→11 occurrence/history is retained below.
 - Evidence: [Alpha14 release ledger](work/active/release-alpha14-main-20261207.md); [original Alpha11 ledger](work/active/release-alpha11-main-20261130.md).
-- Next action: Refresh current Alpha14 release metadata, qualify documentation-only changes and dispatch the owner-authorized workflow with publish=true. Verify dispatch identity only; do not monitor publication, per owner direction.
+- Next action: No build/publication monitoring per owner direction. Alpha14 dispatch is accepted as run47937808112 from01c991 with publish=true; retain public-note/package verification as unobserved, without claiming release success.
 - Verification: Alpha14 notes now match current accepted HDR/terrain/maintenance behavior and actual supported defaults/modes. Source/notes review, unchanged production/tool/workflow trees, harness and diff checks qualify metadata. Hosted Alpha14 build/publication is deliberately unobserved, per owner no-watch instruction.
 - Owner verification: pending
 - Push approval: granted
@@ -17745,6 +17745,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Corrected release metadata before dispatch under the explicit owner release request. No feature, shader, sharpening, decoder or workflow behavior is changed. The new source-derived revision will be pinned in the dispatch receipt; publication must complete its existing package gates.
 
 - 2026-12-07: Owner explicitly requests “kick off release on github, no need to watch”. Reuse727 for the same stale-note recurrence rather than allocate811. Alpha13 is the latest published release; refresh notes forAlpha14 and current accepted HDR/terrain/maintenance behavior before dispatch. Original Alpha11 evidence remains history. Publication is authorized, observation of completion is not requested.
+
+- 2026-12-07: Metadata source01c991 qualifies unchanged production/tool/workflow trees and harness/diff checks, then publishes to main. One Alpha14 dispatch at22:47:39Z returns exit0 and run47937808112 with tag26.4.0.69839-alpha14/channelAlchemy Native Preview/publish=true. Immediate identity indexing is empty; retain the returned run URL and do not poll or redispatch. Source note correction is established; hosted package/publication remains deliberately unobserved.
 
 ## PPD-728 — RCAS input-range regression can fail for unrelated empty inputs
 
