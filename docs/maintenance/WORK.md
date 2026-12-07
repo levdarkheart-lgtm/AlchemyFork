@@ -1,6 +1,6 @@
 # Maintenance transition work
 
-Current: [Issue92/PPD808–810](../metal/work/active/issue-92-edr-headroom.md) owner approves main publication and issue closure for qualified69835. Publish reviewed code and confirm remote/issue state; retain unknown OS trigger and unqualified limits.
+Current: [Issue92/PPD808–810](../metal/work/active/issue-92-edr-headroom.md) owner-approved repair published directly to main7ff346b3e2; remote verified and issue92 closed completed. Qualified69835/evidence and unknown OS trigger/validation limits retained.
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
 ## Issues61/86 — merged through PR87

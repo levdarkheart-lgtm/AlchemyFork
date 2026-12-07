@@ -1,6 +1,6 @@
 # Issue92 — persistent EDR headroom1 and misleading active status
 
-Status: owner approves main publication and issue closure for qualified69835.
+Status: complete for owner-approved scope; published to main and issue92 closed.
 Autonomous normal-profile login/log watch was authorized and all owned viewers
 are closed. No new optical/performance observation is inferred from approval.
 
@@ -272,3 +272,22 @@ Approval documentation initially fails the existing recovery line limit and enum
 owner/push fields. Correct the formatting, retain the explicit owner direction in
 history and rerun the unchanged validator. The guarded push attempt stops on a
 dirty-tree assertion without changing the remote; no failed check is bypassed.
+
+## Observed publication receipt — 2026-12-07
+
+Matching GitHub accountlevdarkheart-lgtm/ID233551245 and repository remote are
+verified. The clean approved branch non-force pushes directly to main, as the
+owner requested:5aed0ec2e4b5a666467e4f7727dd1f267a69c5dd →
+7ff346b3e2e07e4d4e04dbfa990060803fd3ed50. Exact gitls-remote main SHA matches
+local HEAD after successful push0. This adds the three qualified implementation/
+fixture/evidence commits plus owner-approval documentation; no new application
+code is introduced after qualification. No unrelated worktree or branch is reset.
+
+GitHub issue92 body now records diagnosis, supported display recovery, stable
+PPD808–810 IDs, source, actual validation and explicit remaining limits, retaining
+the original report as history. The matching connector confirms stateclosed,
+reasoncompleted and closed_at2026-12-07T22:36:26Z. This is the owner-approved
+closure; neither permanent correction of the unknown macOS trigger nor missing
+optical/performance/display cases is invented. Raw evidence/candidates stay local.
+The final publication-receipt commit changes documentation/index metadata only;
+validate the unchanged harness and remote fast-forward again before handoff.

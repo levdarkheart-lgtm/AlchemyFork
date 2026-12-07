@@ -19723,7 +19723,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-07
 - Original reference: Accepted70e75746ce/69825 native HDR display, now current main5aed0ec2e4. AtH1 display shader returnsSDR; prepareMetalDisplayOutput calls the float path active from potential capability. Native EDR has no upstream GL equivalent.
 - Evidence: [Issue92 diagnosis and repair](work/active/issue-92-edr-headroom.md), [issue92](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/92).
-- Next action: Publish the approved scoped commits to unchanged main5aed0ec2, verify the remote head and close issue92. Retain the original OS trigger and unqualified recovery/display cases as documented limits.
+- Next action: No remaining work in accepted issue92 scope. If symptoms recur, reopen with actual capability/policy evidence; retain unqualified same-process recovery, external/sleep-wake, optical and performance limits.
 - Verification: Local69835/source02f2a passes canonical build,26native/152091checks,3CPU suites,346ARM64/source/OpenHT/signature/symbol checks. Real window output reaches14.61 with194489pixels above1. Actual suppression changes epoch61/H14.61→epoch62/H1; subsequent clean normal-profile fullscreen/Midday relaunch returns14.61. Both normalQuit/watch audits have0ERROR/FATAL and inspected renderer failures0. Original OS trigger and optical nit measurements remain unknown; owner approves the scoped repair and closure.
 - Owner verification: passed
 - Push approval: granted
@@ -19738,6 +19738,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Owner explicitly directs “commit and push to main and close the issue if this fix was tracked”. This approves the reviewed808–810 repair, publication and issue92 closure; it does not supply new optical/performance measurements or prove the unknown macOS trigger. Final independent cleanup review finds no temporary shipping code, shaders, quality/profile changes or unrelated scope.
 
+- 2026-12-07: Non-force direct main push fast-forwards5aed0ec2→7ff346b3e2; exact remote SHA verified. Issue92 is updated with source/validation/limits and closed completed at22:36:26Z by the matching repository account. Owner-approved closure does not alter retained unqualified cases. Publication receipt changes documentation only.
+
 ## PPD-809 — HDR preference rows outgrow the advanced graphics column divider
 
 - Status: verified
@@ -19746,7 +19748,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-07
 - Original reference: Accepted main5aed0ec2 and earlier49810d07 enlarge the advanced graphics footer to579 but retain divider height471. Existing native_graphics_preferences packaging gate requires footer minus38 (541); canonical tests-mode pinned build exposes the mismatch.
 - Evidence: [Issue92 ledger](work/active/issue-92-edr-headroom.md); private build-pinned.log preserves failed generator assertion before candidate launch.
-- Next action: Publish the approved scoped commits to unchanged main5aed0ec2, verify the remote head and close issue92. Retain the original OS trigger and unqualified recovery/display cases as documented limits.
+- Next action: No remaining work in accepted issue92 scope. If symptoms recur, reopen with actual capability/policy evidence; retain unqualified same-process recovery, external/sleep-wake, optical and performance limits.
 - Verification: Original unchanged packaging gate and sanitized631check graphics fixture pass; canonical final build and3affected CTests pass. Actual candidate dialog divider and status are visually inspected in normal-profile fullscreen. No test contract was weakened.
 - Owner verification: passed
 - Push approval: granted
@@ -19761,6 +19763,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Owner explicitly directs “commit and push to main and close the issue if this fix was tracked”. This approves the reviewed808–810 repair, publication and issue92 closure; it does not supply new optical/performance measurements or prove the unknown macOS trigger. Final independent cleanup review finds no temporary shipping code, shaders, quality/profile changes or unrelated scope.
 
+- 2026-12-07: Non-force direct main push fast-forwards5aed0ec2→7ff346b3e2; exact remote SHA verified. Issue92 is updated with source/validation/limits and closed completed at22:36:26Z by the matching repository account. Owner-approved closure does not alter retained unqualified cases. Publication receipt changes documentation only.
+
 ## PPD-810 — Native graphics preferences fixture lacks accepted HDR status interface
 
 - Status: verified
@@ -19769,7 +19773,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-07
 - Original reference: Accepted HDR draw() reads gPipeline.getMetalDisplayOutputStatus() and assigns text to LLTextBox, but existing extracted-method fixture implements neither interface. Native graphics preferences compile fails after PPD809 packaging correction.
 - Evidence: [Issue92 ledger](work/active/issue-92-edr-headroom.md); private build-final.log records two compile errors before runtime.
-- Next action: Publish the approved scoped commits to unchanged main5aed0ec2, verify the remote head and close issue92. Retain the original OS trigger and unqualified recovery/display cases as documented limits.
+- Next action: No remaining work in accepted issue92 scope. If symptoms recur, reopen with actual capability/policy evidence; retain unqualified same-process recovery, external/sleep-wake, optical and performance limits.
 - Verification: Only fixture service boundaries/string values and9stale-status assertions change. Original generator/extracted production draw/assertions retained. Direct ASan/UBSan631checks and canonical3CPU CTests pass; final successful canonical build uses this fixture delta. No shipping renderer source change.
 - Owner verification: passed
 - Push approval: granted
@@ -19781,3 +19785,5 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Final local69835 qualification is recorded in the Issue92 ledger. Application pin02f2a, successful build/native/CPU/static checks and completed normal-profile runs are retained; owner acceptance and push approval remain pending.
 
 - 2026-12-07: Owner explicitly directs “commit and push to main and close the issue if this fix was tracked”. This approves the reviewed808–810 repair, publication and issue92 closure; it does not supply new optical/performance measurements or prove the unknown macOS trigger. Final independent cleanup review finds no temporary shipping code, shaders, quality/profile changes or unrelated scope.
+
+- 2026-12-07: Non-force direct main push fast-forwards5aed0ec2→7ff346b3e2; exact remote SHA verified. Issue92 is updated with source/validation/limits and closed completed at22:36:26Z by the matching repository account. Owner-approved closure does not alter retained unqualified cases. Publication receipt changes documentation only.

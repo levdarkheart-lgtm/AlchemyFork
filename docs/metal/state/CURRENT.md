@@ -1,6 +1,6 @@
 # Current maintenance state
 
-## Issue92 — HDR repair approved for main
+## Issue92 — published to main and closed
 
 [Issue92](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/92)/PPD808–810:
 [ledger](../work/active/issue-92-edr-headroom.md) retains failures/source/private evidence.
@@ -21,9 +21,9 @@ Quit/PIDabsent,0ERROR/FATAL and inspected renderer failures0. Midday asset state
 is independently read, not inferred from callback. All owned viewers are closed.
 
 Candidate/launcher: `/Users/dekstroza/Alchemy-candidates/issue-92-hdr-headroom-review-20261207/`
-Owner explicitly approves commit/push to main and issue92 closure on2026-12-07.
-Publication confirmation is next; same-process recovery/external/sleep-wake/nits/FPS remain unqualified.
-PPD774/482/800 stay separate; no consent change, shipping probe, upload, push, merge or release.
+Owner-approved non-force push5aed0ec2→7ff346b3e2 is remote-verified; issue92 closed completed.
+Same-process recovery/external/sleep-wake/nits/FPS remain unqualified.
+PPD774/482/800 stay separate; no consent change, shipping probe, private upload or release.
 
 ## Issues61/86 — accepted, merged and closed
 
