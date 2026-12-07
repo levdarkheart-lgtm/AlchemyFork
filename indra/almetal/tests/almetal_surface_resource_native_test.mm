@@ -1070,7 +1070,6 @@ TEST_CASE("Production UI linked direct and fused transactions preserve one drawa
             const auto before_link = platform.surface->displayLinkStats(); // No link service.
             const double handoff_start = CACurrentMediaTime();
             REQUIRE(fused->endFrameAndPresent(*platform.surface, &f.error));
-            const double handoff_end = CACurrentMediaTime();
             REQUIRE(f.scheduler->waitUntilIdle(2000, &f.error));
             CHECK(f.scheduler->stats().submitted == before_scheduler.submitted + 1);
             CHECK(fused->stats().frames == before_ui.frames + 1);
@@ -1083,13 +1082,14 @@ TEST_CASE("Production UI linked direct and fused transactions preserve one drawa
                 const auto stats = platform.surface->displayLinkStats();
                 for (const auto& sample : stats.samples)
                 {
-                    // Attribute actual display to this synchronous handoff,
-                    // rather than a delayed callback from an earlier frame.
+                    // Scheduling is asynchronous to endFrameAndPresent. The
+                    // fresh request and call after this handoff distinguish it
+                    // from older samples; its deadline still bounds present.
                     if (!fresh_callback || sample.presented <= 0. ||
-                        sample.present_called < handoff_start ||
-                        sample.present_called > handoff_end) continue;
+                        sample.present_called < handoff_start) continue;
                     slow_handoff_presented = true;
                     CHECK(sample.request != 0);
+                    CHECK(sample.deadline > handoff_start);
                     CHECK(sample.present_called < sample.deadline);
                     CHECK(sample.presented >= sample.present_called);
                 }

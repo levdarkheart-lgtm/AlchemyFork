@@ -205,13 +205,13 @@ public:
     bool registerExternalBacking(void* native_resource, ALMetalResourcePlanning::View& output,
                                  std::string* error = nullptr) const;
 
-    // Display-linked drawables require ordinary present() immediately after
-    // commit, rather than a scheduled handler. Register at most one nonempty
-    // hook before commit; it runs synchronously on the committing thread after
-    // native commit and resource submission accounting, and MUST NOT throw.
-    // Abandonment or failed precommit validation releases its captures without
-    // invoking it. Commands without a hook allocate no presentation state.
-    bool setPresentationAfterCommit(std::function<void()> present,
+    // Metal 3 must schedule drawable writes before ordinary present(). Register
+    // one nonempty hook before commit; Metal invokes it once on its scheduling
+    // callback thread, without a CPU/GPU-completion wait. It MUST NOT throw or
+    // access main-thread-only state. Abandonment, failed precommit validation
+    // or an error before scheduling releases captures without invoking it.
+    // Commands without a hook allocate no presentation state.
+    bool setPresentationWhenScheduled(std::function<void()> present,
                                     std::string* error = nullptr);
 
     bool commit(std::string* error = nullptr);

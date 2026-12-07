@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-820 -->
+<!-- next-defect-id: PPD-822 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19940,3 +19940,42 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Registered before arithmetic repair. Preserve failed run logs unchanged. This corrects a diagnostic window, not render ownership, scanout timing, the service-loop clock or the WindowServer failure.
 - 2026-12-07: After the6d05fffull app69838build passes0, the logger snapshots actual elapsed time once and uses it for the>=10s check and denominator. Numerator, cadence threshold, output/jitter shape and reset remain unchanged. No new test for this low-impact arithmetic change; final exact app compilation/static verification pending. No viewer run or GPU-hang fix claim.
 - 2026-12-07: Exact482261/69839canonical app compilation and static346ARM64/source/OpenHT/import/feature/signature/strict-source checks pass0; retained dSYM matches the executable UUID. No live logger observation or corrective hang retest is claimed. Original misleading run logs remain intact.
+
+
+## PPD-820 — Display-link presentation bypasses Metal 3 native scheduling
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue60 drawable synchronization repair
+- Discovered: 2026-12-07
+- Original reference: The issue60patch replaced Metal3 command-buffer presentDrawable registration with synchronous drawable.present immediately after native commit. The native queue is created by newCommandQueueWithMaxCommandBufferCount, not Metal4. MTLDrawable.present tracks scheduled render/write uses; committed status does not establish scheduling. No scheduled witness protects the new linked route.
+- Evidence: [WindowServer investigation](work/active/issue-60-windowserver-watchdog-20261207.md); [Apple drawable present contract](https://developer.apple.com/documentation/metal/mtldrawable/present()); [Apple command-buffer present contract](https://developer.apple.com/documentation/metal/mtlcommandbuffer/present(_:)).
+- Next action: First reproduce the premature hook using native offscreen command status without any onscreen presentation. Replace direct postcommit handoff with native scheduled presentation, preserving precommit-failure capture release, deadline drops and lifetime/epoch cancellation without main-thread or GPU completion waits. Then run focused native tests and build a source-pinned app; no viewer launch authorized yet.
+- Verification: Independent audits confirm command-buffer presentDrawable registers before commit but actually invokes ordinary drawable.present after native scheduling, satisfying both Metal3 synchronization and CAMetalDisplayLink commit/deadline contracts. No documented CAMetalDisplayLink exemption permits direct presentation before scheduling. Failed21566native timing is consistent with the risk; complete driver/WindowServer causality and corrective runtime remain unproved.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered before central renderer repair after owner rejects the unresolved-crash handoff. Earlier comments/tests asserting synchronous postcommit presentation was required are incorrect and must be replaced, not retained as a live experiment. Prior evidence/sources remain history. Stop ancillary FPS work; preserve both failed apps and no-more-launch constraint.
+
+
+- 2026-12-07 PPD820repair evidence: old native offscreen witness exits42 with64/64premature callbacks (386/387checks pass). New scheduled witness exits0 with0/64 (387checks pass). Initial integration fails only obsolete synchronous fixture expectations; revised native scheduling/deadline expectations and821preallocation pass7API+Shader suites,164280assertions/55cases. No viewer launch follows. Root retains baseline, intermediate and final logs; corrected full app is next.
+
+
+## PPD-821 — Draft scheduled-handoff allocation can escape admitted-frame accounting
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: PPD820 native handoff exception safety
+- Discovered: 2026-12-07
+- Original reference: Unpublished820draft allocates ScheduledPresentation inside command commit after FrameScheduler submit has entered its dispatch group. A bad_alloc exception bypasses existing commit(false) cleanup and can leave unmatched in-flight/group accounting.
+- Evidence: [Central synchronization repair](work/active/issue-60-windowserver-watchdog-20261207.md).
+- Next action: Allocate the state in presentation registration before scheduler admission, catching allocation failure as false. Commit must only transfer/copy the existing shared owner after validation. Run native abandonment/precommit-failure/scheduling tests; no viewer launch.
+- Verification: Callback state is now allocated/caught in registration before scheduler admission; commit only transfers the shared owner. Native abandonment, precommit-failure and scheduled handoff tests pass in the seven-suite batch. No allocation-failure injection; source placement removes the identified new escape path. This unpublished draft issue does not explain the earlier watchdogs.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered review finding before correction. Preserve the820baseline and intermediate tests; the original watchdog attribution remains separate.

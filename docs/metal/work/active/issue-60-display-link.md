@@ -1,9 +1,11 @@
 # Issue60 — bounded display-linked presentation
 
-Status: investigating; candidates69834 and diagnostic69836 are WITHDRAWN after
-repeated WindowServer watchdogs. Launchers are quarantined. [PPD813 incident and diagnosis](issue-60-windowserver-watchdog-20261207.md)
-supersedes the earlier local component qualification below. PPD814 repairs the
-recorder's pre-world cutoff; no GPU/WindowServer repair or replacement acceptance.
+Status: central synchronization repair in progress. PPD820proves this branch's
+immediate Metal3postcommit present can run before native scheduling. Old offscreen
+control fails64/64; scheduled repair passes0/64and7focused suites. Corrected app
+build/runtime qualification is pending.69834/69836failed; unlaunched69839also
+contains the unsafe path. All remain withdrawn. [Current incident/repair](issue-60-windowserver-watchdog-20261207.md)
+owns the next action; prior component success did not qualify the failed viewer.
 
 ## Source and scope
 
@@ -25,10 +27,12 @@ serialized. No publication or owner acceptance is inferred.
 
 This mechanism has no original OpenGL equivalent. Main5aed's accepted native
 surface, frame scheduler, retained world/UI and completion owners are the baseline.
-Both direct UI and fused world/UI acquire through one surface boundary. The
-existing route registers command-buffer presentation before commit. Apple requires
-display-link drawables to use ordinary drawable `present` after render commits,
-by `targetTimestamp`; GPU completion may follow. Timed present variants assert.
+Both direct UI and fused world/UI acquire through one surface boundary. Metal3
+command-buffer presentation REGISTERS before commit and ACTUALLY presents after
+native scheduling. The initial implementation incorrectly replaced that ordering
+with an immediate postcommit call. PPD820restores the scheduling boundary, then
+checks immutable deadline/atomic epoch before ordinary present. No CPU scheduling
+or GPU completion wait is added. GPU completion may follow; timed variants assert.
 `targetPresentationTimestamp` is a display target, not a completion timestamp.
 
 References: [Apple display link](https://developer.apple.com/documentation/quartzcore/cametaldisplaylink),
@@ -46,8 +50,9 @@ format/display changes, VSync/suspension and teardown invalidate requests. A
 weak native delegate is retained explicitly. Invalidation precedes layer removal.
 
 Import validates device, format, extent and surface/callback generations. Both UI
-paths share its typed resource identity. A dedicated synchronous postcommit hook
-owns ordinary present; cancellation/precommit failure releases it without present.
+paths share its typed resource identity. The failed initial synchronous postcommit
+hook is replaced under820by native scheduled handoff. Cancellation/precommit failure
+releases it without present; submitted drawables remain retained through completion.
 Missed postcommit deadlines omit present while GPU slots/resources retire normally.
 An absent final demand still submits coherent offscreen world/UI work; it neither
 clears the last displayed image nor fabricates a new simulation/world frame.

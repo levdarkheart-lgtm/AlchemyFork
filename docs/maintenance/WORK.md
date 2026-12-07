@@ -1,5 +1,5 @@
 # Maintenance transition work
-[Issue60](../metal/work/active/issue-60-windowserver-watchdog-20261207.md):69834/69836WITHDRAWN after repeated813WindowServer watchdog;814retains incident,816FPS/817command join/818fullscreen epoch corrections offline,815probe deferral open. No further launch/push.
+[Issue60](../metal/work/active/issue-60-windowserver-watchdog-20261207.md):820unsafe Metal3postcommit handoff reproduced64/64; scheduled repair0/64and7suites pass. Corrected app build/runtime pending; prior builds withdrawn. No further launch/push authorized.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

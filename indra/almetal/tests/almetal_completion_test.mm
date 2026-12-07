@@ -14,6 +14,46 @@
 #import <Metal/Metal.h>
 #include <catch2/catch_test_macros.hpp>
 #include <thread>
+#include <future>
+#include <iostream>
+
+TEST_CASE("almetal: presentation handoff never precedes native scheduling",
+          "[almetal][completion][presentation-scheduling]")
+{
+    std::string error;
+    auto device = ALMetalDevice::create(&error);
+    REQUIRE(device);
+    ALMetalBufferDescriptor descriptor;
+    descriptor.length = 16;
+    descriptor.storage = ALMetalStorageMode::shared;
+    auto buffer = ALMetalBuffer::create(*device, descriptor, &error);
+    REQUIRE(buffer);
+    unsigned premature = 0;
+    for (unsigned attempt = 0; attempt < 64; ++attempt)
+    {
+        auto command = device->makeCommandBuffer("Offscreen presentation scheduling witness", &error);
+        REQUIRE(command);
+        id<MTLCommandBuffer> native = (__bridge id<MTLCommandBuffer>)command->nativeHandle();
+        id<MTLBlitCommandEncoder> blit = [native blitCommandEncoder];
+        REQUIRE(blit);
+        [blit fillBuffer:(__bridge id<MTLBuffer>)buffer->nativeHandle()
+                  range:NSMakeRange(0, descriptor.length) value:0x42];
+        [blit endEncoding];
+        auto result = std::make_shared<std::promise<unsigned>>();
+        auto ready = result->get_future();
+        // Observe only. This fixture has no layer, drawable or onscreen present.
+        REQUIRE(command->setPresentationWhenScheduled([native, result] {
+            result->set_value(static_cast<unsigned>(native.status));
+        }, &error));
+        REQUIRE(command->commit(&error));
+        REQUIRE(ready.wait_for(std::chrono::seconds(2)) == std::future_status::ready);
+        const auto status = ready.get();
+        if (status < MTLCommandBufferStatusScheduled) ++premature;
+        REQUIRE(command->waitUntilCompleted(&error));
+    }
+    std::cout << "presentation_scheduling premature=" << premature << " observations=64\n";
+    CHECK(premature == 0);
+}
 
 TEST_CASE("almetal: completion tokens survive wrappers and distinguish abandonment",
           "[almetal][completion]")
@@ -100,7 +140,7 @@ TEST_CASE("almetal: completion tokens survive wrappers and distinguish abandonme
     }
 }
 
-TEST_CASE("almetal: presentation hooks run once after commit on the submitting thread",
+TEST_CASE("almetal: presentation hooks run once at native scheduling",
           "[almetal][completion][display-link]")
 {
     std::string error;
@@ -114,7 +154,7 @@ TEST_CASE("almetal: presentation hooks run once after commit on the submitting t
         bool invoked = false;
         auto owner = std::make_shared<int>(17);
         std::weak_ptr<int> weak_owner = owner;
-        REQUIRE(command->setPresentationAfterCommit(
+        REQUIRE(command->setPresentationWhenScheduled(
             [owner, &invoked] { invoked = *owner == 17; }, &error));
         owner.reset();
         CHECK_FALSE(weak_owner.expired());
@@ -133,7 +173,7 @@ TEST_CASE("almetal: presentation hooks run once after commit on the submitting t
         bool invoked = false;
         auto owner = std::make_shared<int>(23);
         std::weak_ptr<int> weak_owner = owner;
-        REQUIRE(command->setPresentationAfterCommit(
+        REQUIRE(command->setPresentationWhenScheduled(
             [owner, &invoked] { invoked = *owner == 23; }, &error));
         owner.reset();
         const auto commits = ALMetalDevice::committedCommandBufferCount();
@@ -148,7 +188,7 @@ TEST_CASE("almetal: presentation hooks run once after commit on the submitting t
         CHECK_FALSE(invoked);
     }
 
-    SECTION("the hook observes committed accounting before GPU completion and releases its capture")
+    SECTION("commit returns without waiting for native scheduling or completion")
     {
         id<MTLDevice> native_device = (__bridge id<MTLDevice>)device->nativeHandle();
         id<MTLSharedEvent> gate = [native_device newSharedEvent];
@@ -158,7 +198,7 @@ TEST_CASE("almetal: presentation hooks run once after commit on the submitting t
             id<MTLSharedEvent> event;
             ~SignalOnExit() { event.signaledValue = 1; }
         } signal{gate};
-        auto command = device->makeCommandBuffer("Postcommit presentation ordering", &error);
+        auto command = device->makeCommandBuffer("Scheduled presentation ordering", &error);
         REQUIRE(command);
         id<MTLCommandBuffer> native_command =
             (__bridge id<MTLCommandBuffer>)command->nativeHandle();
@@ -167,48 +207,59 @@ TEST_CASE("almetal: presentation hooks run once after commit on the submitting t
         auto graph = command->resourceUsePlan();
         REQUIRE(token);
         REQUIRE(graph);
-        const auto caller = std::this_thread::get_id();
         const auto commits = ALMetalDevice::committedCommandBufferCount();
         auto owner = std::make_shared<int>(31);
         std::weak_ptr<int> weak_owner = owner;
-        unsigned calls = 0;
-        bool same_thread = false, committed = false, accounted = false, gpu_pending = false;
-        REQUIRE(command->setPresentationAfterCommit([&, owner]
+        auto calls = std::make_shared<std::atomic<unsigned>>(0);
+        auto result = std::make_shared<std::promise<std::pair<unsigned, bool>>>();
+        auto ready = result->get_future();
+        REQUIRE(command->setPresentationWhenScheduled([native_command, token, calls, result, owner]
         {
-            ++calls;
-            same_thread = std::this_thread::get_id() == caller;
-            committed = command->isCommitted();
-            const auto stats = graph->stats();
-            accounted = *owner == 31 && stats.submitted && stats.submission_serial != 0 &&
-                ALMetalDevice::committedCommandBufferCount() == commits + 1;
-            gpu_pending = !token->isComplete();
+            ++*calls;
+            result->set_value({static_cast<unsigned>(native_command.status),
+                *owner == 31});
         }, &error));
         owner.reset();
         REQUIRE(command->commit(&error));
-        CHECK(calls == 1);
-        CHECK(same_thread);
-        CHECK(committed);
-        CHECK(accounted);
-        CHECK(gpu_pending);
-        CHECK(weak_owner.expired());
-        CHECK_FALSE(command->setPresentationAfterCommit([] {}, &error));
+        // A shared-event dependency may defer native scheduling itself. The
+        // caller must still return and be able to release that dependency.
+        CHECK_FALSE(token->isComplete());
+        gate.signaledValue = 1;
+        REQUIRE(ready.wait_for(std::chrono::seconds(2)) == std::future_status::ready);
+        const auto observed = ready.get();
+        CHECK((observed.first == MTLCommandBufferStatusScheduled ||
+               observed.first == MTLCommandBufferStatusCompleted));
+        CHECK(observed.second);
+        CHECK(calls->load() == 1);
+        const auto stats = graph->stats();
+        CHECK(stats.submitted);
+        CHECK(stats.submission_serial != 0);
+        CHECK(ALMetalDevice::committedCommandBufferCount() == commits + 1);
+        CHECK_FALSE(command->setPresentationWhenScheduled([] {}, &error));
         CHECK_FALSE(command->commit(&error));
-        CHECK(calls == 1);
         gate.signaledValue = 1;
         REQUIRE(token->waitUntilCompleted(&error));
-        CHECK(calls == 1);
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+        while (!weak_owner.expired() && std::chrono::steady_clock::now() < deadline)
+            std::this_thread::yield();
+        CHECK(weak_owner.expired());
+        CHECK(calls->load() == 1);
     }
 
     SECTION("empty and duplicate registrations preserve the first hook")
     {
         auto command = device->makeCommandBuffer("One presentation per command", &error);
         REQUIRE(command);
-        CHECK_FALSE(command->setPresentationAfterCommit({}, &error));
-        unsigned calls = 0, duplicate_calls = 0;
-        REQUIRE(command->setPresentationAfterCommit([&] { ++calls; }, &error));
-        CHECK_FALSE(command->setPresentationAfterCommit([&] { ++duplicate_calls; }, &error));
+        CHECK_FALSE(command->setPresentationWhenScheduled({}, &error));
+        auto calls = std::make_shared<std::atomic<unsigned>>(0);
+        auto duplicate_calls = std::make_shared<std::atomic<unsigned>>(0);
+        REQUIRE(command->setPresentationWhenScheduled([calls] { ++*calls; }, &error));
+        CHECK_FALSE(command->setPresentationWhenScheduled([duplicate_calls] { ++*duplicate_calls; }, &error));
         REQUIRE(command->commitAndWait(&error));
-        CHECK(calls == 1);
-        CHECK(duplicate_calls == 0);
+        const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+        while (!calls->load() && std::chrono::steady_clock::now() < deadline)
+            std::this_thread::yield();
+        CHECK(calls->load() == 1);
+        CHECK(duplicate_calls->load() == 0);
     }
 }

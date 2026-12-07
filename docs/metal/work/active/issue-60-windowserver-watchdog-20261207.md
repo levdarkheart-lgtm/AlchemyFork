@@ -1,6 +1,8 @@
 # Issue60 — owner WindowServer watchdog on candidate launch
 
-Status: reproduced and investigating; candidates69834 and69836 are withdrawn.
+Status: central Metal3synchronization defect820reproduced and repaired locally;
+corrected full app build/runtime verification pending.69834/69836withdrawn;
+unlaunched69839also contains the unsafe handoff and is withdrawn.
 
 ## Report and exact identity
 
@@ -281,3 +283,46 @@ missing evidence is the actual stalled production-UI encoder/resource context;
 any further targeted GPU capture requires a separately authorized live scope.
 Keep the viewer closed and all changes local; no owner acceptance, push or issue
 closure is inferred from these builds/tests.
+
+
+## PPD820 — unsafe Metal3handoff identified after rejected handoff
+
+The owner correctly rejects the prior unresolved-crash handoff.816–819were
+secondary corrections, not a resolution. Fresh API/sample comparison identifies
+the actual synchronization bypass introduced by issue60: nativeMetal3commit
+returns while status is Committed, then our immediate callback calls drawable
+present before Metal registers scheduled writes. The accepted native method
+registers command-buffer present before commit; its actual ordinary drawable
+present occurs AFTER scheduling. There is no conflict with CAMetalDisplayLink's
+commit-before-actual-present requirement. The earlier opposite interpretation
+and header/test contract were wrong.
+
+Native offscreen-only regression on the old003039production code observes
+64/64premature callbacks and fails387checks/1case (386pass/1fail, exit42), with no
+layer/window/onscreen present. Corrected native scheduled handoff gives0/64and
+387/1pass0. Logs are retained as test-820-baseline.log and
+ test-820-scheduled-offscreen.log in offline-69839/. An accidental old-binary
+repeat before linking finished is labeled test-820-oldbinary-before-link.log;
+it is not a failed result from the repaired code.
+
+The selected repair replaces the synchronous postcommit API entirely. Native
+scheduling invokes the one-shot handoff; invalid/expired work drops, submitted
+resources still retire. A distinct atomic epoch and atomic present-call timestamp
+make delayed callbacks independent of main-thread policy/Cocoa state. The drawable
+is explicitly retained through GPU completion even when no presentation follows.
+No CPU waitUntilScheduled, Metal4API, shader change or scheduler-bound removal.
+Independent audits found no demonstrated UI backing-reuse dependency cycle.
+
+Intermediate integration exits8because two fixtures asserted the old synchronous
+contract: shared-event dependencies can defer scheduling itself, and actual present
+may follow endFrame's CPU return. Corrected tests verify commit returns with GPU
+work pending, then release the dependency; fresh slow-producer presentation is
+bounded by the actual deadline. All original failure logs remain. Independent
+review also finds draft callback allocation inside commit could escape scheduler
+accounting;821preallocates/catches it during registration before admission.
+
+Final native build and7API+Shader CTests pass0: surface128507/14cases,
+completion467/3, telemetry564/12, frame-end8/3, FPS24581/5, frame-fences2232/10,
+UI-bindings7921/8; total164280/55cases, no reported skip. This proves removal of
+the unsafe source ordering; corrected startup/fullscreen and WindowServer outcome
+still require the new actual application, which has not been launched.

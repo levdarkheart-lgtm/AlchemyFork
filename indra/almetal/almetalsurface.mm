@@ -25,6 +25,7 @@
 #include <limits>
 #include <utility>
 #include <mutex>
+#include <atomic>
 
 namespace
 {
@@ -37,11 +38,27 @@ namespace
             ? static_cast<std::uint64_t>(ns) : 0;
     }
 
+    struct PresentationEpoch
+    {
+        explicit PresentationEpoch(std::uint64_t value) : generation(value) {}
+        const std::uint64_t generation;
+        std::atomic<bool> active{true};
+    };
+
+    struct DrawableCompletionOwner
+    {
+        explicit DrawableCompletionOwner(id<CAMetalDrawable> value) : drawable(value) {}
+        id<CAMetalDrawable> drawable;
+    };
+
     struct DisplayLinkState
     {
         // Policy/drawable mutation is confined to the main thread. Presented
         // callbacks use only the separately locked, lifetime-detached census.
         ALMetalDisplayLinkPolicy policy;
+        // Main replaces this immutable epoch; Metal scheduling callbacks read
+        // only its atomic cancellation bit, never the main-thread policy.
+        std::shared_ptr<PresentationEpoch> presentation_epoch;
         id<CAMetalDrawable> pending = nil;
         std::uint64_t next_request = 0;
         bool active = false;
@@ -533,7 +550,12 @@ void ALMetalSurface::stopDisplayLink()
 {
     if (!mImpl) return;
     if (!mImpl->display_link) return;
-    if (mImpl->demand) mImpl->demand->active = false;
+    if (mImpl->demand)
+    {
+        mImpl->demand->active = false;
+        if (mImpl->demand->presentation_epoch)
+            mImpl->demand->presentation_epoch->active.store(false, std::memory_order_release);
+    }
     mImpl->display_link.delegate = nil;
     [mImpl->display_link invalidate];
     mImpl->display_link = nil;
@@ -561,6 +583,8 @@ bool ALMetalSurface::updateDisplayLink(std::string* error)
     link.delegate = delegate;
     mImpl->delegate = delegate;
     mImpl->display_link = link;
+    mImpl->demand->presentation_epoch = std::make_shared<PresentationEpoch>(
+        mImpl->demand->policy.generation());
     mImpl->demand->active = true;
     [link addToRunLoop:[NSRunLoop mainRunLoop] forMode:display_link_mode];
     return true;
@@ -589,6 +613,8 @@ void ALMetalSurface::invalidateDisplayLinkUpdates()
 {
     if (![NSThread isMainThread] || !mImpl || !mImpl->demand) return;
     auto& state = *mImpl->demand;
+    if (state.presentation_epoch)
+        state.presentation_epoch->active.store(false, std::memory_order_release);
     if (state.policy.generation() == UINT64_MAX) { state.active = false; return; }
     const bool restart = mImpl->display_link != nil;
     if (restart)
@@ -858,59 +884,69 @@ bool ALMetalSurface::present(
         const auto producing_command = command_token.session_id == session
             ? command_token.command_id : 0;
         const auto surface_generation = drawable.mImpl->generation;
-        // This capture owns the drawable through commit or abandonment. The
-        // hook runs synchronously AFTER commit, never at GPU scheduling time.
-        if (!command_buffer.setPresentationAfterCommit([state, demand, native_drawable,
-                frame_tag, session, surface_generation, producing_command] {
-            __block double now = CACurrentMediaTime();
-            if (![NSThread isMainThread] || !state->active ||
-                demand.generation != state->policy.generation())
-            {
-                std::lock_guard lock(state->mutex);
-                ++state->stats.canceled;
-                return;
-            }
-            if (!state->policy.eligible(demand, now))
-            {
-                std::lock_guard lock(state->mutex);
-                ++state->stats.deadline_misses;
-                ALMetalDiagnosticTelemetry::recordMetricsForSession(session, frame_tag, "display_link_missed",
-                        {demand.request, demand.generation, timeNs(demand.target_timestamp),
-                         timeNs(demand.target_presentation_timestamp), timeNs(now), 0,
-                         surface_generation, producing_command});
-                return; // Submitted GPU work still retires normally.
-            }
-            [native_drawable addPresentedHandler:^(id<MTLDrawable> displayed) {
-                if (now <= 0.) return; // Deadline expired during handler installation.
-                std::lock_guard lock(state->mutex);
-                const double at = displayed.presentedTime;
-                if (at > 0.) ++state->stats.presented;
-                else ++state->stats.dropped;
-                auto& stats = state->stats;
-                stats.samples[stats.next_sample] = {demand.request,
-                    demand.target_timestamp, demand.target_presentation_timestamp, now, at};
-                stats.next_sample = (stats.next_sample + 1) % stats.samples.size();
-                stats.sample_count = std::min<std::uint32_t>(stats.sample_count + 1, stats.samples.size());
-                ALMetalDiagnosticTelemetry::recordMetricsForSession(session, frame_tag, "display_link_presented",
-                        {demand.request, demand.generation, timeNs(demand.target_timestamp),
-                         timeNs(demand.target_presentation_timestamp), timeNs(now), timeNs(at),
-                         surface_generation, producing_command});
-            }];
-            // Handler installation may itself incur driver/validation work.
-            // Recheck the CPU deadline at the actual ordinary-present boundary.
-            now = CACurrentMediaTime();
-            if (!state->policy.eligible(demand, now))
-            {
+        const auto epoch = state->presentation_epoch;
+        if (!epoch || epoch->generation != demand.generation ||
+            !epoch->active.load(std::memory_order_acquire))
+        {
+            setError(error, "Display-link presentation epoch was canceled");
+            return false;
+        }
+        // Even a dropped, GPU-submitted image must keep its drawable out of
+        // the pool until its writes complete. Presentation and completion are
+        // separate owners; abandonment releases both without submitting.
+        if (!command_buffer.retainUntilCompletion(
+                std::make_shared<DrawableCompletionOwner>(native_drawable), error)) return false;
+        auto called_ns = std::make_shared<std::atomic<std::uint64_t>>(0);
+        if (!command_buffer.setPresentationWhenScheduled([state, epoch, demand, native_drawable,
+                frame_tag, session, surface_generation, producing_command, called_ns] {
+            // Metal 3's scheduled boundary establishes tracked drawable writes.
+            // This callback may run off-main: no policy, window or layer reads.
+            auto canceled = [&] {
+                return !epoch->active.load(std::memory_order_acquire);
+            };
+            auto before_deadline = [&](double now) {
+                return std::isfinite(now) && now >= 0. && now < demand.target_timestamp;
+            };
+            auto missed = [&](double now) {
                 std::lock_guard lock(state->mutex);
                 ++state->stats.deadline_misses;
                 ALMetalDiagnosticTelemetry::recordMetricsForSession(session, frame_tag, "display_link_missed",
                     {demand.request, demand.generation, timeNs(demand.target_timestamp),
                      timeNs(demand.target_presentation_timestamp), timeNs(now), 0,
                      surface_generation, producing_command});
-                now = 0.;
-                return;
-            }
-            [native_drawable present]; // Timed present variants are forbidden here.
+            };
+            auto cancel = [&] {
+                std::lock_guard lock(state->mutex);
+                ++state->stats.canceled;
+            };
+            double now = CACurrentMediaTime();
+            if (canceled()) { cancel(); return; }
+            if (!before_deadline(now)) { missed(now); return; }
+            [native_drawable addPresentedHandler:^(id<MTLDrawable> displayed) {
+                const auto called = called_ns->load(std::memory_order_acquire);
+                if (!called) return; // No actual present followed registration.
+                std::lock_guard lock(state->mutex);
+                const double at = displayed.presentedTime;
+                if (at > 0.) ++state->stats.presented;
+                else ++state->stats.dropped;
+                auto& stats = state->stats;
+                stats.samples[stats.next_sample] = {demand.request,
+                    demand.target_timestamp, demand.target_presentation_timestamp,
+                    static_cast<double>(called) / 1.e9, at};
+                stats.next_sample = (stats.next_sample + 1) % stats.samples.size();
+                stats.sample_count = std::min<std::uint32_t>(stats.sample_count + 1, stats.samples.size());
+                ALMetalDiagnosticTelemetry::recordMetricsForSession(session, frame_tag, "display_link_presented",
+                    {demand.request, demand.generation, timeNs(demand.target_timestamp),
+                     timeNs(demand.target_presentation_timestamp), called, timeNs(at),
+                     surface_generation, producing_command});
+            }];
+            // Recheck after handler installation. An already claimed native
+            // present cannot be revoked retroactively by a later lifecycle event.
+            now = CACurrentMediaTime();
+            if (canceled()) { cancel(); return; }
+            if (!before_deadline(now)) { missed(now); return; }
+            called_ns->store(timeNs(now), std::memory_order_release);
+            [native_drawable present]; // Plain present, after native scheduling.
         }, error)) return false;
         std::lock_guard lock(state->mutex);
         ++state->stats.registered;

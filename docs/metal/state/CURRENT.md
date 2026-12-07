@@ -1,23 +1,19 @@
 # Current maintenance state
 
-## Issue60 — repeated WindowServer failure; both builds withdrawn
+## Issue60 — central Metal3 presentation ordering repair
 
-[Incident](../work/active/issue-60-windowserver-watchdog-20261207.md) records PPD813:
-69834failed; the expressly authorized single69836/source68358 replay also freezes
-and restarts WindowServer at13:19:22UTC. Trace retains a47.23s GPU completion gap;
-main/UI command21566 precedes the downstream shadow wait21567. Cause is unproved.
-Exact identity-checked SIGTERM13:20:29 is followed by Goodbye and watcher/independent
-process absence. Both builds stay withdrawn; no further launch or push authorized.
-PPD814command-history profile retains this failure in44.53MB,0full/budget/IO losses,
-173contention drops. PPD806earlier input link stays unproved. New816confirms displayed
-FPS counts skipped service iterations;817records masked UI command/missing explicit
-presentation join;818records missing same-extent fullscreen epoch fencing. Scoped
-corrections pass6CTests/163812assertions/52cases with API+Shader Validation.
-Local482261/69839build+346ARM64/source/OpenHT/signature/strict-source checks pass0;
-819corrects FPS-log duration; exact matching dSYM retained. App unlaunched. No hang fix or
-actual fullscreen retest qualified.
-[Earlier qualification](../work/active/issue-60-display-link.md) retains69834component
-checks and unqualified world/lifecycle gates. Branch: `codex/issue-60-display-link`.
+[Incident](../work/active/issue-60-windowserver-watchdog-20261207.md) records two
+WindowServer watchdogs on69834/69836. PPD820now identifies this branch's unsafe
+immediate drawable.present after Metal3commit, before native scheduling. Offscreen
+native regression reproduces64/64premature callbacks; scheduled repair gives0/64.
+Native scheduled handoff, atomic lifecycle/deadline guards and completion-retained
+drawables pass7CTests/164280assertions/55cases with API+Shader Validation.
+PPD821moves callback allocation before scheduler admission; abandonment/failure
+controls pass. Corrected full app build is next; no corrected viewer launch yet.
+69834/69836remain quarantined; unlaunched69839also has the unsafe order and is
+withdrawn. No further viewer launch or push is authorized. Earlier816–819fixes
+are retained; they did not resolve the crash.806earlier input link and815optional
+admission remain separate. Branch: `codex/issue-60-display-link`.
 
 ## Issues61/86 — accepted, merged and closed
 

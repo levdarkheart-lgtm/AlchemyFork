@@ -3715,6 +3715,18 @@
       "title": "Diagnostic FPS log divides delayed windows by a nominal ten seconds",
       "status": "investigating",
       "next_action": "Retain actual-window logging in compiled/static-verified69839. Later owner observation remains pending under813; preserve admitted-attempt semantics, message shape/jitter fields and original logs. No new viewer launch or GPU-cause claim."
+    },
+    {
+      "id": "PPD-820",
+      "title": "Display-link presentation bypasses Metal 3 native scheduling",
+      "status": "investigating",
+      "next_action": "First reproduce the premature hook using native offscreen command status without any onscreen presentation. Replace direct postcommit handoff with native scheduled presentation, preserving precommit-failure capture release, deadline drops and lifetime/epoch cancellation without main-thread or GPU completion waits. Then run focused native tests and build a source-pinned app; no viewer launch authorized yet."
+    },
+    {
+      "id": "PPD-821",
+      "title": "Draft scheduled-handoff allocation can escape admitted-frame accounting",
+      "status": "investigating",
+      "next_action": "Allocate the state in presentation registration before scheduler admission, catching allocation failure as false. Commit must only transfer/copy the existing shared owner after validation. Run native abandonment/precommit-failure/scheduling tests; no viewer launch."
     }
   ]
 }

@@ -31,6 +31,18 @@
 
 namespace
 {
+    struct ScheduledPresentation
+    {
+        explicit ScheduledPresentation(std::function<void()> value)
+            : callback(std::move(value)) {}
+        std::function<void()> take()
+        {
+            std::lock_guard lock(mutex);
+            return std::exchange(callback, {});
+        }
+        std::mutex mutex;
+        std::function<void()> callback;
+    };
     struct QueueSubmission
     {
         std::mutex mutex;
@@ -307,7 +319,7 @@ struct ALMetalCommandBuffer::Impl
     std::shared_ptr<ALMetalResourcePlanning::Command> resource_plan;
     std::shared_ptr<ALMetalResourcePlanning::Plan> resource_registry;
     std::shared_ptr<QueueSubmission> submission_order;
-    std::function<void()> presentation_after_commit;
+    std::shared_ptr<ScheduledPresentation> presentation_when_scheduled;
 };
 
 struct ALMetalDevice::Impl
@@ -477,16 +489,27 @@ bool ALMetalCommandBuffer::useResource(const ALMetalResourcePlanning::View& view
     setError(error, "Metal resource use could not retain the exact current backing"); return false;
 }
 
-bool ALMetalCommandBuffer::setPresentationAfterCommit(
+bool ALMetalCommandBuffer::setPresentationWhenScheduled(
     std::function<void()> present, std::string* error)
 {
     if (!mImpl || !mImpl->command_buffer || mImpl->committed ||
-        !present || mImpl->presentation_after_commit)
+        !present || mImpl->presentation_when_scheduled)
     {
         setError(error, "Metal presentation hook requires one nonempty callback on an uncommitted command");
         return false;
     }
-    mImpl->presentation_after_commit = std::move(present);
+    // Allocate before FrameScheduler admits this command. commit() must not
+    // throw an allocation failure past its submit(false) cleanup boundary.
+    try
+    {
+        mImpl->presentation_when_scheduled =
+            std::make_shared<ScheduledPresentation>(std::move(present));
+    }
+    catch (const std::bad_alloc&)
+    {
+        setError(error, "Could not allocate scheduled Metal presentation");
+        return false;
+    }
     return true;
 }
 
@@ -507,10 +530,11 @@ bool ALMetalCommandBuffer::commit(std::string* error)
         setError(error, "Metal command buffer was already committed");
         return false;
     }
-    // Own the hook in this invocation: every precommit failure releases it
-    // without presenting, while successful submission invokes it once below.
-    auto present = std::move(mImpl->presentation_after_commit);
-    mImpl->presentation_after_commit = {};
+    // Precommit failure releases the hook here. Only a fully validated native
+    // submission installs a scheduled callback; a later retry cannot resurrect
+    // a presentation that belonged to a rejected command transaction.
+    auto present = std::move(mImpl->presentation_when_scheduled);
+    mImpl->presentation_when_scheduled = {};
     std::unique_lock<std::mutex> submission_lock;
     if (mImpl->resource_plan)
     {
@@ -522,6 +546,25 @@ bool ALMetalCommandBuffer::commit(std::string* error)
     {
         setError(error, "Metal resource use plan is invalid or still has an active pass");
         return false;
+    }
+
+    if (present)
+    {
+        auto presentation = std::move(present);
+        [mImpl->command_buffer addScheduledHandler:^(id<MTLCommandBuffer> scheduled)
+        {
+            auto callback = presentation->take();
+            if (callback && (scheduled.status == MTLCommandBufferStatusScheduled ||
+                             scheduled.status == MTLCommandBufferStatusCompleted))
+                callback();
+        }];
+        [mImpl->command_buffer addCompletedHandler:^(id<MTLCommandBuffer> completed)
+        {
+            // Errors may finish without ever scheduling. Do not retain the
+            // drawable/capture until the C++ wrapper happens to be destroyed.
+            if (completed.status == MTLCommandBufferStatusError)
+                presentation->take();
+        }];
     }
 
     if (const auto plan = mImpl->resource_plan)
@@ -612,7 +655,6 @@ bool ALMetalCommandBuffer::commit(std::string* error)
     committed_command_buffers.fetch_add(1, std::memory_order_relaxed);
     ALMetalDiagnosticTelemetry::commandCommitEnd(diagnostic);
     if (submission_lock.owns_lock()) submission_lock.unlock();
-    if (present) present();
     return true;
 }
 
