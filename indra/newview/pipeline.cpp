@@ -1480,15 +1480,19 @@ ALMetalRetainedBackground::Lease LLPipeline::acquireMetalSceneMonitorFrame()
         capture.device != getViewerMetalDevice())
         return {};
     const auto* color = capture.presentation_target->colorTexture(0);
-    if (!color || color->descriptor().format != ALMetalPixelFormat::bgra8_unorm ||
-        color->width() == 0 || color->height() == 0)
+    if (!color || color->width() == 0 || color->height() == 0)
         return {};
     const auto* surface = gGL.getMetalPresentationSurface();
     if (!surface) return {};
     const auto& info = surface->info();
+    const auto expected_format = info.extended_dynamic_range
+        ? ALMetalPixelFormat::rgba16_float : ALMetalPixelFormat::bgra8_unorm;
+    if (color->descriptor().format != expected_format) return {};
     const ALMetalRetainedBackground::Context context{
         capture.device, surface, info.generation, info.width, info.height,
-        LLRender::sReverseZ};
+        LLRender::sReverseZ,
+        info.extended_dynamic_range ? ALMetalPixelFormat::rgba16_float : ALMetalPixelFormat::bgra8_unorm,
+        info.extended_dynamic_range, mMetalDisplayOutputStatus.output_epoch};
     auto frame = capture.ui_background.find(context);
     if (frame && frame->source_frame == gFrameCount) return frame;
     // Share the UI's actual surface-size normalization, including its
@@ -2877,7 +2881,9 @@ bool LLPipeline::hasPresentedMetalStartupWorld() const
         return false;
     const auto& info = surface->info();
     const ALMetalRetainedBackground::Context context{
-        device, surface, info.generation, info.width, info.height, LLRender::sReverseZ};
+        device, surface, info.generation, info.width, info.height, LLRender::sReverseZ,
+        info.extended_dynamic_range ? ALMetalPixelFormat::rgba16_float : ALMetalPixelFormat::bgra8_unorm,
+        info.extended_dynamic_range, mMetalDisplayOutputStatus.output_epoch};
     return *capture.startup_world_context == context;
 }
 
@@ -9231,6 +9237,13 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
             const DepthOfFieldConfig dof = depthOfFieldConfig();
             const bool cutout_snapshot =
                 sCutoutRender && mMetalWorldSnapshotRequested;
+            // Only the ordinary live main view owns the display's EDR
+            // transform. Snapshot/cube/cutout products keep their existing
+            // SDR representation without reconfiguring the live layer.
+            const bool edr_output = mMetalDisplayOutputStatus.edr &&
+                !cutout_snapshot && !gSnapshot && !gCubeSnapshot &&
+                !mMetalWorldSnapshotRequested && mRT == &mMainRT &&
+                !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive;
             const bool wants_native_dof = wantsMetalDepthOfField(dof);
             bool exact_dof = !wants_native_dof;
             const ALMetalRenderTarget* post_source = target.get();
@@ -9439,6 +9452,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                 config.presentation_width = output_width;
                 config.presentation_height = output_height;
                 config.hdr = capture.hdr;
+                config.edr_output = edr_output;
                 config.bloom_mip_count = wants_native_bloom ? requested_bloom_mips : 0;
                 config.bloom_resolution_scale = bloom.resolution_scale;
                 config.bloom_halation = bloom.halation;
@@ -9607,6 +9621,8 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                 display.cross_filter_strength = cross_filter_target
                     ? native_cross_filter_strength : 0.f;
                 display.hdr = capture.hdr;
+                display.edr_output = edr_output;
+                display.edr_headroom = mMetalDisplayOutputStatus.headroom;
                 display.bypass_tonemap = capture.hdr && no_post;
                 display.cutout_premultiplied = cutout_snapshot;
                 display.legacy_gamma = legacy_gamma;
@@ -9951,7 +9967,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                         std::string fxaa_error;
                         auto fxaa_target = capture.renderer->renderFXAA(
                             *display_target, native_aa_quality,
-                            &fxaa_error);
+                            &fxaa_error, display.edr_output);
                         if (fxaa_target)
                         {
                             display_target = std::move(fxaa_target);
@@ -9982,6 +9998,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                         smaa.intermediates = RenderBufferVisualization == 5 ||
                             RenderBufferVisualization == 6 ? &debug_smaa : nullptr;
                         smaa.source = display_target.get();
+                        smaa.linear_display = display.edr_output;
                         smaa.edge_source_texture =
                             mResourceInputs.mSMAAUseSample
                             ? mMetalSMAASampleTexture.get() : nullptr;
@@ -10044,14 +10061,15 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                     auto fallback_cause = capture.temporal_fallback_cause;
                     const bool wants_metalfx = ordinary_scaled_view &&
                         ALRenderResourceInputs::mainResolutionPolicy(requested_resolution).usesSpatial();
-                    // Spatial consumes the completed antialiased perceptual scene,
-                    // including legacy gamma or a no-tonemap display transfer.
-                    // AA-off retains linear scaling.
+                    // Spatial consumes the completed antialiased display
+                    // scene. EDR explicitly selects float linear HDR input;
+                    // SDR retains perceptual input, including legacy gamma
+                    // or no-tonemap display transfer. AA-off retains linear scaling.
                     const bool metalfx_ready = wants_metalfx && exact_antialiasing &&
                         (wants_native_fxaa || wants_native_smaa) &&
                         capture.renderer->prepareSpatialUpscale(*display_target,
                             dimensions.mOutputWidth, dimensions.mOutputHeight,
-                            &spatial_fallback);
+                            &spatial_fallback, display.edr_output);
                     if (wants_metalfx && !metalfx_ready && spatial_fallback.empty())
                     {
                         if (!wants_native_fxaa && !wants_native_smaa)
@@ -10086,7 +10104,8 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                     {
                         std::string cas_error;
                         auto cas_target = capture.renderer->renderCAS(
-                            *display_target, cas_sharpness(), &cas_error);
+                            *display_target, cas_sharpness(), &cas_error,
+                            display.edr_output ? display.edr_headroom : 0.f);
                         if (cas_target)
                         {
                             display_target = std::move(cas_target);
@@ -10160,6 +10179,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                             }
                             ALMetalWorldRlvSphereScene sphere;
                             sphere.source = sphere_source.get();
+                            sphere.linear_display = display.edr_output;
                             sphere.depth_texture = sphere_depth;
                             std::memcpy(
                                 sphere.inverse_projection,
@@ -10269,21 +10289,19 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                         pending_reference_still = captureReferenceStill(
                             *capture.display_post_target, std::move(temporal_post_targets.reference));
 
-                        // The display-post target is the same RGB10_A2 (HDR)
-                        // or RGBA8 (non-HDR) source measured by the scopes.
-                        // The window/UI transaction, however, needs the final
-                        // linear-storage BGRA8 image after the lens, print,
-                        // dither, preview and reference boundary. The renderer
-                        // for that boundary already exists; retain its result
-                        // separately so scope semantics do not silently move
-                        // past print effects.
+                        // Scopes observe this pre-print display source,
+                        // projecting float EDR explicitly into their SDR
+                        // analysis rendition. Window/UI retains a separate
+                        // final BGRA8 SDR or linear RGBA16Float EDR result
+                        // after lens, print, dither, preview and reference.
                         ALMetalWorldSpatialUpscaleResult spatial_target;
                         bool exact_spatial = true;
                         if (metalfx_ready)
                         {
                             spatial_target = capture.renderer->renderSpatialUpscale(
                                 *capture.display_post_target, dimensions.mOutputWidth,
-                                dimensions.mOutputHeight, &display_error);
+                                dimensions.mOutputHeight, &display_error,
+                                display.edr_output);
                             exact_spatial = static_cast<bool>(spatial_target);
                             if (exact_spatial) capture.presentation_resolution_mode = 2;
                             else LL_WARNS("Metal") << "MetalFX encoding failed; canceling the native post transaction: "
@@ -10322,7 +10340,10 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                         }
                         ALMetalWorldPresentationScene presentation;
                         presentation.source = capture.display_post_target.get();
+                        presentation.edr_output = display.edr_output;
+                        presentation.edr_headroom = display.edr_headroom;
                         presentation.upscaled_color = spatial_target ? spatial_target.color->colorTexture(0) : nullptr;
+                        presentation.upscaled_color_scale = spatial_target ? spatial_target.color_scale : 1.f;
                         // Original late alpha copy reads sharp float coverage.
                         presentation.cutout_coverage_texture =
                             cutout_snapshot ? target->colorTexture(0) : nullptr;
@@ -11204,9 +11225,24 @@ bool LLPipeline::beginMetalWorldUICompositionCapture()
         // final color is viewport-sized; normalize the independent world depth
         // with PointClamp before the ordered UI/HUD capture and depth readback.
         ALMetalRetainedBackground current;
-        const ALMetalRetainedBackground::Context context{
+        const auto color_format = background->descriptor().format;
+        ALMetalRetainedBackground::Context context{
             capture.device, &capture, 1, background->width(), background->height(),
-            LLRender::sReverseZ};
+            LLRender::sReverseZ, color_format,
+            color_format == ALMetalPixelFormat::rgba16_float,
+            mMetalDisplayOutputStatus.output_epoch};
+        if (!capture.world_ui_chain_snapshot && !gSnapshot)
+        {
+            // Live exact-color diagnostics must publish the actual presented
+            // tuple too, so startup readiness and retained ownership agree.
+            const auto* surface = gGL.getMetalPresentationSurface();
+            if (!surface) return false;
+            const auto& info = surface->info();
+            context.surface_identity = surface;
+            context.surface_generation = info.generation;
+            context.width = info.width;
+            context.height = info.height;
+        }
         std::string error;
         if (!current.publish(context, gFrameCount,
                 capture.presentation_target, capture.target, &error)) return false;
@@ -11224,7 +11260,9 @@ bool LLPipeline::beginMetalWorldUICompositionCapture()
         const auto& info = surface->info();
         const ALMetalRetainedBackground::Context context{
             device, surface, info.generation, info.width, info.height,
-            LLRender::sReverseZ};
+            LLRender::sReverseZ,
+        info.extended_dynamic_range ? ALMetalPixelFormat::rgba16_float : ALMetalPixelFormat::bgra8_unorm,
+        info.extended_dynamic_range, mMetalDisplayOutputStatus.output_epoch};
         if (info.width == 0 || info.height == 0) return false;
 
         // renderFinalize has already committed the world transaction. Keep
@@ -11290,12 +11328,16 @@ bool LLPipeline::beginMetalWorldUICompositionCapture()
     // This transaction owns the HUD fills as well as the interface. HUD draw
     // pools require native authority; mirror mode captures selection outlines
     // but silently skips the attached HUD surfaces.
+    if (capture.world_ui_target &&
+        capture.world_ui_target->descriptor().format != background->descriptor().format)
+        capture.world_ui_target.reset();
     if (!gGL.beginMetalUITextureCapture(
-            ALMetalPixelFormat::bgra8_unorm, &gAlphaMaskProgram,
+            background->descriptor().format, &gAlphaMaskProgram,
             background, depth, &gDebugProgram,
             LLRender::EMetalUICaptureMode::NATIVE_AUTHORITATIVE,
             LLRender::EMetalUICaptureStorage::FORMAT_NATIVE,
-            &capture.world_ui_target))
+            &capture.world_ui_target,
+            background->descriptor().format == ALMetalPixelFormat::rgba16_float))
     {
         capture.ui_frame_background.reset();
         return false;
@@ -17265,7 +17307,10 @@ void LLPipeline::endMetalWorldGBufferCapture()
         {
             const auto& info = surface->info();
             retained_ui = capture.ui_background.find({capture.device, surface,
-                info.generation, info.width, info.height, scene.reverse_z});
+                info.generation, info.width, info.height, scene.reverse_z,
+                info.extended_dynamic_range ? ALMetalPixelFormat::rgba16_float
+                    : ALMetalPixelFormat::bgra8_unorm,
+                info.extended_dynamic_range, mMetalDisplayOutputStatus.output_epoch});
         }
         const bool retained_depth_in_use = exact_layout && retained_ui &&
             retained->depthStencilTexture() &&
@@ -18511,6 +18556,77 @@ ALMainResolutionControls LLPipeline::getMetalMainResolutionControls() const
     return mMetalMainResolutionStatus.controlsFor(
         ALRenderResourceInputs::mainResolutionModeFromSetting(selected()),
         mRenderInputRequests.pending());
+}
+
+bool LLPipeline::prepareMetalDisplayOutput(bool for_snapshot)
+{
+#if LL_DARWIN
+    static LLCachedControl<S32> request(gSavedSettings, "RenderMetalDisplayOutput", 0);
+    const S32 requested = llclamp(request(), 0, 2);
+    const auto* surface = gGL.getMetalPresentationSurface();
+    if (!surface) return true;
+    // In-world snapshot/cube/cutout rendering owns an SDR offscreen product.
+    // Leave the live layer and its output epoch alone. Startup/logout still
+    // take the ordinary SDR transition even though display_startup passes true.
+    if (LLStartUp::getStartupState() == STATE_STARTED && mInitialized &&
+        (for_snapshot || gSnapshotNoPost || gCubeSnapshot || sCutoutRender ||
+         mMetalWorldSnapshotRequested))
+        return true;
+    // The disabled default performs no display query, layer work or allocations.
+    if (requested == 0 && !surface->info().extended_dynamic_range &&
+        mMetalDisplayOutputStatus.requested == 0) return true;
+    MetalDisplayOutputStatus next;
+    next.requested = requested;
+    next.output_epoch = mMetalDisplayOutputStatus.output_epoch;
+    const auto incompatible = [&]() -> const char*
+    {
+        if (requested == 0) return "SDR";
+        if (LLStartUp::getStartupState() != STATE_STARTED || !mInitialized)
+            return "SDR: login or logout";
+        if (!mLatchedInputs.mHDR) return "SDR: HDR scene rendering is off";
+        return nullptr;
+    };
+    if (const char* reason = incompatible()) next.reason = reason;
+    else
+    {
+        const auto capability = surface->displayCapabilities();
+        next.display_id = capability.display_id;
+        next.potential_headroom = capability.potential_headroom;
+        if (!capability.known) next.reason = "SDR: display capability is not available";
+        else if (capability.potential_headroom <= 1.f) next.reason = "SDR: display has no EDR headroom";
+        else
+        {
+            next.edr = true;
+            next.headroom = llclamp(capability.current_headroom, 1.f,
+                llmin(capability.potential_headroom, 64.f));
+            next.reason = "HDR (EDR) active";
+        }
+    }
+    std::string error;
+    if (!gGL.setMetalDisplayOutput(next.edr, &error))
+    {
+        LL_WARNS_ONCE("Metal") << "Display-output transition deferred before rendering: " << error << LL_ENDL;
+        return false;
+    }
+    // Every actual sanitized headroom change changes the display transform,
+    // including small consecutive steps that would evade a logging threshold.
+    // This invalidates only retained display color, not scene/exposure history.
+    const bool headroom_changed = next.edr &&
+        next.headroom != mMetalDisplayOutputStatus.headroom;
+    if (next.edr != mMetalDisplayOutputStatus.edr ||
+        (next.edr && next.display_id != mMetalDisplayOutputStatus.display_id) ||
+        headroom_changed) ++next.output_epoch;
+    if (next.reason != mMetalDisplayOutputStatus.reason ||
+        next.display_id != mMetalDisplayOutputStatus.display_id ||
+        (next.edr && std::abs(next.headroom - mMetalDisplayOutputStatus.headroom) > 0.01f))
+        LL_INFOS("Metal") << "Display output: " << next.reason
+            << "; display=" << next.display_id << "; headroom=" << next.headroom
+            << "; potential=" << next.potential_headroom
+            << "; format=" << (next.edr ? "RGBA16Float extended-linear sRGB" : "BGRA8 sRGB")
+            << "; epoch=" << next.output_epoch << LL_ENDL;
+    mMetalDisplayOutputStatus = std::move(next);
+#endif
+    return true;
 }
 
 bool LLPipeline::reloadMetalShaders(std::string* error)

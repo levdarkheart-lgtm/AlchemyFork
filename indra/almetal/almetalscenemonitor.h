@@ -49,8 +49,15 @@ public:
     ~ALMetalSceneMonitor();
     static std::unique_ptr<ALMetalSceneMonitor> create(
         const ALMetalDevice& device, std::string* error = nullptr);
-    // Inputs are exact committed pre-UI window backings. Pin their pool
-    // leases through command completion even if the caller resets its ticket.
+    // Inputs are exact committed pre-UI window backings with matching color
+    // interpretation/output epoch. SDR bytes retain the original comparison.
+    // Linear display RGBA16Float is explicitly projected to SDR comparison
+    // bytes: nonfinite RGB becomes zero; finite RGB is clamped to [0,1],
+    // sRGB encoded, then quantized to RGB8.
+    // This inspection does not measure differences between highlights above
+    // SDR white, and does not change the live HDR output or normalize by its
+    // current headroom. Alpha never contributes to the original RGB metric.
+    // Pin pool leases through completion even if the caller resets its ticket.
     std::unique_ptr<ALMetalSceneDifference> submit(
         ALMetalRetainedBackground::Lease previous,
         ALMetalRetainedBackground::Lease current,

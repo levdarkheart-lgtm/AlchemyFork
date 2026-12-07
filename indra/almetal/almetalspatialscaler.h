@@ -16,9 +16,16 @@
 #include <memory>
 #include <string>
 
-// Post-display RGB remains perceptually encoded even when stored in a float
-// texture. This helper does not perform a color-space conversion or tone map.
-enum class ALMetalSpatialScalerColorMode { perceptual };
+// Color interpretation is explicit and part of the cache key; a float texture
+// alone never changes the established perceptual SDR route. Linear means finite
+// RGB in [0,1], with matching input/output primaries, as required by MetalFX.
+// HDR display callers normalize bounded display-linear RGB by a fixed 64 before
+// this helper and rescale by 64 afterward; the helper itself does not change
+// exposure, normalize by display headroom, tone map, or convert the gamut.
+// Both modes process RGB. Apple does not promise alpha preservation; callers
+// retain/resample meaningful glow/coverage separately or establish opaque alpha
+// at final presentation, rather than treating MetalFX output alpha as an oracle.
+enum class ALMetalSpatialScalerColorMode { perceptual = 0, linear = 1 };
 
 struct ALMetalSpatialScalerDescriptor
 {

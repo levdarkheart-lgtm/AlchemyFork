@@ -13,10 +13,13 @@
 #import <AppKit/AppKit.h>
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
+#import <QuartzCore/CATransaction.h>
 
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <cmath>
+#include <limits>
 #include <utility>
 
 // The product keeps SDL responsible for window/input lifecycle while this
@@ -83,11 +86,13 @@ namespace
         return MTLPixelFormatInvalid;
     }
 
-    CGColorSpaceRef createColorSpace(const ALMetalSurfaceConfig& config)
+    CGColorSpaceRef createColorSpace(bool extended_dynamic_range)
     {
-        if (config.extended_dynamic_range)
+        if (extended_dynamic_range)
         {
-            return CGColorSpaceCreateWithName(kCGColorSpaceExtendedLinearDisplayP3);
+            // Scene and authored UI RGB use sRGB primaries. Core Animation
+            // performs the display-profile conversion; do not relabel them P3.
+            return CGColorSpaceCreateWithName(kCGColorSpaceExtendedLinearSRGB);
         }
         return CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
     }
@@ -273,13 +278,19 @@ std::unique_ptr<ALMetalSurface> ALMetalSurface::create(
         layer.presentsWithTransaction = NO;
         layer.opaque = config.opaque;
         layer.wantsExtendedDynamicRangeContent = config.extended_dynamic_range;
+        layer.toneMapMode = config.extended_dynamic_range
+            ? CAToneMapModeNever : CAToneMapModeAutomatic;
+        layer.EDRMetadata = nil;
 
-        CGColorSpaceRef color_space = createColorSpace(config);
-        if (color_space)
+        CGColorSpaceRef color_space = createColorSpace(config.extended_dynamic_range);
+        if (!color_space)
         {
-            layer.colorspace = color_space;
-            CGColorSpaceRelease(color_space);
+            [view removeFromSuperview];
+            setError(error, "Could not create the Metal display output color space");
+            return nullptr;
         }
+        layer.colorspace = color_space;
+        CGColorSpaceRelease(color_space);
 
         auto impl = std::make_unique<Impl>();
         impl->window = window;
@@ -407,6 +418,75 @@ bool ALMetalSurface::setOpaque(bool opaque, std::string* error)
     return true;
 }
 
+ALMetalDisplayCapabilities ALMetalSurface::displayCapabilities() const
+{
+    ALMetalDisplayCapabilities result;
+    if (![NSThread isMainThread] || !mImpl || !mImpl->view)
+    {
+        return result;
+    }
+    NSScreen* screen = mImpl->view.window.screen;
+    if (!screen)
+    {
+        return result;
+    }
+    result.display_id = screen.CGDirectDisplayID;
+    const double current = screen.maximumExtendedDynamicRangeColorComponentValue;
+    const double potential = screen.maximumPotentialExtendedDynamicRangeColorComponentValue;
+    if (result.display_id == 0 || !std::isfinite(current) || current < 1.0 ||
+        !std::isfinite(potential) || potential < 1.0 ||
+        potential > std::numeric_limits<float>::max())
+    {
+        return result;
+    }
+    result.known = true;
+    result.potential_headroom = static_cast<float>(potential);
+    result.current_headroom = static_cast<float>(std::min(current, potential));
+    return result;
+}
+
+bool ALMetalSurface::setDisplayOutput(bool edr, std::string* error)
+{
+    if (!requireMainThread(error))
+    {
+        return false;
+    }
+    if (!mImpl || !mImpl->layer)
+    {
+        setError(error, "Metal surface has no CAMetalLayer");
+        return false;
+    }
+    const auto format = edr ? ALMetalSurfaceFormat::rgba16_float
+                            : ALMetalSurfaceFormat::bgra8_unorm;
+    if (mInfo.format == format && mInfo.extended_dynamic_range == edr)
+    {
+        return true;
+    }
+    CGColorSpaceRef color_space = createColorSpace(edr);
+    if (!color_space)
+    {
+        setError(error, "Could not create the Metal display output color space");
+        return false;
+    }
+
+    // Caller serializes this transition against frame acquisition/submission.
+    // Keep Core Animation's format and interpretation in one layer update.
+    [CATransaction begin];
+    [CATransaction setDisableActions:YES];
+    mImpl->layer.pixelFormat = pixelFormat(format);
+    mImpl->layer.colorspace = color_space;
+    mImpl->layer.wantsExtendedDynamicRangeContent = edr;
+    mImpl->layer.toneMapMode = edr ? CAToneMapModeNever : CAToneMapModeAutomatic;
+    mImpl->layer.EDRMetadata = nil; // Values are already display-referred/mapped.
+    [CATransaction commit];
+    CGColorSpaceRelease(color_space);
+
+    mInfo.format = format;
+    mInfo.extended_dynamic_range = edr;
+    ++mInfo.generation;
+    return true;
+}
+
 std::unique_ptr<ALMetalDrawable> ALMetalSurface::nextDrawable(std::string* error)
 {
     @autoreleasepool
@@ -420,6 +500,11 @@ std::unique_ptr<ALMetalDrawable> ALMetalSurface::nextDrawable(std::string* error
         if (!drawable)
         {
             setError(error, "CAMetalLayer returned no drawable (window may be occluded or drawable-starved)");
+            return nullptr;
+        }
+        if (!drawable.texture || drawable.texture.pixelFormat != pixelFormat(mInfo.format))
+        {
+            setError(error, "CAMetalLayer returned a drawable with an obsolete output format");
             return nullptr;
         }
 

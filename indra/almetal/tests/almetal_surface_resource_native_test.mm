@@ -9,14 +9,18 @@
 #include "../almetalresource.h"
 #include "../almetalsurface.h"
 #include "../almetaluirenderer.h"
+#include "../almetalworld.h"
+#include "../../llrender/llmetaluicaptureformat.h"
 
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
+#import <QuartzCore/CAMetalLayer.h>
 #include <SDL3/SDL.h>
 #include <catch2/catch_test_macros.hpp>
 
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <cstdlib>
 #include <cstring>
 #include <iostream>
@@ -235,7 +239,7 @@ std::unique_ptr<ALMetalBuffer> copyDrawable(
     return buffer;
 }
 
-ALMetalUIBatch greenBatch(ALMetalBuffer& vertices, std::uint32_t width, std::uint32_t height)
+ALMetalUIBatch vertexColorBatch(ALMetalBuffer& vertices, std::uint32_t width, std::uint32_t height)
 {
     ALMetalUIBatch batch;
     batch.vertices = &vertices;
@@ -443,7 +447,7 @@ TEST_CASE("Production UI direct and fused surface paths complete typed backing o
         auto vertices = ALMetalBuffer::create(*f.device, descriptor, &f.error);
         REQUIRE(vertices);
         REQUIRE(vertices->write(0, bytes.data(), bytes.size(), &f.error));
-        auto batch = greenBatch(*vertices, platform.surface->info().width, platform.surface->info().height);
+        auto batch = vertexColorBatch(*vertices, platform.surface->info().width, platform.surface->info().height);
         auto direct = ALMetalUIRenderer::createForSurface(*f.device, *f.scheduler, *platform.surface, &f.error);
         INFO(f.error); REQUIRE(direct);
         REQUIRE(direct->draw(batch, &f.error));
@@ -455,6 +459,24 @@ TEST_CASE("Production UI direct and fused surface paths complete typed backing o
         CHECK(f.scheduler->stats().failed == 0);
         CHECK(f.device->uniqueResourceStats().opaque_uncommitted_commands == 0);
         CHECK(eventually([&] { return f.device->uniqueResourceStats().submitted_uses == 0; }));
+
+        REQUIRE(platform.surface->setDisplayOutput(true, &f.error));
+        REQUIRE(direct->reconfigureSurfaceOutput(&f.error));
+        REQUIRE(direct->draw(batch, &f.error));
+        CHECK(direct->hasOpenFrame());
+        CHECK_FALSE(direct->reconfigureSurfaceOutput(&f.error));
+        f.error.clear();
+        REQUIRE(direct->endFrame(&f.error));
+        REQUIRE(f.scheduler->waitUntilIdle(2000, &f.error));
+        REQUIRE(platform.surface->setDisplayOutput(false, &f.error));
+        REQUIRE(direct->reconfigureSurfaceOutput(&f.error));
+        REQUIRE(direct->draw(batch, &f.error));
+        REQUIRE(direct->endFrame(&f.error));
+        REQUIRE(f.scheduler->waitUntilIdle(2000, &f.error));
+        CHECK(direct->stats().frames == 3);
+        CHECK(direct->stats().batches == 3);
+        CHECK(f.scheduler->stats().submitted == 3);
+        CHECK(f.scheduler->stats().failed == 0);
         direct.reset();
         CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
 
@@ -466,7 +488,7 @@ TEST_CASE("Production UI direct and fused surface paths complete typed backing o
         CHECK(ALMetalDevice::committedCommandBufferCount() == submissions + 1);
         auto output = fused->takeOutputTexture(); REQUIRE(output);
         REQUIRE(f.scheduler->waitUntilIdle(2000, &f.error));
-        CHECK(f.scheduler->stats().submitted == 2);
+        CHECK(f.scheduler->stats().submitted == 4);
         CHECK(f.scheduler->stats().failed == 0);
         std::vector<std::uint8_t> pixels(static_cast<std::size_t>(batch.target_width) * batch.target_height * 4);
         REQUIRE(output->readback(*f.device, 0, 0, {}, pixels.data(), batch.target_width * 4, &f.error));
@@ -476,5 +498,368 @@ TEST_CASE("Production UI direct and fused surface paths complete typed backing o
         CHECK(eventually([&] { return f.device->uniqueResourceStats().submitted_uses == 0; }));
         CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
         CHECK(f.device->uniqueResourceStats().uncommitted_uses == 0);
+    }
+}
+
+TEST_CASE("Display output transitions preserve coherent drawable generations and float values",
+          "[surface-resource][surface-resource-platform][surface-resource-edr]")
+{
+    @autoreleasepool
+    {
+        using namespace surface_resource;
+        Fixture f;
+        Platform platform(f);
+        const auto capabilities = platform.surface->displayCapabilities();
+        INFO("surface_display_id=" << capabilities.display_id
+             << " known=" << capabilities.known
+             << " current_headroom=" << capabilities.current_headroom
+             << " potential_headroom=" << capabilities.potential_headroom);
+        CHECK(std::isfinite(capabilities.current_headroom));
+        CHECK(std::isfinite(capabilities.potential_headroom));
+        CHECK(capabilities.current_headroom >= 1.f);
+        CHECK(capabilities.potential_headroom >= capabilities.current_headroom);
+        if (capabilities.known) CHECK(capabilities.display_id != 0);
+
+        auto* layer = (__bridge CAMetalLayer*)platform.surface->nativeLayer();
+        REQUIRE(layer);
+        CHECK(layer.pixelFormat == MTLPixelFormatBGRA8Unorm);
+        CHECK_FALSE(layer.wantsExtendedDynamicRangeContent);
+        CHECK([layer.toneMapMode isEqualToString:CAToneMapModeAutomatic]);
+        REQUIRE(layer.colorspace);
+        REQUIRE(CGColorSpaceGetName(layer.colorspace));
+        CHECK(CFEqual(CGColorSpaceGetName(layer.colorspace), kCGColorSpaceSRGB));
+        auto old_sdr = platform.acquire(f);
+        const auto sdr_generation = old_sdr->generation();
+        REQUIRE(platform.surface->setDisplayOutput(true, &f.error));
+        CHECK(platform.surface->info().generation == sdr_generation + 1);
+        CHECK(platform.surface->info().format == ALMetalSurfaceFormat::rgba16_float);
+        CHECK(platform.surface->info().extended_dynamic_range);
+        CHECK(layer.pixelFormat == MTLPixelFormatRGBA16Float);
+        CHECK(layer.wantsExtendedDynamicRangeContent);
+        CHECK([layer.toneMapMode isEqualToString:CAToneMapModeNever]);
+        REQUIRE(layer.colorspace);
+        REQUIRE(CGColorSpaceGetName(layer.colorspace));
+        CHECK(CFEqual(CGColorSpaceGetName(layer.colorspace), kCGColorSpaceExtendedLinearSRGB));
+        CHECK(layer.EDRMetadata == nil);
+        REQUIRE(platform.surface->setDisplayOutput(true, &f.error));
+        CHECK(platform.surface->info().generation == sdr_generation + 1);
+
+        auto frame = f.scheduler->beginFrame("Contained EDR drawable frame", 1000, &f.error);
+        REQUIRE(frame);
+        const auto graph = frame->commandBuffer().resourceUsePlan();
+        REQUIRE(graph);
+        CHECK_FALSE(platform.surface->present(frame->commandBuffer(), *old_sdr, &f.error));
+        CHECK(graph->stats().resources == 0);
+        CHECK(graph->stats().passes == 0);
+        old_sdr.reset();
+        f.error.clear();
+
+        auto drawable = platform.acquire(f);
+        CHECK(drawable->generation() == sdr_generation + 1);
+        CHECK(((__bridge id<MTLTexture>)drawable->nativeTexture()).pixelFormat == MTLPixelFormatRGBA16Float);
+        REQUIRE(drawable->prepareResourceUse(*f.device, &f.error));
+        ALMetalRenderPassColorConfig clear;
+        clear.clear = {2.0, 1.25, 0.5, 0.75};
+        auto pass = ALMetalRenderPass::createForColorAttachment(*f.device,
+            drawable->nativeTexture(), ALMetalPixelFormat::rgba16_float,
+            clear, drawable->resourceView(), &f.error);
+        INFO(f.error); REQUIRE(pass);
+        auto encoder = ALMetalRenderEncoder::begin(frame->commandBuffer(), *pass,
+            "Contained EDR float drawable clear", &f.error);
+        REQUIRE(encoder);
+        REQUIRE(encoder->end(&f.error));
+        const std::size_t row_bytes = (static_cast<std::size_t>(drawable->width()) * 8 + 255) & ~std::size_t(255);
+        auto readback = copyDrawable(f, frame->commandBuffer(), *drawable, row_bytes);
+        REQUIRE(platform.surface->present(frame->commandBuffer(), *drawable, &f.error));
+        f.completed(*frame, graph);
+        CHECK(graph->stats().resources == 2);
+        CHECK(graph->stats().passes == 3);
+        CHECK_FALSE(graph->stats().opaque);
+        std::vector<std::uint8_t> pixels(row_bytes * drawable->height());
+        REQUIRE(readback->read(0, pixels.data(), pixels.size(), &f.error));
+        const std::array<std::uint16_t, 4> expected{0x4000, 0x3d00, 0x3800, 0x3a00};
+        for (std::uint32_t y = 0; y < drawable->height(); ++y)
+            for (std::uint32_t x = 0; x < drawable->width(); ++x)
+            {
+                std::array<std::uint16_t, 4> pixel{};
+                std::memcpy(pixel.data(), pixels.data() + y * row_bytes + x * 8, 8);
+                CHECK(pixel == expected);
+            }
+        encoder.reset(); pass.reset(); drawable.reset(); readback.reset(); frame.reset();
+        CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
+
+        auto obsolete_edr = platform.acquire(f);
+        REQUIRE(platform.surface->setDisplayOutput(false, &f.error));
+        CHECK(platform.surface->info().generation == sdr_generation + 2);
+        CHECK(platform.surface->info().format == ALMetalSurfaceFormat::bgra8_unorm);
+        CHECK_FALSE(platform.surface->info().extended_dynamic_range);
+        CHECK(layer.pixelFormat == MTLPixelFormatBGRA8Unorm);
+        CHECK_FALSE(layer.wantsExtendedDynamicRangeContent);
+        CHECK([layer.toneMapMode isEqualToString:CAToneMapModeAutomatic]);
+        REQUIRE(layer.colorspace);
+        REQUIRE(CGColorSpaceGetName(layer.colorspace));
+        CHECK(CFEqual(CGColorSpaceGetName(layer.colorspace), kCGColorSpaceSRGB));
+        REQUIRE(platform.surface->setDisplayOutput(false, &f.error));
+        CHECK(platform.surface->info().generation == sdr_generation + 2);
+        auto sdr_frame = f.scheduler->beginFrame("Contained SDR output restoration", 1000, &f.error);
+        REQUIRE(sdr_frame);
+        auto sdr_graph = sdr_frame->commandBuffer().resourceUsePlan();
+        REQUIRE(sdr_graph);
+        CHECK_FALSE(platform.surface->present(sdr_frame->commandBuffer(), *obsolete_edr, &f.error));
+        CHECK(sdr_graph->stats().resources == 0);
+        CHECK(sdr_graph->stats().passes == 0);
+        obsolete_edr.reset();
+        f.error.clear();
+        auto sdr = platform.acquire(f);
+        REQUIRE(sdr->prepareResourceUse(*f.device, &f.error));
+        auto sdr_pass = ALMetalRenderPass::createForColorAttachment(*f.device,
+            sdr->nativeTexture(), ALMetalPixelFormat::bgra8_unorm,
+            {}, sdr->resourceView(), &f.error);
+        REQUIRE(sdr_pass);
+        f.draw(sdr_frame->commandBuffer(), *sdr_pass, sdr->width(), sdr->height());
+        REQUIRE(platform.surface->present(sdr_frame->commandBuffer(), *sdr, &f.error));
+        f.completed(*sdr_frame, sdr_graph);
+        sdr_pass.reset(); sdr.reset(); sdr_frame.reset();
+        CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
+        CHECK(f.device->uniqueResourceStats().uncommitted_uses == 0);
+
+        bool off_thread_result = true;
+        ALMetalDisplayCapabilities off_thread_capabilities;
+        std::string off_thread_error;
+        std::thread other([&] {
+            off_thread_capabilities = platform.surface->displayCapabilities();
+            off_thread_result = platform.surface->setDisplayOutput(true, &off_thread_error);
+        });
+        other.join();
+        CHECK_FALSE(off_thread_result);
+        CHECK_FALSE(off_thread_capabilities.known);
+        CHECK(off_thread_capabilities.current_headroom == 1.f);
+        CHECK_FALSE(off_thread_error.empty());
+        CHECK(platform.surface->info().generation == sdr_generation + 2);
+    }
+}
+
+TEST_CASE("World EDR and reference-white UI reach a real float drawable without an SDR boundary",
+          "[surface-resource][surface-resource-platform][surface-resource-edr][surface-resource-edr-chain]")
+{
+    @autoreleasepool
+    {
+        using namespace surface_resource;
+        Fixture f;
+        Platform platform(f);
+        REQUIRE(platform.surface->setDisplayOutput(true, &f.error));
+        const auto width = platform.surface->info().width;
+        const auto height = platform.surface->info().height;
+        REQUIRE(width >= 4);
+        REQUIRE(height >= 2);
+
+        auto world = ALMetalWorldGBufferRenderer::create(*f.device, 1, &f.error);
+        INFO(f.error); REQUIRE(world);
+        auto data = ALMetalWorldFrameData::create(*f.device, &f.error);
+        REQUIRE(data);
+        data->beginFrame(1);
+        world->setFrameData(data);
+        ALMetalRenderTargetDescriptor source_descriptor;
+        source_descriptor.width = width;
+        source_descriptor.height = height;
+        source_descriptor.colors[0].format = ALMetalPixelFormat::rgba16_float;
+        source_descriptor.label = "Joined EDR authored world HDR source";
+        auto source = ALMetalRenderTarget::create(*f.device, source_descriptor, &f.error);
+        INFO(f.error); REQUIRE(source);
+        std::vector<std::array<__fp16, 4>> authored(std::size_t(width) * height);
+        for (std::uint32_t y = 0; y < height; ++y)
+            for (std::uint32_t x = 0; x < width; ++x)
+                authored[std::size_t(y) * width + x] = {
+                    __fp16(8.f), __fp16(2.f + 2.f * x / (width - 1)),
+                    __fp16(.5f + 1.5f * y / (height - 1)), __fp16(.375f)};
+        auto upload = f.device->makeCommandBuffer("Joined EDR world HDR upload", &f.error);
+        REQUIRE(upload);
+        REQUIRE(const_cast<ALMetalTexture*>(source->colorTexture(0))->upload(
+            *upload, 0, 0, {}, authored.data(), std::size_t(width) * 8, &f.error));
+        REQUIRE(upload->commitAndWait(&f.error));
+
+        ALMetalWorldDisplayPostScene display_scene;
+        display_scene.source = source.get();
+        display_scene.hdr = true;
+        display_scene.edr_output = true;
+        display_scene.edr_headroom = 4.f;
+        auto display = world->renderDisplayPost(display_scene, &f.error);
+        INFO(f.error); REQUIRE(display);
+        REQUIRE(display->descriptor().colors[0].format == ALMetalPixelFormat::rgba16_float);
+        ALMetalWorldPresentationScene presentation_scene;
+        presentation_scene.source = display.get();
+        presentation_scene.output_width = width;
+        presentation_scene.output_height = height;
+        presentation_scene.edr_output = true;
+        presentation_scene.edr_headroom = 4.f;
+        auto presentation = world->renderPresentationPost(presentation_scene, &f.error);
+        INFO(f.error); REQUIRE(presentation);
+        REQUIRE(presentation->descriptor().colors[0].format == ALMetalPixelFormat::rgba16_float);
+
+        constexpr std::size_t uv_offset = 3 * 4 * sizeof(float);
+        constexpr std::size_t color_offset = uv_offset + 3 * 2 * sizeof(float);
+        std::array<std::uint8_t, color_offset + 3 * 4> bytes{};
+        const std::array<float, 12> positions{-1,-1,0,1, 3,-1,0,1, -1,3,0,1};
+        std::memcpy(bytes.data(), positions.data(), sizeof(positions));
+        std::memset(bytes.data() + color_offset, 255, 3 * 4);
+        ALMetalBufferDescriptor vertex_descriptor;
+        vertex_descriptor.length = bytes.size();
+        auto vertices = ALMetalBuffer::create(*f.device, vertex_descriptor, &f.error);
+        REQUIRE(vertices);
+        REQUIRE(vertices->write(0, bytes.data(), bytes.size(), &f.error));
+        auto ui = ALMetalUIRenderer::createForTexture(*f.device, *f.scheduler,
+            ALMetalPixelFormat::rgba16_float, &f.error, false, true);
+        INFO(f.error); REQUIRE(ui);
+        REQUIRE(ui->setFrameBackground(presentation->colorTexture(0), &f.error));
+        auto white = vertexColorBatch(*vertices, width, height);
+        const auto white_width = width / 4;
+        white.scissor = {width - white_width, 0, white_width, height};
+        REQUIRE(ui->draw(white, &f.error));
+        REQUIRE(ui->endFrame(&f.error));
+        auto composite = ui->takeOutputTexture();
+        REQUIRE(composite);
+        REQUIRE(composite->descriptor().format == ALMetalPixelFormat::rgba16_float);
+        REQUIRE(f.scheduler->waitUntilIdle(2000, &f.error));
+        std::vector<std::array<std::uint16_t, 4>> before_present(std::size_t(width) * height);
+        REQUIRE(composite->readback(*f.device, 0, 0, {}, before_present.data(),
+            std::size_t(width) * 8, &f.error));
+
+        // Use the exact production append-copy shader. This typed equivalent
+        // lets the test insert a declared readback before presentation without
+        // introducing a shipping-only test callback into the UI owner.
+        auto library = ALMetalShaderLibrary::loadBuiltin(*f.device, &f.error);
+        INFO(f.error); REQUIRE(library);
+        ALMetalRenderPipelineDescriptor pipeline_descriptor;
+        pipeline_descriptor.library = library.get();
+        pipeline_descriptor.vertex_function = "almetal_resample_vertex";
+        pipeline_descriptor.fragment_function = "almetal_present_gl_rows_fragment";
+        pipeline_descriptor.colors[0].format = ALMetalPixelFormat::rgba16_float;
+        pipeline_descriptor.label = "Joined production EDR drawable copy";
+        auto pipeline = ALMetalRenderPipeline::create(*f.device, pipeline_descriptor, &f.error);
+        INFO(f.error); REQUIRE(pipeline);
+        REQUIRE(pipeline->shaderValidationMode() == static_cast<int>(MTLShaderValidationEnabled));
+        ALMetalSamplerDescriptor sampler_descriptor;
+        sampler_descriptor.min_filter = ALMetalSamplerFilter::nearest;
+        sampler_descriptor.mag_filter = ALMetalSamplerFilter::nearest;
+        sampler_descriptor.mip_filter = ALMetalSamplerMipFilter::none;
+        sampler_descriptor.address_s = ALMetalSamplerAddressMode::clamp_to_edge;
+        sampler_descriptor.address_t = ALMetalSamplerAddressMode::clamp_to_edge;
+        auto sampler = ALMetalSamplerState::create(*f.device, sampler_descriptor, &f.error);
+        REQUIRE(sampler);
+        auto drawable = platform.acquire(f);
+        REQUIRE(drawable->prepareResourceUse(*f.device, &f.error));
+        auto frame = f.scheduler->beginFrame("Joined EDR drawable and ordered readback", 1000, &f.error);
+        REQUIRE(frame);
+        auto graph = frame->commandBuffer().resourceUsePlan();
+        REQUIRE(graph);
+        auto pass = ALMetalRenderPass::createForColorAttachment(*f.device,
+            drawable->nativeTexture(), ALMetalPixelFormat::rgba16_float,
+            {}, drawable->resourceView(), &f.error);
+        REQUIRE(pass);
+        auto encoder = ALMetalRenderEncoder::begin(frame->commandBuffer(), *pass,
+            "Joined production EDR drawable copy", &f.error);
+        REQUIRE(encoder);
+        REQUIRE(encoder->setViewport({0, 0, double(width), double(height), 0, 1}, &f.error));
+        REQUIRE(encoder->setCullMode(ALMetalCullMode::none, &f.error));
+        REQUIRE(encoder->setScissor({0, 0, width, height}, &f.error));
+        REQUIRE(encoder->setPipeline(*pipeline, &f.error));
+        REQUIRE(encoder->setFragmentTexture(0, composite.get(), &f.error));
+        REQUIRE(encoder->setFragmentSampler(0, sampler.get(), &f.error));
+        REQUIRE(encoder->draw(ALMetalPrimitiveType::triangle, 0, 3, 1, &f.error));
+        REQUIRE(encoder->end(&f.error));
+        const std::size_t row_bytes = (std::size_t(width) * 8 + 255) & ~std::size_t(255);
+        auto readback = copyDrawable(f, frame->commandBuffer(), *drawable, row_bytes);
+        REQUIRE(platform.surface->present(frame->commandBuffer(), *drawable, &f.error));
+        f.completed(*frame, graph);
+        CHECK(graph->stats().resources == 3); // UI source, drawable, readback.
+        CHECK(graph->stats().passes == 3); // Typed render, declared copy, present.
+        CHECK_FALSE(graph->stats().opaque);
+        std::vector<std::uint8_t> pixels(row_bytes * height);
+        REQUIRE(readback->read(0, pixels.data(), pixels.size(), &f.error));
+        std::uint32_t highlights = 0, whites = 0;
+        for (std::uint32_t y = 0; y < height; ++y)
+            for (std::uint32_t x = 0; x < width; ++x)
+            {
+                std::array<std::uint16_t, 4> pixel{};
+                std::memcpy(pixel.data(), pixels.data() + std::size_t(y) * row_bytes + x * 8, 8);
+                const auto& original = before_present[std::size_t(height - 1 - y) * width + x];
+                CAPTURE(x, y);
+                for (unsigned c = 0; c < 3; ++c) CHECK(pixel[c] == original[c]);
+                CHECK(pixel[3] == 0x3c00); // Final drawable is opaque, not scene glow alpha.
+                if (x >= width - white_width)
+                {
+                    CHECK(pixel[0] == 0x3c00);
+                    CHECK(pixel[1] == 0x3c00);
+                    CHECK(pixel[2] == 0x3c00);
+                    ++whites;
+                }
+                else
+                {
+                    const auto red = LLMetalUICaptureFormat::halfValue(pixel[0]);
+                    CHECK(std::isfinite(red));
+                    CHECK(red > 1.f);
+                    CHECK(red <= 4.f);
+                    ++highlights;
+                }
+            }
+        CHECK(whites == white_width * height);
+        CHECK(highlights == (width - white_width) * height);
+        auto* layer = (__bridge CAMetalLayer*)platform.surface->nativeLayer();
+        REQUIRE(layer);
+        CHECK(layer.pixelFormat == MTLPixelFormatRGBA16Float);
+        CHECK(layer.wantsExtendedDynamicRangeContent);
+        REQUIRE(layer.colorspace);
+        REQUIRE(CGColorSpaceGetName(layer.colorspace));
+        CHECK(CFEqual(CGColorSpaceGetName(layer.colorspace), kCGColorSpaceExtendedLinearSRGB));
+        CHECK([layer.toneMapMode isEqualToString:CAToneMapModeNever]);
+        CHECK(layer.EDRMetadata == nil);
+    }
+}
+
+TEST_CASE("Capture format keys keep encoded storage distinct from linear display",
+          "[surface-resource][surface-resource-edr][surface-resource-cpu]")
+{
+    using namespace LLMetalUICaptureFormat;
+    const std::array formats{ALMetalPixelFormat::rgba8_unorm,
+        ALMetalPixelFormat::rgba8_unorm_srgb, ALMetalPixelFormat::bgra8_unorm,
+        ALMetalPixelFormat::bgra8_unorm_srgb};
+    for (std::uint32_t index = 0; index < formats.size(); ++index)
+    {
+        CHECK(cacheIndex(formats[index], false, false) == index);
+        CHECK(cacheIndex(formats[index], true, false) == index + 4);
+        CHECK(cacheIndex(formats[index], false, true) == cache_size);
+    }
+    CHECK(cacheIndex(ALMetalPixelFormat::rgba16_float, false, true) == 8);
+    CHECK(cacheIndex(ALMetalPixelFormat::rgba16_float, false, false) == cache_size);
+    CHECK(cacheIndex(ALMetalPixelFormat::rgba16_float, true, true) == cache_size);
+    CHECK(cacheIndex(ALMetalPixelFormat::invalid, false, false) == cache_size);
+}
+
+TEST_CASE("Linear display pixel consumers return finite SDR bytes with independent alpha",
+          "[surface-resource][surface-resource-edr][surface-resource-cpu]")
+{
+    using namespace LLMetalUICaptureFormat;
+    const std::array<std::uint16_t, 4> extended{0x4000, 0x3800, 0x3400, 0x3800};
+    const std::array<std::uint8_t, 4> expected{255, 188, 137, 128};
+    CHECK(linearDisplayHalfToRGBA8(extended) == expected);
+    const std::array<std::uint16_t, 4> invalid{0x7c00, 0x7e00, 0xb800, 0x7c00};
+    const std::array<std::uint8_t, 4> black{};
+    CHECK(linearDisplayHalfToRGBA8(invalid) == black);
+    const std::array<std::uint16_t, 4> tiny{0x0001, 0x8000, 0x3c00, 0x3e00};
+    const std::array<std::uint8_t, 4> tiny_expected{0, 0, 255, 255};
+    CHECK(linearDisplayHalfToRGBA8(tiny) == tiny_expected);
+
+    // Exhaust the storage representation against the native half decoder;
+    // NaN payload canonicalization is irrelevant to the finite SDR boundary.
+    for (std::uint32_t value = 0; value <= 0xffffu; ++value)
+    {
+        const auto bits = static_cast<std::uint16_t>(value);
+        __fp16 native{};
+        std::memcpy(&native, &bits, sizeof(bits));
+        const float expected_value = static_cast<float>(native);
+        const float actual = halfValue(bits);
+        if (std::isnan(expected_value)) CHECK(std::isnan(actual));
+        else CHECK(std::bit_cast<std::uint32_t>(actual) ==
+                   std::bit_cast<std::uint32_t>(expected_value));
     }
 }

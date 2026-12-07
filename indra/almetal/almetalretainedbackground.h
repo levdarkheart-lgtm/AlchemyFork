@@ -34,6 +34,11 @@ public:
         std::uint32_t width = 0;
         std::uint32_t height = 0;
         bool reverse_z = false;
+        ALMetalPixelFormat color_format = ALMetalPixelFormat::bgra8_unorm;
+        bool linear_display = false;
+        // Changes to the display transform (including headroom) invalidate a
+        // retained display-referred world even when storage remains unchanged.
+        std::uint64_t output_epoch = 0;
         bool operator==(const Context&) const = default;
     };
     struct Record

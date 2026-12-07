@@ -3619,6 +3619,84 @@
       "title": "Native Xcode Save/Export remains disabled during retained-frame resource inspection",
       "status": "investigating",
       "next_action": "Establish why the native save dialog rejects export or obtain a supported raw-resource route. Reuse the saved trace; do not start a new viewer capture or treat RGB8 PNG as raw floating-point data."
+    },
+    {
+      "id": "PPD-793",
+      "title": "Private clustered-light blend models differ from actual RGBA16Float blending",
+      "status": "deferred",
+      "next_action": "Keep the accepted report under review in PR85, retaining all failed models and limits. Do not merge without separate authorization, close58/57 early, integrate or remeasure this prototype. Any different future clustered design needs a new hypothesis and qualification; no global rounding change or existing-renderer defect is established."
+    },
+    {
+      "id": "PPD-794",
+      "title": "Failed ordered UI pixel readback retains stale request metadata",
+      "status": "ready_for_owner",
+      "next_action": "Review source-pinned candidate69818 integration; the failed-ring ordering repair has actual-source red/green proof. Preserve pending/mixed-format coverage and owner acceptance boundary."
+    },
+    {
+      "id": "PPD-795",
+      "title": "EDR eligibility rejects inactive SDR presentation controls later",
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews candidate69818 output/fallback behavior; retain inactive-control regression, active-effect rejection and cached reference ownership. No repeated broad scene measurement is needed."
+    },
+    {
+      "id": "PPD-796",
+      "title": "EDR UI conversion changes neutral HUD emboss multiplication",
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews HUD/UI appearance in candidate69818. Keep the actual neutral emboss multiply and SDR controls; do not broaden into unrelated blend changes."
+    },
+    {
+      "id": "PPD-797",
+      "title": "EDR UI transfer treats color-font premultiplied storage as straight RGB",
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews candidate69818 text and color-font appearance. Retain explicit producer association and foreground-opacity regression; no inherited SDR double-alpha or speculative CEF change is included."
+    },
+    {
+      "id": "PPD-798",
+      "title": "EDR UI reuse check names a render-target field on a texture",
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews candidate69818 format transitions and retained UI. Preserve typed format compatibility, failed build evidence and external display/sleep-wake qualification limits."
+    },
+    {
+      "id": "PPD-799",
+      "title": "Initial EDR implementation excludes retained graphics features",
+      "status": "ready_for_owner",
+      "next_action": "Implement and qualify full retained quality/effect compatibility, including actual owner75% Spatial/AA/grade settings, Temporal/Aurora, native CAS, references/inspection and SDR exports. Preserve the earlier candidate and SDR behavior. A deliberate color-domain extension must be explicit and tested; do not remove guards without adapting producers/consumers."
+    },
+    {
+      "id": "PPD-800",
+      "title": "Vendor HDR Spatial processing changes flat highlight colors",
+      "status": "investigating",
+      "next_action": "Identify vendor HDR reversible-tone precision and qualify a color-correct bounded linear-unit alternative or preconditioning. Preserve direct-vendor controls and actual errors; do not loosen the color oracle merely to pass or declare HDR impossible from this one vendor mode."
+    },
+    {
+      "id": "PPD-801",
+      "title": "EDR headroom changes leave retained display color in an old transform",
+      "status": "ready_for_owner",
+      "next_action": "Advance output compatibility epoch when active EDR headroom changes, verify retained composition and current-world publication without resetting scene reconstruction history."
+    },
+    {
+      "id": "PPD-802",
+      "title": "Retained depth ownership lookup omits the EDR lease context",
+      "status": "ready_for_owner",
+      "next_action": "Match depth-reuse protection with the full published lease context and verify HDR/SDR retained ownership."
+    },
+    {
+      "id": "PPD-803",
+      "title": "Exact-frame color inspection retains an SDR-only context for EDR color",
+      "status": "ready_for_owner",
+      "next_action": "Publish exact-frame retention with actual color format/linear interpretation/output epoch, keeping ordinary snapshots SDR; verify color inspection and snapshot paths."
+    },
+    {
+      "id": "PPD-804",
+      "title": "SDR reference interpolation is decoded after filtering in EDR presentation",
+      "status": "ready_for_owner",
+      "next_action": "Add a contrasting-edge GPU control, decode SDR reference texels before bilinear gathering in EDR, and preserve mirror-repeat, alpha and ordinary SDR behavior."
+    },
+    {
+      "id": "PPD-805",
+      "title": "Probe terrain-shadow capture rejects an entire view for a face without geometry",
+      "status": "investigating",
+      "next_action": "Trace the narrow shadow null-buffer readiness case with actual-body tests against original face omission; retain all other invalid-owner/height/native-publication/range guards and command ownership. Reuse this evidence; no broad profile campaign is required."
     }
   ]
 }

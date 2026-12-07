@@ -315,7 +315,8 @@ public:
         EMetalUICaptureMode mode = EMetalUICaptureMode::GL_MIRROR,
         EMetalUICaptureStorage storage =
             EMetalUICaptureStorage::FORMAT_NATIVE,
-        std::unique_ptr<ALMetalTexture>* reusable_output = nullptr);
+        std::unique_ptr<ALMetalTexture>* reusable_output = nullptr,
+        bool linear_display = false);
     bool isMetalUITextureCaptureAuthoritative() const noexcept
     {
         return mMetalUICaptureAuthoritative;
@@ -350,11 +351,12 @@ public:
         const ALMetalHUDIndexedBatch& batch,
         ALSampler sampler = ALSamplers::AnisoWrap);
     bool hasMetalUITextureCapture() const noexcept;
-    // Snapshot and asynchronously read one BGRA8 pixel at the current ordered
+    // Snapshot and asynchronously read one display pixel at the current ordered
     // offscreen UI boundary. Request coordinates use the GL-compatible
     // lower-left row convention retained by the native world/UI texture.
     // Collection returns only samples whose complete source transaction was
-    // submitted; neither call waits in steady state.
+    // submitted; neither call waits in steady state. Linear-display float
+    // samples convert to SDR RGBA8 after completion for the color picker.
     bool requestMetalUITextureCapturePixel(S32 x, S32 y);
     bool collectMetalUITextureCapturePixel(
         S32& x, S32& y, LLColor4U& color);
@@ -401,6 +403,9 @@ public:
     // drawable over this frame.
     bool presentMetalTexture(const ALMetalTexture* texture);
     bool setMetalPresentationOpaque(bool opaque);
+    // Frame-boundary transition only. Settle prior submitted presentation work
+    // once when changing output interpretation; reject an open UI transaction.
+    bool setMetalDisplayOutput(bool edr, std::string* error = nullptr);
     // Window-owned surface identity and resize generation. Borrowed only;
     // callers must not retain it beyond the installed backend lifetime.
     const ALMetalSurface* getMetalPresentationSurface() const noexcept
@@ -773,13 +778,19 @@ private:
     LLColor4 mMetalSolidColor = LLColor4(1.f, 1.f, 1.f, 1.f);
 
 #if LL_DARWIN
-    static constexpr U32 METAL_UI_CAPTURE_CACHE_SIZE = 8;
+    static constexpr U32 METAL_UI_CAPTURE_CACHE_SIZE = 9;
     std::unique_ptr<ALMetalUIRenderer> mMetalUIRenderer;
     std::unique_ptr<ALMetalUIRenderer> mMetalUICaptureRenderer;
     std::unique_ptr<ALMetalTexture> mMetalUICapturePixel;
     std::unique_ptr<ALMetalTextureReadbackRing> mMetalUICapturePixelReads;
-    std::deque<std::pair<S32, S32>> mMetalUICapturePixelReadAt;
-    std::pair<S32, S32> mMetalUICapturePixelAt{};
+    struct MetalUICapturePixelSample
+    {
+        S32 x = 0, y = 0;
+        ALMetalPixelFormat format{};
+        bool linear_display = false;
+    };
+    std::deque<MetalUICapturePixelSample> mMetalUICapturePixelReadAt;
+    MetalUICapturePixelSample mMetalUICapturePixelAt{};
     // Offscreen capture output textures are transferred to their callers, but
     // the format-specific renderer owns reusable shader libraries, pipeline
     // states, samplers and intermediate selection targets. Keep one idle
@@ -838,6 +849,7 @@ private:
     bool mMetalUICaptureComplete = false;
     bool mMetalUICaptureUsesDepth = false;
     bool mMetalUICaptureAuthoritative = false;
+    bool mMetalUICaptureLinearDisplay = false;
     bool mMetalUIReplacementEnabled = true;
     bool mMetalUISurfaceFrameSubmitted = false;
 #endif

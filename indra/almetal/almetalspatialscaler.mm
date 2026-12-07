@@ -33,6 +33,14 @@ MTLPixelFormat nativeFormat(ALMetalPixelFormat format) noexcept
     }
 }
 
+MTLFXSpatialScalerColorProcessingMode nativeColorMode(
+    ALMetalSpatialScalerColorMode mode) noexcept
+{
+    return mode == ALMetalSpatialScalerColorMode::linear
+        ? MTLFXSpatialScalerColorProcessingModeLinear
+        : MTLFXSpatialScalerColorProcessingModePerceptual;
+}
+
 ALMetalTextureUsage typedUsage(MTLTextureUsage value) noexcept
 {
     auto result = ALMetalTextureUsage::none;
@@ -137,9 +145,16 @@ struct ALMetalSpatialScaler::Impl
             (desc.output_width > desc.input_width || desc.output_height > desc.input_height) &&
             (!max_dimension || (desc.output_width <= max_dimension &&
                                 desc.output_height <= max_dimension));
-        if (!dimensions || desc.color_mode != ALMetalSpatialScalerColorMode::perceptual)
+        const bool linear = desc.color_mode == ALMetalSpatialScalerColorMode::linear;
+        const bool known_mode = linear ||
+            desc.color_mode == ALMetalSpatialScalerColorMode::perceptual;
+        if (!dimensions || !known_mode)
             reject(Failure::invalid_descriptor,
-                "MetalFX spatial scaling requires valid upscaled dimensions and explicit perceptual color");
+                "MetalFX spatial scaling requires valid upscaled dimensions and an explicit supported color mode");
+        else if (linear && (desc.input_format != ALMetalPixelFormat::rgba16_float ||
+                            desc.output_format != ALMetalPixelFormat::rgba16_float))
+            reject(Failure::unsupported_format,
+                "MetalFX linear spatial scaling requires normalized linear RGBA16Float input and output");
         else if (nativeFormat(desc.input_format) == MTLPixelFormatInvalid ||
                  nativeFormat(desc.output_format) == MTLPixelFormatInvalid)
             reject(Failure::unsupported_format,
@@ -155,7 +170,7 @@ struct ALMetalSpatialScaler::Impl
                 native.outputHeight = desc.output_height;
                 native.colorTextureFormat = nativeFormat(desc.input_format);
                 native.outputTextureFormat = nativeFormat(desc.output_format);
-                native.colorProcessingMode = MTLFXSpatialScalerColorProcessingModePerceptual;
+                native.colorProcessingMode = nativeColorMode(desc.color_mode);
                 ++counters.creation_attempts;
                 @try
                 {
@@ -188,7 +203,7 @@ struct ALMetalSpatialScaler::Impl
                         result->scaler.outputHeight != desc.output_height ||
                         result->scaler.colorTextureFormat != nativeFormat(desc.input_format) ||
                         result->scaler.outputTextureFormat != nativeFormat(desc.output_format) ||
-                        result->scaler.colorProcessingMode != MTLFXSpatialScalerColorProcessingModePerceptual)
+                        result->scaler.colorProcessingMode != nativeColorMode(desc.color_mode))
                         reject(Failure::creation_failed,
                             "MetalFX spatial scaler did not preserve the requested descriptor");
                 }
