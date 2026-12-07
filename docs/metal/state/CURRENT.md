@@ -1,5 +1,16 @@
 # Current maintenance state
 
+## Issue86 — terrain-shadow omission ready for owner
+
+[Task](../work/active/issue-86-terrain-shadow-readiness.md): patchbd9c4e1431
+from main7101b076af plus preserved full-HDR217fb yields local70e75746ce.
+PPD805 skips only owner-qualified null-buffer faces and reconciles omitted
+membership separately. Old actual preflight fails14assertions; fixed458/12pass.
+Candidate69825 build/4native suites/346ARM64/source/OpenHT/signature pass.
+GPU all-omitted stale-depth clear passes both Z conventions; owner acceptance
+and publication remain pending. No new viewer session or FPS claim.
+
+
 ## Issue61 — full HDR compatibility review, local only
 
 The owner rejects the restricted69818 first slice. Code
@@ -26,13 +37,12 @@ visual acceptance, external-display/sleep-wake and FPS comparisons remain unrun.
 Owner accepts rejection of issue58; [report PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85)
 is published, unmerged. No clustering code is carried here; preserve PPD793.
 
-Owner69821 session20261207T094415Z remains active with its byte-zero watcher.
+Owner69821 session20261207T094415Z ends normally by10:11:10Z, safeQuit/no fatal.
 [Transition/environment audit](../research/issue-61-owner-transition-log-20261207.md)
 through09:56:42Z finds0ERROR/FATAL/main/scheduler failures, but3probe terrain-shadow
 captures reject missing geometry (newPPD805). Existing774asset403/404/material
-exhaustion and malformed-poll leads persist. No renderer/profile change or
-shutdown was performed; do not confuse this active session with the completed
-09:17agent run above. Reuse saved evidence for a narrow terrain-shadow follow-up.
+exhaustion and malformed-poll leads persist. Root made no renderer/profile/session change. The later terrain-shadow review
+is source70e/candidate69825 above; owner verification remains pending.
 
 ## Issues75–82 — merged and closed
 

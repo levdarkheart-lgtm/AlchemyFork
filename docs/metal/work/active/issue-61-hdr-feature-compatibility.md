@@ -233,3 +233,13 @@ content failures and malformed event-poll responses persist. No fix, new capture
 setting change, closure or publication is authorized by this read-only audit.
 Next renderer action is focused missing-geometry shadow handling, independent
 of the still-open Spatial precision target800. Viewer remains owner-controlled.
+
+## PPD805 follow-up review lineage
+
+Owner selects the independently attributed null-buffer terrain-shadow lead under
+[issue86](issue-86-terrain-shadow-readiness.md). Main-based patchbd9c4e1431 is
+integrated locally with this complete217fb HDR lineage as70e75746ce; candidate
+69825 retains the same builtin metallib and all69821 quality/features. Focused
+build/native/app checks pass; no new viewer session or HDR precision claim.
+Original owner69821 exits normally with safeQuit/no fatal by10:11:10Z. PPD805
+owner verification and issue61 HDR acceptance/publication remain pending.

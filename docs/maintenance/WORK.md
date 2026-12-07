@@ -1,18 +1,16 @@
 # Maintenance transition work
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue61 — full HDR compatibility review
+## Issue86 / issue61 — local terrain-shadow review
 
-Owner rejects restricted69818. [Full review](../metal/research/issue-61-full-hdr-review.md)
-pins code49810d07fd/candidate69821 from main7101b076af. Retained quality/features
-are integrated;18native suites and5CPU checks plus full app/source/OpenHT/signature/
-symbol checks pass. Strict Spatial numerical casePPD800 remains an active failure;
-encoded-domain context does not replace it. Home/fullscreen/Midday/regional smoke
-observes HDR withSpatial/AA/grade, Temporal/Aurora, NativeSMAA/CAS, inspection and
-SDR snapshot. Normal Quit/log watch0ERROR/FATAL; full-quality profile is restored.
-PPD799/801–804 await owner review. Keep code local; no publication is authorized.
-Owner accepts issue58 rejection; [report PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85)
-is published unmerged, without clustering code. Follow the [active task](../metal/work/active/issue-61-hdr-feature-compatibility.md).
+[Terrain task](../metal/work/active/issue-86-terrain-shadow-readiness.md) pins
+main-based patchbd9c4e1431 and combined70e75746ce, retaining full-HDR217fb.
+PPD805 actual-body458/12pass after14failed control assertions;69825build/4native/
+app checks pass, owner review pending. Owner69821 ends normally; profile untouched.
+[HDR task](../metal/work/active/issue-61-hdr-feature-compatibility.md) retains
+full quality,18native/5CPU checks, owner rejection history and open Spatial800
+numerical failure. PPD799/801–804 await owner review; no push/merge authorized.
+Issue58 rejection reportPR85 remains published/unmerged; no clustering code.
 
 ## Issues75–82 — merged
 

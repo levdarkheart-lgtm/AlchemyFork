@@ -3695,8 +3695,8 @@
     {
       "id": "PPD-805",
       "title": "Probe terrain-shadow capture rejects an entire view for a face without geometry",
-      "status": "investigating",
-      "next_action": "Trace the narrow shadow null-buffer readiness case with actual-body tests against original face omission; retain all other invalid-owner/height/native-publication/range guards and command ownership. Reuse this evidence; no broad profile campaign is required."
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews local69825/source70e75746ce using the established normal-profile launcher. During ordinary terrain loading/movement, inspect omission census versus genuine failures and shadows. Keep runtime acceptance pending; no general profiling rerun is required."
     }
   ]
 }

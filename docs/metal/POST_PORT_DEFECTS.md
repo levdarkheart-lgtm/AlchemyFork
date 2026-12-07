@@ -19584,17 +19584,21 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-805 — Probe terrain-shadow capture rejects an entire view for a face without geometry
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
-- Owner: Native terrain-shadow readiness follow-up
+- Owner: Issue86 terrain-shadow readiness
 - Discovered: 2026-12-07
 - Original reference: 1eb44bbd1bdc76d0100c75699bad1fb337e8cb45 lldrawpoolterrain.cpp renderShadow/drawLoop calls LLFace::renderIndexed, which omits a null-buffer face. Current source49810d07fd pipeline.cpp14912/pipeline_shadow_terrain_preflight_native.inl instead marks the complete capture incomplete and clears preceding batches.
-- Evidence: [Owner transition/environment audit](research/issue-61-owner-transition-log-20261207.md), private fixed09:56:42Z log and source/counter attribution.
-- Next action: Trace the narrow shadow null-buffer readiness case with actual-body tests against original face omission; retain all other invalid-owner/height/native-publication/range guards and command ownership. Reuse this evidence; no broad profile campaign is required.
-- Verification: Owner-run69821 counter reports3probe failed views/3pool-stage failures, all missing_buffer; main failed_views0, main admission failed/canceled0, scheduler failures0. Count stays3 after first report09:51:03. Visible reflection impact, recovery of the individual views, and HDR/environment causality remain unproved. No repair or corrective retest.
+- Evidence: [Owner transition/environment audit](research/issue-61-owner-transition-log-20261207.md), [issue86 focused repair](work/active/issue-86-terrain-shadow-readiness.md), private fixed09:56:42Z log/source attribution and issue86 build/test/app receipts.
+- Next action: Owner reviews local69825/source70e75746ce using the established normal-profile launcher. During ordinary terrain loading/movement, inspect omission census versus genuine failures and shadows. Keep runtime acceptance pending; no general profiling rerun is required.
+- Verification: Owner-run69821 counter reports3probe failed views/3pool-stage failures, all missing_buffer; main failed_views0, main admission failed/canceled0, scheduler failures0. Count stays3 after first report09:51:03. Visible reflection impact, recovery of the individual views, and HDR/environment causality remain unproved. Local repair70e75746ce passes canonical Release build,4focused native suites/27cases/10497assertions under Metal API/shader-validation environment, ARM64/source/OpenHTJ2K/import/signature checks. Original preflight control fails14assertions/2of12cases; fixed458/12pass. Physical all-omitted overwrite clears to far in both Z conventions. Owner runtime/visible correction remains pending.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-07: Registered before repair during owner-requested log review. This shadow-specific preflight is distinct from historical classic-lit terrain null-buffer omission underPPD125; PPD241 retains earlier unattributed CPU shadow-capture observations. No new GPU/device failure is inferred from this counter.
+
+- 2026-12-07: Owner selects follow-up under issue86 from fetched main7101b076af. Before repair, original face omission and native accounting are traced: caster hashes include unready faces, so skipped membership must reconcile separately from drawable sources/merged records. Actual unchanged preflight control (new independent accounting API available) fails14assertions/2of12cases; narrow corrected preflight passes458assertions/12cases. Earlier owner guards and subsequent height/native/range/numeric failures still reject. Local source patchbd9c4e1431 plus preserved in-flight full-HDR217fb yields combined70e75746ce. All allocated IDs/history are preserved; canonical/native/app checks pending. Owner69821 exits normally on its own by10:11:10Z, safeQuit/no fatal indication; root left that viewer/profile untouched. No owner acceptance, push or FPS claim.
+
+- 2026-12-07: Canonical combined70e75746ce builds69825 (exit0);4selected CTests pass without skips, including actual preflight, surface-map readiness, height publication and shadow admission/real-GPU clear. Independent final review finds no blocking issue; cache/readiness hashes and all real failure guards remain unchanged. App346ARM64/source/OpenHTJ2K/owned-import/ad-hoc signature checks pass; shader library byte-identical to69821. Separate review app/normal Python .command prepared. Runtime acceptance pending; no push, main merge, release or FPS claim.

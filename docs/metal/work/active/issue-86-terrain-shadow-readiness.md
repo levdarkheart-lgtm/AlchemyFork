@@ -76,3 +76,47 @@ The first documentation harness run fails on deliberate branch-local ID gaps
 No test or renderer failure is implied. Integrate the existing HDR lineage for
 the combined local candidate, preserve all allocated records/history and shorten
 the new recovery pointer; rerun the harness before delivery.
+
+## Qualified local review — candidate69825
+
+Main-based source patch `bd9c4e1431` is separable. Local integration
+`70e75746ce46c129013b6e6d803610dc2139e9ea` preserves all in-flight HDR217fb
+source/history, resolving the documentation allocation gaps rather than reusing
+IDs or delivering an older main-only viewer. Only five native/test files differ
+from217fb; no shader, cache/hash, environment, graphics setting or decoder change.
+The existing HDR worktree is clean/detached at70e for canonical build-cache
+ownership; its original issue61 branch217fb is preserved. The issue86 worktree
+owns the active review branch and documentation updates.
+
+Commands executed on M1Max/ARM64/macOS27.2.1/Xcode27.2:
+
+- `tools/metal/doctor.sh`:0 (existing Swift property deprecation warnings).
+- `AL_METAL_MODE=tests AL_METAL_CONFIG=Release AL_METAL_JOBS=6 tools/metal/build.sh build --target llrender_tests almetal_tests alchemy-bin`:0.
+- `MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1 AL_METAL_MODE=tests AL_METAL_CONFIG=Release tools/metal/build.sh test -R '^(llrender_tests/(alpipeline_shadow_terrain_preflight_test|alterrainsurfacemaps_readiness_test|alshadow_height_publication_metal_test)|almetal_tests/almetal_shadow_capture_test)$'`:0;4/4suites,27cases/10497assertions, no skips. API validation startup observed.
+- Physical normal/reverseZ populated→all-omitted overwrite, explicit batch commit,
+  successful settlement/idle and every-pixel far-depth readback pass. Drawable/
+  merge counts stay truthful; invalid admission and real preparation failures reject.
+- `tools/metal/verify_app.sh <built app>`:0;346Mach-O images ARM64-only.
+- `python3 tools/metal/verify_release.py <review app> --source-sha 70e75746ce46c129013b6e6d803610dc2139e9ea --tag 26.4.0.69825-alpha1 --openht-receipt .cache/alchemy-deps/openhtj2k/build-receipt.json --output <private receipt>`:0; actual embedded source/sole decoder provenance/owned imports verified. Tag is a validator input only; no Git tag/release created.
+- `codesign --verify --deep --strict <review app>`:0; ad-hoc signing only.
+- `python3 tools/metal/validate_harness.py`:0 after preserving allocated history
+  and compacting recovery pointers; initial failed branch-local run retained.
+- `git diff --check`:0. Independent final source review has no blocking findings.
+
+Retained app:
+`/Users/dekstroza/Alchemy-candidates/issue-86-terrain-shadow-review-20261207/Alchemy HDR Review.app`.
+Version26.4.0.69825; executableSHA256
+`11eb62f67817adcc84a20918576cad416c7b5ecd7af93d7ad01227c2b2ac96cc`.
+Built-in metallib byte-identical to owner69821. `DELIVERY.json` and the executable
+`Start Viewer.command` preserve the established Python wrapper, remembered
+profile/login, Home destination and continuous log watch; no functional graphics
+overrides or experimental renderer flags. Older69821 remains untouched.
+
+No new viewer run performed. PPD805 is ready_for_owner, not closed. Check normal
+terrain movement/loading in the owner review, observe omissions versus true
+failures and obtain runtime/visual confirmation. No FPS or HDR precision claim;
+PPD800 remains open and unchanged. Nothing pushed or merged to main.
+
+`dsymutil` exits0; final executable/dSYM UUID match `D18B7111-1EC1-32F2-A1F8-2FBC5B7D6AED`.
+Matching symbols are retained beside the separate review app; no intermediate
+UUID result is used. See DELIVERY.json for DWARF hash.
