@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-806 -->
+<!-- next-defect-id: PPD-807 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19602,3 +19602,20 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Owner selects follow-up under issue86 from fetched main7101b076af. Before repair, original face omission and native accounting are traced: caster hashes include unready faces, so skipped membership must reconcile separately from drawable sources/merged records. Actual unchanged preflight control (new independent accounting API available) fails14assertions/2of12cases; narrow corrected preflight passes458assertions/12cases. Earlier owner guards and subsequent height/native/range/numeric failures still reject. Local source patchbd9c4e1431 plus preserved in-flight full-HDR217fb yields combined70e75746ce. All allocated IDs/history are preserved; canonical/native/app checks pending. Owner69821 exits normally on its own by10:11:10Z, safeQuit/no fatal indication; root left that viewer/profile untouched. No owner acceptance, push or FPS claim.
 
 - 2026-12-07: Canonical combined70e75746ce builds69825 (exit0);4selected CTests pass without skips, including actual preflight, surface-map readiness, height publication and shadow admission/real-GPU clear. Independent final review finds no blocking issue; cache/readiness hashes and all real failure guards remain unchanged. App346ARM64/source/OpenHTJ2K/owned-import/ad-hoc signature checks pass; shader library byte-identical to69821. Separate review app/normal Python .command prepared. Runtime acceptance pending; no push, main merge, release or FPS claim.
+
+## PPD-806 — Owner reports temporary movement-key unresponsiveness after login
+
+- Status: open
+- Confirmation: reported
+- Owner: Native startup/input follow-up
+- Discovered: 2026-12-07
+- Original reference: Accepted native llwindowsdl.cpp SDL key/focus delivery and viewer input/startup gates; no input-handler change in the PPD805 patch. Exact cause and onset relative to STATE_STARTED are unknown.
+- Evidence: [Issue86 owner review follow-up](work/active/issue-86-terrain-shadow-readiness.md); private69825 run20261207T102122Z startup-input-triage.json and continuous byte-zero watcher.
+- Next action: If the delay recurs, correlate actual key delivery, focus, modal/progress capture, avatar/startup readiness and frame responsiveness at the affected time before changing input policy. Preserve the active working session; no speculative input fix or broad profile is selected.
+- Verification: Owner reports arrow keys do not turn, then spontaneously start working after a while. ExactPID30854/app69825/source70e75746ce is verified; AX shows its standard window focused at inspection. Agent sends no keys/clicks, changes no settings and performs no restart. Log reaches STATE_STARTED at10:21:38Z after10:21:22launch, with no keyboard/focus warning or ERROR/FATAL through10:24:11Z. These observations do not establish cause or prove the delay lasted only until startup completion. Watcher30855 remains active. No corrective retest or fix.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered owner report and subsequent recovery before repair. Keep separate from PPD805 terrain capture and historical capture-associated PPD736 input freeze; no causal link is established. Source/log-only follow-up, no code/profile change.

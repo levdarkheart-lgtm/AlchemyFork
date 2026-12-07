@@ -3697,6 +3697,12 @@
       "title": "Probe terrain-shadow capture rejects an entire view for a face without geometry",
       "status": "ready_for_owner",
       "next_action": "Owner reviews local69825/source70e75746ce using the established normal-profile launcher. During ordinary terrain loading/movement, inspect omission census versus genuine failures and shadows. Keep runtime acceptance pending; no general profiling rerun is required."
+    },
+    {
+      "id": "PPD-806",
+      "title": "Owner reports temporary movement-key unresponsiveness after login",
+      "status": "open",
+      "next_action": "If the delay recurs, correlate actual key delivery, focus, modal/progress capture, avatar/startup readiness and frame responsiveness at the affected time before changing input policy. Preserve the active working session; no speculative input fix or broad profile is selected."
     }
   ]
 }

@@ -8,7 +8,8 @@ PPD805 skips only owner-qualified null-buffer faces and reconciles omitted
 membership separately. Old actual preflight fails14assertions; fixed458/12pass.
 Candidate69825 build/4native suites/346ARM64/source/OpenHT/signature pass.
 GPU all-omitted stale-depth clear passes both Z conventions; owner acceptance
-and publication remain pending. No new viewer session or FPS claim.
+and publication remain pending. Owner69825 session is now active with byte-zero
+watcher; transient movement-key delay/recovery is PPD806, cause unknown.
 
 
 ## Issue61 — full HDR compatibility review, local only

@@ -120,3 +120,16 @@ PPD800 remains open and unchanged. Nothing pushed or merged to main.
 `dsymutil` exits0; final executable/dSYM UUID match `D18B7111-1EC1-32F2-A1F8-2FBC5B7D6AED`.
 Matching symbols are retained beside the separate review app; no intermediate
 UUID result is used. See DELIVERY.json for DWARF hash.
+
+## Owner runtime follow-up — transient input report
+
+Owner starts69825 through the established .command at10:21:22Z, PID30854,
+watcher30855 bound to exact executable from byte zero. Owner reports arrows do
+not turn, then start working after a delay. PPD806 records this unproved startup
+input symptom separately; no keyboard/profile/session intervention is made.
+AX at inspection shows the viewer standard window focused. Startup reaches
+STATE_STARTED10:21:38Z; no key/focus warnings or ERROR/FATAL through10:24:11Z.
+The onset/recovery time is not measured, so startup completion is not an
+attribution. Source/log review only; existing live watcher remains active.
+PPD805 is not owner-accepted by this report; no terrain-preflight events are
+observed yet, so absence of failures is not corrective reproduction proof.
