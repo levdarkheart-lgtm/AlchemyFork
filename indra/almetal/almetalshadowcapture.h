@@ -242,8 +242,9 @@ struct ALMetalOpaqueShadowSource
     bool reverse_z = false;
 };
 
-// Every source is counted independently of physical records. Invalid sources
-// poison reconciliation even if a previous compatible packet already exists.
+// Every drawable source is counted independently of physical records. Qualified
+// omissions reconcile expected membership without fabricating a drawable record.
+// Invalid sources poison reconciliation even if a compatible packet exists.
 // No view/caster membership or resource lifetime is cached here.
 class ALMetalShadowCaptureAdmission
 {
@@ -253,10 +254,24 @@ public:
     void invalidate() noexcept { mValid = false; barrier(); }
     bool complete(std::size_t expected_sources) const noexcept
     {
-        return mValid && mSources == expected_sources;
+        return mValid && mSources <= expected_sources &&
+            mOmitted == expected_sources - mSources;
     }
     std::size_t sourceCount() const noexcept { return mSources; }
     std::size_t mergedSourceCount() const noexcept { return mMerged; }
+    std::size_t omittedSourceCount() const noexcept { return mOmitted; }
+
+    bool admitOmitted() noexcept
+    {
+        barrier();
+        if (!mValid || mOmitted == std::numeric_limits<std::size_t>::max() - mSources)
+        {
+            invalidate();
+            return false;
+        }
+        ++mOmitted;
+        return true;
+    }
 
     bool admitSeparate() noexcept
     {
@@ -347,7 +362,7 @@ private:
     }
     bool admit() noexcept
     {
-        if (!mValid || mSources == std::numeric_limits<std::size_t>::max())
+        if (!mValid || mSources == std::numeric_limits<std::size_t>::max() - mOmitted)
         {
             invalidate();
             return false;
@@ -357,6 +372,7 @@ private:
     }
     std::size_t mSources = 0;
     std::size_t mMerged = 0;
+    std::size_t mOmitted = 0;
     bool mValid = true;
     bool mOpaqueTail = false;
     bool mReverseZ = false;

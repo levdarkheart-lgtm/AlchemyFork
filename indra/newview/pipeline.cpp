@@ -1062,6 +1062,7 @@ struct LLPipeline::MetalWorldSimpleCapture
     ShadowTerrainPreflightSnapshot first_shadow_terrain_preflight_failure;
     ShadowTerrainPreflightSnapshot recent_shadow_terrain_preflight_failure;
     U64 shadow_terrain_preflight_failures = 0;
+    U64 shadow_terrain_preflight_unready_skips = 0;
     std::array<U64, static_cast<std::size_t>(ShadowTerrainPreflightReason::count)>
         shadow_terrain_preflight_reasons{};
     bool spot_shadow_avatar_pass_active = false;
@@ -3554,7 +3555,8 @@ void LLPipeline::beginMetalWorldGBufferCapture()
             log_terrain_preflight("probe",mMetalProbeWorldSimpleCapture.get());
             const auto log_shadow_terrain_preflight = [](const char* owner, const MetalWorldSimpleCapture* source)
             {
-                if (!source || !source->shadow_terrain_preflight_failures) return;
+                if (!source || (!source->shadow_terrain_preflight_failures &&
+                    !source->shadow_terrain_preflight_unready_skips)) return;
                 std::ostringstream reasons;
                 for (std::size_t i = 2; i < source->shadow_terrain_preflight_reasons.size(); ++i)
                     if (source->shadow_terrain_preflight_reasons[i])
@@ -3562,6 +3564,7 @@ void LLPipeline::beginMetalWorldGBufferCapture()
                             << '=' << source->shadow_terrain_preflight_reasons[i] << ',';
                 LL_INFOS("MetalScene") << "Native shadow terrain preflight: capture_owner=" << owner
                     << ", failures=" << source->shadow_terrain_preflight_failures
+                    << ", unready_buffer_skips=" << source->shadow_terrain_preflight_unready_skips
                     << ", reasons={" << reasons.str() << "}, recent={"
                     << source->recent_shadow_terrain_preflight_failure << '}' << LL_ENDL;
             };
@@ -15283,6 +15286,7 @@ void LLPipeline::endMetalSpotShadowCapture()
             << capture.spot_shadow_first_incomplete_source_line
             << ", batches=" << capture.spot_shadow_batches.size()
             << ", sources=" << capture.spot_shadow_admission.sourceCount()
+            << ", omitted_sources=" << capture.spot_shadow_admission.omittedSourceCount()
             << ", expected=" << capture.spot_shadow_expected_batches
             << ", renderer=" << static_cast<bool>(capture.renderer)
             << ", device=" << static_cast<bool>(capture.device)
@@ -15563,6 +15567,7 @@ void LLPipeline::endMetalSpotShadowCapture()
                 << ", size=" << scene.width << "x" << scene.height
                 << ", batches=" << rendered_batches
                 << ", sources=" << capture.spot_shadow_admission.sourceCount()
+                << ", omitted_sources=" << capture.spot_shadow_admission.omittedSourceCount()
                 << ", expected=" << capture.spot_shadow_expected_batches
                 << ", reverse_z=" << scene.reverse_z
                 << ", finite=" << finite

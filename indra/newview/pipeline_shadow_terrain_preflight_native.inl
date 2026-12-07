@@ -55,6 +55,15 @@
             return Reason::grid_scale;
         return Reason::ready;
     }();
+    if (reason == ShadowTerrainPreflightReason::missing_buffer &&
+        capture.spot_shadow_admission.admitOmitted())
+    {
+        // LLFace::renderIndexed emits no draw until this face has geometry.
+        // Keep the other captured casters, but reconcile this face separately:
+        // its cache dependency was counted even though it produces no batch.
+        ++capture.shadow_terrain_preflight_unready_skips;
+        return;
+    }
     if (reason != ShadowTerrainPreflightReason::ready)
     {
         preflight.reason = reason;

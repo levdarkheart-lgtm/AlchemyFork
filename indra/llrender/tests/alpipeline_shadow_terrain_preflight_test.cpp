@@ -5,6 +5,7 @@
  * Licensed under the GNU Lesser General Public License version 2.1 only.
  */
 #include <catch2/catch_test_macros.hpp>
+#include "../../almetal/almetalshadowcapture.h"
 
 #include <array>
 #include <cmath>
@@ -141,12 +142,14 @@ struct Capture
     ShadowTerrainPreflightSnapshot first_shadow_terrain_preflight_failure;
     ShadowTerrainPreflightSnapshot recent_shadow_terrain_preflight_failure;
     U64 shadow_terrain_preflight_failures = 0;
+    U64 shadow_terrain_preflight_unready_skips = 0;
     std::array<U64, static_cast<std::size_t>(ShadowTerrainPreflightReason::count)>
         shadow_terrain_preflight_reasons{};
     U32 spot_shadow_map = 2;
     bool spot_shadow_capture_directional = true;
     U32 spot_shadow_first_incomplete_source_line = 0;
     bool spot_shadow_capture_complete = true;
+    ALMetalShadowCaptureAdmission spot_shadow_admission;
     std::vector<int> spot_shadow_batches{1, 2, 3};
 };
 struct Fixture
@@ -179,9 +182,20 @@ struct Fixture
     }
     void run()
     {
+        accepted = false;
+        height_texture = nullptr;
         const U32 shadow_terrain_preflight_source_line = source_line;
 #include "../../newview/pipeline_shadow_terrain_preflight_native.inl"
         accepted = true;
+    }
+    // The included production fragment owns preflight only. Its caller admits
+    // a ready terrain record afterward; use the actual admission owner here
+    // without pretending this fixture extracts the remaining renderer body.
+    bool admitReadySource(int record)
+    {
+        if (!accepted || !capture.spot_shadow_admission.admitSeparate()) return false;
+        capture.spot_shadow_batches.push_back(record);
+        return true;
     }
     void checkFailure(ShadowTerrainPreflightReason reason) const
     {
@@ -207,12 +221,119 @@ TEST_CASE("Terrain shadow preflight rejects owner prerequisites before any heigh
     SECTION("patch") { f.patch = nullptr; expected = ShadowTerrainPreflightReason::missing_patch; }
     SECTION("surface") { f.surface = nullptr; expected = ShadowTerrainPreflightReason::missing_surface; }
     SECTION("region") { f.region = nullptr; expected = ShadowTerrainPreflightReason::missing_region; }
-    SECTION("buffer") { f.buffer = nullptr; expected = ShadowTerrainPreflightReason::missing_buffer; }
     f.calls.forbid_height = f.calls.forbid_native = true;
     f.calls.forbid_geometry = f.calls.forbid_grid = true;
     f.run();
     f.checkFailure(expected);
     CHECK(f.calls.order.empty());
+    CHECK(f.capture.shadow_terrain_preflight_unready_skips == 0);
+    CHECK(f.capture.spot_shadow_admission.omittedSourceCount() == 0);
+}
+
+TEST_CASE("Terrain shadow preflight omits an unpublished buffer without discarding ready sources",
+          "[shadow-terrain-preflight][ppd805]")
+{
+    using namespace ShadowTerrainPreflightTest;
+    Fixture f;
+    f.capture.spot_shadow_batches.clear();
+    f.run();
+    REQUIRE(f.accepted);
+    REQUIRE(f.admitReadySource(7));
+    REQUIRE(f.capture.spot_shadow_admission.complete(1));
+    const auto prefix = f.capture.spot_shadow_batches;
+    f.buffer = nullptr;
+    f.calls.forbid_height = f.calls.forbid_native = true;
+    f.calls.forbid_geometry = f.calls.forbid_grid = true;
+    f.run();
+    CHECK_FALSE(f.accepted); // This unready patch itself must not reach batching.
+    CHECK(f.capture.spot_shadow_capture_complete);
+    CHECK(f.capture.spot_shadow_batches == prefix);
+    CHECK(f.capture.shadow_terrain_preflight_unready_skips == 1);
+    CHECK(f.capture.shadow_terrain_preflight_failures == 0);
+    CHECK(f.capture.spot_shadow_first_incomplete_source_line == 0);
+    CHECK(f.capture.first_shadow_terrain_preflight_failure.reason == ShadowTerrainPreflightReason::not_evaluated);
+    CHECK(f.capture.recent_shadow_terrain_preflight_failure.reason == ShadowTerrainPreflightReason::not_evaluated);
+    CHECK(f.capture.spot_shadow_admission.sourceCount() == 1);
+    CHECK(f.capture.spot_shadow_admission.omittedSourceCount() == 1);
+    CHECK(f.capture.spot_shadow_admission.complete(2));
+    CHECK(f.calls.order == std::vector<std::string>{"height", "native"});
+    CHECK(f.height_texture == nullptr);
+    f.buffer = &f.buffer_value;
+    f.calls.forbid_height = f.calls.forbid_native = false;
+    f.calls.forbid_geometry = f.calls.forbid_grid = false;
+    f.run();
+    REQUIRE(f.accepted);
+    REQUIRE(f.admitReadySource(9));
+    CHECK(f.capture.spot_shadow_batches == std::vector<int>{7, 9});
+    CHECK(f.capture.spot_shadow_admission.sourceCount() == 2);
+    CHECK(f.capture.spot_shadow_admission.omittedSourceCount() == 1);
+    CHECK(f.capture.spot_shadow_admission.complete(3));
+    CHECK(f.capture.shadow_terrain_preflight_unready_skips == 1);
+    CHECK(f.calls.height_prepare == 2);
+    CHECK(f.calls.native_prepare == 2);
+}
+
+TEST_CASE("Terrain shadow preflight preserves owner rejection when a buffer is also unpublished",
+          "[shadow-terrain-preflight][ppd805]")
+{
+    using namespace ShadowTerrainPreflightTest;
+    Fixture f;
+    f.buffer = nullptr;
+    auto expected = ShadowTerrainPreflightReason::missing_face;
+    SECTION("face") { f.face = nullptr; }
+    SECTION("patch") { f.patch = nullptr; expected = ShadowTerrainPreflightReason::missing_patch; }
+    SECTION("surface") { f.surface = nullptr; expected = ShadowTerrainPreflightReason::missing_surface; }
+    SECTION("region") { f.region = nullptr; expected = ShadowTerrainPreflightReason::missing_region; }
+    f.calls.forbid_height = f.calls.forbid_native = true;
+    f.calls.forbid_geometry = f.calls.forbid_grid = true;
+    f.run();
+    f.checkFailure(expected);
+    CHECK(f.capture.shadow_terrain_preflight_unready_skips == 0);
+    CHECK(f.capture.spot_shadow_admission.omittedSourceCount() == 0);
+    CHECK(f.calls.order.empty());
+}
+
+TEST_CASE("Terrain shadow preflight cannot omit a buffer after admission has failed",
+          "[shadow-terrain-preflight][ppd805]")
+{
+    using namespace ShadowTerrainPreflightTest;
+    Fixture f;
+    f.capture.spot_shadow_admission.invalidate();
+    f.buffer = nullptr;
+    f.calls.forbid_height = f.calls.forbid_native = true;
+    f.calls.forbid_geometry = f.calls.forbid_grid = true;
+    f.run();
+    f.checkFailure(ShadowTerrainPreflightReason::missing_buffer);
+    CHECK(f.capture.shadow_terrain_preflight_unready_skips == 0);
+    CHECK(f.capture.spot_shadow_admission.omittedSourceCount() == 0);
+    CHECK_FALSE(f.capture.spot_shadow_admission.complete(0));
+    CHECK(f.calls.order.empty());
+}
+
+TEST_CASE("Terrain shadow readiness omission cannot excuse later real preparation failures",
+          "[shadow-terrain-preflight][ppd805]")
+{
+    using namespace ShadowTerrainPreflightTest;
+    Fixture f;
+    f.buffer = nullptr;
+    f.run();
+    REQUIRE(f.capture.shadow_terrain_preflight_unready_skips == 1);
+    REQUIRE(f.capture.spot_shadow_capture_complete);
+    f.buffer = &f.buffer_value;
+    auto expected = ShadowTerrainPreflightReason::height_not_current;
+    SECTION("height") { f.surface_value.maps.current = false; }
+    SECTION("native upload") { f.buffer_value.prepared = false; expected = ShadowTerrainPreflightReason::native_vertex_not_current; }
+    SECTION("position") { f.buffer_value.position = false; expected = ShadowTerrainPreflightReason::missing_position; }
+    SECTION("corner geometry") { f.face_value.count = 3; expected = ShadowTerrainPreflightReason::corner_count; }
+    SECTION("geometry range") { f.face_value.index = 1; expected = ShadowTerrainPreflightReason::geometry_range; }
+    SECTION("tessellation density") { f.tess_density = std::numeric_limits<F32>::quiet_NaN(); expected = ShadowTerrainPreflightReason::tess_density; }
+    SECTION("raster segment") { f.raster_segment = std::numeric_limits<F32>::infinity(); expected = ShadowTerrainPreflightReason::raster_segment; }
+    SECTION("grid scale") { f.surface_value.grid_scale = 0; expected = ShadowTerrainPreflightReason::grid_scale; }
+    f.run();
+    f.checkFailure(expected);
+    CHECK(f.capture.shadow_terrain_preflight_unready_skips == 1);
+    CHECK(f.capture.spot_shadow_admission.omittedSourceCount() == 1);
+    CHECK_FALSE(f.accepted);
 }
 
 TEST_CASE("Terrain shadow preflight obtains current height before preparing native geometry",
