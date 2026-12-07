@@ -1,11 +1,10 @@
 # Issue60 — bounded display-linked presentation
 
-Status: central synchronization repair in progress. PPD820proves this branch's
-immediate Metal3postcommit present can run before native scheduling. Old offscreen
-control fails64/64; scheduled repair passes0/64and7focused suites. Corrected app
-build/runtime qualification is pending.69834/69836failed; unlaunched69839also
-contains the unsafe path. All remain withdrawn. [Current incident/repair](issue-60-windowserver-watchdog-20261207.md)
-owns the next action; prior component success did not qualify the failed viewer.
+Status: STOPPED and rejected by owner.69841has severe reported FPS/UI regressions
+(PPD822/823); earlier candidates restart WindowServer. Preserve/push all issue
+work for another AI's analysis and restore working code from fresh origin/main.
+No further run, implementation, acceptance, merge or release is authorized.
+[Final rejection and handoff](issue-60-windowserver-watchdog-20261207.md).
 
 ## Source and scope
 

@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-822 -->
+<!-- next-defect-id: PPD-824 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19728,7 +19728,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Owner-test the local default-off display-link candidate for coherent UI and responsiveness during display-demand gaps; preserve physical/lifecycle/cadence gates separately.
 - Verification: Demand skips now poll completed fences/uploads only. Actual GPU-gated256poll regression preserves logical frame and nonzero pacing history, performs no wait/submission, and retires real completed work. Canonical native fence suite and linked direct/fused/no-demand UI controls pass under API+Shader Validation. No owner viewer acceptance yet.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -19747,7 +19747,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: In a separate cache-bootstrap scope, preserve purge/version semantics while creating or recognizing the absent cache directory before iterator/header operations; retain fresh and existing-cache controls.
 - Verification: Both independent empty-profile69834 startup logs reproduce the same iterator/write warnings; source caller ordering confirms cause. No repair, normal-profile incident or display-link attribution.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -19764,7 +19764,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Reconcile the default tuple in a separate configuration scope and test disabled SOCKS, explicitly configured SOCKS and HTTP-proxy selections without weakening validation.
 - Verification: Both exact69834 empty-profile startup logs report Invalid other HTTP proxy configuration: Socks; current source confirms the inconsistent defaults and corrective None branch. No repair or link dependency.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -19781,7 +19781,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Compare a properly verified linked fullscreen run and accepted native control; establish whether the strip exists on the physical display, in the actual drawable, or only in window capture before selecting a renderer/window fix.
 - Verification: Repeated captured symptom in feature-off69834. Corrected linked002 reaches the same3456x2168 native-fullscreen extent and visibly renders without that strip. Pre-change occurrence and actual drawable/compositor/capture producer remain unproved; initial linked001 stayed windowed. No repair or blanket fullscreen pass.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -19800,7 +19800,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Trace the actual Quit notification/modal push-pop ownership before changing teardown; preserve both successful normal Quit controls and distinguish duplicate stop from earlier stack removal.
 - Verification: Both linked and feature-off isolated69834 runs warn once at this caller, then emit Goodbye and exit normally with zero ERROR/FATAL. Cause and user-visible impact remain unknown; no repair or display-link attribution.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -19817,7 +19817,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Retain both failed candidates, reports and the incident-spanning command trace. Actual stalled UI encoder/resource/driver context remains missing; any targeted capture needs a separately authorized live scope. Offline69839 is not a live-qualified hang fix. No further launch authorized.
 - Verification: Exact69834 and expressly authorized69836runs match two WindowServer watchdogs. Second trace retains a47.23s recorded-completion gap and downstream main-thread shadow wait; no shader/resource fault or full wait-owner chain is proved. Both failed apps are withdrawn; local816–819fixes compile as69839but have no corrective runtime retest or owner acceptance.
 - Owner verification: failed
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -19837,7 +19837,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Retain the one-run incident-spanning command_timeline proof and failed69836 app/symbols. Recording cost and loss-free coverage remain unqualified; improve explicit producer identity under817offline and keep the original full-profile loss history/default intact. No further launch authorized.
 - Verification: Preserved footer reports byte_limit,26003full/257contention/5171budget drops, one created-uncommitted command and no committed command pending at cutoff. The later GPU stall is not covered; no root cause or performance result can be derived from this incomplete trace.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -19856,7 +19856,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Add explicit admitted/deferred/error admission at the optional whole-face boundary before cubeSnapshot or slice reset. Preserve face/sequence/age/coherent generations, completion bounds and required bootstrap/hero distinctions; prove nonblocking deferral with real GPU-gated controls. Do not remove waits by returning a generic failure after mutation.
 - Verification: Source path and optional/required branch distinction inspected independently. PPD813samples this low-level wait, but its ordinary-probe identity does not prove optional refresh rather than required missing-default-probe bootstrap. No repair, reproduced806input correlation or WindowServer root cause is established.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -19872,8 +19872,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Evidence: [Owner replay and counter relationship](work/active/issue-60-windowserver-watchdog-20261207.md).
 - Next action: Retain component-qualified elapsed-wall-time/submitted-surface correction in compiled/static-verified69839. Owner FPS verification remains pending under the813quarantine; do not broaden the claim to service-loop duration/tuning or actual scanout. No further viewer launch authorized.
 - Verification: Source trace identifies pre-gate idle counting and per-outer-period averaging. Local elapsed-time/submitted-surface correction passes24581assertions/5CPU-LLTrace cases plus native submission controls;69839/482261build/static/symbol checks pass. Exact3535 remains owner-observed, not independently logged. No live FPS retest, scanout claim or causal link to813.
-- Owner verification: pending
-- Push approval: not_granted
+- Owner verification: failed
+- Push approval: granted
 
 ### History
 
@@ -19894,7 +19894,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Retain the native-tested exact label/session-qualified producer join in compiled/static-verified69839. Actual failing encoder/resource operands remain missing from813; choose further GPU evidence only under a separately authorized live scope, preserving dynamic-label privacy and current scheduling.
 - Verification: Source68358omits the fixed UI label; replay21566/frame368 and request9657join only temporally. Local exact-label/command-token correction passes real native positive-presentation and expiry controls with session/privacy checks, then69839build/static/symbol verification. These tests do not capture the failed run's actual pipeline/resource operands or prove GPU fault/API misuse.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -19914,7 +19914,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Retain native-tested exact-window epoch fencing in compiled/static-verified69839. Actual fullscreen transition ordering/owner verification remain pending under813; no additional viewer launch authorized. Preserve SDLdelegate, unmatched-will liveness and the narrow pre-boundary-request contract; do not claim a hang fix or suppress all mid-animation work.
 - Verification: SDL3.4.18Cocoa emits enter/leave at did completion; failure need not emit a matching end. Local exact-window will/did epoch fencing passes native fixed-extent/stale-demand/unmatched-will/window-isolation controls plus69839build/static/symbol checks. Actual fullscreen ordering and813correction remain untested; its first incident had no reported window/display change.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -19933,7 +19933,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Retain actual-window logging in compiled/static-verified69839. Later owner observation remains pending under813; preserve admitted-attempt semantics, message shape/jitter fields and original logs. No new viewer launch or GPU-cause claim.
 - Verification: Inherited408fd6c014/current6d05ffuse the same nominal denominator; replay17.30log cannot establish a real rate across the long gap or refute owner3535. Local actual-elapsed correction compiles and passes static/symbol checks as482261/69839. No new test for this two-line arithmetic correction; live observation remains pending under813.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -19952,8 +19952,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Evidence: [WindowServer investigation](work/active/issue-60-windowserver-watchdog-20261207.md); [Apple drawable present contract](https://developer.apple.com/documentation/metal/mtldrawable/present()); [Apple command-buffer present contract](https://developer.apple.com/documentation/metal/mtlcommandbuffer/present(_:)).
 - Next action: First reproduce the premature hook using native offscreen command status without any onscreen presentation. Replace direct postcommit handoff with native scheduled presentation, preserving precommit-failure capture release, deadline drops and lifetime/epoch cancellation without main-thread or GPU completion waits. Then run focused native tests and build a source-pinned app; no viewer launch authorized yet.
 - Verification: Independent audits confirm command-buffer presentDrawable registers before commit but actually invokes ordinary drawable.present after native scheduling, satisfying both Metal3 synchronization and CAMetalDisplayLink commit/deadline contracts. No documented CAMetalDisplayLink exemption permits direct presentation before scheduling. Failed21566native timing is consistent with the risk; complete driver/WindowServer causality and corrective runtime remain unproved.
-- Owner verification: pending
-- Push approval: not_granted
+- Owner verification: failed
+- Push approval: granted
 
 ### History
 
@@ -19962,6 +19962,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07 PPD820repair evidence: old native offscreen witness exits42 with64/64premature callbacks (386/387checks pass). New scheduled witness exits0 with0/64 (387checks pass). Initial integration fails only obsolete synchronous fixture expectations; revised native scheduling/deadline expectations and821preallocation pass7API+Shader suites,164280assertions/55cases. No viewer launch follows. Root retains baseline, intermediate and final logs; corrected full app is next.
 
+
+- 2026-12-07: Corrected app69841/source30a08fdf16build/static346ARM64/source/OpenHT/signature checks and matching dSYM pass0. Owner expressly authorizes one guarded login/fullscreen test, including exact owned viewer SIGTERM→SIGKILL if a verified GPU wait stalls. Launch15:02:28UTC/PID19843, watcher19845/guard19850armed, normal profile/manual login, linked/VSync true, command_timeline/128MiB. Runtime sole OpenHT0.27and linked mode confirmed. Baseline WindowServer85405; outcome pending. No second corrected launch or push authorized.
 
 ## PPD-821 — Draft scheduled-handoff allocation can escape admitted-frame accounting
 
@@ -19974,8 +19976,43 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Allocate the state in presentation registration before scheduler admission, catching allocation failure as false. Commit must only transfer/copy the existing shared owner after validation. Run native abandonment/precommit-failure/scheduling tests; no viewer launch.
 - Verification: Callback state is now allocated/caught in registration before scheduler admission; commit only transfers the shared owner. Native abandonment, precommit-failure and scheduled handoff tests pass in the seven-suite batch. No allocation-failure injection; source placement removes the identified new escape path. This unpublished draft issue does not explain the earlier watchdogs.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
 - 2026-12-07: Registered review finding before correction. Preserve the820baseline and intermediate tests; the original watchdog attribution remains separate.
+
+
+## PPD-822 — Owner rejects issue60candidate performance at Home
+
+- Status: open
+- Confirmation: reported
+- Owner: Rejected issue60implementation follow-up
+- Discovered: 2026-12-07
+- Original reference: Owner reports69841runs at8–11FPS at Home versus approximately20FPS with the prior viewer, and rejects this candidate. No matched baseline/performance comparison was completed; actual throughput versus changed meter semantics remains unclassified.
+- Evidence: [Owner stop and rejection](work/active/issue-60-windowserver-watchdog-20261207.md).
+- Next action: No implementation or further run authorized. Preserve on issue branch for another AI's analysis; restore working checkout from fresh origin/main.
+- Verification: Owner reports severe regression and explicitly stops the test. Exact30a08f/69841viewer19843receives identity-checked SIGTERM15:07:32, Goodbye15:07:34, watcher process_absent and viewer/watcher/guard absence verified. Guard sends no signals. Candidate not accepted.
+- Owner verification: failed
+- Push approval: granted
+
+### History
+
+- 2026-12-07: Registered owner rejection before handoff. Owner explicitly authorizes pushing the issue branch for analysis only, not acceptance, merge or release. Work is stopped.
+
+## PPD-823 — Owner reports FPS statistics lose dotted appearance and smoothness
+
+- Status: open
+- Confirmation: reported
+- Owner: Rejected issue60FPS UI changes
+- Discovered: 2026-12-07
+- Original reference: Owner says the FPS statistics bar no longer shows the prior dots or smooth display and rejects the new UI behavior. PPD816changed FPS consumers and the statistics binding; exact visual attribution was not completed before the owner stopped work.
+- Evidence: [Owner stop and rejection](work/active/issue-60-windowserver-watchdog-20261207.md).
+- Next action: No further repair authorized in this chat. Preserve the full diff and restore remote-main code; another AI can trace and review the unwanted statistics changes on the pushed issue branch.
+- Verification: Owner report retained; no corrective UI retest or acceptance. Do not equate FPS helper/LLTrace tests with preserved user-interface behavior.
+- Owner verification: failed
+- Push approval: granted
+
+### History
+
+- 2026-12-07: Registered before stopping. Keep separate from actual throughput822and WindowServer813. Branch-publication approval is for investigation only.

@@ -3727,6 +3727,18 @@
       "title": "Draft scheduled-handoff allocation can escape admitted-frame accounting",
       "status": "investigating",
       "next_action": "Allocate the state in presentation registration before scheduler admission, catching allocation failure as false. Commit must only transfer/copy the existing shared owner after validation. Run native abandonment/precommit-failure/scheduling tests; no viewer launch."
+    },
+    {
+      "id": "PPD-822",
+      "title": "Owner rejects issue60candidate performance at Home",
+      "status": "open",
+      "next_action": "No implementation or further run authorized. Preserve on issue branch for another AI's analysis; restore working checkout from fresh origin/main."
+    },
+    {
+      "id": "PPD-823",
+      "title": "Owner reports FPS statistics lose dotted appearance and smoothness",
+      "status": "open",
+      "next_action": "No further repair authorized in this chat. Preserve the full diff and restore remote-main code; another AI can trace and review the unwanted statistics changes on the pushed issue branch."
     }
   ]
 }

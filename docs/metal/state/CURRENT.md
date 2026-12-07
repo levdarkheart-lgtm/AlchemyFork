@@ -1,19 +1,18 @@
 # Current maintenance state
 
-## Issue60 — central Metal3 presentation ordering repair
+## Issue60 — stopped and rejected by owner; preserve issue branch
 
-[Incident](../work/active/issue-60-windowserver-watchdog-20261207.md) records two
-WindowServer watchdogs on69834/69836. PPD820now identifies this branch's unsafe
-immediate drawable.present after Metal3commit, before native scheduling. Offscreen
-native regression reproduces64/64premature callbacks; scheduled repair gives0/64.
-Native scheduled handoff, atomic lifecycle/deadline guards and completion-retained
-drawables pass7CTests/164280assertions/55cases with API+Shader Validation.
-PPD821moves callback allocation before scheduler admission; abandonment/failure
-controls pass. Corrected full app build is next; no corrected viewer launch yet.
-69834/69836remain quarantined; unlaunched69839also has the unsafe order and is
-withdrawn. No further viewer launch or push is authorized. Earlier816–819fixes
-are retained; they did not resolve the crash.806earlier input link and815optional
-admission remain separate. Branch: `codex/issue-60-display-link`.
+Owner rejects69841/source30a08f:8–11FPS at Home versus prior~20, and FPS graph
+loses prior dotted/smooth behavior (PPD822/823). Owner orders viewer closed and
+all implementation stopped, then explicitly authorizes pushing the issue branch
+for another AI's analysis. This is not acceptance, merge or release approval.
+Viewer19843closes after one identity-checked SIGTERM15:07:32; Goodbye15:07:34,
+watcher process_absent and all owned viewer/watcher/guard PIDs absent. No guard
+signal or force kill. No further launch, repair or profiling authorized.
+All code/history stays on `codex/issue-60-display-link`; working checkout must
+use fresh `origin/main`, not roll back remote history. PPD813/820remain unresolved
+as an acceptable viewer delivery.7native suites and the64→0ordering probe did not
+qualify this rejected candidate. [Full handoff](../work/active/issue-60-windowserver-watchdog-20261207.md).
 
 ## Issues61/86 — accepted, merged and closed
 

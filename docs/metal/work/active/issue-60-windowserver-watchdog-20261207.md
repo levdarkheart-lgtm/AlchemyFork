@@ -1,8 +1,8 @@
-# Issue60 — owner WindowServer watchdog on candidate launch
+# STOPPED — owner rejected issue60implementation
 
-Status: central Metal3synchronization defect820reproduced and repaired locally;
-corrected full app build/runtime verification pending.69834/69836withdrawn;
-unlaunched69839also contains the unsafe handoff and is withdrawn.
+Owner orders all implementation stopped and working code restored from fresh
+origin/main. Full rejected work must remain/push on codex/issue-60-display-link
+for another AI to analyze; no acceptance, merge or release is authorized.
 
 ## Report and exact identity
 
@@ -326,3 +326,22 @@ completion467/3, telemetry564/12, frame-end8/3, FPS24581/5, frame-fences2232/10,
 UI-bindings7921/8; total164280/55cases, no reported skip. This proves removal of
 the unsafe source ordering; corrected startup/fullscreen and WindowServer outcome
 still require the new actual application, which has not been launched.
+
+
+## Final owner rejection and stop
+
+The guarded69841run is rejected: owner reports8–11FPS at Home versus prior~20,
+and the FPS statistics lose the prior dotted/smooth presentation. PPD822/823
+retain these reports without inventing a baseline comparison or visual diagnosis.
+The ordering counterexample and native tests do not establish an acceptable viewer.
+
+Owner explicitly stops all work. Exact19843receives one identity-checked SIGTERM
+at15:07:32.863; Goodbye15:07:34, watcher19845process_absent/safeQuit marker and
+independent absence of viewer19843/watcher19845/guard19850verify closure. The
+guard sends no signals. No further implementation, tests, profiling or viewer run.
+
+Owner explicitly requests issue-branch publication for another AI to inspect.
+All changes are retained on codex/issue-60-display-link. Restore this working
+checkout to freshly fetched origin/main; do not revert/merge remote main. Private
+raw reports/logs/captures remain local; code, tests and sanitized evidence are on
+the issue branch. Branch publication does not grant acceptance, merge or release.

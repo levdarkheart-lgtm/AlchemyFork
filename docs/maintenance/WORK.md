@@ -1,5 +1,5 @@
 # Maintenance transition work
-[Issue60](../metal/work/active/issue-60-windowserver-watchdog-20261207.md):820unsafe Metal3postcommit handoff reproduced64/64; scheduled repair0/64and7suites pass. Corrected app build/runtime pending; prior builds withdrawn. No further launch/push authorized.
+[Issue60 STOPPED/rejected](../metal/work/active/issue-60-windowserver-watchdog-20261207.md): owner reports8–11FPS and broken dotted/smooth statistics UI. Viewer closed. Preserve/push issue branch for analysis; restore fresh origin/main. No acceptance or further work.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
