@@ -1,16 +1,15 @@
 # Maintenance transition work
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue86 / issue61 — local terrain-shadow review
+## Issues61/86 — owner accepted; integrate to main
 
-[Terrain task](../metal/work/active/issue-86-terrain-shadow-readiness.md) pins
-main-based patchbd9c4e1431 and combined70e75746ce, retaining full-HDR217fb.
-PPD805 actual-body458/12pass after14failed control assertions;69825build/4native/
-app checks pass, owner review pending. Owner69821 ends normally; profile untouched.
-[HDR task](../metal/work/active/issue-61-hdr-feature-compatibility.md) retains
-full quality,18native/5CPU checks, owner rejection history and open Spatial800
-numerical failure. PPD799/801–804 await owner review; no push/merge authorized.
-Issue58 rejection reportPR85 remains published/unmerged; no clustering code.
+Owner accepts69825/code70e75746ce and authorizes scoped HDR+terrain publication,
+main merge and issue updates. [Terrain](../metal/work/active/issue-86-terrain-shadow-readiness.md)
+and [HDR](../metal/work/active/issue-61-hdr-feature-compatibility.md) retain source,
+checks, original rejection and live evidence. Native code matches the tested
+candidate. Verify current base/head, cleanup and required gates before guarded
+merge. Keep800precision/806input/807projector and unrelated defects open;
+external-display/sleep-wake/FPS gates are unrun. No release authorization.
 
 ## Issues75–82 — merged
 

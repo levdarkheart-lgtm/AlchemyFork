@@ -182,3 +182,11 @@ Hero complete1/firstline0/post_attempted0/base1/composed0 supports unavailable p
 publication downstream, without proving a shared cause. Exact runtime70e native
 files are unchanged. Next807 work needs the actual rejected input/producer;
 keep accepted781 and fixed805 guards intact.
+
+## Owner acceptance and integration authorization — 2026-12-07
+
+Owner explicitly accepts the tested69825 HDR+terrain work, requests merging it to
+main and updating the issues. Candidate70e application/tools source is unchanged
+through the subsequent evidence commits. Publish the scoped branch/PR and perform
+a guarded main merge after final cleanup and base/head/required-gate checks.
+Preserve open800/806/807 and all failed/unrun evidence; no release is authorized.

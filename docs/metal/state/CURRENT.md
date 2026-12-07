@@ -1,50 +1,26 @@
 # Current maintenance state
 
-## Issue86 — terrain-shadow omission ready for owner
+## Issues61/86 — owner accepted; main integration authorized
 
-[Task](../work/active/issue-86-terrain-shadow-readiness.md): patchbd9c4e1431
-from main7101b076af plus preserved full-HDR217fb yields local70e75746ce.
-PPD805 skips only owner-qualified null-buffer faces and reconciles omitted
-membership separately. Old actual preflight fails14assertions; fixed458/12pass.
-Candidate69825 build/4native suites/346ARM64/source/OpenHT/signature pass.
-GPU all-omitted stale-depth clear passes both Z conventions; owner acceptance
-and publication remain pending. Owner69825 session is now active with byte-zero
-watcher ends normalQuit. Latest run exercises2omissions/0failures; earlier
-projector/origin validation burst is separate807. Input delay806 stays unexplained.
+The owner accepts full HDR and the terrain-shadow fix in69825/source
+`70e75746ce46c129013b6e6d803610dc2139e9ea`, and explicitly requests merge to main
+and issue updates. Later changes are documentation only. [HDR evidence](../work/active/issue-61-hdr-feature-compatibility.md)
+and [terrain evidence](../work/active/issue-86-terrain-shadow-readiness.md) preserve
+original rejected69818, qualified69821, full quality and normal-profile69825.
+PPD794–799/801–805 are verified for the accepted scope; keep800/806/807 open.
 
+Canonical build/18HDR+safety suites/5CPU checks,4terrain suites/27cases/10497checks,
+346ARM64/source/OpenHT/signature/matching symbols pass. Latest normalQuit run
+exercises2terrain omissions/0shadow failures and0main cancels. Earlier run's
+2projector-lighting failures/31main cancels/nonfinite origins are independent807.
+Input delay806 recovered; cause unknown. Spatial800 physical precision target
+still fails2640components, retained as a follow-up; encoded context is separate.
+External SDR-display movement/sleep-wake/physical luminance and FPS comparisons
+remain unqualified. No release requested. Main/prospective-head verification,
+source cleanup review, scoped PR and guarded merge are the active next boundary.
 
-## Issue61 — full HDR compatibility review, local only
-
-The owner rejects the restricted69818 first slice. Code
-`49810d07fd34c35152374feac76fad7a25fc840f` extends retained quality/features and
-builds candidate69821 from main7101b076af. [Review](../research/issue-61-full-hdr-review.md)
-and [active ledger](../work/active/issue-61-hdr-feature-compatibility.md) preserve
-all failures, color contracts and next action. PPD799/801–804 await owner review;
-PPD800 numerical Spatial qualification stays open. Nothing pushed or merged.
-
-Fourteen affected native suites +4safety suites and5actual-source CPU checks pass;
-the strict Spatial case still fails2,640components. A separate encoded-domain
-context check passes but does not replace that failed physical target. Complete
-build/346ARM64/source/owned imports/OpenHT/signature/matching dSYM pass.
-
-Actual69821 Home/fullscreen run restores75%Spatial/FXAA/grading/CAS.4/tone.7 and
-keeps HDR active. Temporal75, Aurora67regional, Native/SMAA/CAS, pixel inspection
-and ordinary SDR snapshot also execute. Midday callback is source-verified;
-menu checkbox readback is unavailable, not claimed. Normal Quit/byte-zero watch
-shows0ERROR/FATAL/crash, zero sampled failure/cancel and0/40505UI rejections.
-Existing asset/network/mirror/bridge warning leads remain. Viewer is closed;
-full quality is saved and owner Automatic HDR preference preserved. Physical
-visual acceptance, external-display/sleep-wake and FPS comparisons remain unrun.
-
-Owner accepts rejection of issue58; [report PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85)
-is published, unmerged. No clustering code is carried here; preserve PPD793.
-
-Owner69821 session20261207T094415Z ends normally by10:11:10Z, safeQuit/no fatal.
-[Transition/environment audit](../research/issue-61-owner-transition-log-20261207.md)
-through09:56:42Z finds0ERROR/FATAL/main/scheduler failures, but3probe terrain-shadow
-captures reject missing geometry (newPPD805). Existing774asset403/404/material
-exhaustion and malformed-poll leads persist. Root made no renderer/profile/session change. The later terrain-shadow review
-is source70e/candidate69825 above; owner verification remains pending.
+Issue58 rejection reportPR85 remains published/unmerged; no clustering code is
+introduced. Existing asset774/worker482/parked43 leads stay separate.
 
 ## Issues75–82 — merged and closed
 

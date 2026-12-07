@@ -243,3 +243,11 @@ integrated locally with this complete217fb HDR lineage as70e75746ce; candidate
 build/native/app checks pass; no new viewer session or HDR precision claim.
 Original owner69821 exits normally with safeQuit/no fatal by10:11:10Z. PPD805
 owner verification and issue61 HDR acceptance/publication remain pending.
+
+## Owner acceptance and integration authorization — 2026-12-07
+
+Owner explicitly accepts the tested69825 HDR+terrain work, requests merging it to
+main and updating the issues. Candidate70e application/tools source is unchanged
+through the subsequent evidence commits. Publish the scoped branch/PR and perform
+a guarded main merge after final cleanup and base/head/required-gate checks.
+Preserve open800/806/807 and all failed/unrun evidence; no release is authorized.

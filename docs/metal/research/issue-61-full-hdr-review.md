@@ -1,5 +1,11 @@
 # Issue61 — full HDR compatibility review
 
+Owner acceptance update, 2026-12-07: tested combined69825/source70e is accepted
+with explicit main-merge authorization. This dated report below retains the
+original69821 qualification and limits;800precision/806input/807projector remain
+separate follow-ups. No external-display/sleep-wake/FPS result is invented.
+
+
 The owner rejected candidate69818's mandatory Native100/AA-off/CAS0/grading-off
 setup. The replacement locally integrates retained quality features into linear
 EDR output. No architectural reason to disable those features was established.
