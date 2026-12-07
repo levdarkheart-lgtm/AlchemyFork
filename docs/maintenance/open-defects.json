@@ -3643,24 +3643,6 @@
       "title": "Transient projector-shadow validation rejects lighting during an owner movement test",
       "status": "investigating",
       "next_action": "Trace the projector texture/dimension/transform/constants validation and output-source admission to identify the actual rejected field/producer. Reuse retained logs/source and obtain only missing operand evidence if needed; preserve validation and transaction cancellation. Do not attribute this to terrain omission, HDR, keyboard delay or movement without proof."
-    },
-    {
-      "id": "PPD-808",
-      "title": "Persistent EDR headroom1 has no visual extension while status says HDR active",
-      "status": "ready_for_owner",
-      "next_action": "Owner reviews local69835 on-display HDR quality and truthful active/paused/no-headroom status. Original system wedge is recovered; retain raw capability/policy state if it recurs. Keep same-process hidden\u2192foreground and external/sleep-wake qualification separate."
-    },
-    {
-      "id": "PPD-809",
-      "title": "HDR preference rows outgrow the advanced graphics column divider",
-      "status": "ready_for_owner",
-      "next_action": "Owner reviews local69835 advanced graphics layout; divider541 restores the established footer spacing. Keep acceptance/publication pending."
-    },
-    {
-      "id": "PPD-810",
-      "title": "Native graphics preferences fixture lacks accepted HDR status interface",
-      "status": "ready_for_owner",
-      "next_action": "Owner reviews the scoped69835 repair before publication; fixture-only final commit remains separate from unchanged application pin02f2a."
     }
   ]
 }

@@ -1,8 +1,8 @@
 # Issue92 — persistent EDR headroom1 and misleading active status
 
-Status: ready for owner. Local69835 is qualified for the scoped repair; owner
-display acceptance and push authorization remain pending. Autonomous normal
-profile login/log watch was authorized. All owned viewers are now closed.
+Status: owner approves main publication and issue closure for qualified69835.
+Autonomous normal-profile login/log watch was authorized and all owned viewers
+are closed. No new optical/performance observation is inferred from approval.
 
 ## Source, ownership and retained lineage
 
@@ -250,3 +250,25 @@ the original macOS wedge trigger/internal component remains unknown. Do not
 substitute potential headroom, change exposure or rewrite accepted tone mapping
 without new causal evidence. Same-process hidden→foreground and external-display/
 sleep-wake cases remain bounded follow-up validation, not demonstrated fixes.
+
+## Owner-directed publication — 2026-12-07
+
+The owner explicitly requests “commit and push to main and close the issue if
+this fix was tracked”. This authorizes direct main promotion and issue92 closure
+for the reviewed scope, overriding the usual PR route; no additional permission
+question is needed. It does not claim a new owner optical test or resolve the
+unknown initial macOS trigger. PPD808–810 record that scoped acceptance.
+
+Fresh origin/main remains5aed0ec2e4b5a666467e4f7727dd1f267a69c5dd, the exact
+validated branch base. Independent final review of f2ba379cf1 confirms only the
+8reviewed application/test paths and6documentation/index paths; no temporary
+helpers/captures, shader/quality/profile change or abandoned code. Existing native/
+CPU/build/runtime evidence remains applicable; publication changes documentation
+only. Run harness/index/diff checks, commit approval, then non-force fast-forward
+HEAD to main, verify exact remote SHA and close issue92 as completed. Preserve
+all old candidates and unrelated worktrees. No release or capture upload.
+
+Approval documentation initially fails the existing recovery line limit and enum-only
+owner/push fields. Correct the formatting, retain the explicit owner direction in
+history and rerun the unchanged validator. The guarded push attempt stops on a
+dirty-tree assertion without changing the remote; no failed check is bypassed.

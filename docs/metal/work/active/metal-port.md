@@ -3,7 +3,7 @@
 The viewer is now maintained as the current native product. Work follows the
 current request or selected [issue](../../../ISSUES.md), not the entire port.
 
-- [Current HDR headroom repair #92](issue-92-edr-headroom.md): qualified local69835, owner display acceptance pending.
+- [Current HDR headroom repair #92](issue-92-edr-headroom.md): qualified69835, owner authorizes main publication and closure.
 - [Issue46 Home-first GPU audit history](issue-46-apple-gpu-efficiency.md).
 
 - [Approved fixes and remaining warnings #34](issue-34-warning-diagnostics.md).
