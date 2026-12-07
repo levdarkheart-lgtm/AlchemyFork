@@ -1,6 +1,6 @@
 # Issue 61 — Display-aware HDR/EDR output
 
-Status: implementation in progress; no EDR display or owner acceptance claimed.
+Status: local implementation and native qualification; physical viewer/display checks pending.
 
 ## Baseline and ownership
 
@@ -103,10 +103,14 @@ Final seven affected native suites pass under API/Shader Validation, exit0/26.38
 
 The first full viewer build was invalidated when root allowed the font metadata header edit during its precompiled-header build; exit1 is retained in viewer-build-first.log. No app from that attempt is used. Headers are now settled; regenerate/rebuild dependencies normally and verify the resulting source. No copied CMake cache/object or erased failure is used.
 
-Private actual-backend cost fixture compiles0 and smoke completes0. A quiet-host serialized display/presentation+UI comparison completes0 with 1,200 measured samples (300/arm/extent) plus explicit warm-up/preflight. SDR uses ACES/mix0.7; EDR uses its H4 shoulder, so this is a quality-mode cost and not image parity or FPS. At 3456×2168 median two-command GPU-envelope sum is0.659854ms SDR/0.441312ms EDR; output-stage texture estimates total89,911,296/179,822,592bytes. This does not imply a viewer speedup; both quality caches stay warm, driver/typed/pool metrics are not disjoint RSS, and whole-world/presentation overlap is absent. Independent raw/timer/memory review is in progress. Full receipts/raw records stay private under cost/.
+Private actual-backend cost fixture compiles0 and smoke completes0. A quiet-host serialized display/presentation+UI comparison completes0 with 1,200 measured samples (300/arm/extent) plus explicit warm-up/preflight. SDR uses ACES/mix0.7; EDR uses its H4 shoulder, so this is a quality-mode cost and not image parity or FPS. At 3456×2168 median two-command GPU-envelope sum is0.659854ms SDR/0.441312ms EDR; output-stage texture estimates total89,911,296/179,822,592bytes. This does not imply a viewer speedup; both quality caches stay warm, driver/typed/pool metrics are not disjoint RSS, and whole-world/presentation overlap is absent. Independent raw/timer/memory review passes with no findings, retaining all adverse pairs and overlapping-census limits. Full receipts/raw records stay private under cost/.
 
 Native-only EDR has no original upstream display equivalent; accepted SDR/native contracts are the baseline. Source/output alpha and primaries are documented above. This is separate from brightness/grain56, rejected58 and other roadmap items.
 
+## Full viewer integration checkpoint
+
+Follow-up `2ece1be723` includes the qualified Color-atlas association and GPU exposure tests. Full viewer compilation then caught PPD798: a texture format check incorrectly used a render-target descriptor field. The failure is retained in viewer-build-final.log. The direct texture format correction is registered before repair; canonical complete viewer plus native test target build now exits0 (viewer-and-selection-build-retry.log). The extra actual selection fixture passes all eight SDR/EDR wire/contour/contrast combinations under API/Shader Validation (2.33s), including >1 background, authored midpoint conversion, contrast metadata, alpha and depth. Native-selection-validation.log retains the result. No failed-build app was launched. Independent final policy/lifecycle source review finds no additional actionable bug.
+
 ## Next action
 
-Commit the qualified color/association follow-up, rebuild the complete viewer with settled headers, then finish the physical Home/fullscreen/Midday and regional/fallback checks with continuous log watch. Use the established normal-profile Python wrapper and a real executable Start Viewer.command. Verify app/source/decoder/imports/signature; close viewer before offline analysis. Finish independent cost review and prepare an identifiable local review app; default SDR and explicit fallback stay unchanged, with no automatic HDR push/merge/release.
+Commit and source-pin the final app, then complete the physical Home/fullscreen/Midday and regional/fallback checks with continuous log watch. Use the established normal-profile Python wrapper and a real executable Start Viewer.command. Verify app/source/decoder/imports/signature; close viewer before offline analysis. Retain the completed independent cost review and prepare an identifiable local review app; default SDR and explicit fallback stay unchanged, with no automatic HDR push/merge/release.

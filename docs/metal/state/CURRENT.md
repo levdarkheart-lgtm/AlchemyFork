@@ -14,8 +14,10 @@ Initial canonical bootstrap/configure/native build and seven affected native
 suites pass under API/Shader Validation. PPD794 ordered-read metadata repair has
 actual-source CPU red/green proof; PPD795/796/797 have actual native red/green proof; final seven affected suites
 pass with all four EDR exposure/bloom families and real float drawable readback.
-The first full build hit a header/PCH edit race; headers are now settled and
-a fresh completed viewer build/live display proof remains.
+The first full build hit a header/PCH edit race; settled-source compilation then
+identified PPD798's typed descriptor access. Its correction builds the complete
+viewer successfully. A further native selection suite passes all eight SDR/EDR
+wire/contour/contrast combinations; physical live display proof remains.
 Keep proposed work local pending owner review. Every viewer run must use the
 normal wrapper/profile, fullscreen, ordinary Midday and continuous log watch.
 

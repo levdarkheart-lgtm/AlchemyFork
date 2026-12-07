@@ -346,6 +346,7 @@ if(AL_BUILD_TESTS)
             tests/almetal_avatar_coverage_test.mm
             tests/almetal_postchain_parity_test.mm
             tests/almetal_edr_output_test.mm
+            tests/almetal_selection_postprocess_test.mm
             tests/almetal_exposure_transition_test.mm
             tests/almetal_postchain_legacy_admission_test.mm
             tests/almetal_lens_policy_admission_test.mm
@@ -460,6 +461,7 @@ if(AL_BUILD_TESTS)
   set_source_files_properties(tests/almetal_avatar_coverage_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_postchain_parity_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_edr_output_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+  set_source_files_properties(tests/almetal_selection_postprocess_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_exposure_transition_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_postchain_legacy_admission_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_lens_policy_admission_test.mm

@@ -6,9 +6,10 @@
 [Contract and ledger](../metal/work/active/issue-61-display-edr.md) starts at
 main `7101b076afacf38242df26d15cb73d31b70e45ab`. Implement optional float linear-sRGB display→UI→drawable, stable
 UI reference white, actual display/headroom policy and complete SDR fallback.
-Seven initial affected native suites pass with API/Shader Validation; source
-red/green794 and new preflight795 remain tracked. Finish viewer/display/failure
-qualification and local review candidate. No push/merge/release is inferred.
+Eight affected native suites pass with API/Shader Validation, including actual
+float drawable and SDR/EDR selection proof. PPD794–798 retain failures/repairs;
+the complete viewer build now passes. Finish exact app/display/log qualification
+and local review candidate. No push/merge/release is inferred.
 
 Owner accepts issue58 rejection; [report PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85)
 is published, unmerged, and no experimental renderer code is carried. Other

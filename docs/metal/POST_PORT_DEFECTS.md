@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-798 -->
+<!-- next-defect-id: PPD-799 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19440,3 +19440,21 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Registered before repair. This is a new EDR association-contract defect; do not broaden it into an inherited SDR/double-alpha repair or tag unrelated RGBA images by channel count/category.
 
 - Actual native red/green: the seven-case retained suite originally fails two foreground-opacity assertions out of 29,934; other six cases and SDR/straight controls pass. After texture-alpha-aware FC7 conversion the complete seven affected CTest suites pass under API/Shader Validation (26.38s), including eight EDR cases, GPU exposure, surface joined drawable, association/reload, emboss and inactive-effect controls. Preserve ppd797-red-identity.json/red log and native-validation-final-color.log. No inherited double-alpha repair, CEF speculation or owner display acceptance is inferred.
+
+## PPD-798 — EDR UI reuse check names a render-target field on a texture
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue 61 viewer integration
+- Discovered: 2026-12-07
+- Original reference: Issue61 source 2ece1be723; pipeline.cpp UI reuse preflight calls descriptor().colors[0].format on world_ui_target, whose actual owner type is unique_ptr<ALMetalTexture>.
+- Evidence: [Issue61 ledger](work/active/issue-61-display-edr.md) and private viewer-build-final.log; canonical full Release build exits1 at pipeline.cpp:11303 with no member named colors in ALMetalTextureDescriptor. Earlier backend-only native tests do not compile this viewer integration unit.
+- Next action: Compare the texture descriptor's direct format field, complete the full application build, then qualify actual SDR/EDR transitions and retained UI reuse. Keep the failed build and exact source identity.
+- Verification: Compilation failure reproduced in the complete viewer; no app from this build has been staged or launched. This is a new issue61 integration error, not a main regression or owner incident.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- Registered before the field correction. The format compatibility condition remains required; removing it would evade the check rather than repair the typed access.
+- Canonical complete viewer plus native test target build passes after the direct texture-field correction; viewer-and-selection-build-retry.log retains the command result. The additional actual selection suite passes eight SDR/EDR wire/contour/contrast combinations under API/Shader Validation (2.33s). Live retained UI format transitions and owner acceptance remain next; compilation alone does not close this record.

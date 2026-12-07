@@ -11300,7 +11300,7 @@ bool LLPipeline::beginMetalWorldUICompositionCapture()
     // pools require native authority; mirror mode captures selection outlines
     // but silently skips the attached HUD surfaces.
     if (capture.world_ui_target &&
-        capture.world_ui_target->descriptor().colors[0].format != background->descriptor().format)
+        capture.world_ui_target->descriptor().format != background->descriptor().format)
         capture.world_ui_target.reset();
     if (!gGL.beginMetalUITextureCapture(
             background->descriptor().format, &gAlphaMaskProgram,

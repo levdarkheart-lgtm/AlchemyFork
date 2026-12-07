@@ -3649,6 +3649,12 @@
       "title": "EDR UI transfer treats color-font premultiplied storage as straight RGB",
       "status": "investigating",
       "next_action": "Add explicit association metadata only to the known Color font atlas and its UI batch. Preserve SDR and inherited coverage weighting; qualify native EDR conversion by unassociating sampled texture alpha, decoding, then reassociating that texture alpha. Add red/green tests with distinct foreground opacity before behavioral repair."
+    },
+    {
+      "id": "PPD-798",
+      "title": "EDR UI reuse check names a render-target field on a texture",
+      "status": "investigating",
+      "next_action": "Compare the texture descriptor's direct format field, complete the full application build, then qualify actual SDR/EDR transitions and retained UI reuse. Keep the failed build and exact source identity."
     }
   ]
 }
