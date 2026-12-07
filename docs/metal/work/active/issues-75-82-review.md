@@ -98,3 +98,13 @@ Complete the owner-authorized publication using the guarded reviewed head. The
 linked #75–82 issues and PR retain the resulting main SHA and actual hosted CI
 status. No further repair collection or owner acceptance question is needed for
 this approved scope; unrelated investigations and full release gates remain open.
+
+## Issue-body completion correction — 2026-12-07
+
+Owner notes75–82 were merged/closed but their bodies still showed original intake
+and unchecked plans. Verified levdarkheart-lgtm actor updates all8 with exact
+PR84/main7101b076af,69811/e698 source, per-issue behavior/PPDs/checks and retained
+limits. Only proven source/CPU checklist cells are checked; live voice/crossing/
+focus and old malformed-input controls stay not_run. Original intake is preserved
+as history. Independent connector readbacks match each body exactly; all remain
+closed/completed. No native/source change or new runtime result is implied.

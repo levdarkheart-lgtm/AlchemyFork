@@ -190,3 +190,18 @@ main and updating the issues. Candidate70e application/tools source is unchanged
 through the subsequent evidence commits. Publish the scoped branch/PR and perform
 a guarded main merge after final cleanup and base/head/required-gate checks.
 Preserve open800/806/807 and all failed/unrun evidence; no release is authorized.
+
+## Observed publication receipt — 2026-12-07
+
+[PR87](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/87) merges expected head
+`6aedd96117f02af323a7602ba0fe0e03cc2769af` into exact base7101b076af as
+main`12be5c9111b97f2a4782e7b99059ebdd7f613335`. Fetched main has the reviewed tree and
+application/test/tools match accepted69825/source70e. Cleanup review passes;
+no temporary shipping path/private artifact. No rulesets/protected-branch
+required checks exist. Hosted documentation/native jobs were in progress at
+merge and are not represented as passed. Issues61/86 are closed/completed with
+full results; roadmap57 is updated. Open88/89/90 retain800/806/807 respectively.
+The owner also requests stale75–82 bodies be corrected: all8 now show actual
+accepted implementation, PR84/main7101b0, source-pinned checks, historical plans
+and explicitly unrun cells. Independent readback verifies all bodies/state.
+No release, tag, private capture upload or new viewer run performed.

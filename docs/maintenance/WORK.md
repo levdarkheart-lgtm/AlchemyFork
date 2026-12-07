@@ -1,14 +1,14 @@
 # Maintenance transition work
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issues61/86 — owner accepted; integrate to main
+## Issues61/86 — merged through PR87
 
-Owner accepts69825/code70e75746ce and authorizes scoped HDR+terrain publication,
-main merge and issue updates. [Terrain](../metal/work/active/issue-86-terrain-shadow-readiness.md)
+[PR87](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/87) merged accepted69825/code70e as main12be5c9111;
+issues61/86 are closed. [Terrain](../metal/work/active/issue-86-terrain-shadow-readiness.md)
 and [HDR](../metal/work/active/issue-61-hdr-feature-compatibility.md) retain source,
 checks, original rejection and live evidence. Native code matches the tested
-candidate. Verify current base/head, cleanup and required gates before guarded
-merge. Keep800precision/806input/807projector and unrelated defects open;
+candidate. Base/head/prospective tree and cleanup passed; guarded merge succeeded.
+Keep800/#88precision,806/#89input and807/#90projector open;
 external-display/sleep-wake/FPS gates are unrun. No release authorization.
 
 ## Issues75–82 — merged
@@ -16,7 +16,8 @@ external-display/sleep-wake/FPS gates are unrun. No release authorization.
 [PR84](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/84) merges approved
 bcf3 as7101b076af; all8issues closed. [Batch evidence](../metal/work/active/issues-75-82-review.md)
 retains unchanged e698/candidate69811 code, checks and live limits. PPD783–792
-owner-verified; separate782/774/482/83and parked43 remain. No release dispatched.
+owner-verified; separate782/774/482/83and parked43 remain. All75–82 issue bodies now contain the actual accepted completion/merge/checks,
+with historical plans and unrun cells preserved. No release dispatched.
 
 ## Issue47 accepted — integration verified
 
