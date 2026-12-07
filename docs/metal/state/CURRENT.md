@@ -1,11 +1,11 @@
 # Current maintenance state
 
-## Issue92 — published to main and closed
+## Alpha14 dispatch requested; issue92 remains closed
 
+[Alpha14](../work/active/release-alpha14-main-20261207.md): owner requests publish/no watch; PPD727 notes refresh.
 [Issue92](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/92)/PPD808–810:
 [ledger](../work/active/issue-92-edr-headroom.md) retains failures/source/private evidence.
-Original16:32HDR/SDR shots both had effective1 per matching log.
-Supported HDRVideo→originalXDR1600 preset roundtrip restores current14.6093 to
+Original HDR/SDR shots had effective1; supported HDRVideo→XDR1600 roundtrip restores14.6093 to
 identical native control and unchanged69825; all display preferences restored.
 The original OS wedge trigger/internal component is unknown. No shader rewrite.
 

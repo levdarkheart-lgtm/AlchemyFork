@@ -17729,12 +17729,12 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - Status: ready_for_owner
 - Confirmation: source_confirmed
-- Owner: Owner-requested main release preflight
+- Owner: Owner-requested Alpha14 main release preflight
 - Discovered: 2026-11-30
-- Original reference: main dc4dd33888 .github/workflows/tag-release.yaml always publishes .github/release-notes/metal-alpha.md, whose introduction still identifies Alpha9/build69531 while the next requested release is Alpha11.
-- Evidence: [Alpha11 release ledger](work/active/release-alpha11-main-20261130.md).
-- Next action: Refresh the release notes for the requested Alpha11 main release before dispatch. Preserve actual owner-tested source limits and experimental-mode/signing disclosures; do not relabel an old binary as the new release.
-- Verification: Notes refreshed for Alpha11 with the current accepted fixes, experimental Aurora sharpening configuration, source-pinned local validation limits and ad-hoc signing disclosure. Viewer/tool/workflow trees are unchanged; documentation harness and diff checks qualify the metadata before dispatch. Public release completion remains pending.
+- Original reference: Recurring metadata defect: main300db7337d publishes metal-alpha.md identifying Alpha11 and obsolete Aurora sharpening/maintenance status while latest published release isAlpha13 and the next requested release isAlpha14. Original Alpha9→11 occurrence/history is retained below.
+- Evidence: [Alpha14 release ledger](work/active/release-alpha14-main-20261207.md); [original Alpha11 ledger](work/active/release-alpha11-main-20261130.md).
+- Next action: Refresh current Alpha14 release metadata, qualify documentation-only changes and dispatch the owner-authorized workflow with publish=true. Verify dispatch identity only; do not monitor publication, per owner direction.
+- Verification: Alpha14 notes now match current accepted HDR/terrain/maintenance behavior and actual supported defaults/modes. Source/notes review, unchanged production/tool/workflow trees, harness and diff checks qualify metadata. Hosted Alpha14 build/publication is deliberately unobserved, per owner no-watch instruction.
 - Owner verification: pending
 - Push approval: granted
 
@@ -17743,6 +17743,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-11-30: Registered before changing the notes. Owner explicitly requests a release of main; preparing accurate release metadata does not change viewer code or authorize an unrelated product repair.
 
 - 2026-11-30: Corrected release metadata before dispatch under the explicit owner release request. No feature, shader, sharpening, decoder or workflow behavior is changed. The new source-derived revision will be pinned in the dispatch receipt; publication must complete its existing package gates.
+
+- 2026-12-07: Owner explicitly requests “kick off release on github, no need to watch”. Reuse727 for the same stale-note recurrence rather than allocate811. Alpha13 is the latest published release; refresh notes forAlpha14 and current accepted HDR/terrain/maintenance behavior before dispatch. Original Alpha11 evidence remains history. Publication is authorized, observation of completion is not requested.
 
 ## PPD-728 — RCAS input-range regression can fail for unrelated empty inputs
 

@@ -1,51 +1,50 @@
-Alchemy Metal Alpha 11 is an Apple Silicon preview for **macOS 26 or later**.
+Alchemy Metal Alpha 14 is an Apple Silicon preview for **macOS 26 or later**.
 
-This release packages the maintained `main` branch with the recently accepted
-login, reconstruction and renderer-maintenance fixes:
+This release packages the accepted native Metal viewer fixes on `main`:
 
-- Capability updates retain coherent region endpoints across login and teleports.
-- Selected reconstruction modes can operate in eligible legacy/no-post HDR views.
-- Numeric terrain maps no longer request byte-oriented alpha/picking analysis.
-- Runtime world-shader compilation uses the same Metal 3.1 language contract as
-  the packaged shaders, avoiding the reproduced compiler-language mismatch.
-- The expired Entrust trust anchor is removed; all120 remaining PEM certificates
-  are retained byte-for-byte, with no added trust anchors.
-- Accepted hair-shadow and viewer/media-helper shutdown corrections are retained.
+- Optional HDR display output works with the selected tone mapping, colour grading,
+  antialiasing and reconstruction while keeping interface white unchanged.
+- HDR status now reports effective headroom and distinguishes active HDR, macOS
+  suppression and unavailable highlight range. macOS controls available headroom;
+  at 1× there is no highlight extension. The initial trigger of the recovered macOS
+  headroom stall remains unknown.
+- Terrain geometry that is not ready for a probe shadow is omitted from that
+  capture without cancelling the main view.
+- Accepted maintenance fixes cover WebRTC retry and lifetime handling, malformed
+  hull/glTF bounds, seated region crossings, minimized inventory focus, conference
+  rejection and ping timing.
 
-**Standard remains the default.** Optional MetalFX Spatial and Temporal modes
-provide50%, approximately67% and75% scene-resolution choices where supported.
-Experimental **67% Aurora Temporal** uses a native-Metal port of Aurora's WGSL
-reconstruction algorithm, with its RCAS sharpening off and separate viewer CAS
-bypassed while Aurora is active. The viewer has no wgpu runtime dependency.
-Scaled modes retain native-resolution UI and output-based shadow budgets.
-Unsupported reconstruction reports its effective fallback. Use Advanced Graphics
-→ World resolution to select a mode and inspect the effective status.
+**Standard rendering and SDR output remain the defaults.** To try HDR on a capable
+screen, use Advanced Graphics → Display output → Automatic HDR (EDR) and inspect
+its effective status. Snapshots and exports retain their SDR representation.
 
-The owner-tested repair candidate completed fresh Club login, Home→Club travel
-and normal shutdown with correct environment switching and no terrain alpha-layout
-warnings. Clean integration passes13 selected native suites, including actual
-Metal material/texture/terrain execution and certificate policy checks. Local
-app/source/OpenHTJ2K/signature checks and267 tool tests pass, with one optional
-private-input skip. These results belong to their recorded candidates; the hosted
-package has its own exact source/executable/shader identities in provenance.
-The publication workflow performs build/package checks rather than C++/GPU tests.
+Optional world-resolution modes include 50% Linear and 50%,67% and75% MetalFX
+Spatial or Temporal. Scaled modes keep the interface at native resolution and
+retain full-size shadow budgets. Experimental 67% Aurora Temporal has its own
+0–100 sharpening control. Unsupported views report their effective fallback;
+selected mode labels alone do not prove active reconstruction.
 
-No new performance gain is claimed. Temporal quality/settling limitations and
-other tracked product gates remain open. Skin-matrix content/range, signal-handler
-and early sound-startup follow-ups PPD-311/691/697 remain open; the isolated shared
-environment delay was dismissed by the owner after a normal retest. Investigation
-instrumentation and exclusive troubleshooting tools added for those repairs are
-excluded from main. Pre-existing production safeguards remain in place.
+Local HDR qualification includes 26 native cases with Metal API/Shader Validation,
+three affected CPU suites and two normal-profile sessions with complete log watch
+and normal shutdown. Actual window captures distinguish HDR highlights above
+ordinary white from the explicit SDR control. These observations belong to the
+recorded local candidates; the hosted package records its own exact source,
+executable and shader identities. The publication workflow runs build/package
+checks rather than the C++/GPU regression suites.
+
+No new performance gain or overall feature-parity claim is made. Spatial numerical
+precision follow-up#88 remains open. Same-process hidden-to-foreground recovery,
+external displays, sleep/wake, optical luminance and comparative FPS are not
+established by this release's HDR qualification. Existing asset delivery and
+shutdown warning investigations remain separate.
 
 Native Metal rendering, OpenHTJ2K-only texture pixel decoding, Apple IM translation,
-parcel music, WebRTC and media functionality are retained. Overall feature parity,
-prolonged stability and quality-equivalent performance remain separate gates.
+parcel music, WebRTC and media functionality are retained.
 
-The download is an **ad-hoc-signed ARM64 application ZIP**, accompanied by a
-SHA-256 checksum and build-provenance JSON. It is not Developer ID signed or
-notarized. Extract the ZIP and copy the app to Applications; no engineering
-launcher, Python observer or diagnostic command-line options are required.
-Build gates verify source identity, owned graphics imports, ARM64 slices, decoder
-provenance, strict signature integrity and archive checksums. Foreign browser/media
-internals remain a separate audit scope. Raw captures, profiles, credentials and
-account data are excluded from release assets.
+The download is an **ad-hoc-signed ARM64 application ZIP** with a SHA-256 checksum
+and build-provenance JSON. It is not Developer ID signed or notarized. Extract
+the ZIP and copy the app to Applications; no engineering launcher, Python observer
+or diagnostic command-line options are required. Build gates verify source identity,
+owned graphics imports, ARM64 slices, decoder provenance, signature integrity and
+archive checksums. Foreign browser/media internals remain a separate audit scope.
+Raw captures, profiles, credentials and account data are excluded from release assets.

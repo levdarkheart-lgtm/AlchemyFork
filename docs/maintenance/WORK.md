@@ -1,6 +1,6 @@
 # Maintenance transition work
 
-Current: [Issue92/PPD808–810](../metal/work/active/issue-92-edr-headroom.md) owner-approved repair published directly to main7ff346b3e2; remote verified and issue92 closed completed. Qualified69835/evidence and unknown OS trigger/validation limits retained.
+Current: [Alpha14 release](../metal/work/active/release-alpha14-main-20261207.md) owner-authorized publish/no-watch dispatch; refresh stale PPD727 notes, pin source and verify dispatch only. Issue92/PPD808–810 remain published/closed; accepted69835 and limits are retained.
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
 ## Issues61/86 — merged through PR87

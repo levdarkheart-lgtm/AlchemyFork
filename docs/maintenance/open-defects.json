@@ -3492,7 +3492,7 @@
       "id": "PPD-727",
       "title": "Manual release workflow reuses previous alpha identity in notes",
       "status": "ready_for_owner",
-      "next_action": "Refresh the release notes for the requested Alpha11 main release before dispatch. Preserve actual owner-tested source limits and experimental-mode/signing disclosures; do not relabel an old binary as the new release."
+      "next_action": "Refresh current Alpha14 release metadata, qualify documentation-only changes and dispatch the owner-authorized workflow with publish=true. Verify dispatch identity only; do not monitor publication, per owner direction."
     },
     {
       "id": "PPD-733",
