@@ -197,6 +197,7 @@ struct ALMetalUIRenderer::Impl
         ALMetalUIShader shader = ALMetalUIShader::textured;
         ALMetalUIBlendState blend{};
         ALMetalPixelFormat depth_format = ALMetalPixelFormat::invalid;
+        bool texture_premultiplied_color = false;
         std::unique_ptr<ALMetalRenderPipeline> state;
     };
 
@@ -637,8 +638,12 @@ struct ALMetalUIRenderer::Impl
     ALMetalRenderPipeline* pipeline(ALMetalUIShader shader,
                                     const ALMetalUIBlendState& blend,
                                     ALMetalPixelFormat depth_format,
+                                    bool texture_premultiplied_color,
                                     std::string* error)
     {
+        // The SDR key and executable are unchanged by source association.
+        const bool associated_color = linear_display &&
+            shader == ALMetalUIShader::textured && texture_premultiplied_color;
         ALMetalUIBlendState target_blend = blend;
         if (surface && target_blend.enabled &&
             target_blend.source_rgb == ALMetalBlendFactor::source_alpha &&
@@ -656,7 +661,8 @@ struct ALMetalUIRenderer::Impl
         for (PipelineEntry& entry : pipelines)
         {
             if (entry.shader == shader && sameBlend(entry.blend, target_blend) &&
-                entry.depth_format == depth_format)
+                entry.depth_format == depth_format &&
+                entry.texture_premultiplied_color == associated_color)
             {
                 return entry.state.get();
             }
@@ -679,6 +685,7 @@ struct ALMetalUIRenderer::Impl
         descriptor.depth_stencil_format = depth_format;
         descriptor.label = "Alchemy production UI pipeline";
         specializeDisplayOutput(descriptor);
+        if (associated_color) descriptor.fragment_bool_constants.push_back({7u, true});
 
         auto state = ALMetalRenderPipeline::create(*device, descriptor, error);
         if (!state)
@@ -686,7 +693,7 @@ struct ALMetalUIRenderer::Impl
             return nullptr;
         }
         pipelines.push_back(
-            {shader, target_blend, depth_format, std::move(state)});
+            {shader, target_blend, depth_format, associated_color, std::move(state)});
         refreshPipelineCount();
         return pipelines.back().state.get();
     }
@@ -1770,6 +1777,7 @@ bool ALMetalUIRenderer::reloadShaders(std::string* error)
         std::unique_ptr<ALMetalRenderPipeline> pipeline;
         if (!rebuild(old.state, pipeline)) return false;
         next.pipelines.push_back({old.shader, old.blend, old.depth_format,
+                                  old.texture_premultiplied_color,
                                   std::move(pipeline)});
     }
     for (const auto& old : mImpl->hud_pipelines)
@@ -2146,7 +2154,8 @@ bool ALMetalUIRenderer::draw(const ALMetalUIBatch& batch, std::string* error)
     }
 
     ALMetalRenderPipeline* pipeline = mImpl->pipeline(
-        batch.shader, batch.blend, mImpl->frameDepthFormat(), error);
+        batch.shader, batch.blend, mImpl->frameDepthFormat(),
+        batch.texture_premultiplied_color, error);
     ALMetalSamplerState* sampler = uses_texture
         ? mImpl->sampler(batch.sampler, error) : nullptr;
     ALMetalDepthStencilState* depth = mImpl->depthState(

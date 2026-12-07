@@ -3643,6 +3643,12 @@
       "title": "EDR UI conversion changes neutral HUD emboss multiplication",
       "status": "investigating",
       "next_action": "Add an actual native HUD emboss neutral-multiply regression before fixing. Keep data coefficients outside authored-color decoding and preserve ordinary SDR behavior and qualified linear EDR blend factors."
+    },
+    {
+      "id": "PPD-797",
+      "title": "EDR UI transfer treats color-font premultiplied storage as straight RGB",
+      "status": "investigating",
+      "next_action": "Add explicit association metadata only to the known Color font atlas and its UI batch. Preserve SDR and inherited coverage weighting; qualify native EDR conversion by unassociating sampled texture alpha, decoding, then reassociating that texture alpha. Add red/green tests with distinct foreground opacity before behavioral repair."
     }
   ]
 }

@@ -269,6 +269,8 @@ bool LLFontBitmapCache::nextOpenPos(S32 width, S32 height, S32& pos_x, S32& pos_
             mImageGLVec[bitmap_idx][slot] =
                 new LLImageGL(mBitmapWidth, mBitmapHeight, num_components,
                               /*usemipmaps=*/false);
+            mImageGLVec[bitmap_idx][slot]->setUITexturePremultipliedColor(
+                bitmap_type == EFontGlyphType::Color);
             if (!mImageGLVec[bitmap_idx][slot]->createMetalTexture(0, image_raw))
             {
                 LL_WARNS("Font") << "Could not create native font-atlas storage; the first glyph will retry"

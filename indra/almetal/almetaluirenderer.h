@@ -101,6 +101,10 @@ struct ALMetalUIBatch
     // Sample a view-compatible non-sRGB view so legacy callers that selected
     // GL_SKIP_DECODE_EXT keep filtering and multiplying encoded storage bytes.
     bool sample_linear_storage = false;
+    // Explicit producer metadata for the normal textured UI color program.
+    // Color-font atlas RGB is premultiplied in encoded space. Foreground
+    // vertex opacity remains separate from the sampled storage association.
+    bool texture_premultiplied_color = false;
     ALMetalSamplerDescriptor sampler{};
     ALMetalUIMatrices matrices{};
     ALMetalUIBlendState blend{};

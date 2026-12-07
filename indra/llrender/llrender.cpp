@@ -2894,6 +2894,8 @@ bool LLRender::drawMetalUIBuffer(LLVertexBuffer* buffer, U32 mode, U32 count,
     }
     batch.texture = metal_texture;
     batch.sample_linear_storage = !sampler.mSRGBDecode;
+    batch.texture_premultiplied_color = image &&
+        image->getUITexturePremultipliedColor();
     batch.sampler = metal_sampler_descriptor(sampler);
     batch.shader = metal_shader;
     batch.primitive = primitive;

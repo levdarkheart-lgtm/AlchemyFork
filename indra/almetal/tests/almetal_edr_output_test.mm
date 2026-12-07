@@ -285,6 +285,57 @@ TEST_CASE("EDR shoulder consumes the unchanged world exposure and linear bloom",
     for (const auto& pixel : actual) checkFloatPixel(pixel, expected);
 }
 
+TEST_CASE("EDR reads GPU adapted exposure with and without linear bloom",
+          "[almetal][edr-output][gpu-exposure]")
+{
+    Fixture f;
+    const Pixel authored{.25f, .5f, 1.f, .625f};
+    auto source = f.source(Pixels(W * H, authored));
+    auto bloom = f.source(Pixels(W * H, {.5f, .25f, .125f, 0.f}));
+    ALMetalTextureDescriptor descriptor;
+    descriptor.width = descriptor.height = 1;
+    descriptor.format = ALMetalPixelFormat::rgba16_float;
+    descriptor.usage = ALMetalTextureUsage::shader_read;
+    descriptor.label = "EDR current GPU exposure scale fixture";
+    auto exposure = ALMetalTexture::create(*f.device, descriptor, &f.error);
+    INFO(f.error); REQUIRE(exposure);
+    // The red channel is the existing display-post GPU-scale contract. Other
+    // channels and the CPU fallback intentionally differ, exposing a wrong
+    // binding/channel or accidental scalar-exposure use in either lazy PSO.
+    const std::array<__fp16, 4> scale{.5f, 31.f, 17.f, .875f};
+    auto upload = f.device->makeCommandBuffer("EDR known GPU adapted-exposure scale", &f.error);
+    REQUIRE(upload);
+    REQUIRE(exposure->upload(*upload, 0, 0, {}, scale.data(), sizeof(scale), &f.error));
+    REQUIRE(upload->commitAndWait(&f.error));
+
+    for (bool with_bloom : {false, true})
+    {
+        CAPTURE(with_bloom);
+        auto scene = f.display(*source, 4.f);
+        scene.static_exposure = 2.f;
+        scene.adapted_exposure = 3.f; // Valid fallback, deliberately not the GPU .5.
+        scene.adapted_exposure_texture = exposure.get();
+        const Pixel before_exposure = with_bloom
+            ? Pixel{.5f, .625f, 1.0625f, .625f} : authored;
+        if (with_bloom)
+        {
+            scene.bloom_texture = bloom->colorTexture(0);
+            scene.bloom_strength = .5f;
+        }
+        auto display = f.world->renderDisplayPost(scene, &f.error);
+        INFO(f.error); REQUIRE(display);
+        REQUIRE(display->descriptor().colors[0].format == ALMetalPixelFormat::rgba16_float);
+        const auto expected = shoulder(before_exposure, 4.f, 2.f * .5f);
+        const auto wrong_scalar = shoulder(before_exposure, 4.f, 2.f * 3.f);
+        for (const auto& pixel : f.read(*display->colorTexture(0)))
+        {
+            checkFloatPixel(pixel, expected);
+            CHECK(pixel[3] == authored[3]);
+            CHECK(std::abs(pixel[0] - wrong_scalar[0]) > .01f);
+        }
+    }
+}
+
 TEST_CASE("EDR highlights survive ordered textured and translucent UI at SDR reference white",
           "[almetal][edr-output][ordered-ui]")
 {

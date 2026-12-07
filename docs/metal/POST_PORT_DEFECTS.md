@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-797 -->
+<!-- next-defect-id: PPD-798 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19420,3 +19420,23 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - Registered before repair. This is a new EDR integration defect; multiplying data is not an authored UI color and must not cross that transfer function. Do not attribute it to accepted-main lighting or issue 56.
 - Native red: six-case retained suite has one neutral-emboss assertion failure out of 29,776 assertions; ordinary cases and SDR control pass. Root retains ppd796-red-and-795-green.log plus shader/backend/test/binary hashes before removing color decoding and FC5 from this data-valued shader. Final combined retest remains pending.
+
+
+## PPD-797 — EDR UI transfer treats color-font premultiplied storage as straight RGB
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue 61 authored UI alpha contract
+- Discovered: 2026-12-06
+- Original reference: Issue61 implementation 98c7380232 generic EDR UI decode. Color glyph producers declare premultiplied encoded BGRA; ALFontFace::setSubImageBGRA swizzles/copies, atlas uploads preserve channels, and font UI draws carry foreground opacity separately.
+- Evidence: [Issue61 ledger](work/active/issue-61-display-edr.md); source trace through alfontcolrv1.h:52/111, llfontfreetype.cpp, llfontbitmapcache.cpp and LLFontGL/TextCache. Independent audit confirms actual producer/consumer pairing, not an inference from BGRA or blend factors alone.
+- Next action: Add explicit association metadata only to the known Color font atlas and its UI batch. Preserve SDR and inherited coverage weighting; qualify native EDR conversion by unassociating sampled texture alpha, decoding, then reassociating that texture alpha. Add red/green tests with distinct foreground opacity before behavioral repair.
+- Verification: Premultiplied texel RGB reaches a straight sRGB decode in the new EDR path. No GPU red/green or observed owner incident is claimed yet. Current opaque-requested CEF path is not proven to have the same fractional-alpha condition and is not changed speculatively.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- Registered before repair. This is a new EDR association-contract defect; do not broaden it into an inherited SDR/double-alpha repair or tag unrelated RGBA images by channel count/category.
+
+- Actual native red/green: the seven-case retained suite originally fails two foreground-opacity assertions out of 29,934; other six cases and SDR/straight controls pass. After texture-alpha-aware FC7 conversion the complete seven affected CTest suites pass under API/Shader Validation (26.38s), including eight EDR cases, GPU exposure, surface joined drawable, association/reload, emboss and inactive-effect controls. Preserve ppd797-red-identity.json/red log and native-validation-final-color.log. No inherited double-alpha repair, CEF speculation or owner display acceptance is inferred.

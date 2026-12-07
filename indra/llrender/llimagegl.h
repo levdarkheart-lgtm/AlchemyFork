@@ -282,6 +282,11 @@ public:
     S32  getWidth(S32 discard_level = -1) const;
     S32  getHeight(S32 discard_level = -1) const;
     U8   getComponents() const { return (U8)(mUploadInFlight ? mPublished.mComponents : mComponents); }
+    // Producer-declared UI storage association; never infer it from format,
+    // component count or blend factors. Color-font atlases contain encoded
+    // premultiplied RGB. This does not alter upload bytes or SDR blending.
+    void setUITexturePremultipliedColor(bool value) { mUITexturePremultipliedColor = value; }
+    bool getUITexturePremultipliedColor() const { return mUITexturePremultipliedColor; }
     S64Bytes getTextureMemory() const { return mUploadInFlight ? mPublished.mTextureMemory : mTextureMemory; }
     S64  getBytes(S32 discard_level = -1) const;
     S64  getMipBytes(S32 discard_level = -1) const;
@@ -464,6 +469,7 @@ private:
     S8   mFormatComponents = -1; // the component count the format was worked out for, or -1
     void resolveComponentFormat(S8 components);
     bool mAutoGenMips = false;
+    bool mUITexturePremultipliedColor = false;
 
     bool mIsMask;
     bool mAnsweredMask = false; // what the last analysis answered, mIsMask but for the provisional clear

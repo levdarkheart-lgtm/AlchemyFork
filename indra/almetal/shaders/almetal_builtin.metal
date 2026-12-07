@@ -371,6 +371,31 @@ static float4 almetal_ui_display_output(float4 color)
         : color;
 }
 
+constant bool almetal_ui_premultiplied_color_texture [[function_constant(7)]];
+static bool almetal_ui_has_associated_color()
+{
+    if (is_function_constant_defined(almetal_ui_premultiplied_color_texture))
+        return almetal_ui_premultiplied_color_texture;
+    return false;
+}
+static float4 almetal_ui_textured_display_output(float4 texel, float4 vertex_color)
+{
+    if (almetal_ui_is_linear_display() && almetal_ui_has_associated_color())
+    {
+        // Color-font storage is encoded RGB times TEXTURE alpha. Foreground
+        // opacity is separate and must not alter unassociation or hue. Keep
+        // the existing coverage/blend equation; this is a transfer conversion.
+        const float texture_alpha = clamp(texel.a, 0.0, 1.0);
+        const float3 straight = texture_alpha > 0.0
+            ? texel.rgb / texture_alpha : float3(0.0);
+        const float3 linear = almetal_srgb_to_linear(
+            clamp(straight * vertex_color.rgb, 0.0, 1.0));
+        return float4(linear * texture_alpha, texel.a * vertex_color.a);
+    }
+    return almetal_ui_display_output(texel * vertex_color);
+}
+
+
 struct ALMetalObjectSkinnedVertex
 {
     float4 position;
@@ -20811,7 +20836,8 @@ fragment float4 almetal_ui_fragment(
 {
     if (constants.text_shadow_mode == 0)
     {
-        return almetal_ui_display_output(input.color * diffuse_map.sample(diffuse_sampler, input.texcoord));
+        return almetal_ui_textured_display_output(
+            diffuse_map.sample(diffuse_sampler, input.texcoord), input.color);
     }
 
     const float2 atlas_texel_size = 1.0 / float2(diffuse_map.get_width(), diffuse_map.get_height());
