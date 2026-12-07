@@ -15,6 +15,7 @@
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
+#import <QuartzCore/CABase.h>
 #include <SDL3/SDL.h>
 #include <catch2/catch_test_macros.hpp>
 
@@ -768,6 +769,57 @@ TEST_CASE("Production UI linked direct and fused transactions preserve one drawa
             REQUIRE(registered_frames > 0);
             REQUIRE(actual_presentation);
         }
+
+        // A slow CPU world/UI producer must not leave the private run-loop
+        // callback permanently stale. Do not service the link during this
+        // deliberate100ms block; final composition must obtain fresh demand.
+        bool slow_handoff_presented = false;
+        unsigned slow_registered = 0;
+        for (unsigned attempt = 0; attempt < 8 && !slow_handoff_presented; ++attempt)
+        {
+            const auto before_scheduler = f.scheduler->stats();
+            const auto before_ui = fused->stats();
+            REQUIRE(fused->draw(batch, &f.error));
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            const auto before_link = platform.surface->displayLinkStats(); // No link service.
+            const double handoff_start = CACurrentMediaTime();
+            REQUIRE(fused->endFrameAndPresent(*platform.surface, &f.error));
+            const double handoff_end = CACurrentMediaTime();
+            REQUIRE(f.scheduler->waitUntilIdle(2000, &f.error));
+            CHECK(f.scheduler->stats().submitted == before_scheduler.submitted + 1);
+            CHECK(fused->stats().frames == before_ui.frames + 1);
+            if (!fused->lastFramePresentationRegistered()) continue;
+            ++slow_registered;
+            const bool fresh_callback = platform.surface->displayLinkStats().callbacks > before_link.callbacks;
+            const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(500);
+            while (std::chrono::steady_clock::now() < until && !slow_handoff_presented)
+            {
+                const auto stats = platform.surface->displayLinkStats();
+                for (const auto& sample : stats.samples)
+                {
+                    // Attribute actual display to this synchronous handoff,
+                    // rather than a delayed callback from an earlier frame.
+                    if (!fresh_callback || sample.presented <= 0. ||
+                        sample.present_called < handoff_start ||
+                        sample.present_called > handoff_end) continue;
+                    slow_handoff_presented = true;
+                    CHECK(sample.request != 0);
+                    CHECK(sample.present_called < sample.deadline);
+                    CHECK(sample.presented >= sample.present_called);
+                }
+                if (!slow_handoff_presented)
+                {
+                    SDL_PumpEvents();
+                    platform.surface->hasPresentationDemand();
+                    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+                }
+            }
+        }
+        std::cout << "display_link_ui slow_cpu_block_ms=100 registered=" << slow_registered
+                  << " fresh_actual_handoff=" << slow_handoff_presented << '\n';
+        REQUIRE(slow_registered > 0);
+        REQUIRE(slow_handoff_presented);
+
 
         bool completed_without_demand = false;
         unsigned offscreen_callback_races = 0;

@@ -1,6 +1,7 @@
 # Issue60 — bounded display-linked presentation
 
-Status: doing; default-off implementation and qualification in progress.
+Status: doing; first guarded implementation is local with candidate69834 prepared
+for owner testing. The issue's scene, latency and broad lifecycle gates remain open.
 
 ## Source and scope
 
@@ -90,19 +91,97 @@ frame. World-source age and repeat identity still require an explicit join.
   Actual clear control callbacks7/registered4/presented1/dropped3/deadline0;
   warmed UI direct2 and fused1 registrations each observe actual display. These
   are functional fixture observations, not representative cadence measurements.
-- Eight selected canonical CTests are running: surface, policy, retained-world,
-  completion, telemetry, slack and fences pass; visibility lifecycle is pending.
-  PPD808's256-poll gated regression is included in the passing fence suite.
+- Eight selected canonical CTests pass0 with no reported skips:192243assertions/
+  65cases across surface, policy, retained-world, completion, telemetry, slack,
+  fences and visibility lifecycle. PPD808's256-poll gated regression is included.
+  Separate canonical `alrender_tests/alframeend_test` passes0.
+- Post-build slow-producer control sleeps100ms without link service, then obtains
+  a fresh callback at final fused composition and an actual presented timestamp
+  bracketed by that handoff. API+Shader control passes12391assertions/1case0.
+  This later addition is test-only; the application remains exact code d5e922b1d3.
 - `python3 tools/metal/audit_gl.py --mode strict`: exit0, source gate only.
 - Harness initially rejects the added recovery paragraph for the180-line cap;
   compact pointer retest passes0/51required files. Later PPD808 addition requires
   regenerating the compact issue index before the final harness run.
-- Complete application build/verification, physical fixed/variable-refresh,
+- Complete canonical application build passes0 at source
+  `d5e922b1d3a2efd24eacbba846abfe16e5984e2c`, version69834. Initial app build was
+  intentionally interrupted130 after514completed steps to raise compiler jobs
+  from3to6 with91%system memory free; incremental build-app-02 finishes0. No
+  compiler defect is attributed to that interruption.
+- Separately staged69834app:346ARM64components pass; source/owned-import/compiled
+  OpenHTJ2K/decoder receipt verification and deep strict ad-hoc signature pass0.
+  The first provenance command used unsupported `--app` and exited2; corrected
+  positional invocation passes0. The validator's alpha1 argument is a format
+  check only; no tag/release is created. Executable SHA256
+  `07a41aff469ccbd60dd9c068873b337574bd6c5356ae7116ca55d0bed41d2044`,
+  UUID `BDFF0295-BD65-34A6-91CA-5F677DB08F9B`; native library SHA256
+  `f58f3653ca0115070f90495c04c34b42e3fe742d90fa9fe2db21ec605aefeb4a`.
+  Generated1.7GiB dSYM passes0 and matches that exact UUID. No Developer ID,
+  notarization, release publication or product performance result is implied.
+- Physical fixed/variable-refresh,
   actual display movement/fullscreen/dialog/sleep/wake and matched Home/Club/
-  underwater samples plus owner smoothness review remain pending. No viewer
-  has been launched for this task. Feature stays off by default.
+  underwater samples plus owner smoothness review remain pending. Feature stays
+  off by default. Controlled pre-login smoke results follow.
+
+## Runtime smoke, source-qualified warnings and limits
+
+All three runs use the exact staged app/source/OpenHTJ2K0.27 decoder, a new empty
+profile and nonpersistent link/VSync/debug controls. No account login, credential
+copy, region navigation or normal-profile change occurs. Actual executable/log/
+profile preflight passes before each CUA binding. Separate byte-zero log watchers
+cover startup through normal UI Quit and finalized process absence; all six owned
+viewer/watcher PIDs are absent. Return confirms the normal Quit prompt. A CUA
+mouse-click attempt in the first prompt did not dismiss it; keyboard confirmation
+did. This alone does not establish a viewer mouse-input regression.
+
+| Run | Observed functional result | Retention and qualification limits |
+| --- | --- | --- |
+| linked001/PID67779 | Windowed3456x1916 login UI,8165callback metrics/8152presented callbacks/8118positive actual display times;2observed deadline misses. Normal Quit. | Contrary to the initial UI assumption this was not fullscreen. Telemetry stops at64MiB/68.58s before Quit;131contention/22budget drops. Full viewer log remains complete. No matched timing comparison. |
+| off001/PID68882 | Native fullscreen button transitions3456x1916→3456x2168; ordinary login UI and normal Quit;0display_link metrics. |42contention losses; requested telemetry stop, no IO error or pending command at cutoff. CUA screenshots show a white/stale top-edge strip near system chrome; PPD811 remains unproved as a drawable/renderer defect. |
+| linked002/PID69392 | Corrected native-fullscreen transition to3456x2168,7940callback metrics/7929presented callbacks/7842positive actual times; no missed event observed. Login widgets, changing web content and Quit prompt visibly render without the control's top strip. Normal Quit. | Requested telemetry stop,168contention drops, no budget/IO loss or pending command at cutoff. Zero observed missed events is not a loss-free deadline census. This is a functional control, not a cadence/latency or visual repair claim. |
+
+All3logs have the same14warning caller/count set and0ERROR/FATAL. Independent
+source review maps missing optional settings, previous-run marker/stat, channel
+maturity, optional CA.pem and absent favorites to the deliberately fresh profile
+or explicit caller branches. Thread-pool fallback INFO and pre-warm retained
+renderer INFO keep their actual meaning. HTTP dumpStats intentionally logs at
+WARNING; the pre-login logout marker is unopened because no region logout was
+sent. The Quit notification itself logs its question at WARNING.
+
+Separate PPD809 records source-confirmed missing-cache-directory purge/write
+ordering,810the inconsistent disabled-SOCKS/HTTP-proxy defaults,811the screenshot
+strip with unknown producer and812the unresolved modal-stack warning after Quit.
+These are retained without speculative fixes or display-link attribution.
+Private source reviews and immutable logs are under each smoke run; the first
+telemetry cutoff and all losses are explicit. Native exact-world throughput,
+CPU/GPU cost, queue-depth/bytes and input-to-visible latency were not measured.
+
+## Delivery and actionable next boundary
+
+Candidate folder:
+`/Users/dekstroza/Alchemy-candidates/issue-60-display-link-d5e922b1d3-20261207`.
+`DELIVERY.json` pins the app/executable, and the matching dSYM is beside the app.
+`Start Display Link.command` and `Start Native Control.command` verify its hash,
+refuse a competing viewer, use the normal profile/manual login with temporary
+presentation controls, and require a byte-zero log watcher. They do not auto-login
+or choose a destination. Private launcher Python/shell/XML checks pass; neither
+owner launcher has been executed by this task.
+
+1. Owner-test this exact local candidate's ordinary real frames and retained UI
+   at Home/Club/underwater with matched VSync, resolution, refresh, power and
+   window mode. Keep native fullscreen/actively applied Midday except deliberate
+   environment checks. Subjective smoothness and supported-feature review remain.
+2. Wire an explicit retained source-world identity into the presentation join
+   before deriving world age/repeat counts. Current frame tags denote composition;
+   callbacks, simulation worlds, completion and actual display stay distinct.
+3. Qualify fixed/variable refresh, display movement, resize/fullscreen, native
+   dialogs, minimize/background, sleep/wake and normal authenticated Quit. Do not
+   change defaults from fixture or login-screen success.
+4. Attribute PPD811 with accepted control and actual drawable/compositor/capture
+   evidence before modifying rendering. Preserve809/810/812 as separate scoped
+   maintenance tasks. Keep the first telemetry cutoff and later full control.
 
 Private logs: `artifacts/metal/issue-60/` in this worktree. Record failed controls
 and exact final source/application identity before owner testing. Next action is
-finish the selected tests and complete app build, fix in-scope failures and qualify
-the complete candidate without changing the default.
+execute the owner scene/feature review and explicit world-source join above;
+keep the guarded default and publication gate intact. No push or issue closure.

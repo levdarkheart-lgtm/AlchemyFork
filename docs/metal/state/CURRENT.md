@@ -4,10 +4,16 @@
 
 [Task](../work/active/issue-60-display-link.md) tracks branch
 `codex/issue-60-display-link` from main5aed0ec2e4. Doctor and fresh canonical
-configuration/focused build pass on M1 Max/macOS27.2.1/Xcode27.2. Default-off
-bounded native presentation passes actual-layer/direct/fused UI validation.
-PPD808 preserves render history during demand gaps. Complete build, viewer and
-owner timing qualification remain pending; no performance result or publication.
+configuration/full build and9focused CTests pass on M1 Max/macOS27.2.1/Xcode27.2.
+Default-off native presentation passes actual-layer/direct/fused/100ms producer
+controls. Candidate69834/code`d5e922b1d3` verifies346ARM64/source/OpenHT/ad-hoc
+signature/matching symbols.3isolated UI/Quit runs have full log review and no
+ERROR/FATAL; the corrected linked run verifies native fullscreen/actual display.
+PPD808 preserves gap history;809/810cache/proxy and812modal remain separate,
+811fullscreen-control capture strip has unknown origin. First linked telemetry
+hit its64MiB cap; all loss/coverage limits are retained. All owned viewers/watchers
+are absent. World-source join, scene/lifecycle and owner smoothness remain open;
+no timing benefit, owner acceptance, push or issue closure is claimed.
 
 
 ## Issues61/86 — accepted, merged and closed

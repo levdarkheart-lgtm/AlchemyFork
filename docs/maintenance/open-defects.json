@@ -3649,6 +3649,30 @@
       "title": "Display-demand skips must not end a render frame",
       "status": "ready_for_owner",
       "next_action": "Owner-test the local default-off display-link candidate for coherent UI and responsiveness during display-demand gaps; preserve physical/lifecycle/cadence gates separately."
+    },
+    {
+      "id": "PPD-809",
+      "title": "Empty-profile texture cache purges and writes before directory creation",
+      "status": "open",
+      "next_action": "In a separate cache-bootstrap scope, preserve purge/version semantics while creating or recognizing the absent cache directory before iterator/header operations; retain fresh and existing-cache controls."
+    },
+    {
+      "id": "PPD-810",
+      "title": "Disabled SOCKS default selects an invalid HTTP proxy mode",
+      "status": "open",
+      "next_action": "Reconcile the default tuple in a separate configuration scope and test disabled SOCKS, explicitly configured SOCKS and HTTP-proxy selections without weakening validation."
+    },
+    {
+      "id": "PPD-811",
+      "title": "Fullscreen control screenshots contain an unexplained top-edge strip",
+      "status": "investigating",
+      "next_action": "Compare a properly verified linked fullscreen run and accepted native control; establish whether the strip exists on the physical display, in the actual drawable, or only in window capture before selecting a renderer/window fix."
+    },
+    {
+      "id": "PPD-812",
+      "title": "Pre-login Quit warns that a modal floater is absent from its stack",
+      "status": "open",
+      "next_action": "Trace the actual Quit notification/modal push-pop ownership before changing teardown; preserve both successful normal Quit controls and distinguish duplicate stop from earlier stack removal."
     }
   ]
 }

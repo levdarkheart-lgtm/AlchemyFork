@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-809 -->
+<!-- next-defect-id: PPD-813 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19733,3 +19733,73 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Registered during independent review of the local default-off enhancement before corrective edits. Initial physical surface tests do not exercise this outer-loop path and cannot close this record. Keep it separate from baseline rendering defects and preserve the original draft in the task evidence.
 
 - 2026-12-07: Root replaces the draft frame-end call with nonblocking polling and integrates independent actual-GPU gap coverage. Focused canonical build and physical fence/UI controls pass; ready for owner review, not verified or published. Original draft diff and failed incremental link are retained privately.
+
+## PPD-809 — Empty-profile texture cache purges and writes before directory creation
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Texture cache bootstrap
+- Discovered: 2026-12-07
+- Original reference: Existing initCache mismatch path calls purgeAllTextures(true) before creating a fresh texturecache directory; lltexturecache.cpp1049–1060/1650–1695 consequently iterates an absent directory and attempts texture.entries before mkdir. No loading failure is established.
+- Evidence: [Issue60 smoke and warning review](work/active/issue-60-display-link.md).
+- Next action: In a separate cache-bootstrap scope, preserve purge/version semantics while creating or recognizing the absent cache directory before iterator/header operations; retain fresh and existing-cache controls.
+- Verification: Both independent empty-profile69834 startup logs reproduce the same iterator/write warnings; source caller ordering confirms cause. No repair, normal-profile incident or display-link attribution.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered during source-qualified continuous log review of issue60 linked and feature-off startup. Keep separate from PPD617's wrong-profile launcher failure; these profiles are exact and intentionally empty. No out-of-scope repair is bundled.
+
+## PPD-810 — Disabled SOCKS default selects an invalid HTTP proxy mode
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Default proxy configuration
+- Discovered: 2026-12-07
+- Original reference: settings.xml defaults HttpProxyType to Socks while Socks5ProxyEnabled is false. llstartup.cpp3792 rejects this combination and resets HttpProxyType to None. No network outage is established.
+- Evidence: [Issue60 smoke and warning review](work/active/issue-60-display-link.md).
+- Next action: Reconcile the default tuple in a separate configuration scope and test disabled SOCKS, explicitly configured SOCKS and HTTP-proxy selections without weakening validation.
+- Verification: Both exact69834 empty-profile startup logs report Invalid other HTTP proxy configuration: Socks; current source confirms the inconsistent defaults and corrective None branch. No repair or link dependency.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered before handoff after independent source/log review; preserve configured proxy functionality. No settings-policy change belongs in the presentation enhancement.
+
+## PPD-811 — Fullscreen control screenshots contain an unexplained top-edge strip
+
+- Status: investigating
+- Confirmation: reported
+- Owner: Native window and screenshot attribution
+- Discovered: 2026-12-07
+- Original reference: Exact69834 feature-off isolated login moves from drawable3456x1916 to3456x2168 through the native fullscreen button. Multiple CUA window screenshots show a white/stale top-edge strip around the system sharing/titlebar boundary; actual GPU attachment versus compositor/capture origin is unknown.
+- Evidence: [Issue60 smoke and qualification limits](work/active/issue-60-display-link.md).
+- Next action: Compare a properly verified linked fullscreen run and accepted native control; establish whether the strip exists on the physical display, in the actual drawable, or only in window capture before selecting a renderer/window fix.
+- Verification: Repeated captured symptom in feature-off69834. Corrected linked002 reaches the same3456x2168 native-fullscreen extent and visibly renders without that strip. Pre-change occurrence and actual drawable/compositor/capture producer remain unproved; initial linked001 stayed windowed. No repair or blanket fullscreen pass.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered before the corrected linked-fullscreen control. Existing actual-frame attribution requirements remain; do not infer a Metal draw defect from a screenshot around system chrome or silently call fullscreen qualified.
+
+- 2026-12-07: Linked002 negative control uses an observed native fullscreen-button transition, live3456x2168 descriptor and actual presentation timestamps; its captured output lacks the control strip. Both exact modes quit normally with the same warning set and no ERROR/FATAL. Keep source attribution open; no code change or accepted repair follows.
+
+## PPD-812 — Pre-login Quit warns that a modal floater is absent from its stack
+
+- Status: open
+- Confirmation: reported
+- Owner: Modal notification lifecycle
+- Discovered: 2026-12-07
+- Original reference: llmodaldialog.cpp stopModal144 reports mModal true while the floater is absent from the modal stack after the Quit toast closes. The earlier removal or duplicate stop caller is not established.
+- Evidence: [Issue60 smoke and warning review](work/active/issue-60-display-link.md).
+- Next action: Trace the actual Quit notification/modal push-pop ownership before changing teardown; preserve both successful normal Quit controls and distinguish duplicate stop from earlier stack removal.
+- Verification: Both linked and feature-off isolated69834 runs warn once at this caller, then emit Goodbye and exit normally with zero ERROR/FATAL. Cause and user-visible impact remain unknown; no repair or display-link attribution.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered after full startup-through-Quit watcher/source review. Keep normal cleanup proof, the unresolved modal warning and the separate expected Quit-prompt warning distinct. No speculative teardown fix.

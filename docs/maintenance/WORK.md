@@ -1,5 +1,5 @@
 # Maintenance transition work
-[Issue60](../metal/work/active/issue-60-display-link.md): main5aed/default-off implementation; native/build/owner timing gates pending, prior work preserved.
+[Issue60](../metal/work/active/issue-60-display-link.md): local69834/d5e default-off candidate passes build/native/UI controls; owner scenes/world-age/lifecycle remain. PPD808–812 retained; no push.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
