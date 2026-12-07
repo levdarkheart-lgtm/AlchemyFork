@@ -1,25 +1,29 @@
 # Current maintenance state
 
-## Issue92 — recovered HDR headroom; local reporting repair
+## Issue92 — HDR recovered; local69835 ready for owner
 
-[Issue92](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/92)/PPD808 uses
-codex/issue-92-edr-suppression frommain5aed0ec2e4. [Ledger](../work/active/issue-92-edr-headroom.md)
-retains all failures and private evidence. The original16:32HDR/SDR captures
-both had effective1 per the matching owner log. A temporary HDRVideo reference
-preset followed by restoration of the original XDR1600preset unwedges public
-headroom: identicalcontrol1.2→14.6093 with normal notifications, then unchanged
-accepted69825 itself reaches14.61 in normal-profile fullscreenSpatial75.
-Initial trigger/internal macOS cause is unknown; no tone-map rewrite is justified.
+[Issue92](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/92)/PPD808–810:
+[ledger](../work/active/issue-92-edr-headroom.md) retains failures/source/private evidence.
+Original16:32HDR/SDR shots both had effective1 per matching log.
+Supported HDRVideo→originalXDR1600 preset roundtrip restores current14.6093 to
+identical native control and unchanged69825; all display preferences restored.
+The original OS wedge trigger/internal component is unknown. No shader rewrite.
 
-Public AppKit suppression and truthful active/paused/no-headroom status are
-implemented locally; canonical fresh-tree build passes. Native API+shader
-validation passes26cases/152091checks, childexit0. Actual baseline HDR/SDR/HDR
-window rendition peaks14.61/1/14.61 with normal Quit and byte0watch. Source-pinned
-candidate runtime/owner acceptance remain. Personal display preferences restored;
-PPD809 repairs a packaging-gate-confirmed divider omission in existing HDR XUI;
-unchanged packaging generator now passes, pinned rebuild underway. There is
-no capture permission change, push or merge. Private own-window helper is not
-shipping code. No physical-nit or performance claim.
+Local69835/application02f2a023de reports effective headroom truthfully and honors
+AppKit suppression; PPD809 repairs divider spacing,810 repairs fixture service
+boundaries. Canonical build,26native/152091checks with API+Shader Validation,
+3CPU CTests/631sanitized graphics checks,346ARM64/embedded source/OpenHT/imports/
+signature/matching dSYM/strictGL/harness pass. Shader bundle matches accepted69825.
+Actual candidate window output peaks14.61,194489pixels above1; production log
+executes suppressedH1/epoch62. Clean subsequent normal-profile fullscreen/Midday
+relaunch restores14.61. Both candidate runs have continuous byte0watch, normal
+Quit/PIDabsent,0ERROR/FATAL and inspected renderer failures0. Midday asset state
+is independently read, not inferred from callback. All owned viewers are closed.
+
+Candidate/launcher: `/Users/dekstroza/Alchemy-candidates/issue-92-hdr-headroom-review-20261207/`
+Next: owner on-display quality acceptance; keep local until explicit push approval.
+Same-process hidden→foreground/external-display/sleep-wake/physical nits/FPS remain unqualified.
+PPD774/482/800 stay separate; no consent change, shipping probe, upload, push, merge or release.
 
 ## Issues61/86 — accepted, merged and closed
 

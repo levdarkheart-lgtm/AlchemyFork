@@ -44,6 +44,7 @@ struct Control
     void setEnabled(bool state) { enabled = state; }
     void setVisible(bool state) { visible = state; }
     void setValue(int state) { value = state; }
+    void setValue(const std::string& value) { setText(value); }
     void remove(const std::string& name) { items.erase(name); }
     const std::string& getText() const { return text; }
     void setText(const std::string& value) { text = value; ++text_writes; }
@@ -118,6 +119,15 @@ struct { F32 mMaxAnisotropy = 16.f; } gGLManager;
 // @RESOLUTION_CONTROL_TYPES@
 struct
 {
+    // Published display status is an input to the real floater draw body.
+    // This service boundary does not select physical headroom or macOS policy.
+    struct DisplayOutputStatus
+    {
+        bool edr = false;
+        F32 headroom = 1.f;
+        std::string reason = "SDR";
+    } display_output;
+    const DisplayOutputStatus& getMetalDisplayOutputStatus() const { return display_output; }
 #if HAS_RECONSTRUCTION_CONTROLS
     ALMainResolutionStatus status;
     bool inputs_pending = false;
@@ -357,6 +367,32 @@ void checkResolutionStatus()
 #endif
     CHECK(gSavedSettings.resolution_mode == 2);
     CHECK(gSavedSettings.values == saved);
+    if (auto output = floater.controls.find("display output status"); output != floater.controls.end())
+    {
+        auto& published = gPipeline.display_output;
+        published.edr = true;
+        published.headroom = 14.609313f;
+        published.reason = "HDR (EDR) active";
+        floater.draw();
+        CHECK(output->second.text.starts_with(published.reason + "\n"));
+        CHECK(output->second.text.find("14.61x") != std::string::npos);
+        CHECK(output->second.text.find("UI white unchanged") != std::string::npos);
+        published.headroom = 1.f;
+        published.reason = "HDR output enabled; paused by macOS";
+        floater.draw();
+        CHECK(output->second.text.starts_with(published.reason + "\n"));
+        CHECK(output->second.text.find("1.00x") != std::string::npos);
+        CHECK(output->second.text.find("14.61x") == std::string::npos);
+        published.reason = "HDR output enabled; no highlight headroom";
+        floater.draw();
+        CHECK(output->second.text.starts_with(published.reason + "\n"));
+        CHECK(output->second.text.find("1.00x") != std::string::npos);
+        published.edr = false;
+        published.reason = "SDR";
+        floater.draw();
+        CHECK(output->second.text == "SDR");
+        published = {};
+    }
 }
 #endif
 #if HAS_RECONSTRUCTION_CONTROLS

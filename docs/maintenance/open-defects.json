@@ -3647,14 +3647,20 @@
     {
       "id": "PPD-808",
       "title": "Persistent EDR headroom1 has no visual extension while status says HDR active",
-      "status": "investigating",
-      "next_action": "Qualify the locally repaired source-pinned candidate foreground/background HDR suppression and recovery, retain static app checks, and obtain owner display acceptance. Preserve the supported display-preset recovery procedure if the system state recurs; initial OS trigger remains unknown."
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews local69835 on-display HDR quality and truthful active/paused/no-headroom status. Original system wedge is recovered; retain raw capability/policy state if it recurs. Keep same-process hidden\u2192foreground and external/sleep-wake qualification separate."
     },
     {
       "id": "PPD-809",
       "title": "HDR preference rows outgrow the advanced graphics column divider",
-      "status": "investigating",
-      "next_action": "Complete the source-pinned build and inspect the extended divider in the candidate preference dialog. The unchanged packaging gate now passes after the layout correction; owner verification remains pending."
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews local69835 advanced graphics layout; divider541 restores the established footer spacing. Keep acceptance/publication pending."
+    },
+    {
+      "id": "PPD-810",
+      "title": "Native graphics preferences fixture lacks accepted HDR status interface",
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews the scoped69835 repair before publication; fixture-only final commit remains separate from unchanged application pin02f2a."
     }
   ]
 }

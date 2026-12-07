@@ -1,7 +1,8 @@
 # Issue92 — persistent EDR headroom1 and misleading active status
 
-Status: doing. Owner requires diagnosis and correction, with autonomous normal
-profile login/log watch authorized after closing the current viewer.
+Status: ready for owner. Local69835 is qualified for the scoped repair; owner
+display acceptance and push authorization remain pending. Autonomous normal
+profile login/log watch was authorized. All owned viewers are now closed.
 
 ## Source, ownership and retained lineage
 
@@ -65,7 +66,7 @@ from earlier69818's observed1→7.92ramp; no new API migration alone is proved a
    Require public headroom and final float highlight proof together; owner
    display acceptance remains separate. Keep all failures and old candidates.
 
-## Current checkpoint
+## Initial checkpoint (history)
 
 Doctor exits0 on this isolated tree. Owner closed PID29277 normally at20:22:57Z;
 Goodbye20:23:00Z and process absent. Native status/suppression correction and
@@ -174,3 +175,78 @@ Nonzero admission declines are not failed captures. HTTP/material/texture403
 failures remain PPD774, shutdown TextureFetch residue1 remains PPD482, and the
 single mirror warmup lacks explicit recovery proof. No blanket warning dismissal.
 Strict lexical GL gate exits0; it is not runtime or third-party subprocess proof.
+
+## Final candidate and completed local qualification
+
+Application pin02f2a023deef40b3f4a50bd8418150f378372b18 /26.4.0.69835.
+Scoped local commits319b2c9db5/02f2a023de contain suppression/status and divider
+repairs. The final successful canonical build isbuild-final-resume.log, exit0.
+PPD810 additionally repairs only the extracted graphics-preferences fixture's
+missing published-status/string-text service boundaries. Generator and original
+assertions remain unchanged;9new actual-draw label checks verify stale14.61 text
+is removed across paused/no-headroom/SDR states. Direct ASan/UBSan631checks0fail;
+this test-only source delta is recorded separately from the application build pin.
+No shipping source changes after02f2a, no additional renderer hooks/settings.
+
+Final native API+Shader Validation rerun passes26cases/152091assertions, actual
+child51432 exits0; canonical CTest3/3 passes native_graphics_preferences,
+reconstruction_eligibility and graphics_preset_roundtrip. verify_app exits0:
+346ARM64 Mach-O/0invalid. verify_release exits0 for embedded source, owned imports,
+compiled native features and OpenHT receipt;26.4.0.69835-alpha1 is a validation
+argument only, not a created tag/release. Ad-hoc deep/strict signature validates.
+Matching dSYM UUID9C472BCE-D37A-3231-8E44-235B7BF1D7BB is retained. Shader bundle
+f58f3653ca0115070f90495c04c34b42e3fe742d90fa9fe2db21ec605aefeb4a is byte-identical
+to accepted69825. Strict GL source gate/harness/diff checks pass; no FPS claim.
+
+Review directory:
+`/Users/dekstroza/Alchemy-candidates/issue-92-hdr-headroom-review-20261207/`
+contains Alchemy HDR Repair.app, matching dSYM, normal-profile Start Viewer.command,
+identity-pinned launcher/helper and DELIVERY.json. Executable SHA256:
+a606b0c9543a785588e6046ce9435cfcd01433c2720b9c3521b4e35ed6f23c6d.
+Launcher clears inherited graphics diagnostic overrides, never copies credentials,
+and starts byte0 continuous log watch. Both runs attest actual soleOpenHTJ2K0.27.0
+decode. Existing normal profile/cache and Spatial75/FXAAUltra/ACES.7/grade/exposure1
+are read back; nativefullscreen is3456×2168, scene2592×1626. Divider/status text
+are inspected in the actual dialog. No personal display preference change remains.
+
+Candidate run20261207T211811Z/PID59843 actual own-window float capture is finite,
+opaque, encodedP3 peak3.169921875 /decodedlinear14.6096668;194489pixels exceed1.
+Capture metadata attests active foreground PID59843, suppressionfalse/headroom
+14.609313. No synthetic highlight is injected. Only documented currentProcess/
+exact-ownwindow access is used; general capture consent remainsfalse. Private
+helper initial compile omits module flags and fails before execution; corrected
+-fmodules/-fcxx-modules compilation succeeds. Helpers stay outside the bundle.
+
+The production pipeline itself records activeH14.6093/suppressed0/epoch61 at
+21:18:32Z → paused by macOS/H1/suppressed1/epoch62 at21:26:33Z, preserving float
+format. Hidden UI value can remain cached until draw. CUA activation attempts
+through another fullscreen Space do not establish same-process foreground
+recovery; no such claim is made. The normal Quit/relaunch below independently
+re-establishes the foreground state. Menu clicking did not qualify the environment
+checkbox; raw debugger data does instead, without inferior function calls:
+selectedLOCAL=1; local/current environment and sky pointers match, nonnull, and
+both asset IDs equal KNOWN_SKY_MIDDAY c46226b4-0e43-5a56-9708-d27ca1df3292.
+The first synthetic-formatter field read returns invalid zeros and is explicitly
+unqualified; corrected GetNonSyntheticValue field reads establish the result.
+
+First candidate run endsGoodbye21:30:13Z, PIDabsent; exact byte0watch equality
+8449lines/2841240bytes,7348INFO/166WARNING/0ERROR-FATAL. Inspected renderer
+failure/cancel/allocation/upload/failed-view counters0; UI0/38366rejected. Private
+source-data read and debug capture make this unsuitable for performance claims.
+
+Clean relaunch20261207T213030Z/PID60941 uses the same unchanged executable,
+loads no private capture module, reaches14.6093/suppressed0 at21:30:47Z and
+nativefullscreen3456×2168. Midday is independently verified again by raw selected/
+local/current asset reads. Normal QuitGoodbye21:32:15Z/PIDabsent; exact byte0watch
+2682lines/636986bytes,2051INFO/73WARNING/0ERROR-FATAL; inspected renderer failure
+counters0/UI0of37275rejected. Existing asset774/worker482 warnings remain open;
+Spatial800 precision and external-display/sleep-wake/optical/performance gates
+are not closed. No push, merge, release or private capture upload has occurred.
+
+Next: owner opens Start Viewer.command, judges actual on-display highlight
+quality and confirms the repaired scope. If persistent1 recurs, retain the actual
+active/suppression/current/potential state before the supported preset roundtrip;
+the original macOS wedge trigger/internal component remains unknown. Do not
+substitute potential headroom, change exposure or rewrite accepted tone mapping
+without new causal evidence. Same-process hidden→foreground and external-display/
+sleep-wake cases remain bounded follow-up validation, not demonstrated fixes.

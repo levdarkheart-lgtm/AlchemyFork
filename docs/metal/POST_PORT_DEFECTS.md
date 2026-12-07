@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-810 -->
+<!-- next-defect-id: PPD-811 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19717,14 +19717,14 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-808 — Persistent EDR headroom1 has no visual extension while status says HDR active
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue92 display headroom and effective HDR status
 - Discovered: 2026-12-07
 - Original reference: Accepted70e75746ce/69825 native HDR display, now current main5aed0ec2e4. AtH1 display shader returnsSDR; prepareMetalDisplayOutput calls the float path active from potential capability. Native EDR has no upstream GL equivalent.
 - Evidence: [Issue92 diagnosis and repair](work/active/issue-92-edr-headroom.md), [issue92](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/92).
-- Next action: Qualify the locally repaired source-pinned candidate foreground/background HDR suppression and recovery, retain static app checks, and obtain owner display acceptance. Preserve the supported display-preset recovery procedure if the system state recurs; initial OS trigger remains unknown.
-- Verification: Owner HUD/preferences and matching original screenshot log agree current1/potential16. Temporary HDRVideo preset then restoration of originalXDR1600 unwedges the identical native control and unchanged69825 to14.6093. Actual viewer HDR/SDR/HDR window float rendition peaks14.61/1/14.61. Native API+shader validation passes26cases/152091checks, childexit0; canonical build passes. Local status/policy repair honors AppKit suppression and labels effective headroom. Initial OS trigger/internal cause and owner acceptance remain unproved.
+- Next action: Owner reviews local69835 on-display HDR quality and truthful active/paused/no-headroom status. Original system wedge is recovered; retain raw capability/policy state if it recurs. Keep same-process hidden→foreground and external/sleep-wake qualification separate.
+- Verification: Local69835/source02f2a passes canonical build,26native/152091checks,3CPU suites,346ARM64/source/OpenHT/signature/symbol checks. Real window output reaches14.61 with194489pixels above1. Actual suppression changes epoch61/H14.61→epoch62/H1; subsequent clean normal-profile fullscreen/Midday relaunch returns14.61. Both normalQuit/watch audits have0ERROR/FATAL and inspected renderer failures0. Original OS trigger and owner optical acceptance remain unknown.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -19734,16 +19734,18 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Supported display-preset roundtrip restores current HDR headroom with all original display preferences restored; unchanged accepted viewer and float-window A/B/A establish recovered output. Correct misleading active label and honor macOS application suppression locally. No potential fallback, shader rewrite or physical-nit claim. Build and26native cases pass; final pinned candidate runtime and owner verification remain.
 
+- 2026-12-07: Final local69835 qualification is recorded in the Issue92 ledger. Application pin02f2a, successful build/native/CPU/static checks and completed normal-profile runs are retained; owner acceptance and push approval remain pending.
+
 ## PPD-809 — HDR preference rows outgrow the advanced graphics column divider
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue92 candidate qualification
 - Discovered: 2026-12-07
 - Original reference: Accepted main5aed0ec2 and earlier49810d07 enlarge the advanced graphics footer to579 but retain divider height471. Existing native_graphics_preferences packaging gate requires footer minus38 (541); canonical tests-mode pinned build exposes the mismatch.
 - Evidence: [Issue92 ledger](work/active/issue-92-edr-headroom.md); private build-pinned.log preserves failed generator assertion before candidate launch.
-- Next action: Complete the source-pinned build and inspect the extended divider in the candidate preference dialog. The unchanged packaging gate now passes after the layout correction; owner verification remains pending.
-- Verification: Python generator stops at existing vertical divider assertion; no native test or candidate pass inferred from the failed build. HDR runtime recovery808 is independent of this layout failure.
+- Next action: Owner reviews local69835 advanced graphics layout; divider541 restores the established footer spacing. Keep acceptance/publication pending.
+- Verification: Original unchanged packaging gate and sanitized631check graphics fixture pass; canonical final build and3affected CTests pass. Actual candidate dialog divider and status are visually inspected in normal-profile fullscreen. No test contract was weakened.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -19752,3 +19754,24 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Registered before repair. Qualified Python configure newly enables the peer packaging generator that earlier successful viewer builds had not exercised. Preserve the failed build and original application source; choose a concrete layout correction rather than weaken the existing contract.
 
 - 2026-12-07: History confirms Aurora876ff7da98 grew footer/divider together by22. HDR98c7380232 grew footer509→579 by70 but omitted divider growth. Restore divider471→541 only; unchanged native_graphics_preferences generator passes with qualified Python, no contract weakening. Canonical full pinned build is rerun; earlier failed receipt retained.
+
+- 2026-12-07: Final local69835 qualification is recorded in the Issue92 ledger. Application pin02f2a, successful build/native/CPU/static checks and completed normal-profile runs are retained; owner acceptance and push approval remain pending.
+
+## PPD-810 — Native graphics preferences fixture lacks accepted HDR status interface
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Issue92 qualification
+- Discovered: 2026-12-07
+- Original reference: Accepted HDR draw() reads gPipeline.getMetalDisplayOutputStatus() and assigns text to LLTextBox, but existing extracted-method fixture implements neither interface. Native graphics preferences compile fails after PPD809 packaging correction.
+- Evidence: [Issue92 ledger](work/active/issue-92-edr-headroom.md); private build-final.log records two compile errors before runtime.
+- Next action: Owner reviews the scoped69835 repair before publication; fixture-only final commit remains separate from unchanged application pin02f2a.
+- Verification: Only fixture service boundaries/string values and9stale-status assertions change. Original generator/extracted production draw/assertions retained. Direct ASan/UBSan631checks and canonical3CPU CTests pass; final successful canonical build uses this fixture delta. No shipping renderer source change.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered before repair. Qualified Python exposes previously unbuilt peer fixture. Preserve the two compile errors; repair service boundaries instead of removing actual HDR draw() coverage.
+
+- 2026-12-07: Final local69835 qualification is recorded in the Issue92 ledger. Application pin02f2a, successful build/native/CPU/static checks and completed normal-profile runs are retained; owner acceptance and push approval remain pending.
