@@ -95,8 +95,8 @@ void LLStatsListener::getPerfData(LLSD const & evt)
 
     LLSD frametime;
 
-    setPeriodArray(frametime, "fps", last, recording, num_periods, LLStatViewer::FPS,
-        [](LLTrace::Recording& period, const auto& stat) { return period.getPerSec(stat); });
+    setPeriodArray(frametime, "fps", last, recording, num_periods, LLStatViewer::FPS_SAMPLE,
+        [](LLTrace::Recording& period, const auto& stat) { return period.getMean(stat); });
 
     setPeriodArray(frametime, "frame_time_ms", last, recording, num_periods, LLStatViewer::FRAMETIME,
         [](LLTrace::Recording& period, const auto& stat) { return period.getMean(stat); });

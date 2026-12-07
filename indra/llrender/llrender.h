@@ -402,6 +402,11 @@ public:
     // performs renderer housekeeping but does not submit a second clear
     // drawable over this frame.
     bool presentMetalTexture(const ALMetalTexture* texture);
+    // Successful CPU command submissions which registered one surface
+    // presentation. This is not GPU completion, scanout or world freshness.
+    // A later deadline miss or dropped presentation does not undo submission.
+    // Keep the lifetime counter across backend changes; observers take deltas.
+    U64 metalSurfaceSubmissionCount() const noexcept { return mMetalSurfaceSubmissions; }
     bool setMetalPresentationOpaque(bool opaque);
     // Frame-boundary transition only. Settle prior submitted presentation work
     // once when changing output interpretation; reject an open UI transaction.
@@ -852,6 +857,8 @@ private:
     bool mMetalUICaptureLinearDisplay = false;
     bool mMetalUIReplacementEnabled = true;
     bool mMetalUISurfaceFrameSubmitted = false;
+    U64 mMetalSurfaceSubmissions = 0;
+    void recordMetalSurfaceSubmission(bool submitted) noexcept;
 #endif
 
     std::vector<LLVector4a> mUIOffset;

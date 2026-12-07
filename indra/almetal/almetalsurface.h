@@ -156,6 +156,9 @@ public:
     bool setDisplayLinkSuspended(bool suspended, std::string* error = nullptr);
     bool displayLinkActive() const noexcept;
     bool hasPresentationDemand();
+    // Fullscreen will/did boundaries on this surface's exact NSWindow also
+    // retire demand, including unchanged pixel extents. They do not suspend
+    // rendering while waiting for a matching transition-end notification.
     void invalidateDisplayLinkUpdates();
     ALMetalDisplayLinkStats displayLinkStats() const;
 
@@ -183,6 +186,7 @@ public:
 
 private:
     bool updateDisplayLink(std::string* error);
+    void stopWindowLifecycleObservation();
     void stopDisplayLink();
     void serviceDisplayLink();
     struct Impl;

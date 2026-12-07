@@ -47,6 +47,7 @@ set(
   alprimitiveplot.h
   alquerypool.h
   alrendercapabilities.h
+  alrenderframerate.h
   alrendertargetdesc.h
   alsamplerstate.h
   altextureslot.h
@@ -244,6 +245,7 @@ if(AL_BUILD_TESTS)
       tests/alfontshaping_test.cpp
       tests/alpacingslack_test.cpp
       tests/alrendercapabilities_test.cpp
+      tests/alrenderframerate_test.cpp
       tests/alrenderstate_test.cpp
       tests/alrendertargetdesc_test.cpp
       tests/llfontbitmapcache_test.cpp

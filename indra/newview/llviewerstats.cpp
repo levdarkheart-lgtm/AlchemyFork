@@ -73,7 +73,7 @@
 namespace LLStatViewer
 {
 
-LLTrace::CountStatHandle<>  FPS("FPS", "Frames rendered"),
+LLTrace::CountStatHandle<>  FPS("FPS", "CPU-submitted surface render frames"),
                             PACKETS_IN("Packets In", "Packets received"),
                             PACKETS_LOST("packetsloststat", "Packets lost"),
                             PACKETS_OUT("packetsoutstat", "Packets sent"),
@@ -247,6 +247,14 @@ LLViewerStats::~LLViewerStats()
 void LLViewerStats::resetStats()
 {
     getRecording().reset();
+    mRenderFrameRate.reset();
+}
+
+void LLViewerStats::recordRenderSubmissions(U64 submissions)
+{
+    if (submissions) add(LLStatViewer::FPS, static_cast<F64>(submissions));
+    sample(LLStatViewer::FPS_SAMPLE,
+        mRenderFrameRate.update(LLTimer::getTotalSeconds(), submissions));
 }
 
 // Helper for calculating Nth percentile with linear interpolation
@@ -456,12 +464,6 @@ void update_statistics()
             sample(LLStatViewer::SIM_PING, U32Seconds(10));
         }
     }
-
-    if (LLViewerStats::instance().getRecording().getSum(LLStatViewer::FPS))
-    {
-        sample(LLStatViewer::FPS_SAMPLE, LLTrace::get_frame_recording().getPeriodMeanPerSec(LLStatViewer::FPS));
-    }
-    add(LLStatViewer::FPS, 1);
 
     F64Bits layer_bits = gVLManager.getLandBits() + gVLManager.getWindBits() + gVLManager.getCloudBits();
     add(LLStatViewer::LAYERS_NETWORK_DATA_RECEIVED, layer_bits);

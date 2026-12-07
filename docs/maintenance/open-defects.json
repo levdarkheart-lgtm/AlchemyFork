@@ -3684,13 +3684,31 @@
       "id": "PPD-814",
       "title": "Startup telemetry exhausts its budget before the WindowServer incident",
       "status": "investigating",
-      "next_action": "Retain the component-qualified command_timeline profile and source-pinned offline69836 app/symbols. Live incident coverage and cost remain unqualified; select any replay separately with the owner because PPD813 restarted WindowServer. Keep original loss counters and full-mode default intact."
+      "next_action": "Retain the one-run incident-spanning command_timeline proof and failed69836 app/symbols. Recording cost and loss-free coverage remain unqualified; improve explicit producer identity under817offline and keep the original full-profile loss history/default intact. No further launch authorized."
     },
     {
       "id": "PPD-815",
       "title": "Optional probe refresh can enter an unbounded main-thread GPU wait",
       "status": "open",
       "next_action": "Add explicit admitted/deferred/error admission at the optional whole-face boundary before cubeSnapshot or slice reset. Preserve face/sequence/age/coherent generations, completion bounds and required bootstrap/hero distinctions; prove nonblocking deferral with real GPU-gated controls. Do not remove waits by returning a generic failure after mutation."
+    },
+    {
+      "id": "PPD-816",
+      "title": "Displayed FPS counts no-demand service iterations as rendered frames",
+      "status": "investigating",
+      "next_action": "Retain the component-qualified elapsed-wall-time/submitted-surface correction and verify the full app offline. Owner FPS verification remains pending under the813quarantine; do not broaden the claim to service-loop duration/tuning or actual scanout."
+    },
+    {
+      "id": "PPD-817",
+      "title": "Incident telemetry obscures the production UI command and presentation join",
+      "status": "investigating",
+      "next_action": "Retain the native-tested exact label/session-qualified producer join and verify the full app offline. Actual failing encoder/resource operands remain missing from813; choose further GPU evidence only under a separately authorized live scope, preserving dynamic-label privacy and current scheduling."
+    },
+    {
+      "id": "PPD-818",
+      "title": "Display-link demand survives an observed fullscreen boundary at unchanged extent",
+      "status": "investigating",
+      "next_action": "Retain native-tested exact-window epoch fencing and verify the full app offline. Actual fullscreen transition ordering/owner verification remain pending under813; no additional viewer launch authorized. Preserve SDLdelegate, unmatched-will liveness and the narrow pre-boundary-request contract; do not claim a hang fix or suppress all mid-animation work."
     }
   ]
 }

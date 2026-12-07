@@ -1,26 +1,21 @@
 # Current maintenance state
 
-## Issue60 — owner WindowServer failure; candidate withdrawn
+## Issue60 — repeated WindowServer failure; both builds withdrawn
 
-[Incident](../work/active/issue-60-windowserver-watchdog-20261207.md) records
-PPD813: owner normal-profile linked69834/PID70316 coincides with WindowServer404
-WATCHDOG40s at12:41:32UTC. Exact binary/dSYM match; no window/display change by
-owner. Viewer main is waiting for ordinary-probe shadow GPU completion; its queue
-enters IOGPU/AGX. This localizes a wait, not the initiating draw or root cause.
-Candidate69834launchers are quarantined. After preserving report/log/live sample,
-the exact candidate receives SIGTERM and exits with Goodbye; no force kill or
-relaunch. Watcher ends process_identity_unavailable, so retain that monitoring
-limit separately from independently verified process absence.
-PPD806keyboard delay may share main-thread blocking but lacks matching samples.
-PPD814telemetry filled64MiB at12:40:40, before world startup/failure. Local68358
-adds command-history retention;533assertions/11cases and offline69836app build/
-346ARM64/source/OpenHT/signature pass. No live coverage or GPU-hang fix is qualified;
-69836has not been launched. Retain private build/identity evidence and symbols.
-
-[Earlier qualification](../work/active/issue-60-display-link.md) retains exact
-69834/source`d5e922b1d3` build/346ARM64/symbols and9CTest/isolated UI results.
-Those component results do not override the owner failure. The branch remains
-`codex/issue-60-display-link`;808–812history and all world/lifecycle gates persist.
+[Incident](../work/active/issue-60-windowserver-watchdog-20261207.md) records PPD813:
+69834failed; the expressly authorized single69836/source68358 replay also freezes
+and restarts WindowServer at13:19:22UTC. Trace retains a47.23s GPU completion gap;
+main/UI command21566 precedes the downstream shadow wait21567. Cause is unproved.
+Exact identity-checked SIGTERM13:20:29 is followed by Goodbye and watcher/independent
+process absence. Both builds stay withdrawn; no further launch or push authorized.
+PPD814command-history profile retains this failure in44.53MB,0full/budget/IO losses,
+173contention drops. PPD806earlier input link stays unproved. New816confirms displayed
+FPS counts skipped service iterations;817records masked UI command/missing explicit
+presentation join;818records missing same-extent fullscreen epoch fencing. Scoped
+corrections pass6CTests/163812assertions/52cases with API+Shader Validation;
+full app verification is pending. No hang fix or actual fullscreen retest qualified.
+[Earlier qualification](../work/active/issue-60-display-link.md) retains69834component
+checks and unqualified world/lifecycle gates. Branch: `codex/issue-60-display-link`.
 
 ## Issues61/86 — accepted, merged and closed
 
@@ -150,8 +145,8 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Issue60: retain withdrawn69834 and offline diagnostic69836; correlate incident-spanning
-GPU work before a renderer repair. No automatic replay. Retain61physical-display gaps.
+Issue60: finish offline816/817/818corrections and inspect the captured UI command frontier.
+Retain both quarantines and61physical-display gaps; no further launch authorized.
 Accepted51/52require no new repair collection. Preserve separate41/42 and parked43.
 Tests do not establish prolonged stability or strict no-GL runtime qualification.
 The [release gates](../VALIDATION.md), including independent build/review evidence,

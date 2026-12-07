@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 #include "../almetaldevice.h"
+#include "../almetaldiagnostictelemetry.h"
 #include "../almetalframe.h"
 #include "../almetalpipeline.h"
 #include "../almetalresource.h"
@@ -13,6 +14,7 @@
 #include "../../llrender/llmetaluicaptureformat.h"
 
 #import <Foundation/Foundation.h>
+#import <AppKit/AppKit.h>
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
 #import <QuartzCore/CABase.h>
@@ -24,6 +26,8 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -33,6 +37,60 @@
 namespace surface_resource
 {
 namespace RP = ALMetalResourcePlanning;
+namespace DT = ALMetalDiagnosticTelemetry;
+
+struct PresentationTelemetry
+{
+    std::string directory;
+    DT::Config config;
+    PresentationTelemetry()
+    {
+        char pattern[] = "/tmp/almetal-surface-telemetry-XXXXXX";
+        auto* path = mkdtemp(pattern);
+        REQUIRE(path);
+        directory = path;
+        config.path = directory + "/events.jsonl";
+        config.source_sha = "92ddb0966c21677956eab3ecfe8dbee44a9ab813";
+        config.build_id = "contained-surface-command-identity";
+        config.profile = DT::Profile::command_timeline;
+        config.max_bytes = 1024 * 1024;
+        config.ring_records = 1024;
+        config.writer_interval_ms = 100;
+    }
+    ~PresentationTelemetry()
+    {
+        DT::stop();
+        std::filesystem::remove_all(directory);
+    }
+    void start()
+    {
+        REQUIRE_FALSE(DT::enabled());
+        std::string error;
+        REQUIRE(DT::start(config, &error));
+        REQUIRE(error.empty());
+    }
+    std::vector<NSDictionary*> rows()
+    {
+        DT::stop();
+        std::ifstream stream(config.path);
+        REQUIRE(stream.good());
+        std::vector<NSDictionary*> result;
+        std::string line;
+        while (std::getline(stream, line))
+        {
+            auto data = [NSData dataWithBytes:line.data() length:line.size()];
+            NSError* error = nil;
+            id object = [NSJSONSerialization JSONObjectWithData:data options:0 error:&error];
+            REQUIRE(error == nil);
+            REQUIRE([object isKindOfClass:NSDictionary.class]);
+            result.push_back(object);
+        }
+        REQUIRE(result.size() >= 2);
+        CHECK([result.front()[@"event"] isEqual:@"header"]);
+        CHECK([result.back()[@"event"] isEqual:@"footer"]);
+        return result;
+    }
+};
 
 template<class Predicate> bool eventually(Predicate predicate)
 {
@@ -500,6 +558,11 @@ TEST_CASE("Display-link drawables present after commit with one typed backing an
         drawable.reset();
         CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
 
+        PresentationTelemetry telemetry;
+        telemetry.start();
+        const auto session = DT::statistics().session_id;
+        std::vector<DT::CommandToken> producing_commands;
+
         // The API/Shader validation layer may make an initial encoding exceed
         // the supplied deadline. Keep those misses and retry a bounded number
         // of real callbacks; none is fabricated as a presentation result.
@@ -507,9 +570,14 @@ TEST_CASE("Display-link drawables present after commit with one typed backing an
              attempt < 6 && platform.surface->displayLinkStats().presented == 0;
              ++attempt)
         {
+            ALMetalDiagnosticFrameScope scope({91 + attempt, DT::ViewKind::main, -1});
             drawable = linkedDrawable(platform, f);
-            auto frame = f.scheduler->beginFrame("Contained linked presentation", 1000, &f.error);
+            auto frame = f.scheduler->beginFrame("Alchemy production UI frame", 1000, &f.error);
             INFO(f.error); REQUIRE(frame);
+            const auto producer = frame->commandBuffer().diagnosticToken();
+            REQUIRE(producer.session_id == session);
+            REQUIRE(producer.command_id != 0);
+            producing_commands.push_back(producer);
             auto graph = frame->commandBuffer().resourceUsePlan(); REQUIRE(graph);
             auto pass = clearDrawable(f, *frame, *drawable);
             const auto prior = platform.surface->displayLinkStats();
@@ -555,6 +623,57 @@ TEST_CASE("Display-link drawables present after commit with one typed backing an
         CHECK(f.scheduler->stats().in_flight == 0);
         CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
         CHECK(f.device->uniqueResourceStats().uncommitted_uses == 0);
+
+        REQUIRE(eventually([&] {
+            return DT::statistics().commands_completed == producing_commands.size();
+        }));
+        const auto records = telemetry.rows();
+        unsigned actual_joins = 0;
+        for (auto metric : records)
+        {
+            if (![metric[@"event"] isEqual:@"metrics"] ||
+                ![metric[@"name"] isEqual:@"display_link_presented"]) continue;
+            NSArray* values = metric[@"values"];
+            REQUIRE(values.count == 8);
+            if ([values[5] unsignedLongLongValue] == 0) continue; // Dropped drawable, not scanout.
+            const auto command_id = [values[7] unsignedLongLongValue];
+            REQUIRE(command_id != 0);
+            REQUIRE([metric[@"session_id"] unsignedLongLongValue] == session);
+            bool known_producer = false, created = false, create_end = false;
+            bool commit_begin = false, commit_end = false, completed = false;
+            for (const auto& producer : producing_commands)
+                if (producer.command_id == command_id && producer.session_id == session)
+                {
+                    known_producer = true;
+                    CHECK([metric[@"frame_id"] unsignedLongLongValue] == producer.frame.frame_id);
+                }
+            for (auto command : records)
+            {
+                if ([command[@"session_id"] unsignedLongLongValue] != session ||
+                    [command[@"command_id"] unsignedLongLongValue] != command_id) continue;
+                if ([command[@"event"] isEqual:@"command_create_begin"])
+                {
+                    created = true;
+                    CHECK([command[@"label"] isEqual:@"Alchemy production UI frame"]);
+                }
+                if ([command[@"event"] isEqual:@"command_create_end"])
+                    create_end = [command[@"created"] boolValue];
+                if ([command[@"event"] isEqual:@"command_commit_begin"]) commit_begin = true;
+                if ([command[@"event"] isEqual:@"command_commit_end"]) commit_end = true;
+                if ([command[@"event"] isEqual:@"command_complete"])
+                    completed = [command[@"native_status"] unsignedLongLongValue] == 4;
+            }
+            CHECK(known_producer);
+            CHECK(created);
+            CHECK(create_end);
+            CHECK(commit_begin);
+            CHECK(commit_end);
+            CHECK(completed);
+            ++actual_joins;
+        }
+        CHECK(actual_joins > 0);
+        CHECK([records.back()[@"io_errors"] unsignedLongLongValue] == 0);
+        CHECK([records.back()[@"dropped_budget"] unsignedLongLongValue] == 0);
     }
 }
 
@@ -567,6 +686,9 @@ TEST_CASE("Display-link cancellation and deadline expiry retire real frame slots
         Fixture f;
         Platform platform(f);
         enableDisplayLink(platform, f);
+        PresentationTelemetry telemetry;
+        telemetry.start();
+        const auto session = DT::statistics().session_id;
         auto drawable = linkedDrawable(platform, f);
         auto frame = f.scheduler->beginFrame("Contained linked cancellation", 1000, &f.error);
         REQUIRE(frame);
@@ -587,6 +709,9 @@ TEST_CASE("Display-link cancellation and deadline expiry retire real frame slots
         drawable = linkedDrawable(platform, f);
         frame = f.scheduler->beginFrame("Contained linked deadline expiry", 1000, &f.error);
         REQUIRE(frame); // The only scheduler slot was returned by cancellation.
+        const auto expired_producer = frame->commandBuffer().diagnosticToken();
+        REQUIRE(expired_producer.session_id == session);
+        REQUIRE(expired_producer.command_id != 0);
         graph = frame->commandBuffer().resourceUsePlan(); REQUIRE(graph);
         pass = clearDrawable(f, *frame, *drawable);
         REQUIRE(platform.surface->present(frame->commandBuffer(), *drawable, &f.error));
@@ -608,6 +733,19 @@ TEST_CASE("Display-link cancellation and deadline expiry retire real frame slots
         CHECK(f.device->uniqueResourceStats().uncommitted_uses == 0);
         auto reused = f.scheduler->beginFrame("Contained linked expired slot reuse", 0, &f.error);
         REQUIRE(reused);
+        const auto records = telemetry.rows();
+        unsigned missed_joins = 0;
+        for (auto metric : records)
+        {
+            if (![metric[@"event"] isEqual:@"metrics"] ||
+                ![metric[@"name"] isEqual:@"display_link_missed"]) continue;
+            NSArray* values = metric[@"values"];
+            REQUIRE(values.count == 8);
+            CHECK([metric[@"session_id"] unsignedLongLongValue] == session);
+            CHECK([values[7] unsignedLongLongValue] == expired_producer.command_id);
+            ++missed_joins;
+        }
+        CHECK(missed_joins == 1);
     }
 }
 
@@ -664,6 +802,153 @@ TEST_CASE("Display-link lifecycle invalidates acquired demand and feature-off re
     }
 }
 
+TEST_CASE("Exact-window fullscreen boundaries retire pending and acquired demand at unchanged extent",
+          "[surface-resource][surface-resource-platform][surface-resource-display-link][surface-resource-fullscreen]")
+{
+    @autoreleasepool
+    {
+        using namespace surface_resource;
+        Fixture f;
+        Platform platform(f);
+        enableDisplayLink(platform, f);
+        NSWindow* window = (__bridge NSWindow*)SDL_GetPointerProperty(
+            SDL_GetWindowProperties(platform.window.get()), SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
+        REQUIRE(window);
+        const auto info = platform.surface->info();
+
+        // Post only the documented lifecycle notifications: no actual native
+        // fullscreen transition or viewer launch is needed for this control.
+        for (NSNotificationName name in @[
+            NSWindowWillEnterFullScreenNotification, NSWindowDidEnterFullScreenNotification,
+            NSWindowWillExitFullScreenNotification, NSWindowDidExitFullScreenNotification])
+        {
+            INFO(name.UTF8String);
+            auto stale = linkedDrawable(platform, f);
+            const auto until = std::chrono::steady_clock::now() + std::chrono::seconds(3);
+            while (!platform.surface->hasPresentationDemand())
+            {
+                if (std::chrono::steady_clock::now() >= until)
+                    SKIP("Actual pending fullscreen-control demand unavailable after 3s");
+                SDL_PumpEvents();
+                std::this_thread::sleep_for(std::chrono::milliseconds(1));
+            }
+            const auto before = platform.surface->displayLinkStats();
+            [[NSNotificationCenter defaultCenter] postNotificationName:name object:window];
+            // Delivery and pending retirement complete before posting returns.
+            CHECK(platform.surface->displayLinkStats().canceled == before.canceled + 1);
+            CHECK(platform.surface->displayLinkActive());
+            CHECK(platform.surface->info().generation == info.generation);
+            CHECK(platform.surface->info().width == info.width);
+            CHECK(platform.surface->info().height == info.height);
+
+            auto frame = f.scheduler->beginFrame("Contained fullscreen stale demand", 1000, &f.error);
+            REQUIRE(frame);
+            auto graph = frame->commandBuffer().resourceUsePlan(); REQUIRE(graph);
+            f.error.clear();
+            CHECK_FALSE(platform.surface->present(frame->commandBuffer(), *stale, &f.error));
+            CHECK(f.error == "Display-link drawable belongs to an inactive callback generation");
+            CHECK_FALSE(stale->wasPresented());
+            frame.reset(); stale.reset();
+            CHECK(graph->stats().retired);
+            CHECK(f.device->uniqueResourceStats().uncommitted_uses == 0);
+            CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
+
+            // In particular, a will notification remains usable without any
+            // matching did/failure notification. There is no suspension latch.
+            auto fresh = linkedDrawable(platform, f);
+            frame = f.scheduler->beginFrame("Contained fullscreen fresh demand", 1000, &f.error);
+            REQUIRE(frame);
+            graph = frame->commandBuffer().resourceUsePlan(); REQUIRE(graph);
+            auto pass = clearDrawable(f, *frame, *fresh);
+            const auto registered = platform.surface->displayLinkStats().registered;
+            REQUIRE(platform.surface->present(frame->commandBuffer(), *fresh, &f.error));
+            CHECK(fresh->wasPresented());
+            CHECK(platform.surface->displayLinkStats().registered == registered + 1);
+            f.completed(*frame, graph);
+            pass.reset(); frame.reset(); fresh.reset();
+            CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
+        }
+        CHECK(f.scheduler->stats().submitted == 4);
+        CHECK(f.scheduler->stats().completed == 4);
+        CHECK(f.scheduler->stats().failed == 0);
+        CHECK(f.scheduler->stats().in_flight == 0);
+    }
+}
+
+TEST_CASE("Fullscreen observation preserves feature-off presentation and isolates other and retired windows",
+          "[surface-resource][surface-resource-platform][surface-resource-display-link][surface-resource-fullscreen]")
+{
+    @autoreleasepool
+    {
+        using namespace surface_resource;
+        Fixture f;
+        Platform other(f);
+        NSWindow* other_window = (__bridge NSWindow*)SDL_GetPointerProperty(
+            SDL_GetWindowProperties(other.window.get()), SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
+        REQUIRE(other_window);
+        const auto info = other.surface->info();
+        for (NSNotificationName name in @[
+            NSWindowWillEnterFullScreenNotification, NSWindowDidEnterFullScreenNotification,
+            NSWindowWillExitFullScreenNotification, NSWindowDidExitFullScreenNotification])
+            [[NSNotificationCenter defaultCenter] postNotificationName:name object:other_window];
+        CHECK_FALSE(other.surface->displayLinkActive());
+        CHECK(other.surface->hasPresentationDemand());
+        CHECK(other.surface->displayLinkStats().callbacks == 0);
+        CHECK(other.surface->displayLinkStats().registered == 0);
+        CHECK(other.surface->info().generation == info.generation);
+
+        auto ordinary = other.acquire(f);
+        auto frame = f.scheduler->beginFrame("Contained fullscreen feature-off presentation", 1000, &f.error);
+        REQUIRE(frame);
+        auto graph = frame->commandBuffer().resourceUsePlan(); REQUIRE(graph);
+        auto pass = clearDrawable(f, *frame, *ordinary);
+        REQUIRE(other.surface->present(frame->commandBuffer(), *ordinary, &f.error));
+        f.completed(*frame, graph);
+        pass.reset(); frame.reset(); ordinary.reset();
+        CHECK(other.surface->displayLinkStats().callbacks == 0);
+        CHECK(other.surface->displayLinkStats().registered == 0);
+
+        Platform current(f);
+        NSWindow* current_window = (__bridge NSWindow*)SDL_GetPointerProperty(
+            SDL_GetWindowProperties(current.window.get()), SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
+        REQUIRE(current_window);
+        REQUIRE(current_window != other_window);
+        enableDisplayLink(current, f);
+        for (const bool retired : {false, true})
+        {
+            INFO("notification from retired window=" << retired);
+            auto drawable = linkedDrawable(current, f);
+            if (retired)
+            {
+                other.surface.reset();
+                other.window.reset();
+                // This local strong NSWindow reference permits a deterministic
+                // late notification after the old SDL/surface owner has died.
+            }
+            for (NSNotificationName name in @[
+                NSWindowWillEnterFullScreenNotification, NSWindowDidEnterFullScreenNotification,
+                NSWindowWillExitFullScreenNotification, NSWindowDidExitFullScreenNotification])
+                [[NSNotificationCenter defaultCenter] postNotificationName:name object:other_window];
+            CHECK(current.surface->displayLinkActive());
+            frame = f.scheduler->beginFrame("Contained fullscreen window isolation", 1000, &f.error);
+            REQUIRE(frame);
+            graph = frame->commandBuffer().resourceUsePlan(); REQUIRE(graph);
+            pass = clearDrawable(f, *frame, *drawable);
+            REQUIRE(current.surface->present(frame->commandBuffer(), *drawable, &f.error));
+            f.completed(*frame, graph);
+            pass.reset(); frame.reset(); drawable.reset();
+            CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
+        }
+        current.surface.reset();
+        for (NSNotificationName name in @[
+            NSWindowWillEnterFullScreenNotification, NSWindowDidEnterFullScreenNotification,
+            NSWindowWillExitFullScreenNotification, NSWindowDidExitFullScreenNotification])
+            [[NSNotificationCenter defaultCenter] postNotificationName:name object:current_window];
+        CHECK(f.scheduler->stats().failed == 0);
+        CHECK(f.scheduler->stats().in_flight == 0);
+    }
+}
+
 TEST_CASE("Production UI linked direct and fused transactions preserve one drawable and absent-demand output",
           "[surface-resource][surface-resource-platform][surface-resource-display-link][surface-resource-ui]")
 {
@@ -691,6 +976,7 @@ TEST_CASE("Production UI linked direct and fused transactions preserve one drawa
         INFO(f.error); REQUIRE(direct); REQUIRE(fused);
         REQUIRE(direct->draw(batch, &f.error));
         REQUIRE(direct->endFrame(&f.error));
+        CHECK(direct->lastFramePresentationRegistered());
         REQUIRE(f.scheduler->waitUntilIdle(2000, &f.error));
         REQUIRE(fused->draw(batch, &f.error));
         REQUIRE(fused->endFrameAndPresent(*platform.surface, &f.error));
@@ -969,6 +1255,7 @@ TEST_CASE("Production UI direct and fused surface paths complete typed backing o
         REQUIRE(fused->draw(batch, &f.error));
         const auto submissions = ALMetalDevice::committedCommandBufferCount();
         REQUIRE(fused->endFrameAndPresent(*platform.surface, &f.error));
+        CHECK(fused->lastFramePresentationRegistered());
         CHECK(ALMetalDevice::committedCommandBufferCount() == submissions + 1);
         auto output = fused->takeOutputTexture(); REQUIRE(output);
         REQUIRE(f.scheduler->waitUntilIdle(2000, &f.error));

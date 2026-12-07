@@ -1,5 +1,5 @@
 # Maintenance transition work
-[Issue60](../metal/work/active/issue-60-windowserver-watchdog-20261207.md):69834WITHDRAWN/launchers quarantined after owner WindowServer813;806input link unproved,814recorder correction local,815optional probe deferral open. No relaunch/push.
+[Issue60](../metal/work/active/issue-60-windowserver-watchdog-20261207.md):69834/69836WITHDRAWN after repeated813WindowServer watchdog;814retains incident,816FPS/817command join/818fullscreen epoch corrections offline,815probe deferral open. No further launch/push.
 
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 

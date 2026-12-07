@@ -273,6 +273,7 @@ const char* staticCommandLabel(const char* label) noexcept
         "Alchemy image upload batch", "Alchemy image upload",
         "Alchemy native image subimage upload", "Alchemy image scale-down blit",
         "Alchemy image scale-down bilinear render", "Alchemy streamed shadow view",
+        "Alchemy production UI frame",
     };
     if (label)
         for (const auto* known : labels) if (std::strcmp(label, known) == 0) return known;

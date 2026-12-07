@@ -1669,6 +1669,9 @@ bool LLAppViewer::doFrame()
                 pingMainloopTimeout("Main:Display");
                 gGLActive = true;
 
+#if LL_DARWIN
+                const U64 surface_submissions_before = gGL.metalSurfaceSubmissionCount();
+#endif
                 bool display_admitted = true;
 #if LL_DARWIN
                 if (ALMetalSurface* surface = gViewerWindow->getWindow()
@@ -1722,6 +1725,8 @@ bool LLAppViewer::doFrame()
                 }
 #if LL_DARWIN
                 }
+                LLViewerStats::instance().recordRenderSubmissions(
+                    gGL.metalSurfaceSubmissionCount() - surface_submissions_before);
 #endif
                 // Ordinary probes consume the current required-main cost;
                 // destructor records the full outer frame, excluding CPU

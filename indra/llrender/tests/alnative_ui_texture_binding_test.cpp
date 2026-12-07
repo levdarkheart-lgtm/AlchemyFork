@@ -75,9 +75,11 @@ namespace
         std::vector<U8> finish()
         {
             gGL.flush();
+            const U64 submitted_before = gGL.metalSurfaceSubmissionCount();
             std::string error;
             LLRender::EMetalUICaptureEndState state{};
             auto result = gGL.endMetalUITextureCapture(true, false, nullptr, &error, &state);
+            CHECK(gGL.metalSurfaceSubmissionCount() == submitted_before);
             INFO(error); REQUIRE(state == LLRender::EMetalUICaptureEndState::COMPLETE);
             REQUIRE(result);
             std::vector<U8> pixels(width * height * 4);
@@ -87,9 +89,11 @@ namespace
         static void rejected()
         {
             gGL.flush();
+            const U64 submitted_before = gGL.metalSurfaceSubmissionCount();
             std::string error;
             LLRender::EMetalUICaptureEndState state{};
             CHECK_FALSE(gGL.endMetalUITextureCapture(true, false, nullptr, &error, &state));
+            CHECK(gGL.metalSurfaceSubmissionCount() == submitted_before);
             CHECK(state == LLRender::EMetalUICaptureEndState::CAPTURE_INCOMPLETE);
             CHECK_FALSE(error.empty());
         }

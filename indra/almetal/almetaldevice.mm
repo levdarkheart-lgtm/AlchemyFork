@@ -490,6 +490,11 @@ bool ALMetalCommandBuffer::setPresentationAfterCommit(
     return true;
 }
 
+ALMetalDiagnosticTelemetry::CommandToken ALMetalCommandBuffer::diagnosticToken() const noexcept
+{
+    return mImpl ? mImpl->diagnostic : ALMetalDiagnosticTelemetry::CommandToken{};
+}
+
 bool ALMetalCommandBuffer::commit(std::string* error)
 {
     if (!mImpl || !mImpl->command_buffer)

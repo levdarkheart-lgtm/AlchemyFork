@@ -100,6 +100,9 @@ void recordFrame(const FrameRecord& frame) noexcept;
 // Names must be program-authored static labels, never asset/location/account
 // names, UUIDs, native pointers or user strings. Values have owner-documented
 // units; no implicit conversion to physical allocation or GPU-busy time.
+// display_link_presented/missed values[7] is the producing command_id in this
+// record's session, or zero when command creation was not observed in it. The
+// metric's frame tag denotes composition, not the retained source-world age.
 void recordMetrics(FrameTag frame, const char* static_name,
                    const std::array<std::uint64_t, 8>& values) noexcept;
 // Delayed native callbacks carry the session captured when their work was

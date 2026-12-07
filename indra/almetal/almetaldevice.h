@@ -29,6 +29,7 @@ class ALMetalBuffer;
 class ALMetalTexture;
 class ALMetalTextureReadbackRing;
 class ALMetalVisibilityResultBatch;
+namespace ALMetalDiagnosticTelemetry { struct CommandToken; }
 
 // Temporary private qualification controls. The complete operational mode
 // must pass correctness and whole-owner cost before it becomes the default.
@@ -177,6 +178,10 @@ public:
 
     ALMetalCommandStatus status() const noexcept;
     bool isCommitted() const noexcept;
+    // Immutable diagnostic identity captured at command creation. Zero means
+    // creation was unobserved; a later session never adopts this command.
+    // This observer grants no native encoding, commit or scheduling authority.
+    ALMetalDiagnosticTelemetry::CommandToken diagnosticToken() const noexcept;
     std::shared_ptr<const ALMetalCommandCompletion> completionToken() const;
     std::string errorDescription() const;
 

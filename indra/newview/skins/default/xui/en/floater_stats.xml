@@ -31,7 +31,7 @@
         <stat_bar name="fps"
                   label="FPS"
                   unit_label="fps"
-                  stat="FPS"
+                  stat="fpssample"
                   decimal_digits="1"
                   show_bar="true"
                   show_history="true"/>

@@ -205,6 +205,26 @@ TEST_CASE("almetal: diagnostic configuration refuses overwrite and invalid prove
     CHECK_FALSE(DT::enabled());
 }
 
+TEST_CASE("almetal: fixed production UI command label preserves the dynamic-label privacy boundary",
+          "[almetal][diagnostic-telemetry][presentation-command-identity][ppd817]")
+{
+    Session session; session.start();
+    const auto fixed = DT::commandCreateBegin("Alchemy production UI frame");
+    DT::commandCreateEnd(fixed, true);
+    DT::commandAbandoned(fixed);
+    const auto dynamic = DT::commandCreateBegin("Alchemy production UI frame:private-asset-identity");
+    DT::commandCreateEnd(dynamic, true);
+    DT::commandAbandoned(dynamic);
+    auto rows = session.rows();
+    auto created = events(rows, @"command_create_begin");
+    REQUIRE(created.size() == 2);
+    CHECK([created[0][@"label"] isEqual:@"Alchemy production UI frame"]);
+    CHECK([created[1][@"label"] isEqual:@"other_command"]);
+    CHECK(number(created[0], @"command_id") == fixed.command_id);
+    CHECK(number(created[0], @"session_id") == fixed.session_id);
+    CHECK(number(rows.back(), @"command_labels_other") == 1);
+}
+
 TEST_CASE("almetal: diagnostic pressure is bounded lossy and visible in footer",
           "[almetal][diagnostic-telemetry]")
 {
@@ -491,6 +511,8 @@ TEST_CASE("almetal: native diagnostic completion preserves output and actual wai
         // Created before arming: its wait is visible with command_id0, not an
         // invented association with whatever display frame is current later.
         auto old = device->makeCommandBuffer("unobserved old command", &error); REQUIRE(old);
+        CHECK(old->diagnosticToken().session_id == 0);
+        CHECK(old->diagnosticToken().command_id == 0);
         const bool prior_timing = ALMetalDevice::commandTimingEnabled();
         ALMetalDevice::setCommandTimingEnabled(false);
         const auto timing_before = ALMetalDevice::commandTiming();
@@ -499,6 +521,9 @@ TEST_CASE("almetal: native diagnostic completion preserves output and actual wai
         {
             ALMetalDiagnosticFrameScope frame({101,DT::ViewKind::main,-1});
             command = device->makeCommandBuffer("Alchemy native world base lighting", &error); REQUIRE(command);
+            CHECK(command->diagnosticToken().session_id == DT::statistics().session_id);
+            CHECK(command->diagnosticToken().command_id != 0);
+            CHECK(command->diagnosticToken().frame.frame_id == 101);
             auto native = (__bridge id<MTLCommandBuffer>)command->nativeHandle();
             id<MTLBlitCommandEncoder> encoder = [native blitCommandEncoder]; REQUIRE(encoder);
             [encoder fillBuffer:output range:NSMakeRange(0,32) value:0x63]; [encoder endEncoding];
@@ -514,6 +539,13 @@ TEST_CASE("almetal: native diagnostic completion preserves output and actual wai
         for (unsigned i=0;i<32;++i) CHECK(static_cast<const unsigned char*>(output.contents)[i] == 0x63);
         auto rows = session.rows();
         auto complete = events(rows,@"command_complete"); REQUIRE(complete.size() == 1);
+        CHECK(number(complete[0], @"command_id") == command->diagnosticToken().command_id);
+        CHECK(number(complete[0], @"session_id") == command->diagnosticToken().session_id);
+        // Session stop does not relabel an already-created command, and a
+        // command created before arming remains unknown after its submission.
+        CHECK_FALSE(DT::commandTokenActive(command->diagnosticToken()));
+        CHECK(old->diagnosticToken().session_id == 0);
+        CHECK(old->diagnosticToken().command_id == 0);
         CHECK(number(complete[0],@"frame_id") == 101);
         CHECK(number(complete[0],@"native_status") == 4);
         CHECK([complete[0][@"gpu_time_valid"] boolValue]);

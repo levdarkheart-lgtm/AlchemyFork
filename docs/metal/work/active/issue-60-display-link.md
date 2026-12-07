@@ -1,7 +1,7 @@
 # Issue60 — bounded display-linked presentation
 
-Status: investigating; candidate69834 is WITHDRAWN after the owner's WindowServer
-watchdog report. Both launchers are quarantined. [PPD813 incident and diagnosis](issue-60-windowserver-watchdog-20261207.md)
+Status: investigating; candidates69834 and diagnostic69836 are WITHDRAWN after
+repeated WindowServer watchdogs. Launchers are quarantined. [PPD813 incident and diagnosis](issue-60-windowserver-watchdog-20261207.md)
 supersedes the earlier local component qualification below. PPD814 repairs the
 recorder's pre-world cutoff; no GPU/WindowServer repair or replacement acceptance.
 

@@ -51,6 +51,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <limits>
 
 thread_local LLRender gGL;
 
@@ -704,10 +705,14 @@ void LLRender::shutdown()
     if (mMetalUIRenderer)
     {
         std::string error;
-        if (mMetalUIRenderer->hasOpenFrame() && !mMetalUIRenderer->endFrame(&error))
+        if (mMetalUIRenderer->hasOpenFrame())
         {
-            LL_WARNS("Metal") << "Could not finish the native UI frame during shutdown: "
-                                << error << LL_ENDL;
+            const bool submitted = mMetalUIRenderer->endFrame(&error);
+            recordMetalSurfaceSubmission(submitted &&
+                mMetalUIRenderer->lastFramePresentationRegistered());
+            if (!submitted)
+                LL_WARNS("Metal") << "Could not finish the native UI frame during shutdown: "
+                                    << error << LL_ENDL;
         }
         const ALMetalUIRendererStats stats = mMetalUIRenderer->stats();
         LL_INFOS("Metal") << "Native production UI session encoded "
@@ -785,10 +790,14 @@ void LLRender::setMetalBackend(ALMetalDevice* device, ALMetalFrameScheduler* sch
     if (mMetalUIRenderer)
     {
         std::string error;
-        if (mMetalUIRenderer->hasOpenFrame() && !mMetalUIRenderer->endFrame(&error))
+        if (mMetalUIRenderer->hasOpenFrame())
         {
-            LL_WARNS("Metal") << "Could not finish the native UI frame while changing surfaces: "
-                                << error << LL_ENDL;
+            const bool submitted = mMetalUIRenderer->endFrame(&error);
+            recordMetalSurfaceSubmission(submitted &&
+                mMetalUIRenderer->lastFramePresentationRegistered());
+            if (!submitted)
+                LL_WARNS("Metal") << "Could not finish the native UI frame while changing surfaces: "
+                                    << error << LL_ENDL;
         }
     }
     for (auto& cached : mMetalUICaptureCache)
@@ -1597,6 +1606,7 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
             *mMetalUISurface, &error);
         surface_submitted = submitted &&
             mMetalUICaptureRenderer->lastFramePresentationRegistered();
+        recordMetalSurfaceSubmission(surface_submitted);
         if (submitted)
         {
             // A completed display-linked transaction may deliberately omit an
@@ -1785,8 +1795,15 @@ bool LLRender::presentMetalTexture(const ALMetalTexture* texture)
             << error << LL_ENDL;
         return false;
     }
+    recordMetalSurfaceSubmission(mMetalUIRenderer->lastFramePresentationRegistered());
     mMetalUISurfaceFrameSubmitted = true;
     return true;
+}
+
+void LLRender::recordMetalSurfaceSubmission(bool submitted) noexcept
+{
+    if (submitted && mMetalSurfaceSubmissions != std::numeric_limits<U64>::max())
+        ++mMetalSurfaceSubmissions;
 }
 
 bool LLRender::setMetalPresentationOpaque(bool opaque)
@@ -1855,6 +1872,7 @@ void LLRender::endFrame(U32 frames_ahead)
     if (mMetalUIRenderer)
     {
         std::string error;
+        bool report_surface_stats = !mMetalUISurfaceFrameSubmitted;
         if (mMetalUISurfaceFrameSubmitted)
         {
             // presentMetalTexture already submitted this surface frame. A
@@ -1868,14 +1886,17 @@ void LLRender::endFrame(U32 frames_ahead)
         // clears the drawable to black instead of retaining the last complete
         // world image.  Startup/login still owns direct surface replacement,
         // and an already-open direct frame must still be finished.
-        else if ((mMetalUIReplacementEnabled ||
-                  mMetalUIRenderer->hasOpenFrame()) &&
-                 !mMetalUIRenderer->endFrame(&error))
+        else if (mMetalUIReplacementEnabled || mMetalUIRenderer->hasOpenFrame())
         {
-            LL_WARNS("Metal") << "Native production UI frame submission failed: "
-                               << error << LL_ENDL;
+            const bool submitted = mMetalUIRenderer->endFrame(&error);
+            report_surface_stats = submitted;
+            recordMetalSurfaceSubmission(submitted &&
+                mMetalUIRenderer->lastFramePresentationRegistered());
+            if (!submitted)
+                LL_WARNS("Metal") << "Native production UI frame submission failed: "
+                                   << error << LL_ENDL;
         }
-        else
+        if (report_surface_stats)
         {
             const ALMetalUIRendererStats stats = mMetalUIRenderer->stats();
             if (mMetalUILoggedFrame == 0 && stats.frames != 0)

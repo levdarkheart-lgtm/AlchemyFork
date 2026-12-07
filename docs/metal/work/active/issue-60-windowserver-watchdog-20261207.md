@@ -1,6 +1,6 @@
 # Issue60 — owner WindowServer watchdog on candidate launch
 
-Status: investigating; candidate69834 is withdrawn from owner testing.
+Status: reproduced and investigating; candidates69834 and69836 are withdrawn.
 
 ## Report and exact identity
 
@@ -142,8 +142,108 @@ No shader, GPU submission, wait, presentation or keyboard behavior is changed.
 - First CURRENT refresh exceeded the160line recovery cap; compacted retest
   passes51required files. Earlier source/owner failures are retained.
 
-Next: retain the verified diagnostic build and matching symbols offline. A further
-live replay is a separate owner decision because the prior launch
-restarted the desktop service; do not make it an automatic test step. The missing
-evidence is incident-spanning command completion/submission plus actual failing
-GPU/driver/resource context. CPU wait removal alone is not a GPU-hang fix.
+The owner subsequently authorized exactly one diagnostic replay, documented below.
+That authorization is used; no further viewer launch is authorized. CPU wait
+removal alone is not a GPU-hang fix.
+
+
+## Single authorized69836 replay — failure reproduced
+
+The owner explicitly authorizes one monitored launch with linked/VSync enabled,
+normal profile and manual login. Separate single-attempt launcher preflight
+verifies exact68358/executable hash; it preserves existing window/environment
+state itself, clears inherited diagnostic/profile overrides and selects command_timeline.
+The original69834quarantine remains intact. No automatic capture or second launch.
+
+Actual launch13:16:58.315UTC/PID84960/watcher84962; runtime confirms sole OpenHTJ2K
+0.27 decoding, display-linked mode and STATE_STARTED13:18:24. Owner reports the
+same stuck viewer/WindowServer crash and3535displayed FPS before the freeze.
+New incidentF5E9C47E-5602-44AA-AA4F-F4C2EA4267BC captures WindowServer70447 at
+13:19:22.6369UTC, WATCHDOG40s/displayOFF, same bootUUID. ReplacementPID85405
+corroborates restart. System .ips/.spin and byte-zero run/final snapshots are
+private under `authorized-replay-69836/`; exact hashes remain in final/hashes.json.
+For this second run the owner confirms entering fullscreen just before the freeze.
+OldWindowServer logs a Space switch13:18:35.369; SDL delivers resize1728x1084/
+pixel-size3456x2168 events at13:18:35. Display request/presentation policy and
+surface generations remain3 across this interval and recovery. No prior→new
+extent delta is independently observed. This is a useful trigger correlation;
+the first incident's explicit no-window/display-change report remains unchanged.
+At13:18:45.906 the oldWindowServer reports display1 stuck after10.00263seconds
+unreadiness, then all displays stuck. That implied onset is near the completion
+frontier; it does not identify a faulty application command or driver owner.
+
+The full stream retains startup/world/stall/recovery/cleanup in44,533,885bytes.
+Requested-stop footer reports0full/0budget/0IO loss,173contention drops and distinct
+164972filtered frames/521094filtered metrics. Command totals created/committed41021,
+completed40984/pending37 at cutoff are not a loss-free census or all-GPU-idle proof.
+Record21559 completes13:18:35.812310; next recorded completion21566 occurs
+13:19:23.038895, a47.226585s gap. Main-thread wait21567 runs47.221912s, endsstatus4;
+21566–21611 later report completed/error0. The shadow wait is downstream evidence.
+
+An attempted bounded live sample is interrupted without a retained sample file;
+keep its console and report that gap rather than inventing main-thread samples.
+After preserving the retained trace/reports, exact kernel-path/hash/start-token
+checks precede one SIGTERM13:20:29.008. Goodbye13:20:31, watcher process_absent at
+13:20:32.998 and independentPID absence verify cleanup. Both builds remain
+withdrawn; single-attempt marker blocks replay. No raw evidence is uploaded.
+
+## FPS816 and command attribution817
+
+Original408fd6c014 counts one FPS event in idle/update_statistics with one display
+per outer turn. Issue60decouples those clocks while retaining unconditional counts
+and per-outer-period rate averaging. Statusbar/stats/performance FPS can therefore
+count service loops even when rendering is skipped. Owner3535is not independently
+logged and cannot be called GPU throughput or actual display cadence.816owns the
+small elapsed-wall-time/submitted-render accounting correction, pending offline
+qualification. Idle/network maintenance and its observation clock must remain.
+
+Main/frame368 command21566 is masked as other_command because the fixed program
+literal Alchemy production UI frame is absent from the label allowlist. Its commit
+ends1.375microseconds before request9657's present-call in the same frame; this is
+a strong source/temporal join, not captured per-command pipeline/resource operands.
+Its native GPU interval spans47.04s; this is an envelope, not proven GPU busy time.
+The positive presented timestamp precedes its reported GPUStart and remains
+unexplained.817adds the exact fixed label and explicit producing-command identity.
+
+Apple's [CAMetalDisplayLink contract](https://developer.apple.com/documentation/quartzcore/cametaldisplaylink)
+documents committing before ordinary present; its [deadline contract](https://developer.apple.com/documentation/quartzcore/cametaldisplaylink/update/targettimestamp)
+permits GPU work after that CPU deadline. Do not select a scheduled-present rewrite
+from generic drawable guidance or the timestamp anomaly alone. Next: finish816/817
+component checks and inspect the captured UI/resource/driver frontier offline.
+No shader/resource fault, corrected hang, further launch or publication is claimed.
+
+## Scoped offline corrections816–818
+
+816counts successful surface transactions from the real LLRender submit owners
+over a250ms elapsed-wall-time window; all FPS display/API consumers use that
+sample. Idle/network maintenance and the outer trace clock remain unchanged.
+First six-CTest attempt has five passes and one fixture failure: a freshly written
+zero sample is not necessarily the completed LLTrace period's weighted mean.
+The repair keeps transitional mean/last-value semantics explicit and checks the
+next zero-valued period, without sleeps or a production clock change. Legacy
+service-loop FRAMETIME/gFPSClamped/tuning statistics remain outside this correction.
+
+817retains the exact fixed UI command label and puts the immutable same-session
+producing command ID in presentation/missed values[7], or0when unobserved. Native
+positive-presentation and expiry controls join it to real command lifecycles;
+dynamic label privacy and stale-session rejection stay intact.
+
+818observes the exact NSWindow's four public will/did fullscreen notifications
+on the main thread and invalidates the existing callback epoch even at unchanged
+extent. Teardown detaches/nulls the private observer before link/layer removal;
+SDL keeps its delegate. No transition latch or failure-notification assumption
+is added. Native posted-notification controls cover old acquired/pending demand,
+fresh work after unmatched will, feature-off native presentation and old/different
+window isolation. They do not prove actual fullscreen event ordering or the
+WindowServer hang's correction. Independent reviews find no blocking issue.
+
+Canonical incremental816–818component build exits0. Repeated six selected CTests
+with API+Shader Validation pass0: surface128506/14cases, telemetry564/12,
+frame-end8/3, FPS24581/5, frame-fences2232/10 and UI bindings7921/8; total163812/
+52cases, no reported skip. Retain both the initial failed fixture log and final
+test-offline-816818-02.log. Post-incident doctor exits0. Full app build/static
+verification remains next; it will not include a viewer launch.
+
+The failed69836app is copied byte-for-byte before rebuilding the build-tree app;
+failed-app-preservation.json identifies its unchanged executable hash and matching
+retained dSYM.69834also stays intact/quarantined. No failed evidence is overwritten.

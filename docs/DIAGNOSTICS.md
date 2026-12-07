@@ -161,9 +161,23 @@ or iteration coverage; inspect retained timestamps, losses and pending commands.
 PPD814 records a normal-profile incident whose full recorder filled64MiB in
 9.91seconds, before world startup and the WindowServer watchdog. A larger budget
 alone is not proof of coverage. The command profile passes a bounded synthetic
-startup-flood fixture; live incident retention/cost remains unqualified. Never
+startup-flood fixture and retains one actual startup/world/watchdog/cleanup run
+in44.53MB with0full/budget/IO losses and173contention drops. That establishes
+coverage for that run, not loss-free recording or measured collection cost. Never
 infer the GPU fault from the recorder's truncated tail or from an application
 completion wait. Preserve the OS report and exact command/resource evidence.
+
+Display-link presented/missed metric `values[7]` is the producing command ID in
+the metric's session, or0if creation was not observed in that session. The frame
+tag denotes composition; it does not identify a fresh source-world frame. Join
+command creation/commit/completion explicitly and keep native presented-time
+observations distinct from render registration or long GPU interval envelopes.
+
+Native displayed FPS counts CPU-submitted surface render transactions over an
+elapsed wall-time window. Skipped service turns and offscreen-only transactions
+add no frames; a submitted image later dropped by presentation still counts as
+render work. It is not physical scanout or new-world throughput. Legacy service-
+loop timing statistics remain separate; do not infer them from this FPS sample.
 
 ## Select a recording only when needed
 

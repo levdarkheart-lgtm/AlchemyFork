@@ -31,6 +31,7 @@
 #include "lltracerecording.h"
 #include "lltrace.h"
 #include "llstatsaccumulator.h"
+#include "alrenderframerate.h"
 
 enum ESimStatID
 {
@@ -257,6 +258,10 @@ class LLViewerStats : public LLSingleton<LLViewerStats>
 
 public:
     void resetStats();
+    // Called on every ordinary outer turn, with only successfully submitted
+    // surface render transactions in the numerator. Idle/network clocks stay
+    // independent; GPU completion and display timestamps are separate metrics.
+    void recordRenderSubmissions(U64 submissions);
 
     void updateFrameStats(const F64Seconds time_diff);
 
@@ -296,6 +301,7 @@ public:
 
 private:
     LLTrace::Recording              mRecording;
+    ALRenderFrameRate mRenderFrameRate;
 
     F64Seconds mLastTimeDiff;  // used for time stat updates
     F64Seconds mTotalFrametimeJitter;

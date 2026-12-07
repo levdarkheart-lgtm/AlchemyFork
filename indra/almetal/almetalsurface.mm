@@ -83,6 +83,29 @@ namespace
 }
 @end
 
+// SDL keeps its native window delegate. Public notifications synchronously
+// fence only this surface's callback epoch, without a transition-state latch.
+@interface ALMetalSurfaceWindowObserver : NSObject
+{
+@public
+    ALMetalSurface* surface; // Non-owning; cleared on the main thread at teardown.
+    __weak NSWindow* window;
+}
+- (void)fullscreenBoundary:(NSNotification*)notification;
+@end
+
+@implementation ALMetalSurfaceWindowObserver
+- (void)fullscreenBoundary:(NSNotification*)notification
+{
+    // AppKit window lifecycle belongs to the main thread. Never queue a raw
+    // surface pointer for later delivery or accept another window's boundary.
+    if (![NSThread isMainThread]) return;
+    NSWindow* expected_window = window;
+    if (surface && expected_window && notification.object == expected_window)
+        surface->invalidateDisplayLinkUpdates();
+}
+@end
+
 // The product keeps SDL responsible for window/input lifecycle while this
 // non-interactive Cocoa child view owns the sole drawable CAMetalLayer. Using
 // the explicit view keeps layer format, opacity, drawable count and resize
@@ -180,6 +203,7 @@ struct ALMetalSurface::Impl
     id<MTLDevice> device = nil;
     CAMetalDisplayLink* display_link = nil;
     ALMetalDisplayLinkDelegate* delegate = nil; // The native delegate is weak.
+    ALMetalSurfaceWindowObserver* window_observer = nil;
     std::shared_ptr<DisplayLinkState> demand;
     bool link_enabled = false;
     bool link_suspended = false;
@@ -267,8 +291,15 @@ ALMetalSurface::~ALMetalSurface()
 
     // Both callback delivery and lifecycle run on the main thread. Invalidation
     // precedes layer removal; the detached presented census may outlive us.
-    if ([NSThread isMainThread]) stopDisplayLink();
-    else dispatch_sync(dispatch_get_main_queue(), ^{ stopDisplayLink(); });
+    if ([NSThread isMainThread])
+    {
+        stopWindowLifecycleObservation();
+        stopDisplayLink();
+    }
+    else dispatch_sync(dispatch_get_main_queue(), ^{
+        stopWindowLifecycleObservation();
+        stopDisplayLink();
+    });
     mImpl->layer = nil;
     NSView* view = mImpl->view;
     mImpl->view = nil;
@@ -384,6 +415,22 @@ std::unique_ptr<ALMetalSurface> ALMetalSurface::create(
         {
             return nullptr;
         }
+        auto observer = [ALMetalSurfaceWindowObserver new];
+        if (!observer)
+        {
+            setError(error, "Could not observe the Cocoa window fullscreen lifecycle");
+            return nullptr;
+        }
+        observer->surface = surface.get();
+        observer->window = native_window;
+        surface->mImpl->window_observer = observer;
+        for (NSNotificationName name in @[
+            NSWindowWillEnterFullScreenNotification, NSWindowDidEnterFullScreenNotification,
+            NSWindowWillExitFullScreenNotification, NSWindowDidExitFullScreenNotification])
+        {
+            [[NSNotificationCenter defaultCenter] addObserver:observer
+                selector:@selector(fullscreenBoundary:) name:name object:native_window];
+        }
         return surface;
     }
 }
@@ -470,6 +517,16 @@ bool ALMetalSurface::setDisplaySyncEnabled(bool enabled, std::string* error)
     mImpl->layer.displaySyncEnabled = enabled;
     mInfo.display_sync_enabled = enabled;
     return updateDisplayLink(error);
+}
+
+void ALMetalSurface::stopWindowLifecycleObservation()
+{
+    if (!mImpl || !mImpl->window_observer) return;
+    auto observer = mImpl->window_observer;
+    observer->surface = nullptr;
+    observer->window = nil;
+    [[NSNotificationCenter defaultCenter] removeObserver:observer];
+    mImpl->window_observer = nil;
 }
 
 void ALMetalSurface::stopDisplayLink()
@@ -797,11 +854,14 @@ bool ALMetalSurface::present(
         const auto frame_tag = ALMetalDiagnosticTelemetry::currentFrameTag();
         const auto session = ALMetalDiagnosticTelemetry::enabled()
             ? ALMetalDiagnosticTelemetry::statistics().session_id : 0;
+        const auto command_token = command_buffer.diagnosticToken();
+        const auto producing_command = command_token.session_id == session
+            ? command_token.command_id : 0;
         const auto surface_generation = drawable.mImpl->generation;
         // This capture owns the drawable through commit or abandonment. The
         // hook runs synchronously AFTER commit, never at GPU scheduling time.
         if (!command_buffer.setPresentationAfterCommit([state, demand, native_drawable,
-                frame_tag, session, surface_generation] {
+                frame_tag, session, surface_generation, producing_command] {
             __block double now = CACurrentMediaTime();
             if (![NSThread isMainThread] || !state->active ||
                 demand.generation != state->policy.generation())
@@ -817,7 +877,7 @@ bool ALMetalSurface::present(
                 ALMetalDiagnosticTelemetry::recordMetricsForSession(session, frame_tag, "display_link_missed",
                         {demand.request, demand.generation, timeNs(demand.target_timestamp),
                          timeNs(demand.target_presentation_timestamp), timeNs(now), 0,
-                         surface_generation, 0});
+                         surface_generation, producing_command});
                 return; // Submitted GPU work still retires normally.
             }
             [native_drawable addPresentedHandler:^(id<MTLDrawable> displayed) {
@@ -834,7 +894,7 @@ bool ALMetalSurface::present(
                 ALMetalDiagnosticTelemetry::recordMetricsForSession(session, frame_tag, "display_link_presented",
                         {demand.request, demand.generation, timeNs(demand.target_timestamp),
                          timeNs(demand.target_presentation_timestamp), timeNs(now), timeNs(at),
-                         surface_generation, 0});
+                         surface_generation, producing_command});
             }];
             // Handler installation may itself incur driver/validation work.
             // Recheck the CPU deadline at the actual ordinary-present boundary.
@@ -846,7 +906,7 @@ bool ALMetalSurface::present(
                 ALMetalDiagnosticTelemetry::recordMetricsForSession(session, frame_tag, "display_link_missed",
                     {demand.request, demand.generation, timeNs(demand.target_timestamp),
                      timeNs(demand.target_presentation_timestamp), timeNs(now), 0,
-                     surface_generation, 0});
+                     surface_generation, producing_command});
                 now = 0.;
                 return;
             }
