@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-807 -->
+<!-- next-defect-id: PPD-808 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19603,6 +19603,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Canonical combined70e75746ce builds69825 (exit0);4selected CTests pass without skips, including actual preflight, surface-map readiness, height publication and shadow admission/real-GPU clear. Independent final review finds no blocking issue; cache/readiness hashes and all real failure guards remain unchanged. App346ARM64/source/OpenHTJ2K/owned-import/ad-hoc signature checks pass; shader library byte-identical to69821. Separate review app/normal Python .command prepared. Runtime acceptance pending; no push, main merge, release or FPS claim.
 
+- 2026-12-07: Owner reports69825 seems fine conditional on log review. Two exact-source normalQuit sessions have0ERROR/FATAL and no reportedGPU completion failures. Latest102710Z specifically exercises2probe unready-buffer omissions with0terrain/shadow failures and0logical-main cancels, providing live proof for this narrow repair. Earlier102122Z has a separate projector-validation burst recorded under807; do not describe all logs as clean or infer acceptance of unrelated HDR/source scope. Owner is being informed; no code publication/default-main merge performed.
+
 ## PPD-806 — Owner reports temporary movement-key unresponsiveness after login
 
 - Status: open
@@ -19619,3 +19621,22 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-07: Registered owner report and subsequent recovery before repair. Keep separate from PPD805 terrain capture and historical capture-associated PPD736 input freeze; no causal link is established. Source/log-only follow-up, no code/profile change.
+
+## PPD-807 — Transient projector-shadow validation rejects lighting during an owner movement test
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Native projector-shadow readiness follow-up
+- Discovered: 2026-12-07
+- Original reference: Exact69825/source70e75746ce pipeline.cpp17958 reports Metal world projector shadows are incompatible. Native CPU shadow-source output failure attribution is stage5/line13759/pass21/map1/directional0; the actual invalid field/producer is not identified. Keep accepted directional-constant PPD781 separate.
+- Evidence: [Issue86 owner runtime audit](work/active/issue-86-terrain-shadow-readiness.md), private completed20261207T102122Z renderer audit/source-bound log; second20261207T102710Z is a clean renderer control.
+- Next action: Trace the projector texture/dimension/transform/constants validation and output-source admission to identify the actual rejected field/producer. Reuse retained logs/source and obtain only missing operand evidence if needed; preserve validation and transaction cancellation. Do not attribute this to terrain omission, HDR, keyboard delay or movement without proof.
+- Verification: First session10:25:42–43 has2main lighting transaction failures,6hero face post-publication rejections and31nonfinite-origin reset warnings; sampled main CPU shadow failed_views/end_incomplete31 and logical-main canceled31, mainGPU completion failures0. Probe shadow failures0. These families coincide but their causal ordering is unproved. Later session has main/probe shadow failures0, logical-main canceled0, no lighting/hero/finite warnings; PPD805 specifically records2unready terrain omissions/0preflight failures. Both sessions normalQuit,0ERROR/FATAL. No repair or corrective retest for this separate burst.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered before repair during owner-requested final69825 log audit. Owner reports the candidate seems fine conditional on the log. Terrain omission is positively exercised in the later run, but the earlier unrelated validation burst prevents describing the entire test log as clean. No GPU device failure or shared root cause is inferred.
+
+- 2026-12-07: Read-only source review maps the exact error to validProjectorShadows in almetalworld.cpp12668 (resource shape/usages, finite transforms/clip/resolution/parameters, matching resolution/filter). No operand is captured. CPU stage5/13759 maps append_prepared/appendOpaque rejection, not terrain preflight. Projector FOV/scale/transform math reaches shadow_cam.setOrigin without an intervening finite/range guard; malformed/zero inputs are a bounded hypothesis only. Hero complete1/firstline0/post_attempted0/base1/composed0 is downstream unavailable post publication. Source files match exact running70e; no behavioral change or causal shortcut.

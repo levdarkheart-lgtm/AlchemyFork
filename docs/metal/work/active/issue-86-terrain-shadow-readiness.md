@@ -133,3 +133,52 @@ The onset/recovery time is not measured, so startup completion is not an
 attribution. Source/log review only; existing live watcher remains active.
 PPD805 is not owner-accepted by this report; no terrain-preflight events are
 observed yet, so absence of failures is not corrective reproduction proof.
+
+## Owner final log audit — 2026-12-07
+
+Owner says tested69825 seems fine unless the log reveals a problem. Exact
+source70e/executable11eb normal-profile runs102122Z and102710Z are both closed,
+with byte-zero watches ending process_absent/safeQuit,0ERROR/FATAL and no sampled
+GPU completion failures. Private per-run owner-final-renderer-audit.json binds
+these completed logs; no new run/build/settings change is performed.
+
+| Observation | 102122Z | 102710Z |
+| --- | --- | --- |
+| Main/probe CPU shadow failures |31/0|0/0|
+| Logical main failed/canceled |0/31|0/0|
+| Main lighting projector-validation warnings |2|0|
+| Hero post-publication rejection warnings |6|0|
+| Nonfinite-origin reset warnings |31|0|
+| Terrain-shadow preflight failures / omission census |0/no events|0/2omissions|
+| Normal Quit / ERROR-FATAL |yes/0|yes/0|
+
+The second run positively exercises the fixed PPD805 condition: two unready faces
+are omitted and actual shadow/main transactions remain valid. The first run's
+10:25:42–43 burst is separate PPD807: projector-shadow incompatibility, CPU output
+admission and nonfinite origin need field/producer attribution. Their common
+cause, visible impact and relation to movement/HDR/805/input are unproved.
+Preserve genuine failure guards. PPD781's accepted directional repair stays
+closed; PPD806 input recovery remains causeunknown. Existing asset/network
+warnings are being independently classified. No whole-log-clean or unconditional
+candidate/HDR acceptance, code push or main merge is claimed.
+
+Independent warning review retains existing PPD774 material/texture403 leads
+(first/latest material28/51, exhausted6/1, texture4036/13), no404 or malformed-poll
+rows. Counts span overlapping request/retry layers and are not matched rates.
+Known294old-region cleanup,695null-landmark and482shutdown worker residue remain.
+A simulator-reported teleport refusal and its deprecated-location fallback do
+not prove a new viewer defect. One modal-stack warning and one dummy-control
+lookup are retained as unproved UI leads; do not silently classify them repaired
+or attribute them to805. These are lower priority than reproduced807; private
+logs remain the source for any focused continuation. No network/UI fix selected.
+
+Source review maps807 to `validProjectorShadows` (`almetalworld.cpp12668`), whose
+resource/constants predicates do not report the failed operand. `pipeline.cpp13759`
+is prepared-source opaque admission; `llcoordframe.cpp199` proves a nonfinite
+origin reached its vector overload. Projector FOV/scale/transform calculation at
+pipeline28497 has no intervening finite/range guard before shadow-camera origin.
+That is a bounded lead, not evidence that a specific input caused this incident.
+Hero complete1/firstline0/post_attempted0/base1/composed0 supports unavailable post
+publication downstream, without proving a shared cause. Exact runtime70e native
+files are unchanged. Next807 work needs the actual rejected input/producer;
+keep accepted781 and fixed805 guards intact.

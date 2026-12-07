@@ -3703,6 +3703,12 @@
       "title": "Owner reports temporary movement-key unresponsiveness after login",
       "status": "open",
       "next_action": "If the delay recurs, correlate actual key delivery, focus, modal/progress capture, avatar/startup readiness and frame responsiveness at the affected time before changing input policy. Preserve the active working session; no speculative input fix or broad profile is selected."
+    },
+    {
+      "id": "PPD-807",
+      "title": "Transient projector-shadow validation rejects lighting during an owner movement test",
+      "status": "investigating",
+      "next_action": "Trace the projector texture/dimension/transform/constants validation and output-source admission to identify the actual rejected field/producer. Reuse retained logs/source and obtain only missing operand evidence if needed; preserve validation and transaction cancellation. Do not attribute this to terrain omission, HDR, keyboard delay or movement without proof."
     }
   ]
 }
