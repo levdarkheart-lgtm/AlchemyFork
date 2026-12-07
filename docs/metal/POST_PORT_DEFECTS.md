@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-805 -->
+<!-- next-defect-id: PPD-806 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18915,6 +18915,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - Candidate69811 issues75–82 Home smoke again records material/texture HTTP403 failures under the existing unresolved content-delivery families. The exact joined counts, caller classification and complete-byte log live in the [batch ledger](work/active/issues-75-82-review.md). No regression caused by the new maintenance fixes or new renderer/network repair is established; do not close this lead from successful build/startup/Quit.
 
+- 2026-12-07: Owner69821 transition/environment log again contains37non-map texture403/two404 warning rows,72generic material-failure messages and9exhaustion rows across8material assets at the fixed09:56:42Z cutoff. Layer/retry counts overlap; no further client defect or HDR attribution is established. [Current audit](research/issue-61-owner-transition-log-20261207.md) preserves the separate follow-up and private recurring-identity comparison.
+
 ## PPD-775 — Baked-texture failure retry discards its appearance-service URL
 
 - Status: verified
@@ -19578,3 +19580,21 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Registered before repair. Flat-color decode-once tests do not expose this edge-filtering mismatch. This is separate from Spatial vendor filtering accuracy PPD800.
 
 - 2026-12-07: Functional correction is source-pinned at49810d07fd/candidate69821. The full review preserves native failures/corrections and Home normal-profile/fullscreen/Midday/regional runtime, normal Quit and independent log audit. Owner verification is pending for this replacement; the initial owner rejection remains in the retained history. PPD800 numerical qualification stays open and no push is authorized. See [full review](research/issue-61-full-hdr-review.md).
+
+
+## PPD-805 — Probe terrain-shadow capture rejects an entire view for a face without geometry
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Native terrain-shadow readiness follow-up
+- Discovered: 2026-12-07
+- Original reference: 1eb44bbd1bdc76d0100c75699bad1fb337e8cb45 lldrawpoolterrain.cpp renderShadow/drawLoop calls LLFace::renderIndexed, which omits a null-buffer face. Current source49810d07fd pipeline.cpp14912/pipeline_shadow_terrain_preflight_native.inl instead marks the complete capture incomplete and clears preceding batches.
+- Evidence: [Owner transition/environment audit](research/issue-61-owner-transition-log-20261207.md), private fixed09:56:42Z log and source/counter attribution.
+- Next action: Trace the narrow shadow null-buffer readiness case with actual-body tests against original face omission; retain all other invalid-owner/height/native-publication/range guards and command ownership. Reuse this evidence; no broad profile campaign is required.
+- Verification: Owner-run69821 counter reports3probe failed views/3pool-stage failures, all missing_buffer; main failed_views0, main admission failed/canceled0, scheduler failures0. Count stays3 after first report09:51:03. Visible reflection impact, recovery of the individual views, and HDR/environment causality remain unproved. No repair or corrective retest.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered before repair during owner-requested log review. This shadow-specific preflight is distinct from historical classic-lit terrain null-buffer omission underPPD125; PPD241 retains earlier unattributed CPU shadow-capture observations. No new GPU/device failure is inferred from this counter.

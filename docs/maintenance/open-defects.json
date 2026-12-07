@@ -3691,6 +3691,12 @@
       "title": "SDR reference interpolation is decoded after filtering in EDR presentation",
       "status": "ready_for_owner",
       "next_action": "Add a contrasting-edge GPU control, decode SDR reference texels before bilinear gathering in EDR, and preserve mirror-repeat, alpha and ordinary SDR behavior."
+    },
+    {
+      "id": "PPD-805",
+      "title": "Probe terrain-shadow capture rejects an entire view for a face without geometry",
+      "status": "investigating",
+      "next_action": "Trace the narrow shadow null-buffer readiness case with actual-body tests against original face omission; retain all other invalid-owner/height/native-publication/range guards and command ownership. Reuse this evidence; no broad profile campaign is required."
     }
   ]
 }

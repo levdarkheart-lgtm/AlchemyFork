@@ -220,3 +220,16 @@ prove JND/visual invisibility or authorize changing/skipping the test. No furthe
 compensation experiment is selected. Owner physical display/quality review,
 external SDR-display/sleep-wake checks and explicit publication approval remain
 next; do not restart broad three-scene measurement or change accepted main.
+
+
+## Owner transition/environment log follow-up
+
+2026-12-07 owner69821 run20261207T094415Z is active and unchanged. Exact binary/
+source and continuous existing watcher are verified. [Cutoff audit](../../research/issue-61-owner-transition-log-20261207.md)
+through09:56:42Z has0ERROR/FATAL/main/scheduler failures and successful output
+format toggles, but3CPU probe shadow captures reject a null terrain face buffer;
+source/original boundary is recorded undernewPPD805 before repair. Existing774
+content failures and malformed event-poll responses persist. No fix, new capture,
+setting change, closure or publication is authorized by this read-only audit.
+Next renderer action is focused missing-geometry shadow handling, independent
+of the still-open Spatial precision target800. Viewer remains owner-controlled.

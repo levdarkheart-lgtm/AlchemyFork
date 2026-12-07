@@ -26,6 +26,14 @@ visual acceptance, external-display/sleep-wake and FPS comparisons remain unrun.
 Owner accepts rejection of issue58; [report PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85)
 is published, unmerged. No clustering code is carried here; preserve PPD793.
 
+Owner69821 session20261207T094415Z remains active with its byte-zero watcher.
+[Transition/environment audit](../research/issue-61-owner-transition-log-20261207.md)
+through09:56:42Z finds0ERROR/FATAL/main/scheduler failures, but3probe terrain-shadow
+captures reject missing geometry (newPPD805). Existing774asset403/404/material
+exhaustion and malformed-poll leads persist. No renderer/profile change or
+shutdown was performed; do not confuse this active session with the completed
+09:17agent run above. Reuse saved evidence for a narrow terrain-shadow follow-up.
+
 ## Issues75–82 — merged and closed
 
 [PR84](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/84) merged approved
