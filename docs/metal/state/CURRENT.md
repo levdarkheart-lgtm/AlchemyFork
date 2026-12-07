@@ -10,16 +10,15 @@ Scene exposure and supported reconstruction semantics remain unchanged. First
 slice is Native100 modernHDR; unqualified combinations keep complete SDR with
 an effective reason. No owner display acceptance or FPS claim.
 
-Initial canonical bootstrap/configure/native build and seven affected native
-suites pass under API/Shader Validation. PPD794 ordered-read metadata repair has
-actual-source CPU red/green proof; PPD795/796/797 have actual native red/green proof; final seven affected suites
-pass with all four EDR exposure/bloom families and real float drawable readback.
-The first full build hit a header/PCH edit race; settled-source compilation then
-identified PPD798's typed descriptor access. Its correction builds the complete
-viewer successfully. A further native selection suite passes all eight SDR/EDR
-wire/contour/contrast combinations; physical live display proof remains.
-Keep proposed work local pending owner review. Every viewer run must use the
-normal wrapper/profile, fullscreen, ordinary Midday and continuous log watch.
+Source66d47f1c2f/candidate69818 builds and passes eight affected native suites,
+app346ARM64/owned imports/source/OpenHTJ2K and deep/strict ad-hoc signature.
+PPD794–798 retain source/native failures and are ready_for_owner. Live Home
+normal-profile/fullscreen checks activate RGBA16Float linear-sRGB on display1,
+headroom1→7.92/potential16; SDR/EDR, legacy/ordinary Midday, regional and Spatial
+return are observed. Original graphics restored; normal Quit and byte0 watch
+complete with zero ERROR/FATAL. [Review report](../research/issue-61-display-edr-review.md)
+retains costs, warning/automation limits and unrun external-display/sleep-wake/
+owner acceptance. Proposed HDR work stays local; default remains SDR.
 
 Owner accepts rejection of issue58; its report-only branch is published in
 [PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85), not merged. No
@@ -125,7 +124,7 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Finish the bounded75–82candidate and retain exact failures and acceptance gaps.
+Owner reviews the local issue61 candidate; retain its physical-display and acceptance gaps.
 Accepted51/52require no new repair collection. Preserve separate41/42 and parked43.
 Tests do not establish prolonged stability or strict no-GL runtime qualification.
 The [release gates](../VALIDATION.md), including independent build/review evidence,

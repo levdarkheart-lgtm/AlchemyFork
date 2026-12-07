@@ -8,11 +8,10 @@ main `7101b076afacf38242df26d15cb73d31b70e45ab`. Implement optional float linear
 UI reference white, actual display/headroom policy and complete SDR fallback.
 Eight affected native suites pass with API/Shader Validation, including actual
 float drawable and SDR/EDR selection proof. PPD794–798 retain failures/repairs;
-the complete viewer build now passes. Finish exact app/display/log qualification
-and local review candidate. No push/merge/release is inferred.
-
+candidate69818 passes full build/app/source/OpenHT and live Home mode transitions.
+Normal Quit/log watch pass; owner display review remains. No publication inferred.
 Owner accepts issue58 rejection; [report PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85)
-is published, unmerged, and no experimental renderer code is carried. Other
+is published, unmerged, with no experimental renderer code carried here. Other
 roadmap children and43/56 remain separate.
 
 ## Issues75–82 — merged

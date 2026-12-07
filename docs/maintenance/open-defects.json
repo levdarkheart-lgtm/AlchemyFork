@@ -3629,32 +3629,32 @@
     {
       "id": "PPD-794",
       "title": "Failed ordered UI pixel readback retains stale request metadata",
-      "status": "investigating",
-      "next_action": "Retire oldest coordinates/format metadata exactly when a failed ring collection actually retires that oldest slot. Preserve metadata when a slot is merely not ready or validation rejects collection before retirement. Test failed-then-success ordering and pending mixed-format reads."
+      "status": "ready_for_owner",
+      "next_action": "Review source-pinned candidate69818 integration; the failed-ring ordering repair has actual-source red/green proof. Preserve pending/mixed-format coverage and owner acceptance boundary."
     },
     {
       "id": "PPD-795",
       "title": "EDR eligibility rejects inactive SDR presentation controls later",
-      "status": "investigating",
-      "next_action": "Add native inactive-control regressions, retain their failing control, then align preflight with effective controls without deleting reference state or ignoring active effects."
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews candidate69818 output/fallback behavior; retain inactive-control regression, active-effect rejection and cached reference ownership. No repeated broad scene measurement is needed."
     },
     {
       "id": "PPD-796",
       "title": "EDR UI conversion changes neutral HUD emboss multiplication",
-      "status": "investigating",
-      "next_action": "Add an actual native HUD emboss neutral-multiply regression before fixing. Keep data coefficients outside authored-color decoding and preserve ordinary SDR behavior and qualified linear EDR blend factors."
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews HUD/UI appearance in candidate69818. Keep the actual neutral emboss multiply and SDR controls; do not broaden into unrelated blend changes."
     },
     {
       "id": "PPD-797",
       "title": "EDR UI transfer treats color-font premultiplied storage as straight RGB",
-      "status": "investigating",
-      "next_action": "Add explicit association metadata only to the known Color font atlas and its UI batch. Preserve SDR and inherited coverage weighting; qualify native EDR conversion by unassociating sampled texture alpha, decoding, then reassociating that texture alpha. Add red/green tests with distinct foreground opacity before behavioral repair."
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews candidate69818 text and color-font appearance. Retain explicit producer association and foreground-opacity regression; no inherited SDR double-alpha or speculative CEF change is included."
     },
     {
       "id": "PPD-798",
       "title": "EDR UI reuse check names a render-target field on a texture",
-      "status": "investigating",
-      "next_action": "Compare the texture descriptor's direct format field, complete the full application build, then qualify actual SDR/EDR transitions and retained UI reuse. Keep the failed build and exact source identity."
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews candidate69818 format transitions and retained UI. Preserve typed format compatibility, failed build evidence and external display/sleep-wake qualification limits."
     }
   ]
 }

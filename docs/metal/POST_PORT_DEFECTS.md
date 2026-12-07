@@ -19367,14 +19367,14 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-794 — Failed ordered UI pixel readback retains stale request metadata
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue 61 ordered UI pixel format integration
 - Discovered: 2026-12-06
 - Original reference: main 7101b076af; LLRender::collectMetalUITextureCapturePixel returns after a failed ring collect without retiring its coordinate metadata. ALMetalTextureReadbackRing::collect retires its slot on missing/failed command, failed completion wait or unmapped staging.
 - Evidence: [Issue 61 ledger](work/active/issue-61-display-edr.md); indra/llrender/llrender.cpp:1365 and indra/almetal/almetalresource.mm:2280 at the baseline. PPD-793 is reserved by the separate rejected issue-58 report and is not reused here.
-- Next action: Retire oldest coordinates/format metadata exactly when a failed ring collection actually retires that oldest slot. Preserve metadata when a slot is merely not ready or validation rejects collection before retirement. Test failed-then-success ordering and pending mixed-format reads.
-- Verification: Actual-source baseline fails 3/7 checks and fixed code passes 65,559 ASan/UBSan checks, including failed-then-success ordering, nonretiring not-ready/validation cases, mixed float/BGRA metadata and all half conversion bit patterns. No observed owner incident or actual GPU-command failure injection is claimed. EDR adds per-slot interpretation, making exact queue ownership necessary before decoding any successful later slot.
+- Next action: Review source-pinned candidate69818 integration; the failed-ring ordering repair has actual-source red/green proof. Preserve pending/mixed-format coverage and owner acceptance boundary.
+- Verification: Actual-source baseline fails3/7 and repair passes65,559 ASan/UBSan checks including all half bit patterns and ordered mixed-format metadata. Eight affected native suites and the source-pinned full viewer build pass. Live HDR/SDR UI transitions complete with no logged command failure; actual failed-GPU-command injection is not claimed.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -19385,14 +19385,14 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-795 — EDR eligibility rejects inactive SDR presentation controls later
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue 61 presentation policy
 - Discovered: 2026-12-06
 - Original reference: New uncommitted issue-61 implementation based on main 7101b076af. Eligibility permits cached reference with wipe mode 0 and CVD amount with mode 0, while renderPresentationPost's EDR preflight rejects any nonnull reference or positive CVD amount.
 - Evidence: [Issue 61 ledger](work/active/issue-61-display-edr.md); independent source review before repair. The existing scene builder preserves an unused reference pointer and CVD amount even when their effective modes are zero.
-- Next action: Add native inactive-control regressions, retain their failing control, then align preflight with effective controls without deleting reference state or ignoring active effects.
-- Verification: Two concrete selector/consumer contradictions found by independent review. No observed owner incident or native red/green result yet. Such a frame would select EDR, then fail presentation rather than publish the coherent qualified route.
+- Next action: Owner reviews candidate69818 output/fallback behavior; retain inactive-control regression, active-effect rejection and cached reference ownership. No repeated broad scene measurement is needed.
+- Verification: Actual native control fails3 inactive-control sections/3,855 assertions; repaired suite passes. Active unsupported effects still reject, and cached reference state remains. Candidate69818 completes live qualified HDR, explicit SDR, requested HDR and Spatial SDR transitions without reported rendering failure.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -19405,14 +19405,14 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-796 — EDR UI conversion changes neutral HUD emboss multiplication
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue 61 UI blend semantics
 - Discovered: 2026-12-06
 - Original reference: New issue-61 shader wrapper decodes almetal_hud_emboss_fragment's 0.5 neutral multiplier as authored sRGB. Existing BT_MULT_X2 uses source DST_COLOR and destination SRC_COLOR, so the correct neutral result is 2*0.5*destination.
 - Evidence: [Issue 61 ledger](work/active/issue-61-display-edr.md); independent source review of the new shader wrapper, lldrawpoolbump.cpp HUD emboss selection and LLRender blend mapping. Source/reference are baseline 7101b076af plus uncommitted EDR implementation.
-- Next action: Add an actual native HUD emboss neutral-multiply regression before fixing. Keep data coefficients outside authored-color decoding and preserve ordinary SDR behavior and qualified linear EDR blend factors.
-- Verification: Source algebra shows decoding 0.5 to about 0.214 scales the destination to about 0.428 instead of preserving it. No GPU red/green or observed owner incident is claimed yet.
+- Next action: Owner reviews HUD/UI appearance in candidate69818. Keep the actual neutral emboss multiply and SDR controls; do not broaden into unrelated blend changes.
+- Verification: Actual six-case retained control fails1/29,776 neutral-multiply assertion; corrected raw coefficient and specialization pass the final affected native suites under API/Shader Validation. Live HUD composition is observed; every physical HUD material/widget is not qualified.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -19424,14 +19424,14 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-797 — EDR UI transfer treats color-font premultiplied storage as straight RGB
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue 61 authored UI alpha contract
 - Discovered: 2026-12-06
 - Original reference: Issue61 implementation 98c7380232 generic EDR UI decode. Color glyph producers declare premultiplied encoded BGRA; ALFontFace::setSubImageBGRA swizzles/copies, atlas uploads preserve channels, and font UI draws carry foreground opacity separately.
 - Evidence: [Issue61 ledger](work/active/issue-61-display-edr.md); source trace through alfontcolrv1.h:52/111, llfontfreetype.cpp, llfontbitmapcache.cpp and LLFontGL/TextCache. Independent audit confirms actual producer/consumer pairing, not an inference from BGRA or blend factors alone.
-- Next action: Add explicit association metadata only to the known Color font atlas and its UI batch. Preserve SDR and inherited coverage weighting; qualify native EDR conversion by unassociating sampled texture alpha, decoding, then reassociating that texture alpha. Add red/green tests with distinct foreground opacity before behavioral repair.
-- Verification: Premultiplied texel RGB reaches a straight sRGB decode in the new EDR path. No GPU red/green or observed owner incident is claimed yet. Current opaque-requested CEF path is not proven to have the same fractional-alpha condition and is not changed speculatively.
+- Next action: Owner reviews candidate69818 text and color-font appearance. Retain explicit producer association and foreground-opacity regression; no inherited SDR double-alpha or speculative CEF change is included.
+- Verification: Actual retained control fails2/29,934 foreground-opacity assertions; texture-alpha-aware FC7 repair passes, including SDR/straight controls and all four EDR exposure/bloom families. Complete viewer and live UI transitions pass. Exhaustive live color-glyph/widget review remains unrun.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -19443,14 +19443,14 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-798 — EDR UI reuse check names a render-target field on a texture
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue 61 viewer integration
 - Discovered: 2026-12-07
 - Original reference: Issue61 source 2ece1be723; pipeline.cpp UI reuse preflight calls descriptor().colors[0].format on world_ui_target, whose actual owner type is unique_ptr<ALMetalTexture>.
 - Evidence: [Issue61 ledger](work/active/issue-61-display-edr.md) and private viewer-build-final.log; canonical full Release build exits1 at pipeline.cpp:11303 with no member named colors in ALMetalTextureDescriptor. Earlier backend-only native tests do not compile this viewer integration unit.
-- Next action: Compare the texture descriptor's direct format field, complete the full application build, then qualify actual SDR/EDR transitions and retained UI reuse. Keep the failed build and exact source identity.
-- Verification: Compilation failure reproduced in the complete viewer; no app from this build has been staged or launched. This is a new issue61 integration error, not a main regression or owner incident.
+- Next action: Owner reviews candidate69818 format transitions and retained UI. Preserve typed format compatibility, failed build evidence and external display/sleep-wake qualification limits.
+- Verification: Canonical complete viewer plus native target build passes after the direct texture-field correction. Eight affected native suites pass. Source66d47f1c2f/candidate69818 completes live HDR/SDR, legacy/ordinary environment and Spatial-return transitions; normal Quit and byte0 log watch complete with no ERROR/FATAL or crash indication. Owner display acceptance remains pending.
 - Owner verification: pending
 - Push approval: not_granted
 

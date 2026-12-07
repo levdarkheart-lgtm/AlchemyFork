@@ -1,6 +1,6 @@
 # Issue 61 — Display-aware HDR/EDR output
 
-Status: local implementation and native qualification; physical viewer/display checks pending.
+Status: local review candidate69818; source/native/live qualification complete as scoped below, owner display acceptance pending.
 
 ## Baseline and ownership
 
@@ -111,6 +111,16 @@ Native-only EDR has no original upstream display equivalent; accepted SDR/native
 
 Follow-up `2ece1be723` includes the qualified Color-atlas association and GPU exposure tests. Full viewer compilation then caught PPD798: a texture format check incorrectly used a render-target descriptor field. The failure is retained in viewer-build-final.log. The direct texture format correction is registered before repair; canonical complete viewer plus native test target build now exits0 (viewer-and-selection-build-retry.log). The extra actual selection fixture passes all eight SDR/EDR wire/contour/contrast combinations under API/Shader Validation (2.33s), including >1 background, authored midpoint conversion, contrast metadata, alpha and depth. Native-selection-validation.log retains the result. No failed-build app was launched. Independent final policy/lifecycle source review finds no additional actionable bug.
 
+## Source-pinned local review candidate
+
+Final application source is `66d47f1c2f0743c8bdfb7caaa0aea1a3157e91df`, version26.4.0.69818, executable SHA256 `8533641014af7f4a9c71e8587b99bc105c23118721683532384021857e4db713`. Canonical final build exits0; staged app checks346 ARM64 slices, owned imports, embedded source, actual OpenHTJ2K receipt/license and deep/strict ad-hoc signature all pass. No Developer ID/notarization or release is claimed. Private DELIVERY.json retains the actual metallib identity and exact local app/launcher paths. A later WORK.md181-line recovery validation failure is corrected to180, with harness51 passing; it does not change application source.
+
+Normal-profile Python wrapper run20261207T002927Z reaches Home; actual runtime selects OpenHTJ2K0.27.0. Native macOS fullscreen is activated through AX and the HUD observes3456×2168. The SDL FullScreen startup control remains0 and is not misrepresented as native fullscreen proof. Ordinary Midday is applied through its source-verified callback. A later actual Legacy Midday negative control selects SDR, then ordinary-noon restores eligible HDR; the source maps these to distinct known sky assets. CUA content clicks did not activate SDL controls reliably, so retained evidence describes live LEAP controls and actual policy results rather than claiming unchecked menu readback or broad interactive widget coverage. No camera, coordinates or avatar counts are recorded.
+
+The initial normal profile retains75% Spatial/FXAA/CAS0.4/color grading and displays explicit SDR eligibility reasons. Focused runtime controls select Standard100/AAoff/CAS0/gradingoff, after which actual window display1 activates RGBA16Float extended-linear sRGB. Headroom rises1→7.92243, potential16, with unchanged mode epoch1 during that ramp. Regional environment remains rendered in HDR. Explicit SDR→requested HDR succeeds; Legacy Midday selects SDR and ordinary Midday restores HDR. Returning to75% Spatial/FXAA succeeds with SDR and the expected reason. Original graphics controls, including ColorGrade=true and output0, are restored and verified in persisted settings after normal Quit. Midday and native fullscreen are retained as required.
+
+The byte0 watcher follows the exact process/executable through Goodbye and kernel exit:6,406 INFO/157 WARNING, zero ERROR/FATAL or crash indication. Private raw records and source-based warning audit remain with the run; asset/network failures and inherited XUI parser warnings remain separate unresolved leads, not blanket-ignored or attributed to EDR. Viewer is closed before offline analysis. Physical external SDR-display movement, sleep/wake, exhaustive live widgets/glyphs and owner luminance/visual acceptance remain not_run/pending. Deterministic fixtures cover selected generation/format/failure cases, not those omitted physical conditions.
+
 ## Next action
 
-Commit and source-pin the final app, then complete the physical Home/fullscreen/Midday and regional/fallback checks with continuous log watch. Use the established normal-profile Python wrapper and a real executable Start Viewer.command. Verify app/source/decoder/imports/signature; close viewer before offline analysis. Retain the completed independent cost review and prepare an identifiable local review app; default SDR and explicit fallback stay unchanged, with no automatic HDR push/merge/release.
+Owner reviews candidate69818 using its executable Start Viewer.command and the explicit HDR setup in the local README. Keep this optional feature and PPD794–798 ready_for_owner, with no push/merge/release until acceptance. Preserve supported SDR/reconstruction paths and the separate56 brightness/grain issue. Remaining physical display/lifecycle checks stay explicit; do not restart broad three-scene measurement.

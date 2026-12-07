@@ -11,7 +11,12 @@ The rejected issue58 clustering prototype is absent. Its report remains in PR85.
 The [source contract and execution ledger](../work/active/issue-61-display-edr.md)
 define primaries, transfer, reference white, alpha and compatibility before the
 shader implementation. Local implementation checkpoints are `98c7380232` and
-`2ece1be723`. Final app identity and physical display results are pending.
+`2ece1be723`. Final app source is `66d47f1c2f0743c8bdfb7caaa0aea1a3157e91df`,
+version26.4.0.69818; executable SHA256
+`8533641014af7f4a9c71e8587b99bc105c23118721683532384021857e4db713`.
+The full build,346 ARM64 slices, owned imports, embedded source, OpenHTJ2K
+receipt/license and deep/strict ad-hoc signature checks pass. No release or
+notarization is claimed.
 
 ## Supported combinations
 
@@ -75,9 +80,51 @@ this fixture, so shared process census equality is not zero added HDR footprint.
 Independent final policy/lifecycle source review at `2ece1be723` found no
 additional actionable defect. Live behavior remains a separate gate.
 
-## Remaining review boundary
+## Live display and lifecycle observation
 
-Exact app/source/decoder verification and normal-profile
-Home/fullscreen/Midday, regional environment and fallback checks remain next.
-Physical movement to an external SDR display and owner visual acceptance are
-not yet run. No HDR push, merge, default activation or release is authorized.
+The established Python wrapper launches the exact app with the normal profile,
+remembered login and continuous byte0 log watch. Actual runtime selects sole
+OpenHTJ2K0.27.0 pixel decode. Home is observed; no camera/coordinates/avatar-count
+recording or general three-scene measurement is performed. Native macOS
+fullscreen is activated through AX; HUD drawable extent is3456×2168. The saved
+SDL FullScreen control remains0 and is not used as fullscreen proof.
+
+| Actual condition | Observed result |
+| --- | --- |
+| Original75% Spatial/FXAA/CAS0.4 with HDR requested | Complete SDR; visible native-resolution reason |
+| Standard100/AAoff/CAS0 with grading still enabled | SDR; explicit color-grading reason |
+| Qualified settings and grading off | Display1, RGBA16Float extended-linear sRGB, active HDR |
+| Display activation | Current headroom1→7.92243, potential16; output epoch unchanged during the ramp |
+| Regional environment | Rendering continues in active HDR |
+| Explicit SDR followed by requested HDR | Both effective modes reached |
+| Midday (Legacy) negative control → ordinary Midday positive control | Actual legacy SDR selection → active HDR return |
+| Return to original75% Spatial/FXAA | Spatial renders again; SDR with intended reason |
+| Restore original preferences and normal Quit | Persisted values restored; Goodbye, process exit and watcher completion |
+
+Ordinary Midday is actively applied by the source-verified callback; the two
+later controls map to distinct known sky assets and produce the observed actual
+policy changes. CUA canvas clicks did not reliably activate SDL controls, so
+this report does not claim independent menu-checkbox readback or broad live
+interactive-widget coverage. Screenshots are private display observations;
+the joined native drawable readback supplies numeric >1 proof.
+
+The completed watch contains6,406 INFO/157 WARNING and zero ERROR/FATAL or crash
+indication. All warning families remain in private evidence. Asset/network
+failures and inherited XUI parser warnings remain separate unresolved leads;
+this is not a claim that the viewer has no warnings. The viewer is closed before
+offline analysis. The initial artistic color grade, Spatial mode, AA, CAS and
+SDR output request are restored; ordinary Midday/fullscreen are retained.
+
+## Remaining owner review
+
+The executable Start Viewer.command retains the normal launcher. To review HDR,
+select Standard resolution, AA Disabled, sharpening0, Color Grading off in
+Lightbox/Look, then Automatic HDR (EDR). The status explains any unsupported
+combination. This initial vertical slice preserves all those other settings;
+it does not silently disable them to force HDR.
+
+Physical movement to an external SDR display, sleep/wake, exhaustive live
+glyph/widget coverage and owner luminance/visual acceptance remain unrun or
+pending. Native fixtures cover their stated format/generation/failure cases;
+they do not replace omitted physical checks. No HDR push, merge, default
+activation or release is authorized.
