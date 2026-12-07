@@ -3619,6 +3619,30 @@
       "title": "Native Xcode Save/Export remains disabled during retained-frame resource inspection",
       "status": "investigating",
       "next_action": "Establish why the native save dialog rejects export or obtain a supported raw-resource route. Reuse the saved trace; do not start a new viewer capture or treat RGB8 PNG as raw floating-point data."
+    },
+    {
+      "id": "PPD-793",
+      "title": "Private clustered-light blend models differ from actual RGBA16Float blending",
+      "status": "deferred",
+      "next_action": "Keep the accepted report under review in PR85, retaining all failed models and limits. Do not merge without separate authorization, close58/57 early, integrate or remeasure this prototype. Any different future clustered design needs a new hypothesis and qualification; no global rounding change or existing-renderer defect is established."
+    },
+    {
+      "id": "PPD-800",
+      "title": "Vendor HDR Spatial processing changes flat highlight colors",
+      "status": "investigating",
+      "next_action": "Identify vendor HDR reversible-tone precision and qualify a color-correct bounded linear-unit alternative or preconditioning. Preserve direct-vendor controls and actual errors; do not loosen the color oracle merely to pass or declare HDR impossible from this one vendor mode."
+    },
+    {
+      "id": "PPD-806",
+      "title": "Owner reports temporary movement-key unresponsiveness after login",
+      "status": "open",
+      "next_action": "If the delay recurs, correlate actual key delivery, focus, modal/progress capture, avatar/startup readiness and frame responsiveness at the affected time before changing input policy. Preserve the active working session; no speculative input fix or broad profile is selected."
+    },
+    {
+      "id": "PPD-807",
+      "title": "Transient projector-shadow validation rejects lighting during an owner movement test",
+      "status": "investigating",
+      "next_action": "Trace the projector texture/dimension/transform/constants validation and output-source admission to identify the actual rejected field/producer. Reuse retained logs/source and obtain only missing operand evidence if needed; preserve validation and transaction cancellation. Do not attribute this to terrain omission, HDR, keyboard delay or movement without proof."
     }
   ]
 }

@@ -55,6 +55,17 @@ struct ALMetalSurfaceInfo
     bool opaque = true;
 };
 
+// Current display headroom can remain 1 until an onscreen layer requests EDR.
+// Potential headroom describes capability independently of activation. Values
+// are relative to SDR reference white (1), not absolute display luminance.
+struct ALMetalDisplayCapabilities
+{
+    std::uint64_t display_id = 0;
+    bool known = false;
+    float current_headroom = 1.f;
+    float potential_headroom = 1.f;
+};
+
 class ALMetalDrawable final
 {
 public:
@@ -108,6 +119,18 @@ public:
     bool resize(std::uint32_t width, std::uint32_t height, std::string* error = nullptr);
     bool setDisplaySyncEnabled(bool enabled, std::string* error = nullptr);
     bool setOpaque(bool opaque, std::string* error = nullptr);
+
+    // Main-thread query of this overlay's actual window screen. A missing
+    // screen or invalid native values returns unknown with safe unit headroom.
+    // There is no screen inventory/main-screen substitute or background poll.
+    ALMetalDisplayCapabilities displayCapabilities() const;
+
+    // Call before new frame acquisition, after the caller has settled pending
+    // presentation work at a format transition. The caller owns eligibility and
+    // SDR/automatic/requested policy. EDR means display-referred linear sRGB in
+    // RGBA16Float; SDR retains encoded sRGB in BGRA8Unorm. Changing this coherent
+    // descriptor invalidates older drawable and retained-color generations.
+    bool setDisplayOutput(bool edr, std::string* error = nullptr);
 
     std::unique_ptr<ALMetalDrawable> nextDrawable(std::string* error = nullptr);
 

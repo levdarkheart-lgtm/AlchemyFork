@@ -21,6 +21,7 @@
 namespace
 {
 using Pixel = std::array<std::uint8_t, 4>;
+using LinearPixel = std::array<float, 4>;
 using Backing = ALMetalRetainedBackground;
 struct Fixture
 {
@@ -40,7 +41,7 @@ struct Fixture
     {
         ALMetalRenderTargetDescriptor d;
         d.width = c.width; d.height = c.height;
-        d.colors[0].format = ALMetalPixelFormat::bgra8_unorm;
+        d.colors[0].format = c.color_format;
         d.depth_stencil_format = ALMetalPixelFormat::depth32_float_stencil8;
         d.depth_stencil_shader_read = true;
         d.label = "Scene monitor authored display bytes and depth";
@@ -56,6 +57,28 @@ struct Fixture
         auto command = device->makeCommandBuffer("Scene monitor authored input", &error); REQUIRE(command);
         REQUIRE(const_cast<ALMetalTexture*>(target->colorTexture(0))->upload(
             *command, 0, 0, {}, bgra.data(), c.width * 4, &error));
+        REQUIRE(command->commitAndWait(&error));
+        Backing backing;
+        REQUIRE(backing.publish(c, index, target, target, &error));
+        auto lease = backing.find(c); REQUIRE(lease);
+        return lease;
+    }
+    Backing::Lease linearFrame(const Backing::Context& c,
+        const std::vector<LinearPixel>& rgba, std::uint64_t index)
+    {
+        REQUIRE(c.linear_display);
+        REQUIRE(c.color_format == ALMetalPixelFormat::rgba16_float);
+        REQUIRE(rgba.size() == static_cast<size_t>(c.width) * c.height);
+        std::shared_ptr<ALMetalRenderTarget> target = pool->acquire(descriptor(c), &error);
+        REQUIRE(target);
+        std::vector<std::array<__fp16,4>> half(rgba.size());
+        for (size_t p = 0; p < rgba.size(); ++p)
+            for (unsigned channel = 0; channel < 4; ++channel)
+                half[p][channel] = rgba[p][channel];
+        auto command = device->makeCommandBuffer("Scene monitor authored linear display", &error);
+        REQUIRE(command);
+        REQUIRE(const_cast<ALMetalTexture*>(target->colorTexture(0))->upload(
+            *command, 0, 0, {}, half.data(), c.width * 8, &error));
         REQUIRE(command->commitAndWait(&error));
         Backing backing;
         REQUIRE(backing.publish(c, index, target, target, &error));
@@ -183,6 +206,71 @@ TEST_CASE("Native scene monitor keeps odd sampled extents and original normaliza
     f.ready(*run, 2, std::sqrt(1.f / 3.75f));
     CHECK(run->filteredTexture()->width() == 2);
     CHECK(run->filteredTexture()->height() == 1);
+}
+
+TEST_CASE("Native scene monitor projects linear HDR into the original SDR byte comparison",
+          "[almetal][native-scene-monitor][scene-monitor-hdr]")
+{
+    Fixture f;
+    const auto sdr_context = f.context(4,4);
+    auto hdr_context = sdr_context;
+    hdr_context.color_format = ALMetalPixelFormat::rgba16_float;
+    hdr_context.linear_display = true;
+    hdr_context.output_epoch = 42;
+    auto previous = f.linearFrame(hdr_context,
+        std::vector<LinearPixel>(16, {.18f,.5f,4.f,.125f}), 1);
+    auto current = f.linearFrame(hdr_context,
+        std::vector<LinearPixel>(16, {.5f,1.f,8.f,.875f}), 2);
+    // Independent authored RGB8 control: sRGB(.18)=118, sRGB(.5)=188,
+    // SDR white=255. Both4 and8 project to white; changing alpha is ignored.
+    auto byte_previous = f.frame(sdr_context,
+        std::vector<Pixel>(16, {118,188,255,255}), 1);
+    auto byte_current = f.frame(sdr_context,
+        std::vector<Pixel>(16, {188,255,255,0}), 2);
+    auto config = f.config(sdr_context); config.sample_ratio = 1.f;
+    auto linear = f.monitor->submit(previous, current, config, &f.error);
+    INFO(f.error); REQUIRE(linear);
+    auto bytes = f.monitor->submit(byte_previous, byte_current, config, &f.error);
+    INFO(f.error); REQUIRE(bytes);
+    f.ready(*linear, 4, std::sqrt(.125f));
+    f.ready(*bytes, 4, std::sqrt(.125f));
+    const auto actual = f.pixels(linear->diffTexture());
+    CHECK(actual == f.pixels(bytes->diffTexture()));
+    CHECK(f.pixels(linear->filteredTexture()) == f.pixels(bytes->filteredTexture()));
+    const std::array<unsigned,16> bayer_cutoff{
+        15,135,45,165,195,75,225,105,60,180,30,150,240,120,210,90};
+    for (size_t p = 0; p < actual.size(); ++p)
+    {
+        CAPTURE(p);
+        CHECK(actual[p] == (bayer_cutoff[p] <= 67 ? Pixel{70,67,0,0} : Pixel{0,0,0,0}));
+    }
+}
+
+TEST_CASE("Native scene monitor sanitizes linear inspection RGB and rejects display epoch mixing",
+          "[almetal][native-scene-monitor][scene-monitor-hdr]")
+{
+    Fixture f;
+    const auto sdr_context = f.context(4,4);
+    auto context = sdr_context;
+    context.color_format = ALMetalPixelFormat::rgba16_float;
+    context.linear_display = true;
+    context.output_epoch = 7;
+    auto invalid_rgb = f.linearFrame(context, std::vector<LinearPixel>(16,
+        {-1.f, std::numeric_limits<float>::quiet_NaN(),
+         std::numeric_limits<float>::infinity(), .5f}), 1);
+    auto black = f.linearFrame(context, std::vector<LinearPixel>(16, {0,0,0,1}), 2);
+    auto run = f.monitor->submit(invalid_rgb, black, f.config(context), &f.error);
+    INFO(f.error); REQUIRE(run);
+    f.ready(*run, 0, 0.f);
+    for (const auto& pixel : f.pixels(run->diffTexture())) CHECK(pixel == Pixel{0,0,0,0});
+
+    auto next_epoch = context; ++next_epoch.output_epoch;
+    auto updated = f.linearFrame(next_epoch, std::vector<LinearPixel>(16, {1,1,1,1}), 3);
+    CHECK_FALSE(f.monitor->submit(black, updated, f.config(context), &f.error));
+    CHECK_FALSE(f.error.empty());
+    auto sdr = f.frame(sdr_context, std::vector<Pixel>(16, {0,0,0,255}), 4);
+    CHECK_FALSE(f.monitor->submit(sdr, black, f.config(context), &f.error));
+    CHECK_FALSE(f.error.empty());
 }
 
 TEST_CASE("Native scene monitor rejects unavailable inputs without fabricating a result", "[almetal][native-scene-monitor]")

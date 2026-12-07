@@ -554,8 +554,10 @@ namespace
         float grade_lut[4];
         // Curve half-texel scale/bias, amount, reserved.
         float grade_curve[4];
+        // Current display headroom, remaining components reserved.
+        float edr_output[4];
     };
-    static_assert(sizeof(WorldDisplayPostConstants) == 464);
+    static_assert(sizeof(WorldDisplayPostConstants) == 480);
 
     struct alignas(16) WorldRlvSphereConstants
     {
@@ -583,8 +585,9 @@ namespace
         std::uint32_t config[4];
         std::uint32_t noise[4];
         float viewport[4];
+        float edr_output[4];
     };
-    static_assert(sizeof(WorldPresentationConstants) == 192);
+    static_assert(sizeof(WorldPresentationConstants) == 208);
 
     struct alignas(16) WorldLensFlareStateConstants
     {
@@ -2474,6 +2477,28 @@ ALMetalWorldFrameDataStats ALMetalWorldFrameData::stats() const noexcept
 
 struct ALMetalWorldGBufferRenderer::Impl
 {
+    ALMetalRenderPipeline* linearDisplayPipeline(
+        std::unique_ptr<ALMetalRenderPipeline>& slot, const char* fragment,
+        ALMetalPixelFormat color_format, std::string* error,
+        ALMetalPixelFormat depth_format = ALMetalPixelFormat::invalid,
+        bool copy_coverage = false, bool specialize_linear = true)
+    {
+        if (!slot)
+        {
+            ALMetalRenderPipelineDescriptor descriptor;
+            descriptor.library = library.get();
+            descriptor.vertex_function = "almetal_resample_vertex";
+            descriptor.fragment_function = fragment;
+            descriptor.colors[0].format = color_format;
+            descriptor.depth_stencil_format = depth_format;
+            if (specialize_linear) descriptor.fragment_bool_constants.push_back({8u, true});
+            if (copy_coverage) descriptor.fragment_bool_constants.push_back({1u, true});
+            descriptor.label = "Alchemy HDR linear display post-processing";
+            slot = ALMetalRenderPipeline::create(*device, descriptor, error);
+        }
+        return slot.get();
+    }
+
     using NormalPipelines =
         std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>;
     using RiggedPipelines = std::array<NormalPipelines, 2>;
@@ -3201,6 +3226,17 @@ struct ALMetalWorldGBufferRenderer::Impl
     std::array<std::array<
         std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>, 2>, 2>
         display_post_pipelines;
+    std::array<std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>, 2>
+        edr_display_post_pipelines;
+    std::array<std::unique_ptr<ALMetalRenderPipeline>, 2> edr_presentation_pipelines;
+    std::unique_ptr<ALMetalRenderPipeline> edr_cas_pipeline, edr_fxaa_pipeline;
+    std::array<std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>, 2> edr_smaa_edge_pipelines;
+    std::unique_ptr<ALMetalRenderPipeline> edr_smaa_neighborhood_pipeline;
+    std::unique_ptr<ALMetalRenderPipeline> edr_rlv_sphere_pipeline;
+    std::unique_ptr<ALMetalRenderPipeline> edr_display_sample_pipeline;
+    std::unique_ptr<ALMetalRenderPipeline> edr_spatial_input_pipeline;
+    std::unique_ptr<ALMetalRenderPipeline> edr_debug_buffer_pipeline;
+    std::unique_ptr<ALMetalRenderPipeline> edr_legacy_glow_combine_pipeline;
     std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>
         rlv_sphere_pipelines;
     std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>
@@ -4131,6 +4167,17 @@ ALMetalWorldGBufferRenderer::stageShaderReload(
                           next.temporal_resolve_pipeline) ||
         !rebuild_optional(rebuild_optional, mImpl->temporal_water_inputs_pipeline,
                           next.temporal_water_inputs_pipeline)) return {};
+    if (!rebuild_optional(rebuild_optional, mImpl->edr_display_post_pipelines, next.edr_display_post_pipelines) ||
+        !rebuild_optional(rebuild_optional, mImpl->edr_presentation_pipelines, next.edr_presentation_pipelines) ||
+        !rebuild_optional(rebuild_optional, mImpl->edr_cas_pipeline, next.edr_cas_pipeline) ||
+        !rebuild_optional(rebuild_optional, mImpl->edr_fxaa_pipeline, next.edr_fxaa_pipeline) ||
+        !rebuild_optional(rebuild_optional, mImpl->edr_smaa_edge_pipelines, next.edr_smaa_edge_pipelines) ||
+        !rebuild_optional(rebuild_optional, mImpl->edr_smaa_neighborhood_pipeline, next.edr_smaa_neighborhood_pipeline) ||
+        !rebuild_optional(rebuild_optional, mImpl->edr_rlv_sphere_pipeline, next.edr_rlv_sphere_pipeline) ||
+        !rebuild_optional(rebuild_optional, mImpl->edr_display_sample_pipeline, next.edr_display_sample_pipeline) ||
+        !rebuild_optional(rebuild_optional, mImpl->edr_debug_buffer_pipeline, next.edr_debug_buffer_pipeline) ||
+        !rebuild_optional(rebuild_optional, mImpl->edr_spatial_input_pipeline, next.edr_spatial_input_pipeline) ||
+        !rebuild_optional(rebuild_optional, mImpl->edr_legacy_glow_combine_pipeline, next.edr_legacy_glow_combine_pipeline)) return {};
     if (mImpl->temporal_motion_background && !replacement->prepareTemporalMotion(error)) return {};
     // These experimental/blend-specialized PSOs are created lazily rather
     // than by create(). Rebuild already-used variants before committing too.
@@ -13308,8 +13355,8 @@ ALMetalWorldGBufferRenderer::combineLegacyGlow(
     if (source_descriptor.width == 0 || source_descriptor.height == 0 ||
         source_descriptor.sample_count != 1 ||
         source_descriptor.color_attachment_count != 1 ||
-        source_descriptor.colors[0].format !=
-            ALMetalPixelFormat::rgba8_unorm ||
+        (source_descriptor.colors[0].format != ALMetalPixelFormat::rgba8_unorm &&
+         source_descriptor.colors[0].format != ALMetalPixelFormat::rgba16_float) ||
         !sampleableTexture(source.colorTexture(0)) ||
         glow_descriptor.width == 0 || glow_descriptor.height == 0 ||
         glow_descriptor.sample_count != 1 ||
@@ -13320,10 +13367,16 @@ ALMetalWorldGBufferRenderer::combineLegacyGlow(
         return nullptr;
     }
 
+    const bool linear_display = source_descriptor.colors[0].format == ALMetalPixelFormat::rgba16_float;
+    auto* pipeline = linear_display ? mImpl->linearDisplayPipeline(
+        mImpl->edr_legacy_glow_combine_pipeline,
+        "almetal_world_legacy_glow_combine_fragment", ALMetalPixelFormat::rgba16_float, error)
+        : mImpl->legacy_glow_combine_pipeline.get();
+    if (!pipeline) return nullptr;
     ALMetalRenderTargetDescriptor output_descriptor;
     output_descriptor.width = source_descriptor.width;
     output_descriptor.height = source_descriptor.height;
-    output_descriptor.colors[0].format = ALMetalPixelFormat::rgba8_unorm;
+    output_descriptor.colors[0].format = source_descriptor.colors[0].format;
     output_descriptor.colors[0].label =
         "Alchemy non-HDR world combined glow color";
     output_descriptor.label =
@@ -13359,7 +13412,7 @@ ALMetalWorldGBufferRenderer::combineLegacyGlow(
         encoder->setScissor(scissor, error) &&
         encoder->setCullMode(ALMetalCullMode::none, error) &&
         encoder->setPipeline(
-            *mImpl->legacy_glow_combine_pipeline, error) &&
+            *pipeline, error) &&
         encoder->setFragmentTexture(0, source.colorTexture(0), error) &&
         encoder->setFragmentTexture(1, glow.colorTexture(0), error) &&
         encoder->setFragmentSampler(
@@ -13879,10 +13932,17 @@ ALMetalWorldGBufferRenderer::renderDisplayPost(
     std::string* error, std::unique_ptr<ALMetalRenderTarget> prepared_output)
 {
     Impl::GBufferFailureScope temporal_transaction(
-        mImpl && mImpl->command_batch_temporal_encoded ? mImpl.get() : nullptr, error);
+        mImpl && (scene.edr_output || mImpl->command_batch_temporal_encoded) ? mImpl.get() : nullptr, error);
     if (!mImpl || !mImpl->device || !scene.source)
     {
         setError(error, "Metal world display-post scene is incomplete");
+        return nullptr;
+    }
+
+    if (scene.edr_output && (!std::isfinite(scene.edr_headroom) ||
+            scene.edr_headroom < 1.f || scene.edr_headroom > 64.f))
+    {
+        setError(error, "EDR requires finite headroom in [1,64]");
         return nullptr;
     }
 
@@ -14113,13 +14173,40 @@ ALMetalWorldGBufferRenderer::renderDisplayPost(
         }
     }
 
+    const std::size_t dynamic_exposure = scene.adapted_exposure_texture ? 1u : 0u;
+    const std::size_t bloom = scene.bloom_texture ? 1u : 0u;
+    ALMetalRenderPipeline* display_pipeline = nullptr;
+    if (scene.edr_output)
+    {
+        auto& pipeline = mImpl->edr_display_post_pipelines[bloom][dynamic_exposure];
+        if (!pipeline)
+        {
+            constexpr const char* functions[2][2] = {
+                {"almetal_world_display_post_fragment", "almetal_world_display_post_exposure_fragment"},
+                {"almetal_world_display_post_bloom_fragment", "almetal_world_display_post_bloom_exposure_fragment"}};
+            ALMetalRenderPipelineDescriptor descriptor;
+            descriptor.library = mImpl->library.get();
+            descriptor.vertex_function = "almetal_resample_vertex";
+            descriptor.fragment_function = functions[bloom][dynamic_exposure];
+            descriptor.colors[0].format = ALMetalPixelFormat::rgba16_float;
+            descriptor.fragment_bool_constants.push_back({6u, true});
+            descriptor.label = "Alchemy linear-sRGB EDR display transform";
+            pipeline = ALMetalRenderPipeline::create(*mImpl->device, descriptor, error);
+            if (!pipeline) return nullptr;
+        }
+        display_pipeline = pipeline.get();
+    }
+    else display_pipeline = mImpl->display_post_pipelines[scene.hdr ? 1 : 0][bloom][dynamic_exposure].get();
+
     ALMetalRenderTargetDescriptor output_descriptor;
     output_descriptor.width = source.width;
     output_descriptor.height = source.height;
-    output_descriptor.colors[0].format = scene.hdr
+    output_descriptor.colors[0].format = scene.edr_output
+        ? ALMetalPixelFormat::rgba16_float : scene.hdr
         ? ALMetalPixelFormat::rgb10a2_unorm
         : ALMetalPixelFormat::rgba8_unorm;
-    output_descriptor.colors[0].label = scene.hdr
+    output_descriptor.colors[0].label = scene.edr_output
+        ? "Alchemy linear-sRGB EDR RGBA16Float post color" : scene.hdr
         ? "Alchemy HDR world RGB10_A2 post color"
         : "Alchemy world RGBA8 post color";
     output_descriptor.label = scene.hdr
@@ -14144,6 +14231,7 @@ ALMetalWorldGBufferRenderer::renderDisplayPost(
     constants.post[3] = static_cast<float>(scene.tonemap_type);
     std::memcpy(constants.tonemap_params, scene.tonemap_params,
                 sizeof(constants.tonemap_params));
+    constants.edr_output[0] = scene.edr_output ? scene.edr_headroom : 1.f;
     constants.display[0] = scene.dither_amount;
     constants.display[1] = scene.bloom_strength;
     constants.display[2] = scene.halation_strength;
@@ -14269,17 +14357,12 @@ ALMetalWorldGBufferRenderer::renderDisplayPost(
     const ALMetalScissorRect scissor{
         0, 0, source.width, source.height,
     };
-    const std::size_t dynamic_exposure =
-        scene.adapted_exposure_texture ? 1u : 0u;
-    const std::size_t bloom = scene.bloom_texture ? 1u : 0u;
     bool encoded =
         encoder->setViewport(viewport, error) &&
         encoder->setScissor(scissor, error) &&
         encoder->setCullMode(ALMetalCullMode::none, error) &&
         encoder->setPipeline(
-            *mImpl->display_post_pipelines
-                [scene.hdr ? 1 : 0]
-                [bloom][dynamic_exposure], error) &&
+            *display_pipeline, error) &&
         encoder->setFragmentTexture(
             0, scene.source->colorTexture(0), error);
     if (encoded && scene.adapted_exposure_texture)
@@ -14355,8 +14438,9 @@ ALMetalWorldGBufferRenderer::renderRlvSphere(
     const ALMetalTextureDescriptor& depth =
         scene.depth_texture->descriptor();
     const bool color_format = source.color_attachment_count == 1 &&
-        (source.colors[0].format == ALMetalPixelFormat::rgb10a2_unorm ||
-         source.colors[0].format == ALMetalPixelFormat::rgba8_unorm);
+        (scene.linear_display ? source.colors[0].format == ALMetalPixelFormat::rgba16_float :
+            (source.colors[0].format == ALMetalPixelFormat::rgb10a2_unorm ||
+             source.colors[0].format == ALMetalPixelFormat::rgba8_unorm));
     const bool depth_format =
         depth.format == ALMetalPixelFormat::depth32_float ||
         depth.format == ALMetalPixelFormat::depth32_float_stencil8;
@@ -14430,6 +14514,11 @@ ALMetalWorldGBufferRenderer::renderRlvSphere(
     }
     const std::size_t format = source.colors[0].format ==
         ALMetalPixelFormat::rgb10a2_unorm ? 0u : 1u;
+    ALMetalRenderPipeline* pipeline = scene.linear_display
+        ? mImpl->linearDisplayPipeline(mImpl->edr_rlv_sphere_pipeline,
+            "almetal_world_rlv_sphere_fragment", ALMetalPixelFormat::rgba16_float, error)
+        : mImpl->rlv_sphere_pipelines[format].get();
+    if (!pipeline) return nullptr;
     const ALMetalViewport viewport{
         0.0, 0.0, static_cast<double>(source.width),
         static_cast<double>(source.height), 0.0, 1.0};
@@ -14457,8 +14546,7 @@ ALMetalWorldGBufferRenderer::renderRlvSphere(
             encoder->setViewport(viewport, error) &&
             encoder->setScissor(scissor, error) &&
             encoder->setCullMode(ALMetalCullMode::none, error) &&
-            encoder->setPipeline(*mImpl->rlv_sphere_pipelines[format],
-                                 error) &&
+            encoder->setPipeline(*pipeline, error) &&
             encoder->setFragmentTexture(0, input.colorTexture(0), error) &&
             encoder->setFragmentTexture(1, scene.depth_texture, error) &&
             encoder->setFragmentSampler(
@@ -14513,7 +14601,8 @@ ALMetalWorldGBufferRenderer::capturePresentationReference(
     const ALMetalRenderTargetDescriptor& input = source.descriptor();
     const bool color_format = input.color_attachment_count == 1 &&
         (input.colors[0].format == ALMetalPixelFormat::rgb10a2_unorm ||
-         input.colors[0].format == ALMetalPixelFormat::rgba8_unorm);
+         input.colors[0].format == ALMetalPixelFormat::rgba8_unorm ||
+         input.colors[0].format == ALMetalPixelFormat::rgba16_float);
     const ALMetalTexture* input_texture = source.colorTexture(0);
     if (input.width == 0 || input.height == 0 || input.sample_count != 1 ||
         !color_format || !sampleableTexture(input_texture))
@@ -14525,7 +14614,8 @@ ALMetalWorldGBufferRenderer::capturePresentationReference(
     ALMetalRenderTargetDescriptor descriptor;
     descriptor.width = input.width;
     descriptor.height = input.height;
-    descriptor.colors[0].format = ALMetalPixelFormat::rgb10a2_unorm;
+    descriptor.colors[0].format = input.colors[0].format == ALMetalPixelFormat::rgba16_float
+        ? ALMetalPixelFormat::rgba16_float : ALMetalPixelFormat::rgb10a2_unorm;
     descriptor.colors[0].label =
         "Alchemy native final-presentation reference color";
     descriptor.label = "Alchemy native final-presentation reference target";
@@ -14546,7 +14636,7 @@ ALMetalWorldGBufferRenderer::capturePresentationReference(
         "Alchemy native final-presentation reference capture",
         owned_command, error);
     bool encoded = false;
-    if (command && input.colors[0].format == ALMetalPixelFormat::rgb10a2_unorm)
+    if (command && input.colors[0].format == descriptor.colors[0].format)
     {
         encoded = output->copyColorFrom(
             *command, 0, *input_texture, {}, error);
@@ -14592,7 +14682,7 @@ ALMetalWorldGBufferRenderer::capturePresentationReference(
 
 bool ALMetalWorldGBufferRenderer::prepareSpatialUpscale(
     const ALMetalRenderTarget& source, std::uint32_t output_width,
-    std::uint32_t output_height, std::string* error)
+    std::uint32_t output_height, std::string* error, bool linear_display)
 {
     if (!mImpl || !mImpl->device) return false;
     mImpl->spatial_upscale_plan.reset();
@@ -14601,11 +14691,12 @@ bool ALMetalWorldGBufferRenderer::prepareSpatialUpscale(
     if (!color || input.sample_count != 1 || input.color_attachment_count != 1 ||
         !input.width || !input.height || output_width < input.width ||
         output_height < input.height ||
-        (input.colors[0].format != ALMetalPixelFormat::rgb10a2_unorm &&
-         input.colors[0].format != ALMetalPixelFormat::rgba8_unorm) ||
+        (linear_display ? input.colors[0].format != ALMetalPixelFormat::rgba16_float :
+            (input.colors[0].format != ALMetalPixelFormat::rgb10a2_unorm &&
+             input.colors[0].format != ALMetalPixelFormat::rgba8_unorm)) ||
         !sampleableTexture(color))
     {
-        setError(error, "MetalFX needs a single-sample perceptual display source");
+        setError(error, "MetalFX needs a compatible single-sample display source");
         return false;
     }
     if (!mImpl->spatial_scaler_attempted)
@@ -14621,7 +14712,8 @@ bool ALMetalWorldGBufferRenderer::prepareSpatialUpscale(
     }
     Impl::SpatialUpscalePlan plan;
     plan.descriptor = {input.width, input.height, output_width, output_height,
-        input.colors[0].format, ALMetalPixelFormat::rgba16_float};
+        input.colors[0].format, ALMetalPixelFormat::rgba16_float,
+        linear_display ? ALMetalSpatialScalerColorMode::linear : ALMetalSpatialScalerColorMode::perceptual};
     // Prefer the actual display texture. If its format/usages are not accepted
     // by MetalFX, retain the exact perceptual RGB through a float copy. Float
     // storage here is NOT linear light and no sRGB view/conversion is applied.
@@ -14629,13 +14721,17 @@ bool ALMetalWorldGBufferRenderer::prepareSpatialUpscale(
         plan.descriptor, plan.requirements, error) &&
         (color->descriptor().usage & plan.requirements.input_usage) ==
             plan.requirements.input_usage;
-    if (!direct)
+    if (linear_display || !direct)
     {
         plan.convert_input = true;
         plan.descriptor.input_format = ALMetalPixelFormat::rgba16_float;
         if (!mImpl->spatial_scaler->prepare(
                 plan.descriptor, plan.requirements, error)) return false;
-        if (!mImpl->spatial_input_pipeline)
+        if (linear_display && !mImpl->linearDisplayPipeline(
+                mImpl->edr_spatial_input_pipeline, "almetal_world_spatial_normalize_fragment",
+                ALMetalPixelFormat::rgba16_float, error,
+                ALMetalPixelFormat::invalid, false, false)) return false;
+        if (!linear_display && !mImpl->spatial_input_pipeline)
         {
             ALMetalRenderPipelineDescriptor desc;
             desc.library = mImpl->library.get();
@@ -14648,7 +14744,10 @@ bool ALMetalWorldGBufferRenderer::prepareSpatialUpscale(
             if (!mImpl->spatial_input_pipeline) return false;
         }
     }
-    if (!mImpl->spatial_presentation_pipeline)
+    if (linear_display && !mImpl->linearDisplayPipeline(
+            mImpl->edr_presentation_pipelines[0], "almetal_world_presentation_fragment",
+            ALMetalPixelFormat::rgba16_float, error)) return false;
+    if (!linear_display && !mImpl->spatial_presentation_pipeline)
     {
         ALMetalRenderPipelineDescriptor desc;
         desc.library = mImpl->library.get();
@@ -14669,10 +14768,10 @@ bool ALMetalWorldGBufferRenderer::prepareSpatialUpscale(
 ALMetalWorldSpatialUpscaleResult
 ALMetalWorldGBufferRenderer::renderSpatialUpscale(
     const ALMetalRenderTarget& source, std::uint32_t output_width,
-    std::uint32_t output_height, std::string* error)
+    std::uint32_t output_height, std::string* error, bool linear_display)
 {
     Impl::GBufferFailureScope transaction(mImpl.get(), error);
-    if (!prepareSpatialUpscale(source, output_width, output_height, error))
+    if (!prepareSpatialUpscale(source, output_width, output_height, error, linear_display))
         return {};
     const auto plan = *mImpl->spatial_upscale_plan;
     ALMetalRenderTargetDescriptor descriptor;
@@ -14690,7 +14789,8 @@ ALMetalWorldGBufferRenderer::renderSpatialUpscale(
     ALMetalRenderTargetDescriptor presentation_descriptor;
     presentation_descriptor.width = output_width;
     presentation_descriptor.height = output_height;
-    presentation_descriptor.colors[0].format = ALMetalPixelFormat::bgra8_unorm;
+    presentation_descriptor.colors[0].format = linear_display
+        ? ALMetalPixelFormat::rgba16_float : ALMetalPixelFormat::bgra8_unorm;
     presentation_descriptor.label = "Alchemy native world final-presentation target";
     auto presentation = mImpl->makeRenderTarget(
         *mImpl->device, presentation_descriptor, error);
@@ -14703,7 +14803,7 @@ ALMetalWorldGBufferRenderer::renderSpatialUpscale(
         desc.height = plan.descriptor.input_height;
         desc.colors[0].shader_write = alMetalHasUsage(
             plan.requirements.input_usage, ALMetalTextureUsage::shader_write);
-        desc.label = "Alchemy perceptual MetalFX input";
+        desc.label = linear_display ? "Alchemy normalized linear HDR MetalFX input" : "Alchemy perceptual MetalFX input";
         converted = mImpl->makeRenderTarget(*mImpl->device, desc, error);
         if (!converted) return {};
     }
@@ -14723,10 +14823,14 @@ ALMetalWorldGBufferRenderer::renderSpatialUpscale(
             static_cast<double>(plan.descriptor.input_height), 0., 1.};
         const ALMetalScissorRect scissor{0, 0, plan.descriptor.input_width,
             plan.descriptor.input_height};
-        const bool copied = encoder && encoder->setViewport(viewport, error) &&
+        constexpr float normalization = 64.f;
+        const bool copied = encoder &&
+            (!linear_display || encoder->setFragmentBytes(
+                0, &normalization, sizeof(normalization), error)) && encoder->setViewport(viewport, error) &&
             encoder->setScissor(scissor, error) &&
             encoder->setCullMode(ALMetalCullMode::none, error) &&
-            encoder->setPipeline(*mImpl->spatial_input_pipeline, error) &&
+            encoder->setPipeline(linear_display ? *mImpl->edr_spatial_input_pipeline
+                                                  : *mImpl->spatial_input_pipeline, error) &&
             encoder->setFragmentTexture(0, source.colorTexture(0), error) &&
             encoder->setFragmentSampler(0, mImpl->point_clamp_sampler.get(), error) &&
             encoder->draw(ALMetalPrimitiveType::triangle, 0, 3, 1, error);
@@ -14742,7 +14846,7 @@ ALMetalWorldGBufferRenderer::renderSpatialUpscale(
         *command, plan.descriptor, *input, *output->colorTexture(0), error);
     if (!mImpl->finishCommandBuffer(owned, encoded, error)) return {};
     transaction.succeeded = true;
-    return {std::move(output), std::move(presentation)};
+    return {std::move(output), std::move(presentation), linear_display ? 64.f : 1.f};
 }
 
 ALMetalSpatialScalerStats ALMetalWorldGBufferRenderer::spatialUpscaleStats() const noexcept
@@ -14760,8 +14864,14 @@ ALMetalWorldGBufferRenderer::renderPresentationPost(
     // already replaced HDR color, so it does not use Spatial's late upscaled_color handoff. A failure after
     // its stateful encode must still reject the outer commit. Native/cutout preflight semantics remain intact.
     Impl::GBufferFailureScope transaction(
-        scene.upscaled_color || prepared_output || (mImpl && mImpl->command_batch_temporal_encoded)
+        scene.edr_output || scene.upscaled_color || prepared_output || (mImpl && mImpl->command_batch_temporal_encoded)
             ? mImpl.get() : nullptr, error);
+    if (scene.edr_output && (!std::isfinite(scene.edr_headroom) ||
+            scene.edr_headroom < 1.f || scene.edr_headroom > 64.f))
+    {
+        setError(error, "EDR presentation headroom is invalid");
+        return nullptr;
+    }
     const auto finite = [](const float* values, std::size_t count)
     {
         for (std::size_t index = 0; index < count; ++index)
@@ -14859,8 +14969,9 @@ ALMetalWorldGBufferRenderer::renderPresentationPost(
     const ALMetalPixelFormat source_format = source.colors[0].format;
     if (source.width == 0 || source.height == 0 ||
         source.sample_count != 1 || source.color_attachment_count != 1 ||
-        (source_format != ALMetalPixelFormat::rgb10a2_unorm &&
-         source_format != ALMetalPixelFormat::rgba8_unorm) ||
+        (scene.edr_output ? source_format != ALMetalPixelFormat::rgba16_float :
+            (source_format != ALMetalPixelFormat::rgb10a2_unorm &&
+             source_format != ALMetalPixelFormat::rgba8_unorm)) ||
         !sampleableTexture(scene.source->colorTexture(0)))
     {
         setError(error, "Metal world presentation source is incompatible");
@@ -14879,7 +14990,8 @@ ALMetalWorldGBufferRenderer::renderPresentationPost(
             reference.width != source.width ||
             reference.height != source.height ||
             (reference.format != ALMetalPixelFormat::rgba8_unorm &&
-             reference.format != ALMetalPixelFormat::rgb10a2_unorm) ||
+             reference.format != ALMetalPixelFormat::rgb10a2_unorm &&
+             reference.format != ALMetalPixelFormat::rgba16_float) ||
             reference.array_length != 1 ||
             reference.mipmap_level_count != 1 ||
             reference.sample_count != 1 ||
@@ -14907,7 +15019,20 @@ ALMetalWorldGBufferRenderer::renderPresentationPost(
         }
     }
 
+    ALMetalRenderPipeline* pipeline = scene.edr_output
+        ? mImpl->linearDisplayPipeline(
+            mImpl->edr_presentation_pipelines[scene.cutout_coverage_texture ? 1u : 0u],
+            "almetal_world_presentation_fragment", ALMetalPixelFormat::rgba16_float,
+            error, ALMetalPixelFormat::invalid, scene.cutout_coverage_texture != nullptr)
+        : (scene.upscaled_color ? mImpl->spatial_presentation_pipeline.get()
+            : mImpl->presentation_post_pipelines[scene.cutout_coverage_texture ? 1u : 0u].get());
+    if (!pipeline) return nullptr;
     WorldPresentationConstants constants{};
+    constants.edr_output[0] = scene.reference_texture &&
+        scene.reference_texture->descriptor().format == ALMetalPixelFormat::rgba16_float ? 1.f : 0.f;
+    constants.edr_output[1] = scene.edr_headroom;
+    constants.edr_output[2] = scene.upscaled_color ? 1.f : 0.f;
+    constants.edr_output[3] = scene.upscaled_color ? scene.upscaled_color_scale : 1.f;
     constants.lens_primary[0] = scene.lens_distortion_amount;
     constants.lens_primary[1] = scene.lens_distortion_k[0];
     constants.lens_primary[2] = scene.lens_distortion_k[1];
@@ -14970,8 +15095,11 @@ ALMetalWorldGBufferRenderer::renderPresentationPost(
     if (scene.upscaled_color)
     {
         const auto& scaled = scene.upscaled_color->descriptor();
-        if (scene.cutout_coverage_texture || !scene.output_width ||
-            !scene.output_height || !mImpl->spatial_presentation_pipeline ||
+        if (!std::isfinite(scene.upscaled_color_scale) ||
+            scene.upscaled_color_scale < 1.f || scene.upscaled_color_scale > 64.f ||
+            (!scene.edr_output && scene.upscaled_color_scale != 1.f) ||
+            scene.cutout_coverage_texture || !scene.output_width ||
+            !scene.output_height || !pipeline ||
             scaled.type != ALMetalTextureType::texture_2d ||
             scaled.width != output_width || scaled.height != output_height ||
             scaled.format != ALMetalPixelFormat::rgba16_float ||
@@ -14995,7 +15123,8 @@ ALMetalWorldGBufferRenderer::renderPresentationPost(
     ALMetalRenderTargetDescriptor output_descriptor;
     output_descriptor.width = output_width;
     output_descriptor.height = output_height;
-    output_descriptor.colors[0].format = ALMetalPixelFormat::bgra8_unorm;
+    output_descriptor.colors[0].format = scene.edr_output
+        ? ALMetalPixelFormat::rgba16_float : ALMetalPixelFormat::bgra8_unorm;
     output_descriptor.colors[0].label =
         "Alchemy final BGRA8 presentation color";
     output_descriptor.label =
@@ -15004,9 +15133,9 @@ ALMetalWorldGBufferRenderer::renderPresentationPost(
     {
         const auto& supplied = prepared_output->descriptor();
         const auto* color = prepared_output->colorTexture(0);
-        if ((!scene.upscaled_color && !mImpl->command_batch_temporal_encoded) || supplied.width != output_width ||
+        if ((!scene.edr_output && !scene.upscaled_color && !mImpl->command_batch_temporal_encoded) || supplied.width != output_width ||
             supplied.height != output_height || supplied.color_attachment_count != 1 ||
-            supplied.colors[0].format != ALMetalPixelFormat::bgra8_unorm ||
+            supplied.colors[0].format != output_descriptor.colors[0].format ||
             supplied.colors[0].texture ||
             supplied.sample_count != 1 ||
             supplied.depth_stencil_format != ALMetalPixelFormat::invalid ||
@@ -15062,10 +15191,7 @@ ALMetalWorldGBufferRenderer::renderPresentationPost(
         encoder->setViewport(viewport, error) &&
         encoder->setScissor(scissor, error) &&
         encoder->setCullMode(ALMetalCullMode::none, error) &&
-        encoder->setPipeline(scene.upscaled_color
-            ? *mImpl->spatial_presentation_pipeline
-            : *mImpl->presentation_post_pipelines[
-                scene.cutout_coverage_texture ? 1u : 0u], error) &&
+        encoder->setPipeline(*pipeline, error) &&
         encoder->setFragmentTexture(
             0, display_color, error) &&
         encoder->setFragmentTexture(1, reference, error) &&
@@ -15355,7 +15481,7 @@ std::unique_ptr<ALMetalRenderTarget>
 ALMetalWorldGBufferRenderer::renderCAS(
     const ALMetalRenderTarget& source,
     float sharpness,
-    std::string* error)
+    std::string* error, float edr_headroom)
 {
     if (!mImpl || !mImpl->device)
     {
@@ -15366,8 +15492,9 @@ ALMetalWorldGBufferRenderer::renderCAS(
     const ALMetalRenderTargetDescriptor& input = source.descriptor();
     const ALMetalPixelFormat format = input.colors[0].format;
     const bool display_format =
-        format == ALMetalPixelFormat::rgba8_unorm ||
-        format == ALMetalPixelFormat::rgb10a2_unorm;
+        (edr_headroom > 0.f) ? format == ALMetalPixelFormat::rgba16_float :
+        (format == ALMetalPixelFormat::rgba8_unorm ||
+         format == ALMetalPixelFormat::rgb10a2_unorm);
     if (input.width == 0 || input.height == 0 || input.sample_count != 1 ||
         input.color_attachment_count != 1 ||
         !display_format ||
@@ -15381,6 +15508,19 @@ ALMetalWorldGBufferRenderer::renderCAS(
         setError(error, "Metal world CAS state is invalid");
         return nullptr;
     }
+
+    if (!std::isfinite(edr_headroom) || edr_headroom < 0.f ||
+        (edr_headroom > 0.f && (edr_headroom < 1.f || edr_headroom > 64.f)))
+    {
+        setError(error, "Metal world CAS EDR range is invalid");
+        return nullptr;
+    }
+    ALMetalRenderPipeline* pipeline = (edr_headroom > 0.f)
+        ? mImpl->linearDisplayPipeline(mImpl->edr_cas_pipeline,
+            "almetal_world_cas_fragment", ALMetalPixelFormat::rgba16_float, error)
+        : mImpl->cas_pipelines[
+            format == ALMetalPixelFormat::rgb10a2_unorm ? 1u : 0u].get();
+    if (!pipeline) return nullptr;
 
     ALMetalRenderTargetDescriptor output_descriptor;
     output_descriptor.width = input.width;
@@ -15401,6 +15541,7 @@ ALMetalWorldGBufferRenderer::renderCAS(
     }
 
     WorldCASConstants constants{};
+    constants.params[1] = edr_headroom;
     const float clamped_sharpness = std::clamp(sharpness, 0.f, 1.f);
     constants.params[0] = -1.f /
         (8.f + (5.f - 8.f) * clamped_sharpness);
@@ -15432,10 +15573,7 @@ ALMetalWorldGBufferRenderer::renderCAS(
         encoder->setViewport(viewport, error) &&
         encoder->setScissor(scissor, error) &&
         encoder->setCullMode(ALMetalCullMode::none, error) &&
-        encoder->setPipeline(
-            *mImpl->cas_pipelines[
-                format == ALMetalPixelFormat::rgb10a2_unorm ? 1u : 0u],
-            error) &&
+        encoder->setPipeline(*pipeline, error) &&
         encoder->setFragmentTexture(0, source.colorTexture(0), error) &&
         encoder->setFragmentBytes(
             0, &constants, sizeof(constants), error) &&
@@ -15453,7 +15591,7 @@ std::unique_ptr<ALMetalRenderTarget>
 ALMetalWorldGBufferRenderer::renderFXAA(
     const ALMetalRenderTarget& source,
     std::uint32_t quality,
-    std::string* error)
+    std::string* error, bool linear_display)
 {
     if (!mImpl || !mImpl->device)
     {
@@ -15464,8 +15602,9 @@ ALMetalWorldGBufferRenderer::renderFXAA(
     const ALMetalRenderTargetDescriptor& input = source.descriptor();
     const ALMetalPixelFormat format = input.colors[0].format;
     const bool display_format =
-        format == ALMetalPixelFormat::rgba8_unorm ||
-        format == ALMetalPixelFormat::rgb10a2_unorm;
+        (linear_display) ? format == ALMetalPixelFormat::rgba16_float :
+        (format == ALMetalPixelFormat::rgba8_unorm ||
+         format == ALMetalPixelFormat::rgb10a2_unorm);
     if (input.width == 0 || input.height == 0 || input.sample_count != 1 ||
         input.color_attachment_count != 1 ||
         !display_format ||
@@ -15479,6 +15618,13 @@ ALMetalWorldGBufferRenderer::renderFXAA(
         setError(error, "Metal world FXAA state is invalid");
         return nullptr;
     }
+
+    ALMetalRenderPipeline* pipeline = (linear_display)
+        ? mImpl->linearDisplayPipeline(mImpl->edr_fxaa_pipeline,
+            "almetal_world_fxaa_fragment", ALMetalPixelFormat::rgba16_float, error)
+        : mImpl->fxaa_pipelines[
+            format == ALMetalPixelFormat::rgb10a2_unorm ? 1u : 0u].get();
+    if (!pipeline) return nullptr;
 
     ALMetalRenderTargetDescriptor output_descriptor;
     output_descriptor.width = input.width;
@@ -15527,10 +15673,7 @@ ALMetalWorldGBufferRenderer::renderFXAA(
         encoder->setViewport(viewport, error) &&
         encoder->setScissor(scissor, error) &&
         encoder->setCullMode(ALMetalCullMode::none, error) &&
-        encoder->setPipeline(
-            *mImpl->fxaa_pipelines[
-                format == ALMetalPixelFormat::rgb10a2_unorm ? 1u : 0u],
-            error) &&
+        encoder->setPipeline(*pipeline, error) &&
         encoder->setFragmentTexture(0, source.colorTexture(0), error) &&
         encoder->setFragmentSampler(
             0, mImpl->linear_mirror_sampler.get(), error) &&
@@ -15561,8 +15704,9 @@ ALMetalWorldGBufferRenderer::renderSMAAEdges(
         scene.source->descriptor();
     const ALMetalPixelFormat source_format = input.colors[0].format;
     const bool display_format =
-        source_format == ALMetalPixelFormat::rgba8_unorm ||
-        source_format == ALMetalPixelFormat::rgb10a2_unorm;
+        scene.linear_display ? source_format == ALMetalPixelFormat::rgba16_float :
+        (source_format == ALMetalPixelFormat::rgba8_unorm ||
+         source_format == ALMetalPixelFormat::rgb10a2_unorm);
     if (input.width == 0 || input.height == 0 || input.sample_count != 1 ||
         input.color_attachment_count != 1 ||
         !display_format ||
@@ -15683,12 +15827,20 @@ ALMetalWorldGBufferRenderer::renderSMAAEdges(
     };
     const ALMetalScissorRect scissor{0, 0, input.width, input.height};
     const std::size_t predication = scene.predication_texture ? 1u : 0u;
+    ALMetalRenderPipeline* pipeline = scene.linear_display && !scene.edge_source_texture
+        ? mImpl->linearDisplayPipeline(
+            mImpl->edr_smaa_edge_pipelines[scene.use_stencil][predication],
+            predication ? "almetal_world_smaa_edge_predicated_fragment"
+                        : "almetal_world_smaa_edge_fragment", ALMetalPixelFormat::rgba8_unorm,
+            error, scene.use_stencil ? ALMetalPixelFormat::depth32_float_stencil8
+                                     : ALMetalPixelFormat::invalid)
+        : mImpl->smaa_edge_pipelines[scene.use_stencil][predication].get();
+    if (!pipeline) return nullptr;
     bool encoded =
         encoder->setViewport(viewport, error) &&
         encoder->setScissor(scissor, error) &&
         encoder->setCullMode(ALMetalCullMode::none, error) &&
-        encoder->setPipeline(
-            *mImpl->smaa_edge_pipelines[scene.use_stencil][predication], error) &&
+        encoder->setPipeline(*pipeline, error) &&
         encoder->setFragmentTexture(
             0, edge_source, error) &&
         encoder->setFragmentSampler(
@@ -15867,8 +16019,9 @@ ALMetalWorldGBufferRenderer::renderSMAANeighborhood(
         scene.weights->descriptor();
     const ALMetalPixelFormat source_format = source.colors[0].format;
     const bool display_format =
-        source_format == ALMetalPixelFormat::rgba8_unorm ||
-        source_format == ALMetalPixelFormat::rgb10a2_unorm;
+        scene.linear_display ? source_format == ALMetalPixelFormat::rgba16_float :
+        (source_format == ALMetalPixelFormat::rgba8_unorm ||
+         source_format == ALMetalPixelFormat::rgb10a2_unorm);
     if (source.width == 0 || source.height == 0 ||
         source.sample_count != 1 || source.color_attachment_count != 1 ||
         !display_format ||
@@ -15885,6 +16038,13 @@ ALMetalWorldGBufferRenderer::renderSMAANeighborhood(
         setError(error, "Metal world SMAA weight target is incompatible");
         return nullptr;
     }
+
+    ALMetalRenderPipeline* pipeline = scene.linear_display
+        ? mImpl->linearDisplayPipeline(mImpl->edr_smaa_neighborhood_pipeline,
+            "almetal_world_smaa_neighborhood_fragment", ALMetalPixelFormat::rgba16_float, error)
+        : mImpl->smaa_neighborhood_pipelines[
+            source_format == ALMetalPixelFormat::rgb10a2_unorm ? 1u : 0u].get();
+    if (!pipeline) return nullptr;
 
     ALMetalRenderTargetDescriptor output_descriptor;
     output_descriptor.width = source.width;
@@ -15935,11 +16095,7 @@ ALMetalWorldGBufferRenderer::renderSMAANeighborhood(
         encoder->setViewport(viewport, error) &&
         encoder->setScissor(scissor, error) &&
         encoder->setCullMode(ALMetalCullMode::none, error) &&
-        encoder->setPipeline(
-            *mImpl->smaa_neighborhood_pipelines[
-                source_format == ALMetalPixelFormat::rgb10a2_unorm
-                    ? 1u : 0u],
-            error) &&
+        encoder->setPipeline(*pipeline, error) &&
         encoder->setFragmentTexture(
             0, scene.source->colorTexture(0), error) &&
         encoder->setFragmentTexture(
@@ -15966,6 +16122,7 @@ ALMetalWorldGBufferRenderer::renderSMAA(
     if (scene.intermediates) *scene.intermediates = {};
     ALMetalWorldSMAAEdgeScene edge_scene;
     edge_scene.source = scene.source;
+    edge_scene.linear_display = scene.linear_display;
     edge_scene.edge_source_texture = scene.edge_source_texture;
     edge_scene.predication_texture = scene.predication_texture;
     edge_scene.quality = scene.quality;
@@ -15990,6 +16147,7 @@ ALMetalWorldGBufferRenderer::renderSMAA(
 
     ALMetalWorldSMAANeighborhoodScene neighborhood_scene;
     neighborhood_scene.source = scene.source;
+    neighborhood_scene.linear_display = scene.linear_display;
     neighborhood_scene.weights = weights.get();
     auto output = renderSMAANeighborhood(neighborhood_scene, error);
     if (output && scene.intermediates)
@@ -16007,7 +16165,8 @@ ALMetalWorldGBufferRenderer::renderDebugBuffer(
     if (!mImpl || !mImpl->device || !sampleableTexture(scene.source) ||
         !scene.width || !scene.height || !std::isfinite(scene.mip_level) ||
         (scene.output_format != ALMetalPixelFormat::rgba8_unorm &&
-         scene.output_format != ALMetalPixelFormat::rgb10a2_unorm))
+         scene.output_format != ALMetalPixelFormat::rgb10a2_unorm &&
+         scene.output_format != ALMetalPixelFormat::rgba16_float))
     {
         setError(error, "Metal developer buffer scene is incomplete");
         return nullptr;
@@ -16035,6 +16194,13 @@ ALMetalWorldGBufferRenderer::renderDebugBuffer(
         setError(error, "Metal developer buffer source format is incompatible");
         return nullptr;
     }
+    auto* pipeline = scene.output_format == ALMetalPixelFormat::rgba16_float
+        ? mImpl->linearDisplayPipeline(mImpl->edr_debug_buffer_pipeline,
+            "almetal_world_linear_debug_buffer_fragment", ALMetalPixelFormat::rgba16_float,
+            error, ALMetalPixelFormat::invalid, false, false)
+        : mImpl->debug_buffer_pipelines[
+            scene.output_format == ALMetalPixelFormat::rgb10a2_unorm ? 1 : 0].get();
+    if (!pipeline) return nullptr;
     ALMetalRenderTargetDescriptor descriptor;
     descriptor.width = scene.width;
     descriptor.height = scene.height;
@@ -16057,8 +16223,7 @@ ALMetalWorldGBufferRenderer::renderDebugBuffer(
     const bool encoded = encoder && encoder->setViewport(viewport, error) &&
         encoder->setScissor(scissor, error) &&
         encoder->setCullMode(ALMetalCullMode::none, error) &&
-        encoder->setPipeline(*mImpl->debug_buffer_pipelines[
-            scene.output_format == ALMetalPixelFormat::rgb10a2_unorm ? 1 : 0], error) &&
+        encoder->setPipeline(*pipeline, error) &&
         encoder->setFragmentTexture(0, scene.source, error) &&
         encoder->setFragmentSampler(0, mImpl->debug_buffer_sampler.get(), error) &&
         encoder->setFragmentBytes(0, &scene.mip_level, sizeof(scene.mip_level), error) &&
@@ -16086,13 +16251,20 @@ ALMetalWorldGBufferRenderer::renderDisplaySample(
     if (input.width == 0 || input.height == 0 ||
         input.sample_count != 1 || input.color_attachment_count != 1 ||
         (format != ALMetalPixelFormat::rgb10a2_unorm &&
-         format != ALMetalPixelFormat::rgba8_unorm) ||
+         format != ALMetalPixelFormat::rgba8_unorm &&
+         format != ALMetalPixelFormat::rgba16_float) ||
         !sampleableTexture(source.colorTexture(0)))
     {
         setError(error, "Metal world display sample source is incompatible");
         return nullptr;
     }
 
+    ALMetalRenderPipeline* pipeline = format == ALMetalPixelFormat::rgba16_float
+        ? mImpl->linearDisplayPipeline(mImpl->edr_display_sample_pipeline,
+            "almetal_world_linear_display_sample_fragment", ALMetalPixelFormat::rgba8_unorm,
+            error, ALMetalPixelFormat::invalid, false, false)
+        : mImpl->display_sample_pipeline.get();
+    if (!pipeline) return nullptr;
     ALMetalRenderTargetDescriptor output_descriptor;
     output_descriptor.width = width;
     output_descriptor.height = height;
@@ -16135,7 +16307,7 @@ ALMetalWorldGBufferRenderer::renderDisplaySample(
         encoder->setViewport(viewport, error) &&
         encoder->setScissor(scissor, error) &&
         encoder->setCullMode(ALMetalCullMode::none, error) &&
-        encoder->setPipeline(*mImpl->display_sample_pipeline, error) &&
+        encoder->setPipeline(*pipeline, error) &&
         encoder->setFragmentTexture(0, source.colorTexture(0), error) &&
         encoder->setFragmentSampler(
             0, mImpl->point_clamp_sampler.get(), error) &&

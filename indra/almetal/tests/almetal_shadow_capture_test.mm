@@ -179,6 +179,193 @@ TEST_CASE("almetal: early shadow admission preserves heterogeneous boundaries",
     }
 }
 
+TEST_CASE("almetal: omitted shadow sources reconcile separately and break opaque merging",
+          "[almetal][shadow-capture][ppd805]")
+{
+    @autoreleasepool
+    {
+        Fixture fixture;
+        ALMetalShadowCaptureAdmission admission;
+        std::vector<ALMetalWorldSpotShadowBatch> records;
+        REQUIRE(admission.appendOpaque(records, fixture.source()));
+        REQUIRE(records.size() == 1);
+        const auto* vertices = records[0].vertices;
+        const auto* indices = records[0].indices;
+        REQUIRE(admission.admitOmitted());
+        CHECK(admission.sourceCount() == 1);
+        CHECK(admission.omittedSourceCount() == 1);
+        CHECK(admission.mergedSourceCount() == 0);
+        REQUIRE(records.size() == 1);
+        CHECK(records[0].vertices == vertices);
+        CHECK(records[0].indices == indices);
+        CHECK(records[0].index_count == 3);
+        CHECK(admission.complete(2));
+        CHECK_FALSE(admission.complete(1));
+        CHECK_FALSE(admission.complete(3));
+
+        // These contiguous ranges ordinarily coalesce. An omitted source is
+        // a real order boundary, although it allocates no drawable record.
+        REQUIRE(admission.appendOpaque(records, fixture.source(1)));
+        REQUIRE(records.size() == 2);
+        CHECK(records[0].index_count == 3);
+        CHECK(records[1].index_count == 3);
+        CHECK(admission.sourceCount() == 2);
+        CHECK(admission.mergedSourceCount() == 0);
+        CHECK(admission.complete(3));
+        REQUIRE(admission.appendOpaque(records, fixture.source(2)));
+        REQUIRE(records.size() == 2);
+        CHECK(records[1].index_count == 6);
+        CHECK(admission.sourceCount() == 3);
+        CHECK(admission.omittedSourceCount() == 1);
+        CHECK(admission.mergedSourceCount() == 1);
+        CHECK(admission.complete(4));
+        CHECK_FALSE(admission.complete(2)); // Drawable sources exceed expectation.
+        CHECK_FALSE(admission.complete(std::numeric_limits<std::size_t>::max()));
+    }
+}
+
+TEST_CASE("almetal: all omitted shadow sources remain recordless and reset with admission",
+          "[almetal][shadow-capture][ppd805]")
+{
+    ALMetalShadowCaptureAdmission admission;
+    std::vector<ALMetalWorldSpotShadowBatch> records;
+    REQUIRE(admission.admitOmitted());
+    REQUIRE(admission.admitOmitted());
+    CHECK(records.empty());
+    CHECK(admission.sourceCount() == 0);
+    CHECK(admission.omittedSourceCount() == 2);
+    CHECK(admission.mergedSourceCount() == 0);
+    CHECK(admission.complete(2));
+    CHECK_FALSE(admission.complete(0));
+    CHECK_FALSE(admission.complete(1));
+    CHECK_FALSE(admission.complete(3));
+    CHECK_FALSE(admission.complete(std::numeric_limits<std::size_t>::max()));
+    admission.invalidate();
+    CHECK_FALSE(admission.admitOmitted());
+    CHECK_FALSE(admission.admitSeparate());
+    CHECK(admission.sourceCount() == 0);
+    CHECK(admission.omittedSourceCount() == 2);
+    CHECK_FALSE(admission.complete(2));
+    admission.reset();
+    CHECK(admission.sourceCount() == 0);
+    CHECK(admission.omittedSourceCount() == 0);
+    CHECK(admission.mergedSourceCount() == 0);
+    CHECK(admission.complete(0));
+    REQUIRE(admission.admitSeparate());
+    REQUIRE(admission.admitOmitted());
+    CHECK(admission.sourceCount() == 1);
+    CHECK(admission.omittedSourceCount() == 1);
+    CHECK(admission.complete(2));
+}
+
+TEST_CASE("almetal: omitted sources cannot repair failed opaque shadow admission",
+          "[almetal][shadow-capture][ppd805]")
+{
+    @autoreleasepool
+    {
+        Fixture fixture;
+        ALMetalShadowCaptureAdmission admission;
+        std::vector<ALMetalWorldSpotShadowBatch> records;
+        REQUIRE(admission.appendOpaque(records, fixture.source()));
+        auto invalid = fixture.source(1);
+        invalid.index_count = std::numeric_limits<std::uint32_t>::max();
+        CHECK_FALSE(admission.appendOpaque(records, invalid));
+        CHECK_FALSE(admission.admitOmitted());
+        CHECK(admission.sourceCount() == 1);
+        CHECK(admission.omittedSourceCount() == 0);
+        REQUIRE(records.size() == 1);
+        CHECK(records[0].index_count == 3);
+        CHECK_FALSE(admission.complete(1));
+        CHECK_FALSE(admission.complete(2));
+    }
+}
+
+TEST_CASE("almetal: all omitted shadow sources clear previously populated depth to far",
+          "[almetal][shadow-capture][shadow-empty-capture][ppd805]")
+{
+    @autoreleasepool
+    {
+        Fixture fixture;
+        auto renderer = ALMetalWorldGBufferRenderer::create(*fixture.device, &fixture.error);
+        INFO(fixture.error); REQUIRE(renderer);
+        ALMetalTextureDescriptor descriptor;
+        descriptor.type = ALMetalTextureType::texture_2d_array;
+        descriptor.format = ALMetalPixelFormat::r32_float;
+        descriptor.width = descriptor.height = 32;
+        descriptor.array_length = 2;
+        descriptor.usage = ALMetalTextureUsage::render_target | ALMetalTextureUsage::shader_read;
+        auto target = ALMetalTexture::create(*fixture.device, descriptor, &fixture.error);
+        INFO(fixture.error); REQUIRE(target);
+        constexpr unsigned slice = 1;
+
+        for (const bool reverse_z : {false, true})
+        {
+            CAPTURE(reverse_z);
+            fixture.matrix[14] = reverse_z ? .5f : 0.f;
+            ALMetalShadowCaptureAdmission populated_admission;
+            std::vector<ALMetalWorldSpotShadowBatch> populated_records;
+            auto source = fixture.source(); source.reverse_z = reverse_z;
+            REQUIRE(populated_admission.appendOpaque(populated_records, source));
+            REQUIRE(populated_admission.complete(1));
+            ALMetalWorldSpotShadowScene populated;
+            populated.width = populated.height = 32;
+            populated.reverse_z = reverse_z; populated.bulk_draws = false;
+            populated.batches = populated_records.data();
+            populated.batch_count = populated_records.size();
+            populated.source_batch_count = populated_admission.sourceCount();
+            REQUIRE(renderer->renderSpotShadow(*target, slice, populated, &fixture.error));
+            INFO(fixture.error);
+            std::array<float, 32 * 32> before{};
+            REQUIRE(target->readback(*fixture.device, 0, slice, {}, before.data(),
+                32 * sizeof(float), &fixture.error));
+            const float far_depth = reverse_z ? 0.f : 1.f;
+            CHECK(std::abs(before[16 * 32 + 16] - .5f) < 1.e-6f);
+            REQUIRE(before[16 * 32 + 16] != far_depth);
+
+            // This is the actual admitted envelope: expected terrain sources
+            // exist, but none has published geometry. Omissions contribute no
+            // drawable source census, merge census or placeholder record.
+            ALMetalShadowCaptureAdmission omitted;
+            constexpr std::size_t expected_sources = 3;
+            for (std::size_t index = 0; index < expected_sources; ++index)
+                REQUIRE(omitted.admitOmitted());
+            REQUIRE(omitted.complete(expected_sources));
+            REQUIRE(omitted.sourceCount() == 0);
+            REQUIRE(omitted.mergedSourceCount() == 0);
+            REQUIRE(omitted.omittedSourceCount() == expected_sources);
+            ALMetalWorldSpotShadowScene empty;
+            empty.width = empty.height = 32;
+            empty.reverse_z = reverse_z; empty.bulk_draws = false;
+            empty.source_batch_count = omitted.sourceCount();
+            empty.early_merged_source_count = omitted.mergedSourceCount();
+            REQUIRE(empty.batch_count == 0); REQUIRE(empty.batches == nullptr);
+            const auto stats_before = renderer->shadowIndirectStats();
+            const auto commits_before = ALMetalDevice::committedCommandBufferCount();
+            REQUIRE(renderer->beginCommandBatch("All-omitted shadow clear", &fixture.error));
+            auto settlement = std::make_shared<std::array<unsigned, 2>>();
+            REQUIRE(renderer->observeCommandBatchSettlement([settlement](bool committed)
+            {
+                ++(*settlement)[committed ? 0 : 1];
+            }, &fixture.error));
+            REQUIRE(renderer->renderSpotShadow(*target, slice, empty, &fixture.error));
+            INFO(fixture.error);
+            REQUIRE(renderer->commitCommandBatch(&fixture.error)); INFO(fixture.error);
+            CHECK(ALMetalDevice::committedCommandBufferCount() == commits_before + 1);
+            CHECK((*settlement)[0] == 1); CHECK((*settlement)[1] == 0);
+            REQUIRE(fixture.device->waitUntilIdle(&fixture.error)); INFO(fixture.error);
+            std::array<float, 32 * 32> after{};
+            REQUIRE(target->readback(*fixture.device, 0, slice, {}, after.data(),
+                32 * sizeof(float), &fixture.error)); INFO(fixture.error);
+            CHECK(std::all_of(after.begin(), after.end(),
+                [far_depth](float depth) { return depth == far_depth; }));
+            const auto stats_after = renderer->shadowIndirectStats();
+            CHECK(stats_after.source_records == stats_before.source_records);
+            CHECK(stats_after.encoded_records == stats_before.encoded_records);
+            CHECK(stats_after.early_coalesced_records == stats_before.early_coalesced_records);
+        }
+    }
+}
+
 TEST_CASE("almetal: early shadow coalescing preserves real GPU raw depth",
           "[almetal][shadow-capture]")
 {

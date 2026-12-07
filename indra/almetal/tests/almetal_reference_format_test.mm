@@ -145,10 +145,11 @@ TEST_CASE("Native reference presentation accepts normalized formats across displ
             CHECK(actual[(h/2)*w+1]==expected_reference);CHECK(actual[(h/2)*w+w-2]==expected_source);
         }
         const auto held=f.read<std::uint32_t>(*d);
+        const auto committed=ALMetalDevice::committedCommandBufferCount();
         for(unsigned variant=0;variant<5;++variant)
         {
             ALMetalTextureDescriptor invalid;invalid.width=w;invalid.height=h;
-            if(variant==0)invalid.format=ALMetalPixelFormat::rgba16_float;
+            if(variant==0)invalid.format=ALMetalPixelFormat::rg16_float;
             if(variant==1)invalid.width=w/2;
             if(variant==2)invalid.mipmap_level_count=2;
             if(variant==3)invalid.usage=ALMetalTextureUsage::render_target;
@@ -156,9 +157,10 @@ TEST_CASE("Native reference presentation accepts normalized formats across displ
             auto texture=ALMetalTexture::create(*f.device,invalid,&f.error);REQUIRE(texture);f.error.clear();
             CHECK_FALSE(f.present(*a,*texture,1));CHECK(f.error=="Metal world presentation reference is incompatible");
         }
-        auto half=f.target(ALMetalPixelFormat::rgba16_float,w,h);auto mrt=f.target(ALMetalPixelFormat::rgba8_unorm,w,h,nullptr,2);
-        for(auto* invalid:{half.get(),mrt.get()})
+        auto unsupported=f.target(ALMetalPixelFormat::rg16_float,w,h);auto mrt=f.target(ALMetalPixelFormat::rgba8_unorm,w,h,nullptr,2);
+        for(auto* invalid:{unsupported.get(),mrt.get()})
         {f.error.clear();CHECK_FALSE(f.renderer->capturePresentationReference(*invalid,&f.error));CHECK(f.error=="Metal world presentation-reference source is incompatible");}
+        CHECK(ALMetalDevice::committedCommandBufferCount()==committed);
         compare_packed(f.read<std::uint32_t>(*d),held);
     }
 }
