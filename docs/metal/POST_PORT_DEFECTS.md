@@ -19814,7 +19814,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-07
 - Original reference: Owner reports launching candidate69834 kills WindowServer. Attached409stackshot incidentF15030D1-1FBD-4266-BD94-6ED57F945288 at12:41:32UTC records WindowServer404 WATCHDOG after40seconds without check-in, displayOFF/nominal thermal. Viewer70316 matches the exact12:40:28normal-profile linked launcher/source d5e922b1d3; component/root cause remains unknown.
 - Evidence: [Owner WindowServer incident intake](work/active/issue-60-windowserver-watchdog-20261207.md).
-- Next action: Withdraw candidate launchers, preserve live/retained state and stop the exact failed candidate; symbolicate WindowServer/viewer/driver waits and correlate actual path plus last submission/completion before choosing a repair. No automatic relaunch.
+- Next action: Retain the quarantined candidate and symbolicated reports; obtain incident-spanning command completion/submission and actual failing GPU/driver/resource context before choosing a renderer repair. Offline diagnostic69836 is not a hang fix or live-qualified replacement. No automatic relaunch.
 - Verification: Report identity and launchPID match; no corrective retest. Earlier isolated UI/build/native success does not qualify this owner failure or establish a cause. Candidate69834 is not accepted.
 - Owner verification: failed
 - Push approval: not_granted
@@ -19822,6 +19822,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-07: Registered the owner report before containment or behavioral repair. Raw report and launch snapshots stay private with exact hashes. Keep PPD811's screenshot attribution separate; do not infer a shader, display-link, memory or OS root cause from temporal correlation alone.
+- 2026-12-07: Exact70316/source d5e and matching dSYM correlate with the system report. Additional spin retains the same main-thread shadow-completion wait and IOGPU/AGX submission wait across12samples/5.54s; no initiating draw or complete WindowServer dependency chain is identified. Owner reports no window/display transition. Preserved live sample precedes one identity-checked SIGTERM; Goodbye and independent process absence follow. Watcher ends process_identity_unavailable. Both launchers are quarantined; no replay or acceptance.
 
 ## PPD-814 — Startup telemetry exhausts its budget before the WindowServer incident
 
@@ -19831,7 +19832,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-07
 - Original reference: Owner70316 diagnostic stream starts12:40:30.244865 and reaches64MiB at12:40:40.151438, before STATE_STARTED12:40:50 and watchdog12:41:32. Frequent outer-loop CPU/frame metrics dominate the stream; the fixed recording cannot identify GPU work at failure.
 - Evidence: [Owner WindowServer incident and coverage](work/active/issue-60-windowserver-watchdog-20261207.md).
-- Next action: Add an explicit bounded command-history profile that preserves native command/create/commit/completion/wait identities and presentation metrics while suppressing high-rate outer-loop frame/CPU records; qualify coverage with flood/session controls before any owner-authorized live retest.
+- Next action: Retain the component-qualified command_timeline profile and source-pinned offline69836 app/symbols. Live incident coverage and cost remain unqualified; select any replay separately with the owner because PPD813 restarted WindowServer. Keep original loss counters and full-mode default intact.
 - Verification: Preserved footer reports byte_limit,26003full/257contention/5171budget drops, one created-uncommitted command and no committed command pending at cutoff. The later GPU stall is not covered; no root cause or performance result can be derived from this incomplete trace.
 - Owner verification: pending
 - Push approval: not_granted
@@ -19839,6 +19840,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-07: Registered before recorder changes. Full startup-to-exit viewer logs are a separate stream; the structured recorder stopped before world startup. Increasing the same flood budget alone is not qualified incident coverage. Existing raw failures stay private.
+- 2026-12-07: Local68358 adds explicit command_timeline filtering before enqueue, distinct filtered/loss counters, profile identity, exact streamed-shadow label and startup selection. Canonical native build and API+Shader telemetry CTest pass0 (533assertions/11cases), including65536frame/196608general-metric flood under16KiB/64records and session controls. Full app69836 build,346ARM64/static source/OpenHT/import/compiled-feature and signature checks pass0 without launch. This repairs a component retention gap; no live incident coverage, GPU-hang repair, owner acceptance or push is claimed.
 
 ## PPD-815 — Optional probe refresh can enter an unbounded main-thread GPU wait
 

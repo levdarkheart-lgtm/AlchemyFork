@@ -3678,13 +3678,13 @@
       "id": "PPD-813",
       "title": "Owner candidate launch coincides with WindowServer watchdog termination",
       "status": "investigating",
-      "next_action": "Withdraw candidate launchers, preserve live/retained state and stop the exact failed candidate; symbolicate WindowServer/viewer/driver waits and correlate actual path plus last submission/completion before choosing a repair. No automatic relaunch."
+      "next_action": "Retain the quarantined candidate and symbolicated reports; obtain incident-spanning command completion/submission and actual failing GPU/driver/resource context before choosing a renderer repair. Offline diagnostic69836 is not a hang fix or live-qualified replacement. No automatic relaunch."
     },
     {
       "id": "PPD-814",
       "title": "Startup telemetry exhausts its budget before the WindowServer incident",
       "status": "investigating",
-      "next_action": "Add an explicit bounded command-history profile that preserves native command/create/commit/completion/wait identities and presentation metrics while suppressing high-rate outer-loop frame/CPU records; qualify coverage with flood/session controls before any owner-authorized live retest."
+      "next_action": "Retain the component-qualified command_timeline profile and source-pinned offline69836 app/symbols. Live incident coverage and cost remain unqualified; select any replay separately with the owner because PPD813 restarted WindowServer. Keep original loss counters and full-mode default intact."
     },
     {
       "id": "PPD-815",

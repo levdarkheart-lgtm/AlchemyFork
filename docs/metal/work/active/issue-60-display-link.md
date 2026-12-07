@@ -158,7 +158,12 @@ Private source reviews and immutable logs are under each smoke run; the first
 telemetry cutoff and all losses are explicit. Native exact-world throughput,
 CPU/GPU cost, queue-depth/bytes and input-to-visible latency were not measured.
 
-## Delivery and actionable next boundary
+## Historical delivery and superseded owner-test boundary
+
+This delivery and its numbered gates predate PPD813. Candidate69834 is now
+withdrawn and both launchers refuse to spawn it. Do not execute the historical
+owner-test instructions; the [incident handoff](issue-60-windowserver-watchdog-20261207.md)
+owns the current next action. These gates remain unqualified history.
 
 Candidate folder:
 `/Users/dekstroza/Alchemy-candidates/issue-60-display-link-d5e922b1d3-20261207`.
@@ -183,7 +188,7 @@ owner launcher has been executed by this task.
    evidence before modifying rendering. Preserve809/810/812 as separate scoped
    maintenance tasks. Keep the first telemetry cutoff and later full control.
 
-Private logs: `artifacts/metal/issue-60/` in this worktree. Record failed controls
-and exact final source/application identity before owner testing. Next action is
-execute the owner scene/feature review and explicit world-source join above;
-keep the guarded default and publication gate intact. No push or issue closure.
+Private logs: `artifacts/metal/issue-60/` in this worktree. Historical next action
+was owner scene/feature review and an explicit world-source join; PPD813 supersedes
+that action. Keep the candidate quarantined and publication gate intact. No push
+or issue closure.

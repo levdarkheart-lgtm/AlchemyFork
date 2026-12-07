@@ -28,11 +28,11 @@ Private copied stackshot, launcher receipt, pre-stop log/telemetry snapshots and
 analysis are under `artifacts/metal/issue-60/windowserver-20261207T124132/`.
 Do not upload raw reports/logs; the stackshot contains unrelated processes.
 
-At intake the exact viewer70316 is still alive and its watcher reports watching,
-155warnings/0ERROR-FATAL and no Goodbye. Preserve live thread/log state before
-stopping this candidate. Quarantine both owner launchers to prevent another
-accidental launch. No relaunch, speculative renderer change or GPU capture is
-selected while the system-level failure is unexplained.
+At intake the exact viewer70316 was still alive and its watcher reported watching,
+155warnings/0ERROR-FATAL and no Goodbye. Live thread/log state was preserved before
+stopping it; both owner launchers are now quarantined as detailed below. No
+relaunch, speculative renderer change or GPU capture is selected while the
+system-level failure is unexplained.
 
 ## Required investigation
 
@@ -60,9 +60,18 @@ report. The additional userspace-watchdog .spin contains12samples from
 probe directional-shadow capture/cubeSnapshot. The GPU submission worker remains
 in IOKit/IOGPU/AGX submission. Exact69834dSYM matches the report's application
 UUID `BDFF0295-BD65-34A6-91CA-5F677DB08F9B`; system cache/kext UUIDs match as well.
-WindowServer's main thread still processes some events in this interval; neither
-report identifies a shader/resource fault or a complete driver→WindowServer wait
-ownership chain. The viewer's last-run30.806s is not itself a40s captured timeline.
+WindowServer's main thread has active samples and Mach-message waits in10of12
+samples; the process consumes0.474CPU-seconds during the interval. This does not
+prove event-processing completion. Neither report identifies a shader/resource
+fault or a complete driver→WindowServer wait ownership chain. The viewer's
+last-run30.806s is not itself a40s captured timeline.
+
+A bounded audit of unchanged69834ownership paths finds that this reservation
+waits on older submitted work, rejects unsubmitted work and does not hold a mutex
+across the native wait. No demonstrated retirement path requires blocked-main-
+thread progress. A retained pending link drawable alone establishes no cycle.
+Private `source-ownership-audit.json` pins file hashes/lines and missing incident
+operands. This negative audit does not establish a driver cause.
 
 The owner points out earlier temporary keyboard non-response. A main-thread GPU
 wait prevents that owner's SDL input dispatch, so a common mechanism is plausible.
@@ -121,11 +130,20 @@ No shader, GPU submission, wait, presentation or keyboard behavior is changed.
   native completion and privacy tests remain intact.
 - Independent source review finds no blocking issue in this recorder change;
   that review does not qualify the WindowServer failure or live recorder cost.
+- Source`68358f3d3d928d3c18e91ec373240a4dd150a930` canonical tests-mode
+  `build --target alchemy-bin` with6jobs: exit0, diagnostic app69836. Offline
+  `verify_app.sh`: exit0,346ARM64/0invalid. Static source/import/compiled-feature/
+  OpenHT receipt verification and deep strict ad-hoc signature: exit0. Validator
+  alpha1 is a format check; no tag/release is created. Executable SHA256
+  `2fcf641faaee3f4284a4c5f80e6dbe30342b3e030a5c8a7da63d9c55e8b77c76`,
+  UUID `D7D46FC2-CCF3-31F1-9A34-F466B8669953`. This app has not been launched,
+  does not replace the withdrawn app, and is not qualified as a GPU-hang repair.
+  Offline dsymutil exits0 and its retained dSYM matches the exact executable UUID.
 - First CURRENT refresh exceeded the160line recovery cap; compacted retest
   passes51required files. Earlier source/owner failures are retained.
 
-Next: compile and verify the source-pinned diagnostic application without launching
-it. A further live replay is a separate owner decision because the prior launch
+Next: retain the verified diagnostic build and matching symbols offline. A further
+live replay is a separate owner decision because the prior launch
 restarted the desktop service; do not make it an automatic test step. The missing
 evidence is incident-spanning command completion/submission plus actual failing
 GPU/driver/resource context. CPU wait removal alone is not a GPU-hang fix.

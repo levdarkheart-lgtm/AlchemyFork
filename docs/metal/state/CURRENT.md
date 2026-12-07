@@ -12,8 +12,10 @@ the exact candidate receives SIGTERM and exits with Goodbye; no force kill or
 relaunch. Watcher ends process_identity_unavailable, so retain that monitoring
 limit separately from independently verified process absence.
 PPD806keyboard delay may share main-thread blocking but lacks matching samples.
-PPD814telemetry filled64MiB at12:40:40, before world startup/failure; command-only
-retention is being corrected offline. No fix or replacement is qualified yet.
+PPD814telemetry filled64MiB at12:40:40, before world startup/failure. Local68358
+adds command-history retention;533assertions/11cases and offline69836app build/
+346ARM64/source/OpenHT/signature pass. No live coverage or GPU-hang fix is qualified;
+69836has not been launched. Retain private build/identity evidence and symbols.
 
 [Earlier qualification](../work/active/issue-60-display-link.md) retains exact
 69834/source`d5e922b1d3` build/346ARM64/symbols and9CTest/isolated UI results.
@@ -148,7 +150,8 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Owner reviews the local issue61 candidate; retain its physical-display and acceptance gaps.
+Issue60: retain withdrawn69834 and offline diagnostic69836; correlate incident-spanning
+GPU work before a renderer repair. No automatic replay. Retain61physical-display gaps.
 Accepted51/52require no new repair collection. Preserve separate41/42 and parked43.
 Tests do not establish prolonged stability or strict no-GL runtime qualification.
 The [release gates](../VALIDATION.md), including independent build/review evidence,
