@@ -440,6 +440,7 @@ ALMetalDisplayCapabilities ALMetalSurface::displayCapabilities() const
         return result;
     }
     result.known = true;
+    result.application_suppressed = NSApp.applicationShouldSuppressHighDynamicRangeContent;
     result.potential_headroom = static_cast<float>(potential);
     result.current_headroom = static_cast<float>(std::min(current, potential));
     return result;

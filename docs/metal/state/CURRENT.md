@@ -1,5 +1,24 @@
 # Current maintenance state
 
+## Issue92 — recovered HDR headroom; local reporting repair
+
+[Issue92](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/92)/PPD808 uses
+codex/issue-92-edr-suppression frommain5aed0ec2e4. [Ledger](../work/active/issue-92-edr-headroom.md)
+retains all failures and private evidence. The original16:32HDR/SDR captures
+both had effective1 per the matching owner log. A temporary HDRVideo reference
+preset followed by restoration of the original XDR1600preset unwedges public
+headroom: identicalcontrol1.2→14.6093 with normal notifications, then unchanged
+accepted69825 itself reaches14.61 in normal-profile fullscreenSpatial75.
+Initial trigger/internal macOS cause is unknown; no tone-map rewrite is justified.
+
+Public AppKit suppression and truthful active/paused/no-headroom status are
+implemented locally; canonical fresh-tree build passes. Native API+shader
+validation passes26cases/152091checks, childexit0. Actual baseline HDR/SDR/HDR
+window rendition peaks14.61/1/14.61 with normal Quit and byte0watch. Source-pinned
+candidate runtime/owner acceptance remain. Personal display preferences restored;
+no capture permission change, push or merge. Private own-window helper is not
+shipping code. No physical-nit or performance claim.
+
 ## Issues61/86 — accepted, merged and closed
 
 [PR87](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/87) merges the owner-accepted HDR and terrain fix as main

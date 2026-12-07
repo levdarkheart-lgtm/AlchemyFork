@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-808 -->
+<!-- next-defect-id: PPD-809 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19714,3 +19714,22 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Read-only source review maps the exact error to validProjectorShadows in almetalworld.cpp12668 (resource shape/usages, finite transforms/clip/resolution/parameters, matching resolution/filter). No operand is captured. CPU stage5/13759 maps append_prepared/appendOpaque rejection, not terrain preflight. Projector FOV/scale/transform math reaches shadow_cam.setOrigin without an intervening finite/range guard; malformed/zero inputs are a bounded hypothesis only. Hero complete1/firstline0/post_attempted0/base1/composed0 is downstream unavailable post publication. Source files match exact running70e; no behavioral change or causal shortcut.
 
 - 2026-12-07: Open follow-up issue90 preserves this unresolved scope after accepted HDR/terrain PR87 merge. No fix or successful corrective retest is claimed.
+
+## PPD-808 — Persistent EDR headroom1 has no visual extension while status says HDR active
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue92 display headroom and effective HDR status
+- Discovered: 2026-12-07
+- Original reference: Accepted70e75746ce/69825 native HDR display, now current main5aed0ec2e4. AtH1 display shader returnsSDR; prepareMetalDisplayOutput calls the float path active from potential capability. Native EDR has no upstream GL equivalent.
+- Evidence: [Issue92 diagnosis and repair](work/active/issue-92-edr-headroom.md), [issue92](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/92).
+- Next action: Qualify the locally repaired source-pinned candidate foreground/background HDR suppression and recovery, retain static app checks, and obtain owner display acceptance. Preserve the supported display-preset recovery procedure if the system state recurs; initial OS trigger remains unknown.
+- Verification: Owner HUD/preferences and matching original screenshot log agree current1/potential16. Temporary HDRVideo preset then restoration of originalXDR1600 unwedges the identical native control and unchanged69825 to14.6093. Actual viewer HDR/SDR/HDR window float rendition peaks14.61/1/14.61. Native API+shader validation passes26cases/152091checks, childexit0; canonical build passes. Local status/policy repair honors AppKit suppression and labels effective headroom. Initial OS trigger/internal cause and owner acceptance remain unproved.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered before source repair after owner demands autonomous resolution. Earlier unpublished draft in stale issue61 checkout incorrectly used806; privately retained draft is reconciled to new808 while established input806/projector807 histories remain unchanged. CoreBrightness scalar is not a sanctioned current-headroom replacement. Actual/native control failures, inactive-policy discriminator and initial private helper cleanup failure remain in the task ledger/private receipts. Owner closes current viewer and authorizes normal-profile logged autonomous sessions as needed.
+
+- 2026-12-07: Supported display-preset roundtrip restores current HDR headroom with all original display preferences restored; unchanged accepted viewer and float-window A/B/A establish recovered output. Correct misleading active label and honor macOS application suppression locally. No potential fallback, shader rewrite or physical-nit claim. Build and26native cases pass; final pinned candidate runtime and owner verification remain.

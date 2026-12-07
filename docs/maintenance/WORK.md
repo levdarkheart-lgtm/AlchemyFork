@@ -1,4 +1,6 @@
 # Maintenance transition work
+
+Current: [Issue92/PPD808](../metal/work/active/issue-92-edr-headroom.md) recovers14.61x after restoring the XDR preset; finish local status repair, build/native/runtime checks and owner handoff. No tone-map rewrite or publication.
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
 ## Issues61/86 — merged through PR87

@@ -18597,9 +18597,16 @@ bool LLPipeline::prepareMetalDisplayOutput(bool for_snapshot)
         else
         {
             next.edr = true;
-            next.headroom = llclamp(capability.current_headroom, 1.f,
-                llmin(capability.potential_headroom, 64.f));
-            next.reason = "HDR (EDR) active";
+            next.system_suppressed = capability.application_suppressed;
+            next.headroom = next.system_suppressed ? 1.f :
+                llclamp(capability.current_headroom, 1.f,
+                    llmin(capability.potential_headroom, 64.f));
+            if (next.system_suppressed)
+                next.reason = "HDR output enabled; paused by macOS";
+            else if (next.headroom <= 1.f)
+                next.reason = "HDR output enabled; no highlight headroom";
+            else
+                next.reason = "HDR (EDR) active";
         }
     }
     std::string error;
@@ -18622,6 +18629,7 @@ bool LLPipeline::prepareMetalDisplayOutput(bool for_snapshot)
         LL_INFOS("Metal") << "Display output: " << next.reason
             << "; display=" << next.display_id << "; headroom=" << next.headroom
             << "; potential=" << next.potential_headroom
+            << "; suppressed=" << next.system_suppressed
             << "; format=" << (next.edr ? "RGBA16Float extended-linear sRGB" : "BGRA8 sRGB")
             << "; epoch=" << next.output_epoch << LL_ENDL;
     mMetalDisplayOutputStatus = std::move(next);

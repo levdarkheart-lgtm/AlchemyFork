@@ -12,6 +12,7 @@
 #include "../almetalworld.h"
 #include "../../llrender/llmetaluicaptureformat.h"
 
+#import <AppKit/NSApplication.h>
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
@@ -512,8 +513,14 @@ TEST_CASE("Display output transitions preserve coherent drawable generations and
         const auto capabilities = platform.surface->displayCapabilities();
         INFO("surface_display_id=" << capabilities.display_id
              << " known=" << capabilities.known
+             << " application_suppressed=" << capabilities.application_suppressed
              << " current_headroom=" << capabilities.current_headroom
              << " potential_headroom=" << capabilities.potential_headroom);
+        REQUIRE(NSApp);
+        // A float surface request must not hide AppKit's current policy, even
+        // on a capable display whose available headroom is presently one.
+        CHECK(capabilities.application_suppressed ==
+              static_cast<bool>([NSApp applicationShouldSuppressHighDynamicRangeContent]));
         CHECK(std::isfinite(capabilities.current_headroom));
         CHECK(std::isfinite(capabilities.potential_headroom));
         CHECK(capabilities.current_headroom >= 1.f);
@@ -633,7 +640,10 @@ TEST_CASE("Display output transitions preserve coherent drawable generations and
         other.join();
         CHECK_FALSE(off_thread_result);
         CHECK_FALSE(off_thread_capabilities.known);
+        CHECK_FALSE(off_thread_capabilities.application_suppressed);
+        CHECK(off_thread_capabilities.display_id == 0);
         CHECK(off_thread_capabilities.current_headroom == 1.f);
+        CHECK(off_thread_capabilities.potential_headroom == 1.f);
         CHECK_FALSE(off_thread_error.empty());
         CHECK(platform.surface->info().generation == sdr_generation + 2);
     }

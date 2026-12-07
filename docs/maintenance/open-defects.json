@@ -3643,6 +3643,12 @@
       "title": "Transient projector-shadow validation rejects lighting during an owner movement test",
       "status": "investigating",
       "next_action": "Trace the projector texture/dimension/transform/constants validation and output-source admission to identify the actual rejected field/producer. Reuse retained logs/source and obtain only missing operand evidence if needed; preserve validation and transaction cancellation. Do not attribute this to terrain omission, HDR, keyboard delay or movement without proof."
+    },
+    {
+      "id": "PPD-808",
+      "title": "Persistent EDR headroom1 has no visual extension while status says HDR active",
+      "status": "investigating",
+      "next_action": "Qualify the locally repaired source-pinned candidate foreground/background HDR suppression and recovery, retain static app checks, and obtain owner display acceptance. Preserve the supported display-preset recovery procedure if the system state recurs; initial OS trigger remains unknown."
     }
   ]
 }

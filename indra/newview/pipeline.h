@@ -198,6 +198,7 @@ public:
     {
         S32 requested = 0;
         bool edr = false;
+        bool system_suppressed = false;
         F32 headroom = 1.f;
         F32 potential_headroom = 1.f;
         U64 display_id = 0;

@@ -62,6 +62,7 @@ struct ALMetalDisplayCapabilities
 {
     std::uint64_t display_id = 0;
     bool known = false;
+    bool application_suppressed = false;
     float current_headroom = 1.f;
     float potential_headroom = 1.f;
 };
