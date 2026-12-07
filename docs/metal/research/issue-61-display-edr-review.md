@@ -115,6 +115,13 @@ this is not a claim that the viewer has no warnings. The viewer is closed before
 offline analysis. The initial artistic color grade, Spatial mode, AA, CAS and
 SDR output request are restored; ordinary Midday/fullscreen are retained.
 
+Independent final log audit verifies byte-for-byte watch coverage through Quit,
+all16 native failure/cancel families (1,540 emitted values) zero, and no observed
+HDR-format/UI/command/allocation/archive-save warning. The last census is not a
+GPU-drain proof. Asset/timeouts remain unresolved; stderr PNG, Apple HUD metric
+and HUD menu key diagnostics are retained separately. No numeric OS exit code
+or successful archive-write claim is inferred from Goodbye/process exit.
+
 ## Remaining owner review
 
 The executable Start Viewer.command retains the normal launcher. To review HDR,

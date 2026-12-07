@@ -121,6 +121,13 @@ The initial normal profile retains75% Spatial/FXAA/CAS0.4/color grading and disp
 
 The byte0 watcher follows the exact process/executable through Goodbye and kernel exit:6,406 INFO/157 WARNING, zero ERROR/FATAL or crash indication. Private raw records and source-based warning audit remain with the run; asset/network failures and inherited XUI parser warnings remain separate unresolved leads, not blanket-ignored or attributed to EDR. Viewer is closed before offline analysis. Physical external SDR-display movement, sleep/wake, exhaustive live widgets/glyphs and owner luminance/visual acceptance remain not_run/pending. Deterministic fixtures cover selected generation/format/failure cases, not those omitted physical conditions.
 
+Independent final log audit verifies byte-for-byte watch coverage through Quit,
+all16 native failure/cancel families (1,540 emitted values) zero, and no observed
+HDR-format/UI/command/allocation/archive-save warning. The last census is not a
+GPU-drain proof. Asset/timeouts remain unresolved; stderr PNG, Apple HUD metric
+and HUD menu key diagnostics are retained separately. No numeric OS exit code
+or successful archive-write claim is inferred from Goodbye/process exit.
+
 ## Next action
 
 Owner reviews candidate69818 using its executable Start Viewer.command and the explicit HDR setup in the local README. Keep this optional feature and PPD794–798 ready_for_owner, with no push/merge/release until acceptance. Preserve supported SDR/reconstruction paths and the separate56 brightness/grain issue. Remaining physical display/lifecycle checks stay explicit; do not restart broad three-scene measurement.
