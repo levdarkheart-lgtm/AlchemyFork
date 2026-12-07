@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-799 -->
+<!-- next-defect-id: PPD-805 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19458,3 +19458,111 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - Registered before the field correction. The format compatibility condition remains required; removing it would evade the check rather than repair the typed access.
 - Canonical complete viewer plus native test target build passes after the direct texture-field correction; viewer-and-selection-build-retry.log retains the command result. The additional actual selection suite passes eight SDR/EDR wire/contour/contrast combinations under API/Shader Validation (2.33s). Live retained UI format transitions and owner acceptance remain next; compilation alone does not close this record.
+
+## PPD-799 — Initial EDR implementation excludes retained graphics features
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue61 complete HDR feature compatibility
+- Discovered: 2026-12-07
+- Original reference: Owner tried candidate69818/source66d47f1c2f and rejects HDR that requires Native100, AA off, CAS0, grading off or disables other retained features. Baseline main7101b076af remains current; local issue61 HEADcdd0e08 preserves the initial output implementation and evidence.
+- Evidence: [Full compatibility contract](work/active/issue-61-hdr-feature-compatibility.md), [initial issue61 ledger](work/active/issue-61-display-edr.md); prepareMetalDisplayOutput blanket eligibility guards, early EDR display/presentation returns and normalized post-filter/scaler contracts are source-confirmed implementation limits. Apple supports HDR Spatial processing; no fundamental impossibility has been established.
+- Next action: Implement and qualify full retained quality/effect compatibility, including actual owner75% Spatial/AA/grade settings, Temporal/Aurora, native CAS, references/inspection and SDR exports. Preserve the earlier candidate and SDR behavior. A deliberate color-domain extension must be explicit and tested; do not remove guards without adapting producers/consumers.
+- Verification: Owner rejects the initial restricted deliverable. Full-feature source now builds the complete viewer;14affected native suites,4additional safety suites and5actual-source CPU checks pass. Strict Spatial numerical quality remains an active failed casePPD800. Replacement app identity/live qualification and owner acceptance remain next.
+- Owner verification: failed
+- Push approval: not_granted
+
+### History
+
+- Registered before full-compatibility repairs. The owner direction supersedes the earlier bounded first-slice scope. Retain all PPD794–798 corrections and evidence; no feature removal, silent quality override, fake HDR multiplier, main merge or release is authorized.
+
+## PPD-800 — Vendor HDR Spatial processing changes flat highlight colors
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue61 Spatial HDR color fidelity
+- Discovered: 2026-12-07
+- Original reference: New explicit MetalFX HDR wrapper and direct-vendor control on physical Apple Silicon/macOS27.2.1; no production viewer is running this path yet.
+- Evidence: [Full compatibility contract](work/active/issue-61-hdr-feature-compatibility.md), private full-hdr-baseline-red.log and full-hdr-red-identity.json. Three Spatial cases pass, including wrapper/direct native HDR parity; flat-color preservation fails36,864 component assertions, e.g pure blue4 becomes3.8984375 instead of staying within the declared0.4% fidelity limit.
+- Next action: Identify vendor HDR reversible-tone precision and qualify a color-correct bounded linear-unit alternative or preconditioning. Preserve direct-vendor controls and actual errors; do not loosen the color oracle merely to pass or declare HDR impossible from this one vendor mode.
+- Verification: Actual GPU/API/Shader-validated numerical result, not a live viewer regression. The wrapper matches direct vendor output, so its parity alone is insufficient quality proof. Alternative processing has now been measured privately; fixed64 Linear lowers worst tested highlight loss to about0.65% but still fails the original criterion. Root integration is functional source, not a qualified viewer result.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- Registered before changing the color-fidelity fixture or scaler contract. Apple alpha output is separately observed opaque and remains a caller-owned coverage concern; do not attribute RGB error to wrapper alpha without evidence.
+- 2026-12-07: Direct-vendor428+142cases retain API/Shader Validation and raw planes. RawHDR high-value loss is much larger than legal fixed64 Linear; Perceptual preencoding does not solve it. Select fixed64 Linear as the functional integration candidate while numerical quality stays open. Preserve the unchanged strict test as an active failure; no global gain or relaxed threshold.
+- 2026-12-07: CPU-only unit-field normalization study corrects50flat fields but proportional slopes reject a simple descriptor-only multiplicative explanation. Stop that hypothesis without shipping compensation or claiming an internal Apple kernel cause. Rejected nativeHDR helper/test sources and exact hashes remain private research evidence, not dormant shipping paths.
+
+
+## PPD-801 — EDR headroom changes leave retained display color in an old transform
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Codex integrator
+- Discovered: 2026-12-07
+- Original reference: Native EDR output has no upstream equivalent; retained display publication must match the transform that produced it.
+- Evidence: [Full HDR compatibility work](work/active/issue-61-hdr-feature-compatibility.md).
+- Next action: Advance output compatibility epoch when active EDR headroom changes, verify retained composition and current-world publication without resetting scene reconstruction history.
+- Verification: Source inspection finds output epoch changes for display/EDR selection but not changing EDR mapping headroom. Corrective runtime evidence pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered before repair. The full-feature integration review found that retained UI/monitor display color can remain compatible by epoch despite a different display mapping. This is separate from Spatial vendor precision PPD-800 and the owner-rejected first-slice scope PPD-799.
+
+
+## PPD-802 — Retained depth ownership lookup omits the EDR lease context
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Codex integrator
+- Discovered: 2026-12-07
+- Original reference: Native retained UI lease ownership; upstream has no EDR lease key.
+- Evidence: [Full HDR compatibility work](work/active/issue-61-hdr-feature-compatibility.md).
+- Next action: Match depth-reuse protection with the full published lease context and verify HDR/SDR retained ownership.
+- Verification: Source inspection finds a six-field lookup defaulting the remaining color format/linear flag/output epoch fields. An actual EDR lease cannot match it. Corrective verification pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered before repair. The incomplete key can report no retained depth owner for an EDR lease and permit G-buffer depth reuse. This is separate from changing-headroom compatibility PPD-801.
+
+
+## PPD-803 — Exact-frame color inspection retains an SDR-only context for EDR color
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Codex integrator
+- Discovered: 2026-12-07
+- Original reference: Native ordered world/UI/color-inspection path, beginMetalWorldUICompositionCapture exact_frame branch; upstream has no EDR context tuple.
+- Evidence: [Full HDR compatibility work](work/active/issue-61-hdr-feature-compatibility.md).
+- Next action: Publish exact-frame retention with actual color format/linear interpretation/output epoch, keeping ordinary snapshots SDR; verify color inspection and snapshot paths.
+- Verification: Read-only review finds DebugShowColor selects exact_frame, whose context defaults to BGRA8/encoded despite a float EDR presentation target. Retained publication rejects the tuple before the already adapted float color readback. Corrective proof pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered before repair. This is separate from the retained-depth lookup omission PPD802 and from an actual snapshot export regression; snapshots intentionally keep SDR products.
+
+
+## PPD-804 — SDR reference interpolation is decoded after filtering in EDR presentation
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Codex integrator
+- Discovered: 2026-12-07
+- Original reference: Native cross-format reference comparisons; the original normalized SDR path intentionally filters encoded data and stays unchanged.
+- Evidence: [Full HDR compatibility work](work/active/issue-61-hdr-feature-compatibility.md).
+- Next action: Add a contrasting-edge GPU control, decode SDR reference texels before bilinear gathering in EDR, and preserve mirror-repeat, alpha and ordinary SDR behavior.
+- Verification: Source review finds normalized-reference samples filtered in encoded units before decode, whereas linear float references/current HDR filter linear units. A midpoint black/white edge can become about.214 versus.5 merely from reference storage. Corrective GPU proof pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-07: Registered before repair. Flat-color decode-once tests do not expose this edge-filtering mismatch. This is separate from Spatial vendor filtering accuracy PPD800.

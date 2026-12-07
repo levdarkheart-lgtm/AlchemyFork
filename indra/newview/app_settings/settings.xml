@@ -8002,7 +8002,7 @@
   </map>
   <key>RenderMetalDisplayOutput</key>
   <map>
-    <key>Comment</key><string>Display output: 0 SDR (default), 1 automatic EDR on a capable display, 2 requested EDR. Effective HDR requires a qualified modern HDR main view at native resolution without SDR-only effects; unsupported combinations retain their complete SDR route and report the reason. EDR uses a reference-white highlight shoulder independent of the SDR artistic tone curve. Scene exposure and UI reference white are unchanged.</string>
+    <key>Comment</key><string>Display output: 0 SDR (default), 1 automatic EDR on a capable display, 2 requested EDR. HDR uses the selected tone mapping, grading, antialiasing, reconstruction and display effects. Available display headroom expands highlights above unchanged SDR and UI reference white. Snapshots and exports retain their SDR representation. Graphics reports the effective output, headroom and capability reason.</string>
     <key>Persist</key><integer>1</integer>
     <key>Type</key><string>S32</string>
     <key>Value</key><integer>0</integer>

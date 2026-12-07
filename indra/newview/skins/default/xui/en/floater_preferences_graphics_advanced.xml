@@ -1238,7 +1238,7 @@
     name="DisplayOutputText" top_delta="25" width="170">Display output:</text>
   <combo_box control_name="RenderMetalDisplayOutput" height="18" layout="topleft"
     left_delta="175" top_delta="0" name="DisplayOutput" width="180"
-    tool_tip="HDR display uses a reference-white highlight shoulder; the tone-mapping controls above apply to SDR. Initially requires 100% native world resolution, antialiasing off and sharpening zero. Unsupported combinations retain SDR and report why.">
+    tool_tip="HDR display uses the selected tone mapping, color grading, antialiasing and world resolution. Highlights use the display's available headroom while UI reference white stays unchanged. Current output and display capability are reported below.">
     <combo_box.item label="SDR" name="sdr" value="0" />
     <combo_box.item label="Automatic HDR (EDR)" name="automatic" value="1" />
     <combo_box.item label="HDR (EDR) requested" name="edr" value="2" />

@@ -1959,6 +1959,7 @@ struct ALMetalWorldDisplayPostScene
 // renderFinalize's observable ordering.
 struct ALMetalWorldRlvSphereScene
 {
+    bool linear_display = false;
     const ALMetalRenderTarget* source = nullptr;
     const ALMetalTexture* depth_texture = nullptr;
     float inverse_projection[16]{};
@@ -2027,26 +2028,30 @@ struct ALMetalWorldSpatialUpscaleResult
 {
     std::unique_ptr<ALMetalRenderTarget> color;
     std::unique_ptr<ALMetalRenderTarget> presentation;
+    // RGB units restored by final presentation. SDR Perceptual is1; the
+    // bounded HDR Linear MetalFX input uses a fixed64 normalization.
+    float color_scale = 1.f;
     explicit operator bool() const noexcept { return color && presentation; }
 };
 
-// Final display-space print treatment. The source is the completed RGB10_A2
-// or RGBA8 display target after AA/CAS. The result uses the window surface's
-// linear BGRA8 storage and is deliberately offscreen until native world UI
-// can be composed over it in the same drawable transaction.
+// Final print treatment after AA/CAS. SDR owners carry encoded RGB10_A2 or
+// RGBA8 and produce BGRA8; EDR owners carry/produce linear-sRGB RGBA16Float.
+// This remains offscreen until native world UI joins the drawable transaction.
 struct ALMetalWorldPresentationScene
 {
     const ALMetalRenderTarget* source = nullptr;
-    // Qualified float display path; SDR artistic effects require the SDR route.
+    // Linear-sRGB float display path retains the artistic presentation chain.
     bool edr_output = false;
     float edr_headroom = 1.f;
-    // Optional perceptually encoded MetalFX result. The original internal
-    // source remains authoritative for scopes/reference capture. Final lens,
+    // Optional MetalFX result: encoded Perceptual SDR, or normalized linear
+    // HDR with explicit color_scale. The original internal source remains
+    // authoritative for scopes/reference capture. Final lens,
     // print and dither still run at output resolution, before native UI.
     // This texture must match the explicit output extent; cutout alpha is
     // unsupported here. Its alpha is ignored and presentation writes opaque.
     const ALMetalTexture* upscaled_color = nullptr;
-    // Same-sized normalized RGBA8 or RGB10_A2, independently of source format.
+    float upscaled_color_scale = 1.f;
+    // Same-sized encoded RGBA8/RGB10_A2 or explicitly linear RGBA16Float still.
     const ALMetalTexture* reference_texture = nullptr;
     std::uint32_t reference_mode = 0;
     float reference_position = 0.5f;
@@ -2191,6 +2196,7 @@ struct ALMetalWorldSMAAEdgeScene
     // Mark initial-threshold survivors in a retained private stencil mask,
     // matching RenderSMAAUseStencil. Local contrast can later zero their RG.
     bool use_stencil = false;
+    bool linear_display = false;
 };
 
 // Second pass of the production SMAA 1x chain. It consumes the exact RGBA8
@@ -2210,6 +2216,7 @@ struct ALMetalWorldSMAANeighborhoodScene
 {
     const ALMetalRenderTarget* source = nullptr;
     const ALMetalRenderTarget* weights = nullptr;
+    bool linear_display = false;
 };
 
 struct ALMetalWorldSMAAIntermediates
@@ -2233,6 +2240,7 @@ struct ALMetalWorldSMAAScene
     float predication_scale = 2.f;
     float predication_strength = 0.4f;
     bool use_stencil = false;
+    bool linear_display = false;
 };
 
 // The production HDR bloom owner. It reproduces the world
@@ -2277,6 +2285,7 @@ struct ALMetalWorldTemporalPostConfig
     std::uint32_t width = 0, height = 0;
     std::uint32_t presentation_width = 0, presentation_height = 0;
     bool hdr = true;
+    bool edr_output = false;
     std::uint32_t bloom_mip_count = 0, bloom_resolution_scale = 0;
     bool bloom_halation = false, cross_filter = false, reference_capture = false;
 };
@@ -3150,8 +3159,8 @@ public:
         const ALMetalWorldRlvSphereScene& scene,
         std::string* error = nullptr);
 
-    // Capture post-AA/CAS display into original RGB10_A2 still storage.
-    // RGB10 copies are exact; RGBA8 components normalize into 10/2 bits.
+    // Capture post-AA/CAS display: preserve linear float EDR bits; SDR uses
+    // original RGB10_A2 still storage (exact10-bit copy or RGBA8 conversion).
     // The GPU copy joins an active command batch; its caller publishes only
     // after that command/batch commits. An independently committed still
     // remains valid if a later presentation or UI owner fails.
@@ -3222,10 +3231,10 @@ public:
     // begun, failure invalidates the existing enclosing transaction instead.
     bool prepareSpatialUpscale(const ALMetalRenderTarget& source,
         std::uint32_t output_width, std::uint32_t output_height,
-        std::string* error = nullptr);
+        std::string* error = nullptr, bool linear_display = false);
     ALMetalWorldSpatialUpscaleResult renderSpatialUpscale(
         const ALMetalRenderTarget& source, std::uint32_t output_width,
-        std::uint32_t output_height, std::string* error = nullptr);
+        std::uint32_t output_height, std::string* error = nullptr, bool linear_display = false);
     ALMetalSpatialScalerStats spatialUpscaleStats() const noexcept;
 
     // Measure the HDR sun disc through final world depth and advance the
@@ -3260,8 +3269,8 @@ public:
         const ALMetalWorldLegacyGlowScene& scene,
         std::string* error = nullptr);
 
-    // Add one completed reduced legacy-glow target to the post-AA/CAS RGBA8
-    // source and retain an RGBA8 result for scopes and final presentation.
+    // Add completed legacy glow in its authored encoded display space. Keep
+    // RGBA8 SDR storage or convert the result back to a float EDR container.
     std::unique_ptr<ALMetalRenderTarget> combineLegacyGlow(
         const ALMetalRenderTarget& source,
         const ALMetalRenderTarget& glow,
@@ -3269,22 +3278,23 @@ public:
 
     // Apply the standalone, one-to-one FidelityFX CAS pass used whenever a
     // scope or another post owner prevents sharpening from being folded into
-    // final presentation. RGB10_A2 and RGBA8 inputs retain their format; alpha
+    // final presentation. SDR retains its normalized format; positive explicit
+    // edr_headroom selects linear RGBA16Float and its HDR amplitude range. Alpha
     // intentionally becomes zero, matching CASF.glsl's vec4-zero
     // initialization.
     std::unique_ptr<ALMetalRenderTarget> renderCAS(
         const ALMetalRenderTarget& source,
         float sharpness,
-        std::string* error = nullptr);
+        std::string* error = nullptr, float edr_headroom = 0.f);
 
     // Apply the post-tonemap one-pass FXAA 3.11 quality path used by the
     // viewer. Quality 0..3 maps to the legacy presets 12/23/28/39; the retained
-    // RGB10_A2 or RGBA8 result carries center-pixel luminance in alpha exactly
-    // as fxaaF.glsl does when FXAA_LUMA_FROM_RGB is enabled.
+    // SDR RGB10_A2/RGBA8 or explicitly linear RGBA16Float result carries the
+    // perceptual center-pixel luminance in alpha as FXAA_LUMA_FROM_RGB does.
     std::unique_ptr<ALMetalRenderTarget> renderFXAA(
         const ALMetalRenderTarget& source,
         std::uint32_t quality,
-        std::string* error = nullptr);
+        std::string* error = nullptr, bool linear_display = false);
 
     // Generate only SMAA's exact color-edge target. This deliberately does
     // not imply complete SMAA ownership; callers must retain their existing

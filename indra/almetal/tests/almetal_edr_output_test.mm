@@ -36,7 +36,7 @@ float encodeSRGB(float value)
         : 1.055f * std::pow(value, 1.f / 2.4f) - .055f;
 }
 
-// Numerical tolerance for one binary16 store plus the native exp approximation.
+// Numerical tolerance for binary16 storage plus native transfer/exp approximations.
 // Black/reference-white/midtone invariants are checked exactly where applicable.
 float halfStoreTolerance(float value)
 {
@@ -45,18 +45,22 @@ float halfStoreTolerance(float value)
     return std::ldexp(1.f, exponent - 11) + 1.e-5f;
 }
 
-// Independent scalar contract, not a replacement shader or renderer path.
-Pixel shoulder(Pixel value, float headroom, float exposure = 1.f)
+// Closed-form neutral-look fixture only: the actual shader's artistic controls
+// are covered against real SDR readback in the separate grading suite. Here
+// scene RGB and bloom/exposure are known inputs, so each channel independently
+// retains its bounded base plus headroom-weighted real excess.
+Pixel neutralHDRReference(Pixel value, float headroom, float exposure = 1.f)
 {
-    for (unsigned c = 0; c < 3; ++c) value[c] *= exposure;
-    const float peak = std::max({value[0], value[1], value[2]});
-    if (peak > 1.f)
+    for (unsigned c = 0; c < 3; ++c)
     {
-        const double mapped = headroom == 1.f ? 1.
-            : 1. + (headroom - 1.) *
-                (1. - std::exp(-(peak - 1.) / (headroom - 1.)));
-        for (unsigned c = 0; c < 3; ++c)
-            value[c] = static_cast<float>(value[c] * mapped / peak);
+        const double exposed = value[c] * exposure;
+        const double bounded = std::clamp(exposed, 0., 1.);
+        const double input = bounded + (headroom - 1.) / headroom *
+            std::max(exposed - 1., 0.);
+        value[c] = input > 1. && headroom > 1.f
+            ? static_cast<float>(1. + (headroom - 1.) *
+                (1. - std::exp(-(input - 1.) / (headroom - 1.))))
+            : static_cast<float>(bounded);
     }
     return value;
 }
@@ -185,8 +189,20 @@ struct Fixture
         ALMetalWorldDisplayPostScene result;
         result.source = &input; result.hdr = true;
         result.edr_output = true; result.edr_headroom = headroom;
-        // Artistic SDR controls deliberately do not define the EDR shoulder.
-        result.tonemap_type = 1; result.tonemap_mix = .7f;
+        // The output-owner fixture selects a neutral bounded SDR base. The
+        // distinct grading fixture exercises every artistic style and strength.
+        result.tonemap_type = 1; result.tonemap_mix = 0.f;
+        return result;
+    }
+
+    Pixels sdrReference(ALMetalWorldDisplayPostScene scene)
+    {
+        scene.edr_output = false;
+        auto target = world->renderDisplayPost(scene, &error);
+        INFO(error); REQUIRE(target);
+        auto result = read(*target->colorTexture(0));
+        for (auto& pixel : result)
+            for (unsigned c = 0; c < 3; ++c) pixel[c] = decodeSRGB(pixel[c]);
         return result;
     }
 
@@ -222,7 +238,7 @@ struct Fixture
 };
 }
 
-TEST_CASE("EDR display and presentation retain reference white, hue and highlight range",
+TEST_CASE("EDR display and presentation retain reference white RGB detail and highlight range",
           "[almetal][edr-output][color-contract]")
 {
     Fixture f;
@@ -232,6 +248,7 @@ TEST_CASE("EDR display and presentation retain reference white, hue and highligh
     Pixels authored(W * H);
     for (unsigned p = 0; p < authored.size(); ++p) authored[p] = row[p % W];
     auto source = f.source(authored);
+    const auto sdr = f.sdrReference(f.display(*source, 1.f));
     for (float headroom : {1.f, 1.f + 1.f / 1024.f, 2.f, 4.f, 8.f})
     {
         CAPTURE(headroom);
@@ -247,19 +264,23 @@ TEST_CASE("EDR display and presentation retain reference white, hue and highligh
         for (unsigned p = 0; p < authored.size(); ++p)
         {
             CAPTURE(p);
-            const auto expected = shoulder(authored[p], headroom);
+            const auto expected = neutralHDRReference(authored[p], headroom);
             checkFloatPixel(first[p], expected);
-            CHECK(second[p] == first[p]);
+            // Presentation performs the linear/display transfer pair for
+            // artistic effects; its neutral result preserves one half store.
+            checkFloatPixel(second[p], first[p]);
             CHECK(second[p][3] == .375f);
             for (unsigned c = 0; c < 3; ++c)
             {
                 CHECK(second[p][c] >= 0.f);
                 CHECK(second[p][c] <= headroom + halfStoreTolerance(headroom));
+                if (headroom == 1.f)
+                    CHECK(std::abs(second[p][c] - sdr[p][c]) < .0045f);
                 extended += second[p][c] > 1.f;
             }
         }
         CHECK(second[0] == row[0]);
-        CHECK(second[1] == row[1]);
+        checkFloatPixel(second[1], row[1]);
         CHECK(second[2] == row[2]);
         if (headroom > 1.01f) CHECK(extended > 0);
         else if (headroom == 1.f) CHECK(extended == 0);
@@ -276,12 +297,16 @@ TEST_CASE("EDR shoulder consumes the unchanged world exposure and linear bloom",
     scene.static_exposure = 2.f; scene.adapted_exposure = .5f;
     auto base = f.world->renderDisplayPost(scene, &f.error); INFO(f.error); REQUIRE(base);
     auto actual = f.read(*base->colorTexture(0));
-    for (const auto& pixel : actual) CHECK((pixel == Pixel{.25f, .5f, 1.f, .625f}));
+    for (const auto& pixel : actual)
+    {
+        checkFloatPixel(pixel, {.25f, .5f, 1.f, .625f});
+        CHECK(pixel[3] == .625f);
+    }
 
     scene.bloom_texture = bloom->colorTexture(0); scene.bloom_strength = .5f;
     auto result = f.world->renderDisplayPost(scene, &f.error); INFO(f.error); REQUIRE(result);
     actual = f.read(*result->colorTexture(0));
-    const auto expected = shoulder({.5f, .625f, 1.0625f, .625f}, 4.f);
+    const auto expected = neutralHDRReference({.5f, .625f, 1.0625f, .625f}, 4.f);
     for (const auto& pixel : actual) checkFloatPixel(pixel, expected);
 }
 
@@ -325,8 +350,8 @@ TEST_CASE("EDR reads GPU adapted exposure with and without linear bloom",
         auto display = f.world->renderDisplayPost(scene, &f.error);
         INFO(f.error); REQUIRE(display);
         REQUIRE(display->descriptor().colors[0].format == ALMetalPixelFormat::rgba16_float);
-        const auto expected = shoulder(before_exposure, 4.f, 2.f * .5f);
-        const auto wrong_scalar = shoulder(before_exposure, 4.f, 2.f * 3.f);
+        const auto expected = neutralHDRReference(before_exposure, 4.f, 2.f * .5f);
+        const auto wrong_scalar = neutralHDRReference(before_exposure, 4.f, 2.f * 3.f);
         for (const auto& pixel : f.read(*display->colorTexture(0)))
         {
             checkFloatPixel(pixel, expected);
@@ -420,7 +445,7 @@ TEST_CASE("Disabled EDR keeps the normalized SDR transfer and cannot relabel it 
     CHECK(ALMetalDevice::committedCommandBufferCount() == committed);
 }
 
-TEST_CASE("EDR rejects incompatible policy and prepared formats before native submission",
+TEST_CASE("EDR rejects invalid scene state and prepared formats before native submission",
           "[almetal][edr-output][preflight]")
 {
     Fixture f;
@@ -433,15 +458,16 @@ TEST_CASE("EDR rejects incompatible policy and prepared formats before native su
         CHECK_FALSE(f.world->renderDisplayPost(scene, &f.error));
     }
     auto scene = f.display(*source, 4.f);
-    scene.legacy_gamma = true;
+    scene.source = nullptr;
     CHECK_FALSE(f.world->renderDisplayPost(scene, &f.error));
-    scene = f.display(*source, 4.f); scene.bypass_tonemap = true;
+    scene = f.display(*source, 4.f); scene.static_exposure = -1.f;
     CHECK_FALSE(f.world->renderDisplayPost(scene, &f.error));
-    scene = f.display(*source, 4.f); scene.hdr = false;
+    scene = f.display(*source, 4.f); scene.tonemap_type = 7;
     CHECK_FALSE(f.world->renderDisplayPost(scene, &f.error));
-    scene = f.display(*source, 4.f); scene.cutout_premultiplied = true;
+    scene = f.display(*source, 4.f); scene.tonemap_mix = 1.01f;
     CHECK_FALSE(f.world->renderDisplayPost(scene, &f.error));
     scene = f.display(*source, 4.f); scene.color_grade.enabled = true;
+    scene.color_grade.gain[0] = 2.f; // Outside the existing [0.5,1.5] contract.
     CHECK_FALSE(f.world->renderDisplayPost(scene, &f.error));
     scene = f.display(*source, 4.f);
     auto wrong = f.target(ALMetalPixelFormat::rgb10a2_unorm);
@@ -449,7 +475,7 @@ TEST_CASE("EDR rejects incompatible policy and prepared formats before native su
     CHECK(ALMetalDevice::committedCommandBufferCount() == committed);
 }
 
-TEST_CASE("EDR ignores inactive reference and CVD controls but rejects their active effects",
+TEST_CASE("EDR ignores inactive reference and CVD controls",
           "[almetal][edr-output][inactive-effects][ppd795]")
 {
     Fixture f;
@@ -462,14 +488,6 @@ TEST_CASE("EDR ignores inactive reference and CVD controls but rejects their act
     // A cached SDR still survives leaving comparison mode. The EDR operation
     // must not read or reinterpret it while the comparison mode is zero.
     auto cached = f.target(ALMetalPixelFormat::rgb10a2_unorm);
-    const auto committed = ALMetalDevice::committedCommandBufferCount();
-    auto active = f.presentation(*display, 4.f);
-    active.reference_texture = cached->colorTexture(0); active.reference_mode = 1;
-    CHECK_FALSE(f.world->renderPresentationPost(active, &f.error));
-    active = f.presentation(*display, 4.f); active.cvd_mode = 1; active.cvd_amount = .5f;
-    CHECK_FALSE(f.world->renderPresentationPost(active, &f.error));
-    CHECK(ALMetalDevice::committedCommandBufferCount() == committed);
-
     auto scene = f.presentation(*display, 4.f);
     SECTION("cached reference is inactive when comparison mode is zero")
     {
@@ -488,6 +506,106 @@ TEST_CASE("EDR ignores inactive reference and CVD controls but rejects their act
     INFO(f.error); REQUIRE(result);
     REQUIRE(result->descriptor().colors[0].format == ALMetalPixelFormat::rgba16_float);
     CHECK(f.read(*result->colorTexture(0)) == expected);
+}
+
+TEST_CASE("EDR presentation retains active reference comparison and CVD effects",
+          "[almetal][edr-output][presentation-effects]")
+{
+    Fixture f;
+    auto source = f.source(Pixels(W * H, {4.f, 2.f, 1.f, .375f}));
+    auto display_scene = f.display(*source, 4.f);
+    auto display = f.world->renderDisplayPost(display_scene, &f.error);
+    INFO(f.error); REQUIRE(display);
+    auto neutral = f.world->renderPresentationPost(f.presentation(*display, 4.f), &f.error);
+    INFO(f.error); REQUIRE(neutral);
+    const auto baseline = f.read(*neutral->colorTexture(0));
+    display_scene.edr_output = false;
+    auto reference = f.world->renderDisplayPost(display_scene, &f.error);
+    INFO(f.error); REQUIRE(reference);
+
+    auto scene = f.presentation(*display, 4.f);
+    scene.reference_texture = reference->colorTexture(0);
+    scene.reference_mode = 1;
+    auto compared = f.world->renderPresentationPost(scene, &f.error);
+    INFO(f.error); REQUIRE(compared);
+    const auto comparison = f.read(*compared->colorTexture(0));
+    CHECK(std::abs(comparison[0][0] - 1.f) < .005f);
+    CHECK(comparison[W - 1][0] > 1.f);
+
+    scene = f.presentation(*display, 4.f);
+    scene.cvd_mode = 1; scene.cvd_amount = .5f;
+    auto corrected = f.world->renderPresentationPost(scene, &f.error);
+    INFO(f.error); REQUIRE(corrected);
+    const auto correction = f.read(*corrected->colorTexture(0));
+    float change = 0.f;
+    for (unsigned c = 0; c < 3; ++c)
+    {
+        change = std::max(change, std::abs(correction[0][c] - baseline[0][c]));
+        CHECK(std::isfinite(correction[0][c]));
+        CHECK(correction[0][c] >= 0.f); CHECK(correction[0][c] <= 4.f);
+    }
+    CHECK(change > .01f);
+    CHECK(correction[0][3] == .375f);
+
+    const auto committed = ALMetalDevice::committedCommandBufferCount();
+    scene = f.presentation(*display, 4.f); scene.reference_mode = 1;
+    CHECK_FALSE(f.world->renderPresentationPost(scene, &f.error));
+    scene = f.presentation(*display, 4.f); scene.cvd_mode = 7;
+    CHECK_FALSE(f.world->renderPresentationPost(scene, &f.error));
+    scene = f.presentation(*display, 4.f); scene.grain_amount = -1.f;
+    CHECK_FALSE(f.world->renderPresentationPost(scene, &f.error));
+    CHECK(ALMetalDevice::committedCommandBufferCount() == committed);
+}
+
+TEST_CASE("EDR retains legacy clean-plate and non-HDR transfer semantics",
+          "[almetal][edr-output][transfer-compatibility]")
+{
+    Fixture f;
+    auto source = f.source(Pixels(W * H, {.125f, .5f, 2.f, .375f}));
+    for (unsigned mode = 0; mode < 3; ++mode)
+    {
+        CAPTURE(mode);
+        auto scene = f.display(*source, 4.f);
+        scene.static_exposure = 2.f; scene.adapted_exposure = 3.f;
+        scene.tonemap_mix = 1.f;
+        if (mode == 0) { scene.legacy_gamma = true; scene.legacy_gamma_exponent = 1.6f; }
+        if (mode == 1) scene.bypass_tonemap = true;
+        if (mode == 2) scene.hdr = false;
+        const auto expected = f.sdrReference(scene);
+        auto result = f.world->renderDisplayPost(scene, &f.error);
+        INFO(f.error); REQUIRE(result);
+        const auto actual = f.read(*result->colorTexture(0));
+        for (unsigned p = 0; p < actual.size(); ++p)
+        {
+            for (unsigned c = 0; c < 3; ++c)
+                CHECK(std::abs(actual[p][c] - expected[p][c]) < .0045f);
+            CHECK(actual[p][3] == .375f);
+        }
+    }
+}
+
+TEST_CASE("EDR cutout coverage remains separate from RGB highlight data",
+          "[almetal][edr-output][coverage]")
+{
+    Fixture f;
+    auto straight_source = f.source(Pixels(W * H, {.25f, .5f, 8.f, .5f}));
+    auto premultiplied_source = f.source(Pixels(W * H, {.125f, .25f, 4.f, .5f}));
+    auto straight = f.world->renderDisplayPost(f.display(*straight_source, 4.f), &f.error);
+    INFO(f.error); REQUIRE(straight);
+    auto scene = f.display(*premultiplied_source, 4.f);
+    scene.cutout_premultiplied = true;
+    auto cutout = f.world->renderDisplayPost(scene, &f.error);
+    INFO(f.error); REQUIRE(cutout);
+    const auto expected = f.read(*straight->colorTexture(0));
+    const auto actual = f.read(*cutout->colorTexture(0));
+    for (unsigned p = 0; p < actual.size(); ++p)
+    {
+        for (unsigned c = 0; c < 3; ++c)
+            CHECK(std::abs(actual[p][c] - expected[p][c] * .5f) <=
+                halfStoreTolerance(actual[p][c]));
+        CHECK(actual[p][3] == .5f);
+        CHECK(actual[p][2] > 1.f);
+    }
 }
 
 TEST_CASE("EDR guards nonfinite radiance and abandons canceled output before a retry",

@@ -15885,11 +15885,40 @@ static float3 almetal_world_grade_split(
                high * split_amount);
 }
 
+// An SDR-authored LUT has no implicit domain above white. Keep its exact
+// sampler within the cube and explicitly continue the nearest boundary cell
+// outside it. Signed indices are clamped before converting to array indices.
+static float3 almetal_hdr_lut_extrapolate(texture2d_array<float> lut, float3 color)
+{
+    const int edge = int(lut.get_width());
+    const float3 p = color * float(edge - 1);
+    const int3 cell = int3(clamp(floor(p), float3(0.0), float3(edge - 2)));
+    const float3 f = p - float3(cell);
+    const float3 a = mix(lut.read(uint2(cell.xy), uint(cell.z)).rgb,
+        lut.read(uint2(cell.xy + int2(1, 0)), uint(cell.z)).rgb, f.x);
+    const float3 b = mix(lut.read(uint2(cell.xy + int2(0, 1)), uint(cell.z)).rgb,
+        lut.read(uint2(cell.xy + int2(1, 1)), uint(cell.z)).rgb, f.x);
+    const float3 c = mix(lut.read(uint2(cell.xy), uint(cell.z + 1)).rgb,
+        lut.read(uint2(cell.xy + int2(1, 0)), uint(cell.z + 1)).rgb, f.x);
+    const float3 d = mix(lut.read(uint2(cell.xy + int2(0, 1)), uint(cell.z + 1)).rgb,
+        lut.read(uint2(cell.xy + int2(1, 1)), uint(cell.z + 1)).rgb, f.x);
+    return mix(mix(a, b, f.y), mix(c, d, f.y), f.z);
+}
+
+static float almetal_hdr_curve_extrapolate(texture2d<float> curve, float u, uint channel)
+{
+    const int width = int(curve.get_width());
+    const float p = u * float(width) - 0.5;
+    const int cell = int(clamp(floor(p), 0.0, float(width - 2)));
+    return mix(curve.read(uint2(cell, 0))[channel],
+        curve.read(uint2(cell + 1, 0))[channel], p - float(cell));
+}
+
 static float3 almetal_world_grade_display(
     float3 color, constant ALMetalWorldDisplayPostConstants& constants,
     texture2d_array<float> color_lut,
     texture2d<float> tone_curve,
-    sampler grade_sampler)
+    sampler grade_sampler, bool extended = false)
 {
     const float3 luma_weights = float3(0.2126, 0.7152, 0.0722);
     if (constants.grade_split1.z != 1.0 ||
@@ -15927,11 +15956,13 @@ static float3 almetal_world_grade_display(
         const float vibrance_luma = dot(color, luma_weights);
         const float maximum = max(color.r, max(color.g, color.b));
         const float minimum = min(color.r, min(color.g, color.b));
+        const float span = maximum - minimum;
         color = mix(
             float3(vibrance_luma), color,
             1.0 + constants.grade_display1.y *
-                (1.0 - (maximum - minimum)));
-        color = clamp(color, float3(0.0), float3(1.0));
+                (1.0 - (extended ? saturate(span / max(1.0, maximum)) : span)));
+        color = extended ? max(color, float3(0.0))
+            : clamp(color, float3(0.0), float3(1.0));
     }
     if (constants.grade_display1.z != 0.0)
     {
@@ -15965,22 +15996,33 @@ static float3 almetal_world_grade_display(
             grade_sampler, uv, low_slice, level(0.0)).rgb;
         const float3 high = color_lut.sample(
             grade_sampler, uv, high_slice, level(0.0)).rgb;
-        color = mix(
-            original, mix(low, high, fract(blue)),
-            constants.grade_lut.w);
+        const float3 sampled = extended &&
+            (any(color < float3(0.0)) || any(color > float3(1.0)))
+            ? almetal_hdr_lut_extrapolate(color_lut, color)
+            : mix(low, high, fract(blue));
+        color = mix(original, sampled, constants.grade_lut.w);
     }
 
     if (constants.grade_curve.z > 0.0)
     {
         const float3 u = color * constants.grade_curve.x +
             constants.grade_curve.y;
-        const float3 curved = float3(
+        float3 curved = float3(
             tone_curve.sample(
                 grade_sampler, float2(u.r, 0.5), level(0.0)).r,
             tone_curve.sample(
                 grade_sampler, float2(u.g, 0.5), level(0.0)).g,
             tone_curve.sample(
                 grade_sampler, float2(u.b, 0.5), level(0.0)).b);
+        if (extended)
+        {
+            const float lo = 0.5 / float(tone_curve.get_width());
+            const float hi = 1.0 - lo;
+            for (uint channel = 0; channel < 3; ++channel)
+                if (u[channel] < lo || u[channel] > hi)
+                    curved[channel] = almetal_hdr_curve_extrapolate(
+                        tone_curve, u[channel], channel);
+        }
         color = mix(color, curved, constants.grade_curve.z);
     }
     return color;
@@ -16132,17 +16174,23 @@ static bool almetal_world_is_edr_display()
     return false;
 }
 
+constant bool almetal_world_linear_display [[function_constant(8)]];
+static bool almetal_world_is_linear_display()
+{
+    return is_function_constant_defined(almetal_world_linear_display)
+        ? almetal_world_linear_display : false;
+}
+
 // Display-referred EDR transform. Scene/exposure history stays in its original
 // linear-sRGB domain; white 1 and sub-white values do not move with headroom.
 static float3 almetal_edr_display(float3 rgb, float headroom)
 {
     rgb = almetal_bounded_radiance(rgb, 65024.0);
-    const float peak = max(rgb.r, max(rgb.g, rgb.b));
-    if (peak <= 1.0) return rgb;
+    if (headroom <= 1.0) return min(rgb, float3(1.0));
     const float range = headroom - 1.0;
-    const float mapped = range > 0.0
-        ? 1.0 + range * (1.0 - exp(-(peak - 1.0) / range)) : 1.0;
-    return min(rgb * (mapped / peak), float3(headroom));
+    const float3 mapped = 1.0 + range *
+        (1.0 - exp(-max(rgb - 1.0, float3(0.0)) / range));
+    return min(select(rgb, mapped, rgb > 1.0), float3(headroom));
 }
 
 static float4 almetal_world_display_post(
@@ -16213,11 +16261,7 @@ static float4 almetal_world_display_post(
         color.rgb = almetal_world_grade_linear_pre(color.rgb, constants);
     }
 
-    if (almetal_world_is_edr_display())
-    {
-        // No SDR tone curve, transfer, normalized storage or output dither.
-        return float4(almetal_edr_display(color.rgb, constants.edr_output.x), color.a);
-    }
+    const float3 exposed_rgb = almetal_bounded_radiance(color.rgb, 65024.0);
 
     if (hdr && !legacy_gamma && !bypass_tonemap)
     {
@@ -16235,6 +16279,45 @@ static float4 almetal_world_display_post(
     else
     {
         color.rgb = clamp(color.rgb, float3(0.0), float3(1.0));
+    }
+
+    if (almetal_world_is_edr_display())
+    {
+        // U preserves every existing artistic control, including its original
+        // SDR LUT domain. V carries the REAL RGB energy discarded by that
+        // boundary and gives those controls an explicit extended-domain path.
+        // No alpha payload, stale gain map or clamped-image multiplier is used.
+        const float3 base = color.rgb;
+        float3 u = color_grade ? almetal_world_grade_split(base, constants) : base;
+        u = almetal_linear_to_srgb(u);
+        if (legacy_gamma)
+            u = 1.0 - pow(1.0 - clamp(u, float3(0.0), float3(1.0)),
+                float3(constants.chromatic.w));
+        if (color_grade)
+            u = almetal_world_grade_display(u, constants, color_lut,
+                tone_curve, grade_sampler, false);
+        u = almetal_srgb_to_linear(clamp(u, float3(0.0), float3(1.0)));
+        const float headroom = constants.edr_output.x;
+        if (headroom <= 1.0)
+            return float4(u * (constants.config.x != 0 ? coverage : 1.0), color.a);
+        const float3 excess = hdr && !legacy_gamma && !bypass_tonemap
+            ? max(exposed_rgb - 1.0, float3(0.0)) : float3(0.0);
+        float3 v = base + excess;
+        if (color_grade) v = almetal_world_grade_split(v, constants);
+        v = almetal_linear_to_srgb(v);
+        if (legacy_gamma)
+            v = 1.0 - pow(1.0 - clamp(v, float3(0.0), float3(1.0)),
+                float3(constants.chromatic.w));
+        if (color_grade)
+            v = almetal_world_grade_display(v, constants, color_lut,
+                tone_curve, grade_sampler, true);
+        // Bound before pow(2.4), not just afterward; finite extrapolated
+        // corner terms can otherwise overflow the extended transfer.
+        v = almetal_srgb_to_linear(clamp(v, float3(0.0),
+            almetal_linear_to_srgb(float3(65024.0))));
+        const float3 linear = mix(u, v, (headroom - 1.0) / headroom);
+        return float4(almetal_edr_display(linear, headroom) *
+            (constants.config.x != 0 ? coverage : 1.0), color.a);
     }
 
     if (color_grade)
@@ -16466,7 +16549,9 @@ fragment float4 almetal_world_rlv_sphere_fragment(
         case 0u:
             color = mix(
                 source.sample(source_sampler, texcoord).rgb,
-                constants.effect.rgb, strength);
+                almetal_world_is_linear_display()
+                    ? almetal_srgb_to_linear(constants.effect.rgb)
+                    : constants.effect.rgb, strength);
             break;
         case 1u:
             color = almetal_world_rlv_blur_fixed(
@@ -16526,6 +16611,8 @@ struct ALMetalWorldPresentationConstants
     uint4 config;
     uint4 noise;
     float4 viewport;
+    // reference is linear, output headroom, MetalFX opaque alpha, reserved.
+    float4 edr_output;
 };
 
 static float2 almetal_world_presentation_lens_uv(
@@ -16664,7 +16751,8 @@ static float3 almetal_world_presentation_cvd(
         return color;
     }
     const float3 linear = almetal_srgb_to_linear(
-        clamp(color, float3(0.0), float3(1.0)));
+        almetal_world_is_linear_display() ? max(color, float3(0.0))
+            : clamp(color, float3(0.0), float3(1.0)));
     const float3 simulated =
         almetal_world_presentation_simulate_cvd(linear, mode);
     const float3 error = linear - simulated;
@@ -16680,8 +16768,9 @@ static float3 almetal_world_presentation_cvd(
     {
         shift = float3(0.0, error.r * 0.7 + error.g, error.r * 0.7);
     }
-    return almetal_linear_to_srgb(clamp(
-        linear + shift * amount, float3(0.0), float3(1.0)));
+    const float3 result = linear + shift * amount;
+    return almetal_linear_to_srgb(almetal_world_is_linear_display()
+        ? max(result, float3(0.0)) : clamp(result, float3(0.0), float3(1.0)));
 }
 
 static float3 almetal_world_presentation_grain(
@@ -16718,7 +16807,10 @@ static float3 almetal_world_presentation_grain(
             almetal_world_display_hash12(grain_position) - 0.5);
     }
     constexpr float3 luma = float3(0.2126, 0.7152, 0.0722);
-    const float luminance = dot(color, luma);
+    // SDR-authored grain-range controls use their normalized display guide;
+    // preserve extended RGB as the filtered payload.
+    const float luminance = dot(almetal_world_is_linear_display()
+        ? clamp(color, float3(0.0), float3(1.0)) : color, luma);
     const float amplitude = amount * amount * 0.1;
     if (style == 3u)
     {
@@ -16774,15 +16866,44 @@ static float3 almetal_world_presentation_preview(float3 color, uint mode)
         return float3(1.0);
     }
     const float3 linear = almetal_world_presentation_simulate_cvd(
-        almetal_srgb_to_linear(clamp(
-            color, float3(0.0), float3(1.0))), mode);
-    return almetal_linear_to_srgb(clamp(
-        linear, float3(0.0), float3(1.0)));
+        almetal_srgb_to_linear((almetal_world_is_linear_display() ? max(color, float3(0.0))
+            : clamp(color, float3(0.0), float3(1.0)))), mode);
+    return almetal_linear_to_srgb(almetal_world_is_linear_display()
+        ? max(linear, float3(0.0)) : clamp(linear, float3(0.0), float3(1.0)));
 }
 
 // Optional constant1 is used only by the original late cutout alpha copy.
 // Keep the ordinary presentation and its color math as a separate PSO.
 constant bool almetal_world_presentation_cutout_coverage [[function_constant(1)]];
+
+// EDR comparisons gather normalized SDR references in linear light, just
+// like float references. The ordinary SDR route keeps its authored encoded
+// filtering. Mirror integer texels to retain the existing sampler boundary.
+static int2 almetal_world_reference_mirror(int2 point, int2 size)
+{
+    const int2 period = size * 2;
+    int2 folded = point % period;
+    folded = select(folded, folded + period, folded < int2(0));
+    return min(folded, period - 1 - folded);
+}
+
+static float4 almetal_world_reference_linear_sample(
+    texture2d<float> reference, float2 uv)
+{
+    const int2 size(reference.get_width(), reference.get_height());
+    const float2 position = uv * float2(size) - 0.5;
+    const int2 first = int2(floor(position));
+    const float2 blend = fract(position);
+    float4 a = reference.read(uint2(almetal_world_reference_mirror(first, size)));
+    float4 b = reference.read(uint2(almetal_world_reference_mirror(first + int2(1, 0), size)));
+    float4 c = reference.read(uint2(almetal_world_reference_mirror(first + int2(0, 1), size)));
+    float4 d = reference.read(uint2(almetal_world_reference_mirror(first + int2(1, 1), size)));
+    a.rgb = almetal_srgb_to_linear(a.rgb);
+    b.rgb = almetal_srgb_to_linear(b.rgb);
+    c.rgb = almetal_srgb_to_linear(c.rgb);
+    d.rgb = almetal_srgb_to_linear(d.rgb);
+    return mix(mix(a, b, blend.x), mix(c, d, blend.x), blend.y);
+}
 
 fragment float4 almetal_world_presentation_fragment(
     ALMetalResampleVaryings input [[stage_in]],
@@ -16812,6 +16933,17 @@ fragment float4 almetal_world_presentation_fragment(
     float4 color = from_reference
         ? reference.sample(mirror_sampler, distorted, level(0.0))
         : source.sample(mirror_sampler, distorted, level(0.0));
+    // Existing artistic presentation operations are display-encoded. Decode
+    // normalized references separately and convert the HDR payload exactly once.
+    if (almetal_world_is_linear_display())
+    {
+        if (from_reference && constants.edr_output.x <= 0.5)
+            color = almetal_world_reference_linear_sample(reference, distorted);
+        if (!from_reference) color.rgb *= constants.edr_output.w;
+        color.rgb = almetal_linear_to_srgb(color.rgb);
+    }
+    else if (from_reference && constants.edr_output.x > 0.5)
+        color.rgb = almetal_linear_to_srgb(color.rgb);
     color.rgb *= almetal_world_presentation_lens_mask(
         distorted, constants.lens_primary.x);
     color.rgb = almetal_world_presentation_vignette(
@@ -16850,6 +16982,15 @@ fragment float4 almetal_world_presentation_fragment(
         color.a = cutout_coverage.sample(
             mirror_sampler, input.texcoord, level(0.0)).a;
     }
+    if (almetal_world_is_linear_display())
+    {
+        const float3 linear = almetal_srgb_to_linear(clamp(color.rgb, float3(0.0),
+            almetal_linear_to_srgb(float3(65024.0))));
+        // Presentation must not apply the smooth display shoulder a second
+        // time. Effects may reach the finite display cap; neutral input is exact.
+        return float4(clamp(linear, float3(0.0), float3(constants.edr_output.y)),
+            constants.edr_output.z > 0.5 && !copy_coverage ? 1.0 : color.a);
+    }
     return float4(clamp(color.rgb, float3(0.0), float3(1.0)), color.a);
 }
 
@@ -16861,7 +17002,9 @@ static float4 almetal_world_fxaa_sample(
 
 static float almetal_world_fxaa_luma(float4 color)
 {
-    return dot(color.rgb, float3(0.299, 0.587, 0.114));
+    const float3 guide = almetal_world_is_linear_display()
+        ? almetal_linear_to_srgb(color.rgb) : color.rgb;
+    return dot(guide, float3(0.299, 0.587, 0.114));
 }
 
 fragment float4 almetal_world_fxaa_fragment(
@@ -17094,7 +17237,8 @@ constant float almetal_world_smaa_thresholds[4] = {
 static float3 almetal_world_smaa_color(
     texture2d<float> source, sampler source_sampler, float2 position)
 {
-    return source.sample(source_sampler, position, level(0.0)).rgb;
+    const float3 color = source.sample(source_sampler, position, level(0.0)).rgb;
+    return almetal_world_is_linear_display() ? almetal_linear_to_srgb(color) : color;
 }
 
 static float4 almetal_world_smaa_edges(
@@ -17752,8 +17896,9 @@ fragment float4 almetal_world_smaa_neighborhood_fragment(
     {
         float4 color = almetal_world_smaa_sample(
             source, source_sampler, input.texcoord);
-        color.rgb = almetal_world_smaa_linear_to_srgb(
-            almetal_world_smaa_srgb_to_linear(color.rgb));
+        if (!almetal_world_is_linear_display())
+            color.rgb = almetal_world_smaa_linear_to_srgb(
+                almetal_world_smaa_srgb_to_linear(color.rgb));
         return color;
     }
 
@@ -17775,13 +17920,13 @@ fragment float4 almetal_world_smaa_neighborhood_fragment(
 
     float4 color = almetal_world_smaa_sample(
         source, source_sampler, blending_coordinate.xy);
-    color.rgb = almetal_world_smaa_srgb_to_linear(color.rgb);
+    if (!almetal_world_is_linear_display()) color.rgb = almetal_world_smaa_srgb_to_linear(color.rgb);
     color *= blending_weight.x;
     float4 color2 = almetal_world_smaa_sample(
         source, source_sampler, blending_coordinate.zw);
-    color2.rgb = almetal_world_smaa_srgb_to_linear(color2.rgb);
+    if (!almetal_world_is_linear_display()) color2.rgb = almetal_world_smaa_srgb_to_linear(color2.rgb);
     color += blending_weight.y * color2;
-    color.rgb = almetal_world_smaa_linear_to_srgb(color.rgb);
+    if (!almetal_world_is_linear_display()) color.rgb = almetal_world_smaa_linear_to_srgb(color.rgb);
     return color;
 }
 
@@ -17835,8 +17980,9 @@ fragment float4 almetal_world_cas_fragment(
     float3 maximum = max(max(max(d, e), f), max(b, h));
     maximum += max(max(max(maximum, a), c), max(g, i));
 
+    const float limit = almetal_world_is_linear_display() ? constants.params.y : 1.0;
     float3 amplitude = clamp(
-        min(minimum, 2.0 - maximum) *
+        min(minimum, 2.0 * limit - maximum) *
             almetal_world_cas_low_reciprocal(maximum),
         float3(0.0), float3(1.0));
     amplitude = almetal_world_cas_low_sqrt(amplitude);
@@ -17845,7 +17991,7 @@ fragment float4 almetal_world_cas_fragment(
         almetal_world_cas_medium_reciprocal(1.0 + 4.0 * weight);
     const float3 result = clamp(
         ((b + d + f + h) * weight + e) * reciprocal_weight,
-        float3(0.0), float3(1.0));
+        float3(0.0), float3(limit));
 
     // The standalone GLSL pass initializes a vec4 to zero and only writes
     // RGB through CasFilter, so alpha intentionally remains zero.
@@ -18146,6 +18292,39 @@ static float4 almetal_pbr_preview_chromatic_aberration(
         constants.chromatic_offset_b.xy);
 }
 
+// Developer buffers preserve their established normalized display rendition;
+// only the container changes while the ordinary live window remains EDR.
+// MetalFX Linear requires0..1. Fixed units avoid headroom-dependent scaler
+// interpretation. Presentation restores these units once, before display effects.
+fragment float4 almetal_world_spatial_normalize_fragment(
+    ALMetalResampleVaryings input [[stage_in]],
+    texture2d<float> source [[texture(0)]],
+    sampler source_sampler [[sampler(0)]],
+    constant float& normalization [[buffer(0)]])
+{
+    const float4 value = source.sample(source_sampler, input.texcoord);
+    return float4(clamp(value.rgb / normalization, float3(0.0), float3(1.0)), value.a);
+}
+
+fragment float4 almetal_world_linear_debug_buffer_fragment(
+    ALMetalResampleVaryings input [[stage_in]],
+    texture2d<float> source [[texture(0)]],
+    sampler source_sampler [[sampler(0)]],
+    constant float& mip_level [[buffer(0)]])
+{
+    const float4 value = source.sample(source_sampler, input.texcoord, level(mip_level));
+    return float4(almetal_srgb_to_linear(clamp(value.rgb, float3(0.0), float3(1.0))),
+        clamp(value.a, 0.0, 1.0));
+}
+
+fragment float4 almetal_world_linear_display_sample_fragment(
+    ALMetalResampleVaryings input [[stage_in]],
+    texture2d<float> source [[texture(0)]], sampler color_sampler [[sampler(0)]])
+{
+    const float4 color = source.sample(color_sampler, input.texcoord);
+    return float4(clamp(almetal_linear_to_srgb(color.rgb), float3(0.0), float3(1.0)), color.a);
+}
+
 struct ALMetalPBRPreviewBloomExtractConstants
 {
     // threshold, knee, firefly clamp, alpha glow boost
@@ -18237,8 +18416,17 @@ fragment float4 almetal_world_legacy_glow_combine_fragment(
     sampler source_sampler [[sampler(0)]],
     sampler glow_sampler [[sampler(1)]])
 {
-    return source.sample(source_sampler, input.texcoord) +
-        glow.sample(glow_sampler, input.texcoord);
+    const float4 base = source.sample(source_sampler, input.texcoord);
+    const float4 bloom = glow.sample(glow_sampler, input.texcoord);
+    if (almetal_world_is_linear_display())
+    {
+        // Legacy additive glow is authored after display encoding. Retain its
+        // normalized creative result, then put it in the live linear container.
+        const float3 encoded = clamp(almetal_linear_to_srgb(base.rgb) + bloom.rgb,
+            float3(0.0), float3(1.0));
+        return float4(almetal_srgb_to_linear(encoded), clamp(base.a + bloom.a, 0.0, 1.0));
+    }
+    return base + bloom;
 }
 
 struct ALMetalPBRPreviewBloomFilterConstants
@@ -20994,7 +21182,7 @@ struct ALMetalSceneMonitorConstants
 {
     uint crop_width, crop_height;
     float tolerance;
-    uint padding;
+    uint linear_display;
 };
 
 kernel void almetal_scene_monitor_difference(
@@ -21013,8 +21201,17 @@ kernel void almetal_scene_monitor_difference(
     // Both original captures were RGB8. Recover their exact stored bytes
     // before subtraction: normalized-format conversion and a fast reciprocal
     // expression can differ by an ulp at an otherwise equal Bayer cutoff.
-    const uint3 previous_byte = uint3(round(previous.read(source).rgb * 255.f));
-    const uint3 current_byte = uint3(round(current.read(source).rgb * 255.f));
+    float3 before = previous.read(source).rgb;
+    float3 after = current.read(source).rgb;
+    if (config.linear_display != 0u)
+    {
+        before = select(float3(0.0), before, isfinite(before));
+        after = select(float3(0.0), after, isfinite(after));
+        before = almetal_linear_to_srgb(clamp(before, float3(0.0), float3(1.0)));
+        after = almetal_linear_to_srgb(clamp(after, float3(0.0), float3(1.0)));
+    }
+    const uint3 previous_byte = uint3(round(before * 255.f));
+    const uint3 current_byte = uint3(round(after * 255.f));
     const uint3 delta = max(previous_byte, current_byte) - min(previous_byte, current_byte);
     constexpr uint bayer[16] = {
         1, 9, 3, 11, 13, 5, 15, 7, 4, 12, 2, 10, 16, 8, 14, 6};

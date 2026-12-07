@@ -1,3 +1,7 @@
+> Superseded scope (2026-12-07): the owner rejects the restricted first slice.
+> Continue the [full HDR compatibility task](issue-61-hdr-feature-compatibility.md).
+> Retain the observations below as historical evidence, not acceptance.
+
 # Issue 61 — Display-aware HDR/EDR output
 
 Status: local review candidate69818; source/native/live qualification complete as scoped below, owner display acceptance pending.

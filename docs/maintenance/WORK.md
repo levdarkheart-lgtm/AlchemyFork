@@ -1,18 +1,17 @@
 # Maintenance transition work
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue61 — display-aware HDR/EDR
+## Issue61 — full HDR compatibility correction
 
-[Contract and ledger](../metal/work/active/issue-61-display-edr.md) starts at
-main `7101b076afacf38242df26d15cb73d31b70e45ab`. Implement optional float linear-sRGB display→UI→drawable, stable
-UI reference white, actual display/headroom policy and complete SDR fallback.
-Eight affected native suites pass with API/Shader Validation, including actual
-float drawable and SDR/EDR selection proof. PPD794–798 retain failures/repairs;
-candidate69818 passes full build/app/source/OpenHT and live Home mode transitions.
-Normal Quit/log watch pass; owner display review remains. No publication inferred.
-Owner accepts issue58 rejection; [report PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85)
-is published, unmerged, with no experimental renderer code carried here. Other
-roadmap children and43/56 remain separate.
+The owner rejects the restricted Native100/AA-off candidate69818. Follow
+[the full-feature task](../metal/work/active/issue-61-hdr-feature-compatibility.md),
+continuingcdd0e08 from main7101b076af. PPD799–804 retain rejection, vendor Spatial
+precision failures and display/depth cache fixes. Local integration/native tests
+are in progress; no replacement viewer or owner acceptance is claimed. Preserve
+existing features and the unchanged numerical fidelity target. No publication
+is authorized. Earlier cost/live evidence remains historical in the initial
+ledger. Owner accepts issue58 rejection; [report PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85)
+is published, unmerged; no clustering code is carried here.
 
 ## Issues75–82 — merged
 

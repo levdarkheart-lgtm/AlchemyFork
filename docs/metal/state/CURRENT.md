@@ -1,24 +1,26 @@
 # Current maintenance state
 
-## Issue61 — opt-in display HDR/EDR
+## Issue61 — full HDR compatibility in progress
 
-Fresh `codex/issue-61-display-edr` starts at exact main
-`7101b076afacf38242df26d15cb73d31b70e45ab`. [Active contract](../work/active/issue-61-display-edr.md)
-freezes color/output policy before shader edits. Root owns world/shader/pipeline/
-preferences/build; disjoint platform/UI/native-test work is integrated locally.
-Scene exposure and supported reconstruction semantics remain unchanged. First
-slice is Native100 modernHDR; unqualified combinations keep complete SDR with
-an effective reason. No owner display acceptance or FPS claim.
+The owner rejected the restricted candidate69818: HDR must retain existing
+quality/features. [Current contract](../work/active/issue-61-hdr-feature-compatibility.md)
+continues fromcdd0e08a3a51; fetched main remains7101b076afac. PPD799 records the
+rejection; PPD800 records actual native Spatial highlight precision failures;
+PPD801–804 record headroom epoch and retained-depth lookup defects found before
+repair. Proposed changes are local and unaccepted. No replacement viewer has
+been built or launched in this phase yet; do not treat source edits as runtime proof.
 
-Source66d47f1c2f/candidate69818 builds and passes eight affected native suites,
-app346ARM64/owned imports/source/OpenHTJ2K and deep/strict ad-hoc signature.
-PPD794–798 retain source/native failures and are ready_for_owner. Live Home
-normal-profile/fullscreen checks activate RGBA16Float linear-sRGB on display1,
-headroom1→7.92/potential16; SDR/EDR, legacy/ordinary Midday, regional and Spatial
-return are observed. Original graphics restored; normal Quit and byte0 watch
-complete with zero ERROR/FATAL. [Review report](../research/issue-61-display-edr-review.md)
-retains costs, warning/automation limits and unrun external-display/sleep-wake/
-owner acceptance. Proposed HDR work stays local; default remains SDR.
+Full viewer/native build exits0. Fourteen affected native suites pass under
+API/Shader Validation, including grading11, quality13, output11 and real joined
+Spatial/Temporal/Aurora plus independent SDR snapshot/UI composition. Four
+additional native safety suites and5actual-source snapshot/retention CPU checks
+pass. The strict Spatial quality case remains active and fails2,640component
+assertions: fixed64Linear is much better than tested rawHDR but still outside
+the unchanged .004/.4%target. No global gain, relaxed oracle or all-tests-pass
+claim. PPD803/804 preserve exact-color context and reference-edge repair evidence.
+The prior candidate/cost/live observations remain historical in the
+[initial report](../research/issue-61-display-edr-review.md), not owner acceptance.
+Replacement app static/source and normal-profile live verification remain next.
 
 Owner accepts rejection of issue58; its report-only branch is published in
 [PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85), not merged. No

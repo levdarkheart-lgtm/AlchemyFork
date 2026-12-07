@@ -20,17 +20,22 @@ struct Constants
 {
     std::uint32_t crop_width, crop_height;
     float tolerance;
-    std::uint32_t padding = 0;
+    std::uint32_t linear_display = 0;
 };
-bool validColor(const ALMetalTexture* texture)
+static_assert(sizeof(Constants) == 16);
+bool validColor(const ALMetalTexture* texture,
+                const ALMetalRetainedBackground::Context& context)
 {
     if (!texture) return false;
     const auto& d = texture->descriptor();
+    const bool color_contract = context.linear_display
+        ? d.format == ALMetalPixelFormat::rgba16_float
+        : (d.format == ALMetalPixelFormat::rgba8_unorm ||
+           d.format == ALMetalPixelFormat::bgra8_unorm);
     return d.type == ALMetalTextureType::texture_2d && d.sample_count == 1 &&
         d.width != 0 && d.height != 0 && d.storage != ALMetalStorageMode::memoryless &&
         alMetalHasUsage(d.usage, ALMetalTextureUsage::shader_read) &&
-        (d.format == ALMetalPixelFormat::rgba8_unorm ||
-         d.format == ALMetalPixelFormat::bgra8_unorm);
+        d.format == context.color_format && color_contract;
 }
 }
 
@@ -138,7 +143,8 @@ std::unique_ptr<ALMetalSceneDifference> ALMetalSceneMonitor::submit(
         !(previous->context == current->context) ||
         previous->source_frame == std::numeric_limits<std::uint64_t>::max() ||
         current->source_frame == std::numeric_limits<std::uint64_t>::max() ||
-        !validColor(previous->colorTexture()) || !validColor(current->colorTexture()) ||
+        !validColor(previous->colorTexture(), previous->context) ||
+        !validColor(current->colorTexture(), current->context) ||
         config.capture_width == 0 || config.capture_height == 0 ||
         config.capture_width > current->context.width || config.capture_height > current->context.height ||
         config.diff_width == 0 || config.diff_height == 0 ||
@@ -146,7 +152,7 @@ std::unique_ptr<ALMetalSceneDifference> ALMetalSceneMonitor::submit(
         !std::isfinite(config.sample_ratio) || config.sample_ratio <= 0.f || config.sample_ratio > 1.f ||
         !std::isfinite(config.tolerance))
     {
-        fail(error, "Scene difference requires coherent display-byte leases and a bounded crop/filter domain");
+        fail(error, "Scene difference requires coherent display-color leases and a bounded crop/filter domain");
         return nullptr;
     }
     const auto width = static_cast<std::uint32_t>(config.diff_width * config.sample_ratio);
@@ -178,7 +184,8 @@ std::unique_ptr<ALMetalSceneDifference> ALMetalSceneMonitor::submit(
     if (!result->command ||
         !result->command->retainUntilCompletion(previous, error) ||
         !result->command->retainUntilCompletion(current, error)) return nullptr;
-    Constants constants{config.capture_width, config.capture_height, config.tolerance};
+    Constants constants{config.capture_width, config.capture_height, config.tolerance,
+                        current->context.linear_display ? 1u : 0u};
     auto encoder = ALMetalComputeEncoder::begin(*result->command, "Scene loading Bayer difference", error);
     if (!encoder || !encoder->setPipeline(*mImpl->diff_pipeline, error) ||
         !encoder->setBytes(0, &constants, sizeof(constants), error) ||
