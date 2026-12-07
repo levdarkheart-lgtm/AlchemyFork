@@ -19375,7 +19375,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-06
 - Original reference: main 7101b076af; LLRender::collectMetalUITextureCapturePixel returns after a failed ring collect without retiring its coordinate metadata. ALMetalTextureReadbackRing::collect retires its slot on missing/failed command, failed completion wait or unmapped staging.
 - Evidence: [Issue 61 ledger](work/active/issue-61-display-edr.md); indra/llrender/llrender.cpp:1365 and indra/almetal/almetalresource.mm:2280 at the baseline. PPD-793 is reserved by the separate rejected issue-58 report and is not reused here.
-- Next action: Publish and merge the owner-accepted HDR/terrain scope through a guarded PR; retain exact candidate69825/source70e proof and keep800/806/807 separate. No further owner approval or broad retest is required for unchanged accepted code.
+- Next action: Accepted scope merged via PR87/main12be5c9111b97f2a4782e7b99059ebdd7f613335; issues61/86 closed. Preserve source-pinned proof and separate open800/#88,806/#89,807/#90; no new repair or broad validation is assigned by this closure.
 - Verification: Actual-source baseline fails3/7 and repair passes65,559 ASan/UBSan checks including all half bit patterns and ordered mixed-format metadata. Eight affected native suites and the source-pinned full viewer build pass. Live HDR/SDR UI transitions complete with no logged command failure; actual failed-GPU-command injection is not claimed. Owner acceptance update: combined69825/source70e and scoped native/build/app/runtime evidence are accepted2026-12-07; exact tests/limits remain in the HDR/terrain ledgers, with unexecuted external-display gates preserved.
 - Owner verification: passed
 - Push approval: granted
@@ -19388,6 +19388,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Owner tests combined69825/source70e75746ce, accepts the HDR work and terrain fix, explicitly authorizes publication/default-main merge and issue updates. Existing focused native/build/app proof and the2omissions/0failures live805case apply. Record verified for this accepted scope; preserve earlier rejection/failures and unrun external-display/sleep-wake/physical-luminance gates. Independent800precision,806input delay and807projector incidents remain open. No release authorization or universal performance/quality claim.
 
+- 2026-12-07: PR87 guarded merge succeeds as main12be5c9111; fetched tree equals reviewed head6aedd96117 and application/tools equal owner-tested70e. Issues61/86 updated and closed; optional hosted checks were pending, not passed. No release.
+
+
 ## PPD-795 — EDR eligibility rejects inactive SDR presentation controls later
 
 - Status: verified
@@ -19396,7 +19399,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-06
 - Original reference: New uncommitted issue-61 implementation based on main 7101b076af. Eligibility permits cached reference with wipe mode 0 and CVD amount with mode 0, while renderPresentationPost's EDR preflight rejects any nonnull reference or positive CVD amount.
 - Evidence: [Issue 61 ledger](work/active/issue-61-display-edr.md); independent source review before repair. The existing scene builder preserves an unused reference pointer and CVD amount even when their effective modes are zero.
-- Next action: Publish and merge the owner-accepted HDR/terrain scope through a guarded PR; retain exact candidate69825/source70e proof and keep800/806/807 separate. No further owner approval or broad retest is required for unchanged accepted code.
+- Next action: Accepted scope merged via PR87/main12be5c9111b97f2a4782e7b99059ebdd7f613335; issues61/86 closed. Preserve source-pinned proof and separate open800/#88,806/#89,807/#90; no new repair or broad validation is assigned by this closure.
 - Verification: Actual native control fails3 inactive-control sections/3,855 assertions; repaired suite passes. Active unsupported effects still reject, and cached reference state remains. Candidate69818 completes live qualified HDR, explicit SDR, requested HDR and Spatial SDR transitions without reported rendering failure. Owner acceptance update: combined69825/source70e and scoped native/build/app/runtime evidence are accepted2026-12-07; exact tests/limits remain in the HDR/terrain ledgers, with unexecuted external-display gates preserved.
 - Owner verification: passed
 - Push approval: granted
@@ -19411,6 +19414,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Owner tests combined69825/source70e75746ce, accepts the HDR work and terrain fix, explicitly authorizes publication/default-main merge and issue updates. Existing focused native/build/app proof and the2omissions/0failures live805case apply. Record verified for this accepted scope; preserve earlier rejection/failures and unrun external-display/sleep-wake/physical-luminance gates. Independent800precision,806input delay and807projector incidents remain open. No release authorization or universal performance/quality claim.
 
+- 2026-12-07: PR87 guarded merge succeeds as main12be5c9111; fetched tree equals reviewed head6aedd96117 and application/tools equal owner-tested70e. Issues61/86 updated and closed; optional hosted checks were pending, not passed. No release.
+
+
 ## PPD-796 — EDR UI conversion changes neutral HUD emboss multiplication
 
 - Status: verified
@@ -19419,7 +19425,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-06
 - Original reference: New issue-61 shader wrapper decodes almetal_hud_emboss_fragment's 0.5 neutral multiplier as authored sRGB. Existing BT_MULT_X2 uses source DST_COLOR and destination SRC_COLOR, so the correct neutral result is 2*0.5*destination.
 - Evidence: [Issue 61 ledger](work/active/issue-61-display-edr.md); independent source review of the new shader wrapper, lldrawpoolbump.cpp HUD emboss selection and LLRender blend mapping. Source/reference are baseline 7101b076af plus uncommitted EDR implementation.
-- Next action: Publish and merge the owner-accepted HDR/terrain scope through a guarded PR; retain exact candidate69825/source70e proof and keep800/806/807 separate. No further owner approval or broad retest is required for unchanged accepted code.
+- Next action: Accepted scope merged via PR87/main12be5c9111b97f2a4782e7b99059ebdd7f613335; issues61/86 closed. Preserve source-pinned proof and separate open800/#88,806/#89,807/#90; no new repair or broad validation is assigned by this closure.
 - Verification: Actual six-case retained control fails1/29,776 neutral-multiply assertion; corrected raw coefficient and specialization pass the final affected native suites under API/Shader Validation. Live HUD composition is observed; every physical HUD material/widget is not qualified. Owner acceptance update: combined69825/source70e and scoped native/build/app/runtime evidence are accepted2026-12-07; exact tests/limits remain in the HDR/terrain ledgers, with unexecuted external-display gates preserved.
 - Owner verification: passed
 - Push approval: granted
@@ -19433,6 +19439,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Owner tests combined69825/source70e75746ce, accepts the HDR work and terrain fix, explicitly authorizes publication/default-main merge and issue updates. Existing focused native/build/app proof and the2omissions/0failures live805case apply. Record verified for this accepted scope; preserve earlier rejection/failures and unrun external-display/sleep-wake/physical-luminance gates. Independent800precision,806input delay and807projector incidents remain open. No release authorization or universal performance/quality claim.
 
+- 2026-12-07: PR87 guarded merge succeeds as main12be5c9111; fetched tree equals reviewed head6aedd96117 and application/tools equal owner-tested70e. Issues61/86 updated and closed; optional hosted checks were pending, not passed. No release.
+
+
 ## PPD-797 — EDR UI transfer treats color-font premultiplied storage as straight RGB
 
 - Status: verified
@@ -19441,7 +19450,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-06
 - Original reference: Issue61 implementation 98c7380232 generic EDR UI decode. Color glyph producers declare premultiplied encoded BGRA; ALFontFace::setSubImageBGRA swizzles/copies, atlas uploads preserve channels, and font UI draws carry foreground opacity separately.
 - Evidence: [Issue61 ledger](work/active/issue-61-display-edr.md); source trace through alfontcolrv1.h:52/111, llfontfreetype.cpp, llfontbitmapcache.cpp and LLFontGL/TextCache. Independent audit confirms actual producer/consumer pairing, not an inference from BGRA or blend factors alone.
-- Next action: Publish and merge the owner-accepted HDR/terrain scope through a guarded PR; retain exact candidate69825/source70e proof and keep800/806/807 separate. No further owner approval or broad retest is required for unchanged accepted code.
+- Next action: Accepted scope merged via PR87/main12be5c9111b97f2a4782e7b99059ebdd7f613335; issues61/86 closed. Preserve source-pinned proof and separate open800/#88,806/#89,807/#90; no new repair or broad validation is assigned by this closure.
 - Verification: Actual retained control fails2/29,934 foreground-opacity assertions; texture-alpha-aware FC7 repair passes, including SDR/straight controls and all four EDR exposure/bloom families. Complete viewer and live UI transitions pass. Exhaustive live color-glyph/widget review remains unrun. Owner acceptance update: combined69825/source70e and scoped native/build/app/runtime evidence are accepted2026-12-07; exact tests/limits remain in the HDR/terrain ledgers, with unexecuted external-display gates preserved.
 - Owner verification: passed
 - Push approval: granted
@@ -19455,6 +19464,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Owner tests combined69825/source70e75746ce, accepts the HDR work and terrain fix, explicitly authorizes publication/default-main merge and issue updates. Existing focused native/build/app proof and the2omissions/0failures live805case apply. Record verified for this accepted scope; preserve earlier rejection/failures and unrun external-display/sleep-wake/physical-luminance gates. Independent800precision,806input delay and807projector incidents remain open. No release authorization or universal performance/quality claim.
 
+- 2026-12-07: PR87 guarded merge succeeds as main12be5c9111; fetched tree equals reviewed head6aedd96117 and application/tools equal owner-tested70e. Issues61/86 updated and closed; optional hosted checks were pending, not passed. No release.
+
+
 ## PPD-798 — EDR UI reuse check names a render-target field on a texture
 
 - Status: verified
@@ -19463,7 +19475,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-07
 - Original reference: Issue61 source 2ece1be723; pipeline.cpp UI reuse preflight calls descriptor().colors[0].format on world_ui_target, whose actual owner type is unique_ptr<ALMetalTexture>.
 - Evidence: [Issue61 ledger](work/active/issue-61-display-edr.md) and private viewer-build-final.log; canonical full Release build exits1 at pipeline.cpp:11303 with no member named colors in ALMetalTextureDescriptor. Earlier backend-only native tests do not compile this viewer integration unit.
-- Next action: Publish and merge the owner-accepted HDR/terrain scope through a guarded PR; retain exact candidate69825/source70e proof and keep800/806/807 separate. No further owner approval or broad retest is required for unchanged accepted code.
+- Next action: Accepted scope merged via PR87/main12be5c9111b97f2a4782e7b99059ebdd7f613335; issues61/86 closed. Preserve source-pinned proof and separate open800/#88,806/#89,807/#90; no new repair or broad validation is assigned by this closure.
 - Verification: Canonical complete viewer plus native target build passes after the direct texture-field correction. Eight affected native suites pass. Source66d47f1c2f/candidate69818 completes live HDR/SDR, legacy/ordinary environment and Spatial-return transitions; normal Quit and byte0 log watch complete with no ERROR/FATAL or crash indication. Owner display acceptance remains pending. Owner acceptance update: combined69825/source70e and scoped native/build/app/runtime evidence are accepted2026-12-07; exact tests/limits remain in the HDR/terrain ledgers, with unexecuted external-display gates preserved.
 - Owner verification: passed
 - Push approval: granted
@@ -19476,6 +19488,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Owner tests combined69825/source70e75746ce, accepts the HDR work and terrain fix, explicitly authorizes publication/default-main merge and issue updates. Existing focused native/build/app proof and the2omissions/0failures live805case apply. Record verified for this accepted scope; preserve earlier rejection/failures and unrun external-display/sleep-wake/physical-luminance gates. Independent800precision,806input delay and807projector incidents remain open. No release authorization or universal performance/quality claim.
 
+- 2026-12-07: PR87 guarded merge succeeds as main12be5c9111; fetched tree equals reviewed head6aedd96117 and application/tools equal owner-tested70e. Issues61/86 updated and closed; optional hosted checks were pending, not passed. No release.
+
+
 ## PPD-799 — Initial EDR implementation excludes retained graphics features
 
 - Status: verified
@@ -19484,7 +19499,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-07
 - Original reference: Owner tried candidate69818/source66d47f1c2f and rejects HDR that requires Native100, AA off, CAS0, grading off or disables other retained features. Baseline main7101b076af remains current; local issue61 HEADcdd0e08 preserves the initial output implementation and evidence.
 - Evidence: [Full compatibility contract](work/active/issue-61-hdr-feature-compatibility.md), [initial issue61 ledger](work/active/issue-61-display-edr.md); prepareMetalDisplayOutput blanket eligibility guards, early EDR display/presentation returns and normalized post-filter/scaler contracts are source-confirmed implementation limits. Apple supports HDR Spatial processing; no fundamental impossibility has been established.
-- Next action: Publish and merge the owner-accepted HDR/terrain scope through a guarded PR; retain exact candidate69825/source70e proof and keep800/806/807 separate. No further owner approval or broad retest is required for unchanged accepted code.
+- Next action: Accepted scope merged via PR87/main12be5c9111b97f2a4782e7b99059ebdd7f613335; issues61/86 closed. Preserve source-pinned proof and separate open800/#88,806/#89,807/#90; no new repair or broad validation is assigned by this closure.
 - Verification: Owner rejects the initial restricted deliverable. Full-feature source now builds the complete viewer;14affected native suites,4additional safety suites and5actual-source CPU checks pass. Strict Spatial numerical quality remains an active failed casePPD800. Replacement app identity/live qualification and owner acceptance remain next. Owner acceptance update: combined69825/source70e and scoped native/build/app/runtime evidence are accepted2026-12-07; exact tests/limits remain in the HDR/terrain ledgers, with unexecuted external-display gates preserved.
 - Owner verification: passed
 - Push approval: granted
@@ -19498,6 +19513,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Owner tests combined69825/source70e75746ce, accepts the HDR work and terrain fix, explicitly authorizes publication/default-main merge and issue updates. Existing focused native/build/app proof and the2omissions/0failures live805case apply. Record verified for this accepted scope; preserve earlier rejection/failures and unrun external-display/sleep-wake/physical-luminance gates. Independent800precision,806input delay and807projector incidents remain open. No release authorization or universal performance/quality claim.
 
+- 2026-12-07: PR87 guarded merge succeeds as main12be5c9111; fetched tree equals reviewed head6aedd96117 and application/tools equal owner-tested70e. Issues61/86 updated and closed; optional hosted checks were pending, not passed. No release.
+
+
 ## PPD-800 — Vendor HDR Spatial processing changes flat highlight colors
 
 - Status: investigating
@@ -19505,7 +19523,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Issue61 Spatial HDR color fidelity
 - Discovered: 2026-12-07
 - Original reference: New explicit MetalFX HDR wrapper and direct-vendor control on physical Apple Silicon/macOS27.2.1; no production viewer is running this path yet.
-- Evidence: [Full compatibility contract](work/active/issue-61-hdr-feature-compatibility.md), private full-hdr-baseline-red.log and full-hdr-red-identity.json. Three Spatial cases pass, including wrapper/direct native HDR parity; flat-color preservation fails36,864 component assertions, e.g pure blue4 becomes3.8984375 instead of staying within the declared0.4% fidelity limit.
+- Evidence: [Full compatibility contract](work/active/issue-61-hdr-feature-compatibility.md), private full-hdr-baseline-red.log and full-hdr-red-identity.json. Three Spatial cases pass, including wrapper/direct native HDR parity; flat-color preservation fails36,864 component assertions, e.g pure blue4 becomes3.8984375 instead of staying within the declared0.4% fidelity limit.; [follow-up issue88](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/88).
 - Next action: Identify vendor HDR reversible-tone precision and qualify a color-correct bounded linear-unit alternative or preconditioning. Preserve direct-vendor controls and actual errors; do not loosen the color oracle merely to pass or declare HDR impossible from this one vendor mode.
 - Verification: Actual GPU/API/Shader-validated numerical result, not a live viewer regression. The wrapper matches direct vendor output, so its parity alone is insufficient quality proof. Alternative processing has now been measured privately; fixed64 Linear lowers worst tested highlight loss to about0.65% but still fails the original criterion. Root integration is functional source, not a qualified viewer result.
 - Owner verification: pending
@@ -19520,6 +19538,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Functional fixed64Linear path now executes in actual full-quality Home HDR. Separate encoded-domain analysis of retained outputs passes all50constant cases, with white encoded error.0025801 versus ordinary SDR Perceptual.0029297. This contextualizes but does not replace the unchanged failed physical-RGB target, establish JND/visual invisibility, close the record or grant push approval. Owner display/quality review remains pending.
 
+- 2026-12-07: Open follow-up issue88 preserves this unresolved scope after accepted HDR/terrain PR87 merge. No fix or successful corrective retest is claimed.
+
+
 ## PPD-801 — EDR headroom changes leave retained display color in an old transform
 
 - Status: verified
@@ -19528,7 +19549,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-07
 - Original reference: Native EDR output has no upstream equivalent; retained display publication must match the transform that produced it.
 - Evidence: [Full HDR compatibility work](work/active/issue-61-hdr-feature-compatibility.md).
-- Next action: Publish and merge the owner-accepted HDR/terrain scope through a guarded PR; retain exact candidate69825/source70e proof and keep800/806/807 separate. No further owner approval or broad retest is required for unchanged accepted code.
+- Next action: Accepted scope merged via PR87/main12be5c9111b97f2a4782e7b99059ebdd7f613335; issues61/86 closed. Preserve source-pinned proof and separate open800/#88,806/#89,807/#90; no new repair or broad validation is assigned by this closure.
 - Verification: Source inspection finds output epoch changes for display/EDR selection but not changing EDR mapping headroom. Corrective runtime evidence pending. Owner acceptance update: combined69825/source70e and scoped native/build/app/runtime evidence are accepted2026-12-07; exact tests/limits remain in the HDR/terrain ledgers, with unexecuted external-display gates preserved.
 - Owner verification: passed
 - Push approval: granted
@@ -19543,6 +19564,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Owner tests combined69825/source70e75746ce, accepts the HDR work and terrain fix, explicitly authorizes publication/default-main merge and issue updates. Existing focused native/build/app proof and the2omissions/0failures live805case apply. Record verified for this accepted scope; preserve earlier rejection/failures and unrun external-display/sleep-wake/physical-luminance gates. Independent800precision,806input delay and807projector incidents remain open. No release authorization or universal performance/quality claim.
 
+- 2026-12-07: PR87 guarded merge succeeds as main12be5c9111; fetched tree equals reviewed head6aedd96117 and application/tools equal owner-tested70e. Issues61/86 updated and closed; optional hosted checks were pending, not passed. No release.
+
+
 ## PPD-802 — Retained depth ownership lookup omits the EDR lease context
 
 - Status: verified
@@ -19551,7 +19575,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-07
 - Original reference: Native retained UI lease ownership; upstream has no EDR lease key.
 - Evidence: [Full HDR compatibility work](work/active/issue-61-hdr-feature-compatibility.md).
-- Next action: Publish and merge the owner-accepted HDR/terrain scope through a guarded PR; retain exact candidate69825/source70e proof and keep800/806/807 separate. No further owner approval or broad retest is required for unchanged accepted code.
+- Next action: Accepted scope merged via PR87/main12be5c9111b97f2a4782e7b99059ebdd7f613335; issues61/86 closed. Preserve source-pinned proof and separate open800/#88,806/#89,807/#90; no new repair or broad validation is assigned by this closure.
 - Verification: Source inspection finds a six-field lookup defaulting the remaining color format/linear flag/output epoch fields. An actual EDR lease cannot match it. Corrective verification pending. Owner acceptance update: combined69825/source70e and scoped native/build/app/runtime evidence are accepted2026-12-07; exact tests/limits remain in the HDR/terrain ledgers, with unexecuted external-display gates preserved.
 - Owner verification: passed
 - Push approval: granted
@@ -19566,6 +19590,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Owner tests combined69825/source70e75746ce, accepts the HDR work and terrain fix, explicitly authorizes publication/default-main merge and issue updates. Existing focused native/build/app proof and the2omissions/0failures live805case apply. Record verified for this accepted scope; preserve earlier rejection/failures and unrun external-display/sleep-wake/physical-luminance gates. Independent800precision,806input delay and807projector incidents remain open. No release authorization or universal performance/quality claim.
 
+- 2026-12-07: PR87 guarded merge succeeds as main12be5c9111; fetched tree equals reviewed head6aedd96117 and application/tools equal owner-tested70e. Issues61/86 updated and closed; optional hosted checks were pending, not passed. No release.
+
+
 ## PPD-803 — Exact-frame color inspection retains an SDR-only context for EDR color
 
 - Status: verified
@@ -19574,7 +19601,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-07
 - Original reference: Native ordered world/UI/color-inspection path, beginMetalWorldUICompositionCapture exact_frame branch; upstream has no EDR context tuple.
 - Evidence: [Full HDR compatibility work](work/active/issue-61-hdr-feature-compatibility.md).
-- Next action: Publish and merge the owner-accepted HDR/terrain scope through a guarded PR; retain exact candidate69825/source70e proof and keep800/806/807 separate. No further owner approval or broad retest is required for unchanged accepted code.
+- Next action: Accepted scope merged via PR87/main12be5c9111b97f2a4782e7b99059ebdd7f613335; issues61/86 closed. Preserve source-pinned proof and separate open800/#88,806/#89,807/#90; no new repair or broad validation is assigned by this closure.
 - Verification: Read-only review finds DebugShowColor selects exact_frame, whose context defaults to BGRA8/encoded despite a float EDR presentation target. Retained publication rejects the tuple before the already adapted float color readback. Corrective proof pending. Owner acceptance update: combined69825/source70e and scoped native/build/app/runtime evidence are accepted2026-12-07; exact tests/limits remain in the HDR/terrain ledgers, with unexecuted external-display gates preserved.
 - Owner verification: passed
 - Push approval: granted
@@ -19589,6 +19616,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Owner tests combined69825/source70e75746ce, accepts the HDR work and terrain fix, explicitly authorizes publication/default-main merge and issue updates. Existing focused native/build/app proof and the2omissions/0failures live805case apply. Record verified for this accepted scope; preserve earlier rejection/failures and unrun external-display/sleep-wake/physical-luminance gates. Independent800precision,806input delay and807projector incidents remain open. No release authorization or universal performance/quality claim.
 
+- 2026-12-07: PR87 guarded merge succeeds as main12be5c9111; fetched tree equals reviewed head6aedd96117 and application/tools equal owner-tested70e. Issues61/86 updated and closed; optional hosted checks were pending, not passed. No release.
+
+
 ## PPD-804 — SDR reference interpolation is decoded after filtering in EDR presentation
 
 - Status: verified
@@ -19597,7 +19627,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-07
 - Original reference: Native cross-format reference comparisons; the original normalized SDR path intentionally filters encoded data and stays unchanged.
 - Evidence: [Full HDR compatibility work](work/active/issue-61-hdr-feature-compatibility.md).
-- Next action: Publish and merge the owner-accepted HDR/terrain scope through a guarded PR; retain exact candidate69825/source70e proof and keep800/806/807 separate. No further owner approval or broad retest is required for unchanged accepted code.
+- Next action: Accepted scope merged via PR87/main12be5c9111b97f2a4782e7b99059ebdd7f613335; issues61/86 closed. Preserve source-pinned proof and separate open800/#88,806/#89,807/#90; no new repair or broad validation is assigned by this closure.
 - Verification: Source review finds normalized-reference samples filtered in encoded units before decode, whereas linear float references/current HDR filter linear units. A midpoint black/white edge can become about.214 versus.5 merely from reference storage. Corrective GPU proof pending. Owner acceptance update: combined69825/source70e and scoped native/build/app/runtime evidence are accepted2026-12-07; exact tests/limits remain in the HDR/terrain ledgers, with unexecuted external-display gates preserved.
 - Owner verification: passed
 - Push approval: granted
@@ -19612,6 +19642,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Owner tests combined69825/source70e75746ce, accepts the HDR work and terrain fix, explicitly authorizes publication/default-main merge and issue updates. Existing focused native/build/app proof and the2omissions/0failures live805case apply. Record verified for this accepted scope; preserve earlier rejection/failures and unrun external-display/sleep-wake/physical-luminance gates. Independent800precision,806input delay and807projector incidents remain open. No release authorization or universal performance/quality claim.
 
+- 2026-12-07: PR87 guarded merge succeeds as main12be5c9111; fetched tree equals reviewed head6aedd96117 and application/tools equal owner-tested70e. Issues61/86 updated and closed; optional hosted checks were pending, not passed. No release.
+
+
 ## PPD-805 — Probe terrain-shadow capture rejects an entire view for a face without geometry
 
 - Status: verified
@@ -19620,7 +19653,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-07
 - Original reference: 1eb44bbd1bdc76d0100c75699bad1fb337e8cb45 lldrawpoolterrain.cpp renderShadow/drawLoop calls LLFace::renderIndexed, which omits a null-buffer face. Current source49810d07fd pipeline.cpp14912/pipeline_shadow_terrain_preflight_native.inl instead marks the complete capture incomplete and clears preceding batches.
 - Evidence: [Owner transition/environment audit](research/issue-61-owner-transition-log-20261207.md), [issue86 focused repair](work/active/issue-86-terrain-shadow-readiness.md), private fixed09:56:42Z log/source attribution and issue86 build/test/app receipts.
-- Next action: Publish and merge the owner-accepted HDR/terrain scope through a guarded PR; retain exact candidate69825/source70e proof and keep800/806/807 separate. No further owner approval or broad retest is required for unchanged accepted code.
+- Next action: Accepted scope merged via PR87/main12be5c9111b97f2a4782e7b99059ebdd7f613335; issues61/86 closed. Preserve source-pinned proof and separate open800/#88,806/#89,807/#90; no new repair or broad validation is assigned by this closure.
 - Verification: Owner-run69821 counter reports3probe failed views/3pool-stage failures, all missing_buffer; main failed_views0, main admission failed/canceled0, scheduler failures0. Count stays3 after first report09:51:03. Visible reflection impact, recovery of the individual views, and HDR/environment causality remain unproved. Local repair70e75746ce passes canonical Release build,4focused native suites/27cases/10497assertions under Metal API/shader-validation environment, ARM64/source/OpenHTJ2K/import/signature checks. Original preflight control fails14assertions/2of12cases; fixed458/12pass. Physical all-omitted overwrite clears to far in both Z conventions. Owner runtime/visible correction remains pending. Owner acceptance update: combined69825/source70e and scoped native/build/app/runtime evidence are accepted2026-12-07; exact tests/limits remain in the HDR/terrain ledgers, with unexecuted external-display gates preserved.
 - Owner verification: passed
 - Push approval: granted
@@ -19638,6 +19671,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Owner tests combined69825/source70e75746ce, accepts the HDR work and terrain fix, explicitly authorizes publication/default-main merge and issue updates. Existing focused native/build/app proof and the2omissions/0failures live805case apply. Record verified for this accepted scope; preserve earlier rejection/failures and unrun external-display/sleep-wake/physical-luminance gates. Independent800precision,806input delay and807projector incidents remain open. No release authorization or universal performance/quality claim.
 
+- 2026-12-07: PR87 guarded merge succeeds as main12be5c9111; fetched tree equals reviewed head6aedd96117 and application/tools equal owner-tested70e. Issues61/86 updated and closed; optional hosted checks were pending, not passed. No release.
+
+
 ## PPD-806 — Owner reports temporary movement-key unresponsiveness after login
 
 - Status: open
@@ -19645,7 +19681,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Native startup/input follow-up
 - Discovered: 2026-12-07
 - Original reference: Accepted native llwindowsdl.cpp SDL key/focus delivery and viewer input/startup gates; no input-handler change in the PPD805 patch. Exact cause and onset relative to STATE_STARTED are unknown.
-- Evidence: [Issue86 owner review follow-up](work/active/issue-86-terrain-shadow-readiness.md); private69825 run20261207T102122Z startup-input-triage.json and continuous byte-zero watcher.
+- Evidence: [Issue86 owner review follow-up](work/active/issue-86-terrain-shadow-readiness.md); private69825 run20261207T102122Z startup-input-triage.json and continuous byte-zero watcher.; [follow-up issue89](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/89).
 - Next action: If the delay recurs, correlate actual key delivery, focus, modal/progress capture, avatar/startup readiness and frame responsiveness at the affected time before changing input policy. Preserve the active working session; no speculative input fix or broad profile is selected.
 - Verification: Owner reports arrow keys do not turn, then spontaneously start working after a while. ExactPID30854/app69825/source70e75746ce is verified; AX shows its standard window focused at inspection. Agent sends no keys/clicks, changes no settings and performs no restart. Log reaches STATE_STARTED at10:21:38Z after10:21:22launch, with no keyboard/focus warning or ERROR/FATAL through10:24:11Z. These observations do not establish cause or prove the delay lasted only until startup completion. Watcher30855 remains active. No corrective retest or fix.
 - Owner verification: pending
@@ -19655,6 +19691,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-07: Registered owner report and subsequent recovery before repair. Keep separate from PPD805 terrain capture and historical capture-associated PPD736 input freeze; no causal link is established. Source/log-only follow-up, no code/profile change.
 
+- 2026-12-07: Open follow-up issue89 preserves this unresolved scope after accepted HDR/terrain PR87 merge. No fix or successful corrective retest is claimed.
+
+
 ## PPD-807 — Transient projector-shadow validation rejects lighting during an owner movement test
 
 - Status: investigating
@@ -19662,7 +19701,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Owner: Native projector-shadow readiness follow-up
 - Discovered: 2026-12-07
 - Original reference: Exact69825/source70e75746ce pipeline.cpp17958 reports Metal world projector shadows are incompatible. Native CPU shadow-source output failure attribution is stage5/line13759/pass21/map1/directional0; the actual invalid field/producer is not identified. Keep accepted directional-constant PPD781 separate.
-- Evidence: [Issue86 owner runtime audit](work/active/issue-86-terrain-shadow-readiness.md), private completed20261207T102122Z renderer audit/source-bound log; second20261207T102710Z is a clean renderer control.
+- Evidence: [Issue86 owner runtime audit](work/active/issue-86-terrain-shadow-readiness.md), private completed20261207T102122Z renderer audit/source-bound log; second20261207T102710Z is a clean renderer control.; [follow-up issue90](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/90).
 - Next action: Trace the projector texture/dimension/transform/constants validation and output-source admission to identify the actual rejected field/producer. Reuse retained logs/source and obtain only missing operand evidence if needed; preserve validation and transaction cancellation. Do not attribute this to terrain omission, HDR, keyboard delay or movement without proof.
 - Verification: First session10:25:42–43 has2main lighting transaction failures,6hero face post-publication rejections and31nonfinite-origin reset warnings; sampled main CPU shadow failed_views/end_incomplete31 and logical-main canceled31, mainGPU completion failures0. Probe shadow failures0. These families coincide but their causal ordering is unproved. Later session has main/probe shadow failures0, logical-main canceled0, no lighting/hero/finite warnings; PPD805 specifically records2unready terrain omissions/0preflight failures. Both sessions normalQuit,0ERROR/FATAL. No repair or corrective retest for this separate burst.
 - Owner verification: pending
@@ -19673,3 +19712,5 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Registered before repair during owner-requested final69825 log audit. Owner reports the candidate seems fine conditional on the log. Terrain omission is positively exercised in the later run, but the earlier unrelated validation burst prevents describing the entire test log as clean. No GPU device failure or shared root cause is inferred.
 
 - 2026-12-07: Read-only source review maps the exact error to validProjectorShadows in almetalworld.cpp12668 (resource shape/usages, finite transforms/clip/resolution/parameters, matching resolution/filter). No operand is captured. CPU stage5/13759 maps append_prepared/appendOpaque rejection, not terrain preflight. Projector FOV/scale/transform math reaches shadow_cam.setOrigin without an intervening finite/range guard; malformed/zero inputs are a bounded hypothesis only. Hero complete1/firstline0/post_attempted0/base1/composed0 is downstream unavailable post publication. Source files match exact running70e; no behavioral change or causal shortcut.
+
+- 2026-12-07: Open follow-up issue90 preserves this unresolved scope after accepted HDR/terrain PR87 merge. No fix or successful corrective retest is claimed.
