@@ -1,29 +1,27 @@
 # Current maintenance state
 
-## Alpha14 dispatched without monitoring; issue92 closed
+## Issue68 — prepared texture-cache/Metal I/O opportunity
 
-[Alpha14](../work/active/release-alpha14-main-20261207.md): run47937808112/source01c991, publish=true; not watched.
-[Issue92](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/92)/PPD808–810:
-[ledger](../work/active/issue-92-edr-headroom.md) retains failures/source/private evidence.
-Original HDR/SDR shots had effective1; supported HDRVideo→XDR1600 roundtrip restores14.6093 to
-identical native control and unchanged69825; all display preferences restored.
-The original OS wedge trigger/internal component is unknown. No shader rewrite.
+[Issue68](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/68) uses
+codex/issue-68-prepared-texture-cache from mainff3aae2cdc in an isolated worktree.
+[Ledger](../work/active/issue-68-prepared-texture-cache.md) defines complete behavior,
+A/B/C decisions, privacy and actual gates. Doctor0/M1Max; no viewer live at intake.
+Existing aggregate telemetry lacks joined repeat/content/representation evidence.
+Next: existing DEBUG-enabled diagnostic build and private read-only episode/cache
+join, then current normal-profile repeated-load attribution. No cache/IO architecture
+or performance result yet; no new publication authority. Preserve soleOpenHT/HDR/
+resource transactions, normal quality/cache and all previous accepted scope.
 
-Local69835/application02f2a023de reports effective headroom truthfully and honors
-AppKit suppression; PPD809 repairs divider spacing,810 repairs fixture service
-boundaries. Canonical build,26native/152091checks with API+Shader Validation,
-3CPU CTests/631sanitized graphics checks,346ARM64/embedded source/OpenHT/imports/
-signature/matching dSYM/strictGL/harness pass. Shader bundle matches accepted69825.
-Actual candidate window output peaks14.61,194489pixels above1; production log
-executes suppressedH1/epoch62. Clean subsequent normal-profile fullscreen/Midday
-relaunch restores14.61. Both candidate runs have continuous byte0watch, normal
-Quit/PIDabsent,0ERROR/FATAL and inspected renderer failures0. Midday asset state
-is independently read, not inferred from callback. All owned viewers are closed.
+## Issue92 closed; Alpha14 dispatch retained
 
-Candidate/launcher: `/Users/dekstroza/Alchemy-candidates/issue-92-hdr-headroom-review-20261207/`
-Owner-approved non-force push5aed0ec2→7ff346b3e2 is remote-verified; issue92 closed completed.
-Same-process recovery/external/sleep-wake/nits/FPS remain unqualified.
-PPD774/482/800 stay separate; no consent change, shipping probe, private upload or release.
+[HDR ledger](../work/active/issue-92-edr-headroom.md): owner-approved main publication
+and completed92/PPD808–810; qualified69835/02f2a,26native/3CPU suites and real14.61
+window output. Original display wedge recovered by preset roundtrip; trigger unknown.
+SuppressedH1/epoch62 and clean fullscreen/Midday relaunch14.61 are observed. All
+owned test viewers closed; same-process/external/sleep-wake/nits/FPS stay unqualified.
+[Alpha14](../work/active/release-alpha14-main-20261207.md): run47937808112/source01c991,
+publish=true; no monitoring/publication result per owner direction. PPD727 notes
+refreshed. PPD774/482/800 remain separate; no private capture upload.
 
 ## Issues61/86 — accepted, merged and closed
 

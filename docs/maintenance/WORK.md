@@ -1,6 +1,6 @@
 # Maintenance transition work
 
-Current: [Alpha14 release](../metal/work/active/release-alpha14-main-20261207.md) dispatched as run47937808112/source01c991/tag26.4.0.69839-alpha14/publish=true. Owner says no watch; no hosted success claimed. PPD727 notes refreshed; issue92 remains closed.
+Current: [Issue68](../metal/work/active/issue-68-prepared-texture-cache.md), isolated branch from mainff3aae: measure prepared-texture reuse/loading costs before A/B/C cache/MetalIO decisions. Preserve approvedHDR/soleOpenHT/normal profile; local only. Alpha14 dispatch remains unmonitored;92 stays closed.
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
 ## Issues61/86 — merged through PR87
