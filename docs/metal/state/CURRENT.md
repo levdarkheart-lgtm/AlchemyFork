@@ -1,30 +1,30 @@
 # Current maintenance state
 
-## Issue61 — full HDR compatibility in progress
+## Issue61 — full HDR compatibility review, local only
 
-The owner rejected the restricted candidate69818: HDR must retain existing
-quality/features. [Current contract](../work/active/issue-61-hdr-feature-compatibility.md)
-continues fromcdd0e08a3a51; fetched main remains7101b076afac. PPD799 records the
-rejection; PPD800 records actual native Spatial highlight precision failures;
-PPD801–804 record headroom epoch and retained-depth lookup defects found before
-repair. Proposed changes are local and unaccepted. No replacement viewer has
-been built or launched in this phase yet; do not treat source edits as runtime proof.
+The owner rejects the restricted69818 first slice. Code
+`49810d07fd34c35152374feac76fad7a25fc840f` extends retained quality/features and
+builds candidate69821 from main7101b076af. [Review](../research/issue-61-full-hdr-review.md)
+and [active ledger](../work/active/issue-61-hdr-feature-compatibility.md) preserve
+all failures, color contracts and next action. PPD799/801–804 await owner review;
+PPD800 numerical Spatial qualification stays open. Nothing pushed or merged.
 
-Full viewer/native build exits0. Fourteen affected native suites pass under
-API/Shader Validation, including grading11, quality13, output11 and real joined
-Spatial/Temporal/Aurora plus independent SDR snapshot/UI composition. Four
-additional native safety suites and5actual-source snapshot/retention CPU checks
-pass. The strict Spatial quality case remains active and fails2,640component
-assertions: fixed64Linear is much better than tested rawHDR but still outside
-the unchanged .004/.4%target. No global gain, relaxed oracle or all-tests-pass
-claim. PPD803/804 preserve exact-color context and reference-edge repair evidence.
-The prior candidate/cost/live observations remain historical in the
-[initial report](../research/issue-61-display-edr-review.md), not owner acceptance.
-Replacement app static/source and normal-profile live verification remain next.
+Fourteen affected native suites +4safety suites and5actual-source CPU checks pass;
+the strict Spatial case still fails2,640components. A separate encoded-domain
+context check passes but does not replace that failed physical target. Complete
+build/346ARM64/source/owned imports/OpenHT/signature/matching dSYM pass.
 
-Owner accepts rejection of issue58; its report-only branch is published in
-[PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85), not merged. No
-clustering code is carried here. Retain its PPD793 history without reusing IDs.
+Actual69821 Home/fullscreen run restores75%Spatial/FXAA/grading/CAS.4/tone.7 and
+keeps HDR active. Temporal75, Aurora67regional, Native/SMAA/CAS, pixel inspection
+and ordinary SDR snapshot also execute. Midday callback is source-verified;
+menu checkbox readback is unavailable, not claimed. Normal Quit/byte-zero watch
+shows0ERROR/FATAL/crash, zero sampled failure/cancel and0/40505UI rejections.
+Existing asset/network/mirror/bridge warning leads remain. Viewer is closed;
+full quality is saved and owner Automatic HDR preference preserved. Physical
+visual acceptance, external-display/sleep-wake and FPS comparisons remain unrun.
+
+Owner accepts rejection of issue58; [report PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85)
+is published, unmerged. No clustering code is carried here; preserve PPD793.
 
 ## Issues75–82 — merged and closed
 

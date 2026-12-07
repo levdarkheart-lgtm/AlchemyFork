@@ -19461,7 +19461,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-799 — Initial EDR implementation excludes retained graphics features
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue61 complete HDR feature compatibility
 - Discovered: 2026-12-07
@@ -19469,12 +19469,14 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Evidence: [Full compatibility contract](work/active/issue-61-hdr-feature-compatibility.md), [initial issue61 ledger](work/active/issue-61-display-edr.md); prepareMetalDisplayOutput blanket eligibility guards, early EDR display/presentation returns and normalized post-filter/scaler contracts are source-confirmed implementation limits. Apple supports HDR Spatial processing; no fundamental impossibility has been established.
 - Next action: Implement and qualify full retained quality/effect compatibility, including actual owner75% Spatial/AA/grade settings, Temporal/Aurora, native CAS, references/inspection and SDR exports. Preserve the earlier candidate and SDR behavior. A deliberate color-domain extension must be explicit and tested; do not remove guards without adapting producers/consumers.
 - Verification: Owner rejects the initial restricted deliverable. Full-feature source now builds the complete viewer;14affected native suites,4additional safety suites and5actual-source CPU checks pass. Strict Spatial numerical quality remains an active failed casePPD800. Replacement app identity/live qualification and owner acceptance remain next.
-- Owner verification: failed
+- Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - Registered before full-compatibility repairs. The owner direction supersedes the earlier bounded first-slice scope. Retain all PPD794–798 corrections and evidence; no feature removal, silent quality override, fake HDR multiplier, main merge or release is authorized.
+
+- 2026-12-07: Functional correction is source-pinned at49810d07fd/candidate69821. The full review preserves native failures/corrections and Home normal-profile/fullscreen/Midday/regional runtime, normal Quit and independent log audit. Owner verification is pending for this replacement; the initial owner rejection remains in the retained history. PPD800 numerical qualification stays open and no push is authorized. See [full review](research/issue-61-full-hdr-review.md).
 
 ## PPD-800 — Vendor HDR Spatial processing changes flat highlight colors
 
@@ -19496,9 +19498,11 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: CPU-only unit-field normalization study corrects50flat fields but proportional slopes reject a simple descriptor-only multiplicative explanation. Stop that hypothesis without shipping compensation or claiming an internal Apple kernel cause. Rejected nativeHDR helper/test sources and exact hashes remain private research evidence, not dormant shipping paths.
 
 
+- 2026-12-07: Functional fixed64Linear path now executes in actual full-quality Home HDR. Separate encoded-domain analysis of retained outputs passes all50constant cases, with white encoded error.0025801 versus ordinary SDR Perceptual.0029297. This contextualizes but does not replace the unchanged failed physical-RGB target, establish JND/visual invisibility, close the record or grant push approval. Owner display/quality review remains pending.
+
 ## PPD-801 — EDR headroom changes leave retained display color in an old transform
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Codex integrator
 - Discovered: 2026-12-07
@@ -19514,9 +19518,11 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Registered before repair. The full-feature integration review found that retained UI/monitor display color can remain compatible by epoch despite a different display mapping. This is separate from Spatial vendor precision PPD-800 and the owner-rejected first-slice scope PPD-799.
 
 
+- 2026-12-07: Functional correction is source-pinned at49810d07fd/candidate69821. The full review preserves native failures/corrections and Home normal-profile/fullscreen/Midday/regional runtime, normal Quit and independent log audit. Owner verification is pending for this replacement; the initial owner rejection remains in the retained history. PPD800 numerical qualification stays open and no push is authorized. See [full review](research/issue-61-full-hdr-review.md).
+
 ## PPD-802 — Retained depth ownership lookup omits the EDR lease context
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Codex integrator
 - Discovered: 2026-12-07
@@ -19532,9 +19538,11 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Registered before repair. The incomplete key can report no retained depth owner for an EDR lease and permit G-buffer depth reuse. This is separate from changing-headroom compatibility PPD-801.
 
 
+- 2026-12-07: Functional correction is source-pinned at49810d07fd/candidate69821. The full review preserves native failures/corrections and Home normal-profile/fullscreen/Midday/regional runtime, normal Quit and independent log audit. Owner verification is pending for this replacement; the initial owner rejection remains in the retained history. PPD800 numerical qualification stays open and no push is authorized. See [full review](research/issue-61-full-hdr-review.md).
+
 ## PPD-803 — Exact-frame color inspection retains an SDR-only context for EDR color
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Codex integrator
 - Discovered: 2026-12-07
@@ -19550,9 +19558,11 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Registered before repair. This is separate from the retained-depth lookup omission PPD802 and from an actual snapshot export regression; snapshots intentionally keep SDR products.
 
 
+- 2026-12-07: Functional correction is source-pinned at49810d07fd/candidate69821. The full review preserves native failures/corrections and Home normal-profile/fullscreen/Midday/regional runtime, normal Quit and independent log audit. Owner verification is pending for this replacement; the initial owner rejection remains in the retained history. PPD800 numerical qualification stays open and no push is authorized. See [full review](research/issue-61-full-hdr-review.md).
+
 ## PPD-804 — SDR reference interpolation is decoded after filtering in EDR presentation
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Codex integrator
 - Discovered: 2026-12-07
@@ -19566,3 +19576,5 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-07: Registered before repair. Flat-color decode-once tests do not expose this edge-filtering mismatch. This is separate from Spatial vendor filtering accuracy PPD800.
+
+- 2026-12-07: Functional correction is source-pinned at49810d07fd/candidate69821. The full review preserves native failures/corrections and Home normal-profile/fullscreen/Midday/regional runtime, normal Quit and independent log audit. Owner verification is pending for this replacement; the initial owner rejection remains in the retained history. PPD800 numerical qualification stays open and no push is authorized. See [full review](research/issue-61-full-hdr-review.md).

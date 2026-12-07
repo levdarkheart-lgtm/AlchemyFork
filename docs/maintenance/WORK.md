@@ -1,17 +1,18 @@
 # Maintenance transition work
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
-## Issue61 — full HDR compatibility correction
+## Issue61 — full HDR compatibility review
 
-The owner rejects the restricted Native100/AA-off candidate69818. Follow
-[the full-feature task](../metal/work/active/issue-61-hdr-feature-compatibility.md),
-continuingcdd0e08 from main7101b076af. PPD799–804 retain rejection, vendor Spatial
-precision failures and display/depth cache fixes. Local integration/native tests
-are in progress; no replacement viewer or owner acceptance is claimed. Preserve
-existing features and the unchanged numerical fidelity target. No publication
-is authorized. Earlier cost/live evidence remains historical in the initial
-ledger. Owner accepts issue58 rejection; [report PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85)
-is published, unmerged; no clustering code is carried here.
+Owner rejects restricted69818. [Full review](../metal/research/issue-61-full-hdr-review.md)
+pins code49810d07fd/candidate69821 from main7101b076af. Retained quality/features
+are integrated;18native suites and5CPU checks plus full app/source/OpenHT/signature/
+symbol checks pass. Strict Spatial numerical casePPD800 remains an active failure;
+encoded-domain context does not replace it. Home/fullscreen/Midday/regional smoke
+observes HDR withSpatial/AA/grade, Temporal/Aurora, NativeSMAA/CAS, inspection and
+SDR snapshot. Normal Quit/log watch0ERROR/FATAL; full-quality profile is restored.
+PPD799/801–804 await owner review. Keep code local; no publication is authorized.
+Owner accepts issue58 rejection; [report PR85](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/85)
+is published unmerged, without clustering code. Follow the [active task](../metal/work/active/issue-61-hdr-feature-compatibility.md).
 
 ## Issues75–82 — merged
 

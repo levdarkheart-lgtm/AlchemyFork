@@ -3659,7 +3659,7 @@
     {
       "id": "PPD-799",
       "title": "Initial EDR implementation excludes retained graphics features",
-      "status": "investigating",
+      "status": "ready_for_owner",
       "next_action": "Implement and qualify full retained quality/effect compatibility, including actual owner75% Spatial/AA/grade settings, Temporal/Aurora, native CAS, references/inspection and SDR exports. Preserve the earlier candidate and SDR behavior. A deliberate color-domain extension must be explicit and tested; do not remove guards without adapting producers/consumers."
     },
     {
@@ -3671,25 +3671,25 @@
     {
       "id": "PPD-801",
       "title": "EDR headroom changes leave retained display color in an old transform",
-      "status": "investigating",
+      "status": "ready_for_owner",
       "next_action": "Advance output compatibility epoch when active EDR headroom changes, verify retained composition and current-world publication without resetting scene reconstruction history."
     },
     {
       "id": "PPD-802",
       "title": "Retained depth ownership lookup omits the EDR lease context",
-      "status": "investigating",
+      "status": "ready_for_owner",
       "next_action": "Match depth-reuse protection with the full published lease context and verify HDR/SDR retained ownership."
     },
     {
       "id": "PPD-803",
       "title": "Exact-frame color inspection retains an SDR-only context for EDR color",
-      "status": "investigating",
+      "status": "ready_for_owner",
       "next_action": "Publish exact-frame retention with actual color format/linear interpretation/output epoch, keeping ordinary snapshots SDR; verify color inspection and snapshot paths."
     },
     {
       "id": "PPD-804",
       "title": "SDR reference interpolation is decoded after filtering in EDR presentation",
-      "status": "investigating",
+      "status": "ready_for_owner",
       "next_action": "Add a contrasting-edge GPU control, decode SDR reference texels before bilinear gathering in EDR, and preserve mirror-repeat, alpha and ordinary SDR behavior."
     }
   ]

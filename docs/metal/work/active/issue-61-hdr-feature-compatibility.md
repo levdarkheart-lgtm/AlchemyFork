@@ -182,3 +182,41 @@ actual fullscreen normal-profile runtime remain next. The existing viewer is
 not replaced or downgraded; HDR remains optional/defaultSDR and every proposed
 feature/quality fix stays local. This checkpoint is functional integration,
 not closure of PPD800 numerical qualification or full product release criteria.
+
+
+## Source-pinned Home qualification and handoff
+
+Code checkpoint `49810d07fd34c35152374feac76fad7a25fc840f` builds69821 cleanly;
+[full review](../../research/issue-61-full-hdr-review.md) records exact executable,
+shader/package receipt and matching dSYM. All346Mach-O slices, embedded source,
+owned imports, OpenHT receipt and strict ad-hoc signature pass. New private
+`Start Viewer.command` uses the usual Python wrapper/normal profile; the earlier
+restricted candidate is preserved. No graphics restrictions are imposed at launch.
+
+Actual Home run20261207T091716Z uses that binary and OpenHTJ2K0.27.0, native AX
+fullscreen/HUD3456×2168, actively requested ordinary Midday and regional control.
+The profile still contained the rejected trial settings; per owner request it
+is restored to75%Spatial/FXAAUltra/CAS.4/grading/tone strength.7. Live renderer/UI
+observe HDR with those features, Temporal75, Aurora67regional andNative/SMAA/CAS.
+A real ordinary24-bit3456×2168BMP and functioning pixel-color overlay coexist
+with live HDR. Snapshot codec/dimensions verify, but export preview tooling fails;
+no extra aesthetic/pixel comparison is claimed. Native canvas menu clicks and
+menu-value readback remain unavailable, so no checkbox claim. Callback source
+selects the distinct ordinary-noon asset; no camera/pose/population study.
+
+After restoring75%Spatial/FXAA and ordinary Midday, normal Quit succeeds. Byte-zero
+watch is identical throughGoodbye; PID is absent and watcher end reason remains
+process_identity_unavailable (numeric exit unavailable).0ERROR/FATAL/crash and
+zero sampled main/scheduler failure/cancel fields,0/40505UI rejected batches.
+169warnings retain asset/poll/material/mirror/bridge caller context without new
+HDR attribution. Archive warning absent does not prove a cache disk save. Saved
+quality is independently resolved from normal profile plus exact source defaults.
+
+PPD800 remains open: physical criterion fails2,640components. A separate bounded
+CPU context check finds all50constant cases/407,775RGBcomponents pass the same
+numerical formula after extended-sRGB encoding; white error.0025801 versus
+ordinary Perceptual.0029297. This does not substitute for the physical target,
+prove JND/visual invisibility or authorize changing/skipping the test. No further
+compensation experiment is selected. Owner physical display/quality review,
+external SDR-display/sleep-wake checks and explicit publication approval remain
+next; do not restart broad three-scene measurement or change accepted main.
