@@ -4,18 +4,18 @@
 
 [Issue68](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/68) uses codex/issue-68-prepared-texture-cache from mainff3aae2cdc in an isolated worktree.
 [Ledger](../work/active/issue-68-prepared-texture-cache.md) defines behavior/gates/privacy; doctor0/M1Max, no viewer live at intake.
-Owner unlocks/authorizes autonomous continuation. Qualified69841/source5d11 completes
-fullscreen/Midday/HDR repeat/relaunch runs; normalQuit/absent/all415controls unchanged.
-Two runs share892 unchanged complete snapshots; historical input/consumer identity
-remain unproved. Conditional4GiB LRU models662hits/9.80GBwrites;1GiB models16hits.
-INFO loading CPU Running weights: OpenHT164.195s/63.53% across60.35s target span.
-PPD811 collector label repair:47focused/289toolchecks pass (oneoptionalskip), both
-saved traces requalify offline; original failures retained, ownerverification pending.
-Exact17-case component passes show ordinary B51.56ms versus MetalIO C55.84ms;
-C slower70/85pairs, no C benefit shown. OpenHT decode-envelope2952.08ms; separately
-charged prep/write197.26ms and read/validate/raw154.78ms support a bounded B-only
-prototype, not a viewer gain claim. Scoped worker/codec/config wiring is in progress;
-storage/tests await integration/build/runtime. Preserve soleOpenHT/HDR, quality/cache; no publication authority.
+Owner authorizes autonomous continuation. Qualified69841 repeats and source-pinned
+INFO CPU evidence identify OpenHT63.53% loading sample weight; conditional4GiB model
+662hits/9.80GBwrites remains an estimate. Native components favor ordinary B over C.
+Local69848/cbbf candidate builds/verifies346ARM64/source/OpenHT/signature;81native
+cases/4613checks plus16storage cases/2814checks each ASan+UBSan/TSan pass.
+First cache-on seed preserves fullscreen/Midday/HDR14.79/all415controls and performs
+68observedhits/0cache errors, then SIGSEGV on return teleport; no normalQuit/footer.
+PPD815 exact symbols prove dormant scene-child octree entry is null in bounds merge.
+Preserve retained links, skip unavailable child geometry, set fresh own radius;
+source/test repair is isolated and underway before more performance collection.
+PPD811checker repair and812–814owner fixes remain locally tested/pending owner;
+no viewer gain, publication authority or successful candidate sequence is claimed.
 
 ## Issue92 closed; Alpha14 dispatch retained
 

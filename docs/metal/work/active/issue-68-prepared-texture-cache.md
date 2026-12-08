@@ -426,3 +426,91 @@ First canonical Release viewer/image build at38266c79a2 fails withWerror on unus
 get64 in the newly added owner. The strict-header validator compares reconstructed
 canonical bytes and has no get64 consumer; remove that unused local helper only.
 Preserve configure/build exit/logs. No runtime/cache/quality result is claimed.
+
+
+## Native candidate qualification — sourcecbbf51c6908a5e91797768867dfdaed1c2812133
+
+After the retained unused-helper warning failure, final canonical configure/build
+for completeAlchemy viewer plus llimage_tests/llimageworker_test exits0. Qualified
+Release/C++23/DEBUG-capable Test channel retains shippedINFO filters, no LTO/Tracy/
+Sentry and sole pinnedOpenHT archive. Version26.4.0.69848 is staged byte-preserving
+as Alchemy Prepared Cache.app; executable7281681f1f67af17fd6de3965885588826e9885120c7e26f5013420df50e9b2b.
+Canonical affected test selection passes8CTest entries, six nonempty suites:
+81real cases/4613assertions. These include real cache hit/COM/discard/3/4 output,
+limited/aux/direct exclusions, corruption fallback, worker scope/throw/thread
+isolation and16filesystem cases. No case count is inferred from empty stray groups.
+Standalone same production owner+16filesystem cases pass2814assertions each under
+ASan+UBSan and TSan. ASan leak detection is disabled for this Darwin run; credits/
+ownership assertions and TSan are separate evidence, not physical leak proof.
+
+verify_app passes346ARM64 objects; static source/OpenHT/embedded features/signature
+verification passes. The verifier's required version-shaped alpha1 label is local
+validation metadata only: no tag, release, upload or publication was created.
+First arbitrary local label is rejected by CLI and retained. DefaultINFO staged
+resources remain unedited. Classic dsymutil times out120s with a zero-byte partial
+DWARF file, no live helper afterwards; that failure is preserved. Matching-symbol
+parallel linking is in progress before data-only Midday/runtime setup proof.
+
+No candidate viewer has run yet. Next use identical69848 binary with temporary
+startup --set TexturePreparedCacheEnabled on/off (source tempSetControl sets
+savevalue=false), normal saved profile/cache and capture-free bounded native
+frameJSON. Read back both policy knobs separately and retain all415visual controls.
+Do not arm native benchmark provenance or collect camera/avatar counts. Existing
+frame stream supplies app-iteration tails; publication counters alone do not
+prove time-to-visible-detail. NativeJSON/CPU captures must end with normalQuit/
+footer/PID absence and full source/PID/drop/clock/range qualification before analysis.
+
+
+## Failed first live seed — PPD815
+
+Parallel symbols finish0 in49.4s, matching UUIDCBD39784-16E9-3DD3-9BF7-736D50462F39.
+B1run075255/PID82255 uses exact7281681f/cbbf/69848, temporary cacheon/4096, normal
+profile/cache, source-pinnedOpenHT, source-visible nativefullscreen3456x2168/
+Spatial2592x1626/HDR14.79, all415stored/effective controls identical. Data-only
+matching-symbol LLDB setup confirms selectedLOCAL/current+local Midday asset;
+debugger detaches before controlled phases. Startup/setup/cache population is
+not a performance baseline. App initially writes5.6GB cumulatively into the4GiB
+bounded directory; all committed bytes/evictions stay accounted and cache errors0.
+
+Controller completes Home07:58:19–34 and Club07:58:43–07:59:58. During commanded
+return it loses kernel identity at08:00:05, exits2/incomplete, never queuesQuit.
+Watch sees absent withoutGoodbye,246WARNING/0ERROR/FATAL. Native184.8MBstream has
+nofooter; all performance qualification fails closed. Last observed cache counters
+are68hits/2693misses/2667publishedwrites/981evictions/0errors, about8.11GB cumulative
+published bytes and4GiB resident bound. These partial counters are not settled
+rates, successful shutdown or a viewer-gain claim.
+
+Matching macOS report confirms main-thread SIGSEGV/EXC_BAD_ACCESS0x30 in
+LLVOCacheEntry::updateParentBoundingInfo(child), called via its child-set walk,
+setBoundingInfo, LLViewerRegion::decodeBoundingInfo/probeCache and cached network
+object update. This scene cache code was not modified by the texture prototype;
+interaction/timing cause is unknown. PPD815 is registered and blocks further
+performance claims. Next symbolize/trace original and current cached-child
+ownership, build an actual-source reproducer and repair/retest, retaining B1,
+its private report/diagnostic data and all original cache contents.
+
+
+PPD815 exact instruction/layout audit pins linkPC0x1017302e4/runtime0x1065282e4
+against matchingCBD39784 symbols: getSpatialExtents loads child.mEntry at+0x10;
+mEntry0 forms mExtents0x30 and faulting ldp loads that address. The child object
+itself is reachable. Retain/refusal intentionally preserve logical child links
+while removeOctreeEntry deactivates spatial ownership; parent-first probe then
+walks a nonspatial child. Preserve those identity-retirement associations and
+skip unavailable child geometry, initializing own parent radius before merges.
+Original c49da51275/9d48f770a9 producer history and upstream/current consumer are
+traced; do not claim a sole introduction or prepared-cache causal dependency.
+
+Independent fix worktreecodex/issue-68-dormant-scene-bounds starts at exactcbbf,
+root remains exclusive runtime/build integrator. Onlyllvocache.cpp and existing
+vocache_recovery_contract_fixture.cpp/generator are assigned; real three-method
+bounds extraction replaces empty fixture stubs. Required regression is parent-
+first after retained children lose spatial entries, with fresh own bbox/radius,
+healthy sibling, later child recovery and preserved UUID retirement controls.
+Build/run of baseline/fix and new candidate live sequence remain next actions.
+
+Failure-only nativeJSON audit finds stable184,814,861bytes, matchingPID/source,
+lastpersisted frame8554 ending08:00:04.720373000–375375UTC and sequence941677 about
+427.780s after sinkstart. Nofooter makes drop/IOcountsUNKNOWN, not0. File is below
+256MiB/600s limits. New private phase_anchor helper correctly exits2 on incomplete
+phases before openingdiagnostic;16synthetics/hardening pass. It creates no performance
+output and does not infer a precise crash time from the final persisted event.

@@ -1,6 +1,6 @@
 # Maintenance transition work
 
-Current: [Issue68](../metal/work/active/issue-68-prepared-texture-cache.md), isolated from mainff3aae. Qualified normal-profile repeat/relaunch/INFO loading runs preserve415 controls and normalQuit. OpenHT63.53% sampled loadingCPU; conditional4GiB model662hits/9.80GBwrites is not measured cache reuse.17-case native/pixel/mip/CPUraw costs support bounded ordinary-read prototype; MetalIO loses70/85pairs. PPD811 checker repair passes47focused/289toolchecks (oneoptionalskip) and offline saved-trace requalification; original failures retained. Storage/scoped integration/build/runtime remain actionable; no viewer gain or publication claim. Preserve HDR/soleOpenHT; Alpha14 remains unmonitored/92closed.
+Current: [Issue68](../metal/work/active/issue-68-prepared-texture-cache.md), isolated from mainff3aae. Measured component/currentCPU work supports bounded ordinary-read prototype; no MetalIO production benefit shown. Candidate69848/cbbf builds/346ARM64/source/OpenHT verifies;81native/4613checks and16storage/2814checks each ASan+UBSan/TSan pass. First cache-on seed has68observedhits/0cache errors and preserved415quality/HDR14.79, but returnteleport SIGSEGV/noQuit/footer disqualifiesperformance. PPD815 exactsymbol proof identifies retained dormant scene-child null octree entry; isolated minimal bounds repair/test is underway. No publication or viewer-gain claim; keep unrelated HDR/release scopes closed/unmonitored.
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
 ## Issues61/86 — merged through PR87

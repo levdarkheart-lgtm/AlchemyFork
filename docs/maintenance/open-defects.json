@@ -3667,6 +3667,12 @@
       "title": "Prepared startup shrink retains files by directory order",
       "status": "investigating",
       "next_action": "Collect bounded validated entry metadata, retain newest entries independently of enumeration order, delete rejected owned generations and add a reopen/shrink regression before native build."
+    },
+    {
+      "id": "PPD-815",
+      "title": "Return teleport crashes in cached child bounding propagation",
+      "status": "investigating",
+      "next_action": "Trace cached-child octree ownership and original behavior, symbolize exact source, reproduce the invalid-boundary case against actual source and repair the earliest broken invariant before repeating performance qualification. Preserve all failed run data and owner caches."
     }
   ]
 }

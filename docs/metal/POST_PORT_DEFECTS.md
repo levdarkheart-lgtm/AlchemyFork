@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-815 -->
+<!-- next-defect-id: PPD-816 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19871,3 +19871,23 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-08: Post-integration independent review confirms a budget-shrink ordering defect. Stop before first full native build, preserve1584/6f974 source and correct selection with a focused filesystem regression.
 
 - 2026-12-08: Corrective7f43d4a5c7 ranks bounded header metadata by persisted recency before admission and adds an actual-order reopen/shrink regression. Integrated locally before the first full native build; tests/runtime remain pending.
+
+
+## PPD-815 — Return teleport crashes in cached child bounding propagation
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue68 required repeat-visit qualification
+- Discovered: 2026-12-08
+- Original reference: Exact candidate69848/sourcecbbf51c6908a5e91797768867dfdaed1c2812133 crashes on main thread in LLVOCacheEntry::updateParentBoundingInfo(child), reached from setBoundingInfo/decodeBoundingInfo/probeCache/network cached-object update during Club-to-Home return. Scene-cache source is unchanged by the prepared-texture prototype; causal interaction remains unproved.
+- Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); private B1 run075255/PID82255, matching CBD39784-16E9-3DD3-9BF7-736D50462F39 crash report at08:00:05UTC. EXC_BAD_ACCESS/SIGSEGV reads0x30; controller exits2 incomplete, no Quit command/Goodbye/native footer.
+- Next action: Trace cached-child octree ownership and original behavior, symbolize exact source, reproduce the invalid-boundary case against actual source and repair the earliest broken invariant before repeating performance qualification. Preserve all failed run data and owner caches.
+- Verification: First live candidate did perform68 observed prepared hits with0cache errors; that neither attributes the crash nor qualifies cache performance. The sequence stops during its return transition; no successful normal-Quit candidate run exists.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: First live candidate passes actual fullscreen/Midday/HDR14.79/415controls/startup-policy/source/decoder checks, then completes Home15/Club75 before disappearing during return teleport. Native reporter supplies matching-UUID main-thread SIGSEGV. Register before repair; no cache purge/retry or feature-completion claim.
+
+- 2026-12-08: Matching dSYM/atos/instruction audit proves child object is reachable but child.mEntry is zero: getter loads mEntry at+0x10 then forms mExtents+0x30; faulting ldp reads0x30. Current Retain/refusal producers intentionally remove octree entries without detaching logical child links. Consumer must skip nonspatial children while retaining associations and initialize parent own radius before merges. Existing recovery fixture stubs both bounds methods, so strengthen it with all three actual production bodies and parent-first recovery. Original history c49da51275/9d48f770a9 is inspected; no prepared-cache causal attribution or single-introduction claim.
