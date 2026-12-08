@@ -390,6 +390,10 @@ void sample(const LLViewerTextureList& textures) noexcept
         State& state;
         ~Active() { state.producer_active.store(false, std::memory_order_release); state.producer_active.notify_all(); state.signal(); }
     } active{state};
+    // A writer may stop on its byte/error bound after our initial fast check.
+    // Publish producer ownership, then recheck before changing any counters;
+    // its footer either sees this producer or precedes a counter-free return.
+    if (state.reason.load(std::memory_order_acquire) != Running) return;
     ++state.attempted;
     try
     {
