@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-811 -->
+<!-- next-defect-id: PPD-826 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19791,3 +19791,326 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Owner explicitly directs “commit and push to main and close the issue if this fix was tracked”. This approves the reviewed808–810 repair, publication and issue92 closure; it does not supply new optical/performance measurements or prove the unknown macOS trigger. Final independent cleanup review finds no temporary shipping code, shaders, quality/profile changes or unrelated scope.
 
 - 2026-12-07: Non-force direct main push fast-forwards5aed0ec2→7ff346b3e2; exact remote SHA verified. Issue92 is updated with source/validation/limits and closed completed at22:36:26Z by the matching repository account. Owner-approved closure does not alter retained unqualified cases. Publication receipt changes documentation only.
+
+The following811–824 histories are carried forward from published issue68/PR93 to preserve stable contiguous IDs. Their code, ownership, approval and unresolved states remain separately scoped; record preservation does not integrate or accept those repairs. Evidence links pin the published branch.
+
+## PPD-811 — Overview coverage rejects numbered GPU metric names
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue68 measurement qualification
+- Discovered: 2026-12-08
+- Original reference: tools/metal/quiet_capture.py table_coverage compares raw metric names directly with unnumbered GPU_FAMILIES. Installed Xcode27.2 emits raw3.GPU Begin to End/4.GPU Active Time and unnumbered fmt values; both valid families are discarded.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); retained private settled/loading exports each contain2196 target rows, including both GPU families across all61 buckets. Original collector exits1 and failed receipts remain unchanged.
+- Next action: Normalize only the numeric enum prefix before the existing exact family whitelist; preserve PID, actual span, malformed-row, positive-frame and gap gates. Requalify retained exports without recording again.
+- Verification: Exact raw-name numeric-prefix normalization retains the whitelist and rejects misleading formatted labels. All47 focused collector tests pass. Both saved recordings pass offline requalification with actual target CPU/GPU timestamp coverage; original collector failures remain unchanged. No new GPU recording or hardware-utilization claim.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-12-08: Registered before repair. Both exact-PID recordings contain full CPU rows and GPU metric buckets, but collector reports insufficient actual target GPU family coverage. Source mismatch is confirmed independently; preserve the failed collection history and distinguish offline requalification from a new successful collector run.
+
+- 2026-12-08: Repair and47 focused regressions pass. Retained control/loading exports independently requalify offline; no new profiler launch. First full tools run fails because the newly registered defect needs compact-index regeneration and default Python lacks PyYAML; retain that failure and rerun with the already-qualified project Python. Owner verification/publication remain pending.
+
+
+- 2026-12-08: Owner accepts issue68 rejection and explicitly requests publishing the issue branch and all findings. Branch publication is authorized and observed in draftPR93; this does not mark this independent repair owner-verified or authorize merging to main. Owner verification remains pending.
+
+## PPD-812 — Prepared-cache control calls can wait behind filesystem ownership
+
+- Status: deferred
+- Confirmation: source_confirmed
+- Owner: Issue68 local prototype review
+- Discovered: 2026-12-08
+- Original reference: First uncompiled local alpreparedtexturecache.cpp uses the shared state mutex for snapshot/requestPurge and for worker openat/fstat/unlink/rename operations. Main-thread status/purge callers can inherit filesystem latency.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); retained private first-control-lock-review source/hash and independent review. This is a new unshipped implementation finding, not attribution to an owner-observed stall.
+- Next action: No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation.
+- Verification: Pending corrective source review, actual build/tests and runtime. No successful prototype build or viewer performance result exists yet.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: First uncompiled source review identifies control/mutex coupling while storage owner is still being implemented. Root and independent reviewer agree; correction is in progress. Preserve initial source and distinguish this implementation defect from the earlier measured baseline or a demonstrated runtime hang.
+
+
+- 2026-12-08: Coordinated owner1584c7c567 integrates as6f97483b78. Corrective source is present and the first native C++23 syntax snapshot passes; full canonical build/tests/runtime remain pending. Keep owner verification/push approval pending.
+
+- Resolution: The unshipped experiment is removed after measured runtime results fail adoption gates; corrective research and original failures remain in Git. This is not a production repair or owner-verification claim.
+
+- 2026-12-08: Issue68 rejects the bounded prototype after full/common quality and app-cadence comparisons. Remove exclusive shipping code/tests while retaining this record and its source-confirmed history.
+
+## PPD-813 — Prepared write queue bounds raw bytes but not tiny-job metadata
+
+- Status: deferred
+- Confirmation: source_confirmed
+- Owner: Issue68 local prototype review
+- Discovered: 2026-12-08
+- Original reference: First uncompiled alpreparedtexturecache.cpp store admission bounds raw payload bytes but has no pending-job count limit. Legal tiny RGB images can exhaust metadata memory long before the64MiB raw cap; disk MaxEntries is checked only at publication.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); independent source review of raw-copy/pending-map/deque/active-writer ownership. No runtime resource exhaustion or owner incident is asserted.
+- Next action: No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation.
+- Verification: Pending corrective source review and actual tests/build/runtime. The current finding is source-confirmed against an unshipped prototype only.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Independent first-source review identifies that raw bytes alone do not bound job/deque/hash-map/shared-owner metadata. Root selects an explicit256pending-job admission cap; correction is in progress before first build.
+
+- 2026-12-08: Coordinated owner1584c7c567 integrates as6f97483b78. Corrective source is present and the first native C++23 syntax snapshot passes; full canonical build/tests/runtime remain pending. Keep owner verification/push approval pending.
+
+
+- Resolution: The unshipped experiment is removed after measured runtime results fail adoption gates; corrective research and original failures remain in Git. This is not a production repair or owner-verification claim.
+
+- 2026-12-08: Issue68 rejects the bounded prototype after full/common quality and app-cadence comparisons. Remove exclusive shipping code/tests while retaining this record and its source-confirmed history.
+
+## PPD-814 — Prepared startup shrink retains files by directory order
+
+- Status: deferred
+- Confirmation: source_confirmed
+- Owner: Issue68 local prototype review
+- Discovered: 2026-12-08
+- Original reference: Integrated6f97483b78 scan calls roomLocked before comparing incoming persisted recency. When a smaller budget is selected, scanning recentA before oldB can evict A to admit B, despite their valid persisted timestamps.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); independent source case against first uncompiled integrated owner. This is a new candidate policy defect, not measured baseline behavior or an owner-reported symptom.
+- Next action: No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation.
+- Verification: Pending corrective implementation and actual native test/build/runtime. Initial helper syntax-only proof does not validate this policy.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Post-integration independent review confirms a budget-shrink ordering defect. Stop before first full native build, preserve1584/6f974 source and correct selection with a focused filesystem regression.
+
+- 2026-12-08: Corrective7f43d4a5c7 ranks bounded header metadata by persisted recency before admission and adds an actual-order reopen/shrink regression. Integrated locally before the first full native build; tests/runtime remain pending.
+
+
+- Resolution: The unshipped experiment is removed after measured runtime results fail adoption gates; corrective research and original failures remain in Git. This is not a production repair or owner-verification claim.
+
+- 2026-12-08: Issue68 rejects the bounded prototype after full/common quality and app-cadence comparisons. Remove exclusive shipping code/tests while retaining this record and its source-confirmed history.
+
+## PPD-815 — Return teleport crashes in cached child bounding propagation
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue68 required repeat-visit qualification
+- Discovered: 2026-12-08
+- Original reference: Exact candidate69848/sourcecbbf51c6908a5e91797768867dfdaed1c2812133 crashes on main thread in LLVOCacheEntry::updateParentBoundingInfo(child), reached from setBoundingInfo/decodeBoundingInfo/probeCache/network cached-object update during Club-to-Home return. Scene-cache source is unchanged by the prepared-texture prototype; causal interaction remains unproved.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); private B1 run075255/PID82255, matching CBD39784-16E9-3DD3-9BF7-736D50462F39 crash report at08:00:05UTC. EXC_BAD_ACCESS/SIGSEGV reads0x30; controller exits2 incomplete, no Quit command/Goodbye/native footer.
+- Next action: Owner verifies the source-pinned69851 bounds repair after successful local on/off repeat routes; retain failed B1, its exact crash/test history and unchanged owner caches. Continue issue68 performance evaluation separately.
+- Verification: Old actual-source bounds regression fails at the observed null-entry access; repaired focused19/full121checks pass. Native69851/source5f7599 builds/verifies and completes both full on/off repeat routes with normalQuit/Goodbye and PID absence, unchanged415controls. Owner acceptance remains pending; these runs do not establish whole-product stability or texture-cache benefit.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-12-08: First live candidate passes actual fullscreen/Midday/HDR14.79/415controls/startup-policy/source/decoder checks, then completes Home15/Club75 before disappearing during return teleport. Native reporter supplies matching-UUID main-thread SIGSEGV. Register before repair; no cache purge/retry or feature-completion claim.
+
+- 2026-12-08: Matching dSYM/atos/instruction audit proves child object is reachable but child.mEntry is zero: getter loads mEntry at+0x10 then forms mExtents+0x30; faulting ldp reads0x30. Current Retain/refusal producers intentionally remove octree entries without detaching logical child links. Consumer must skip nonspatial children while retaining associations and initialize parent own radius before merges. Existing recovery fixture stubs both bounds methods, so strengthen it with all three actual production bodies and parent-first recovery. Original history c49da51275/9d48f770a9 is inspected; no prepared-cache causal attribution or single-introduction claim.
+
+- 2026-12-08: Minimaled529a4c0e integrates asa70bab3f23: set fresh parent own radius before merging, skip only a child's missing spatial entry, retain logical links. Strengthened fixture extracts all three production bbox bodies. Actual oldcbbf bounds-only run exits250 at UBSan null LLViewerOctreeEntry member access; fixed bounds-only passes19checks and full recovery exits0. Independent static review passes. Native rebuild/live repeats remain pending; no owner verification or cache gain is claimed.
+
+- 2026-12-08: Bounds-fixed69851/source5f7599 canonical build/static identities/matching symbols pass. Cacheoff A1 completes Home/Club/Home/Club/Home with normalQuit/Goodbye and PID absent, preserving415controls. Cacheon repeat and owner verification remain pending. A1CPU profiler fails save deadline; native342generic contention drops require independent frame-population audit before any performance conclusion.
+
+
+
+- 2026-12-08: B2cacheon69851 completes both return transitions and normalQuit with settled zero pending/transient credits; A1cacheoff already passes same route. Source-confirmed repair is ready for owner testing, with owner verification/publication still pending.
+
+- 2026-12-08: Experiment is rejected and removed after measured no-go. Cleaned69870/source338216 builds/verifies, passes121 actual-source ASan/UBSan recovery checks,59 native image/worker cases and295 tool tests(1optional skip), then completes Home/Club/Home/Club/Home with both return transitions, normal Quit/Goodbye and PID absence. All415 stored controls remain unchanged. Bounds source is unchanged from prior qualified repair; owner verification/publication remain pending.
+
+- 2026-12-08: Owner accepts issue68 rejection and explicitly requests publishing the issue branch and all findings. Branch publication is authorized and observed in draftPR93; this does not mark this independent repair owner-verified or authorize merging to main. Owner verification remains pending.
+
+## PPD-816 — Overview stop timer can signal natural finalization again
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue68 measurement harness
+- Discovered: 2026-12-08
+- Original reference: quiet_capture.py observes natural Stopping recording/Saving output text and sets finalizing_at, but the ready+seconds+5 timer ignores that state and can send SIGINT again.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); A1 CPU120s fails90s save deadline, exits1/finaltrace40960B. Receipt observes automatic SIGINT106ms before stopping text; whether this caused the Apple stall is unproved. Source permits an additional signal even when natural finalization is already observed.
+- Next action: Suppress timer-generated stop once natural finalization is observed, retain explicit owner-stop behavior and finite finalization/total deadlines, test both natural/manual paths. Preserve A1 failure and do not claim this fixes Apple finalization latency.
+- Verification: Corrective18ca218f87/053c962423 passes53focused/295fulltools tests(1optional skip), integrated fullsuite and independent staticreview. Baseline fails4 targeted assertions. No valid A1CPU capture or proof of Apple-save-stall repair is claimed.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-12-08: Registered source-confirmed duplicate-stop vulnerability before repair. The failed trace cannot prove causality: natural timeout may already have begun before its log text became observable. No salvage or CPU performance claim.
+
+- 2026-12-08: Stop-state correction integrates locally as053c962423 after actual failing/passing regressions,295fulltools/1optional skip and static review. Unsignaled operator requests retain full requested coverage; finite original deadline remains. No new trace recording; owner verification/publication pending.
+
+
+- 2026-12-08: Owner accepts issue68 rejection and explicitly requests publishing the issue branch and all findings. Branch publication is authorized and observed in draftPR93; this does not mark this independent repair owner-verified or authorize merging to main. Owner verification remains pending.
+
+## PPD-817 — Performance API doubles texture allocation unit conversion
+
+- Status: deferred
+- Confirmation: source_confirmed
+- Owner: Separate statistics API follow-up
+- Discovered: 2026-12-08
+- Original reference: LLStats.getPerfData labels texture_bytes_alloc_mb after dividing LLImageGL::getTextureBytesAllocated by1024*512 in llstatslistener.cpp186; TextureConsole uses the same getter divided by1024*1024 in lltextureview.cpp606.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md), source-only observer audit at053c962423. API numeric result is twice the console MiB conversion; this field is not used in issue68 memory or performance conclusions. No owner-observed symptom or runtime allocation error is attributed.
+- Next action: In a separate scoped statistics repair, confirm the public unit contract and correct/test the API conversion against the byte getter and console. Do not expand issue68 or silently reinterpret historical API measurements.
+- Resolution: Deferred to a separate scoped statistics API repair because issue68 does not use this field. Preserve historical numeric provenance and confirm the public unit contract before changing consumers.
+- Verification: Source discrepancy confirmed; no repair or runtime collection performed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Incidental source audit discovery registered and deferred outside the prepared-cache performance task. Preserve existing observation claims; no affected API-based measurements were used here.
+
+
+## PPD-818 — Initial temporary quality observer destructor hook outlives session
+
+- Status: deferred
+- Confirmation: source_confirmed
+- Owner: Issue68 temporary research observer review
+- Discovered: 2026-12-08
+- Original reference: First uncompiled observer draft calls function-static Session shutdown from global LLViewerTextureList destructor. Session initializes after the global texture list, so destruction order can destroy Session first.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); independent source review before canonical integration. Frozen31ce2f9ede removes the destructor hook and retains explicit texture-list shutdown join. This is a new unshipped research-code finding, not an observed viewer crash.
+- Next action: No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation.
+- Verification: Corrected explicit shutdown is independently reviewed; actual helper lifecycle/FIFO/footer/bound tests and canonical69863/69865 builds pass. Functional155 and matched131/130-sample runs complete normal Quit with uncensored joined footers and zero dropped/I/O records. Observer remains temporary and must be removed before publication; no global-destructor runtime crash was attributed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Initial concurrent draft review and author self-review identify the destruction-order defect. Corrected before first native integration/build by removing the global destructor hook; explicit app-owned texture-list shutdown remains. Retain the finding and distinguish it from actual runtime failures.
+
+
+- Resolution: The unshipped experiment is removed after measured runtime results fail adoption gates; corrective research and original failures remain in Git. This is not a production repair or owner-verification claim.
+
+- 2026-12-08: Issue68 rejects the bounded prototype after full/common quality and app-cadence comparisons. Remove exclusive shipping code/tests while retaining this record and its source-confirmed history.
+
+## PPD-819 — Temporary quality observer failure footer races producer admission
+
+- Status: deferred
+- Confirmation: source_confirmed
+- Owner: Issue68 temporary research observer review
+- Discovered: 2026-12-08
+- Original reference: First compiled67a65fed observer checks terminal reason before setting producer_active. Writer file-limit termination can finalize between them, leaving attempted/dropped counters mutable after the footer.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); independent source interleaving review before any observer runtime. A second reason check with release/acquire on separate atomics still permits both stale reads; use a sequentially consistent admission handshake. This affects already-censored failure metadata, not texture publication.
+- Next action: No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation.
+- Verification: Sequentially consistent admission/reason handshake and post-admission recheck integrate before runtime. Actual helper cap/footer/idle tests, independent review and canonical builds pass; completed functional/matched runs have exact attempted/enqueued/written counts and zero dropped/I/O records. Failure histories remain; no texture publication change or owner incident is asserted.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Source-only lifecycle review identifies a failure-footer accounting race in an unshipped research observer. Initial recheck correction is insufficient under cross-atomic store buffering; author/reviewer agree on the minimal sequential-consistency fix before runtime. No user incident or valid-data corruption is asserted.
+
+
+- Resolution: The unshipped experiment is removed after measured runtime results fail adoption gates; corrective research and original failures remain in Git. This is not a production repair or owner-verification claim.
+
+- 2026-12-08: Issue68 rejects the bounded prototype after full/common quality and app-cadence comparisons. Remove exclusive shipping code/tests while retaining this record and its source-confirmed history.
+
+## PPD-820 — Private quality mode join omits expected dimensions at anchor
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue68 private measurement qualification
+- Discovered: 2026-12-08
+- Original reference: First private quality/native join chooses Aq2Home tick2 with native_exact but3456x1916, despite the predeclared3456x2168 output requirement. It reports an initial-window failure using an ineligible anchor.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); retained original Aq2join and separate corrected point-mode receipt ee18a51e30836c6d9b207d60bf489516ff38430c72cfcedc883c1cf94702a573. Helperauthor confirms omitted filter. No comparative performance was promoted.
+- Next action: Require expected dimensions/preset at the first qualifying point and every later point, retain all later failures without reanchoring, run wrong-initial-size/later-failure/missing-frame/state controls. Preserve continuous-frame cadence failures separately from complete sampled point-mode proof.
+- Verification: Corrected small-receipt audit selectsHome tick8 with59valid points andClub tick118 with58valid points; all292quality intervals have retained containingframes. All4wrong-size/later-failure/missing-frame/state controls pass. Whole-window cadence failure/missingiteration1239 remains unpromoted.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Private helper anchor-selection defect discovered before comparative analysis. Preserve original false-anchor report, fix the specified physical-mode predicate, and distinguish sampled texture-quality states from continuous presentation/cadence. No shipping observer or rendering behavior is changed.
+
+
+## PPD-821 — Private quality preflight truncates legal observer records
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue68 private QA orchestration
+- Discovered: 2026-12-08
+- Original reference: mark-quality-ready.py reads only1500 trailing bytes and parses the final line, while observer-environment-proof.py reads2.1MiB; both are below the legal8MiB research-record bound. A valid large last tick can become a truncated JSON fragment and false preflight refusal.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); independent source review before automated stable-fullscreen runs. No actual valid performance record was promoted from a failed preflight.
+- Next action: Share a bounded latest-complete-record reader across the private automator/proof consumers, handle a trailing partial record, retain PID/source/freshness/censored-footer checks, test large/partial records before live automation.
+- Verification: Shared bounded latest-complete-record reader is independently reviewed and passes16 offline large/partial/censor/source/freshness/orchestration controls. Matched pre-login fullscreen Off101020/On101647 both qualify and complete with full strict-census proof. Original false-refusal risk is repaired in private consumers; renderer/texture behavior is unaffected.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Private QA reader capacity mismatch found during automator review. Preserve raw observer files; fix consumers without rewriting telemetry or relaxing final full-census validation.
+
+## PPD-822 — Private automator refusal can overwrite a previous receipt
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue68 private QA orchestration
+- Discovered: 2026-12-08
+- Original reference: Initial auto-quality-route.py checks report.exists inside its try block, then the shared exception handler writes the same report path; rerunning against an existing receipt can replace the original evidence with its refusal.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); source-only review before the automator is first run. No actual receipt overwrite or renderer failure is asserted.
+- Next action: Refuse existing receipts before entering the receipt-writing/error path, preserve original bytes on repeats, test normal-completion/exit races and bounded refusal before executing live automation.
+- Verification: Existing-receipt refusal moves outside the receipt-writing exception path;16 offline controls and independent review pass, including original-byte preservation and successful-Quit race. Both matched automatic runs complete normally. No shipping code or source-observer format change is involved.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Initial private automator review identifies refusal-path evidence replacement; author is correcting it before live execution.
+
+
+## PPD-823 — Private budget preflight rejects textual U32 override
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue68 private QA orchestration
+- Discovered: 2026-12-08
+- Original reference: First8192MiB Off run103449/PID53537 uses69868/fa253. LLViewerControl.get returns TexturePreparedCacheSizeMB as the string8192 after the temporary CLI override; auto-quality-route and mark-quality-ready compare it directly with an integer8192 and reject valid equivalent policy metadata.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); actual raw cache-policy-before.json retains the textual value, actual startup log confirms disabled budget0, no ready.json or controlled interval starts. Root stops only its automator and requests normal viewer Quit. No viewer cache failure or performance conclusion is attributed.
+- Next action: After verified normal Quit/PID absence, normalize only strictly legal U32 API representations for comparison, preserve original raw metadata, retain exact requested/actual policy-log checks and malformed-value rejection. Test actual textual8192 plus wrong/string/boolean/range cases, independently review and freeze before a new launch.
+- Verification: Strict U32 integer/canonical-text normalization passes30 focused offline controls, syntax and independent review, preserving raw metadata and actual budget-log checks. Clean Off104340/population104918/warm105801 all qualify and complete normal Quit with unchanged415controls. First103449 remains failed setup; no telemetry prefix is promoted.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Actual first explicit-budget preflight reveals API serialization differs between default numeric and CLI-overridden U32 values. Register before repair; retain failed run and correct only private measurement consumers offline.
+
+- 2026-12-08: Private fix is qualified offline and through all three clean explicit-budget runs. The measured cache is subsequently rejected and shipping experimental code removed; private helper history remains for evidence review.
+
+
+## PPD-824 — LLDB crashes during cleaned runtime environment proof
+
+- Status: deferred
+- Confirmation: reproduced
+- Owner: Issue68 final functional qualification
+- Discovered: 2026-12-08
+- Original reference: Cleaned69870/source33821609a1 run112848/PID72692 is running normally. Matching-symbol data-only environment_data.py proof invokes LLDB's SBValue Python APIs; xcrun lldb exits by SIGSEGV (-11) before writing environment-data.json.
+- Evidence: [Issue68 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/a6bcce4595b2d7c1a2c462814b5c62f28e1c4b69/docs/metal/work/active/issue-68-prepared-texture-cache.md); retained environment-data-lldb.log and invocation receipt. Viewer remains running and no debugger/server remains; no ready.json, controlled route or performance claim is promoted.
+- Next action: Preserve the host DWARF-parser crash for a separate debugger/symbol investigation. Future private environment reads must avoid this failing typed SBValue path or revalidate it; use exact matching-DWARF offsets and source/UUID/PID guards for the qualified bounded raw method. Do not alter viewer rendering.
+- Verification: Stack identifies DWARFASTParserClang type completion reached by SBValue::Dereference; underlying debugger/symbol cause remains unknown. Matching69870 UUID80E455B8-E5E4-3AF0-9E03-1947D67C665D DWARF/nm offsets support a separately reviewed76-byte raw-read collector. Actual raw probe exits0, verifies selected LOCAL and identical local/current sky carrying exact Midday identity, detaches and leaves the viewer running. No inferior functions or unknown asset/pointer output. Original failed log/receipt remain unchanged; no performance evidence is taken from setup.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: First final cleaned runtime environment proof fails inside the host debugger. Preserve the running viewer and failed evidence; investigate a bounded read-only alternative before continuing qualification.
+
+- Resolution: Final functional qualification proceeds through the successful bounded raw-data proof. The host debugger type-parser defect remains deferred and is not claimed repaired by the viewer changes.
+
+- 2026-12-08: Independent source review and exact matching-DWARF/nm field evidence qualify the alternate collector. Actual76-byte read verifies current Midday with exit0; the original failed typed probe is retained. The final route starts only after successful proof.
+
+## PPD-825 — Object edit panel divider extends below the floater
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue94 integrator
+- Discovered: 2026-12-08
+- Original reference: Original Alchemy408fd6c014 has the same floater_tools.xml object_vertical, LLPanel child-before-parent construction, LLTabContainer page resize, LLView follows behavior and LLViewBorder full-height line draw.
+- Evidence: [Issue94 task ledger](work/active/issue-94-object-tab-divider.md); private owner screenshot dated 8 December 2026; [GitHub issue94](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/94).
+- Next action: Trace original/current divider geometry, reproduce without changing object content, and qualify the smallest attributed layout/draw repair.
+- Verification: Source derives actual pageheight456 and fixed500-high top-only divider bottom−50, matching the owner's column/overrun. Proposed XUI-only correction follows top and bottom with explicit6-unit insets. Build, live corrective verification and owner acceptance remain pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Registered before repair on mainff3aae2cdc. IDs811–824 already belong to the independently published issue68 branch; allocate825 without reusing them. Preserve the running owner session and unrelated worktrees. Source/reference trace and bounded candidate qualification remain pending.

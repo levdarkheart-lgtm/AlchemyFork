@@ -1,5 +1,15 @@
 # Current maintenance state
 
+## Issue94 — Object tab divider overflow under repair
+
+[Issue94](../work/active/issue-94-object-tab-divider.md), isolated from mainff3aae2cdc,
+tracks PPD825. The inherited fixed500-high top-only divider is reshaped into a
+456-high tab page, leaving bottom−50. A scoped XUI-only correction anchors both
+vertical edges with6-unit insets; no renderer or object-content change.
+Build, existing UI checks and live corrective verification remain pending.
+Owner acceptance/push are not granted; issue/PPD remain open. Preserve the
+separately published issue68 branch and its independent pending repairs.
+
 ## Alpha14 dispatched without monitoring; issue92 closed
 
 [Alpha14](../work/active/release-alpha14-main-20261207.md): run47937808112/source01c991, publish=true; not watched.

@@ -1,5 +1,14 @@
 # Maintenance transition work
 
+## Current assignment — Issue94 Object tab divider
+
+[Task and evidence](../metal/work/active/issue-94-object-tab-divider.md), branch
+`codex/issue-94-object-tab-divider` from mainff3aae2cdc. PPD825 records the inherited
+fixed-height divider overflow before repair. Proposed two-attribute XUI change
+binds it to the Object panel's top/bottom with6-unit insets. Complete canonical
+candidate build, relevant existing checks and actual tab transition verification;
+deliver locally for owner testing. No push/main merge/release is authorized.
+
 Current: [Alpha14 release](../metal/work/active/release-alpha14-main-20261207.md) dispatched as run47937808112/source01c991/tag26.4.0.69839-alpha14/publish=true. Owner says no watch; no hosted success claimed. PPD727 notes refreshed; issue92 remains closed.
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
