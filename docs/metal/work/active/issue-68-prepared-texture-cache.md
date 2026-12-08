@@ -625,3 +625,65 @@ be removed before publication, retaining researchsource/evidence inGit/private
 artifacts. Root owns integration/build/runtime; agent ownsnewobserver/CMake/
 minimaltexture-list hook. PPD817incidentalAPItextureMB conversion isregistered
 anddeferred; no API-derivedmemory measurement isused here.
+
+
+## Temporary quality observer built and live functional qualification
+
+Research31ce+followupsthrough982339 integrateas67a65fed/2ac5d3/c990316/6bb910/
+5e83e93c9568f4c42a806d58938bcf7704cd8131. PPD818initialdestructorhook and819
+failure-footeradmissionrace arecorrectedbeforelive: explicitjoinedshutdown,
+SCactive/reasonhandshake, counter-freerejectedadmission, CVboundedidlecutoff.
+Observerrunsattexture-updateENTRY, leavesflows/requests/publicationunchanged.
+Recent-usepredicate includescreate/uploadtouches, neverprovesmainviewvisibility.
+Exactcurrentregionname ishashedwithdomainNUL+UTF8; norawname/coordinates.
+
+Both first/finalcanonicalconfigure/build exit0. Final69863/source5e83/executable
+f4b057ce42fc49a27290176ea04a13df7eecd0933588ae0bdf4fde910bf4b5b7 stages
+separately, verifies346ARM64/source/OpenHT/signature with matching symbols.
+Privatecandidate-build/quality receipts containexactcommands/UUIDs. Staticreview
+andfinal-sourceactualhelperCPUtests pass: independentdelta+everycensusdigest,
+UUID/list/UTF8regionkey/null, missing/desiredrelaxation preservation, FIFO/footer/
+idledeadline/32MiBcap/0700/exclusive-output rejection. Helper extraction alone
+doesnotprovethefullsessionowner; canonicalappbuildandactualrunareseparate.
+
+Functionalrun092441/PID24222 cacheoff normalQuits/Goodbye/PIDabsent. All415
+controls/sourceOpenHT/actualNoon/data-onlysymbols/fullscreenmode pass; nofunctional
+graphicsoverrides. Observer155ticks allattempted/enqueued/written155, drop/IO0,
+rawpeak5060/observed781496,2,273,273bytesbeforefooter; explicitshutdownfooter
+uncensored. Scancostsum378,080,132ns/max3,353,667ns (~2.44msper sample).
+No initialloadperformancepromotion: LLDBsetup interruptedmainstartup andmaximum
+observationgap is2.535s. Thisrunqualifiesliveoutput/joinedshutdownonly; native
+footerandactualcensusdigestvalidationarestillrequired. Debugger-freecomparisons
+willusecompiledobservercurrentSkyassetpredicate asactiveNoonproof instead of
+attachingLLDB. All415storedcontrols remainunchanged; watch95WARNING/0ERROR/FATAL.
+
+Nextsame69863/source5e83 initial/relaunchqualitypair off/on withnormalcache,
+qualityplanHome30/Club90/Home45/Club60/Home15 and180sobserver. Fastsetupand
+actualhashedregion/Noon/world/nonteleportticks coverinitialHome+firstClubwindows.
+Keepunknown/missing/absent/incompatiblecohortmembersandfixedreferencetargets;
+pointobservationsarenot exacttime-to-visible-detail. NativeJSONsuppliesmatched
+physicaldimensions/eligibility; globaldropfailures cannotcertifyotherproducers.
+Removealltemporaryobserver/CMake/hooks beforepublication, retainingresearchhistory.
+
+
+## Censored first debugger-free quality attempt and revised bound
+
+Functional092441 validatesall155contiguouscensuses/fullSHA/counts/footer with
+privatequalityvalidator14synthetics/actual0.73s pass. Aq1run093009/PID24732
+hasnodebugger/profilerandactualcompiledNoonproof, fullscreen/HDR14.79/415controls.
+Observercorrectlycensorsat8614rawtextures>8192:145attempted/144written,1drop,
+0IOerrors. Entirequalityrecordisrejected; no completequalitycomparison or valid
+negativeopportunityclaim ismadefromitsinitialprefix. RootrequestsnormalQuit
+aftercensoring; watcherGoodbye/PIDabsence,290WARNING/0ERROR/FATAL. Controller
+subsequentlyends2/kernelidentitychanged; thisintentionalstoppingisnota crash
+repairfailure. Originalcachespreserved. The controllerwasnotactuallysignaled;
+privaterolecorrectsthatfieldandrecordsexplicitrootQuitinstead.
+
+Actualsetup~105s alsoleavesinsufficient180scoverageforfullfirstClub60. Bounded
+researchfollowupe79c6f raisesrawrows32768/duration300s/record8MiB/queue16MiB/
+file128MiB(max4queuedrecords), updatesexactheaderandreservesonlyestimated
+actualdeltabytes. Thismeasurementcapacityrevisiondoesnotchangeviewerloading
+policy. SamepredeclaredinitialHome60/firstClub60 actualNoon/world/nonteleport
+windowswillapplyoff/on; overflow/cutoff/gapsremainexplicitfailures. Source/
+helpertests/verifiermustmatchrevisedboundsbeforelivecollection. Researchcode
+isstilltemporaryandwillberemovedbeforepublication.
