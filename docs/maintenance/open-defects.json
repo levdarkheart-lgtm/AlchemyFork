@@ -3653,20 +3653,20 @@
     {
       "id": "PPD-812",
       "title": "Prepared-cache control calls can wait behind filesystem ownership",
-      "status": "investigating",
-      "next_action": "Make per-frame status reads nonblocking and purge notification atomic; keep filesystem, purge epoch/cancellation and accounting on the cache owner. Compile and test contention, raw/callback correctness and full cleanup before runtime."
+      "status": "deferred",
+      "next_action": "No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation."
     },
     {
       "id": "PPD-813",
       "title": "Prepared write queue bounds raw bytes but not tiny-job metadata",
-      "status": "investigating",
-      "next_action": "Cap all copying, queued and active pending writes together at256 entries before allocating job metadata/raw copies; retain byte limits and deduplication, and verify admission/release through purge/shutdown."
+      "status": "deferred",
+      "next_action": "No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation."
     },
     {
       "id": "PPD-814",
       "title": "Prepared startup shrink retains files by directory order",
-      "status": "investigating",
-      "next_action": "Collect bounded validated entry metadata, retain newest entries independently of enumeration order, delete rejected owned generations and add a reopen/shrink regression before native build."
+      "status": "deferred",
+      "next_action": "No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation."
     },
     {
       "id": "PPD-815",
@@ -3689,14 +3689,14 @@
     {
       "id": "PPD-818",
       "title": "Initial temporary quality observer destructor hook outlives session",
-      "status": "investigating",
-      "next_action": "Verify the corrected explicit idempotent shutdown lifecycle, source callsites, bounded writer tests and canonical build before actual research collection; remove all temporary observer code before publication."
+      "status": "deferred",
+      "next_action": "No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation."
     },
     {
       "id": "PPD-819",
       "title": "Temporary quality observer failure footer races producer admission",
-      "status": "investigating",
-      "next_action": "Integrate minimal sequentially consistent active/reason handshake and post-admission reason recheck, retain bounded writer deadlines/caps, validate actual helper and canonical build before live collection."
+      "status": "deferred",
+      "next_action": "No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation."
     },
     {
       "id": "PPD-820",
@@ -3719,7 +3719,7 @@
     {
       "id": "PPD-823",
       "title": "Private budget preflight rejects textual U32 override",
-      "status": "investigating",
+      "status": "ready_for_owner",
       "next_action": "After verified normal Quit/PID absence, normalize only strictly legal U32 API representations for comparison, preserve original raw metadata, retain exact requested/actual policy-log checks and malformed-value rejection. Test actual textual8192 plus wrong/string/boolean/range cases, independently review and freeze before a new launch."
     }
   ]

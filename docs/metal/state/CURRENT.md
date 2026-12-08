@@ -4,19 +4,18 @@
 
 [Issue68](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/68) uses codex/issue-68-prepared-texture-cache from mainff3aae2cdc in an isolated worktree.
 [Ledger](../work/active/issue-68-prepared-texture-cache.md) defines behavior/gates/privacy; doctor0/M1Max, no viewer live at intake.
-Owner authorizes autonomous continuation. Prototype/native tests and builds pass;
-component B beats C; no MetalIO benefit. CPU samples attribute63.53% to OpenHT.
-PPD815 return-teleport bounds repair passes failing/passing regression and full
-on/off routes; owner verification pending. 4GiB cadence results are mixed.
-Matched pre-login fullscreen69865/1133 Home60 accepts131/130 quality censuses,
-every native point, unchanged415controls and normal Quit. Frozen4339-key final
-attainment Off96.98% vsOn87.83%; mean81.704% vs74.426%. No gain or causal claim.
-On109hits/1338misses writes5.17GB for347MBreads. Conditional model7.50GiB fits8GiB;
-16GiB adds nothing. Next: same-binary Off/On-population/On-warm bounded8GiB trial,
-default4GiB/disabled retained, explicit budget proof, no owner cache purge.
-PPD811–816 fixes stay locally qualified/pending owner;818–822 research/helper
-history retained. Remove temporary observer/abandoned paths before publication.
-No cache benefit, publication authority or successful final candidate is claimed.
+Owner authorizes autonomous continuation. Investigation rejects this prototype;
+no prepared cache or MetalIO owner is retained. 4GiB full-route cadence is mixed.
+Matched69868/fa253 Off/population/warm passes131/131/135 full quality censuses,
+every native point, unchanged415controls and normal Quit. 8GiB eliminates eviction;
+warm1364 hits/59 misses still reads5.28GB/writes188MB. Frozen full/common cohorts
+show no overall quality gain. Common4127 mean target%:81.834/80.013/80.092;
+initial Home60 app p95:56.820/56.396/59.567ms. No causal regression is claimed.
+Research source remains in Git/private receipts. Root removes18 exclusive source/
+test/settings/CMake files; only PPD815 bounds and811/816 capture fixes remain.
+812–814/818–819 are deferred unshipped findings, not owner-verified repairs.
+Next: qualify cleaned native candidate and review complete final source diff.
+Owner acceptance/publication remains pending; no issue closure or release.
 
 ## Issue92 closed; Alpha14 dispatch retained
 

@@ -1,6 +1,6 @@
 # Issue68 — prepared texture-cache and Metal I/O opportunity
 
-Status: doing. Owner selects issue68 and explicitly requests a branch from main.
+Status: local investigation complete; prototype rejected and cleanup qualification in progress. Owner selects issue68 and explicitly requests a branch from main.
 Branchcodex/issue-68-prepared-texture-cache is isolated at
 /Users/dekstroza/.codex/worktrees/issue-68-prepared-texture-cache/Alchemy,
 baseff3aae2cdc0c6f7733338cefa661bed401197e0b, freshly fetched main. No other
@@ -806,3 +806,95 @@ before ready or controlled interval. Root stops only its automator and requests
 normal viewer Quit, confirms Goodbye/PID absence and unchanged415stored controls.
 No performance prefix is promoted. The private consumers will be corrected and
 reviewed offline before repeating the Off control. Native candidate stays unchanged.
+
+
+## Final bounded experiment result and production decision
+
+The 8 GiB trial uses candidate 69868 / source
+fa253cdddc189d25b817fb063c2e4a97d33003fc throughout. Clean Off run104340/PID54935,
+population104918/PID55983 and warm105801/PID57138 all complete normal Quit,
+Goodbye and verified PID absence, with all415 stored/effective visual controls
+unchanged. Strict census checks validate all131/131/135 records, exact digests and
+uncensored shutdown footers with zero drops or I/O errors. Every quality interval
+has a retained native containing frame. Each initial Home60 window is exactly
+59 samples, ticks2–60, at3456x2168/preset6, actual Midday/Home/started world,
+nonteleport, focused and visible. No later or faster interval is selected.
+
+Population starts from retained4,291,270,400 bytes, not an empty or storage-cold
+cache. It settles1004 hits/487 misses and writes, zero errors/rejections/evictions/
+purges and5,886,590,464 resident bytes. Indexed reads are4,222,254,080 bytes;
+published writes are1,595,320,064 bytes. Warm settles1364 hits/59 misses and
+writes, zero errors/rejections/evictions/purges and6,074,366,208 resident bytes.
+Its indexed reads are5,276,738,560 bytes and published writes187,775,744 bytes.
+All queued/reserved/transient/read/write/pending credits settle to zero. Population
+and warm charges remain separate; these are logical complete-entry counters,
+not physical disk traffic, measured energy, amortized cost or cold-load proof.
+
+The full reference is frozen before candidate analysis: all4349 standard/default
+keys from Off tick60, retaining unknown/absent/incompatible requirements and
+separate demand changes. A presence-only supplement is frozen before warm launch:
+original reference keys present in both final complete candidate censuses, with
+no quality, demand, GPU, dimension or component selection. Its4127-key cohort
+omits222 keys (42 population-only absences,49 warm-only,131 both); unknown,
+early-absent, missing-GPU, incompatible and relaxed-demand entries remain counted.
+Both original full reports are retained unchanged. Results below are sampled
+published-discard metadata, not exact first-visible time or main-view membership.
+
+| Fixed-target result | Off | Population | Warm relaunch |
+| --- | ---: | ---: | ---: |
+| Full4349, final count | 4218 | 3983 | 3930 |
+| Full4349, sample mean target% | 81.390 | 76.729 | 76.778 |
+| Common4127, final count | 4014 | 3934 | 3892 |
+| Common4127, final target% | 97.262 | 95.323 | 94.306 |
+| Common4127, sample mean target% | 81.834 | 80.013 | 80.092 |
+
+Every component, desired-discard and full-area stratum is reported, including
+small supplementary strata with slight positive means; no uniform regression
+or cache-causal attribution is asserted. Full-reference endpoint selection favors
+the reference's own key presence, so it is not used as causal proof. The separate
+common-presence result also supplies no overall quality improvement. Four focused
+supplement controls and independent source review pass; primary comparison and
+strict-census controls were already qualified.
+
+The exact same initial Home60 app-frame windows also retain every raw frame ID,
+both boundary neighbors and zero eligibility exclusions or ID gaps. Off has1383
+frames/1382 periods, population1364/1363, warm1282/1281. Interval p50/p95/p99 in ms:
+Off43.204/56.820/63.471; population43.708/56.396/63.989;
+warm46.216/59.567/66.658. Warm is about6.97%/4.84%/5.02% slower in this sequence.
+This is app cadence, not GPU duration or physical presentation; no causal or
+statistical population-wide regression is claimed. Combined with earlier mixed
+4 GiB full-route results, no loading-tail gain justifies adoption.
+
+The standalone component comparison is also an envelope, not fully avoided
+production work. Source audit pins OpenHT72ea0450: a production hit still pays
+fresh decoder construction, compressed-input copy, main-header parse and possible
+safe-discard reparse, eligibility/key hashing, validated read/rehydration and normal
+upload/mips. It skips invoke_line_based and its tile/packet/codeblock/IDWT/plane/
+pixel work. Standalone B excludes the retained prefix and production bookkeeping;
+its magnitude is not measured or asserted to explain these runtime results.
+
+Decision: do not ship this prepared-file implementation or add a Metal I/O owner.
+Real reuse is demonstrated, including a favorable ~96% warm hit rate without
+eviction, but the tested policy still demonstrates neither earlier target detail
+nor better loading frame tails. This is a no-go for this measured prototype on
+the required M1 Max workload, not proof that every future cache is impossible.
+Metal I/O adds no demonstrated advantage over ordinary transport in the retained
+native component tests. Do not retain disabled experimental code to imply progress.
+
+Root restores the13 experiment-only existing files to intakeff3aae and removes
+five added cache/observer files, their exclusive tests, preferences and CMake hooks.
+Only independent PPD815 bounds recovery and PPD811/816 capture qualification/stop
+repairs remain in application/tools code. Research source remains in Git atfa253;
+raw traces, all failures and aggregate receipts remain private. PPD812–814/818–819
+become deferred unshipped research findings with explicit re-entry actions, not
+production fix claims. PPD823's strict U32 private repair passes30 offline controls,
+review and all three clean runs; original failed103449 is retained.
+
+Private final receipts: prelogin-8g-home60-final-summary.json (all strata),
+prelogin-8g-home60-warm-and-common-receipt.json92b084a374607a755ab2de265fcc177233ddf69c87dd468363035bf1d8e07ab5,
+common reportf89e7e2d0135c8050fd771df9afbdd36a744ed27f40d513180dfdf86152217e2,
+and cadence9d7394d01ff49c5ddb8a0955f37ddae27cc0ba689a592e399005981ea6fb4475.
+Actual commands, input/source hashes, complete controls and failed attempts remain
+in their adjacent receipts. Cleaned native build/app/affected tests and final
+runtime qualification are next. No owner acceptance, issue closure, push, merge,
+release, physical cold-storage, energy or whole-product completion is claimed.

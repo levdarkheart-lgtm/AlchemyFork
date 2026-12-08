@@ -149,7 +149,6 @@ if(AL_BUILD_VIEWER)
     alfarplaneoverlay.cpp
     almetalbenchmark.cpp
     alquietdiagnostics.cpp
-    altexturequalityresearch.cpp
     alprobereadiness.cpp
     alfloaterblocked.cpp
     alfloaterdirectory.cpp
@@ -1032,7 +1031,6 @@ if(AL_BUILD_VIEWER)
     alfarplaneoverlay.h
     almetalbenchmark.h
     alquietdiagnostics.h
-    altexturequalityresearch.h
     alprobereadiness.h
     alfloaterblocked.h
     alfloaterdirectory.h

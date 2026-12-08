@@ -29,7 +29,6 @@
 #include <sys/stat.h>
 
 #include "llviewertexturelist.h"
-#include "altexturequalityresearch.h"
 
 #include "altexturepressurequeue.h"
 
@@ -323,7 +322,6 @@ LLViewerTextureList::~LLViewerTextureList()
 void LLViewerTextureList::shutdown()
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_TEXTURE;
-    ALTextureQualityResearch::shutdown();
     // clear out preloads
     mImagePreloads.clear();
 
@@ -800,7 +798,6 @@ void LLViewerTextureList::deleteImage(LLViewerFetchedTexture *image)
 void LLViewerTextureList::updateImages(F32 max_time)
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_TEXTURE;
-    ALTextureQualityResearch::sample(*this); // Observe even the teleport early-return boundary below.
     LL_PROFILE_PLOT("TextureList: textures", (int64_t)mImages.size());
     LL_PROFILE_PLOT("TextureList: finds", (int64_t)sFindCount);
     LL_PROFILE_PLOT("TextureList: find misses", (int64_t)sFindMissCount);

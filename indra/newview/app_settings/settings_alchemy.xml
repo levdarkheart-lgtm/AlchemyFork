@@ -24,28 +24,6 @@
             <key>Value</key>
             <integer>1</integer>
         </map>
-        <key>TexturePreparedCacheEnabled</key>
-        <map>
-            <key>Comment</key>
-            <string>Reuse validated prepared pixels for complete ordinary texture requests. Requires viewer restart.</string>
-            <key>Persist</key>
-            <integer>1</integer>
-            <key>Type</key>
-            <string>Boolean</string>
-            <key>Value</key>
-            <integer>0</integer>
-        </map>
-        <key>TexturePreparedCacheSizeMB</key>
-        <map>
-            <key>Comment</key>
-            <string>Maximum prepared texture cache size in MiB, capped at 8192. Requires viewer restart.</string>
-            <key>Persist</key>
-            <integer>1</integer>
-            <key>Type</key>
-            <string>U32</string>
-            <key>Value</key>
-            <integer>4096</integer>
-        </map>
         <key>ImageDecodeAdaptive</key>
         <map>
             <key>Comment</key>

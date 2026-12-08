@@ -5,7 +5,6 @@ add_library(llimage STATIC)
 target_sources(
   llimage
   PRIVATE
-    alpreparedtexturecache.cpp
     alj2clayout.cpp
     llimagebmp.cpp
     llimage.cpp
@@ -29,7 +28,6 @@ target_sources(
       FILES
         alimagedecodeestimate.h
         alimagedecodescheduler.h
-        alpreparedtexturecache.h
         alj2clayout.h
         llimage.h
         llimagebmp.h
@@ -65,7 +63,7 @@ if(AL_BUILD_TESTS)
     llimageworker_test
     PROJECT llimage
     SOURCES tests/llimageworker_test.cpp
-    UNIT llimageworker.cpp alpreparedtexturecache.cpp
+    UNIT llimageworker.cpp
     LIBRARIES llmath llcommon
   )
 
@@ -74,7 +72,7 @@ if(AL_BUILD_TESTS)
   al_add_test_binary(
     llimage_tests
     PROJECT llimage
-    SOURCES tests/llimage_test.cpp tests/alj2clayout_test.cpp tests/alimagedecodescheduler_test.cpp tests/alopenhtj2k_test.cpp tests/alpreparedtexturecache_test.cpp
+    SOURCES tests/llimage_test.cpp tests/alj2clayout_test.cpp tests/alimagedecodescheduler_test.cpp tests/alopenhtj2k_test.cpp
     BENCH_SOURCES tests/alg1decode_corpus_test.cpp
     LIBRARIES llimage ll::openjpeg
   )

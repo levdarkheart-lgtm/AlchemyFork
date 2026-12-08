@@ -19815,13 +19815,13 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-812 — Prepared-cache control calls can wait behind filesystem ownership
 
-- Status: investigating
+- Status: deferred
 - Confirmation: source_confirmed
 - Owner: Issue68 local prototype review
 - Discovered: 2026-12-08
 - Original reference: First uncompiled local alpreparedtexturecache.cpp uses the shared state mutex for snapshot/requestPurge and for worker openat/fstat/unlink/rename operations. Main-thread status/purge callers can inherit filesystem latency.
 - Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); retained private first-control-lock-review source/hash and independent review. This is a new unshipped implementation finding, not attribution to an owner-observed stall.
-- Next action: Make per-frame status reads nonblocking and purge notification atomic; keep filesystem, purge epoch/cancellation and accounting on the cache owner. Compile and test contention, raw/callback correctness and full cleanup before runtime.
+- Next action: No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation.
 - Verification: Pending corrective source review, actual build/tests and runtime. No successful prototype build or viewer performance result exists yet.
 - Owner verification: pending
 - Push approval: not_granted
@@ -19833,15 +19833,19 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-08: Coordinated owner1584c7c567 integrates as6f97483b78. Corrective source is present and the first native C++23 syntax snapshot passes; full canonical build/tests/runtime remain pending. Keep owner verification/push approval pending.
 
+- Resolution: The unshipped experiment is removed after measured runtime results fail adoption gates; corrective research and original failures remain in Git. This is not a production repair or owner-verification claim.
+
+- 2026-12-08: Issue68 rejects the bounded prototype after full/common quality and app-cadence comparisons. Remove exclusive shipping code/tests while retaining this record and its source-confirmed history.
+
 ## PPD-813 — Prepared write queue bounds raw bytes but not tiny-job metadata
 
-- Status: investigating
+- Status: deferred
 - Confirmation: source_confirmed
 - Owner: Issue68 local prototype review
 - Discovered: 2026-12-08
 - Original reference: First uncompiled alpreparedtexturecache.cpp store admission bounds raw payload bytes but has no pending-job count limit. Legal tiny RGB images can exhaust metadata memory long before the64MiB raw cap; disk MaxEntries is checked only at publication.
 - Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); independent source review of raw-copy/pending-map/deque/active-writer ownership. No runtime resource exhaustion or owner incident is asserted.
-- Next action: Cap all copying, queued and active pending writes together at256 entries before allocating job metadata/raw copies; retain byte limits and deduplication, and verify admission/release through purge/shutdown.
+- Next action: No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation.
 - Verification: Pending corrective source review and actual tests/build/runtime. The current finding is source-confirmed against an unshipped prototype only.
 - Owner verification: pending
 - Push approval: not_granted
@@ -19853,15 +19857,19 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-08: Coordinated owner1584c7c567 integrates as6f97483b78. Corrective source is present and the first native C++23 syntax snapshot passes; full canonical build/tests/runtime remain pending. Keep owner verification/push approval pending.
 
 
+- Resolution: The unshipped experiment is removed after measured runtime results fail adoption gates; corrective research and original failures remain in Git. This is not a production repair or owner-verification claim.
+
+- 2026-12-08: Issue68 rejects the bounded prototype after full/common quality and app-cadence comparisons. Remove exclusive shipping code/tests while retaining this record and its source-confirmed history.
+
 ## PPD-814 — Prepared startup shrink retains files by directory order
 
-- Status: investigating
+- Status: deferred
 - Confirmation: source_confirmed
 - Owner: Issue68 local prototype review
 - Discovered: 2026-12-08
 - Original reference: Integrated6f97483b78 scan calls roomLocked before comparing incoming persisted recency. When a smaller budget is selected, scanning recentA before oldB can evict A to admit B, despite their valid persisted timestamps.
 - Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); independent source case against first uncompiled integrated owner. This is a new candidate policy defect, not measured baseline behavior or an owner-reported symptom.
-- Next action: Collect bounded validated entry metadata, retain newest entries independently of enumeration order, delete rejected owned generations and add a reopen/shrink regression before native build.
+- Next action: No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation.
 - Verification: Pending corrective implementation and actual native test/build/runtime. Initial helper syntax-only proof does not validate this policy.
 - Owner verification: pending
 - Push approval: not_granted
@@ -19872,6 +19880,10 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-08: Corrective7f43d4a5c7 ranks bounded header metadata by persisted recency before admission and adds an actual-order reopen/shrink regression. Integrated locally before the first full native build; tests/runtime remain pending.
 
+
+- Resolution: The unshipped experiment is removed after measured runtime results fail adoption gates; corrective research and original failures remain in Git. This is not a production repair or owner-verification claim.
+
+- 2026-12-08: Issue68 rejects the bounded prototype after full/common quality and app-cadence comparisons. Remove exclusive shipping code/tests while retaining this record and its source-confirmed history.
 
 ## PPD-815 — Return teleport crashes in cached child bounding propagation
 
@@ -19941,13 +19953,13 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-818 — Initial temporary quality observer destructor hook outlives session
 
-- Status: investigating
+- Status: deferred
 - Confirmation: source_confirmed
 - Owner: Issue68 temporary research observer review
 - Discovered: 2026-12-08
 - Original reference: First uncompiled observer draft calls function-static Session shutdown from global LLViewerTextureList destructor. Session initializes after the global texture list, so destruction order can destroy Session first.
 - Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); independent source review before canonical integration. Frozen31ce2f9ede removes the destructor hook and retains explicit texture-list shutdown join. This is a new unshipped research-code finding, not an observed viewer crash.
-- Next action: Verify the corrected explicit idempotent shutdown lifecycle, source callsites, bounded writer tests and canonical build before actual research collection; remove all temporary observer code before publication.
+- Next action: No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation.
 - Verification: Corrected explicit shutdown is independently reviewed; actual helper lifecycle/FIFO/footer/bound tests and canonical69863/69865 builds pass. Functional155 and matched131/130-sample runs complete normal Quit with uncensored joined footers and zero dropped/I/O records. Observer remains temporary and must be removed before publication; no global-destructor runtime crash was attributed.
 - Owner verification: pending
 - Push approval: not_granted
@@ -19957,15 +19969,19 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-08: Initial concurrent draft review and author self-review identify the destruction-order defect. Corrected before first native integration/build by removing the global destructor hook; explicit app-owned texture-list shutdown remains. Retain the finding and distinguish it from actual runtime failures.
 
 
+- Resolution: The unshipped experiment is removed after measured runtime results fail adoption gates; corrective research and original failures remain in Git. This is not a production repair or owner-verification claim.
+
+- 2026-12-08: Issue68 rejects the bounded prototype after full/common quality and app-cadence comparisons. Remove exclusive shipping code/tests while retaining this record and its source-confirmed history.
+
 ## PPD-819 — Temporary quality observer failure footer races producer admission
 
-- Status: investigating
+- Status: deferred
 - Confirmation: source_confirmed
 - Owner: Issue68 temporary research observer review
 - Discovered: 2026-12-08
 - Original reference: First compiled67a65fed observer checks terminal reason before setting producer_active. Writer file-limit termination can finalize between them, leaving attempted/dropped counters mutable after the footer.
 - Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); independent source interleaving review before any observer runtime. A second reason check with release/acquire on separate atomics still permits both stale reads; use a sequentially consistent admission handshake. This affects already-censored failure metadata, not texture publication.
-- Next action: Integrate minimal sequentially consistent active/reason handshake and post-admission reason recheck, retain bounded writer deadlines/caps, validate actual helper and canonical build before live collection.
+- Next action: No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation.
 - Verification: Sequentially consistent admission/reason handshake and post-admission recheck integrate before runtime. Actual helper cap/footer/idle tests, independent review and canonical builds pass; completed functional/matched runs have exact attempted/enqueued/written counts and zero dropped/I/O records. Failure histories remain; no texture publication change or owner incident is asserted.
 - Owner verification: pending
 - Push approval: not_granted
@@ -19974,6 +19990,10 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-08: Source-only lifecycle review identifies a failure-footer accounting race in an unshipped research observer. Initial recheck correction is insufficient under cross-atomic store buffering; author/reviewer agree on the minimal sequential-consistency fix before runtime. No user incident or valid-data corruption is asserted.
 
+
+- Resolution: The unshipped experiment is removed after measured runtime results fail adoption gates; corrective research and original failures remain in Git. This is not a production repair or owner-verification claim.
+
+- 2026-12-08: Issue68 rejects the bounded prototype after full/common quality and app-cadence comparisons. Remove exclusive shipping code/tests while retaining this record and its source-confirmed history.
 
 ## PPD-820 — Private quality mode join omits expected dimensions at anchor
 
@@ -20030,17 +20050,19 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-823 — Private budget preflight rejects textual U32 override
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue68 private QA orchestration
 - Discovered: 2026-12-08
 - Original reference: First8192MiB Off run103449/PID53537 uses69868/fa253. LLViewerControl.get returns TexturePreparedCacheSizeMB as the string8192 after the temporary CLI override; auto-quality-route and mark-quality-ready compare it directly with an integer8192 and reject valid equivalent policy metadata.
 - Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); actual raw cache-policy-before.json retains the textual value, actual startup log confirms disabled budget0, no ready.json or controlled interval starts. Root stops only its automator and requests normal viewer Quit. No viewer cache failure or performance conclusion is attributed.
 - Next action: After verified normal Quit/PID absence, normalize only strictly legal U32 API representations for comparison, preserve original raw metadata, retain exact requested/actual policy-log checks and malformed-value rejection. Test actual textual8192 plus wrong/string/boolean/range cases, independently review and freeze before a new launch.
-- Verification: Corrective implementation and tests pending. First run remains failed setup; no telemetry prefix is promoted.
+- Verification: Strict U32 integer/canonical-text normalization passes30 focused offline controls, syntax and independent review, preserving raw metadata and actual budget-log checks. Clean Off104340/population104918/warm105801 all qualify and complete normal Quit with unchanged415controls. First103449 remains failed setup; no telemetry prefix is promoted.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-08: Actual first explicit-budget preflight reveals API serialization differs between default numeric and CLI-overridden U32 values. Register before repair; retain failed run and correct only private measurement consumers offline.
+
+- 2026-12-08: Private fix is qualified offline and through all three clean explicit-budget runs. The measured cache is subsequently rejected and shipping experimental code removed; private helper history remains for evidence review.
