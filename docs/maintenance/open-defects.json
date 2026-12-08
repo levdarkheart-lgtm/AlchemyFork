@@ -3721,6 +3721,12 @@
       "title": "Private budget preflight rejects textual U32 override",
       "status": "ready_for_owner",
       "next_action": "After verified normal Quit/PID absence, normalize only strictly legal U32 API representations for comparison, preserve original raw metadata, retain exact requested/actual policy-log checks and malformed-value rejection. Test actual textual8192 plus wrong/string/boolean/range cases, independently review and freeze before a new launch."
+    },
+    {
+      "id": "PPD-824",
+      "title": "LLDB crashes during cleaned runtime environment proof",
+      "status": "deferred",
+      "next_action": "Preserve the host DWARF-parser crash for a separate debugger/symbol investigation. Future private environment reads must avoid this failing typed SBValue path or revalidate it; use exact matching-DWARF offsets and source/UUID/PID guards for the qualified bounded raw method. Do not alter viewer rendering."
     }
   ]
 }

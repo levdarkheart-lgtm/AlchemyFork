@@ -1,6 +1,6 @@
 # Issue68 — prepared texture-cache and Metal I/O opportunity
 
-Status: local investigation complete; prototype rejected and cleanup qualification in progress. Owner selects issue68 and explicitly requests a branch from main.
+Status: local investigation and cleaned qualification complete; prototype rejected, owner review pending. Owner selects issue68 and explicitly requests a branch from main.
 Branchcodex/issue-68-prepared-texture-cache is isolated at
 /Users/dekstroza/.codex/worktrees/issue-68-prepared-texture-cache/Alchemy,
 baseff3aae2cdc0c6f7733338cefa661bed401197e0b, freshly fetched main. No other
@@ -898,3 +898,76 @@ Actual commands, input/source hashes, complete controls and failed attempts rema
 in their adjacent receipts. Cleaned native build/app/affected tests and final
 runtime qualification are next. No owner acceptance, issue closure, push, merge,
 release, physical cold-storage, energy or whole-product completion is claimed.
+
+
+## Cleaned candidate qualification
+
+Cleanup33821609a17585dbff211ee6380f083790e7e502 configures/builds successfully.
+Separate review app69870/executable312d456c9f88b0400e9b4d9e34dd43f24590da55245bbc698c430eb2acd1a3e8
+passes346ARM64/source/OpenHT/signature and matching80E455B8-E5E4-3AF0-9E03-1947D67C665D
+symbols. Native symbol search finds no cache/observer symbols. Five remaining
+image/worker suites pass59 cases/1518 assertions. Actual-source recovery fixture
+passes121 checks under ASan+UBSan (Darwin leak sanitizer disabled); full tooling
+passes295 tests with one optional skip. Final diff/source review verifies the13
+restored files byte-for-byte against intakeff3aae and all five additions absent.
+Only the five independent bounds/recovery/capture source/test files remain changed.
+
+All1577 experimental prepared entries,6,074,366,208 bytes including lock, are
+atomically renamed from the experiment-only normal-cache subdirectory into private
+evidence after all viewers exit and the owner lock is acquired. No deletion or
+encoded/other owner-cache purge occurs. Final profile has neither experimental
+preference persisted. The retired directory is outside the normal cache namespace.
+
+Cleaned run112848/PID72692 launches normal profile with no cache overrides or
+observer activation, establishes native fullscreen before saved login, and proves
+415 equal controls, actual OpenHT0.27 and active HDR/Spatial scene output. First
+data-only typed LLDB environment proof crashes the debugger in DWARF completion;
+viewer stays running and no debugger/server remains. PPD824 preserves that failure.
+A source/UUID/PID-pinned raw method reads only76 environment bytes at exact matching
+DWARF offsets, calls no inferior functions and records no pointer or unknown asset
+IDs. Independent review passes; actual probe exits0 and verifies current Midday.
+It detaches before the functional route. This is not timing evidence. An initial
+relative-path phase-controller invocation correctly refuses before starting; its
+receipt is retained. The absolute-path route then starts Home15/Club60/Home30/
+Club60/Home15 with normal Quit requested only after both returns complete.
+Exact commands/exits/identities and private original/alternate proof receipts remain
+in candidate-build/cleaned/ and runtime/runs/20261208T112848Z/. Functional completion
+and final stored-control/process cleanup checks remain pending at this entry.
+
+
+## Final observed handoff — 2026-12-08
+
+Cleaned69870/source33821609a17585dbff211ee6380f083790e7e502 completes all five
+functional phases and both Club-to-Home returns with controller exit0, normal Quit,
+Goodbye and verified PID72692 absence. Byte-zero watcher ends process_absent /
+normal_quit_observed with11651 INFO,348 WARNING and no ERROR/FATAL. Existing asset/
+material warning families remain separate; this is not a whole-product stability
+claim. Final stored415-control capture exactly matches before; neither retired
+cache preference is serialized and the normal-cache experimental directory stays
+absent. Both run-owned watcher/idle helper PIDs are absent. Root's bounded idle
+assertion25987 has already expired; final-cleanup.json records no owned process
+left running. No CUA app lookup is performed after Quit.
+
+The raw-data environment workaround and functional route do not supply timing or
+continuous-Noon proof, and final native diagnostics are not promoted as a new
+performance result. All performance conclusions remain tied to the earlier
+qualified69851/69865/69868 experiments. PPD824's debugger failure remains deferred;
+its first failure and successful alternate proof are both retained. PPD815's
+bounds/recovery source is unchanged from the earlier actual failing/passing and
+successful on/off route evidence; final cleaned qualification adds another exact
+candidate with both returns successful. Owner confirmation remains pending.
+
+The independent final cleanup review passes against intakeff3aae: exactly five
+application/tool files differ, with no prepared cache, observer, settings, CMake,
+identity wiring or permission-argument remnants. Source/tool trees at the final
+documentation commit remain identical to qualified338216. Tests/build/app proof
+are scoped as recorded above; no additional release or global stability gates are
+claimed. All research commits, failed/censored attempts and private evidence remain.
+
+Deliverable: local branchcodex/issue-68-prepared-texture-cache and staged
+artifacts/metal/issue-68/staged/Alchemy Issue68 Review.app (69870), executable
+SHA312d456c9f88b0400e9b4d9e34dd43f24590da55245bbc698c430eb2acd1a3e8.
+The issue68 research decision is no-go for this tested cache/MetalIO path; the
+reviewable product changes are the independent bounds recovery and capture-harness
+fixes. Owner review/verification and publication decision are the next boundary.
+No push, PR, issue closure, merge or release was performed for this scope.

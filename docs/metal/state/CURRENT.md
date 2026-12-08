@@ -1,5 +1,4 @@
 # Current maintenance state
-
 ## Issue68 — prepared texture-cache/Metal I/O opportunity
 
 [Issue68](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/68) uses codex/issue-68-prepared-texture-cache from mainff3aae2cdc in an isolated worktree.
@@ -14,9 +13,12 @@ initial Home60 app p95:56.820/56.396/59.567ms. No causal regression is claimed.
 Research source remains in Git/private receipts. Root removes18 exclusive source/
 test/settings/CMake files; only PPD815 bounds and811/816 capture fixes remain.
 812–814/818–819 are deferred unshipped findings, not owner-verified repairs.
-Next: qualify cleaned native candidate and review complete final source diff.
-Owner acceptance/publication remains pending; no issue closure or release.
-
+Cleaned69870/338216 builds/verifies346ARM64/source/OpenHT/signature/symbols;59native
+cases/1518assertions,121ASan/UBSan recoverychecks,295tools(1skip) pass. Final route
+completes both returns/normal Quit,415stored unchanged, owned processes absent.
+PPD824host LLDB parser crash is bypassed by verified76-byte raw Midday proof;
+underlying debugger issue stays deferred. Next: owner review/verification. No push,
+PR, issue closure, merge or release.
 ## Issue92 closed; Alpha14 dispatch retained
 
 [HDR ledger](../work/active/issue-92-edr-headroom.md): owner-approved main publication

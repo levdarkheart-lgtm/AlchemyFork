@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-824 -->
+<!-- next-defect-id: PPD-825 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19912,6 +19912,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-08: B2cacheon69851 completes both return transitions and normalQuit with settled zero pending/transient credits; A1cacheoff already passes same route. Source-confirmed repair is ready for owner testing, with owner verification/publication still pending.
 
+- 2026-12-08: Experiment is rejected and removed after measured no-go. Cleaned69870/source338216 builds/verifies, passes121 actual-source ASan/UBSan recovery checks,59 native image/worker cases and295 tool tests(1optional skip), then completes Home/Club/Home/Club/Home with both return transitions, normal Quit/Goodbye and PID absence. All415 stored controls remain unchanged. Bounds source is unchanged from prior qualified repair; owner verification/publication remain pending.
+
 ## PPD-816 — Overview stop timer can signal natural finalization again
 
 - Status: ready_for_owner
@@ -20066,3 +20068,25 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-08: Actual first explicit-budget preflight reveals API serialization differs between default numeric and CLI-overridden U32 values. Register before repair; retain failed run and correct only private measurement consumers offline.
 
 - 2026-12-08: Private fix is qualified offline and through all three clean explicit-budget runs. The measured cache is subsequently rejected and shipping experimental code removed; private helper history remains for evidence review.
+
+
+## PPD-824 — LLDB crashes during cleaned runtime environment proof
+
+- Status: deferred
+- Confirmation: reproduced
+- Owner: Issue68 final functional qualification
+- Discovered: 2026-12-08
+- Original reference: Cleaned69870/source33821609a1 run112848/PID72692 is running normally. Matching-symbol data-only environment_data.py proof invokes LLDB's SBValue Python APIs; xcrun lldb exits by SIGSEGV (-11) before writing environment-data.json.
+- Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); retained environment-data-lldb.log and invocation receipt. Viewer remains running and no debugger/server remains; no ready.json, controlled route or performance claim is promoted.
+- Next action: Preserve the host DWARF-parser crash for a separate debugger/symbol investigation. Future private environment reads must avoid this failing typed SBValue path or revalidate it; use exact matching-DWARF offsets and source/UUID/PID guards for the qualified bounded raw method. Do not alter viewer rendering.
+- Verification: Stack identifies DWARFASTParserClang type completion reached by SBValue::Dereference; underlying debugger/symbol cause remains unknown. Matching69870 UUID80E455B8-E5E4-3AF0-9E03-1947D67C665D DWARF/nm offsets support a separately reviewed76-byte raw-read collector. Actual raw probe exits0, verifies selected LOCAL and identical local/current sky carrying exact Midday identity, detaches and leaves the viewer running. No inferior functions or unknown asset/pointer output. Original failed log/receipt remain unchanged; no performance evidence is taken from setup.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: First final cleaned runtime environment proof fails inside the host debugger. Preserve the running viewer and failed evidence; investigate a bounded read-only alternative before continuing qualification.
+
+- Resolution: Final functional qualification proceeds through the successful bounded raw-data proof. The host debugger type-parser defect remains deferred and is not claimed repaired by the viewer changes.
+
+- 2026-12-08: Independent source review and exact matching-DWARF/nm field evidence qualify the alternate collector. Actual76-byte read verifies current Midday with exit0; the original failed typed probe is retained. The final route starts only after successful proof.
