@@ -94,7 +94,102 @@ Root exclusively owns tracked sources/docs, build and runtime. Three agents own
 private parser/cache-observer/OpenHT-only CPU adapter preparation. No source
 instrumentation/cache architecture, new viewer run or performance result exists.
 
-Next: configure/build the existing DEBUG-enabled diagnostic candidate from this
-pinned branch with canonical tools and verified OpenHT receipt; prepare private
-read-only episode/content joins, qualify the exact app, then collect the missing
-normal-profile repeated-visit evidence. Scope remains local until owner acceptance.
+## Measurement preparation and retained setup failure — 2026-12-08
+
+Source is `5d11a069b154178206ced781ef66a44227cc901f`; application sources remain
+unchanged. Doctor and canonical first configure/build exit 0. First staged 69841
+passes 346 ARM64 slices, embedded source/OpenHT receipt/import checks, strict
+ad-hoc signature verification and matching dSYM UUID. Built-in metallib is
+`f58f3653ca0115070f90495c04c34b42e3fe742d90fa9fe2db21ec605aefeb4a`.
+Private analysis tools pass 37 synthetic checks at the initial combined run;
+later additions have their own receipts. These are preparation, not cache results.
+
+The first normal-profile Home launch (`runtime/runs/20261208T000157Z`, PID 24381)
+reaches the world, proves actual OpenHT 0.27.0, native fullscreen/drawable
+3456×2168, selected/effective Spatial 75%, retained ACES/HDR and 14.79× effective
+headroom. Continuous watch starts at byte 0 and ends process_absent after normal
+Quit: 3248 lines, 80 WARNING, no ERROR/FATAL. Asset/material delivery warnings
+remain separate from cache research; no new renderer repair is attributed.
+
+That run is a **failed measurement setup**: no Texture DEBUG rows appear.
+`AL_ENABLE_RELEASE_DEBUG_LOGGING=ON` alone is ineffective outside an `Alchemy Test`
+channel (`indra/CMakeLists.txt`: dependent option). The cached INTERNAL value is
+not its effective value. Actual Release compile commands still contain
+`LL_DISABLE_DEBUG_LOGGING=1`. This is an operator setup error, not a confirmed
+product defect. No reuse conclusion or qualified performance result uses it.
+Canonical reconfigure with channel `Alchemy Test Cache Research` exits 0 and the
+actual Release texture-fetch compile command now excludes the disable macro;
+the corrected build is underway. No normal cache/profile logging override was
+written. Bundled diagnostic logcontrol changes affect only a private staged app.
+
+Initial arrival can log `LLAgent::setRegion` before its name/UUID is assigned.
+Neighbor SimulatorFeatures callbacks cannot prove current arrival. Private
+read-only proof will instead join the movement handle to a fresh supported
+LLFloaterAbout.getInfo current-region reply, retaining only an anonymous alias
+and handle hash. No camera information or raw About/position reply is persisted.
+
+## Corrected build and external live-test blocker
+
+Corrected canonical configure/build both exit 0. Staged `Alchemy Test Cache
+Research.app` is 69841/source `5d11a069b154178206ced781ef66a44227cc901f`, executable
+SHA256 `9a7ee7890890cf71bd7860e0dfc51fdc4e3dc932d99a1b73fc3316f274c428b3`.
+346 ARM64 slices, embedded source/OpenHT receipt/imports, strict ad-hoc signature
+and matching dSYM UUID `8536B2B2-BF69-3880-BC72-904368B614C8` pass. Shader hash
+remains the accepted value above. Exact build/signature/decoder receipts remain
+private under `artifacts/metal/issue-68/`; this is a diagnostic app, not a release.
+
+Second normal-profile run `runtime/runs/20261208T002334Z`/PID 39832 proves real
+Texture DEBUG events, actual OpenHT 0.27.0, current Home alias/handle through the
+read-only API, and all 415 live visual controls equal to the initial stored map.
+The Mac then presents a real external blocker: CUA reports the Mac is locked and
+automatic unlock failed. Owner unlock is requested. No fullscreen proof or
+`ready.json` is created and the controlled visit plan is **not started**.
+Data-only LLDB setup attach times out at 60 seconds before reading Midday; no
+Midday proof is invented. Its orphan debugserver is identified by invocation and
+start time against the attach log, terminated with SIGTERM and verified absent.
+Normal viewer Quit succeeds; final byte-0 watch is process_absent/Goodbye,
+30,448 lines, 97 WARNING, no ERROR/FATAL. Known asset/material delivery symptoms
+remain separate; no warning family is silently discarded.
+
+The normal profile's complete 415-control stored map is read again after both
+Quits and is unchanged. No profile logging override, cache purge or experimental
+graphics setting is written. Both owned viewers/watchers and the failed debugger
+helper are closed. No trace, GPU benchmark or repeat-visit performance run exists.
+
+## Independent preparation completed while screen access is blocked
+
+- Latest private analysis checks: 64 pass; controller/region proof: 17 pass.
+  Real log parsing adds zero malformed envelopes: 3853 observed accepted-success
+  rows, 3657 paired starts, 196 unmatched successes. These are **locked setup-only**
+  observations; there is no numerical logger-loss rate or qualified reuse census.
+- Read-only current-cache observation selects 3572 observed IDs within a 1 GiB
+  encoded-byte cap, stable before/after: 1682 complete, 1266 partial, 305 absent,
+  310 byte-bound exclusions and 9 parser/EOC rejections. Rejections are eligibility
+  failures, not an attributed new viewer defect. Exact IDs/content remain private.
+  1258 paired episodes are compatible with complete current cache content; none
+  has a recorded historical decoder-input SHA. Default-fetch type alone cannot
+  prove absence of CPU raw/sculpt/aux consumers.
+- An independent CPU-only replay uses 46 complete current-source inputs sampled
+  deterministically across observed size/component bins, not a random workload.
+  All source hashes, output geometry/components, dump lengths and five measured
+  samples per case validate; no per-case errors/failures. Sole OpenHT 0.27.0,
+  one worker/one codec thread, one warmup, five rounds: median complete-corpus
+  envelope 2306.226 ms. No viewer/build/GPU benchmark runs concurrently.
+  This envelope includes decode setup/copy/allocations/interleave; it is not pure
+  codec CPU time, loading latency, cache benefit or a native I/O result.
+- That selected corpus contains 16,905,510 encoded bytes and 155,395,072 actual
+  original-component raw bytes (9.192×). Tight RGBA base size would be 177,751,040
+  bytes (10.514×), excluding mips/padding/metadata/raw-aux needs. Actual prepared
+  write/read, cache growth/eviction and B/C costs are still unmeasured.
+
+Decision remains **unresolved**, not no-go: missing/lossy observations and a locked
+setup cannot establish realistic eligible reuse or reject an optimization. No
+shipping cache, Metal I/O owner, new preference or dormant prototype is added.
+
+Next after owner unlock: relaunch the exact corrected app with byte-0 watch;
+verify native fullscreen/3456×2168, active Midday and stored/effective controls;
+create the guarded readiness receipt; execute the prepared Home/Club repeats,
+normal Quit and second normal relaunch with the existing cache. Collect a bounded
+INFO-only CPU loading control, then decide whether actual reuse supports A/B/C.
+All private helpers, destinations and pixels remain ignored/local. No push,
+issue closure or publication is authorized for this new scope.

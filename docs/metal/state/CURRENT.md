@@ -6,11 +6,13 @@
 codex/issue-68-prepared-texture-cache from mainff3aae2cdc in an isolated worktree.
 [Ledger](../work/active/issue-68-prepared-texture-cache.md) defines complete behavior,
 A/B/C decisions, privacy and actual gates. Doctor0/M1Max; no viewer live at intake.
-Existing aggregate telemetry lacks joined repeat/content/representation evidence.
-Next: existing DEBUG-enabled diagnostic build and private read-only episode/cache
-join, then current normal-profile repeated-load attribution. No cache/IO architecture
-or performance result yet; no new publication authority. Preserve soleOpenHT/HDR/
-resource transactions, normal quality/cache and all previous accepted scope.
+Corrected Test-channel69841/source5d11 passes build/app/OpenHT/symbol checks;
+64 private analysis +17 controller tests pass. CUA reports lockedMac/failed unlock;
+owner unlock requested. Both setup viewers quit normally with byte0 watch;
+all415 visual controls unchanged. CPU-only46-input replay passes; no qualified
+reuse/performance result. Next: unlock, exact fullscreen/Midday relaunch, repeats
+and INFO loading control. No cache/IO architecture/publication authority. Preserve
+soleOpenHT/HDR/resource transactions, normal quality/cache and accepted scope.
 
 ## Issue92 closed; Alpha14 dispatch retained
 
