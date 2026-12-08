@@ -149,7 +149,7 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Complete issue94 build/UI verification and owner review; accepted61/92 stay closed.
+Issue94 build/UI checks and personal owner verification are complete; [PR95](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/95) and GitHub94 retain the authorized publication receipt. Accepted61/92 stay closed.
 Accepted51/52require no new repair collection. Preserve separate41/42 and parked43.
 Tests do not establish prolonged stability or strict no-GL runtime qualification.
 The [release gates](../VALIDATION.md), including independent build/review evidence,
