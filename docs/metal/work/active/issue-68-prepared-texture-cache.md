@@ -1,11 +1,12 @@
 # Issue68 — prepared texture-cache and Metal I/O opportunity
 
-Status: local investigation and cleaned qualification complete; prototype rejected, owner review pending. Owner selects issue68 and explicitly requests a branch from main.
+Status: investigation and cleaned qualification complete; owner accepts rejection and explicitly authorizes branch/findings publication. Independent retained repairs still await owner verification. Owner selects issue68 and explicitly requests a branch from main.
 Branchcodex/issue-68-prepared-texture-cache is isolated at
 /Users/dekstroza/.codex/worktrees/issue-68-prepared-texture-cache/Alchemy,
 baseff3aae2cdc0c6f7733338cefa661bed401197e0b, freshly fetched main. No other
 worktree is changed. Issue68 and parent57's corrected gates are read before work.
-No push/publication approval for this new scope. Preserve closed92/Alpha14's
+At intake no push/publication approval existed; the owner now explicitly authorizes
+this issue branch and findings. Preserve closed92/Alpha14's
 unmonitored dispatch; this task does not resume release monitoring.
 
 ## Complete intended result and decision boundary
@@ -971,3 +972,30 @@ The issue68 research decision is no-go for this tested cache/MetalIO path; the
 reviewable product changes are the independent bounds recovery and capture-harness
 fixes. Owner review/verification and publication decision are the next boundary.
 No push, PR, issue closure, merge or release was performed for this scope.
+
+
+## Owner accepts rejection and authorizes publication — 2026-12-08
+
+The owner responds: “Ok rejected mark issue and push the branch and all findings
+to GitHub”. This accepts the no-go decision and explicitly authorizes publishing
+this branch, its research history and aggregate findings, and marking issue68
+rejected. It does not mark the independent PPD815/811/816 repairs owner-verified
+or authorize merging to main or publishing a release.
+
+[Public results](../../reports/issue-68/RESULTS.md) and
+[complete aggregate strata/charges](../../reports/issue-68/aggregate-results.json)
+make the findings reviewable without private artifacts. Full primary/supplementary
+strata, endpoint statuses, demand changes, separate storage charges and same-window
+frame checks are included. The full investigation history above remains intact.
+Two independent publication audits inspect all31 existing research commits and111
+newly reachable blobs, including deleted prototype versions: only intended source,
+synthetic tests, aggregate findings and build provenance are present, with no
+credentials, private asset/location traces, raw captures or binary payloads.
+Additional public report files are reviewed before push. Application/tools trees
+remain identical to qualified338216; only documentation changes after validation.
+
+Publication targets levdarkheart-lgtm/AlchemyFork through the verified owner account.
+Issue68 will be marked rejected with the existing wontfix label and closed as
+not_planned, linking the pushed branch, report and complete ledger. A draft review
+PR may carry the retained repairs and findings; no merge or release is authorized.
+Actual remote head, issue state and PR outcome are recorded after successful writes.

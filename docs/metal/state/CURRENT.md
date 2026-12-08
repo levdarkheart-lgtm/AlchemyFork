@@ -17,8 +17,8 @@ Cleaned69870/338216 builds/verifies346ARM64/source/OpenHT/signature/symbols;59na
 cases/1518assertions,121ASan/UBSan recoverychecks,295tools(1skip) pass. Final route
 completes both returns/normal Quit,415stored unchanged, owned processes absent.
 PPD824host LLDB parser crash is bypassed by verified76-byte raw Midday proof;
-underlying debugger issue stays deferred. Next: owner review/verification. No push,
-PR, issue closure, merge or release.
+underlying debugger issue stays deferred. Owner accepts no-go and branch/findings
+publication; mark68 rejected. [Report](../reports/issue-68/RESULTS.md). Fixes await owner test; no merge/release.
 ## Issue92 closed; Alpha14 dispatch retained
 
 [HDR ledger](../work/active/issue-92-edr-headroom.md): owner-approved main publication
