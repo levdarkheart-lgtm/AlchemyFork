@@ -3643,6 +3643,90 @@
       "title": "Transient projector-shadow validation rejects lighting during an owner movement test",
       "status": "investigating",
       "next_action": "Trace the projector texture/dimension/transform/constants validation and output-source admission to identify the actual rejected field/producer. Reuse retained logs/source and obtain only missing operand evidence if needed; preserve validation and transaction cancellation. Do not attribute this to terrain omission, HDR, keyboard delay or movement without proof."
+    },
+    {
+      "id": "PPD-811",
+      "title": "Overview coverage rejects numbered GPU metric names",
+      "status": "ready_for_owner",
+      "next_action": "Normalize only the numeric enum prefix before the existing exact family whitelist; preserve PID, actual span, malformed-row, positive-frame and gap gates. Requalify retained exports without recording again."
+    },
+    {
+      "id": "PPD-812",
+      "title": "Prepared-cache control calls can wait behind filesystem ownership",
+      "status": "deferred",
+      "next_action": "No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation."
+    },
+    {
+      "id": "PPD-813",
+      "title": "Prepared write queue bounds raw bytes but not tiny-job metadata",
+      "status": "deferred",
+      "next_action": "No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation."
+    },
+    {
+      "id": "PPD-814",
+      "title": "Prepared startup shrink retains files by directory order",
+      "status": "deferred",
+      "next_action": "No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation."
+    },
+    {
+      "id": "PPD-815",
+      "title": "Return teleport crashes in cached child bounding propagation",
+      "status": "ready_for_owner",
+      "next_action": "Owner verifies the source-pinned69851 bounds repair after successful local on/off repeat routes; retain failed B1, its exact crash/test history and unchanged owner caches. Continue issue68 performance evaluation separately."
+    },
+    {
+      "id": "PPD-816",
+      "title": "Overview stop timer can signal natural finalization again",
+      "status": "ready_for_owner",
+      "next_action": "Suppress timer-generated stop once natural finalization is observed, retain explicit owner-stop behavior and finite finalization/total deadlines, test both natural/manual paths. Preserve A1 failure and do not claim this fixes Apple finalization latency."
+    },
+    {
+      "id": "PPD-817",
+      "title": "Performance API doubles texture allocation unit conversion",
+      "status": "deferred",
+      "next_action": "In a separate scoped statistics repair, confirm the public unit contract and correct/test the API conversion against the byte getter and console. Do not expand issue68 or silently reinterpret historical API measurements."
+    },
+    {
+      "id": "PPD-818",
+      "title": "Initial temporary quality observer destructor hook outlives session",
+      "status": "deferred",
+      "next_action": "No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation."
+    },
+    {
+      "id": "PPD-819",
+      "title": "Temporary quality observer failure footer races producer admission",
+      "status": "deferred",
+      "next_action": "No shipping cache/observer remains after the issue68 no-go cleanup. If a future prepared-cache proposal resumes this mechanism, reopen this stable record and reuse the preserved corrective source/tests before implementation."
+    },
+    {
+      "id": "PPD-820",
+      "title": "Private quality mode join omits expected dimensions at anchor",
+      "status": "investigating",
+      "next_action": "Require expected dimensions/preset at the first qualifying point and every later point, retain all later failures without reanchoring, run wrong-initial-size/later-failure/missing-frame/state controls. Preserve continuous-frame cadence failures separately from complete sampled point-mode proof."
+    },
+    {
+      "id": "PPD-821",
+      "title": "Private quality preflight truncates legal observer records",
+      "status": "investigating",
+      "next_action": "Share a bounded latest-complete-record reader across the private automator/proof consumers, handle a trailing partial record, retain PID/source/freshness/censored-footer checks, test large/partial records before live automation."
+    },
+    {
+      "id": "PPD-822",
+      "title": "Private automator refusal can overwrite a previous receipt",
+      "status": "investigating",
+      "next_action": "Refuse existing receipts before entering the receipt-writing/error path, preserve original bytes on repeats, test normal-completion/exit races and bounded refusal before executing live automation."
+    },
+    {
+      "id": "PPD-823",
+      "title": "Private budget preflight rejects textual U32 override",
+      "status": "ready_for_owner",
+      "next_action": "After verified normal Quit/PID absence, normalize only strictly legal U32 API representations for comparison, preserve original raw metadata, retain exact requested/actual policy-log checks and malformed-value rejection. Test actual textual8192 plus wrong/string/boolean/range cases, independently review and freeze before a new launch."
+    },
+    {
+      "id": "PPD-824",
+      "title": "LLDB crashes during cleaned runtime environment proof",
+      "status": "deferred",
+      "next_action": "Preserve the host DWARF-parser crash for a separate debugger/symbol investigation. Future private environment reads must avoid this failing typed SBValue path or revalidate it; use exact matching-DWARF offsets and source/UUID/PID guards for the qualified bounded raw method. Do not alter viewer rendering."
     }
   ]
 }

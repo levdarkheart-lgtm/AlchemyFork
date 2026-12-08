@@ -20100,17 +20100,21 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 ## PPD-825 — Object edit panel divider extends below the floater
 
-- Status: investigating
-- Confirmation: source_confirmed
+- Status: verified
+- Confirmation: reproduced
 - Owner: Issue94 integrator
 - Discovered: 2026-12-08
 - Original reference: Original Alchemy408fd6c014 has the same floater_tools.xml object_vertical, LLPanel child-before-parent construction, LLTabContainer page resize, LLView follows behavior and LLViewBorder full-height line draw.
 - Evidence: [Issue94 task ledger](work/active/issue-94-object-tab-divider.md); private owner screenshot dated 8 December 2026; [GitHub issue94](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/94).
-- Next action: Trace original/current divider geometry, reproduce without changing object content, and qualify the smallest attributed layout/draw repair.
-- Verification: Source derives actual pageheight456 and fixed500-high top-only divider bottom−50, matching the owner's column/overrun. Proposed XUI-only correction follows top and bottom with explicit6-unit insets. Build, live corrective verification and owner acceptance remain pending.
-- Owner verification: pending
-- Push approval: not_granted
+- Next action: Publish and merge the owner-verified issue94 scope under explicit authorization; retain evidence and reopen if this symptom recurs.
+- Verification: Corrected69871/bb0afef592 builds and passes3affected UI CTests,346ARM64 slices, deep signature, source/import/OpenHT checks, XML/harness/strict-source gates. Actual in-world General → Object → General → Object observations keep the divider within its panel. The owner personally checks this candidate and confirms “looks good, i checked” and “fixed”.
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
 - 2026-12-08: Registered before repair on mainff3aae2cdc. IDs811–824 already belong to the independently published issue68 branch; allocate825 without reusing them. Preserve the running owner session and unrelated worktrees. Source/reference trace and bounded candidate qualification remain pending.
+
+- 2026-12-08: Owner directs autonomous verification, publication, PR merge and closure once fixed/ready. Baseline69839 reproduces General → Object overrun, with normalQuit and a byte-identical complete retained log. Corrected69871 build/tests/live verification remain pending; this is not owner or agent confirmation of the candidate.
+
+- 2026-12-08: Candidate69871/executable81261b53df14 is observed in-world with its actual normal-profile log continuously watched and zeroERROR/FATAL at acceptance. Keyboard tab navigation verifies the correct inset and unchanged General control. Owner personally confirms the fix, authorizes autonomous push/PR/merge/closure, and supplies acceptance before publication. No renderer, other widget or object-content code is changed.

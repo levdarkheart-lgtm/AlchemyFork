@@ -1,13 +1,8 @@
 # Maintenance transition work
 
-## Current assignment — Issue94 Object tab divider
+## Current assignment — Issue94 verified; publication authorized
 
-[Task and evidence](../metal/work/active/issue-94-object-tab-divider.md), branch
-`codex/issue-94-object-tab-divider` from mainff3aae2cdc. PPD825 records the inherited
-fixed-height divider overflow before repair. Proposed two-attribute XUI change
-binds it to the Object panel's top/bottom with6-unit insets. Complete canonical
-candidate build, relevant existing checks and actual tab transition verification;
-deliver locally for owner testing. No push/main merge/release is authorized.
+[Task/evidence](../metal/work/active/issue-94-object-tab-divider.md), PPD825, branch `codex/issue-94-object-tab-divider` from mainff3aae2cdc. Candidate69871/bb0afef592 builds and passes3UI tests and app/source/decoder/signature/static gates; actual in-world tab transitions are correct and owner personally confirms “fixed”. Execute authorized scoped push/PR merge/94closure with head/base guard; GitHub94 records the final receipt. No release or unrelated PR93 integration is assigned.
 
 Current: [Alpha14 release](../metal/work/active/release-alpha14-main-20261207.md) dispatched as run47937808112/source01c991/tag26.4.0.69839-alpha14/publish=true. Owner says no watch; no hosted success claimed. PPD727 notes refreshed; issue92 remains closed.
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
@@ -143,21 +138,7 @@ clean-viewer-5c769640f8-20261129 DELIVERY.json. No new viewer source change.
 
 ## Focused external-review corrections
 
-PPD-678–682 cover reference scope, ordinary test selection, the root dependency
-gitlink, exact LLVM provisioning/preflight and public onboarding. The accepted
-fa12 viewer tree and analyzer finding baseline are unchanged. Integrated local
-checks pass: 267 Python tests (one optional private-input skip), 51-file harness,
-actionlint and shell syntax. Real CTest selection fixtures cover default exclusion
-and opt-in without removing or qualifying manual/combined suites. Exact LLVM
-23.1.6 provisioning and preflight pass on the local ARM64 macOS 27 host.
-
-Hosted PR/native checks and artifact-only packaging pass on qualified head
-`abaf8996997f04b0fcb3de0d34d9323888fde61b` / identical-tree PR merge 84d726ce6b.
-Actual results: 78/78 CTest entries; 149/149 initial analyzer TUs, 9 inherited / 0 new /
-0 failures; hosted docs 267 / five Linux skips and lint pass. Package artifact 15333078506
-on the exact qualified head has verified ZIP/source/provenance / 346 ARM64/signature/license proof,
-with publication skipped and no app launch. See REVIEW_CORRECTIONS for exact
-hashes, sources, optional local-helper portability failure and receipt paths.
+PPD678–683 and PR21/22 qualification, source/package identities, checks, failures and remaining limits are preserved in [REVIEW_CORRECTIONS](REVIEW_CORRECTIONS.md). They do not establish whole-product acceptance or restart completed work.
 
 ## Accepted review follow-up
 

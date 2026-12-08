@@ -1,14 +1,8 @@
 # Current maintenance state
 
-## Issue94 — Object tab divider overflow under repair
+## Issue94 — owner-verified Object tab divider repair
 
-[Issue94](../work/active/issue-94-object-tab-divider.md), isolated from mainff3aae2cdc,
-tracks PPD825. The inherited fixed500-high top-only divider is reshaped into a
-456-high tab page, leaving bottom−50. A scoped XUI-only correction anchors both
-vertical edges with6-unit insets; no renderer or object-content change.
-Build, existing UI checks and live corrective verification remain pending.
-Owner acceptance/push are not granted; issue/PPD remain open. Preserve the
-separately published issue68 branch and its independent pending repairs.
+[Issue94](../work/active/issue-94-object-tab-divider.md)/PPD825:69871/bb0afef592 passes canonical build,3UI tests,346ARM64/signature/source/OpenHT/XML/harness/strict-source checks. In-world General/Object transitions keep the divider inside the panel; owner personally confirms “fixed”. Only two XUI attributes change. Push/PR/merge/closure are explicitly authorized; GitHub94 retains the publication receipt. The accepted candidate remains running for the owner with actual-log watch; no release is requested. Separate issue68 code/PR93 remains untouched.
 
 ## Alpha14 dispatched without monitoring; issue92 closed
 
@@ -144,15 +138,7 @@ Current main and active task above supersede those historical source identities.
 
 ## Validation
 
-Issue61 native color/surface/UI proof is scoped to the executed fixtures; no
-new live viewer or display acceptance yet. Retain unrun gates and all failures.
-Prior accepted native/app checks remain scoped to their exact source and ledger.
-
-## Retained native review and package evidence
-
-[REVIEW_CORRECTIONS](../../maintenance/REVIEW_CORRECTIONS.md) retains PR21,
-artifact packages, PPD678–683,78ordinary CTests and149analyzer TUs. Those checks
-never established runtime GPU, whole-product performance or owner acceptance.
+[REVIEW_CORRECTIONS](../../maintenance/REVIEW_CORRECTIONS.md) retains the source-pinned PR21/package/CPU/analyzer evidence. Current accepted HDR/main state is above; unrun release gates remain open.
 
 ## Main promotion
 
@@ -163,7 +149,7 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Owner reviews the local issue61 candidate; retain its physical-display and acceptance gaps.
+Complete issue94 build/UI verification and owner review; accepted61/92 stay closed.
 Accepted51/52require no new repair collection. Preserve separate41/42 and parked43.
 Tests do not establish prolonged stability or strict no-GL runtime qualification.
 The [release gates](../VALIDATION.md), including independent build/review evidence,
