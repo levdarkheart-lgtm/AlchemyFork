@@ -1771,12 +1771,12 @@ even though the user gets a free copy.
 
             <view_border
              bevel_style="none"
-             follows="top|left"
+             follows="top|bottom|left"
              layout="topleft"
              name="object_vertical"
              left="117"
              top="6"
-             height="500"
+             bottom="-6"
              width="0"/>
             <combo_box
              height="19"
