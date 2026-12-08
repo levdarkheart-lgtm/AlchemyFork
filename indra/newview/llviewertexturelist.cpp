@@ -29,6 +29,7 @@
 #include <sys/stat.h>
 
 #include "llviewertexturelist.h"
+#include "altexturequalityresearch.h"
 
 #include "altexturepressurequeue.h"
 
@@ -322,6 +323,7 @@ LLViewerTextureList::~LLViewerTextureList()
 void LLViewerTextureList::shutdown()
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_TEXTURE;
+    ALTextureQualityResearch::shutdown();
     // clear out preloads
     mImagePreloads.clear();
 
@@ -912,6 +914,7 @@ void LLViewerTextureList::updateImages(F32 max_time)
             << LL_ENDL;
     }
 #endif
+    ALTextureQualityResearch::sample(*this);
 }
 
 void LLViewerTextureList::clearFetchingRequests()
