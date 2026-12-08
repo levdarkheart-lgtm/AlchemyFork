@@ -800,6 +800,7 @@ void LLViewerTextureList::deleteImage(LLViewerFetchedTexture *image)
 void LLViewerTextureList::updateImages(F32 max_time)
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_TEXTURE;
+    ALTextureQualityResearch::sample(*this); // Observe even the teleport early-return boundary below.
     LL_PROFILE_PLOT("TextureList: textures", (int64_t)mImages.size());
     LL_PROFILE_PLOT("TextureList: finds", (int64_t)sFindCount);
     LL_PROFILE_PLOT("TextureList: find misses", (int64_t)sFindMissCount);
@@ -914,7 +915,6 @@ void LLViewerTextureList::updateImages(F32 max_time)
             << LL_ENDL;
     }
 #endif
-    ALTextureQualityResearch::sample(*this);
 }
 
 void LLViewerTextureList::clearFetchingRequests()
