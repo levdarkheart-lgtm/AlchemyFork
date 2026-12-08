@@ -28058,8 +28058,8 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
 
             // Casters nearer the light than every receiver are drawn clamped onto the near plane (the native shadow
             // scene enables Metal depth clamp), and a receiver's compare reference moves toward lit by the constant bias (twice RenderShadowBias,
-            // directionalShadow) and at most half a texel of its capped slope on each axis (SHADOW_RPDB_MAXBIAS 0.01,
-            // filterShadowGather). A receiver that close to the near plane read lit against all of them: the topmost
+            // directionalShadow) and the filter's normal push or PCSS plane slope. Keep 0.01 of the depth range
+            // for that filter reach. A receiver that close to the near plane read lit against all of them: the topmost
             // surface in view lost the shadow of anything above the view, a roof out of frame, until the view took the
             // roof in and the near plane rose past it. Each fit keeps twice that reach of its depth range, in normalized
             // depth, clear between the near plane and the receivers nearest the light: the ortho fit by moving its near

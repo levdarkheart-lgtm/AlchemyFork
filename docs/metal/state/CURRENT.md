@@ -2,7 +2,7 @@
 
 ## Issue14 — native shadow quality adaptation
 
-[Task](../work/active/issue-14-native-shadow-bias.md) pins accepted main2fd91a38f6 and isolated `codex/issue-14-native-shadow-bias`. Trace upstream9efd4c8d/65c9493 and establish native rendered baseline controls before shipping algorithm edits. Complete autonomous implementation/qualification and separate review build are assigned; no main merge/release. Owner settings and accepted viewer stay untouched. Baseline quality/cost and physical doctor are pending.
+[Task](../work/active/issue-14-native-shadow-bias.md), PPD826–831, pins accepted main2fd91a38f6/isolated `codex/issue-14-native-shadow-bias`. Native port plus unbiased PCSS derivatives pass1,271,189quality assertions; valid baseline has32sphere failures. First measured cost shows lower-tier overhead and noisy tails; performance is NOT passed. Review one exact redundant-projection simplification, then unchanged quality/cost gates; existing regressions are running. No review app yet, push/main merge/release or owner acceptance. Installed viewer/settings stay untouched.
 
 Issue94 is owner-verified and merged through [PR95](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/95); issue94 is closed. Separate issue68/PR93 stays untouched.
 
@@ -151,7 +151,7 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Issue14: qualify the current native baseline, then adapt only demonstrated missing shadow-quality behavior. Accepted94/61/92 stay closed.
+Issue14: finish affected regressions, assess measured cost and qualify or reject the same native algorithm; prepare a separate review build only after gates pass. Accepted94/61/92 stay closed.
 Accepted51/52require no new repair collection. Preserve separate41/42 and parked43.
 Tests do not establish prolonged stability or strict no-GL runtime qualification.
 The [release gates](../VALIDATION.md), including independent build/review evidence,

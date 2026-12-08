@@ -416,6 +416,8 @@ if(AL_BUILD_TESTS)
             tests/almetal_attachment_palette_test.mm
             tests/almetal_attachment_palette_benchmark.mm
             tests/almetal_shadow_gather_test.mm
+            tests/almetal_shadow_bias_render_test.mm
+            tests/almetal_shadow_derivative_test.mm
             tests/almetal_world_diagnostics_test.cpp
             tests/almetal_gbuffer_constants_test.mm
             tests/almetal_probe_workload_test.mm
@@ -523,6 +525,8 @@ if(AL_BUILD_TESTS)
   set_source_files_properties(tests/almetal_pipeline_cache_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_shadow_capture_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_shadow_gather_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+  set_source_files_properties(tests/almetal_shadow_bias_render_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+  set_source_files_properties(tests/almetal_shadow_derivative_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_gbuffer_constants_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(tests/almetal_probe_workload_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
   set_source_files_properties(../llrender/tests/alworld_lighting_raster_tiles_metal_test.mm PROPERTIES SKIP_PRECOMPILE_HEADERS ON)

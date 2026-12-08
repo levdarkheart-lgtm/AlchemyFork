@@ -7938,13 +7938,15 @@ static float2 almetal_shadow_receiver_plane_bias(
         dz_duv.y =
             (-duvdy.x * dzdx + duvdx.x * dzdy) * inverse;
     }
-    return clamp(
-        dz_duv * texel, float2(-0.01), float2(0.01));
+    // PCSS follows the receiver's actual plane. Its callers reject derivatives
+    // spanning a surface discontinuity before the solve; a fixed slope cap
+    // instead makes smooth-shaded facets shadow themselves in perspective fits.
+    return dz_duv * texel;
 }
 
 static float almetal_shadow_gaussian_pcf(
     texture2d_array<float> shadow_maps, uint cascade,
-    float3 uvz, uint2 resolution, float2 dz_texel,
+    float3 uvz, uint2 resolution,
     uint quality, bool reverse_z)
 {
     const uint filter_width = quality == 0u ? 2u :
@@ -7968,9 +7970,6 @@ static float almetal_shadow_gaussian_pcf(
         wy[index] = max(0.0, exp(-dy * dy * inv2s2) - pedestal);
     }
 
-    const float toward_lit = reverse_z ? 1.0 : -1.0;
-    const float block_slope = toward_lit * 0.5 *
-        (abs(dz_texel.x) + abs(dz_texel.y));
     float shadow = 0.0;
     float weight_sum = 0.0;
     for (uint by = 0; by < filter_width; by += 2u)
@@ -7979,10 +7978,10 @@ static float almetal_shadow_gaussian_pcf(
         {
             const int2 lower_left =
                 base + int2(int(bx), int(by));
-            const float2 block_offset =
-                float2(lower_left) + 1.0 - c;
-            const float reference = uvz.z +
-                dot(block_offset, dz_texel) + block_slope;
+            // The map-specific normal push covers this fixed kernel's reach.
+            // All texels compare against one receiver reference, not a facet's
+            // depth plane extended across the filter.
+            const float reference = uvz.z;
             const float d00 = almetal_shadow_depth(
                 shadow_maps, cascade, lower_left,
                 resolution);
@@ -8151,6 +8150,15 @@ constant bool almetal_probe_shadow_single_tap [[function_constant(0)]];
 // Optional exact High-quality specialization; unset consumers keep runtime filtering.
 constant bool almetal_directional_shadow_high [[function_constant(3)]];
 
+static uint almetal_shadow_quality(
+    constant ALMetalWorldDirectionalShadowConstants& shadows)
+{
+    const bool force_high =
+        is_function_constant_defined(almetal_directional_shadow_high)
+            ? almetal_directional_shadow_high : false;
+    return force_high ? 2u : (shadows.config.w & 0x3u);
+}
+
 static float almetal_filter_directional_shadow(
     texture2d_array<float> shadow_maps, uint cascade,
     float4 light_position, float4 light_dx, float4 light_dy,
@@ -8158,12 +8166,10 @@ static float almetal_filter_directional_shadow(
     constant ALMetalWorldDirectionalShadowConstants& shadows)
 {
     const float inverse_w = 1.0 / light_position.w;
-    float3 uvz = light_position.xyz * inverse_w;
+    const float3 projected_uvz = light_position.xyz * inverse_w;
+    float3 uvz = projected_uvz;
     uvz.z += constant_bias;
-    const bool force_high =
-        is_function_constant_defined(almetal_directional_shadow_high)
-            ? almetal_directional_shadow_high : false;
-    const uint quality = force_high ? 2u : (shadows.config.w & 0x3u);
+    const uint quality = almetal_shadow_quality(shadows);
     const uint2 resolution = uint2(shadows.resolution.xy);
     const bool probe_pipeline =
         is_function_constant_defined(almetal_probe_shadow_single_tap)
@@ -8174,24 +8180,86 @@ static float almetal_filter_directional_shadow(
             shadow_maps, cascade, uvz, resolution,
             quality, shadows.config.z != 0u);
     }
-    const float2 duvdx =
-        (light_dx.xy - uvz.xy * light_dx.w) * inverse_w;
-    const float2 duvdy =
-        (light_dy.xy - uvz.xy * light_dy.w) * inverse_w;
-    const float dzdx =
-        (light_dx.z - uvz.z * light_dx.w) * inverse_w;
-    const float dzdy =
-        (light_dy.z - uvz.z * light_dy.w) * inverse_w;
-    const float2 dz_texel = almetal_shadow_receiver_plane_bias(
-        duvdx, duvdy, dzdx, dzdy, 1.0 / shadows.resolution.xy);
     const bool reverse_z = shadows.config.z != 0u;
-    return quality >= 3u
-        ? almetal_shadow_pcss(
-              shadow_maps, cascade, uvz, resolution, dz_texel,
-              screen_position, shadows.parameters.z, reverse_z)
-        : almetal_shadow_gaussian_pcf(
-              shadow_maps, cascade, uvz, resolution, dz_texel,
-              quality, reverse_z);
+    if (quality >= 3u)
+    {
+        // A constant comparison bias has zero derivative. Using biased z in
+        // the quotient rule would add a false -bias*dW/W perspective slope.
+        const float2 duvdx =
+            (light_dx.xy - uvz.xy * light_dx.w) * inverse_w;
+        const float2 duvdy =
+            (light_dy.xy - uvz.xy * light_dy.w) * inverse_w;
+        const float dzdx =
+            (light_dx.z - projected_uvz.z * light_dx.w) * inverse_w;
+        const float dzdy =
+            (light_dy.z - projected_uvz.z * light_dy.w) * inverse_w;
+        const float2 dz_texel = almetal_shadow_receiver_plane_bias(
+            duvdx, duvdy, dzdx, dzdy, 1.0 / shadows.resolution.xy);
+        return almetal_shadow_pcss(
+            shadow_maps, cascade, uvz, resolution, dz_texel,
+            screen_position, shadows.parameters.z, reverse_z);
+    }
+    return almetal_shadow_gaussian_pcf(
+        shadow_maps, cascade, uvz, resolution, quality, reverse_z);
+}
+
+static float almetal_shadow_map_filter(
+    texture2d_array<float> shadow_maps, uint cascade,
+    float3 position, float3 normal, float3 position_dx, float3 position_dy,
+    float2 screen_position, float constant_bias,
+    constant ALMetalWorldDirectionalShadowConstants& shadows)
+{
+    const float4x4 matrix = shadows.shadow_matrix[cascade];
+    float4 light_position = matrix * float4(position, 1.0);
+    float4 light_dx = 0.0;
+    float4 light_dy = 0.0;
+    const uint quality = almetal_shadow_quality(shadows);
+    if (quality >= 3u)
+    {
+        // PCSS can reach twelve texels. A normal push that large would detach
+        // contact shadows, so retain its surface-guarded receiver derivatives.
+        light_dx = matrix * float4(position_dx, 0.0);
+        light_dy = matrix * float4(position_dy, 0.0);
+    }
+    else if (isfinite(light_position.w) && light_position.w != 0.0)
+    {
+        // shadowUtil.glsl 9efd4c8d: the local projection gradients measure each
+        // map's texels in eye space, including perspective fits and projectors.
+        const float3 gw(matrix[0].w, matrix[1].w, matrix[2].w);
+        const float3 gu = (float3(matrix[0].x, matrix[1].x, matrix[2].x) -
+            gw * (light_position.x / light_position.w)) / light_position.w;
+        const float3 gv = (float3(matrix[0].y, matrix[1].y, matrix[2].y) -
+            gw * (light_position.y / light_position.w)) / light_position.w;
+        const float gu_squared = dot(gu, gu);
+        const float gv_squared = dot(gv, gv);
+        const float3 ray_cross = cross(gu, gv);
+        const float ray_squared = dot(ray_cross, ray_cross);
+        // Constant/singular synthetic projections have no measurable footprint.
+        // Leave their original position intact rather than introduce NaNs.
+        if (all(isfinite(gu)) && all(isfinite(gv)) &&
+            isfinite(gu_squared) && isfinite(gv_squared) &&
+            isfinite(ray_squared) && gu_squared > 0.0 &&
+            gv_squared > 0.0 && ray_squared > 0.0)
+        {
+            const float3 ray = ray_cross * rsqrt(ray_squared);
+            const float3 n = normal * rsqrt(max(dot(normal, normal), 1e-20));
+            const float3 side = n - ray * dot(n, ray);
+            const float reach = float(quality) + 1.5;
+            const float push = reach * (
+                abs(dot(gu, side)) / (gu_squared * shadows.resolution.x) +
+                abs(dot(gv, side)) / (gv_squared * shadows.resolution.y));
+            const float4 pushed = matrix * float4(position + n * push, 1.0);
+            if (all(isfinite(pushed)) && pushed.w != 0.0)
+            {
+                light_position = pushed;
+            }
+        }
+    }
+    // The fixed-kernel push precedes the existing probe single-tap shortcut,
+    // matching upstream without changing probe quality or sampler semantics.
+    return almetal_filter_directional_shadow(
+        shadow_maps, cascade, light_position, light_dx, light_dy,
+        screen_position, constant_bias, shadows);
 }
 
 static float almetal_directional_shadow(
@@ -8207,8 +8275,6 @@ static float almetal_directional_shadow(
         normalize(directional_light) * (1.0 - directional) *
             shadows.parameters.y * 2.0;
     const float4 source = float4(shadow_position, 1.0);
-    const float4 source_dx = float4(position_dx, 0.0);
-    const float4 source_dy = float4(position_dy, 0.0);
     const float constant_bias = shadows.parameters.x * 2.0;
     if (source.z <= -shadows.shadow_clip.w)
     {
@@ -8232,11 +8298,9 @@ static float almetal_directional_shadow(
         float weight = 1.0 -
             max(source.z - far_split.z, 0.0) / transition.z;
         float filtered = almetal_shadow_map_built(cascade, shadows)
-            ? almetal_filter_directional_shadow(
-                  shadow_maps, cascade,
-                  shadows.shadow_matrix[cascade] * source,
-                  shadows.shadow_matrix[cascade] * source_dx,
-                  shadows.shadow_matrix[cascade] * source_dy,
+            ? almetal_shadow_map_filter(
+                  shadow_maps, cascade, shadow_position, normal,
+                  position_dx, position_dy,
                   screen_position, constant_bias, shadows)
             : 1.0;
         shadow += mix(filtered, 1.0, to_lit) * weight;
@@ -8250,11 +8314,9 @@ static float almetal_directional_shadow(
         weight -= max(source.z - far_split.y, 0.0) / transition.y;
         weight -= max(near_split.z - source.z, 0.0) / transition.z;
         const float filtered = almetal_shadow_map_built(cascade, shadows)
-            ? almetal_filter_directional_shadow(
-                  shadow_maps, cascade,
-                  shadows.shadow_matrix[cascade] * source,
-                  shadows.shadow_matrix[cascade] * source_dx,
-                  shadows.shadow_matrix[cascade] * source_dy,
+            ? almetal_shadow_map_filter(
+                  shadow_maps, cascade, shadow_position, normal,
+                  position_dx, position_dy,
                   screen_position, constant_bias, shadows)
             : 1.0;
         shadow += filtered * weight;
@@ -8267,11 +8329,9 @@ static float almetal_directional_shadow(
         weight -= max(source.z - far_split.x, 0.0) / transition.x;
         weight -= max(near_split.y - source.z, 0.0) / transition.y;
         float filtered = almetal_shadow_map_built(cascade, shadows)
-            ? almetal_filter_directional_shadow(
-                  shadow_maps, cascade,
-                  shadows.shadow_matrix[cascade] * source,
-                  shadows.shadow_matrix[cascade] * source_dx,
-                  shadows.shadow_matrix[cascade] * source_dy,
+            ? almetal_shadow_map_filter(
+                  shadow_maps, cascade, shadow_position, normal,
+                  position_dx, position_dy,
                   screen_position, constant_bias, shadows)
             : 1.0;
         filtered = two_cascades ? mix(filtered, 1.0, to_lit) : filtered;
@@ -8284,11 +8344,9 @@ static float almetal_directional_shadow(
         const float weight = 1.0 -
             max(near_split.x - source.z, 0.0) / transition.x;
         const float filtered = almetal_shadow_map_built(cascade, shadows)
-            ? almetal_filter_directional_shadow(
-                  shadow_maps, cascade,
-                  shadows.shadow_matrix[cascade] * source,
-                  shadows.shadow_matrix[cascade] * source_dx,
-                  shadows.shadow_matrix[cascade] * source_dy,
+            ? almetal_shadow_map_filter(
+                  shadow_maps, cascade, shadow_position, normal,
+                  position_dx, position_dy,
                   screen_position, constant_bias, shadows)
             : 1.0;
         shadow += filtered * weight;
@@ -8704,13 +8762,9 @@ static float almetal_projector_shadow(
         return 1.0;
     }
 
-    const float4 source_dx = float4(position_dx, 0.0);
-    const float4 source_dy = float4(position_dy, 0.0);
-    const float filtered = almetal_filter_directional_shadow(
-        shadow_maps, index,
-        shadows.shadow_matrix[index] * source,
-        shadows.shadow_matrix[index] * source_dx,
-        shadows.shadow_matrix[index] * source_dy,
+    const float filtered = almetal_shadow_map_filter(
+        shadow_maps, index, offset_position, normal,
+        position_dx, position_dy,
         screen_position, shadows.parameters.x * 0.8, shadows);
     const float to_lit = clamp(
         (position.z + shadows.shadow_clip.z) /
@@ -13277,7 +13331,7 @@ fragment float4 almetal_world_projector_light_fragment(
         const float2 gl_fragment_position = float2(
             input.position.x, shadows.parameters.w - input.position.y);
         shadow = almetal_projector_shadow(
-            shadow_maps, shadows, position.xyz, normal,
+            shadow_maps, shadows, position.xyz, geometric_normal,
             position_dx, position_dy, constants.config.y - 1u,
             gl_fragment_position / shadows.resolution.zw);
         shadow = clamp(shadow + constants.sampling.y, 0.0, 1.0);
@@ -13634,7 +13688,7 @@ static float2 almetal_world_light_map_value(
                 (shadows.config.y & 0xfu) == 0xfu
                 ? 1.0
                 : almetal_directional_shadow(
-                      shadow_maps, shadows, position.xyz, normal,
+                      shadow_maps, shadows, position.xyz, geometric_normal,
                       position_dx, position_dy,
                       gl_fragment_position / shadows.resolution.zw,
                       light_direction);

@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-827 -->
+<!-- next-defect-id: PPD-832 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20123,13 +20123,13 @@ The following811–824 histories are carried forward from published issue68/PR93
 ## PPD-826 — Native fixed shadow kernels retain the older facet-plane bias policy
 
 - Status: investigating
-- Confirmation: source_confirmed
+- Confirmation: reproduced
 - Owner: Native shadow filtering and receiver callers
 - Discovered: 2026-12-08
 - Original reference: upstream `9efd4c8d061996886c52ac242d785bca26b6e309` and `65c9493c71cc330953bc99aba5833e85490a9a4d`; current accepted main `2fd91a38f6f0c0ef6a901807ca0b26589a8736c6`, `indra/almetal/shaders/almetal_builtin.metal` receiver-plane/fixed Gaussian filters and deferred receiver calls.
 - Evidence: [Issue14 source, rendered baseline and qualification ledger](work/active/issue-14-native-shadow-bias.md), [upstream algorithm](https://github.com/AlchemyViewer/Alchemy/commit/9efd4c8d061996886c52ac242d785bca26b6e309).
 - Next action: Establish native rendered baseline counterexamples with independent lit/shadow-mask expectations before changing shipping shadow algorithms; qualify applicable adaptation, preserved fixes and actual GPU cost.
-- Verification: Independent source audits confirm fixed PCF still applies block slope from the clamped receiver-plane solve instead of the upstream map-gradient normal push; PCSS gather centering and producer clearance formula are already present. No native baseline quality failure, corrective GPU result, cost advantage or owner acceptance is established yet.
+- Verification: Valid baseline02 executes all268native rendered cells under API/shader validation against unchanged shader16f7ca5b;7112assertions include32failed perspective smooth-sphere quality assertions. Geometrically lit sphere pixels darken13.749–82.462% in failing cells, versus required<0.5%; plane/contact cases pass. Both depth conventions and old/proposed bias-clearance pairs execute. No corrective/cost/owner result yet.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -20143,3 +20143,120 @@ The following811–824 histories are carried forward from published issue68/PR93
   finite projection repair and terrain readiness must remain intact. Three audits
   initially read source only; a separate new rendered test is now being adapted
   before shipping shader changes. Baseline build/test results remain pending.
+
+
+- 2026-12-08: After separately retained test setup failures827/828, valid baseline02
+  exits8 from32quality failures (not a crash). Every268cell is rendered/exported;
+  fixed PCF and PCSS smooth-facet failures establish available quality improvement.
+  Plane/silhouette/contact controls pass. Begin the bounded native policy port;
+  do not weaken thresholds or overwrite saved settings.
+
+## PPD-827 — New shadow-quality fixture misgroups Catch diagnostic ternaries
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue14 native rendered fixture
+- Discovered: 2026-12-08
+- Original reference: New `almetal_shadow_bias_render_test.mm` diagnostic `INFO` expressions in pipeline creation and command completion.
+- Evidence: [Issue14 qualification ledger](work/active/issue-14-native-shadow-bias.md).
+- Next action: Parenthesize the two ternary diagnostics, rebuild the actual test executable, then execute the unchanged shipping shader baseline. Keep this failed build receipt separate from rendered failures.
+- Verification: First new-fixture build exits1 with two MessageBuilder-to-bool compilation errors. No new-source baseline GPU test executed, and the preceding executable cannot supply that evidence.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Registered before correction. Catch INFO streaming precedence parses
+  the unparenthesized conditional incorrectly. This is a new test compile defect,
+  not evidence of broken native shadow rendering; initial existing controls passed.
+
+
+## PPD-828 — New shadow receiver fixture omits Metal function specialization
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue14 native rendered fixture pipeline builder
+- Discovered: 2026-12-08
+- Original reference: New `almetal_shadow_bias_render_test.mm` pipeline creation uses unspecialized fragment functions despite referenced optional shadow function constants.
+- Evidence: [Issue14 qualification ledger](work/active/issue-14-native-shadow-bias.md).
+- Next action: Match the existing production loader's empty optional-constant specialization before pipeline creation, rebuild and rerun baseline with validation still enabled.
+- Verification: First new rendered baseline exits8/SIGABRT in Metal pipeline-descriptor validation: i14_plane_receiver requires newFunctionWithName:constantValues specialization. Seventeen assertions reached; no shadow comparison ran. Shipping shader remains unchanged.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Registered before correction. macOS reports the aborted test process
+  to the owner; popup identifies almetal_tests, not a launched viewer. Retain the
+  private failure log; this is not the required baseline-quality red result.
+
+## PPD-829 — Perspective PCSS quotient derivatives include constant bias
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Native PCSS projection derivatives
+- Discovered: 2026-12-08
+- Original reference: Current native `almetal_filter_directional_shadow` adds constant bias before deriving dzdx/dzdy; upstream shadowUtil at 9efd uses the same ordering.
+- Evidence: [Issue14 qualification ledger](work/active/issue-14-native-shadow-bias.md).
+- Next action: Independently quantify the perspective derivative term under a known plane before selecting any correction within issue14; preserve upstream attribution and actual rendered controls.
+- Verification: Actual-source extracted native GPU derivative control executes140analytic jets/895assertions under API/shader validation;16nonzero-bias perspective rows fail both slope axes (32failed assertions), while124orthographic/zero-bias/singularity controls and comparison-depth/determinant checks pass. This reproduces the inherited -bias*dL.w/w term, with no claimed visible owner-incident attribution.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Read-only upstream audit identifies a shared inherited mathematical
+  caveat outside the literal upstream delta. Recorded separately; no shipping
+  repair selected before analytic/native rendered evidence.
+
+
+- 2026-12-08: Valid analytic baseline at core8650156c exits8 with exactly16/140
+  mismatching rows/32assertions, as independently predicted. Preserve extracted
+  d0627d81/source hashes and every row in derivative-baseline-01.log. Select the
+  localized quotient correction: differentiate unbiased projected depth, retaining
+  bias solely in comparison depth, then requalify analytic and raster controls.
+
+## PPD-830 — Analytic derivative fixture leaves a logical OR ungrouped for Catch
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue14 derivative-control fixture
+- Discovered: 2026-12-08
+- Original reference: New `almetal_shadow_derivative_test.mm` unique-source-marker assertion.
+- Evidence: [Issue14 qualification ledger](work/active/issue-14-native-shadow-bias.md).
+- Next action: Group the logical-OR assertion for Catch decomposition, rebuild and execute the actual new analytic control; retain failed compile separately.
+- Verification: Canonical combined native-test build exits1 on Catch's unsupported ungrouped logical-OR expression. New analytic GPU control did not execute; no old binary is counted for it.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Registered before correction. This is a new test compilation error,
+  separate from827's diagnostic ternaries and829's actual PCSS math defect.
+
+- 2026-12-08: Subsequent root-owned offscreen-caster assertion repeats Catch's
+  conditional-expression grouping requirement. Combined build exits1 before the
+  new controls execute; retain build-additional-controls.log. Parenthesize that
+  ternary and correct the authored transition-cell census140 before rerunning.
+
+
+## PPD-831 — New cascade fixture selects perspective fits that violate receiver clearance
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue14 authored cascade-transition fixture
+- Discovered: 2026-12-08
+- Original reference: Root-added transition fixture originates maps at ys0.36/0.41/0.46/0.5 while reusing the upstream sphere fit's fixed fz depth scale.
+- Evidence: [Issue14 qualification ledger](work/active/issue-14-native-shadow-bias.md).
+- Next action: Require the analytic enclosing-sphere near-clearance bound before rendering every authored fit; replace the invalid0.36/0.41 origins with valid predefined fits, retain the failed control and rerun unchanged quality thresholds.
+- Verification: First full candidate run passes737724deferred/projector assertions and895analytic assertions, but new transition case fails58assertions. For radius0.12/fz3.1866667, conservative receiver minimum depth is -0.0633284 atys0.36 and0.0123020 atys0.41, below required0.022. The offscreen native caster case and all268original quality cells pass; no algorithm cost/acceptance is claimed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Registered before fixture repair. The independent enclosing-sphere
+  bound is0.5-(fz/2)*R/sqrt(ys^2-R^2); both invalid origins violate native producer
+  clearance. This is separate from changing shadow bias to hide a bad result.
+  Preserve original source/logs and add the geometric precondition, without
+  changing bias, filter, sample populations or numerical quality thresholds.
