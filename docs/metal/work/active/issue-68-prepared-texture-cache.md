@@ -79,8 +79,8 @@ an identical MetalIO restriction. No nativeIO path is selected/executed yet.
    actual encoded-cache reads and unknown storage-cold state; no fabricated cold run.
 6. If reuse justifies a prototype, quantify creation/write/invalidation/eviction,
    hit/miss/disk/native memory, CPU raw consumers, mip work and readiness/failures.
-   B must improve complete loading cost over A with equal output and bounded costs;
-   C must independently beat B. Stop/remove exclusive prototype wiring if warm
+   Retained B must improve complete loading cost over A with equal output/bounded costs;
+   retained C must beat A and independently beat B. Stop/remove exclusive prototype wiring if warm
    cache, low reuse or total cost removes the advantage. Standalone cost estimates
    and native fixtures do not establish viewer performance or feature completion.
 
@@ -193,3 +193,182 @@ normal Quit and second normal relaunch with the existing cache. Collect a bounde
 INFO-only CPU loading control, then decide whether actual reuse supports A/B/C.
 All private helpers, destinations and pixels remain ignored/local. No push,
 issue closure or publication is authorized for this new scope.
+
+## Owner unlock and qualified repeated-visit evidence — 2026-12-08
+
+Owner unlocks and authorizes autonomous continuation. Native sources/tools at
+local documentation HEAD `91de9ce979677fc0c94958d6377e85a010691620` are byte-identical
+to the measured build's `5d11a069b154178206ced781ef66a44227cc901f`; no rebuild is
+substituted. A bounded idle assertion keeps screen/system awake during this task,
+without changing authentication preferences or bypassing manual lock. Its private
+PID receipt requires cleanup before handoff; per-viewer assertions end with PID exit.
+
+Run `054528`/PID41632 qualifies actual fullscreen/3456×2168, active Midday by
+matching-dSYM data-only read, HDR14.79×, actual OpenHT0.27 and all415 live/stored
+visual controls. First private-driver attempt stops90s waiting for a normal
+TeleportViaSLAPP confirmation: `LLAgent.requestTeleport(skip_confirmation=true)`
+still selects that command route. Retain incomplete phases; root accepts the
+authorized prompt once and recovers Home. The corrected driver uses the existing
+local `LLTeleportHandler.teleport` API and passes19 synthetic checks. This is a
+private test-driver correction, not a renderer repair or notification preference.
+
+The successful five-phase sequence is05:55:10–06:00:23Z, including transits. It
+completes Home/Club/Home/Club/Home and normal Quit; byte0watch ends absent/Goodbye,
+604WARNING/0ERROR/FATAL. Native worker/immediate upload failure totals remain0.
+All415 stored visual controls remain unchanged. The earlier failed attempt,
+manual recovery, initial GUI/debugger setup and prior inputs are excluded from
+this controlled sequence. Verbose observer timings are not performance baselines.
+
+Parser observes15357 paired successes in that sequence, including11143 partial
+inputs.2871 full-source ordinary candidate observations cover2049 IDs. Read-only
+post-Quit mapping qualifies all2049 as complete/stable (726,728,903 encoded bytes).
+Independent combiner admits2571 conditional current-snapshot associations:1750
+discard0 and821 reduced target-quality observations. Their unique tight RGBA
+base keys occupy5,876,269,056+665,442,328 bytes, excluding mips/padding/metadata.
+One shared-budget observed-sequence LRU models0/0/27/300 hits at256/1024/2048/4096
+MiB; at4096MiB it models885,772,288 read and6,952,491,032 write bytes. These are
+conditional models, neither actual cache performance nor population bounds.
+No historical input hash, CPU-consumer eligibility or measured invalidation rate
+is inferred; a small uncompressed cache may churn and needs the actual cost check.
+
+Retain two further private-helper setup failures: `060623` misses STATE_STARTED
+in its best-effort log and exits1 despite in-world UI; `061031` initially addresses
+the LEAP command at the outer envelope instead of `intro.data.command`. Both quit
+normally with continuous watch. Corrected helper subscribes to supported
+`LLStartUp.postStartupState`/`StartupState` events and observes actual STATE_STARTED,
+so readiness no longer depends on a log row. No viewer code/logging behavior changes.
+
+Normal relaunch `061154`/PID48124 uses the same9a7ee executable, existing profile/
+cache and actual runtime OpenHT engine string; prior same-binary pixel-call marker
+and linked receipt remain pinned (this run's one-time marker is absent). Fresh
+fullscreen/Midday/HDR/all415-control proof precedes the three-phase60/60/15s
+Home/Club/Home sequence. It completes and quits normally; byte0watch ends absent/
+Goodbye,258WARNING/0ERROR/FATAL and all415 stored visual controls unchanged.
+Cross-run content/reuse analysis is next. Neither run is storage-cold.
+
+Private B/C shared-buffer transport source is prepared/static-reviewed but remains
+uncompiled/unexecuted. Both paths use identical preparedRGBA bytes and common
+private texture upload/GPU mip generation; C must finish IO successfully before
+consumer submission. This is a bounded component experiment, not a shipping cache
+or proof of viewer integration/CPU callbacks. Next: qualify INFO-only same-flags
+profile app, capture loading CPU evidence, close it, then compile/run component
+costs with exact natural input/pixel pins and decide whether to retain a prototype.
+
+## Cross-run opportunity and INFO loading capture — 2026-12-08
+
+Two qualified normal-profile runs share892 complete current encoded snapshots;
+all892 observed snapshot hashes agree. This is not historical decode-input proof
+or an invalidation-rate denominator. Combined conditional cohorts contain2670
+D0 and1254 reduced target-quality episodes. One shared observed-sequence LRU
+models0/16/50/662 hits at256/1024/2048/4096MiB. At4GiB it charges3262 misses,
+1,861,558,272 read and9,796,829,464 write bytes. At1GiB it charges3908 misses and
+11,610,939,672 write bytes. Missing log events can alter recency and associations;
+these are conditional prospective models, not measured cache hit rates or bounds.
+Raw/aux eligibility, historical content hashes, checksums/layout and write/read
+costs remain outside that model. Small uncompressed capacities may churn.
+
+INFO-only same-flags69841 app uses source5d11/exe8b944bc4ee2a4796a8396d03bce4598
+893d1df43f89e7ef56d12cbf4bee3a057, the same accepted shader/source/dSYM/OpenHT0.27
+as the diagnostic executable, shipped INFO control and a fresh strict signature.
+Run062354/PID58594 qualifies actual pixel decoder, native fullscreen/Midday/HDR
+and415 effective controls before capture. Settled first60s recording is retained
+as a control: navigation was not coupled before its time limit, so it cannot
+attribute loading. Both collectors exit1 because their fixed GPU-family coverage
+check rejects the exported table; neither is reported as a successful GPU capture.
+
+Replacement capture is programmatically coupled to owner_cue_ready at06:33:02Z.
+Actual CPU rows cover06:33:00.823–06:34:01.454Z: Home03–18, authorized transit18–35,
+then Club.258455 target CPU rows span60.350s, maximum sample-start gap0.034003s;
+Running/blocked weighting and raw stack/schema qualification remain separate.
+Controlled Home15/Club75/Home15 sequence completes/normalQuits, kernelPID absent;
+byte0watch seesGoodbye,275WARNING/0ERROR/FATAL. All415 stored visual controls
+compare unchanged. Do not infer frame tails, storage-cold behavior or GPU activity
+from CPU row counts, recording duration or requested profiling settings.
+
+After normal Quit, private native B/C fixture first compile fails on SDKMacTypes
+Point naming collision; rename its time-point aliasClockPoint and recompile exits0.
+Exact revised source22ffa3ad0579b252c67610684ce4d643d8429d10f3cd7511ccbd0f8aef5bc831,
+ARM64 binary18217ed5a425c06e29dfe963f38c3bba0b608369e776547ea146503dedd8d696;
+Foundation/Metal/system imports only. Private wrapper missing-parity fail-closed
+gap is repaired and syntax-checked at12780efc8e93dd9220e8f3e75c3be70136504f3ca77ab60f69f2fdce6b793c5c.
+Native queue/file/completion/parity/timed execution remains unrun at this checkpoint.
+
+A deliberately favorable component selection contains17 qualified conditional-hit
+keys:13x2048RGB,3x1024RGBA,1x1024RGB,224MiB paddedRGBA base. All17 fresh read-only
+encoded copies remain complete/stable/hash-identical. They represent38 modeled
+hits/436,207,616 read bytes of662/1,861,558,272 total, not a random or representative
+workload sample. Current-snapshot association limits still apply. Next: finish
+CPU attribution, serialize OpenHT replay and exact prepared-pixel B/C native costs,
+charge original-component raw rehydration/creation/writes and choose next scope.
+
+## Measured component result and bounded B-only prototype admission
+
+Qualified CPU analysis resolves every process/thread/stack reference forPID58594.
+Loading has258.455s aggregate Running sample weight over60.350s target span;
+OpenHT inclusive164.195s/63.53%, decode context169.184s/65.46%. Settled control
+has44.484s Running weight and0OpenHT. Transit17s contributes25.605s OpenHT;
+captured first26.454s Club contributes138.590s. These statistical thread weights
+are not wall-stage latency, full-dwell loading time or proof of a bottleneck.
+Inclusive groups overlap; scoped raw/upload/cache/network labels omit helpers.
+Eight synthetic analyzer controls pass; raw XML hashes match retained receipts.
+
+PPD811 confirms the collector compares numbered raw GPU enum names with an
+unnumbered whitelist. Normalize only ASCII numeric prefixes; never trust fmt or
+relax PID/span/malformed/positive-frame/gap gates. All47 focused and289full tools
+checks pass (one optional skip) using qualified projectPython/PyYAML. Initial
+full-run failure for missingPyYAML/stale index remains retained. Both original
+recordings pass separate offline requalification after repair, without new
+xctrace calls or rewriting original failed collection receipts. Owner verification
+and publication stay pending for this tooling repair.
+
+Real AppleM1Max queue/file creation and final successful MetalIO completion pass.
+Separate Metal-validation17-case/one-round gate verifies exact CPUShared/GPUbase
+and B/C every-mip parity before/after, missing-file and ordinary-short-read controls.
+Validation-off5rounds complete170expected timed cells/85pairs, no errors or dropped
+adverse pairs. Ordinary B corpus owner medians51.561ms versus C55.842ms; total
+B257.236ms/C275.439ms, Cslower70/85pairs. Both include common private sRGB texture
+blit/mips and completed GPU consumer. This warm-file fixture establishes no C
+benefit under current repeat-visit conditions; it does not prove cold-storage or
+all-file-size behavior. No production MetalIO owner/event bridge is selected.
+
+Exact same17 inputs through sole pinned OpenHT0.27 have0case errors, five samples
+per case and median decoder-envelope corpus2952.078ms. All dimensions/components/
+reductions/encoded hashes/raw lengths pass. CPUadapter interleaves top-down;
+independent normalization produces bottom-up straightRGBA with RGBalpha255 and
+256-byte padded rows, then exactly recovers original3/4 components. Original raw
+179,306,496B/encoded21,246,680B/prepared234,881,024B. This favorable corpus is
+not a whole-workload sample, and Adecode-only versus Bcomplete is not measured
+viewer A/B latency. GPU mips and actual callback/publication behavior remain to prove.
+
+Raw cost nativeARM64/O3 binary4577da7ba66990a0cb145d7764bf4fd48e3a2522896fe766c2f8861f976287ee,
+source55883ef0, completes85timed cells/five rounds under independent external
+wall guard. All real original-component roundtrips pass and C++ prepared hashes
+match independent Python reference pins. Corpus median creation/allocation/flip/
+expand/checksum/write/file+directoryPOSIXfsync/rename197.263ms; read/validate/
+CPUraw reconstruction154.782ms. Component medians include96.431ms write checksum,
+28.966ms filefsync,32.012ms raw compaction and96.713ms read checksum. B already
+charges read, so adding whole raw-read owner would double-charge. POSIXfsync is
+not F_FULLFSYNC, physical durability or storage-cold throughput qualification.
+
+Decision: current on-CPU decode work, conditional repeated keys and charged
+component gap support one bounded ordinary-read prototype. They do not establish
+net viewer gain. Target4GiB persistent preparedRGBA cache, at most64MiB queued
+writes and bounded per-entry/read memory. Only explicit asynchronous ordinary
+FTT_DEFAULT/full-input primary3/4-component requests may access it; synchronous
+snapshot/editor/direct calls and aux decode remain on soleOpenHT. Keep COM data,
+actual effective discard, signedness/precision and bottom-up original raw output.
+Key actual locked consumed encoded bytes plus effective decode geometry/parameters,
+pinned decoder identity and transform version. Validate all header/layout/hash
+fields before hydration; any failure goes through normal OpenHT without changing
+its errors or callbacks. Writes are bounded/asynchronous/atomic, readers pin an
+opened immutable generation, and eviction/shutdown settle each owner once.
+
+Preserve upstream408fd6c014e6e3b2b90dfe61265f34df0628f450 llimageworker.cpp primary/
+aux locks, genuine raw completion/responder ownership and llimagej2c.cpp wrapper
+error/decodeFailed semantics. Prepared storage is new; nearest original producer/
+consumer remain that primary raw decode and ordinary native staging/mips. Current
+codec also serves synchronous snapshots, so it must have explicit scoped worker
+eligibility rather than a global filesystem hook. No GPU wait/publication bypass,
+encoded-cache replacement, quality change or decoder fallback is introduced.
+Next: implement storage owner plus scoped worker/codec/config integration, prove
+real hits/callbacks/relaunch/miss/storage/failure behavior and paired loading cost.

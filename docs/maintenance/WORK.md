@@ -1,6 +1,6 @@
 # Maintenance transition work
 
-Current: [Issue68](../metal/work/active/issue-68-prepared-texture-cache.md), isolated branch from mainff3aae. Corrected diagnostic69841 builds/verifies; private64+17 tests and46-input CPU component replay pass. Live repeated-visit gate awaits owner unlock after CUA reports lockedMac/automatic-unlock failure. Both setup viewers quit normally; all415 visual controls unchanged. No qualified reuse/no-go/cache implementation yet. Preserve approvedHDR/soleOpenHT/normal profile; local only. Alpha14 dispatch remains unmonitored;92 stays closed.
+Current: [Issue68](../metal/work/active/issue-68-prepared-texture-cache.md), isolated from mainff3aae. Qualified normal-profile repeat/relaunch/INFO loading runs preserve415 controls and normalQuit. OpenHT63.53% sampled loadingCPU; conditional4GiB model662hits/9.80GBwrites is not measured cache reuse.17-case native/pixel/mip/CPUraw costs support bounded ordinary-read prototype; MetalIO loses70/85pairs. PPD811 checker repair passes47focused/289toolchecks (oneoptionalskip) and offline saved-trace requalification; original failures retained. Storage/scoped integration/build/runtime remain actionable; no viewer gain or publication claim. Preserve HDR/soleOpenHT; Alpha14 remains unmonitored/92closed.
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
 ## Issues61/86 — merged through PR87

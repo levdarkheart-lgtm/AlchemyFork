@@ -3643,6 +3643,12 @@
       "title": "Transient projector-shadow validation rejects lighting during an owner movement test",
       "status": "investigating",
       "next_action": "Trace the projector texture/dimension/transform/constants validation and output-source admission to identify the actual rejected field/producer. Reuse retained logs/source and obtain only missing operand evidence if needed; preserve validation and transaction cancellation. Do not attribute this to terrain omission, HDR, keyboard delay or movement without proof."
+    },
+    {
+      "id": "PPD-811",
+      "title": "Overview coverage rejects numbered GPU metric names",
+      "status": "ready_for_owner",
+      "next_action": "Normalize only the numeric enum prefix before the existing exact family whitelist; preserve PID, actual span, malformed-row, positive-frame and gap gates. Requalify retained exports without recording again."
     }
   ]
 }

@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-811 -->
+<!-- next-defect-id: PPD-812 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19791,3 +19791,23 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Owner explicitly directs “commit and push to main and close the issue if this fix was tracked”. This approves the reviewed808–810 repair, publication and issue92 closure; it does not supply new optical/performance measurements or prove the unknown macOS trigger. Final independent cleanup review finds no temporary shipping code, shaders, quality/profile changes or unrelated scope.
 
 - 2026-12-07: Non-force direct main push fast-forwards5aed0ec2→7ff346b3e2; exact remote SHA verified. Issue92 is updated with source/validation/limits and closed completed at22:36:26Z by the matching repository account. Owner-approved closure does not alter retained unqualified cases. Publication receipt changes documentation only.
+
+
+## PPD-811 — Overview coverage rejects numbered GPU metric names
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue68 measurement qualification
+- Discovered: 2026-12-08
+- Original reference: tools/metal/quiet_capture.py table_coverage compares raw metric names directly with unnumbered GPU_FAMILIES. Installed Xcode27.2 emits raw3.GPU Begin to End/4.GPU Active Time and unnumbered fmt values; both valid families are discarded.
+- Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); retained private settled/loading exports each contain2196 target rows, including both GPU families across all61 buckets. Original collector exits1 and failed receipts remain unchanged.
+- Next action: Normalize only the numeric enum prefix before the existing exact family whitelist; preserve PID, actual span, malformed-row, positive-frame and gap gates. Requalify retained exports without recording again.
+- Verification: Exact raw-name numeric-prefix normalization retains the whitelist and rejects misleading formatted labels. All47 focused collector tests pass. Both saved recordings pass offline requalification with actual target CPU/GPU timestamp coverage; original collector failures remain unchanged. No new GPU recording or hardware-utilization claim.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Registered before repair. Both exact-PID recordings contain full CPU rows and GPU metric buckets, but collector reports insufficient actual target GPU family coverage. Source mismatch is confirmed independently; preserve the failed collection history and distinguish offline requalification from a new successful collector run.
+
+- 2026-12-08: Repair and47 focused regressions pass. Retained control/loading exports independently requalify offline; no new profiler launch. First full tools run fails because the newly registered defect needs compact-index regeneration and default Python lacks PyYAML; retain that failure and rerun with the already-qualified project Python. Owner verification/publication remain pending.

@@ -502,7 +502,13 @@ def table_coverage(path, pid):
             values = dict(zip(columns, map(resolve, element)))
             if pid in [value[1] for key, value in values.items() if key in ("thread", "process")]:
                 matched += 1
-                family = values.get("name", (None, None))[0]
+                family = values.get("name", (None, None))[0] or ""
+                # Xcode's enum serialization may prefix the stable raw name
+                # with its numeric ordinal. Keep the exact family whitelist;
+                # formatted/localized labels must not manufacture coverage.
+                ordinal, separator, label = family.partition(".")
+                if separator and ordinal.isascii() and ordinal.isdecimal():
+                    family = label
                 item = None
                 if family in GPU_FAMILIES:
                     item = gpu_families.setdefault(family, {"target_rows": 0,

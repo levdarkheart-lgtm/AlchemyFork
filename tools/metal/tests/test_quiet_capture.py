@@ -567,7 +567,7 @@ class CoverageContractTests(unittest.TestCase):
         self.assertEqual("covered_footer_duration_limit", result["native_coverage_status"])
 
     def export_fixture(self, families, gpu_pid=8, partial_family=None, zero_frames=False,
-                       bucket_rows=None):
+                       bucket_rows=None, name_prefix="", formatted_name=""):
         def exported(_trace, output, _selector, _deadline, _cap):
             if output.name == "toc.xml":
                 output.write_text('<trace-toc><run number="1"><info><target><process pid="8"/>'
@@ -586,7 +586,7 @@ class CoverageContractTests(unittest.TestCase):
                     for start, duration, frames, metric in buckets:
                         owner = 8 if family in ("time-profile", "CPU Begin to Display") else gpu_pid
                         rows.append('<row><time>' + str(start) + '</time>'
-                            '<duration>' + str(duration) + '</duration><name>' + family + '</name>'
+                            '<duration>' + str(duration) + '</duration><name fmt="' + formatted_name + '">' + name_prefix + family + '</name>'
                             '<frames>' + str(frames) + '</frames><value>' + str(metric) + '</value>'
                             '<process><pid>' + str(owner) + '</pid></process></row>')
                 output.write_text('<trace-query-result><schema>' + ''.join('<col><mnemonic>' + name +
@@ -606,6 +606,24 @@ class CoverageContractTests(unittest.TestCase):
         self.assertEqual("verified_target_timestamp_ranges", result["status"])
         self.assertEqual(["time-profile", *capture.GPU_FAMILIES], result["target_clock_bounds"]["sources"])
         self.assertEqual(10_000_000_000, result["target_clock_bounds"]["last_end_offset_ns"])
+
+    def test_numbered_raw_gpu_enum_names_qualify_without_trusting_fmt(self):
+        # Retained Xcode27.2 exports use 3.GPU Begin to End/4.GPU Active Time.
+        # Ordinals can vary; only their exact raw family suffix is authoritative.
+        with self.export_fixture(capture.GPU_FAMILIES, name_prefix="3.",
+                                 formatted_name="unrelated formatted label"):
+            result = capture.qualify(self.args, 10)
+        self.assertEqual("verified_target_timestamp_ranges", result["status"])
+        self.assertEqual(["time-profile", *capture.GPU_FAMILIES],
+                         result["target_clock_bounds"]["sources"])
+
+    def test_unrecognized_raw_name_cannot_borrow_formatted_gpu_label(self):
+        for prefix in ("unknown.", "3.unknown.", "3. "):
+            with self.subTest(prefix=prefix):
+                with self.export_fixture(capture.GPU_FAMILIES, name_prefix=prefix,
+                                         formatted_name="GPU Begin to End"):
+                    with self.assertRaisesRegex(RuntimeError, "GPU family coverage"):
+                        capture.qualify(self.args, 10)
 
     def test_other_pid_gpu_rows_do_not_qualify_target_cpu_display_rows(self):
         with self.export_fixture(("CPU Begin to Display", *capture.GPU_FAMILIES), gpu_pid=99):

@@ -2,17 +2,20 @@
 
 ## Issue68 — prepared texture-cache/Metal I/O opportunity
 
-[Issue68](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/68) uses
-codex/issue-68-prepared-texture-cache from mainff3aae2cdc in an isolated worktree.
-[Ledger](../work/active/issue-68-prepared-texture-cache.md) defines complete behavior,
-A/B/C decisions, privacy and actual gates. Doctor0/M1Max; no viewer live at intake.
-Corrected Test-channel69841/source5d11 passes build/app/OpenHT/symbol checks;
-64 private analysis +17 controller tests pass. CUA reports lockedMac/failed unlock;
-owner unlock requested. Both setup viewers quit normally with byte0 watch;
-all415 visual controls unchanged. CPU-only46-input replay passes; no qualified
-reuse/performance result. Next: unlock, exact fullscreen/Midday relaunch, repeats
-and INFO loading control. No cache/IO architecture/publication authority. Preserve
-soleOpenHT/HDR/resource transactions, normal quality/cache and accepted scope.
+[Issue68](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/68) uses codex/issue-68-prepared-texture-cache from mainff3aae2cdc in an isolated worktree.
+[Ledger](../work/active/issue-68-prepared-texture-cache.md) defines behavior/gates/privacy; doctor0/M1Max, no viewer live at intake.
+Owner unlocks/authorizes autonomous continuation. Qualified69841/source5d11 completes
+fullscreen/Midday/HDR repeat/relaunch runs; normalQuit/absent/all415controls unchanged.
+Two runs share892 unchanged complete snapshots; historical input/consumer identity
+remain unproved. Conditional4GiB LRU models662hits/9.80GBwrites;1GiB models16hits.
+INFO loading CPU Running weights: OpenHT164.195s/63.53% across60.35s target span.
+PPD811 collector label repair:47focused/289toolchecks pass (oneoptionalskip), both
+saved traces requalify offline; original failures retained, ownerverification pending.
+Exact17-case component passes show ordinary B51.56ms versus MetalIO C55.84ms;
+C slower70/85pairs, no C benefit shown. OpenHT decode-envelope2952.08ms; separately
+charged prep/write197.26ms and read/validate/raw154.78ms support a bounded B-only
+prototype, not a viewer gain claim. Scoped worker/codec/config wiring is in progress;
+storage/tests await integration/build/runtime. Preserve soleOpenHT/HDR, quality/cache; no publication authority.
 
 ## Issue92 closed; Alpha14 dispatch retained
 
@@ -134,10 +137,7 @@ Current main and active task above supersede those historical source identities.
 
 ## Validation
 
-Issue61 native color/surface/UI proof is scoped to the executed fixtures; no
-new live viewer or display acceptance yet. Retain unrun gates and all failures.
-Prior accepted native/app checks remain scoped to their exact source and ledger.
-
+Native/app checks stay scoped to their exact source and ledger; retain unrun gates.
 ## Retained native review and package evidence
 
 [REVIEW_CORRECTIONS](../../maintenance/REVIEW_CORRECTIONS.md) retains PR21,
