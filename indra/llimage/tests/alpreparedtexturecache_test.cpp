@@ -14,6 +14,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <limits>
 #include <stdexcept>
 #include <string>
 #include <thread>
@@ -212,6 +213,19 @@ TEST_CASE_METHOD(Fixture, "A zero prepared budget does not create a cache direct
     CHECK_FALSE(Cache::makeKey(input.data(), input.size(), "codec", {17, 9, 3, 0}).has_value());
     Cache::shutdown();
     CHECK_FALSE(fs::exists(directory));
+}
+
+TEST_CASE_METHOD(Fixture, "Prepared cache honors an explicit working-set budget while retaining a finite maximum",
+                 "[prepared-cache]")
+{
+    Cache::configure(directory.string());
+    REQUIRE(eventually([](auto stats) { return stats.ready; }));
+    REQUIRE(Cache::snapshot().budgetBytes == 4ULL * 1024 * MiB);
+    start(8ULL * 1024 * MiB);
+    REQUIRE(Cache::snapshot().budgetBytes == 8ULL * 1024 * MiB);
+    start(std::numeric_limits<std::uint64_t>::max());
+    REQUIRE(Cache::snapshot().budgetBytes == 8ULL * 1024 * MiB);
+    REQUIRE(idle(Cache::shutdown()));
 }
 
 TEST_CASE_METHOD(Fixture, "Prepared keys include actual bytes decoder identity and complete geometry",

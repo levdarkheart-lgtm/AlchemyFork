@@ -4,20 +4,19 @@
 
 [Issue68](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/68) uses codex/issue-68-prepared-texture-cache from mainff3aae2cdc in an isolated worktree.
 [Ledger](../work/active/issue-68-prepared-texture-cache.md) defines behavior/gates/privacy; doctor0/M1Max, no viewer live at intake.
-Owner authorizes autonomous continuation. Qualified69841 repeats and source-pinned
-INFO CPU evidence identify OpenHT63.53% loading sample weight; conditional4GiB model
-662hits/9.80GBwrites remains an estimate. Native components favor ordinary B over C.
-Local69848/cbbf candidate builds/verifies346ARM64/source/OpenHT/signature;81native
-cases/4613checks plus16storage cases/2814checks each ASan+UBSan/TSan pass.
-First cache-on seed preserves fullscreen/Midday/HDR14.79/all415controls and performs
-68observedhits/0cache errors, then SIGSEGV on return teleport; no normalQuit/footer.
-PPD815 exact symbols prove dormant scene-child octree entry is null in bounds merge.
-Preserve retained links, skip unavailable child geometry, set fresh own radius;
-actual-source regression fails old/passes fixed;69851/5f759 builds/verifies and
-full on/off repeat routes normalQuit with unchanged415controls. B2has1066hits/
-0cacheerrors/zero pending; bothClubwindows have completeframeIDs despite globaldrops. A2/B3normalQuit: firstvisitp95 improves7–10%, repeatvisit worsens2.5%; no consistentgain. Temporarybounded qualityobserver69863/5e83 builds/verifies; functional155ticks/dropIO0/joinedQuit passes, all155digests/footer validate. First debugger-free run censors8614>8192; revised69865/1133 bound validatesAq2all292censuses/dropIO0/normalQuit. Native-modejoin+Bqon next; retain A1CPU save failure.
-PPD811checker repair and812–814owner fixes remain locally tested/pending owner;
-no viewer gain, publication authority or successful candidate sequence is claimed.
+Owner authorizes autonomous continuation. Prototype/native tests and builds pass;
+component B beats C; no MetalIO benefit. CPU samples attribute63.53% to OpenHT.
+PPD815 return-teleport bounds repair passes failing/passing regression and full
+on/off routes; owner verification pending. 4GiB cadence results are mixed.
+Matched pre-login fullscreen69865/1133 Home60 accepts131/130 quality censuses,
+every native point, unchanged415controls and normal Quit. Frozen4339-key final
+attainment Off96.98% vsOn87.83%; mean81.704% vs74.426%. No gain or causal claim.
+On109hits/1338misses writes5.17GB for347MBreads. Conditional model7.50GiB fits8GiB;
+16GiB adds nothing. Next: same-binary Off/On-population/On-warm bounded8GiB trial,
+default4GiB/disabled retained, explicit budget proof, no owner cache purge.
+PPD811–816 fixes stay locally qualified/pending owner;818–822 research/helper
+history retained. Remove temporary observer/abandoned paths before publication.
+No cache benefit, publication authority or successful final candidate is claimed.
 
 ## Issue92 closed; Alpha14 dispatch retained
 

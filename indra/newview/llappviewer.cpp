@@ -5330,7 +5330,8 @@ bool LLAppViewer::initCache()
     // This derived cache owns a separate bounded directory. Its owner performs
     // filesystem setup/scanning/writes; the app thread only supplies policy.
     const U64 prepared_budget = !read_only && gSavedSettings.getBOOL("TexturePreparedCacheEnabled")
-        ? llmin<U64>(gSavedSettings.getU32("TexturePreparedCacheSizeMB"), 4096) * U64(MB) : 0;
+        ? llmin<U64>(U64(gSavedSettings.getU32("TexturePreparedCacheSizeMB")) * U64(MB),
+                     ALPreparedTextureCache::MaxBudgetBytes) : 0;
     ALPreparedTextureCache::configure(
         gDirUtilp->getExpandedFilename(LL_PATH_CACHE, "prepared-textures-v1"),
         prepared_budget, !read_only && mPurgeCache);

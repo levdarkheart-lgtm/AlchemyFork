@@ -762,7 +762,7 @@ void configure(const std::string& directory, std::uint64_t budgetBytes, bool pur
         stop(state());
         auto next = std::make_shared<State>();
         next->directory = directory;
-        next->stats.budgetBytes = std::min(budgetBytes, DefaultBudgetBytes);
+        next->stats.budgetBytes = std::min(budgetBytes, MaxBudgetBytes);
         next->stats.enabled = next->stats.budgetBytes != 0;
         next->purge = purgeOnStart; next->stats.purgePending = purgeOnStart;
         next->running.store(true, std::memory_order_release);

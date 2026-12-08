@@ -38,7 +38,7 @@
         <key>TexturePreparedCacheSizeMB</key>
         <map>
             <key>Comment</key>
-            <string>Maximum prepared texture cache size in MiB, capped at 4096. Requires viewer restart.</string>
+            <string>Maximum prepared texture cache size in MiB, capped at 8192. Requires viewer restart.</string>
             <key>Persist</key>
             <integer>1</integer>
             <key>Type</key>

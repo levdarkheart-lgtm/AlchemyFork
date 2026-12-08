@@ -18,6 +18,7 @@ inline constexpr std::uint64_t MaxEntryPayloadBytes = 64ULL * 1024 * 1024;
 inline constexpr std::uint64_t MaxQueuedBytes = 64ULL * 1024 * 1024;
 inline constexpr std::uint64_t MaxTransientBytes = 256ULL * 1024 * 1024;
 inline constexpr std::uint64_t DefaultBudgetBytes = 4ULL * 1024 * 1024 * 1024;
+inline constexpr std::uint64_t MaxBudgetBytes = 8ULL * 1024 * 1024 * 1024;
 inline constexpr std::uint64_t MaxEntries = 16384;
 inline constexpr std::uint64_t MaxPendingWrites = 256;
 

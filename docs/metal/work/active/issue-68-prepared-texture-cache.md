@@ -741,3 +741,47 @@ region/cachemodepreflightandstartHome-only90swithoutmodelturndelay. Bothnew
 reference/candidateusesame69865/1133binary/normalcache/profile; norenderer
 changeorrebuild. Stablepre-worldfullscreenremovestheinitialresizetiming
 confound; keepbothpreviousqualityattempts/historyandfixedtarget/censoringrules.
+
+
+## Matched pre-login fullscreen trial and bounded capacity follow-up
+
+Both runs use 69865/source1133d8644a/executable7d5e2e69, normal profile/cache,
+415 unchanged stored/effective controls, sole OpenHT0.27, actual Midday and HDR.
+Native fullscreen is established before remembered login; no world resize,
+debugger, profiler or validation occurs. Off101020/PID39699 and On101647/PID40815
+complete Home90, normal Quit/Goodbye and verified PID absence. Strict census
+validation accepts all131/130 contiguous samples/digests, with zero dropped or
+I/O records and uncensored shutdown. Every quality interval has a retained native
+containing frame. Both Home60 windows contain59 points at3456x2168/preset6,
+with all window/world/Noon/Home/nonteleport predicates satisfied. Separate native
+windows also have consecutive frame IDs; no GPU/presentation claim follows.
+
+The reference was frozen before On analysis: all4339 standard/default keys in
+Off tick60, with per-key desired discard/dimensions/components. Unknown, absent
+and incompatible entries remain in the denominator; demand changes are separate.
+Target attainment Off→On: first sample413→471, final4208(96.98%)→3811(87.83%),
+unweighted sampled mean3545.14(81.704%)→3229.34(74.426%). All component, desired
+and full-area strata are retained. The pair does not demonstrate a loading-quality
+gain; it does not isolate a causal cache regression. Six controls and independent
+static review pass. Private comparison report3a5bfa461788100a3ab578d1ccf504a6a97e38c949a014d6925a98f95ef07eb1
+and quality_comparison-receipt.json retain complete source/input/command evidence.
+
+On settles109hits/1338misses/1338writes/1366evictions, zero errors/rejections,
+347,524,352 indexed-read and5,171,907,072 published-write bytes. Resident is
+4,291,270,400 bytes; all pending/active/reserved/queued/transient credits settle0.
+These are logical complete-entry spans, not physical storage traffic. The4GiB
+trial writes far more than it reuses and supplies no retained-production benefit.
+
+The exact prior conditional model reproduces all4GiB inputs/results. Its observed
+2659-key working set is8,049,721,624 bytes (~7.50GiB). At8GiB the model predicts
+1265hits/2659misses/zero evictions or rewrites, versus662hits/3262misses/1793evictions/
+603rewrites at4GiB;16GiB adds nothing. This remains a lossy conditional estimate,
+not an actual hit rate or runtime gain. A single bounded8GiB policy trial is
+selected to resolve this capacity uncertainty before adoption/removal. Keep default
+4GiB/disabled; separate maximum8GiB from default in both app and storage owner.
+Preserve all other disk-entry/queue/transient/count limits and owner caches.
+Use one same-binary Off control, On population, then On warm relaunch, with explicit
+8192MiB temporary policy and actual budget proof. Charge population writes; keep
+fixed quality targets, complete native mode and normal Quit gates. Do not retain
+cache or MetalIO wiring without demonstrated benefit. Remove temporary observer
+and exclusive abandoned experiments before publication.
