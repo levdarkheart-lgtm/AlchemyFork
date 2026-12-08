@@ -372,3 +372,39 @@ eligibility rather than a global filesystem hook. No GPU wait/publication bypass
 encoded-cache replacement, quality change or decoder fallback is introduced.
 Next: implement storage owner plus scoped worker/codec/config integration, prove
 real hits/callbacks/relaunch/miss/storage/failure behavior and paired loading cost.
+
+
+PPD812 records a source-confirmed control/mutex coupling in the first uncompiled
+storage prototype. Main snapshot/purge calls can inherit owner filesystem latency.
+Initial source/hash and independent finding are retained; correction changes
+per-frame reads to trySnapshot and purge requests to atomic notification. Keep
+joins at startup/reconfiguration/shutdown distinct from per-frame control work.
+No runtime stall or cache performance is attributed to this unbuilt source.
+
+PPD813 records the first-source queue metadata bound gap: raw64MiB alone permits
+millions of tiny jobs, while disk-entry capacity is only checked at publication.
+Add256pending writes across copying/queue/active owner before allocating metadata;
+keep byte, deduplication, eviction/purge and shutdown credits independently bounded.
+No runtime exhaustion is attributed to the uncompiled prototype.
+
+
+Storage owner1584c7c567 is integrated as6f97483b78; three-file source/test handoff
+has15 declared Catch2 cases, not yet compiled/run. Root wires scoped ordinary
+fetch permission, codec COM/header/clamp/geometry validation and real raw hit,
+startup/restart controls, final settled telemetry, immediate/startup purge and
+old-location purge via the existingGeneral worker. Candidate is default-off while
+qualification is pending; all original paths remain functional. Bounds are4GiB
+managed disk,64MiB payload/entry plus256byteheader,64MiB queued copies,
+256pending writes and256MiB transient owner/read bytes. Main status uses trySnapshot;
+purge notification is atomic. Persisted mtime recency is updated on workers.
+Header+actual encoded bytes+effective geometry/decoder archive/revision identify
+entries; actual native upload/mips remain on their existing owner and credits.
+Root adds actual codec hit/COM/discard/exclusion/corruption fallback and worker
+scope/aux/thread-local/throw-restoration tests. Temp paths canonicalize their own
+newly created dirs before no-follow traversal; no owner cache is purged for QA.
+Read telemetry counts indexed full spans, write telemetry published entries;
+neither is physical I/O or exact partial/temp traffic. Wall/CPU experiment costs
+must include failed/canceled work separately; do not infer them from these counters.
+First native syntax-only ARM64/C++23 snapshot passes; complete canonical build,
+real tests, runtime positive-hit/quality/callback/relaunch/miss/storage and paired
+performance gates remain unrun. Source IDs/tests will be pinned before collection.

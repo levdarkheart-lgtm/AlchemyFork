@@ -30,6 +30,7 @@
 
 #include "linden_common.h"
 #include "llimagej2coj.h"
+#include "alpreparedtexturecache.h"
 
 #include <algorithm>
 #include <vector>
@@ -778,6 +779,49 @@ bool LLImageJ2COJ::initEncode(LLImageJ2C &base, LLImageRaw &raw_image, int block
     return false;
 }
 
+namespace
+{
+// Only the fetched raw codestream layout is cached. JP2 containers and any
+// unfamiliar SIZ shape retain their normal decoder path. The decoder already
+// parsed the stream; these checked SIZ coordinates supply exact reduced extents
+// including nonzero origins, rather than resizing a discard-zero image.
+bool prepared_geometry(const U8* data, size_t size, U8 discard, S32 components,
+                       ALPreparedTextureCache::Geometry& geometry)
+{
+    if (!data || size < 42 + size_t(components) * 3 ||
+        data[0] != 0xff || data[1] != 0x4f || data[2] != 0xff || data[3] != 0x51 ||
+        (components != 3 && components != 4) || discard > 31)
+        return false;
+    const auto u16 = [data](size_t at) { return U32(data[at]) * 256 + data[at + 1]; };
+    const auto u32 = [data](size_t at) {
+        return U32(data[at]) << 24 | U32(data[at + 1]) << 16 |
+               U32(data[at + 2]) << 8 | U32(data[at + 3]);
+    };
+    const U32 length = u16(4);
+    if (length < 38 + U32(components) * 3 || size_t(length) + 4 > size ||
+        u16(40) != U32(components)) return false;
+    const U32 x = u32(8), y = u32(12), ox = u32(16), oy = u32(20);
+    if (x <= ox || y <= oy) return false;
+    U64 width = 0, height = 0;
+    for (S32 c = 0; c < components; ++c)
+    {
+        const size_t at = 42 + size_t(c) * 3;
+        // Unsigned eight-bit channels; preserve other precisions on OpenHT.
+        if (data[at] != 7 || !data[at + 1] || !data[at + 2]) return false;
+        const U64 dx = U64(data[at + 1]) << discard;
+        const U64 dy = U64(data[at + 2]) << discard;
+        const U64 cw = (U64(x) + dx - 1) / dx - (U64(ox) + dx - 1) / dx;
+        const U64 ch = (U64(y) + dy - 1) / dy - (U64(oy) + dy - 1) / dy;
+        if (!cw || !ch || cw > 16384 || ch > 16384 || (c && (cw != width || ch != height)))
+            return false;
+        width = cw;
+        height = ch;
+    }
+    geometry = { U32(width), U32(height), U8(components), discard };
+    return true;
+}
+}
+
 bool LLImageJ2COJ::decodeImpl(LLImageJ2C &base, LLImageRaw &raw_image, F32 decode_time, S32 first_channel, S32 max_channel_count)
 {
     LLImageDataLockPair lock(&base, &raw_image);
@@ -864,6 +908,36 @@ bool LLImageJ2COJ::decodeImpl(LLImageJ2C &base, LLImageRaw &raw_image, F32 decod
             throw std::runtime_error("Requested first_channel beyond decoded components");
         }
 
+        ALPreparedTextureCache::Geometry prepared_size{};
+        std::optional<ALPreparedTextureCache::Key> prepared_key;
+        bool prepared_components = image_channels == 3 || image_channels == 4;
+        for (S32 c = 0; prepared_components && c < image_channels; ++c)
+        {
+            prepared_components = decoder.get_component_depth(U16(c)) == 8 &&
+                !decoder.get_component_signedness(U16(c)) &&
+                decoder.get_component_width(U16(c)) == decoder.get_component_width(0) &&
+                decoder.get_component_height(U16(c)) == decoder.get_component_height(0);
+        }
+        if (ALPreparedTextureCache::permitted() && prepared_components && max_bytes == data_size &&
+            first_channel == 0 && max_channel_count == 4 && channels == image_channels &&
+            data_size >= 2 && base.getData()[data_size - 2] == 0xff &&
+            base.getData()[data_size - 1] == 0xd9 &&
+            prepared_geometry(base.getData(), size_t(data_size), effective_discard,
+                              image_channels, prepared_size))
+        {
+            prepared_key = ALPreparedTextureCache::makeKey(
+                base.getData(), size_t(data_size), AL_OPENHTJ2K_PIXEL_ID, prepared_size);
+            if (prepared_key && raw_image.resize(U16(prepared_size.width),
+                                                U16(prepared_size.height), S8(channels)) &&
+                raw_image.getData() &&
+                ALPreparedTextureCache::load(*prepared_key, prepared_size, raw_image.getData(),
+                                             size_t(raw_image.getDataSize())))
+            {
+                base.setDiscardLevel(effective_discard);
+                return true;
+            }
+        }
+
         struct DecodedPlanes
         {
             std::vector<int32_t*> data;
@@ -916,6 +990,11 @@ bool LLImageJ2COJ::decodeImpl(LLImageJ2C &base, LLImageRaw &raw_image, F32 decod
             }
         }
         base.setDiscardLevel(effective_discard);
+        if (prepared_key && width == prepared_size.width && height == prepared_size.height)
+        {
+            ALPreparedTextureCache::store(*prepared_key, prepared_size, raw_image.getData(),
+                                          size_t(raw_image.getDataSize()));
+        }
     }
     catch (const std::exception& error)
     {

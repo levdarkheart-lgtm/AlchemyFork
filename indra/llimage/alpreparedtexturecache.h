@@ -47,6 +47,7 @@ struct Stats
     std::uint64_t residentBytes = 0, reservedBytes = 0;
     // Queued includes a store's reservation before its raw copy and the active writer.
     std::uint64_t queuedBytes = 0, transientBytes = 0;
+    // Indexed full read spans and published complete write spans; not syscall or physical I/O totals.
     std::uint64_t readBytes = 0, writeBytes = 0;
     std::uint64_t activeReads = 0, activeWrites = 0, copyingWrites = 0;
     std::uint64_t pendingWrites = 0, activeJobs = 0;

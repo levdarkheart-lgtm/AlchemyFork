@@ -3649,6 +3649,18 @@
       "title": "Overview coverage rejects numbered GPU metric names",
       "status": "ready_for_owner",
       "next_action": "Normalize only the numeric enum prefix before the existing exact family whitelist; preserve PID, actual span, malformed-row, positive-frame and gap gates. Requalify retained exports without recording again."
+    },
+    {
+      "id": "PPD-812",
+      "title": "Prepared-cache control calls can wait behind filesystem ownership",
+      "status": "investigating",
+      "next_action": "Make per-frame status reads nonblocking and purge notification atomic; keep filesystem, purge epoch/cancellation and accounting on the cache owner. Compile and test contention, raw/callback correctness and full cleanup before runtime."
+    },
+    {
+      "id": "PPD-813",
+      "title": "Prepared write queue bounds raw bytes but not tiny-job metadata",
+      "status": "investigating",
+      "next_action": "Cap all copying, queued and active pending writes together at256 entries before allocating job metadata/raw copies; retain byte limits and deduplication, and verify admission/release through purge/shutdown."
     }
   ]
 }

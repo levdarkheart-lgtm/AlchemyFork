@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-812 -->
+<!-- next-defect-id: PPD-814 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19811,3 +19811,43 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-08: Registered before repair. Both exact-PID recordings contain full CPU rows and GPU metric buckets, but collector reports insufficient actual target GPU family coverage. Source mismatch is confirmed independently; preserve the failed collection history and distinguish offline requalification from a new successful collector run.
 
 - 2026-12-08: Repair and47 focused regressions pass. Retained control/loading exports independently requalify offline; no new profiler launch. First full tools run fails because the newly registered defect needs compact-index regeneration and default Python lacks PyYAML; retain that failure and rerun with the already-qualified project Python. Owner verification/publication remain pending.
+
+
+## PPD-812 — Prepared-cache control calls can wait behind filesystem ownership
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue68 local prototype review
+- Discovered: 2026-12-08
+- Original reference: First uncompiled local alpreparedtexturecache.cpp uses the shared state mutex for snapshot/requestPurge and for worker openat/fstat/unlink/rename operations. Main-thread status/purge callers can inherit filesystem latency.
+- Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); retained private first-control-lock-review source/hash and independent review. This is a new unshipped implementation finding, not attribution to an owner-observed stall.
+- Next action: Make per-frame status reads nonblocking and purge notification atomic; keep filesystem, purge epoch/cancellation and accounting on the cache owner. Compile and test contention, raw/callback correctness and full cleanup before runtime.
+- Verification: Pending corrective source review, actual build/tests and runtime. No successful prototype build or viewer performance result exists yet.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: First uncompiled source review identifies control/mutex coupling while storage owner is still being implemented. Root and independent reviewer agree; correction is in progress. Preserve initial source and distinguish this implementation defect from the earlier measured baseline or a demonstrated runtime hang.
+
+
+- 2026-12-08: Coordinated owner1584c7c567 integrates as6f97483b78. Corrective source is present and the first native C++23 syntax snapshot passes; full canonical build/tests/runtime remain pending. Keep owner verification/push approval pending.
+
+## PPD-813 — Prepared write queue bounds raw bytes but not tiny-job metadata
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue68 local prototype review
+- Discovered: 2026-12-08
+- Original reference: First uncompiled alpreparedtexturecache.cpp store admission bounds raw payload bytes but has no pending-job count limit. Legal tiny RGB images can exhaust metadata memory long before the64MiB raw cap; disk MaxEntries is checked only at publication.
+- Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); independent source review of raw-copy/pending-map/deque/active-writer ownership. No runtime resource exhaustion or owner incident is asserted.
+- Next action: Cap all copying, queued and active pending writes together at256 entries before allocating job metadata/raw copies; retain byte limits and deduplication, and verify admission/release through purge/shutdown.
+- Verification: Pending corrective source review and actual tests/build/runtime. The current finding is source-confirmed against an unshipped prototype only.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Independent first-source review identifies that raw bytes alone do not bound job/deque/hash-map/shared-owner metadata. Root selects an explicit256pending-job admission cap; correction is in progress before first build.
+
+- 2026-12-08: Coordinated owner1584c7c567 integrates as6f97483b78. Corrective source is present and the first native C++23 syntax snapshot passes; full canonical build/tests/runtime remain pending. Keep owner verification/push approval pending.

@@ -27,6 +27,7 @@
 #include "linden_common.h"
 
 #include "llimageworker.h"
+#include "alpreparedtexturecache.h"
 #include "alnativeframebudget.h"
 #include "alimagedecodeestimate.h"
 #include "llimagedxt.h"
@@ -47,7 +48,8 @@ public:
                  S32 discard,
                  bool needs_aux,
                  const LLPointer<LLImageDecodeThread::Responder>& responder,
-                 U32 request_id, const LLImageDecodeThread::Cancellation& cancellation);
+                 U32 request_id, const LLImageDecodeThread::Cancellation& cancellation,
+                 bool prepared_cache_allowed);
     virtual ~ImageRequest();
 
     /*virtual*/ bool processRequest(ALNativeFrameBudget::DecodeEstimate& estimate);
@@ -71,6 +73,7 @@ private:
     S32 mDiscardLevel;
     U32 mRequestId;
     bool mNeedsAux;
+    bool mPreparedCacheAllowed;
     // output
     LLPointer<LLImageRaw> mDecodedImageRaw;
     LLPointer<LLImageRaw> mDecodedImageAux;
@@ -209,6 +212,22 @@ void LLImageDecodeThread::updateConcurrency(const ALImageDecodeScheduler::Pressu
             << " ahead_pressure_saturated=" << ahead.decode_ahead_pressure_saturated
             << " ahead_limited=" << ahead.decode_ahead_pressure
             << " reason=" << stats.transition_reason << LL_ENDL;
+        ALPreparedTextureCache::Stats prepared;
+        if (ALPreparedTextureCache::trySnapshot(prepared) &&
+            (prepared.enabled || prepared.errors || prepared.writes || prepared.hits))
+        {
+            LL_INFOS("ImageDecode") << "Prepared texture cache: ready=" << prepared.ready
+                << " hits=" << prepared.hits << " misses=" << prepared.misses
+                << " writes=" << prepared.writes << " errors=" << prepared.errors
+                << " rejected=" << prepared.rejected << " evictions=" << prepared.evictions
+                << " resident_bytes=" << prepared.residentBytes
+                << " reserved_bytes=" << prepared.reservedBytes
+                << " queued_bytes=" << prepared.queuedBytes
+                << " transient_bytes=" << prepared.transientBytes
+                << " indexed_read_bytes=" << prepared.readBytes << " published_write_bytes=" << prepared.writeBytes
+                << " active_reads=" << prepared.activeReads
+                << " active_writes=" << prepared.activeWrites << LL_ENDL;
+        }
     }
 }
 
@@ -217,7 +236,8 @@ LLImageDecodeThread::handle_t LLImageDecodeThread::decodeImage(
     S32 discard,
     bool needs_aux,
     const LLPointer<LLImageDecodeThread::Responder>& responder,
-    const Cancellation& cancellation)
+    const Cancellation& cancellation,
+    bool prepared_cache_allowed)
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_TEXTURE;
 
@@ -235,7 +255,8 @@ LLImageDecodeThread::handle_t LLImageDecodeThread::decodeImage(
     try
     {
         posted = mThreadPool->getQueue().post(
-            [req = ImageRequest(image, discard, needs_aux, responder, decode_id, cancellation), scheduler, ticket, cancellation]
+            [req = ImageRequest(image, discard, needs_aux, responder, decode_id, cancellation,
+                                prepared_cache_allowed), scheduler, ticket, cancellation]
             () mutable
             {
                 try
@@ -318,11 +339,13 @@ ImageRequest::ImageRequest(const LLPointer<LLImageFormatted>& image,
                            S32 discard,
                            bool needs_aux,
                            const LLPointer<LLImageDecodeThread::Responder>& responder,
-                           U32 request_id, const LLImageDecodeThread::Cancellation& cancellation)
+                           U32 request_id, const LLImageDecodeThread::Cancellation& cancellation,
+                           bool prepared_cache_allowed)
     : mCancellation(cancellation),
       mFormattedImage(image),
       mDiscardLevel(discard),
       mNeedsAux(needs_aux),
+      mPreparedCacheAllowed(prepared_cache_allowed),
       mDecodedRaw(false),
       mDecodedAux(false),
       mResponder(responder),
@@ -426,7 +449,14 @@ bool ImageRequest::processRequest(ALNativeFrameBudget::DecodeEstimate& estimate)
         }
         if (cancellationRequested()) return false;
         mStage = "primary-decode";
-        done = mFormattedImage->decode(mDecodedImageRaw, decode_time_slice);
+        {
+            // Only the explicit ordinary/full-input fetch request may perform
+            // prepared-file I/O, on this worker. Aux/direct/synchronous decode
+            // and the responder never inherit that permission.
+            ALPreparedTextureCache::AccessScope prepared_access(
+                mPreparedCacheAllowed && !mNeedsAux && mInputCodec == IMG_CODEC_J2C);
+            done = mFormattedImage->decode(mDecodedImageRaw, decode_time_slice);
+        }
         // some decoders are removing data when task is complete and there were errors
         mDecodedRaw = done && mDecodedImageRaw->getData();
 

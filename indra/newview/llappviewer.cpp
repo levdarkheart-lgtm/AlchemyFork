@@ -202,6 +202,7 @@
 #include "lltexturecache.h"
 #include "lltexturefetch.h"
 #include "llimageworker.h"
+#include "alpreparedtexturecache.h"
 #if LL_DARWIN
 #include "llsys_objc.h"
 #endif
@@ -2362,6 +2363,23 @@ bool LLAppViewer::cleanup()
     }
     delete sImageDecodeThread;
     sImageDecodeThread = NULL;
+    const auto prepared_final = ALPreparedTextureCache::shutdown();
+    if (prepared_final.budgetBytes || prepared_final.purges || prepared_final.errors)
+    {
+        LL_INFOS("AppCache") << "Prepared texture cache final: hits=" << prepared_final.hits
+            << " misses=" << prepared_final.misses << " writes=" << prepared_final.writes
+            << " errors=" << prepared_final.errors << " rejected=" << prepared_final.rejected
+            << " evictions=" << prepared_final.evictions << " purges=" << prepared_final.purges
+            << " resident_bytes=" << prepared_final.residentBytes
+            << " reserved_bytes=" << prepared_final.reservedBytes
+            << " queued_bytes=" << prepared_final.queuedBytes
+            << " transient_bytes=" << prepared_final.transientBytes
+            << " active_reads=" << prepared_final.activeReads
+            << " active_writes=" << prepared_final.activeWrites
+            << " pending_writes=" << prepared_final.pendingWrites
+            << " indexed_read_bytes=" << prepared_final.readBytes
+            << " published_write_bytes=" << prepared_final.writeBytes << LL_ENDL;
+    }
     delete sPurgeDiskCacheThread;
     sPurgeDiskCacheThread = NULL;
     delete mGeneralThreadPool;
@@ -5234,6 +5252,21 @@ bool LLAppViewer::initCache()
         {
             LL_INFOS("AppCache") << "Cache location changed, cache needs purging" << LL_ENDL;
             gDirUtilp->setCacheDir(gSavedSettings.getString("CacheLocation"));
+            // Capture the old path before directory policy changes. The
+            // independent purge owner respects its lock and never swaps the
+            // new live cache owner or blocks startup's app thread on its I/O.
+            const auto old_prepared = gDirUtilp->getExpandedFilename(LL_PATH_CACHE, "prepared-textures-v1");
+            bool prepared_purge_posted = false;
+            if (auto queue = LL::WorkQueue::getInstance("General"))
+            {
+                prepared_purge_posted = queue->post([old_prepared]()
+                {
+                    if (!ALPreparedTextureCache::purgeDirectory(old_prepared))
+                        LL_WARNS("AppCache") << "Old prepared cache purge could not acquire or clear its owner" << LL_ENDL;
+                });
+            }
+            if (!prepared_purge_posted)
+                LL_WARNS("AppCache") << "Could not queue old prepared cache purge" << LL_ENDL;
             purgeCache(); // purge old cache
             gDirUtilp->deleteDirAndContents(gDirUtilp->getExpandedFilename(LL_PATH_CACHE, cache_dir_name));
             gSavedSettings.setString("CacheLocation", new_cache_location);
@@ -5293,6 +5326,16 @@ bool LLAppViewer::initCache()
     const S64 texture_cache_size = S64(cache_total_size * texture_cache_percent / 100);
 
     LLAppViewer::getTextureCache()->initCache(LL_PATH_CACHE, texture_cache_size, texture_cache_mismatch);
+
+    // This derived cache owns a separate bounded directory. Its owner performs
+    // filesystem setup/scanning/writes; the app thread only supplies policy.
+    const U64 prepared_budget = !read_only && gSavedSettings.getBOOL("TexturePreparedCacheEnabled")
+        ? llmin<U64>(gSavedSettings.getU32("TexturePreparedCacheSizeMB"), 4096) * U64(MB) : 0;
+    ALPreparedTextureCache::configure(
+        gDirUtilp->getExpandedFilename(LL_PATH_CACHE, "prepared-textures-v1"),
+        prepared_budget, !read_only && mPurgeCache);
+    LL_INFOS("AppCache") << "Prepared texture cache policy: budget_bytes=" << prepared_budget
+                        << " ordinary_complete_primary_only=1" << LL_ENDL;
 
     const U32 CACHE_NUMBER_OF_REGIONS_FOR_OBJECTS = 128;
     LLVOCache::getInstance()->initCache(LL_PATH_CACHE, CACHE_NUMBER_OF_REGIONS_FOR_OBJECTS, getObjectCacheVersion());
@@ -5407,6 +5450,7 @@ void LLAppViewer::purgeCache()
 void LLAppViewer::purgeCacheImmediate()
 {
     LL_INFOS("AppCache") << "Purging Object Cache and Texture Cache immediately..." << LL_ENDL;
+    ALPreparedTextureCache::requestPurge();
     LLAppViewer::getTextureCache()->purgeCache(LL_PATH_CACHE, false);
     if (LLVOCache::instanceExists())
     {

@@ -31,6 +31,7 @@
 #include "../llimageworker.h"
 #include "alnativeframebudget.h"
 #include "../alimagedecodeestimate.h"
+#include "../alpreparedtexturecache.h"
 // For timer class
 #include "../llcommon/lltimer.h"
 // for lltrace class
@@ -45,6 +46,8 @@
 #include <chrono>
 #include <condition_variable>
 #include <future>
+#include <filesystem>
+#include <cstdlib>
 #include <memory>
 #include <mutex>
 #include <set>
@@ -157,19 +160,22 @@ namespace
         };
 
     public:
-        explicit decode_exception_log(bool throw_on_diagnostic = false)
+        explicit decode_exception_log(bool throw_on_diagnostic = false,
+                                      std::shared_ptr<std::atomic<int>> prepared_permission = {})
             : mSettings(LLError::saveAndResetSettings()),
               mMessages(std::make_shared<messages>())
         {
             LLError::setDefaultLevel(LLError::LEVEL_WARN);
             mRecorder = LLError::addGenericRecorder(
-                [state = mMessages, throw_on_diagnostic](LLError::ELevel, const std::string& message)
+                [state = mMessages, throw_on_diagnostic, prepared_permission](LLError::ELevel, const std::string& message)
                 {
                     if (message.find("Unexpected image request exception:") ==
                         std::string::npos)
                         return;
                     std::lock_guard<std::mutex> lock(state->mutex);
                     state->entries.push_back(message);
+                    if (prepared_permission)
+                        prepared_permission->store(ALPreparedTextureCache::permitted() ? 1 : 0);
                     if (throw_on_diagnostic)
                         throw std::logic_error("controlled diagnostic recorder failure");
                 });
@@ -460,6 +466,106 @@ namespace
         }
     private:
         std::shared_ptr<completion_state> mState;
+    };
+
+
+    // Use the real configured owner, not a stubbed permission result. Every
+    // source pixel accessor in this fixture still returns nullptr; these tests
+    // observe the real worker's access boundary, not a fabricated pixel success.
+    class prepared_worker_cache
+    {
+    public:
+        explicit prepared_worker_cache(LLImageDecodeThread*& thread) : mThread(thread)
+        {
+            ALPreparedTextureCache::shutdown();
+            std::string pattern = (std::filesystem::temp_directory_path() /
+                                   "alchemy-prepared-worker-XXXXXX").string();
+            char* directory = ::mkdtemp(pattern.data());
+            if (!directory) throw std::runtime_error("prepared worker temporary directory failed");
+            mDirectory = std::filesystem::canonical(directory).string();
+            ALPreparedTextureCache::configure(mDirectory, 8ULL * 1024 * 1024, false);
+        }
+        ~prepared_worker_cache()
+        {
+            // Join image calls before stopping the owner, including a failed
+            // REQUIRE. Gate-release guards are declared after this owner.
+            if (mThread) mThread->shutdown();
+            ALPreparedTextureCache::shutdown();
+            std::error_code ignored;
+            std::filesystem::remove_all(mDirectory, ignored);
+        }
+        bool waitReady() const
+        {
+            const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+            while (std::chrono::steady_clock::now() < deadline)
+            {
+                const auto stats = ALPreparedTextureCache::snapshot();
+                if (stats.enabled && stats.ready && !stats.purgePending) return true;
+                ms_sleep(1);
+            }
+            return false;
+        }
+    private:
+        LLImageDecodeThread*& mThread;
+        std::string mDirectory;
+    };
+
+    struct prepared_permission_observation
+    {
+        std::atomic<int> metadata{-1}, primary{-1}, primary_after_gate{-1};
+        std::atomic<int> auxiliary{-1}, responder{-1};
+    };
+
+    class prepared_scope_image final : public LLImageFormatted
+    {
+    public:
+        prepared_scope_image(std::shared_ptr<prepared_permission_observation> observed,
+                             S8 codec = IMG_CODEC_J2C,
+                             std::shared_ptr<decode_gate> gate = {}, bool throw_primary = false)
+            : LLImageFormatted(codec), mObserved(std::move(observed)),
+              mGate(std::move(gate)), mThrowPrimary(throw_primary) {}
+        std::string getExtension() override { return "prepared-scope"; }
+        bool updateData() override
+        {
+            mObserved->metadata = ALPreparedTextureCache::permitted() ? 1 : 0;
+            setSize(128, 64, 4);
+            return true;
+        }
+        bool decode(LLImageRaw*, F32) override
+        {
+            mObserved->primary = ALPreparedTextureCache::permitted() ? 1 : 0;
+            if (mGate) mGate->enter();
+            mObserved->primary_after_gate = ALPreparedTextureCache::permitted() ? 1 : 0;
+            if (mThrowPrimary) throw std::runtime_error("controlled prepared primary failure");
+            return true;
+        }
+        bool decodeChannels(LLImageRaw*, F32, S32 first, S32 maximum) override
+        {
+            mObserved->auxiliary = ALPreparedTextureCache::permitted() ? 1 : 0;
+            return first == 4 && maximum == 4;
+        }
+        bool encode(const LLImageRaw*, F32) override { return false; }
+    private:
+        std::shared_ptr<prepared_permission_observation> mObserved;
+        std::shared_ptr<decode_gate> mGate;
+        bool mThrowPrimary;
+    };
+
+    class prepared_scope_responder final : public LLImageDecodeThread::Responder
+    {
+    public:
+        prepared_scope_responder(std::shared_ptr<prepared_permission_observation> observed,
+                                 std::shared_ptr<completion_state> completed)
+            : mObserved(std::move(observed)), mCompleted(std::move(completed)) {}
+        void completed(bool success, const std::string& error,
+                       LLImageRaw*, LLImageRaw*, U32 id) override
+        {
+            mObserved->responder = ALPreparedTextureCache::permitted() ? 1 : 0;
+            mCompleted->complete(id, success, error);
+        }
+    private:
+        std::shared_ptr<prepared_permission_observation> mObserved;
+        std::shared_ptr<completion_state> mCompleted;
     };
 
     class rejected_responder final : public LLImageDecodeThread::Responder
@@ -1220,5 +1326,113 @@ namespace
         CHECK(estimates.snapshot().decode_estimates_in_flight == 0);
         CHECK(estimates.snapshot().decode_estimated_bytes_in_flight == 0);
         check_failed_once(completed, ids); // Pixels/codec are controlled boundaries.
+    }
+
+    TEST_CASE_METHOD(imagedecodethread_test,
+        "LLImageDecodeThread: prepared permission is explicit primary-only J2C access",
+        "[LLImageDecodeThread][prepared-cache-scope]")
+    {
+        prepared_worker_cache cache(mThread);
+        REQUIRE(cache.waitReady());
+        CHECK_FALSE(ALPreparedTextureCache::permitted());
+        {
+            ALPreparedTextureCache::AccessScope access(true);
+            REQUIRE(ALPreparedTextureCache::permitted());
+        }
+        struct scenario { const char* name; bool explicit_argument, allowed, aux; S8 codec; int primary; };
+        const std::array<scenario, 5> cases{{
+            {"default argument", false, false, false, IMG_CODEC_J2C, 0},
+            {"explicit allowed", true, true, false, IMG_CODEC_J2C, 1},
+            {"explicit denied", true, false, false, IMG_CODEC_J2C, 0},
+            {"aux overrides allowed", true, true, true, IMG_CODEC_J2C, 0},
+            {"non J2C overrides allowed", true, true, false, IMG_CODEC_PNG, 0}
+        }};
+        for (const auto& test : cases)
+        {
+            CAPTURE(test.name);
+            const auto observed = std::make_shared<prepared_permission_observation>();
+            const auto completed = std::make_shared<completion_state>();
+            mThread = new LLImageDecodeThread(true, limits(2, 2), false);
+            LLPointer<LLImageFormatted> image = new prepared_scope_image(observed, test.codec);
+            LLPointer<LLImageDecodeThread::Responder> responder = new prepared_scope_responder(observed, completed);
+            const auto id = test.explicit_argument
+                ? mThread->decodeImage(image, 0, test.aux, responder, {}, test.allowed)
+                : mThread->decodeImage(image, 0, test.aux, responder);
+            REQUIRE(id != 0);
+            REQUIRE(completed->waitFor(1));
+            mThread->shutdown();
+            CHECK(observed->metadata.load() == 0);
+            CHECK(observed->primary.load() == test.primary);
+            CHECK(observed->primary_after_gate.load() == test.primary);
+            CHECK(observed->auxiliary.load() == (test.aux ? 0 : -1));
+            CHECK(observed->responder.load() == 0);
+            // The original fixture deliberately provides no pixel buffer.
+            check_failed_once(completed, {id});
+            REQUIRE(ALPreparedTextureCache::snapshot().ready);
+            delete mThread; mThread = nullptr;
+        }
+    }
+
+    TEST_CASE_METHOD(imagedecodethread_test,
+        "LLImageDecodeThread: prepared permission remains thread-local across overlapping requests",
+        "[LLImageDecodeThread][prepared-cache-scope]")
+    {
+        prepared_worker_cache cache(mThread);
+        REQUIRE(cache.waitReady());
+        const auto gate = std::make_shared<decode_gate>();
+        release_decode_gate release{gate};
+        const auto allowed = std::make_shared<prepared_permission_observation>();
+        const auto denied = std::make_shared<prepared_permission_observation>();
+        const auto completed = std::make_shared<completion_state>();
+        mThread = new LLImageDecodeThread(true, limits(2, 2), false);
+        const auto first = mThread->decodeImage(new prepared_scope_image(allowed, IMG_CODEC_J2C, gate),
+            0, false, new prepared_scope_responder(allowed, completed), {}, true);
+        const auto second = mThread->decodeImage(new prepared_scope_image(denied, IMG_CODEC_J2C, gate),
+            0, false, new prepared_scope_responder(denied, completed), {}, false);
+        REQUIRE(first != 0); REQUIRE(second != 0); REQUIRE(first != second);
+        REQUIRE(gate->waitFor(2));
+        CHECK(allowed->primary.load() == 1);
+        CHECK(denied->primary.load() == 0);
+        gate->release();
+        REQUIRE(completed->waitFor(2));
+        mThread->shutdown();
+        CHECK(allowed->primary_after_gate.load() == 1);
+        CHECK(denied->primary_after_gate.load() == 0);
+        CHECK(allowed->metadata.load() == 0); CHECK(denied->metadata.load() == 0);
+        CHECK(allowed->responder.load() == 0); CHECK(denied->responder.load() == 0);
+        check_failed_once(completed, {first, second});
+        REQUIRE(ALPreparedTextureCache::snapshot().ready);
+    }
+
+    TEST_CASE_METHOD(imagedecodethread_test,
+        "LLImageDecodeThread: prepared permission restores before exception diagnostics",
+        "[LLImageDecodeThread][prepared-cache-scope]")
+    {
+        prepared_worker_cache cache(mThread);
+        REQUIRE(cache.waitReady());
+        REQUIRE_FALSE(LL::WorkQueue::getInstance("mainloop"));
+        LL::WorkQueue mainloop("mainloop", 1024, false);
+        const auto diagnostic_permission = std::make_shared<std::atomic<int>>(-1);
+        decode_exception_log diagnostics(false, diagnostic_permission);
+        const auto observed = std::make_shared<prepared_permission_observation>();
+        const auto completed = std::make_shared<completion_state>();
+        mThread = new LLImageDecodeThread(true, limits(2, 2), false);
+        const auto id = mThread->decodeImage(new prepared_scope_image(observed, IMG_CODEC_J2C, {}, true),
+            0, false, new prepared_scope_responder(observed, completed), {}, true);
+        REQUIRE(id != 0);
+        mThread->shutdown();
+        REQUIRE(ALPreparedTextureCache::snapshot().ready);
+        CHECK(observed->metadata.load() == 0);
+        CHECK(observed->primary.load() == 1);
+        CHECK(observed->primary_after_gate.load() == 1);
+        CHECK(observed->auxiliary.load() == -1);
+        CHECK(observed->responder.load() == -1);
+        CHECK(diagnostic_permission->load() == 0);
+        REQUIRE(diagnostics.copy().size() == 1);
+        REQUIRE(mainloop.size() == 1);
+        CHECK_THROWS_AS(mainloop.runOne(), std::runtime_error);
+        CHECK(mainloop.size() == 0);
+        CHECK(completed->copy().empty());
+        CHECK(mThread->getPending() == 0);
     }
 }

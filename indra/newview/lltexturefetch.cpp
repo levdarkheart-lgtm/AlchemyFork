@@ -2016,7 +2016,8 @@ bool LLTextureFetchWorker::doWork(S32 param)
         mDecodeHandle = LLAppViewer::getImageDecodeThread()->decodeImage(mFormattedImage,
                                                                        discard,
                                                                        mDecodeNeedsAux,
-                                                                       new DecodeResponder(mFetcher, mID, this), mDecodeCancellation);
+                                                                       new DecodeResponder(mFetcher, mID, this), mDecodeCancellation,
+                                                                       mFTType == FTT_DEFAULT && mHaveAllData && !mNeedsAux);
         if (mDecodeHandle == 0)
         {
             // Abort, failed to put into queue.

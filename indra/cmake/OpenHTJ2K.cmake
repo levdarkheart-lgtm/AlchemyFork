@@ -69,6 +69,7 @@ if(NOT openht_archive_magic STREQUAL "213c617263683e0a" OR
 endif()
 find_package(Threads REQUIRED)
 add_library(ll::openhtj2k STATIC IMPORTED GLOBAL)
+set_property(TARGET ll::openhtj2k PROPERTY AL_PIXEL_DECODER_ID "${openht_revision}/${openht_archive_sha256}")
 set_target_properties(ll::openhtj2k PROPERTIES
   IMPORTED_LOCATION "${AL_OPENHTJ2K_LIBRARY}"
   INTERFACE_INCLUDE_DIRECTORIES "${AL_OPENHTJ2K_SOURCE_DIR}/source/core/interface;${AL_OPENHTJ2K_SOURCE_DIR}/source/core/common"

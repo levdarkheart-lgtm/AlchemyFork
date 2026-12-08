@@ -59,7 +59,8 @@ public:
     handle_t decodeImage(const LLPointer<LLImageFormatted>& image,
                          S32 discard, bool needs_aux,
                          const LLPointer<Responder>& responder,
-                         const Cancellation& cancellation = {});
+                         const Cancellation& cancellation = {},
+                         bool prepared_cache_allowed = false);
     size_t getPending();
     size_t update(F32 max_time_ms);
     ALImageDecodeScheduler::Snapshot getDecodeStats() const;
