@@ -514,3 +514,11 @@ lastpersisted frame8554 ending08:00:04.720373000–375375UTC and sequence941677 
 256MiB/600s limits. New private phase_anchor helper correctly exits2 on incomplete
 phases before openingdiagnostic;16synthetics/hardening pass. It creates no performance
 output and does not infer a precise crash time from the final persisted event.
+
+PPD815 correcteded529a4c0e integrates asa70bab3f23. Production change is limited
+to fresh own radius before optional merges and a protected child.mEntry.isNull
+check. Real bbox bodies replace fixture stubs. Root actually runs oldcbbf bounds-
+only underASan/UBSan: exit250/UBSan null LLViewerOctreeEntry access, matching the
+observed mechanism. Fixed focused19checks and full recovery both exit0; exact
+commands/status/logs reside in privateppd815. Independent review passes. Next
+canonical rebuild/static identity/affected tests and actualnormalQuit repeat run.
