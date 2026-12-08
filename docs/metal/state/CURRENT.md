@@ -1,8 +1,8 @@
 # Current maintenance state
 
-## Issue14 — native shadow quality adaptation
+## Issue14 — qualification stopped at the cost gate
 
-[Task](../work/active/issue-14-native-shadow-bias.md), PPD826–831, pins accepted main2fd91a38f6/isolated `codex/issue-14-native-shadow-bias`. Native port plus unbiased PCSS derivatives pass1,271,189quality assertions; valid baseline has32sphere failures. First measured cost shows lower-tier overhead and noisy tails; performance is NOT passed. Review one exact redundant-projection simplification, then unchanged quality/cost gates; existing regressions are running. No review app yet, push/main merge/release or owner acceptance. Installed viewer/settings stay untouched.
+[Task/report](../work/active/issue-14-native-shadow-bias.md), PPD826–832, branch `codex/issue-14-native-shadow-bias` from accepted main2fd91a38f6. Native adaptation and independent controls demonstrate visual improvement; final7bef9f82shader passes10targeted suites/65nativeGPUcases. Both bounded cost brackets retain Low/Medium receiver-pass overhead; owner stop condition applies. PPD826deferred; no qualified review app, owner acceptance, push/main merge/release or further experiment. Source/findings stay local; installed viewer/settings untouched.
 
 Issue94 is owner-verified and merged through [PR95](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/95); issue94 is closed. Separate issue68/PR93 stays untouched.
 
@@ -151,7 +151,7 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Issue14: finish affected regressions, assess measured cost and qualify or reject the same native algorithm; prepare a separate review build only after gates pass. Accepted94/61/92 stay closed.
+Issue14 is stopped under the owner cost-gate instruction; preserve source/evidence and await any new owner direction. Accepted94/61/92 stay closed.
 Accepted51/52require no new repair collection. Preserve separate41/42 and parked43.
 Tests do not establish prolonged stability or strict no-GL runtime qualification.
 The [release gates](../VALIDATION.md), including independent build/review evidence,

@@ -8241,13 +8241,14 @@ static float almetal_shadow_map_filter(
             isfinite(ray_squared) && gu_squared > 0.0 &&
             gv_squared > 0.0 && ray_squared > 0.0)
         {
-            const float3 ray = ray_cross * rsqrt(ray_squared);
             const float3 n = normal * rsqrt(max(dot(normal, normal), 1e-20));
-            const float3 side = n - ray * dot(n, ray);
             const float reach = float(quality) + 1.5;
+            // gu/gv are perpendicular to their cross product. Their dot with
+            // n-ray*dot(n,ray) is therefore their dot with n: retain the same
+            // projection-aware push without normalizing/projecting the ray.
             const float push = reach * (
-                abs(dot(gu, side)) / (gu_squared * shadows.resolution.x) +
-                abs(dot(gv, side)) / (gv_squared * shadows.resolution.y));
+                abs(dot(gu, n)) / (gu_squared * shadows.resolution.x) +
+                abs(dot(gv, n)) / (gv_squared * shadows.resolution.y));
             const float4 pushed = matrix * float4(position + n * push, 1.0);
             if (all(isfinite(pushed)) && pushed.w != 0.0)
             {

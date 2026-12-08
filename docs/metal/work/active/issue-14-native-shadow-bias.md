@@ -52,10 +52,13 @@ intake; its historical69531/f971 baseline is superseded for this work.
 - Private raw evidence belongs under ignored `.cache/issue-14/` or
   `artifacts/metal/`; no account, location, log or capture upload is authorized.
 
-## Current next action
+## Current disposition — stopped at the cost gate
 
-Fresh tests configure exits0 using the exact pinned vcpkg/Dullahan and provenance-checked OpenHTJ2K dependency inputs; no application objects/CMake cache were copied. Native test build is running. Complete rendered fixture and retain baseline controls before editing shipping algorithms.
-
+The owner-directed conditional stop applies: the native quality adaptation works
+on the controlled counterexamples but two measured cost brackets retain fixed-tier
+overhead. No further algorithm, profiling or viewer work is selected. Preserve the
+local source/results; no qualified review app, push, main merge or release exists.
+See the final qualification and decision below. Owner acceptance remains absent.
 
 ## Initial source findings
 
@@ -241,3 +244,140 @@ review: dot(gu,side)=dot(gu,n) becausegu/gv are orthogonal to cross(gu,gv).
 Only if valid, remove redundant ray normalization/projection, retain singularity
 andfinitefallbacks, rerun unchanged quality gates and one bounded cost comparison.
 No bias/kernel/tier/budget changes or other-subsystem optimization is selected.
+
+
+## Existing broad regressions and selected local algebra trial
+
+First broad API/shader-validated run executes22suites/328.94s:19pass,3fail.
+Temporal foliage exactly repeats retained PPD610(5cases/54of70785failures);
+SpatialHDR exactly repeats800(2640failures). Current same-binary accepted-shader
+foliage override control is running; do not broaden into fixing reconstruction.
+The mega-GPU file passes62/65cases, with6stale HDR admission assertions registered
+under832: accepted49810alreadyadmitsRGBA16F, while negatives predate that change.
+Use R32F for those negative inputs and preserve allerror/rejection assertions,
+still-valid SDR-half rejection and separatepositiveHDRcoverage. No rendererfix.
+
+Two independent mathematical reviews approve one bounded simplification of
+normal-push arithmetic: gu/gv are perpendicular to their cross product, so
+projecting n off the normalized ray before dotting gu/gv is redundant in real
+arithmetic. Remove only ray normalization and the side vector; retain all finite,
+positive gradient/cross guards, normal normalization, reach/denominators and final
+finite/nonzero-w fallback. It is not promised bitwise equivalent; same strict
+rendered/analytic/constant-matrix/specialization gates must pass before one
+repeated measured comparison. First implementation/cost is preserved at local
+fc08555241/source97b0907a; no other-subsystem optimization is selected. If this
+single attempt still fails the owner's gates, stop rather than forcing adoption.
+
+
+## Final qualification and decision — 8 December 2026
+
+**Outcome: native visual improvement demonstrated; cost gate unmet; attempt stopped
+without promotion under the owner's explicit instruction.** PPD826 is deferred for
+this cost-rejected attempt; underlying main quality limitation is not declared
+fixed. PPD827–832 retain tested local corrections and all failures. Issue14 stays
+open for owner disposition; no further experiment is assigned automatically.
+
+### Exact source and artifacts
+
+- Accepted base: `2fd91a38f6f0c0ef6a901807ca0b26589a8736c6`.
+- First port and first cost: local commit `fc08555241`, shader
+  `97b0907a90c23b7a654ae669d90af266f2ee0ece6ef56e266ade79e30131aca8`.
+- Final shader after the single reviewed direct-dot simplification:
+  `7bef9f828e80406c5b0682d73b12548001e8cdc9e20b11bf17be64845fe4407e`.
+- Frozen accepted shader:
+  `16f7ca5b14be2bff2801b460b19011d164a3b6d27fdd9ca46b11b9a531eede5e`.
+- Final native test executable SHA256:
+  `d4e76dd80f1dc21c2940b29b1aea40b8049d65431d51c247c79e1e427f720885`.
+- Worktree/branch and canonical build identity are above. Final local commit receipt
+  is retained in Git and GitHub14 metadata; no unpublished hash is linked as a
+  remotely accessible commit. Owner-installed viewer and settings are untouched.
+
+### Final executed correctness checks
+
+Canonical tests build targets `almetal_tests almetal_light_map_normal_tests` exit0.
+`MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1 AL_METAL_MODE=tests tools/metal/build.sh test`
+with the10suite selection in private `direct-dot-quality-01.log` exits0/253.73s:
+
+| Test file | Cases | Assertions | Result |
+| --- | ---: | ---: | --- |
+| Light-map normal/depth/sky and actual perspective projector |5|737724|pass|
+| Water clip rendering |4|744953|pass|
+| Alpha contact/fog |2|234341|pass|
+| Positive EDR quality |13|30348|pass|
+| Full native GPU suite, corrected unsupported-format controls |65|129492|pass|
+| Shared main lighting/projector encoder |8|6126|pass|
+| Independent raw gather/order oracle |1|34626|pass|
+| Independent rendered shadow/cascade/native caster controls |3|532570|pass|
+| Actual-source projective derivative oracle |1|895|pass|
+| Function constants/specialization |1|431|pass|
+
+Original native self-lit sphere baseline failed32quality assertions, with13.7–82.5%
+false-dark populations across smooth facets/perspective fits. The candidate fixed
+PCF populations are0false-dark; worst PCSS remains below the unchanged0.5%bound.
+Nearby contact, steep-plane, silhouette, cascade and offscreen caster controls
+retain their original bounds. Test fit/grammar/specialization failures remain in
+PPD827/828/830/831 and are not disguised as algorithm red controls.
+
+The initial broader22suite run passed19, with exact retained610foliage and800HDR
+Spatial failures and six stale832HDR negatives. The832fixture repair now passes
+all65native GPU cases and explicit positiveHDRcoverage. Accepted-shader override
+proves the same54foliage failures with the same executable;610/800stay open. No
+threshold, feature, resolution, tier, bias override or budget was reduced.
+
+### Measured cost — both runs retained
+
+Each bracket has30warmups plus300measured completed native commands per cell,
+all4tiers×6recipes×baseline/candidate/restored:23760rows,21600measured,2160warm,
+72cells. Both pass310448assertions with complete/stable-source footers. Independent
+read-only audits recompute every quantile and verify source hashes, input recipes,
+counts, timestamp order and durations. No builds/other GPU tests/viewers run during
+these comparisons. Both are AC-powered M1Max runs with no recorded thermal warning.
+
+| Final candidate vs restored median GPU envelope | Observed change |
+| --- | ---: |
+| Low, all6recipes |+8.3–12.8%|
+| Medium, all6recipes |+6.8–9.8%|
+| High,5ordinary cells |+1.4–5.2%|
+| High, flat directional transient, all300samples retained |+57.9%|
+| Ultra, all6recipes |−3.9%to+3.1%|
+
+The anomalous High cell is109.750/174.167/110.333microseconds at baseline/candidate/
+restored medians. Its candidate30-sample block medians decline from~211–265us to
+~115us;169/300samples exceed150us. Cause is unproved. It is not discarded, called
+one outlier, declared a stable57.9%algorithm cost, or used to infer viewerFPS.
+Other Low/Medium overhead persists independently of that anomaly. The first run's
+lower-tier overhead and two19–21%restoration-drift cells also remain retained.
+
+GPU scope is attachment clear + one receiver fragment render + store at512²,
+using identical proposed-bias/clearance inputs and6directional/projector recipes.
+This is actual completed GPU command time, **not isolated fragment duration,
+whole-viewer frame time or FPS**. Three contiguous legs are not randomized or
+interleaved pairs. Large p95outliers do not justify a tail-improvement claim.
+The local algebra refinement was the only additional trial; it preserved quality
+but did not establish the required cost result. Stop rather than invent a pass
+threshold, waive the observed overhead or expand into another subsystem.
+
+### Evidence and unexecuted boundaries
+
+Private `.cache/issue-14/` retains all failed builds/API aborts, accepted/candidate
+shader snapshots,268matched raw baseline/first-port images and per-cell counts,
+correctness logs, both complete costJSONL streams, power/thermal observations and
+source/executable receipts. Numerical visibility PNGs under `visual-evidence/`
+show the matched first-port before/after at fixed bias; they are source-pinned to
+16f7ca5b versus8650156c, not relabeled as final7bef9f images or beauty screenshots.
+No raw log/capture/image/account data is uploaded.
+
+Two independent source/algorithm audits and final full-diff cleanup/privacy review
+find no implementation blocker; cost audits do not overturn the stop decision.
+No temporary shipping diagnostics, runtime preference, new resource owner, CPU ABI,
+retired backend or quality reduction is introduced. Existing High/probe constants,
+gather ordering, forward normal contracts, legacy marker guard and accepted
+finite-projection/terrain-readiness repairs remain intact.
+
+A full viewer application build, app/signature/decoder-package verification,
+separately qualified review app and normal-profile static/motion/stop observations
+across Native/Spatial/Temporal/Aurora were **not run after the failed cost gate**.
+No in-world/owner acceptance or whole-product completion is claimed. The existing
+local-only one-frame profile route was inspected, not executed; it would add
+observer work and disable shadow overlap, so it is not profiler-freeFPS evidence.
+The owner requested stopping on failed gates; do not silently resume this path.

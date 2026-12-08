@@ -25401,7 +25401,7 @@ TEST_CASE("almetal: world legacy glow owns non-HDR extract blur and combine", "[
 
         ALMetalRenderTargetDescriptor wrong_descriptor = source_descriptor;
         wrong_descriptor.colors[0].format =
-            ALMetalPixelFormat::rgba16_float;
+            ALMetalPixelFormat::r32_float;
         auto wrong_source = ALMetalRenderTarget::create(
             *device, wrong_descriptor, &error);
         INFO(error);
@@ -28607,9 +28607,13 @@ TEST_CASE("almetal: world display post owns the real post target formats", "[alm
         CHECK_FALSE(renderer->renderDisplaySample(
             *hdr_output, 0, 1, &error));
         CHECK(error == "Metal world display sample is incomplete");
+        std::array<float, 2> unsupported_pixels{};
+        auto unsupported_source = make_source(
+            ALMetalPixelFormat::r32_float, 2, 1, unsupported_pixels.data(),
+            2 * sizeof(float), "Alchemy incompatible display-sample source");
         error.clear();
         CHECK_FALSE(renderer->renderDisplaySample(
-            *hdr_source, 1, 1, &error));
+            *unsupported_source, 1, 1, &error));
         CHECK(error ==
               "Metal world display sample source is incompatible");
     }
@@ -29074,9 +29078,13 @@ TEST_CASE("almetal: world final presentation owns the complete print chain", "[a
         error.clear();
         CHECK_FALSE(renderer->renderPresentationPost(invalid, &error));
         CHECK(error == "Metal world presentation source is incompatible");
+        std::array<float, width * height> unsupported_pixels{};
+        auto unsupported_reference = make_source(
+            ALMetalPixelFormat::r32_float, unsupported_pixels.data(),
+            width * sizeof(float), "Alchemy incompatible presentation-reference source");
         error.clear();
         CHECK_FALSE(renderer->capturePresentationReference(
-            *half_source, &error));
+            *unsupported_reference, &error));
         CHECK(error ==
               "Metal world presentation-reference source is incompatible");
     }

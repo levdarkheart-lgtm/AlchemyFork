@@ -3731,38 +3731,44 @@
     {
       "id": "PPD-826",
       "title": "Native fixed shadow kernels retain the older facet-plane bias policy",
-      "status": "investigating",
-      "next_action": "Establish native rendered baseline counterexamples with independent lit/shadow-mask expectations before changing shipping shadow algorithms; qualify applicable adaptation, preserved fixes and actual GPU cost."
+      "status": "deferred",
+      "next_action": "Preserve the local source and full quality/cost evidence. No further implementation or profiling is selected under the owner stop condition; any different experiment or performance tradeoff requires renewed owner direction."
     },
     {
       "id": "PPD-827",
       "title": "New shadow-quality fixture misgroups Catch diagnostic ternaries",
-      "status": "investigating",
-      "next_action": "Parenthesize the two ternary diagnostics, rebuild the actual test executable, then execute the unchanged shipping shader baseline. Keep this failed build receipt separate from rendered failures."
+      "status": "ready_for_owner",
+      "next_action": "Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction."
     },
     {
       "id": "PPD-828",
       "title": "New shadow receiver fixture omits Metal function specialization",
-      "status": "investigating",
-      "next_action": "Match the existing production loader's empty optional-constant specialization before pipeline creation, rebuild and rerun baseline with validation still enabled."
+      "status": "ready_for_owner",
+      "next_action": "Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction."
     },
     {
       "id": "PPD-829",
       "title": "Perspective PCSS quotient derivatives include constant bias",
-      "status": "investigating",
-      "next_action": "Independently quantify the perspective derivative term under a known plane before selecting any correction within issue14; preserve upstream attribution and actual rendered controls."
+      "status": "ready_for_owner",
+      "next_action": "Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction."
     },
     {
       "id": "PPD-830",
       "title": "Analytic derivative fixture leaves a logical OR ungrouped for Catch",
-      "status": "investigating",
-      "next_action": "Group the logical-OR assertion for Catch decomposition, rebuild and execute the actual new analytic control; retain failed compile separately."
+      "status": "ready_for_owner",
+      "next_action": "Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction."
     },
     {
       "id": "PPD-831",
       "title": "New cascade fixture selects perspective fits that violate receiver clearance",
-      "status": "investigating",
-      "next_action": "Require the analytic enclosing-sphere near-clearance bound before rendering every authored fit; replace the invalid0.36/0.41 origins with valid predefined fits, retain the failed control and rerun unchanged quality thresholds."
+      "status": "ready_for_owner",
+      "next_action": "Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction."
+    },
+    {
+      "id": "PPD-832",
+      "title": "Legacy GPU negative inputs still reject accepted HDR half-float support",
+      "status": "ready_for_owner",
+      "next_action": "Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction."
     }
   ]
 }

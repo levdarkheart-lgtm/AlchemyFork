@@ -3,7 +3,7 @@
 The viewer is now maintained as the current native product. Work follows the
 current request or selected [issue](../../../ISSUES.md), not the entire port.
 
-- [Current shadow quality adaptation #14](issue-14-native-shadow-bias.md).
+- [Issue14 shadow quality/cost evaluation — stopped at the cost gate](issue-14-native-shadow-bias.md).
 - [Current HDR headroom repair #92](issue-92-edr-headroom.md): qualified69835 published to main; issue closed by owner direction.
 - [Current Object tab divider repair #94](issue-94-object-tab-divider.md).
 - [Issue46 Home-first GPU audit history](issue-46-apple-gpu-efficiency.md).

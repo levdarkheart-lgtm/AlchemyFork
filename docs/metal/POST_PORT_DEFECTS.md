@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-832 -->
+<!-- next-defect-id: PPD-833 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -15144,6 +15144,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-26 native prototype authorized: isolated `codex/aurora-native-temporal-20261126` starts at318f0ac8b6. Owner requests optional67%AuroraOFF main-world implementation, nativeMetal only, preserving existinghistory/visibility/ownership fixes and defaults. Port/reference quality parity and transaction correctness precede packaging. Originalarea/settling failures remain; no live scene orFPSclaim.
 
+- 2026-12-08: Issue14 broad qualification repeats5/5cases with54/70785failures. Same executable with explicit canonically compiled accepted16f7ca5b shader override also repeats54failures (70801assertions includes16extra reload checks). This fixture is unlit and supplies no shadow consumers; preserve existing bounds and issue14-private candidate/baseline logs. No new reconstruction repair or closure is selected.
+
 ## PPD-611 — Equivalent immutable material republication can invalidate Temporal poses
 
 - Status: ready_for_owner
@@ -19545,6 +19547,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Open follow-up issue88 preserves this unresolved scope after accepted HDR/terrain PR87 merge. No fix or successful corrective retest is claimed.
 
 
+- 2026-12-08: Issue14 broad qualification repeats the existing2640SpatialHDR assertion failures. Shadow work changes no Spatial implementation or precision bounds; preserve this open issue88 independently. This is not a new successful precision qualification.
+
 ## PPD-801 — EDR headroom changes leave retained display color in an old transform
 
 - Status: verified
@@ -20122,14 +20126,15 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 ## PPD-826 — Native fixed shadow kernels retain the older facet-plane bias policy
 
-- Status: investigating
+- Status: deferred
 - Confirmation: reproduced
 - Owner: Native shadow filtering and receiver callers
 - Discovered: 2026-12-08
 - Original reference: upstream `9efd4c8d061996886c52ac242d785bca26b6e309` and `65c9493c71cc330953bc99aba5833e85490a9a4d`; current accepted main `2fd91a38f6f0c0ef6a901807ca0b26589a8736c6`, `indra/almetal/shaders/almetal_builtin.metal` receiver-plane/fixed Gaussian filters and deferred receiver calls.
 - Evidence: [Issue14 source, rendered baseline and qualification ledger](work/active/issue-14-native-shadow-bias.md), [upstream algorithm](https://github.com/AlchemyViewer/Alchemy/commit/9efd4c8d061996886c52ac242d785bca26b6e309).
-- Next action: Establish native rendered baseline counterexamples with independent lit/shadow-mask expectations before changing shipping shadow algorithms; qualify applicable adaptation, preserved fixes and actual GPU cost.
-- Verification: Valid baseline02 executes all268native rendered cells under API/shader validation against unchanged shader16f7ca5b;7112assertions include32failed perspective smooth-sphere quality assertions. Geometrically lit sphere pixels darken13.749–82.462% in failing cells, versus required<0.5%; plane/contact cases pass. Both depth conventions and old/proposed bias-clearance pairs execute. No corrective/cost/owner result yet.
+- Next action: Preserve the local source and full quality/cost evidence. No further implementation or profiling is selected under the owner stop condition; any different experiment or performance tradeoff requires renewed owner direction.
+- Verification: Native baseline reproduces32sphere quality failures; final direct-dot implementation passes all10targeted suites, including532570rendered/737724deferred/895analytic assertions and65/65native GPU cases. Two complete23760-sample cost brackets retain Low/Medium overhead; final candidate/restored medians increase8.3–12.8%/6.8–9.8%. Five High cells increase1.4–5.2%; one High transient is57.9% with cause unknown. No viewer FPS effect or qualified review app is claimed.
+- Resolution: Owner explicitly instructed stopping if quality/cost gates fail. Both bounded cost runs retain fixed-tier receiver-pass overhead; the current native adaptation is not qualified for promotion. Main and installed viewer are unchanged; no app/release/push was produced.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -20151,16 +20156,18 @@ The following811–824 histories are carried forward from published issue68/PR93
   Plane/silhouette/contact controls pass. Begin the bounded native policy port;
   do not weaken thresholds or overwrite saved settings.
 
+- 2026-12-08: Final cost audit finds no protocol error. The one algebraically equivalent simplification preserves quality but does not clear cost. Apply the owner's explicit stop condition, retain all adverse rows and stop this attempt without promotion. Owner verification/push approval remain pending/not granted.
+
 ## PPD-827 — New shadow-quality fixture misgroups Catch diagnostic ternaries
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue14 native rendered fixture
 - Discovered: 2026-12-08
 - Original reference: New `almetal_shadow_bias_render_test.mm` diagnostic `INFO` expressions in pipeline creation and command completion.
 - Evidence: [Issue14 qualification ledger](work/active/issue-14-native-shadow-bias.md).
-- Next action: Parenthesize the two ternary diagnostics, rebuild the actual test executable, then execute the unchanged shipping shader baseline. Keep this failed build receipt separate from rendered failures.
-- Verification: First new-fixture build exits1 with two MessageBuilder-to-bool compilation errors. No new-source baseline GPU test executed, and the preceding executable cannot supply that evidence.
+- Next action: Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction.
+- Verification: Two Catch diagnostic ternaries are grouped. Canonical native rebuild and final10suite/65case GPU qualification pass; original compile failure retained.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -20171,16 +20178,18 @@ The following811–824 histories are carried forward from published issue68/PR93
   not evidence of broken native shadow rendering; initial existing controls passed.
 
 
+- 2026-12-08: Scoped corrective qualification passes, with original failures retained. This does not qualify the parent adaptation's performance or grant owner verification/publication; source remains local after the explicit cost-gate stop.
+
 ## PPD-828 — New shadow receiver fixture omits Metal function specialization
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue14 native rendered fixture pipeline builder
 - Discovered: 2026-12-08
 - Original reference: New `almetal_shadow_bias_render_test.mm` pipeline creation uses unspecialized fragment functions despite referenced optional shadow function constants.
 - Evidence: [Issue14 qualification ledger](work/active/issue-14-native-shadow-bias.md).
-- Next action: Match the existing production loader's empty optional-constant specialization before pipeline creation, rebuild and rerun baseline with validation still enabled.
-- Verification: First new rendered baseline exits8/SIGABRT in Metal pipeline-descriptor validation: i14_plane_receiver requires newFunctionWithName:constantValues specialization. Seventeen assertions reached; no shadow comparison ran. Shipping shader remains unchanged.
+- Next action: Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction.
+- Verification: Empty optional-function specialization matches production. All268original cells and later cascade/caster controls execute under API/shader validation; final raster suite passes532570assertions. Original validation abort remains separate from quality red.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -20190,16 +20199,18 @@ The following811–824 histories are carried forward from published issue68/PR93
   to the owner; popup identifies almetal_tests, not a launched viewer. Retain the
   private failure log; this is not the required baseline-quality red result.
 
+- 2026-12-08: Scoped corrective qualification passes, with original failures retained. This does not qualify the parent adaptation's performance or grant owner verification/publication; source remains local after the explicit cost-gate stop.
+
 ## PPD-829 — Perspective PCSS quotient derivatives include constant bias
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Native PCSS projection derivatives
 - Discovered: 2026-12-08
 - Original reference: Current native `almetal_filter_directional_shadow` adds constant bias before deriving dzdx/dzdy; upstream shadowUtil at 9efd uses the same ordering.
 - Evidence: [Issue14 qualification ledger](work/active/issue-14-native-shadow-bias.md).
-- Next action: Independently quantify the perspective derivative term under a known plane before selecting any correction within issue14; preserve upstream attribution and actual rendered controls.
-- Verification: Actual-source extracted native GPU derivative control executes140analytic jets/895assertions under API/shader validation;16nonzero-bias perspective rows fail both slope axes (32failed assertions), while124orthographic/zero-bias/singularity controls and comparison-depth/determinant checks pass. This reproduces the inherited -bias*dL.w/w term, with no claimed visible owner-incident attribution.
+- Next action: Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction.
+- Verification: Actual-source140jet baseline fails32assertions/16perspective rows; unbiased quotient correction passes895assertions/140jets with comparison bias and relative singularity gate preserved. Final actual rendered/deferred/projector suites pass. No owner scene or shipping acceptance is claimed.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -20216,16 +20227,18 @@ The following811–824 histories are carried forward from published issue68/PR93
   localized quotient correction: differentiate unbiased projected depth, retaining
   bias solely in comparison depth, then requalify analytic and raster controls.
 
+- 2026-12-08: Scoped corrective qualification passes, with original failures retained. This does not qualify the parent adaptation's performance or grant owner verification/publication; source remains local after the explicit cost-gate stop.
+
 ## PPD-830 — Analytic derivative fixture leaves a logical OR ungrouped for Catch
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue14 derivative-control fixture
 - Discovered: 2026-12-08
 - Original reference: New `almetal_shadow_derivative_test.mm` unique-source-marker assertion.
 - Evidence: [Issue14 qualification ledger](work/active/issue-14-native-shadow-bias.md).
-- Next action: Group the logical-OR assertion for Catch decomposition, rebuild and execute the actual new analytic control; retain failed compile separately.
-- Verification: Canonical combined native-test build exits1 on Catch's unsupported ungrouped logical-OR expression. New analytic GPU control did not execute; no old binary is counted for it.
+- Next action: Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction.
+- Verification: Grouped Catch logical/conditional expressions compile. Final native builds and ten selected suites pass; both failed compile attempts remain retained.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -20240,16 +20253,18 @@ The following811–824 histories are carried forward from published issue68/PR93
   ternary and correct the authored transition-cell census140 before rerunning.
 
 
+- 2026-12-08: Scoped corrective qualification passes, with original failures retained. This does not qualify the parent adaptation's performance or grant owner verification/publication; source remains local after the explicit cost-gate stop.
+
 ## PPD-831 — New cascade fixture selects perspective fits that violate receiver clearance
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue14 authored cascade-transition fixture
 - Discovered: 2026-12-08
 - Original reference: Root-added transition fixture originates maps at ys0.36/0.41/0.46/0.5 while reusing the upstream sphere fit's fixed fz depth scale.
 - Evidence: [Issue14 qualification ledger](work/active/issue-14-native-shadow-bias.md).
-- Next action: Require the analytic enclosing-sphere near-clearance bound before rendering every authored fit; replace the invalid0.36/0.41 origins with valid predefined fits, retain the failed control and rerun unchanged quality thresholds.
-- Verification: First full candidate run passes737724deferred/projector assertions and895analytic assertions, but new transition case fails58assertions. For radius0.12/fz3.1866667, conservative receiver minimum depth is -0.0633284 atys0.36 and0.0123020 atys0.41, below required0.022. The offscreen native caster case and all268original quality cells pass; no algorithm cost/acceptance is claimed.
+- Next action: Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction.
+- Verification: The independent enclosing-receiver bound rejects invalid0.36/0.41fits. Predeclared0.45/0.46/0.48/0.5fits satisfy clearance, and all140transition cells pass unchanged quality bounds. Actual caster clamp on/off and original268cells pass in final532570assertion suite. Invalid-fit failures are retained.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -20260,3 +20275,34 @@ The following811–824 histories are carried forward from published issue68/PR93
   clearance. This is separate from changing shadow bias to hide a bad result.
   Preserve original source/logs and add the geometric precondition, without
   changing bias, filter, sample populations or numerical quality thresholds.
+
+
+- 2026-12-08: Scoped corrective qualification passes, with original failures retained. This does not qualify the parent adaptation's performance or grant owner verification/publication; source remains local after the explicit cost-gate stop.
+
+## PPD-832 — Legacy GPU negative inputs still reject accepted HDR half-float support
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Existing native GPU admission fixtures
+- Discovered: 2026-12-08
+- Original reference: `almetal_gpu_test.mm` negatives for combineLegacyGlow/renderDisplaySample/capturePresentationReference predate accepted HDR commit49810d07fd34c35152374feac76fad7a25fc840f, which admits RGBA16F at all three CPU boundaries.
+- Evidence: [Issue14 qualification ledger](work/active/issue-14-native-shadow-bias.md).
+- Next action: Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction.
+- Verification: All six exact rejection/error assertions remain, now using unsupported R32F inputs; valid SDR half-float rejection remains unchanged. Full native GPU suite passes129492assertions/65cases, and explicit positive EDR quality passes30348assertions/13cases. No renderer admission code changed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Registered before bounded fixture correction. Broad22suite run
+  passes19, with retained610foliage54/70785 and800Spatial2640 plus these6stale
+  admission assertions. Do not remove HDR support or relax a quality threshold
+  merely to make the old negative inputs fail. Existing positive EDR quality
+  coverage must be explicitly rerun; historical acceptance is not a new pass.
+
+- 2026-12-08: First832fixture update fails compile because the display-post
+  case's local make_source takes explicit dimensions, unlike the neighboring
+  presentation helper. Retain build-direct-dot-candidate.log; supply its existing
+  2x1extent and six-argument signature. No new-source GPU result is claimed.
+
+- 2026-12-08: Scoped corrective qualification passes, with original failures retained. This does not qualify the parent adaptation's performance or grant owner verification/publication; source remains local after the explicit cost-gate stop.
