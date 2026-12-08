@@ -3673,6 +3673,12 @@
       "title": "Return teleport crashes in cached child bounding propagation",
       "status": "investigating",
       "next_action": "Trace cached-child octree ownership and original behavior, symbolize exact source, reproduce the invalid-boundary case against actual source and repair the earliest broken invariant before repeating performance qualification. Preserve all failed run data and owner caches."
+    },
+    {
+      "id": "PPD-816",
+      "title": "Overview stop timer can signal natural finalization again",
+      "status": "investigating",
+      "next_action": "Suppress timer-generated stop once natural finalization is observed, retain explicit owner-stop behavior and finite finalization/total deadlines, test both natural/manual paths. Preserve A1 failure and do not claim this fixes Apple finalization latency."
     }
   ]
 }

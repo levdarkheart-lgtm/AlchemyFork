@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-816 -->
+<!-- next-defect-id: PPD-817 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19895,3 +19895,21 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-08: Minimaled529a4c0e integrates asa70bab3f23: set fresh parent own radius before merging, skip only a child's missing spatial entry, retain logical links. Strengthened fixture extracts all three production bbox bodies. Actual oldcbbf bounds-only run exits250 at UBSan null LLViewerOctreeEntry member access; fixed bounds-only passes19checks and full recovery exits0. Independent static review passes. Native rebuild/live repeats remain pending; no owner verification or cache gain is claimed.
 
 - 2026-12-08: Bounds-fixed69851/source5f7599 canonical build/static identities/matching symbols pass. Cacheoff A1 completes Home/Club/Home/Club/Home with normalQuit/Goodbye and PID absent, preserving415controls. Cacheon repeat and owner verification remain pending. A1CPU profiler fails save deadline; native342generic contention drops require independent frame-population audit before any performance conclusion.
+
+
+## PPD-816 — Overview stop timer can signal natural finalization again
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue68 measurement harness
+- Discovered: 2026-12-08
+- Original reference: quiet_capture.py observes natural Stopping recording/Saving output text and sets finalizing_at, but the ready+seconds+5 timer ignores that state and can send SIGINT again.
+- Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); A1 CPU120s fails90s save deadline, exits1/finaltrace40960B. Receipt observes automatic SIGINT106ms before stopping text; whether this caused the Apple stall is unproved. Source permits an additional signal even when natural finalization is already observed.
+- Next action: Suppress timer-generated stop once natural finalization is observed, retain explicit owner-stop behavior and finite finalization/total deadlines, test both natural/manual paths. Preserve A1 failure and do not claim this fixes Apple finalization latency.
+- Verification: Pending corrective implementation/tests. No valid CPU capture exists for A1.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Registered source-confirmed duplicate-stop vulnerability before repair. The failed trace cannot prove causality: natural timeout may already have begun before its log text became observable. No salvage or CPU performance claim.
