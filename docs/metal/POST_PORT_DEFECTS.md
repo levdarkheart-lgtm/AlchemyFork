@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-823 -->
+<!-- next-defect-id: PPD-824 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19948,7 +19948,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Original reference: First uncompiled observer draft calls function-static Session shutdown from global LLViewerTextureList destructor. Session initializes after the global texture list, so destruction order can destroy Session first.
 - Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); independent source review before canonical integration. Frozen31ce2f9ede removes the destructor hook and retains explicit texture-list shutdown join. This is a new unshipped research-code finding, not an observed viewer crash.
 - Next action: Verify the corrected explicit idempotent shutdown lifecycle, source callsites, bounded writer tests and canonical build before actual research collection; remove all temporary observer code before publication.
-- Verification: Corrected freeze is statically reviewed; no observer native build or run yet. Ordinary const-getter draft compilation issue is also corrected before first build, without changing production APIs.
+- Verification: Corrected explicit shutdown is independently reviewed; actual helper lifecycle/FIFO/footer/bound tests and canonical69863/69865 builds pass. Functional155 and matched131/130-sample runs complete normal Quit with uncensored joined footers and zero dropped/I/O records. Observer remains temporary and must be removed before publication; no global-destructor runtime crash was attributed.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -19966,7 +19966,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Original reference: First compiled67a65fed observer checks terminal reason before setting producer_active. Writer file-limit termination can finalize between them, leaving attempted/dropped counters mutable after the footer.
 - Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); independent source interleaving review before any observer runtime. A second reason check with release/acquire on separate atomics still permits both stale reads; use a sequentially consistent admission handshake. This affects already-censored failure metadata, not texture publication.
 - Next action: Integrate minimal sequentially consistent active/reason handshake and post-admission reason recheck, retain bounded writer deadlines/caps, validate actual helper and canonical build before live collection.
-- Verification: First observer canonical build passes; no runtime evidence. Corrective review/actual tests remain pending.
+- Verification: Sequentially consistent admission/reason handshake and post-admission recheck integrate before runtime. Actual helper cap/footer/idle tests, independent review and canonical builds pass; completed functional/matched runs have exact attempted/enqueued/written counts and zero dropped/I/O records. Failure histories remain; no texture publication change or owner incident is asserted.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -20002,7 +20002,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Original reference: mark-quality-ready.py reads only1500 trailing bytes and parses the final line, while observer-environment-proof.py reads2.1MiB; both are below the legal8MiB research-record bound. A valid large last tick can become a truncated JSON fragment and false preflight refusal.
 - Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); independent source review before automated stable-fullscreen runs. No actual valid performance record was promoted from a failed preflight.
 - Next action: Share a bounded latest-complete-record reader across the private automator/proof consumers, handle a trailing partial record, retain PID/source/freshness/censored-footer checks, test large/partial records before live automation.
-- Verification: Corrective implementation/review and offline controls pending; renderer/texture behavior is unaffected.
+- Verification: Shared bounded latest-complete-record reader is independently reviewed and passes16 offline large/partial/censor/source/freshness/orchestration controls. Matched pre-login fullscreen Off101020/On101647 both qualify and complete with full strict-census proof. Original false-refusal risk is repaired in private consumers; renderer/texture behavior is unaffected.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -20019,10 +20019,28 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Original reference: Initial auto-quality-route.py checks report.exists inside its try block, then the shared exception handler writes the same report path; rerunning against an existing receipt can replace the original evidence with its refusal.
 - Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); source-only review before the automator is first run. No actual receipt overwrite or renderer failure is asserted.
 - Next action: Refuse existing receipts before entering the receipt-writing/error path, preserve original bytes on repeats, test normal-completion/exit races and bounded refusal before executing live automation.
-- Verification: Corrective implementation/static review/offline controls pending. No shipping code or source-observer format change is involved.
+- Verification: Existing-receipt refusal moves outside the receipt-writing exception path;16 offline controls and independent review pass, including original-byte preservation and successful-Quit race. Both matched automatic runs complete normally. No shipping code or source-observer format change is involved.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-08: Initial private automator review identifies refusal-path evidence replacement; author is correcting it before live execution.
+
+
+## PPD-823 — Private budget preflight rejects textual U32 override
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue68 private QA orchestration
+- Discovered: 2026-12-08
+- Original reference: First8192MiB Off run103449/PID53537 uses69868/fa253. LLViewerControl.get returns TexturePreparedCacheSizeMB as the string8192 after the temporary CLI override; auto-quality-route and mark-quality-ready compare it directly with an integer8192 and reject valid equivalent policy metadata.
+- Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); actual raw cache-policy-before.json retains the textual value, actual startup log confirms disabled budget0, no ready.json or controlled interval starts. Root stops only its automator and requests normal viewer Quit. No viewer cache failure or performance conclusion is attributed.
+- Next action: After verified normal Quit/PID absence, normalize only strictly legal U32 API representations for comparison, preserve original raw metadata, retain exact requested/actual policy-log checks and malformed-value rejection. Test actual textual8192 plus wrong/string/boolean/range cases, independently review and freeze before a new launch.
+- Verification: Corrective implementation and tests pending. First run remains failed setup; no telemetry prefix is promoted.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Actual first explicit-budget preflight reveals API serialization differs between default numeric and CLI-overridden U32 values. Register before repair; retain failed run and correct only private measurement consumers offline.

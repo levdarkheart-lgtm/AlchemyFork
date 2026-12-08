@@ -3715,6 +3715,12 @@
       "title": "Private automator refusal can overwrite a previous receipt",
       "status": "investigating",
       "next_action": "Refuse existing receipts before entering the receipt-writing/error path, preserve original bytes on repeats, test normal-completion/exit races and bounded refusal before executing live automation."
+    },
+    {
+      "id": "PPD-823",
+      "title": "Private budget preflight rejects textual U32 override",
+      "status": "investigating",
+      "next_action": "After verified normal Quit/PID absence, normalize only strictly legal U32 API representations for comparison, preserve original raw metadata, retain exact requested/actual policy-log checks and malformed-value rejection. Test actual textual8192 plus wrong/string/boolean/range cases, independently review and freeze before a new launch."
     }
   ]
 }

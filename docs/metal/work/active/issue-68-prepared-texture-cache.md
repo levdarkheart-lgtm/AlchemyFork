@@ -785,3 +785,24 @@ Use one same-binary Off control, On population, then On warm relaunch, with expl
 fixed quality targets, complete native mode and normal Quit gates. Do not retain
 cache or MetalIO wiring without demonstrated benefit. Remove temporary observer
 and exclusive abandoned experiments before publication.
+
+
+## Explicit8GiB candidate built; first setup refusal retained
+
+Budget-onlyfa253cdddc189d25b817fb063c2e4a97d33003fc canonical configure/build0;
+69868 executable1a249bb6405c2a624b7750f25c7062e216e9e958f294d4f81599b4256944d7a3
+passes346ARM64/source/OpenHT/signature and matching symbols. Six affected suites
+pass82cases/4622assertions, including default4GiB/explicit8GiB/finite extreme-input
+budget behavior. A reused broad CTest inventory also ran the combined duplicate
+and an obsolete optional corpus selector; combined passes, corpus returns2/no
+tests and is excluded from all six-suite counts. Preserve its failed invocation.
+All exact commands/receipts are in private candidate-build/quality-eight/.
+
+Private budget helpers require explicit8192MiB in launch/runtime preferences,
+actual startup budget log and readiness/phase metadata;25 offline controls and
+review pass before first use. Actual Off103449/PID53537 reveals PPD823: the API
+serializes CLI-overridden U32 as textual8192. Its direct integer comparison refuses
+before ready or controlled interval. Root stops only its automator and requests
+normal viewer Quit, confirms Goodbye/PID absence and unchanged415stored controls.
+No performance prefix is promoted. The private consumers will be corrected and
+reviewed offline before repeating the Off control. Native candidate stays unchanged.
