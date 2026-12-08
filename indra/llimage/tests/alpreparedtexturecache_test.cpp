@@ -20,6 +20,8 @@
 #include <utility>
 #include <vector>
 #include <fcntl.h>
+#include <dirent.h>
+#include <sys/stat.h>
 #include <sys/file.h>
 #include <unistd.h>
 
@@ -564,4 +566,55 @@ TEST_CASE_METHOD(Fixture, "Migration purge isolates its directory from the curre
     const auto absent = root / "absent-old-location";
     CHECK(Cache::purgeDirectory(absent.string()));
     CHECK_FALSE(fs::exists(absent));
+}
+
+TEST_CASE_METHOD(Fixture, "A restart with a smaller budget retains the most recent file regardless of enumeration order",
+                 "[image][prepared-cache][persisted-recency][budget]")
+{
+    const Cache::Geometry shape{32, 16, 4, 0};
+    start(fileSpan(shape) * 2);
+    Cache::AccessScope allowed(true);
+    const auto a = keyFor(shape, 1), b = keyFor(shape, 2);
+    const auto raw = rawPixels(shape);
+    storeAndWait(a, shape, raw);
+    storeAndWait(b, shape, raw);
+    Cache::shutdown();
+
+    struct CloseDirectory
+    {
+        DIR* stream;
+        ~CloseDirectory() { if (stream) closedir(stream); }
+    };
+    std::vector<fs::path> files;
+    {
+        CloseDirectory enumeration{opendir(directory.c_str())};
+        REQUIRE(enumeration.stream);
+        while (const auto* item = readdir(enumeration.stream))
+        {
+            const fs::path name(item->d_name);
+            if (name.extension() == ".aptc") files.push_back(directory / name);
+        }
+    }
+    REQUIRE(files.size() == 2);
+    // Make the actual first directory entry newer. The old incremental scan
+    // admitted it, then wrongly evicted it merely to admit the later old file.
+    for (unsigned index = 0; index < files.size(); ++index)
+    {
+        const timespec times[2] = {{0, UTIME_OMIT},
+            {index == 0 ? 1000000100 : 1000000000, 0}};
+        TestFD fd{open(files[index].c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW)};
+        REQUIRE(fd.value >= 0);
+        REQUIRE(futimens(fd.value, times) == 0);
+    }
+    const auto recent = files.front() == fileFor(directory, a) ? a : b;
+    const auto old = recent == a ? b : a;
+    start(fileSpan(shape));
+    CHECK(Cache::snapshot().entries == 1);
+    CHECK(Cache::snapshot().residentBytes <= fileSpan(shape));
+    std::vector<std::uint8_t> output(raw.size());
+    REQUIRE(Cache::load(recent, shape, output.data(), output.size()));
+    CHECK(output == raw);
+    CHECK_FALSE(Cache::load(old, shape, output.data(), output.size()));
+    CHECK(fs::exists(fileFor(directory, recent)));
+    CHECK_FALSE(fs::exists(fileFor(directory, old)));
 }

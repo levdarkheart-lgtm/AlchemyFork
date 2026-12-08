@@ -397,16 +397,34 @@ struct Directory
     ~Directory() { if (stream) ::closedir(stream); }
 };
 
+struct ScanCandidate
+{
+    Key key;
+    Geometry geometry;
+    Layout bytes;
+    dev_t device = 0;
+    ino_t inode = 0;
+    std::uint64_t touched = 0;
+};
+constexpr std::uint64_t MaxScanMetadataBytes = 8ULL * 1024 * 1024;
+constexpr std::uint64_t MaxScanCandidates =
+    std::min<std::uint64_t>(MaxScanNames, MaxScanMetadataBytes / sizeof(ScanCandidate));
+static_assert(MaxScanCandidates > 0);
+
 bool scan(State& s)
 {
     Directory directory(s.directoryFD);
     if (!directory.stream) return false;
+    // Reserve the fixed metadata ceiling once: no payloads or unbounded vector
+    // growth are needed to select restart survivors independently of readdir.
+    std::vector<ScanCandidate> candidates;
+    candidates.reserve(static_cast<std::size_t>(MaxScanCandidates));
     std::uint64_t count = 0;
     for (;;)
     {
         errno = 0;
         auto* item = ::readdir(directory.stream);
-        if (!item) return errno == 0;
+        if (!item) { if (errno) return false; break; }
         if (++count > MaxScanNames) return false;
         {
             std::lock_guard lock(s.mutex);
@@ -438,22 +456,37 @@ bool scan(State& s)
             std::lock_guard lock(s.mutex); ++s.stats.rejected;
             continue;
         }
-        auto entry = std::make_shared<Entry>();
-        entry->key = key; entry->geometry = geometry; entry->bytes = shape;
-        entry->device = opened.st_dev; entry->inode = opened.st_ino;
+        if (candidates.size() >= MaxScanCandidates) return false;
+        candidates.push_back({key, geometry, shape, opened.st_dev, opened.st_ino, modificationTime(opened)});
+    }
+    std::sort(candidates.begin(), candidates.end(), [](const auto& a, const auto& b)
+    {
+        if (a.touched != b.touched) return a.touched > b.touched;
+        return a.key.bytes < b.key.bytes;
+    });
+    for (const auto& candidate : candidates)
+    {
         std::lock_guard lock(s.mutex);
         if (s.stopping || s.failed || s.purge || s.purgeSignal.load(std::memory_order_acquire)) return true;
-        if (!roomLocked(s, shape.file))
+        // Newest candidates have already been admitted. Never evict one to
+        // replace it with an older candidate solely because it appeared later.
+        if (candidate.bytes.file > s.stats.budgetBytes || s.entries.size() >= MaxEntries ||
+            s.stats.residentBytes + s.stats.reservedBytes > s.stats.budgetBytes - candidate.bytes.file)
         {
-            if (!unlinkName(s, name)) return false;
-            ++s.stats.rejected;
+            if (!unlinkName(s, filename(candidate.key))) return false;
+            ++s.stats.rejected; ++s.stats.evictions;
             continue;
         }
-        entry->touched = modificationTime(opened);
+        auto entry = std::make_shared<Entry>();
+        entry->key = candidate.key; entry->geometry = candidate.geometry; entry->bytes = candidate.bytes;
+        entry->device = candidate.device; entry->inode = candidate.inode; entry->touched = candidate.touched;
         s.clock = std::max(s.clock, entry->touched);
-        s.entries.emplace(key, entry); s.stats.residentBytes += shape.file;
+        const auto inserted = s.entries.emplace(entry->key, entry);
+        if (!inserted.second) return false;
+        s.stats.residentBytes += entry->bytes.file;
         s.stats.entries = s.entries.size();
     }
+    return true;
 }
 
 // Purge scans names, not payloads. Symlinks with our exact owned filename are unlinked, never followed.
