@@ -13,7 +13,9 @@ First cache-on seed preserves fullscreen/Midday/HDR14.79/all415controls and perf
 68observedhits/0cache errors, then SIGSEGV on return teleport; no normalQuit/footer.
 PPD815 exact symbols prove dormant scene-child octree entry is null in bounds merge.
 Preserve retained links, skip unavailable child geometry, set fresh own radius;
-source/test repair is isolated and underway before more performance collection.
+actual-source regression fails old/passes fixed;69851/5f759 builds/verifies and
+cacheoff fullrepeat normalQuits. Cacheon repair repeat remains pending. A1Overview
+save times out; native342generic drops require frame coverage audit before use.
 PPD811checker repair and812–814owner fixes remain locally tested/pending owner;
 no viewer gain, publication authority or successful candidate sequence is claimed.
 
@@ -152,8 +154,6 @@ main is the canonical native checkout and manual-package default. Historic
 packages retain their actual source identities.
 
 ## Next actions
-
-Owner reviews the local issue61 candidate; retain its physical-display and acceptance gaps.
 Accepted51/52require no new repair collection. Preserve separate41/42 and parked43.
 Tests do not establish prolonged stability or strict no-GL runtime qualification.
 The [release gates](../VALIDATION.md), including independent build/review evidence,

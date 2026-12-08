@@ -522,3 +522,28 @@ only underASan/UBSan: exit250/UBSan null LLViewerOctreeEntry access, matching th
 observed mechanism. Fixed focused19checks and full recovery both exit0; exact
 commands/status/logs reside in privateppd815. Independent review passes. Next
 canonical rebuild/static identity/affected tests and actualnormalQuit repeat run.
+
+
+## Bounds-fixed candidate and completed off control
+
+Source5f7599213fb47f6bc765b7763e7269ae445994ec stages69851/executableff9a2612
+with matching UUID9E006E3E-F2A7-3453-99EA-AAC44C239777. Canonical configure/build
+exit0; verify_app346ARM64 and static source/OpenHT/signature verification pass.
+Parallel symbols finish0 in52.1s. Privatecandidate-build/bounds receipts retain
+exact commands/hashes; alpha1 remains local verifier metadata, not publication.
+
+A1run082857/PID95545 uses this same candidate with temporary cacheoff/4096. Normal
+profile/cache, soleOpenHT, actualnativefullscreen/Midday/HDR14.79/415controls pass.
+Explicit plan Home15/Club90/Home45/Club90/Home15 completes with both returns,
+normal requestQuit/Goodbye and absent PID; stored415controls remain unchanged.
+This validates the repaired return route with cacheoff, not yet cacheon or owner
+acceptance. Watch retains451WARNING/0ERROR/FATAL; classifications remain scoped
+to actual caller/context and are not blanket dismissed.
+
+The requested120sOverview recording exceeds90s finalization deadline;
+collector fails, recorder exits1 and final trace is40960bytes. Retain the failed
+capture; no CPU sample/coverage result exists for A1. Native stream finalizes
+with949595attempted/949253written,342contention drops,0full/budget/IOfailures.
+Global loss gate rejects performance promotion. Independently audit actual frame
+ID continuity in bounded windows before selecting any valid frame-only analysis;
+otherwise repair collection, retaining the failure. No performance gain claimed.
