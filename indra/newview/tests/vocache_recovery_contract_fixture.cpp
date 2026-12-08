@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cassert>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <functional>
@@ -54,7 +55,52 @@ constexpr LLPCode LL_PCODE_LEGACY_AVATAR = 0x2f;
 constexpr LLPCode LL_PCODE_LEGACY_GRASS = 0x5f;
 constexpr LLPCode LL_PCODE_LEGACY_TREE = 0xff;
 
-struct LLVector3 {};
+struct LLVector3
+{
+    F32 mV[3]{};
+};
+// Scalar equivalents of the vector operations used by the three extracted
+// production bounds methods. Spatial values live on the octree entry, and
+// access without that entry is an error just as it is in the viewer.
+struct LLVector4a
+{
+    F32 values[4]{};
+    struct Scalar { F32 value; F32 getF32() const { return value; } };
+    void load3(const F32* source)
+    {
+        std::copy_n(source, 3, values);
+        values[3] = 0.f;
+    }
+    void setSub(const LLVector4a& a, const LLVector4a& b)
+    {
+        for (S32 i = 0; i < 4; ++i) values[i] = a[i] - b[i];
+    }
+    void setAdd(const LLVector4a& a, const LLVector4a& b)
+    {
+        for (S32 i = 0; i < 4; ++i) values[i] = a[i] + b[i];
+    }
+    void add(const LLVector4a& other)
+    {
+        for (S32 i = 0; i < 4; ++i) values[i] += other[i];
+    }
+    void mul(F32 value) { for (auto& component : values) component *= value; }
+    Scalar getLength3() const
+    {
+        return {std::sqrt(values[0] * values[0] + values[1] * values[1] + values[2] * values[2])};
+    }
+    F32& operator[](S32 index) { return values[index]; }
+    F32 operator[](S32 index) const { return values[index]; }
+};
+template<class T> T llmin(T a, T b) { return std::min(a, b); }
+template<class T> T llclamp(T value, T low, T high) { return std::clamp(value, low, high); }
+void update_min_max(LLVector4a& minimum, LLVector4a& maximum, const LLVector4a& point)
+{
+    for (S32 i = 0; i < 4; ++i)
+    {
+        minimum[i] = std::min(minimum[i], point[i]);
+        maximum[i] = std::max(maximum[i], point[i]);
+    }
+}
 struct LLQuaternion {};
 struct Packet
 {
@@ -64,12 +110,17 @@ struct Packet
     U32 parent = 0;
     U8 pcode = LL_PCODE_VOLUME;
     bool malformed = false;
+    LLVector3 position{};
+    LLVector3 scale{{1.f, 1.f, 1.f}};
 };
 // The identity fields have the production packed layout. The remaining fields
 // drive the controlled spatial and drawable paths of this fixture.
 constexpr S32 PACKET_CRC_OFFSET = UUID_BYTES + sizeof(U32) + 2;
 constexpr S32 PACKET_PARENT_OFFSET = PACKET_CRC_OFFSET + sizeof(U32);
-constexpr S32 PACKET_SIZE = PACKET_PARENT_OFFSET + sizeof(U32) + 1;
+constexpr S32 PACKET_MALFORMED_OFFSET = PACKET_PARENT_OFFSET + sizeof(U32);
+constexpr S32 PACKET_POSITION_OFFSET = PACKET_MALFORMED_OFFSET + 1;
+constexpr S32 PACKET_SCALE_OFFSET = PACKET_POSITION_OFFSET + sizeof(LLVector3::mV);
+constexpr S32 PACKET_SIZE = PACKET_SCALE_OFFSET + sizeof(LLVector3::mV);
 constexpr S32 MVT_U32 = 0;
 constexpr S32 MVT_LLUUID = 1;
 void htolememcpy(void* to, const void* from, S32, S32 size) { std::memcpy(to, from, size); }
@@ -82,7 +133,9 @@ std::array<U8, PACKET_SIZE> encodePacket(const Packet& packet)
     bytes[UUID_BYTES + sizeof(U32)] = packet.pcode;
     std::memcpy(bytes.data() + PACKET_CRC_OFFSET, &packet.crc, sizeof(packet.crc));
     std::memcpy(bytes.data() + PACKET_PARENT_OFFSET, &packet.parent, sizeof(packet.parent));
-    bytes.back() = packet.malformed;
+    bytes[PACKET_MALFORMED_OFFSET] = packet.malformed;
+    std::memcpy(bytes.data() + PACKET_POSITION_OFFSET, packet.position.mV, sizeof(packet.position.mV));
+    std::memcpy(bytes.data() + PACKET_SCALE_OFFSET, packet.scale.mV, sizeof(packet.scale.mV));
     return bytes;
 }
 struct LLDataPackerBinaryBuffer
@@ -111,7 +164,9 @@ struct LLDataPackerBinaryBuffer
         value.pcode = mBufferp[UUID_BYTES + sizeof(U32)];
         std::memcpy(&value.crc, mBufferp + PACKET_CRC_OFFSET, sizeof(value.crc));
         std::memcpy(&value.parent, mBufferp + PACKET_PARENT_OFFSET, sizeof(value.parent));
-        value.malformed = mBufferp[PACKET_SIZE - 1] != 0;
+        value.malformed = mBufferp[PACKET_MALFORMED_OFFSET] != 0;
+        std::memcpy(value.position.mV, mBufferp + PACKET_POSITION_OFFSET, sizeof(value.position.mV));
+        std::memcpy(value.scale.mV, mBufferp + PACKET_SCALE_OFFSET, sizeof(value.scale.mV));
         return value;
     }
     void operator=(const LLDataPackerBinaryBuffer& source)
@@ -171,6 +226,9 @@ struct LLViewerOctreeEntry
     LLDrawable* getDrawable() const { return drawable; }
     LLDrawable* drawable = nullptr;
     const OctreeGroup* group = nullptr;
+    LLVector4a position;
+    LLVector4a extents[2];
+    F32 radius = 0.f;
 };
 
 struct LLGLTFMaterial
@@ -257,12 +315,26 @@ struct LLVOCacheEntry
     bool isValid() const { return mValid; }
     void setValid(bool value = true) { mValid = value; }
     LLDataPackerBinaryBuffer* getDP() { return &mDP; }
-    LLViewerOctreeEntry* getEntry() const { return octree; }
-    void setOctreeEntry(LLViewerOctreeEntry* entry) { octree = entry ? entry : &ownOctree; }
-    void removeOctreeEntry() { octree = nullptr; }
-    const OctreeGroup* getGroup() const { return octree ? octree->group : nullptr; }
-    void setBoundingInfo(const LLVector3&, const LLVector3&) {}
-    void updateParentBoundingInfo(const LLVOCacheEntry*) {}
+    LLViewerOctreeEntry* getEntry() const { return mEntry.get(); }
+    void setOctreeEntry(LLViewerOctreeEntry* entry)
+    {
+        assert(mEntry.isNull());
+        mEntry = entry ? entry : new LLViewerOctreeEntry;
+    }
+    void removeOctreeEntry() { mEntry = nullptr; }
+    const OctreeGroup* getGroup() const { return mEntry.isNull() ? nullptr : mEntry->group; }
+    const LLVector4a* getSpatialExtents() const { return mEntry->extents; }
+    const LLVector4a& getPositionGroup() const { return mEntry->position; }
+    F32 getBinRadius() const { return mEntry->radius; }
+    void setPositionGroup(const LLVector4a& value) { mEntry->position = value; }
+    void setSpatialExtents(const LLVector4a& minimum, const LLVector4a& maximum)
+    {
+        mEntry->extents[0] = minimum; mEntry->extents[1] = maximum;
+    }
+    void setBinRadius(F32 value) { mEntry->radius = value; }
+    void setBoundingInfo(const LLVector3&, const LLVector3&);
+    void updateParentBoundingInfo();
+    void updateParentBoundingInfo(const LLVOCacheEntry*);
     void resetVisible() {}
     void setVisible() {}
     void recordHit() { ++mHitCount; }
@@ -298,8 +370,7 @@ struct LLVOCacheEntry
     S32 mCRCChangeCount = 0, mHitCount = 0;
     U8* mBuffer = nullptr;
     LLDataPackerBinaryBuffer mDP;
-    LLViewerOctreeEntry ownOctree;
-    LLViewerOctreeEntry* octree = &ownOctree;
+    LLPointer<LLViewerOctreeEntry> mEntry;
     vocache_entry_set_t mChildrenList;
     bool mValid = true;
 };
@@ -409,9 +480,13 @@ struct LLViewerObject
     {
         return parent = packer->packet().parent;
     }
-    static U32 extractSpatialExtents(LLDataPackerBinaryBuffer* packer, LLVector3&, LLVector3&, LLQuaternion&)
+    static U32 extractSpatialExtents(LLDataPackerBinaryBuffer* packer, LLVector3& position,
+                                    LLVector3& scale, LLQuaternion&)
     {
-        return packer->packet().parent;
+        const auto packet = packer->packet();
+        position = packet.position;
+        scale = packet.scale;
+        return packet.parent;
     }
     bool reject(LLDataPacker* dp, ALCompressedVolume::ECut cut, EObjectUpdateType update_type);
     bool isDead() const { return dead; }
@@ -1149,8 +1224,107 @@ void children_wait_until_parent_is_active()
     check(f.entry(5)->isState(LLVOCacheEntry::IN_QUEUE), "a child discovered after activation queues directly");
 }
 
+bool near(F32 a, F32 b)
+{
+    return std::abs(a - b) < 0.0001f;
+}
+
+bool vector_is(const LLVector4a& value, F32 x, F32 y, F32 z)
+{
+    return near(value[0], x) && near(value[1], y) && near(value[2], z);
+}
+
+Packet spatial_packet(U8 id, U32 local, U32 crc, U32 parent,
+                      LLVector3 position, LLVector3 scale)
+{
+    Packet packet{uuid(id), local, crc, parent};
+    packet.position = position;
+    packet.scale = scale;
+    return packet;
+}
+
+void retained_children_recover_after_parent_first_confirmation()
+{
+    Fixture f;
+    const auto parent = spatial_packet(10, 1, 17, 0, {{10.f, 20.f, 30.f}}, {{2.f, 3.f, 4.f}});
+    const auto child = spatial_packet(20, 2, 23, 1, {{7.f, 0.f, 0.f}}, {{1.f, 1.f, 1.f}});
+    f.full(parent);
+    f.full(child);
+    auto* cached_parent = f.entry(1);
+    auto* cached_child = f.entry(2);
+    auto& overrides = f.region.impl.mGLTFOverridesLLSD;
+    overrides[1] = {parent.id};
+    overrides[2] = {child.id};
+
+    f.region.killCacheEntry(1);
+    check(!cached_parent->getEntry() && !cached_child->getEntry() &&
+          cached_parent->getNumOfChildren() == 1 && cached_child->getParentID() == 1,
+          "interest exit keeps child identity membership after both spatial entries are removed");
+    check(f.probe(1, parent.crc), "the retained parent can be confirmed before its child");
+    check(cached_parent->getEntry() && !cached_child->getEntry() && !cached_child->isValid() &&
+          cached_parent->getNumOfChildren() == 1 && cached_child->getParentID() == 1,
+          "parent-first confirmation preserves the dormant child without fabricating its bounds");
+    const auto* extents = cached_parent->getSpatialExtents();
+    check(vector_is(extents[0], 8.f, 17.f, 26.f) && vector_is(extents[1], 12.f, 23.f, 34.f) &&
+          vector_is(cached_parent->getPositionGroup(), 10.f, 20.f, 30.f),
+          "all-dormant children leave the parent's fresh own extents and centre intact");
+    check(near(cached_parent->getBinRadius(), 4.f * std::sqrt(29.f)),
+          "all-dormant children retain the parent's fresh nonzero own radius");
+    check(overrides.contains(1) && overrides.contains(2),
+          "parent-first confirmation keeps the retained UUID-bound overrides");
+
+    check(f.probe(2, child.crc), "the retained child can subsequently be confirmed");
+    extents = cached_parent->getSpatialExtents();
+    check(cached_child->getEntry() && cached_child->isValid() && cached_child->getParentID() == 1 &&
+          cached_parent->getNumOfChildren() == 1,
+          "later child confirmation restores spatial storage without duplicating membership");
+    check(vector_is(extents[0], 8.f, 17.f, 26.f) && vector_is(extents[1], 18.f, 23.f, 34.f) &&
+          near(cached_parent->getBinRadius(), 4.f * std::sqrt(50.f)),
+          "a subsequently confirmed healthy child expands the parent using its actual bounds");
+    check(f.reconstruct(1) && cached_child->isState(LLVOCacheEntry::IN_QUEUE),
+          "the matching reconstructed parent still admits the recovered child");
+
+    f.region.killCacheEntry(1);
+    auto replacement = parent;
+    replacement.id = uuid(30);
+    f.full(replacement);
+    check(cached_parent->isObject(replacement.id) && cached_parent->getNumOfChildren() == 0 &&
+          cached_child->needsReplacement() && cached_child->getParentID() == 0 &&
+          !overrides.contains(1) && !overrides.contains(2),
+          "a different parent UUID still retires dormant descendant identity and overrides");
+    check(!f.probe(2, child.crc), "an old child CRC cannot revive bytes retired by parent UUID replacement");
+}
+
+void healthy_child_bounds_survive_a_mixed_dormant_linkset()
+{
+    Fixture f;
+    const auto parent = spatial_packet(10, 1, 17, 0, {{10.f, 20.f, 30.f}}, {{2.f, 3.f, 4.f}});
+    const auto healthy = spatial_packet(20, 2, 23, 1, {{7.f, 0.f, 0.f}}, {{1.f, 1.f, 1.f}});
+    // Its old bounds would overwhelm the expected healthy union if retained
+    // geometry leaked through an octree entry that should have been removed.
+    const auto dormant = spatial_packet(30, 3, 29, 1, {{200.f, 200.f, 200.f}}, {{8.f, 8.f, 8.f}});
+    f.full(parent);
+    f.full(healthy);
+    f.full(dormant);
+    f.region.killCacheEntry(1);
+    check(f.probe(2, healthy.crc), "one child can recover spatial bounds before its dormant parent");
+    check(f.entry(2)->getEntry() && !f.entry(3)->getEntry(),
+          "the mixed linkset has one healthy and one spatially dormant child");
+    check(f.probe(1, parent.crc), "the parent can return with mixed healthy and dormant children");
+    auto* cached_parent = f.entry(1);
+    const auto* extents = cached_parent->getSpatialExtents();
+    check(vector_is(extents[0], 8.f, 17.f, 26.f) && vector_is(extents[1], 18.f, 23.f, 34.f) &&
+          vector_is(cached_parent->getPositionGroup(), 13.f, 20.f, 30.f) &&
+          near(cached_parent->getBinRadius(), 4.f * std::sqrt(50.f)),
+          "the healthy child contributes the exact union while dormant old bounds contribute nothing");
+    check(cached_parent->getNumOfChildren() == 2 && f.entry(3)->getParentID() == 1 &&
+          !f.entry(3)->getEntry() && !f.entry(3)->isValid(),
+          "skipping dormant geometry preserves both identity links for later confirmation or retirement");
+}
+
 int main()
 {
+#if !RECOVERY_BOUNDS_ONLY
     temporary_replacement_requires_valid_packed_identity();
     overrides_survive_interest_exit_and_same_object_updates();
     deferred_override_snapshot_reconciles_by_uuid();
@@ -1165,6 +1339,9 @@ int main()
     pending_child_is_withdrawn_on_parent_refusal();
     children_wait_until_parent_is_active();
     creation_progress_requires_a_cached_object();
+#endif
+    retained_children_recover_after_parent_first_confirmation();
+    healthy_child_bounds_survive_a_mixed_dormant_linkset();
     std::cout << "Production cache recovery: " << failures << " failures in " << checks << " checks\n";
     return failures == 0 ? 0 : 1;
 }

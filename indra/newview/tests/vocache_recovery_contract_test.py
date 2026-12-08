@@ -18,6 +18,9 @@ BODIES = {
         "void LLVOCacheEntry::setParentID(",
         "void LLVOCacheEntry::addChild(",
         "LLVOCacheEntry* LLVOCacheEntry::getChild(",
+        "void LLVOCacheEntry::setBoundingInfo(",
+        "void LLVOCacheEntry::updateParentBoundingInfo()",
+        "void LLVOCacheEntry::updateParentBoundingInfo(const LLVOCacheEntry* child)",
     ),
     "llviewerregion.cpp": (
         "LLViewerObject* LLViewerRegion::addNewObject(",
@@ -99,6 +102,7 @@ def extract(source, signature):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--revision", help="Execute retained source as a negative control")
+    parser.add_argument("--bounds-only", action="store_true", help="Run only the dormant-child bounds regressions")
     args = parser.parse_args()
 
     def read(path):
@@ -144,6 +148,7 @@ def main():
                         "-Wno-unused-parameter", "-Wno-sign-compare",
                         f"-DRECOVERY_HAS_UUID_HANDOFF={int(has_uuid_handoff)}",
                         f"-DRECOVERY_HAS_UNIFIED_CACHE={int(has_unified_cache)}",
+                        f"-DRECOVERY_BOUNDS_ONLY={int(args.bounds_only)}",
                         "-fsanitize=address,undefined", "-fno-sanitize-recover=undefined",
                         "-fno-omit-frame-pointer", "-g", str(source), "-o", str(binary)], check=True)
         return subprocess.run([str(binary)]).returncode

@@ -916,14 +916,11 @@ void LLVOCacheEntry::setBoundingInfo(const LLVector3& pos, const LLVector3& scal
 
     setPositionGroup(center);
     setSpatialExtents(newMin, newMax);
+    setBinRadius(llmin(size.getLength3().getF32() * 4.f, 256.f));
 
     if(getNumOfChildren() > 0) //has children
     {
         updateParentBoundingInfo();
-    }
-    else
-    {
-        setBinRadius(llmin(size.getLength3().getF32() * 4.f, 256.f));
     }
 }
 
@@ -945,6 +942,14 @@ void LLVOCacheEntry::updateParentBoundingInfo()
 //make the parent bounding box to include this child
 void LLVOCacheEntry::updateParentBoundingInfo(const LLVOCacheEntry* child)
 {
+    // Retained children keep their identity links after interest exit or a
+    // refused update, but have no spatial entry until the simulator confirms
+    // them again. Their old bounds must not contribute to a returning parent.
+    if (child->mEntry.isNull())
+    {
+        return;
+    }
+
     const LLVector4a* child_exts = child->getSpatialExtents();
     LLVector4a newMin, newMax;
     newMin = child_exts[0];
