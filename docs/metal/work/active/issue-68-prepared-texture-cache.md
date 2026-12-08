@@ -687,3 +687,31 @@ policy. SamepredeclaredinitialHome60/firstClub60 actualNoon/world/nonteleport
 windowswillapplyoff/on; overflow/cutoff/gapsremainexplicitfailures. Source/
 helpertests/verifiermustmatchrevisedboundsbeforelivecollection. Researchcode
 isstilltemporaryandwillberemovedbeforepublication.
+
+
+## Revised-bound reference Aq2 completed
+
+E79bounds-only integratesas1133d8644a094ba394ff02422e26b3e8dab62176. Canonical
+configure/build0; separate69865/7d5e2e69a614a59ac49138d35c939f2009e53ba3a757cf6a67813491a80649bb
+Roomappverifies346ARM64/source/OpenHT/signature/matchingsymbols. Actualhelper
+CPUcompile/native0 checks8614rows/everydigest, unchanged519Bdelta/reserve2055B,
+new128MiBfilecap/FIFO/footer/idledeadline/0700/exclusive-output; staticreviewpass.
+Privatequalityparserexactold/newprofilesand17synthetics pass; oldfunctional155
+retainsallcensusproofandcensoredAq1exits2withoutreportorprefixpromotion.
+
+Aq2run094129/PID37116 cacheoff, nodebugger/profiler/capture/validation overhead.
+ActualNoonproofcomesfromcompiledcurrentSkygetter; all415controls/nativefullscreen/
+HDR14.79/sourceOpenHTpass. Qualityplan30/90/45/60/15completesnormalQuit/Goodbye/
+PIDabsence; watcher276WARNING/0ERROR/FATAL, stored415unchanged. Qualityfooter
+duration-limit/uncensored:292attempted=enqueued=written, drop/IO0, rawpeak13411,
+2,590,842rawobservations,14,013,225bytesbeforefooter. Scan1,350,753,120ns sum/
+8,282,084ns max (~4.63ms/sample); maxpointgap1.2494s, notassumedexact1Hz.
+
+Fullactualqualitycensusvalidationexit0verifiesall292rawtables/digests/counts/
+footer. Native176,950,123B/footer has461contentiondrops,0budget/full/IO; global
+producercompletenessremainsFAILED. Exactframe-containment/native-modeaudit is
+pendingbeforewindowcomparisons. Bqonusingidentical69865binary/normalcache/route
+isnext. FixedHome60/Club60windowsandreferenceend-ticktargetpolicyaredeclared
+beforecomparativeanalysis; unknown/missing/absent/incompatible remainvisible,
+fullreferenceandcommon-compatiblepopulationsreportedseparately. Thisis
+sampledpublishedqualityofdeclaredcohort, notexactmainviewvisibilityorFPS.

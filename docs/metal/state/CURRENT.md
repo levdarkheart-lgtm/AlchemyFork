@@ -15,7 +15,7 @@ PPD815 exact symbols prove dormant scene-child octree entry is null in bounds me
 Preserve retained links, skip unavailable child geometry, set fresh own radius;
 actual-source regression fails old/passes fixed;69851/5f759 builds/verifies and
 full on/off repeat routes normalQuit with unchanged415controls. B2has1066hits/
-0cacheerrors/zero pending; bothClubwindows have completeframeIDs despite globaldrops. A2/B3normalQuit: firstvisitp95 improves7–10%, repeatvisit worsens2.5%; no consistentgain. Temporarybounded qualityobserver69863/5e83 builds/verifies; functional155ticks/dropIO0/joinedQuit passes, all155digests/footer validate. First debugger-free run censors8614>8192; revise bounds32768/300s beforeoff/on qualitypair; retain A1CPU save failure.
+0cacheerrors/zero pending; bothClubwindows have completeframeIDs despite globaldrops. A2/B3normalQuit: firstvisitp95 improves7–10%, repeatvisit worsens2.5%; no consistentgain. Temporarybounded qualityobserver69863/5e83 builds/verifies; functional155ticks/dropIO0/joinedQuit passes, all155digests/footer validate. First debugger-free run censors8614>8192; revised69865/1133 bound validatesAq2all292censuses/dropIO0/normalQuit. Native-modejoin+Bqon next; retain A1CPU save failure.
 PPD811checker repair and812–814owner fixes remain locally tested/pending owner;
 no viewer gain, publication authority or successful candidate sequence is claimed.
 
