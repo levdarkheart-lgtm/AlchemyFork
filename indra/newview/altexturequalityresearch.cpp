@@ -11,6 +11,7 @@
 #include "llagent.h"
 #include "llappviewer.h"
 #include "llviewerdisplay.h"
+#include "llviewerregion.h"
 #include "llworld.h"
 #include "llenvironment.h"
 #include "llversioninfo.h"
@@ -29,6 +30,7 @@
 #include <fcntl.h>
 #include <mutex>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -109,6 +111,14 @@ Digest identity(const LLViewerFetchedTexture& texture, S32 list_type)
     integer(context, static_cast<std::uint32_t>(list_type));
     Digest result{}; CC_SHA256_Final(result.data(), &context); return result;
 }
+Digest regionIdentity(std::string_view name)
+{
+    CC_SHA256_CTX context; CC_SHA256_Init(&context);
+    constexpr char domain[] = "alchemy-issue68-texture-quality-region-v1";
+    CC_SHA256_Update(&context, domain, sizeof(domain));
+    CC_SHA256_Update(&context, name.data(), name.size());
+    Digest result{}; CC_SHA256_Final(result.data(), &context); return result;
+}
 
 // Exact integer/bool observations, never a derived ready/not-ready verdict.
 // All raw table entries enter this census before any downstream cohort filter.
@@ -160,6 +170,7 @@ struct Tick
     S32 startup = 0, teleport = 0, selected_environment = -1;
     bool has_region = false, disconnected = false, teleport_display = false;
     bool current_midday_known = false, current_midday = false;
+    std::optional<Digest> region;
 };
 std::string deltaText(const Tick& tick, const std::vector<Row>& previous, const std::vector<Row>& rows)
 {
@@ -170,6 +181,9 @@ std::string deltaText(const Tick& tick, const std::vector<Row>& previous, const 
     append(line, ",\"startup_state\":"); number(line, tick.startup);
     append(line, ",\"state_started\":"); append(line, tick.startup == STATE_STARTED ? "true" : "false");
     append(line, ",\"has_region\":"); append(line, tick.has_region ? "true" : "false");
+    append(line, ",\"region_name_sha256\":");
+    if (tick.region) { append(line, "\""); append(line, hex(*tick.region)); append(line, "\""); }
+    else append(line, "null");
     append(line, ",\"disconnected\":"); append(line, tick.disconnected ? "true" : "false");
     append(line, ",\"teleport_display\":"); append(line, tick.teleport_display ? "true" : "false");
     append(line, ",\"teleport_state\":"); number(line, tick.teleport);
@@ -358,6 +372,7 @@ std::string header(std::uint64_t before, std::uint64_t utc, std::uint64_t after)
         "\"in_list\":32,\"fetching\":64,\"has_fetcher\":128,\"demand_nonzero\":256,\"get_bound_recently\":512},"
         "\"get_bound_recently_note\":\"10-second lifetime predicate refreshed by creation/upload and binding; not visibility\","
         "\"identity_domain\":\"alchemy-issue68-texture-quality-identity-v1 including NUL\","
+        "\"region_identity_layout\":\"SHA256: alchemy-issue68-texture-quality-region-v1 including NUL, then exact UTF-8 current-region name bytes; null if absent/unnamed\","
         "\"census_domain\":\"alchemy-issue68-texture-quality-census-v1 including NUL\","
         "\"digest_layout\":\"sorted binary sha256 key followed by ten little-endian uint32 state fields\","
         "\"current_midday_definition\":\"resolved current sky asset equals built-in Midday asset; null or transition may be unconfirmed\","
@@ -402,10 +417,14 @@ void sample(const LLViewerTextureList& textures) noexcept
     {
         State& state;
         std::uint64_t begin;
+        bool admitted = false;
         ~Active()
         {
-            const auto end = now(), cost = end - begin;
-            state.scan_sum_ns += cost; maximum(state.scan_max_ns, cost); state.last_scan_end_ns = end;
+            if (admitted)
+            {
+                const auto end = now(), cost = end - begin;
+                state.scan_sum_ns += cost; maximum(state.scan_max_ns, cost); state.last_scan_end_ns = end;
+            }
             state.producer_active.store(false); state.producer_active.notify_all(); state.signal();
         }
     } active{state, begin};
@@ -413,6 +432,7 @@ void sample(const LLViewerTextureList& textures) noexcept
     // Publish producer ownership, then recheck before changing any counters;
     // its footer either sees this producer or precedes a counter-free return.
     if (state.reason.load() != Running) return;
+    active.admitted = true;
     ++state.attempted;
     try
     {
@@ -445,6 +465,11 @@ void sample(const LLViewerTextureList& textures) noexcept
         Tick tick;
         tick.index = state.attempted.load(); tick.begin = begin;
         tick.startup = LLStartUp::getStartupState(); tick.has_region = gAgent.getRegion() != nullptr;
+        if (const auto* region = gAgent.getRegion())
+        {
+            const auto& name = region->getName();
+            if (!name.empty()) tick.region = regionIdentity(name);
+        }
         tick.teleport = gAgent.getTeleportState(); tick.disconnected = gDisconnected; tick.teleport_display = gTeleportDisplay;
         if (LLEnvironment::instanceExists())
         {
