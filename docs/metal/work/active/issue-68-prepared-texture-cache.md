@@ -547,3 +547,40 @@ with949595attempted/949253written,342contention drops,0full/budget/IOfailures.
 Global loss gate rejects performance promotion. Independently audit actual frame
 ID continuity in bounded windows before selecting any valid frame-only analysis;
 otherwise repair collection, retaining the failure. No performance gain claimed.
+
+
+## Completed cache-on route and narrow frame-only qualification
+
+B2run084128/PID98815 uses unchanged69851/5f7599/ff9a2612 candidate with cacheon/4096.
+ActualMidday/nativefullscreen/HDR14.79/415controls pass; identical explicitroute
+completes both returns, normalQuit/Goodbye and absentPID. All415stored controls
+remain unchanged. Watch retains412WARNING/0ERROR/FATAL; no blanket warning waiver.
+Finalowner counters:1066hits/3565misses/3562publishedwrites/0errors/3rejected/
+3883evictions/0purges;3,362,974,208indexed-read and10,841,064,448published-writeB.
+Resident4,292,584,448B remains within4GiB; reserved/queued/transient/active/pending
+are0aftershutdown. These are logicalindexed/publishedentrybytes, not measured
+physicalI/O. Existing owner encoded/prepared caches are preserved; no purge.
+
+NativeB2 final181,296,160B/footer has378contentiondrops,0full/budget/IOerrors.
+Existing global helper/gate remainsFAILED. Source framehook incrementsiteration_id
+once perenabled appframe entry and records once atscopeexit. Separateprivate
+frame-only qualifier audits everyrawframe beforeeligibilityfilter, stablefile,
+source/PID/session/clock/bracketingneighbors/consecutiveIDs andphasecontainment.
+It cannot certify commands/GPU/waits/presentation/texturequality-readiness.
+16synthetics pass; frozenhelper348b8982d8593e54361b3c69e71bf7ce473b715af50ae118455a41272d0257ab.
+B2Club1/Club2 complete60s windows retain839/818eligibleperiods, zeroexclusions,
+3456x2168/quality6; median/p95/p99ms68.150/95.204/125.721 and70.358/98.273/120.996.
+One missingglobalappiteration411 liesoutsidethesewindows; globalfailureisretained.
+A1Club1 missingiteration3785 makeswhole/first30FAIL; later30qualifies390periods.
+A1Club2 qualifies829periods median/p95/p99ms69.511/92.627/116.010. Profiler
+overlap makesA1afunctionalcontrol, not preferredcapture-freeperformancebaseline.
+NextA2off/B3on samebinary/native-only route andexisting-cache normalrelaunch;
+postarrivalcadence alone cannot decide startup/detail-readiness benefits.
+
+PPD816sourcefix18ca218f87 integratesas053c962423: suppress automatic/cleanup
+duplicateSIGINT whennaturalstopping/savingisobserved; recordoperatorrequest
+idempotently andshortencoverageonlyafteractualstopsignal. Originalfinite
+deadlinesremain. Baseline21-test subset fails4targetedassertions; fixed53focused
+and295fulltooltests/1optionalskip pass. Integratedrootfull295alsoexit0;
+validate_harness0. Staticreviewpasses. No newrecorder run or Apple-save repair
+claim; A1failure remains. Evidenceprivateppd816andppd816-integrated-tools.log.

@@ -14,8 +14,8 @@ First cache-on seed preserves fullscreen/Midday/HDR14.79/all415controls and perf
 PPD815 exact symbols prove dormant scene-child octree entry is null in bounds merge.
 Preserve retained links, skip unavailable child geometry, set fresh own radius;
 actual-source regression fails old/passes fixed;69851/5f759 builds/verifies and
-cacheoff fullrepeat normalQuits. Cacheon repair repeat remains pending. A1Overview
-save times out; native342generic drops require frame coverage audit before use.
+full on/off repeat routes normalQuit with unchanged415controls. B2has1066hits/
+0cacheerrors/zero pending; bothClubwindows have completeframeIDs despite globaldrops. A2/B3native-only controls next; retain A1CPU save failure.
 PPD811checker repair and812–814owner fixes remain locally tested/pending owner;
 no viewer gain, publication authority or successful candidate sequence is claimed.
 

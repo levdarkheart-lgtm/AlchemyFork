@@ -19875,14 +19875,14 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 ## PPD-815 — Return teleport crashes in cached child bounding propagation
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue68 required repeat-visit qualification
 - Discovered: 2026-12-08
 - Original reference: Exact candidate69848/sourcecbbf51c6908a5e91797768867dfdaed1c2812133 crashes on main thread in LLVOCacheEntry::updateParentBoundingInfo(child), reached from setBoundingInfo/decodeBoundingInfo/probeCache/network cached-object update during Club-to-Home return. Scene-cache source is unchanged by the prepared-texture prototype; causal interaction remains unproved.
 - Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); private B1 run075255/PID82255, matching CBD39784-16E9-3DD3-9BF7-736D50462F39 crash report at08:00:05UTC. EXC_BAD_ACCESS/SIGSEGV reads0x30; controller exits2 incomplete, no Quit command/Goodbye/native footer.
-- Next action: Trace cached-child octree ownership and original behavior, symbolize exact source, reproduce the invalid-boundary case against actual source and repair the earliest broken invariant before repeating performance qualification. Preserve all failed run data and owner caches.
-- Verification: First live candidate did perform68 observed prepared hits with0cache errors; that neither attributes the crash nor qualifies cache performance. The sequence stops during its return transition; no successful normal-Quit candidate run exists.
+- Next action: Owner verifies the source-pinned69851 bounds repair after successful local on/off repeat routes; retain failed B1, its exact crash/test history and unchanged owner caches. Continue issue68 performance evaluation separately.
+- Verification: Old actual-source bounds regression fails at the observed null-entry access; repaired focused19/full121checks pass. Native69851/source5f7599 builds/verifies and completes both full on/off repeat routes with normalQuit/Goodbye and PID absence, unchanged415controls. Owner acceptance remains pending; these runs do not establish whole-product stability or texture-cache benefit.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -19897,19 +19897,24 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-08: Bounds-fixed69851/source5f7599 canonical build/static identities/matching symbols pass. Cacheoff A1 completes Home/Club/Home/Club/Home with normalQuit/Goodbye and PID absent, preserving415controls. Cacheon repeat and owner verification remain pending. A1CPU profiler fails save deadline; native342generic contention drops require independent frame-population audit before any performance conclusion.
 
 
+
+- 2026-12-08: B2cacheon69851 completes both return transitions and normalQuit with settled zero pending/transient credits; A1cacheoff already passes same route. Source-confirmed repair is ready for owner testing, with owner verification/publication still pending.
+
 ## PPD-816 — Overview stop timer can signal natural finalization again
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue68 measurement harness
 - Discovered: 2026-12-08
 - Original reference: quiet_capture.py observes natural Stopping recording/Saving output text and sets finalizing_at, but the ready+seconds+5 timer ignores that state and can send SIGINT again.
 - Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); A1 CPU120s fails90s save deadline, exits1/finaltrace40960B. Receipt observes automatic SIGINT106ms before stopping text; whether this caused the Apple stall is unproved. Source permits an additional signal even when natural finalization is already observed.
 - Next action: Suppress timer-generated stop once natural finalization is observed, retain explicit owner-stop behavior and finite finalization/total deadlines, test both natural/manual paths. Preserve A1 failure and do not claim this fixes Apple finalization latency.
-- Verification: Pending corrective implementation/tests. No valid CPU capture exists for A1.
+- Verification: Corrective18ca218f87/053c962423 passes53focused/295fulltools tests(1optional skip), integrated fullsuite and independent staticreview. Baseline fails4 targeted assertions. No valid A1CPU capture or proof of Apple-save-stall repair is claimed.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-08: Registered source-confirmed duplicate-stop vulnerability before repair. The failed trace cannot prove causality: natural timeout may already have begun before its log text became observable. No salvage or CPU performance claim.
+
+- 2026-12-08: Stop-state correction integrates locally as053c962423 after actual failing/passing regressions,295fulltools/1optional skip and static review. Unsignaled operator requests retain full requested coverage; finite original deadline remains. No new trace recording; owner verification/publication pending.
