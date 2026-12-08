@@ -3685,6 +3685,12 @@
       "title": "Performance API doubles texture allocation unit conversion",
       "status": "deferred",
       "next_action": "In a separate scoped statistics repair, confirm the public unit contract and correct/test the API conversion against the byte getter and console. Do not expand issue68 or silently reinterpret historical API measurements."
+    },
+    {
+      "id": "PPD-818",
+      "title": "Initial temporary quality observer destructor hook outlives session",
+      "status": "investigating",
+      "next_action": "Verify the corrected explicit idempotent shutdown lifecycle, source callsites, bounded writer tests and canonical build before actual research collection; remove all temporary observer code before publication."
     }
   ]
 }

@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-818 -->
+<!-- next-defect-id: PPD-819 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19937,3 +19937,21 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-08: Incidental source audit discovery registered and deferred outside the prepared-cache performance task. Preserve existing observation claims; no affected API-based measurements were used here.
+
+
+## PPD-818 — Initial temporary quality observer destructor hook outlives session
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue68 temporary research observer review
+- Discovered: 2026-12-08
+- Original reference: First uncompiled observer draft calls function-static Session shutdown from global LLViewerTextureList destructor. Session initializes after the global texture list, so destruction order can destroy Session first.
+- Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); independent source review before canonical integration. Frozen31ce2f9ede removes the destructor hook and retains explicit texture-list shutdown join. This is a new unshipped research-code finding, not an observed viewer crash.
+- Next action: Verify the corrected explicit idempotent shutdown lifecycle, source callsites, bounded writer tests and canonical build before actual research collection; remove all temporary observer code before publication.
+- Verification: Corrected freeze is statically reviewed; no observer native build or run yet. Ordinary const-getter draft compilation issue is also corrected before first build, without changing production APIs.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Initial concurrent draft review and author self-review identify the destruction-order defect. Corrected before first native integration/build by removing the global destructor hook; explicit app-owned texture-list shutdown remains. Retain the finding and distinguish it from actual runtime failures.
