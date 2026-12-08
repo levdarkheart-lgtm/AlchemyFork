@@ -19804,7 +19804,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Normalize only the numeric enum prefix before the existing exact family whitelist; preserve PID, actual span, malformed-row, positive-frame and gap gates. Requalify retained exports without recording again.
 - Verification: Exact raw-name numeric-prefix normalization retains the whitelist and rejects misleading formatted labels. All47 focused collector tests pass. Both saved recordings pass offline requalification with actual target CPU/GPU timestamp coverage; original collector failures remain unchanged. No new GPU recording or hardware-utilization claim.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -19812,6 +19812,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-08: Repair and47 focused regressions pass. Retained control/loading exports independently requalify offline; no new profiler launch. First full tools run fails because the newly registered defect needs compact-index regeneration and default Python lacks PyYAML; retain that failure and rerun with the already-qualified project Python. Owner verification/publication remain pending.
 
+
+- 2026-12-08: Owner accepts issue68 rejection and explicitly requests publishing the issue branch and all findings. Branch publication is authorized and observed in draftPR93; this does not mark this independent repair owner-verified or authorize merging to main. Owner verification remains pending.
 
 ## PPD-812 — Prepared-cache control calls can wait behind filesystem ownership
 
@@ -19896,7 +19898,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Owner verifies the source-pinned69851 bounds repair after successful local on/off repeat routes; retain failed B1, its exact crash/test history and unchanged owner caches. Continue issue68 performance evaluation separately.
 - Verification: Old actual-source bounds regression fails at the observed null-entry access; repaired focused19/full121checks pass. Native69851/source5f7599 builds/verifies and completes both full on/off repeat routes with normalQuit/Goodbye and PID absence, unchanged415controls. Owner acceptance remains pending; these runs do not establish whole-product stability or texture-cache benefit.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -19914,6 +19916,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-08: Experiment is rejected and removed after measured no-go. Cleaned69870/source338216 builds/verifies, passes121 actual-source ASan/UBSan recovery checks,59 native image/worker cases and295 tool tests(1optional skip), then completes Home/Club/Home/Club/Home with both return transitions, normal Quit/Goodbye and PID absence. All415 stored controls remain unchanged. Bounds source is unchanged from prior qualified repair; owner verification/publication remain pending.
 
+- 2026-12-08: Owner accepts issue68 rejection and explicitly requests publishing the issue branch and all findings. Branch publication is authorized and observed in draftPR93; this does not mark this independent repair owner-verified or authorize merging to main. Owner verification remains pending.
+
 ## PPD-816 — Overview stop timer can signal natural finalization again
 
 - Status: ready_for_owner
@@ -19925,7 +19929,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Next action: Suppress timer-generated stop once natural finalization is observed, retain explicit owner-stop behavior and finite finalization/total deadlines, test both natural/manual paths. Preserve A1 failure and do not claim this fixes Apple finalization latency.
 - Verification: Corrective18ca218f87/053c962423 passes53focused/295fulltools tests(1optional skip), integrated fullsuite and independent staticreview. Baseline fails4 targeted assertions. No valid A1CPU capture or proof of Apple-save-stall repair is claimed.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -19933,6 +19937,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-08: Stop-state correction integrates locally as053c962423 after actual failing/passing regressions,295fulltools/1optional skip and static review. Unsignaled operator requests retain full requested coverage; finite original deadline remains. No new trace recording; owner verification/publication pending.
 
+
+- 2026-12-08: Owner accepts issue68 rejection and explicitly requests publishing the issue branch and all findings. Branch publication is authorized and observed in draftPR93; this does not mark this independent repair owner-verified or authorize merging to main. Owner verification remains pending.
 
 ## PPD-817 — Performance API doubles texture allocation unit conversion
 

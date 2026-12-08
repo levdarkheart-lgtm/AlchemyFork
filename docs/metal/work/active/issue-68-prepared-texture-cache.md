@@ -1,6 +1,6 @@
 # Issue68 — prepared texture-cache and Metal I/O opportunity
 
-Status: investigation and cleaned qualification complete; owner accepts rejection and explicitly authorizes branch/findings publication. Independent retained repairs still await owner verification. Owner selects issue68 and explicitly requests a branch from main.
+Status: owner-approved rejection published; issue68 closed as not_planned with wontfix, branch pushed and draftPR93 open. Independent retained repairs still await owner verification; no merge or release. Owner selects issue68 and explicitly requests a branch from main.
 Branchcodex/issue-68-prepared-texture-cache is isolated at
 /Users/dekstroza/.codex/worktrees/issue-68-prepared-texture-cache/Alchemy,
 baseff3aae2cdc0c6f7733338cefa661bed401197e0b, freshly fetched main. No other
@@ -999,3 +999,34 @@ Issue68 will be marked rejected with the existing wontfix label and closed as
 not_planned, linking the pushed branch, report and complete ledger. A draft review
 PR may carry the retained repairs and findings; no merge or release is authorized.
 Actual remote head, issue state and PR outcome are recorded after successful writes.
+
+
+## Publication observed — 2026-12-08
+
+The owner-authorized push succeeds to
+https://github.com/levdarkheart-lgtm/AlchemyFork/tree/codex/issue-68-prepared-texture-cache.
+First published head816f1b3632ec226ad66e9abafd18feb5d321a1a2 is verified through
+ls-remote. Connector actor, CLI actor and SSH authentication all identify the
+repository owner, levdarkheart-lgtm; repository permission is admin. Intake/current
+remote main remainsff3aae2cdc and is not changed.
+
+GitHub issue68 is observed closed with state_reason=not_planned, the existing
+wontfix/enhancement labels and a [Rejected] title. Its new decision section links
+immutable public report, full aggregate data, complete ledger and branch; the
+original proposal/checklists remain as historical planning. No unrun cache gate
+is marked passed. [DraftPR93](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/93)
+records the final scope, measurements, validation and pending owner verification of
+the retained repairs. No merge or release is performed.
+
+The public report and89,385-byte aggregate JSON pass a separate independent
+privacy/accuracy review: all source aggregate quality/strata/status/demand/charge
+values match exactly; cadence is a value-preserving projection with raw boundary
+metadata omitted. No private paths, asset/location identifiers, camera/avatar data,
+raw trace rows or secret patterns appear in these new public files. The earlier
+full-history audits also cover all31 research commits and111 new blobs.
+
+This publication bookkeeping changes documentation only; qualified application/
+tools trees remain identical to338216. Owner accepts the rejected research decision
+and approves this branch publication; PPD815/811/816 still require their own owner
+verification before any separate main-integration decision. Hosted CI status is
+reported separately from local checks; no pending check is treated as passed.
