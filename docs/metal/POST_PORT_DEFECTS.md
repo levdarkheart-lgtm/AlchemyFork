@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-820 -->
+<!-- next-defect-id: PPD-823 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19973,3 +19973,56 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-08: Source-only lifecycle review identifies a failure-footer accounting race in an unshipped research observer. Initial recheck correction is insufficient under cross-atomic store buffering; author/reviewer agree on the minimal sequential-consistency fix before runtime. No user incident or valid-data corruption is asserted.
+
+
+## PPD-820 — Private quality mode join omits expected dimensions at anchor
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue68 private measurement qualification
+- Discovered: 2026-12-08
+- Original reference: First private quality/native join chooses Aq2Home tick2 with native_exact but3456x1916, despite the predeclared3456x2168 output requirement. It reports an initial-window failure using an ineligible anchor.
+- Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); retained original Aq2join and separate corrected point-mode receipt ee18a51e30836c6d9b207d60bf489516ff38430c72cfcedc883c1cf94702a573. Helperauthor confirms omitted filter. No comparative performance was promoted.
+- Next action: Require expected dimensions/preset at the first qualifying point and every later point, retain all later failures without reanchoring, run wrong-initial-size/later-failure/missing-frame/state controls. Preserve continuous-frame cadence failures separately from complete sampled point-mode proof.
+- Verification: Corrected small-receipt audit selectsHome tick8 with59valid points andClub tick118 with58valid points; all292quality intervals have retained containingframes. All4wrong-size/later-failure/missing-frame/state controls pass. Whole-window cadence failure/missingiteration1239 remains unpromoted.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Private helper anchor-selection defect discovered before comparative analysis. Preserve original false-anchor report, fix the specified physical-mode predicate, and distinguish sampled texture-quality states from continuous presentation/cadence. No shipping observer or rendering behavior is changed.
+
+
+## PPD-821 — Private quality preflight truncates legal observer records
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue68 private QA orchestration
+- Discovered: 2026-12-08
+- Original reference: mark-quality-ready.py reads only1500 trailing bytes and parses the final line, while observer-environment-proof.py reads2.1MiB; both are below the legal8MiB research-record bound. A valid large last tick can become a truncated JSON fragment and false preflight refusal.
+- Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); independent source review before automated stable-fullscreen runs. No actual valid performance record was promoted from a failed preflight.
+- Next action: Share a bounded latest-complete-record reader across the private automator/proof consumers, handle a trailing partial record, retain PID/source/freshness/censored-footer checks, test large/partial records before live automation.
+- Verification: Corrective implementation/review and offline controls pending; renderer/texture behavior is unaffected.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Private QA reader capacity mismatch found during automator review. Preserve raw observer files; fix consumers without rewriting telemetry or relaxing final full-census validation.
+
+## PPD-822 — Private automator refusal can overwrite a previous receipt
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue68 private QA orchestration
+- Discovered: 2026-12-08
+- Original reference: Initial auto-quality-route.py checks report.exists inside its try block, then the shared exception handler writes the same report path; rerunning against an existing receipt can replace the original evidence with its refusal.
+- Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); source-only review before the automator is first run. No actual receipt overwrite or renderer failure is asserted.
+- Next action: Refuse existing receipts before entering the receipt-writing/error path, preserve original bytes on repeats, test normal-completion/exit races and bounded refusal before executing live automation.
+- Verification: Corrective implementation/static review/offline controls pending. No shipping code or source-observer format change is involved.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Initial private automator review identifies refusal-path evidence replacement; author is correcting it before live execution.

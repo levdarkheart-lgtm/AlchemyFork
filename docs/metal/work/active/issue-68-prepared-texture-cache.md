@@ -715,3 +715,29 @@ isnext. FixedHome60/Club60windowsandreferenceend-ticktargetpolicyaredeclared
 beforecomparativeanalysis; unknown/missing/absent/incompatible remainvisible,
 fullreferenceandcommon-compatiblepopulationsreportedseparately. Thisis
 sampledpublishedqualityofdeclaredcohort, notexactmainviewvisibilityorFPS.
+
+
+## Native point-mode correction and startup scaffold control
+
+Aq2nativejoininitialHomeanchor tick2 is3456x1916, notrequired2168; PPD820
+recordsprivatehelperfilteromission. Originalreportpreserved. Correctedexpected-
+sizefilterselectstick8/59Homepoints andtick118/58Clubpoints: everyselected
+intervalfitsaneligible3456x2168/preset6retainedframe, correctregion/Noon/world/
+focus/visibility/nonteleport. All292intervals havecontainingframes. Continuous
+cadencefailure/missingiteration1239 staysseparate; nosampledpointproofclaims
+continuousframes/presentation/visibility.
+
+Bqrun095310/PID38647 cacheonrecordsinitialHomeonly; controlledroutewasnot
+startedbefore300scollectorcutoff. RootnormalQuit/Goodbye/PIDabsence,119WARNING/
+0ERROR/FATAL. All290contiguouscensuses/fullSHA/counts/footer validate; duration/
+uncensored/dropIO0, rawpeak5169. Cache450hits/981misses/981writes/0errors,
+1,620,054,528indexed-read/3,833,992,448published-writeB, allpending/active/
+reserved/queued/transient0. Thisprovidespositiveinitialreuse/accountingbutno
+causalstartup-performanceclaim: fullscreencompletiondiffersfromreference.
+
+PrivateQAlauncherwillnowdeferremembered-formloginuntilCua-nativefullscreen
+setupisfinished, thenautomaticallyperformexisting415controls/actualNoon/source/
+region/cachemodepreflightandstartHome-only90swithoutmodelturndelay. Bothnew
+reference/candidateusesame69865/1133binary/normalcache/profile; norenderer
+changeorrebuild. Stablepre-worldfullscreenremovestheinitialresizetiming
+confound; keepbothpreviousqualityattempts/historyandfixedtarget/censoringrules.

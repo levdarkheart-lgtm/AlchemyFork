@@ -3697,6 +3697,24 @@
       "title": "Temporary quality observer failure footer races producer admission",
       "status": "investigating",
       "next_action": "Integrate minimal sequentially consistent active/reason handshake and post-admission reason recheck, retain bounded writer deadlines/caps, validate actual helper and canonical build before live collection."
+    },
+    {
+      "id": "PPD-820",
+      "title": "Private quality mode join omits expected dimensions at anchor",
+      "status": "investigating",
+      "next_action": "Require expected dimensions/preset at the first qualifying point and every later point, retain all later failures without reanchoring, run wrong-initial-size/later-failure/missing-frame/state controls. Preserve continuous-frame cadence failures separately from complete sampled point-mode proof."
+    },
+    {
+      "id": "PPD-821",
+      "title": "Private quality preflight truncates legal observer records",
+      "status": "investigating",
+      "next_action": "Share a bounded latest-complete-record reader across the private automator/proof consumers, handle a trailing partial record, retain PID/source/freshness/censored-footer checks, test large/partial records before live automation."
+    },
+    {
+      "id": "PPD-822",
+      "title": "Private automator refusal can overwrite a previous receipt",
+      "status": "investigating",
+      "next_action": "Refuse existing receipts before entering the receipt-writing/error path, preserve original bytes on repeats, test normal-completion/exit races and bounded refusal before executing live automation."
     }
   ]
 }
