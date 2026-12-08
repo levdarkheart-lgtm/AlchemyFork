@@ -160,6 +160,57 @@ class CollectorTests(unittest.TestCase):
         self.assertIn("recorder failed", receipt["failure"])
         qualified.assert_not_called()
 
+    def test_natural_finalization_past_timer_is_not_interrupted(self):
+        self.message += b"Stopping recording...\n"
+        self.recorder.end = 9
+        self.args.finalize_timeout = 12
+        code, receipt, _, qualified = self.run_collector()
+        self.assertEqual(0, code)
+        self.assertEqual([], self.recorder.signals)
+        self.assertIn("finalization_observed", receipt)
+        self.assertNotIn("stop_requested", receipt)
+        self.assertGreaterEqual(self.clock.now, 9)
+        self.assertEqual(3, qualified.call_args.args[1])
+
+    def test_timer_stops_recorder_without_natural_finalization(self):
+        self.recorder.end = 100
+        code, receipt, output, qualified = self.run_collector()
+        self.assertEqual(0, code)
+        self.assertEqual([signal.SIGINT], self.recorder.signals)
+        self.assertIn('"operator_request": false', output)
+        self.assertIn("stop_requested", receipt)
+        self.assertEqual(3, qualified.call_args.args[1])
+
+    def test_operator_stop_before_finalization_still_signals(self):
+        self.recorder.end = 100
+        def request(*_):
+            if self.clock.now >= 1:
+                (self.args.output / "stop-request.json").write_text("{}")
+            return 100, [self.recorder.pid]
+        code, receipt, output, qualified = self.run_collector(sizes=request)
+        self.assertEqual(0, code)
+        self.assertEqual([signal.SIGINT], self.recorder.signals)
+        self.assertIn('"operator_request": true', output)
+        self.assertIn("stop_requested", receipt)
+        self.assertLess(qualified.call_args.args[1], 3)
+
+    def test_operator_stop_during_finalization_is_recorded_without_resignal(self):
+        self.message += b"Stopping recording...\n"
+        self.recorder.end = 9
+        self.args.finalize_timeout = 12
+        def request(*_):
+            if self.clock.now >= 1:
+                (self.args.output / "stop-request.json").write_text("{}")
+            return 100, [self.recorder.pid]
+        code, receipt, output, qualified = self.run_collector(sizes=request)
+        self.assertEqual(0, code)
+        self.assertEqual([], self.recorder.signals)
+        self.assertIn('"operator_request": true', output)
+        self.assertIn('"signal_sent": false', output)
+        self.assertIn("stop_requested", receipt)
+        qualified.assert_called_once()
+        self.assertEqual(3, qualified.call_args.args[1])
+
     def test_finalization_deadline_terminates_only_owned_group_and_preserves_raw(self):
         self.recorder.end = 100
         self.message += b"Recording completed. Saving output file...\n"
@@ -168,8 +219,39 @@ class CollectorTests(unittest.TestCase):
         self.assertIn("finalization deadline", receipt["failure"])
         self.assertLess(self.clock.now, 3)
         self.assertEqual(-signal.SIGTERM, receipt["recorder_exit"])
-        self.assertIn(signal.SIGINT, self.recorder.signals)
+        self.assertEqual([], self.recorder.signals)
         self.assertTrue(receipt["raw_preserved"])
+        qualified.assert_not_called()
+
+    def test_operator_request_during_save_does_not_restart_finalization_deadline(self):
+        self.message += b"Stopping recording...\n"
+        self.recorder.end = 100
+        def request(*_):
+            if self.clock.now >= 1:
+                (self.args.output / "stop-request.json").write_text("{}")
+            return 100, [self.recorder.pid]
+        code, receipt, output, qualified = self.run_collector(sizes=request)
+        self.assertEqual(1, code)
+        self.assertIn("finalization deadline", receipt["failure"])
+        self.assertIn('"operator_request": true', output)
+        self.assertEqual([], self.recorder.signals)
+        self.assertGreaterEqual(self.clock.now, 2)
+        self.assertLess(self.clock.now, 2.5)
+        qualified.assert_not_called()
+
+    def test_failure_during_finalization_uses_remaining_original_deadline(self):
+        self.message += b"Stopping recording...\n"
+        self.recorder.end = 100
+        def overflow(*_):
+            return ((self.args.raw_cap_mib * capture.MIB + 1) if self.clock.now >= 1 else 100,
+                    [self.recorder.pid])
+        code, receipt, _, qualified = self.run_collector(sizes=overflow)
+        self.assertEqual(1, code)
+        self.assertIn("raw size limit", receipt["failure"])
+        self.assertEqual([], self.recorder.signals)
+        self.assertGreaterEqual(self.clock.now, 2)
+        self.assertLess(self.clock.now, 2.5)
+        self.assertEqual(-signal.SIGTERM, receipt["recorder_exit"])
         qualified.assert_not_called()
 
     def test_export_failure_retains_recorder_status_and_failed_receipt(self):

@@ -641,11 +641,12 @@ class Collector:
     def save(self):
         write_json(self.args.output / "session.json", self.state)
 
-    def finalize_failed_record(self, deadline):
-        if self.recorder.poll() is not None:
+    def finalize_failed_record(self, deadline, *, request_stop=True):
+        if self.recorder.poll() is not None or time.monotonic() >= deadline:
             return
-        self.recorder.send_signal(signal.SIGINT)
-        self.event("failed_record_graceful_stop_requested")
+        if request_stop:
+            self.recorder.send_signal(signal.SIGINT)
+            self.event("failed_record_graceful_stop_requested")
         next_sample = 0
         while self.recorder.poll() is None and time.monotonic() < deadline:
             if time.monotonic() >= next_sample:
@@ -664,6 +665,7 @@ class Collector:
         args, handles = self.args, []
         begin = time.monotonic()
         ready_at = stopping_at = finalizing_at = None
+        stop_signal_sent = False
         reason = None
         last_sample = -1
         try:
@@ -739,11 +741,19 @@ class Collector:
                     finalizing_at = now
                     self.state["finalization_observed"] = stamp()
                 stop = args.output / "stop-request.json"
-                if stopping_at is None and (stop.exists() or (ready_at is not None and now - ready_at > args.seconds + 5)):
+                operator_stop = stop.exists()
+                timer_stop = (finalizing_at is None and ready_at is not None
+                              and now - ready_at > args.seconds + 5)
+                if stopping_at is None and (operator_stop or timer_stop):
                     stopping_at = now
-                    self.recorder.send_signal(signal.SIGINT)
+                    # Natural finalization already owns the stop. Record an
+                    # operator request idempotently without interrupting save.
+                    stop_signal_sent = finalizing_at is None
+                    if stop_signal_sent:
+                        self.recorder.send_signal(signal.SIGINT)
                     self.state["stop_requested"] = stamp()
-                    self.event("record_stop_requested", operator_request=stop.exists())
+                    self.event("record_stop_requested", operator_request=operator_stop,
+                               signal_sent=stop_signal_sent)
                 if finalizing_at is not None or stopping_at is not None:
                     final_start = min(value for value in (finalizing_at, stopping_at) if value is not None)
                     if now - final_start > args.finalize_timeout:
@@ -759,8 +769,9 @@ class Collector:
                 self.state["powermetrics_exit"] = terminate_owned(self.power)
             # Recorder shutdown/export wall time is not recording duration. An
             # operator stop can shorten the request; normal finalization cannot
-            # lengthen it. Actual TOC/table ranges remain independent evidence.
-            expected = min(args.seconds, stopping_at - ready_at) if stopping_at is not None else args.seconds
+            # lengthen it. An idempotent request during save cannot shorten it.
+            # Actual TOC/table ranges remain independent evidence.
+            expected = min(args.seconds, stopping_at - ready_at) if stop_signal_sent else args.seconds
             self.state["coverage"] = qualify(args, max(1, expected))
             self.state["status"] = "complete"
         except BaseException as error:
@@ -774,7 +785,7 @@ class Collector:
                     # eventual recorder exit is zero. Escalate only if needed.
                     previous_stop = [value for value in (stopping_at, finalizing_at) if value is not None]
                     deadline = (min(previous_stop) if previous_stop else time.monotonic()) + args.finalize_timeout
-                    self.finalize_failed_record(deadline)
+                    self.finalize_failed_record(deadline, request_stop=not previous_stop)
                 except Exception as error:
                     reason = reason or f"recorder cleanup failed: {error}"
                     self.state.update(status="failed", failure=reason, recorder_cleanup_failure=str(error))
