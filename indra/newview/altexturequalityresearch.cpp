@@ -46,12 +46,12 @@ namespace ALTextureQualityResearch
 namespace
 {
 constexpr std::uint64_t Second = 1000000000;
-constexpr std::uint64_t Duration = 180 * Second;
-constexpr std::size_t MaxRows = 8192;
-constexpr std::size_t MaxRecordBytes = 2 * 1024 * 1024;
-constexpr std::size_t MaxQueuedBytes = 4 * 1024 * 1024;
+constexpr std::uint64_t Duration = 300 * Second;
+constexpr std::size_t MaxRows = 32768;
+constexpr std::size_t MaxRecordBytes = 8 * 1024 * 1024;
+constexpr std::size_t MaxQueuedBytes = 16 * 1024 * 1024;
 constexpr std::size_t MaxQueuedRecords = 4;
-constexpr std::uint64_t MaxFileBytes = 32 * 1024 * 1024;
+constexpr std::uint64_t MaxFileBytes = 128 * 1024 * 1024;
 constexpr std::uint64_t FooterReserve = 65536;
 using Digest = std::array<unsigned char, CC_SHA256_DIGEST_LENGTH>;
 
@@ -174,7 +174,19 @@ struct Tick
 };
 std::string deltaText(const Tick& tick, const std::vector<Row>& previous, const std::vector<Row>& rows)
 {
-    std::string line; line.reserve(MaxRecordBytes);
+    // Reserve for this delta, not the full maximum. An unchanged large cohort
+    // needs only its census/digest line, while a large change remains capped.
+    std::size_t estimated_bytes = 2048, prior = 0;
+    for (const auto& row : rows)
+    {
+        while (prior < previous.size() && previous[prior].key < row.key)
+        { estimated_bytes += 68; ++prior; }
+        const bool present = prior < previous.size() && previous[prior].key == row.key;
+        if (!present || !(previous[prior] == row)) estimated_bytes += 192;
+        if (present) ++prior;
+    }
+    estimated_bytes += (previous.size() - prior) * 68;
+    std::string line; line.reserve(std::min(estimated_bytes, MaxRecordBytes));
     append(line, "{\"event\":\"tick\",\"index\":"); number(line, tick.index);
     append(line, ",\"begin_mach_ns\":"); number(line, tick.begin);
     append(line, ",\"end_mach_ns\":"); number(line, tick.end);
@@ -364,8 +376,9 @@ std::string header(std::uint64_t before, std::uint64_t utc, std::uint64_t after)
         ",\"calibration_before_mach_ns\":" + std::to_string(before) +
         ",\"calibration_unix_ns\":" + std::to_string(utc) +
         ",\"calibration_after_mach_ns\":" + std::to_string(after) +
-        ",\"sample_interval_ns\":1000000000,\"maximum_duration_ns\":180000000000,"
-        "\"maximum_raw_rows\":8192,\"maximum_file_bytes\":33554432,\"maximum_queue_capacity_bytes\":4194304,"
+        ",\"sample_interval_ns\":1000000000,\"maximum_duration_ns\":300000000000,"
+        "\"maximum_raw_rows\":32768,\"maximum_record_bytes\":8388608,\"maximum_file_bytes\":134217728,"
+        "\"maximum_queue_capacity_bytes\":16777216,\"maximum_queue_records\":4,"
         "\"row_columns\":[\"sha256_uuid_listtype\",\"list_type\",\"fetch_type\",\"texture_type\",\"full_width\","
         "\"full_height\",\"desired_discard\",\"published_discard\",\"published_components\",\"boost\",\"flags\"],"
         "\"flag_bits\":{\"has_gpu\":1,\"missing\":2,\"create_pending\":4,\"needs_aux\":8,\"sculpt\":16,"
@@ -399,7 +412,6 @@ void sample(const LLViewerTextureList& textures) noexcept
             state->header = header(before, utc, after);
             owner.start = owner.next = after;
             state->cutoff_mach_ns = after + Duration;
-            owner.previous.reserve(MaxRows);
             owner.state = std::move(state);
             owner.state->writer = std::thread(writerMain, std::ref(*owner.state));
         }
@@ -441,7 +453,7 @@ void sample(const LLViewerTextureList& textures) noexcept
         maximum(state.rows_peak, static_cast<std::uint64_t>(count));
         if (count < 0 || static_cast<std::size_t>(count) > MaxRows)
         { ++state.dropped; state.stop(TextureLimit); return; }
-        std::vector<Row> rows; rows.reserve(MaxRows);
+        std::vector<Row> rows; rows.reserve(static_cast<std::size_t>(count));
         for (const auto& reference : textures)
         {
             // Borrow only for this main-thread call; never copy an LLPointer.
