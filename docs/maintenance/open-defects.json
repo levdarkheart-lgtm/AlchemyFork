@@ -3679,6 +3679,12 @@
       "title": "Overview stop timer can signal natural finalization again",
       "status": "ready_for_owner",
       "next_action": "Suppress timer-generated stop once natural finalization is observed, retain explicit owner-stop behavior and finite finalization/total deadlines, test both natural/manual paths. Preserve A1 failure and do not claim this fixes Apple finalization latency."
+    },
+    {
+      "id": "PPD-817",
+      "title": "Performance API doubles texture allocation unit conversion",
+      "status": "deferred",
+      "next_action": "In a separate scoped statistics repair, confirm the public unit contract and correct/test the API conversion against the byte getter and console. Do not expand issue68 or silently reinterpret historical API measurements."
     }
   ]
 }

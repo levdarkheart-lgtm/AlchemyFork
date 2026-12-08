@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-817 -->
+<!-- next-defect-id: PPD-818 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19918,3 +19918,22 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-08: Registered source-confirmed duplicate-stop vulnerability before repair. The failed trace cannot prove causality: natural timeout may already have begun before its log text became observable. No salvage or CPU performance claim.
 
 - 2026-12-08: Stop-state correction integrates locally as053c962423 after actual failing/passing regressions,295fulltools/1optional skip and static review. Unsignaled operator requests retain full requested coverage; finite original deadline remains. No new trace recording; owner verification/publication pending.
+
+
+## PPD-817 — Performance API doubles texture allocation unit conversion
+
+- Status: deferred
+- Confirmation: source_confirmed
+- Owner: Separate statistics API follow-up
+- Discovered: 2026-12-08
+- Original reference: LLStats.getPerfData labels texture_bytes_alloc_mb after dividing LLImageGL::getTextureBytesAllocated by1024*512 in llstatslistener.cpp186; TextureConsole uses the same getter divided by1024*1024 in lltextureview.cpp606.
+- Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md), source-only observer audit at053c962423. API numeric result is twice the console MiB conversion; this field is not used in issue68 memory or performance conclusions. No owner-observed symptom or runtime allocation error is attributed.
+- Next action: In a separate scoped statistics repair, confirm the public unit contract and correct/test the API conversion against the byte getter and console. Do not expand issue68 or silently reinterpret historical API measurements.
+- Resolution: Deferred to a separate scoped statistics API repair because issue68 does not use this field. Preserve historical numeric provenance and confirm the public unit contract before changing consumers.
+- Verification: Source discrepancy confirmed; no repair or runtime collection performed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Incidental source audit discovery registered and deferred outside the prepared-cache performance task. Preserve existing observation claims; no affected API-based measurements were used here.

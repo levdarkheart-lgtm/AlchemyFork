@@ -584,3 +584,44 @@ deadlinesremain. Baseline21-test subset fails4targetedassertions; fixed53focused
 and295fulltooltests/1optionalskip pass. Integratedrootfull295alsoexit0;
 validate_harness0. Staticreviewpasses. No newrecorder run or Apple-save repair
 claim; A1failure remains. Evidenceprivateppd816andppd816-integrated-tools.log.
+
+
+## Native-only off/on repeats and remaining loading question
+
+A2run085122/PID6131 andB3run090040/PID8170 retainidentical69851/5f7599/ff9a2612
+app; noCPUprofiler/capture/validation recording, sourceOpenHT/Midday/fullscreen/
+HDR14.79/415controls pass. Both completenormalQuit/Goodbye/PIDabsence, with
+unchanged415storedcontrols. A2watch364WARNING/0ERROR/FATAL; B3watch331WARNING/
+0ERROR/FATAL. Originalcachespreserved, no purge or alleged physical-cold state.
+A2native192,506,717B has367contentiondrops, B3native212,659,424B has478; both
+global gates remainFAILED. Separate rigorousframe-only qualifier showsall
+predeclaredClub60s/30shalves complete, no exclusions/fixed3456x2168/quality6.
+A2hasno missingglobal appiteration; B3fourmissingiterations lieoutside measured
+brackets. Source/nativequality6 isgraphicspreset, not texture quality.
+
+A2Club1 median/p95/p99ms70.629/105.817/128.393(803periods), Club2
+68.638/95.862/120.385(848). B3Club1 69.181/98.621/121.847(821), Club2
+72.817/98.271/130.167(796). B2/B3first-visitp95 improves10.03%/6.80% versusA2,
+but second-visitp95 worsens2.52%/2.51%; B3repeatp99 worsens8.13%. Allhalves and
+adverse comparisons retained privately, not pooled as independent repeats.
+Orderedwarm-state comparisons andbetween-onvariation establish no consistent
+app-cadencegain. They neither prove nor reject quicker same-detail loading.
+
+B3settledcache1169hits/3580misses/3580writes/0errors/0rejected/3587evictions,
+3,821,273,344indexed-read/10,795,980,032published-writeB. Resident4,294,427,904B,
+allpending/active/queued/reserved/transient0. Logicalentrytraffic is charged;
+no physical-storage-I/O, CPU-work or texture-ready timing inferred from it.
+
+Existing INFO/publication/fetch/console stats do not provide same-cohort
+publishedquality timing. Sourcepublished-discard remainsoldvisiblegeneration
+duringupload; isFullyLoaded onlychecks dimensions/fetch ownership, andrecent
+bind/virtualsize isnot exactmain-view membership. A separate boundedtemporary
+research observer isbeingimplemented in isolatedcodex/issue-68-texture-quality-research
+from7994a363dc: puremain-thread existing getters, stablehashedtexturecohort,
+fixed-reference-quality analysis, explicitunknown/missing/removal/censoring and
+actualNoon/world/teleport flags, bounded asyncI/O and joinedshutdown. No camera
+oractual-avatar counts, changedrequests or retainedtexture references. Itwill
+be removed before publication, retaining researchsource/evidence inGit/private
+artifacts. Root owns integration/build/runtime; agent ownsnewobserver/CMake/
+minimaltexture-list hook. PPD817incidentalAPItextureMB conversion isregistered
+anddeferred; no API-derivedmemory measurement isused here.
