@@ -3727,6 +3727,12 @@
       "title": "LLDB crashes during cleaned runtime environment proof",
       "status": "deferred",
       "next_action": "Preserve the host DWARF-parser crash for a separate debugger/symbol investigation. Future private environment reads must avoid this failing typed SBValue path or revalidate it; use exact matching-DWARF offsets and source/UUID/PID guards for the qualified bounded raw method. Do not alter viewer rendering."
+    },
+    {
+      "id": "PPD-826",
+      "title": "Native fixed shadow kernels retain the older facet-plane bias policy",
+      "status": "investigating",
+      "next_action": "Establish native rendered baseline counterexamples with independent lit/shadow-mask expectations before changing shipping shadow algorithms; qualify applicable adaptation, preserved fixes and actual GPU cost."
     }
   ]
 }

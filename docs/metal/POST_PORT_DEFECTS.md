@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-826 -->
+<!-- next-defect-id: PPD-827 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20118,3 +20118,28 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-08: Owner directs autonomous verification, publication, PR merge and closure once fixed/ready. Baseline69839 reproduces General → Object overrun, with normalQuit and a byte-identical complete retained log. Corrected69871 build/tests/live verification remain pending; this is not owner or agent confirmation of the candidate.
 
 - 2026-12-08: Candidate69871/executable81261b53df14 is observed in-world with its actual normal-profile log continuously watched and zeroERROR/FATAL at acceptance. Keyboard tab navigation verifies the correct inset and unchanged General control. Owner personally confirms the fix, authorizes autonomous push/PR/merge/closure, and supplies acceptance before publication. No renderer, other widget or object-content code is changed.
+
+
+## PPD-826 — Native fixed shadow kernels retain the older facet-plane bias policy
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Native shadow filtering and receiver callers
+- Discovered: 2026-12-08
+- Original reference: upstream `9efd4c8d061996886c52ac242d785bca26b6e309` and `65c9493c71cc330953bc99aba5833e85490a9a4d`; current accepted main `2fd91a38f6f0c0ef6a901807ca0b26589a8736c6`, `indra/almetal/shaders/almetal_builtin.metal` receiver-plane/fixed Gaussian filters and deferred receiver calls.
+- Evidence: [Issue14 source, rendered baseline and qualification ledger](work/active/issue-14-native-shadow-bias.md), [upstream algorithm](https://github.com/AlchemyViewer/Alchemy/commit/9efd4c8d061996886c52ac242d785bca26b6e309).
+- Next action: Establish native rendered baseline counterexamples with independent lit/shadow-mask expectations before changing shipping shadow algorithms; qualify applicable adaptation, preserved fixes and actual GPU cost.
+- Verification: Independent source audits confirm fixed PCF still applies block slope from the clamped receiver-plane solve instead of the upstream map-gradient normal push; PCSS gather centering and producer clearance formula are already present. No native baseline quality failure, corrective GPU result, cost advantage or owner acceptance is established yet.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Owner assigns complete autonomous issue14 investigation, native
+  implementation and qualification from current accepted main, with a separate
+  review build and no main merge/release. Registered before behavioral repair.
+  The source-confirmed missing upstream policy is distinct from unproved attribution
+  to any particular owner scene. Existing PPD699 legacy-normal marker guard,
+  finite projection repair and terrain readiness must remain intact. Three audits
+  initially read source only; a separate new rendered test is now being adapted
+  before shipping shader changes. Baseline build/test results remain pending.

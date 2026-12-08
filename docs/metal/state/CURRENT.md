@@ -1,8 +1,10 @@
 # Current maintenance state
 
-## Issue94 — owner-verified Object tab divider repair
+## Issue14 — native shadow quality adaptation
 
-[Issue94](../work/active/issue-94-object-tab-divider.md)/PPD825:69871/bb0afef592 passes canonical build,3UI tests,346ARM64/signature/source/OpenHT/XML/harness/strict-source checks. In-world General/Object transitions keep the divider inside the panel; owner personally confirms “fixed”. Only two XUI attributes change. Push/PR/merge/closure are explicitly authorized; GitHub94 retains the publication receipt. The accepted candidate remains running for the owner with actual-log watch; no release is requested. Separate issue68 code/PR93 remains untouched.
+[Task](../work/active/issue-14-native-shadow-bias.md) pins accepted main2fd91a38f6 and isolated `codex/issue-14-native-shadow-bias`. Trace upstream9efd4c8d/65c9493 and establish native rendered baseline controls before shipping algorithm edits. Complete autonomous implementation/qualification and separate review build are assigned; no main merge/release. Owner settings and accepted viewer stay untouched. Baseline quality/cost and physical doctor are pending.
+
+Issue94 is owner-verified and merged through [PR95](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/95); issue94 is closed. Separate issue68/PR93 stays untouched.
 
 ## Alpha14 dispatched without monitoring; issue92 closed
 
@@ -149,7 +151,7 @@ packages retain their actual source identities.
 
 ## Next actions
 
-Issue94 build/UI checks and personal owner verification are complete; [PR95](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/95) and GitHub94 retain the authorized publication receipt. Accepted61/92 stay closed.
+Issue14: qualify the current native baseline, then adapt only demonstrated missing shadow-quality behavior. Accepted94/61/92 stay closed.
 Accepted51/52require no new repair collection. Preserve separate41/42 and parked43.
 Tests do not establish prolonged stability or strict no-GL runtime qualification.
 The [release gates](../VALIDATION.md), including independent build/review evidence,

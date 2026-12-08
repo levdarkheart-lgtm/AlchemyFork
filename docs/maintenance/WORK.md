@@ -1,8 +1,9 @@
 # Maintenance transition work
 
-## Current assignment — Issue94 verified; publication authorized
+## Current assignment — Issue14 shadow quality adaptation
 
-[Task/evidence](../metal/work/active/issue-94-object-tab-divider.md), PPD825, branch `codex/issue-94-object-tab-divider` from mainff3aae2cdc. Candidate69871/bb0afef592 builds and passes3UI tests and app/source/decoder/signature/static gates; actual in-world tab transitions are correct and owner personally confirms “fixed”. Publication and closure are owner-authorized; [PR95](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/95)/GitHub94 record the final head/base-guarded merge receipt. No further repair or owner approval is required for this accepted scope. No release or unrelated PR93 integration is assigned.
+[Task/evidence](../metal/work/active/issue-14-native-shadow-bias.md): isolated `codex/issue-14-native-shadow-bias` starts from accepted main2fd91a38f6. Complete upstream9efd4c8d/65c9493 native adaptation and qualification are assigned. Establish rendered failing controls first; preserve all accepted fixes, tiers/budgets/features and owner settings. Deliver a separate source-pinned review build and measured cost; no main merge/release. Prior issue94 is accepted, merged via PR95 and closed; its task ledger retains evidence.
+
 
 Current: [Alpha14 release](../metal/work/active/release-alpha14-main-20261207.md) dispatched as run47937808112/source01c991/tag26.4.0.69839-alpha14/publish=true. Owner says no watch; no hosted success claimed. PPD727 notes refreshed; issue92 remains closed.
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
