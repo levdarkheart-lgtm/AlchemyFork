@@ -3661,6 +3661,12 @@
       "title": "Prepared write queue bounds raw bytes but not tiny-job metadata",
       "status": "investigating",
       "next_action": "Cap all copying, queued and active pending writes together at256 entries before allocating job metadata/raw copies; retain byte limits and deduplication, and verify admission/release through purge/shutdown."
+    },
+    {
+      "id": "PPD-814",
+      "title": "Prepared startup shrink retains files by directory order",
+      "status": "investigating",
+      "next_action": "Collect bounded validated entry metadata, retain newest entries independently of enumeration order, delete rejected owned generations and add a reopen/shrink regression before native build."
     }
   ]
 }

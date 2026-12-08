@@ -408,3 +408,16 @@ must include failed/canceled work separately; do not infer them from these count
 First native syntax-only ARM64/C++23 snapshot passes; complete canonical build,
 real tests, runtime positive-hit/quality/callback/relaunch/miss/storage and paired
 performance gates remain unrun. Source IDs/tests will be pinned before collection.
+
+PPD814 records post-integration first-source review: shrinking an existing cache
+budget can retain older files by readdir order despite persisted recency. First
+full build waits for bounded metadata ranking and a real reopen/shrink regression;
+no owner runtime incident or build failure is attributed to the initial source.
+
+PPD814 corrective7f43d4a5c7 is integrated before the first full native build.
+Candidate metadata is capped by65,536 scanned names/8MiB, sorted newest-first
+with deterministic key ties; no earlier newer file is evicted for an older
+incoming candidate. New actual-enumeration reopen/shrink regression is declared,
+not yet run. Doctor and initial canonical configure pass with qualifiedPython,
+Release/C++23/solepinnedOpenHT/Test channel, tests enabled. Final source pin,
+configure/build and affected real native tests follow this commit.

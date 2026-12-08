@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-814 -->
+<!-- next-defect-id: PPD-815 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19851,3 +19851,23 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-08: Independent first-source review identifies that raw bytes alone do not bound job/deque/hash-map/shared-owner metadata. Root selects an explicit256pending-job admission cap; correction is in progress before first build.
 
 - 2026-12-08: Coordinated owner1584c7c567 integrates as6f97483b78. Corrective source is present and the first native C++23 syntax snapshot passes; full canonical build/tests/runtime remain pending. Keep owner verification/push approval pending.
+
+
+## PPD-814 — Prepared startup shrink retains files by directory order
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue68 local prototype review
+- Discovered: 2026-12-08
+- Original reference: Integrated6f97483b78 scan calls roomLocked before comparing incoming persisted recency. When a smaller budget is selected, scanning recentA before oldB can evict A to admit B, despite their valid persisted timestamps.
+- Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); independent source case against first uncompiled integrated owner. This is a new candidate policy defect, not measured baseline behavior or an owner-reported symptom.
+- Next action: Collect bounded validated entry metadata, retain newest entries independently of enumeration order, delete rejected owned generations and add a reopen/shrink regression before native build.
+- Verification: Pending corrective implementation and actual native test/build/runtime. Initial helper syntax-only proof does not validate this policy.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Post-integration independent review confirms a budget-shrink ordering defect. Stop before first full native build, preserve1584/6f974 source and correct selection with a focused filesystem regression.
+
+- 2026-12-08: Corrective7f43d4a5c7 ranks bounded header metadata by persisted recency before admission and adds an actual-order reopen/shrink regression. Integrated locally before the first full native build; tests/runtime remain pending.
