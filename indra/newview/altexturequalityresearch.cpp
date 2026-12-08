@@ -21,6 +21,7 @@
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <condition_variable>
 #include <cerrno>
 #include <cstdlib>
 #include <cstring>
@@ -205,7 +206,8 @@ std::string deltaText(const Tick& tick, const std::vector<Row>& previous, const 
 struct State
 {
     std::mutex mutex;
-    std::atomic<std::uint64_t> wake{0};
+    std::condition_variable changed;
+    std::uint64_t cutoff_mach_ns = 0; // Immutable before the writer starts.
     std::atomic<unsigned> reason{Running};
     std::atomic<bool> producer_active{false};
     std::deque<std::string> queue;
@@ -215,12 +217,12 @@ struct State
     std::atomic<std::uint64_t> scan_sum_ns{0}, scan_max_ns{0}, max_gap_ns{0}, last_scan_end_ns{0};
     std::string directory, header;
     std::thread writer;
-    void signal() noexcept { wake.fetch_add(1, std::memory_order_release); wake.notify_all(); }
+    void signal() noexcept { changed.notify_all(); }
     void stop(unsigned value) noexcept
     {
-        unsigned old = reason.load(std::memory_order_relaxed);
+        unsigned old = reason.load();
         while ((old == Running || (old < TextureLimit && value >= TextureLimit)) &&
-               !reason.compare_exchange_weak(old, value, std::memory_order_release, std::memory_order_relaxed)) {}
+               !reason.compare_exchange_weak(old, value)) {}
         signal();
     }
 };
@@ -256,7 +258,7 @@ void writerMain(State& state) noexcept
         state.bytes = state.header.size();
         for (;;)
         {
-            const auto observed_wake = state.wake.load(std::memory_order_acquire);
+            if (now() >= state.cutoff_mach_ns) state.stop(DurationEnded);
             std::string line;
             {
                 std::lock_guard lock(state.mutex);
@@ -281,22 +283,30 @@ void writerMain(State& state) noexcept
                 }
                 continue;
             }
-            if (state.reason.load(std::memory_order_acquire) != Running)
+            if (state.reason.load() != Running)
             {
-                if (state.producer_active.load(std::memory_order_acquire))
+                if (state.producer_active.load())
                 {
-                    state.producer_active.wait(true, std::memory_order_acquire);
+                    state.producer_active.wait(true);
                     continue;
                 }
                 break;
             }
-            state.wake.wait(observed_wake, std::memory_order_acquire);
+            std::unique_lock lock(state.mutex);
+            // Queue mutations hold this mutex. Stop is atomic/nonblocking on
+            // main; a raced notification is bounded by the one-second wait.
+            // This also enforces the cutoff without another viewer update.
+            state.changed.wait_for(lock, std::chrono::seconds(1), [&state]
+            {
+                return !state.queue.empty() || state.reason.load() != Running;
+            });
         }
         const auto reason = state.reason.load();
         const std::string footer = "{\"event\":\"footer\",\"stop_reason\":" + quote(reasonName(reason)) +
             ",\"censored\":" + (reason >= TextureLimit ? "true" : "false") +
             ",\"cutoff_mach_ns\":" + std::to_string(now()) +
-            ",\"ticks_attempted\":" + std::to_string(state.attempted.load()) +
+            ",\"capture_deadline_mach_ns\":" + std::to_string(state.cutoff_mach_ns) +
+            ",\"quality_completion_claimed\":false,\"ticks_attempted\":" + std::to_string(state.attempted.load()) +
             ",\"ticks_enqueued\":" + std::to_string(state.enqueued.load()) +
             ",\"ticks_written\":" + std::to_string(state.written.load()) +
             ",\"dropped_ticks\":" + std::to_string(state.dropped.load()) +
@@ -351,7 +361,8 @@ std::string header(std::uint64_t before, std::uint64_t utc, std::uint64_t after)
         "\"census_domain\":\"alchemy-issue68-texture-quality-census-v1 including NUL\","
         "\"digest_layout\":\"sorted binary sha256 key followed by ten little-endian uint32 state fields\","
         "\"current_midday_definition\":\"resolved current sky asset equals built-in Midday asset; null or transition may be unconfirmed\","
-        "\"interpretation\":\"raw fetched-texture table before filtering; no visibility or ready verdict; reconstruct only contiguous ticks and verify every digest\"}\n";
+        "\"interpretation\":\"raw fetched-texture table before filtering; no visibility or ready verdict; reconstruct only contiguous ticks and verify every digest\","
+        "\"censoring_note\":\"footer censored means integrity cutoff/error; every finite quality observation remains right-censored without an independent completion predicate\"}\n";
 }
 }
 
@@ -372,6 +383,7 @@ void sample(const LLViewerTextureList& textures) noexcept
             const auto before = now(), utc = unixNs(), after = now();
             state->header = header(before, utc, after);
             owner.start = owner.next = after;
+            state->cutoff_mach_ns = after + Duration;
             owner.previous.reserve(MaxRows);
             owner.state = std::move(state);
             owner.state->writer = std::thread(writerMain, std::ref(*owner.state));
@@ -380,21 +392,27 @@ void sample(const LLViewerTextureList& textures) noexcept
     }
     if (!owner.state) return;
     auto& state = *owner.state;
-    if (state.reason.load(std::memory_order_acquire) != Running) return;
+    if (state.reason.load() != Running) return;
     const auto begin = now();
     if (begin < owner.next) return;
     if (begin - owner.start >= Duration) { state.stop(DurationEnded); return; }
     owner.next = begin + Second;
-    state.producer_active.store(true, std::memory_order_release);
+    state.producer_active.store(true);
     struct Active
     {
         State& state;
-        ~Active() { state.producer_active.store(false, std::memory_order_release); state.producer_active.notify_all(); state.signal(); }
-    } active{state};
+        std::uint64_t begin;
+        ~Active()
+        {
+            const auto end = now(), cost = end - begin;
+            state.scan_sum_ns += cost; maximum(state.scan_max_ns, cost); state.last_scan_end_ns = end;
+            state.producer_active.store(false); state.producer_active.notify_all(); state.signal();
+        }
+    } active{state, begin};
     // A writer may stop on its byte/error bound after our initial fast check.
     // Publish producer ownership, then recheck before changing any counters;
     // its footer either sees this producer or precedes a counter-free return.
-    if (state.reason.load(std::memory_order_acquire) != Running) return;
+    if (state.reason.load() != Running) return;
     ++state.attempted;
     try
     {
@@ -441,14 +459,12 @@ void sample(const LLViewerTextureList& textures) noexcept
         }
         tick.end = now();
         auto line = deltaText(tick, owner.previous, rows);
-        const auto scan_end = now(), cost = scan_end - begin;
-        state.scan_sum_ns += cost; maximum(state.scan_max_ns, cost); state.last_scan_end_ns = scan_end;
         state.observed_rows += rows.size();
         if (owner.previous_begin) maximum(state.max_gap_ns, begin - owner.previous_begin);
         owner.previous_begin = begin;
         std::unique_lock lock(state.mutex, std::try_to_lock);
         if (!lock.owns_lock()) { ++state.dropped; state.stop(QueueContention); return; }
-        if (state.reason.load(std::memory_order_acquire) != Running) { ++state.dropped; return; }
+        if (state.reason.load() != Running) { ++state.dropped; return; }
         const auto capacity = line.capacity() + 1;
         if (capacity > MaxQueuedBytes - state.queue_bytes || state.queue.size() >= MaxQueuedRecords)
         { ++state.dropped; state.stop(QueueFull); return; }
