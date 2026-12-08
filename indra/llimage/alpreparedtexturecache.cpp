@@ -87,12 +87,7 @@ std::uint32_t get32(const std::uint8_t* p) noexcept
     for (unsigned i = 0; i < 4; ++i) value |= std::uint32_t(p[i]) << (i * 8);
     return value;
 }
-std::uint64_t get64(const std::uint8_t* p) noexcept
-{
-    std::uint64_t value = 0;
-    for (unsigned i = 0; i < 8; ++i) value |= std::uint64_t(p[i]) << (i * 8);
-    return value;
-}
+
 
 Header header(Key key, Geometry geometry, Layout bytes, Digest payload) noexcept
 {

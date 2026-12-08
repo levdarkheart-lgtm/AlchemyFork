@@ -421,3 +421,8 @@ incoming candidate. New actual-enumeration reopen/shrink regression is declared,
 not yet run. Doctor and initial canonical configure pass with qualifiedPython,
 Release/C++23/solepinnedOpenHT/Test channel, tests enabled. Final source pin,
 configure/build and affected real native tests follow this commit.
+
+First canonical Release viewer/image build at38266c79a2 fails withWerror on unused
+get64 in the newly added owner. The strict-header validator compares reconstructed
+canonical bytes and has no get64 consumer; remove that unused local helper only.
+Preserve configure/build exit/logs. No runtime/cache/quality result is claimed.
