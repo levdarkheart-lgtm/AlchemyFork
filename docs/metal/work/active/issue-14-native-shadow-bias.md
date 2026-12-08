@@ -16,8 +16,9 @@ intake; its historical69531/f971 baseline is superseded for this work.
 - Preserve accepted PR27 legacy hair normals, PR54 finite projections and PR87
   terrain readiness, all shadow tiers/resolutions/budgets and other features.
 - Deliver a separate source-pinned review app with rendered evidence and bounded
-  baseline/candidate/restored GPU costs. No push, main merge or release is selected;
-  owner acceptance remains a later boundary. Existing installed viewer/settings,
+  baseline/candidate/restored GPU costs. Original qualification scope selected no
+  push, main merge or release; later branch-publication authority is recorded below.
+  Owner acceptance remains a later boundary. Existing installed viewer/settings,
   dirty initial checkout and other tasks' worktrees remain untouched.
 
 ## Acceptance and sequence
@@ -56,9 +57,33 @@ intake; its historical69531/f971 baseline is superseded for this work.
 
 The owner-directed conditional stop applies: the native quality adaptation works
 on the controlled counterexamples but two measured cost brackets retain fixed-tier
-overhead. No further algorithm, profiling or viewer work is selected. Preserve the
-local source/results; no qualified review app, push, main merge or release exists.
-See the final qualification and decision below. Owner acceptance remains absent.
+overhead. No further algorithm, profiling or viewer work is selected. The owner
+now authorizes preserving the source/results on the GitHub issue branch for later
+decision. No qualified review app, main merge or release exists. See the final
+qualification and publication handoff below. Owner acceptance remains absent.
+
+## Branch publication handoff — 8 December 2026
+
+The owner explicitly requests: “ok, push this all to branch on github, so i can
+come back later to it and decide”. This authorizes publication of the complete
+issue14 source, tests and aggregate findings on
+[`codex/issue-14-native-shadow-bias`](https://github.com/levdarkheart-lgtm/AlchemyFork/tree/codex/issue-14-native-shadow-bias).
+It does not accept the cost tradeoff, resume qualification, close issue14, merge
+to main or publish a release. PPD826 remains deferred and827–832 retain pending
+owner verification; their push approval covers this research branch only.
+
+The final tested implementation is commit
+`9ccb46861021a4603ec0a4f66a6564d1de5aa35d`. The publication handoff changes only
+documentation/index records; its `indra`, `tools` and `.github` trees must match
+that implementation. Native correctness/cost results above and below are reused,
+not rerun or relabeled. Publication-only checks pass: `python3 tools/metal/issue_index.py`,
+`python3 tools/metal/validate_harness.py` (51 required files), `git diff --check`
+and `git diff --quiet 9ccb46861021a4603ec0a4f66a6564d1de5aa35d -- indra tools .github`
+all exit0. Independent full-diff/history privacy review passes. The verified remote
+delivery SHA and report link belong in
+[issue14](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/14).
+Raw logs, captures, images, compiled artifacts and session data remain ignored
+and private under `.cache/issue-14/`; aggregate source-pinned findings are tracked.
 
 ## Initial source findings
 
@@ -274,13 +299,13 @@ single attempt still fails the owner's gates, stop rather than forcing adoption.
 **Outcome: native visual improvement demonstrated; cost gate unmet; attempt stopped
 without promotion under the owner's explicit instruction.** PPD826 is deferred for
 this cost-rejected attempt; underlying main quality limitation is not declared
-fixed. PPD827–832 retain tested local corrections and all failures. Issue14 stays
+fixed. PPD827–832 retain tested corrections and all failures. Issue14 stays
 open for owner disposition; no further experiment is assigned automatically.
 
 ### Exact source and artifacts
 
 - Accepted base: `2fd91a38f6f0c0ef6a901807ca0b26589a8736c6`.
-- First port and first cost: local commit `fc08555241`, shader
+- First port and first cost: commit `fc08555241`, shader
   `97b0907a90c23b7a654ae669d90af266f2ee0ece6ef56e266ade79e30131aca8`.
 - Final shader after the single reviewed direct-dot simplification:
   `7bef9f828e80406c5b0682d73b12548001e8cdc9e20b11bf17be64845fe4407e`.
@@ -288,9 +313,9 @@ open for owner disposition; no further experiment is assigned automatically.
   `16f7ca5b14be2bff2801b460b19011d164a3b6d27fdd9ca46b11b9a531eede5e`.
 - Final native test executable SHA256:
   `d4e76dd80f1dc21c2940b29b1aea40b8049d65431d51c247c79e1e427f720885`.
-- Worktree/branch and canonical build identity are above. Final local commit receipt
-  is retained in Git and GitHub14 metadata; no unpublished hash is linked as a
-  remotely accessible commit. Owner-installed viewer and settings are untouched.
+- Final tested implementation commit: `9ccb46861021a4603ec0a4f66a6564d1de5aa35d`.
+  Worktree/branch and canonical build identity are above; issue14 retains the remote
+  publication receipt. Owner-installed viewer and settings are untouched.
 
 ### Final executed correctness checks
 

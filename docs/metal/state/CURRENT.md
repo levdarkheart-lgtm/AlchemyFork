@@ -2,7 +2,7 @@
 
 ## Issue14 — qualification stopped at the cost gate
 
-[Task/report](../work/active/issue-14-native-shadow-bias.md), PPD826–832, branch `codex/issue-14-native-shadow-bias` from accepted main2fd91a38f6. Native adaptation and independent controls demonstrate visual improvement; final7bef9f82shader passes10targeted suites/65nativeGPUcases. Both bounded cost brackets retain Low/Medium receiver-pass overhead; owner stop condition applies. PPD826deferred; no qualified review app, owner acceptance, push/main merge/release or further experiment. Source/findings stay local; installed viewer/settings untouched.
+[Task/report](../work/active/issue-14-native-shadow-bias.md), PPD826–832, branch `codex/issue-14-native-shadow-bias` from accepted main2fd91a38f6. Native adaptation and independent controls demonstrate visual improvement; final7bef9f82shader passes10targeted suites/65nativeGPUcases. Both bounded cost brackets retain Low/Medium receiver-pass overhead; owner stop condition applies. PPD826deferred; no qualified review app, owner acceptance, main merge/release or further experiment. Owner now authorizes GitHub branch/source/findings preservation for later decision; issue14 stays open, raw evidence stays private and installed viewer/settings stay untouched.
 
 Issue94 is owner-verified and merged through [PR95](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/95); issue94 is closed. Separate issue68/PR93 stays untouched.
 

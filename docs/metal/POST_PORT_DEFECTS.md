@@ -20132,11 +20132,11 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Discovered: 2026-12-08
 - Original reference: upstream `9efd4c8d061996886c52ac242d785bca26b6e309` and `65c9493c71cc330953bc99aba5833e85490a9a4d`; current accepted main `2fd91a38f6f0c0ef6a901807ca0b26589a8736c6`, `indra/almetal/shaders/almetal_builtin.metal` receiver-plane/fixed Gaussian filters and deferred receiver calls.
 - Evidence: [Issue14 source, rendered baseline and qualification ledger](work/active/issue-14-native-shadow-bias.md), [upstream algorithm](https://github.com/AlchemyViewer/Alchemy/commit/9efd4c8d061996886c52ac242d785bca26b6e309).
-- Next action: Preserve the local source and full quality/cost evidence. No further implementation or profiling is selected under the owner stop condition; any different experiment or performance tradeoff requires renewed owner direction.
+- Next action: Preserve the complete source/tests and aggregate quality/cost findings on the owner-authorized GitHub issue14 branch for later decision. No further implementation, profiling or promotion is selected; raw evidence stays private.
 - Verification: Native baseline reproduces32sphere quality failures; final direct-dot implementation passes all10targeted suites, including532570rendered/737724deferred/895analytic assertions and65/65native GPU cases. Two complete23760-sample cost brackets retain Low/Medium overhead; final candidate/restored medians increase8.3–12.8%/6.8–9.8%. Five High cells increase1.4–5.2%; one High transient is57.9% with cause unknown. No viewer FPS effect or qualified review app is claimed.
-- Resolution: Owner explicitly instructed stopping if quality/cost gates fail. Both bounded cost runs retain fixed-tier receiver-pass overhead; the current native adaptation is not qualified for promotion. Main and installed viewer are unchanged; no app/release/push was produced.
+- Resolution: Owner explicitly instructed stopping if quality/cost gates fail. Both bounded cost runs retain fixed-tier receiver-pass overhead; the current native adaptation is not qualified for promotion. Main and installed viewer are unchanged; no qualified app or release was produced. Later owner authorization covers research-branch publication only.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -20158,6 +20158,8 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 - 2026-12-08: Final cost audit finds no protocol error. The one algebraically equivalent simplification preserves quality but does not clear cost. Apply the owner's explicit stop condition, retain all adverse rows and stop this attempt without promotion. Owner verification/push approval remain pending/not granted.
 
+- 2026-12-08: Owner explicitly requests pushing the complete issue14 branch and findings to GitHub for a later decision. Push approval is granted for research-branch source/tests/aggregate findings only; owner verification stays pending, the cost-gate stop remains and no main merge, closure, release or private raw-evidence upload is authorized.
+
 ## PPD-827 — New shadow-quality fixture misgroups Catch diagnostic ternaries
 
 - Status: ready_for_owner
@@ -20166,10 +20168,10 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Discovered: 2026-12-08
 - Original reference: New `almetal_shadow_bias_render_test.mm` diagnostic `INFO` expressions in pipeline creation and command completion.
 - Evidence: [Issue14 qualification ledger](work/active/issue-14-native-shadow-bias.md).
-- Next action: Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction.
+- Next action: Retain this tested scoped correction and its failed controls on the owner-authorized GitHub issue14 branch for later decision. Parent adaptation remains stopped at the cost gate; no integration or separate repair assignment is selected.
 - Verification: Two Catch diagnostic ternaries are grouped. Canonical native rebuild and final10suite/65case GPU qualification pass; original compile failure retained.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -20180,6 +20182,8 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 - 2026-12-08: Scoped corrective qualification passes, with original failures retained. This does not qualify the parent adaptation's performance or grant owner verification/publication; source remains local after the explicit cost-gate stop.
 
+- 2026-12-08: Owner explicitly requests pushing the complete issue14 branch and findings to GitHub for a later decision. Push approval is granted for research-branch source/tests/aggregate findings only; owner verification stays pending, the cost-gate stop remains and no main merge, closure, release or private raw-evidence upload is authorized.
+
 ## PPD-828 — New shadow receiver fixture omits Metal function specialization
 
 - Status: ready_for_owner
@@ -20188,10 +20192,10 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Discovered: 2026-12-08
 - Original reference: New `almetal_shadow_bias_render_test.mm` pipeline creation uses unspecialized fragment functions despite referenced optional shadow function constants.
 - Evidence: [Issue14 qualification ledger](work/active/issue-14-native-shadow-bias.md).
-- Next action: Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction.
+- Next action: Retain this tested scoped correction and its failed controls on the owner-authorized GitHub issue14 branch for later decision. Parent adaptation remains stopped at the cost gate; no integration or separate repair assignment is selected.
 - Verification: Empty optional-function specialization matches production. All268original cells and later cascade/caster controls execute under API/shader validation; final raster suite passes532570assertions. Original validation abort remains separate from quality red.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -20201,6 +20205,8 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 - 2026-12-08: Scoped corrective qualification passes, with original failures retained. This does not qualify the parent adaptation's performance or grant owner verification/publication; source remains local after the explicit cost-gate stop.
 
+- 2026-12-08: Owner explicitly requests pushing the complete issue14 branch and findings to GitHub for a later decision. Push approval is granted for research-branch source/tests/aggregate findings only; owner verification stays pending, the cost-gate stop remains and no main merge, closure, release or private raw-evidence upload is authorized.
+
 ## PPD-829 — Perspective PCSS quotient derivatives include constant bias
 
 - Status: ready_for_owner
@@ -20209,10 +20215,10 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Discovered: 2026-12-08
 - Original reference: Current native `almetal_filter_directional_shadow` adds constant bias before deriving dzdx/dzdy; upstream shadowUtil at 9efd uses the same ordering.
 - Evidence: [Issue14 qualification ledger](work/active/issue-14-native-shadow-bias.md).
-- Next action: Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction.
+- Next action: Retain this tested scoped correction and its failed controls on the owner-authorized GitHub issue14 branch for later decision. Parent adaptation remains stopped at the cost gate; no integration or separate repair assignment is selected.
 - Verification: Actual-source140jet baseline fails32assertions/16perspective rows; unbiased quotient correction passes895assertions/140jets with comparison bias and relative singularity gate preserved. Final actual rendered/deferred/projector suites pass. No owner scene or shipping acceptance is claimed.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -20229,6 +20235,8 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 - 2026-12-08: Scoped corrective qualification passes, with original failures retained. This does not qualify the parent adaptation's performance or grant owner verification/publication; source remains local after the explicit cost-gate stop.
 
+- 2026-12-08: Owner explicitly requests pushing the complete issue14 branch and findings to GitHub for a later decision. Push approval is granted for research-branch source/tests/aggregate findings only; owner verification stays pending, the cost-gate stop remains and no main merge, closure, release or private raw-evidence upload is authorized.
+
 ## PPD-830 — Analytic derivative fixture leaves a logical OR ungrouped for Catch
 
 - Status: ready_for_owner
@@ -20237,10 +20245,10 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Discovered: 2026-12-08
 - Original reference: New `almetal_shadow_derivative_test.mm` unique-source-marker assertion.
 - Evidence: [Issue14 qualification ledger](work/active/issue-14-native-shadow-bias.md).
-- Next action: Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction.
+- Next action: Retain this tested scoped correction and its failed controls on the owner-authorized GitHub issue14 branch for later decision. Parent adaptation remains stopped at the cost gate; no integration or separate repair assignment is selected.
 - Verification: Grouped Catch logical/conditional expressions compile. Final native builds and ten selected suites pass; both failed compile attempts remain retained.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -20255,6 +20263,8 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 - 2026-12-08: Scoped corrective qualification passes, with original failures retained. This does not qualify the parent adaptation's performance or grant owner verification/publication; source remains local after the explicit cost-gate stop.
 
+- 2026-12-08: Owner explicitly requests pushing the complete issue14 branch and findings to GitHub for a later decision. Push approval is granted for research-branch source/tests/aggregate findings only; owner verification stays pending, the cost-gate stop remains and no main merge, closure, release or private raw-evidence upload is authorized.
+
 ## PPD-831 — New cascade fixture selects perspective fits that violate receiver clearance
 
 - Status: ready_for_owner
@@ -20263,10 +20273,10 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Discovered: 2026-12-08
 - Original reference: Root-added transition fixture originates maps at ys0.36/0.41/0.46/0.5 while reusing the upstream sphere fit's fixed fz depth scale.
 - Evidence: [Issue14 qualification ledger](work/active/issue-14-native-shadow-bias.md).
-- Next action: Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction.
+- Next action: Retain this tested scoped correction and its failed controls on the owner-authorized GitHub issue14 branch for later decision. Parent adaptation remains stopped at the cost gate; no integration or separate repair assignment is selected.
 - Verification: The independent enclosing-receiver bound rejects invalid0.36/0.41fits. Predeclared0.45/0.46/0.48/0.5fits satisfy clearance, and all140transition cells pass unchanged quality bounds. Actual caster clamp on/off and original268cells pass in final532570assertion suite. Invalid-fit failures are retained.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -20279,6 +20289,8 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 - 2026-12-08: Scoped corrective qualification passes, with original failures retained. This does not qualify the parent adaptation's performance or grant owner verification/publication; source remains local after the explicit cost-gate stop.
 
+- 2026-12-08: Owner explicitly requests pushing the complete issue14 branch and findings to GitHub for a later decision. Push approval is granted for research-branch source/tests/aggregate findings only; owner verification stays pending, the cost-gate stop remains and no main merge, closure, release or private raw-evidence upload is authorized.
+
 ## PPD-832 — Legacy GPU negative inputs still reject accepted HDR half-float support
 
 - Status: ready_for_owner
@@ -20287,10 +20299,10 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Discovered: 2026-12-08
 - Original reference: `almetal_gpu_test.mm` negatives for combineLegacyGlow/renderDisplaySample/capturePresentationReference predate accepted HDR commit49810d07fd34c35152374feac76fad7a25fc840f, which admits RGBA16F at all three CPU boundaries.
 - Evidence: [Issue14 qualification ledger](work/active/issue-14-native-shadow-bias.md).
-- Next action: Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction.
+- Next action: Retain this tested scoped correction and its failed controls on the owner-authorized GitHub issue14 branch for later decision. Parent adaptation remains stopped at the cost gate; no integration or separate repair assignment is selected.
 - Verification: All six exact rejection/error assertions remain, now using unsupported R32F inputs; valid SDR half-float rejection remains unchanged. Full native GPU suite passes129492assertions/65cases, and explicit positive EDR quality passes30348assertions/13cases. No renderer admission code changed.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -20306,3 +20318,5 @@ The following811–824 histories are carried forward from published issue68/PR93
   2x1extent and six-argument signature. No new-source GPU result is claimed.
 
 - 2026-12-08: Scoped corrective qualification passes, with original failures retained. This does not qualify the parent adaptation's performance or grant owner verification/publication; source remains local after the explicit cost-gate stop.
+
+- 2026-12-08: Owner explicitly requests pushing the complete issue14 branch and findings to GitHub for a later decision. Push approval is granted for research-branch source/tests/aggregate findings only; owner verification stays pending, the cost-gate stop remains and no main merge, closure, release or private raw-evidence upload is authorized.

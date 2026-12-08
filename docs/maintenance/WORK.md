@@ -2,7 +2,7 @@
 
 ## Current assignment — Issue14 stopped at the cost gate
 
-[Task/report](../metal/work/active/issue-14-native-shadow-bias.md): local `codex/issue-14-native-shadow-bias` from main2fd91a38f6. Native adaptation improves independent rendered counterexamples and passes10final targeted suites, but two complete23760sample cost brackets retain fixed-tier receiver-pass overhead. Owner expressly instructed stopping on failed gates; no further optimization/profiling/app work is selected. PPD826deferred;827–832retain tested local corrections/failures. No qualified review app, owner acceptance, push/main merge/release; installed viewer/settings unchanged. Prior94is merged/closed; separate93remains untouched.
+[Task/report](../metal/work/active/issue-14-native-shadow-bias.md): `codex/issue-14-native-shadow-bias` from main2fd91a38f6. Native adaptation improves independent rendered counterexamples and passes10final targeted suites, but two complete23760sample cost brackets retain fixed-tier receiver-pass overhead. Owner expressly instructed stopping on failed gates; no further optimization/profiling/app work is selected. PPD826deferred;827–832retain tested corrections/failures. Owner now authorizes GitHub branch/source/findings preservation for later decision; issue14 stays open. No qualified review app, owner acceptance, main merge/release; installed viewer/settings unchanged. Prior94is merged/closed; separate93remains untouched.
 
 
 

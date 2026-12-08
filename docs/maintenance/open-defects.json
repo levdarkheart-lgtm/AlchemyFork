@@ -3732,43 +3732,43 @@
       "id": "PPD-826",
       "title": "Native fixed shadow kernels retain the older facet-plane bias policy",
       "status": "deferred",
-      "next_action": "Preserve the local source and full quality/cost evidence. No further implementation or profiling is selected under the owner stop condition; any different experiment or performance tradeoff requires renewed owner direction."
+      "next_action": "Preserve the complete source/tests and aggregate quality/cost findings on the owner-authorized GitHub issue14 branch for later decision. No further implementation, profiling or promotion is selected; raw evidence stays private."
     },
     {
       "id": "PPD-827",
       "title": "New shadow-quality fixture misgroups Catch diagnostic ternaries",
       "status": "ready_for_owner",
-      "next_action": "Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction."
+      "next_action": "Retain this tested scoped correction and its failed controls on the owner-authorized GitHub issue14 branch for later decision. Parent adaptation remains stopped at the cost gate; no integration or separate repair assignment is selected."
     },
     {
       "id": "PPD-828",
       "title": "New shadow receiver fixture omits Metal function specialization",
       "status": "ready_for_owner",
-      "next_action": "Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction."
+      "next_action": "Retain this tested scoped correction and its failed controls on the owner-authorized GitHub issue14 branch for later decision. Parent adaptation remains stopped at the cost gate; no integration or separate repair assignment is selected."
     },
     {
       "id": "PPD-829",
       "title": "Perspective PCSS quotient derivatives include constant bias",
       "status": "ready_for_owner",
-      "next_action": "Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction."
+      "next_action": "Retain this tested scoped correction and its failed controls on the owner-authorized GitHub issue14 branch for later decision. Parent adaptation remains stopped at the cost gate; no integration or separate repair assignment is selected."
     },
     {
       "id": "PPD-830",
       "title": "Analytic derivative fixture leaves a logical OR ungrouped for Catch",
       "status": "ready_for_owner",
-      "next_action": "Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction."
+      "next_action": "Retain this tested scoped correction and its failed controls on the owner-authorized GitHub issue14 branch for later decision. Parent adaptation remains stopped at the cost gate; no integration or separate repair assignment is selected."
     },
     {
       "id": "PPD-831",
       "title": "New cascade fixture selects perspective fits that violate receiver clearance",
       "status": "ready_for_owner",
-      "next_action": "Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction."
+      "next_action": "Retain this tested scoped correction and its failed controls on the owner-authorized GitHub issue14 branch for later decision. Parent adaptation remains stopped at the cost gate; no integration or separate repair assignment is selected."
     },
     {
       "id": "PPD-832",
       "title": "Legacy GPU negative inputs still reject accepted HDR half-float support",
       "status": "ready_for_owner",
-      "next_action": "Retain this tested scoped correction and its failed controls in the local issue14 branch. Parent adaptation stopped at the cost gate; no integration/push or separate repair assignment is selected without owner direction."
+      "next_action": "Retain this tested scoped correction and its failed controls on the owner-authorized GitHub issue14 branch for later decision. Parent adaptation remains stopped at the cost gate; no integration or separate repair assignment is selected."
     }
   ]
 }
