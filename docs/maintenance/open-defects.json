@@ -3691,6 +3691,12 @@
       "title": "Initial temporary quality observer destructor hook outlives session",
       "status": "investigating",
       "next_action": "Verify the corrected explicit idempotent shutdown lifecycle, source callsites, bounded writer tests and canonical build before actual research collection; remove all temporary observer code before publication."
+    },
+    {
+      "id": "PPD-819",
+      "title": "Temporary quality observer failure footer races producer admission",
+      "status": "investigating",
+      "next_action": "Integrate minimal sequentially consistent active/reason handshake and post-admission reason recheck, retain bounded writer deadlines/caps, validate actual helper and canonical build before live collection."
     }
   ]
 }

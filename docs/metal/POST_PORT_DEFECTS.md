@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-819 -->
+<!-- next-defect-id: PPD-820 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -19955,3 +19955,21 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 ### History
 
 - 2026-12-08: Initial concurrent draft review and author self-review identify the destruction-order defect. Corrected before first native integration/build by removing the global destructor hook; explicit app-owned texture-list shutdown remains. Retain the finding and distinguish it from actual runtime failures.
+
+
+## PPD-819 — Temporary quality observer failure footer races producer admission
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue68 temporary research observer review
+- Discovered: 2026-12-08
+- Original reference: First compiled67a65fed observer checks terminal reason before setting producer_active. Writer file-limit termination can finalize between them, leaving attempted/dropped counters mutable after the footer.
+- Evidence: [Issue68 ledger](work/active/issue-68-prepared-texture-cache.md); independent source interleaving review before any observer runtime. A second reason check with release/acquire on separate atomics still permits both stale reads; use a sequentially consistent admission handshake. This affects already-censored failure metadata, not texture publication.
+- Next action: Integrate minimal sequentially consistent active/reason handshake and post-admission reason recheck, retain bounded writer deadlines/caps, validate actual helper and canonical build before live collection.
+- Verification: First observer canonical build passes; no runtime evidence. Corrective review/actual tests remain pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-08: Source-only lifecycle review identifies a failure-footer accounting race in an unshipped research observer. Initial recheck correction is insufficient under cross-atomic store buffering; author/reviewer agree on the minimal sequential-consistency fix before runtime. No user incident or valid-data corruption is asserted.
