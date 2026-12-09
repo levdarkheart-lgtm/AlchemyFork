@@ -81,3 +81,9 @@ The embedded 69874 selected profile, original Xcode exports, and exclusions
 are retained in the private evidence under `selected-lighting-xcode.md`.
 Exact packed SH remains the 69874 local review candidate. The directional
 prototype remains private, without renderer integration.
+
+The full-frame 69874 replay also succeeded with a fresh Xcode process
+and one trace window. Counter collection remained at 85% for more
+than 10 minutes in the shader-data streaming wait. The profiler was
+left running. There is no completed full-frame 69874 counter export
+in the current evidence. The selected profiles support attribution.
