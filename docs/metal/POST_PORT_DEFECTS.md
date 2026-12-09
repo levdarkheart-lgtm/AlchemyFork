@@ -15589,6 +15589,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-27 owner confirms69527 pepperedtiles are resolved andaccepted. Preserve the result while PPD624 water remains open. This closes the tilevisualincident, not a newly measured actual-view performance claim.
 
+- 2026-12-09: The owner retains accepted four-ray sampling for Issue46 execution qualification. Build 69846 remains experimental reduced-allocation evidence. The [four-ray execution ledger](work/active/issue-46-ssr-four-ray-execution.md) records exact packaged HDR, depth and stencil parity and the passing native terrace regression. The current owner review is local.
+
 
 ## PPD-629 — Runtime builtin source compilation does not pin the offline MSL dialect
 
