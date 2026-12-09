@@ -510,6 +510,12 @@ TEST_CASE("Memoryless SSR preserves serial main lighting and its published histo
         REQUIRE(output->depthStencilTexture() == receiver->depthStencilTexture());
         return read_hdr(*output);
     };
+    struct RestoreTiming
+    {
+        bool old = ALMetalDevice::commandTimingEnabled();
+        RestoreTiming() { ALMetalDevice::setCommandTimingEnabled(true); }
+        ~RestoreTiming() { ALMetalDevice::setCommandTimingEnabled(old); }
+    } restore;
     const auto off = render(false, false);
     const auto start_serial = ALMetalDevice::encodedDrawCallCount();
     const auto serial = render(false, true);
