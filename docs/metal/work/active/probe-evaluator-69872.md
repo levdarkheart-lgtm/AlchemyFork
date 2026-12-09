@@ -56,3 +56,11 @@ are open for the atlas. Build 69874 remains the local review candidate
 using packed SH. Existing viewer source retains only the exact
 automatic-sphere optimization. The private architecture report also
 records the Filament pre-scaling and Aurora ordered traversal feasibility.
+
+The automatic-sphere Release package passed 18 native Metal cases and
+10,647,795 assertions with API and Shader Validation. A separate
+owner-ready `gpucapture` run retained one fullscreen 69874 frame. Xcode
+replayed it and verified the bounded tracer and prepared automatic-sphere
+resolve, with both SSAO stages present. The private FP32 pre-scaling
+replay changed 276 geometry pixels and slowed both native elapsed screen
+brackets by about 0.22–0.24 ms before publication. It remains research only.
