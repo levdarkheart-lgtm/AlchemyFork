@@ -82,8 +82,13 @@ are retained in the private evidence under `selected-lighting-xcode.md`.
 Exact packed SH remains the 69874 local review candidate. The directional
 prototype remains private, without renderer integration.
 
-The full-frame 69874 replay also succeeded with a fresh Xcode process
-and one trace window. Counter collection remained at 85% for more
-than 10 minutes in the shader-data streaming wait. The profiler was
-left running. There is no completed full-frame 69874 counter export
-in the current evidence. The selected profiles support attribution.
+The earlier one-window full-frame counter collection waited in the
+shader-data stream. The owner later completed the 69874 packaged-frame
+profile. Xcode reports 42.583 ms of Maximum / Overlapping replay cost,
+including 24.035 ms for the full light-map and deferred-light chain.
+The actual prepared automatic-sphere draw allocates 186 registers, and
+its bounded four-ray producer allocates 96. The combined main encoder
+reports 21.79% fragment occupancy. Matched native and live results remain
+the basis for the performance comparison. The raw counters and embedded
+trace are retained in the private evidence under `live/owner-recapture/`,
+indexed by `full-frame-xcode.md`. Xcode's trace window was closed after export.
