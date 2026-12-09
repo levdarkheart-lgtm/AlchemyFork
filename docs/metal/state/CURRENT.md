@@ -2,7 +2,7 @@
 
 ## Issue46 — four-ray SSR execution qualification
 
-[Owner-accepted build 69872](../work/active/issue-46-ssr-four-ray-execution.md) uses the bounded memoryless split at `1b13a6cc62`. PPD-628's four-ray output is byte-exact in packaged frozen and ordered checks. The split saves 3.601 ms in the complete lighting replay and 2.050 ms of lighting GPU elapsed at matched fullscreen Home. Mean presented frame interval falls by 2.935 ms. The owner authorizes push, main merge and Issue46 closure. Issue97 remains separate.
+[Owner-accepted build 69872](../work/active/issue-46-ssr-four-ray-execution.md) uses the bounded memoryless split at `1b13a6cc62`. PPD-628's four-ray output is byte-exact in packaged frozen and ordered checks. The split saves 3.601 ms in the complete lighting replay and 2.050 ms of lighting GPU elapsed at matched fullscreen Home. Mean presented frame interval falls by 2.935 ms. The owner authorizes push, main merge and Issue46 closure. Issue97 remains separate. [Local probe review 69874](../work/active/probe-evaluator-69872.md) independently saves 5.56 ms in reconstructed lighting and 5.60 ms in live lighting, with median display interval 50.00 ms in each run.
 
 ## Issue94 — owner-verified Object tab divider repair
 

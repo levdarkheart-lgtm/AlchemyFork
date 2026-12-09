@@ -1,9 +1,11 @@
 # Opaque reflection-probe evaluator
 
-Doing on `codex/probe-evaluator-69872` from accepted main
-`ab9843d898f2fb2b79ac5d0d61b98ef364f89d37`. The two-pass SSAO selection and
-accepted four-ray SSR from PR #98 remain authoritative. This follow-up owns only
-the opaque lighting resolve and the provenance of its existing probe constants.
+Local review branch `codex/probe-evaluator-69872` starts from accepted main
+`ab9843d898f2fb2b79ac5d0d61b98ef364f89d37`. Build 69874 packages renderer source
+`46e16f60845bd1605a60f592c69ec511777b0005` and retains two-pass SSAO and
+the accepted four-ray SSR from PR #98. Its opaque resolve specializes only
+packets certified as using automatic spheres. Mixed or uncertified packets
+use the generic pipeline.
 
 The source-enabled ordinary profile attributed 70.75% of sampled shader cost
 to probe evaluation, with 46.23% in accepted taps and 20.21% nested in SH.
@@ -13,3 +15,44 @@ probe order, caps, weights, SH coefficients, parallax and gloss. Mixed packs
 keep their generic binding. New resources or publication stages require
 measured benefit. Prior expanded SH storage and half-layout transfer failed
 their complete cost comparison.
+
+## Measured 69874 qualification
+
+The signed Release app uses OpenHTJ2K 0.27.0 and the archived package shaders
+match the replay library byte for byte. Frozen ordinary, prepared and actual
+69872 reconstructed lighting produced exact matched HDR, depth, stencil and
+available RG8 attachments. Full ordinary and current packaged lighting
+saved 3.436 and 5.557 ms at Maximum GPU state. Prepared producer plus resolve
+saved 3.136 ms. The current-package replay includes the actual 38 tail draws.
+Two shadowed projectors use the same capture-start atlas in all arms, so
+replay HDR parity is an equal-input comparison.
+
+At saved-login Home with the default camera and loaded settings, fullscreen
+was the sole setup change. Complete live lighting GPU elapsed measured
+34.192 / 28.376 / 33.758 ms for before, candidate and restored stock.
+Display presentation averaged 19.994 / 20.007 / 19.778 FPS. Build 69874 is the
+exact-output reference for the expanded architecture study.
+
+Private evidence: `~/.codex/private/alchemy/probe-evaluator-69872-20261209/`.
+Review package: `~/Alchemy-candidates/probe-evaluator-69874/`.
+
+## Expanded irradiance architecture
+
+Reviewed pinned Alchemy, Linden Lab, Firestorm, Aurora and Filament
+implementations. A private signed cubemap bake from current packed SH adds
+a single filtered directional lookup to replace the analytic diffuse tap.
+It preserves the original parallax, weights, glossy and legacy lobes,
+ambient clamp and blend. The native frozen prototype clears depth, stencil,
+alpha, background and available RG8 controls. At 32×32 RGBA16Float, its
+relative luminance error stays below 1% at every geometry pixel of the
+three retained frames. The signed interpolation is still approximate.
+The complete packaged lighting tests, including one atlas layer refresh,
+save 0.622 ms (16×16, 1,605,632 allocated bytes) and 0.662 ms (32×32,
+6,389,760 allocated bytes), with 75 Maximum-state readings in each phase.
+Both sizes and command boundaries remain in private evidence.
+
+The extra approximation, allocation and production publication ownership
+are open for the atlas. Build 69874 remains the local review candidate
+using packed SH. Existing viewer source retains only the exact
+automatic-sphere optimization. The private architecture report also
+records the Filament pre-scaling and Aurora ordered traversal feasibility.
