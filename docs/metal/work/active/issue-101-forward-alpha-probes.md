@@ -347,6 +347,50 @@ establish a gain in frame delivery or complete post elapsed.
 The source-pinned package stays local. Builds 69875, 69876 and the
 69877 contact screen remain private evidence.
 
+## Owner acceptance and integration
+
+On 2026-12-09 the owner accepted build 69878 and authorized merge and
+push to the fork's main after a focused startup regression check.
+The accepted render change is the ordinary certified single-slot
+automatic-sphere pipeline from `207366b5a9`. Water-contact and other
+generic draws continue to select the stock paths. Build 69875 and
+the spilling contact specialization remain private experiments.
+
+The release evidence records **1.00 ms saved in the selected frozen
+replay** and **0.79 ms saved in complete live opaque/optical-post GPU
+activity**. Live frame delivery matched restored stock. A repeatable
+FPS improvement was unestablished.
+
+The focused warm startup check relaunched the exact 69874, 69878 and
+restored 69874 packages sequentially with the normal profile and cache.
+The pre-login check held the remembered login form, polled the native
+log every 25 ms and left the loaded settings alone.
+
+| Launch-to-marker, seconds | 69874 before | 69878 | 69874 restored |
+| --- | ---: | ---: | ---: |
+| Complete native startup UI coverage | 1.359 | 1.287 | 1.237 |
+| Login form ready | 1.418 | 1.341 | 1.294 |
+| Main renderer adopted | 1.359 | 1.341 | 1.237 |
+| Whole asynchronous renderer worker | 0.070 | 0.126 | 0.101 |
+
+The first native drawable queued in the same logged second as native
+coverage in each arm. The candidate's three readiness markers were
+inside the stock bracket. These log observations are separate from
+physical scanout, cold startup and incremental PSO creation cost.
+All three verified OpenHTJ2K 0.27.0, quit normally and retained
+byte-identical log-watch copies. Raw evidence stays in the private
+`startup-qualification/` directory.
+
+The final focused Metal API and Shader Validation rerun passed 13
+cases and 287,086 assertions covering shader constants, shader reload,
+contact fog and probe HDR publication. The 69878 app signature and
+source receipt were verified again. The package receipt records 346
+ARM64 Mach-O slices.
+
+The complete integration diff retains the qualified renderer and
+documentation only. The fork had no matching open PR at integration
+review.
+
 ## Evidence
 
 Private evidence is under
