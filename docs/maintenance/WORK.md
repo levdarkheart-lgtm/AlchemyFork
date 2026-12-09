@@ -2,7 +2,7 @@
 
 ## Issue46 — Four-ray SSR execution qualification
 
-[Qualification and reproduction](../metal/work/active/issue-46-ssr-four-ray-execution.md) retain the packaged fused, memoryless and bounded comparisons. Select native 69872 for local owner review. The bounded split matches accepted PPD-628 four-ray output and saves 3.601 ms in the full replay. At matched fullscreen Home it saves 2.050 ms in the complete lighting command and 2.935 ms in mean presented frame interval. Build 69846 remains experimental evidence on its separate branch.
+[Qualification and reproduction](../metal/work/active/issue-46-ssr-four-ray-execution.md) retain the packaged fused, memoryless and bounded comparisons. The owner accepts native build 69872 and authorizes push, main merge and issue closure. The bounded split matches accepted PPD-628 four-ray output and saves 3.601 ms in the full replay. At matched fullscreen Home it saves 2.050 ms in the complete lighting command and 2.935 ms in mean presented frame interval. Build 69846 remains experimental evidence on its separate branch.
 
 ## Current assignment — Issue94 verified; publication authorized
 
