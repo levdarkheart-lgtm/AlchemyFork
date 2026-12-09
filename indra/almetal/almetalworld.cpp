@@ -3469,6 +3469,7 @@ struct ALMetalWorldGBufferRenderer::Impl
     struct SSRTileLightingPipelines
     {
         std::unique_ptr<ALMetalRenderPipeline> trace, bounded_trace, base, prepared, sky, points, projectors, high_projectors;
+        std::unique_ptr<ALMetalRenderPipeline> automatic_base, automatic_prepared;
     };
     std::array<SSRTileLightingPipelines, 2> ssr_tile_lighting;
     std::unique_ptr<ALMetalRenderPipeline> ssr_tile_modern_sky;
@@ -8807,7 +8808,9 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
     {
         std::string optional_error;
         const auto tile_pipeline = [&](const ALMetalRenderPipeline& source,
-                                       const char* fragment = nullptr, bool writes_ssr = false)
+                                       const char* fragment = nullptr, bool writes_ssr = false,
+                                       bool automatic_spheres = false)
+            -> std::unique_ptr<ALMetalRenderPipeline>
         {
             auto descriptor = source.descriptor();
             descriptor.library = impl->library.get();
@@ -8818,6 +8821,18 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
             if (writes_ssr) descriptor.colors[0].write_mask = ALMetalColorWriteMask::none;
             if (fragment) descriptor.fragment_function = fragment;
             descriptor.label += " (tile SSR)";
+            if (automatic_spheres)
+            {
+                constexpr std::uint32_t automatic_probe_spheres_constant = 9;
+                if (!impl->library->hasBoolFunctionConstant(
+                    descriptor.fragment_function, automatic_probe_spheres_constant))
+                {
+                    return nullptr;
+                }
+                descriptor.fragment_bool_constants.push_back(
+                    {automatic_probe_spheres_constant, true});
+                descriptor.label += " (automatic spheres)";
+            }
             return ALMetalRenderPipeline::create(device, descriptor, &optional_error);
         };
         impl->ssr_tile_modern_sky = tile_pipeline(*impl->modern_sky_pipeline);
@@ -8840,11 +8855,15 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
                     "almetal_world_ssr_tile_bounded_producer_fragment", true);
             tile.base = tile_pipeline(*impl->base_light_pipelines[hdr],
                 "almetal_world_ssr_tile_base_fragment");
+            tile.automatic_base = tile_pipeline(*impl->base_light_pipelines[hdr],
+                "almetal_world_ssr_tile_base_fragment", false, true);
             if (impl->candidate_base_pipelines[hdr] &&
                 impl->library->hasFunction("almetal_world_ssr_tile_base_candidates_fragment"))
             {
                 tile.prepared = tile_pipeline(*impl->candidate_base_pipelines[hdr],
                     "almetal_world_ssr_tile_base_candidates_fragment");
+                tile.automatic_prepared = tile_pipeline(*impl->candidate_base_pipelines[hdr],
+                    "almetal_world_ssr_tile_base_candidates_fragment", false, true);
             }
             tile.sky = tile_pipeline(*impl->base_light_sky_pipelines[hdr]);
             tile.points = tile_pipeline(*impl->main_local_light_pipelines[hdr]);
@@ -26778,10 +26797,18 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         if (depth_bounds && !command->retainUntilCompletion(depth_bounds, &optional_error))
             depth_bounds.reset();
     }
+    // The publication certifies only complete packs containing automatic spheres.
+    // Bind the generic shader when the certificate or optional PSO is absent.
+    const bool automatic_spheres = use_ssr_tile && scene.reflection_probes &&
+        scene.constants.environment_config[0] == 0u && probe_constants.config[2] == 1.f;
     const auto* base_pipeline = tile_light_map ? mImpl->probe_tile_base_pipelines[pipeline_index].get()
-        : (use_ssr_tile ? ssr_tile.base.get() : mImpl->base_light_pipelines[pipeline_index].get());
+        : (use_ssr_tile ? (automatic_spheres && ssr_tile.automatic_base
+                            ? ssr_tile.automatic_base.get() : ssr_tile.base.get())
+                        : mImpl->base_light_pipelines[pipeline_index].get());
     const auto* candidate_pipeline = tile_light_map ? mImpl->candidate_probe_tile_base_pipelines[pipeline_index].get()
-        : (use_ssr_tile ? ssr_tile.prepared.get() : mImpl->candidate_base_pipelines[pipeline_index].get());
+        : (use_ssr_tile ? (automatic_spheres && ssr_tile.automatic_prepared
+                            ? ssr_tile.automatic_prepared.get() : ssr_tile.prepared.get())
+                        : mImpl->candidate_base_pipelines[pipeline_index].get());
     ALMetalProbeCandidateBinding candidate_binding;
     if (scene.projection_valid && scene.reflection_probes &&
         scene.constants.environment_config[0] == 0u &&
