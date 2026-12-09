@@ -13930,6 +13930,7 @@ fragment float4 almetal_world_base_light_sky_fragment(
     return float4(almetal_bounded_radiance(sky_color, 65504.0), 0.0);
 }
 
+template<bool TileReflection = false>
 static float4 almetal_world_base_light_geometry(
     ALMetalWorldLocalLightVaryings input,
     constant ALMetalWorldBaseLightingConstants& constants,
@@ -13953,7 +13954,8 @@ static float4 almetal_world_base_light_geometry(
     sampler probe_sampler,
     sampler brdf_sampler,
     const device uint* candidate_masks = nullptr,
-    size_t candidate_word_offset = 0u)
+    size_t candidate_word_offset = 0u,
+    float4 tile_reflection = 0.0)
 {
     const float depth = depth_texture.sample(
         point_sampler, input.texcoord).r;
@@ -14044,11 +14046,18 @@ static float4 almetal_world_base_light_geometry(
     float4 ssr_sample = float4(0.0);
     if (!legacy_environment_path)
     {
-        ssr_sample = almetal_sample_ssr(
-            gl_fragment_position / ssr.screen.xy,
-            position.xyz, normal, gloss_direction, glossiness, false,
-            ssr_scene_color, ssr_scene_depth,
-            brdf_sampler, point_sampler, ssr);
+        if (TileReflection)
+        {
+            ssr_sample = tile_reflection;
+        }
+        else
+        {
+            ssr_sample = almetal_sample_ssr(
+                gl_fragment_position / ssr.screen.xy,
+                position.xyz, normal, gloss_direction, glossiness, false,
+                ssr_scene_color, ssr_scene_depth,
+                brdf_sampler, point_sampler, ssr);
+        }
         radiance = mix(radiance, ssr_sample.rgb, ssr_sample.a);
         radiance = almetal_finish_hero_probe(
             radiance, position.xyz, normal, glossiness,
@@ -14240,6 +14249,152 @@ static float4 almetal_world_base_light_geometry(
     return float4(max(
         almetal_bounded_radiance(color * output_scale, 32752.0),
         float3(0.0)), 0.0);
+}
+
+// Trace and resolve use the same pixel and depth class in one render pass.
+static float4 almetal_world_ssr_tile_reflection(
+    ALMetalWorldLocalLightVaryings input,
+    constant ALMetalWorldBaseLightingConstants& constants,
+    constant ALMetalWorldScreenSpaceReflectionConstants& ssr,
+    texture2d<float> specular_texture,
+    texture2d<float> normal_texture,
+    texture2d<float> depth_texture,
+    texture2d<float> ssr_scene_color,
+    texture2d<float> ssr_scene_depth,
+    sampler point_sampler, sampler brdf_sampler)
+{
+    const float depth = depth_texture.sample(
+        point_sampler, input.texcoord).r;
+    const bool reverse_z = constants.config.x != 0u;
+    const float4 normal_sample = normal_texture.sample(
+        point_sampler, input.texcoord);
+    const float ndc_z = reverse_z ? depth : depth * 2.0 - 1.0;
+    float4 position = constants.inverse_projection *
+        float4(input.texcoord * 2.0 - 1.0, ndc_z, 1.0);
+    position.w = max(position.w, 0.000001);
+    position /= position.w;
+
+    const float3 normal = almetal_world_oct_decode(normal_sample.xy);
+    float4 specular = specular_texture.sample(
+        point_sampler, input.texcoord);
+    const bool pbr = abs(normal_sample.a - 0.67) < 0.1;
+    const float glossiness = pbr
+        ? 1.0 - (specular.g + specular.a / 255.0)
+        : specular.a;
+    const bool legacy_environment_path =
+        constants.environment_config.x != 0u;
+    if (legacy_environment_path)
+    {
+        return float4(0.0);
+    }
+    const float3 mirror_direction = normalize(
+        reflect(position.xyz, normal));
+    const float3 gloss_direction = pbr
+        ? almetal_base_dominant_direction(
+              normal, mirror_direction, 1.0 - glossiness)
+        : mirror_direction;
+    const float2 gl_fragment_position = float2(
+        input.position.x, ssr.screen.z - input.position.y);
+    return almetal_sample_ssr(
+        gl_fragment_position / ssr.screen.xy,
+        position.xyz, normal, gloss_direction, glossiness, false,
+        ssr_scene_color, ssr_scene_depth,
+        brdf_sampler, point_sampler, ssr);
+}
+
+struct ALMetalWorldSSRReflection
+{
+    float4 reflection [[color(1), raster_order_group(0)]];
+};
+
+fragment ALMetalWorldSSRReflection almetal_world_ssr_tile_producer_fragment(
+    ALMetalWorldLocalLightVaryings input [[stage_in]],
+    constant ALMetalWorldBaseLightingConstants& constants [[buffer(0)]],
+    constant ALMetalWorldScreenSpaceReflectionConstants& ssr [[buffer(3)]],
+    texture2d<float> specular_texture [[texture(1)]],
+    texture2d<float> normal_texture [[texture(2)]],
+    texture2d<float> depth_texture [[texture(4)]],
+    texture2d<float> ssr_scene_color [[texture(10)]],
+    texture2d<float> ssr_scene_depth [[texture(11)]],
+    sampler point_sampler [[sampler(0)]],
+    sampler brdf_sampler [[sampler(2)]])
+{
+    return { almetal_world_ssr_tile_reflection(input, constants, ssr, specular_texture, normal_texture, depth_texture,
+        ssr_scene_color, ssr_scene_depth, point_sampler, brdf_sampler) };
+}
+
+fragment float4 almetal_world_ssr_tile_base_fragment(
+    ALMetalWorldLocalLightVaryings input [[stage_in]],
+    constant ALMetalWorldBaseLightingConstants& constants [[buffer(0)]],
+    constant ALMetalWorldReflectionProbeConstants& probes [[buffer(1)]],
+    constant ALMetalWorldHeroProbeConstants& hero [[buffer(2)]],
+    constant ALMetalWorldScreenSpaceReflectionConstants& ssr [[buffer(3)]],
+    texture2d<float> albedo_texture [[texture(0)]],
+    texture2d<float> specular_texture [[texture(1)]],
+    texture2d<float> normal_texture [[texture(2)]],
+    texture2d<float> emissive_texture [[texture(3)]],
+    texture2d<float> depth_texture [[texture(4)]],
+    texture2d<float> light_map [[texture(5)]],
+    texturecube_array<float> probe_radiance [[texture(6)]],
+    texture2d<uint> probe_irradiance [[texture(7)]],
+    texture2d<float> brdf_lut [[texture(8)]],
+    texturecube<float> hero_radiance [[texture(9)]],
+    texture2d<float> ssr_scene_color [[texture(10)]],
+    texture2d<float> ssr_scene_depth [[texture(11)]],
+    texturecube<float> legacy_environment_map [[texture(12)]],
+    sampler point_sampler [[sampler(0)]],
+    sampler probe_sampler [[sampler(1)]],
+    sampler brdf_sampler [[sampler(2)]],
+    float4 tile_reflection [[color(1), raster_order_group(0)]])
+{
+    return almetal_world_base_light_geometry<true>(input, constants, probes, hero, ssr,
+        albedo_texture, specular_texture, normal_texture, emissive_texture,
+        depth_texture, light_map.sample(point_sampler, input.texcoord).rg, probe_radiance, probe_irradiance,
+        brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
+        legacy_environment_map, point_sampler, probe_sampler, brdf_sampler, nullptr, 0u, tile_reflection);
+}
+
+fragment float4 almetal_world_ssr_tile_base_candidates_fragment(
+    ALMetalWorldLocalLightVaryings input [[stage_in]],
+    constant ALMetalWorldBaseLightingConstants& constants [[buffer(0)]],
+    constant ALMetalWorldReflectionProbeConstants& probes [[buffer(1)]],
+    constant ALMetalWorldHeroProbeConstants& hero [[buffer(2)]],
+    constant ALMetalWorldScreenSpaceReflectionConstants& ssr [[buffer(3)]],
+    texture2d<float> albedo_texture [[texture(0)]],
+    texture2d<float> specular_texture [[texture(1)]],
+    texture2d<float> normal_texture [[texture(2)]],
+    texture2d<float> emissive_texture [[texture(3)]],
+    texture2d<float> depth_texture [[texture(4)]],
+    texture2d<float> light_map [[texture(5)]],
+    texturecube_array<float> probe_radiance [[texture(6)]],
+    texture2d<uint> probe_irradiance [[texture(7)]],
+    texture2d<float> brdf_lut [[texture(8)]],
+    texturecube<float> hero_radiance [[texture(9)]],
+    texture2d<float> ssr_scene_color [[texture(10)]],
+    texture2d<float> ssr_scene_depth [[texture(11)]],
+    texturecube<float> legacy_environment_map [[texture(12)]],
+    sampler point_sampler [[sampler(0)]],
+    sampler probe_sampler [[sampler(1)]],
+    sampler brdf_sampler [[sampler(2)]],
+    const device uint* candidate_masks [[buffer(4)]],
+    constant uint4& candidate_grid [[buffer(5)]],
+    float4 tile_reflection [[color(1), raster_order_group(0)]])
+{
+    // Only certified viewport-zero mappings select this entry point. Bounds
+    // checks retain generic evaluation outside the prepared output domain.
+    const bool pixel_inside = all(input.position.xy >= float2(0.0)) &&
+        all(input.position.xy < float2(candidate_grid.zw));
+    const uint2 tile = pixel_inside ? uint2(input.position.xy) / 16u : uint2(0u);
+    const bool inside = pixel_inside && all(tile < candidate_grid.xy);
+    const size_t word_offset =
+        (size_t(tile.y) * size_t(candidate_grid.x) + size_t(tile.x)) * 8u;
+    const device uint* selected_masks = inside ? candidate_masks : nullptr;
+    return almetal_world_base_light_geometry<true>(input, constants, probes, hero, ssr,
+        albedo_texture, specular_texture, normal_texture, emissive_texture,
+        depth_texture, light_map.sample(point_sampler, input.texcoord).rg, probe_radiance, probe_irradiance,
+        brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
+        legacy_environment_map, point_sampler, probe_sampler, brdf_sampler,
+        selected_masks, word_offset, tile_reflection);
 }
 
 fragment float4 almetal_world_base_light_geometry_fragment(
