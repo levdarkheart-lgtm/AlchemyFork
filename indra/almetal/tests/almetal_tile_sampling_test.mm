@@ -11,6 +11,8 @@
  */
 #include "almetal_world_inputs_fixture.h"
 #include "../almetaltemporalworldhistory.h"
+#include "../almetalstagetiming.h"
+#include <catch2/generators/catch_generators.hpp>
 #include <simd/simd.h>
 #include <cmath>
 #include <cstdlib>
@@ -54,12 +56,23 @@ struct TileSsrFixture : Fixture
         return value.get();
     }
 
-    TileSsrFixture()
+    explicit TileSsrFixture(bool infinite_history = false)
     {
         const float near=.1f,far=10.f,cot=1.f/std::tan(.5f);
         projection[0]=projection[5]=cot; projection[10]=near/(far-near);
         projection[11]=-1.f; projection[14]=far*near/(far-near);
-        inverse=tileInverse(projection);
+        if (infinite_history)
+        {
+            projection[10] = 0.f;
+            projection[14] = near;
+            inverse[0] = inverse[5] = 1.f / cot;
+            inverse[11] = 1.f / near;
+            inverse[14] = -1.f;
+        }
+        else
+        {
+            inverse=tileInverse(projection);
+        }
         ALMetalTextureDescriptor d;
         d.type=ALMetalTextureType::texture_cube_array;
         d.width=d.height=d.array_length=1; d.format=ALMetalPixelFormat::rgba16_float;
@@ -326,4 +339,252 @@ TEST_CASE("Constant PBR receivers characterize rough SSR before reconstruction a
         CHECK(maximum_luminance_bias<.001);
         ++case_index;
     }
+}
+
+TEST_CASE("Memoryless SSR preserves serial main lighting and its published history",
+          "[metal][main-lighting-renderpass][ssr-tile-parity]")
+{
+    const bool infinite_history = GENERATE(false, true);
+    CAPTURE(infinite_history);
+    TileSsrFixture f(infinite_history);
+    if (f.device->info().highest_apple_family < 7)
+        SKIP("The tile SSR layout requires Apple GPU family 7 or later");
+    f.data->beginFrame(++f.data_world);
+    auto receiver = f.receiver(f.receiverBatch(.21f, 1.1344640138f), f.projection);
+    f.checkReceiver(*receiver, .21f);
+
+    ALMetalRenderPassConfig stencil_stamp;
+    for (auto& color : stencil_stamp.colors)
+    {
+        color.load = ALMetalLoadAction::load;
+        color.store = ALMetalStoreAction::store;
+    }
+    stencil_stamp.depth_load = ALMetalLoadAction::load;
+    stencil_stamp.depth_store = ALMetalStoreAction::store;
+    stencil_stamp.stencil_load = ALMetalLoadAction::clear;
+    stencil_stamp.stencil_store = ALMetalStoreAction::store;
+    stencil_stamp.clear_stencil = 0x5a;
+    auto pass = receiver->makeRenderPass(stencil_stamp, &f.error);
+    REQUIRE(pass);
+    auto stamp = f.device->makeCommandBuffer("Tile SSR stencil sentinel", &f.error);
+    REQUIRE(stamp);
+    auto encoder = ALMetalRenderEncoder::begin(*stamp, *pass, "Tile SSR stencil sentinel", &f.error);
+    REQUIRE(encoder);
+    REQUIRE(encoder->end(&f.error));
+    REQUIRE(stamp->commitAndWait(&f.error));
+
+    const auto read_bits = [&](const ALMetalTexture& texture)
+    {
+        std::vector<std::uint32_t> bits(TW * TH);
+        REQUIRE(texture.readback(*f.device, 0, 0, {}, bits.data(), TW * sizeof(bits[0]), &f.error));
+        return bits;
+    };
+    const auto read_hdr = [&](const ALMetalRenderTarget& target)
+    {
+        std::vector<std::array<std::uint16_t, 4>> bits(TW * TH);
+        REQUIRE(target.colorTexture(0)->readback(*f.device, 0, 0, {}, bits.data(), TW * sizeof(bits[0]), &f.error));
+        return bits;
+    };
+    const auto read_stencil = [&]()
+    {
+        const auto row = (TW + 255u) & ~255u;
+        id<MTLDevice> native = (__bridge id<MTLDevice>)f.device->nativeHandle();
+        id<MTLBuffer> staging = [native newBufferWithLength:row * TH options:MTLResourceStorageModeShared];
+        REQUIRE(staging);
+        auto command = f.device->makeCommandBuffer("Read tile SSR stencil", &f.error);
+        REQUIRE(command);
+        id<MTLCommandBuffer> native_command = (__bridge id<MTLCommandBuffer>)command->nativeHandle();
+        id<MTLBlitCommandEncoder> blit = [native_command blitCommandEncoder];
+        [blit copyFromTexture:(__bridge id<MTLTexture>)receiver->depthStencilTexture()->nativeHandle()
+            sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0, 0, 0)
+            sourceSize:MTLSizeMake(TW, TH, 1) toBuffer:staging destinationOffset:0
+            destinationBytesPerRow:row destinationBytesPerImage:row * TH
+            options:MTLBlitOptionStencilFromDepthStencil];
+        [blit endEncoding];
+        REQUIRE(command->commitAndWait(&f.error));
+        std::vector<std::uint8_t> result(TW * TH);
+        for (unsigned y = 0; y < TH; ++y)
+            std::memcpy(result.data() + y * TW, static_cast<const std::uint8_t*>(staging.contents) + y * row, TW);
+        return result;
+    };
+    const auto depth_before = read_bits(*receiver->depthStencilTexture());
+    const auto stencil_before = read_stencil();
+    REQUIRE(std::all_of(stencil_before.begin(), stencil_before.end(),
+        [](std::uint8_t value) { return value == 0x5a; }));
+
+    ALMetalWorldScreenSpaceReflections ssr;
+    ssr.constants.trace[0] = 25.f;
+    ssr.constants.trace[1] = .1f;
+    ssr.constants.trace[2] = .04f;
+    ssr.constants.trace[3] = .001f;
+    ssr.constants.sampling[0] = 4.f;
+    ssr.constants.sampling[1] = 1.6f;
+    float camera_inverse[16];
+    identity(camera_inverse);
+    const double origin[3]{};
+    REQUIRE(f.history.bind(ssr, camera_inverse, origin, &f.error));
+    REQUIRE(ssr.scene_depth->descriptor().format == ALMetalPixelFormat::r32_float);
+    const auto raw_before = read_bits(*ssr.scene_depth);
+    const auto history_color_before = read_bits(*ssr.scene_color);
+    const auto history_generation = f.history.generation();
+    REQUIRE(history_generation > 0);
+    const auto history_coordinates = *f.history.coordinates();
+
+    ALMetalWorldBaseLightingScene base;
+    base.gbuffer = receiver.get();
+    base.light_map = f.light_map;
+    base.reflection_probes = &f.probes;
+    base.screen_space_reflections = &ssr;
+    base.hdr = base.carry_depth = base.borrow_depth = base.depth_stencil_shader_read = true;
+    base.diagnostic_view.view_kind = 1;
+    std::copy(f.inverse.begin(), f.inverse.end(), base.constants.inverse_projection);
+    base.constants.config[0] = 1;
+    base.constants.light_direction[2] = 1.f;
+    base.constants.surface[1] = 1.f;
+    base.constants.sky[0] = base.constants.sky[1] = 1;
+
+    ALMetalWorldModernSkyScene sky;
+    sky.width = TW;
+    sky.height = TH;
+    std::copy(f.inverse.begin(), f.inverse.end(), sky.constants.inverse_projection);
+    for (unsigned axis = 0; axis < 3; ++axis)
+        sky.constants.eye_to_sky[axis][axis] = sky.constants.hdri_rotation[axis][axis] = 1.f;
+    sky.constants.config[0] = 128;
+    sky.constants.config[1] = sky.constants.config[2] = 1;
+    sky.constants.dome.camera_local[3] = 15000.f;
+    ALMetalTextureDescriptor hdr_map;
+    hdr_map.width = hdr_map.height = 1;
+    hdr_map.format = ALMetalPixelFormat::rgba16_float;
+    const TileHalf blue{.125f, .25f, .75f, 1.f};
+    sky.hdri_texture = f.image(hdr_map, blue.data(), sizeof(blue));
+
+    ALMetalWorldLocalLight light;
+    light.position_radius[2] = .5f;
+    light.position_radius[3] = 3.f;
+    light.color_falloff[0] = .08f;
+    light.color_falloff[1] = .06f;
+    light.color_falloff[2] = .04f;
+    ALMetalWorldLocalLightingScene local;
+    local.gbuffer = receiver.get();
+    local.lights = &light;
+    local.light_count = 1;
+    local.additive_pass_count = 2;
+    local.hdr = local.reverse_z = true;
+    std::copy(f.inverse.begin(), f.inverse.end(), local.inverse_projection);
+
+    ALMetalWorldProjectorLight beam;
+    beam.cookie_texture = sky.hdri_texture;
+    beam.position_radius[2] = .5f;
+    beam.position_radius[3] = 3.f;
+    beam.color_falloff[0] = .12f;
+    beam.color_falloff[1] = .08f;
+    beam.color_falloff[2] = .06f;
+    beam.projector_matrix[0] = beam.projector_matrix[5] = .25f;
+    beam.projector_matrix[12] = beam.projector_matrix[13] = .5f;
+    beam.projector_matrix[14] = beam.projector_matrix[15] = 1.f;
+    beam.projector_normal[2] = -1.f;
+    beam.projector_normal[3] = 2.f;
+    beam.projector_origin[2] = .5f;
+    beam.projector_origin[3] = 2.f;
+    beam.sampling[0] = 1.f;
+    ALMetalWorldProjectorLightingScene projector;
+    projector.gbuffer = receiver.get();
+    projector.lights = &beam;
+    projector.light_count = 1;
+    projector.additive_pass_count = 2;
+    projector.hdr = projector.normal_hdr = projector.reverse_z = true;
+    std::copy(f.inverse.begin(), f.inverse.end(), projector.inverse_projection);
+
+    struct RestoreTiming
+    {
+        bool old = ALMetalDevice::commandTimingEnabled();
+        RestoreTiming() { ALMetalDevice::setCommandTimingEnabled(true); }
+        ~RestoreTiming() { ALMetalDevice::setCommandTimingEnabled(old); }
+    } restore_timing;
+    const auto render = [&](bool compound, bool reflections)
+    {
+        base.screen_space_reflections = reflections ? &ssr : nullptr;
+        REQUIRE(f.renderer->beginCommandBatch("Tile SSR full-lighting parity", &f.error));
+        std::unique_ptr<ALMetalRenderTarget> output;
+        std::unique_ptr<ALMetalStageTimingWindow> timing;
+        if (compound)
+        {
+            timing = ALMetalStageTimingWindow::create(*f.device, 16, &f.error, true);
+            REQUIRE(timing);
+            ALMetalStageTimingScope scope(timing.get(), 1, 1, -1);
+            auto result = f.renderer->renderMainLightingChain(base, &sky, local, projector, &f.error);
+            INFO(f.error);
+            REQUIRE(result.status == ALMetalWorldLightingChainStatus::encoded);
+            output = std::move(result.target);
+        }
+        else
+        {
+            output = f.renderer->renderBaseLighting(base, &f.error);
+            INFO(f.error);
+            REQUIRE(output);
+            REQUIRE(f.renderer->compositeModernSky(*output, *receiver->depthStencilTexture(), sky, &f.error));
+            REQUIRE(f.renderer->accumulateLocalLights(*output, local, &f.error));
+            REQUIRE(f.renderer->accumulateProjectorLights(*output, projector, &f.error));
+        }
+        const auto completion = f.renderer->commandBatchCompletion();
+        REQUIRE(completion);
+        REQUIRE(f.renderer->commitCommandBatch(&f.error));
+        REQUIRE(completion->waitUntilCompleted(&f.error));
+        if (timing)
+        {
+            REQUIRE(timing->seal(&f.error));
+            std::vector<ALMetalStageTimingResult> passes;
+            REQUIRE(timing->poll(passes, &f.error));
+            CHECK(timing->isFinished());
+            const auto used_bounds = std::any_of(passes.begin(), passes.end(), [](const auto& entry) {
+                return entry.compute && std::any_of(entry.pipelines.begin(), entry.pipelines.end(), [](const auto& pipeline) {
+                    return pipeline.compute == "almetal_world_ssr_build_bounds";
+                });
+            });
+            CHECK(used_bounds == infinite_history);
+            const auto* expected_producer = infinite_history
+                ? "almetal_world_ssr_tile_bounded_producer_fragment"
+                : "almetal_world_ssr_tile_producer_fragment";
+            const auto used_producer = std::any_of(passes.begin(), passes.end(), [&](const auto& entry) {
+                return std::any_of(entry.pipelines.begin(), entry.pipelines.end(), [&](const auto& pipeline) {
+                    return pipeline.fragment == expected_producer;
+                });
+            });
+            CHECK(used_producer);
+        }
+        REQUIRE(output);
+        REQUIRE(output->descriptor().color_attachment_count == 1);
+        REQUIRE(output->depthStencilTexture() == receiver->depthStencilTexture());
+        return read_hdr(*output);
+    };
+    const auto off = render(false, false);
+    const auto start_serial = ALMetalDevice::encodedDrawCallCount();
+    const auto serial = render(false, true);
+    const auto serial_draws = ALMetalDevice::encodedDrawCallCount() - start_serial;
+    for (const auto tile_size : {ALMetalRasterTileSize::automatic, ALMetalRasterTileSize::tile16})
+    {
+        CAPTURE(static_cast<int>(tile_size));
+        base.lighting_raster_tile_size = tile_size;
+        const auto start_chain = ALMetalDevice::encodedDrawCallCount();
+        const auto chain = render(true, true);
+        CHECK(ALMetalDevice::encodedDrawCallCount() - start_chain == serial_draws + 1);
+        CHECK(chain == serial);
+    }
+    bool reflected_increase = false;
+    for (unsigned pixel = 0; pixel < serial.size(); ++pixel)
+        for (unsigned channel = 0; channel < 3; ++channel)
+            reflected_increase |= serial[pixel][channel] > off[pixel][channel];
+    CHECK(reflected_increase);
+    CHECK(read_bits(*receiver->depthStencilTexture()) == depth_before);
+    CHECK(read_stencil() == stencil_before);
+    CHECK(read_bits(*ssr.scene_depth) == raw_before);
+    CHECK(read_bits(*ssr.scene_color) == history_color_before);
+    CHECK(f.history.generation() == history_generation);
+    CHECK(f.history.coordinates()->source_world == history_coordinates.source_world);
+    CHECK(f.history.coordinates()->camera_generation == history_coordinates.camera_generation);
+    ALMetalWorldScreenSpaceReflections rebound;
+    REQUIRE(f.history.bind(rebound, camera_inverse, origin, &f.error));
+    CHECK(rebound.scene_color == ssr.scene_color);
+    CHECK(rebound.scene_depth == ssr.scene_depth);
+    CHECK(rebound.constants.config[1] == ssr.constants.config[1]);
 }

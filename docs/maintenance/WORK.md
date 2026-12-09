@@ -1,5 +1,9 @@
 # Maintenance transition work
 
+## Issue46 — Four-ray SSR execution qualification
+
+[Qualification and reproduction](../metal/work/active/issue-46-ssr-four-ray-execution.md) retain the packaged fused, memoryless and bounded comparisons. The owner accepts native build 69872 and authorizes push, main merge and issue closure. The bounded split matches accepted PPD-628 four-ray output and saves 3.601 ms in the full replay. At matched fullscreen Home it saves 2.050 ms in the complete lighting command and 2.935 ms in mean presented frame interval. Build 69846 remains experimental evidence on its separate branch.
+
 ## Current assignment — Issue94 verified; publication authorized
 
 [Task/evidence](../metal/work/active/issue-94-object-tab-divider.md), PPD825, branch `codex/issue-94-object-tab-divider` from mainff3aae2cdc. Candidate69871/bb0afef592 builds and passes3UI tests and app/source/decoder/signature/static gates; actual in-world tab transitions are correct and owner personally confirms “fixed”. Publication and closure are owner-authorized; [PR95](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/95)/GitHub94 record the final head/base-guarded merge receipt. No further repair or owner approval is required for this accepted scope. No release or unrelated PR93 integration is assigned.

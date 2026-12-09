@@ -1,5 +1,9 @@
 # Current maintenance state
 
+## Issue46 — four-ray SSR execution qualification
+
+[Owner-accepted build 69872](../work/active/issue-46-ssr-four-ray-execution.md) uses the bounded memoryless split at `1b13a6cc62`. PPD-628's four-ray output is byte-exact in packaged frozen and ordered checks. The split saves 3.601 ms in the complete lighting replay and 2.050 ms of lighting GPU elapsed at matched fullscreen Home. Mean presented frame interval falls by 2.935 ms. The owner authorizes push, main merge and Issue46 closure. Issue97 remains separate.
+
 ## Issue94 — owner-verified Object tab divider repair
 
 [Issue94](../work/active/issue-94-object-tab-divider.md)/PPD825:69871/bb0afef592 passes canonical build,3UI tests,346ARM64/signature/source/OpenHT/XML/harness/strict-source checks. In-world General/Object transitions keep the divider inside the panel; owner personally confirms “fixed”. Only two XUI attributes change. Push/PR/merge/closure are explicitly authorized; GitHub94 retains the publication receipt. The accepted candidate remains running for the owner with actual-log watch; no release is requested. Separate issue68 code/PR93 remains untouched.

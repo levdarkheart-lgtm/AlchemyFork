@@ -3594,20 +3594,22 @@ private:
         const ALMetalWorldProjectorLightingScene* projector = nullptr,
         const ALMetalWorldModernSkyScene* modern_sky = nullptr,
         bool* native_prefix = nullptr);
+    enum class LightingAttachments { color_only, with_depth, with_ssr_tile };
     bool validateLocalLighting(const ALMetalRenderTarget& target,
         const ALMetalWorldLocalLightingScene& scene,
         std::string* error);
     bool encodeLocalLighting(ALMetalRenderEncoder& encoder,
         ALMetalCommandBuffer& command, const ALMetalWorldLocalLightingScene& scene,
-        bool with_depth, std::string* error);
+        LightingAttachments attachments, std::string* error);
     bool prepareProjectorLighting(const ALMetalRenderTarget& target,
         const ALMetalWorldProjectorLightingScene& scene,
         bool& needs_shadows, std::string* error);
     bool encodeProjectorLighting(ALMetalRenderEncoder& encoder,
         const ALMetalWorldProjectorLightingScene& scene,
-        bool needs_shadows, bool with_depth, std::string* error);
+        bool needs_shadows, LightingAttachments attachments, std::string* error);
     bool encodeModernSky(ALMetalRenderEncoder& encoder,
-        const ALMetalWorldModernSkyScene& scene, std::string* error);
+        const ALMetalWorldModernSkyScene& scene, std::string* error,
+        const ALMetalRenderPipeline* tile_pipeline = nullptr);
     std::unique_ptr<ALMetalRenderTarget> renderExposureInternal(
         const ALMetalWorldExposureScene& scene, bool meter_only,
         std::string* error);

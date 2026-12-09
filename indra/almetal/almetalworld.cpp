@@ -1618,6 +1618,28 @@ namespace
                    depth.usage, ALMetalTextureUsage::shader_read);
     }
 
+    // The full-resolution history retains its exact raw reverse-Z samples.
+    // Certify only the projection family for which a cell's maximum raw
+    // depth is a lower bound on every sample's axial distance.
+    bool supportsSSRDepthBounds(const ALMetalWorldScreenSpaceReflections& history)
+    {
+        const auto& constants = history.constants;
+        const auto& depth = history.scene_depth->descriptor();
+        const auto* inverse = constants.inverse_projection;
+        const auto* projection = constants.projection;
+        return constants.config[0] == 1u &&
+            constants.screen[0] == static_cast<float>(depth.width) &&
+            constants.screen[1] == static_cast<float>(depth.height) &&
+            depth.hazard_tracking == ALMetalHazardTrackingMode::tracked &&
+            depth.swizzle[0] == ALMetalTextureSwizzle::red &&
+            projection[3] == 0.f && projection[7] == 0.f &&
+            projection[11] == -1.f && projection[15] == 0.f &&
+            inverse[2] == 0.f && inverse[3] == 0.f &&
+            inverse[6] == 0.f && inverse[7] == 0.f &&
+            inverse[10] == 0.f && inverse[11] > 0.f &&
+            inverse[14] == -1.f && inverse[15] == 0.f;
+    }
+
     const char* invalidDirectionalShadowsReason(
         const ALMetalWorldDirectionalShadows* shadows)
     {
@@ -3444,6 +3466,13 @@ struct ALMetalWorldGBufferRenderer::Impl
         high_probe_tile_light_map_pipelines;
     std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>
         candidate_base_pipelines, candidate_probe_tile_base_pipelines;
+    struct SSRTileLightingPipelines
+    {
+        std::unique_ptr<ALMetalRenderPipeline> trace, bounded_trace, base, prepared, sky, points, projectors, high_projectors;
+    };
+    std::array<SSRTileLightingPipelines, 2> ssr_tile_lighting;
+    std::unique_ptr<ALMetalRenderPipeline> ssr_tile_modern_sky;
+    std::unique_ptr<ALMetalComputePipeline> ssr_depth_bounds;
     std::unique_ptr<ALMetalComputePipeline> probe_candidate_pipeline;
     std::unique_ptr<ALMetalComputePipeline> brdf_lut_pipeline;
     std::unique_ptr<ALMetalComputePipeline> hero_probe_filter_pipeline;
@@ -8769,6 +8798,66 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
     modern.label = "Alchemy exposure water provenance";
     impl->meter_water_pipeline = ALMetalRenderPipeline::create(device, modern, error);
     if (!impl->modern_sky_pipeline || !impl->modern_cube_pipeline || !impl->meter_water_pipeline) return nullptr;
+
+    // Every draw in the combined encoder needs the same attachment formats.
+    // Stage optional pipelines before a frame can select the memoryless layout.
+    if (device.info().highest_apple_family >= 7 &&
+        impl->library->hasFunction("almetal_world_ssr_tile_producer_fragment") &&
+        impl->library->hasFunction("almetal_world_ssr_tile_base_fragment"))
+    {
+        std::string optional_error;
+        const auto tile_pipeline = [&](const ALMetalRenderPipeline& source,
+                                       const char* fragment = nullptr, bool writes_ssr = false)
+        {
+            auto descriptor = source.descriptor();
+            descriptor.library = impl->library.get();
+            descriptor.color_attachment_count = 2;
+            descriptor.colors[1].format = ALMetalPixelFormat::rgba32_float;
+            descriptor.colors[1].write_mask = writes_ssr
+                ? ALMetalColorWriteMask::all : ALMetalColorWriteMask::none;
+            if (writes_ssr) descriptor.colors[0].write_mask = ALMetalColorWriteMask::none;
+            if (fragment) descriptor.fragment_function = fragment;
+            descriptor.label += " (tile SSR)";
+            return ALMetalRenderPipeline::create(device, descriptor, &optional_error);
+        };
+        impl->ssr_tile_modern_sky = tile_pipeline(*impl->modern_sky_pipeline);
+        if (impl->library->hasFunction("almetal_world_ssr_build_bounds") &&
+            impl->library->hasFunction("almetal_world_ssr_tile_bounded_producer_fragment"))
+        {
+            ALMetalComputePipelineDescriptor bounds_pipeline;
+            bounds_pipeline.library = impl->library.get();
+            bounds_pipeline.function = "almetal_world_ssr_build_bounds";
+            bounds_pipeline.label = "Alchemy SSR nearest depth bounds";
+            impl->ssr_depth_bounds = ALMetalComputePipeline::create(device, bounds_pipeline, &optional_error);
+        }
+        for (std::size_t hdr = 0; hdr < impl->ssr_tile_lighting.size(); ++hdr)
+        {
+            auto& tile = impl->ssr_tile_lighting[hdr];
+            tile.trace = tile_pipeline(*impl->base_light_pipelines[hdr],
+                "almetal_world_ssr_tile_producer_fragment", true);
+            if (impl->ssr_depth_bounds)
+                tile.bounded_trace = tile_pipeline(*impl->base_light_pipelines[hdr],
+                    "almetal_world_ssr_tile_bounded_producer_fragment", true);
+            tile.base = tile_pipeline(*impl->base_light_pipelines[hdr],
+                "almetal_world_ssr_tile_base_fragment");
+            if (impl->candidate_base_pipelines[hdr] &&
+                impl->library->hasFunction("almetal_world_ssr_tile_base_candidates_fragment"))
+            {
+                tile.prepared = tile_pipeline(*impl->candidate_base_pipelines[hdr],
+                    "almetal_world_ssr_tile_base_candidates_fragment");
+            }
+            tile.sky = tile_pipeline(*impl->base_light_sky_pipelines[hdr]);
+            tile.points = tile_pipeline(*impl->main_local_light_pipelines[hdr]);
+            tile.projectors = tile_pipeline(*impl->main_projector_light_pipelines[hdr]);
+            tile.high_projectors = tile_pipeline(*impl->high_main_projector_light_pipelines[hdr]);
+            if (!tile.trace || !tile.base || !tile.sky || !tile.points ||
+                !tile.projectors || !tile.high_projectors ||
+                (impl->candidate_base_pipelines[hdr] && !tile.prepared))
+            {
+                tile = {};
+            }
+        }
+    }
     for (std::size_t format = 0; format < 3; ++format)
     {
         modern.colors[0].format = format == 1 ? ALMetalPixelFormat::rg11b10_float : ALMetalPixelFormat::rgba8_unorm;
@@ -12352,8 +12441,9 @@ bool ALMetalWorldGBufferRenderer::validateLocalLighting(
 
 bool ALMetalWorldGBufferRenderer::encodeLocalLighting(
     ALMetalRenderEncoder& encoder, ALMetalCommandBuffer& command,
-    const ALMetalWorldLocalLightingScene& scene, bool with_depth, std::string* error)
+    const ALMetalWorldLocalLightingScene& scene, LightingAttachments attachments, std::string* error)
 {
+    const bool with_depth = attachments != LightingAttachments::color_only;
     const auto& input = scene.gbuffer->descriptor();
     const auto* albedo = scene.gbuffer->colorTexture(0);
     const auto* specular = scene.gbuffer->colorTexture(1);
@@ -12414,6 +12504,11 @@ bool ALMetalWorldGBufferRenderer::encodeLocalLighting(
             encoder.setFragmentSampler(
                 1, mImpl->linear_clamp_sampler.get(), error);
 
+        const std::size_t format = scene.hdr ? 1u : 0u;
+        const auto& pipeline = attachments == LightingAttachments::with_ssr_tile
+            ? mImpl->ssr_tile_lighting[format].points
+            : (with_depth ? mImpl->main_local_light_pipelines[format]
+                          : mImpl->local_light_accumulation_pipelines[format]);
         const auto draw_lights =
             [&](std::size_t first, std::size_t count,
                 const ALMetalScissorRect& light_scissor)
@@ -12425,9 +12520,7 @@ bool ALMetalWorldGBufferRenderer::encodeLocalLighting(
                 constants.config[0] = static_cast<std::uint32_t>(count);
                 encoded =
                     encoder.setScissor(light_scissor, error) &&
-                    encoder.setPipeline(
-                        *(with_depth ? mImpl->main_local_light_pipelines[scene.hdr ? 1 : 0] : mImpl->local_light_accumulation_pipelines[scene.hdr ? 1 : 0]),
-                        error) &&
+                    encoder.setPipeline(*pipeline, error) &&
                     encoder.setFragmentBuffer(
                         0, *lights.buffer,
                         lights.offset + first * sizeof(ALMetalWorldLocalLight), error) &&
@@ -12514,7 +12607,7 @@ bool ALMetalWorldGBufferRenderer::accumulateLocalLights(
         return false;
     }
 
-    const bool encoded = encodeLocalLighting(*encoder, *command, scene, false, error);
+    const bool encoded = encodeLocalLighting(*encoder, *command, scene, LightingAttachments::color_only, error);
     const bool ended = encoder->end(error);
     if (!mImpl->finishCommandBuffer(
             owned_command, encoded && ended, error))
@@ -12690,9 +12783,10 @@ bool ALMetalWorldGBufferRenderer::prepareProjectorLighting(
 
 bool ALMetalWorldGBufferRenderer::encodeProjectorLighting(
     ALMetalRenderEncoder& encoder, const ALMetalWorldProjectorLightingScene& scene,
-    bool needs_shadows, bool with_depth, std::string* error)
+    bool needs_shadows, LightingAttachments attachments, std::string* error)
 {
     if (scene.light_count == 0) return true;
+    const bool with_depth = attachments != LightingAttachments::color_only;
     const auto& input = scene.gbuffer->descriptor();
     if (ALMetalDiagnosticTelemetry::enabled())
     {
@@ -12728,17 +12822,21 @@ bool ALMetalWorldGBufferRenderer::encodeProjectorLighting(
         needs_shadows
             ? scene.projector_shadows->constants
             : mImpl->unshadowed_constants;
-    const auto& projector_pipelines = highShadowQuality(projector_shadows)
-        ? (with_depth ? mImpl->high_main_projector_light_pipelines
-                      : mImpl->high_projector_light_pipelines)
-        : (with_depth ? mImpl->main_projector_light_pipelines
-                      : mImpl->projector_light_pipelines);
+    const std::size_t format = scene.hdr ? 1u : 0u;
+    const bool high_shadow = highShadowQuality(projector_shadows);
+    const auto& tile = mImpl->ssr_tile_lighting[format];
+    const auto& pipeline = attachments == LightingAttachments::with_ssr_tile
+        ? (high_shadow ? tile.high_projectors : tile.projectors)
+        : (high_shadow
+            ? (with_depth ? mImpl->high_main_projector_light_pipelines[format]
+                          : mImpl->high_projector_light_pipelines[format])
+            : (with_depth ? mImpl->main_projector_light_pipelines[format]
+                          : mImpl->projector_light_pipelines[format]));
     bool encoded =
         encoder.setViewport(viewport, error) &&
         encoder.setScissor(scissor, error) &&
         encoder.setCullMode(ALMetalCullMode::none, error) &&
-        encoder.setPipeline(
-            *projector_pipelines[scene.hdr ? 1 : 0], error) &&
+        encoder.setPipeline(*pipeline, error) &&
         encoder.setFragmentTexture(0, albedo, error) &&
         encoder.setFragmentTexture(1, specular, error) &&
         encoder.setFragmentTexture(2, normal, error) &&
@@ -12858,7 +12956,7 @@ bool ALMetalWorldGBufferRenderer::accumulateProjectorLights(
         return false;
     }
 
-    const bool encoded = encodeProjectorLighting(*encoder, scene, needs_shadows, false, error);
+    const bool encoded = encodeProjectorLighting(*encoder, scene, needs_shadows, LightingAttachments::color_only, error);
     const bool ended = encoder->end(error);
     if (!mImpl->finishCommandBuffer(
             owned_command, encoded && ended, error))
@@ -26566,17 +26664,25 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
     // the expensive base shader, while a second cheap draw transfers sky.
     // The temporary wrapper outlives its borrowed pass descriptor, and the
     // exact command separately pins it through completion or abandonment.
-    std::shared_ptr<ALMetalTexture> tile_visibility;
-    if (tile_light_map)
+    const std::size_t pipeline_index = scene.hdr ? 1u : 0u;
+    const auto& ssr_tile = mImpl->ssr_tile_lighting[pipeline_index];
+    const bool can_tile_ssr = local && !tile_light_map &&
+        scene.screen_space_reflections &&
+        ssr_tile.trace && (!modern_sky || mImpl->ssr_tile_modern_sky);
+    std::shared_ptr<ALMetalTexture> tile_texture;
+    if (tile_light_map || can_tile_ssr)
     {
         ALMetalTextureDescriptor tile;
-        tile.format = ALMetalPixelFormat::rg8_unorm;
+        tile.format = tile_light_map ? ALMetalPixelFormat::rg8_unorm : ALMetalPixelFormat::rgba32_float;
         tile.width = input.width; tile.height = input.height;
         tile.storage = ALMetalStorageMode::memoryless;
         tile.usage = ALMetalTextureUsage::render_target;
-        tile.label = "Alchemy probe tile-only RG8 shadow visibility";
-        tile_visibility = ALMetalTexture::create(*mImpl->device, tile, error);
-        if (!tile_visibility) return nullptr;
+        tile.label = tile_light_map ? "Alchemy probe tile-only RG8 shadow visibility"
+                                    : "Alchemy main tile-only SSR radiance and confidence";
+        std::string optional_error;
+        tile_texture = ALMetalTexture::create(*mImpl->device, tile,
+                                              tile_light_map ? error : &optional_error);
+        if (tile_light_map && !tile_texture) return nullptr;
     }
     ALMetalRenderTargetDescriptor pass_target_descriptor;
     pass_target_descriptor.width = input.width;
@@ -26584,25 +26690,43 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
     pass_target_descriptor.colors[0].format =
         output_descriptor.colors[0].format;
     pass_target_descriptor.colors[0].texture = output->colorTexture(0);
-    if (tile_visibility)
-    {
-        pass_target_descriptor.color_attachment_count = 2;
-        pass_target_descriptor.colors[1].format = ALMetalPixelFormat::rg8_unorm;
-        pass_target_descriptor.colors[1].shader_read = false;
-        pass_target_descriptor.colors[1].texture = tile_visibility.get();
-    }
     pass_target_descriptor.depth_stencil_format =
         ALMetalPixelFormat::depth32_float_stencil8;
     pass_target_descriptor.depth_stencil_shader_read = true;
     pass_target_descriptor.depth_stencil_texture = depth;
     pass_target_descriptor.label =
         "Alchemy borrowed-depth world base-light pass target";
-    auto pass_target = mImpl->makeRenderTarget(
-        *mImpl->device, pass_target_descriptor, error);
-    if (!pass_target)
+    ALMetalRenderPassConfig pass_config;
+    pass_config.raster_tile_size =
+        scene.lighting_raster_tile_size == ALMetalRasterTileSize::tile16 &&
+        mImpl->device->info().highest_apple_family < 4
+            ? ALMetalRasterTileSize::automatic : scene.lighting_raster_tile_size;
+    pass_config.colors[0].load = ALMetalLoadAction::clear;
+    pass_config.colors[0].store = ALMetalStoreAction::store;
+    pass_config.colors[0].clear = {0.0, 0.0, 0.0, 0.0};
+    pass_config.depth_load = ALMetalLoadAction::load;
+    pass_config.depth_store = ALMetalStoreAction::store;
+    pass_config.stencil_load = ALMetalLoadAction::load;
+    pass_config.stencil_store = ALMetalStoreAction::store;
+    std::unique_ptr<ALMetalRenderTarget> pass_target;
+    const auto make_pass = [&](std::string* pass_error)
     {
-        return nullptr;
-    }
+        pass_target_descriptor.color_attachment_count = tile_texture ? 2 : 1;
+        pass_target_descriptor.colors[1] = {};
+        if (tile_texture)
+        {
+            pass_target_descriptor.colors[1].format = tile_texture->descriptor().format;
+            pass_target_descriptor.colors[1].shader_read = false;
+            pass_target_descriptor.colors[1].texture = tile_texture.get();
+            pass_config.colors[1].load = ALMetalLoadAction::clear;
+            pass_config.colors[1].store = ALMetalStoreAction::dont_care;
+            pass_config.colors[1].clear = tile_light_map
+                ? ALMetalClearColor{1.0, 1.0, 0.0, 0.0}
+                : ALMetalClearColor{0.0, 0.0, 0.0, 0.0};
+        }
+        pass_target = mImpl->makeRenderTarget(*mImpl->device, pass_target_descriptor, pass_error);
+        return pass_target ? pass_target->makeRenderPass(pass_config, pass_error) : nullptr;
+    };
 
     bool projector_needs_shadows = false;
     if (local && (!validateLocalLighting(*output, *local, error) ||
@@ -26620,11 +26744,45 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         return nullptr;
     }
 
+    std::string optional_error;
+    auto pass = tile_texture && !tile_light_map ? make_pass(&optional_error) : nullptr;
+    if (tile_texture && !tile_light_map && (!pass || !command->retainUntilCompletion(tile_texture)))
+    {
+        // Retry the established fused layout while the command has no prefix.
+        pass.reset();
+        pass_target.reset();
+        tile_texture.reset();
+    }
+    if (!pass) pass = make_pass(error);
+    if (!pass) return nullptr;
+    if (tile_light_map && !command->retainUntilCompletion(tile_texture))
+    {
+        setError(error, "Metal probe tile visibility requires native completion ownership");
+        mImpl->finishCommandBuffer(owned_command, false, error);
+        return nullptr;
+    }
+    const bool use_ssr_tile = tile_texture && !tile_light_map;
+    constexpr std::uint32_t bounds_block_size = 8u;
+    std::shared_ptr<ALMetalTexture> depth_bounds;
+    if (use_ssr_tile && ssr_tile.bounded_trace &&
+        supportsSSRDepthBounds(*scene.screen_space_reflections))
+    {
+        const auto& raw = scene.screen_space_reflections->scene_depth->descriptor();
+        ALMetalTextureDescriptor bounds;
+        bounds.format = ALMetalPixelFormat::r32_float;
+        bounds.width = (raw.width + bounds_block_size - 1u) / bounds_block_size;
+        bounds.height = (raw.height + bounds_block_size - 1u) / bounds_block_size;
+        bounds.usage = ALMetalTextureUsage::shader_read | ALMetalTextureUsage::shader_write;
+        bounds.label = "Alchemy SSR nearest depth bounds";
+        depth_bounds = ALMetalTexture::create(*mImpl->device, bounds, &optional_error);
+        if (depth_bounds && !command->retainUntilCompletion(depth_bounds, &optional_error))
+            depth_bounds.reset();
+    }
+    const auto* base_pipeline = tile_light_map ? mImpl->probe_tile_base_pipelines[pipeline_index].get()
+        : (use_ssr_tile ? ssr_tile.base.get() : mImpl->base_light_pipelines[pipeline_index].get());
+    const auto* candidate_pipeline = tile_light_map ? mImpl->candidate_probe_tile_base_pipelines[pipeline_index].get()
+        : (use_ssr_tile ? ssr_tile.prepared.get() : mImpl->candidate_base_pipelines[pipeline_index].get());
     ALMetalProbeCandidateBinding candidate_binding;
-    const std::size_t candidate_pipeline_index = scene.hdr ? 1u : 0u;
-    const auto* candidate_pipeline = tile_light_map
-        ? mImpl->candidate_probe_tile_base_pipelines[candidate_pipeline_index].get()
-        : mImpl->candidate_base_pipelines[candidate_pipeline_index].get();
     if (scene.projection_valid && scene.reflection_probes &&
         scene.constants.environment_config[0] == 0u &&
         probe_constants.config[0] > 1.f && candidate_pipeline &&
@@ -26665,34 +26823,6 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         }
     }
 
-    if (tile_visibility && !command->retainUntilCompletion(tile_visibility))
-    {
-        setError(error, "Metal probe tile visibility requires native completion ownership");
-        mImpl->finishCommandBuffer(owned_command, false, error);
-        return nullptr;
-    }
-
-    ALMetalRenderPassConfig pass_config;
-    pass_config.raster_tile_size =
-        scene.lighting_raster_tile_size == ALMetalRasterTileSize::tile16 &&
-        mImpl->device->info().highest_apple_family < 4
-            ? ALMetalRasterTileSize::automatic : scene.lighting_raster_tile_size;
-    pass_config.colors[0].load = ALMetalLoadAction::clear;
-    pass_config.colors[0].store = ALMetalStoreAction::store;
-    pass_config.colors[0].clear = {0.0, 0.0, 0.0, 0.0};
-    if (tile_visibility)
-    {
-        pass_config.colors[1].load = ALMetalLoadAction::clear;
-        pass_config.colors[1].store = ALMetalStoreAction::dont_care;
-        pass_config.colors[1].clear = {1.0, 1.0, 0.0, 0.0};
-    }
-    pass_config.depth_load = ALMetalLoadAction::load;
-    pass_config.depth_store = ALMetalStoreAction::store;
-    pass_config.stencil_load = ALMetalLoadAction::load;
-    pass_config.stencil_store = ALMetalStoreAction::store;
-    auto pass = pass_target->makeRenderPass(pass_config, error);
-    if (!pass) return nullptr;
-
     constexpr std::uint32_t brdf_lut_size = 512;
     const bool generate_brdf_lut = !mImpl->brdf_lut_ready &&
         !mImpl->command_batch_generates_brdf_lut;
@@ -26706,6 +26836,27 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
             !compute->setTexture(0, mImpl->brdf_lut.get(), error) ||
             !compute->dispatch(
                 brdf_lut_size, brdf_lut_size, 1, 8, 8, 1, error) ||
+            !compute->end(error))
+        {
+            return nullptr;
+        }
+    }
+
+    if (depth_bounds)
+    {
+        // Read exactly the raw history and camera bound for these rays. The
+        // tracked temporary is private to this command, so no later history
+        // publication, resize or frame can make a cached bound stale.
+        if (native_prefix) *native_prefix = true;
+        const auto& history = *scene.screen_space_reflections;
+        auto compute = ALMetalComputeEncoder::begin(*command, "Alchemy SSR nearest depth bounds", error);
+        if (!compute ||
+            !compute->setPipeline(*mImpl->ssr_depth_bounds, error) ||
+            !compute->setTexture(0, history.scene_depth, error) ||
+            !compute->setTexture(1, depth_bounds.get(), error) ||
+            !compute->setBytes(0, &history.constants, sizeof(history.constants), error) ||
+            !compute->dispatch(depth_bounds->width() * bounds_block_size,
+                depth_bounds->height() * bounds_block_size, 1, bounds_block_size, bounds_block_size, 1, error) ||
             !compute->end(error))
         {
             return nullptr;
@@ -26756,7 +26907,6 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         scene.screen_space_reflections
             ? scene.screen_space_reflections->constants
             : mImpl->inactive_ssr_constants;
-    const std::size_t pipeline_index = scene.hdr ? 1 : 0;
     const bool reverse_z = scene.constants.config[0] != 0;
     const ALMetalDepthStencilState* geometry_depth = reverse_z
         ? mImpl->reverse_coverage_depth.get()
@@ -26797,10 +26947,8 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         encoder->setDepthStencilState(geometry_depth, error) &&
         encoder->setVertexBytes(
             0, &scene.constants, sizeof(scene.constants), error) &&
-        encoder->setPipeline(
-            *(candidate_binding.masks ? candidate_pipeline :
-                (tile_light_map ? mImpl->probe_tile_base_pipelines[pipeline_index].get() :
-                                 mImpl->base_light_pipelines[pipeline_index].get())), error) &&
+        encoder->setPipeline(*(use_ssr_tile ? (depth_bounds ? ssr_tile.bounded_trace.get() : ssr_tile.trace.get())
+            : (candidate_binding.masks ? candidate_pipeline : base_pipeline)), error) &&
         encoder->setFragmentBytes(
             0, &scene.constants, sizeof(scene.constants), error) &&
         mImpl->setLightingData(*encoder, *command, 1,
@@ -26825,6 +26973,7 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         encoder->setFragmentTexture(9, hero_texture, error) &&
         encoder->setFragmentTexture(10, ssr_color, error) &&
         encoder->setFragmentTexture(11, ssr_depth, error) &&
+        (!depth_bounds || encoder->setFragmentTexture(13, depth_bounds.get(), error)) &&
         encoder->setFragmentTexture(
             12, legacy_environment_texture, error) &&
         encoder->setFragmentSampler(
@@ -26834,12 +26983,20 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         encoder->setFragmentSampler(
             2, mImpl->linear_clamp_sampler.get(), error) &&
         encoder->draw(ALMetalPrimitiveType::triangle, 0, 3, 1, error);
+    if (encoded && use_ssr_tile)
+    {
+        // Both draws have identical coverage and retain their existing resource
+        // bindings. The consumer reads only this raster position's reflection.
+        encoded = encoder->setPipeline(*(candidate_binding.masks ? candidate_pipeline : base_pipeline), error) &&
+            encoder->draw(ALMetalPrimitiveType::triangle, 0, 3, 1, error);
+    }
     if (encoded && scene.constants.sky[0] != 0)
     {
+        const auto& sky_pipeline = tile_light_map ? mImpl->probe_tile_sky_pipelines[pipeline_index]
+            : (use_ssr_tile ? ssr_tile.sky : mImpl->base_light_sky_pipelines[pipeline_index]);
         encoded =
             encoder->setDepthStencilState(sky_depth, error) &&
-            encoder->setPipeline(
-                *(tile_light_map ? mImpl->probe_tile_sky_pipelines[pipeline_index] : mImpl->base_light_sky_pipelines[pipeline_index]), error) &&
+            encoder->setPipeline(*sky_pipeline, error) &&
             encoder->draw(
                 ALMetalPrimitiveType::triangle, 0, 3, 1, error);
     }
@@ -26849,14 +27006,18 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         setError(error, "Injected main lighting chain failure after encoded base");
         encoded = false;
     }
-    if (encoded && modern_sky) encoded = encodeModernSky(*encoder, *modern_sky, error);
+    if (encoded && modern_sky)
+        encoded = encodeModernSky(*encoder, *modern_sky, error,
+            use_ssr_tile ? mImpl->ssr_tile_modern_sky.get() : nullptr);
     if (encoded && local)
     {
         // Base/sky depth classification must not leak into fullscreen
         // additive lighting. Keep carried depth/stencil unchanged.
+        const auto attachments = use_ssr_tile ? LightingAttachments::with_ssr_tile
+                                              : LightingAttachments::with_depth;
         encoded = encoder->setDepthStencilState(mImpl->overlay_composite_depth.get(), error) &&
-            encodeLocalLighting(*encoder, *command, *local, true, error) &&
-            encodeProjectorLighting(*encoder, *projector, projector_needs_shadows, true, error);
+            encodeLocalLighting(*encoder, *command, *local, attachments, error) &&
+            encodeProjectorLighting(*encoder, *projector, projector_needs_shadows, attachments, error);
     }
     const bool ended = encoder->end(error);
     const bool copied_depth =
@@ -27784,9 +27945,10 @@ bool ALMetalWorldGBufferRenderer::renderModernSkyStars(ALMetalRenderTarget& gbuf
 
 bool ALMetalWorldGBufferRenderer::encodeModernSky(
     ALMetalRenderEncoder& encoder, const ALMetalWorldModernSkyScene& scene,
-    std::string* error)
+    std::string* error, const ALMetalRenderPipeline* tile_pipeline)
 {
-    bool ok = encoder.setPipeline(*mImpl->modern_sky_pipeline, error) &&
+    const auto* pipeline = tile_pipeline ? tile_pipeline : mImpl->modern_sky_pipeline.get();
+    bool ok = encoder.setPipeline(*pipeline, error) &&
         encoder.setDepthStencilState(mImpl->modern_sky_depth.get(), error) &&
         encoder.setCullMode(ALMetalCullMode::none, error) &&
         encoder.setViewport({0, 0, double(scene.width), double(scene.height), 0, 1}, error) &&
