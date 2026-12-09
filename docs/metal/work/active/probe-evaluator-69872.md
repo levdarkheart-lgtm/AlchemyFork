@@ -64,3 +64,20 @@ replayed it and verified the bounded tracer and prepared automatic-sphere
 resolve, with both SSAO stages present. The private FP32 pre-scaling
 replay changed 276 geometry pixels and slowed both native elapsed screen
 brackets by about 0.22–0.24 ms before publication. It remains research only.
+
+## Selected Xcode hardware counters
+
+The owner-completed 43-draw replay and matched diagnostic profiles show
+228 registers for the 69872 prepared resolve, 186 for 69874 packed SH and
+184 for the private 32×32 atlas, with zero spill bytes in each. The bounded
+tracer remains at 96 registers. Combined-encoder occupancy measures
+19.23%, 21.50–21.52%, and 22.48–22.58% respectively. The atlas reduces
+texture sample calls by 13.1% and adds 10–13% fragment device-memory read
+volume. These are encoder counters. Xcode's reported time changed even on
+unchanged passes, and some runs emitted invalid ALU and invocation values.
+Timing conclusions use the existing state-joined native measurements.
+
+The embedded 69874 selected profile, original Xcode exports, and exclusions
+are retained in the private evidence under `selected-lighting-xcode.md`.
+Exact packed SH remains the 69874 local review candidate. The directional
+prototype remains private, without renderer integration.
