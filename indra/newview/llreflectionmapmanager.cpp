@@ -1105,6 +1105,7 @@ bool LLReflectionMapManager::fillMetalReflectionProbes(
     }
     const S32 count = static_cast<S32>(constants.config[0]);
     bool complete_sh = mirror.mPublishedSH != nullptr;
+    bool automatic_spheres = count > 0;
     for (S32 index = 0; index < count; ++index)
     {
         const S32 cube = mProbeData.refIndex[index][0];
@@ -1133,6 +1134,7 @@ bool LLReflectionMapManager::fillMetalReflectionProbes(
                 << LL_ENDL;
             return false;
         }
+        automatic_spheres = automatic_spheres && constants.ref_index[index][3] == 0;
         complete_sh = complete_sh &&
             static_cast<size_t>(cube) <
                 mirror.mPublishedSHGenerations.size() &&
@@ -1152,6 +1154,9 @@ bool LLReflectionMapManager::fillMetalReflectionProbes(
     probes.radiance_texture = mirror.mPublishedRadiance.get();
     probes.irradiance_texture = complete_sh
         ? mirror.mPublishedSH.get() : nullptr;
+    // This certificate belongs to the exact published per-view probe pack,
+    // including the default probe. No new shader data or publication is needed.
+    constants.config[2] = automatic_spheres ? 1.f : 0.f;
     probes.constants = constants;
     return true;
 }

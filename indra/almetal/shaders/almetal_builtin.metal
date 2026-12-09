@@ -5983,6 +5983,7 @@ almetal_world_legacy_alpha_skinned_vertex(
     return almetal_world_legacy_alpha_skinned_vertex_impl(positions, normals, texcoords, colors, constants, skin_palette, encoded_weights, joint_count, tangents, texcoords1, texcoords2, vertex_id);
 }
 
+template <bool AutomaticSpheres = false>
 static bool almetal_probe_holds(
     int index, float3 position, bool automatic,
     thread bool& boxed, thread float3& box_position,
@@ -5990,7 +5991,7 @@ static bool almetal_probe_holds(
 {
     boxed = false;
     box_position = 0.0;
-    if (probes.ref_index[index].w < 0)
+    if (!AutomaticSpheres && probes.ref_index[index].w < 0)
     {
         const float4 local = probes.ref_box[index] * float4(position, 1.0);
         if (any(abs(local.xyz) > float3(1.0)))
@@ -6001,7 +6002,7 @@ static bool almetal_probe_holds(
         box_position = local.xyz;
         return true;
     }
-    if (probes.ref_index[index].w == 0 && !automatic)
+    if (!AutomaticSpheres && probes.ref_index[index].w == 0 && !automatic)
     {
         return false;
     }
@@ -6211,12 +6212,13 @@ fragment float4 almetal_world_reflection_probe_volume_fragment(
     return max(color, float4(0.0));
 }
 
+template <bool AutomaticSpheres = false>
 static float almetal_probe_weight(
     int index, float3 position, float3 box_position,
     thread float& distance_weight,
     constant ALMetalWorldReflectionProbeConstants& probes)
 {
-    if (probes.ref_index[index].w < 0)
+    if (!AutomaticSpheres && probes.ref_index[index].w < 0)
     {
         const float depth = almetal_probe_box_depth(box_position);
         distance_weight = clamp(depth, 0.0, 1.0) *
@@ -6232,11 +6234,15 @@ static float almetal_probe_weight(
         max(distance - inner_radius, 0.0) /
         max(radius - inner_radius, 0.001);
     float weight = probes.ref_params[index].z / distance;
-    distance_weight = weight * attenuation * max(radius, 1.0) * 4.0;
+    if (!AutomaticSpheres)
+    {
+        distance_weight = weight * attenuation * max(radius, 1.0) * 4.0;
+    }
     weight *= attenuation;
     return index == 0 ? max(weight, 1e-6) : weight;
 }
 
+template <bool AutomaticSpheres = false>
 static float3 almetal_probe_radiance(
     int index, float3 position, float3 box_position, float3 direction,
     float lod, bool water,
@@ -6245,7 +6251,7 @@ static float3 almetal_probe_radiance(
 {
     const float3 center = probes.ref_sphere[index].xyz;
     float3 sample_position;
-    if (probes.ref_index[index].w < 0)
+    if (!AutomaticSpheres && probes.ref_index[index].w < 0)
     {
         sample_position = almetal_probe_box_intersect_from(
             position, box_position, direction, probes.ref_box[index], 1.0);
@@ -6262,7 +6268,7 @@ static float3 almetal_probe_radiance(
         else
         {
             const float radius = probes.ref_sphere[index].w;
-            const float radius_squared = probes.ref_index[index].w < 1
+            const float radius_squared = AutomaticSpheres || probes.ref_index[index].w < 1
                 ? 4096.0 * 4096.0 : radius * radius;
             sample_position = almetal_probe_sphere_intersect(
                 position, direction, center, radius_squared);
@@ -6428,6 +6434,7 @@ static float3 almetal_sample_legacy_probes(
 
 
 
+template <bool AutomaticSpheres = false>
 static float3 almetal_probe_sh_irradiance(
     int index, float3 position, float3 box_position, float3 direction,
     float3 ambient, texture2d<uint> irradiance,
@@ -6441,7 +6448,7 @@ static float3 almetal_probe_sh_irradiance(
     }
     const float3 center = probes.ref_sphere[index].xyz;
     float3 sample_position;
-    if (probes.ref_index[index].w < 0)
+    if (!AutomaticSpheres && probes.ref_index[index].w < 0)
     {
         sample_position = almetal_probe_box_intersect_from(
             position, box_position, direction,
@@ -6450,7 +6457,7 @@ static float3 almetal_probe_sh_irradiance(
     else
     {
         const float radius = probes.ref_sphere[index].w;
-        const float radius_squared = probes.ref_index[index].w < 1
+        const float radius_squared = AutomaticSpheres || probes.ref_index[index].w < 1
             ? 4096.0 * 4096.0 : radius * radius;
         sample_position = almetal_probe_sphere_intersect(
             position, direction, center, radius_squared);
@@ -6523,6 +6530,7 @@ struct ALMetalBaseProbeSums
     float distance_weight[2];
 };
 
+template <bool AutomaticSpheres = false>
 static void almetal_base_probe_tap(
     int index, float3 position, float3 box_position,
     float3 normal, float3 ambient, bool sample_ambient,
@@ -6534,36 +6542,48 @@ static void almetal_base_probe_tap(
     thread ALMetalBaseProbeSums& sums)
 {
     float distance_weight = 0.0;
-    const float weight = almetal_probe_weight(
+    const float weight = almetal_probe_weight<AutomaticSpheres>(
         index, position, box_position, distance_weight, probes);
     const uint family =
-        clamp(abs(probes.ref_index[index].w), 0, 1) == 0 ? 0u : 1u;
+        AutomaticSpheres || clamp(abs(probes.ref_index[index].w), 0, 1) == 0 ? 0u : 1u;
     if (sample_ambient)
     {
-        sums.ambient[family] += almetal_probe_sh_irradiance(
+        sums.ambient[family] += almetal_probe_sh_irradiance<AutomaticSpheres>(
             index, position, box_position, normal, ambient,
             irradiance, probes) * weight;
     }
     if (sample_gloss)
     {
-        sums.gloss[family] += almetal_probe_radiance(
+        sums.gloss[family] += almetal_probe_radiance<AutomaticSpheres>(
             index, position, box_position, gloss_direction, gloss_lod,
             false, radiance, probe_sampler, probes) * weight;
     }
     if (sample_legacy)
     {
-        sums.legacy[family] += almetal_probe_radiance(
+        sums.legacy[family] += almetal_probe_radiance<AutomaticSpheres>(
             index, position, box_position, legacy_direction, 0.0,
             false, radiance, probe_sampler, probes) * weight;
     }
     sums.weight[family] += weight;
-    sums.distance_weight[family] += distance_weight;
+    if (!AutomaticSpheres)
+    {
+        sums.distance_weight[family] += distance_weight;
+    }
 }
 
+template <bool AutomaticSpheres = false>
 static float3 almetal_base_probe_mix(
     float3 automatic_color, float3 manual_color,
     ALMetalBaseProbeSums sums, bool automatic)
 {
+    if (AutomaticSpheres)
+    {
+        if (sums.weight[0] > 0.0)
+        {
+            automatic_color /= sums.weight[0];
+        }
+        return automatic_color + manual_color;
+    }
     if (!automatic)
     {
         automatic_color = 0.0;
@@ -6597,6 +6617,7 @@ static float3 almetal_base_dominant_direction(
     return normalize(mix(normal, reflection, factor));
 }
 
+template <bool AutomaticSpheres = false>
 static void almetal_sample_base_probes(
     bool pbr, float3 position, float3 normal, float glossiness,
     float environment_intensity, float3 ambient, bool classic_mode,
@@ -6665,17 +6686,17 @@ static void almetal_sample_base_probes(
         }
         bool boxed = false;
         float3 box_position = 0.0;
-        if (!almetal_probe_holds(
+        if (!almetal_probe_holds<AutomaticSpheres>(
                 candidate, position, automatic,
                 boxed, box_position, probes))
         {
             continue;
         }
-        if (boxed)
+        if (!AutomaticSpheres && boxed)
         {
             automatic = false;
         }
-        almetal_base_probe_tap(
+        almetal_base_probe_tap<AutomaticSpheres>(
             candidate, position, box_position, normal, ambient,
             sample_ambient, gloss_direction, gloss_lod, sample_gloss,
             reflection, sample_legacy, radiance, irradiance,
@@ -6692,25 +6713,25 @@ static void almetal_sample_base_probes(
 
     if (automatic && accepted_count < 32)
     {
-        const float3 box_position = probes.ref_index[0].w < 0
+        const float3 box_position = !AutomaticSpheres && probes.ref_index[0].w < 0
             ? (probes.ref_box[0] * float4(position, 1.0)).xyz
             : float3(0.0);
-        almetal_base_probe_tap(
+        almetal_base_probe_tap<AutomaticSpheres>(
             0, position, box_position, normal, ambient,
             sample_ambient, gloss_direction, gloss_lod, sample_gloss,
             reflection, sample_legacy, radiance, irradiance,
             probe_sampler, probes, sums);
     }
     ambient_environment = sample_ambient
-        ? almetal_base_probe_mix(
+        ? almetal_base_probe_mix<AutomaticSpheres>(
               sums.ambient[0], sums.ambient[1], sums, automatic)
         : ambient;
     gloss_environment = sample_gloss
-        ? almetal_base_probe_mix(
+        ? almetal_base_probe_mix<AutomaticSpheres>(
               sums.gloss[0], sums.gloss[1], sums, automatic)
         : float3(0.0);
     legacy_environment = sample_legacy
-        ? almetal_base_probe_mix(
+        ? almetal_base_probe_mix<AutomaticSpheres>(
               sums.legacy[0], sums.legacy[1], sums, automatic)
         : float3(0.0);
 }
@@ -14036,7 +14057,7 @@ fragment float4 almetal_world_base_light_sky_fragment(
     return float4(almetal_bounded_radiance(sky_color, 65504.0), 0.0);
 }
 
-template<bool TileReflection = false>
+template<bool TileReflection = false, bool AutomaticSpheres = false>
 static float4 almetal_world_base_light_geometry(
     ALMetalWorldLocalLightVaryings input,
     constant ALMetalWorldBaseLightingConstants& constants,
@@ -14133,7 +14154,7 @@ static float4 almetal_world_base_light_geometry(
     }
     else
     {
-        almetal_sample_base_probes(
+        almetal_sample_base_probes<AutomaticSpheres>(
             pbr, position.xyz, normal, glossiness,
             environment_intensity, ambient, classic_mode,
             probe_radiance, probe_irradiance, probe_sampler, probes,
@@ -14451,6 +14472,8 @@ fragment ALMetalWorldSSRReflection almetal_world_ssr_tile_bounded_producer_fragm
         ssr_scene_color, ssr_scene_depth, point_sampler, brdf_sampler, nearest_bounds) };
 }
 
+// Selected by the opaque resolve only for a complete automatic-sphere pack.
+constant bool almetal_automatic_probe_spheres [[function_constant(9)]];
 fragment float4 almetal_world_ssr_tile_base_fragment(
     ALMetalWorldLocalLightVaryings input [[stage_in]],
     constant ALMetalWorldBaseLightingConstants& constants [[buffer(0)]],
@@ -14475,6 +14498,15 @@ fragment float4 almetal_world_ssr_tile_base_fragment(
     sampler brdf_sampler [[sampler(2)]],
     float4 tile_reflection [[color(1), raster_order_group(0)]])
 {
+    if (is_function_constant_defined(almetal_automatic_probe_spheres) &&
+        almetal_automatic_probe_spheres)
+    {
+        return almetal_world_base_light_geometry<true, true>(input, constants, probes, hero, ssr,
+            albedo_texture, specular_texture, normal_texture, emissive_texture,
+            depth_texture, light_map.sample(point_sampler, input.texcoord).rg, probe_radiance, probe_irradiance,
+            brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
+            legacy_environment_map, point_sampler, probe_sampler, brdf_sampler, nullptr, 0u, tile_reflection);
+    }
     return almetal_world_base_light_geometry<true>(input, constants, probes, hero, ssr,
         albedo_texture, specular_texture, normal_texture, emissive_texture,
         depth_texture, light_map.sample(point_sampler, input.texcoord).rg, probe_radiance, probe_irradiance,
@@ -14517,6 +14549,16 @@ fragment float4 almetal_world_ssr_tile_base_candidates_fragment(
     const size_t word_offset =
         (size_t(tile.y) * size_t(candidate_grid.x) + size_t(tile.x)) * 8u;
     const device uint* selected_masks = inside ? candidate_masks : nullptr;
+    if (is_function_constant_defined(almetal_automatic_probe_spheres) &&
+        almetal_automatic_probe_spheres)
+    {
+        return almetal_world_base_light_geometry<true, true>(input, constants, probes, hero, ssr,
+            albedo_texture, specular_texture, normal_texture, emissive_texture,
+            depth_texture, light_map.sample(point_sampler, input.texcoord).rg, probe_radiance, probe_irradiance,
+            brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
+            legacy_environment_map, point_sampler, probe_sampler, brdf_sampler,
+            selected_masks, word_offset, tile_reflection);
+    }
     return almetal_world_base_light_geometry<true>(input, constants, probes, hero, ssr,
         albedo_texture, specular_texture, normal_texture, emissive_texture,
         depth_texture, light_map.sample(point_sampler, input.texcoord).rg, probe_radiance, probe_irradiance,
