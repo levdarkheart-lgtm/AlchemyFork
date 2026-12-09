@@ -6530,7 +6530,7 @@ struct ALMetalBaseProbeSums
     float distance_weight[2];
 };
 
-template <bool AutomaticSpheres = false>
+template <bool AutomaticSpheres = false, bool AutomaticTapMath = AutomaticSpheres>
 static void almetal_base_probe_tap(
     int index, float3 position, float3 box_position,
     float3 normal, float3 ambient, bool sample_ambient,
@@ -6542,25 +6542,25 @@ static void almetal_base_probe_tap(
     thread ALMetalBaseProbeSums& sums)
 {
     float distance_weight = 0.0;
-    const float weight = almetal_probe_weight<AutomaticSpheres>(
+    const float weight = almetal_probe_weight<AutomaticTapMath>(
         index, position, box_position, distance_weight, probes);
     const uint family =
         AutomaticSpheres || clamp(abs(probes.ref_index[index].w), 0, 1) == 0 ? 0u : 1u;
     if (sample_ambient)
     {
-        sums.ambient[family] += almetal_probe_sh_irradiance<AutomaticSpheres>(
+        sums.ambient[family] += almetal_probe_sh_irradiance<AutomaticTapMath>(
             index, position, box_position, normal, ambient,
             irradiance, probes) * weight;
     }
     if (sample_gloss)
     {
-        sums.gloss[family] += almetal_probe_radiance<AutomaticSpheres>(
+        sums.gloss[family] += almetal_probe_radiance<AutomaticTapMath>(
             index, position, box_position, gloss_direction, gloss_lod,
             false, radiance, probe_sampler, probes) * weight;
     }
     if (sample_legacy)
     {
-        sums.legacy[family] += almetal_probe_radiance<AutomaticSpheres>(
+        sums.legacy[family] += almetal_probe_radiance<AutomaticTapMath>(
             index, position, box_position, legacy_direction, 0.0,
             false, radiance, probe_sampler, probes) * weight;
     }
@@ -6617,7 +6617,7 @@ static float3 almetal_base_dominant_direction(
     return normalize(mix(normal, reflection, factor));
 }
 
-template <bool AutomaticSpheres = false>
+template <bool AutomaticSpheres = false, bool AutomaticTapMath = AutomaticSpheres>
 static void almetal_sample_base_probes(
     bool pbr, float3 position, float3 normal, float glossiness,
     float environment_intensity, float3 ambient, bool classic_mode,
@@ -6696,7 +6696,7 @@ static void almetal_sample_base_probes(
         {
             automatic = false;
         }
-        almetal_base_probe_tap<AutomaticSpheres>(
+        almetal_base_probe_tap<AutomaticSpheres, AutomaticTapMath>(
             candidate, position, box_position, normal, ambient,
             sample_ambient, gloss_direction, gloss_lod, sample_gloss,
             reflection, sample_legacy, radiance, irradiance,
@@ -6716,7 +6716,7 @@ static void almetal_sample_base_probes(
         const float3 box_position = !AutomaticSpheres && probes.ref_index[0].w < 0
             ? (probes.ref_box[0] * float4(position, 1.0)).xyz
             : float3(0.0);
-        almetal_base_probe_tap<AutomaticSpheres>(
+        almetal_base_probe_tap<AutomaticSpheres, AutomaticTapMath>(
             0, position, box_position, normal, ambient,
             sample_ambient, gloss_direction, gloss_lod, sample_gloss,
             reflection, sample_legacy, radiance, irradiance,
@@ -12964,6 +12964,9 @@ static float3 almetal_world_pre_water_pbr_local_light(
 
 
 
+// Selected for a complete automatic-sphere packet.
+constant bool almetal_automatic_probe_spheres [[function_constant(9)]];
+
 static float4 almetal_world_pre_water_pbr_fragment_shade(
     ALMetalWorldPBRVaryings input,
     array<texture2d<float>, 8> base_color_textures,
@@ -13005,8 +13008,11 @@ static float4 almetal_world_pre_water_pbr_fragment_shade(
         discard_fragment();
     }
 
+    const bool automatic_spheres =
+        is_function_constant_defined(almetal_automatic_probe_spheres) &&
+        almetal_automatic_probe_spheres;
     const uint slot_count = max(constants.config.x, 1u);
-    const uint slot = min(input.material_index,
+    const uint slot = automatic_spheres ? 0u : min(input.material_index,
                           min(slot_count - 1u, 7u));
     const ALMetalWorldPBRSlotConstants material = constants.slots[slot];
     const float4 base_color = base_color_textures[slot].sample(
@@ -13087,12 +13093,27 @@ static float4 almetal_world_pre_water_pbr_fragment_shade(
     }
     else
     {
-        almetal_sample_base_probes(
-            true, input.eye_position, normal, glossiness, 0.0,
-            ambient, classic_mode,
-            reflection_radiance, reflection_irradiance,
-            probe_sampler, probes,
-            irradiance, radiance, unused_legacy);
+        if (is_function_constant_defined(almetal_automatic_probe_spheres) &&
+            almetal_automatic_probe_spheres)
+        {
+            // Specialize traversal and accumulation. Retain the stock tap
+            // evaluation in this shader to preserve forward HDR rounding.
+            almetal_sample_base_probes<true, false>(
+                true, input.eye_position, normal, glossiness, 0.0,
+                ambient, classic_mode,
+                reflection_radiance, reflection_irradiance,
+                probe_sampler, probes,
+                irradiance, radiance, unused_legacy);
+        }
+        else
+        {
+            almetal_sample_base_probes(
+                true, input.eye_position, normal, glossiness, 0.0,
+                ambient, classic_mode,
+                reflection_radiance, reflection_irradiance,
+                probe_sampler, probes,
+                irradiance, radiance, unused_legacy);
+        }
     }
     const float3 mirror_direction = normalize(
         reflect(input.eye_position, normal));
@@ -14472,8 +14493,6 @@ fragment ALMetalWorldSSRReflection almetal_world_ssr_tile_bounded_producer_fragm
         ssr_scene_color, ssr_scene_depth, point_sampler, brdf_sampler, nearest_bounds) };
 }
 
-// Selected by the opaque resolve only for a complete automatic-sphere pack.
-constant bool almetal_automatic_probe_spheres [[function_constant(9)]];
 fragment float4 almetal_world_ssr_tile_base_fragment(
     ALMetalWorldLocalLightVaryings input [[stage_in]],
     constant ALMetalWorldBaseLightingConstants& constants [[buffer(0)]],

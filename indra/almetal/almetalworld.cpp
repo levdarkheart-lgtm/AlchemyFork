@@ -249,6 +249,9 @@ namespace
     // Matches almetal_directional_shadow_high in the same module. Other
     // qualities retain the generic shader and its runtime filter selection.
     constexpr std::uint32_t high_shadow_function_constant = 3;
+    constexpr std::uint32_t automatic_probe_spheres_constant = 9;
+    constexpr const char* automatic_probe_spheres_constant_name =
+        "almetal_automatic_probe_spheres";
     constexpr std::uint32_t diffuse_pair_function_constant = 4;
     constexpr const char* diffuse_pair_function_constant_name =
         "almetal_simple_diffuse_pair";
@@ -3427,6 +3430,7 @@ struct ALMetalWorldGBufferRenderer::Impl
         pre_water_pbr_pipelines;
     std::array<std::array<OpaqueForwardRiggedPipelines, 2>, 2>
         high_pre_water_pbr_pipelines;
+    std::unique_ptr<ALMetalRenderPipeline> single_slot_automatic_forward_pbr_pipeline;
     // Generic single-tap probe-shadow variant: HDR x coverage x rigged.
     std::array<std::array<OpaqueForwardRiggedPipelines, 2>, 2>
         probe_pre_water_pbr_pipelines;
@@ -7279,9 +7283,25 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
                 impl->high_pre_water_pbr_pipelines[hdr][coverage][rigged] =
                     impl->highShadowPipeline(
                         *impl->pre_water_pbr_pipelines[hdr][coverage][rigged], error);
-                if (!impl->high_pre_water_pbr_pipelines[hdr][coverage][rigged])
+                const auto& high_pbr =
+                    impl->high_pre_water_pbr_pipelines[hdr][coverage][rigged];
+                if (!high_pbr)
                 {
                     return nullptr;
+                }
+
+                // Prebuild the qualified HDR blend during renderer preparation.
+                // The optional specialization may be absent from older libraries.
+                if (hdr && !coverage && !rigged &&
+                    impl->library->hasBoolFunctionConstant(high_pbr->descriptor().fragment_function,
+                        automatic_probe_spheres_constant, automatic_probe_spheres_constant_name))
+                {
+                    auto descriptor = high_pbr->descriptor();
+                    descriptor.library = impl->library.get();
+                    descriptor.fragment_bool_constants.push_back({automatic_probe_spheres_constant, true});
+                    descriptor.label += " (single-slot automatic spheres)";
+                    impl->single_slot_automatic_forward_pbr_pipeline =
+                        ALMetalRenderPipeline::create(device, descriptor);
                 }
 
 
@@ -8823,7 +8843,6 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
             descriptor.label += " (tile SSR)";
             if (automatic_spheres)
             {
-                constexpr std::uint32_t automatic_probe_spheres_constant = 9;
                 if (!impl->library->hasBoolFunctionConstant(
                     descriptor.fragment_function, automatic_probe_spheres_constant))
                 {
@@ -20792,6 +20811,8 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
     // derived bounds. Reused masks never rebind an older lighting pack.
     const ALMetalWorldReflectionProbeConstants forward_probe_constants=scene.reflection_probes
         ? scene.reflection_probes->constants : ALMetalWorldReflectionProbeConstants{};
+    const bool automatic_forward_probes = probe_environment && !legacy_environment &&
+        forward_probe_constants.config[2] == 1.f;
     std::array<float,16> forward_probe_projection{};
     std::copy_n(scene.forward_probe_projection,16,forward_probe_projection.data());
     std::unique_ptr<ALMetalBuffer> water_factor_buffer;
@@ -22534,6 +22555,16 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
                         [scene.hdr ? 1 : 0]
                         [batch.pre_water_alpha_writes_coverage ? 1 : 0]
                         [rigged ? 1 : 0].get();
+                    const bool water_contact =
+                        batch.source_water_clip && contact_depth_plane[3] != 0.f;
+                    if (scene.hdr && !batch.pre_water_alpha_writes_coverage &&
+                        !rigged && !water_contact && !probe_pbr_shadow &&
+                        batch.pbr_slot_count == 1 && batch.pre_water_shadows &&
+                        automatic_forward_probes &&
+                        mImpl->single_slot_automatic_forward_pbr_pipeline)
+                    {
+                        alpha_pipeline = mImpl->single_slot_automatic_forward_pbr_pipeline.get();
+                    }
                 }
                 else if (batch.pre_water_material)
                 {
