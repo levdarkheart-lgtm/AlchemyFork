@@ -8,9 +8,9 @@
 
 [Issue94](../work/active/issue-94-object-tab-divider.md)/PPD825:69871/bb0afef592 passes canonical build,3UI tests,346ARM64/signature/source/OpenHT/XML/harness/strict-source checks. In-world General/Object transitions keep the divider inside the panel; owner personally confirms “fixed”. Only two XUI attributes change. Push/PR/merge/closure are explicitly authorized; GitHub94 retains the publication receipt. The accepted candidate remains running for the owner with actual-log watch; no release is requested. Separate issue68 code/PR93 remains untouched.
 
-## Alpha14 dispatched without monitoring; issue92 closed
+## Manual release dispatches; issue92 closed
 
-[Alpha14](../work/active/release-alpha14-main-20261207.md): run47937808112/source01c991, publish=true; not watched.
+[Alpha15](../work/active/release-alpha15-main-20261209.md): owner-authorized publication with updated notes and no run monitoring. [Alpha14 history](../work/active/release-alpha14-main-20261207.md) retains run47937808112.
 [Issue92](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/92)/PPD808–810:
 [ledger](../work/active/issue-92-edr-headroom.md) retains failures/source/private evidence.
 Original HDR/SDR shots had effective1; supported HDRVideo→XDR1600 roundtrip restores14.6093 to

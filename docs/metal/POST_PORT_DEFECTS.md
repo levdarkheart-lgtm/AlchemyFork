@@ -17731,11 +17731,11 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - Status: ready_for_owner
 - Confirmation: source_confirmed
-- Owner: Owner-requested Alpha14 main release preflight
+- Owner: Owner-requested Alpha15 main release preflight
 - Discovered: 2026-11-30
 - Original reference: Recurring metadata defect: main300db7337d publishes metal-alpha.md identifying Alpha11 and obsolete Aurora sharpening/maintenance status while latest published release isAlpha13 and the next requested release isAlpha14. Original Alpha9→11 occurrence/history is retained below.
-- Evidence: [Alpha14 release ledger](work/active/release-alpha14-main-20261207.md); [original Alpha11 ledger](work/active/release-alpha11-main-20261130.md).
-- Next action: No build/publication monitoring per owner direction. Alpha14 dispatch is accepted as run47937808112 from01c991 with publish=true; retain public-note/package verification as unobserved, without claiming release success.
+- Evidence: [Alpha15 release ledger](work/active/release-alpha15-main-20261209.md), [Alpha14 release ledger](work/active/release-alpha14-main-20261207.md) and [original Alpha11 ledger](work/active/release-alpha11-main-20261130.md).
+- Next action: Dispatch one source-pinned Alpha15 publication with the corrected notes. Retain the dispatch receipt privately and leave hosted completion unobserved at the owner’s direction.
 - Verification: Alpha14 notes now match current accepted HDR/terrain/maintenance behavior and actual supported defaults/modes. Source/notes review, unchanged production/tool/workflow trees, harness and diff checks qualify metadata. Hosted Alpha14 build/publication is deliberately unobserved, per owner no-watch instruction.
 - Owner verification: pending
 - Push approval: granted
@@ -17749,6 +17749,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Owner explicitly requests “kick off release on github, no need to watch”. Reuse727 for the same stale-note recurrence rather than allocate811. Alpha13 is the latest published release; refresh notes forAlpha14 and current accepted HDR/terrain/maintenance behavior before dispatch. Original Alpha11 evidence remains history. Publication is authorized, observation of completion is not requested.
 
 - 2026-12-07: Metadata source01c991 qualifies unchanged production/tool/workflow trees and harness/diff checks, then publishes to main. One Alpha14 dispatch at22:47:39Z returns exit0 and run47937808112 with tag26.4.0.69839-alpha14/channelAlchemy Native Preview/publish=true. Immediate identity indexing is empty; retain the returned run URL and do not poll or redispatch. Source note correction is established; hosted package/publication remains deliberately unobserved.
+- 2026-12-09: Alpha15 preflight found the same stale-note defect. The release workflow reads the Alpha14 notes from merged main `b8ec6e7964`. Refresh the public notes before the owner-authorized dispatch, retaining identical viewer, tooling and workflow sources.
 
 ## PPD-728 — RCAS input-range regression can fail for unrelated empty inputs
 

@@ -8,7 +8,7 @@
 
 [Task/evidence](../metal/work/active/issue-94-object-tab-divider.md), PPD825, branch `codex/issue-94-object-tab-divider` from mainff3aae2cdc. Candidate69871/bb0afef592 builds and passes3UI tests and app/source/decoder/signature/static gates; actual in-world tab transitions are correct and owner personally confirms “fixed”. Publication and closure are owner-authorized; [PR95](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/95)/GitHub94 record the final head/base-guarded merge receipt. No further repair or owner approval is required for this accepted scope. No release or unrelated PR93 integration is assigned.
 
-Current: [Alpha14 release](../metal/work/active/release-alpha14-main-20261207.md) dispatched as run47937808112/source01c991/tag26.4.0.69839-alpha14/publish=true. Owner says no watch; no hosted success claimed. PPD727 notes refreshed; issue92 remains closed.
+Current: [Alpha15 release](../metal/work/active/release-alpha15-main-20261209.md) is owner-authorized for publication without monitoring. PPD-727 covers the notes refresh. [Alpha14 history](../metal/work/active/release-alpha14-main-20261207.md) retains the prior dispatch.
 **Native baseline:** `fa12e198ba992ebfbbf43f8577f51e214c0a61f6`
 
 ## Issues61/86 — merged through PR87
