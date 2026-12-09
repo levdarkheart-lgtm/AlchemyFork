@@ -16,6 +16,17 @@ keep their generic binding. New resources or publication stages require
 measured benefit. Prior expanded SH storage and half-layout transfer failed
 their complete cost comparison.
 
+## Issue 99 owner acceptance
+
+The owner selected the packed-SH 69874 package for integration subject to
+ordinary review and validation on 2026-12-09.
+[Issue 99](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/99) tracks
+the exact accepted renderer delta. The irradiance atlas remains private
+research. Independent source review found no blocking issue in certification,
+pipeline selection, fallback or shader reload. The reviewed package passed
+signature and ARM64 verification, and the packaged Metal library matches the
+qualified library byte for byte. The strict OpenGL source gate passed.
+
 ## Measured 69874 qualification
 
 The signed Release app uses OpenHTJ2K 0.27.0 and the archived package shaders
@@ -30,8 +41,27 @@ replay HDR parity is an equal-input comparison.
 At saved-login Home with the default camera and loaded settings, fullscreen
 was the sole setup change. Complete live lighting GPU elapsed measured
 34.192 / 28.376 / 33.758 ms for before, candidate and restored stock.
-Display presentation averaged 19.994 / 20.007 / 19.778 FPS. Build 69874 is the
-exact-output reference for the expanded architecture study.
+The loaded VSync setting stayed enabled. Metal HUD lookbacks retained
+559 / 559 / 553 presents. Settled per-frame HUD logs supplied the interval
+percentiles from independent windows of 554 / 530 / 531 intervals.
+
+| Presented metric | 69872 before | 69874 | 69872 restored |
+| --- | ---: | ---: | ---: |
+| Mean interval, lookback | 50.037 ms | 50.119 ms | 50.678 ms |
+| Counted presents per second, lookback | 19.994 | 20.007 | 19.778 |
+| Median interval, settled HUD | 50.00 ms | 50.00 ms | 50.00 ms |
+| p95 interval, settled HUD | 62.50 ms | 62.50 ms | 62.50 ms |
+
+The complete lighting saving did not produce a repeatable frame-delivery
+gain. Opaque/optical post remained the terminal GPU command at every joined
+main-render-group completion. Actual matched CPU admission waits dropped
+from 30/89 to 13/88 and returned to 31/88 on restored stock. Device idle
+rose from 3.66% to 9.90% and returned to 5.92%. In the candidate, about
+286 ms of device idle began during viewer command encoding with no committed
+viewer work in flight. The terminal GPU-end-to-completion median measured
+0.159 / 0.150 / 0.151 ms. These joins do not extend to drawable presentation
+and do not establish another GPU stage as the sole presentation limit.
+Build 69874 is the exact-output reference for the expanded architecture study.
 
 Private evidence: `~/.codex/private/alchemy/probe-evaluator-69872-20261209/`.
 Review package: `~/Alchemy-candidates/probe-evaluator-69874/`.
