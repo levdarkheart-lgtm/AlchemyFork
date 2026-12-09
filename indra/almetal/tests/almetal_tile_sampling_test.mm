@@ -11,6 +11,8 @@
  */
 #include "almetal_world_inputs_fixture.h"
 #include "../almetaltemporalworldhistory.h"
+#include "../almetalstagetiming.h"
+#include <catch2/generators/catch_generators.hpp>
 #include <simd/simd.h>
 #include <cmath>
 #include <cstdlib>
@@ -54,12 +56,23 @@ struct TileSsrFixture : Fixture
         return value.get();
     }
 
-    TileSsrFixture()
+    explicit TileSsrFixture(bool infinite_history = false)
     {
         const float near=.1f,far=10.f,cot=1.f/std::tan(.5f);
         projection[0]=projection[5]=cot; projection[10]=near/(far-near);
         projection[11]=-1.f; projection[14]=far*near/(far-near);
-        inverse=tileInverse(projection);
+        if (infinite_history)
+        {
+            projection[10] = 0.f;
+            projection[14] = near;
+            inverse[0] = inverse[5] = 1.f / cot;
+            inverse[11] = 1.f / near;
+            inverse[14] = -1.f;
+        }
+        else
+        {
+            inverse=tileInverse(projection);
+        }
         ALMetalTextureDescriptor d;
         d.type=ALMetalTextureType::texture_cube_array;
         d.width=d.height=d.array_length=1; d.format=ALMetalPixelFormat::rgba16_float;
@@ -331,7 +344,9 @@ TEST_CASE("Constant PBR receivers characterize rough SSR before reconstruction a
 TEST_CASE("Memoryless SSR preserves serial main lighting and its published history",
           "[metal][main-lighting-renderpass][ssr-tile-parity]")
 {
-    TileSsrFixture f;
+    const bool infinite_history = GENERATE(false, true);
+    CAPTURE(infinite_history);
+    TileSsrFixture f(infinite_history);
     if (f.device->info().highest_apple_family < 7)
         SKIP("The tile SSR layout requires Apple GPU family 7 or later");
     f.data->beginFrame(++f.data_world);
@@ -480,13 +495,23 @@ TEST_CASE("Memoryless SSR preserves serial main lighting and its published histo
     projector.hdr = projector.normal_hdr = projector.reverse_z = true;
     std::copy(f.inverse.begin(), f.inverse.end(), projector.inverse_projection);
 
+    struct RestoreTiming
+    {
+        bool old = ALMetalDevice::commandTimingEnabled();
+        RestoreTiming() { ALMetalDevice::setCommandTimingEnabled(true); }
+        ~RestoreTiming() { ALMetalDevice::setCommandTimingEnabled(old); }
+    } restore_timing;
     const auto render = [&](bool compound, bool reflections)
     {
         base.screen_space_reflections = reflections ? &ssr : nullptr;
         REQUIRE(f.renderer->beginCommandBatch("Tile SSR full-lighting parity", &f.error));
         std::unique_ptr<ALMetalRenderTarget> output;
+        std::unique_ptr<ALMetalStageTimingWindow> timing;
         if (compound)
         {
+            timing = ALMetalStageTimingWindow::create(*f.device, 16, &f.error, true);
+            REQUIRE(timing);
+            ALMetalStageTimingScope scope(timing.get(), 1, 1, -1);
             auto result = f.renderer->renderMainLightingChain(base, &sky, local, projector, &f.error);
             INFO(f.error);
             REQUIRE(result.status == ALMetalWorldLightingChainStatus::encoded);
@@ -505,17 +530,33 @@ TEST_CASE("Memoryless SSR preserves serial main lighting and its published histo
         REQUIRE(completion);
         REQUIRE(f.renderer->commitCommandBatch(&f.error));
         REQUIRE(completion->waitUntilCompleted(&f.error));
+        if (timing)
+        {
+            REQUIRE(timing->seal(&f.error));
+            std::vector<ALMetalStageTimingResult> passes;
+            REQUIRE(timing->poll(passes, &f.error));
+            CHECK(timing->isFinished());
+            const auto used_bounds = std::any_of(passes.begin(), passes.end(), [](const auto& entry) {
+                return entry.compute && std::any_of(entry.pipelines.begin(), entry.pipelines.end(), [](const auto& pipeline) {
+                    return pipeline.compute == "almetal_world_ssr_build_bounds";
+                });
+            });
+            CHECK(used_bounds == infinite_history);
+            const auto* expected_producer = infinite_history
+                ? "almetal_world_ssr_tile_bounded_producer_fragment"
+                : "almetal_world_ssr_tile_producer_fragment";
+            const auto used_producer = std::any_of(passes.begin(), passes.end(), [&](const auto& entry) {
+                return std::any_of(entry.pipelines.begin(), entry.pipelines.end(), [&](const auto& pipeline) {
+                    return pipeline.fragment == expected_producer;
+                });
+            });
+            CHECK(used_producer);
+        }
         REQUIRE(output);
         REQUIRE(output->descriptor().color_attachment_count == 1);
         REQUIRE(output->depthStencilTexture() == receiver->depthStencilTexture());
         return read_hdr(*output);
     };
-    struct RestoreTiming
-    {
-        bool old = ALMetalDevice::commandTimingEnabled();
-        RestoreTiming() { ALMetalDevice::setCommandTimingEnabled(true); }
-        ~RestoreTiming() { ALMetalDevice::setCommandTimingEnabled(old); }
-    } restore;
     const auto off = render(false, false);
     const auto start_serial = ALMetalDevice::encodedDrawCallCount();
     const auto serial = render(false, true);

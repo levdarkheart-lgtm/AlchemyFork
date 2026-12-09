@@ -7048,6 +7048,95 @@ static bool almetal_ssr_sample_matches_receiver_band(
         arithmetic_allowance + plane_thickness;
 }
 
+// Nearest axial history depth for each 8x8 block, with a one-texel halo.
+// The halo includes ambiguous nearest-sampler boundaries and clipped edges.
+kernel void almetal_world_ssr_build_bounds(
+    texture2d<float, access::read> raw [[texture(0)]],
+    texture2d<float, access::write> bounds [[texture(1)]],
+    constant ALMetalWorldScreenSpaceReflectionConstants& ssr [[buffer(0)]],
+    uint2 block [[threadgroup_position_in_grid]],
+    uint local_index [[thread_index_in_threadgroup]],
+    uint simd_group [[simdgroup_index_in_threadgroup]],
+    uint lane [[thread_index_in_simdgroup]],
+    uint lanes [[threads_per_simdgroup]],
+    uint2 group_size [[threads_per_threadgroup]])
+{
+    const uint threads = group_size.x * group_size.y;
+    const int2 last = int2(raw.get_width(), raw.get_height()) - 1;
+    const int2 origin = int2(block * 8u) - 1;
+    // The FP32 ordering of nonnegative finite values matches their bit
+    // ordering. Encode nonfinite raw inputs as the highest sentinel so
+    // an uncertain block never excludes a stock depth sample.
+    constexpr uint invalid_depth = 0x7f800000u;
+    uint nearest = 0;
+    for (uint index = local_index; index < 100u; index += threads)
+    {
+        const int2 offset = int2(index % 10u, index / 10u);
+        const uint2 pixel = uint2(clamp(origin + offset, int2(0), last));
+        const uint bits = as_type<uint>(raw.read(pixel).r);
+        const uint magnitude = bits & 0x7fffffffu;
+        const uint value = magnitude >= invalid_depth ? invalid_depth
+            : ((bits & 0x80000000u) != 0u ? 0u : bits);
+        nearest = max(nearest, value);
+    }
+    const uint simd_nearest = simd_max(nearest);
+    threadgroup uint partial_nearest[64];
+    if (lane == 0)
+    {
+        partial_nearest[simd_group] = simd_nearest;
+    }
+    threadgroup_barrier(mem_flags::mem_threadgroup);
+    if (local_index == 0)
+    {
+        uint nearest_bits = 0;
+        const uint groups = (threads + lanes - 1) / lanes;
+        for (uint group = 0; group < groups; ++group)
+        {
+            nearest_bits = max(nearest_bits, partial_nearest[group]);
+        }
+        // Zero cannot satisfy the guarded coarse skip below.
+        const float nearest_axial = nearest_bits == invalid_depth ? 0.0
+            : almetal_ssr_linear_depth(float2(0.5), as_type<float>(nearest_bits), ssr);
+        bounds.write(float4(nearest_axial), block);
+    }
+}
+
+static uint2 almetal_ssr_nearest_bound_dimensions(
+    texture2d<float> depth, texture2d<float, access::read> bounds,
+    constant ALMetalWorldScreenSpaceReflectionConstants& ssr)
+{
+    const uint2 dimensions(depth.get_width(), depth.get_height());
+    const uint2 bounds_size(bounds.get_width(), bounds.get_height());
+    const float4 inverse_z = ssr.inverse_projection[2];
+    const uint inverse_w_bits = as_type<uint>(inverse_z.w);
+    // Max raw depth orders nearest axial depth for this stored reverse-Z
+    // history projection, where the axial rows do not depend on XY.
+    const bool eligible = ssr.config.x == 1u &&
+        all(ssr.screen.xy == float2(dimensions)) &&
+        all(bounds_size == (dimensions + 7u) / 8u) &&
+        all(ssr.inverse_projection[0].zw == float2(0.0)) &&
+        all(ssr.inverse_projection[1].zw == float2(0.0)) &&
+        inverse_z.z == 0.0 &&
+        inverse_w_bits > 0u && inverse_w_bits < 0x7f800000u &&
+        all(ssr.inverse_projection[3].zw == float2(-1.0, 0.0));
+    return eligible ? dimensions : uint2(0u);
+}
+
+static bool almetal_ssr_coarse_sample_behind_bound(
+    float2 uv, float3 position, float source_depth, float thickness,
+    uint2 dimensions, texture2d<float, access::read> bounds)
+{
+    const uint2 block = min(uint2(uv * float2(dimensions)) >> 3u,
+                           uint2(bounds.get_width(), bounds.get_height()) - 1u);
+    const float nearest = bounds.read(block).r;
+    const float cutoff = max(abs(position.z) + max(thickness, 0.0),
+                             source_depth + 0.1);
+    constexpr float float_epsilon = 1.1920928955078125e-7;
+    const float guard = 32.0 * float_epsilon * (abs(cutoff) + abs(nearest) + 1.0);
+    return cutoff + guard < nearest;
+}
+
+template<bool UseNearestBound = false>
 static bool almetal_ssr_trace(
     float3 position, float3 reflection,
     float3 source_position_in_history,
@@ -7055,7 +7144,8 @@ static bool almetal_ssr_trace(
     texture2d<float> scene_color, texture2d<float> scene_depth,
     sampler color_sampler, sampler depth_sampler,
     constant ALMetalWorldScreenSpaceReflectionConstants& ssr,
-    float3 receiver_geometric_normal)
+    float3 receiver_geometric_normal,
+    texture2d<float, access::read> nearest_bounds = {}, uint2 bound_dimensions = 0u)
 {
     const float receiver_camera_side = dot(position, receiver_geometric_normal);
     const bool constrain_receiver = any(receiver_geometric_normal != float3(0.0));
@@ -7099,6 +7189,17 @@ static bool almetal_ssr_trace(
             if (any(screen_position > 1.0) || any(screen_position < 0.0))
             {
                 break;
+            }
+            if (UseNearestBound && bound_dimensions.x != 0u && !constrain_receiver &&
+                almetal_ssr_coarse_sample_behind_bound(
+                    screen_position, marching_position, source_depth, ssr.trace.z,
+                    bound_dimensions, nearest_bounds))
+            {
+                // Both possible early breaks are excluded and the stock
+                // direction sign is -1. Keep the same coarse step.
+                marching_position += step;
+                step *= ssr.sampling.y;
+                continue;
             }
             const float raw_depth = scene_depth.sample(
                 depth_sampler, almetal_ssr_source_uv(screen_position)).r;
@@ -7190,6 +7291,7 @@ static bool almetal_ssr_trace(
     return hit;
 }
 
+template<bool UseNearestBound = false>
 static float4 almetal_sample_ssr_pattern(
     float2 gl_screen_position, float2 rough_sample_seed,
     float3 position, float3 normal,
@@ -7197,7 +7299,9 @@ static float4 almetal_sample_ssr_pattern(
     texture2d<float> scene_color, texture2d<float> scene_depth,
     sampler color_sampler, sampler depth_sampler,
     constant ALMetalWorldScreenSpaceReflectionConstants& ssr,
-    float3 receiver_geometric_normal)
+    float3 receiver_geometric_normal,
+    texture2d<float, access::read> nearest_bounds = {},
+    uint2 bound_dimensions = 0u)
 {
     constexpr float minimum_opaque_glossiness = 1.7 / 3.0;
     if (ssr.config.y < 1u ||
@@ -7228,10 +7332,8 @@ static float4 almetal_sample_ssr_pattern(
 
     const float roughness = 1.0 - trace_glossiness;
     const int maximum_samples = max(1, int(ssr.sampling.x));
-    // A single randomized rough ray turns reflection hit/miss into visible
-    // peppering on otherwise smooth surfaces. Spend up to four rays within
-    // the configured cap; exact mirror rays and counts already at least four
-    // retain their existing behavior. Keep the same estimator, footprint and hit weighting.
+    // Rough surfaces use up to four rays within the configured cap.
+    // Mirror rays and larger roughness-scaled counts retain their original allocation.
     const int minimum_samples = roughness > 0.0
         ? min(4, maximum_samples) : 1;
     const int total_samples = clamp(
@@ -7257,11 +7359,11 @@ static float4 almetal_sample_ssr_pattern(
              second_basis * coefficients.y) * roughness;
         float4 hit_color = 0.0;
         float hit_depth = 0.0;
-        if (almetal_ssr_trace(
+        if (almetal_ssr_trace<UseNearestBound>(
                 position, normalize(randomized), source_position_in_history,
                 hit_color, hit_depth,
                 scene_color, scene_depth, color_sampler, depth_sampler,
-                ssr, receiver_geometric_normal))
+                ssr, receiver_geometric_normal, nearest_bounds, bound_dimensions))
         {
             ++hits;
             hit_color.a = 0.0;
@@ -7283,17 +7385,21 @@ static float4 almetal_sample_ssr_pattern(
 }
 
 // Ordinary material SSR retains its existing spatially randomized pattern.
+template<bool UseNearestBound = false>
 static float4 almetal_sample_ssr(
     float2 gl_screen_position, float3 position, float3 normal,
     float3 ray_direction, float glossiness, bool transparent,
     texture2d<float> scene_color, texture2d<float> scene_depth,
     sampler color_sampler, sampler depth_sampler,
-    constant ALMetalWorldScreenSpaceReflectionConstants& ssr)
+    constant ALMetalWorldScreenSpaceReflectionConstants& ssr,
+    texture2d<float, access::read> nearest_bounds = {},
+    uint2 bound_dimensions = 0u)
 {
-    return almetal_sample_ssr_pattern(
+    return almetal_sample_ssr_pattern<UseNearestBound>(
         gl_screen_position, gl_screen_position, position, normal,
         ray_direction, glossiness, transparent, scene_color, scene_depth,
-        color_sampler, depth_sampler, ssr, float3(0.0));
+        color_sampler, depth_sampler, ssr, float3(0.0),
+        nearest_bounds, bound_dimensions);
 }
 
 static float3 almetal_finish_legacy_ssr(
@@ -14252,6 +14358,7 @@ static float4 almetal_world_base_light_geometry(
 }
 
 // Trace and resolve use the same pixel and depth class in one render pass.
+template<bool UseNearestBound = false>
 static float4 almetal_world_ssr_tile_reflection(
     ALMetalWorldLocalLightVaryings input,
     constant ALMetalWorldBaseLightingConstants& constants,
@@ -14261,7 +14368,8 @@ static float4 almetal_world_ssr_tile_reflection(
     texture2d<float> depth_texture,
     texture2d<float> ssr_scene_color,
     texture2d<float> ssr_scene_depth,
-    sampler point_sampler, sampler brdf_sampler)
+    sampler point_sampler, sampler brdf_sampler,
+    texture2d<float, access::read> nearest_bounds = {})
 {
     const float depth = depth_texture.sample(
         point_sampler, input.texcoord).r;
@@ -14295,11 +14403,14 @@ static float4 almetal_world_ssr_tile_reflection(
         : mirror_direction;
     const float2 gl_fragment_position = float2(
         input.position.x, ssr.screen.z - input.position.y);
-    return almetal_sample_ssr(
+    // Only the opaque PBR tile producer accelerates individual depth tests.
+    const uint2 bound_dimensions = UseNearestBound && pbr
+        ? almetal_ssr_nearest_bound_dimensions(ssr_scene_depth, nearest_bounds, ssr) : uint2(0u);
+    return almetal_sample_ssr<UseNearestBound>(
         gl_fragment_position / ssr.screen.xy,
         position.xyz, normal, gloss_direction, glossiness, false,
         ssr_scene_color, ssr_scene_depth,
-        brdf_sampler, point_sampler, ssr);
+        brdf_sampler, point_sampler, ssr, nearest_bounds, bound_dimensions);
 }
 
 struct ALMetalWorldSSRReflection
@@ -14321,6 +14432,23 @@ fragment ALMetalWorldSSRReflection almetal_world_ssr_tile_producer_fragment(
 {
     return { almetal_world_ssr_tile_reflection(input, constants, ssr, specular_texture, normal_texture, depth_texture,
         ssr_scene_color, ssr_scene_depth, point_sampler, brdf_sampler) };
+}
+
+fragment ALMetalWorldSSRReflection almetal_world_ssr_tile_bounded_producer_fragment(
+    ALMetalWorldLocalLightVaryings input [[stage_in]],
+    constant ALMetalWorldBaseLightingConstants& constants [[buffer(0)]],
+    constant ALMetalWorldScreenSpaceReflectionConstants& ssr [[buffer(3)]],
+    texture2d<float> specular_texture [[texture(1)]],
+    texture2d<float> normal_texture [[texture(2)]],
+    texture2d<float> depth_texture [[texture(4)]],
+    texture2d<float> ssr_scene_color [[texture(10)]],
+    texture2d<float> ssr_scene_depth [[texture(11)]],
+    sampler point_sampler [[sampler(0)]],
+    sampler brdf_sampler [[sampler(2)]],
+    texture2d<float, access::read> nearest_bounds [[texture(13)]])
+{
+    return { almetal_world_ssr_tile_reflection<true>(input, constants, ssr, specular_texture, normal_texture, depth_texture,
+        ssr_scene_color, ssr_scene_depth, point_sampler, brdf_sampler, nearest_bounds) };
 }
 
 fragment float4 almetal_world_ssr_tile_base_fragment(

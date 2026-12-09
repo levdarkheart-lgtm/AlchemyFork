@@ -1618,6 +1618,28 @@ namespace
                    depth.usage, ALMetalTextureUsage::shader_read);
     }
 
+    // The full-resolution history retains its exact raw reverse-Z samples.
+    // Certify only the projection family for which a cell's maximum raw
+    // depth is a lower bound on every sample's axial distance.
+    bool supportsSSRDepthBounds(const ALMetalWorldScreenSpaceReflections& history)
+    {
+        const auto& constants = history.constants;
+        const auto& depth = history.scene_depth->descriptor();
+        const auto* inverse = constants.inverse_projection;
+        const auto* projection = constants.projection;
+        return constants.config[0] == 1u &&
+            constants.screen[0] == static_cast<float>(depth.width) &&
+            constants.screen[1] == static_cast<float>(depth.height) &&
+            depth.hazard_tracking == ALMetalHazardTrackingMode::tracked &&
+            depth.swizzle[0] == ALMetalTextureSwizzle::red &&
+            projection[3] == 0.f && projection[7] == 0.f &&
+            projection[11] == -1.f && projection[15] == 0.f &&
+            inverse[2] == 0.f && inverse[3] == 0.f &&
+            inverse[6] == 0.f && inverse[7] == 0.f &&
+            inverse[10] == 0.f && inverse[11] > 0.f &&
+            inverse[14] == -1.f && inverse[15] == 0.f;
+    }
+
     const char* invalidDirectionalShadowsReason(
         const ALMetalWorldDirectionalShadows* shadows)
     {
@@ -3446,10 +3468,11 @@ struct ALMetalWorldGBufferRenderer::Impl
         candidate_base_pipelines, candidate_probe_tile_base_pipelines;
     struct SSRTileLightingPipelines
     {
-        std::unique_ptr<ALMetalRenderPipeline> trace, base, prepared, sky, points, projectors, high_projectors;
+        std::unique_ptr<ALMetalRenderPipeline> trace, bounded_trace, base, prepared, sky, points, projectors, high_projectors;
     };
     std::array<SSRTileLightingPipelines, 2> ssr_tile_lighting;
     std::unique_ptr<ALMetalRenderPipeline> ssr_tile_modern_sky;
+    std::unique_ptr<ALMetalComputePipeline> ssr_depth_bounds;
     std::unique_ptr<ALMetalComputePipeline> probe_candidate_pipeline;
     std::unique_ptr<ALMetalComputePipeline> brdf_lut_pipeline;
     std::unique_ptr<ALMetalComputePipeline> hero_probe_filter_pipeline;
@@ -8798,11 +8821,23 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
             return ALMetalRenderPipeline::create(device, descriptor, &optional_error);
         };
         impl->ssr_tile_modern_sky = tile_pipeline(*impl->modern_sky_pipeline);
+        if (impl->library->hasFunction("almetal_world_ssr_build_bounds") &&
+            impl->library->hasFunction("almetal_world_ssr_tile_bounded_producer_fragment"))
+        {
+            ALMetalComputePipelineDescriptor bounds_pipeline;
+            bounds_pipeline.library = impl->library.get();
+            bounds_pipeline.function = "almetal_world_ssr_build_bounds";
+            bounds_pipeline.label = "Alchemy SSR nearest depth bounds";
+            impl->ssr_depth_bounds = ALMetalComputePipeline::create(device, bounds_pipeline, &optional_error);
+        }
         for (std::size_t hdr = 0; hdr < impl->ssr_tile_lighting.size(); ++hdr)
         {
             auto& tile = impl->ssr_tile_lighting[hdr];
             tile.trace = tile_pipeline(*impl->base_light_pipelines[hdr],
                 "almetal_world_ssr_tile_producer_fragment", true);
+            if (impl->ssr_depth_bounds)
+                tile.bounded_trace = tile_pipeline(*impl->base_light_pipelines[hdr],
+                    "almetal_world_ssr_tile_bounded_producer_fragment", true);
             tile.base = tile_pipeline(*impl->base_light_pipelines[hdr],
                 "almetal_world_ssr_tile_base_fragment");
             if (impl->candidate_base_pipelines[hdr] &&
@@ -26632,7 +26667,7 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
     const std::size_t pipeline_index = scene.hdr ? 1u : 0u;
     const auto& ssr_tile = mImpl->ssr_tile_lighting[pipeline_index];
     const bool can_tile_ssr = local && !tile_light_map &&
-        scene.screen_space_reflections && scene.screen_space_reflections->constants.config[1] > 0u &&
+        scene.screen_space_reflections &&
         ssr_tile.trace && (!modern_sky || mImpl->ssr_tile_modern_sky);
     std::shared_ptr<ALMetalTexture> tile_texture;
     if (tile_light_map || can_tile_ssr)
@@ -26727,6 +26762,22 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         return nullptr;
     }
     const bool use_ssr_tile = tile_texture && !tile_light_map;
+    constexpr std::uint32_t bounds_block_size = 8u;
+    std::shared_ptr<ALMetalTexture> depth_bounds;
+    if (use_ssr_tile && ssr_tile.bounded_trace &&
+        supportsSSRDepthBounds(*scene.screen_space_reflections))
+    {
+        const auto& raw = scene.screen_space_reflections->scene_depth->descriptor();
+        ALMetalTextureDescriptor bounds;
+        bounds.format = ALMetalPixelFormat::r32_float;
+        bounds.width = (raw.width + bounds_block_size - 1u) / bounds_block_size;
+        bounds.height = (raw.height + bounds_block_size - 1u) / bounds_block_size;
+        bounds.usage = ALMetalTextureUsage::shader_read | ALMetalTextureUsage::shader_write;
+        bounds.label = "Alchemy SSR nearest depth bounds";
+        depth_bounds = ALMetalTexture::create(*mImpl->device, bounds, &optional_error);
+        if (depth_bounds && !command->retainUntilCompletion(depth_bounds, &optional_error))
+            depth_bounds.reset();
+    }
     const auto* base_pipeline = tile_light_map ? mImpl->probe_tile_base_pipelines[pipeline_index].get()
         : (use_ssr_tile ? ssr_tile.base.get() : mImpl->base_light_pipelines[pipeline_index].get());
     const auto* candidate_pipeline = tile_light_map ? mImpl->candidate_probe_tile_base_pipelines[pipeline_index].get()
@@ -26785,6 +26836,27 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
             !compute->setTexture(0, mImpl->brdf_lut.get(), error) ||
             !compute->dispatch(
                 brdf_lut_size, brdf_lut_size, 1, 8, 8, 1, error) ||
+            !compute->end(error))
+        {
+            return nullptr;
+        }
+    }
+
+    if (depth_bounds)
+    {
+        // Read exactly the raw history and camera bound for these rays. The
+        // tracked temporary is private to this command, so no later history
+        // publication, resize or frame can make a cached bound stale.
+        if (native_prefix) *native_prefix = true;
+        const auto& history = *scene.screen_space_reflections;
+        auto compute = ALMetalComputeEncoder::begin(*command, "Alchemy SSR nearest depth bounds", error);
+        if (!compute ||
+            !compute->setPipeline(*mImpl->ssr_depth_bounds, error) ||
+            !compute->setTexture(0, history.scene_depth, error) ||
+            !compute->setTexture(1, depth_bounds.get(), error) ||
+            !compute->setBytes(0, &history.constants, sizeof(history.constants), error) ||
+            !compute->dispatch(depth_bounds->width() * bounds_block_size,
+                depth_bounds->height() * bounds_block_size, 1, bounds_block_size, bounds_block_size, 1, error) ||
             !compute->end(error))
         {
             return nullptr;
@@ -26875,7 +26947,7 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         encoder->setDepthStencilState(geometry_depth, error) &&
         encoder->setVertexBytes(
             0, &scene.constants, sizeof(scene.constants), error) &&
-        encoder->setPipeline(*(use_ssr_tile ? ssr_tile.trace.get()
+        encoder->setPipeline(*(use_ssr_tile ? (depth_bounds ? ssr_tile.bounded_trace.get() : ssr_tile.trace.get())
             : (candidate_binding.masks ? candidate_pipeline : base_pipeline)), error) &&
         encoder->setFragmentBytes(
             0, &scene.constants, sizeof(scene.constants), error) &&
@@ -26901,6 +26973,7 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         encoder->setFragmentTexture(9, hero_texture, error) &&
         encoder->setFragmentTexture(10, ssr_color, error) &&
         encoder->setFragmentTexture(11, ssr_depth, error) &&
+        (!depth_bounds || encoder->setFragmentTexture(13, depth_bounds.get(), error)) &&
         encoder->setFragmentTexture(
             12, legacy_environment_texture, error) &&
         encoder->setFragmentSampler(
