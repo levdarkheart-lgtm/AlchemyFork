@@ -26,6 +26,7 @@
 
 #include "llviewerprecompiledheaders.h"
 
+#include <algorithm>
 #include <sys/stat.h>
 
 #include "llviewertexturelist.h"
@@ -929,6 +930,36 @@ void LLViewerTextureList::clearFetchingRequests()
     {
         LLViewerFetchedTexture* imagep = *iter;
         imagep->forceToDeleteRequest() ;
+    }
+}
+
+void LLViewerTextureList::reloadTextureFromSource(const LLUUID& id)
+{
+    if (id.isNull() || id == IMG_DEFAULT || id == IMG_DEFAULT_AVATAR ||
+        id == IMG_INVISIBLE || id == IMG_TRANSPARENT)
+    {
+        return;
+    }
+
+    std::vector<LLViewerFetchedTexture*> textures;
+    findTexturesByID(id, textures);
+    // The full-size and scaled entries can share one fetch worker and disk
+    // entry. Leave both alone if either entry is still loading or publishing.
+    if (textures.empty() || std::any_of(textures.begin(), textures.end(),
+        [](const LLViewerFetchedTexture* texture) { return !texture->canReloadFromSource(); }))
+    {
+        return;
+    }
+
+    LLTextureCache* cache = LLAppViewer::getTextureCache();
+    if (!cache)
+    {
+        return;
+    }
+    cache->removeFromCache(id);
+    for (auto* texture : textures)
+    {
+        texture->invalidateForSourceReload();
     }
 }
 

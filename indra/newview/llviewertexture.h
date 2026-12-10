@@ -286,6 +286,7 @@ class LLViewerFetchedTexture : public LLViewerTexture
 {
     friend class LLTextureBar; // debug info only
     friend class LLTextureView; // debug info only
+    friend class LLViewerTextureList;
 
 protected:
     /*virtual*/ ~LLViewerFetchedTexture();
@@ -469,6 +470,8 @@ private:
     bool processFetchResults(S32& desired_discard, S32 current_discard, S32 fetch_discard, F32 decode_priority);
 
     void saveRawImage() ;
+    bool canReloadFromSource() const;
+    void invalidateForSourceReload();
 
 private:
     bool  mFullyLoaded;

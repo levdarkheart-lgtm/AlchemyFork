@@ -156,6 +156,7 @@ public:
     void doPrefetchImages();
 
     void clearFetchingRequests();
+    void reloadTextureFromSource(const LLUUID& id);
 
     // do some book keeping on the specified texture
     // - updates decode priority

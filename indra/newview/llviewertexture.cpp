@@ -2580,6 +2580,35 @@ void LLViewerFetchedTexture::clearFetchedResults()
     }
 }
 
+bool LLViewerFetchedTexture::canReloadFromSource() const
+{
+    const bool remote = mFTType == FTT_DEFAULT || mFTType == FTT_SERVER_BAKE || mFTType == FTT_HOST_BAKE;
+    return remote && mGLTexturep.notNull() && !mHasFetcher && !mIsFetching &&
+        !mInFastCacheList && !mFastCacheRequest && !mNeedsCreateTexture && !mCreatePending &&
+        !mDownScalePending && mRawImage.isNull();
+}
+
+void LLViewerFetchedTexture::invalidateForSourceReload()
+{
+    // Keep callbacks and their requested discard levels. The texture's normal
+    // demand path will load new pixels and deliver them to the same consumers.
+    setIsMissingAsset(false);
+    mSavedRawImage = nullptr;
+    mSavedRawDiscardLevel = -1;
+    mSavedRawFetchFailed = false;
+    if (mAuxRawImage.notNull())
+    {
+        --sAuxCount;
+        mAuxRawImage = nullptr;
+    }
+    mAuxRawDiscardLevel = -1;
+    mAuxComponents = -1;
+    mHasAux = false;
+    mMinDiscardLevel = 0;
+    destroyTexture();
+    mGLTexturep->forceToInvalidateGLTexture(); // Also reset the discard level of CPU-only textures.
+}
+
 void LLViewerFetchedTexture::forceToDeleteRequest()
 {
     if (mHasFetcher)

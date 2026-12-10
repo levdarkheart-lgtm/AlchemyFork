@@ -60,6 +60,7 @@
 #include "llpolyskeletaldistortion.h"
 #include "lleditingmotion.h"
 #include "llemote.h"
+#include "llfetchedgltfmaterial.h"
 #include "llfilepicker.h"
 #include "llfloatertools.h"
 #include "llheadrotmotion.h"
@@ -2375,6 +2376,92 @@ void LLVOAvatar::resetSkeleton(bool reset_animations)
     }
 
     LL_DEBUGS("Avatar") << avString() << " reset ends" << LL_ENDL;
+}
+
+void LLVOAvatar::reloadAppearance()
+{
+    if (isSelf() || isControlAvatar() || isUIAvatar() || isDead())
+    {
+        return;
+    }
+
+    mRuthTimer.reset();
+    if (mLastProcessedAppearance)
+    {
+        resetSkeleton(false);
+    }
+
+    std::set<LLUUID> texture_ids;
+    collectBakedTextureUUIDs(texture_ids);
+
+    const auto collect_texture = [&texture_ids](LLViewerTexture* texture)
+    {
+        if (auto* fetched = LLViewerTextureManager::staticCastToFetchedTexture(texture))
+        {
+            texture_ids.insert(fetched->getID());
+        }
+    };
+
+    if (!isTextureDefined(mBakedTextureDatas[BAKED_HAIR].mTextureIndex))
+    {
+        collect_texture(getImage(TEX_HAIR, 0));
+    }
+
+    std::vector<LLPointer<LLViewerObject>> objects;
+    for (const auto& [point, attachment] : mAttachmentPoints)
+    {
+        if (attachment)
+        {
+            objects.insert(objects.end(), attachment->mAttachedObjects.begin(), attachment->mAttachedObjects.end());
+        }
+    }
+
+    while (!objects.empty())
+    {
+        LLPointer<LLViewerObject> object = objects.back();
+        objects.pop_back();
+        if (!object || object->isDead())
+        {
+            continue;
+        }
+
+        for (U8 face = 0; face < object->getNumTEs(); ++face)
+        {
+            collect_texture(object->getTEImage(face));
+            const LLTextureEntry* entry = object->getTE(face);
+            if (!entry)
+            {
+                continue;
+            }
+            if (entry->getMaterialParams().notNull())
+            {
+                collect_texture(object->getTENormalMap(face));
+                collect_texture(object->getTESpecularMap(face));
+            }
+            const auto* material = dynamic_cast<const LLFetchedGLTFMaterial*>(entry->getGLTFRenderMaterial());
+            if (material)
+            {
+                for (U32 slot = 0; slot < LLGLTFMaterial::GLTF_TEXTURE_INFO_COUNT; ++slot)
+                {
+                    collect_texture(material->getRenderTexture(static_cast<LLGLTFMaterial::TextureInfo>(slot)));
+                }
+            }
+        }
+
+        if (object->mDrawable.notNull())
+        {
+            gPipeline.markRebuild(object->mDrawable, LLDrawable::REBUILD_ALL);
+        }
+        const auto& children = object->getChildren();
+        objects.insert(objects.end(), children.begin(), children.end());
+    }
+
+    for (const LLUUID& id : texture_ids)
+    {
+        gTextureList.reloadTextureFromSource(id);
+    }
+    dirtyMesh();
+    LLAvatarPropertiesProcessor::getInstance()->sendAvatarTexturesRequest(getID());
 }
 
 //-----------------------------------------------------------------------------
