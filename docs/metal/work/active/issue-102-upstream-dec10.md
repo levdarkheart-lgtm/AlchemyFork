@@ -21,5 +21,5 @@
 ## Qualification
 
 - Doctor passes on Apple Silicon. The first Release configure detects an uninitialized Dullahan submodule. Initializing the pinned Dullahan gitlink and repeating the build configuration succeeds. OpenHTJ2K 0.27.0 is selected for pixel decoding.
-- The source-extracted texture aux fixture passes 35 cases and 120 checks under ASan/UBSan. New cases cover a shared UUID with a busy alias, cache eviction, callback and aux-demand preservation, and fast-cache/upload/placeholder exclusions.
+- The source-extracted texture aux fixture passes 35 cases and 122 checks under ASan/UBSan. It covers shared UUID aliases, a busy or detached fetch worker, a read-only cache, callback and aux-demand preservation, restored HTTP eligibility, and fast-cache/upload/placeholder exclusions.
 - Complete build, package identity, focused GPU/UI/CPU suites and saved-profile checks are pending.

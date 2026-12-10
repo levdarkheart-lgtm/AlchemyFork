@@ -138,11 +138,7 @@ remaining independent consumer boundaries; no repeated collection is required.
 
 ## Observed baseline
 
-[Baseline provenance](../../maintenance/baseline.json),
-[transition evidence](../../maintenance/TRANSITION.md) and
-[repair/test history](../work/active/ppd652-live-parent-crash-20261129.md)
-retain accepted fa12/69660, prior decoder/media/helper repairs and exact evidence.
-Current main and active task above supersede those historical source identities.
+[Baseline provenance](../../maintenance/baseline.json), [transition evidence](../../maintenance/TRANSITION.md) and [repair/test history](../work/active/ppd652-live-parent-crash-20261129.md) retain accepted fa12/69660, prior decoder/media/helper repairs and exact evidence. Current main and the active task supersede those historical source identities.
 
 ## Validation
 

@@ -3492,7 +3492,7 @@
       "id": "PPD-727",
       "title": "Manual release workflow reuses previous alpha identity in notes",
       "status": "ready_for_owner",
-      "next_action": "Dispatch one source-pinned Alpha15 publication with the corrected notes. Retain the dispatch receipt privately and leave hosted completion unobserved at the owner’s direction."
+      "next_action": "Dispatch one source-pinned Alpha15 publication with the corrected notes. Retain the dispatch receipt privately and leave hosted completion unobserved at the owner\u2019s direction."
     },
     {
       "id": "PPD-733",
@@ -3727,6 +3727,42 @@
       "title": "LLDB crashes during cleaned runtime environment proof",
       "status": "deferred",
       "next_action": "Preserve the host DWARF-parser crash for a separate debugger/symbol investigation. Future private environment reads must avoid this failing typed SBValue path or revalidate it; use exact matching-DWARF offsets and source/UUID/PID guards for the qualified bounded raw method. Do not alter viewer rendering."
+    },
+    {
+      "id": "PPD-826",
+      "title": "Mesh asset sections may be used without validating their complete range",
+      "status": "investigating",
+      "next_action": "Adapt the fix in its current owner and qualify the affected boundary."
+    },
+    {
+      "id": "PPD-827",
+      "title": "Mesh decomposition can index empty input",
+      "status": "investigating",
+      "next_action": "Adapt the fix in its current owner and qualify the affected boundary."
+    },
+    {
+      "id": "PPD-828",
+      "title": "Local mesh rebuild can create a drawable before assigning volume",
+      "status": "investigating",
+      "next_action": "Adapt the fix in its current owner and qualify the affected boundary."
+    },
+    {
+      "id": "PPD-829",
+      "title": "360 Capture can leave the interest-list mode changed",
+      "status": "investigating",
+      "next_action": "Adapt the fix in its current owner and qualify the affected boundary."
+    },
+    {
+      "id": "PPD-830",
+      "title": "Material responses use the general LLSD decompression ceiling",
+      "status": "investigating",
+      "next_action": "Adapt the fix in its current owner and qualify the affected boundary."
+    },
+    {
+      "id": "PPD-831",
+      "title": "Material preview coverage drives the preview glow input",
+      "status": "investigating",
+      "next_action": "Adapt the fix in its current owner and qualify the affected boundary."
     }
   ]
 }
