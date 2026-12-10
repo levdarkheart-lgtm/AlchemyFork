@@ -49,6 +49,8 @@
 
 #define MATERIALS_CAP_ZIP_FIELD                   "Zipped"
 
+static constexpr size_t MATERIALS_MAX_UNZIPPED_SIZE = 1024 * 1024;
+
 #define MATERIALS_CAP_FULL_PER_FACE_FIELD         "FullMaterialsPerFace"
 #define MATERIALS_CAP_FACE_FIELD                  "Face"
 #define MATERIALS_CAP_MATERIAL_FIELD              "Material"
@@ -430,7 +432,9 @@ void LLMaterialMgr::onGetResponse(bool success, const LLSD& content, const LLUUI
     const LLSD::Binary& content_binary = content[MATERIALS_CAP_ZIP_FIELD].asBinary();
 
     LLSD response_data;
-    U32 uzip_result = LLUZipHelper::unzip_llsd(response_data, content_binary.data(), static_cast<S32>(content_binary.size()));
+    U32 uzip_result = LLUZipHelper::unzip_llsd(response_data, content_binary.data(),
+                                               static_cast<S32>(content_binary.size()),
+                                               MATERIALS_MAX_UNZIPPED_SIZE);
     if (uzip_result != LLUZipHelper::ZR_OK)
     {
         LL_WARNS("Materials") << "Cannot unzip LLSD binary content: " << uzip_result << LL_ENDL;
@@ -471,7 +475,9 @@ void LLMaterialMgr::onGetAllResponse(bool success, const LLSD& content, const LL
     const LLSD::Binary& content_binary = content[MATERIALS_CAP_ZIP_FIELD].asBinary();
 
     LLSD response_data;
-    U32 uzip_result = LLUZipHelper::unzip_llsd(response_data, content_binary.data(), static_cast<S32>(content_binary.size()));
+    U32 uzip_result = LLUZipHelper::unzip_llsd(response_data, content_binary.data(),
+                                               static_cast<S32>(content_binary.size()),
+                                               MATERIALS_MAX_UNZIPPED_SIZE);
     if (uzip_result != LLUZipHelper::ZR_OK)
     {
         LL_WARNS("Materials") << "Cannot unzip LLSD binary content: " << uzip_result << LL_ENDL;
@@ -537,7 +543,9 @@ void LLMaterialMgr::onPutResponse(bool success, const LLSD& content)
     const LLSD::Binary& content_binary = content[MATERIALS_CAP_ZIP_FIELD].asBinary();
 
     LLSD response_data;
-    U32 uzip_result = LLUZipHelper::unzip_llsd(response_data, content_binary.data(), static_cast<S32>(content_binary.size()));
+    U32 uzip_result = LLUZipHelper::unzip_llsd(response_data, content_binary.data(),
+                                               static_cast<S32>(content_binary.size()),
+                                               MATERIALS_MAX_UNZIPPED_SIZE);
     if (uzip_result != LLUZipHelper::ZR_OK)
     {
         LL_WARNS("Materials") << "Cannot unzip LLSD binary content: " << uzip_result << LL_ENDL;
