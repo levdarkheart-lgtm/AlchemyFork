@@ -80,6 +80,20 @@ public:
 protected:
     void clearDeleteList() ;
 
+    template <typename Predicate>
+    bool hasPendingDelete(Predicate matches)
+    {
+        LLMutexLock lock(mDeleteMutex);
+        for (const LLWorkerClass* worker : mDeleteList)
+        {
+            if (matches(worker))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
 private:
     typedef std::list<LLWorkerClass*> delete_list_t;
     delete_list_t mDeleteList;

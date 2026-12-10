@@ -463,6 +463,12 @@ namespace
         LLVOAvatar* avatar = find_avatar_from_object(LLSelectMgr::getInstance()->getSelection()->getPrimaryObject());
         if (!avatar) { return; }
 
+        if (!avatar->isSelf())
+        {
+            avatar->reloadAppearance();
+            return;
+        }
+
         for (U32 baked_idx = 0; baked_idx < LLAvatarAppearanceDefines::BAKED_NUM_INDICES; ++baked_idx)
         {
             LLAvatarAppearanceDefines::ETextureIndex te_idx =
@@ -471,8 +477,6 @@ namespace
             destroy_texture(avatar->getTE(te_idx)->getID());
         }
         LLAvatarPropertiesProcessor::getInstance()->sendAvatarTexturesRequest(avatar->getID());
-
-        // *TODO: We want to refresh their attachments too!
     }
 
     class ALToggleLocationBar : public view_listener_t

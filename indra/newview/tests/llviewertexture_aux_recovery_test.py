@@ -20,10 +20,18 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--revision');ap.add_argument('--output-dir',type=Path);a=ap.parse_args()
     def source(path):return subprocess.check_output(['git','show',f'{a.revision}:{path}'],cwd=ROOT,text=True) if a.revision else (ROOT/path).read_text()
     viewer=source('indra/newview/llviewertexture.cpp');fetch=source('indra/newview/lltexturefetch.cpp')
+    texture_list=source('indra/newview/llviewertexturelist.cpp')
     symbols=['void LLViewerFetchedTexture::clearCallbackEntryList()','LLLoadedCallbackEntry::LLLoadedCallbackEntry(','void LLViewerFetchedTexture::setLoadedCallback(','void LLViewerFetchedTexture::updateAuxDemand()','void LLViewerFetchedTexture::pauseLoadedCallbacks(','void LLViewerFetchedTexture::unpauseLoadedCallbacks(','void LLViewerFetchedTexture::postCreateTexture()','bool LLViewerFetchedTexture::needsToSaveRawImage()','void LLViewerFetchedTexture::destroyRawImage()','bool LLViewerFetchedTexture::doLoadedCallbacks()','void LLViewerFetchedTexture::forceToRefetchTexture(','S32 LLViewerFetchedTexture::getCurrentDiscardLevelForFetching()']
     bodies=[]
     for s in symbols:
         bodies.append(block(viewer,viewer.index(s)) if s in viewer else 'void LLViewerFetchedTexture::updateAuxDemand() {}')
+    if 'void LLViewerTextureList::reloadTextureFromSource(' in texture_list:
+        bodies.append('#define HAS_AVATAR_SOURCE_RELOAD')
+        for symbol in ['bool LLViewerFetchedTexture::canReloadFromSource()',
+                       'void LLViewerFetchedTexture::invalidateForSourceReload()']:
+            bodies.append(block(viewer, viewer.index(symbol)))
+        symbol = 'void LLViewerTextureList::reloadTextureFromSource('
+        bodies.append(block(texture_list, texture_list.index(symbol)))
     for s in ['void LLTextureFetchWorker::resetFormattedData()','void LLTextureFetchWorker::getStatus(','bool LLTextureFetchWorker::requiresAuxDecode()','void LLTextureFetchWorker::startWork(','void LLTextureFetchWorker::endWork(','void LLTextureFetchWorker::callbackDecoded(']:
         bodies.append(block(fetch,fetch.index(s)) if s in fetch else 'bool LLTextureFetchWorker::requiresAuxDecode() const {return false;}')
     ctor=next(x for x in bodies if x.startswith('LLLoadedCallbackEntry::LLLoadedCallbackEntry('));decl=ctor[:ctor.index(')')+1].replace('LLLoadedCallbackEntry::','')+';'

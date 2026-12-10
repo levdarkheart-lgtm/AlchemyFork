@@ -120,6 +120,7 @@ public:
     void deleteRequest(const LLUUID& id, bool cancel);
 
     void deleteAllRequests();
+    bool hasUnsettledRequest(const LLUUID& id);
 
     // Threads:  T*
     // keep in mind that if fetcher isn't done, it still might need original raw image

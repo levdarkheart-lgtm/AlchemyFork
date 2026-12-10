@@ -491,6 +491,7 @@ public:
     void                resetVisualParams();
     void                applyDefaultParams();
     void                resetSkeleton(bool reset_animations);
+    void                reloadAppearance();
 
     LLVector3           mCurRootToHeadOffset;
     LLVector3           mTargetRootToHeadOffset;

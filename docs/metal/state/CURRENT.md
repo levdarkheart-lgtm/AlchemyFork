@@ -1,5 +1,9 @@
 # Current maintenance state
 
+## Issue #102 — Selected upstream viewer fixes
+
+[Task ledger](../work/active/issue-102-upstream-dec10.md) records local Native Review build 69874 at `54d23c1857`, PPD-826–831, 16 passing CTests and 239 Metal assertions. Saved-profile fullscreen world entry and normal Quit pass. The first run rejected the bulk material reply, which qualified source preserves. Live remote-avatar recovery, local mesh workflows and 360 Capture close remain owner checks. Main stays at `935d2e7135`.
+
 ## Issue46 — four-ray SSR execution qualification
 
 [Owner-accepted build 69872](../work/active/issue-46-ssr-four-ray-execution.md) uses the bounded memoryless split at `1b13a6cc62`. PPD-628's four-ray output is byte-exact in packaged frozen and ordered checks. The split saves 3.601 ms in the complete lighting replay and 2.050 ms of lighting GPU elapsed at matched fullscreen Home. Mean presented frame interval falls by 2.935 ms. The owner authorizes push, main merge and Issue46 closure. Issue97 remains separate. [Issue99 / owner-accepted packed-SH build 69874](../work/active/probe-evaluator-69872.md) merged in `5809c28c40`. Renderer `46e16f6084` preserves exact packaged output and lowers prepared-resolve allocation 228 → 186 registers. Complete lighting saves 5.557 ms in reconstructed replay and 5.60 ms live. Candidate delivery is 20.007 FPS, 50.119 ms mean and 62.50 ms p95, with unchanged 50.00 ms median and fewer main-group waits. The directional atlas remains research only. [Issue #101](../work/active/issue-101-forward-alpha-probes.md) records owner acceptance of `69878` at `207366b5a9` and direct main integration authorization. The spill-free ordinary High-shadow alpha shader passes exact packaged output and the focused warm startup check. Frozen replay saves 1.00 ms and live complete post GPU activity saves 0.79 ms. Build 69875 remains private evidence.
@@ -134,11 +138,7 @@ remaining independent consumer boundaries; no repeated collection is required.
 
 ## Observed baseline
 
-[Baseline provenance](../../maintenance/baseline.json),
-[transition evidence](../../maintenance/TRANSITION.md) and
-[repair/test history](../work/active/ppd652-live-parent-crash-20261129.md)
-retain accepted fa12/69660, prior decoder/media/helper repairs and exact evidence.
-Current main and active task above supersede those historical source identities.
+[Baseline provenance](../../maintenance/baseline.json), [transition evidence](../../maintenance/TRANSITION.md) and [repair/test history](../work/active/ppd652-live-parent-crash-20261129.md) retain accepted fa12/69660, prior decoder/media/helper repairs and exact evidence. Current main and the active task supersede those historical source identities.
 
 ## Validation
 

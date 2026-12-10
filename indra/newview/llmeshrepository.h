@@ -27,6 +27,7 @@
 #ifndef LL_MESH_REPOSITORY_H
 #define LL_MESH_REPOSITORY_H
 
+#include <optional>
 #include <boost/unordered_map.hpp>
 #include <boost/unordered_set.hpp>
 #include "llassettype.h"
@@ -126,11 +127,11 @@ public:
 
     typedef std::map<std::string, LLSD> decomp_params;
 
-    class Request : public LLRefCount
+    class Request : public LLThreadSafeRefCount
     {
     public:
         //input params
-        S32* mDecompID;
+        S32* mDecompID = nullptr;
         std::string mStage;
         std::vector<LLVector3> mPositions;
         std::vector<U16> mIndices;
@@ -149,7 +150,10 @@ public:
 
         virtual void setStatusMessage(const std::string& msg);
 
-        bool isValid() const {return mPositions.size() > 2 && mIndices.size() > 2 ;}
+        bool isValid(bool vertex_based = false) const
+        {
+            return mDecompID && mPositions.size() >= 3 && (vertex_based || mIndices.size() >= 3);
+        }
 
     protected:
         //internal use
@@ -184,10 +188,6 @@ public:
     void submitRequest(Request* request);
     static S32 llcdCallback(const char*, S32, S32);
 
-    void setMeshData(LLCDMeshData& mesh, bool vertex_based);
-    void doDecomposition();
-    void doDecompositionSingleHull();
-
     virtual void run();
 
     void completeCurrent();
@@ -203,6 +203,9 @@ public:
     std::queue<LLPointer<Request> > mCompletedQ;
 
 private:
+    LLCDResult setMeshData(LLConvexDecomposition& decomp, bool vertex_based);
+    void doDecomposition(LLConvexDecomposition& decomp);
+    void doDecompositionSingleHull(LLConvexDecomposition& decomp);
     std::atomic<U32> mWakeCount{0};
 };
 
@@ -345,42 +348,7 @@ class LLMeshHeader
 {
 public:
 
-    LLMeshHeader() {}
-
-    explicit LLMeshHeader(const LLSD& header)
-    {
-        fromLLSD(header);
-    }
-
-    void fromLLSD(const LLSD& header)
-    {
-        const char* lod[] =
-        {
-            "lowest_lod",
-            "low_lod",
-            "medium_lod",
-            "high_lod"
-        };
-
-        mVersion = header["version"].asInteger();
-
-        for (U32 i = 0; i < 4; ++i)
-        {
-            mLodOffset[i] = header[lod[i]]["offset"].asInteger();
-            mLodSize[i] = header[lod[i]]["size"].asInteger();
-        }
-
-        mSkinOffset = header["skin"]["offset"].asInteger();
-        mSkinSize = header["skin"]["size"].asInteger();
-
-        mPhysicsConvexOffset = header["physics_convex"]["offset"].asInteger();
-        mPhysicsConvexSize = header["physics_convex"]["size"].asInteger();
-
-        mPhysicsMeshOffset = header["physics_mesh"]["offset"].asInteger();
-        mPhysicsMeshSize = header["physics_mesh"]["size"].asInteger();
-
-        m404 = header.has("404");
-    }
+    bool fromLLSD(const LLSD& header, S32 header_size);
 private:
 
     enum EDiskCacheFlags {
@@ -418,11 +386,11 @@ public:
     {
         for (U32 i = 0; i < LLModel::NUM_LODS; i++)
         {
-            mLodInCache[i] = (flags & (1 << i)) != 0;
+            mLodInCache[i] = mLodSize[i] > 0 && (flags & (1 << i)) != 0;
         }
-        mSkinInCache          = (flags & FLAG_SKIN) != 0;
-        mPhysicsConvexInCache = (flags & FLAG_PHYSCONVEX) != 0;
-        mPhysicsMeshInCache   = (flags & FLAG_PHYSMESH) != 0;
+        mSkinInCache          = mSkinSize > 0 && (flags & FLAG_SKIN) != 0;
+        mPhysicsConvexInCache = mPhysicsConvexSize > 0 && (flags & FLAG_PHYSCONVEX) != 0;
+        mPhysicsMeshInCache   = mPhysicsMeshSize > 0 && (flags & FLAG_PHYSMESH) != 0;
     }
 
     S32 mVersion = -1;
@@ -672,7 +640,8 @@ public:
 
     bool fetchMeshHeader(const LLVolumeParams& mesh_params);
     bool fetchMeshLOD(const LLVolumeParams& mesh_params, S32 lod);
-    EMeshProcessingResult headerReceived(const LLVolumeParams& mesh_params, U8* data, S32 data_size, U32 flags = 0);
+    EMeshProcessingResult headerReceived(const LLVolumeParams& mesh_params, U8* data, S32 data_size,
+                                         std::optional<U32> cache_flags = std::nullopt);
     EMeshProcessingResult lodReceived(const LLVolumeParams& mesh_params, S32 lod, U8* data, S32 data_size);
     bool skinInfoReceived(const LLUUID& mesh_id, U8* data, S32 data_size);
     bool decompositionReceived(const LLUUID& mesh_id, U8* data, S32 data_size);
@@ -765,7 +734,7 @@ public:
     };
 
     LLPointer<DecompRequest> mFinalDecomp;
-    volatile bool   mPhysicsComplete;
+    std::atomic<bool> mPhysicsComplete{false};
 
     typedef std::map<LLPointer<LLModel>, std::vector<LLVector3> > hull_map_t;
     hull_map_t      mHullMap;

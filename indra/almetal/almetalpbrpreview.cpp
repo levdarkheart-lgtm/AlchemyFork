@@ -587,7 +587,6 @@ std::unique_ptr<ALMetalTexture> ALMetalPBRPreviewRenderer::render(
         !std::isfinite(scene.bloom_knee) ||
         !std::isfinite(scene.bloom_firefly_clamp) ||
         !std::isfinite(scene.bloom_scatter) ||
-        !std::isfinite(scene.bloom_alpha_glow_boost) ||
         !std::isfinite(scene.bloom_strength) ||
         !std::isfinite(scene.bloom_halation_strength) ||
         !finiteValues(scene.bloom_halation_tint, 3) ||
@@ -605,7 +604,6 @@ std::unique_ptr<ALMetalTexture> ALMetalPBRPreviewRenderer::render(
         !std::isfinite(scene.chromatic_aberration_anisotropy) ||
         scene.bloom_knee < 0.f || scene.bloom_firefly_clamp < 0.f ||
         scene.bloom_scatter < 0.f ||
-        scene.bloom_alpha_glow_boost < 0.f ||
         scene.bloom_strength < 0.f ||
         scene.bloom_halation_strength < 0.f ||
         scene.cross_filter_strength < 0.f ||
@@ -1054,7 +1052,8 @@ std::unique_ptr<ALMetalTexture> ALMetalPBRPreviewRenderer::render(
         extract_constants.params[0] = scene.bloom_threshold;
         extract_constants.params[1] = scene.bloom_knee;
         extract_constants.params[2] = scene.bloom_firefly_clamp;
-        extract_constants.params[3] = scene.bloom_alpha_glow_boost;
+        // The swatch writes coverage to alpha. It carries no prim glow.
+        extract_constants.params[3] = 0.f;
         std::memcpy(extract_constants.halation_weights,
                     scene.bloom_halation_weights,
                     sizeof(scene.bloom_halation_weights));

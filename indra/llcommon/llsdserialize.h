@@ -942,9 +942,11 @@ public:
         ZR_BUFFER_ERROR,
         ZR_VERSION_ERROR
     } EZipRresult;
-    // return OK or reason for failure
-    static EZipRresult unzip_llsd(LLSD& data, std::istream& is, S32 size);
-    static EZipRresult unzip_llsd(LLSD& data, const U8* in, S32 size);
+    // A nonzero max_output_size can lower the default inflated-byte limit.
+    static EZipRresult unzip_llsd(LLSD& data, std::istream& is, S32 size,
+                                  size_t max_output_size = 0);
+    static EZipRresult unzip_llsd(LLSD& data, const U8* in, S32 size,
+                                  size_t max_output_size = 0);
 };
 
 //dirty little zip functions -- yell at davep

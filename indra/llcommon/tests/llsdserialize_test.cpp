@@ -2886,6 +2886,36 @@ namespace
         }
     }
 
+    TEST_CASE_METHOD(TestLLSDSerializeData, "llsd serialization: unzip_llsd respects a caller's inflated-byte limit", "[llsd_serialization]")
+    {
+        constexpr size_t MATERIALS_LIMIT = 1024 * 1024;
+        LLSD::Binary payload(MATERIALS_LIMIT, 0);
+        payload.back() = 0xa5;
+        LLSD input(payload);
+        std::ostringstream binary;
+        LLSDSerialize::toBinary(input, binary);
+        const size_t inflated_size = binary.str().size();
+        REQUIRE(inflated_size > MATERIALS_LIMIT);
+
+        const std::string compressed = zip_llsd(input);
+        REQUIRE_FALSE(compressed.empty());
+        REQUIRE(compressed.size() < MATERIALS_LIMIT);
+        const auto* bytes = reinterpret_cast<const U8*>(compressed.data());
+        const auto size = static_cast<S32>(compressed.size());
+
+        LLSD out;
+        REQUIRE(LLUZipHelper::unzip_llsd(out, bytes, size, MATERIALS_LIMIT) == LLUZipHelper::ZR_SIZE_ERROR);
+        CHECK(out.isUndefined());
+        REQUIRE(LLUZipHelper::unzip_llsd(out, bytes, size) == LLUZipHelper::ZR_OK);
+        CHECK(out.asBinary() == payload);
+
+        std::istringstream exact(compressed);
+        REQUIRE(LLUZipHelper::unzip_llsd(out, exact, size, inflated_size) == LLUZipHelper::ZR_OK);
+        CHECK(out.asBinary() == payload);
+        std::istringstream short_limit(compressed);
+        CHECK(LLUZipHelper::unzip_llsd(out, short_limit, size, inflated_size - 1) == LLUZipHelper::ZR_SIZE_ERROR);
+    }
+
     TEST_CASE_METHOD(TestLLSDSerializeData, "llsd serialization: unzip_llsd from a stream shorter than its size fails", "[llsd_serialization]")
     {
         // the missing tail would be inflated from uninitialised memory

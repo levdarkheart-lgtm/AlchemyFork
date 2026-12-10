@@ -2643,7 +2643,8 @@ std::string zip_llsd(LLSD& data)
 //decompress a block of LLSD from provided istream
 // not very efficient -- creats a copy of decompressed LLSD block in memory
 // and deserializes from that copy using LLSDSerialize
-LLUZipHelper::EZipRresult LLUZipHelper::unzip_llsd(LLSD& data, std::istream& is, S32 size)
+LLUZipHelper::EZipRresult LLUZipHelper::unzip_llsd(LLSD& data, std::istream& is, S32 size,
+                                                   size_t max_output_size)
 {
     if (size <= 0)
     {
@@ -2661,11 +2662,15 @@ LLUZipHelper::EZipRresult LLUZipHelper::unzip_llsd(LLSD& data, std::istream& is,
         return ZR_SIZE_ERROR;
     }
 
-    return unzip_llsd(data, in.get(), size);
+    return unzip_llsd(data, in.get(), size, max_output_size);
 }
 
-LLUZipHelper::EZipRresult LLUZipHelper::unzip_llsd(LLSD& data, const U8* in, S32 size)
+LLUZipHelper::EZipRresult LLUZipHelper::unzip_llsd(LLSD& data, const U8* in, S32 size,
+                                                   size_t max_output_size)
 {
+    const llssize max_size = max_output_size
+        ? static_cast<llssize>(llmin(max_output_size, static_cast<size_t>(UNZIP_LLSD_MAX_SIZE)))
+        : UNZIP_LLSD_MAX_SIZE;
     U8* result = NULL;
     llssize cur_size = 0;
     llssize capacity = 0;
@@ -2728,9 +2733,9 @@ LLUZipHelper::EZipRresult LLUZipHelper::unzip_llsd(LLSD& data, const U8* in, S32
         }
 
         U32 have = CHUNK-strm.avail_out;
-        if (cur_size + have > UNZIP_LLSD_MAX_SIZE)
+        if (cur_size + have > max_size)
         {
-            LL_WARNS() << "Refusing to inflate LLSD past " << UNZIP_LLSD_MAX_SIZE
+            LL_WARNS() << "Refusing to inflate LLSD past " << max_size
                        << " bytes from " << size << " compressed" << LL_ENDL;
             inflateEnd(&strm);
             free(result);
@@ -2741,8 +2746,7 @@ LLUZipHelper::EZipRresult LLUZipHelper::unzip_llsd(LLSD& data, const U8* in, S32
         {
             // Doubling: growing a chunk at a time copies the whole block again
             // for every chunk realloc() cannot extend in place.
-            const llssize new_capacity = llmin(llmax(capacity * 2, cur_size + (llssize)have),
-                                               UNZIP_LLSD_MAX_SIZE);
+            const llssize new_capacity = llmin(llmax(capacity * 2, cur_size + (llssize)have), max_size);
             U8* new_result = (U8*)realloc(result, new_capacity);
             if (new_result == NULL)
             {

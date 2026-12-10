@@ -33596,9 +33596,7 @@ TEST_CASE("almetal: PBR material preview preserves glTF texture semantics", "[al
         CHECK(metered[3] == 255);
         scene.meter_exposure = false;
 
-        // A uniform 0.25-red HDR target with a threshold above the scene and
-        // alpha-glow boost 0.5 extracts 0.25 at every level. Three pyramid
-        // levels add back to 0.75, bringing the post input to unit red.
+        // Use a uniform linear 0.25-red swatch for the post-processing checks.
         batch.emissive_color[0] = 0.25f;
         auto quarter_red_output = renderer->render(scene, &error);
         INFO(error);
@@ -33674,13 +33672,30 @@ TEST_CASE("almetal: PBR material preview preserves glTF texture semantics", "[al
         CHECK(dithered_alpha_opaque);
         scene.dither_amount = 0.f;
         scene.tonemap_enabled = true;
+        auto no_bloom_output = renderer->render(scene, &error);
+        INFO(error);
+        REQUIRE(no_bloom_output);
         scene.bloom_enabled = true;
         scene.bloom_mip_count = 3;
         scene.bloom_threshold = 100.f;
         scene.bloom_knee = 0.f;
-        scene.bloom_alpha_glow_boost = 0.5f;
         scene.bloom_strength = 1.f;
         scene.bloom_scatter = 1.f;
+        auto below_threshold_output = renderer->render(scene, &error);
+        INFO(error);
+        REQUIRE(below_threshold_output);
+        std::array<std::uint8_t, 32 * 32 * 4> no_bloom_pixels{};
+        std::array<std::uint8_t, 32 * 32 * 4> below_threshold_pixels{};
+        REQUIRE(no_bloom_output->readback(
+            *device, 0, 0, {}, no_bloom_pixels.data(), 32 * 4, &error));
+        REQUIRE(below_threshold_output->readback(
+            *device, 0, 0, {}, below_threshold_pixels.data(), 32 * 4, &error));
+        // A covered swatch below the RGB threshold contributes no bloom.
+        CHECK(below_threshold_pixels == no_bloom_pixels);
+
+        // A zero threshold extracts 0.25 red from RGB. Three pyramid levels
+        // add back to 0.75, bringing the post input to unit red.
+        scene.bloom_threshold = 0.f;
         auto bloomed_output = renderer->render(scene, &error);
         INFO(error);
         REQUIRE(bloomed_output);

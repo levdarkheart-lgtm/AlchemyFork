@@ -16,6 +16,7 @@
 using S8=signed char; using S32=int; using U32=unsigned; using F32=float; using F64=double;
 constexpr S8 S8_MAX=127;
 constexpr S32 MAX_DISCARD_LEVEL=5, INVALID_DISCARD_LEVEL=-1, FTT_SERVER_BAKE=1, TEXTURE_CACHE_ENTRY_SIZE=600;
+constexpr S32 FTT_DEFAULT=0, FTT_HOST_BAKE=2, FTT_LOCAL_FILE=4;
 #define LL_PROFILE_ZONE_SCOPED_CATEGORY_TEXTURE
 #define LL_PROFILE_ZONE_SCOPED
 #define LL_WARNS(...) std::ostringstream()
@@ -53,12 +54,53 @@ struct LLLoadedCallbackEntry
  // @ENTRY_DECL@
  ~LLLoadedCallbackEntry()=default;
 };
-struct TextureList{std::set<LLViewerFetchedTexture*>mCallbackList;}gTextureList;
+struct LLUUID : std::string
+{
+    using std::string::string;
+    bool isNull() const { return empty(); }
+};
+const LLUUID IMG_DEFAULT{"default"}, IMG_DEFAULT_AVATAR{"default avatar"},
+    IMG_INVISIBLE{"invisible"}, IMG_TRANSPARENT{"transparent"};
+struct LLTextureCache
+{
+    int removals = 0;
+    bool read_only = false;
+    bool isReadOnly() const { return read_only; }
+    bool removeFromCache(const LLUUID&) { ++removals; return true; }
+};
+struct LLTextureFetch;
+struct LLAppViewer
+{
+    static inline LLTextureCache cache;
+    static LLTextureCache* getTextureCache() { return &cache; }
+    static LLTextureFetch* getTextureFetch();
+    static inline bool unsettled = false;
+};
+struct LLViewerTextureList
+{
+    std::set<LLViewerFetchedTexture*> mCallbackList;
+    std::vector<LLViewerFetchedTexture*> aliases;
+    void findTexturesByID(const LLUUID&, std::vector<LLViewerFetchedTexture*>& result) { result = aliases; }
+    void reloadTextureFromSource(const LLUUID&);
+} gTextureList;
+struct TextureBacking : Ref
+{
+    int invalidations = 0;
+    void forceToInvalidateGLTexture() { ++invalidations; }
+};
+struct CreationFlag
+{
+    bool value = true;
+    operator bool() { return value; }
+    bool operator=(bool next) { return value = next; }
+    bool CurrentValue() const { return value; }
+};
 struct LLViewerFetchedTexture
 {
  using callback_list_t=std::list<LLLoadedCallbackEntry*>;callback_list_t mLoadedCallbackList;
  S8 mLoadedCallbackDesiredDiscardLevel=6;bool mPauseLoadedCallBacks=false,mNeedsAux=false,mSaveRawImage=false,mHasAux=false;
- bool mNeedsCreateTexture=true,mIsFetching=false,mIsRawImageValid=false,mForceCallbackFetch=false,mForceToSaveRawImage=false,mSavedRawFetchFailed=false;
+ CreationFlag mNeedsCreateTexture;
+ bool mIsFetching=false,mIsRawImageValid=false,mForceCallbackFetch=false,mForceToSaveRawImage=false,mSavedRawFetchFailed=false;
  LLPointer<LLImageRaw>mAuxRawImage,mRawImage,mSavedRawImage;
  S32 mRawDiscardLevel=-1,mSavedRawDiscardLevel=-1,mDesiredSavedRawDiscardLevel=-1,mFTType=FTT_SERVER_BAKE,mAuxComponents=-1,mAuxRawDiscardLevel=-1;
  F32 mKeptSavedRawImageTime=0,mLastCallBackActiveTime=1,mLastReferencedSavedRawImageTime=1,mMaxVirtualSize=1;
@@ -75,6 +117,15 @@ struct LLViewerFetchedTexture
  void pauseLoadedCallbacks(const LLLoadedCallbackEntry::source_callback_list_t*);
  void unpauseLoadedCallbacks(const LLLoadedCallbackEntry::source_callback_list_t*);
  void forceToRefetchTexture(S32=0,F32=0);S32 getCurrentDiscardLevelForFetching();
+ bool mHasFetcher=false, mInFastCacheList=false, mFastCacheRequest=false;
+ bool mCreatePending=false, mDownScalePending=false;
+ bool mCanUseHTTP=true;
+ S32 mMinDiscardLevel=0;
+ LLPointer<TextureBacking> mGLTexturep{new TextureBacking};
+ bool canReloadFromSource() const;
+ void invalidateForSourceReload();
+ void destroyTexture() { gpu_discard = -1; }
+ void setIsMissingAsset(bool missing) { missing_asset = missing; }
  void setLoadedCallback(loaded_callback_func,S32,bool,bool,void*,LLLoadedCallbackEntry::source_callback_list_t*,bool);
  ~LLViewerFetchedTexture(){for(auto*x:mLoadedCallbackList)delete x;gTextureList.mCallbackList.erase(this);}
 };
@@ -90,7 +141,13 @@ struct LLTextureFetch
  struct FetchStatus{S32 mState=0,mAuxComponents=-1;F32 mDataProgress=0,mRequestedPriority=0,mFetchDeltaTime=0,mRequestDeltaTime=0;U32 mFetchPriority=0;bool mCanUseHTTP=false;};
  static constexpr S32 CREATE_REQUEST_ERROR_TRANSITION=-3,CREATE_REQUEST_ERROR_ABORTED=-2;
  FetchStatus status;S32 admit(LLTextureFetchWorker*,bool);bool complete(LLTextureFetchWorker*);
+ bool hasUnsettledRequest(const LLUUID&) { return LLAppViewer::unsettled; }
 };
+LLTextureFetch* LLAppViewer::getTextureFetch()
+{
+    static LLTextureFetch fetch;
+    return &fetch;
+}
 struct LLTextureFetchWorker
 {
  struct HTTPBuffer{void release(){}};HTTPBuffer*mHttpBufferArray=nullptr;S32 mHttpReplySize=0,mHttpReplyOffset=0;std::string mUrl;void setUrl(const std::string&);void resetFormattedData();
@@ -168,6 +225,70 @@ int main()
  {"missing asset retires demand",[]{LLViewerFetchedTexture t;Seen a;t.setLoadedCallback(observed,0,true,true,&a,nullptr,false);t.mNeedsCreateTexture=false;t.missing_asset=true;t.doLoadedCallbacks();CHECK(!t.mNeedsAux);CHECK(a.calls==1&&!a.success&&a.final);}},
  {"empty clear retires aux demand",[]{LLViewerFetchedTexture t;t.mNeedsAux=true;t.clearCallbackEntryList();CHECK(!t.mNeedsAux);}},
  {"explicit refetch invalidates terminal knowledge",[]{LLViewerFetchedTexture t;t.mAuxComponents=0;t.forceToRefetchTexture(0);CHECK(t.mAuxComponents==-1);}},
+#ifdef HAS_AVATAR_SOURCE_RELOAD
+ {"source reload keeps callbacks and waits for all aliases", []
+  {
+      LLViewerFetchedTexture primary, scaled;
+      primary.mNeedsCreateTexture = scaled.mNeedsCreateTexture = false;
+      Seen callback;
+      primary.setLoadedCallback(observed, 0, true, true, &callback, nullptr, false);
+      primary.missing_asset = true;
+      primary.mSavedRawImage = new LLImageRaw;
+      primary.mSavedRawDiscardLevel = 0;
+      primary.mSavedRawFetchFailed = true;
+      primary.mAuxComponents = -2;
+      primary.mCanUseHTTP = false;
+      scaled.mHasFetcher = true;
+      gTextureList.aliases = {&primary, &scaled};
+      auto& cache = LLAppViewer::cache;
+      cache.removals = 0;
+      gTextureList.reloadTextureFromSource(LLUUID{"shared"});
+      CHECK(cache.removals == 0);
+      CHECK(primary.missing_asset && primary.gpu_discard == 0);
+
+      scaled.mHasFetcher = false;
+      LLAppViewer::unsettled = true;
+      gTextureList.reloadTextureFromSource(LLUUID{"shared"});
+      CHECK(cache.removals == 0 && primary.gpu_discard == 0);
+      LLAppViewer::unsettled = false;
+      cache.read_only = true;
+      gTextureList.reloadTextureFromSource(LLUUID{"shared"});
+      CHECK(cache.removals == 0 && primary.gpu_discard == 0);
+      cache.read_only = false;
+      gTextureList.reloadTextureFromSource(LLUUID{"shared"});
+      CHECK(cache.removals == 1);
+      CHECK(primary.gpu_discard == -1 && scaled.gpu_discard == -1);
+      CHECK(!primary.missing_asset && primary.mSavedRawImage.isNull() && primary.mCanUseHTTP);
+      CHECK(primary.mSavedRawDiscardLevel == -1 && !primary.mSavedRawFetchFailed);
+      CHECK(primary.mAuxComponents == -1 && primary.mNeedsAux);
+      CHECK(primary.mLoadedCallbackList.size() == 1 && callback.calls == 0);
+      CHECK(primary.mGLTexturep->invalidations == 1);
+      gTextureList.aliases.clear();
+  }},
+ {"source reload preserves uploads, fast cache and local fallbacks", []
+  {
+      LLViewerFetchedTexture texture;
+      texture.mNeedsCreateTexture = false;
+      CHECK(texture.canReloadFromSource());
+      texture.mCreatePending = true;
+      CHECK(!texture.canReloadFromSource());
+      texture.mCreatePending = false;
+      texture.mFastCacheRequest = true;
+      CHECK(!texture.canReloadFromSource());
+      texture.mFastCacheRequest = false;
+      texture.mDownScalePending = true;
+      CHECK(!texture.canReloadFromSource());
+      texture.mDownScalePending = false;
+      texture.mFTType = FTT_LOCAL_FILE;
+      CHECK(!texture.canReloadFromSource());
+      texture.mFTType = FTT_SERVER_BAKE;
+      gTextureList.aliases = {&texture};
+      LLAppViewer::cache.removals = 0;
+      gTextureList.reloadTextureFromSource(IMG_DEFAULT_AVATAR);
+      CHECK(LLAppViewer::cache.removals == 0 && texture.gpu_discard == 0);
+      gTextureList.aliases.clear();
+  }},
+#endif
  {"worker content reset invalidates knowledge",[]{LLTextureFetchWorker w;w.mAuxComponents=0;w.resetFormattedData();CHECK(w.mAuxComponents==-1);CHECK(w.mFormattedImage->getDataSize()==0);}},
  {"changed endpoint invalidates knowledge",[]{LLTextureFetchWorker w;w.mAuxComponents=0;w.setUrl("new-endpoint");CHECK(w.mAuxComponents==-1);}},
  {"failed aux result is terminal only DONE",[]{LLTextureFetchWorker w;w.mNeedsAux=true;w.mState=w.DECODE_IMAGE_UPDATE;const auto cancellation=w.mDecodeCancellation;w.callbackDecoded(false,"controlled failure",nullptr,nullptr,11);LLTextureFetch::FetchStatus s;w.getStatus(s);CHECK(s.mAuxComponents==-1);w.mState=w.DONE;w.getStatus(s);CHECK(s.mAuxComponents==-2);CHECK(w.cache_removes==1);CHECK(!w.mDecodeCancellation);CHECK(!cancellation->load(std::memory_order_acquire));}}
