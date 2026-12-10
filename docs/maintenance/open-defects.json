@@ -3731,38 +3731,38 @@
     {
       "id": "PPD-826",
       "title": "Mesh asset sections may be used without validating their complete range",
-      "status": "investigating",
-      "next_action": "Adapt the fix in its current owner and qualify the affected boundary."
+      "status": "ready_for_owner",
+      "next_action": "Request a normal download and cache reuse check with an approved mesh asset during owner review."
     },
     {
       "id": "PPD-827",
       "title": "Mesh decomposition can index empty input",
-      "status": "investigating",
-      "next_action": "Adapt the fix in its current owner and qualify the affected boundary."
+      "status": "ready_for_owner",
+      "next_action": "Check the affected mesh upload paths with owner fixtures."
     },
     {
       "id": "PPD-828",
       "title": "Local mesh rebuild can create a drawable before assigning volume",
-      "status": "investigating",
-      "next_action": "Adapt the fix in its current owner and qualify the affected boundary."
+      "status": "ready_for_owner",
+      "next_action": "Check local mesh rez, attach and hot reload in the review app."
     },
     {
       "id": "PPD-829",
       "title": "360 Capture can leave the interest-list mode changed",
-      "status": "investigating",
-      "next_action": "Adapt the fix in its current owner and qualify the affected boundary."
+      "status": "ready_for_owner",
+      "next_action": "Verify opening and closing 360 Capture and the resulting simulator interest-list mode."
     },
     {
       "id": "PPD-830",
       "title": "Material responses use the general LLSD decompression ceiling",
-      "status": "investigating",
-      "next_action": "Adapt the fix in its current owner and qualify the affected boundary."
+      "status": "ready_for_owner",
+      "next_action": "Review the bounded batch and compatible full-list paths in the final candidate."
     },
     {
       "id": "PPD-831",
       "title": "Material preview coverage drives the preview glow input",
-      "status": "investigating",
-      "next_action": "Adapt the fix in its current owner and qualify the affected boundary."
+      "status": "ready_for_owner",
+      "next_action": "Compare the material swatch in the review app during owner validation."
     }
   ]
 }

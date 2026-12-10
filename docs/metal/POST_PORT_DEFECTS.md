@@ -20124,14 +20124,14 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 ## PPD-826 — Mesh asset sections may be used without validating their complete range
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue102 integrator
 - Discovered: 2026-12-10
 - Original reference: [Second Life mesh download validation](https://github.com/secondlife/viewer/commit/46646702a9a41ce8cd3289677eb9cfafee4a1ffe).
 - Evidence: `LLMeshHeader::fromLLSD` stores unvalidated section metadata and mesh cache/response paths do not consistently require complete sections. [Issue #102](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/102).
-- Next action: Adapt the fix in its current owner and qualify the affected boundary.
-- Verification: Pending.
+- Next action: Request a normal download and cache reuse check with an approved mesh asset during owner review.
+- Verification: The packaged-source sanitizer fixture covers header ranges, overlap and incomplete cache reads. Volume decode and live startup checks pass. Malformed live asset injection was outside the saved-profile run.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -20139,16 +20139,18 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 - 2026-12-10: Registered on `935d2e7135` before the repair. Runtime reproduction remains pending.
 
+- 2026-12-10: Included in source `54d23c1857` and staged for owner review. [Package and validation ledger](work/active/issue-102-upstream-dec10.md).
+
 ## PPD-827 — Mesh decomposition can index empty input
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue102 integrator
 - Discovered: 2026-12-10
 - Original reference: [Second Life empty model decomposition fix](https://github.com/secondlife/viewer/commit/3acba9b80b36f3b85e873b95a071c42341b4e918).
 - Evidence: `LLPhysicsDecomp::setMeshData` takes the first positions and indices before checking the request has valid mesh data. [Issue #102](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/102).
-- Next action: Adapt the fix in its current owner and qualify the affected boundary.
-- Verification: Pending.
+- Next action: Check the affected mesh upload paths with owner fixtures.
+- Verification: The packaged-source sanitizer fixture checks empty and vertex-only inputs. A live upload with an empty physics model remains unrun.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -20156,16 +20158,18 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 - 2026-12-10: Registered on `935d2e7135` before the repair. Runtime reproduction remains pending.
 
+- 2026-12-10: Included in source `54d23c1857` and staged for owner review. [Package and validation ledger](work/active/issue-102-upstream-dec10.md).
+
 ## PPD-828 — Local mesh rebuild can create a drawable before assigning volume
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue102 integrator
 - Discovered: 2026-12-10
 - Original reference: [Alchemy local mesh proposal](https://github.com/AlchemyViewer/Alchemy/pull/714).
 - Evidence: `LLLocalMesh` creates the drawable before installing geometry. Drawable creation can reach `updateLOD()` with no volume. [Issue #102](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/102).
-- Next action: Adapt the fix in its current owner and qualify the affected boundary.
-- Verification: Pending.
+- Next action: Check local mesh rez, attach and hot reload in the review app.
+- Verification: The original upstream geometry-before-drawable change builds in the final viewer. Local mesh rez, attach and hot reload remain owner checks.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -20173,16 +20177,18 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 - 2026-12-10: Registered on `935d2e7135` before the repair. Runtime reproduction remains pending.
 
+- 2026-12-10: Included in source `54d23c1857` and staged for owner review. [Package and validation ledger](work/active/issue-102-upstream-dec10.md).
+
 ## PPD-829 — 360 Capture can leave the interest-list mode changed
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue102 integrator
 - Discovered: 2026-12-10
 - Original reference: [Second Life 360 Capture fix](https://github.com/secondlife/viewer/commit/477f45be8c7d9ed129074ebdc330647bd2e613f6).
 - Evidence: `LLFloater360Capture` switches mode on construction. Its destructor gates restoration on an obsolete setting. [Issue #102](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/102).
-- Next action: Adapt the fix in its current owner and qualify the affected boundary.
-- Verification: Pending.
+- Next action: Verify opening and closing 360 Capture and the resulting simulator interest-list mode.
+- Verification: The fix preserves the existing close/destruction and app-exit boundaries in the native Release build. The live smoke did not verify the capture floater's close or its simulator update.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -20190,16 +20196,18 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 - 2026-12-10: Registered on `935d2e7135` before the repair. Runtime reproduction remains pending.
 
+- 2026-12-10: Included in source `54d23c1857` and staged for owner review. [Package and validation ledger](work/active/issue-102-upstream-dec10.md).
+
 ## PPD-830 — Material responses use the general LLSD decompression ceiling
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue102 integrator
 - Discovered: 2026-12-10
 - Original reference: [Second Life material response bounds](https://github.com/secondlife/viewer/commit/a4235241346352c226e120d2d6c8c283871eaf4d).
 - Evidence: Material capability handlers use the general 256 MiB decompression limit. There is no material-specific ceiling in the current helper. [Issue #102](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/102).
-- Next action: Adapt the fix in its current owner and qualify the affected boundary.
-- Verification: Pending.
+- Next action: Review the bounded batch and compatible full-list paths in the final candidate.
+- Verification: The LLSD fixture verifies exact byte limits and the compatible general route. The initial 1 MiB bulk limit rejected a 132,454-byte compressed live response. Final source keeps the 1 MiB limit on bounded routes. The warning did not recur on the same saved-profile fullscreen login.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -20207,19 +20215,23 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 - 2026-12-10: Registered on `935d2e7135` before the repair. Runtime reproduction remains pending.
 
+- 2026-12-10: Included in source `54d23c1857` and staged for owner review. [Package and validation ledger](work/active/issue-102-upstream-dec10.md).
+
 ## PPD-831 — Material preview coverage drives the preview glow input
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue102 integrator
 - Discovered: 2026-12-10
 - Original reference: [Alchemy material preview proposal](https://github.com/AlchemyViewer/Alchemy/pull/720).
 - Evidence: The native material preview stores coverage in HDR alpha. Its bloom extract treats that alpha as a prim glow signal. [Issue #102](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/102).
-- Next action: Adapt the fix in its current owner and qualify the affected boundary.
-- Verification: Pending.
+- Next action: Compare the material swatch in the review app during owner validation.
+- Verification: The final Release Metal test passes 239 assertions with API and shader validation. The below-threshold coverage comparison is byte-exact and the RGB glow and filter checks pass.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-10: Registered on `935d2e7135` before the repair. Runtime reproduction remains pending.
+
+- 2026-12-10: Included in source `54d23c1857` and staged for owner review. [Package and validation ledger](work/active/issue-102-upstream-dec10.md).
