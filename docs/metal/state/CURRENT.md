@@ -2,7 +2,7 @@
 
 ## Issue #102 — Selected upstream viewer fixes
 
-[Task ledger](../work/active/issue-102-upstream-dec10.md) records local Native Review build 69874 at `54d23c1857`, PPD-826–831, 16 passing CTests and 239 Metal assertions. Saved-profile fullscreen world entry and normal Quit pass. The first run rejected the bulk material reply, which qualified source preserves. Live remote-avatar recovery, local mesh workflows and 360 Capture close remain owner checks. Main stays at `935d2e7135`.
+[Task ledger](../work/active/issue-102-upstream-dec10.md) records Native Review build 69874 at `54d23c1857`, PPD-826–831, 16 passing CTests and 239 Metal assertions. Saved-profile fullscreen world entry and normal Quit pass. The first run rejected the bulk material reply, which qualified source preserves. The owner authorized main integration in `e88ef140f3`. Live remote-avatar recovery, local mesh workflows and 360 Capture close remain open.
 
 ## Issue46 — four-ray SSR execution qualification
 

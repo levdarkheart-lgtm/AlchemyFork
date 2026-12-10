@@ -30,3 +30,7 @@
 - The final packaged viewer reaches `STATE_STARTED` with the saved profile and native fullscreen. The login camera, loaded environment and graphics settings were left as loaded. OpenHTJ2K 0.27.0 is observed live. The final session has zero ERROR/FATAL records and no material decompression warning.
 - Both sessions produce a `Goodbye!` marker and the exact viewer PID exits. The watcher could not classify the final process identity after exit on either run. Each archived log matches the complete application log byte for byte. The final log has 2,330 lines and 70 warnings.
 - The live session establishes in-world startup. No eligible remote avatar was visible in the login view. Live recovery of another avatar, local mesh rez/upload and the 360 Capture close behavior remain owner checks.
+
+## Main integration
+
+On December 10 the owner authorized merging and pushing the reviewed batch to `main`. Merge `e88ef140f30e8a0a280e35955af059d9f85bf2cb` has the exact tested `indra` tree `29433b13ddc5215c53ce19294927090597ec513c` from package source `54d23c1857`. The local evidence and outstanding in-world checks remain in this record and issue #102.

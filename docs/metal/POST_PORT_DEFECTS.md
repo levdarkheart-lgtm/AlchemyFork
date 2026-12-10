@@ -20133,7 +20133,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Next action: Request a normal download and cache reuse check with an approved mesh asset during owner review.
 - Verification: The packaged-source sanitizer fixture covers header ranges, overlap and incomplete cache reads. Volume decode and live startup checks pass. Malformed live asset injection was outside the saved-profile run.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -20152,7 +20152,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Next action: Check the affected mesh upload paths with owner fixtures.
 - Verification: The packaged-source sanitizer fixture checks empty and vertex-only inputs. A live upload with an empty physics model remains unrun.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -20171,7 +20171,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Next action: Check local mesh rez, attach and hot reload in the review app.
 - Verification: The original upstream geometry-before-drawable change builds in the final viewer. Local mesh rez, attach and hot reload remain owner checks.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -20190,7 +20190,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Next action: Verify opening and closing 360 Capture and the resulting simulator interest-list mode.
 - Verification: The fix preserves the existing close/destruction and app-exit boundaries in the native Release build. The live smoke did not verify the capture floater's close or its simulator update.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -20209,7 +20209,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Next action: Review the bounded batch and compatible full-list paths in the final candidate.
 - Verification: The LLSD fixture verifies exact byte limits and the compatible general route. The initial 1 MiB bulk limit rejected a 132,454-byte compressed live response. Final source keeps the 1 MiB limit on bounded routes. The warning did not recur on the same saved-profile fullscreen login.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -20228,7 +20228,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Next action: Compare the material swatch in the review app during owner validation.
 - Verification: The final Release Metal test passes 239 assertions with API and shader validation. The below-threshold coverage comparison is byte-exact and the RGB glow and filter checks pass.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
