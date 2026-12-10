@@ -85,9 +85,7 @@ LLFloater360Capture::~LLFloater360Capture()
     // Normally LLFloater360Capture tells the Simulator send everything
     // and now reverts to the regular "keyhole" frustum of interest
     // list updates.
-    if (!LLApp::isExiting() &&
-        gSavedSettings.getBOOL("360CaptureUseInterestListCap") &&
-        mStartILMode != gAgent.getInterestListMode())
+    if (!LLApp::isExiting() && mStartILMode != gAgent.getInterestListMode())
     {
         gAgent.changeInterestListMode(mStartILMode);
     }
