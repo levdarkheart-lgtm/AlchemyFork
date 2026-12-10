@@ -127,7 +127,6 @@ struct ALMetalPBRPreviewScene
     float bloom_knee = 0.5f;
     float bloom_firefly_clamp = 24.f;
     float bloom_scatter = 0.7f;
-    float bloom_alpha_glow_boost = 2.f;
     float bloom_strength = 0.325f;
     bool bloom_halation = false;
     float bloom_halation_strength = 0.f;

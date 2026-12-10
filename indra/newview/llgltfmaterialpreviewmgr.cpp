@@ -882,9 +882,6 @@ bool LLGLTFPreviewTexture::render()
                     0.f);
                 metal_scene.bloom_scatter = llmax(
                     gSavedSettings.get<F32>("RenderBloomScatter"), 0.f);
-                metal_scene.bloom_alpha_glow_boost = llmax(
-                    gSavedSettings.get<F32>("RenderBloomAlphaGlowBoost"),
-                    0.f);
                 metal_scene.bloom_strength = metal_preview_bloom_strength;
                 metal_scene.bloom_halation = metal_preview_halation;
                 metal_scene.bloom_halation_strength =
