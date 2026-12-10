@@ -952,7 +952,8 @@ void LLViewerTextureList::reloadTextureFromSource(const LLUUID& id)
     }
 
     LLTextureCache* cache = LLAppViewer::getTextureCache();
-    if (!cache)
+    LLTextureFetch* fetch = LLAppViewer::getTextureFetch();
+    if (!cache || cache->isReadOnly() || !fetch || fetch->hasUnsettledRequest(id))
     {
         return;
     }

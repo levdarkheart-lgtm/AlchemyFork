@@ -3536,6 +3536,16 @@ S32 LLTextureFetch::getLastFetchState(const LLUUID& id, S32& requested_discard, 
     return state;
 }
 
+// Main-thread texture reload must also wait for detached workers: they can
+// still own cache I/O after their request-map entry has been removed.
+bool LLTextureFetch::hasUnsettledRequest(const LLUUID& id)
+{
+    return getWorker(id) != nullptr || hasPendingDelete([&id](const LLWorkerClass* worker)
+    {
+        return static_cast<const LLTextureFetchWorker*>(worker)->mID == id;
+    });
+}
+
 // Threads:  T*
 S32 LLTextureFetch::getLastRawImage(const LLUUID& id,
     LLPointer<LLImageRaw>& raw, LLPointer<LLImageRaw>& aux)

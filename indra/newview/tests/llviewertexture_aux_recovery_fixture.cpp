@@ -64,12 +64,17 @@ const LLUUID IMG_DEFAULT{"default"}, IMG_DEFAULT_AVATAR{"default avatar"},
 struct LLTextureCache
 {
     int removals = 0;
+    bool read_only = false;
+    bool isReadOnly() const { return read_only; }
     bool removeFromCache(const LLUUID&) { ++removals; return true; }
 };
+struct LLTextureFetch;
 struct LLAppViewer
 {
     static inline LLTextureCache cache;
     static LLTextureCache* getTextureCache() { return &cache; }
+    static LLTextureFetch* getTextureFetch();
+    static inline bool unsettled = false;
 };
 struct LLViewerTextureList
 {
@@ -106,6 +111,7 @@ struct LLViewerFetchedTexture
  void forceToRefetchTexture(S32=0,F32=0);S32 getCurrentDiscardLevelForFetching();
  bool mHasFetcher=false, mInFastCacheList=false, mFastCacheRequest=false;
  bool mCreatePending=false, mDownScalePending=false;
+ bool mCanUseHTTP=true;
  S32 mMinDiscardLevel=0;
  LLPointer<TextureBacking> mGLTexturep{new TextureBacking};
  bool canReloadFromSource() const;
@@ -127,7 +133,13 @@ struct LLTextureFetch
  struct FetchStatus{S32 mState=0,mAuxComponents=-1;F32 mDataProgress=0,mRequestedPriority=0,mFetchDeltaTime=0,mRequestDeltaTime=0;U32 mFetchPriority=0;bool mCanUseHTTP=false;};
  static constexpr S32 CREATE_REQUEST_ERROR_TRANSITION=-3,CREATE_REQUEST_ERROR_ABORTED=-2;
  FetchStatus status;S32 admit(LLTextureFetchWorker*,bool);bool complete(LLTextureFetchWorker*);
+ bool hasUnsettledRequest(const LLUUID&) { return LLAppViewer::unsettled; }
 };
+LLTextureFetch* LLAppViewer::getTextureFetch()
+{
+    static LLTextureFetch fetch;
+    return &fetch;
+}
 struct LLTextureFetchWorker
 {
  struct HTTPBuffer{void release(){}};HTTPBuffer*mHttpBufferArray=nullptr;S32 mHttpReplySize=0,mHttpReplyOffset=0;std::string mUrl;void setUrl(const std::string&);void resetFormattedData();
@@ -217,6 +229,7 @@ int main()
       primary.mSavedRawDiscardLevel = 0;
       primary.mSavedRawFetchFailed = true;
       primary.mAuxComponents = -2;
+      primary.mCanUseHTTP = false;
       scaled.mHasFetcher = true;
       gTextureList.aliases = {&primary, &scaled};
       auto& cache = LLAppViewer::cache;
@@ -226,10 +239,18 @@ int main()
       CHECK(primary.missing_asset && primary.gpu_discard == 0);
 
       scaled.mHasFetcher = false;
+      LLAppViewer::unsettled = true;
+      gTextureList.reloadTextureFromSource(LLUUID{"shared"});
+      CHECK(cache.removals == 0 && primary.gpu_discard == 0);
+      LLAppViewer::unsettled = false;
+      cache.read_only = true;
+      gTextureList.reloadTextureFromSource(LLUUID{"shared"});
+      CHECK(cache.removals == 0 && primary.gpu_discard == 0);
+      cache.read_only = false;
       gTextureList.reloadTextureFromSource(LLUUID{"shared"});
       CHECK(cache.removals == 1);
       CHECK(primary.gpu_discard == -1 && scaled.gpu_discard == -1);
-      CHECK(!primary.missing_asset && primary.mSavedRawImage.isNull());
+      CHECK(!primary.missing_asset && primary.mSavedRawImage.isNull() && primary.mCanUseHTTP);
       CHECK(primary.mSavedRawDiscardLevel == -1 && !primary.mSavedRawFetchFailed);
       CHECK(primary.mAuxComponents == -1 && primary.mNeedsAux);
       CHECK(primary.mLoadedCallbackList.size() == 1 && callback.calls == 0);

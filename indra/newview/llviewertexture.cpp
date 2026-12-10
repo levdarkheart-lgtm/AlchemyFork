@@ -2593,6 +2593,7 @@ void LLViewerFetchedTexture::invalidateForSourceReload()
     // Keep callbacks and their requested discard levels. The texture's normal
     // demand path will load new pixels and deliver them to the same consumers.
     setIsMissingAsset(false);
+    mCanUseHTTP = true;
     mSavedRawImage = nullptr;
     mSavedRawDiscardLevel = -1;
     mSavedRawFetchFailed = false;
