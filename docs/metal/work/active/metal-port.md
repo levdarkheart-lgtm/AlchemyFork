@@ -7,6 +7,7 @@ current request or selected [issue](../../../ISSUES.md), not the entire port.
 - [Current Object tab divider repair #94](issue-94-object-tab-divider.md).
 - [Issue46 Home-first GPU audit history](issue-46-apple-gpu-efficiency.md).
 - [Issue #101 high-shadow forward PBR alpha](issue-101-forward-alpha-probes.md).
+- [Issue #102 selected upstream viewer fixes](issue-102-upstream-dec10.md).
 
 - [Approved fixes and remaining warnings #34](issue-34-warning-diagnostics.md).
 - [Accepted capability reconciliation #28](issue-28-capability-map.md).

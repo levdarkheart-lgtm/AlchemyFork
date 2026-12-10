@@ -1,5 +1,9 @@
 # Current maintenance state
 
+## Issue #102 — Selected upstream viewer fixes
+
+[Task ledger](../work/active/issue-102-upstream-dec10.md) tracks the owner-selected remote-avatar reload and the related maintenance batch on `935d2e7135`. PPD-826–831 record the missing mesh, capture, material and preview safeguards. Build and live qualification are in progress. This work has no main integration or release approval.
+
 ## Issue46 — four-ray SSR execution qualification
 
 [Owner-accepted build 69872](../work/active/issue-46-ssr-four-ray-execution.md) uses the bounded memoryless split at `1b13a6cc62`. PPD-628's four-ray output is byte-exact in packaged frozen and ordered checks. The split saves 3.601 ms in the complete lighting replay and 2.050 ms of lighting GPU elapsed at matched fullscreen Home. Mean presented frame interval falls by 2.935 ms. The owner authorizes push, main merge and Issue46 closure. Issue97 remains separate. [Issue99 / owner-accepted packed-SH build 69874](../work/active/probe-evaluator-69872.md) merged in `5809c28c40`. Renderer `46e16f6084` preserves exact packaged output and lowers prepared-resolve allocation 228 → 186 registers. Complete lighting saves 5.557 ms in reconstructed replay and 5.60 ms live. Candidate delivery is 20.007 FPS, 50.119 ms mean and 62.50 ms p95, with unchanged 50.00 ms median and fewer main-group waits. The directional atlas remains research only. [Issue #101](../work/active/issue-101-forward-alpha-probes.md) records owner acceptance of `69878` at `207366b5a9` and direct main integration authorization. The spill-free ordinary High-shadow alpha shader passes exact packaged output and the focused warm startup check. Frozen replay saves 1.00 ms and live complete post GPU activity saves 0.79 ms. Build 69875 remains private evidence.

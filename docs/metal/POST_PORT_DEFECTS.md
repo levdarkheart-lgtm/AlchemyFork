@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-826 -->
+<!-- next-defect-id: PPD-832 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20121,3 +20121,105 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-08: Owner directs autonomous verification, publication, PR merge and closure once fixed/ready. Baseline69839 reproduces General → Object overrun, with normalQuit and a byte-identical complete retained log. Corrected69871 build/tests/live verification remain pending; this is not owner or agent confirmation of the candidate.
 
 - 2026-12-08: Candidate69871/executable81261b53df14 is observed in-world with its actual normal-profile log continuously watched and zeroERROR/FATAL at acceptance. Keyboard tab navigation verifies the correct inset and unchanged General control. Owner personally confirms the fix, authorizes autonomous push/PR/merge/closure, and supplies acceptance before publication. No renderer, other widget or object-content code is changed.
+
+## PPD-826 — Mesh asset sections may be used without validating their complete range
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue102 integrator
+- Discovered: 2026-12-10
+- Original reference: [Second Life mesh download validation](https://github.com/secondlife/viewer/commit/46646702a9a41ce8cd3289677eb9cfafee4a1ffe).
+- Evidence: `LLMeshHeader::fromLLSD` stores unvalidated section metadata and mesh cache/response paths do not consistently require complete sections. [Issue #102](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/102).
+- Next action: Adapt the fix in its current owner and qualify the affected boundary.
+- Verification: Pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-10: Registered on `935d2e7135` before the repair. Runtime reproduction remains pending.
+
+## PPD-827 — Mesh decomposition can index empty input
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue102 integrator
+- Discovered: 2026-12-10
+- Original reference: [Second Life empty model decomposition fix](https://github.com/secondlife/viewer/commit/3acba9b80b36f3b85e873b95a071c42341b4e918).
+- Evidence: `LLPhysicsDecomp::setMeshData` takes the first positions and indices before checking the request has valid mesh data. [Issue #102](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/102).
+- Next action: Adapt the fix in its current owner and qualify the affected boundary.
+- Verification: Pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-10: Registered on `935d2e7135` before the repair. Runtime reproduction remains pending.
+
+## PPD-828 — Local mesh rebuild can create a drawable before assigning volume
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue102 integrator
+- Discovered: 2026-12-10
+- Original reference: [Alchemy local mesh proposal](https://github.com/AlchemyViewer/Alchemy/pull/714).
+- Evidence: `LLLocalMesh` creates the drawable before installing geometry. Drawable creation can reach `updateLOD()` with no volume. [Issue #102](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/102).
+- Next action: Adapt the fix in its current owner and qualify the affected boundary.
+- Verification: Pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-10: Registered on `935d2e7135` before the repair. Runtime reproduction remains pending.
+
+## PPD-829 — 360 Capture can leave the interest-list mode changed
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue102 integrator
+- Discovered: 2026-12-10
+- Original reference: [Second Life 360 Capture fix](https://github.com/secondlife/viewer/commit/477f45be8c7d9ed129074ebdc330647bd2e613f6).
+- Evidence: `LLFloater360Capture` switches mode on construction. Its destructor gates restoration on an obsolete setting. [Issue #102](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/102).
+- Next action: Adapt the fix in its current owner and qualify the affected boundary.
+- Verification: Pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-10: Registered on `935d2e7135` before the repair. Runtime reproduction remains pending.
+
+## PPD-830 — Material responses use the general LLSD decompression ceiling
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue102 integrator
+- Discovered: 2026-12-10
+- Original reference: [Second Life material response bounds](https://github.com/secondlife/viewer/commit/a4235241346352c226e120d2d6c8c283871eaf4d).
+- Evidence: Material capability handlers use the general 256 MiB decompression limit. There is no material-specific ceiling in the current helper. [Issue #102](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/102).
+- Next action: Adapt the fix in its current owner and qualify the affected boundary.
+- Verification: Pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-10: Registered on `935d2e7135` before the repair. Runtime reproduction remains pending.
+
+## PPD-831 — Material preview coverage drives the preview glow input
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue102 integrator
+- Discovered: 2026-12-10
+- Original reference: [Alchemy material preview proposal](https://github.com/AlchemyViewer/Alchemy/pull/720).
+- Evidence: The native material preview stores coverage in HDR alpha. Its bloom extract treats that alpha as a prim glow signal. [Issue #102](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/102).
+- Next action: Adapt the fix in its current owner and qualify the affected boundary.
+- Verification: Pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-10: Registered on `935d2e7135` before the repair. Runtime reproduction remains pending.
