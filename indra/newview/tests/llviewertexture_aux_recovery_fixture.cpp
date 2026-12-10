@@ -88,11 +88,19 @@ struct TextureBacking : Ref
     int invalidations = 0;
     void forceToInvalidateGLTexture() { ++invalidations; }
 };
+struct CreationFlag
+{
+    bool value = true;
+    operator bool() { return value; }
+    bool operator=(bool next) { return value = next; }
+    bool CurrentValue() const { return value; }
+};
 struct LLViewerFetchedTexture
 {
  using callback_list_t=std::list<LLLoadedCallbackEntry*>;callback_list_t mLoadedCallbackList;
  S8 mLoadedCallbackDesiredDiscardLevel=6;bool mPauseLoadedCallBacks=false,mNeedsAux=false,mSaveRawImage=false,mHasAux=false;
- bool mNeedsCreateTexture=true,mIsFetching=false,mIsRawImageValid=false,mForceCallbackFetch=false,mForceToSaveRawImage=false,mSavedRawFetchFailed=false;
+ CreationFlag mNeedsCreateTexture;
+ bool mIsFetching=false,mIsRawImageValid=false,mForceCallbackFetch=false,mForceToSaveRawImage=false,mSavedRawFetchFailed=false;
  LLPointer<LLImageRaw>mAuxRawImage,mRawImage,mSavedRawImage;
  S32 mRawDiscardLevel=-1,mSavedRawDiscardLevel=-1,mDesiredSavedRawDiscardLevel=-1,mFTType=FTT_SERVER_BAKE,mAuxComponents=-1,mAuxRawDiscardLevel=-1;
  F32 mKeptSavedRawImageTime=0,mLastCallBackActiveTime=1,mLastReferencedSavedRawImageTime=1,mMaxVirtualSize=1;

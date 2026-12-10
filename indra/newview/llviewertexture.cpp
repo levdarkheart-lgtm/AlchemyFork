@@ -2584,7 +2584,7 @@ bool LLViewerFetchedTexture::canReloadFromSource() const
 {
     const bool remote = mFTType == FTT_DEFAULT || mFTType == FTT_SERVER_BAKE || mFTType == FTT_HOST_BAKE;
     return remote && mGLTexturep.notNull() && !mHasFetcher && !mIsFetching &&
-        !mInFastCacheList && !mFastCacheRequest && !mNeedsCreateTexture && !mCreatePending &&
+        !mInFastCacheList && !mFastCacheRequest && !mNeedsCreateTexture.CurrentValue() && !mCreatePending &&
         !mDownScalePending && mRawImage.isNull();
 }
 
