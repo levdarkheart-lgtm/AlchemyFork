@@ -81,6 +81,9 @@
 #include "boost/iostreams/stream.hpp"
 #include "boost/lexical_cast.hpp"
 
+#include <algorithm>
+#include <array>
+
 #ifndef LL_WINDOWS
 #include "netdb.h"
 #endif
@@ -351,6 +354,80 @@ constexpr U32 CACHE_PREAMBLE_VERSION = 1;
 constexpr S32 CACHE_PREAMBLE_SIZE = sizeof(U32) * 3; //version, header_size, flags
 constexpr S32 MESH_HEADER_SIZE = 4096;                      // Important:  assumption is that headers fit in this space
 
+// Section offsets are relative to the encoded header's end. Keep the sum wide
+// until it is known to fit in the response or signed cache positions.
+static bool mesh_range_fits(S32 header_size, S32 offset, S32 size, S32 limit)
+{
+    return header_size > 0 && offset >= 0 && size > 0 &&
+        static_cast<S64>(header_size) + offset + size <= limit;
+}
+
+bool LLMeshHeader::fromLLSD(const LLSD& header, S32 header_size)
+{
+    if (!header.isMap())
+    {
+        return false;
+    }
+
+    mVersion = header["version"].asInteger();
+    if (mVersion < 0)
+    {
+        mVersion = S32_MAX;
+    }
+    m404 = header.has("404");
+
+    struct Range
+    {
+        S32 start;
+        S32 end;
+    };
+    std::array<Range, LLVolumeLODGroup::NUM_LODS + 3> ranges{};
+    size_t count = 0;
+    const auto read_section = [&](const LLSD& section, S32& offset, S32& size)
+    {
+        const LLSD& encoded_offset = section["offset"];
+        const LLSD& encoded_size = section["size"];
+        if (!encoded_offset.isInteger() || !encoded_size.isInteger() ||
+            !mesh_range_fits(header_size, encoded_offset.asInteger(), encoded_size.asInteger(),
+                             S32_MAX - CACHE_PREAMBLE_SIZE))
+        {
+            offset = size = -1;
+            return;
+        }
+
+        offset = encoded_offset.asInteger();
+        size = encoded_size.asInteger();
+        ranges[count++] = {offset, offset + size};
+    };
+
+    constexpr const char* lod_names[] = {"lowest_lod", "low_lod", "medium_lod", "high_lod"};
+    static_assert(std::size(lod_names) == LLVolumeLODGroup::NUM_LODS);
+    for (size_t i = 0; i < std::size(lod_names); ++i)
+    {
+        read_section(header[lod_names[i]], mLodOffset[i], mLodSize[i]);
+    }
+    read_section(header["skin"], mSkinOffset, mSkinSize);
+    read_section(header["physics_convex"], mPhysicsConvexOffset, mPhysicsConvexSize);
+    read_section(header["physics_mesh"], mPhysicsMeshOffset, mPhysicsMeshSize);
+
+    const auto end = ranges.begin() + count;
+    std::sort(ranges.begin(), end, [](const Range& a, const Range& b) { return a.start < b.start; });
+    return std::adjacent_find(ranges.begin(), end, [](const Range& a, const Range& b)
+    {
+        return a.end > b.start;
+    }) == end;
+}
+
+static bool read_mesh_cache_section(LLFileSystem& file, S32 offset, U8* buffer, S32 size)
+{
+    if (!file.seek(offset) || !file.read(buffer, size) || file.getLastBytesRead() != size)
+    {
+        return false;
+    }
+
+    // The cache reserves unwritten sections as zero-filled extents.
+    return std::any_of(buffer, buffer + llmin(size, 1024), [](U8 byte) { return byte != 0; });
+}
 
 constexpr S32 REQUEST2_HIGH_WATER_MIN = 32;                 // Limits for GetMesh2 regions
 constexpr S32 REQUEST2_HIGH_WATER_MAX = 100;
@@ -1639,17 +1716,7 @@ bool LLMeshRepoThread::fetchMeshSkinInfo(const LLUUID& mesh_id)
                 }
                 LLMeshRepository::sCacheBytesRead += size;
                 ++LLMeshRepository::sCacheReads;
-                file.seek(disk_ofset);
-                file.read(buffer, size);
-
-                //make sure buffer isn't all 0's by checking the first 1KB (reserved block but not written)
-                bool zero = true;
-                for (S32 i = 0; i < llmin(size, 1024) && zero; ++i)
-                {
-                    zero = buffer[i] == 0;
-                }
-
-                if (!zero)
+                if (read_mesh_cache_section(file, disk_ofset, buffer, size))
                 {
                     //attempt to parse
                     bool posted = mMeshThreadPool->getQueue().post(
@@ -1808,17 +1875,7 @@ bool LLMeshRepoThread::fetchMeshDecomposition(const LLUUID& mesh_id)
                 LLMeshRepository::sCacheBytesRead += size;
                 ++LLMeshRepository::sCacheReads;
 
-                file.seek(disk_ofset);
-                file.read(buffer, size);
-
-                //make sure buffer isn't all 0's by checking the first 1KB (reserved block but not written)
-                bool zero = true;
-                for (S32 i = 0; i < llmin(size, 1024) && zero; ++i)
-                {
-                    zero = buffer[i] == 0;
-                }
-
-                if (!zero)
+                if (read_mesh_cache_section(file, disk_ofset, buffer, size))
                 { //attempt to parse
                     if (decompositionReceived(mesh_id, buffer, size))
                     {
@@ -1907,17 +1964,7 @@ bool LLMeshRepoThread::fetchMeshPhysicsShape(const LLUUID& mesh_id)
                 {
                     return true;
                 }
-                file.seek(disk_ofset);
-                file.read(buffer, size);
-
-                //make sure buffer isn't all 0's by checking the first 1KB (reserved block but not written)
-                bool zero = true;
-                for (S32 i = 0; i < llmin(size, 1024) && zero; ++i)
-                {
-                    zero = buffer[i] == 0;
-                }
-
-                if (!zero)
+                if (read_mesh_cache_section(file, disk_ofset, buffer, size))
                 { //attempt to parse
                     if (physicsShapeReceived(mesh_id, buffer, size) == MESH_OK)
                     {
@@ -2027,8 +2074,7 @@ bool LLMeshRepoThread::fetchMeshHeader(const LLVolumeParams& mesh_params)
             // with the eviction pass and the LOD writers, so the file can shrink between
             // getSize() and here -- and everything below is bounded by this count, over
             // a stack buffer nothing initialized.
-            file.read(buffer, bytes);
-            bytes = llmin(bytes, file.getLastBytesRead());
+            bytes = file.read(buffer, bytes) ? llmin(bytes, file.getLastBytesRead()) : 0;
 
             if (bytes > CACHE_PREAMBLE_SIZE)
             {
@@ -2041,18 +2087,22 @@ bool LLMeshRepoThread::fetchMeshHeader(const LLVolumeParams& mesh_params)
                     // Only continue into the second half if the first filled exactly --
                     // a short read left mPosition mid-buffer, so reading on would drop
                     // the missing bytes into the middle of the parse.
-                    if (header_size + CACHE_PREAMBLE_SIZE > DISK_MINIMAL_READ && bytes == DISK_MINIMAL_READ)
+                    const S64 header_end = static_cast<S64>(header_size) + CACHE_PREAMBLE_SIZE;
+                    if (header_end > DISK_MINIMAL_READ && header_end <= size && bytes == DISK_MINIMAL_READ)
                     {
                         S32 tail = llmin(size, DISK_MINIMAL_READ * 2) - DISK_MINIMAL_READ;
                         if (tail > 0)
                         {
-                            file.read(buffer + DISK_MINIMAL_READ, tail);
-                            bytes += llmin(tail, file.getLastBytesRead());
+                            if (file.read(buffer + DISK_MINIMAL_READ, tail))
+                            {
+                                bytes += llmin(tail, file.getLastBytesRead());
+                            }
                         }
                     }
                     U32 flags = 0;
                     memcpy(&flags, buffer + 2 * sizeof(U32), sizeof(U32));
-                    if (headerReceived(mesh_params, buffer + CACHE_PREAMBLE_SIZE, bytes - CACHE_PREAMBLE_SIZE, flags) == MESH_OK)
+                    if (header_size > 0 && header_end <= bytes &&
+                        headerReceived(mesh_params, buffer + CACHE_PREAMBLE_SIZE, bytes - CACHE_PREAMBLE_SIZE, flags) == MESH_OK)
                     {
                         LL_DEBUGS(LOG_MESH) << "Mesh/Cache: Mesh header for ID " << mesh_params.getSculptID() << " - was retrieved from the cache." << LL_ENDL;
 
@@ -2155,17 +2205,7 @@ bool LLMeshRepoThread::fetchMeshLOD(const LLVolumeParams& mesh_params, S32 lod)
                 }
                 LLMeshRepository::sCacheBytesRead += size;
                 ++LLMeshRepository::sCacheReads;
-                file.seek(disk_ofset);
-                file.read(buffer, size);
-
-                //make sure buffer isn't all 0's by checking the first 1KB (reserved block but not written)
-                bool zero = true;
-                for (S32 i = 0; i < llmin(size, 1024) && zero; ++i)
-                {
-                    zero = buffer[i] == 0;
-                }
-
-                if (!zero)
+                if (read_mesh_cache_section(file, disk_ofset, buffer, size))
                 {
                     //attempt to parse
                     const LLVolumeParams params(mesh_params);
@@ -2291,7 +2331,8 @@ bool LLMeshRepoThread::fetchMeshLOD(const LLVolumeParams& mesh_params, S32 lod)
     return retval;
 }
 
-EMeshProcessingResult LLMeshRepoThread::headerReceived(const LLVolumeParams& mesh_params, U8* data, S32 data_size, U32 flags)
+EMeshProcessingResult LLMeshRepoThread::headerReceived(const LLVolumeParams& mesh_params, U8* data, S32 data_size,
+                                                       std::optional<U32> cache_flags)
 {
     LL_PROFILE_ZONE_SCOPED;
     const LLUUID mesh_id = mesh_params.getSculptID();
@@ -2299,35 +2340,35 @@ EMeshProcessingResult LLMeshRepoThread::headerReceived(const LLVolumeParams& mes
 
     LLMeshHeader header;
 
-    llssize header_size = 0;
+    S32 header_size = 0;
     S32 skin_offset = -1;
     S32 skin_size = -1;
+    bool skin_in_cache = false;
     // Every element, not just the first -- see LLMeshHeader's arrays.
     S32 lod_offset[LLModel::NUM_LODS] = { -1, -1, -1, -1, -1 };
     S32 lod_size[LLModel::NUM_LODS] = { -1, -1, -1, -1, -1 };
+    bool lod_in_cache[LLModel::NUM_LODS] = {};
     if (data_size > 0)
     {
-        llssize dsize = data_size;
-        char* result_ptr = strip_deprecated_header((char*)data, dsize, &header_size);
+        llssize payload_size = data_size;
+        llssize prefix_size = 0;
+        char* result_ptr = strip_deprecated_header(reinterpret_cast<char*>(data), payload_size, &prefix_size);
+        boost::iostreams::stream<boost::iostreams::array_source> stream(result_ptr, payload_size);
 
-        data_size = (S32)dsize;
-
-        boost::iostreams::stream<boost::iostreams::array_source> stream(result_ptr, data_size);
-
-        if (!LLSDSerialize::fromBinary(header_data, stream, data_size))
+        if (LLSDSerialize::fromBinary(header_data, stream, payload_size) <= 0)
         {
             LL_WARNS(LOG_MESH) << "Mesh header parse error.  Not a valid mesh asset!  ID:  " << mesh_id
                                << LL_ENDL;
             return MESH_PARSE_FAILURE;
         }
 
-        if (!header_data.isMap())
+        const std::streamoff parsed_size = stream.tellg();
+        if (parsed_size <= 0 || parsed_size > payload_size ||
+            !header.fromLLSD(header_data, static_cast<S32>(prefix_size + parsed_size)))
         {
             LL_WARNS(LOG_MESH) << "Mesh header is invalid for ID: " << mesh_id << LL_ENDL;
             return MESH_INVALID;
         }
-
-        header.fromLLSD(header_data);
 
         if (header.mVersion > MAX_MESH_VERSION)
         {
@@ -2337,40 +2378,31 @@ EMeshProcessingResult LLMeshRepoThread::headerReceived(const LLVolumeParams& mes
         // make sure there is at least one lod, function returns -1 and marks as 404 otherwise
         else if (LLMeshRepository::getActualMeshLOD(header, 0) >= 0)
         {
-            header.mHeaderSize = (S32)stream.tellg();
-            header_size += header.mHeaderSize;
+            header.mHeaderSize = header_size = static_cast<S32>(prefix_size + parsed_size);
             skin_offset = header.mSkinOffset;
             skin_size = header.mSkinSize;
 
             memcpy(lod_offset, header.mLodOffset, sizeof(lod_offset));
             memcpy(lod_size, header.mLodSize, sizeof(lod_size));
 
-            if (flags != 0)
+            if (cache_flags)
             {
-                header.setFromFlags(flags);
+                header.setFromFlags(*cache_flags);
             }
             else
             {
-                if (header.mSkinSize > 0 && header_size + header.mSkinOffset + header.mSkinSize < data_size)
-                {
-                    header.mSkinInCache = true;
-                }
-                if (header.mPhysicsConvexSize > 0 && header_size + header.mPhysicsConvexOffset + header.mPhysicsConvexSize < data_size)
-                {
-                    header.mPhysicsConvexInCache = true;
-                }
-                if (header.mPhysicsMeshSize > 0 && header_size + header.mPhysicsMeshOffset + header.mPhysicsMeshSize < data_size)
-                {
-                    header.mPhysicsMeshInCache = true;
-                }
+                header.mSkinInCache = mesh_range_fits(header_size, skin_offset, skin_size, data_size);
+                header.mPhysicsConvexInCache = mesh_range_fits(header_size, header.mPhysicsConvexOffset,
+                                                             header.mPhysicsConvexSize, data_size);
+                header.mPhysicsMeshInCache = mesh_range_fits(header_size, header.mPhysicsMeshOffset,
+                                                           header.mPhysicsMeshSize, data_size);
                 for (S32 i = 0; i < LLModel::NUM_LODS; ++i)
                 {
-                    if (lod_size[i] > 0 && header_size + lod_offset[i] + lod_size[i] < data_size)
-                    {
-                        header.mLodInCache[i] = true;
-                    }
+                    header.mLodInCache[i] = mesh_range_fits(header_size, lod_offset[i], lod_size[i], data_size);
                 }
             }
+            skin_in_cache = header.mSkinInCache;
+            memcpy(lod_in_cache, header.mLodInCache, sizeof(lod_in_cache));
         }
     }
     else
@@ -2402,11 +2434,10 @@ EMeshProcessingResult LLMeshRepoThread::headerReceived(const LLVolumeParams& mes
         // be told separately, and mLoadingSkins stays its own.
         if (skin_offset >= 0 && skin_size > 0)
         {
-            S32 offset = (S32)header_size + skin_offset;
             bool request_skin = true;
-            if (offset + skin_size < data_size)
+            if (skin_in_cache && mesh_range_fits(header_size, skin_offset, skin_size, data_size))
             {
-                request_skin = !skinInfoReceived(mesh_id, data + offset, skin_size);
+                request_skin = !skinInfoReceived(mesh_id, data + header_size + skin_offset, skin_size);
             }
             if (request_skin)
             {
@@ -2450,11 +2481,10 @@ EMeshProcessingResult LLMeshRepoThread::headerReceived(const LLVolumeParams& mes
                 {
                     // try to load from data we just received
                     bool request_lod = true;
-                    S32 offset = (S32)header_size + lod_offset[i];
-                    if (offset + lod_size[i] <= data_size)
+                    if (lod_in_cache[i] && mesh_range_fits(header_size, lod_offset[i], lod_size[i], data_size))
                     {
                         // initial request is 4096 bytes, it's big enough to fit this lod
-                        request_lod = lodReceived(mesh_params, i, data + offset, lod_size[i]) != MESH_OK;
+                        request_lod = lodReceived(mesh_params, i, data + header_size + lod_offset[i], lod_size[i]) != MESH_OK;
                     }
                     if (request_lod)
                     {
@@ -2755,22 +2785,20 @@ LLMeshUploadThread::DecompRequest::DecompRequest(LLModel* mdl, LLModel* base_mod
     mThread = thread;
 
     //copy out positions and indices
-    assignData(mdl) ;
-
-    mThread->mFinalDecomp = this;
-    mThread->mPhysicsComplete = false;
+    assignData(mdl);
 }
 
 void LLMeshUploadThread::DecompRequest::completed()
 {
+    if (mHull.size() == 1)
+    {
+        mThread->mHullMap[mBaseModel] = mHull.front();
+    }
+
     if (mThread->mFinalDecomp == this)
     {
         mThread->mPhysicsComplete = true;
     }
-
-    llassert(mHull.size() == 1);
-
-    mThread->mHullMap[mBaseModel] = mHull[0];
 }
 
 //called in the main thread.
@@ -3171,7 +3199,7 @@ void LLMeshUploadThread::wholeModelToLLSD(LLSD& dest, std::vector<std::string>& 
 
 void LLMeshUploadThread::generateHulls()
 {
-    bool has_valid_requests = false ;
+    std::vector<LLPointer<DecompRequest>> requests;
 
     for (instance_map_t::iterator iter = mInstance.begin(); iter != mInstance.end(); ++iter)
     {
@@ -3205,18 +3233,28 @@ void LLMeshUploadThread::generateHulls()
             physics = data.mModel[LLModel::LOD_HIGH];
         }
 
-        llassert(physics != NULL);
-
-        DecompRequest* request = new DecompRequest(physics, data.mBaseModel, this);
-        if(request->isValid())
+        if (!physics)
         {
-            gMeshRepo.mDecompThread->submitRequest(request);
-            has_valid_requests = true ;
+            continue;
+        }
+
+        LLPointer<DecompRequest> request = new DecompRequest(physics, data.mBaseModel, this);
+        if (request->isValid())
+        {
+            requests.push_back(std::move(request));
         }
     }
 
-    if (has_valid_requests)
+    if (!requests.empty())
     {
+        // Establish the completion boundary before any callback can run.
+        mFinalDecomp = requests.back();
+        mPhysicsComplete = false;
+        for (const auto& request : requests)
+        {
+            gMeshRepo.mDecompThread->submitRequest(request.get());
+        }
+
         // *NOTE:  Interesting livelock condition on shutdown.  If there
         // is an upload request in generateHulls() when shutdown starts,
         // the main thread isn't available to manage communication between
@@ -3791,20 +3829,35 @@ void LLMeshHandlerBase::onCompleted(LLCore::HttpHandle handle, LLCore::HttpRespo
             // handler, optional first that takes a body, fallback second
             // that requires a temporary allocation and data copy.
             body_offset = mOffset - offset;
-            data = new(std::nothrow) U8[data_size - body_offset];
+            const size_t available = data_size - body_offset;
+            if (available > S32_MAX)
+            {
+                processFailure(LLCore::HttpStatus(LLCore::HttpStatus::LLCORE, LLCore::HE_INV_CONTENT_RANGE_HDR));
+                ++LLMeshRepository::sHTTPErrorCount;
+                goto common_exit;
+            }
+
+            data = new(std::nothrow) U8[available];
             if (data)
             {
-                body->read(body_offset, (char *) data, data_size - body_offset);
+                if (body->read(body_offset, data, available) != available)
+                {
+                    delete[] data;
+                    processFailure(LLCore::HttpStatus(LLCore::HttpStatus::LLCORE, LLCore::HE_INV_CONTENT_RANGE_HDR));
+                    ++LLMeshRepository::sHTTPErrorCount;
+                    goto common_exit;
+                }
                 LLMeshRepository::sBytesReceived += static_cast<U32>(data_size);
             }
             else
             {
-                LL_WARNS(LOG_MESH) << "Failed to allocate " << data_size - body_offset << " memory for mesh response" << LL_ENDL;
+                LL_WARNS(LOG_MESH) << "Failed to allocate " << available << " memory for mesh response" << LL_ENDL;
                 processFailure(LLCore::HttpStatus(LLCore::HttpStatus::LLCORE, LLCore::HE_BAD_ALLOC));
+                goto common_exit;
             }
         }
 
-        processData(body, body_offset, data, static_cast<S32>(data_size) - body_offset);
+        processData(body, body_offset, data, static_cast<S32>(data_size - body_offset));
 
         if (mHasDataOwnership)
         {
@@ -3909,6 +3962,10 @@ void LLMeshHeaderHandler::processData(LLCore::BufferArray * /* body */, S32 /* b
             // just in case skin info or decomposition is at the end of the file (which it shouldn't be)
             lod_bytes = llmax(lod_bytes, header.mSkinOffset+header.mSkinSize);
             lod_bytes = llmax(lod_bytes, header.mPhysicsConvexOffset + header.mPhysicsConvexSize);
+            if (header.mPhysicsMeshInCache)
+            {
+                lod_bytes = llmax(lod_bytes, header.mPhysicsMeshOffset + header.mPhysicsMeshSize);
+            }
 
             // Do not unlock mutex untill we are done with LLSD.
             // LLSD is smart and can work like smart pointer, is not thread safe.
@@ -3919,7 +3976,7 @@ void LLMeshHeaderHandler::processData(LLCore::BufferArray * /* body */, S32 /* b
 
             // It's possible for the remote asset to have more data than is needed for the local cache
             // only allocate as much space in the cache as is needed for the local cache
-            data_size = llmin(data_size, bytes);
+            data_size = llmin(data_size, bytes - CACHE_PREAMBLE_SIZE);
 
             LLFileSystem file(mesh_id, LLAssetType::AT_MESH, LLFileSystem::READ_WRITE);
             if (file.getMaxSize() >= bytes)
@@ -4322,7 +4379,7 @@ void LLMeshPhysicsShapeHandler::processData(LLCore::BufferArray * /* body */, S3
 {
     LL_PROFILE_ZONE_SCOPED;
     if ((!MESH_PHYS_SHAPE_PROCESS_FAILED)
-        && ((data != NULL) == (data_size > 0)) // if we have data but no size or have size but no data, something is wrong
+        && data && data_size > 0 && static_cast<U32>(data_size) >= mRequestedBytes
         && gMeshRepo.mThread->physicsShapeReceived(mMeshID, data, data_size) == MESH_OK)
     {
         // good fetch from sim, write to cache for caching
@@ -4331,13 +4388,7 @@ void LLMeshPhysicsShapeHandler::processData(LLCore::BufferArray * /* body */, S3
         S32 offset = mOffset + CACHE_PREAMBLE_SIZE;
         S32 size = mRequestedBytes;
 
-        // See LLMeshLODHandler::processLod(): only data_size bytes of `data` are real.
-        if (data_size < size)
-        {
-            LL_WARNS(LOG_MESH) << "Physics shape for mesh " << mMeshID << " delivered " << data_size
-                               << " of " << size << " requested bytes.  Not caching." << LL_ENDL;
-        }
-        else if (file.getSize() >= offset+size)
+        if (file.getSize() >= offset+size)
         {
             LLMeshRepository::sCacheBytesWritten += size;
             ++LLMeshRepository::sCacheWrites;
@@ -6078,51 +6129,34 @@ S32 LLPhysicsDecomp::llcdCallback(const char* status, S32 p1, S32 p2)
     return 1;
 }
 
-void LLPhysicsDecomp::setMeshData(LLCDMeshData& mesh, bool vertex_based)
+LLCDResult LLPhysicsDecomp::setMeshData(LLConvexDecomposition& decomp, bool vertex_based)
 {
-    mesh.mVertexBase = mCurRequest->mPositions[0].mV;
+    LLCDMeshData mesh{};
+    mesh.mVertexBase = mCurRequest->mPositions.front().mV;
     mesh.mVertexStrideBytes = 12;
     mesh.mNumVertices = static_cast<int>(mCurRequest->mPositions.size());
 
-    if(!vertex_based)
+    if (!vertex_based)
     {
         mesh.mIndexType = LLCDMeshData::INT_16;
-        mesh.mIndexBase = &(mCurRequest->mIndices[0]);
+        mesh.mIndexBase = mCurRequest->mIndices.data();
         mesh.mIndexStrideBytes = 6;
-
         mesh.mNumTriangles = static_cast<int>(mCurRequest->mIndices.size())/3;
     }
 
-    if ((vertex_based || mesh.mNumTriangles > 0) && mesh.mNumVertices > 2)
-    {
-        LLCDResult ret = LLCD_OK;
-        if (LLConvexDecomposition::getInstance() != NULL)
-        {
-            ret  = LLConvexDecomposition::getInstance()->setMeshData(&mesh, vertex_based);
-        }
-
-        if (ret)
-        {
-            LL_ERRS(LOG_MESH) << "Convex Decomposition thread valid but could not set mesh data." << LL_ENDL;
-        }
-    }
+    return decomp.setMeshData(&mesh, vertex_based);
 }
 
-void LLPhysicsDecomp::doDecomposition()
+void LLPhysicsDecomp::doDecomposition(LLConvexDecomposition& decomp)
 {
-    LLCDMeshData mesh;
     S32 stage = mStageID[mCurRequest->mStage];
 
-    if (LLConvexDecomposition::getInstance() == NULL)
+    if (stage == 0 && setMeshData(decomp, false) != LLCD_OK)
     {
-        // stub library. do nothing.
+        LL_WARNS(LOG_MESH) << "Could not set physics decomposition mesh data." << LL_ENDL;
+        mCurRequest->setStatusMessage("FAIL");
+        completeCurrent();
         return;
-    }
-
-    //load data intoLLCD
-    if (stage == 0)
-    {
-        setMeshData(mesh, false);
     }
 
     //build parameter map
@@ -6132,7 +6166,7 @@ void LLPhysicsDecomp::doDecomposition()
     static S32 param_count = 0;
     if (!params)
     {
-        param_count = LLConvexDecomposition::getInstance()->getParameters(&params);
+        param_count = decomp.getParameters(&params);
     }
 
     for (S32 i = 0; i < param_count; ++i)
@@ -6157,25 +6191,22 @@ void LLPhysicsDecomp::doDecomposition()
 
         if (param->mType == LLCDParam::LLCD_FLOAT)
         {
-            ret = LLConvexDecomposition::getInstance()->setParam(param->mName, (F32) value.asReal());
+            ret = decomp.setParam(param->mName, (F32) value.asReal());
         }
         else if (param->mType == LLCDParam::LLCD_INTEGER ||
             param->mType == LLCDParam::LLCD_ENUM)
         {
-            ret = LLConvexDecomposition::getInstance()->setParam(param->mName, value.asInteger());
+            ret = decomp.setParam(param->mName, value.asInteger());
         }
         else if (param->mType == LLCDParam::LLCD_BOOLEAN)
         {
-            ret = LLConvexDecomposition::getInstance()->setParam(param->mName, value.asBoolean());
+            ret = decomp.setParam(param->mName, value.asBoolean());
         }
     }
 
     mCurRequest->setStatusMessage("Executing.");
 
-    if (LLConvexDecomposition::getInstance() != NULL)
-    {
-        ret = LLConvexDecomposition::getInstance()->executeStage(stage);
-    }
+    ret = decomp.executeStage(stage);
 
     if (ret)
     {
@@ -6194,11 +6225,7 @@ void LLPhysicsDecomp::doDecomposition()
     {
         mCurRequest->setStatusMessage("Reading results");
 
-        S32 num_hulls =0;
-        if (LLConvexDecomposition::getInstance() != NULL)
-        {
-            num_hulls = LLConvexDecomposition::getInstance()->getNumHullsFromStage(stage);
-        }
+        S32 num_hulls = decomp.getNumHullsFromStage(stage);
 
         {
             LLMutexLock lock(mMutex);
@@ -6214,7 +6241,7 @@ void LLPhysicsDecomp::doDecomposition()
             std::vector<LLVector3> p;
             LLCDHull hull;
             // if LLConvexDecomposition is a stub, num_hulls should have been set to 0 above, and we should not reach this code
-            LLConvexDecomposition::getInstance()->getHullFromStage(stage, i, &hull);
+            decomp.getHullFromStage(stage, i, &hull);
 
             const F32* v = hull.mVertexBase;
 
@@ -6227,7 +6254,7 @@ void LLPhysicsDecomp::doDecomposition()
 
             LLCDMeshData mesh;
             // if LLConvexDecomposition is a stub, num_hulls should have been set to 0 above, and we should not reach this code
-            LLConvexDecomposition::getInstance()->getMeshFromStage(stage, i, &mesh);
+            decomp.getMeshFromStage(stage, i, &mesh);
 
             get_vertex_buffer_from_mesh(mesh, mCurRequest->mHullMesh[i]);
 
@@ -6298,22 +6325,9 @@ void make_box(LLPhysicsDecomp::Request * request)
 }
 
 
-void LLPhysicsDecomp::doDecompositionSingleHull()
+void LLPhysicsDecomp::doDecompositionSingleHull(LLConvexDecomposition& decomp)
 {
-    LLConvexDecomposition* decomp = LLConvexDecomposition::getInstance();
-
-    if (decomp == NULL)
-    {
-        //stub. do nothing.
-        return;
-    }
-
-    LLCDMeshData mesh;
-
-    setMeshData(mesh, true);
-
-    LLCDResult ret = decomp->buildSingleHull() ;
-    if (ret)
+    if (setMeshData(decomp, true) != LLCD_OK || decomp.buildSingleHull() != LLCD_OK)
     {
         LL_WARNS(LOG_MESH) << "Could not execute decomposition stage when attempting to create single hull." << LL_ENDL;
         make_box(mCurRequest);
@@ -6331,7 +6345,7 @@ void LLPhysicsDecomp::doDecompositionSingleHull()
         LLCDHull hull;
 
         // if LLConvexDecomposition is a stub, num_hulls should have been set to 0 above, and we should not reach this code
-        decomp->getSingleHull(&hull);
+        decomp.getSingleHull(&hull);
 
         const F32* v = hull.mVertexBase;
 
@@ -6405,20 +6419,29 @@ void LLPhysicsDecomp::run()
                 mRequestQ.pop();
             }
 
-            S32& id = *(mCurRequest->mDecompID);
+            const bool single_hull = mCurRequest->mStage == "single_hull";
+            if (!mCurRequest->isValid(single_hull))
+            {
+                LL_WARNS(LOG_MESH) << "Discarding physics decomposition request without sufficient input." << LL_ENDL;
+                mCurRequest->setStatusMessage("FAIL");
+                completeCurrent();
+                continue;
+            }
+
+            S32& id = *mCurRequest->mDecompID;
             if (id == -1)
             {
                 decomp->genDecomposition(id);
             }
             decomp->bindDecomposition(id);
 
-            if (mCurRequest->mStage == "single_hull")
+            if (single_hull)
             {
-                doDecompositionSingleHull();
+                doDecompositionSingleHull(*decomp);
             }
             else
             {
-                doDecomposition();
+                doDecomposition(*decomp);
             }
         }
     }
@@ -6447,7 +6470,7 @@ void LLPhysicsDecomp::Request::assignData(LLModel* mdl)
     for (S32 i = 0; i < mdl->getNumVolumeFaces(); ++i)
     {
         const LLVolumeFace& face = mdl->getVolumeFace(i);
-        if (mPositions.size() + face.mNumVertices > 65535)
+        if (!face.mPositions || face.mNumVertices <= 0 || mPositions.size() + face.mNumVertices > 65535)
         {
             continue;
         }
@@ -6467,7 +6490,7 @@ void LLPhysicsDecomp::Request::assignData(LLModel* mdl)
 
         updateTriangleAreaThreshold();
 
-        for (S32 j = 0; j+2 < face.mNumIndices; j += 3)
+        for (S32 j = 0; face.mIndices && j+2 < face.mNumIndices; j += 3)
         {
             // isValidTriangle() indexes mPositions unchecked. The model's index buffer
             // comes from a file, so a stale or hand-edited one can name a vertex the face

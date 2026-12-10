@@ -3051,6 +3051,22 @@ if(AL_BUILD_TESTS)
     add_test(NAME newview/asset_admission COMMAND alasset_admission_tests)
     set_tests_properties(newview/asset_admission PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
 
+    set(mesh_input_validation_source "${CMAKE_CURRENT_BINARY_DIR}/mesh_input_validation_generated.cpp")
+    add_custom_command(OUTPUT "${mesh_input_validation_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/mesh_input_validation_source.py"
+        --emit-source "${mesh_input_validation_source}"
+      DEPENDS llmeshrepository.cpp llmeshrepository.h
+        tests/mesh_input_validation_source.py tests/mesh_input_validation_fixture.cpp
+      VERBATIM)
+    add_executable(almesh_input_validation_tests "${mesh_input_validation_source}")
+    target_link_libraries(almesh_input_validation_tests PRIVATE al::flags llcommon)
+    target_compile_options(almesh_input_validation_tests PRIVATE
+      -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+    target_link_options(almesh_input_validation_tests PRIVATE -fsanitize=address,undefined)
+    add_test(NAME newview/mesh_input_validation COMMAND almesh_input_validation_tests)
+    set_tests_properties(newview/mesh_input_validation PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+
     set(gltf_material_fetch_source "${CMAKE_CURRENT_BINARY_DIR}/gltf_material_fetch_generated.cpp")
     add_custom_command(OUTPUT "${gltf_material_fetch_source}"
       COMMAND "${Python3_EXECUTABLE}"
