@@ -109,11 +109,15 @@ namespace
         lluiimage_data()
         {
             initRenderer();
+            beginCapture();
+            gGL.pushUIMatrix(); gGL.loadUIIdentity(); ui_matrix = true;
+            LLUIImage::enableDisplayListsCollection(true);
+        }
+        void beginCapture()
+        {
             REQUIRE(gGL.beginMetalUITextureCapture(ALMetalPixelFormat::rgba8_unorm,
                 &gUIProgram, nullptr, nullptr, nullptr,
                 LLRender::EMetalUICaptureMode::NATIVE_AUTHORITATIVE));
-            gGL.pushUIMatrix(); gGL.loadUIIdentity(); ui_matrix = true;
-            LLUIImage::enableDisplayListsCollection(true);
         }
         ~lluiimage_data()
         {
@@ -121,6 +125,16 @@ namespace
             LLUIImage::cleanupClass();
             LLUIImage::enableDisplayListsCollection(previous_collection);
             if (ui_matrix) gGL.popUIMatrix();
+        }
+        static LLPointer<LLImageRaw> solidImage(U16 width, U16 height, const std::array<U8, 4>& color)
+        {
+            LLPointer<LLImageRaw> raw = new LLImageRaw(width, height, 4);
+            const size_t texels = static_cast<size_t>(width) * height;
+            for (size_t texel = 0; texel < texels; ++texel)
+            {
+                std::copy(color.begin(), color.end(), raw->getData() + texel * color.size());
+            }
+            return raw;
         }
         static LLPointer<LLGLTexture> makeTexture(U16 width, U16 height)
         {
@@ -196,6 +210,85 @@ namespace
         requirePixels({{10,10,8,8}, {100,50,8,8}});
     }
 
+
+    class IconTexture final : public LLGLTexture
+    {
+    public:
+        explicit IconTexture(const LLPointer<LLGLTexture>& fallback)
+            : LLGLTexture(/*usemipmaps=*/false), mFallback(fallback)
+        {
+            generateGLTexture();
+        }
+
+        bool bindDefaultImage(S32 stage) override
+        {
+            return gGL.getTextureSlot(stage)->bindSampled(mFallback, ALSamplers::BilinearClamp);
+        }
+
+    private:
+        LLPointer<LLGLTexture> mFallback;
+    };
+
+    TEST_CASE_METHOD(lluiimage_data, "LLUIImage: a retained icon draws its newly published texture",
+        "[LLUIImage][native-font-ui-admission][icon-publication]")
+    {
+        constexpr std::array<U8, 4> red{255, 0, 0, 255};
+        constexpr std::array<U8, 4> green{0, 255, 0, 255};
+        constexpr std::array<U8, 4> blue{0, 0, 255, 255};
+        LLPointer<LLGLTexture> fallback = new LLGLTexture(/*usemipmaps=*/false);
+        REQUIRE(fallback->createMetalTexture(0, solidImage(4, 4, red)));
+        LLPointer<IconTexture> texture = new IconTexture(fallback);
+        LLUIImagePtr icon = new LLUIImage("retained icon", texture);
+        LLImageGL* image = texture->getGLTexture();
+        const U64 initial_stamp = image->getContentStamp();
+
+        image->beginUpload();
+        REQUIRE(texture->createMetalTexture(0, solidImage(4, 4, blue)));
+        REQUIRE_FALSE(image->getMetalTexture());
+        CHECK(image->getContentStamp() == initial_stamp);
+        icon->draw(10, 10, 8, 8);
+        REQUIRE(ll_test::UIImageProbe::recordings(*icon) == 1u);
+        requirePixels({{10, 10, 8, 8, red}});
+
+        image->cancelUpload();
+        REQUIRE_FALSE(image->getMetalTexture());
+        CHECK(image->getContentStamp() == initial_stamp);
+        beginCapture();
+        icon->draw(10, 10, 8, 8);
+        requirePixels({{10, 10, 8, 8, red}});
+
+        image->beginUpload();
+        REQUIRE(texture->createMetalTexture(0, solidImage(4, 4, green)));
+        REQUIRE_FALSE(image->getMetalTexture());
+        CHECK(image->getContentStamp() == initial_stamp);
+        beginCapture();
+        icon->draw(10, 10, 8, 8);
+        requirePixels({{10, 10, 8, 8, red}});
+
+        image->publishMetalTextureAuthoritative();
+        REQUIRE(image->getMetalTexture());
+        const U64 published_stamp = image->getContentStamp();
+        CHECK(published_stamp > initial_stamp);
+        beginCapture();
+        icon->draw(10, 10, 8, 8);
+        requirePixels({{10, 10, 8, 8, green}});
+
+        const ALMetalTexture* published = image->getMetalTexture();
+        image->beginUpload();
+        REQUIRE(texture->createMetalTexture(0, solidImage(4, 4, blue)));
+        REQUIRE(image->getMetalTexture() == published);
+        CHECK(image->getContentStamp() == published_stamp);
+        beginCapture();
+        icon->draw(10, 10, 8, 8);
+        requirePixels({{10, 10, 8, 8, green}});
+
+        image->publishMetalTextureAuthoritative();
+        REQUIRE(image->getMetalTexture() != published);
+        CHECK(image->getContentStamp() > published_stamp);
+        beginCapture();
+        icon->draw(10, 10, 8, 8);
+        requirePixels({{10, 10, 8, 8, blue}});
+    }
 
     // One recording serves every position the image is drawn at. A floater
     // being dragged is this test run at frame rate.
