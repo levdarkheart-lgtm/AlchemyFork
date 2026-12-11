@@ -1,5 +1,8 @@
 # Current maintenance state
 
+## Issue #103 — People icons
+[PPD-832](../work/active/issue-103-people-icons.md) fixes stale icon draw caching at native texture publication in review build 69880 (`90ffb10777`). The fixed source passes 46 native cases. The owner verified the People icon fix and authorized main integration, push and issue closure.
+
 ## Issue #102 — Selected upstream viewer fixes
 
 [Task ledger](../work/active/issue-102-upstream-dec10.md) records Native Review build 69874 at `54d23c1857`, PPD-826–831, 16 passing CTests and 239 Metal assertions. Saved-profile fullscreen world entry and normal Quit pass. The first run rejected the bulk material reply, which qualified source preserves. The owner authorized main integration in `e88ef140f3`. Live remote-avatar recovery, local mesh workflows and 360 Capture close remain open.
@@ -146,11 +149,7 @@ remaining independent consumer boundaries; no repeated collection is required.
 
 ## Main promotion
 
-The owner-authorized promotion9cd0c904c5d3 retains the accepted fa12 viewer tree.
-[MAIN_PROMOTION](../../maintenance/MAIN_PROMOTION.md) records identities and checks;
-main is the canonical native checkout and manual-package default. Historic
-packages retain their actual source identities.
-
+The owner-authorized promotion `9cd0c904c5d3` retains the accepted fa12 viewer tree. Main is the canonical native checkout and manual-package default. Historic packages retain their actual source identities. [Promotion identities and checks](../../maintenance/MAIN_PROMOTION.md).
 ## Next actions
 
 Issue94 build/UI checks and personal owner verification are complete; [PR95](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/95) and GitHub94 retain the authorized publication receipt. Accepted61/92 stay closed.

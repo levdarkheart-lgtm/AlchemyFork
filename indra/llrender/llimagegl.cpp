@@ -1147,7 +1147,6 @@ bool LLImageGL::createMetalTexture(S32 discard_level, const U8* data,
 
     analyzeAlpha(data, width, height);
     updatePickMask(width, height, data);
-    touchContents();
     ALMetalTexture* const created_texture = metalTextureForUpload();
     llassert(created_texture);
     mTextureMemory = S64Bytes(metal_texture_bytes(*created_texture));
@@ -1157,6 +1156,7 @@ bool LLImageGL::createMetalTexture(S32 discard_level, const U8* data,
         mLastBindTime = sLastFrameTime;
         mGLTextureCreated = false;
         llassert(mTexName == 0);
+        touchContents();
         mNativePublication.didPublish();
     }
     return true;
@@ -1335,9 +1335,12 @@ bool LLImageGL::uploadMetalSubImage(const U8* data, S32 data_width,
         return false;
     }
 
-    touchContents();
     mLastBindTime = sLastFrameTime;
-    if (!mUploadInFlight) mNativePublication.didPublish();
+    if (!mUploadInFlight)
+    {
+        touchContents();
+        mNativePublication.didPublish();
+    }
     return true;
 }
 
@@ -1379,7 +1382,10 @@ bool LLImageGL::uploadMetalImage(const LLImageRaw* image)
 
     analyzeAlpha(pixels, width, height);
     updatePickMask(width, height, pixels);
-    touchContents();
+    if (!mUploadInFlight)
+    {
+        touchContents();
+    }
     if (on_main_thread())
     {
         mLastBindTime = sLastFrameTime;
@@ -2515,7 +2521,12 @@ void LLImageGL::syncTexName(LLGLuint texname)
 
     // Members and mTexName describe the same texture again.
     endUpload();
-    if (publish) mNativePublication.didPublish();
+    if (publish)
+    {
+        // Cached draws still describe the previous backing until publication.
+        touchContents();
+        mNativePublication.didPublish();
+    }
 }
 
 bool LLImageGL::stagesAlpha() const

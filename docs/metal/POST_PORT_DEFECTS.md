@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-832 -->
+<!-- next-defect-id: PPD-833 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20235,3 +20235,26 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-10: Registered on `935d2e7135` before the repair. Runtime reproduction remains pending.
 
 - 2026-12-10: Included in source `54d23c1857` and staged for owner review. [Package and validation ledger](work/active/issue-102-upstream-dec10.md).
+
+## PPD-832 — Icons can be missing on the first People tab display
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: Issue103 investigator
+- Discovered: 2026-12-11
+- Original reference: The original Alchemy icon visibility lifecycle matches current main. Its UI cache looks at the published GL backing identifier. The native content-stamp mechanism dates to `2e255de87c`. The first affected packaged build is unknown.
+- Evidence: The owner reports partially missing avatar and group icons in Nearby, Friends and Groups. In build 69874, Nearby displayed gray placeholders. All visible portraits appeared after the owner switched to Friends and back. A Release-backed native fixture reproduced the cached fallback after staged texture publication. [Issue #103](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/103).
+- Next action: Keep the rendered upload regression and owner-verified build evidence.
+- Verification: Stock reproduces the stale fallback. The repaired source passes exact RGBA readback for first publication, cancellation and replacement, and passes 46 native test cases with Metal API and GPU validation. The owner tested Native Review build 69880 and confirmed the reported People icon behavior was fixed. [Investigation and reproduction](work/active/issue-103-people-icons.md).
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-11: Registered on `1dd825427f` before any repair. Investigation uses the running viewer with its existing settings.
+
+- 2026-12-11: Observed live Nearby recovery. Reproduced the native cache failure and verified a private publication-only invalidation control. Production repair and owner qualification remain open.
+
+- 2026-12-11: Built and started Native Review 69880 from `90ffb10777`. The owner requested to perform the People-tab checks personally.
+
+- 2026-12-11: The owner verified build 69880 and authorized merging to main, pushing and closing issue #103. The tested implementation and native regression are unchanged.
