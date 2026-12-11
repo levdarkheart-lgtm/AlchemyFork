@@ -8,6 +8,7 @@ current request or selected [issue](../../../ISSUES.md), not the entire port.
 - [Issue46 Home-first GPU audit history](issue-46-apple-gpu-efficiency.md).
 - [Issue #101 high-shadow forward PBR alpha](issue-101-forward-alpha-probes.md).
 - [Issue #102 selected upstream viewer fixes](issue-102-upstream-dec10.md).
+- [Issue #103 People icon publication investigation](issue-103-people-icons.md).
 
 - [Approved fixes and remaining warnings #34](issue-34-warning-diagnostics.md).
 - [Accepted capability reconciliation #28](issue-28-capability-map.md).

@@ -3763,6 +3763,12 @@
       "title": "Material preview coverage drives the preview glow input",
       "status": "ready_for_owner",
       "next_action": "Compare the material swatch in the review app during owner validation."
+    },
+    {
+      "id": "PPD-832",
+      "title": "Icons can be missing on the first People tab display",
+      "status": "investigating",
+      "next_action": "Tie deferred UI cache invalidation to the actual texture publication, qualify replacement and cancellation, and verify first-display Nearby, Friends and Groups with a local review build."
     }
   ]
 }
