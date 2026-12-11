@@ -3767,8 +3767,8 @@
     {
       "id": "PPD-832",
       "title": "Icons can be missing on the first People tab display",
-      "status": "investigating",
-      "next_action": "Tie deferred UI cache invalidation to the actual texture publication, qualify replacement and cancellation, and verify first-display Nearby, Friends and Groups with a local review build."
+      "status": "ready_for_owner",
+      "next_action": "Owner checks the first display of Nearby, Friends and Groups in Native Review build 69880."
     }
   ]
 }

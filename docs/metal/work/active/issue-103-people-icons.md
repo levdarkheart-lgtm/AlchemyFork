@@ -23,9 +23,15 @@ The fixture uses the existing Metal draw-cache and readback machinery with the r
 | Stock, exit 42 | 0 / 2 / 2 | Red fallback | Green target |
 | Private publication-stamp control, exit 0 | 0 / 2 / 3 | Green target | Green target |
 
-Stock fails only the assertion requiring the existing wrapper to draw the target. The private control adds one `touchContents()` call after installation of the staged texture and passes all 29 assertions. The working tree contains no application change. Cancelled or superseded uploads, replacement of an existing backing and actual patched People tabs remain to be qualified.
+Stock fails only the assertion requiring the existing wrapper to draw the target. The private control adds one `touchContents()` call after installation of the staged texture and passes all 29 assertions. The private control keeps the original early stamp to isolate the fault. The repair below moves the stamp to publication.
 
-## Reproduction and follow-up
+## Repair and regression
+
+`1eb98a8f9e` advances the content stamp after successful installation of pending native backing and before publication observers run. Staging and cancellation leave the published stamp alone. Synchronous creation, updates and invalidation still advance it where they become visible. The same published stamp keys UI recordings and the shadow-caster cache. People tab logic and icon requests are unchanged.
+
+`90ffb10777` adds a rendered regression that retains one `LLUIImage` through staging, cancellation, first publication and replacement. It compares exact RGBA readback and checks stamp changes. With the new test linked against the stock Release object, the stale-placeholder and staging assertions fail as expected (47/52, exit 42). With the fixed Release object, all 52 pass. Five UI and replay-diagnostic cases pass 134 assertions. The combined texture and UI run passes 46 cases and 8,179 assertions with Metal API and GPU validation. The filters are `[native-image-coverage],[texture-tuple],[upstream-texture],[LLUIImage],[native-replay-diagnostics]`. The run recompiles the changed production source and test sources with the retained compatible Release dependencies.
+
+## Reproduction
 
 Private files are under `~/.codex/private/alchemy/issue-103-people-icons-20261211/`. `owner-receipt.json` and `owner-watch/` retain identity and session evidence. `native-race/` retains `icon-publication.cpp`, `build-private.py`, the exact link commands, `provenance.log`, `publish-stamp-control.diff`, `native-race-result.log` and `native-publish-stamp-result.log`.
 
@@ -38,4 +44,10 @@ python3 "$evidence/build-private.py" "$release" --publish-stamp-control
 "$evidence/icon-publication-publish-stamp" '[issue-103-race]'
 ```
 
-The stock fixture is expected to return 42 and the private control is expected to return zero. The repair boundary is successful backing publication, with normal synchronous invalidation and upload ownership preserved. A production candidate needs an actual upload regression and owner validation of first-display Nearby, Friends and Groups; the current evidence alone leaves PPD-832 open.
+The stock fixture is expected to return 42 and the private control is expected to return zero. The committed regression can also run via `llrender_tests '[icon-publication]'` with `MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1`. The current regression scripts, source identities and logs are in `candidate-regression-control/` under the same private evidence root. The matching live package and owner verification are tracked separately.
+
+## Owner review build
+
+Native Review 26.4.0.69880 embeds `90ffb10777394a0e8bafe8631f87710f91c7463d`. Its complete `indra` tree is `da1d903cbccaf5161aa0e7053b92a661c50e4d0d`. Local evidence, exact package commands and the extracted app are under `~/Alchemy-candidates/issue-103-people-icons-20261211/`. `build-review.sh` uses the canonical Release configuration and pinned dependencies. Doctor, the Release build and TXZ package, 346 ARM64 checks, ad-hoc deep signature verification, exact embedded source and OpenHTJ2K receipt verification, and the strict first-party source audit pass. The archive SHA-256 is `f5a1b66af0b273ae4e530cb1d0853c532b3ffe7831ebcc4ef21dad551f6dc052`. `SHA256SUMS` also records executable and shader identities.
+
+The exact extracted app reached `STATE_STARTED` with the normal saved login and continuous log watch. No ERROR or FATAL entry was recorded by the world-entry check. The watcher identified the running executable and the viewer reported OpenHTJ2K 0.27.0. The viewer stays open for the owner's first-display checks of Nearby, Friends and Groups. The owner requested to perform those checks personally.
