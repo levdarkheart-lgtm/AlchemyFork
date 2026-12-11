@@ -1,7 +1,7 @@
 # Current maintenance state
 
 ## Issue #103 — People icons
-[PPD-832](../work/active/issue-103-people-icons.md) fixes stale icon draw caching at native texture publication in review build 69880 (`90ffb10777`). The fixed source passes 46 native cases. The owner is testing first-display Nearby, Friends and Groups.
+[PPD-832](../work/active/issue-103-people-icons.md) fixes stale icon draw caching at native texture publication in review build 69880 (`90ffb10777`). The fixed source passes 46 native cases. The owner verified the People icon fix and authorized main integration, push and issue closure.
 
 ## Issue #102 — Selected upstream viewer fixes
 
