@@ -20273,7 +20273,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Discovered: 2026-12-12
 - Original reference: Source d5a564a46b, `light_screen_rect_native.inl` retains the fullscreen default when any projected radius-cube corner has W <= .0001; point/projector producers encode that scissor.
 - Evidence: [Main69883 diagnosis](work/active/main-69883-profile-20261212.md); private complete-frame native commands,95 hash-checked buffers, deterministic decoder and independent matrix/source review.
-- Next action: Preserve captured main-view proof. A bounded repair must reject provably noncontributing behind-eye spheres while retaining conservative crossing-eye and reflected-cookie coverage, then qualify actual output and complete cost before any FPS claim. No repair is selected in this diagnostic task.
+- Next action: Owner authorizes the bounded repair in [Issue104](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/104). Reject only provably noncontributing behind-eye spheres while preserving crossing-eye/reflected-cookie coverage, selected-prefix ordering and no-far-clip admission. Qualify output and complete cost before any FPS claim; [task ledger](work/active/issue-104-behind-eye-lights.md) retains source and pending checks.
 - Verification: In the captured main encoder three projector spheres and two one-light point spheres are wholly behind the eye yet submit fullscreen triangles. Actual inverse-projection rows reconstruct every usable receiver at eye.z <= -.1 m; sphere edges are positive by .158–3.034 m. Shader radius tests establish zero intended contribution. Completed draw-table sequence/weight joins show7,492,608 invocations for each and3.333% sampled allocation combined, qualified by inconsistencies in other hardware rows. Independent API-keyed counter export, isolated durations, all-view behavior and repair savings remain unmeasured.
 - Owner verification: pending
 - Push approval: not_granted
@@ -20285,6 +20285,8 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-12: Owner-completed full-frame profile joins the five source-proven main draw IDs to shader sample weights1.05%/.89%/.46%/.47%/.46%. Combined3.33% is approximately1.86ms of55.86ms replay shader allocation. This measures existing work, not an A/B delta, precise isolated execution time or predicted FPS gain. Per-draw invocation counters and repair/output qualification remain unrun; no code change.
 
 - 2026-12-12: Completed per-draw counter table adds45 lighting rows. Reverse capture order, family sequence and all45 matching weights corroborate the join, while the table exposes no API IDs. Five behind-eye rows each display a full3456x2168 viewport of invocations and displayed costs1.045%/.893%/.462%/.471%/.462%, totaling3.333% (~1.86ms sampled allocation). This reinforces wasted screen work. Other rows contain contradictory invocation/ALU/overdraw readings; raw values are retained without invented correction or exclusive counter sums. No repair, output qualification or A/B saving is claimed.
+
+- 2026-12-12: Owner selects starting the recommended optimization sequence. Issue104 records the first bounded PPD833 repair before implementation; isolated branch starts at fetched main d5a564a46b and preserves local diagnosis-only commits through1ea4183d1f. Broader near-eye clipping and other renderer changes are separate. No repair or performance result is yet claimed.
 
 ## PPD-834 — Apple GPU debug service crashes during static frame inspection
 

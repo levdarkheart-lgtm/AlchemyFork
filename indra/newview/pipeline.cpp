@@ -17575,6 +17575,11 @@ void LLPipeline::renderMetalWorldLocalLights(
     auto& values = current_values;
     const U32 light_width = capture.target->descriptor().width;
     const U32 light_height = capture.target->descriptor().height;
+    const auto light_projection = metalWorldProjection(camera.getProjection());
+    LLMatrix4a inverse_projection;
+    const bool light_receivers_are_in_front =
+        inverse_projection.setInverse(light_projection) &&
+        metalLightReceiversAreInFront(light_projection, inverse_projection);
 #include "pipeline_local_light_values_native.inl"
     const auto& lights = current_values.lights;
     const auto bounded_light_count = current_values.bounded_count;
@@ -17585,8 +17590,6 @@ void LLPipeline::renderMetalWorldLocalLights(
     scene.light_count = lights.size();
     scene.additive_pass_count = current_values.additive_pass_count;
     scene.bounded_light_count = bounded_light_count;
-    LLMatrix4a inverse_projection;
-    inverse_projection.setInverse(metalWorldProjection(camera.getProjection()));
     std::memcpy(scene.inverse_projection,
                 inverse_projection.getF32ptr(),
                 sizeof(scene.inverse_projection));
@@ -17651,6 +17654,11 @@ void LLPipeline::renderMetalWorldProjectorLights(
     const U32 unbuilt_projector_shadows =
         (unbuiltShadowMaps() >> 4u) & 0x3u;
     bool needs_projector_shadows = false;
+    const auto light_projection = metalWorldProjection(camera.getProjection());
+    LLMatrix4a inverse_projection;
+    const bool light_receivers_are_in_front =
+        inverse_projection.setInverse(light_projection) &&
+        metalLightReceiversAreInFront(light_projection, inverse_projection);
     S32 count = 0;
     for (light_set_t::iterator iter = mNearbyLights.begin();
          iter != mNearbyLights.end(); ++iter)
@@ -17682,6 +17690,19 @@ void LLPipeline::renderMetalWorldProjectorLights(
         LLVector4a extent;
         extent.splat(radius);
         if (camera.AABBInFrustumNoFarClip(center, extent) == 0)
+        {
+            continue;
+        }
+
+        LLVector4a eye_center;
+        modelview.affineTransform(center, eye_center);
+        ALMetalWorldProjectorLight light;
+        light.position_radius[0] = eye_center[0];
+        light.position_radius[1] = eye_center[1];
+        light.position_radius[2] = eye_center[2];
+        light.position_radius[3] = radius;
+        if (metalLightIsBehindEye(
+                light.position_radius, light_receivers_are_in_front))
         {
             continue;
         }
@@ -17766,13 +17787,6 @@ void LLPipeline::renderMetalWorldProjectorLights(
         clip_to_cookie.mMatrix[3].set(0.5f, 0.5f, 0.5f, 1.f);
         eye_to_light.setMul(eye_to_light, clip_to_cookie);
 
-        LLVector4a eye_center;
-        modelview.affineTransform(center, eye_center);
-        ALMetalWorldProjectorLight light;
-        light.position_radius[0] = eye_center[0];
-        light.position_radius[1] = eye_center[1];
-        light.position_radius[2] = eye_center[2];
-        light.position_radius[3] = radius;
         light.color_falloff[0] = color.mV[0];
         light.color_falloff[1] = color.mV[1];
         light.color_falloff[2] = color.mV[2];
@@ -17864,8 +17878,6 @@ void LLPipeline::renderMetalWorldProjectorLights(
     scene.additive_pass_count = light_capacity;
     scene.projector_shadows = needs_projector_shadows
         ? &capture.projector_shadows : nullptr;
-    LLMatrix4a inverse_projection;
-    inverse_projection.setInverse(metalWorldProjection(camera.getProjection()));
     std::memcpy(scene.inverse_projection,
                 inverse_projection.getF32ptr(),
                 sizeof(scene.inverse_projection));
