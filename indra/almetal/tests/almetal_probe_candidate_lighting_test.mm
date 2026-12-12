@@ -302,7 +302,9 @@ ObservedArm observeArm(Inputs& input, bool request, bool prepared=true)
     REQUIRE(window->isFinished());
     REQUIRE(window->rejectedPrepareCount()==0);
     REQUIRE(results.size()==window->preparedPassCount());
+    REQUIRE_FALSE(results.empty());
     ObservedArm arm;
+    bool base_observed=false;
     for (const auto& result:results)
     {
         REQUIRE(result.status==ALMetalStageTimingStatus::complete);
@@ -313,8 +315,11 @@ ObservedArm observeArm(Inputs& input, bool request, bool prepared=true)
                 "almetal_world_base_light_geometry_automatic_traversal_candidates_fragment";
             arm.prepared|=pipeline.fragment==
                 "almetal_world_base_light_geometry_candidates_fragment" || arm.automatic;
+            base_observed|=pipeline.fragment=="almetal_world_base_light_geometry_fragment" ||
+                pipeline.fragment=="almetal_world_base_light_geometry_candidates_fragment" || arm.automatic;
         }
     }
+    REQUIRE(base_observed);
     arm.pixels=f.colors(*target);requirePositiveFinite(arm.pixels);
     REQUIRE(target->depthStencilTexture());
     arm.depth=f.depthStencil(*target->depthStencilTexture());
