@@ -2351,10 +2351,6 @@ void getProfileStatsContext(LLSD& stats)
         context["parcelid"] = parcel->getLocalID();
     }
     context["time"] = LLDate::now().toHTTPDateString("%Y-%m-%dT%H:%M:%S");
-    // Requested comparison arm. The pass's bound fragment identity separately
-    // proves whether certification and optional-pipeline admission selected it.
-    context["AUTOMATIC_OPAQUE_PROBE_TRAVERSAL_REQUESTED"] =
-        gSavedSettings.getBOOL("RenderMetalAutomaticOpaqueProbeSpheres");
 }
 
 std::string getProfileStatsFilename()

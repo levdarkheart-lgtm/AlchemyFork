@@ -26851,7 +26851,7 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         : (use_ssr_tile ? (automatic_spheres && ssr_tile.automatic_prepared
                             ? ssr_tile.automatic_prepared.get() : ssr_tile.prepared.get())
                         : mImpl->candidate_base_pipelines[pipeline_index].get());
-    // Compare only the ordinary main prepared path. Preserve the existing
+    // Specialize only the ordinary main prepared path. Preserve the existing
     // SSR/probe-tile variants and every uncertified or optional-PSO fallback.
     if (!tile_light_map && !use_ssr_tile && scene.automatic_probe_traversal &&
         scene.diagnostic_view.view_kind == 1 && scene.reflection_probes &&
