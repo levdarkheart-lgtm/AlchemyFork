@@ -50,7 +50,7 @@ struct Fixture
     std::unique_ptr<ALMetalTexture> hdr_emissive;
     std::unique_ptr<ALMetalTexture> cookie;
 
-    Fixture()
+    explicit Fixture(bool pbr = false)
     {
         device = ALMetalDevice::create(&error); INFO(error); REQUIRE(device);
         renderer = ALMetalWorldGBufferRenderer::create(*device, 1, &error);
@@ -75,7 +75,8 @@ struct Fixture
         cookie = make(ALMetalPixelFormat::rgba8_unorm);
         const std::array<U8, 4> albedo{128, 96, 64, 255}, black{0, 0, 0, 0};
         const std::array<U8, 4> white{255, 255, 255, 255};
-        const std::array<U16, 4> normal{32768, 32768, 0, 22282};
+        const std::array<U16, 4> normal{
+            32768, 32768, 0, static_cast<U16>(pbr ? 43908 : 22282)};
         auto command = device->makeCommandBuffer("Authored local-light inputs", &error);
         REQUIRE(command);
         REQUIRE(source[0]->upload(*command, 0, 0, {}, albedo.data(), 4, &error));
@@ -329,17 +330,24 @@ TEST_CASE("Native light bounds retain fullscreen coverage across the eye plane",
 TEST_CASE("Native rejected behind-eye lights preserve stored HDR and receiver depth",
           "[almetal][native-light-screen-rect]")
 {
-    Fixture fixture;
+    for (const bool pbr : {false, true})
+    {
+    Fixture fixture(pbr);
     for (const bool reverse : {false, true})
         for (const bool hdr : {false, true})
             for (const bool seeded : {false, true})
     {
-        CAPTURE(reverse, hdr, seeded);
+        CAPTURE(pbr, reverse, hdr, seeded);
         const auto proj = projection(reverse);
         LLMatrix4a inverse; REQUIRE(inverse.setInverse(proj));
         REQUIRE(metalLightReceiversAreInFront(proj, inverse));
         LLMatrix4a view; view.setIdentity();
         auto gbuffer = fixture.receiver(view, proj, reverse, hdr, -.3f);
+        std::vector<std::array<U16, 4>> normals(size * size);
+        REQUIRE(gbuffer->colorTexture(2)->readback(*fixture.device,
+            0, 0, {}, normals.data(), size * sizeof(normals[0]), &fixture.error));
+        const float family = normals[size * (size / 2) + size / 2][3] / 65535.f;
+        REQUIRE((std::abs(family - .67f) < .1f) == pbr);
         std::vector<U32> depth(size * size);
         REQUIRE(gbuffer->depthStencilTexture()->readback(*fixture.device,
             0, 0, {}, depth.data(), size * sizeof(U32), &fixture.error));
@@ -386,5 +394,6 @@ TEST_CASE("Native rejected behind-eye lights preserve stored HDR and receiver de
         REQUIRE(gbuffer->depthStencilTexture()->readback(*fixture.device,
             0, 0, {}, after_depth.data(), size * sizeof(U32), &fixture.error));
         CHECK(after_depth == depth);
+    }
     }
 }
