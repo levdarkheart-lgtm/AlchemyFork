@@ -197,3 +197,12 @@ checks plus this owner confirmation. This does not invent a witnessed live run,
 matched FPS result, or authorization to merge to main. The standing issue workflow
 covers the acceptance update and draft PR; the next optimization preserves this
 accepted lineage even while main integration is pending.
+
+
+## Owner acceptance and authorized integration
+
+On12December2026 the owner explicitly approves the cumulative104/106/107 fixes,
+main merge and push. PR105 merges the expectedf4d4af1169 head at6347940e6fba720927330f12dd8a54dd289e35e4. Docs CI passes; native CI fails during the retained PFFFT bootstrap, before compilation.
+No branch protection or matching rules requires these checks; none is bypassed.
+Historical pending/rejection/failure text above records its earlier boundary;
+this acceptance supersedes only the named repair scope. PPD836 remains open.

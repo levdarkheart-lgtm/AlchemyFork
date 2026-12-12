@@ -20273,7 +20273,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Discovered: 2026-12-12
 - Original reference: Source d5a564a46b, `light_screen_rect_native.inl` retains the fullscreen default when any projected radius-cube corner has W <= .0001; point/projector producers encode that scissor.
 - Evidence: [Main69883 diagnosis](work/active/main-69883-profile-20261212.md); private complete-frame native commands,95 hash-checked buffers, deterministic decoder and independent matrix/source review.
-- Next action: Owner accepts [Issue104](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/104) review69889/source3076397c6b as resolved. Publish the acceptance update and prepare its scoped PR; preserve the repair in subsequent work. Main merge requires separate authorization. Matched cost remains unmeasured; [task ledger](work/active/issue-104-behind-eye-lights.md) retains the corrective checks and coverage limits.
+- Next action: Owner-accepted Issue104 is merged via PR105 at6347940e6fba720927330f12dd8a54dd289e35e4 under explicit main/push authorization. Preserve its exact-output and failed evidence; independent matched cost remains unmeasured. [Task ledger](work/active/issue-104-behind-eye-lights.md).
 - Verification: In the captured main encoder three projector spheres and two one-light point spheres are wholly behind the eye yet submit fullscreen triangles. Actual inverse-projection rows reconstruct every usable receiver at eye.z <= -.1 m; sphere edges are positive by .158–3.034 m. Shader radius tests establish zero intended contribution. Completed draw-table sequence/weight joins show7,492,608 invocations for each and3.333% sampled allocation combined, qualified by inconsistencies in other hardware rows. Independent API-keyed counter export, isolated durations, all-view behavior and repair savings remain unmeasured.
 - Owner verification: passed
 - Push approval: granted
@@ -20296,6 +20296,8 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 - 2026-12-12: After remote review publication atfb33628d61, the owner says “resolved, onto the next one”. The bounded repair is owner-accepted; retained21case/8819assertion native checks and314096 captured-constant GPU assertions remain its corrective verification. Status becomes verified. No witnessed live acceptance run, matched cost/FPS result or main-merge authorization is inferred. Next work preserves accepted source3076397c6b.
 
+- 2026-12-12: Owner explicitly approves merging and pushing the accepted cumulative104/106/107 fixes. PR105 merges expected headf4d4af1169 at6347940e6f; docs CI passes and native CI remains failed at the separately recorded PFFFT bootstrap. No required protection/rules were bypassed.
+
 ## PPD-834 — Apple GPU debug service crashes during static frame inspection
 
 - Status: investigating
@@ -20315,22 +20317,24 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 ## PPD-835 — Camera-outside eye-crossing light cubes retain avoidable fullscreen bounds
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Issue106 native light coverage
 - Discovered: 2026-12-12
 - Original reference: Accepted Issue104 source3076397c6b, `light_screen_rect_native.inl` retains the full viewport whenever any light-cube corner has W <= .0001, including camera-outside cubes with narrower visible projected coverage.
 - Evidence: [Issue106 task ledger](work/active/issue-106-eye-crossing-bounds.md); [retained main69883 diagnosis](work/active/main-69883-profile-20261212.md).
-- Next action: Review local69894/source0d46a8ec888b at the owner's matched scene/settings; owner acceptance, matched complete cost and publication remain pending. Preserve accepted Issue104; no main merge or FPS gain is inferred. [Task ledger](work/active/issue-106-eye-crossing-bounds.md) retains exact controls, failures and limits.
+- Next action: Preserve the owner-accepted repair merged via PR108 ateea7777db4826914698cf6c5b7f810c3a5453b40, its qualification and private failures. Independent FPS attribution remains unproved; shadow-slot/cache/probe-consumer work stays separate. [Task ledger](work/active/issue-106-eye-crossing-bounds.md).
 - Verification: Certified actual-helper CPU replay narrows exactly7 captured projector rectangles, leaves other32 surviving records unchanged and preserves5 Issue104 omissions;42baseline rectangles match. Summed projector area22.0380→17.8181viewports (19.15% less), not an FPS result. Review69894 passes canonical build/app/source/OpenHT/import/ad-hoc signature/strict-source checks and4CTest/25cases/12629assertions with API+GPU Validation. Final private captured-constant GPU check passes462022assertions, actual positive legacy/PBR cells and exact finite HDR/depth, unchanged7draws/21vertices,28complete encoder-area records/zero drops. Authored receiver/cookie and no actual owner-frame/hardware-invocation/live-cost limits remain explicit.
-- Owner verification: pending
-- Push approval: not_granted
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
 - 2026-12-12: Registered before repair. The owner accepts Issue104 and requests the next optimization. Issue106 preserves that accepted source lineage while PR105 awaits separate main-merge authorization. Shadow-slot selection/cache/probe consumers, probe specialization and lighting/shadow shader changes remain separate.
 
 - 2026-12-12: Local9b7400990f/0d46a8ec888b adds conservative canonical-W horizon bounds gated by the existing bound-inverse certificate. The initial singular-projection review gap is corrected before build/GPU execution. Camera-inside/uncertain/empty fallbacks, positive-W legacy math, shaders, light order/pass ceilings and no-far policy remain. Physical positive side-offset, shadow-filter and reflected-cookie negative controls pass. Private first captured-light control fails positivity at its original seed; smaller finite seed reveals173/209positive channels, with actual depth/resource witnesses. Two subsequent native runs pass but strict receipts retain1contention drop; final supported1→100ms private writer interval yields complete28area records/zero drops with all462022native assertions unchanged. All failed/partial evidence is retained; no product telemetry/shader change or owner/FPS acceptance is claimed.
+
+- 2026-12-12: Owner accepts cumulative candidate69898 (including unchanged106 production) and explicitly authorizes main/push. PR108 merges expectedb20ec86d7a ateea7777db4; docs CI passes, native CI is pending at merge and is not reported as passed. Separate PFFFT bootstrap failure and old qualification limits remain.
 
 ## PPD-836 — Uncached dependency bootstrap cannot retrieve pinned PFFFT source
 

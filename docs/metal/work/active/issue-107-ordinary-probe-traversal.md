@@ -210,3 +210,54 @@ fallbacks remain authoritative. This implements the accepted ON behavior without
 widening its eligible view/material/probe scope. The shader/library and all
 meaningful output/selection regression tests are unchanged. Final affected
 build/check results and guarded merge identities will be recorded below.
+
+
+## Cleaned candidate qualification and integration
+
+Cleanup source **c21ebb901dca733843467e55c0a051c54a36c7df** builds through canonical
+`tools/metal/build.sh configure`/`build` as **26.4.0.69899**, distinct channel
+`Alchemy Native Probe Final`, preserving the owner-used Review bundle. Canonical
+doctor passes. The7affected CTests pass under `MTL_DEBUG_LAYER=1` and
+`MTL_SHADER_VALIDATION=1`: **31cases/5,083,762assertions**, no skips/failures,
+88.68seconds. Exact selection: candidate_lighting, main_lighting_renderpass,
+base_lighting_fastpath, zero_lighting, frame_profile, light_screen_rect_native
+and pipeline_local_light_values_native. Earlier9-suite shader qualification
+remains retained; unchanged suites are not gratuitously repeated. No extra live
+capture, owner login or new FPS measurement is performed.
+
+Final static verification passes346ARM64 files, embeddedc21source, owned imports,
+OpenHTreceipt/license/features and strict ad-hoc signature. Executable SHA256
+`8a1787400af27cfa0e4361c4fb6544097d89c8f053cad1b21307a52d839c7446`, UUID
+`CEF3A347-93BF-3E35-909E-C831CAA1B15D`; no adjacent dSYM. Packaged/built metallib
+SHA256 remains exactly `c3550027d1c273c209526477a4178f992eaa7afc9371f601c91e9dab51f794a8`,
+identical to measured69898. Strict graphics audit,51-file harness, settings/menu
+XML and diff whitespace pass. Actual private logs/receipts are in `final/`.
+This is local native qualification with cached dependencies; no uncached PFFFT,
+DeveloperID/notarization or whole-product/release claim is made.
+
+Owner-session shutdown is normal: userQuit23:42:43, Goodbye23:42:47 and kernel
+absence23:42:48. Full5,974,831-byte actual log exactly matches watcher raw bytes,
+SHA256 `1d08a6c2e0f89b72916af16b8ad7b3e1f05fa61ca8b3d1d87c8e559863d1e68b`.
+230warnings/0ERROR-FATAL; actual preparation/encoding/completion-failure fields
+remain zero. The watcher's critical INFO stats-packet classification crosses
+unrelated Native/Render preferences and `failed_resends:0` in one long message;
+it is a verified regex false positive, not a native execution failure. Preserve
+that raw entry and shutdown/asset/EventPoll warning classifications. The last
+periodic completion sample has two pending commands; normalQuit alone does not
+supply per-command retirement proof. No viewer is left running.
+
+Owner approval covers104/106/107 main/push, not a release. PR105 merges accepted
+104 at6347940e6f; PR108 merges106 ateea7777db4. Docs CI passed for both;105native
+CI failed at the recorded PFFFT bootstrap and108native was pending at merge.
+No protected required checks or matching rules exist; none was bypassed.
+Reconciliation commitb7537a7edc merges those remote commits into107 with an
+identical whole source tree to cleanedc21. Subsequent record updates change
+only documentation. The probe PR will close107 after an expected-head guarded
+merge; main and origin identities must then be verified equal.
+
+For this accepted change, exact stored-output controls qualify removal of
+redundant automatic-probe traversal work (Class1 under the owner's newly supplied
+rules). It does not introduce a blanket numerical tolerance. Future Class2/3
+experiments require their explicit off-default reference switch, certification,
+same-frame HDR/display comparison, heatmap, A/B/A and owner five-view gate.
+The already accepted104/106/107 scopes are not retroactively reopened.

@@ -216,3 +216,12 @@ shadowed projectors are different draws. No residual shadow-map GPU cost is
 attributed to those repaired draws. This remains a separate source-grounded lead:
 prove slot/view/cache/caster/consumer relationships before changing map refresh,
 slot replacement or fades. Issue106 changes none of those owners.
+
+
+## Owner acceptance and authorized integration
+
+On12December2026 the owner explicitly approves the cumulative104/106/107 fixes,
+main merge and push. PR108 merges expectedb20ec86d7a at eea7777db4826914698cf6c5b7f810c3a5453b40. Docs CI passes; native CI is still running at merge, not a pass. The later69898 session includes this unchanged production helper; its measured probe delta is not independent106 FPS attribution.
+No branch protection or matching rules requires these checks; none is bypassed.
+Historical pending/rejection/failure text above records its earlier boundary;
+this acceptance supersedes only the named repair scope. PPD836 remains open.

@@ -1,14 +1,10 @@
 # Maintenance transition work
 
-## Current assignment — Issue107 ordinary probe traversal experiment
+## Current assignment — accepted native lighting integration
 
-[Task](../metal/work/active/issue-107-ordinary-probe-traversal.md) preserves104+106 in separate107 checkout and adds one default-OFF same-session comparison. Owner requests FrameProfile before/after. Qualify traversal-only ordinary opaque prepared specialization with generic tap arithmetic, exact stored-output and captured-input controls before owner live profiling/cadence. No expectedFPS saving, owner acceptance or publication is claimed.
+[Probe107](../metal/work/active/issue-107-ordinary-probe-traversal.md) preserves104+106, exact-output qualification and owner-confirmed19.1368→21.4039FPS (+11.85%) in one settled Standard scene. Owner explicitly approves main integration/push. Cleanupc21ebb901d removes experiment controls and retains the identical admitted ON behavior; final69899 build/static checks pass, focused checks/integration receipts follow in the ledger. Do not infer broad release performance or independent light-bound FPS gains.
 
-## Current assignment — Issue106 crossing light bounds
-
-[Task](../metal/work/active/issue-106-eye-crossing-bounds.md) preserves accepted104/source3076397c6b and its [diagnosis](../metal/work/active/main-69883-profile-20261212.md); PR105 main merge pending.
-PPD835 narrows7 saved projectors,19.15% less summed area; review69894/source0d passes build/app/4CTest/12629checks and462022privateGPUassertions with exactpositive output/28area records/0drops. Ready for owner; no FPS claim.
-Keep shadow-slot/probe-consumer lead separate; preserve Xcode/private evidence/accepted104 app. PPD836 records external PFFFT410 blocking PR105 CI before compilation; dependency repair is not selected.
+[104](../metal/work/active/issue-104-behind-eye-lights.md)/PPD833 merged6347940e6f viaPR105; [106](../metal/work/active/issue-106-eye-crossing-bounds.md)/PPD835 accepted and mergedeea7777db4 viaPR108. Preserve private/Xcode evidence and all failed attempts. PPD836's PFFFT410 remains an external uncached-bootstrap failure. New renderer experiments must use the owner's declared acceptance classes; scope and measurements precede a new implementation. No release or unrelated repair is selected.
 
 ## Issue46 — Four-ray SSR execution qualification
 

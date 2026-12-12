@@ -3771,12 +3771,6 @@
       "next_action": "Preserve the completed capture and successful static exports. Use surviving native command/buffer evidence and supported GUI replay; symbolicated Apple tool diagnosis would be required to attribute the failure. Do not retry unsupported M1 CLI profiling or change viewer rendering to address this unsymbolicated tool crash."
     },
     {
-      "id": "PPD-835",
-      "title": "Camera-outside eye-crossing light cubes retain avoidable fullscreen bounds",
-      "status": "ready_for_owner",
-      "next_action": "Review local69894/source0d46a8ec888b at the owner's matched scene/settings; owner acceptance, matched complete cost and publication remain pending. Preserve accepted Issue104; no main merge or FPS gain is inferred. [Task ledger](work/active/issue-106-eye-crossing-bounds.md) retains exact controls, failures and limits."
-    },
-    {
       "id": "PPD-836",
       "title": "Uncached dependency bootstrap cannot retrieve pinned PFFFT source",
       "status": "open",
