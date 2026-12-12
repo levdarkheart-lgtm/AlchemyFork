@@ -1,10 +1,10 @@
 # Maintenance transition work
 
-## Current assignment — Issue104 behind-eye light rejection
+## Current assignment — Issue106 crossing light bounds
 
-[Repair ledger](../metal/work/active/issue-104-behind-eye-lights.md) preserves main d5a564a46b and its [diagnosis](../metal/work/active/main-69883-profile-20261212.md).
-Review69889/source3076397c6b rejects five proven behind-eye records; canonical build,4CTest/8819checks,346ARM64/source/OpenHT/import/signature pass.
-Owner accepts the repair as resolved; PPD833 verified, scoped PR/merge pending. Preserve accepted lineage/Xcode/evidence; matched cost remains unmeasured.
+[Task](../metal/work/active/issue-106-eye-crossing-bounds.md) preserves accepted104/source3076397c6b and its [diagnosis](../metal/work/active/main-69883-profile-20261212.md); PR105 main merge pending.
+PPD835 narrows7 saved projectors,19.15% less summed area; review69894/source0d passes build/app/4CTest/12629checks and462022privateGPUassertions with exactpositive output/28area records/0drops. Ready for owner; no FPS claim.
+Keep shadow-slot/probe-consumer lead separate; preserve Xcode/private evidence/accepted104 app. PPD836 records external PFFFT410 blocking PR105 CI before compilation; dependency repair is not selected.
 
 ## Issue46 — Four-ray SSR execution qualification
 
