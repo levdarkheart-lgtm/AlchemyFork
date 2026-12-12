@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-836 -->
+<!-- next-defect-id: PPD-837 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20315,17 +20315,36 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 ## PPD-835 — Camera-outside eye-crossing light cubes retain avoidable fullscreen bounds
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue106 native light coverage
 - Discovered: 2026-12-12
 - Original reference: Accepted Issue104 source3076397c6b, `light_screen_rect_native.inl` retains the full viewport whenever any light-cube corner has W <= .0001, including camera-outside cubes with narrower visible projected coverage.
 - Evidence: [Issue106 task ledger](work/active/issue-106-eye-crossing-bounds.md); [retained main69883 diagnosis](work/active/main-69883-profile-20261212.md).
-- Next action: Implement conservative projected bounds for applicable eye-crossing cubes; preserve accepted behind-eye rejection, camera-inside/uncertain/fullscreen fallback, positive-W legacy bounds, no-far policy, light order/pass ceilings and all shader math. Qualify actual-helper coverage and stored GPU output before review.
-- Verification: Private CPU geometry sizing over captured constants estimates seven narrower projector rectangles and 4.2494 fewer viewport equivalents (19.3% of summed projector area remaining after Issue104). This is a prototype area estimate, not candidate-helper qualification, actual owner pixels, measured GPU work or FPS savings.
+- Next action: Review local69894/source0d46a8ec888b at the owner's matched scene/settings; owner acceptance, matched complete cost and publication remain pending. Preserve accepted Issue104; no main merge or FPS gain is inferred. [Task ledger](work/active/issue-106-eye-crossing-bounds.md) retains exact controls, failures and limits.
+- Verification: Certified actual-helper CPU replay narrows exactly7 captured projector rectangles, leaves other32 surviving records unchanged and preserves5 Issue104 omissions;42baseline rectangles match. Summed projector area22.0380→17.8181viewports (19.15% less), not an FPS result. Review69894 passes canonical build/app/source/OpenHT/import/ad-hoc signature/strict-source checks and4CTest/25cases/12629assertions with API+GPU Validation. Final private captured-constant GPU check passes462022assertions, actual positive legacy/PBR cells and exact finite HDR/depth, unchanged7draws/21vertices,28complete encoder-area records/zero drops. Authored receiver/cookie and no actual owner-frame/hardware-invocation/live-cost limits remain explicit.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-12: Registered before repair. The owner accepts Issue104 and requests the next optimization. Issue106 preserves that accepted source lineage while PR105 awaits separate main-merge authorization. Shadow-slot selection/cache/probe consumers, probe specialization and lighting/shadow shader changes remain separate.
+
+- 2026-12-12: Local9b7400990f/0d46a8ec888b adds conservative canonical-W horizon bounds gated by the existing bound-inverse certificate. The initial singular-projection review gap is corrected before build/GPU execution. Camera-inside/uncertain/empty fallbacks, positive-W legacy math, shaders, light order/pass ceilings and no-far policy remain. Physical positive side-offset, shadow-filter and reflected-cookie negative controls pass. Private first captured-light control fails positivity at its original seed; smaller finite seed reveals173/209positive channels, with actual depth/resource witnesses. Two subsequent native runs pass but strict receipts retain1contention drop; final supported1→100ms private writer interval yields complete28area records/zero drops with all462022native assertions unchanged. All failed/partial evidence is retained; no product telemetry/shader change or owner/FPS acceptance is claimed.
+
+## PPD-836 — Uncached dependency bootstrap cannot retrieve pinned PFFFT source
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Native dependency bootstrap
+- Discovered: 2026-12-12
+- Original reference: vcpkg submodule da2be01c400dd3ed102c1198752ef44c76aabe37, `ports/pffft/portfile.cmake` uses `vcpkg_from_bitbucket` for jpommier/pffft v1.0.0 with a pinned SHA512. The CI archive request returns HTTP410.
+- Evidence: [Exact CI job](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/49025851276/job/150798032681); [retained classification and missing prerequisite](work/active/issue-106-eye-crossing-bounds.md).
+- Next action: Restore a retrievable, provenance-verified pinned PFFFT archive or separately qualify a port adaptation, then run uncached bootstrap and affected build/CPU checks. Existing cached builds do not prove source download availability. Keep this dependency work separate from renderer acceptance and OpenHT-only pixel decoding.
+- Verification: PR105 native run49025851276/job150798032681 fails at21:44:57UTC in Bootstrap/configure while installing dependency164/169 pffft:arm64-osx-alchemy-release@1.0.0; archive https://bitbucket.com/jpommier/pffft/get/v1.0.0.tar.gz returns410 and vcpkg reports nontransient BUILD_FAILED/install failure. Viewer/Metal compilation, CPU tests and static analysis are skipped. Documentation/tooling run49025851289 passes. Local Issue106 canonical build and physical GPU tests pass with existing cached dependencies; no fresh-download or repaired-CI claim.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-12: Registered after read-only CI failure attribution, before any dependency repair. Ninja1.13.2 installation succeeded earlier; later unsetNinja/compiler messages follow the configure abort. No source renderer failure, dependency replacement, CI rerun, main merge or new implementation scope is inferred.

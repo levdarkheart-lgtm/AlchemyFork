@@ -3,8 +3,8 @@
 ## Current assignment — Issue106 crossing light bounds
 
 [Task](../metal/work/active/issue-106-eye-crossing-bounds.md) preserves accepted104/source3076397c6b and its [diagnosis](../metal/work/active/main-69883-profile-20261212.md); PR105 main merge pending.
-PPD835 crossing bounds narrow7 saved projectors in CPU checks,19.15% less summed area; no GPU/FPS result yet. Doctor/bootstrap/configure pass, build/output/app checks pending.
-Root owns source/tests/build/shared state. Keep shadow-slot/probe-consumer lead separate; preserve Xcode/private evidence and accepted104 application.
+PPD835 narrows7 saved projectors,19.15% less summed area; review69894/source0d passes build/app/4CTest/12629checks and462022privateGPUassertions with exactpositive output/28area records/0drops. Ready for owner; no FPS claim.
+Keep shadow-slot/probe-consumer lead separate; preserve Xcode/private evidence/accepted104 app. PPD836 records external PFFFT410 blocking PR105 CI before compilation; dependency repair is not selected.
 
 ## Issue46 — Four-ray SSR execution qualification
 

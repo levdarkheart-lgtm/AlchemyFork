@@ -4,10 +4,10 @@
 
 [Task](../work/active/issue-106-eye-crossing-bounds.md)/PPD835 preserves owner-accepted [Issue104](../work/active/issue-104-behind-eye-lights.md) in separate issue106 checkout.
 Accepted69889/source3076397c6b passes4CTest/8819checks and314096 captured-constant GPU checks;
-PPD833 verified, [PR105](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/105) awaits separate main merge authorization. Main remains d5a564a46b plus3diagnosis docs.
+PPD833 verified, [PR105](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/105) merge pending; PPD836 records CI PFFFT archive410 before compilation. Main remains d5a564a46b plus3diagnosis docs.
 New certified crossing bounds narrow7 saved projector rectangles:19.15% less summed projector area;
-actual-helper CPU replay/3.49M sampled witnesses pass, no GPU/FPS result yet. Doctor/bootstrap/configure pass;
-new build/output/app qualification pending. Shadow slots are a separate conditional-cache/probe-consumer lead; [profile](../work/active/main-69883-profile-20261212.md)/Xcode preserved.
+actual-helper CPU replay/3.49M witnesses and4CTest/25cases/12629GPU+CPU assertions pass. Review69894/source0d46a8ec888b passes build/app checks;
+private captured-constant GPU check passes462022assertions/positive cells/exactHDR-depth/28area records with0drops; failed controls retained. PPD835 ready for owner, no FPS claim. Shadow lead separate; [profile](../work/active/main-69883-profile-20261212.md)/Xcode preserved.
 
 ## Issue #103 — People icons
 [PPD-832](../work/active/issue-103-people-icons.md) fixes stale icon draw caching at native texture publication in review build 69880 (`90ffb10777`). The fixed source passes 46 native cases. The owner verified the People icon fix and authorized main integration, push and issue closure.

@@ -3773,8 +3773,14 @@
     {
       "id": "PPD-835",
       "title": "Camera-outside eye-crossing light cubes retain avoidable fullscreen bounds",
-      "status": "investigating",
-      "next_action": "Implement conservative projected bounds for applicable eye-crossing cubes; preserve accepted behind-eye rejection, camera-inside/uncertain/fullscreen fallback, positive-W legacy bounds, no-far policy, light order/pass ceilings and all shader math. Qualify actual-helper coverage and stored GPU output before review."
+      "status": "ready_for_owner",
+      "next_action": "Review local69894/source0d46a8ec888b at the owner's matched scene/settings; owner acceptance, matched complete cost and publication remain pending. Preserve accepted Issue104; no main merge or FPS gain is inferred. [Task ledger](work/active/issue-106-eye-crossing-bounds.md) retains exact controls, failures and limits."
+    },
+    {
+      "id": "PPD-836",
+      "title": "Uncached dependency bootstrap cannot retrieve pinned PFFFT source",
+      "status": "open",
+      "next_action": "Restore a retrievable, provenance-verified pinned PFFFT archive or separately qualify a port adaptation, then run uncached bootstrap and affected build/CPU checks. Existing cached builds do not prove source download availability. Keep this dependency work separate from renderer acceptance and OpenHT-only pixel decoding."
     }
   ]
 }
