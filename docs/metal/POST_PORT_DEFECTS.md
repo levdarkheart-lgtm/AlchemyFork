@@ -20276,7 +20276,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Next action: [Issue104](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/104) has a local bounded repair in review69889/source3076397c6b. Qualify owner scene/output and matched complete cost before acceptance or any FPS claim; [task ledger](work/active/issue-104-behind-eye-lights.md) retains source, actual checks and coverage limits. Broader crossing-eye clipping and other renderer changes remain separate.
 - Verification: In the captured main encoder three projector spheres and two one-light point spheres are wholly behind the eye yet submit fullscreen triangles. Actual inverse-projection rows reconstruct every usable receiver at eye.z <= -.1 m; sphere edges are positive by .158–3.034 m. Shader radius tests establish zero intended contribution. Completed draw-table sequence/weight joins show7,492,608 invocations for each and3.333% sampled allocation combined, qualified by inconsistencies in other hardware rows. Independent API-keyed counter export, isolated durations, all-view behavior and repair savings remain unmeasured.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -20291,6 +20291,8 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-12: Local production6b57837e96 certifies the actual bound inverse once per view and rejects only finite spheres strictly behind the eye with a rounding guard. Selection/order/pass ceilings/no-far/crossing/uncertain paths and shaders remain unchanged. Review69889/source3076397c6b passes canonical build,4CTest/21cases/8819assertions with API+GPU Validation and346ARM64/source/OpenHT/import/ad-hoc-signature/strict-source checks. Actual-helper CPU replay rejects exactly five of44 captured light records, retains39 and reproduces42/42 rectangles; projection is reconstructed from captured inverse bytes. Authored PBR/legacy GPU color/depth controls pass, with combined-attachment controls separately covered by existing tests. No owner-frame pixel parity, all-view or matched FPS result; PPD remains open pending owner acceptance.
 
 - 2026-12-12: Private captured-constant GPU qualification passes314096assertions with API+GPU Validation. Eight PBR/legacy authored receiver cells execute the exact five captured records/inverse/exponent368/pass-bound184; actual draws fall5→0 and raw finite HDR/depth remain byte-identical. Two front-light controls change HDR. Private source/compile/link/input/log hashes are retained. Authored receiver/cookie and color-only accumulation limits remain; this is neither owner-frame parity nor measured savings.
+
+- 2026-12-12: Owner explicitly authorizes pushing the scoped issue branch for another AI's review before runtime acceptance. Publication diff contains only the bounded repair, focused tests and sanitized documentation; private evidence remains local. This grants review-branch publication, not owner acceptance or merge.
 
 ## PPD-834 — Apple GPU debug service crashes during static frame inspection
 

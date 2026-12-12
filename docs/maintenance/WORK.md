@@ -4,7 +4,7 @@
 
 [Repair ledger](../metal/work/active/issue-104-behind-eye-lights.md) preserves main d5a564a46b and its [diagnosis](../metal/work/active/main-69883-profile-20261212.md).
 Review69889/source3076397c6b rejects five proven behind-eye records; canonical build,4CTest/8819checks,346ARM64/source/OpenHT/import/signature pass.
-One issue worktree/build; authored GPU output passes, actual owner scene/cost pending. Preserve Xcode/evidence; no FPS claim, other optimization or push.
+One issue worktree/build; authored GPU output passes, actual owner scene/cost pending. Remote branch review authorized; preserve Xcode/evidence, no FPS claim or other optimization.
 
 ## Issue46 — Four-ray SSR execution qualification
 

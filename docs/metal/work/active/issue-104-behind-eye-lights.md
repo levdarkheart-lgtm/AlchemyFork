@@ -42,7 +42,8 @@ for change.
   source/decoder/signature checks, strict owned-graphics audit and docs harness.
 - A performance claim requires matched complete native/live measurements, separate
   from overlap-aware shader allocations and contradictory isolated counters.
-- Owner scene acceptance, implementation publication and merge remain pending.
+- Owner scene acceptance and merge remain pending. The owner separately authorizes
+  pushing the issue branch for another AI's review on 12 December 2026.
 
 Doctor passes on M1 Max/64GB, macOS27.2.1, Xcode27.2/27B52. It emits two macOS27
 deprecation warnings for its inventory's `isLowPower`/`isRemovable` fields; no
@@ -170,9 +171,20 @@ Preparation's first private compile failed because dependency-output flags lacke
 This is captured-constant GPU qualification with authored receivers/cookies,
 not actual owner-scene pixel parity, complete main-pass replay, or FPS evidence.
 
-Independent final source/test review finds no blocker. Owner scene acceptance,
-matched live output/cost and publication remain pending; PPD-833 is ready for
+Independent final source/test review finds no blocker. Owner scene acceptance
+and matched live output/cost remain pending; PPD-833 is ready for
 owner review and remains unresolved.
 Next: owner-assisted review69889 at the matched scene/settings, confirm appearance
 and collect comparable complete-frame cost before deciding whether to retain or
-integrate the repair. No push, PR, merge or additional optimization is performed.
+integrate the repair. No PR, merge or additional optimization is performed.
+
+## Remote review authorization — 12 December 2026
+
+The owner explicitly requests: “push the changes to remote branch so other ai
+can review them”. This authorizes a normal push of the scoped issue branch before
+owner runtime acceptance; it does not establish that acceptance or authorize merge.
+The complete proposed publication diff is reviewed: production repair, regression
+tests and sanitized diagnosis/validation documents only. Raw captures, private
+harnesses, resource dumps, logs and application binaries remain local. The remote
+target is `origin/codex/issue-104-behind-eye-lights`; Issue104 retains the resulting
+remote-head receipt and review links after verification.
