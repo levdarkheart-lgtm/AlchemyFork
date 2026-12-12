@@ -261,3 +261,18 @@ rules). It does not introduce a blanket numerical tolerance. Future Class2/3
 experiments require their explicit off-default reference switch, certification,
 same-frame HDR/display comparison, heatmap, A/B/A and owner five-view gate.
 The already accepted104/106/107 scopes are not retroactively reopened.
+
+
+## Main integration receipt
+
+PR109 merges expected head **6e8fee0737b175b6cc5f5c4a23426550475da03e** into
+main at **c06cc1b9ed629f9228cdb7fef54818f8c96b8bcd**. Base was exactly
+`eea7777db4826914698cf6c5b7f810c3a5453b40`; GitHub reports merge success.
+Immediately beforehand, head/base/mergeability and checks were re-read. Both109
+CI jobs were still running, not passed; the repository has no required branch
+protection or matching rules. No bypass or dependency repair is performed.
+Local main fast-forwards to the identical remote SHA. Its complete `indra/`
+tree equals qualified cleanupc21 exactly; following receipt updates are docs only.
+Issues104/106/107 are closed by their scoped PRs. Owner-approved source is now
+on main and pushed. No further profiling or live default flip is required for
+these accepted Class1 repairs; future Class2/3 requirements remain distinct.

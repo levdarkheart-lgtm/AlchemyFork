@@ -2,7 +2,7 @@
 
 ## Current assignment — accepted native lighting integration
 
-[Probe107](../metal/work/active/issue-107-ordinary-probe-traversal.md) preserves104+106, exact-output qualification and owner-confirmed19.1368→21.4039FPS (+11.85%) in one settled Standard scene. Owner explicitly approves main integration/push. Cleanupc21ebb901d removes experiment controls and retains the identical admitted ON behavior; final69899 build/static checks pass, focused checks/integration receipts follow in the ledger. Do not infer broad release performance or independent light-bound FPS gains.
+[Probe107](../metal/work/active/issue-107-ordinary-probe-traversal.md) preserves104+106, exact-output qualification and owner-confirmed19.1368→21.4039FPS (+11.85%) in one settled Standard scene. Owner explicitly approves main integration/push. Cleanupc21ebb901d removes experiment controls and retains the identical admitted ON behavior; final69899 passes build/static and7focused CTests/31cases/5,083,762assertions. PR109 mergesc06cc1b9ed; main/origin match and issues104/106/107 close. Receipt-only changes preserve the qualified owned source. Do not infer broad release performance or independent light-bound FPS gains.
 
 [104](../metal/work/active/issue-104-behind-eye-lights.md)/PPD833 merged6347940e6f viaPR105; [106](../metal/work/active/issue-106-eye-crossing-bounds.md)/PPD835 accepted and mergedeea7777db4 viaPR108. Preserve private/Xcode evidence and all failed attempts. PPD836's PFFFT410 remains an external uncached-bootstrap failure. New renderer experiments must use the owner's declared acceptance classes; scope and measurements precede a new implementation. No release or unrelated repair is selected.
 
