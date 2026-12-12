@@ -6,6 +6,7 @@
 #include "../almetalworld.h"
 #include "../almetalprobecandidates.h"
 #include "../almetalresource.h"
+#include "../almetalstagetiming.h"
 #include <catch2/catch_test_macros.hpp>
 #import <Metal/Metal.h>
 #include <algorithm>
@@ -229,9 +230,10 @@ struct Inputs
         map.constants.light_direction[2]=1.f;map.constants.screen[0]=float(width);map.constants.screen[1]=float(height);
         map.constants.config[0]=cell.reverse;map.constants.config[3]=1;
     }
-    std::unique_ptr<ALMetalRenderTarget> render(bool prepared)
+    std::unique_ptr<ALMetalRenderTarget> render(bool prepared, bool automatic = false)
     {
         auto scene=base;scene.projection_valid=prepared;
+        scene.automatic_probe_traversal=automatic;
         if (!cell.probe) return f.renderer->renderBaseLighting(scene,&f.error);
         ALMetalProbeLightingPath path=ALMetalProbeLightingPath::none;
         auto output=f.renderer->renderProbeLighting(map,scene,&f.error,&path);
@@ -273,6 +275,74 @@ void requirePositiveFinite(const std::vector<Pixel>& pixels)
         positive+=rgb;
     }
     CHECK(positive==pixels.size());
+}
+
+struct ObservedArm
+{
+    std::vector<Pixel> pixels;
+    DepthStencil depth;
+    bool automatic=false, prepared=false;
+};
+
+ObservedArm observeArm(Inputs& input, bool request, bool prepared=true)
+{
+    auto& f=input.f;
+    auto window=ALMetalStageTimingWindow::create(*f.device,32,&f.error,true);
+    INFO(f.error);REQUIRE(window);
+    std::unique_ptr<ALMetalRenderTarget> target;
+    {
+        ALMetalStageTimingScope scope(window.get(),1,input.base.diagnostic_view.view_kind,-1);
+        target=input.render(prepared,request);
+        INFO(f.error);REQUIRE(target);
+    }
+    REQUIRE(window->seal(&f.error));
+    REQUIRE(f.device->waitUntilIdle(&f.error));
+    std::vector<ALMetalStageTimingResult> results;
+    REQUIRE(window->poll(results,&f.error));
+    REQUIRE(window->isFinished());
+    REQUIRE(window->rejectedPrepareCount()==0);
+    REQUIRE(results.size()==window->preparedPassCount());
+    ObservedArm arm;
+    for (const auto& result:results)
+    {
+        REQUIRE(result.status==ALMetalStageTimingStatus::complete);
+        REQUIRE(result.omitted_pipelines==0);
+        for (const auto& pipeline:result.pipelines)
+        {
+            arm.automatic|=pipeline.fragment==
+                "almetal_world_base_light_geometry_automatic_traversal_candidates_fragment";
+            arm.prepared|=pipeline.fragment==
+                "almetal_world_base_light_geometry_candidates_fragment" || arm.automatic;
+        }
+    }
+    arm.pixels=f.colors(*target);requirePositiveFinite(arm.pixels);
+    REQUIRE(target->depthStencilTexture());
+    arm.depth=f.depthStencil(*target->depthStencilTexture());
+    return arm;
+}
+
+std::vector<Pixel> compareTraversal(Inputs& input, bool eligible, bool prepared=true)
+{
+    // Select the candidate first, then alternate/restored controls. Both arms
+    // retain the same prepared masks and all actual lighting inputs.
+    const auto original=input.f.depthStencil(*input.gbuffer->depthStencilTexture());
+    const auto selected=observeArm(input,true,prepared);
+    CHECK(selected.automatic==eligible);
+    if (eligible) CHECK(selected.prepared);
+    for (const bool request:{false,true,false})
+    {
+        const auto arm=observeArm(input,request,prepared);
+        CHECK(arm.automatic==(request&&eligible));
+        CHECK(arm.prepared==selected.prepared);
+        CHECK(arm.pixels==selected.pixels);
+        CHECK(arm.depth.depth==original.depth);
+        CHECK(arm.depth.stencil==original.stencil);
+    }
+    CHECK(selected.depth.depth==original.depth);
+    CHECK(selected.depth.stencil==original.stencil);
+    const auto retained=input.f.depthStencil(*input.gbuffer->depthStencilTexture());
+    CHECK(retained.depth==original.depth);CHECK(retained.stencil==original.stencil);
+    return selected.pixels;
 }
 }
 
@@ -339,6 +409,116 @@ TEST_CASE("Prepared probe candidates preserve complete native main and fused-pro
             CHECK(f.data->stats().candidate_preparations+f.data->stats().candidate_reuses>
                 after.candidate_preparations+after.candidate_reuses);
             CHECK(f.data->stats().candidate_failures==before.candidate_failures);
+        }
+    }
+}
+
+TEST_CASE("Ordinary automatic probe traversal preserves stored lighting and selected-arm identity",
+          "[almetal][probe-candidate-lighting][automatic-probe-traversal]")
+{
+    @autoreleasepool
+    {
+        Fixture f;
+        unsigned generation=100;
+        for (const bool pbr:{false,true})
+        for (const bool reverse:{false,true})
+        for (const bool hdr:{false,true})
+        {
+            CAPTURE(pbr,reverse,hdr);
+            f.data->beginFrame(++generation);
+            Inputs input(f,{pbr,reverse,reverse,hdr,false,97,65},generation);
+            input.probes.constants.config[2]=1.f;
+            input.checkBounds();
+            const auto before=f.data->stats();
+            const auto reference=compareTraversal(input,true);
+            CHECK(f.data->stats().candidate_preparations+f.data->stats().candidate_reuses>
+                before.candidate_preparations+before.candidate_reuses);
+            // Independent real diffuse and glossy contribution controls.
+            input.probes.constants.ref_params[0][0]=2.f;
+            const auto diffuse=compareTraversal(input,true);
+            CHECK(diffuse!=reference);
+            input.probes.constants.ref_params[0][1]=.25f;
+            const auto glossy=compareTraversal(input,true);
+            CHECK(glossy!=diffuse);
+            // No prepared mapping means no ordinary specialization, even when
+            // requested and certified. Its output remains the same reference.
+            CHECK(compareTraversal(input,false,false)==glossy);
+        }
+    }
+}
+
+TEST_CASE("Ordinary probe traversal retains fallback views and probe-walk contracts",
+          "[almetal][probe-candidate-lighting][automatic-probe-traversal]")
+{
+    @autoreleasepool
+    {
+        Fixture f;
+        unsigned generation=200;
+        for (const unsigned layout:{0u,1u,2u,3u,4u,5u,6u,7u,8u,9u,10u})
+        {
+            CAPTURE(layout);
+            f.data->beginFrame(++generation);
+            Inputs input(f,{true,true,true,true,false,97,65},generation);
+            auto& pack=input.probes.constants;
+            pack.config[2]=1.f;
+            bool eligible=true;
+            if (layout==0) {pack.config[2]=0.f;eligible=false;}
+            if (layout==1) {pack.ref_index[4][3]=1;pack.config[2]=0.f;eligible=false;}
+            if (layout==2)
+            {
+                pack.ref_index[4][3]=-1;pack.config[2]=0.f;eligible=false;
+                for (unsigned axis=0;axis<4;++axis)pack.ref_box[4][axis*5]=axis==3?1.f:.125f;
+            }
+            if (layout==3) {pack.ref_index[0][3]=1;pack.config[2]=0.f;eligible=false;}
+            if (layout==4) {pack.config[0]=1.f;eligible=false;}
+            if (layout==5) {pack.config[0]=0.f;eligible=false;}
+            if (layout==6)
+            {
+                // A reordered authored depth walk, compared independently.
+                for (auto& bucket:pack.ref_bucket)bucket[0]=2;
+                std::swap(pack.ref_index[2][0],pack.ref_index[3][0]);
+            }
+            if (layout==7)
+            {
+                // 39 logical entries share20 valid physical cubes. One
+                // genuinely bounded local prevents all-full mask decline.
+                pack.config[0]=39.f;
+                for (unsigned i=2;i<39;++i)
+                {
+                    pack.ref_sphere[i][0]=pack.ref_sphere[i][1]=0.f;
+                    pack.ref_sphere[i][2]=-4.f;pack.ref_sphere[i][3]=128.f;
+                    pack.ref_index[i][0]=i%20;pack.ref_index[i][1]=-1;
+                    pack.ref_params[i][0]=pack.ref_params[i][1]=pack.ref_params[i][2]=1.f;
+                }
+            }
+            if (layout==8)
+            {
+                // Accepted pivot1 followed by63 invalid/rejected entries;
+                // neighbor64 must still reach a real lighting contribution.
+                pack.ref_sphere[1][0]=pack.ref_sphere[1][1]=0.f;
+                pack.ref_sphere[1][2]=-4.f;pack.ref_sphere[1][3]=128.f;
+                pack.ref_sphere[2][0]=pack.ref_sphere[2][1]=0.f;
+                pack.ref_sphere[2][2]=-4.f;pack.ref_sphere[2][3]=128.f;
+                pack.ref_index[1][1]=0;pack.ref_index[1][2]=64;
+                for (unsigned v=0;v<16;++v)for (unsigned c=0;c<4;++c)pack.ref_neighbor[v][c]=-1;
+                pack.ref_neighbor[0][0]=255;pack.ref_neighbor[15][3]=2;
+            }
+            if (layout==9) {input.base.diagnostic_view.view_kind=2;eligible=false;}
+            if (layout==10) {input.base.diagnostic_view.view_kind=3;eligible=false;}
+            const auto reference=compareTraversal(input,eligible);
+            if (layout==7)
+            {
+                pack.ref_params[38][0]=32.f;
+                CHECK(compareTraversal(input,true)==reference); // beyond accepted cap
+                pack.ref_params[2][0]=4.f;
+                CHECK(compareTraversal(input,true)!=reference); // early accepted tap
+            }
+            if (layout==8)
+            {
+                pack.ref_params[2][0]=4.f;
+                CHECK(compareTraversal(input,true)!=reference); // late valid neighbor
+            }
+            CHECK(f.data->stats().candidate_failures==0);
         }
     }
 }

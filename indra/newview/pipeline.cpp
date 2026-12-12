@@ -18272,6 +18272,9 @@ void LLPipeline::renderMetalWorldBaseLighting(
         !gSnapshot && !gCubeSnapshot && !sRenderingHUDs;
     scene.lighting_raster_tile_size = small_lighting_tiles && main_lighting_tile_owner
         ? ALMetalRasterTileSize::tile16 : ALMetalRasterTileSize::automatic;
+    static LLCachedControl<bool> automatic_opaque_probe_spheres(
+        gSavedSettings, "RenderMetalAutomaticOpaqueProbeSpheres", false);
+    scene.automatic_probe_traversal = automatic_opaque_probe_spheres && main_lighting_tile_owner;
     scene.diagnostic_view.face_index = capture.hero_probe_face_capture
         ? capture.hero_probe_face : capture.reflection_probe_face_capture
         ? capture.reflection_probe_face : 0;

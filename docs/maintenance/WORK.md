@@ -1,5 +1,9 @@
 # Maintenance transition work
 
+## Current assignment — Issue107 ordinary probe traversal experiment
+
+[Task](../metal/work/active/issue-107-ordinary-probe-traversal.md) preserves104+106 in separate107 checkout and adds one default-OFF same-session comparison. Owner requests FrameProfile before/after. Qualify traversal-only ordinary opaque prepared specialization with generic tap arithmetic, exact stored-output and captured-input controls before owner live profiling/cadence. No expectedFPS saving, owner acceptance or publication is claimed.
+
 ## Current assignment — Issue106 crossing light bounds
 
 [Task](../metal/work/active/issue-106-eye-crossing-bounds.md) preserves accepted104/source3076397c6b and its [diagnosis](../metal/work/active/main-69883-profile-20261212.md); PR105 main merge pending.
@@ -163,17 +167,11 @@ These are subsequent scoped tasks, not a new broad performance or visual study.
 
 ## Main promotion
 
-[MAIN_PROMOTION](MAIN_PROMOTION.md) retains accepted9cd0/fa12 identities and
-native onboarding/manual-package proofs. Historic packages retain their sources.
+[MAIN_PROMOTION](MAIN_PROMOTION.md) retains accepted9cd0/fa12 identities and native onboarding/manual-package proofs. Historic packages retain their sources.
 
 ## Issue23 — accepted shutdown repair
 
-[Issue23 ledger](../metal/work/active/issue-23-viewer-background-exit.md) retains
-owner69675 acceptance, merged1ef9 parent/child idempotent shutdown, failed69672,
-452native checks/3CTests/267tools(1skip), app/decoder/signature/symbol proof.
-Normal helper drain4–5s versus prior16s is scoped evidence, not release latency.
-No further owner collection; unrelated release/tag publication remains separate.
-
+[Issue23 ledger](../metal/work/active/issue-23-viewer-background-exit.md) retains owner69675 acceptance, merged1ef9 parent/child idempotent shutdown, failed69672, 452native checks/3CTests/267tools(1skip), app/decoder/signature/symbol proof. Normal helper drain4–5s versus prior16s is scoped evidence, not release latency. No further owner collection; unrelated release/tag publication remains separate.
 ## Next actions
 
 Accepted issue51/52 scopes have no further repair collection.

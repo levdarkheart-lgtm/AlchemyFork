@@ -3470,6 +3470,8 @@ struct ALMetalWorldGBufferRenderer::Impl
         high_probe_tile_light_map_pipelines;
     std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>
         candidate_base_pipelines, candidate_probe_tile_base_pipelines;
+    std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>
+        automatic_traversal_candidate_base_pipelines;
     struct SSRTileLightingPipelines
     {
         std::unique_ptr<ALMetalRenderPipeline> trace, bounded_trace, base, prepared, sky, points, projectors, high_projectors;
@@ -6428,6 +6430,15 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
             std::string optional_error;
             impl->candidate_base_pipelines[hdr] =
                 ALMetalRenderPipeline::create(device, prepared, &optional_error);
+            if (impl->library->hasFunction(
+                    "almetal_world_base_light_geometry_automatic_traversal_candidates_fragment"))
+            {
+                prepared.fragment_function =
+                    "almetal_world_base_light_geometry_automatic_traversal_candidates_fragment";
+                prepared.label = "Alchemy prepared automatic-traversal base-light geometry pipeline";
+                impl->automatic_traversal_candidate_base_pipelines[hdr] =
+                    ALMetalRenderPipeline::create(device, prepared, &optional_error);
+            }
         }
 
         descriptor.fragment_function =
@@ -26840,6 +26851,15 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         : (use_ssr_tile ? (automatic_spheres && ssr_tile.automatic_prepared
                             ? ssr_tile.automatic_prepared.get() : ssr_tile.prepared.get())
                         : mImpl->candidate_base_pipelines[pipeline_index].get());
+    // Compare only the ordinary main prepared path. Preserve the existing
+    // SSR/probe-tile variants and every uncertified or optional-PSO fallback.
+    if (!tile_light_map && !use_ssr_tile && scene.automatic_probe_traversal &&
+        scene.diagnostic_view.view_kind == 1 && scene.reflection_probes &&
+        scene.constants.environment_config[0] == 0u && probe_constants.config[2] == 1.f &&
+        mImpl->automatic_traversal_candidate_base_pipelines[pipeline_index])
+    {
+        candidate_pipeline = mImpl->automatic_traversal_candidate_base_pipelines[pipeline_index].get();
+    }
     ALMetalProbeCandidateBinding candidate_binding;
     if (scene.projection_valid && scene.reflection_probes &&
         scene.constants.environment_config[0] == 0u &&
