@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-833 -->
+<!-- next-defect-id: PPD-835 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18183,6 +18183,8 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 
 - 2026-12-02 targeted workaround: fresh Xcode plus existing main-base capture profiles successfully as1CB/1render/1draw, actual base geometry fragment with bound inputs, Medium/Overlapping17.62ms and visible source weights/pies. Same26.0target/library/tool/OS; no update or source change. This proves a usable targeted route, not exact cause/full-frame repair. Automatic selected capture is before owner's settled cue and remains loading/tool validation; fresh complete frame is saved after cue. Embedded-profile export is in progress. [Updated brief](research/issue-46-profiler-troubleshooting-20261202.md#update--selected-pass-profiling-succeeds).
 
+- 2026-12-12: Main69883/source d5a564a46b replay reaches Frame ready for the owner-cue complete display capture. Medium/Overlapping/new-session full-frame profiling again stalls at85% with GTMMappedBuffer Allocate, PollAndDrainSourceRingBuffer and PostProcessRawData waits in owned worker34987. No finished shader times/counters are obtained. UI Stop returnsFinished; targeted SIGTERM then SIGKILL verifies worker absence, preserving unrelated services. Live CPU/GPU/HUD timings and45 actual lighting draw states remain usable. This is separate from the earlier CLI service failure PPD834 and is not a viewer crash. [Current diagnosis and next scoped observation](work/active/main-69883-profile-20261212.md).
+
 ## PPD-741 — Home HUD-report retry session crashes while binding a shadow pipeline
 
 - Status: investigating
@@ -20258,3 +20260,37 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-11: Built and started Native Review 69880 from `90ffb10777`. The owner requested to perform the People-tab checks personally.
 
 - 2026-12-11: The owner verified build 69880 and authorized merging to main, pushing and closing issue #103. The tested implementation and native regression are unchanged.
+
+## PPD-833 — Wholly behind-eye light bounds retain fullscreen draws
+
+- Status: open
+- Confirmation: source_confirmed
+- Owner: Main69883 rendering diagnosis
+- Discovered: 2026-12-12
+- Original reference: Source d5a564a46b, `light_screen_rect_native.inl` retains the fullscreen default when any projected radius-cube corner has W <= .0001; point/projector producers encode that scissor.
+- Evidence: [Main69883 diagnosis](work/active/main-69883-profile-20261212.md); private complete-frame native commands,95 hash-checked buffers, deterministic decoder and independent matrix/source review.
+- Next action: Preserve captured main-view proof. A bounded repair must reject provably noncontributing behind-eye spheres while retaining conservative crossing-eye and reflected-cookie coverage, then qualify actual output and complete cost before any FPS claim. No repair is selected in this diagnostic task.
+- Verification: In the captured main encoder three projector spheres and two one-light point spheres are wholly behind the eye yet submit fullscreen triangles. Actual inverse-projection rows reconstruct every usable receiver at eye.z <= -.1 m; sphere edges are positive by .158–3.034 m. Shader radius tests establish zero intended contribution. GPU invocations, per-draw time, all-view behavior and repair savings remain unmeasured.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-12: Registered before repair. All26 projector scissors and16 camera-outside point scissors reproduce from packed constants and actual native commands. Independent reviewer checks buffer offsets, reverse-Z homogeneous reconstruction, finite margins and source radius branches. This establishes wasted submissions in one captured view, not attribution of the whole27ms lighting encoder or a promised FPS gain. No renderer implementation or quality change.
+
+## PPD-834 — Apple GPU debug service crashes during static frame inspection
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Main69883 capture tooling
+- Discovered: 2026-12-12
+- Original reference: Installed Xcode27.2/macOS27.2.1 GPUToolsDebugService for gpudebug session25 exits during offline inspection of a completed M1Max frame. Exact operation and internal cause are unproved.
+- Evidence: [Main69883 diagnosis](work/active/main-69883-profile-20261212.md); private DiagnosticReports/GPUToolsDebugService-2026-12-12-111913.ips, saved CLI replies and xcode-profile-attempt.json.
+- Next action: Preserve the completed capture and successful static exports. Use surviving native command/buffer evidence and supported GUI replay; symbolicated Apple tool diagnosis would be required to attribute the failure. Do not retry unsupported M1 CLI profiling or change viewer rendering to address this unsymbolicated tool crash.
+- Verification: Report at11:19:12.9318UTC identifies EXC_BAD_ACCESS, PAC_EXCEPTION and possible pointer-authentication failure on thread2, with five unsymbolicated Apple service frames. CLI reports no active session afterward. The viewer had quit normally before offline inspection; Xcode subsequently replays the capture to Frame ready. Source/resource/shader cause is unknown. The later full-frame shader-streaming stall remains separate PPD740.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-12: Registered after correlating the crash report and session disappearance. All95 fetched buffers and their hashes remain intact. No viewer crash, damaged capture, idle timeout or repaired Apple tool is claimed.

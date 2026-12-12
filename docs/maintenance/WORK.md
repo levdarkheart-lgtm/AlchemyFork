@@ -1,5 +1,11 @@
 # Maintenance transition work
 
+## Current assignment — Main69883 rendering diagnosis
+
+[Diagnosis](../metal/work/active/main-69883-profile-20261212.md) pins main d5a564a46b. Captures are saved and viewers closed.
+GPU backpressure,27.080ms lighting, CPU shadow work, a driver hitch and five behind-eye draws (PPD833) are established.
+PPD740 blocks full-frame shader profiling; CLI failure834 is separate. Per-draw cost/register/spill/limiter data need a scoped profile. No renderer fix, worktree or push.
+
 ## Issue46 — Four-ray SSR execution qualification
 
 [Qualification and reproduction](../metal/work/active/issue-46-ssr-four-ray-execution.md) retain the packaged fused, memoryless and bounded comparisons. The owner accepts native build 69872 and authorizes push, main merge and issue closure. The bounded split matches accepted PPD-628 four-ray output and saves 3.601 ms in the full replay. At matched fullscreen Home it saves 2.050 ms in the complete lighting command and 2.935 ms in mean presented frame interval. Build 69846 remains experimental evidence on its separate branch.

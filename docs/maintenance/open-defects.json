@@ -3763,6 +3763,18 @@
       "title": "Material preview coverage drives the preview glow input",
       "status": "ready_for_owner",
       "next_action": "Compare the material swatch in the review app during owner validation."
+    },
+    {
+      "id": "PPD-833",
+      "title": "Wholly behind-eye light bounds retain fullscreen draws",
+      "status": "open",
+      "next_action": "Preserve captured main-view proof. A bounded repair must reject provably noncontributing behind-eye spheres while retaining conservative crossing-eye and reflected-cookie coverage, then qualify actual output and complete cost before any FPS claim. No repair is selected in this diagnostic task."
+    },
+    {
+      "id": "PPD-834",
+      "title": "Apple GPU debug service crashes during static frame inspection",
+      "status": "investigating",
+      "next_action": "Preserve the completed capture and successful static exports. Use surviving native command/buffer evidence and supported GUI replay; symbolicated Apple tool diagnosis would be required to attribute the failure. Do not retry unsupported M1 CLI profiling or change viewer rendering to address this unsymbolicated tool crash."
     }
   ]
 }
