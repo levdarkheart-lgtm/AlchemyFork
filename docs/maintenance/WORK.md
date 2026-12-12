@@ -1,10 +1,10 @@
 # Maintenance transition work
 
-## Current assignment — Main69883 rendering diagnosis
+## Current assignment — Issue104 behind-eye light rejection
 
-[Diagnosis](../metal/work/active/main-69883-profile-20261212.md) pins main d5a564a46b. Captures are saved and viewers closed.
-GPU backpressure,27.080ms lighting, CPU shadow work, a driver hitch and five behind-eye draws (PPD833) are established.
-Completed profiling supplies45 light-draw counter rows and locates98.3% of alpha allocation in four draws. Retain counter inconsistencies, missing export/API-material alpha join and unknown hot spills. Xcode stays open; no renderer fix, worktree or push.
+[Repair ledger](../metal/work/active/issue-104-behind-eye-lights.md) preserves main d5a564a46b and its [diagnosis](../metal/work/active/main-69883-profile-20261212.md).
+Local6b57837e96 certifies the actual receiver inverse; CPU saved-input checks reject five/retain39 lights.
+One issue worktree/build owns qualification; GPU/app/owner/cost checks are pending. Preserve Xcode/evidence; no other optimization or push.
 
 ## Issue46 — Four-ray SSR execution qualification
 

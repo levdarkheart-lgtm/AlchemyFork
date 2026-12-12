@@ -1,13 +1,13 @@
 # Current maintenance state
 
-## Main69883 rendering diagnosis — 12 December 2026
+## Issue104 — behind-eye lights — 12 December 2026
 
-[Current diagnosis](../work/active/main-69883-profile-20261212.md) pins main `d5a564a46b`. Live CPU/GPU/thread, cadence, HUD and complete GPU frame are saved; both viewers quit normally.
-Combined lighting is 27.080 ms GPU Active; admission waits overlap GPU work. CPU shadow
-work, a separate driver hitch and five behind-eye fullscreen light draws (PPD833) are established.
-The owner completed full-frame profiling: base lighting14.37ms/probe helper69.74%, projectors8.57ms,
-SSAO blur5.85ms and PBR alpha5.03ms sampled replay allocations. Completed counters cover45 lighting draws;
-four alpha draws hold98.3% of alpha allocation. Counter anomalies/export gaps and hot spills remain unresolved. Xcode stays open; no renderer fix or push.
+[Task](../work/active/issue-104-behind-eye-lights.md)/PPD833 starts the owner-selected first repair on
+`codex/issue-104-behind-eye-lights`, preserving main d5a564a46b and three local diagnosis commits.
+Local production6b57837e96 conservatively certifies receiver Z before rejecting behind-eye spheres;
+2bbaa87a64 adds PBR/legacy GPU test coverage. Actual-helper CPU replay rejects exactly five of44
+captured light records and matches42/42 rectangles. Canonical build is running; GPU/output/app and
+owner verification remain pending. [Profile](../work/active/main-69883-profile-20261212.md)/Xcode are preserved; no FPS gain or push.
 
 ## Issue #103 — People icons
 [PPD-832](../work/active/issue-103-people-icons.md) fixes stale icon draw caching at native texture publication in review build 69880 (`90ffb10777`). The fixed source passes 46 native cases. The owner verified the People icon fix and authorized main integration, push and issue closure.

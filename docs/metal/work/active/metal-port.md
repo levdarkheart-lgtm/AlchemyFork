@@ -3,7 +3,7 @@
 The viewer is now maintained as the current native product. Work follows the
 current request or selected [issue](../../../ISSUES.md), not the entire port.
 
-- [Main69883 rendering diagnosis](main-69883-profile-20261212.md): completed shader/draw counters, base probe hotspot and four dominant alpha draws; counter/export limits, PPD833/834 and earlier740 history; no renderer fix selected.
+- [Issue104](issue-104-behind-eye-lights.md) starts bounded behind-eye rejection from the [completed Main69883 profile](main-69883-profile-20261212.md); saved-input CPU check passes, build/GPU/owner qualification pending. Broader optimizations remain separate.
 - [Current HDR headroom repair #92](issue-92-edr-headroom.md): qualified69835 published to main; issue closed by owner direction.
 - [Current Object tab divider repair #94](issue-94-object-tab-divider.md).
 - [Issue46 Home-first GPU audit history](issue-46-apple-gpu-efficiency.md).

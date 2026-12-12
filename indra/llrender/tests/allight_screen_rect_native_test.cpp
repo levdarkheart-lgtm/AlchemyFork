@@ -332,68 +332,68 @@ TEST_CASE("Native rejected behind-eye lights preserve stored HDR and receiver de
 {
     for (const bool pbr : {false, true})
     {
-    Fixture fixture(pbr);
-    for (const bool reverse : {false, true})
-        for (const bool hdr : {false, true})
-            for (const bool seeded : {false, true})
-    {
-        CAPTURE(pbr, reverse, hdr, seeded);
-        const auto proj = projection(reverse);
-        LLMatrix4a inverse; REQUIRE(inverse.setInverse(proj));
-        REQUIRE(metalLightReceiversAreInFront(proj, inverse));
-        LLMatrix4a view; view.setIdentity();
-        auto gbuffer = fixture.receiver(view, proj, reverse, hdr, -.3f);
-        std::vector<std::array<U16, 4>> normals(size * size);
-        REQUIRE(gbuffer->colorTexture(2)->readback(*fixture.device,
-            0, 0, {}, normals.data(), size * sizeof(normals[0]), &fixture.error));
-        const float family = normals[size * (size / 2) + size / 2][3] / 65535.f;
-        REQUIRE((std::abs(family - .67f) < .1f) == pbr);
-        std::vector<U32> depth(size * size);
-        REQUIRE(gbuffer->depthStencilTexture()->readback(*fixture.device,
-            0, 0, {}, depth.data(), size * sizeof(U32), &fixture.error));
-        auto control = fixture.zero(gbuffer.get(), seeded);
-        const auto expected = fixture.read(*control);
-        auto baseline = fixture.zero(gbuffer.get(), seeded);
-        ALMetalWorldLocalLight point;
-        const std::array<F32, 4> position{.25f, -.5f, 1.25f, 1.f};
-        std::copy(position.begin(), position.end(), point.position_radius);
-        point.color_falloff[0] = .8f; point.color_falloff[1] = .4f;
-        point.color_falloff[2] = .3f; point.color_falloff[3] = .5f;
-        setMetalLightScreenRect(point.position_radius, point.screen_rect, proj, size, size);
-        CHECK(point.screen_rect[2] == size); // Previous fullscreen failure.
-        CHECK(point.screen_rect[3] == size);
-        REQUIRE(metalLightIsBehindEye(point.position_radius, true));
-        ALMetalWorldLocalLightingScene local;
-        local.gbuffer = gbuffer.get(); local.lights = &point; local.light_count = 1;
-        local.bounded_light_count = 1; local.additive_pass_count = 2;
-        local.hdr = hdr; local.reverse_z = reverse;
-        std::copy_n(inverse.getF32ptr(), 16, local.inverse_projection);
-        REQUIRE(fixture.renderer->accumulateLocalLights(*baseline, local, &fixture.error));
-        CHECK(fixture.read(*baseline) == expected);
+        Fixture fixture(pbr);
+        for (const bool reverse : {false, true})
+            for (const bool hdr : {false, true})
+                for (const bool seeded : {false, true})
+        {
+            CAPTURE(pbr, reverse, hdr, seeded);
+            const auto proj = projection(reverse);
+            LLMatrix4a inverse; REQUIRE(inverse.setInverse(proj));
+            REQUIRE(metalLightReceiversAreInFront(proj, inverse));
+            LLMatrix4a view; view.setIdentity();
+            auto gbuffer = fixture.receiver(view, proj, reverse, hdr, -.3f);
+            std::vector<std::array<U16, 4>> normals(size * size);
+            REQUIRE(gbuffer->colorTexture(2)->readback(*fixture.device,
+                0, 0, {}, normals.data(), size * sizeof(normals[0]), &fixture.error));
+            const float family = normals[size * (size / 2) + size / 2][3] / 65535.f;
+            REQUIRE((std::abs(family - .67f) < .1f) == pbr);
+            std::vector<U32> depth(size * size);
+            REQUIRE(gbuffer->depthStencilTexture()->readback(*fixture.device,
+                0, 0, {}, depth.data(), size * sizeof(U32), &fixture.error));
+            auto control = fixture.zero(gbuffer.get(), seeded);
+            const auto expected = fixture.read(*control);
+            auto baseline = fixture.zero(gbuffer.get(), seeded);
+            ALMetalWorldLocalLight point;
+            const std::array<F32, 4> position{.25f, -.5f, 1.25f, 1.f};
+            std::copy(position.begin(), position.end(), point.position_radius);
+            point.color_falloff[0] = .8f; point.color_falloff[1] = .4f;
+            point.color_falloff[2] = .3f; point.color_falloff[3] = .5f;
+            setMetalLightScreenRect(point.position_radius, point.screen_rect, proj, size, size);
+            CHECK(point.screen_rect[2] == size); // Previous fullscreen failure.
+            CHECK(point.screen_rect[3] == size);
+            REQUIRE(metalLightIsBehindEye(point.position_radius, true));
+            ALMetalWorldLocalLightingScene local;
+            local.gbuffer = gbuffer.get(); local.lights = &point; local.light_count = 1;
+            local.bounded_light_count = 1; local.additive_pass_count = 2;
+            local.hdr = hdr; local.reverse_z = reverse;
+            std::copy_n(inverse.getF32ptr(), 16, local.inverse_projection);
+            REQUIRE(fixture.renderer->accumulateLocalLights(*baseline, local, &fixture.error));
+            CHECK(fixture.read(*baseline) == expected);
 
-        ALMetalWorldProjectorLight spot;
-        spot.cookie_texture = fixture.cookie.get();
-        std::copy(position.begin(), position.end(), spot.position_radius);
-        std::copy_n(point.color_falloff, 4, spot.color_falloff);
-        spot.projector_matrix[0] = spot.projector_matrix[5] = .1f;
-        spot.projector_matrix[12] = spot.projector_matrix[13] = .5f;
-        spot.projector_matrix[14] = spot.projector_matrix[15] = 1.f;
-        spot.projector_normal[2] = -1.f; spot.projector_normal[3] = 2.f;
-        std::copy(position.begin(), position.begin() + 3, spot.projector_origin);
-        spot.projector_origin[3] = 2.f; spot.sampling[0] = 1.f;
-        setMetalLightScreenRect(spot.position_radius, spot.screen_rect, proj, size, size);
-        REQUIRE(metalLightIsBehindEye(spot.position_radius, true));
-        ALMetalWorldProjectorLightingScene projector;
-        projector.gbuffer = gbuffer.get(); projector.lights = &spot; projector.light_count = 1;
-        projector.additive_pass_count = 2; projector.hdr = hdr;
-        projector.normal_hdr = true; projector.reverse_z = reverse;
-        std::copy_n(inverse.getF32ptr(), 16, projector.inverse_projection);
-        REQUIRE(fixture.renderer->accumulateProjectorLights(*baseline, projector, &fixture.error));
-        CHECK(fixture.read(*baseline) == expected);
-        std::vector<U32> after_depth(depth.size());
-        REQUIRE(gbuffer->depthStencilTexture()->readback(*fixture.device,
-            0, 0, {}, after_depth.data(), size * sizeof(U32), &fixture.error));
-        CHECK(after_depth == depth);
-    }
+            ALMetalWorldProjectorLight spot;
+            spot.cookie_texture = fixture.cookie.get();
+            std::copy(position.begin(), position.end(), spot.position_radius);
+            std::copy_n(point.color_falloff, 4, spot.color_falloff);
+            spot.projector_matrix[0] = spot.projector_matrix[5] = .1f;
+            spot.projector_matrix[12] = spot.projector_matrix[13] = .5f;
+            spot.projector_matrix[14] = spot.projector_matrix[15] = 1.f;
+            spot.projector_normal[2] = -1.f; spot.projector_normal[3] = 2.f;
+            std::copy(position.begin(), position.begin() + 3, spot.projector_origin);
+            spot.projector_origin[3] = 2.f; spot.sampling[0] = 1.f;
+            setMetalLightScreenRect(spot.position_radius, spot.screen_rect, proj, size, size);
+            REQUIRE(metalLightIsBehindEye(spot.position_radius, true));
+            ALMetalWorldProjectorLightingScene projector;
+            projector.gbuffer = gbuffer.get(); projector.lights = &spot; projector.light_count = 1;
+            projector.additive_pass_count = 2; projector.hdr = hdr;
+            projector.normal_hdr = true; projector.reverse_z = reverse;
+            std::copy_n(inverse.getF32ptr(), 16, projector.inverse_projection);
+            REQUIRE(fixture.renderer->accumulateProjectorLights(*baseline, projector, &fixture.error));
+            CHECK(fixture.read(*baseline) == expected);
+            std::vector<U32> after_depth(depth.size());
+            REQUIRE(gbuffer->depthStencilTexture()->readback(*fixture.device,
+                0, 0, {}, after_depth.data(), size * sizeof(U32), &fixture.error));
+            CHECK(after_depth == depth);
+        }
     }
 }
