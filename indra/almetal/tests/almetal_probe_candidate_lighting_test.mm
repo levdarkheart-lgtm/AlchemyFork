@@ -500,8 +500,8 @@ TEST_CASE("Ordinary probe traversal retains fallback views and probe-walk contra
                 pack.ref_sphere[2][0]=pack.ref_sphere[2][1]=0.f;
                 pack.ref_sphere[2][2]=-4.f;pack.ref_sphere[2][3]=128.f;
                 pack.ref_index[1][1]=0;pack.ref_index[1][2]=64;
-                for (unsigned v=0;v<16;++v)for (unsigned c=0;c<4;++c)pack.ref_neighbor[v][c]=-1;
-                pack.ref_neighbor[0][0]=255;pack.ref_neighbor[15][3]=2;
+                std::fill_n(pack.ref_neighbor,64,-1);
+                pack.ref_neighbor[0]=255;pack.ref_neighbor[63]=2;
             }
             if (layout==9) {input.base.diagnostic_view.view_kind=2;eligible=false;}
             if (layout==10) {input.base.diagnostic_view.view_kind=3;eligible=false;}

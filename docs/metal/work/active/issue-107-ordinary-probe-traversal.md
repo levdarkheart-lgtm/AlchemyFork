@@ -91,3 +91,12 @@ exit0 in18.44s; raw scripts/libraries/CSV/hash receipts remain private under
 was checked for exact output but not yet timed separately; a same-library control
 will distinguish variant benefit from library/compiler drift. Canonical native
 tests/app build and live owner measurement remain pending.
+
+The first canonical build stops at the new late-neighbor fixture: CPU
+`ref_neighbor` is a flat4096-int array, while MSL exposes int4 vectors. Three
+invalid two-dimensional subscripts are corrected to flat offsets0/63 before any
+new native test executes. Original failed `build.log` is retained; no preceding
+executable supplies evidence for the failed source. Same-library private A/B/A
+then removes the compiler/library-arm confound: generic10.264ms, candidate7.303ms,
+restored generic10.264ms, with exact HDR/depth/stencil/lightmap. This remains an
+isolated older-input screen. Canonical build resumes in a separate log.
