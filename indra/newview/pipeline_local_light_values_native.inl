@@ -82,7 +82,8 @@
         {
             setMetalLightScreenRect(
                 light.position_radius, light.screen_rect,
-                camera.getProjection(), light_width, light_height);
+                camera.getProjection(), light_width, light_height,
+                light_receivers_are_in_front);
             bounded_lights.push_back(light);
         }
         else

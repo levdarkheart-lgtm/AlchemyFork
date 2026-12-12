@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-835 -->
+<!-- next-defect-id: PPD-836 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20312,3 +20312,20 @@ The following811–824 histories are carried forward from published issue68/PR93
 ### History
 
 - 2026-12-12: Registered after correlating the crash report and session disappearance. All95 fetched buffers and their hashes remain intact. No viewer crash, damaged capture, idle timeout or repaired Apple tool is claimed.
+
+## PPD-835 — Camera-outside eye-crossing light cubes retain avoidable fullscreen bounds
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue106 native light coverage
+- Discovered: 2026-12-12
+- Original reference: Accepted Issue104 source3076397c6b, `light_screen_rect_native.inl` retains the full viewport whenever any light-cube corner has W <= .0001, including camera-outside cubes with narrower visible projected coverage.
+- Evidence: [Issue106 task ledger](work/active/issue-106-eye-crossing-bounds.md); [retained main69883 diagnosis](work/active/main-69883-profile-20261212.md).
+- Next action: Implement conservative projected bounds for applicable eye-crossing cubes; preserve accepted behind-eye rejection, camera-inside/uncertain/fullscreen fallback, positive-W legacy bounds, no-far policy, light order/pass ceilings and all shader math. Qualify actual-helper coverage and stored GPU output before review.
+- Verification: Private CPU geometry sizing over captured constants estimates seven narrower projector rectangles and 4.2494 fewer viewport equivalents (19.3% of summed projector area remaining after Issue104). This is a prototype area estimate, not candidate-helper qualification, actual owner pixels, measured GPU work or FPS savings.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-12: Registered before repair. The owner accepts Issue104 and requests the next optimization. Issue106 preserves that accepted source lineage while PR105 awaits separate main-merge authorization. Shadow-slot selection/cache/probe consumers, probe specialization and lighting/shadow shader changes remain separate.

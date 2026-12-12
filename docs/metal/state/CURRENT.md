@@ -1,13 +1,13 @@
 # Current maintenance state
 
-## Issue104 — behind-eye lights — 12 December 2026
+## Issue106 — crossing light bounds — 12 December 2026
 
-[Task](../work/active/issue-104-behind-eye-lights.md)/PPD833 implements the owner-selected first repair on
-`codex/issue-104-behind-eye-lights`, preserving main d5a564a46b and three local diagnosis commits.
-Local production6b57837e96 conservatively certifies receiver Z before rejecting behind-eye spheres.
-Review69889/source3076397c6b passes canonical build,4CTest/21cases/8819checks with Metal validation,
-346ARM64/source/OpenHT/import/signature and strict-source checks. CPU replay rejects five/retains39
-captured records and matches42/42 rectangles. Owner says “resolved, onto the next one”: PPD833 verified; scoped PR/merge pending, no measured FPS gain. [Profile](../work/active/main-69883-profile-20261212.md)/Xcode preserved.
+[Task](../work/active/issue-106-eye-crossing-bounds.md)/PPD835 preserves owner-accepted [Issue104](../work/active/issue-104-behind-eye-lights.md) in separate issue106 checkout.
+Accepted69889/source3076397c6b passes4CTest/8819checks and314096 captured-constant GPU checks;
+PPD833 verified, [PR105](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/105) awaits separate main merge authorization. Main remains d5a564a46b plus3diagnosis docs.
+New certified crossing bounds narrow7 saved projector rectangles:19.15% less summed projector area;
+actual-helper CPU replay/3.49M sampled witnesses pass, no GPU/FPS result yet. Doctor/bootstrap/configure pass;
+new build/output/app qualification pending. Shadow slots are a separate conditional-cache/probe-consumer lead; [profile](../work/active/main-69883-profile-20261212.md)/Xcode preserved.
 
 ## Issue #103 — People icons
 [PPD-832](../work/active/issue-103-people-icons.md) fixes stale icon draw caching at native texture publication in review build 69880 (`90ffb10777`). The fixed source passes 46 native cases. The owner verified the People icon fix and authorized main integration, push and issue closure.

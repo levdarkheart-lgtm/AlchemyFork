@@ -77,9 +77,117 @@ bool metalLightIsBehindEye(
     return center_z - radius > guard;
 }
 
+bool setMetalEyeCrossingLightScreenRect(
+    const F32* position_radius, U32* screen_rect,
+    const LLMatrix4a& projection, U32 width, U32 height,
+    bool receivers_are_in_front)
+{
+    // Reuse the once-per-view certificate of the actual bound inverse.
+    // A finite but singular/uncertain projection must retain the old path.
+    if (!receivers_are_in_front) return false;
+    for (U32 index = 0; index < 16; ++index)
+    {
+        if (!std::isfinite(projection.getF32ptr()[index])) return false;
+    }
+    for (U32 index = 0; index < 4; ++index)
+    {
+        if (!std::isfinite(position_radius[index])) return false;
+    }
+    const auto clip_w = projection.getColumn<3>();
+    if (clip_w[0] != 0.f || clip_w[1] != 0.f ||
+        clip_w[2] >= 0.f || clip_w[3] != 0.f || position_radius[3] <= 0.f ||
+        width == 0 || height == 0 ||
+        width > static_cast<U32>(std::numeric_limits<S32>::max()) ||
+        height > static_cast<U32>(std::numeric_limits<S32>::max()))
+    {
+        return false;
+    }
+
+    const double center_x = position_radius[0];
+    const double center_y = position_radius[1];
+    const double center_z = position_radius[2];
+    // Expand before clipping so float radius/position arithmetic near the eye
+    // cannot make the new bound smaller. Keep eye-containing/uncertain cubes.
+    const double guard = 32.0 * std::numeric_limits<F32>::epsilon() *
+        std::max({1.0, std::abs(center_x), std::abs(center_y),
+                  std::abs(center_z), double(position_radius[3])});
+    const double radius = double(position_radius[3]) + guard;
+    const double front_z = center_z - radius;
+    if (front_z >= 0.0 || center_z + radius < 0.0 ||
+        (std::abs(center_x) <= radius && std::abs(center_y) <= radius &&
+         std::abs(center_z) <= radius))
+    {
+        return false;
+    }
+
+    // Here W = -k*Z, k>0. Clipping the cube at W=0 gives its four front-face
+    // vertices and four horizon rays. A finite projected extremum is on the
+    // front face; a horizon numerator's sign gives its signed infinite limit.
+    // No positive-W epsilon, near/far plane or light omission is introduced.
+    const std::array<LLVector4a, 2> rows{
+        projection.getColumn<0>(), projection.getColumn<1>()};
+    std::array<U32, 4> edges{};
+    const double front_w = double(clip_w[2]) * front_z;
+    for (U32 axis = 0; axis < 2; ++axis)
+    {
+        double low = std::numeric_limits<double>::infinity();
+        double high = -std::numeric_limits<double>::infinity();
+        double horizon_low = low;
+        double horizon_high = high;
+        double horizon_guard = 0.0;
+        for (U32 corner = 0; corner < 4; ++corner)
+        {
+            const double x = center_x + ((corner & 1u) ? radius : -radius);
+            const double y = center_y + ((corner & 2u) ? radius : -radius);
+            const double x_term = double(rows[axis][0]) * x;
+            const double y_term = double(rows[axis][1]) * y;
+            const double offset = rows[axis][3];
+            const double horizon = x_term + y_term + offset;
+            const double value =
+                (horizon + double(rows[axis][2]) * front_z) / front_w;
+            if (!std::isfinite(value) || !std::isfinite(horizon)) return false;
+            low = std::min(low, value);
+            high = std::max(high, value);
+            horizon_low = std::min(horizon_low, horizon);
+            horizon_high = std::max(horizon_high, horizon);
+            horizon_guard = std::max(horizon_guard,
+                32.0 * std::numeric_limits<F32>::epsilon() *
+                (std::abs(x_term) + std::abs(y_term) + std::abs(offset) + 1.0));
+        }
+        if (horizon_low <= horizon_guard)
+            low = -std::numeric_limits<double>::infinity();
+        if (horizon_high >= -horizon_guard)
+            high = std::numeric_limits<double>::infinity();
+        // Keep the existing empty/offscreen fallback rather than introduce
+        // an omitted light or a one-pixel strip created only by clamping.
+        if (low > 1.0 || high < -1.0) return false;
+
+        const U32 extent = axis == 0 ? width : height;
+        const auto pixel = [extent](double value, bool upper)
+        {
+            // Clamp signed infinities before rounding/casting. Keep the same
+            // storage-row orientation and one-pixel pad as the old path.
+            value = std::clamp(value, -1.0, 1.0);
+            const double scaled = (value * .5 + .5) * double(extent);
+            const double padded = upper ? std::ceil(scaled) + 1.0
+                                        : std::floor(scaled) - 1.0;
+            return static_cast<U32>(std::clamp(padded, 0.0, double(extent)));
+        };
+        edges[axis] = pixel(low, false);
+        edges[axis + 2] = pixel(high, true);
+    }
+    if (edges[2] <= edges[0] || edges[3] <= edges[1]) return false;
+    screen_rect[0] = edges[0];
+    screen_rect[1] = edges[1];
+    screen_rect[2] = edges[2] - edges[0];
+    screen_rect[3] = edges[3] - edges[1];
+    return true;
+}
+
 void setMetalLightScreenRect(
     const F32* position_radius, U32* screen_rect,
-    const LLMatrix4a& projection, U32 width, U32 height)
+    const LLMatrix4a& projection, U32 width, U32 height,
+    bool receivers_are_in_front = false)
 {
     screen_rect[0] = 0;
     screen_rect[1] = 0;
@@ -93,7 +201,8 @@ void setMetalLightScreenRect(
     // The original renderer rasterizes a light's bounding cube when the
     // camera is outside. Metal keeps the existing fragment math, but
     // constrains it to the conservative projection of that same volume. If
-    // the volume crosses the eye plane, retain full-screen behavior.
+    // the volume crosses the eye plane, bound its positive-W part only when
+    // the canonical perspective proof succeeds; otherwise retain full screen.
     const F32 radius = position_radius[3];
     F32 minimum_x = std::numeric_limits<F32>::infinity();
     F32 minimum_y = std::numeric_limits<F32>::infinity();
@@ -109,8 +218,15 @@ void setMetalLightScreenRect(
         LLVector4a clip;
         projection.transform4(eye_corner, clip);
         if (!std::isfinite(clip[0]) || !std::isfinite(clip[1]) ||
-            !std::isfinite(clip[3]) || clip[3] <= 0.0001f)
+            !std::isfinite(clip[3]))
         {
+            return;
+        }
+        if (clip[3] <= 0.0001f)
+        {
+            setMetalEyeCrossingLightScreenRect(
+                position_radius, screen_rect, projection, width, height,
+                receivers_are_in_front);
             return;
         }
         const F32 inverse_w = 1.f / clip[3];

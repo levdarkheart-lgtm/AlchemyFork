@@ -17824,7 +17824,8 @@ void LLPipeline::renderMetalWorldProjectorLights(
         setMetalLightScreenRect(
             light.position_radius, light.screen_rect,
             camera.getProjection(), capture.target->descriptor().width,
-            capture.target->descriptor().height);
+            capture.target->descriptor().height,
+            light_receivers_are_in_front);
         if (!ALMetalWorldGBufferRenderer::validateProjectorLightParameters(
                 light, capture.target->descriptor().width,
                 capture.target->descriptor().height))

@@ -3769,6 +3769,12 @@
       "title": "Apple GPU debug service crashes during static frame inspection",
       "status": "investigating",
       "next_action": "Preserve the completed capture and successful static exports. Use surviving native command/buffer evidence and supported GUI replay; symbolicated Apple tool diagnosis would be required to attribute the failure. Do not retry unsupported M1 CLI profiling or change viewer rendering to address this unsymbolicated tool crash."
+    },
+    {
+      "id": "PPD-835",
+      "title": "Camera-outside eye-crossing light cubes retain avoidable fullscreen bounds",
+      "status": "investigating",
+      "next_action": "Implement conservative projected bounds for applicable eye-crossing cubes; preserve accepted behind-eye rejection, camera-inside/uncertain/fullscreen fallback, positive-W legacy bounds, no-far policy, light order/pass ceilings and all shader math. Qualify actual-helper coverage and stored GPU output before review."
     }
   ]
 }
