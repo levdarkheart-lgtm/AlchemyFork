@@ -14078,7 +14078,8 @@ fragment float4 almetal_world_base_light_sky_fragment(
     return float4(almetal_bounded_radiance(sky_color, 65504.0), 0.0);
 }
 
-template<bool TileReflection = false, bool AutomaticSpheres = false>
+template<bool TileReflection = false, bool AutomaticSpheres = false,
+         bool AutomaticTapMath = AutomaticSpheres>
 static float4 almetal_world_base_light_geometry(
     ALMetalWorldLocalLightVaryings input,
     constant ALMetalWorldBaseLightingConstants& constants,
@@ -14175,7 +14176,7 @@ static float4 almetal_world_base_light_geometry(
     }
     else
     {
-        almetal_sample_base_probes<AutomaticSpheres>(
+        almetal_sample_base_probes<AutomaticSpheres, AutomaticTapMath>(
             pbr, position.xyz, normal, glossiness,
             environment_intensity, ambient, classic_mode,
             probe_radiance, probe_irradiance, probe_sampler, probes,
@@ -14683,6 +14684,50 @@ fragment float4 almetal_world_base_light_geometry_candidates_fragment(
         (size_t(tile.y) * size_t(candidate_grid.x) + size_t(tile.x)) * 8u;
     const device uint* selected_masks = inside ? candidate_masks : nullptr;
     return almetal_world_base_light_geometry(input, constants, probes, hero, ssr,
+        albedo_texture, specular_texture, normal_texture, emissive_texture,
+        depth_texture, light_map.sample(point_sampler, input.texcoord).rg, probe_radiance, probe_irradiance,
+        brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
+        legacy_environment_map, point_sampler, probe_sampler, brdf_sampler,
+        selected_masks, word_offset);
+}
+
+// Ordinary opaque-only companion: specialize traversal/accumulation while
+// retaining the generic tap arithmetic that defines the stored HDR reference.
+// A distinct entry identity lets Frame Profile attest the selected test arm.
+fragment float4 almetal_world_base_light_geometry_automatic_traversal_candidates_fragment(
+    ALMetalWorldLocalLightVaryings input [[stage_in]],
+    constant ALMetalWorldBaseLightingConstants& constants [[buffer(0)]],
+    constant ALMetalWorldReflectionProbeConstants& probes [[buffer(1)]],
+    constant ALMetalWorldHeroProbeConstants& hero [[buffer(2)]],
+    constant ALMetalWorldScreenSpaceReflectionConstants& ssr [[buffer(3)]],
+    texture2d<float> albedo_texture [[texture(0)]],
+    texture2d<float> specular_texture [[texture(1)]],
+    texture2d<float> normal_texture [[texture(2)]],
+    texture2d<float> emissive_texture [[texture(3)]],
+    texture2d<float> depth_texture [[texture(4)]],
+    texture2d<float> light_map [[texture(5)]],
+    texturecube_array<float> probe_radiance [[texture(6)]],
+    texture2d<uint> probe_irradiance [[texture(7)]],
+    texture2d<float> brdf_lut [[texture(8)]],
+    texturecube<float> hero_radiance [[texture(9)]],
+    texture2d<float> ssr_scene_color [[texture(10)]],
+    texture2d<float> ssr_scene_depth [[texture(11)]],
+    texturecube<float> legacy_environment_map [[texture(12)]],
+    sampler point_sampler [[sampler(0)]],
+    sampler probe_sampler [[sampler(1)]],
+    sampler brdf_sampler [[sampler(2)]],
+    const device uint* candidate_masks [[buffer(4)]],
+    constant uint4& candidate_grid [[buffer(5)]])
+{
+    const bool pixel_inside = all(input.position.xy >= float2(0.0)) &&
+        all(input.position.xy < float2(candidate_grid.zw));
+    const uint2 tile = pixel_inside ? uint2(input.position.xy) / 16u : uint2(0u);
+    const bool inside = pixel_inside && all(tile < candidate_grid.xy);
+    const size_t word_offset =
+        (size_t(tile.y) * size_t(candidate_grid.x) + size_t(tile.x)) * 8u;
+    const device uint* selected_masks = inside ? candidate_masks : nullptr;
+    return almetal_world_base_light_geometry<false, true, false>(
+        input, constants, probes, hero, ssr,
         albedo_texture, specular_texture, normal_texture, emissive_texture,
         depth_texture, light_map.sample(point_sampler, input.texcoord).rg, probe_radiance, probe_irradiance,
         brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,

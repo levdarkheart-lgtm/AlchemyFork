@@ -1,10 +1,10 @@
 # Maintenance transition work
 
-## Current assignment — Issue106 crossing light bounds
+## Current assignment — accepted native lighting integration
 
-[Task](../metal/work/active/issue-106-eye-crossing-bounds.md) preserves accepted104/source3076397c6b and its [diagnosis](../metal/work/active/main-69883-profile-20261212.md); PR105 main merge pending.
-PPD835 narrows7 saved projectors,19.15% less summed area; review69894/source0d passes build/app/4CTest/12629checks and462022privateGPUassertions with exactpositive output/28area records/0drops. Ready for owner; no FPS claim.
-Keep shadow-slot/probe-consumer lead separate; preserve Xcode/private evidence/accepted104 app. PPD836 records external PFFFT410 blocking PR105 CI before compilation; dependency repair is not selected.
+[Probe107](../metal/work/active/issue-107-ordinary-probe-traversal.md) preserves104+106, exact-output qualification and owner-confirmed19.1368→21.4039FPS (+11.85%) in one settled Standard scene. Owner explicitly approves main integration/push. Cleanupc21ebb901d removes experiment controls and retains the identical admitted ON behavior; final69899 build/static checks pass, focused checks/integration receipts follow in the ledger. Do not infer broad release performance or independent light-bound FPS gains.
+
+[104](../metal/work/active/issue-104-behind-eye-lights.md)/PPD833 merged6347940e6f viaPR105; [106](../metal/work/active/issue-106-eye-crossing-bounds.md)/PPD835 accepted and mergedeea7777db4 viaPR108. Preserve private/Xcode evidence and all failed attempts. PPD836's PFFFT410 remains an external uncached-bootstrap failure. New renderer experiments must use the owner's declared acceptance classes; scope and measurements precede a new implementation. No release or unrelated repair is selected.
 
 ## Issue46 — Four-ray SSR execution qualification
 
@@ -163,17 +163,11 @@ These are subsequent scoped tasks, not a new broad performance or visual study.
 
 ## Main promotion
 
-[MAIN_PROMOTION](MAIN_PROMOTION.md) retains accepted9cd0/fa12 identities and
-native onboarding/manual-package proofs. Historic packages retain their sources.
+[MAIN_PROMOTION](MAIN_PROMOTION.md) retains accepted9cd0/fa12 identities and native onboarding/manual-package proofs. Historic packages retain their sources.
 
 ## Issue23 — accepted shutdown repair
 
-[Issue23 ledger](../metal/work/active/issue-23-viewer-background-exit.md) retains
-owner69675 acceptance, merged1ef9 parent/child idempotent shutdown, failed69672,
-452native checks/3CTests/267tools(1skip), app/decoder/signature/symbol proof.
-Normal helper drain4–5s versus prior16s is scoped evidence, not release latency.
-No further owner collection; unrelated release/tag publication remains separate.
-
+[Issue23 ledger](../metal/work/active/issue-23-viewer-background-exit.md) retains owner69675 acceptance, merged1ef9 parent/child idempotent shutdown, failed69672, 452native checks/3CTests/267tools(1skip), app/decoder/signature/symbol proof. Normal helper drain4–5s versus prior16s is scoped evidence, not release latency. No further owner collection; unrelated release/tag publication remains separate.
 ## Next actions
 
 Accepted issue51/52 scopes have no further repair collection.

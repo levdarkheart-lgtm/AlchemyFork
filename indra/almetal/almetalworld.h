@@ -2755,6 +2755,10 @@ struct ALMetalWorldBaseLightingScene
     // Unknown/custom callers leave this invalid and retain the generic probe walk.
     float projection[16]{};
     bool projection_valid = false;
+    // The ordinary main-view owner permits certified automatic-sphere
+    // traversal in prepared BASE lighting. Other callers retain generic
+    // traversal; the published packet certificate and optional PSO still gate it.
+    bool automatic_probe_traversal = false;
     // The integrated main-world route continues this owner through local and
     // projector accumulation, then opaque-forward rendering. Carrying the
     // exact G-buffer depth here removes the lighting-composition target and
