@@ -2,12 +2,12 @@
 
 ## Issue104 — behind-eye lights — 12 December 2026
 
-[Task](../work/active/issue-104-behind-eye-lights.md)/PPD833 starts the owner-selected first repair on
+[Task](../work/active/issue-104-behind-eye-lights.md)/PPD833 implements the owner-selected first repair on
 `codex/issue-104-behind-eye-lights`, preserving main d5a564a46b and three local diagnosis commits.
-Local production6b57837e96 conservatively certifies receiver Z before rejecting behind-eye spheres;
-2bbaa87a64 adds PBR/legacy GPU test coverage. Actual-helper CPU replay rejects exactly five of44
-captured light records and matches42/42 rectangles. Canonical build is running; GPU/output/app and
-owner verification remain pending. [Profile](../work/active/main-69883-profile-20261212.md)/Xcode are preserved; no FPS gain or push.
+Local production6b57837e96 conservatively certifies receiver Z before rejecting behind-eye spheres.
+Review69889/source3076397c6b passes canonical build,4CTest/21cases/8819checks with Metal validation,
+346ARM64/source/OpenHT/import/signature and strict-source checks. CPU replay rejects five/retains39
+captured records and matches42/42 rectangles. Owner output/cost remain pending; [profile](../work/active/main-69883-profile-20261212.md)/Xcode preserved; no FPS claim or push.
 
 ## Issue #103 — People icons
 [PPD-832](../work/active/issue-103-people-icons.md) fixes stale icon draw caching at native texture publication in review build 69880 (`90ffb10777`). The fixed source passes 46 native cases. The owner verified the People icon fix and authorized main integration, push and issue closure.

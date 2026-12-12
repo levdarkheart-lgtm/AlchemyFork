@@ -3767,8 +3767,8 @@
     {
       "id": "PPD-833",
       "title": "Wholly behind-eye light bounds retain fullscreen draws",
-      "status": "open",
-      "next_action": "Owner authorizes the bounded repair in [Issue104](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/104). Reject only provably noncontributing behind-eye spheres while preserving crossing-eye/reflected-cookie coverage, selected-prefix ordering and no-far-clip admission. Qualify output and complete cost before any FPS claim; [task ledger](work/active/issue-104-behind-eye-lights.md) retains source and pending checks."
+      "status": "ready_for_owner",
+      "next_action": "[Issue104](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/104) has a local bounded repair in review69889/source3076397c6b. Qualify owner scene/output and matched complete cost before acceptance or any FPS claim; [task ledger](work/active/issue-104-behind-eye-lights.md) retains source, actual checks and coverage limits. Broader crossing-eye clipping and other renderer changes remain separate."
     },
     {
       "id": "PPD-834",

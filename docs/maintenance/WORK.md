@@ -3,8 +3,8 @@
 ## Current assignment — Issue104 behind-eye light rejection
 
 [Repair ledger](../metal/work/active/issue-104-behind-eye-lights.md) preserves main d5a564a46b and its [diagnosis](../metal/work/active/main-69883-profile-20261212.md).
-Local6b57837e96 certifies the actual receiver inverse; CPU saved-input checks reject five/retain39 lights.
-One issue worktree/build owns qualification; GPU/app/owner/cost checks are pending. Preserve Xcode/evidence; no other optimization or push.
+Review69889/source3076397c6b rejects five proven behind-eye records; canonical build,4CTest/8819checks,346ARM64/source/OpenHT/import/signature pass.
+One issue worktree/build; authored GPU output passes, actual owner scene/cost pending. Preserve Xcode/evidence; no FPS claim, other optimization or push.
 
 ## Issue46 — Four-ray SSR execution qualification
 
