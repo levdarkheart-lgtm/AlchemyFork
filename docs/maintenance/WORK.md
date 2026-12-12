@@ -4,7 +4,7 @@
 
 [Diagnosis](../metal/work/active/main-69883-profile-20261212.md) pins main d5a564a46b. Captures are saved and viewers closed.
 GPU backpressure,27.080ms lighting, CPU shadow work, a driver hitch and five behind-eye draws (PPD833) are established.
-PPD740 blocks full-frame shader profiling; CLI failure834 is separate. Per-draw cost/register/spill/limiter data need a scoped profile. No renderer fix, worktree or push.
+The owner-completed full-frame profile now supplies all45 light-draw weights, registers, source hotspots and encoder counters. Hot spills remain unknown; Xcode stays open. No renderer fix, worktree or push.
 
 ## Issue46 — Four-ray SSR execution qualification
 
