@@ -103,6 +103,10 @@ struct Owner
     }
     void gather()
     {
+        LLMatrix4a inverse_projection;
+        const bool light_receivers_are_in_front =
+            inverse_projection.setInverse(camera.getProjection()) &&
+            metalLightReceiversAreInFront(camera.getProjection(), inverse_projection);
 #include "../../newview/pipeline_local_light_values_native.inl"
     }
 };
@@ -261,4 +265,44 @@ TEST_CASE("Actual main light values use copied view dimensions and production co
     CHECK(owner.values.lights[0].screen_rect[1] == 0);
     CHECK(owner.values.lights[0].screen_rect[2] == 0);
     CHECK(owner.values.lights[0].screen_rect[3] == 17);
+}
+
+TEST_CASE("Actual main light values reject behind-eye spheres without refilling the selected prefix",
+          "[main-light-values][almetal][pipeline-buffer-publication]")
+{
+    using namespace MainLightValuesTest;
+    Owner owner;
+    // A native infinite reverse-Z perspective; the identity modelview makes
+    // the authored centers eye-space values as well as viewer inputs.
+    std::array<F32, 16> projection{};
+    projection[0] = projection[5] = 1.f;
+    projection[11] = -1.f;
+    projection[14] = .1f;
+    owner.camera.projection = LLMatrix4a(projection.data());
+    owner.camera.origin.set(0.f, 0.f, 0.f);
+    owner.add(0.f, 0.f, 1.f); // Entire sphere behind the eye.
+    owner.add(.5f, 0.f, -1.f); // Camera-outside survivor.
+    owner.add(0.f, 0.f, -.0625f); // Camera-inside survivor.
+    const auto over_limit = owner.add(0.f, 0.f, -2.f);
+    owner.drawables[over_limit].forbid_reads = true;
+    owner.local_light_count = 3;
+    REQUIRE_NOTHROW(owner.gather());
+    REQUIRE(owner.values.lights.size() == 2);
+    CHECK(owner.values.bounded_count == 1);
+    CHECK(owner.values.additive_pass_count == 3);
+    CHECK(owner.values.lights[0].position_radius[0] == .5f);
+    CHECK(owner.values.lights[0].position_radius[2] == -1.f);
+    CHECK(owner.values.lights[1].position_radius[2] == -.0625f);
+    CHECK(owner.values.lights[1].screen_rect[2] == 0);
+    CHECK(owner.volumes[0].falloff_reads == 0);
+    CHECK(owner.drawables[over_limit].volume_reads == 0);
+    // Existing no-far admission still runs for every otherwise eligible
+    // selected candidate. The new rejection adds no far-plane policy.
+    CHECK(owner.camera.tested_x == std::vector<F32>{0.f, .5f, 0.f});
+
+    owner.local_light_count = 1;
+    REQUIRE_NOTHROW(owner.gather());
+    CHECK(owner.values.lights.empty());
+    CHECK(owner.values.bounded_count == 0);
+    CHECK(owner.values.additive_pass_count == 1);
 }

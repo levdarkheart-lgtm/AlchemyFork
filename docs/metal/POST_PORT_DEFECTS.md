@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-833 -->
+<!-- next-defect-id: PPD-835 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -18169,9 +18169,9 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-12-02
 - Original reference: Xcode27.2/macOS27.2.1 on M1Max remains at85% / Collecting performance data for over7hours on the saved Club frame. Viewer9860 was normally quit. No completed replay profile is available.
 - Evidence: [Saved frame and recovery context](research/issue-46-render-pass-attachments-20261202.md); private club-warning-01/xcode-profile-progress retains two process13128 samples taken hours apart, the Xcode teardown sample and targeted cancellation receipt. Profiling/shader-sample streaming workers wait in both samples. No viewer-renderer cause is established.
-- Next action: Owner explicitly requires a usable profiler and internet issue research. Source access742 now works in the new Home trace, but full-workload shader collection again stalls85%. Scoped worker67921 is stopped/verified absent after UI Stop; next test the existing smaller main-base capture for actual inner-shader attribution, retaining batching limitations and complete-display evidence. No exact public fix/version found; deployment-target match and configuration/version isolation remain hypotheses. No unbounded full-frame repeat or unrelated issue43 work.
-- Verification: Incomplete offline profiling only. Owned13128 ignores SIGTERM, then targeted SIGKILL verifies absence; scoped CLI86 reaches Ready and is subsequently terminated. Xcode itself/unrelated workspaces are preserved. No repair or performance claim.
-- Resolution: Reopened2026-12-02 on explicit owner continuation and profiler-repair direction. The original owner-stop deferral/history is retained; no completed source-profile result or repair is claimed.
+- Next action: Retain the owner-completed Main69883 full-frame shader profile and counters alongside earlier bounded85% waits. Source/draw attribution now succeeds on the same host; no fresh viewer capture or tool repair is required for those readings. Underlying differing outcomes remain unexplained; preserve the active owner session and do not infer missing hot spill data from blank cells.
+- Verification: Earlier bounded attempts remain incomplete; owned13128 requires targeted SIGKILL after SIGTERM and CLI86 is terminated after Ready. On2026-12-12 the owner's full-frame shader and later Draw Counters collections complete: source/register/encoder data,45 lighting counter rows and33 alpha rows are inspected. Some hardware counter cells are inconsistent, Save remains disabled for CSV/embedded export and hot spills remain unknown. No tool repair or FPS improvement is claimed.
+- Resolution: Reopened2026-12-02 on explicit owner continuation. Original owner-stop history and failed attempts remain. Owner-completed Main69883 profiling now supplies the missing source/draw attribution; the differing outcomes and underlying Apple tool cause remain unexplained.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -18182,6 +18182,12 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-02 resumed Home source-bearing trace: replay and embedded exact fragment access succeed. Medium/Overlapping profiling starts17:18:54.644UTC, reaches85% and yields no completed statistics. Two samples show collectGPUShaderTimelineData/StreamShaderProfilingData and GTMMappedBuffer Allocate/Deallocate waits, not compiler work;73%free memory reported. UI Stop returnsFinished; capture-close/accessibility timeouts follow, while Xcode main-thread sample is mostly its ordinary event loop. Owned service67921 persists; SIGTERM then scopedSIGKILL verifies absence, preserving unrelated services1172/7228. Internet research finds no exact acknowledged fix. Owner requests smaller selected-pass capture if sufficient; it can answer inner-shader cost after verifying captured inputs/pipeline. [Shareable troubleshooting brief](research/issue-46-profiler-troubleshooting-20261202.md).
 
 - 2026-12-02 targeted workaround: fresh Xcode plus existing main-base capture profiles successfully as1CB/1render/1draw, actual base geometry fragment with bound inputs, Medium/Overlapping17.62ms and visible source weights/pies. Same26.0target/library/tool/OS; no update or source change. This proves a usable targeted route, not exact cause/full-frame repair. Automatic selected capture is before owner's settled cue and remains loading/tool validation; fresh complete frame is saved after cue. Embedded-profile export is in progress. [Updated brief](research/issue-46-profiler-troubleshooting-20261202.md#update--selected-pass-profiling-succeeds).
+
+- 2026-12-12: Main69883/source d5a564a46b replay reaches Frame ready for the owner-cue complete display capture. Medium/Overlapping/new-session full-frame profiling again stalls at85% with GTMMappedBuffer Allocate, PollAndDrainSourceRingBuffer and PostProcessRawData waits in owned worker34987. No finished shader times/counters are obtained. UI Stop returnsFinished; targeted SIGTERM then SIGKILL verifies worker absence, preserving unrelated services. Live CPU/GPU/HUD timings and45 actual lighting draw states remain usable. This is separate from the earlier CLI service failure PPD834 and is not a viewer crash. [Current diagnosis and next scoped observation](work/active/main-69883-profile-20261212.md).
+
+- 2026-12-12: Owner completes full-frame performance in Xcode35892/replay36237 on the same saved capture. Direct inspection reads55.86ms shader total,100shader/76encoder rows, all45main draw weights, source call tree and registers; current controls showMaximum/Overlapping. Base shader14.37ms and probe helper69.74% are established. Earlier bounded85% waits did not prove that the full frame could never finish; no Apple-tool cause/fix or matched configuration comparison follows. Optional all-workload Draw Counters continues separately; Save stays disabled in two export paths. UI readings are retained locally and user session remains open. Missing attribution is superseded, historical failures retained; hot spill cells remain unknown. [Completed profile report](work/active/main-69883-profile-20261212.md).
+
+- 2026-12-12: Owner reports Draw Counters finished; direct UI inspection confirms populated GPU Commands rows with no pending progress label. All45 main lighting rows are retained; their three-decimal costs sum46.330% and agree with earlier weights. Four of33 PBR alpha draws hold8.849% of total shader allocation, about98.3% of that pipeline's rounded9.00%; exact alpha API/material joins remain missing. Hardware rows have zero-invocation/nonzero-ALU and other inconsistencies, so no exact aggregate counter budget is claimed. CSV/embedded Save stays disabled after valid names and alternate directories; scoped read-only backing-file search finds no completed payload to copy. Private readings/audits preserve useful results, original capture remains intact and owner session stays open.
 
 ## PPD-741 — Home HUD-report retry session crashes while binding a shadow pipeline
 
@@ -20258,3 +20264,51 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-11: Built and started Native Review 69880 from `90ffb10777`. The owner requested to perform the People-tab checks personally.
 
 - 2026-12-11: The owner verified build 69880 and authorized merging to main, pushing and closing issue #103. The tested implementation and native regression are unchanged.
+
+## PPD-833 — Wholly behind-eye light bounds retain fullscreen draws
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Main69883 rendering diagnosis
+- Discovered: 2026-12-12
+- Original reference: Source d5a564a46b, `light_screen_rect_native.inl` retains the fullscreen default when any projected radius-cube corner has W <= .0001; point/projector producers encode that scissor.
+- Evidence: [Main69883 diagnosis](work/active/main-69883-profile-20261212.md); private complete-frame native commands,95 hash-checked buffers, deterministic decoder and independent matrix/source review.
+- Next action: Owner accepts [Issue104](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/104) review69889/source3076397c6b as resolved. Publish the acceptance update and prepare its scoped PR; preserve the repair in subsequent work. Main merge requires separate authorization. Matched cost remains unmeasured; [task ledger](work/active/issue-104-behind-eye-lights.md) retains the corrective checks and coverage limits.
+- Verification: In the captured main encoder three projector spheres and two one-light point spheres are wholly behind the eye yet submit fullscreen triangles. Actual inverse-projection rows reconstruct every usable receiver at eye.z <= -.1 m; sphere edges are positive by .158–3.034 m. Shader radius tests establish zero intended contribution. Completed draw-table sequence/weight joins show7,492,608 invocations for each and3.333% sampled allocation combined, qualified by inconsistencies in other hardware rows. Independent API-keyed counter export, isolated durations, all-view behavior and repair savings remain unmeasured.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-12: Registered before repair. All26 projector scissors and16 camera-outside point scissors reproduce from packed constants and actual native commands. Independent reviewer checks buffer offsets, reverse-Z homogeneous reconstruction, finite margins and source radius branches. This establishes wasted submissions in one captured view, not attribution of the whole27ms lighting encoder or a promised FPS gain. No renderer implementation or quality change.
+
+- 2026-12-12: Owner-completed full-frame profile joins the five source-proven main draw IDs to shader sample weights1.05%/.89%/.46%/.47%/.46%. Combined3.33% is approximately1.86ms of55.86ms replay shader allocation. This measures existing work, not an A/B delta, precise isolated execution time or predicted FPS gain. Per-draw invocation counters and repair/output qualification remain unrun; no code change.
+
+- 2026-12-12: Completed per-draw counter table adds45 lighting rows. Reverse capture order, family sequence and all45 matching weights corroborate the join, while the table exposes no API IDs. Five behind-eye rows each display a full3456x2168 viewport of invocations and displayed costs1.045%/.893%/.462%/.471%/.462%, totaling3.333% (~1.86ms sampled allocation). This reinforces wasted screen work. Other rows contain contradictory invocation/ALU/overdraw readings; raw values are retained without invented correction or exclusive counter sums. No repair, output qualification or A/B saving is claimed.
+
+- 2026-12-12: Owner selects starting the recommended optimization sequence. Issue104 records the first bounded PPD833 repair before implementation; isolated branch starts at fetched main d5a564a46b and preserves local diagnosis-only commits through1ea4183d1f. Broader near-eye clipping and other renderer changes are separate. No repair or performance result is yet claimed.
+
+- 2026-12-12: Local production6b57837e96 certifies the actual bound inverse once per view and rejects only finite spheres strictly behind the eye with a rounding guard. Selection/order/pass ceilings/no-far/crossing/uncertain paths and shaders remain unchanged. Review69889/source3076397c6b passes canonical build,4CTest/21cases/8819assertions with API+GPU Validation and346ARM64/source/OpenHT/import/ad-hoc-signature/strict-source checks. Actual-helper CPU replay rejects exactly five of44 captured light records, retains39 and reproduces42/42 rectangles; projection is reconstructed from captured inverse bytes. Authored PBR/legacy GPU color/depth controls pass, with combined-attachment controls separately covered by existing tests. No owner-frame pixel parity, all-view or matched FPS result; PPD remains open pending owner acceptance.
+
+- 2026-12-12: Private captured-constant GPU qualification passes314096assertions with API+GPU Validation. Eight PBR/legacy authored receiver cells execute the exact five captured records/inverse/exponent368/pass-bound184; actual draws fall5→0 and raw finite HDR/depth remain byte-identical. Two front-light controls change HDR. Private source/compile/link/input/log hashes are retained. Authored receiver/cookie and color-only accumulation limits remain; this is neither owner-frame parity nor measured savings.
+
+- 2026-12-12: Owner explicitly authorizes pushing the scoped issue branch for another AI's review before runtime acceptance. Publication diff contains only the bounded repair, focused tests and sanitized documentation; private evidence remains local. This grants review-branch publication, not owner acceptance or merge.
+
+- 2026-12-12: After remote review publication atfb33628d61, the owner says “resolved, onto the next one”. The bounded repair is owner-accepted; retained21case/8819assertion native checks and314096 captured-constant GPU assertions remain its corrective verification. Status becomes verified. No witnessed live acceptance run, matched cost/FPS result or main-merge authorization is inferred. Next work preserves accepted source3076397c6b.
+
+## PPD-834 — Apple GPU debug service crashes during static frame inspection
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Main69883 capture tooling
+- Discovered: 2026-12-12
+- Original reference: Installed Xcode27.2/macOS27.2.1 GPUToolsDebugService for gpudebug session25 exits during offline inspection of a completed M1Max frame. Exact operation and internal cause are unproved.
+- Evidence: [Main69883 diagnosis](work/active/main-69883-profile-20261212.md); private DiagnosticReports/GPUToolsDebugService-2026-12-12-111913.ips, saved CLI replies and xcode-profile-attempt.json.
+- Next action: Preserve the completed capture and successful static exports. Use surviving native command/buffer evidence and supported GUI replay; symbolicated Apple tool diagnosis would be required to attribute the failure. Do not retry unsupported M1 CLI profiling or change viewer rendering to address this unsymbolicated tool crash.
+- Verification: Report at11:19:12.9318UTC identifies EXC_BAD_ACCESS, PAC_EXCEPTION and possible pointer-authentication failure on thread2, with five unsymbolicated Apple service frames. CLI reports no active session afterward. The viewer had quit normally before offline inspection; Xcode subsequently replays the capture to Frame ready. Source/resource/shader cause is unknown. The later full-frame shader-streaming stall remains separate PPD740.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-12: Registered after correlating the crash report and session disappearance. All95 fetched buffers and their hashes remain intact. No viewer crash, damaged capture, idle timeout or repaired Apple tool is claimed.

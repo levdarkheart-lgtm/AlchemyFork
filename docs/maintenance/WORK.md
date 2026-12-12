@@ -1,5 +1,11 @@
 # Maintenance transition work
 
+## Current assignment — Issue104 behind-eye light rejection
+
+[Repair ledger](../metal/work/active/issue-104-behind-eye-lights.md) preserves main d5a564a46b and its [diagnosis](../metal/work/active/main-69883-profile-20261212.md).
+Review69889/source3076397c6b rejects five proven behind-eye records; canonical build,4CTest/8819checks,346ARM64/source/OpenHT/import/signature pass.
+Owner accepts the repair as resolved; PPD833 verified, scoped PR/merge pending. Preserve accepted lineage/Xcode/evidence; matched cost remains unmeasured.
+
 ## Issue46 — Four-ray SSR execution qualification
 
 [Qualification and reproduction](../metal/work/active/issue-46-ssr-four-ray-execution.md) retain the packaged fused, memoryless and bounded comparisons. The owner accepts native build 69872 and authorizes push, main merge and issue closure. The bounded split matches accepted PPD-628 four-ray output and saves 3.601 ms in the full replay. At matched fullscreen Home it saves 2.050 ms in the complete lighting command and 2.935 ms in mean presented frame interval. Build 69846 remains experimental evidence on its separate branch.

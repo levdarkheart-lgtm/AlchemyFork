@@ -27,6 +27,56 @@
  * $/LicenseInfo$
  */
 
+bool metalLightReceiversAreInFront(
+    const LLMatrix4a& projection, const LLMatrix4a& inverse_projection)
+{
+    for (U32 index = 0; index < 16; ++index)
+    {
+        if (!std::isfinite(projection.getF32ptr()[index]) ||
+            !std::isfinite(inverse_projection.getF32ptr()[index]))
+        {
+            return false;
+        }
+    }
+    const auto clip_w = projection.getColumn<3>();
+    const auto receiver_z = inverse_projection.getColumn<2>();
+    // The light shaders reconstruct inverse_projection * (ndc, depth, 1)
+    // and divide by max(w, 1e-6). Certify the actual bound inverse, once
+    // per view, so every reconstructed receiver has strictly negative Z.
+    // Orthographic, singular and uncertain projections keep the old path.
+    return clip_w[0] == 0.f && clip_w[1] == 0.f &&
+        clip_w[2] < 0.f && clip_w[3] == 0.f &&
+        receiver_z[0] == 0.f && receiver_z[1] == 0.f &&
+        receiver_z[2] == 0.f && receiver_z[3] < 0.f;
+}
+
+bool metalLightIsBehindEye(
+    const F32* position_radius, bool receivers_are_in_front)
+{
+    if (!receivers_are_in_front)
+    {
+        return false;
+    }
+    for (U32 index = 0; index < 4; ++index)
+    {
+        if (!std::isfinite(position_radius[index]))
+        {
+            return false;
+        }
+    }
+    const double center_z = position_radius[2];
+    const double radius = position_radius[3];
+    if (radius <= 0.0)
+    {
+        return false;
+    }
+    // Keep tangent/crossing spheres and a rounding guard. This tests only
+    // the eye plane: the producer's deliberate no-far-clip policy remains.
+    const double guard = 32.0 * std::numeric_limits<F32>::epsilon() *
+        std::max({1.0, std::abs(center_z), radius});
+    return center_z - radius > guard;
+}
+
 void setMetalLightScreenRect(
     const F32* position_radius, U32* screen_rect,
     const LLMatrix4a& projection, U32 width, U32 height)

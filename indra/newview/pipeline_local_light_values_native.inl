@@ -60,6 +60,11 @@
         light.position_radius[1] = eye_center[1];
         light.position_radius[2] = eye_center[2];
         light.position_radius[3] = radius;
+        if (metalLightIsBehindEye(
+                light.position_radius, light_receivers_are_in_front))
+        {
+            continue;
+        }
         light.color_falloff[0] = color.mV[0];
         light.color_falloff[1] = color.mV[1];
         light.color_falloff[2] = color.mV[2];

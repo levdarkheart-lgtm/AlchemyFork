@@ -1,5 +1,14 @@
 # Current maintenance state
 
+## Issue104 — behind-eye lights — 12 December 2026
+
+[Task](../work/active/issue-104-behind-eye-lights.md)/PPD833 implements the owner-selected first repair on
+`codex/issue-104-behind-eye-lights`, preserving main d5a564a46b and three local diagnosis commits.
+Local production6b57837e96 conservatively certifies receiver Z before rejecting behind-eye spheres.
+Review69889/source3076397c6b passes canonical build,4CTest/21cases/8819checks with Metal validation,
+346ARM64/source/OpenHT/import/signature and strict-source checks. CPU replay rejects five/retains39
+captured records and matches42/42 rectangles. Owner says “resolved, onto the next one”: PPD833 verified; scoped PR/merge pending, no measured FPS gain. [Profile](../work/active/main-69883-profile-20261212.md)/Xcode preserved.
+
 ## Issue #103 — People icons
 [PPD-832](../work/active/issue-103-people-icons.md) fixes stale icon draw caching at native texture publication in review build 69880 (`90ffb10777`). The fixed source passes 46 native cases. The owner verified the People icon fix and authorized main integration, push and issue closure.
 
@@ -113,19 +122,11 @@ At that merge311/691/697 stayed open;691is now accepted,311/697retain followups.
 
 ## Release and prior merged repairs
 
-Alpha11 dispatch46533574263 pins main94b3b07c89/tag26.4.0.69718-alpha11 with
-publish=true. [Release ledger](../work/active/release-alpha11-main-20261130.md)
-retains metadata/PPD727 correction and source identity; publication completion is
-not yet verified. Feature branch does not alter that immutable release source.
-
-[PR37](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/37) merged terrain692,
-CA690 and compiler724 asd0994ddb37. Native-qualified7d2/69716 has13focused native
-suites,267tool tests/1optional skip and app346ARM64/OpenHT/signature checks pass.
-All newly added investigation code excluded; accepted shader b849 retained.
-311/697 remain open in41/42;691accepted inPR40;725owner-dismissed. Evidence and
-exact source limits stay in [issue34 ledger](../work/active/issue-34-warning-diagnostics.md).
-Cleanup workflow skill update dc4dd33888 is installed and matches canonical.
-Issue38 integration is complete; signal691 is active.
+[Alpha11 ledger](../work/active/release-alpha11-main-20261130.md) retains dispatch46533574263,
+main94b3b07c89/tag26.4.0.69718-alpha11, metadata/PPD727 and unverified publication completion.
+[Issue34 ledger](../work/active/issue-34-warning-diagnostics.md) retains accepted PR37/d0994ddb37,
+qualified69716 native/tool/app checks, excluded investigation code and installed cleanup skill.
+311/697 remain in41/42;691 is accepted inPR40;725 is owner-dismissed. Issue38 is complete.
 
 ## Prior completed scopes
 
