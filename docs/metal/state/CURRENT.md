@@ -6,8 +6,8 @@
 Combined lighting is 27.080 ms GPU Active; admission waits overlap GPU work. CPU shadow
 work, a separate driver hitch and five behind-eye fullscreen light draws (PPD833) are established.
 The owner completed full-frame profiling: base lighting14.37ms/probe helper69.74%, projectors8.57ms,
-SSAO blur5.85ms and PBR alpha5.03ms sampled replay allocations. All45 light-draw weights and encoder
-counters are read; hot spill fields remain unknown. Xcode stays open; no renderer fix or push.
+SSAO blur5.85ms and PBR alpha5.03ms sampled replay allocations. Completed counters cover45 lighting draws;
+four alpha draws hold98.3% of alpha allocation. Counter anomalies/export gaps and hot spills remain unresolved. Xcode stays open; no renderer fix or push.
 
 ## Issue #103 — People icons
 [PPD-832](../work/active/issue-103-people-icons.md) fixes stale icon draw caching at native texture publication in review build 69880 (`90ffb10777`). The fixed source passes 46 native cases. The owner verified the People icon fix and authorized main integration, push and issue closure.

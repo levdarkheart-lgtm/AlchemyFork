@@ -4,7 +4,7 @@
 
 [Diagnosis](../metal/work/active/main-69883-profile-20261212.md) pins main d5a564a46b. Captures are saved and viewers closed.
 GPU backpressure,27.080ms lighting, CPU shadow work, a driver hitch and five behind-eye draws (PPD833) are established.
-The owner-completed full-frame profile now supplies all45 light-draw weights, registers, source hotspots and encoder counters. Hot spills remain unknown; Xcode stays open. No renderer fix, worktree or push.
+Completed profiling supplies45 light-draw counter rows and locates98.3% of alpha allocation in four draws. Retain counter inconsistencies, missing export/API-material alpha join and unknown hot spills. Xcode stays open; no renderer fix, worktree or push.
 
 ## Issue46 — Four-ray SSR execution qualification
 
