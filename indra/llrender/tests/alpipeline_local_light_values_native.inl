@@ -231,6 +231,32 @@ TEST_CASE("Actual main light values preserve bounded then inside order and copie
     CHECK(retained.bounded_count == 2);
 }
 
+TEST_CASE("Actual main light gather qualifies crossing bounds with its bound inverse",
+          "[main-light-values][almetal][pipeline-buffer-publication]")
+{
+    using namespace MainLightValuesTest;
+    Owner owner;
+    owner.camera.origin.set(0.f, 0.f, 0.f);
+    std::array<F32, 16> perspective{};
+    perspective[0] = perspective[5] = 1.f;
+    perspective[11] = -1.f; perspective[14] = .05f;
+    owner.camera.projection = LLMatrix4a(perspective.data());
+    const auto index = owner.add(.9f, 0.f, -.1f);
+    owner.volumes[index].radius = .4f;
+    REQUIRE_NOTHROW(owner.gather());
+    REQUIRE(owner.values.lights.size() == 1);
+    CHECK(owner.values.bounded_count == 1);
+    CHECK(owner.values.additive_pass_count == 1);
+    CHECK(owner.values.lights[0].screen_rect[0] > 0);
+    CHECK(owner.values.lights[0].screen_rect[2] < owner.light_width);
+    // Same eye-space light, but no certified inverse: retain prior full view.
+    owner.camera.projection.mMatrix[0].clear();
+    REQUIRE_NOTHROW(owner.gather());
+    REQUIRE(owner.values.lights.size() == 1);
+    CHECK(owner.values.lights[0].screen_rect[0] == 0);
+    CHECK(owner.values.lights[0].screen_rect[2] == owner.light_width);
+}
+
 TEST_CASE("Actual main light values use copied view dimensions and production conservative screen rectangles",
           "[main-light-values][almetal][pipeline-buffer-publication]")
 {
