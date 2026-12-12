@@ -42,8 +42,8 @@ for change.
   source/decoder/signature checks, strict owned-graphics audit and docs harness.
 - A performance claim requires matched complete native/live measurements, separate
   from overlap-aware shader allocations and contradictory isolated counters.
-- Owner scene acceptance and merge remain pending. The owner separately authorizes
-  pushing the issue branch for another AI's review on 12 December 2026.
+- The owner accepts this repair on 12 December 2026; merge needs separate
+  authorization. Earlier same-day authorization covered remote issue-branch review.
 
 Doctor passes on M1 Max/64GB, macOS27.2.1, Xcode27.2/27B52. It emits two macOS27
 deprecation warnings for its inventory's `isLowPower`/`isRemovable` fields; no
@@ -171,12 +171,10 @@ Preparation's first private compile failed because dependency-output flags lacke
 This is captured-constant GPU qualification with authored receivers/cookies,
 not actual owner-scene pixel parity, complete main-pass replay, or FPS evidence.
 
-Independent final source/test review finds no blocker. Owner scene acceptance
-and matched live output/cost remain pending; PPD-833 is ready for
-owner review and remains unresolved.
-Next: owner-assisted review69889 at the matched scene/settings, confirm appearance
-and collect comparable complete-frame cost before deciding whether to retain or
-integrate the repair. No PR, merge or additional optimization is performed.
+Independent final source/test review finds no blocker. The owner subsequently
+accepts the repair; matched live output/cost remain unmeasured. Next: retain the
+accepted change, publish its acceptance record and prepare the scoped PR. Merge
+requires its separate authorization; no FPS gain is inferred from acceptance.
 
 ## Remote review authorization — 12 December 2026
 
@@ -188,3 +186,14 @@ tests and sanitized diagnosis/validation documents only. Raw captures, private
 harnesses, resource dumps, logs and application binaries remain local. The remote
 target is `origin/codex/issue-104-behind-eye-lights`; Issue104 retains the resulting
 remote-head receipt and review links after verification.
+
+## Owner acceptance — 12 December 2026
+
+After the branch is pushed for external review, the owner says “resolved, onto
+the next one”. This accepts the bounded Issue104/PPD-833 repair, whose qualified
+production/test source remains `3076397c6b` in review69889; published branch head
+at acceptance is `fb33628d61`. PPD-833 becomes verified by the retained corrective
+checks plus this owner confirmation. This does not invent a witnessed live run,
+matched FPS result, or authorization to merge to main. The standing issue workflow
+covers the acceptance update and draft PR; the next optimization preserves this
+accepted lineage even while main integration is pending.

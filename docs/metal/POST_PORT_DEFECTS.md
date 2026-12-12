@@ -20267,15 +20267,15 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 ## PPD-833 — Wholly behind-eye light bounds retain fullscreen draws
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Main69883 rendering diagnosis
 - Discovered: 2026-12-12
 - Original reference: Source d5a564a46b, `light_screen_rect_native.inl` retains the fullscreen default when any projected radius-cube corner has W <= .0001; point/projector producers encode that scissor.
 - Evidence: [Main69883 diagnosis](work/active/main-69883-profile-20261212.md); private complete-frame native commands,95 hash-checked buffers, deterministic decoder and independent matrix/source review.
-- Next action: [Issue104](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/104) has a local bounded repair in review69889/source3076397c6b. Qualify owner scene/output and matched complete cost before acceptance or any FPS claim; [task ledger](work/active/issue-104-behind-eye-lights.md) retains source, actual checks and coverage limits. Broader crossing-eye clipping and other renderer changes remain separate.
+- Next action: Owner accepts [Issue104](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/104) review69889/source3076397c6b as resolved. Publish the acceptance update and prepare its scoped PR; preserve the repair in subsequent work. Main merge requires separate authorization. Matched cost remains unmeasured; [task ledger](work/active/issue-104-behind-eye-lights.md) retains the corrective checks and coverage limits.
 - Verification: In the captured main encoder three projector spheres and two one-light point spheres are wholly behind the eye yet submit fullscreen triangles. Actual inverse-projection rows reconstruct every usable receiver at eye.z <= -.1 m; sphere edges are positive by .158–3.034 m. Shader radius tests establish zero intended contribution. Completed draw-table sequence/weight joins show7,492,608 invocations for each and3.333% sampled allocation combined, qualified by inconsistencies in other hardware rows. Independent API-keyed counter export, isolated durations, all-view behavior and repair savings remain unmeasured.
-- Owner verification: pending
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -20293,6 +20293,8 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-12: Private captured-constant GPU qualification passes314096assertions with API+GPU Validation. Eight PBR/legacy authored receiver cells execute the exact five captured records/inverse/exponent368/pass-bound184; actual draws fall5→0 and raw finite HDR/depth remain byte-identical. Two front-light controls change HDR. Private source/compile/link/input/log hashes are retained. Authored receiver/cookie and color-only accumulation limits remain; this is neither owner-frame parity nor measured savings.
 
 - 2026-12-12: Owner explicitly authorizes pushing the scoped issue branch for another AI's review before runtime acceptance. Publication diff contains only the bounded repair, focused tests and sanitized documentation; private evidence remains local. This grants review-branch publication, not owner acceptance or merge.
+
+- 2026-12-12: After remote review publication atfb33628d61, the owner says “resolved, onto the next one”. The bounded repair is owner-accepted; retained21case/8819assertion native checks and314096 captured-constant GPU assertions remain its corrective verification. Status becomes verified. No witnessed live acceptance run, matched cost/FPS result or main-merge authorization is inferred. Next work preserves accepted source3076397c6b.
 
 ## PPD-834 — Apple GPU debug service crashes during static frame inspection
 

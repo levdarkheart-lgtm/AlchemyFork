@@ -3765,12 +3765,6 @@
       "next_action": "Compare the material swatch in the review app during owner validation."
     },
     {
-      "id": "PPD-833",
-      "title": "Wholly behind-eye light bounds retain fullscreen draws",
-      "status": "ready_for_owner",
-      "next_action": "[Issue104](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/104) has a local bounded repair in review69889/source3076397c6b. Qualify owner scene/output and matched complete cost before acceptance or any FPS claim; [task ledger](work/active/issue-104-behind-eye-lights.md) retains source, actual checks and coverage limits. Broader crossing-eye clipping and other renderer changes remain separate."
-    },
-    {
       "id": "PPD-834",
       "title": "Apple GPU debug service crashes during static frame inspection",
       "status": "investigating",
