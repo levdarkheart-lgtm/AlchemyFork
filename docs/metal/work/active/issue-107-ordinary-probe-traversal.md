@@ -276,3 +276,62 @@ tree equals qualified cleanupc21 exactly; following receipt updates are docs onl
 Issues104/106/107 are closed by their scoped PRs. Owner-approved source is now
 on main and pushed. No further profiling or live default flip is required for
 these accepted Class1 repairs; future Class2/3 requirements remain distinct.
+
+
+## Owner's next-experiment acceptance rules
+
+The owner supplies the following renderer policy drafted with Claude, after
+accepting104/106/107. Declare the class before starting a new renderer change.
+These future gates do not reopen the accepted exact-output work above.
+
+1. **Class1 — removes work only.** Work proven to contribute nothing may be
+   culled/skipped; stored HDR colour and depth must be byte-identical.
+2. **Class2 — same mathematics with changed order/storage boundaries.** With
+   identical exposure, every display RGB channel differs by at most1/255 SDR
+   encoded value. Every raw stored linear HDR RGB channel must satisfy the
+   declared1% plus a small absolute near-black allowance. Proposed initial
+   experiment formula: `abs(candidate-reference) <= .01*abs(reference)+.0001`.
+   The1e-4floor is a proposed allowance in the actual linear HDR target units,
+   not a denominator or universal1%relative bound. Report changed-pixel count,
+   per-channel maxima and zero violating pixels; reject nonfinite/invalid values
+   before error arithmetic. Keep depth/stencil/alpha/coverage exact. Larger
+   differences require explanation and repair, not an automatic waiver. The
+   reported44-blend simulation motivates a test; it is not actual-view proof.
+3. **Class3 — deliberate quality trade.** Provide a graphics setting whose full
+   option is the unchanged current path. Owner chooses the default visually.
+   Report mean,99.9thpercentile and maximum display-step differences, plus exact
+   unchanged pixels outside the change's intended coverage.
+
+For everyClass2/3change, retain a default-OFF runtime switch and the current
+reference/fallback. An explicit applicability certificate admits only qualified
+HDR/depth/reconstruction/view/snapshot modes; all other modes take the current
+route. Compare both paths using the same frame's frozen inputs, full-resolution
+HDR and accepted post chain, with maxima/counts and a heatmap. Share exposure,
+history/dither/frame inputs without advancing or publishing history twice; only
+the selected production result publishes. Existing SceneMonitor compares different
+RGB8 frames and is not this same-input HDR oracle. The1/255 rule is an SDR code
+budget; qualify a separate EDR transform/headroom metric or fall back under EDR.
+
+Timing requires OFF/ON/OFF in one session/view, four complete native Frame Profiles
+per arm, medians/ranges for every stage and a timing-independent workload count.
+Disable dual-evaluation/heatmap work during timing; include producer/upload/
+allocation/retirement costs and capture-free delivery, without summing overlap.
+Canonical build, focused mode-matrix tests and Metal API/GPU validation remain;
+add no per-frame allocations. Keep one renderer experiment per branch and push
+it for Claude review **before** an owner build: this is the owner's explicit
+scoped exception to the usual pre-acceptance local-only rule for that new
+experiment. It does not authorize unrelated pushes or default-branch integration.
+The owner checks five reference views both ways; default activation follows only
+that acceptance, and the old path remains one more cycle. Scope the cycle and
+reference-view receipts in the selected experiment's ledger.
+
+The next architectural hypothesis considered is **Class2GPU-built bounded-point
+tile lists plus one FP32 point accumulation/store per pixel**, preserving all
+light equations, original order/pass ceilings/rectangle membership/inside groups
+and projectors. This differs from rejectedIssue58's CPU-bin/ordered-RTZ model;
+its no-go result and closed issue remain intact. Historical points are only2.70ms
+of shader allocation, versus8.57ms projectors; no major FPS gain is promised.
+First establish current opportunity and actual-output error/complete-cost gates;
+do not start a tile-size sweep or assume the synthetic tolerance holds. No new
+point-light implementation, runtime comparator, default flip or owner build is
+claimed in this receipt. SSAO arithmetic remains a separately measured target.
