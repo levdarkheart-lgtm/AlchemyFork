@@ -1,5 +1,9 @@
 # Maintenance transition work
 
+## Issue117 — owner-selected unshadowed projector batching screen
+
+[Task](../metal/work/active/issue-117-projector-batching.md): Class2/defaultOFF, up16unshadowed projectors/fullscreen draw, radius first/cookie arrays; historical6.24ms optimistic budget stated before code, current unknown. Full SSAO reference; Half115/PR116 remains separate/unmerged after inconclusive careful FPS comparison. Native code/tests underway, doctor/bootstrap pass, no private performance harness rounds. Live combined-lighting gate>=2.5ms; no owner/default/main approval. Exposure skipped below3ms.
+
 ## Current assignment — accepted native lighting integration
 
 [Probe107](../metal/work/active/issue-107-ordinary-probe-traversal.md) preserves104+106, exact-output qualification and owner-confirmed19.1368→21.4039FPS (+11.85%) in one settled Standard scene. Owner explicitly approves main integration/push. Cleanupc21ebb901d removes experiment controls and retains the identical admitted ON behavior; final69899 passes build/static and7focused CTests/31cases/5,083,762assertions. PR109 mergesc06cc1b9ed; main/origin match and issues104/106/107 close. Receipt-only changes preserve the qualified owned source. Do not infer broad release performance or independent light-bound FPS gains.

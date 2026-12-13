@@ -937,6 +937,7 @@ public:
             // around that submission, then seals before ordinary probes run.
             mScope.reset();
             auto& session = metal_frame_profile_session();
+            gPipeline.appendMetalProjectorBatchProfileContext(session.stats["context"]);
             session.stats["native_frame_profile"]["cancelled"] = !mCompleted;
             if (mCompleted && sFrameEndOwed != 0)
             {
@@ -2351,6 +2352,8 @@ void getProfileStatsContext(LLSD& stats)
         context["parcelid"] = parcel->getLocalID();
     }
     context["time"] = LLDate::now().toHTTPDateString("%Y-%m-%dT%H:%M:%S");
+    context["PROJECTOR_BATCH_REQUESTED"] =
+        gSavedSettings.getBOOL("RenderMetalBatchUnshadowedProjectors");
 }
 
 std::string getProfileStatsFilename()

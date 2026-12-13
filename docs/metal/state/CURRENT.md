@@ -1,5 +1,9 @@
 # Current maintenance state
 
+## Issue117 — owner-selected unshadowed projector batching screen
+
+[Task](../work/active/issue-117-projector-batching.md): Class2/defaultOFF, up16unshadowed projectors/fullscreen draw, radius first/cookie arrays; historical6.24ms optimistic budget stated before code, current unknown. Full SSAO reference; Half115/PR116 remains separate/unmerged after inconclusive careful FPS comparison. Native code/tests underway, doctor/bootstrap pass, no private performance harness rounds. Live combined-lighting gate>=2.5ms; no owner/default/main approval. Exposure skipped below3ms.
+
 ## Issues104/106/107 — accepted native lighting improvements — 12 December 2026
 
 [Probe task](../work/active/issue-107-ordinary-probe-traversal.md) records owner acceptance and explicit main/push approval. Review69898/source189eeb65a5 yields19.1368→21.4039FPS in separate30s native Standard windows; complete native lighting fragment medians24.4971→18.8835ms. Sequential one-scene evidence, one partial ON profile, no restored live OFF or raw percentiles; private audits preserve limits. Cleanupc21ebb901d removes the experiment UI/setting and directly enables the same certified main owner; generic tap math/fallbacks remain. Final69899 embedsc21; its packaged metallib is identical to measured69898. Final build/app and affected qualification/integration receipts are in the task ledger. Owner Quit is normal; all logs retained, startup19s watch gap explicit.
@@ -23,8 +27,7 @@
 
 ## Manual release dispatches; issue92 closed
 
-[Alpha15](../work/active/release-alpha15-main-20261209.md): owner-authorized publication with updated notes and no run monitoring. [Alpha14 history](../work/active/release-alpha14-main-20261207.md) retains run47937808112.
-[Issue92](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/92)/PPD808–810:
+[Alpha15](../work/active/release-alpha15-main-20261209.md): owner-authorized publication with updated notes and no run monitoring. [Alpha14 history](../work/active/release-alpha14-main-20261207.md) retains run47937808112. [Issue92](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/92)/PPD808–810:
 [ledger](../work/active/issue-92-edr-headroom.md) retains failures/source/private evidence.
 Original HDR/SDR shots had effective1; supported HDRVideo→XDR1600 roundtrip restores14.6093 to
 identical native control and unchanged69825; all display preferences restored.

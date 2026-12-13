@@ -1,0 +1,81 @@
+# Issue117 — crude-first unshadowed projector batching
+
+[Issue117](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/117) is the
+owner's second ordered screen. Class2: shared pixel setup and one fullscreen draw
+for up to16unshadowed projectors, radius rejection first per light and cookie
+arrays. No point-light/tile batching, shadow-map policy or unrelated probe work.
+
+## Baseline and opportunity before code
+
+New isolated codex/issue-117-projector-batching starts at fetched origin/main
+d87ea8e62dd83db60fc43d79047c97c9dbdf234f. It includes accepted104/106/107 and the
+merged PFFFT source repair111. Local main9c3e is an ancestor; only PFFFT port files
+differ, with no omitted accepted renderer changes. Half115/PR116 remains preserved
+on its separate branch, defaultFull/unmerged. The careful Half run has no
+demonstrated FPS gain versus the older baseline and a changed probe shader path;
+its ambiguity is not a new selected probe optimization. This screen uses Full
+SSAO from the accepted renderer as an independent reference.
+
+Before code, the owner was told the retained unshadowed-projector replay
+allocation is about6.24ms after excluding now-culled behind-eye draws. It
+predates tighter bounds and is not an exclusive current live stage cost.
+Eliminating that historical allocation is an optimistic ceiling above the3ms
+opportunity cutoff; current batching savings are unknown and may be much less.
+Exposure's2.09–2.30ms ceiling remains below3ms and that step stays skipped.
+
+## Crude scope and ownership
+
+One nonpersistent default-OFF control RenderMetalBatchUnshadowedProjectors in
+Develop/Render Tests. Root admits ordinary main HDR/Standard/nonclassic only;
+auxiliary/snapshot/scaled views keep the original route. Shadowed lights and
+points remain unchanged. Batch only consecutive compatible unshadowed groups,
+up to16, retaining each light's original screen_rect mask and scalar order at
+fallback boundaries. Radius rejection precedes per-light cookie work.
+
+Cookie contents cannot be cached solely by resource identity/generation:
+ALMetalTexture::upload does not itself issue a resource generation. The crude
+path therefore refreshes compatible cookie mips before the render encoder into
+completion-owned reusable array storage. Copy costs stay visible in frame
+interval; they are not presumed free. The pool is bounded, avoids overwriting
+in-flight readers and has no new steady-state allocations after warmup. Size,
+format/mip, pool/capability or optional-PSO failures use the original route.
+
+Root owns newview callers/UI/profile context, docs/CMake/build and all execution.
+Agent projector_batch_native exclusively owns world.h/cpp and builtinMSL; agent
+projector_batch_tests owns main_lighting_renderpass_test.mm. One root build owner;
+no author GPU/performance/launch work. Host doctor and pinned public bootstrap
+pass. Configuration is preparation only; final source pin/build/tests are pending.
+
+Native implementation and two focused correctness cases are authored. They cover
+17-light splitting, actual shader/draw reduction, eight HDR material/Z/normal
+cells, same-identity cookie refresh, shadowed/SDR/non-main fallback, exact borrowed
+stores and repeated cancellation beyond the eight-entry pool. These cases are
+unexecuted at the source-review checkpoint; 1x1 cookies do not certify all mip
+chains/layouts or full-scene display error. Harness, XML/unique setting keys,
+strict GL source audit and diff whitespace checks pass. No cost harness ran.
+
+## Gates
+
+No private performance harness rounds before owner live. Minimal necessary
+canonical compiler/API/GPU correctness precedes the normal saved-profile,
+owner-prepared Midday EDR fullscreen comparison. Record effective mode/dimensions,
+actual batch shader binding, current main-frame counters, encoded batch/scalar
+draws and cookie-copy counts. Preserve actual BASE probe shader identity in both
+arms; a different probe route is a comparison limit rather than a projector win.
+
+Continue only if combined lighting drops>=2.5ms in the live comparison. Report one
+table of stage medians and separately measured frame interval. Retain all drift,
+missing counters and adverse observations. The owner declined restored OFF in
+the preceding SSAO run; do not silently relabel those old data as this control.
+
+The original path remains reference/fallback. Class2 qualification before any
+acceptance requires unchanged exposure, display differences<=1step/channel and
+stored HDR<=1%+1e-4 near black, maxima/changed-pixel counts/heatmap, relevant mode
+matrix, clean validation and owner checks. Crude GPU pairs must be finite and
+preserve depth/stencil/source inputs. No colour/default/main/release acceptance
+is inferred from compilation or stage timing. Push for review before the owner
+app follows the owner's declared renderer-review rule; no main merge is approved.
+
+Private evidence: artifacts/metal/issue-117-projector-batching-20261213. Actual
+native implementation, correctness execution, owner build/live activation and
+performance are pending. No new saving or finished optimization is claimed.

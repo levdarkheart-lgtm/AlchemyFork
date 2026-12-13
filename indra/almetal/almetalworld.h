@@ -1449,6 +1449,22 @@ struct alignas(16) ALMetalWorldProjectorLight
     std::uint32_t screen_rect[4]{};
 };
 
+// Main-view encoded operations, not GPU completion or elapsed time. The frame
+// witness prevents later probe/hero work from replacing a profiled main result.
+struct ALMetalProjectorBatchingStats
+{
+    std::uint64_t frame_index = 0;
+    bool requested = false;
+    bool active = false;
+    std::uint32_t target_width = 0, target_height = 0;
+    std::uint32_t maximum_lights_in_batch = 0;
+    std::uint64_t batch_draws = 0, batched_lights = 0, scalar_draws = 0;
+    std::uint64_t shadowed_scalar_draws = 0;
+    // Hits reuse completed array STORAGE; cookie contents are refreshed every
+    // invocation because a legal texture upload need not issue a generation.
+    std::uint64_t array_cache_hits = 0, array_copies = 0, declined_groups = 0;
+};
+
 struct ALMetalWorldProjectorLightingScene
 {
     const ALMetalRenderTarget* gbuffer = nullptr;
@@ -1467,6 +1483,9 @@ struct ALMetalWorldProjectorLightingScene
     bool hdr = false;
     bool normal_hdr = false;
     bool classic_mode = false;
+    bool batch_unshadowed_projectors = false;
+    bool ordinary_main_view = false;
+    std::uint64_t diagnostic_frame = 0;
 };
 
 // The native water-exclusion fragment needs the live height field and
@@ -3035,6 +3054,7 @@ public:
                              std::string* error = nullptr);
     ALMetalWorldMainFrameStats mainFrameStats() const noexcept;
     ALMetalWorldLightingTileStats lightingTileStats() const noexcept;
+    ALMetalProjectorBatchingStats projectorBatchingStats() const noexcept;
     // The identity is a monotonic logical shadow-view GROUP serial, which
     // need not equal the simulation/presentation gFrameCount. Production
     // streams up to six view commands per group with two pending groups,
@@ -3608,7 +3628,7 @@ private:
     bool prepareProjectorLighting(const ALMetalRenderTarget& target,
         const ALMetalWorldProjectorLightingScene& scene,
         bool& needs_shadows, std::string* error);
-    bool encodeProjectorLighting(ALMetalRenderEncoder& encoder,
+    bool encodeProjectorLighting(ALMetalRenderEncoder& encoder, ALMetalCommandBuffer& command,
         const ALMetalWorldProjectorLightingScene& scene,
         bool needs_shadows, LightingAttachments attachments, std::string* error);
     bool encodeModernSky(ALMetalRenderEncoder& encoder,
