@@ -373,3 +373,29 @@ existing canonical build tree still belongs to the same source path. The full
 diagnostic lineage remains on the local diagnostic branch. No temporary raw
 observer, avatar/mesh census, diagnostic setting or fixture adapter is present in
 the proposed production diff against main. The old diagnostic app is unchanged.
+
+## Native build and prerequisite repair
+
+Canonical M1 Max doctor and strict owned-source graphics audit pass (3,659 files,
+zero blocking findings). Initial configuration cannot run its cached documented
+main `.venv/bin/python3`, because that environment is absent. Initial portable
+tool tests also lack pinned PyYAML. Preserve both failed logs. Restoring the
+documented main `.venv` from `tools/metal/build-requirements.txt` installs the
+exact pinned CMake4.4.4/Ninja1.13.2/llsd1.2.4/numpy2.4.3/PyYAML6.0.3; no global
+Python installation or build-system alternative is introduced.
+
+Canonical configure then succeeds with tests enabled in this worktree's existing
+build tree, shared accepted dependency receipt and new channel
+`Alchemy Native Attachment Recovery`. Source23f6744a3b builds `alchemy-bin`,
+`avatar_attachment_recovery_test` and `seed_capability_grant_contract_test`.
+Both selected CTests pass: 48 recovery checks plus 708 capability-grant checks.
+The source-pinned diagnostic69933 executable remains byte-identical after this
+new named app build. Native code matches the independent review's recorded hashes.
+
+The portable suite initially rejects the newly added CI target because its strict
+expected-target list was not yet updated. The correction retains exact target and
+test-selection checks, adding only the new recovery fixture to both expected
+populations. The complete portable suite then passes 287 tests with one explicit
+skip. Preserve both prior failures; final metadata rebuild and independent app,
+source/import/decoder and signature verification remain next. Owner automatic
+trigger and healthy no-reset validation remain pending; nothing is pushed.
