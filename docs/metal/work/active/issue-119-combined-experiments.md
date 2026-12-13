@@ -84,3 +84,20 @@ The69922viewer subsequently exits normally: safeQuittrue, no crash/fatal marker,
 actualPIDabsent, canonicalwatcher exits2at identity disappearance. Initial0.149s
 startup interval was scanned retroactively from bytezero; bounded agent reviews
 and canonicalraw coverage retain actual content, animation and AvatarPieUI limits.
+
+## Merge receipt
+
+PR120 merges as11f3fa518e1961dc113096c948bd7e2d83713ff5 with expected-head guard
+f8c712d1a2a3548e56c7978f79345f77821b9661. Merge tree equals that approvedhead;
+production indra/tools/workflow content equals qualifiedd3d37c626339. Both prior
+experimentheads0540c0a084/4aee72f3dd are ancestors; GitHub records PR116/118
+merged. Localmain is fast-forwarded cleanly to the same merge. CurrentFull/OFF
+source defaults are preserved; the all-ON review launch remains available.
+
+Documentation/tooling CI passes onF8; optionalnativeCI remainsinprogress, not
+passed. Actualbranchprotection/rules/requiredchecklists are empty; nonebypassed.
+The two superseded115/117worktrees are removed only after clean-tree, main-ancestry
+and no-running-process checks. Their code, branches, privateevidence and failure
+receipts remain retained; the119worktree keeps the verified69922app available.
+No release/tag published and no new viewer run or combined performance evidence
+is created by this merge. Remaining qualification limits above stay visible.
