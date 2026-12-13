@@ -2,7 +2,7 @@
 
 ## Issue115 — owner-selected half-resolution SSAO crude gate
 
-[Task](../metal/work/active/issue-115-half-ssao.md): Class3/defaultOFF, AO+both blurs at half dimensions with full-size sun visibility; ideal blur-only opportunity4.9–5.1ms stated before code. Live EDR OFF/ON/OFF first; continue only at>=4ms light-map+blurs saving. No private performance harness rounds. Projectors second; exposure skipped below3ms. Build/activation/results pending; no main/default approval.
+[Task](../metal/work/active/issue-115-half-ssao.md): Class3/defaultOFF, AO+both blurs at half dimensions with full-size sun visibility; ideal blur-only opportunity4.9–5.1ms stated before code. Source6d57c5a33e canonical build and focused GPU/CPU correctness pass; no private performance rounds. Live EDR OFF/ON/OFF pending; continue only at>=4ms light-map+blurs saving. Projectors second; exposure skipped below3ms. No main/default approval.
 
 ## Current assignment — accepted native lighting integration
 

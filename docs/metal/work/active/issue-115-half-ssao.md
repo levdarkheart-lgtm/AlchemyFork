@@ -54,7 +54,24 @@ release approval, private-evidence publication or scene/camera automation.
 
 ## Current evidence
 
-Doctor and public bootstrap pass on nativearm64 macOS27.2.1. Configuration is
-running; no viewer build, correctness pass, live activation or gain is claimed.
-Private evidence: artifacts/metal/issue-115-half-ssao-20261213. Previous113 source
-and failed/no-gain evidence remain separately preserved; do not cherry-pick them.
+Doctor, public bootstrap, canonical tests-mode configure and final-source build
+pass on nativearm64 macOS27.2.1. Built source6d57c5a33e; build targets alchemy-bin,
+almetal_light_map_normal_tests and newview_tests. Focused canonical CTest selection
+passes: three GPU correctness cases/6170 assertions with Metal API/GPU validation
+enabled, plus five CPU retry/reset cases/1741 assertions. The empty stray-case
+selection also passes. No validation diagnostic was emitted. Harness metadata,
+strict owned-GL source audit and diff checks pass. This is narrow correctness
+coverage, not a quality certificate or performance result. Python-peer/compiler
+tests were unavailable at configuration because Python3.14 lacks llsd.
+
+Static review verification passes: app26.4.0.69910, embedded source6d57c5a33e,
+346ARM64-only slices, strict ad-hoc signature, owned imports, OpenHT receipt and
+exact built/packaged metallib. No adjacent app dSYM; no symbolication/release claim.
+Normal-profile exact-binary launch and byte-zero log watch are active; startup
+confirms OpenHTJ2K0.27.0 pixel decoder. Initial watch delay0.148s is retro-scanned.
+The owner drives login/fullscreen/scene; prepared settings/camera are untouched.
+
+No private performance rounds ran. Owner live OFF/ON/OFF is pending; no activation,
+live saving, default change or acceptance is claimed. Private evidence:
+artifacts/metal/issue-115-half-ssao-20261213. Previous113 source and failed/no-gain
+evidence remain separately preserved. PR116 remains draft; PR114 closed unmerged.
