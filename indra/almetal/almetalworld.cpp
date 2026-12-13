@@ -6501,6 +6501,11 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
             batched.library = impl->library.get();
             batched.fragment_function = "almetal_world_unshadowed_projector_batch_fragment";
             batched.label = "Alchemy unshadowed-projector batch pipeline";
+            // The shader fetches the tile's current HDR value and preserves
+            // each scalar half-store recurrence inside the batch.
+            batched.colors[0].blending_enabled = false;
+            batched.colors[0].destination_rgb = ALMetalBlendFactor::zero;
+            batched.colors[0].destination_alpha = ALMetalBlendFactor::zero;
             std::string optional_error;
             impl->projector_batch_pipelines[0] = ALMetalRenderPipeline::create(device, batched, &optional_error);
             batched.depth_stencil_format = ALMetalPixelFormat::depth32_float_stencil8;

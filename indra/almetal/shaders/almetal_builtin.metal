@@ -13894,6 +13894,7 @@ static float3 almetal_unshadowed_projector_batch_light(
 
 fragment float4 almetal_world_unshadowed_projector_batch_fragment(
     ALMetalWorldLocalLightVaryings input [[stage_in]],
+    float4 destination [[color(0), raster_order_group(0)]],
     constant ALMetalWorldProjectorLightingConstants& header [[buffer(0)]],
     constant ALMetalWorldProjectorBatchLight* lights [[buffer(2)]],
     texture2d<float> albedo_texture [[texture(0)]],
@@ -13920,7 +13921,11 @@ fragment float4 almetal_world_unshadowed_projector_batch_fragment(
     float4 specular = 0.0;
     float perceptual_roughness = 0.0;
     float3 diffuse_color = 0.0, specular_color = 0.0, energy_compensation = 0.0;
-    float3 result = 0.0;
+    // Keep the incoming tile value and the scalar path's intermediate HDR
+    // stores. The validated M1 Max scalar blends truncate positive sums;
+    // a single FP32 sum exceeded the Class2 error budget. Convert
+    // explicitly so this recurrence does not depend on the cast's rounding.
+    float3 result = destination.rgb;
     for (uint layer = 0; layer < min(header.config.y, 16u); ++layer)
     {
         constant ALMetalWorldProjectorBatchLight& entry = lights[layer];
@@ -13954,13 +13959,18 @@ fragment float4 almetal_world_unshadowed_projector_batch_fragment(
             else specular.rgb = almetal_srgb_to_linear(specular.rgb);
             loaded = true;
         }
-        result += almetal_unshadowed_projector_batch_light(light, position,
+        const float3 contribution = almetal_unshadowed_projector_batch_light(light, position,
             center_vector, center_distance, normal_sample, normal, base_color,
             specular, view, perceptual_roughness, diffuse_color, specular_color,
             energy_compensation, cookies, cookie_sampler, layer);
+        const float3 sum = result + contribution;
+        const half3 rounded = half3(sum);
+        ushort3 bits = as_type<ushort3>(rounded);
+        bits -= select(ushort3(0), ushort3(1), abs(float3(rounded)) > abs(sum));
+        result = float3(as_type<half3>(bits));
     }
     if (!loaded) discard_fragment();
-    return float4(result, 0.0);
+    return float4(result, destination.a);
 }
 
 fragment ALMetalWorldSSRHistoryOutput almetal_world_ssr_history_fragment(

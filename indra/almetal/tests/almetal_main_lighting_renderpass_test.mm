@@ -393,6 +393,12 @@ ProjectorObserved observeProjectorBatch(sky_test::Fixture& f, const Inputs& inpu
     bool enabled, std::uint64_t frame, bool record_bindings = false,
     bool ordinary_main = true)
 {
+    struct RestoreDrawCensus
+    {
+        bool old = ALMetalDevice::commandTimingEnabled();
+        RestoreDrawCensus() { ALMetalDevice::setCommandTimingEnabled(true); }
+        ~RestoreDrawCensus() { ALMetalDevice::setCommandTimingEnabled(old); }
+    } restore;
     auto local = inputs.local(inputs.point_recipe);
     auto projector = inputs.projector(inputs.projector_recipe);
     projector.batch_unshadowed_projectors = enabled;
@@ -801,6 +807,7 @@ TEST_CASE("almetal: unshadowed projector batches preserve HDR and the 16-light b
             CHECK(f.renderer->projectorBatchingStats().batch_draws == 0);
             for (unsigned attachment = 0; attachment < source_colors.size(); ++attachment)
                 CHECK(f.bytes(*inputs.gbuffer->colorTexture(attachment)) == source_colors[attachment]);
+
         }
     }
 }

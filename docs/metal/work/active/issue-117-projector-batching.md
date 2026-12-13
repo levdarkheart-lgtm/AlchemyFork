@@ -79,3 +79,27 @@ app follows the owner's declared renderer-review rule; no main merge is approved
 Private evidence: artifacts/metal/issue-117-projector-batching-20261213. Actual
 native implementation, correctness execution, owner build/live activation and
 performance are pending. No new saving or finished optimization is claimed.
+
+## Initial correctness failure and bounded correction
+
+Source db5bc4f3fc built canonically (review69909) and passed static package
+identity checks. The first API/GPU-validated main-lighting CTest failed26 of86371
+assertions: eight draw-count checks had an unarmed test collector; eighteen HDR
+colour checks exceeded the unchanged1%+1e-4 budget, worst about1.13%. Both logs
+and failed source remain retained; this app was never used for owner timing.
+
+A minimal untimed image discriminator on the same inputs found one-contribution
+array/scalar output exact and increasing positive error over2/4/8/16 sequential
+lights. The batch now uses existing native framebuffer fetch, starts from the
+incoming tile HDR value and explicitly truncates each sum to FP16, matching the
+observed M1 Max scalar blend recurrence. Its PSO disables fixed-function blending
+to avoid adding the incoming value twice; alpha is carried through. The corrected
+2/4/8/16 images and the one-contribution control are byte-exact in RGB; all86393
+assertions in that diagnostic case pass with both validation layers enabled.
+The temporary discriminator is removed from shipping tests; raw source/logs remain
+private. The draw collector now scopes enablement and restores its previous state.
+
+This is the same projector batch experiment, not a new performance round. Final
+clean-candidate build, full selected CTest and static verification are pending;
+no owner performance or full-scene colour acceptance is inferred. A non-HDR
+lighting scene uses scalar fallback; SDR display with an HDR scene is distinct.
