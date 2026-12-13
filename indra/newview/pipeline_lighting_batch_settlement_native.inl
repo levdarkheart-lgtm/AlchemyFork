@@ -12,6 +12,7 @@
                     &lighting_batch_error))
             {
                 capture.base_light_map_target.reset();
+                capture.base_separate_ssao_target.reset();
                 capture.pending_probe_light_map.reset();
                 capture.main_lighting_ready.reset();
                 capture.base_light_target.reset();

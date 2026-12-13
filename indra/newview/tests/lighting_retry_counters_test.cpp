@@ -73,7 +73,7 @@ struct Fixture
         U32 continuous_world_frame = 0;
         Target target, composed_light_target, opaque_post_deferred_target, display_post_target;
         Target presentation_target, world_ui_target, depth_of_field_target, bloom_target;
-        Target base_light_map_target, pending_probe_light_map, main_lighting_ready, base_light_target;
+        Target base_light_map_target, base_separate_ssao_target, pending_probe_light_map, main_lighting_ready, base_light_target;
         U32 display_post_frame = 0, presentation_frame = 0, world_ui_frame = 0;
         U32 depth_of_field_frame = 0, bloom_frame = 0;
         bool world_ui_chain_active = true, world_ui_chain_counted = true;
@@ -137,7 +137,8 @@ struct Fixture
     }
     void composedInputs()
     {
-        data.base_light_map_target.present = data.pending_probe_light_map.present = true;
+        data.base_light_map_target.present = data.base_separate_ssao_target.present =
+            data.pending_probe_light_map.present = true;
         data.main_lighting_ready.present = data.base_light_target.present = true;
         data.composed_light_target.present = true;
     }
@@ -224,7 +225,7 @@ TEST_CASE("Native product retirement keeps attempt gates and generic G-buffer be
     f.data.continuous_world_frame = f.gFrameCount; f.resetProducts();
     CHECK((f.data.local_lighting_attempted && f.data.target.present));
     f.snapshot_request = true; f.resetProducts();
-    CHECK_FALSE((f.data.target.present || f.data.composed_light_target.present || f.data.base_light_target.present));
+    CHECK_FALSE((f.data.target.present || f.data.composed_light_target.present || f.data.base_separate_ssao_target.present || f.data.base_light_target.present));
     CHECK_FALSE((f.data.local_lighting_attempted || f.data.projector_lighting_attempted));
     CHECK_FALSE((f.data.lighting_composition_attempted || f.data.base_lighting_attempted));
     CHECK(f.data.failed_frames == 0); // Deliberately preserve the existing G-buffer contract.
@@ -246,7 +247,7 @@ TEST_CASE("Actual lighting batch commit failures reach120 independently of CPU c
         CHECK(f.data.lighting_batch_commit_failed_frames == frame);
         CHECK(f.data.lighting_composition_failed_frames == 1); // Existing transaction status retained.
         CHECK(f.warnings == (frame < 120 ? 0u : 1u));
-        CHECK_FALSE((f.data.base_light_map_target.present || f.data.pending_probe_light_map.present));
+        CHECK_FALSE((f.data.base_light_map_target.present || f.data.base_separate_ssao_target.present || f.data.pending_probe_light_map.present));
         CHECK_FALSE((f.data.main_lighting_ready.present || f.data.base_light_target.present || f.data.composed_light_target.present));
     }
     CHECK(f.renderer.commit_calls == 121);
