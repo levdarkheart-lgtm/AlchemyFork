@@ -3457,6 +3457,7 @@ struct ALMetalWorldGBufferRenderer::Impl
     std::unique_ptr<ALMetalSamplerState> debug_buffer_sampler;
     std::unique_ptr<ALMetalComputePipeline> exposure_meter_pipeline;
     std::unique_ptr<ALMetalComputePipeline> depth_exposure_meter_pipeline;
+    ALMetalExposureMeterStats exposure_meter_stats;
     std::array<std::unique_ptr<ALMetalComputePipeline>, 2>
         exposure_pipelines;
     std::unique_ptr<ALMetalComputePipeline> temporal_exposure_pipeline;
@@ -4607,6 +4608,11 @@ ALMetalWorldLightingTileStats ALMetalWorldGBufferRenderer::lightingTileStats() c
 ALMetalProjectorBatchingStats ALMetalWorldGBufferRenderer::projectorBatchingStats() const noexcept
 {
     return mImpl ? mImpl->projector_batch_stats : ALMetalProjectorBatchingStats{};
+}
+
+ALMetalExposureMeterStats ALMetalWorldGBufferRenderer::exposureMeterStats() const noexcept
+{
+    return mImpl ? mImpl->exposure_meter_stats : ALMetalExposureMeterStats{};
 }
 
 
@@ -13864,6 +13870,20 @@ ALMetalWorldGBufferRenderer::renderExposureInternal(
     if (scene.meter_output) scene.meter_output->reset();
     constexpr std::uint32_t meter_width = 128;
     constexpr std::uint32_t meter_height = 72;
+    if (mImpl && scene.ordinary_main_view)
+    {
+        auto& stats = mImpl->exposure_meter_stats;
+        stats = {};
+        stats.frame_index = scene.diagnostic_frame;
+        stats.requested = scene.coarse_meter;
+        stats.meter_width = meter_width;
+        stats.meter_height = meter_height;
+        if (scene.source)
+        {
+            stats.source_width = scene.source->descriptor().width;
+            stats.source_height = scene.source->descriptor().height;
+        }
+    }
     if (!mImpl || !mImpl->device || !scene.source || !scene.normal)
     {
         setError(error, "Metal world exposure scene is incomplete");
@@ -13974,6 +13994,27 @@ ALMetalWorldGBufferRenderer::renderExposureInternal(
         1.f, std::ceil(meter_constants.patch[0] * 0.5f));
     meter_constants.patch[3] = std::max(
         1.f, std::ceil(meter_constants.patch[1] * 0.5f));
+    const auto reference_taps_x = static_cast<std::uint32_t>(meter_constants.patch[2]);
+    const auto reference_taps_y = static_cast<std::uint32_t>(meter_constants.patch[3]);
+    // Keep the 128x72 histogram lattice, completed-depth/water classification
+    // and reduction unchanged. The temporary main-view experiment changes only
+    // the number of scene taps within each cell of that existing lattice.
+    if (scene.coarse_meter && scene.ordinary_main_view && scene.depth)
+    {
+        meter_constants.patch[2] = std::min(meter_constants.patch[2], 2.f);
+        meter_constants.patch[3] = std::min(meter_constants.patch[3], 2.f);
+    }
+    if (scene.ordinary_main_view)
+    {
+        auto& stats = mImpl->exposure_meter_stats;
+        stats.reference_taps_x = reference_taps_x;
+        stats.reference_taps_y = reference_taps_y;
+        stats.actual_taps_x = static_cast<std::uint32_t>(meter_constants.patch[2]);
+        stats.actual_taps_y = static_cast<std::uint32_t>(meter_constants.patch[3]);
+        const auto cells = std::uint64_t{meter_width} * meter_height;
+        stats.reference_scene_taps = cells * stats.reference_taps_x * stats.reference_taps_y;
+        stats.actual_scene_taps = cells * stats.actual_taps_x * stats.actual_taps_y;
+    }
 
     WorldExposureConstants exposure_constants;
     constexpr float exposure_key = 0.18f;
@@ -14054,6 +14095,13 @@ ALMetalWorldGBufferRenderer::renderExposureInternal(
     {
         mImpl->finishCommandBuffer(owned_command, false, error);
         return nullptr;
+    }
+    if (scene.ordinary_main_view)
+    {
+        auto& stats = mImpl->exposure_meter_stats;
+        stats.encoded = true;
+        stats.active = stats.actual_taps_x < stats.reference_taps_x ||
+            stats.actual_taps_y < stats.reference_taps_y;
     }
 
     if (meter_only)

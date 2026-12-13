@@ -2337,6 +2337,19 @@ struct ALMetalWorldLegacyGlowScene
     bool high_precision = false;
 };
 
+// Main-view meter dispatch witness, not command completion or elapsed time.
+// Auxiliary calls leave the last ordinary-main frame's record untouched.
+struct ALMetalExposureMeterStats
+{
+    std::uint64_t frame_index = 0;
+    bool requested = false, active = false, encoded = false;
+    std::uint32_t source_width = 0, source_height = 0;
+    std::uint32_t meter_width = 0, meter_height = 0;
+    std::uint32_t reference_taps_x = 0, reference_taps_y = 0;
+    std::uint32_t actual_taps_x = 0, actual_taps_y = 0;
+    std::uint64_t reference_scene_taps = 0, actual_scene_taps = 0;
+};
+
 // The production HDR exposure owner. The first compute pass reproduces the
 // fixed 128x72 luminance grid, including the G-buffer sky split; the second
 // constructs and trims the 64-bin log-luminance histogram and adapts from the
@@ -2363,6 +2376,9 @@ struct ALMetalWorldExposureScene
     float speed_down = 1.f;
     float sky_weight = 1.f;
     std::uint32_t metering_mode = 1;
+    bool coarse_meter = false;
+    bool ordinary_main_view = false;
+    std::uint64_t diagnostic_frame = 0;
 };
 
 // Original postDeferredVisualizeBuffers: raw RGBA textureLod copy, bilinear
@@ -3061,6 +3077,7 @@ public:
     ALMetalWorldMainFrameStats mainFrameStats() const noexcept;
     ALMetalWorldLightingTileStats lightingTileStats() const noexcept;
     ALMetalProjectorBatchingStats projectorBatchingStats() const noexcept;
+    ALMetalExposureMeterStats exposureMeterStats() const noexcept;
     // The identity is a monotonic logical shadow-view GROUP serial, which
     // need not equal the simulation/presentation gFrameCount. Production
     // streams up to six view commands per group with two pending groups,

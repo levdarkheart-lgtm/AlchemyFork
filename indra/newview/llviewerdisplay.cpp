@@ -939,6 +939,7 @@ public:
             auto& session = metal_frame_profile_session();
             gPipeline.appendMetalSSAOProfileContext(session.stats["context"]);
             gPipeline.appendMetalProjectorBatchProfileContext(session.stats["context"]);
+            gPipeline.appendMetalExposureMeterProfileContext(session.stats["context"]);
             session.stats["native_frame_profile"]["cancelled"] = !mCompleted;
             if (mCompleted && sFrameEndOwed != 0)
             {
@@ -2359,6 +2360,8 @@ void getProfileStatsContext(LLSD& stats)
         gSavedSettings.getS32("RenderMetalSSAOResolution");
     context["PROJECTOR_BATCH_REQUESTED"] =
         gSavedSettings.getBOOL("RenderMetalBatchUnshadowedProjectors");
+    context["COARSE_EXPOSURE_REQUESTED"] =
+        gSavedSettings.getBOOL("RenderMetalCoarseExposureMeter");
 }
 
 std::string getProfileStatsFilename()

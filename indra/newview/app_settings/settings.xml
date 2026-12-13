@@ -8053,6 +8053,13 @@
     <key>Type</key><string>Boolean</string>
     <key>Value</key><integer>0</integer>
   </map>
+  <key>RenderMetalCoarseExposureMeter</key>
+  <map>
+    <key>Comment</key><string>Class3 exposure experiment: at most2x2 scene taps per cell of the original128x72 meter in ordinary main HDR Standard views. Disable for the current full meter; auxiliary and scaled views retain full sampling.</string>
+    <key>Persist</key><integer>0</integer>
+    <key>Type</key><string>Boolean</string>
+    <key>Value</key><integer>0</integer>
+  </map>
   <key>RenderMetalAnimatedSources</key>
   <map>
     <key>Comment</key><string>Experimental immutable regular rigged source references consumed by the ordinary direct Metal shaders. Disabled until complete-path correctness and cost gates pass.</string>

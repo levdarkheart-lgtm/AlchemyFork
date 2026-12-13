@@ -11,6 +11,7 @@
 #include "../almetalresource.h"
 #include "../almetalpipeline.h"
 #include "../almetalworld.h"
+#include "../../alrender/alrenderresourceinputs.h"
 #include "../../llinventory/llsettingssky.h"
 #include "llsdutil.h"
 #include <catch2/catch_test_macros.hpp>
@@ -80,6 +81,8 @@ struct Fixture
     bool mMetalExposureHistoryReady = false;
     bool main = true, mMetalHeroWorldCaptureActive = false, mMetalReflectionWorldCaptureActive = false;
     bool sCutoutRender = false, has_water_surface = false;
+    bool gSnapshot = false, gCubeSnapshot = false;
+    ALRenderResourceInputs mResourceInputs;
     int mMainRT = 0;
     int* mRT = &mMainRT;
     bool isMainWorldPass() const { return main; }
@@ -242,4 +245,33 @@ TEST_CASE("PPD082 an actual native input failure invalidates exposure and permit
     CHECK(f.produce(blended(0.5)));
     if (f.capture.exposure_frame == f.gFrameCount) f.fixed();
     else CHECK(f.capture.exposure_frame == f.gFrameCount);
+}
+
+TEST_CASE("Issue119 coarse request preserves full exposure in snapshot and scaled views", "[exposure-transition][coarse-exposure]")
+{
+    Fixture f;
+    gSavedSettings.values["RenderMetalCoarseExposureMeter"] = 1;
+    REQUIRE(f.produce(sky(false)));
+    auto stats = f.capture.renderer->exposureMeterStats();
+    REQUIRE(stats.encoded); CHECK(stats.requested);
+    CHECK(stats.frame_index == f.gFrameCount);
+    for (unsigned mode = 0; mode < 3; ++mode)
+    {
+        f.gSnapshot = mode == 0;
+        f.gCubeSnapshot = mode == 1;
+        f.mResourceInputs.mMainResolutionMode = mode == 2
+            ? ALRenderResourceInputs::MainResolutionMode::MetalFX75
+            : ALRenderResourceInputs::MainResolutionMode::Native;
+        const auto prior_main_frame = f.capture.renderer->exposureMeterStats().frame_index;
+        REQUIRE(f.produce(sky(false)));
+        CHECK(f.capture.exposure_frame == f.gFrameCount);
+        CHECK(f.capture.renderer->exposureMeterStats().frame_index == prior_main_frame);
+        CHECK(f.capture.renderer->exposureMeterStats().frame_index != f.gFrameCount);
+    }
+    f.gSnapshot = f.gCubeSnapshot = false;
+    f.mResourceInputs.mMainResolutionMode = ALRenderResourceInputs::MainResolutionMode::Native;
+    REQUIRE(f.produce(sky(false)));
+    stats = f.capture.renderer->exposureMeterStats();
+    CHECK(stats.requested); CHECK(stats.encoded);
+    CHECK(stats.frame_index == f.gFrameCount);
 }

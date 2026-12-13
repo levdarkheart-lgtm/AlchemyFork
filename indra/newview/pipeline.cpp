@@ -18060,6 +18060,35 @@ void LLPipeline::renderMetalWorldLightingComposition()
     }
 }
 
+void LLPipeline::appendMetalExposureMeterProfileContext(LLSD& context) const
+{
+    LLSD& report = context["EXPOSURE_METER"];
+    if (!mMetalWorldSimpleCapture || !mMetalWorldSimpleCapture->renderer)
+    {
+        report["available"] = false;
+        return;
+    }
+    const auto stats = mMetalWorldSimpleCapture->renderer->exposureMeterStats();
+    report["available"] = stats.frame_index != 0;
+    report["frame_index"] = static_cast<F64>(stats.frame_index);
+    report["frame_matches_display"] = stats.frame_index == gFrameCount;
+    report["native_requested"] = stats.requested;
+    report["active"] = stats.active;
+    report["encoded"] = stats.encoded;
+    report["source_width"] = static_cast<S32>(stats.source_width);
+    report["source_height"] = static_cast<S32>(stats.source_height);
+    report["meter_width"] = static_cast<S32>(stats.meter_width);
+    report["meter_height"] = static_cast<S32>(stats.meter_height);
+    report["reference_taps_x"] = static_cast<S32>(stats.reference_taps_x);
+    report["reference_taps_y"] = static_cast<S32>(stats.reference_taps_y);
+    report["actual_taps_x"] = static_cast<S32>(stats.actual_taps_x);
+    report["actual_taps_y"] = static_cast<S32>(stats.actual_taps_y);
+    report["reference_scene_taps"] = static_cast<F64>(stats.reference_scene_taps);
+    report["actual_scene_taps"] = static_cast<F64>(stats.actual_scene_taps);
+    report["recorded_after_display"] = true;
+    report["counter_scope"] = "main_encoded_dispatch_not_gpu_completion";
+}
+
 void LLPipeline::appendMetalSSAOProfileContext(LLSD& context) const
 {
     LLSD& production = context["SSAO_PRODUCTION"];

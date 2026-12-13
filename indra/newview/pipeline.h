@@ -1166,6 +1166,7 @@ public:
         LLViewerCamera& camera, const LLMatrix4a& modelview,
         F32 light_scale, S32 local_light_count);
     void appendMetalProjectorBatchProfileContext(LLSD& context) const;
+    void appendMetalExposureMeterProfileContext(LLSD& context) const;
     void renderMetalWorldLightingComposition();
     bool renderMetalWorldLightMap(
         LLViewerCamera& camera, bool has_sun_shadow, bool has_ssao);
