@@ -65,6 +65,7 @@
 #include <stack>
 #include <vector>
 
+class LLSD;
 class LLViewerTexture;
 class LLFace;
 class LLViewerObject;
@@ -1167,6 +1168,7 @@ public:
     void renderMetalWorldLightingComposition();
     bool renderMetalWorldLightMap(
         LLViewerCamera& camera, bool has_sun_shadow, bool has_ssao);
+    void appendMetalSSAOProfileContext(LLSD& context) const;
     void renderMetalWorldBaseLighting(
         LLViewerCamera& camera, bool has_sun_shadow, bool has_ssao,
         F32 ssao_scale, F32 ssao_max);
@@ -1386,6 +1388,9 @@ private:
     void unhideDrawable( LLDrawable *pDrawable );
     void skipRenderingShadows();
 #if LL_DARWIN
+    std::array<U32, 4> mMetalSSAOProfileExtents{};
+    U32 mMetalSSAOProfileFrame = 0;
+    bool mMetalSSAOProfileHalf = false;
     bool isMetalWorldCapturePass() const;
     bool ownsMetalWorldPresentation() const;
     bool canPrepareMetalWorldPresentation(std::string* error = nullptr) const;

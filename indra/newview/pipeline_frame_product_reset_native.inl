@@ -32,6 +32,7 @@
         capture.bloom_target.reset();
         capture.bloom_frame = std::numeric_limits<U32>::max();
         capture.base_light_map_target.reset();
+        capture.base_separate_ssao_target.reset();
         capture.pending_probe_light_map.reset();
         capture.main_lighting_ready.reset();
         capture.base_light_target.reset();

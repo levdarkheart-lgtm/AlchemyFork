@@ -8025,6 +8025,13 @@
     <key>Type</key><string>Boolean</string>
     <key>Value</key><integer>0</integer>
   </map>
+  <key>RenderMetalSSAOResolution</key>
+  <map>
+    <key>Comment</key><string>SSAO quality: 0 Full (original reference), 1 Half with depth-aware upsampling. Directional sun shadows remain full resolution. Unsupported views use Full.</string>
+    <key>Persist</key><integer>1</integer>
+    <key>Type</key><string>S32</string>
+    <key>Value</key><integer>0</integer>
+  </map>
   <key>RenderMetalShadowViewOverlap</key>
   <map>
     <key>Comment</key><string>Diagnostic one-view CPU overlap: capture the next main shadow view while native encoding consumes the previous owned view. Original shadow submission admission and owner query/cache settlement remain authoritative. Disabled pending complete-path costs.</string>

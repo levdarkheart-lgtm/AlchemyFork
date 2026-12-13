@@ -1,5 +1,9 @@
 # Maintenance transition work
 
+## Issue115 — owner-selected half-resolution SSAO crude gate
+
+[Task](../metal/work/active/issue-115-half-ssao.md): Class3/Full default, PR116 unmerged. Crude69910 gives AOunion14.337→10.142ms and mean frame47.612→42.523ms; owner declines restoredOFF. Corrected careful69912/6062 proves depth-aware Half, AOunion7.666ms, lighting26.492ms, mean frame48.597ms; no FPS gain demonstrated against old Full47.612ms. Probe shader changes automatic→generic, live reason unrecorded; existing automatic GPU test passes. Midday owner-attested; wrong75%Spatial profiles excluded. Quality gates pending; Full stays reference. Ordered projector117 next; exposure skipped below3ms.
+
 ## Current assignment — accepted native lighting integration
 
 [Probe107](../metal/work/active/issue-107-ordinary-probe-traversal.md) preserves104+106, exact-output qualification and owner-confirmed19.1368→21.4039FPS (+11.85%) in one settled Standard scene. Owner explicitly approves main integration/push. Cleanupc21ebb901d removes experiment controls and retains the identical admitted ON behavior; final69899 passes build/static and7focused CTests/31cases/5,083,762assertions. PR109 mergesc06cc1b9ed; main/origin match and issues104/106/107 close. Receipt-only changes preserve the qualified owned source. Do not infer broad release performance or independent light-bound FPS gains.

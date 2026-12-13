@@ -3038,6 +3038,7 @@ bool LLAppViewer::initConfiguration()
             "RenderNsightDebugSupport", "RenderMetalMainLightOverlap",
             "RenderMetalWorldPreparation", "RenderMetalCompactInputs",
             "RenderMetalJoinStaticDraws", "RenderMetalSourceCommandBanks",
+            "RenderMetalHalfResolutionSSAO",
             "RenderMetalSourceDirectCommandBanks", "RenderMetalSourceGpuVisibility",
             "RenderMetalSourceCommandMinimumRun", "RenderMetalAnimatedGpuRecords",
             "RenderMetalAnimatedGpuVisibility", "RenderMetalSourceRows",

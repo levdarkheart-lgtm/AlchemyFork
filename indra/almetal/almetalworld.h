@@ -2368,7 +2368,8 @@ struct alignas(16) ALMetalWorldLightMapConstants
     float blur_taps[4][4]{};
     // x = kernel scale, y = distance factor.
     float blur[4]{};
-    // xy = destination dimensions.
+    // xy = G-buffer pixel units for raw shadow/SSAO radius and noise;
+    // blur passes use their own destination dimensions.
     float screen[4]{};
     // x = reverse Z, y = directional shadows, z = SSAO,
     // w = high-precision geometric-normal packing.
@@ -2381,6 +2382,9 @@ struct ALMetalWorldLightMapScene
     const ALMetalWorldDirectionalShadows* directional_shadows = nullptr;
     const ALMetalTexture* noise_texture = nullptr;
     ALMetalWorldLightMapConstants constants;
+    // Keep sun visibility at the G-buffer extent and produce SSAO plus both
+    // blurs at half width/height in the optional separate output owner.
+    bool half_resolution_ssao = false;
 };
 
 // One retained strip of the WindLight sky dome. The vertex/index buffers are
@@ -2738,10 +2742,12 @@ enum class ALMetalProbeLightingPath : std::uint8_t { none, separate_passes, memo
 struct ALMetalWorldBaseLightingScene
 {
     const ALMetalRenderTarget* gbuffer = nullptr;
-    // Transitional producer: the exact GL sun-shadow/SSAO result after its
-    // configured blur. The native soften owner consumes it without changing
-    // its response curve while the shadow/SSAO producers are migrated.
+    // Native full-resolution RG8 directional visibility and SSAO after blur.
     const ALMetalTexture* light_map = nullptr;
+    // Optional half-resolution RG8 SSAO publication. Its G channel replaces
+    // light_map.g through four-tap depth-aware reconstruction; full G-buffer
+    // depth guides reject other surfaces and sun visibility stays full size.
+    const ALMetalTexture* separate_ssao = nullptr;
     const ALMetalWorldReflectionProbes* reflection_probes = nullptr;
     // Mutually exclusive with reflection_probes. This is the current
     // LLCubeMap publication used by class2/deferred/reflectionProbeF.glsl
@@ -3451,9 +3457,12 @@ public:
 
     // Produce the deferred RG light map from native G-buffer depth/normals:
     // directional visibility in R and bilateral two-axis SSAO in G.
+    // With half_resolution_ssao, the return retains full-size sun visibility
+    // and the required separate owner receives the reduced SSAO G channel.
     std::unique_ptr<ALMetalRenderTarget> renderLightMap(
         const ALMetalWorldLightMapScene& scene,
-        std::string* error = nullptr);
+        std::string* error = nullptr,
+        std::unique_ptr<ALMetalRenderTarget>* separate_ssao = nullptr);
 
     // Load the retained world G-buffer and fill only its clear-depth pixels
     // with the exact full-HDRI branch of the deferred sky dome. Geometry is

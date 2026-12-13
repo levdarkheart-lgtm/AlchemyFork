@@ -1,5 +1,9 @@
 # Current maintenance state
 
+## Issue115 — owner-selected half-resolution SSAO crude gate
+
+[Task](../work/active/issue-115-half-ssao.md): Class3/Full default, PR116 unmerged. Crude69910 gives AOunion14.337→10.142ms and mean frame47.612→42.523ms; owner declines restoredOFF. Corrected careful69912/6062 proves depth-aware Half, AOunion7.666ms, lighting26.492ms, mean frame48.597ms; no FPS gain demonstrated against old Full47.612ms. Probe shader changes automatic→generic, live reason unrecorded; existing automatic GPU test passes. Midday owner-attested; wrong75%Spatial profiles excluded. Quality gates pending; Full stays reference. Ordered projector117 next; exposure skipped below3ms.
+
 ## Issues104/106/107 — accepted native lighting improvements — 12 December 2026
 
 [Probe task](../work/active/issue-107-ordinary-probe-traversal.md) records owner acceptance and explicit main/push approval. Review69898/source189eeb65a5 yields19.1368→21.4039FPS in separate30s native Standard windows; complete native lighting fragment medians24.4971→18.8835ms. Sequential one-scene evidence, one partial ON profile, no restored live OFF or raw percentiles; private audits preserve limits. Cleanupc21ebb901d removes the experiment UI/setting and directly enables the same certified main owner; generic tap math/fallbacks remain. Final69899 embedsc21; its packaged metallib is identical to measured69898. Final build/app and affected qualification/integration receipts are in the task ledger. Owner Quit is normal; all logs retained, startup19s watch gap explicit.
@@ -149,7 +153,6 @@ remaining independent consumer boundaries; no repeated collection is required.
 
 The owner-authorized promotion `9cd0c904c5d3` retains the accepted fa12 viewer tree. Main is the canonical native checkout and manual-package default. Historic packages retain their actual source identities. [Promotion identities and checks](../../maintenance/MAIN_PROMOTION.md).
 ## Next actions
-
 Issue94 build/UI checks and personal owner verification are complete; [PR95](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/95) and GitHub94 retain the authorized publication receipt. Accepted61/92 stay closed.
 Accepted51/52require no new repair collection. Preserve separate41/42 and parked43.
 Tests do not establish prolonged stability or strict no-GL runtime qualification.
