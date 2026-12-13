@@ -874,3 +874,119 @@ TEST_CASE("almetal: successful world shader reload retains populated lighting ti
         CHECK(inputs.pixels(*rerendered) == expected);
     }
 }
+
+TEST_CASE("almetal: experimental GPU point tiles preserve scope and transaction safety",
+          "[almetal][main-lighting-renderpass][point-tiles-experiment]")
+{
+    @autoreleasepool
+    {
+        sky_test::Fixture f;
+        struct RestoreTiming
+        {
+            bool old=ALMetalDevice::commandTimingEnabled();
+            RestoreTiming() {ALMetalDevice::setCommandTimingEnabled(true);}
+            ~RestoreTiming() {ALMetalDevice::setCommandTimingEnabled(old);}
+        } timing;
+        auto data=ALMetalWorldFrameData::create(*f.device,&f.error);REQUIRE(data);
+        f.renderer->setFrameData(data);
+        std::uint64_t generation=0;
+        for (bool reverse:{false,true}) for (bool pbr:{false,true})
+        {
+            Inputs inputs(f,97,65,reverse,true,true,pbr);
+            const auto configure=[&](unsigned count)
+            {
+                inputs.populate(count,2);
+                for (auto& light:inputs.point_recipe)
+                {
+                    light.position_radius[0]=-.25f;
+                    light.position_radius[2]=-3.f;light.position_radius[3]=1.4f;
+                    light.screen_rect[0]=0;light.screen_rect[1]=0;
+                    light.screen_rect[2]=48;light.screen_rect[3]=65;
+                }
+            };
+            configure(16);
+            const auto depth=f.read<std::uint32_t>(*inputs.gbuffer->depthStencilTexture());
+            const auto stencil=f.stencil(*inputs.gbuffer->depthStencilTexture());
+            const auto sample=depth[(65u/2u)*97u+24u];
+            float device_depth=0.f;std::memcpy(&device_depth,&sample,sizeof(sample));
+            const float ndc_z=reverse ? device_depth : device_depth*2.f-1.f;
+            inputs.base.constants.inverse_projection[14]=-4.f-ndc_z;
+            const auto run=[&](bool enabled,std::size_t bounded)
+            {
+                f.error.clear();data->beginFrame(++generation);
+                REQUIRE(f.renderer->beginCommandBatch("Point tile experiment regression",&f.error));
+                auto local=inputs.local(inputs.point_recipe);local.bounded_light_count=bounded;
+                local.experimental_point_tiles=enabled;
+                local.additive_pass_count=128;
+                auto projector=inputs.projector(inputs.projector_recipe);
+                projector.additive_pass_count=128;
+                const auto before=ALMetalDevice::encodedDrawCallCount();
+                auto result=f.renderer->renderMainLightingChain(inputs.base,&inputs.sky,
+                    local,projector,&f.error);
+                INFO(f.error);REQUIRE(result.status==Status::encoded);REQUIRE(result.target);
+                const auto draws=ALMetalDevice::encodedDrawCallCount()-before;
+                REQUIRE(f.renderer->commitCommandBatch(&f.error));REQUIRE(f.device->waitUntilIdle(&f.error));
+                CHECK(f.read<std::uint32_t>(*result.target->depthStencilTexture())==depth);
+                CHECK(f.stencil(*result.target->depthStencilTexture())==stencil);
+                return std::pair{std::move(result.target),draws};
+            };
+            auto reference=run(false,16);
+            const auto stats=f.renderer->pointTileStats();
+            auto window=ALMetalStageTimingWindow::create(*f.device,32,&f.error,true);REQUIRE(window);
+            std::pair<std::unique_ptr<ALMetalRenderTarget>,std::uint64_t> candidate;
+            {
+                ALMetalStageTimingScope scope(window.get(),generation+1,1,-1);
+                candidate=run(true,16);
+            }
+            REQUIRE(window->seal(&f.error));std::vector<ALMetalStageTimingResult> stages;
+            REQUIRE(window->poll(stages,&f.error));REQUIRE(window->isFinished());
+            bool selected=false;
+            for (const auto& stage:stages) for (const auto& pipeline:stage.pipelines)
+                selected|=pipeline.fragment=="almetal_world_local_light_tiles_fragment";
+            CHECK(selected);
+            CHECK(candidate.second+15==reference.second);
+            const auto active=f.renderer->pointTileStats();CHECK(active.encoded==stats.encoded+1);
+            CHECK(active.removed_draws==stats.removed_draws+15);
+            auto old=inputs.pixels(*reference.first),now=inputs.pixels(*candidate.first);
+            REQUIRE(old.size()==now.size());
+            for (std::size_t i=0;i<now.size();++i)
+            {
+                CHECK(now[i][3]==old[i][3]);
+                for (unsigned c=0;c<3;++c) CHECK(std::isfinite(sky_test::half(now[i][c])));
+                if (i%97>=48) CHECK(now[i]==old[i]);
+            }
+            // HDR RGB equivalence is deliberately NOT asserted: its failed gate
+            // is retained and owner-waived only for this performance experiment.
+            auto warm=run(true,16);
+            CHECK(inputs.pixels(*warm.first)==now);
+            CHECK(f.renderer->pointTileStats().reused==active.reused+1);
+            CHECK(f.renderer->pointTileStats().mask_allocations==active.mask_allocations);
+            auto restored=run(false,16);CHECK(inputs.pixels(*restored.first)==old);
+            configure(0);auto dark=run(false,0);
+            CHECK(hasRGBIncrease(old,inputs.pixels(*dark.first)));
+            configure(33);auto overflow_reference=run(false,33);
+            const auto overflow=f.renderer->pointTileStats();
+            auto overflow_candidate=run(true,33);
+            CHECK(inputs.pixels(*overflow_reference.first)==inputs.pixels(*overflow_candidate.first));
+            CHECK(f.renderer->pointTileStats().encoded==overflow.encoded);
+            CHECK(f.renderer->pointTileStats().declined==overflow.declined+1);
+            configure(16);auto inside_reference=run(false,0),inside_candidate=run(true,0);
+            CHECK(inputs.pixels(*inside_reference.first)==inputs.pixels(*inside_candidate.first));
+            const unsigned moved=2u+2u*unsigned(reverse)+unsigned(pbr);
+            inputs.point_recipe[0].screen_rect[0]=moved;inputs.point_recipe[0].screen_rect[2]=48u-moved;
+            data->beginFrame(++generation);
+            REQUIRE(f.renderer->beginCommandBatch("Abandon point tile producer",&f.error));
+            auto local=inputs.local(inputs.point_recipe);local.bounded_light_count=16;
+            local.experimental_point_tiles=true;
+            const auto before_failure=f.renderer->pointTileStats();
+            f.renderer->failNextMainLightingChainAfterBaseForTesting();
+            auto failed=f.renderer->renderMainLightingChain(inputs.base,&inputs.sky,local,
+                inputs.projector(inputs.projector_recipe),&f.error);
+            CHECK(failed.status==Status::failed);CHECK_FALSE(failed.target);
+            CHECK_FALSE(f.renderer->commitCommandBatch(&f.error));
+            CHECK(f.renderer->pointTileStats().prepared==before_failure.prepared+1);
+            auto retry=run(true,16);REQUIRE(retry.first);
+            CHECK(f.renderer->pointTileStats().prepared==before_failure.prepared+2);
+        }
+    }
+}

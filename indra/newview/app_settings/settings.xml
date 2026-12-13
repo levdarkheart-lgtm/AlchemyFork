@@ -8025,6 +8025,13 @@
     <key>Type</key><string>Boolean</string>
     <key>Value</key><integer>0</integer>
   </map>
+  <key>RenderMetalExperimentalPointTiles</key>
+  <map>
+    <key>Comment</key><string>Temporary owner-authorized performance experiment: GPU tile lists and grouped point accumulation. Changed half-float blend boundaries fail the Class2 quality gate. Default off; main native HDR/SDR only, unsupported routes preserve ordinary lighting.</string>
+    <key>Persist</key><integer>0</integer>
+    <key>Type</key><string>Boolean</string>
+    <key>Value</key><integer>0</integer>
+  </map>
   <key>RenderMetalShadowViewOverlap</key>
   <map>
     <key>Comment</key><string>Diagnostic one-view CPU overlap: capture the next main shadow view while native encoding consumes the previous owned view. Original shadow submission admission and owner query/cache settlement remain authoritative. Disabled pending complete-path costs.</string>

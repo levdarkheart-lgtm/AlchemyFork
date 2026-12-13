@@ -2,7 +2,7 @@
 
 ## Current assignment — Issue110 Class2 GPU-point experiment
 
-[Task](../metal/work/active/issue-110-gpu-point-tiles.md) pins main9c3e2cf0a3 and the owner acceptance rules before implementation. First numerical and full-cost gates precede runtime eligibility/compare mode and owner build; defaultOFF/reference/fallback remain. Push scoped branch for Claude review before owner build; main merge/default activation unapproved. No gain inferred from historical point samples or synthetic44-blend results.
+[Task](../metal/work/active/issue-110-gpu-point-tiles.md) retains the raw HDR failure and the owner's explicit temporary performance-only exception. DefaultOFF GPUmask/point consumer passes14cases/121228native assertions; complete-cost cached/fresh screens are next, then matched liveFPS if warranted. Scoped branch publication before owner build is authorized; quality/default/main/release acceptance is not. Preserve failed controls, rejected58 and private evidence.
 
 ## Current assignment — accepted native lighting integration
 

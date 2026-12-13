@@ -12920,6 +12920,187 @@ fragment float4 almetal_world_local_light_fragment(
         pass_ceiling), 0.0);
 }
 
+// Issue110 performance-only experiment. One invocation owns one tile word.
+// Host admission limits the immutable point list to32 and validates rectangles.
+kernel void almetal_world_point_light_tiles(
+    const device ALMetalWorldLocalLight* lights [[buffer(0)]],
+    device uint* masks [[buffer(1)]],
+    constant uint4& grid [[buffer(2)]],
+    constant uint& count [[buffer(3)]],
+    uint2 tile [[thread_position_in_grid]])
+{
+    if (any(tile >= grid.xy)) return;
+    const uint2 first = tile * 16u;
+    const uint2 end = min(first + 16u, grid.zw);
+    uint word = 0u;
+    for (uint index = 0u; index < min(count, 32u); ++index)
+    {
+        const uint4 rectangle = lights[index].screen_rect;
+        if (all(rectangle.zw > 0u) && all(rectangle.xy < end) &&
+            all(rectangle.xy + rectangle.zw > first)) word |= 1u << index;
+    }
+    masks[size_t(tile.y) * grid.x + tile.x] = word;
+}
+
+fragment float4 almetal_world_local_light_tiles_fragment(
+    ALMetalWorldLocalLightVaryings input [[stage_in]],
+    const device ALMetalWorldLocalLight* lights [[buffer(0)]],
+    constant ALMetalWorldLocalLightingConstants& constants [[buffer(1)]],
+    texture2d<float> albedo_texture [[texture(0)]],
+    texture2d<float> specular_texture [[texture(1)]],
+    texture2d<float> normal_texture [[texture(2)]],
+    texture2d<float> depth_texture [[texture(3)]],
+    texture2d<float> brdf_lut [[texture(4)]],
+    sampler point_sampler [[sampler(0)]],
+    sampler brdf_sampler [[sampler(1)]],
+    const device uint* tile_masks [[buffer(2)]],
+    constant uint4& tile_grid [[buffer(3)]])
+{
+    const uint2 pixel = uint2(input.position.xy);
+    if (any(pixel >= tile_grid.zw)) discard_fragment();
+    const uint word = tile_masks[size_t(pixel.y / 16u) * tile_grid.x + pixel.x / 16u];
+    if (word == 0u) discard_fragment();
+    const float depth = depth_texture.sample(
+        point_sampler, input.texcoord).r;
+    const bool reverse_z = constants.config.y != 0u;
+    if ((reverse_z && depth <= 0.0) || (!reverse_z && depth >= 1.0))
+    {
+        discard_fragment();
+    }
+
+    const float ndc_z = reverse_z ? depth : depth * 2.0 - 1.0;
+    float4 position = constants.inverse_projection *
+        float4(input.texcoord * 2.0 - 1.0, ndc_z, 1.0);
+    position.w = max(position.w, 0.000001);
+    position /= position.w;
+
+    const float4 normal_sample = normal_texture.sample(
+        point_sampler, input.texcoord);
+    const float3 normal = almetal_world_oct_decode(normal_sample.xy);
+    const float3 base_color = albedo_texture.sample(
+        point_sampler, input.texcoord).rgb;
+    float4 specular = specular_texture.sample(
+        point_sampler, input.texcoord);
+    const bool has_pbr = abs(normal_sample.a - 0.67) < 0.1;
+    const float3 view = -normalize(position.xyz);
+    const float pass_ceiling = almetal_world_light_pass_ceiling(constants.config.z);
+    float3 final_color = 0.0;
+
+    if (has_pbr)
+    {
+        const float perceptual_roughness =
+            specular.g + specular.a / 255.0;
+        const float metallic = specular.b;
+        const float3 diffuse_color = base_color * (1.0 - metallic);
+        const float3 specular_color = mix(
+            float3(0.04), base_color, metallic);
+        const float3 energy_compensation =
+            almetal_pbr_energy_compensation(
+                brdf_lut, brdf_sampler, specular_color,
+                perceptual_roughness, dot(normal, view));
+
+        for (uint remaining = word; remaining != 0u; remaining &= remaining - 1u)
+        {
+            const uint index = ctz(remaining);
+            if (index >= constants.config.x) continue;
+            const device ALMetalWorldLocalLight& light = lights[index];
+            // Tile overlap is conservative; retain the exact original scissor.
+            if (any(pixel < light.screen_rect.xy) ||
+                any(pixel - light.screen_rect.xy >= light.screen_rect.zw)) continue;
+            const float3 light_vector =
+                light.position_radius.xyz - position.xyz;
+            const float light_distance = length(light_vector);
+            const float normalized_distance =
+                light_distance / light.position_radius.w;
+            if (normalized_distance <= 1.0)
+            {
+                const float3 light_direction = normalize(light_vector);
+                const float distance_attenuation =
+                    almetal_legacy_distance_attenuation(
+                        normalized_distance, light.color_falloff.w);
+                const ALMetalPBRPreviewPunctual punctual =
+                    almetal_pbr_punctual(
+                        diffuse_color, specular_color,
+                        perceptual_roughness, normal, view,
+                        light_direction);
+                const float3 lobe = punctual.nl *
+                    (punctual.diffuse +
+                     punctual.specular * energy_compensation);
+                final_color += almetal_bounded_radiance(
+                    almetal_bounded_radiance(
+                    distance_attenuation * light.color_falloff.rgb * 3.0 * lobe,
+                    pass_ceiling) * constants.surface.y, pass_ceiling);
+            }
+        }
+    }
+    else
+    {
+        specular.rgb = almetal_srgb_to_linear(specular.rgb);
+        for (uint remaining = word; remaining != 0u; remaining &= remaining - 1u)
+        {
+            const uint index = ctz(remaining);
+            if (index >= constants.config.x) continue;
+            const device ALMetalWorldLocalLight& light = lights[index];
+            // Tile overlap is conservative; retain the exact original scissor.
+            if (any(pixel < light.screen_rect.xy) ||
+                any(pixel - light.screen_rect.xy >= light.screen_rect.zw)) continue;
+            const float3 light_vector =
+                light.position_radius.xyz - position.xyz;
+            const float light_distance = length(light_vector);
+            const float normalized_distance =
+                light_distance / light.position_radius.w;
+            if (normalized_distance > 1.0 ||
+                dot(normal, light_vector) <= 0.0)
+            {
+                continue;
+            }
+
+            float3 half_vector;
+            float3 light_direction;
+            float nh;
+            float nl;
+            float nv;
+            float vh;
+            almetal_legacy_half_vectors(
+                light_vector, normal, view, half_vector,
+                light_direction, nh, nl, nv, vh);
+            const float distance_attenuation =
+                almetal_legacy_distance_attenuation(
+                    normalized_distance, light.color_falloff.w);
+            float lit = nl * distance_attenuation;
+            float3 contribution =
+                light.color_falloff.rgb * lit * base_color;
+            if (specular.a > 0.0)
+            {
+                lit = min(nl * 6.0, 1.0) * distance_attenuation;
+                const float fresnel =
+                    pow(1.0 - vh, 5.0) * 0.4 + 0.5;
+                const float geometry_denominator = 2.0 * nh;
+                const float geometry = max(
+                    0.0, min(geometry_denominator * nv / vh,
+                             geometry_denominator * nl / vh));
+                if (dot(normal, half_vector) > 0.0)
+                {
+                    const float lobe = fresnel *
+                        almetal_legacy_blinn_phong_lobe(
+                            nh, specular.a, constants.surface.x) *
+                        geometry / (nh * nl);
+                    contribution += lit * lobe *
+                        light.color_falloff.rgb * specular.rgb;
+                }
+            }
+            final_color += almetal_bounded_radiance(
+                    almetal_bounded_radiance(
+                contribution, pass_ceiling) * constants.surface.y, pass_ceiling);
+        }
+    }
+
+    // Per-light clamps/gain above are unchanged; grouping the attachment's
+    // intermediate half-float blend boundaries is this experiment's deviation.
+    return float4(almetal_world_bounded_radiance(final_color), 0.0);
+}
+
+
 static float3 almetal_world_pre_water_pbr_local_light(
     ALMetalWorldLegacyAlphaLight light,
     float3 diffuse_color, float3 specular_color,

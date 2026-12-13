@@ -2618,6 +2618,137 @@ struct ALMetalWorldGBufferRenderer::Impl
         return lighting_data->publish(command, bytes, length, slice, error, deduplicate);
     }
 
+    struct PointTileSlot
+    {
+        std::unique_ptr<ALMetalBuffer> masks;
+        std::array<std::array<std::uint32_t,4>,32> rectangles{};
+        std::array<std::uint32_t,4> grid{};
+        std::shared_ptr<const ALMetalShaderLibrary> library;
+        std::uint64_t epoch=0;
+        std::uint32_t count=0;
+        std::shared_ptr<const ALMetalCommandCompletion> producer;
+        std::array<std::shared_ptr<const ALMetalCommandCompletion>,8> readers{};
+        std::size_t reader_count=0;
+        bool valid=false;
+    };
+    std::array<PointTileSlot,4> point_tile_slots;
+    ALMetalPointTileStats point_tile_stats;
+    std::unique_ptr<ALMetalComputePipeline> point_tile_preparation;
+    std::array<std::unique_ptr<ALMetalRenderPipeline>,2> point_tile_pipelines;
+
+    void retirePointTiles() noexcept
+    {
+        for (auto& slot:point_tile_slots)
+        {
+            if (slot.producer && slot.producer->isComplete())
+            {
+                if (slot.producer->status()!=ALMetalCommandStatus::completed) slot.valid=false;
+                slot.producer.reset();
+            }
+            std::size_t live=0;
+            for (std::size_t i=0;i<slot.reader_count;++i)
+                if (!slot.readers[i]->isComplete())
+                {
+                    if (live!=i) slot.readers[live]=std::move(slot.readers[i]);
+                    ++live;
+                }
+            for (std::size_t i=live;i<slot.reader_count;++i) slot.readers[i].reset();
+            slot.reader_count=live;
+        }
+    }
+
+    // Performance-only opt-in.0declines before a new prefix;−1 cancels the
+    // enclosing transaction. Slots never mutate interned CPU pages.
+    int preparePointTiles(ALMetalCommandBuffer& command,
+        const ALMetalWorldLocalLightingScene& scene,
+        ALMetalWorldDataSlice& lights, const ALMetalBuffer*& masks,
+        bool& prefix, std::string* error)
+    {
+        ++point_tile_stats.requested;
+        const auto decline=[&] { ++point_tile_stats.declined;
+            if (error) error->clear(); return 0; };
+        const auto& d=scene.gbuffer->descriptor();
+        if (!point_tile_preparation || !point_tile_pipelines[1] || !scene.hdr ||
+            scene.bounded_light_count<2 || scene.bounded_light_count>32 ||
+            !d.width || !d.height) return decline();
+        const std::array<std::uint32_t,4> grid{
+            1u+(d.width-1u)/16u,1u+(d.height-1u)/16u,d.width,d.height};
+        const auto bytes=std::uint64_t(grid[0])*grid[1]*sizeof(std::uint32_t);
+        if (bytes>4u*1024u*1024u) return decline();
+        std::array<std::array<std::uint32_t,4>,32> rectangles{};
+        for (std::size_t i=0;i<scene.bounded_light_count;++i)
+        {
+            const auto* r=scene.lights[i].screen_rect;
+            if (!r[2] || !r[3] || r[0]>d.width || r[1]>d.height ||
+                r[2]>d.width-r[0] || r[3]>d.height-r[1]) return decline();
+            std::copy_n(r,4,rectangles[i].begin());
+        }
+        auto token=command.completionToken();
+        if (!token || command.isCommitted()) return decline();
+        const auto epoch=frame_data ? frame_data->builtinLibraryEpoch() : 0;
+        PointTileSlot* selected=nullptr;
+        for (auto& slot:point_tile_slots)
+        {
+            const auto end=slot.readers.begin()+slot.reader_count;
+            if (slot.valid && (!slot.producer || slot.producer==token) &&
+                slot.library==library && slot.epoch==epoch && slot.grid==grid &&
+                slot.count==scene.bounded_light_count && slot.rectangles==rectangles &&
+                (slot.reader_count<slot.readers.size() ||
+                 std::find(slot.readers.begin(),end,token)!=end)) selected=&slot;
+        }
+        const bool cached=selected!=nullptr;
+        if (!selected)
+            for (auto& slot:point_tile_slots)
+                if (!slot.producer && !slot.reader_count) {selected=&slot;break;}
+        if (!selected) return decline();
+        auto& slot=*selected;
+        try
+        {
+            if (!publishLightingData(command,scene.lights,
+                    scene.light_count*sizeof(ALMetalWorldLocalLight),lights,error)) return decline();
+            if (!cached)
+            {
+                slot.valid=false;
+                if (!slot.masks || slot.masks->length()<bytes)
+                {
+                    ALMetalBufferDescriptor descriptor;
+                    descriptor.length=static_cast<std::size_t>(bytes);
+                    descriptor.storage=ALMetalStorageMode::private_gpu;
+                    descriptor.label="Alchemy experimental point tile masks";
+                    auto fresh=ALMetalBuffer::create(*device,descriptor,error);
+                    if (!fresh) return decline();
+                    slot.masks=std::move(fresh);++point_tile_stats.mask_allocations;
+                }
+                slot.rectangles=rectangles;slot.grid=grid;slot.library=library;
+                slot.epoch=epoch;slot.count=static_cast<std::uint32_t>(scene.bounded_light_count);
+                slot.producer=token;
+                prefix=true; // begin may enter Metal before a wrapper allocation fails.
+                auto encoder=ALMetalComputeEncoder::begin(command,"Alchemy experimental point tile preparation",error);
+                if (!encoder) {++point_tile_stats.failed;return -1;}
+                const auto group=std::min(32u,point_tile_preparation->maximumTotalThreadsPerThreadgroup());
+                const bool encoded=group && encoder->setPipeline(*point_tile_preparation,error) &&
+                    encoder->setBuffer(0,*lights.buffer,lights.offset,error) &&
+                    encoder->setBuffer(1,*slot.masks,0,error) &&
+                    encoder->setBytes(2,grid.data(),sizeof(grid),error) &&
+                    encoder->setBytes(3,&slot.count,sizeof(slot.count),error) &&
+                    encoder->dispatch(grid[0],grid[1],1,group,1,1,error);
+                const bool ended=encoder->end(error);
+                if (!encoded || !ended) {++point_tile_stats.failed;return -1;}
+                slot.valid=true;++point_tile_stats.prepared;
+            }
+            else ++point_tile_stats.reused;
+            const auto end=slot.readers.begin()+slot.reader_count;
+            if (std::find(slot.readers.begin(),end,token)==end)
+                slot.readers[slot.reader_count++]=token;
+            masks=slot.masks.get();return 1;
+        }
+        catch (...)
+        {
+            if (prefix) {slot.valid=false;++point_tile_stats.failed;return -1;}
+            return decline();
+        }
+    }
+
     bool setLightingData(ALMetalRenderEncoder& encoder,
         ALMetalCommandBuffer& command, std::uint32_t index, const void* bytes,
         std::size_t length, std::string* error)
@@ -4125,6 +4256,9 @@ ALMetalShadowIndirectStats ALMetalShadowEncodingContext::shadowIndirectStats() c
 
 ALMetalWorldConstantStats ALMetalShadowEncodingContext::constantStats() const noexcept
 { return mImpl ? mImpl->peer->constantStats() : ALMetalWorldConstantStats{}; }
+
+ALMetalPointTileStats ALMetalWorldGBufferRenderer::pointTileStats() const noexcept
+{ return mImpl ? mImpl->point_tile_stats : ALMetalPointTileStats{}; }
 
 bool ALMetalWorldGBufferRenderer::reloadShaders(std::string* error)
 {
@@ -6304,6 +6438,15 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
             ALMetalRenderPipeline::create(device, main_local_descriptor, error);
         if (!impl->main_local_light_pipelines[hdr]) return nullptr;
 
+        if (impl->library->hasFunction("almetal_world_local_light_tiles_fragment"))
+        {
+            auto tiled=main_local_descriptor;
+            tiled.fragment_function="almetal_world_local_light_tiles_fragment";
+            tiled.label="Alchemy experimental tiled point-light pipeline";
+            std::string optional_error;
+            impl->point_tile_pipelines[hdr]=ALMetalRenderPipeline::create(device,tiled,&optional_error);
+        }
+
         descriptor.fragment_function =
             "almetal_world_projector_light_fragment";
         descriptor.label = hdr
@@ -6734,6 +6877,15 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
         std::string optional_error;
         impl->probe_candidate_pipeline =
             ALMetalComputePipeline::create(device, candidates, &optional_error);
+    }
+
+    if (impl->library->hasFunction("almetal_world_point_light_tiles"))
+    {
+        ALMetalComputePipelineDescriptor tiled;
+        tiled.library=impl->library.get();tiled.function="almetal_world_point_light_tiles";
+        tiled.label="Alchemy experimental point tile preparation pipeline";
+        std::string optional_error;
+        impl->point_tile_preparation=ALMetalComputePipeline::create(device,tiled,&optional_error);
     }
 
     ALMetalComputePipelineDescriptor hero_filter_descriptor;
@@ -12490,7 +12642,8 @@ bool ALMetalWorldGBufferRenderer::validateLocalLighting(
 
 bool ALMetalWorldGBufferRenderer::encodeLocalLighting(
     ALMetalRenderEncoder& encoder, ALMetalCommandBuffer& command,
-    const ALMetalWorldLocalLightingScene& scene, LightingAttachments attachments, std::string* error)
+    const ALMetalWorldLocalLightingScene& scene, LightingAttachments attachments, std::string* error,
+    const ALMetalWorldDataSlice* prepared_lights, const ALMetalBuffer* point_masks)
 {
     const bool with_depth = attachments != LightingAttachments::color_only;
     const auto& input = scene.gbuffer->descriptor();
@@ -12513,8 +12666,8 @@ bool ALMetalWorldGBufferRenderer::encodeLocalLighting(
     bool encoded = true;
     if (scene.light_count != 0)
     {
-        ALMetalWorldDataSlice lights;
-        if (!mImpl->publishLightingData(command, scene.lights,
+        ALMetalWorldDataSlice lights=prepared_lights ? *prepared_lights : ALMetalWorldDataSlice{};
+        if (!lights.buffer && !mImpl->publishLightingData(command, scene.lights,
                 scene.light_count * sizeof(ALMetalWorldLocalLight), lights, error))
             return false;
         WorldLocalLightingConstants constants;
@@ -12579,8 +12732,23 @@ bool ALMetalWorldGBufferRenderer::encodeLocalLighting(
                         ALMetalPrimitiveType::triangle, 0, 3, 1, error);
             };
 
+        if (point_masks)
+        {
+            const std::array<std::uint32_t,4> grid{1u+(input.width-1u)/16u,
+                1u+(input.height-1u)/16u,input.width,input.height};
+            constants.config[0]=static_cast<std::uint32_t>(scene.bounded_light_count);
+            encoded=encoded && encoder.setScissor(scissor,error) &&
+                encoder.setPipeline(*mImpl->point_tile_pipelines[format],error) &&
+                encoder.setFragmentBuffer(0,*lights.buffer,lights.offset,error) &&
+                encoder.setFragmentBytes(1,&constants,sizeof(constants),error) &&
+                encoder.setFragmentBuffer(2,*point_masks,0,error) &&
+                encoder.setFragmentBytes(3,grid.data(),sizeof(grid),error) &&
+                encoder.draw(ALMetalPrimitiveType::triangle,0,3,1,error);
+            if (encoded) {++mImpl->point_tile_stats.encoded;
+                mImpl->point_tile_stats.removed_draws+=scene.bounded_light_count-1;}
+        }
         for (std::size_t index = 0;
-             index < scene.bounded_light_count; ++index)
+             !point_masks && index < scene.bounded_light_count; ++index)
         {
             const ALMetalWorldLocalLight& light = scene.lights[index];
             const ALMetalScissorRect light_scissor{
@@ -26941,6 +27109,23 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         }
     }
 
+    // OFF and unsupported views also release completed native command graphs.
+    if (mImpl->point_tile_stats.requested) mImpl->retirePointTiles();
+    ALMetalWorldDataSlice prepared_point_lights;
+    const ALMetalBuffer* point_masks=nullptr;
+    if (local && local->experimental_point_tiles)
+    {
+        if (!tile_light_map && !use_ssr_tile && scene.diagnostic_view.view_kind==1 && scene.hdr)
+        {
+            bool prefix=false;
+            const auto result=mImpl->preparePointTiles(*command,*local,prepared_point_lights,
+                point_masks,prefix,error);
+            if (prefix && native_prefix) *native_prefix=true;
+            if (result<0) return nullptr;
+        }
+        else {++mImpl->point_tile_stats.requested;++mImpl->point_tile_stats.declined;}
+    }
+
     if (pass && native_prefix) *native_prefix = true;
     auto encoder = pass ? ALMetalRenderEncoder::begin(
         *command, *pass, local ? "Alchemy main base-sky-point-projector encoder" : "Alchemy world depth-classified base-light encoder",
@@ -27094,7 +27279,8 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         const auto attachments = use_ssr_tile ? LightingAttachments::with_ssr_tile
                                               : LightingAttachments::with_depth;
         encoded = encoder->setDepthStencilState(mImpl->overlay_composite_depth.get(), error) &&
-            encodeLocalLighting(*encoder, *command, *local, attachments, error) &&
+            encodeLocalLighting(*encoder, *command, *local, attachments, error,
+                prepared_point_lights.buffer ? &prepared_point_lights : nullptr,point_masks) &&
             encodeProjectorLighting(*encoder, *projector, projector_needs_shadows, attachments, error);
     }
     const bool ended = encoder->end(error);

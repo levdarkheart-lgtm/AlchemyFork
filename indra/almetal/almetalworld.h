@@ -1421,6 +1421,15 @@ struct ALMetalWorldLocalLightingScene
     bool reverse_z = false;
     bool hdr = false;
     bool classic_mode = false;
+    // Owner-authorized performance experiment only; the changed FP16 blend
+    // boundaries fail the Class2 HDR quality gate. Default/reference stays off.
+    bool experimental_point_tiles = false;
+};
+
+struct ALMetalPointTileStats
+{
+    std::uint64_t requested=0, prepared=0, reused=0, encoded=0;
+    std::uint64_t declined=0, failed=0, mask_allocations=0, removed_draws=0;
 };
 
 struct alignas(16) ALMetalWorldProjectorLight
@@ -3035,6 +3044,7 @@ public:
                              std::string* error = nullptr);
     ALMetalWorldMainFrameStats mainFrameStats() const noexcept;
     ALMetalWorldLightingTileStats lightingTileStats() const noexcept;
+    ALMetalPointTileStats pointTileStats() const noexcept;
     // The identity is a monotonic logical shadow-view GROUP serial, which
     // need not equal the simulation/presentation gFrameCount. Production
     // streams up to six view commands per group with two pending groups,
@@ -3604,7 +3614,9 @@ private:
         std::string* error);
     bool encodeLocalLighting(ALMetalRenderEncoder& encoder,
         ALMetalCommandBuffer& command, const ALMetalWorldLocalLightingScene& scene,
-        LightingAttachments attachments, std::string* error);
+        LightingAttachments attachments, std::string* error,
+        const ALMetalWorldDataSlice* prepared_lights = nullptr,
+        const ALMetalBuffer* point_masks = nullptr);
     bool prepareProjectorLighting(const ALMetalRenderTarget& target,
         const ALMetalWorldProjectorLightingScene& scene,
         bool& needs_shadows, std::string* error);

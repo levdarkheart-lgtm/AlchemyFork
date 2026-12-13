@@ -2,7 +2,7 @@
 
 ## Issue110 — Class2 GPU-point experiment — 13 December 2026
 
-[Task](../work/active/issue-110-gpu-point-tiles.md) starts at fetched main9c3e2cf0a3 in one isolated checkout. Owner authorizes off-default GPU-built bounded-point lists under declared HDR/display/same-frame/heatmap/certificate/no-new-allocation/A-B-A/five-view gates and push-before-owner-build. Preserve rejected58/PPD793; first qualify actual numerical feasibility and complete costs. No new renderer pass, FPS gain or owner build is claimed.
+[Task](../work/active/issue-110-gpu-point-tiles.md) pins main9c3e2cf0a3. Bounded/default-scale raw16/32-light grouping fails the declared HDR gate; all controls/premise corrections are retained. Owner explicitly waives that difference for a temporary defaultOFF performance experiment only. GPUmask/FP32consumer prototype passes3native CTests/14cases/121228assertions with API+GPU Validation; exact scope/depth/stencil/restoredOFF/cancelretry controls pass. Complete-cost cached/fresh screens precede any liveFPS conclusion; push for Claude review before owner build. No quality/default/main acceptance or new viewer launch.
 
 ## Issues104/106/107 — accepted native lighting improvements — 12 December 2026
 

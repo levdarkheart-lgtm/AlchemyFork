@@ -17597,6 +17597,14 @@ void LLPipeline::renderMetalWorldLocalLights(
     scene.reverse_z = capture.reverse_z;
     scene.hdr = capture.hdr;
     scene.classic_mode = LLRender::sClassicMode;
+    static LLCachedControl<bool> experimental_point_tiles(
+        gSavedSettings,"RenderMetalExperimentalPointTiles",false);
+    scene.experimental_point_tiles = experimental_point_tiles && capture.main_lighting_ready &&
+        capture.hdr && !mMetalDisplayOutputStatus.edr &&
+        mResourceInputs.mMainResolutionMode == ALRenderResourceInputs::MainResolutionMode::Native &&
+        mRT == &mMainRT && !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive &&
+        !gSnapshot && !gCubeSnapshot && !sCutoutRender && !sRenderingHUDs;
+
 
     if (capture.main_lighting_ready)
     {
