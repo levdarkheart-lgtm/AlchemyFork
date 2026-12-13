@@ -8039,6 +8039,13 @@
     <key>Type</key><string>Boolean</string>
     <key>Value</key><integer>0</integer>
   </map>
+  <key>RenderMetalBatchUnshadowedProjectors</key>
+  <map>
+    <key>Comment</key><string>Default-off Class2 experiment: one fullscreen draw evaluates up to16 compatible unshadowed projectors with shared pixel setup and cookie arrays. Shadowed projectors, point lights and unsupported views retain the original route.</string>
+    <key>Persist</key><integer>0</integer>
+    <key>Type</key><string>Boolean</string>
+    <key>Value</key><integer>0</integer>
+  </map>
   <key>RenderMetalGroupSourceStability</key>
   <map>
     <key>Comment</key><string>Diagnostic delay of optional group compilation until the same publisher revision is observed in two outer frames. Requires GroupSources; required current native rendering remains active.</string>

@@ -1006,6 +1006,47 @@ namespace
         std::uint32_t config[4]{};
     };
     static_assert(sizeof(WorldProjectorLightingConstants) == 240);
+    struct alignas(16) WorldProjectorBatchLight
+    {
+        WorldProjectorLightingConstants light;
+        std::uint32_t screen_rect[4]{};
+    };
+    static_assert(sizeof(WorldProjectorBatchLight) == 256);
+
+    bool sameProjectorCookieLayout(const ALMetalTextureDescriptor& a,
+                                  const ALMetalTextureDescriptor& b)
+    {
+        return a.type == ALMetalTextureType::texture_2d &&
+            b.type == ALMetalTextureType::texture_2d && a.format == b.format &&
+            a.width == b.width && a.height == b.height &&
+            a.mipmap_level_count == b.mipmap_level_count &&
+            a.sample_count == 1 && b.sample_count == 1 && a.swizzle == b.swizzle &&
+            a.storage != ALMetalStorageMode::memoryless &&
+            b.storage != ALMetalStorageMode::memoryless;
+    }
+
+    std::size_t projectorBatchLength(const ALMetalWorldProjectorLightingScene& scene,
+                                     std::size_t first)
+    {
+        if (first >= scene.light_count || scene.lights[first].shadow_channel >= 0 ||
+            !scene.lights[first].cookie_texture) return 1;
+        const auto& cookie = *scene.lights[first].cookie_texture;
+        const auto& descriptor = cookie.descriptor();
+        constexpr std::uint64_t maximum_array_bytes = 64ull * 1024 * 1024;
+        const auto bytes = cookie.estimatedAllocationBytes();
+        if (!bytes || bytes > maximum_array_bytes / 2) return 1;
+        const std::size_t cap = std::min<std::uint64_t>(16, maximum_array_bytes / bytes);
+        std::size_t count = 1;
+        while (count < cap && first + count < scene.light_count)
+        {
+            const auto& light = scene.lights[first + count];
+            if (light.shadow_channel >= 0 || !light.cookie_texture ||
+                !sameProjectorCookieLayout(descriptor, light.cookie_texture->descriptor())) break;
+            ++count;
+        }
+        return count;
+    }
+
     static_assert(sizeof(ALMetalWorldLightMapConstants) == 208);
     static_assert(sizeof(ALMetalWorldBaseLightingConstants) == 336);
 
@@ -3247,6 +3288,110 @@ struct ALMetalWorldGBufferRenderer::Impl
         main_local_light_pipelines, main_projector_light_pipelines;
     std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>
         high_main_projector_light_pipelines;
+    std::array<std::unique_ptr<ALMetalRenderPipeline>, 2> projector_batch_pipelines;
+    struct ProjectorCookieArray
+    {
+        std::unique_ptr<ALMetalTexture> texture;
+        std::shared_ptr<const ALMetalCommandCompletion> last_use;
+        const ALMetalWorldProjectorLight* first_light = nullptr;
+        std::size_t count = 0;
+        std::uint64_t plan_serial = 0;
+        bool prepared = false;
+    };
+    std::array<ProjectorCookieArray, 8> projector_cookie_arrays;
+    std::uint64_t projector_array_plan_serial = 0;
+    ALMetalProjectorBatchingStats projector_batch_stats;
+
+    void prepareProjectorArrays(ALMetalCommandBuffer& command,
+        const ALMetalWorldProjectorLightingScene& scene, bool supported_attachments)
+    {
+        if (!scene.batch_unshadowed_projectors || !scene.ordinary_main_view ||
+            !scene.hdr || scene.classic_mode || !supported_attachments ||
+            !projector_batch_pipelines[0] || !projector_batch_pipelines[1]) return;
+        const auto completion = command.completionToken();
+        if (!completion) return;
+        const auto plan_serial = ++projector_array_plan_serial;
+        for (std::size_t first = 0; first < scene.light_count;)
+        {
+            const std::size_t count = projectorBatchLength(scene, first);
+            if (count < 2) { ++first; continue; }
+            const auto& source = *scene.lights[first].cookie_texture;
+            const auto& descriptor = source.descriptor();
+            const auto matches = [&](const ProjectorCookieArray& entry)
+            {
+                if (!entry.texture) return false;
+                const auto& old = entry.texture->descriptor();
+                return old.format == descriptor.format && old.width == descriptor.width &&
+                    old.height == descriptor.height && old.mipmap_level_count == descriptor.mipmap_level_count &&
+                    old.array_length == count && old.swizzle == descriptor.swizzle;
+            };
+            const auto available = [](const ProjectorCookieArray& entry)
+            { return !entry.last_use || entry.last_use->isComplete(); };
+            ProjectorCookieArray* selected = nullptr;
+            for (auto& entry : projector_cookie_arrays)
+                if (available(entry) && matches(entry)) { selected = &entry; break; }
+            if (selected) ++projector_batch_stats.array_cache_hits;
+            else
+            {
+                for (auto& entry : projector_cookie_arrays)
+                    if (!entry.texture) { selected = &entry; break; }
+                if (!selected) for (auto& entry : projector_cookie_arrays)
+                    if (available(entry)) { selected = &entry; break; }
+                constexpr std::uint64_t maximum_pool_bytes = 256ull * 1024 * 1024;
+                const std::uint64_t wanted = source.estimatedAllocationBytes() * count;
+                if (selected)
+                {
+                    selected->texture.reset(); selected->last_use.reset();
+                    std::uint64_t bytes = 0;
+                    for (const auto& entry : projector_cookie_arrays)
+                        if (entry.texture) bytes += entry.texture->estimatedAllocationBytes();
+                    for (auto& entry : projector_cookie_arrays)
+                    {
+                        if (bytes + wanted <= maximum_pool_bytes) break;
+                        if (&entry != selected && entry.texture && available(entry))
+                        { bytes -= entry.texture->estimatedAllocationBytes(); entry = {}; }
+                    }
+                    if (bytes + wanted > maximum_pool_bytes) selected = nullptr;
+                }
+                if (selected)
+                {
+                    auto array = descriptor;
+                    array.type = ALMetalTextureType::texture_2d_array;
+                    array.array_length = static_cast<std::uint32_t>(count);
+                    array.storage = ALMetalStorageMode::private_gpu;
+                    array.hazard_tracking = ALMetalHazardTrackingMode::tracked;
+                    array.usage = ALMetalTextureUsage::shader_read;
+                    array.label = "Alchemy unshadowed-projector cookie array";
+                    std::string optional_error;
+                    selected->texture = ALMetalTexture::create(*device, array, &optional_error);
+                    if (!selected->texture) selected = nullptr;
+                }
+            }
+            if (!selected) { ++projector_batch_stats.declined_groups; first += count; continue; }
+            selected->first_light = scene.lights + first;
+            selected->count = count;
+            selected->plan_serial = plan_serial;
+            selected->last_use = completion;
+            selected->prepared = false;
+            bool copied = true;
+            std::string optional_error;
+            for (std::size_t layer = 0; copied && layer < count; ++layer)
+            {
+                const auto& cookie = *scene.lights[first + layer].cookie_texture;
+                for (std::uint32_t mip = 0; copied && mip < descriptor.mipmap_level_count; ++mip)
+                {
+                    ALMetalTextureCopy copy;
+                    copy.source_mip_level = copy.destination_mip_level = mip;
+                    copy.destination_slice = static_cast<std::uint32_t>(layer);
+                    copied = selected->texture->copyFrom(command, cookie, copy, &optional_error);
+                    if (copied) ++projector_batch_stats.array_copies;
+                }
+            }
+            selected->prepared = copied;
+            if (!copied) ++projector_batch_stats.declined_groups;
+            first += count;
+        }
+    }
     bool fail_main_lighting_after_base = false;
     std::array<std::array<
         std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>, 2>, 2>
@@ -4458,6 +4603,12 @@ ALMetalWorldLightingTileStats ALMetalWorldGBufferRenderer::lightingTileStats() c
 {
     return mImpl ? mImpl->lighting_tile_stats : ALMetalWorldLightingTileStats{};
 }
+
+ALMetalProjectorBatchingStats ALMetalWorldGBufferRenderer::projectorBatchingStats() const noexcept
+{
+    return mImpl ? mImpl->projector_batch_stats : ALMetalProjectorBatchingStats{};
+}
+
 
 ALMetalWorldAnimatedStats ALMetalWorldGBufferRenderer::worldAnimatedStats() const noexcept
 {return mImpl?mImpl->animated_stats:ALMetalWorldAnimatedStats{};}
@@ -6354,6 +6505,23 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
         if (!impl->high_main_projector_light_pipelines[hdr])
         {
             return nullptr;
+        }
+
+        if (hdr == 1 && impl->library->hasFunction("almetal_world_unshadowed_projector_batch_fragment"))
+        {
+            auto batched = impl->projector_light_pipelines[hdr]->descriptor();
+            batched.library = impl->library.get();
+            batched.fragment_function = "almetal_world_unshadowed_projector_batch_fragment";
+            batched.label = "Alchemy unshadowed-projector batch pipeline";
+            // The shader fetches the tile's current HDR value and preserves
+            // each scalar half-store recurrence inside the batch.
+            batched.colors[0].blending_enabled = false;
+            batched.colors[0].destination_rgb = ALMetalBlendFactor::zero;
+            batched.colors[0].destination_alpha = ALMetalBlendFactor::zero;
+            std::string optional_error;
+            impl->projector_batch_pipelines[0] = ALMetalRenderPipeline::create(device, batched, &optional_error);
+            batched.depth_stencil_format = ALMetalPixelFormat::depth32_float_stencil8;
+            impl->projector_batch_pipelines[1] = ALMetalRenderPipeline::create(device, batched, &optional_error);
         }
 
         // The following owners replace the fragment function and do not
@@ -12751,6 +12919,15 @@ bool ALMetalWorldGBufferRenderer::prepareProjectorLighting(
     const ALMetalWorldProjectorLightingScene& scene,
     bool& needs_shadows, std::string* error)
 {
+    if (mImpl && scene.ordinary_main_view)
+    {
+        mImpl->projector_batch_stats = {};
+        auto& stats = mImpl->projector_batch_stats;
+        stats.frame_index = scene.diagnostic_frame;
+        stats.requested = scene.batch_unshadowed_projectors;
+        if (scene.gbuffer)
+        { stats.target_width = scene.gbuffer->descriptor().width; stats.target_height = scene.gbuffer->descriptor().height; }
+    }
     constexpr std::size_t max_light_count = 65535;
     if (!mImpl || !mImpl->device || !scene.gbuffer ||
         (scene.light_count != 0 && !scene.lights) ||
@@ -12843,7 +13020,8 @@ bool ALMetalWorldGBufferRenderer::prepareProjectorLighting(
 }
 
 bool ALMetalWorldGBufferRenderer::encodeProjectorLighting(
-    ALMetalRenderEncoder& encoder, const ALMetalWorldProjectorLightingScene& scene,
+    ALMetalRenderEncoder& encoder, ALMetalCommandBuffer& command,
+    const ALMetalWorldProjectorLightingScene& scene,
     bool needs_shadows, LightingAttachments attachments, std::string* error)
 {
     if (scene.light_count == 0) return true;
@@ -12913,9 +13091,65 @@ bool ALMetalWorldGBufferRenderer::encodeProjectorLighting(
         encoder.setFragmentSampler(
             2, mImpl->diffuse_sampler.get(), error);
 
-    for (std::size_t index = 0; encoded && index < scene.light_count;
-         ++index)
+    auto stats = mImpl->projector_batch_stats;
+    const auto completion = command.completionToken();
+    const bool batch_enabled = scene.batch_unshadowed_projectors && scene.ordinary_main_view &&
+        scene.hdr && !scene.classic_mode && attachments != LightingAttachments::with_ssr_tile;
+    for (std::size_t index = 0; encoded && index < scene.light_count;)
     {
+        const std::size_t batch_count = batch_enabled ? projectorBatchLength(scene, index) : 1;
+        Impl::ProjectorCookieArray* array = nullptr;
+        if (batch_count >= 2)
+            for (auto& entry : mImpl->projector_cookie_arrays)
+                if (entry.prepared && entry.last_use == completion &&
+                    entry.plan_serial == mImpl->projector_array_plan_serial &&
+                    entry.first_light == scene.lights + index && entry.count == batch_count)
+                { array = &entry; break; }
+        if (array)
+        {
+            std::array<WorldProjectorBatchLight, 16> packed{};
+            for (std::size_t layer = 0; layer < batch_count; ++layer)
+            {
+                const auto& light = scene.lights[index + layer];
+                auto& constants = packed[layer].light;
+                std::memcpy(constants.inverse_projection, scene.inverse_projection, sizeof(constants.inverse_projection));
+                std::memcpy(constants.projector_matrix, light.projector_matrix, sizeof(constants.projector_matrix));
+                std::memcpy(constants.position_radius, light.position_radius, sizeof(constants.position_radius));
+                std::memcpy(constants.color_falloff, light.color_falloff, sizeof(constants.color_falloff));
+                std::memcpy(constants.projector_plane, light.projector_plane, sizeof(constants.projector_plane));
+                std::memcpy(constants.projector_normal, light.projector_normal, sizeof(constants.projector_normal));
+                std::memcpy(constants.projector_origin, light.projector_origin, sizeof(constants.projector_origin));
+                constants.sampling[0] = light.sampling[0]; constants.sampling[1] = light.sampling[1];
+                constants.sampling[2] = scene.specular_exponent; constants.sampling[3] = 1.f;
+                constants.config[0] = scene.reverse_z ? 1u : 0u;
+                constants.config[1] = 0;
+                constants.config[2] = scene.normal_hdr ? 1u : 0u;
+                constants.config[3] = static_cast<std::uint32_t>(std::min<std::size_t>(
+                    std::max(scene.light_count, scene.additive_pass_count != 0
+                        ? scene.additive_pass_count : 2u * scene.light_count),
+                    std::numeric_limits<std::uint32_t>::max()));
+                if (light.screen_rect[2] && light.screen_rect[3])
+                    std::copy_n(light.screen_rect, 4, packed[layer].screen_rect);
+                else
+                { packed[layer].screen_rect[2] = input.width; packed[layer].screen_rect[3] = input.height; }
+            }
+            auto header = packed[0].light;
+            header.config[1] = static_cast<std::uint32_t>(batch_count);
+            encoded = encoder.setScissor(scissor, error) &&
+                encoder.setPipeline(*mImpl->projector_batch_pipelines[with_depth ? 1 : 0], error) &&
+                encoder.setFragmentBytes(0, &header, sizeof(header), error) &&
+                mImpl->setLightingData(encoder, command, 2, packed.data(), batch_count * sizeof(packed[0]), error) &&
+                encoder.setFragmentTexture(5, array->texture.get(), error) &&
+                encoder.draw(ALMetalPrimitiveType::triangle, 0, 3, 1, error);
+            if (encoded)
+            {
+                ++stats.batch_draws; stats.batched_lights += batch_count; stats.active = true;
+                stats.maximum_lights_in_batch = std::max(stats.maximum_lights_in_batch,
+                    static_cast<std::uint32_t>(batch_count));
+            }
+            index += batch_count;
+            continue;
+        }
         const ALMetalWorldProjectorLight& light = scene.lights[index];
         const bool default_screen_rect =
             light.screen_rect[0] == 0 && light.screen_rect[1] == 0 &&
@@ -12956,14 +13190,19 @@ bool ALMetalWorldGBufferRenderer::encodeProjectorLighting(
             std::numeric_limits<std::uint32_t>::max()));
         encoded =
             encoder.setScissor(light_scissor, error) &&
+            encoder.setPipeline(*pipeline, error) &&
             encoder.setFragmentBytes(
                 0, &constants, sizeof(constants), error) &&
             encoder.setFragmentTexture(
                 5, light.cookie_texture, error) &&
             encoder.draw(
                 ALMetalPrimitiveType::triangle, 0, 3, 1, error);
+        if (encoded && scene.ordinary_main_view)
+        { ++stats.scalar_draws; stats.shadowed_scalar_draws += light.shadow_channel >= 0; }
+        ++index;
     }
 
+    if (encoded && scene.ordinary_main_view) mImpl->projector_batch_stats = stats;
     return encoded;
 }
 
@@ -12982,6 +13221,8 @@ bool ALMetalWorldGBufferRenderer::accumulateProjectorLights(
     {
         return false;
     }
+
+    mImpl->prepareProjectorArrays(*command, scene, true);
 
     constexpr std::uint32_t brdf_lut_size = 512;
     const bool generate_brdf_lut =
@@ -13017,7 +13258,7 @@ bool ALMetalWorldGBufferRenderer::accumulateProjectorLights(
         return false;
     }
 
-    const bool encoded = encodeProjectorLighting(*encoder, scene, needs_shadows, LightingAttachments::color_only, error);
+    const bool encoded = encodeProjectorLighting(*encoder, *command, scene, needs_shadows, LightingAttachments::color_only, error);
     const bool ended = encoder->end(error);
     if (!mImpl->finishCommandBuffer(
             owned_command, encoded && ended, error))
@@ -26883,6 +27124,8 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         return nullptr;
     }
 
+    if (projector) mImpl->prepareProjectorArrays(*command, *projector, !tile_texture && !tile_light_map);
+
     std::string optional_error;
     auto pass = tile_texture && !tile_light_map ? make_pass(&optional_error) : nullptr;
     if (tile_texture && !tile_light_map && (!pass || !command->retainUntilCompletion(tile_texture)))
@@ -27175,7 +27418,7 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
                                               : LightingAttachments::with_depth;
         encoded = encoder->setDepthStencilState(mImpl->overlay_composite_depth.get(), error) &&
             encodeLocalLighting(*encoder, *command, *local, attachments, error) &&
-            encodeProjectorLighting(*encoder, *projector, projector_needs_shadows, attachments, error);
+            encodeProjectorLighting(*encoder, *command, *projector, projector_needs_shadows, attachments, error);
     }
     const bool ended = encoder->end(error);
     const bool copied_depth =

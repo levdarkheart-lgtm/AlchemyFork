@@ -1,8 +1,8 @@
 # Maintenance transition work
 
-## Issue115 — owner-selected half-resolution SSAO crude gate
+## Issue119 — owner-requested combined next-run experiment
 
-[Task](../metal/work/active/issue-115-half-ssao.md): Class3/Full default, PR116 unmerged. Crude69910 gives AOunion14.337→10.142ms and mean frame47.612→42.523ms; owner declines restoredOFF. Corrected careful69912/6062 proves depth-aware Half, AOunion7.666ms, lighting26.492ms, mean frame48.597ms; no FPS gain demonstrated against old Full47.612ms. Probe shader changes automatic→generic, live reason unrecorded; existing automatic GPU test passes. Midday owner-attested; wrong75%Spatial profiles excluded. Quality gates pending; Full stays reference. Ordered projector117 next; exposure skipped below3ms.
+[Combined task](../metal/work/active/issue-119-combined-experiments.md): owner explicitly requests retaining and enabling Half SSAO115, projector batching117 and a new coarse exposure meter together for the next temporary review run. Earlier individual opportunity gates/defaultOFF rules are superseded for this combined test, not for production/main acceptance. Preserve accepted main d87ea8e62d and both experimental branches/source identities; no abandoned point/tile paths. Existing exposure meter median2.0965ms is its optimistic ceiling, stated before new code. Combined build, correctness and owner run are pending; current117viewer/HUD stays owner-controlled. Raw evidence/private logs retained.
 
 ## Current assignment — accepted native lighting integration
 

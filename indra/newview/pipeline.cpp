@@ -17895,6 +17895,17 @@ void LLPipeline::renderMetalWorldProjectorLights(
     scene.normal_hdr = capture.normal_hdr;
     scene.classic_mode = LLRender::sClassicMode;
 
+    const bool ordinary_main_projectors = isMainWorldPass() && mRT == &mMainRT &&
+        !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive &&
+        !sCutoutRender && !gSnapshot && !gCubeSnapshot && !sRenderingHUDs;
+    static LLCachedControl<bool> batch_unshadowed_projectors(
+        gSavedSettings, "RenderMetalBatchUnshadowedProjectors", false);
+    scene.ordinary_main_view = ordinary_main_projectors;
+    scene.diagnostic_frame = ordinary_main_projectors ? gFrameCount : 0;
+    scene.batch_unshadowed_projectors = batch_unshadowed_projectors &&
+        ordinary_main_projectors && capture.hdr && !scene.classic_mode &&
+        mResourceInputs.mMainResolutionMode == ALRenderResourceInputs::MainResolutionMode::Native;
+
     if (capture.main_lighting_ready)
     {
         auto& ready = *capture.main_lighting_ready;
@@ -17921,6 +17932,36 @@ void LLPipeline::renderMetalWorldProjectorLights(
                     : "; no live spot-shadow channel was consumed")
             << LL_ENDL;
     }
+}
+
+void LLPipeline::appendMetalProjectorBatchProfileContext(LLSD& context) const
+{
+    LLSD& report = context["PROJECTOR_BATCHES"];
+    if (!mMetalWorldSimpleCapture || !mMetalWorldSimpleCapture->renderer)
+    {
+        report["available"] = false;
+        return;
+    }
+    const auto stats = mMetalWorldSimpleCapture->renderer->projectorBatchingStats();
+    report["available"] = stats.frame_index != 0;
+    report["frame_index"] = static_cast<F64>(stats.frame_index);
+    report["frame_matches_display"] = stats.frame_index == gFrameCount;
+    report["native_requested"] = stats.requested;
+    report["active"] = stats.active;
+    report["target_width"] = static_cast<S32>(stats.target_width);
+    report["target_height"] = static_cast<S32>(stats.target_height);
+    report["maximum_lights_in_batch"] = static_cast<S32>(stats.maximum_lights_in_batch);
+    report["batch_draws"] = static_cast<S32>(stats.batch_draws);
+    report["batched_lights"] = static_cast<S32>(stats.batched_lights);
+    report["scalar_draws"] = static_cast<S32>(stats.scalar_draws);
+    report["shadowed_scalar_draws"] = static_cast<S32>(stats.shadowed_scalar_draws);
+    report["array_cache_hits"] = static_cast<S32>(stats.array_cache_hits);
+    report["array_copies"] = static_cast<S32>(stats.array_copies);
+    report["declined_groups"] = static_cast<S32>(stats.declined_groups);
+    report["draws_removed"] = static_cast<S32>(stats.batched_lights >= stats.batch_draws
+        ? stats.batched_lights - stats.batch_draws : 0);
+    report["recorded_after_display"] = true;
+    report["counter_scope"] = "main_encoded_operations_not_gpu_completion";
 }
 
 void LLPipeline::renderMetalWorldLightingComposition()
