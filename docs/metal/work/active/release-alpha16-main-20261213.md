@@ -32,3 +32,21 @@ Private evidence: artifacts/metal/release-alpha16-main-20261213/. Source/build
 qualification for69922 remains in issue119; unchanged build inputs require no
 new local compilation. Dispatch source/tag, command exit and run URL will be
 recorded in the private receipt after the verified metadata-only push.
+
+## Accepted dispatch receipt
+
+Metadata-only source90c50b0621cfaf377fae5a37376ae2c5f36dd454 passes the51-file
+harness and diff checks; production/tool/workflow trees equal accepted6bc2.
+Owner-authorized non-force push is remote-verified. One documented gh workflow
+command exits0 and returns [run49134021586](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/49134021586).
+Inputs pin source90c50b0621, tag26.4.0.69928-alpha16, channelAlchemy Native Preview
+and publish=true. GitHub independently lists the same dispatch in_progress; no
+hosted build/package/publication success is claimed or monitored further.
+Private dispatch.json retains exact command/time/response. Any later receipt-only
+commit changes documentation, not the pinned source for this release.
+
+Owner login reaches STATE_STARTED16:21:37UTC. Continuous byte-zero log review
+continues through normalQuit/crash. Asset/material download failures and HTTP403
+responses remain visible; native main-command failure count remains0 in the
+reviewed startup/login interval. These are scoped observations, not a clean-log
+or whole-product qualification. Preserve the running personal-use viewer.

@@ -17735,7 +17735,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - Discovered: 2026-11-30
 - Original reference: Recurring metadata defect: main300db7337d publishes metal-alpha.md identifying Alpha11 and obsolete Aurora sharpening/maintenance status while latest published release isAlpha13 and the next requested release isAlpha14. Original Alpha9→11 occurrence/history is retained below.
 - Evidence: [Alpha16 release ledger](work/active/release-alpha16-main-20261213.md), [Alpha15 release ledger](work/active/release-alpha15-main-20261209.md), [Alpha14 release ledger](work/active/release-alpha14-main-20261207.md) and [original Alpha11 ledger](work/active/release-alpha11-main-20261130.md).
-- Next action: Dispatch one source-pinned Alpha16 publication with the corrected notes. Retain the dispatch receipt privately; accepted dispatch does not establish hosted completion.
+- Next action: Retain the Alpha16 source90c50b0621/run49134021586 dispatch receipt privately; accepted dispatch does not establish hosted completion. Refresh notes again before a future numbered release.
 - Verification: Alpha14 notes now match current accepted HDR/terrain/maintenance behavior and actual supported defaults/modes. Source/notes review, unchanged production/tool/workflow trees, harness and diff checks qualify metadata. Hosted Alpha14 build/publication is deliberately unobserved, per owner no-watch instruction.
 - Owner verification: pending
 - Push approval: granted
@@ -17751,6 +17751,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-07: Metadata source01c991 qualifies unchanged production/tool/workflow trees and harness/diff checks, then publishes to main. One Alpha14 dispatch at22:47:39Z returns exit0 and run47937808112 with tag26.4.0.69839-alpha14/channelAlchemy Native Preview/publish=true. Immediate identity indexing is empty; retain the returned run URL and do not poll or redispatch. Source note correction is established; hosted package/publication remains deliberately unobserved.
 - 2026-12-09: Alpha15 preflight found the same stale-note defect. The release workflow reads the Alpha14 notes from merged main `b8ec6e7964`. Refresh the public notes before the owner-authorized dispatch, retaining identical viewer, tooling and workflow sources.
 - 2026-12-13: Owner requests release and confirms the existing GitHub workflow. Latest publishedAlpha15 and accepted main6bc2ca9154 still carryAlpha15 notes. Refresh metadata forAlpha16, keeping accepted renderer/tool/workflow trees and Full/OFF experimental defaults unchanged. Derive the exact dispatch source/tag after the metadata commit; private receipt and the Alpha16 ledger preserve the operation separately from hosted success.
+- 2026-12-13: Metadata-only source90c50b0621 passes the51-file harness/diff checks, preserves accepted production/tool/workflow trees and is pushed non-force. One Alpha16 publish=true dispatch exits0, returning run49134021586/tag26.4.0.69928-alpha16/channelAlchemy Native Preview. GitHub lists it in_progress; no hosted package or publication success is claimed.
 
 ## PPD-728 — RCAS input-range regression can fail for unrelated empty inputs
 
