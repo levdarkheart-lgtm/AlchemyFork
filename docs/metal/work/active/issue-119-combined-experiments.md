@@ -56,3 +56,31 @@ The canonical watcher starts4.7ms after spawn, scansbytezero; initial0.149s iden
 The independent secondHUD report analysis is preserved privately:30s/630intervals, mean47.5924ms/median49.9997/p9558.3332; largest last-frame lightingfragment22.17ms, SSAOblurs3.18/3.13ms, exposuremeter2.13ms. Its lastframe291430 differs from reportedend291427, label-occurrence scopes are uncertified and noInsights section is emitted. It cannot certify projector switchstate/all-OFF and comes from a different venue/HUDconfiguration than117, so it is a standalone diagnostic, not a paired combined baseline.
 
 Next: ownerlogs in/prepares the desired scene, firstprofile proves all three actual paths/taps/currentframe and BASE identity, then owner decides whether to collect further profiles/HUD data. Continue actual-log watch through Quit/crash. No main/default/release approval.
+
+## Owner retention and integration decision — 13 December 2026
+
+Owner explicitly instructs: keep them all and merge to main. This authorizes
+retaining all three implementations, controls, requested profile witnesses and
+meaningful tests. It supersedes earlier experiment-retirement/no-main-approval
+text and individual continuation gates as a retention decision. It does not
+retroactively prove combined performance or the open full-scene Class2/3
+certificate. Keep actual failed, unexecuted and pre-existing checks above.
+
+The reviewed source keeps Full/OFF defaults; the owner all-ON review run uses the
+three explicit session controls. No untested source-default flip is included.
+The remaining projector receipt4aee72f3dd is merged, preserving its full matched
+table/history and making both prior experiment PR heads ancestors. Resolve only
+CURRENT/WORK receipt conflicts; production indra/tools content stays byte-equal
+to qualifiedd3d37c6263396141ac8fdb2a3aa990022344de6e.
+
+Actual GitHub read-only branch query confirms main unprotected, required-status
+contexts/checks empty, enforcementoff, and appliedbranchrules empty. Documentation/
+tooling passes at cc67; optional nativecompile/CPU/static-analysis CI remains
+in dependency setup. Pending is not a pass and no protection is bypassed. Final
+expected-head guarded PR120 merge and post-merge identity/lineage checks remain
+the next actions. No release, tag or private-evidence publication is authorized.
+
+The69922viewer subsequently exits normally: safeQuittrue, no crash/fatal marker,
+actualPIDabsent, canonicalwatcher exits2at identity disappearance. Initial0.149s
+startup interval was scanned retroactively from bytezero; bounded agent reviews
+and canonicalraw coverage retain actual content, animation and AvatarPieUI limits.

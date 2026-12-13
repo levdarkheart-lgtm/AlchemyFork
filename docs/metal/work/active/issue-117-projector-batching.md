@@ -152,3 +152,55 @@ first ON actual shader/counter proof before the remaining profiles. Continue
 only at the owner's2.5ms combined-lighting gate and retain copy overhead in frame
 interval. Full-scene Class2/display certificate, other GPUs, HDR extremes, mips/
 mixed layouts/pool pressure and owner acceptance remain open.
+
+## Completed matched live screen — current environment Shared
+
+Owner explicitly clarifies this117run uses Shared environment; the earlier115
+Midday attestation is retained separately. Build69910/sourcea03f9b431c, same
+session/view/settings, actual HDR(EDR) with headroom16, native3456x2168/HiDPI.
+FourOFF and fourON profiles qualify with all main encoders complete. ON04 has
+one unavailable ancillary counter among15non-main encoders; no claim that all
+encoders are globally complete. Everyprofile binds the same automatic-traversal
+BASE fragment AND native PSO. Total23projectors/2shadowed remains constant. ON
+batches19unshadowedlights in3draws(max11perbatch), leaves4scalar(including
+2shadowed), removes16draws, copies165cookie mips per frame and reuses3completed
+array stores; no group declines. Reuse is storage reuse, not cached cookie data.
+
+| ms; stage medians(range), delivery weighted mean | OFF | ON | Restored OFF |
+| --- | ---: | ---: | --- |
+| Combined lighting fragment interval |18.180(18.033–18.410)|17.176(17.067–17.383)|Not collected|
+| Combined lighting vertex interval |0.720(0.378–0.929)|0.498(0.256–0.504)|Not collected|
+| Lighting vertex/fragment interval union |18.875(18.691–19.109)|17.677(17.323–17.879)|Not collected|
+| Lighting encoder envelope |33.126(31.157–39.981)|34.172(29.755–35.180)|Not collected|
+| Displayed frame interval, weighted mean |45.808|44.837|Not collected|
+
+Fragment savings1.004459ms and stage-union savings1.198ms both miss the2.5ms
+continuation gate. Encoder envelope worsens1.045875ms; stage intervals are not
+shader-exclusive busy time or guaranteed critical-path saving. Displayed interval
+is0.971060ms lower; Apple aggregate delivery21.837→22.304FPS, a sequential
+before/after observation with no restored control or repeatability claim.
+RestoredOFF was not collected after the failed screen and owner was cleared to
+move; do not relabel the earlier115restored-OFF refusal as a117waiver.
+
+Separate passive Apple metalperftrace windows are29.994570/29.994545s, each30
+positive bins with zero head/tail gap,655/669glass intervals and no skipped
+frames. Counts/weighted totals reconcile. Same float layer; OFF configuration
+timeline covers25.984of29.995s, ON coversfullwindow. No rawframe p50/p95/p99.
+Cookie-copy overhead is included in delivery; no isolated copy time is available.
+Actual content403/material-exhaustion warnings remain limits, with no new
+non-timeout family after13:53:39 until owner moves after the saved windows.
+Native main/completion/resource failures remainzero.
+
+Existing OFF exposure compute median2.0965205ms(range2.077709–2.241583) remains
+below the former3ms filter. Owner then explicitly requests retaining all three
+experiments and starting them together: [Issue119](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/119)
+records that new override and the previously unimplemented coarse exposure step.
+This117screen does not qualify a production/default/main change. Keep PR118
+unmerged; preserve the experiment for the owner-requested combination.
+
+After movement, owner enables HUD features and generates two30sHTML reports in
+a different venue. First is invalidated by seated movement; second563653bytes
+(sha985e3a32) is retained for independent agent analysis. Neither is pooled into
+the matched screen. Owner logs out; actual Goodbye/safeQuit and PIDabsence
+confirm normal exit, no crash. Canonical watcher ends2 at process-identity
+disappearance; startup0.148s interval was scanned retroactively frombytezero.
