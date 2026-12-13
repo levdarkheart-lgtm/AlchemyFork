@@ -25,6 +25,7 @@ namespace
 {
 constexpr const char* MODE = "RenderMetalMainResolutionMode";
 // @AURORA_SETTING@
+// @SSAO_SETTING@
 struct Directory
 {
     std::filesystem::path root;
@@ -189,6 +190,7 @@ void run()
     TemporaryRoot root;
     gSavedSettings.declareS32(MODE, 0, "Optional main-world resolution mode");
     gSavedSettings.declareS32(AURORA, AURORA_DEFAULT, "Aurora percentage from packaged settings");
+    gSavedSettings.declareS32(SSAO, SSAO_DEFAULT, "SSAO resolution from packaged settings");
     gSavedSettings.declareU32("RenderFSAAType", 0, "AA fixture");
     gSavedSettings.declareU32("RenderFSAASamples", 0, "AA quality fixture");
     gSavedSettings.declareF32("RenderCASSharpness", .4f, "CAS fixture");
@@ -203,23 +205,27 @@ void run()
     LLPresetsManager manager;
 
     CHECK(gSavedSettings.getS32(AURORA) == 80);
+    CHECK(gSavedSettings.getS32(SSAO) == 0);
     // Execute the real preference hierarchy traversal and cancellation with
     // the packaged slider binding and real control values, not a copied undo.
     {
         LLFloater advanced;
         LLUICtrl aurora(gSavedSettings.getControl(AURORA).get());
         LLUICtrl normal_cas(gSavedSettings.getControl("RenderCASSharpness").get());
+        LLUICtrl ssao(gSavedSettings.getControl(SSAO).get());
         LLView nested;
         nested.children.push_back(&aurora);
-        advanced.children = {&nested, &normal_cas};
+        advanced.children = {&nested, &normal_cas, &ssao};
         LLFloaterReg::advanced = &advanced;
         LLPanelPreference panel;
         panel.saveSettings();
         CHECK(panel.mSavedValues.at(aurora.getControlVariable()).asInteger() == 80);
         gSavedSettings.setS32(AURORA, 0);
+        gSavedSettings.setS32(SSAO, 1);
         gSavedSettings.setF32("RenderCASSharpness", .65f);
         panel.cancel();
         CHECK(gSavedSettings.getS32(AURORA) == 80);
+        CHECK(gSavedSettings.getS32(SSAO) == 0);
         CHECK(std::abs(gSavedSettings.getF32("RenderCASSharpness") - .4f) < 1.e-6f);
         // A newly saved baseline (Apply/reopen) must retain an explicit Off.
         gSavedSettings.setS32(AURORA, 0);
@@ -232,6 +238,11 @@ void run()
         gSavedSettings.setS32(AURORA, 80);
         panel.cancel();
         CHECK(gSavedSettings.getS32(AURORA) == 37);
+        gSavedSettings.setS32(SSAO, 1);
+        panel.saveSettings();
+        gSavedSettings.setS32(SSAO, 0);
+        panel.cancel();
+        CHECK(gSavedSettings.getS32(SSAO) == 1);
         LLFloaterReg::advanced = nullptr;
     }
     // Persisted viewer settings preserve Off across a fresh control group.
@@ -240,8 +251,24 @@ void run()
     CHECK(gSavedSettings.saveToFile(settings_path, true) > 0);
     LLControlGroup reopened("AuroraReopenedSettings");
     reopened.declareS32(AURORA, AURORA_DEFAULT, "Same packaged default");
+    reopened.declareS32(SSAO, SSAO_DEFAULT, "Same packaged SSAO default");
     CHECK(reopened.loadFromFile(settings_path, false, true) > 0);
     CHECK(reopened.getS32(AURORA) == 0);
+    CHECK(reopened.getS32(SSAO) == 1);
+
+    // Both SSAO quality choices survive the real preset serializer/loader.
+    for (S32 quality : {0, 1})
+    {
+        gSavedSettings.setS32(SSAO, quality);
+        const auto name = "SSAO quality " + std::to_string(quality);
+        CHECK(manager.savePreset(PRESETS_GRAPHIC, name));
+        CHECK(read(PRESETS_GRAPHIC, name)[SSAO]["Type"].asString() == "S32");
+        CHECK(read(PRESETS_GRAPHIC, name)[SSAO]["Value"].asInteger() == quality);
+        gSavedSettings.setS32(SSAO, 1 - quality);
+        CHECK(gSavedSettings.getString("PresetGraphicActive").empty());
+        manager.loadPreset(PRESETS_GRAPHIC, name);
+        CHECK(gSavedSettings.getS32(SSAO) == quality);
+    }
 
     // Owner request: actual manager saves MetalFX2, Standard0 is selected,
     // and loading the file must restore2 through the real control/XML loader.
@@ -281,8 +308,10 @@ void run()
     for (S32 mode : {1, 2, 3, 4, 5, 6, 7, 8})
     {
         gSavedSettings.setS32(MODE, mode);
+        gSavedSettings.setS32(SSAO, 1);
         manager.loadPreset(PRESETS_GRAPHIC, "Older graphics");
         CHECK(gSavedSettings.getS32(MODE) == 0);
+        CHECK(gSavedSettings.getS32(SSAO) == 0);
         CHECK(gSavedSettings.getU32("RenderFSAAType") == 1);
         CHECK(std::abs(gSavedSettings.getF32("RenderCASSharpness") - .25f) < 1.e-6f);
         CHECK(gSavedSettings.getString("PresetGraphicActive") == "Older graphics");
@@ -319,26 +348,41 @@ void run()
     // Generating a missing hardware Default must serialize the mode's
     // declared Standard default, without changing the currently selected FX.
     gSavedSettings.setS32(MODE, 2);
+    gSavedSettings.setS32(SSAO, 1);
     CHECK(manager.savePreset(PRESETS_GRAPHIC, "MetalFX selected"));
     const auto active_before_default = gSavedSettings.getString("PresetGraphicActive");
     const auto default_notifications = manager.graphics_notifications;
     CHECK(manager.savePreset(PRESETS_GRAPHIC, PRESETS_DEFAULT, true));
     CHECK(gSavedSettings.getS32(MODE) == 2);
+    CHECK(gSavedSettings.getS32(SSAO) == 1);
     CHECK(gSavedSettings.getString("PresetGraphicActive") == active_before_default);
     CHECK(manager.graphics_notifications == default_notifications + 1);
     LLSD defaults = read(PRESETS_GRAPHIC, PRESETS_DEFAULT);
     CHECK(defaults[MODE]["Value"].asInteger() == 0);
+    CHECK(defaults[SSAO]["Value"].asInteger() == 0);
     CHECK(defaults[AURORA]["Value"].asInteger() == 100); // Preserve established dynamic-control behavior.
     CHECK(gSavedSettings.getS32(MODE) == 2);
     manager.loadPreset(PRESETS_GRAPHIC, PRESETS_DEFAULT);
     CHECK(gSavedSettings.getS32(MODE) == 0);
+    CHECK(gSavedSettings.getS32(SSAO) == 0);
     CHECK(gSavedSettings.getS32(AURORA) == 100);
     CHECK(gSavedSettings.getString("PresetGraphicActive") == PRESETS_DEFAULT);
+
+    // A Standard world with only Half SSAO selected is also distinct from
+    // hardware Default. Saving Default must not relabel the current choice.
+    gSavedSettings.setS32(MODE, 0);
+    gSavedSettings.setS32(SSAO, 1);
+    CHECK(manager.savePreset(PRESETS_GRAPHIC, "Standard with Half AO"));
+    CHECK(manager.savePreset(PRESETS_GRAPHIC, PRESETS_DEFAULT, true));
+    CHECK(read(PRESETS_GRAPHIC, PRESETS_DEFAULT)[SSAO]["Value"].asInteger() == 0);
+    CHECK(gSavedSettings.getS32(SSAO) == 1);
+    CHECK(gSavedSettings.getString("PresetGraphicActive") == "Standard with Half AO");
 
     // Do not replace loadFromFile/Include semantics with a shallow key scan.
     LLSD child;
     child[MODE] = setting("S32", 2);
     child[AURORA] = setting("S32", 53);
+    child[SSAO] = setting("S32", 1);
     write(PRESETS_GRAPHIC, "Included mode", child);
     LLSD including;
     including["Include"] = LLSD::emptyArray();
@@ -349,6 +393,7 @@ void run()
     manager.loadPreset(PRESETS_GRAPHIC, "Including graphics");
     CHECK(gSavedSettings.getS32(MODE) == 2);
     CHECK(gSavedSettings.getS32(AURORA) == 53);
+    CHECK(gSavedSettings.getS32(SSAO) == 1);
     CHECK(gSavedSettings.getString("PresetGraphicActive") == "Including graphics");
 
     // Failed loads cannot leave the staged Standard baseline behind or clear
@@ -357,6 +402,7 @@ void run()
     const auto notified = manager.graphics_notifications;
     manager.loadPreset(PRESETS_GRAPHIC, "Missing graphics");
     CHECK(gSavedSettings.getS32(MODE) == 2);
+    CHECK(gSavedSettings.getS32(SSAO) == 1);
     CHECK(gSavedSettings.getS32(AURORA) == 53);
     CHECK(gSavedSettings.getString("PresetGraphicActive") == active);
     CHECK(manager.graphics_notifications == notified);

@@ -18023,6 +18023,7 @@ void LLPipeline::appendMetalSSAOProfileContext(LLSD& context) const
 {
     LLSD& production = context["SSAO_PRODUCTION"];
     production["half_resolution_active"] = mMetalSSAOProfileHalf;
+    production["upsample"] = mMetalSSAOProfileHalf ? "depth_aware" : "full_point";
     production["shadow_width"] = static_cast<S32>(mMetalSSAOProfileExtents[0]);
     production["shadow_height"] = static_cast<S32>(mMetalSSAOProfileExtents[1]);
     production["ao_width"] = static_cast<S32>(mMetalSSAOProfileExtents[2]);
@@ -18147,9 +18148,9 @@ bool LLPipeline::renderMetalWorldLightMap(
         ? &capture.impostor_directional_shadows : nullptr;
     scene.noise_texture = has_ssao
         ? capture.base_noise_texture.get() : nullptr;
-    static LLCachedControl<bool> half_resolution_ssao(
-        gSavedSettings, "RenderMetalHalfResolutionSSAO", false);
-    scene.half_resolution_ssao = half_resolution_ssao && has_ssao && capture.hdr &&
+    static LLCachedControl<S32> ssao_resolution(
+        gSavedSettings, "RenderMetalSSAOResolution", 0);
+    scene.half_resolution_ssao = ssao_resolution == 1 && has_ssao && capture.hdr &&
         mResourceInputs.mMainResolutionMode == ALRenderResourceInputs::MainResolutionMode::Native &&
         mRT == &mMainRT && !mMetalHeroWorldCaptureActive &&
         !mMetalReflectionWorldCaptureActive && !gSnapshot && !gCubeSnapshot &&

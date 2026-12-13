@@ -2353,7 +2353,9 @@ void getProfileStatsContext(LLSD& stats)
     }
     context["time"] = LLDate::now().toHTTPDateString("%Y-%m-%dT%H:%M:%S");
     context["HALF_RESOLUTION_SSAO_REQUESTED"] =
-        gSavedSettings.getBOOL("RenderMetalHalfResolutionSSAO");
+        gSavedSettings.getS32("RenderMetalSSAOResolution") == 1;
+    context["SSAO_RESOLUTION_REQUESTED"] =
+        gSavedSettings.getS32("RenderMetalSSAOResolution");
 }
 
 std::string getProfileStatsFilename()

@@ -71,7 +71,75 @@ Normal-profile exact-binary launch and byte-zero log watch are active; startup
 confirms OpenHTJ2K0.27.0 pixel decoder. Initial watch delay0.148s is retro-scanned.
 The owner drives login/fullscreen/scene; prepared settings/camera are untouched.
 
-No private performance rounds ran. Owner live OFF/ON/OFF is pending; no activation,
-live saving, default change or acceptance is claimed. Private evidence:
+No private performance rounds ran. Private evidence:
 artifacts/metal/issue-115-half-ssao-20261213. Previous113 source and failed/no-gain
 evidence remain separately preserved. PR116 remains draft; PR114 closed unmerged.
+
+## Owner live crude screen and decision — 13 December 2026
+
+Build69910/source6d57c5a33e runs in the owner's unchanged normal EDR fullscreen
+view. Four OFF and four ON main-view profiles are saved. The first ON profile,
+and all four, prove AO1728x1084, sun visibility3456x2168, matching producer/main
+frame, four expected passes and two half-blur shader bindings. All ON encoders
+are complete. OFF03 lacks one hero-view face4 opaque-post counter; all main-view
+stages in all four OFF profiles are complete. No missing counter is filled in.
+
+| Stage (ms) | OFF | ON | Restored OFF |
+|---|---:|---:|---|
+| Light-map producer (OFF sun+AO; ON sun only) | 6.978 | 6.499 | Not taken |
+| Separate half AO generation | Included above | 0.995 | Not taken |
+| Horizontal SSAO blur | 4.239 | 1.321 | Not taken |
+| Vertical SSAO blur | 3.043 | 1.317 | Not taken |
+| Light map plus blurs, fragment interval union including full sun | 14.337 | 10.142 | Not taken |
+| Combined BASE/sky/point/projector lighting | 19.475 | 20.891 | Not taken |
+| Displayed frame interval, weighted mean | 47.612 | 42.523 | Not taken |
+
+Stage rows are medians of four main-view observations; the total is the median
+of per-frame interval unions, not a sum of overlapping intervals or medians.
+Delivery is separate uncaptured approximately30s Apple always-on windows:
+630/705 on-glass intervals,30positive bins per phase, full active coverage,
+no presented-bin head/tail gap and reconciled count/total/mean. These exports do
+not provide raw interval percentiles. Single RGBA16Float3456x2168 configuration
+records clip to25.00/28.01s of each29.994s export; retain that metadata limit.
+All component medians/ranges and original partial/missing data remain private.
+
+Observed light-map+blurs saving4.194ms meets the owner's4ms crude screening
+threshold on this pair. Combined lighting increases1.416ms; displayed mean
+interval falls5.089ms. Initial OFF union samples16.520/14.988/13.487/13.685ms
+drift downward; ON union samples10.468/10.297/6.755/9.987ms include a shorter
+full-sun/G-buffer observation with cause unproved. Keep every observation.
+The owner explicitly declines the restored OFF run and directs using the
+existing before/after. Record that protocol change, rather than inventing a
+restored result or claiming repeatability/isolated causation from this pair.
+
+Continue the already-authorized Class3 careful version: depth-aware upsample,
+one Full/Half graphics choice with Full default/reference retained, unchanged
+scope/fallbacks and no new per-frame diagnostic allocations. The measured4.194ms
+is the available saving budget before the extra edge-aware work; it is not a
+guarantee that the careful version retains that saving. Careful build, physical
+correctness, same-input/display comparison, owner visual checks and performance
+remain pending. No default/main/quality acceptance follows from this screen.
+
+## Careful candidate preparation
+
+Half now reconstructs from four coarse AO taps with full-depth guides, using
+normalized squared linear weights and max(2cm,1% eye depth) rejection tolerance.
+Guide mapping matches the half producers for odd extents and both depth
+conventions. Invalid/sky/other-surface guides are excluded; absent matching guides
+produce neutral AO rather than background occlusion on a thin foreground.
+Full returns the original point-sampled RG pair before any extra guide work.
+Existing command/resource leases and BASE bindings/entry identities remain.
+
+One persisted graphics choice RenderMetalSSAOResolution replaces the temporary
+Develop bool: Full0(default), Half1. Existing ordinary main HDR/Standard admission
+and Full fallback remain. Presets/Cancel/old-preset loading/hardware Default
+generation include this quality choice without silently capturing Half as Full.
+Authored regressions cover actual BASE legacy/PBR, both Z conventions/normal
+formats, odd/even extents, flat AO, sharp depth edges, sky/thin foreground,
+interpolation, restored Full and malformed optional input. Execution is pending.
+
+The recorded viewer exits with normal Goodbye/statusstopped after owned SIGTERM.
+Its watcher retains the safe-Quit marker and no crash indication, but exits2 on
+the final unavailable process identity; preserve this monitoring-end limitation.
+No careful candidate performance or full-scene/display quality certificate is
+claimed. The extra guide reads consume part of the crude saving budget.

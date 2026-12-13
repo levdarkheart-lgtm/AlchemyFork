@@ -14545,17 +14545,99 @@ fragment ALMetalWorldSSRReflection almetal_world_ssr_tile_bounded_producer_fragm
         ssr_scene_color, ssr_scene_depth, point_sampler, brdf_sampler, nearest_bounds) };
 }
 
+static float almetal_world_half_ssao_guide_depth(
+    float2 texcoord, float depth,
+    constant ALMetalWorldBaseLightingConstants& constants)
+{
+    const bool reverse_z = constants.config.x != 0u;
+    if (!isfinite(depth) || depth < 0.0 || depth > 1.0 ||
+        (reverse_z ? depth <= 0.0 : depth >= 1.0)) return 0.0;
+    const float4 clip(texcoord * 2.0 - 1.0,
+        reverse_z ? depth : depth * 2.0 - 1.0, 1.0);
+    const float z = constants.inverse_projection[0].z * clip.x +
+        constants.inverse_projection[1].z * clip.y +
+        constants.inverse_projection[2].z * clip.z +
+        constants.inverse_projection[3].z;
+    const float w = constants.inverse_projection[0].w * clip.x +
+        constants.inverse_projection[1].w * clip.y +
+        constants.inverse_projection[2].w * clip.z +
+        constants.inverse_projection[3].w;
+    if (!isfinite(z) || !isfinite(w) || w <= 0.0) return 0.0;
+    // Match BASE's positive-W floor, in the native camera's -Z eye units.
+    // Device-depth differences are unsuitable as a bilateral distance: their
+    // scale and sign vary with projection and the forward/reverse convention.
+    const float distance = -z / max(w, 0.000001);
+    return isfinite(distance) && distance > 0.0 ? distance : 0.0;
+}
+
 static float2 almetal_world_base_shadow_occlusion(
     float2 texcoord, texture2d<float> light_map,
-    texture2d<float> separate_ssao,
-    sampler point_sampler, sampler linear_sampler)
+    texture2d<float> separate_ssao, texture2d<float> depth_texture,
+    constant ALMetalWorldBaseLightingConstants& constants,
+    sampler point_sampler)
 {
     const float2 visibility = light_map.sample(point_sampler, texcoord).rg;
-    // The ordinary path binds the same full-resolution map twice and keeps
-    // its original point sample exactly. Only the separate reduced AO is linear.
+    // Full binds the original map twice. Return its original point sample
+    // before any guide reads or changed arithmetic; tile/probe ABI is unchanged.
     if (separate_ssao.get_width() == light_map.get_width() &&
         separate_ssao.get_height() == light_map.get_height()) return visibility;
-    return float2(visibility.r, separate_ssao.sample(linear_sampler, texcoord).g);
+
+    const float center_depth = almetal_world_half_ssao_guide_depth(
+        texcoord, depth_texture.sample(point_sampler, texcoord).r, constants);
+    if (center_depth <= 0.0) return float2(visibility.r, 1.0);
+    const uint2 half_size(separate_ssao.get_width(), separate_ssao.get_height());
+    const uint2 full_size(depth_texture.get_width(), depth_texture.get_height());
+    const float2 grid = clamp(texcoord, float2(0.0), float2(1.0)) *
+        float2(half_size) - 0.5;
+    const int2 origin = int2(floor(grid));
+    const float2 fraction = fract(grid);
+    // Two centimetres near the camera, then one percent of eye distance.
+    // This bounded range is a quality policy for Half, not a change to Full's
+    // accepted blur. It rejects silhouette discontinuities without rejecting
+    // every adjacent guide on a smooth surface at ordinary scene distances.
+    const float tolerance = max(0.02, center_depth * 0.01);
+    float sum = 0.0;
+    float weight_sum = 0.0;
+    float nearest_ao = 1.0;
+    float nearest_error = tolerance;
+    float nearest_bilinear = -1.0;
+    for (uint index = 0; index < 4; ++index)
+    {
+        const uint2 offset(index & 1u, index >> 1u);
+        const uint2 texel = uint2(clamp(origin + int2(offset),
+            int2(0), int2(half_size) - 1));
+        const float2 guide_uv = (float2(texel) + 0.5) / float2(half_size);
+        // The raw half AO and both half blurs use this normalized center to
+        // point-read the full G-buffer. Use the same mapping for odd extents;
+        // assuming an exact two-pixel stride would select different surfaces.
+        const uint2 guide_texel = min(uint2(guide_uv * float2(full_size)),
+            full_size - 1u);
+        const float guide_depth = almetal_world_half_ssao_guide_depth(
+            guide_uv, depth_texture.read(guide_texel).r, constants);
+        if (guide_depth <= 0.0) continue;
+        const float error = abs(guide_depth - center_depth);
+        if (error > tolerance) continue;
+        const float2 axis_weight = mix(1.0 - fraction, fraction, float2(offset));
+        const float bilinear = axis_weight.x * axis_weight.y;
+        const float ao = separate_ssao.read(texel).g;
+        // Retain a deterministic nearest-depth guide even if the bilinear
+        // footprint gives it zero weight. Spatial weight resolves equal depths.
+        if (error < nearest_error ||
+            (error == nearest_error && bilinear > nearest_bilinear))
+        {
+            nearest_error = error;
+            nearest_bilinear = bilinear;
+            nearest_ao = ao;
+        }
+        const float range = max(1.0 - error / tolerance, 0.0);
+        const float weight = bilinear * range * range;
+        sum += weight * ao;
+        weight_sum += weight;
+    }
+    // With no same-surface guide (for example a one-pixel foreground strand),
+    // keep the neutral AO instead of borrowing occlusion from the background.
+    return float2(visibility.r,
+        weight_sum > 0.000001 ? sum / weight_sum : nearest_ao);
 }
 
 fragment float4 almetal_world_ssr_tile_base_fragment(
@@ -14588,13 +14670,13 @@ fragment float4 almetal_world_ssr_tile_base_fragment(
     {
         return almetal_world_base_light_geometry<true, true>(input, constants, probes, hero, ssr,
             albedo_texture, specular_texture, normal_texture, emissive_texture,
-            depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, point_sampler, brdf_sampler), probe_radiance, probe_irradiance,
+            depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, depth_texture, constants, point_sampler), probe_radiance, probe_irradiance,
             brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
             legacy_environment_map, point_sampler, probe_sampler, brdf_sampler, nullptr, 0u, tile_reflection);
     }
     return almetal_world_base_light_geometry<true>(input, constants, probes, hero, ssr,
         albedo_texture, specular_texture, normal_texture, emissive_texture,
-        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, point_sampler, brdf_sampler), probe_radiance, probe_irradiance,
+        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, depth_texture, constants, point_sampler), probe_radiance, probe_irradiance,
         brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
         legacy_environment_map, point_sampler, probe_sampler, brdf_sampler, nullptr, 0u, tile_reflection);
 }
@@ -14640,14 +14722,14 @@ fragment float4 almetal_world_ssr_tile_base_candidates_fragment(
     {
         return almetal_world_base_light_geometry<true, true>(input, constants, probes, hero, ssr,
             albedo_texture, specular_texture, normal_texture, emissive_texture,
-            depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, point_sampler, brdf_sampler), probe_radiance, probe_irradiance,
+            depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, depth_texture, constants, point_sampler), probe_radiance, probe_irradiance,
             brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
             legacy_environment_map, point_sampler, probe_sampler, brdf_sampler,
             selected_masks, word_offset, tile_reflection);
     }
     return almetal_world_base_light_geometry<true>(input, constants, probes, hero, ssr,
         albedo_texture, specular_texture, normal_texture, emissive_texture,
-        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, point_sampler, brdf_sampler), probe_radiance, probe_irradiance,
+        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, depth_texture, constants, point_sampler), probe_radiance, probe_irradiance,
         brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
         legacy_environment_map, point_sampler, probe_sampler, brdf_sampler,
         selected_masks, word_offset, tile_reflection);
@@ -14679,7 +14761,7 @@ fragment float4 almetal_world_base_light_geometry_fragment(
 {
     return almetal_world_base_light_geometry(input, constants, probes, hero, ssr,
         albedo_texture, specular_texture, normal_texture, emissive_texture,
-        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, point_sampler, brdf_sampler), probe_radiance, probe_irradiance,
+        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, depth_texture, constants, point_sampler), probe_radiance, probe_irradiance,
         brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
         legacy_environment_map, point_sampler, probe_sampler, brdf_sampler);
 }
@@ -14753,7 +14835,7 @@ fragment float4 almetal_world_base_light_geometry_candidates_fragment(
     const device uint* selected_masks = inside ? candidate_masks : nullptr;
     return almetal_world_base_light_geometry(input, constants, probes, hero, ssr,
         albedo_texture, specular_texture, normal_texture, emissive_texture,
-        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, point_sampler, brdf_sampler), probe_radiance, probe_irradiance,
+        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, depth_texture, constants, point_sampler), probe_radiance, probe_irradiance,
         brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
         legacy_environment_map, point_sampler, probe_sampler, brdf_sampler,
         selected_masks, word_offset);
@@ -14798,7 +14880,7 @@ fragment float4 almetal_world_base_light_geometry_automatic_traversal_candidates
     return almetal_world_base_light_geometry<false, true, false>(
         input, constants, probes, hero, ssr,
         albedo_texture, specular_texture, normal_texture, emissive_texture,
-        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, point_sampler, brdf_sampler), probe_radiance, probe_irradiance,
+        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, depth_texture, constants, point_sampler), probe_radiance, probe_irradiance,
         brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
         legacy_environment_map, point_sampler, probe_sampler, brdf_sampler,
         selected_masks, word_offset);

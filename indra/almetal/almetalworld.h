@@ -2745,7 +2745,8 @@ struct ALMetalWorldBaseLightingScene
     // Native full-resolution RG8 directional visibility and SSAO after blur.
     const ALMetalTexture* light_map = nullptr;
     // Optional half-resolution RG8 SSAO publication. Its G channel replaces
-    // light_map.g through plain bilinear sampling; sun visibility stays full size.
+    // light_map.g through four-tap depth-aware reconstruction; full G-buffer
+    // depth guides reject other surfaces and sun visibility stays full size.
     const ALMetalTexture* separate_ssao = nullptr;
     const ALMetalWorldReflectionProbes* reflection_probes = nullptr;
     // Mutually exclusive with reflection_probes. This is the current
