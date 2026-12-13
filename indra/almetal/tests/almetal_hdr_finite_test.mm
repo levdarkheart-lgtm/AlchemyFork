@@ -32,6 +32,23 @@ void replace_once(std::string& source, const std::string& from, const std::strin
     source.replace(at, from.size(), to);
 }
 
+void replace_once_in_function(std::string& source, const std::string& declaration,
+                             const std::string& from, const std::string& to)
+{
+    const auto begin = source.find(declaration);
+    REQUIRE(begin != std::string::npos);
+    REQUIRE(source.find(declaration, begin + declaration.size()) == std::string::npos);
+    // Production top-level function terminators are unindented. Bound the
+    // frozen edit to its original function: the new batch helper can contain
+    // the same safe expression without becoming part of this old-path control.
+    const auto end = source.find("\n}\n", begin);
+    REQUIRE(end != std::string::npos);
+    const auto length = end + 3 - begin;
+    auto function = source.substr(begin, length);
+    replace_once(function, from, to); // Still require exactly one local match.
+    source.replace(begin, length, function);
+}
+
 // Frozen pre-fix MSL expressions from b04d9bf6ef. The controls compile the
 // complete production module with only these boundaries restored. They run
 // on the same physical GPU and formats; no CPU lighting/postprocess oracle.
@@ -78,13 +95,13 @@ std::string unsafe_control(std::string source)
         "        final_color * constants.surface.y,\n"
         "        pass_ceiling), 0.0);",
         "    return float4(max(final_color * constants.surface.y, float3(0.0)), 0.0);");
-    replace_once(source,
+    replace_once_in_function(source, "fragment float4 almetal_world_projector_light_fragment(",
         "                final_color += almetal_bounded_radiance(\n"
         "                    distance_attenuation * projected_color * 3.0 * shadow * lobe,\n"
         "                    pass_ceiling);",
         "                final_color += distance_attenuation * projected_color * 3.0 * shadow *\n"
         "                    almetal_world_bounded_radiance(lobe);");
-    replace_once(source,
+    replace_once_in_function(source, "fragment float4 almetal_world_projector_light_fragment(",
         "    return float4(almetal_bounded_radiance(\n"
         "        final_color * constants.sampling.w,\n"
         "        pass_ceiling), 0.0);",
