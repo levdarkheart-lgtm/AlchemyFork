@@ -522,6 +522,7 @@ void LLPresetsManager::getGraphicsControlNames(std::vector<std::string>& names)
         "RenderAvatarMaxNonImpostors",
         "RenderAvatarPhysicsLODFactor",
         "RenderDeferredSSAO",
+        "RenderMetalSSAOResolution",
         "RenderDepthOfField",
         "RenderDisableVintageMode",
         "RenderFSAASamples",
@@ -843,9 +844,10 @@ bool LLPresetsManager::savePreset(const std::string& subdirectory, std::string n
                 std::string comment = ctrl->getComment();
                 std::string type = LLControlGroup::typeEnumToString(ctrl->type());
                 // The generated hardware Default must not capture an active
-                // optional half-resolution mode. Other dynamic controls keep
+                // optional resolution or AO quality mode. Other dynamic controls keep
                 // their established current-value behavior.
-                LLSD value = ctrl_name == "RenderMetalMainResolutionMode"
+                LLSD value = (ctrl_name == "RenderMetalMainResolutionMode" ||
+                              ctrl_name == "RenderMetalSSAOResolution")
                     ? ctrl->getDefault() : ctrl->getValue();
 
                 paramsData[ctrl_name]["Comment"] = comment;
@@ -924,8 +926,10 @@ bool LLPresetsManager::savePreset(const std::string& subdirectory, std::string n
                 // Creating a Standard Default while an optional mode is
                 // active creates a file, not a change to the current preset.
                 const bool preserve_active_mode = createDefault && name == PRESETS_DEFAULT &&
-                    paramsData["RenderMetalMainResolutionMode"]["Value"].asInteger() !=
-                        gSavedSettings.getS32("RenderMetalMainResolutionMode");
+                    (paramsData["RenderMetalMainResolutionMode"]["Value"].asInteger() !=
+                        gSavedSettings.getS32("RenderMetalMainResolutionMode") ||
+                     paramsData["RenderMetalSSAOResolution"]["Value"].asInteger() !=
+                        gSavedSettings.getS32("RenderMetalSSAOResolution"));
                 if (!preserve_active_mode)
                 {
                     gSavedSettings.setString("PresetGraphicActive", name);
@@ -1006,14 +1010,18 @@ void LLPresetsManager::loadPreset(const std::string& subdirectory, std::string n
     const bool graphics_preset = PRESETS_GRAPHIC == subdirectory;
     const S32 previous_resolution_mode = graphics_preset
         ? gSavedSettings.getS32("RenderMetalMainResolutionMode") : 0;
+    const S32 previous_ssao_resolution = graphics_preset
+        ? gSavedSettings.getS32("RenderMetalSSAOResolution") : 0;
 
     mIgnoreChangedSignal = true;
     if (graphics_preset)
     {
-        // Presets saved before this optional mode existed mean Standard.
+        // Presets saved before these optional modes existed mean Standard
+        // world resolution and Full SSAO.
         // Stage that baseline before the normal loader so explicit values,
         // including those supplied by an Include, retain normal precedence.
         gSavedSettings.setS32("RenderMetalMainResolutionMode", 0);
+        gSavedSettings.setS32("RenderMetalSSAOResolution", 0);
     }
     if(gSavedSettings.loadFromFile(full_path, false, true) > 0)
     {
@@ -1051,6 +1059,7 @@ void LLPresetsManager::loadPreset(const std::string& subdirectory, std::string n
         {
             // A missing or invalid preset must not change the current mode.
             gSavedSettings.setS32("RenderMetalMainResolutionMode", previous_resolution_mode);
+            gSavedSettings.setS32("RenderMetalSSAOResolution", previous_ssao_resolution);
         }
         mIgnoreChangedSignal = false;
         LL_WARNS("Presets") << "failed to load preset '"<<name<<"' from '"<<full_path<<"'" << LL_ENDL;

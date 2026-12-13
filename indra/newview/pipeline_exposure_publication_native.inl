@@ -24,10 +24,15 @@ if (main_exposure_meter)
         gSavedSettings, "AlchemyExposureMeteringMode", 1);
     static LLCachedControl<F32> sky_weight(
         gSavedSettings, "AlchemyExposureSkyWeight", 1.f);
+    static LLCachedControl<bool> coarse_meter(
+        gSavedSettings, "RenderMetalCoarseExposureMeter", false);
 
     const F32 low = llclamp(
         low_percent() * 0.01f, 0.f, 0.99f);
     ALMetalWorldExposureScene exposure;
+    exposure.ordinary_main_view = coarse_exposure_main_view;
+    exposure.diagnostic_frame = coarse_exposure_main_view ? gFrameCount : 0;
+    exposure.coarse_meter = coarse_meter && coarse_exposure_main_view;
     exposure.meter_output = &capture.exposure_meter_target;
     exposure.source = target.get();
     exposure.normal = capture.target->colorTexture(2);

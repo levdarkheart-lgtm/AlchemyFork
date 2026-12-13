@@ -18,6 +18,7 @@ OBSOLETE = {
     "RenderUseVAO", "RenderPreferStreamDraw", "RenderDeferred", "RenderTerrainDetail",
     "GPUBenchmarkResult", "SkipBenchmark", "RenderClass1MemoryBandwidth", "RenderCPUBasis",
     "ALMesaRDNA35SettingsRestored", "RenderMetalCompactInputs", "RenderMetalJoinStaticDraws",
+    "RenderMetalHalfResolutionSSAO",
 }
 
 
@@ -89,6 +90,12 @@ def verify_packaging(read, advanced):
                  "ReflectionDetail", "ReflectionLevel", "ProbeCount", "Mirrors", "MirrorResolution"):
         assert name in controls, f"native quality control lost: {name}"
     assert {node.get("value") for node in controls["fsaa"]} == {"0", "1", "2"}, "native AA choices lost"
+    ssao = llsd_map(settings["RenderMetalSSAOResolution"])
+    assert ssao["Type"].text == "S32" and ssao["Persist"].text == "1" and ssao["Value"].text == "0", "Full SSAO must remain the persistent default"
+    quality = controls["SSAOResolution"]
+    assert quality.get("control_name") == "RenderMetalSSAOResolution" and quality.get("enabled_control") == "RenderDeferredSSAO"
+    assert {node.get("label"): node.get("value") for node in quality} == {"Full": "0", "Half": "1"}
+    assert "RenderMetalHalfResolutionSSAO" not in settings, "temporary SSAO experiment control was not retired"
     aurora = controls["RenderAuroraSharpness"]
     assert aurora.tag == "slider" and aurora.get("control_name") == "RenderAuroraSharpness"
     assert {key: aurora.get(key) for key in ("min_val", "max_val", "increment", "decimal_digits", "initial_value")} == {
@@ -137,7 +144,7 @@ def verify_packaging(read, advanced):
     presets = block(read("indra/newview/llpresetsmanager.cpp"), "void LLPresetsManager::getGraphicsControlNames(")
     names = set(re.findall(r'"([A-Za-z0-9_]+)"', presets))
     assert names <= settings.keys(), "preset refers to a removed setting"
-    assert {"RenderFSAAType", "RenderFSAASamples", "RenderDepthOfField", "RenderDeferredSSAO",
+    assert {"RenderFSAAType", "RenderFSAASamples", "RenderDepthOfField", "RenderDeferredSSAO", "RenderMetalSSAOResolution",
             "RenderShadowDetail", "RenderMirrors", "RenderReflectionProbeCount", "RenderAuroraSharpness"} <= names
     print("native graphics packaging: settings, startup tombstones, retained controls, bindings, translations, feature tables and presets passed")
 

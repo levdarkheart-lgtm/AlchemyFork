@@ -1,5 +1,9 @@
 # Maintenance transition work
 
+## Issue119 — owner-approved retention and main integration
+
+[Task](../metal/work/active/issue-119-combined-experiments.md): owner explicitly says keep all three and merge to main (13December2026). Retain Half SSAO115, projector batching117 and coarse exposure119 with Full/scalar/full-meter references and current Full/OFF source defaults. Qualified69922/d3d37c6263, affected GPU/UI/static gates pass; confirmedpre-existing debug-negative mismatch remains documented. Prior combined review launched all3ON through explicit session controls; actual combined GPU activation/performance and full-scene colour certificate are not inferred. Owner acceptance is a retention/integration decision overriding earlier experimental no-merge/gate instructions. Viewerquitnormal; private logs/HUD reports retained. PR120 integrates both complete experiment histories and final projector screen. Branch has no protection/appliedrules/requiredchecks; native CI is pending, documentation/tooling passed on prior receipt head. No release authorized.
+
 ## Current assignment — accepted native lighting integration
 
 [Probe107](../metal/work/active/issue-107-ordinary-probe-traversal.md) preserves104+106, exact-output qualification and owner-confirmed19.1368→21.4039FPS (+11.85%) in one settled Standard scene. Owner explicitly approves main integration/push. Cleanupc21ebb901d removes experiment controls and retains the identical admitted ON behavior; final69899 passes build/static and7focused CTests/31cases/5,083,762assertions. PR109 mergesc06cc1b9ed; main/origin match and issues104/106/107 close. Receipt-only changes preserve the qualified owned source. Do not infer broad release performance or independent light-bound FPS gains.

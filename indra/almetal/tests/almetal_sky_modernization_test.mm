@@ -276,6 +276,103 @@ TEST_CASE("Native exposure meters completed water depth while retaining opaque n
         }
     }
 }
+TEST_CASE("Native coarse exposure tap cap preserves uniform meter invariants and water classification", "[almetal][modern-sky][coarse-exposure-meter]")
+{
+    @autoreleasepool {
+        Fixture f;
+        constexpr unsigned width=641,height=361;
+        std::uint64_t frame=1000;
+        // Uniform inputs have independent analytic meter answers. The odd
+        // extent requires 3x3 reference taps per cell, so a 2x2 cap must
+        // actually activate rather than merely report a requested switch.
+        for(bool reverse:{false,true}) for(unsigned classification:{0u,1u,2u}) {
+            const bool far_sky=classification==1,water_sky=classification==2;
+            const float luminance=classification==0?2.f:4.f;
+            CAPTURE(reverse,classification);
+            ALMetalRenderTargetDescriptor source_desc;
+            source_desc.width=width;source_desc.height=height;
+            source_desc.colors[0].format=ALMetalPixelFormat::rgba16_float;
+            source_desc.depth_stencil_format=ALMetalPixelFormat::depth32_float_stencil8;
+            source_desc.depth_stencil_shader_read=true;
+            auto source=ALMetalRenderTarget::create(*f.device,source_desc,&f.error);INFO(f.error);REQUIRE(source);
+            ALMetalRenderTargetDescriptor normal_desc;
+            normal_desc.width=width;normal_desc.height=height;
+            normal_desc.colors[0].format=ALMetalPixelFormat::rgba16_unorm;
+            auto normal=ALMetalRenderTarget::create(*f.device,normal_desc,&f.error);INFO(f.error);REQUIRE(normal);
+            auto command=f.device->makeCommandBuffer("Author odd uniform exposure inputs",&f.error);REQUIRE(command);
+            ALMetalRenderPassConfig source_clear;
+            source_clear.colors[0].clear={luminance,luminance,luminance,.25};
+            source_clear.clear_depth=far_sky?(reverse?0.:1.):(reverse?.75:.25);
+            source_clear.clear_stencil=0x5a; // Includes production water bit 2.
+            source_clear.depth_store=source_clear.stencil_store=ALMetalStoreAction::store;
+            auto source_pass=source->makeRenderPass(source_clear,&f.error);REQUIRE(source_pass);
+            auto source_encoder=ALMetalRenderEncoder::begin(*command,*source_pass,"Clear uniform exposure scene",&f.error);REQUIRE(source_encoder);
+            REQUIRE(source_encoder->end(&f.error));
+            ALMetalRenderPassConfig normal_clear;
+            normal_clear.colors[0].clear={.5,.5,1.,water_sky?1.:.5};
+            auto normal_pass=normal->makeRenderPass(normal_clear,&f.error);REQUIRE(normal_pass);
+            auto normal_encoder=ALMetalRenderEncoder::begin(*command,*normal_pass,"Clear original normal provenance",&f.error);REQUIRE(normal_encoder);
+            REQUIRE(normal_encoder->end(&f.error));REQUIRE(command->commitAndWait(&f.error));
+            const auto source_bytes=f.bytes(*source->colorTexture(0));
+            const auto normal_bytes=f.bytes(*normal->colorTexture(0));
+            const auto depth_bytes=f.read<std::uint32_t>(*source->depthStencilTexture());
+            const auto stencil_bytes=f.stencil(*source->depthStencilTexture());
+            ALMetalWorldExposureScene scene;
+            CHECK_FALSE(scene.coarse_meter);CHECK_FALSE(scene.ordinary_main_view);
+            scene.source=source.get();scene.normal=normal->colorTexture(0);
+            scene.depth=source->depthStencilTexture();scene.reverse_z=reverse;
+            scene.water_stencil=water_sky?source.get():nullptr;
+            scene.ordinary_main_view=true;
+            const auto check_stats=[&](bool coarse) {
+                const auto stats=f.renderer->exposureMeterStats();
+                CHECK(stats.frame_index==scene.diagnostic_frame);
+                CHECK(stats.requested==coarse);CHECK(stats.active==coarse);CHECK(stats.encoded);
+                CHECK(stats.source_width==width);CHECK(stats.source_height==height);
+                CHECK(stats.meter_width==128);CHECK(stats.meter_height==72);
+                CHECK(stats.reference_taps_x==3);CHECK(stats.reference_taps_y==3);
+                CHECK(stats.actual_taps_x==(coarse?2:3));CHECK(stats.actual_taps_y==(coarse?2:3));
+                CHECK(stats.reference_scene_taps==128ull*72*9);
+                CHECK(stats.actual_scene_taps==128ull*72*(coarse?4:9));
+            };
+            const auto check_analytic=[&](const ALMetalRenderTarget& meter,bool sky) {
+                CHECK(meter.descriptor().width==128);CHECK(meter.descriptor().height==72);
+                REQUIRE(meter.colorTexture(0));
+                CHECK(meter.colorTexture(0)->descriptor().format==ALMetalPixelFormat::rgba16_float);
+                const Color expected=sky?Color{0.f,luminance,1.f,1.f}:Color{luminance,0.f,0.f,1.f};
+                const auto pixels=f.colors(*meter.colorTexture(0));
+                REQUIRE(pixels.size()==128*72);
+                for(std::size_t pixel=0;pixel<pixels.size();++pixel) {
+                    CAPTURE(pixel);
+                    CHECK(pixels[pixel]==expected);
+                }
+            };
+            scene.diagnostic_frame=frame++;
+            auto reference=f.renderer->renderExposureMeter(scene,&f.error);INFO(f.error);REQUIRE(reference);
+            check_stats(false);check_analytic(*reference,far_sky||water_sky);
+            const auto reference_bytes=f.bytes(*reference->colorTexture(0));
+            scene.coarse_meter=true;scene.diagnostic_frame=frame++;
+            auto coarse=f.renderer->renderExposureMeter(scene,&f.error);INFO(f.error);REQUIRE(coarse);
+            check_stats(true);check_analytic(*coarse,far_sky||water_sky);
+            CHECK(f.bytes(*coarse->colorTexture(0))==reference_bytes);
+            scene.coarse_meter=false;scene.diagnostic_frame=frame++;
+            auto restored=f.renderer->renderExposureMeter(scene,&f.error);INFO(f.error);REQUIRE(restored);
+            check_stats(false);CHECK(f.bytes(*restored->colorTexture(0))==reference_bytes);
+            if(water_sky) {
+                // Near completed depth alone is ground. The real production
+                // stencil/provenance pass must restore original sky behind
+                // water; removing that map is a positive control.
+                scene.water_stencil=nullptr;scene.coarse_meter=true;scene.diagnostic_frame=frame++;
+                auto without_water=f.renderer->renderExposureMeter(scene,&f.error);INFO(f.error);REQUIRE(without_water);
+                check_stats(true);check_analytic(*without_water,false);
+                CHECK(f.bytes(*without_water->colorTexture(0))!=reference_bytes);
+            }
+            CHECK(f.bytes(*source->colorTexture(0))==source_bytes);
+            CHECK(f.bytes(*normal->colorTexture(0))==normal_bytes);
+            CHECK(f.read<std::uint32_t>(*source->depthStencilTexture())==depth_bytes);
+            CHECK(f.stencil(*source->depthStencilTexture())==stencil_bytes);
+        }
+    }
+}
 TEST_CASE("Native water haze converges to the shared unclamped ray dome only on water", "[almetal][modern-sky][modern-sky-water-dome]")
 {
     @autoreleasepool {

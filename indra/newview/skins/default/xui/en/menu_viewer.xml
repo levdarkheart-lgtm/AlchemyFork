@@ -3779,6 +3779,14 @@ function="World.EnvPreset"
             <menu_item_call.on_click
              function="Advanced.ClickRenderProfile" />
           </menu_item_call>
+          <menu_item_check label="Unshadowed Projector Batching (Performance Experiment)" name="Unshadowed Projector Batching Experiment">
+            <menu_item_check.on_check function="CheckControl" parameter="RenderMetalBatchUnshadowedProjectors" />
+            <menu_item_check.on_click function="ToggleControl" parameter="RenderMetalBatchUnshadowedProjectors" />
+          </menu_item_check>
+          <menu_item_check label="Coarse Exposure Meter (Performance Experiment)" name="Coarse Exposure Meter Experiment">
+            <menu_item_check.on_check function="CheckControl" parameter="RenderMetalCoarseExposureMeter" />
+            <menu_item_check.on_click function="ToggleControl" parameter="RenderMetalCoarseExposureMeter" />
+          </menu_item_check>
             <menu_item_call
              label="Benchmark"
              name="Benchmark">

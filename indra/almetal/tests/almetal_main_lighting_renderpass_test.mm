@@ -342,6 +342,112 @@ Observed observe(sky_test::Fixture& f, ALMetalWorldGBufferRenderer& renderer,
     return result;
 }
 
+using ProjectorPixels = std::vector<std::array<std::uint16_t, 4>>;
+
+const ALMetalTexture* projectorCookie(sky_test::Fixture& f, bool srgb, sky_test::Color color)
+{
+    if (!srgb) return f.flat(color);
+    ALMetalTextureDescriptor descriptor;
+    descriptor.width = descriptor.height = 1;
+    descriptor.format = ALMetalPixelFormat::rgba8_unorm_srgb;
+    auto texture = ALMetalTexture::create(*f.device, descriptor, &f.error); REQUIRE(texture);
+    std::array<std::uint8_t, 4> bytes;
+    for (unsigned channel = 0; channel < 4; ++channel)
+        bytes[channel] = static_cast<std::uint8_t>(std::lround(color[channel] * 255.f));
+    auto command = f.device->makeCommandBuffer("Projector sRGB cookie input", &f.error); REQUIRE(command);
+    REQUIRE(texture->upload(*command, 0, 0, {}, bytes.data(), 4, &f.error));
+    REQUIRE(command->commitAndWait(&f.error));
+    const auto* result = texture.get(); f.maps.push_back(std::move(texture));
+    return result;
+}
+
+void checkProjectorHDRBudget(const ProjectorPixels& actual,
+                            const ProjectorPixels& reference)
+{
+    REQUIRE(actual.size() == reference.size());
+    for (std::size_t pixel = 0; pixel < reference.size(); ++pixel)
+    {
+        for (unsigned channel = 0; channel < 3; ++channel)
+        {
+            const float expected = sky_test::half(reference[pixel][channel]);
+            const float observed = sky_test::half(actual[pixel][channel]);
+            CAPTURE(pixel, channel, expected, observed);
+            REQUIRE(std::isfinite(expected)); REQUIRE(std::isfinite(observed));
+            CHECK(std::abs(observed - expected) <= .01f * std::abs(expected) + .0001f);
+        }
+        CHECK(actual[pixel][3] == reference[pixel][3]);
+    }
+}
+
+struct ProjectorObserved
+{
+    std::unique_ptr<ALMetalRenderTarget> output;
+    std::uint64_t draws = 0;
+    std::vector<std::string> fragments;
+};
+
+// Correctness only: execute the real main lighting entry with exactly the
+// same source recipes. The optional scope records bound shader identities;
+// neither its elapsed intervals nor wall/CPU timing are used as performance.
+ProjectorObserved observeProjectorBatch(sky_test::Fixture& f, const Inputs& inputs,
+    bool enabled, std::uint64_t frame, bool record_bindings = false,
+    bool ordinary_main = true)
+{
+    struct RestoreDrawCensus
+    {
+        bool old = ALMetalDevice::commandTimingEnabled();
+        RestoreDrawCensus() { ALMetalDevice::setCommandTimingEnabled(true); }
+        ~RestoreDrawCensus() { ALMetalDevice::setCommandTimingEnabled(old); }
+    } restore;
+    auto local = inputs.local(inputs.point_recipe);
+    auto projector = inputs.projector(inputs.projector_recipe);
+    projector.batch_unshadowed_projectors = enabled;
+    projector.ordinary_main_view = ordinary_main;
+    projector.diagnostic_frame = frame;
+    auto base = inputs.base;
+    base.diagnostic_view.frame_index = frame;
+    std::unique_ptr<ALMetalStageTimingWindow> window;
+    if (record_bindings)
+    {
+        window = ALMetalStageTimingWindow::create(*f.device, 8, &f.error, true);
+        INFO(f.error); REQUIRE(window);
+    }
+    const auto previous_draws = ALMetalDevice::encodedDrawCallCount();
+    REQUIRE(f.renderer->beginCommandBatch("Projector batch correctness transaction", &f.error));
+    ProjectorObserved result;
+    const auto render = [&]
+    {
+        auto chain = f.renderer->renderMainLightingChain(base, nullptr, local, projector, &f.error);
+        INFO(f.error); REQUIRE(chain.status == Status::encoded); REQUIRE(chain.target);
+        result.output = std::move(chain.target);
+    };
+    if (window)
+    {
+        ALMetalStageTimingScope scope(window.get(), frame, 1, -1);
+        render();
+    }
+    else render();
+    result.draws = ALMetalDevice::encodedDrawCallCount() - previous_draws;
+    REQUIRE(f.renderer->commitCommandBatch(&f.error));
+    REQUIRE(f.device->waitUntilIdle(&f.error));
+    if (window)
+    {
+        REQUIRE(window->seal(&f.error));
+        std::vector<ALMetalStageTimingResult> stages;
+        REQUIRE(window->poll(stages, &f.error)); REQUIRE(window->isFinished());
+        for (const auto& stage : stages)
+            for (const auto& pipeline : stage.pipelines)
+                result.fragments.push_back(pipeline.fragment);
+    }
+    return result;
+}
+
+bool usedProjectorBatch(const ProjectorObserved& result)
+{
+    return std::find(result.fragments.begin(), result.fragments.end(),
+        "almetal_world_unshadowed_projector_batch_fragment") != result.fragments.end();
+}
+
 }
 
 TEST_CASE("almetal: one main lighting renderpass preserves serial half output, sky and borrowed stores",
@@ -614,6 +720,181 @@ TEST_CASE("almetal: main chain records one physical render encoder with all ligh
             CHECK(serial.draws == chain.draws); CHECK(serial.commits == chain.commits);
             CHECK(inputs.pixels(*serial.output) == inputs.pixels(*chain.output));
         }
+    }
+}
+
+TEST_CASE("almetal: unshadowed projector batches preserve HDR and the 16-light boundary",
+          "[almetal][main-lighting-renderpass][projector-batching]")
+{
+    @autoreleasepool
+    {
+        sky_test::Fixture f;
+        std::uint64_t frame = 100;
+        for (const bool reverse : {false, true}) for (const bool pbr : {false, true})
+        for (const bool normal_hdr : {false, true})
+        {
+            CAPTURE(reverse, pbr, normal_hdr);
+            Inputs inputs(f, 32, 24, reverse, true, normal_hdr, pbr);
+            inputs.populate(2, 17);
+            const std::array<const ALMetalTexture*, 3> cookies{
+                projectorCookie(f, normal_hdr, {.25f, .5f, .75f, 1.f}),
+                projectorCookie(f, normal_hdr, {.75f, .25f, .5f, 1.f}),
+                projectorCookie(f, normal_hdr, {.5f, .75f, .25f, 1.f})};
+            for (std::size_t index = 0; index < inputs.projector_recipe.size(); ++index)
+            {
+                auto& light = inputs.projector_recipe[index];
+                light.cookie_texture = cookies[index % cookies.size()];
+                std::fill_n(light.color_falloff, 3, .02f);
+                light.color_falloff[index % 3] = .3f;
+                light.screen_rect[0] = 0; light.screen_rect[1] = 6;
+                light.screen_rect[2] = 16; light.screen_rect[3] = 18;
+            }
+            // Deliberately narrower than the other lights. Losing this
+            // per-light scissor in a fullscreen batch would add a strong
+            // contribution to the adjacent, otherwise-lit geometry.
+            inputs.projector_recipe[0].screen_rect[2] = 8;
+            for (unsigned channel = 0; channel < 3; ++channel)
+                inputs.projector_recipe[0].color_falloff[channel] *= 6.f;
+            const auto recipe = inputs.projector_recipe;
+            const auto depth = f.read<std::uint32_t>(*inputs.gbuffer->depthStencilTexture());
+            const auto stencil = f.stencil(*inputs.gbuffer->depthStencilTexture());
+            std::array<std::vector<std::uint8_t>, 4> source_colors;
+            for (unsigned attachment = 0; attachment < source_colors.size(); ++attachment)
+                source_colors[attachment] = f.bytes(*inputs.gbuffer->colorTexture(attachment));
+
+            for (auto& light : inputs.projector_recipe) std::fill_n(light.color_falloff, 3, 0.f);
+            auto dark = observeProjectorBatch(f, inputs, false, frame++);
+            const auto dark_pixels = inputs.pixels(*dark.output);
+            inputs.projector_recipe = recipe;
+            auto reference = observeProjectorBatch(f, inputs, false, frame++);
+            const auto reference_pixels = inputs.pixels(*reference.output);
+            REQUIRE(hasRGBIncrease(reference_pixels, dark_pixels));
+
+            auto candidate = observeProjectorBatch(f, inputs, true, frame++, true);
+            const auto stats = f.renderer->projectorBatchingStats();
+            CHECK(stats.requested); REQUIRE(stats.active);
+            CHECK(stats.frame_index == frame - 1);
+            CHECK(stats.target_width == 32); CHECK(stats.target_height == 24);
+            CHECK(stats.maximum_lights_in_batch == 16);
+            CHECK(stats.batch_draws >= 1); CHECK(stats.batch_draws <= 2);
+            CHECK(stats.batched_lights >= 16); CHECK(stats.batched_lights <= 17);
+            CHECK(stats.batched_lights + stats.scalar_draws == recipe.size());
+            CHECK(stats.shadowed_scalar_draws == 0);
+            REQUIRE(usedProjectorBatch(candidate));
+            REQUIRE(reference.draws >= candidate.draws);
+            CHECK(reference.draws - candidate.draws == stats.batched_lights - stats.batch_draws);
+            const auto actual_pixels = inputs.pixels(*candidate.output);
+            checkProjectorHDRBudget(actual_pixels, reference_pixels);
+            CHECK(candidate.output->depthStencilTexture() == inputs.gbuffer->depthStencilTexture());
+            CHECK(f.read<std::uint32_t>(*candidate.output->depthStencilTexture()) == depth);
+            CHECK(f.stencil(*candidate.output->depthStencilTexture()) == stencil);
+
+            // All projectors exclude this geometry strip. Base and point
+            // light output here must remain byte-identical, not just close.
+            CHECK(sky_test::half(reference_pixels[1 * 32 + 4][0]) > 0.f);
+            for (unsigned y = 0; y < 6; ++y) for (unsigned x = 0; x < 16; ++x)
+                CHECK(actual_pixels[y * 32 + x] == reference_pixels[y * 32 + x]);
+
+            auto repeated = observeProjectorBatch(f, inputs, true, frame++);
+            CHECK(inputs.pixels(*repeated.output) == actual_pixels);
+            CHECK(f.renderer->projectorBatchingStats().frame_index == frame - 1);
+            CHECK(f.renderer->projectorBatchingStats().array_cache_hits > 0);
+            auto restored = observeProjectorBatch(f, inputs, false, frame++);
+            CHECK(inputs.pixels(*restored.output) == reference_pixels);
+            CHECK_FALSE(f.renderer->projectorBatchingStats().active);
+            CHECK_FALSE(f.renderer->projectorBatchingStats().requested);
+            CHECK(f.renderer->projectorBatchingStats().frame_index == frame - 1);
+            CHECK(f.renderer->projectorBatchingStats().batch_draws == 0);
+            for (unsigned attachment = 0; attachment < source_colors.size(); ++attachment)
+                CHECK(f.bytes(*inputs.gbuffer->colorTexture(attachment)) == source_colors[attachment]);
+
+        }
+    }
+}
+
+TEST_CASE("almetal: projector batch storage refreshes legal cookie writes and preserves scalar fallbacks",
+          "[almetal][main-lighting-renderpass][projector-batching]")
+{
+    @autoreleasepool
+    {
+        sky_test::Fixture f;
+        Inputs inputs(f, 31, 27, false, true, true, true);
+        inputs.populate(2, 5); inputs.enableShadows();
+        for (unsigned index : {0u, 1u, 3u, 4u}) inputs.projector_recipe[index].shadow_channel = -1;
+        // Two same-sized groups need distinct simultaneous storage even
+        // though both copies precede their draws in the same main command.
+        const auto* second_cookie = f.flat({.125f, .75f, .9f, 1.f});
+        inputs.projector_recipe[3].cookie_texture = second_cookie;
+        inputs.projector_recipe[4].cookie_texture = second_cookie;
+        const auto depth = f.read<std::uint32_t>(*inputs.gbuffer->depthStencilTexture());
+        const auto stencil = f.stencil(*inputs.gbuffer->depthStencilTexture());
+        auto reference = observeProjectorBatch(f, inputs, false, 200);
+        auto candidate = observeProjectorBatch(f, inputs, true, 201);
+        const auto mixed = f.renderer->projectorBatchingStats();
+        REQUIRE(mixed.active); CHECK(mixed.batched_lights == 4);
+        CHECK(mixed.frame_index == 201);
+        CHECK(mixed.batch_draws == 2); CHECK(mixed.scalar_draws == 1);
+        CHECK(mixed.shadowed_scalar_draws == 1);
+        const auto before_write = inputs.pixels(*candidate.output);
+        checkProjectorHDRBudget(before_write, inputs.pixels(*reference.output));
+
+        auto* cookie = const_cast<ALMetalTexture*>(inputs.cookie);
+        const auto identity = cookie->resourceView().identity();
+        const auto generation = cookie->resourceView().generation();
+        const std::array<__fp16, 4> brighter_cookie{1.f, 1.f, 1.f, 1.f};
+        auto upload = f.device->makeCommandBuffer("Legal same-allocation cookie refresh", &f.error); REQUIRE(upload);
+        // A public upload after completed readers is legal without issuing a
+        // new resource generation. Storage identity alone cannot cache pixels.
+        REQUIRE(cookie->upload(*upload, 0, 0, {}, brighter_cookie.data(), 8, &f.error));
+        REQUIRE(upload->commitAndWait(&f.error));
+        CHECK(cookie->resourceView().identity() == identity);
+        CHECK(cookie->resourceView().generation() == generation);
+        auto refreshed_reference = observeProjectorBatch(f, inputs, false, 202);
+        auto refreshed = observeProjectorBatch(f, inputs, true, 203);
+        const auto refreshed_pixels = inputs.pixels(*refreshed.output);
+        checkProjectorHDRBudget(refreshed_pixels, inputs.pixels(*refreshed_reference.output));
+        REQUIRE(hasRGBIncrease(refreshed_pixels, before_write));
+        CHECK(f.renderer->projectorBatchingStats().array_cache_hits > 0);
+
+        const auto committed_before_cancels = ALMetalDevice::committedCommandBufferCount();
+        // Exceed the bounded eight-entry storage pool. A single cancellation
+        // could appear to work by consuming another free slot instead of
+        // retiring the abandoned command's exact storage lease.
+        for (std::uint64_t frame = 204; frame < 216; ++frame)
+        {
+            CAPTURE(frame);
+            REQUIRE(f.renderer->beginCommandBatch("Canceled projector array use", &f.error));
+            auto local = inputs.local(inputs.point_recipe);
+            auto projector = inputs.projector(inputs.projector_recipe);
+            projector.batch_unshadowed_projectors = projector.ordinary_main_view = true;
+            projector.diagnostic_frame = frame;
+            auto base = inputs.base; base.diagnostic_view.frame_index = frame;
+            auto canceled = f.renderer->renderMainLightingChain(base, nullptr, local, projector, &f.error);
+            INFO(f.error); REQUIRE(canceled.status == Status::encoded); REQUIRE(canceled.target);
+            REQUIRE(f.renderer->projectorBatchingStats().active);
+            const auto canceled_receipt = f.renderer->commandBatchCompletion(); REQUIRE(canceled_receipt);
+            f.renderer->cancelCommandBatch(); CHECK(canceled_receipt->isComplete());
+            canceled.target.reset();
+        }
+        CHECK(ALMetalDevice::committedCommandBufferCount() == committed_before_cancels);
+        auto retry = observeProjectorBatch(f, inputs, true, 216);
+        REQUIRE(f.renderer->projectorBatchingStats().active);
+        CHECK(inputs.pixels(*retry.output) == refreshed_pixels);
+        CHECK(f.read<std::uint32_t>(*retry.output->depthStencilTexture()) == depth);
+        CHECK(f.stencil(*retry.output->depthStencilTexture()) == stencil);
+
+        auto non_main = observeProjectorBatch(f, inputs, true, 217, true, false);
+        CHECK_FALSE(usedProjectorBatch(non_main));
+        CHECK(inputs.pixels(*non_main.output) == inputs.pixels(*refreshed_reference.output));
+        auto restored = observeProjectorBatch(f, inputs, false, 218);
+        CHECK(inputs.pixels(*restored.output) == inputs.pixels(*refreshed_reference.output));
+
+        Inputs sdr(f, 31, 27, false, false, false, false);
+        auto sdr_reference = observeProjectorBatch(f, sdr, false, 219);
+        auto sdr_requested = observeProjectorBatch(f, sdr, true, 220, true);
+        CHECK_FALSE(usedProjectorBatch(sdr_requested));
+        CHECK_FALSE(f.renderer->projectorBatchingStats().active);
+        CHECK(sdr.pixels(*sdr_requested.output) == sdr.pixels(*sdr_reference.output));
     }
 }
 

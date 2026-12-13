@@ -1006,6 +1006,47 @@ namespace
         std::uint32_t config[4]{};
     };
     static_assert(sizeof(WorldProjectorLightingConstants) == 240);
+    struct alignas(16) WorldProjectorBatchLight
+    {
+        WorldProjectorLightingConstants light;
+        std::uint32_t screen_rect[4]{};
+    };
+    static_assert(sizeof(WorldProjectorBatchLight) == 256);
+
+    bool sameProjectorCookieLayout(const ALMetalTextureDescriptor& a,
+                                  const ALMetalTextureDescriptor& b)
+    {
+        return a.type == ALMetalTextureType::texture_2d &&
+            b.type == ALMetalTextureType::texture_2d && a.format == b.format &&
+            a.width == b.width && a.height == b.height &&
+            a.mipmap_level_count == b.mipmap_level_count &&
+            a.sample_count == 1 && b.sample_count == 1 && a.swizzle == b.swizzle &&
+            a.storage != ALMetalStorageMode::memoryless &&
+            b.storage != ALMetalStorageMode::memoryless;
+    }
+
+    std::size_t projectorBatchLength(const ALMetalWorldProjectorLightingScene& scene,
+                                     std::size_t first)
+    {
+        if (first >= scene.light_count || scene.lights[first].shadow_channel >= 0 ||
+            !scene.lights[first].cookie_texture) return 1;
+        const auto& cookie = *scene.lights[first].cookie_texture;
+        const auto& descriptor = cookie.descriptor();
+        constexpr std::uint64_t maximum_array_bytes = 64ull * 1024 * 1024;
+        const auto bytes = cookie.estimatedAllocationBytes();
+        if (!bytes || bytes > maximum_array_bytes / 2) return 1;
+        const std::size_t cap = std::min<std::uint64_t>(16, maximum_array_bytes / bytes);
+        std::size_t count = 1;
+        while (count < cap && first + count < scene.light_count)
+        {
+            const auto& light = scene.lights[first + count];
+            if (light.shadow_channel >= 0 || !light.cookie_texture ||
+                !sameProjectorCookieLayout(descriptor, light.cookie_texture->descriptor())) break;
+            ++count;
+        }
+        return count;
+    }
+
     static_assert(sizeof(ALMetalWorldLightMapConstants) == 208);
     static_assert(sizeof(ALMetalWorldBaseLightingConstants) == 336);
 
@@ -3247,6 +3288,110 @@ struct ALMetalWorldGBufferRenderer::Impl
         main_local_light_pipelines, main_projector_light_pipelines;
     std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>
         high_main_projector_light_pipelines;
+    std::array<std::unique_ptr<ALMetalRenderPipeline>, 2> projector_batch_pipelines;
+    struct ProjectorCookieArray
+    {
+        std::unique_ptr<ALMetalTexture> texture;
+        std::shared_ptr<const ALMetalCommandCompletion> last_use;
+        const ALMetalWorldProjectorLight* first_light = nullptr;
+        std::size_t count = 0;
+        std::uint64_t plan_serial = 0;
+        bool prepared = false;
+    };
+    std::array<ProjectorCookieArray, 8> projector_cookie_arrays;
+    std::uint64_t projector_array_plan_serial = 0;
+    ALMetalProjectorBatchingStats projector_batch_stats;
+
+    void prepareProjectorArrays(ALMetalCommandBuffer& command,
+        const ALMetalWorldProjectorLightingScene& scene, bool supported_attachments)
+    {
+        if (!scene.batch_unshadowed_projectors || !scene.ordinary_main_view ||
+            !scene.hdr || scene.classic_mode || !supported_attachments ||
+            !projector_batch_pipelines[0] || !projector_batch_pipelines[1]) return;
+        const auto completion = command.completionToken();
+        if (!completion) return;
+        const auto plan_serial = ++projector_array_plan_serial;
+        for (std::size_t first = 0; first < scene.light_count;)
+        {
+            const std::size_t count = projectorBatchLength(scene, first);
+            if (count < 2) { ++first; continue; }
+            const auto& source = *scene.lights[first].cookie_texture;
+            const auto& descriptor = source.descriptor();
+            const auto matches = [&](const ProjectorCookieArray& entry)
+            {
+                if (!entry.texture) return false;
+                const auto& old = entry.texture->descriptor();
+                return old.format == descriptor.format && old.width == descriptor.width &&
+                    old.height == descriptor.height && old.mipmap_level_count == descriptor.mipmap_level_count &&
+                    old.array_length == count && old.swizzle == descriptor.swizzle;
+            };
+            const auto available = [](const ProjectorCookieArray& entry)
+            { return !entry.last_use || entry.last_use->isComplete(); };
+            ProjectorCookieArray* selected = nullptr;
+            for (auto& entry : projector_cookie_arrays)
+                if (available(entry) && matches(entry)) { selected = &entry; break; }
+            if (selected) ++projector_batch_stats.array_cache_hits;
+            else
+            {
+                for (auto& entry : projector_cookie_arrays)
+                    if (!entry.texture) { selected = &entry; break; }
+                if (!selected) for (auto& entry : projector_cookie_arrays)
+                    if (available(entry)) { selected = &entry; break; }
+                constexpr std::uint64_t maximum_pool_bytes = 256ull * 1024 * 1024;
+                const std::uint64_t wanted = source.estimatedAllocationBytes() * count;
+                if (selected)
+                {
+                    selected->texture.reset(); selected->last_use.reset();
+                    std::uint64_t bytes = 0;
+                    for (const auto& entry : projector_cookie_arrays)
+                        if (entry.texture) bytes += entry.texture->estimatedAllocationBytes();
+                    for (auto& entry : projector_cookie_arrays)
+                    {
+                        if (bytes + wanted <= maximum_pool_bytes) break;
+                        if (&entry != selected && entry.texture && available(entry))
+                        { bytes -= entry.texture->estimatedAllocationBytes(); entry = {}; }
+                    }
+                    if (bytes + wanted > maximum_pool_bytes) selected = nullptr;
+                }
+                if (selected)
+                {
+                    auto array = descriptor;
+                    array.type = ALMetalTextureType::texture_2d_array;
+                    array.array_length = static_cast<std::uint32_t>(count);
+                    array.storage = ALMetalStorageMode::private_gpu;
+                    array.hazard_tracking = ALMetalHazardTrackingMode::tracked;
+                    array.usage = ALMetalTextureUsage::shader_read;
+                    array.label = "Alchemy unshadowed-projector cookie array";
+                    std::string optional_error;
+                    selected->texture = ALMetalTexture::create(*device, array, &optional_error);
+                    if (!selected->texture) selected = nullptr;
+                }
+            }
+            if (!selected) { ++projector_batch_stats.declined_groups; first += count; continue; }
+            selected->first_light = scene.lights + first;
+            selected->count = count;
+            selected->plan_serial = plan_serial;
+            selected->last_use = completion;
+            selected->prepared = false;
+            bool copied = true;
+            std::string optional_error;
+            for (std::size_t layer = 0; copied && layer < count; ++layer)
+            {
+                const auto& cookie = *scene.lights[first + layer].cookie_texture;
+                for (std::uint32_t mip = 0; copied && mip < descriptor.mipmap_level_count; ++mip)
+                {
+                    ALMetalTextureCopy copy;
+                    copy.source_mip_level = copy.destination_mip_level = mip;
+                    copy.destination_slice = static_cast<std::uint32_t>(layer);
+                    copied = selected->texture->copyFrom(command, cookie, copy, &optional_error);
+                    if (copied) ++projector_batch_stats.array_copies;
+                }
+            }
+            selected->prepared = copied;
+            if (!copied) ++projector_batch_stats.declined_groups;
+            first += count;
+        }
+    }
     bool fail_main_lighting_after_base = false;
     std::array<std::array<
         std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>, 2>, 2>
@@ -3312,6 +3457,7 @@ struct ALMetalWorldGBufferRenderer::Impl
     std::unique_ptr<ALMetalSamplerState> debug_buffer_sampler;
     std::unique_ptr<ALMetalComputePipeline> exposure_meter_pipeline;
     std::unique_ptr<ALMetalComputePipeline> depth_exposure_meter_pipeline;
+    ALMetalExposureMeterStats exposure_meter_stats;
     std::array<std::unique_ptr<ALMetalComputePipeline>, 2>
         exposure_pipelines;
     std::unique_ptr<ALMetalComputePipeline> temporal_exposure_pipeline;
@@ -3447,6 +3593,7 @@ struct ALMetalWorldGBufferRenderer::Impl
     std::unique_ptr<ALMetalRenderPipeline> light_map_pipeline;
     std::unique_ptr<ALMetalRenderPipeline> high_light_map_pipeline;
     std::unique_ptr<ALMetalRenderPipeline> light_map_blur_pipeline;
+    std::unique_ptr<ALMetalRenderPipeline> half_ssao_blur_pipeline;
     std::unique_ptr<ALMetalRenderPipeline> modern_sky_pipeline, modern_cube_pipeline, meter_water_pipeline;
     std::array<std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>, 3> modern_star_pipelines;
     std::unique_ptr<ALMetalDepthStencilState> modern_sky_depth, meter_water_depth;
@@ -4458,6 +4605,17 @@ ALMetalWorldLightingTileStats ALMetalWorldGBufferRenderer::lightingTileStats() c
     return mImpl ? mImpl->lighting_tile_stats : ALMetalWorldLightingTileStats{};
 }
 
+ALMetalProjectorBatchingStats ALMetalWorldGBufferRenderer::projectorBatchingStats() const noexcept
+{
+    return mImpl ? mImpl->projector_batch_stats : ALMetalProjectorBatchingStats{};
+}
+
+ALMetalExposureMeterStats ALMetalWorldGBufferRenderer::exposureMeterStats() const noexcept
+{
+    return mImpl ? mImpl->exposure_meter_stats : ALMetalExposureMeterStats{};
+}
+
+
 ALMetalWorldAnimatedStats ALMetalWorldGBufferRenderer::worldAnimatedStats() const noexcept
 {return mImpl?mImpl->animated_stats:ALMetalWorldAnimatedStats{};}
 
@@ -5039,6 +5197,8 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
         !impl->library->hasFunction("almetal_world_light_map_fragment") ||
         !impl->library->hasFunction(
             "almetal_world_light_map_blur_fragment") ||
+        !impl->library->hasFunction(
+            "almetal_world_light_map_half_ssao_blur_fragment") ||
         !impl->library->hasFunction("almetal_world_hdri_sky_vertex") ||
         !impl->library->hasFunction("almetal_world_hdri_sky_fragment") ||
         !impl->library->hasFunction(
@@ -5242,6 +5402,15 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
     impl->light_map_blur_pipeline = ALMetalRenderPipeline::create(
         device, light_map_descriptor, error);
     if (!impl->light_map_blur_pipeline)
+    {
+        return nullptr;
+    }
+    light_map_descriptor.fragment_function =
+        "almetal_world_light_map_half_ssao_blur_fragment";
+    light_map_descriptor.label = "Alchemy half-resolution SSAO bilateral-blur pipeline";
+    impl->half_ssao_blur_pipeline = ALMetalRenderPipeline::create(
+        device, light_map_descriptor, error);
+    if (!impl->half_ssao_blur_pipeline)
     {
         return nullptr;
     }
@@ -6342,6 +6511,23 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
         if (!impl->high_main_projector_light_pipelines[hdr])
         {
             return nullptr;
+        }
+
+        if (hdr == 1 && impl->library->hasFunction("almetal_world_unshadowed_projector_batch_fragment"))
+        {
+            auto batched = impl->projector_light_pipelines[hdr]->descriptor();
+            batched.library = impl->library.get();
+            batched.fragment_function = "almetal_world_unshadowed_projector_batch_fragment";
+            batched.label = "Alchemy unshadowed-projector batch pipeline";
+            // The shader fetches the tile's current HDR value and preserves
+            // each scalar half-store recurrence inside the batch.
+            batched.colors[0].blending_enabled = false;
+            batched.colors[0].destination_rgb = ALMetalBlendFactor::zero;
+            batched.colors[0].destination_alpha = ALMetalBlendFactor::zero;
+            std::string optional_error;
+            impl->projector_batch_pipelines[0] = ALMetalRenderPipeline::create(device, batched, &optional_error);
+            batched.depth_stencil_format = ALMetalPixelFormat::depth32_float_stencil8;
+            impl->projector_batch_pipelines[1] = ALMetalRenderPipeline::create(device, batched, &optional_error);
         }
 
         // The following owners replace the fragment function and do not
@@ -12739,6 +12925,15 @@ bool ALMetalWorldGBufferRenderer::prepareProjectorLighting(
     const ALMetalWorldProjectorLightingScene& scene,
     bool& needs_shadows, std::string* error)
 {
+    if (mImpl && scene.ordinary_main_view)
+    {
+        mImpl->projector_batch_stats = {};
+        auto& stats = mImpl->projector_batch_stats;
+        stats.frame_index = scene.diagnostic_frame;
+        stats.requested = scene.batch_unshadowed_projectors;
+        if (scene.gbuffer)
+        { stats.target_width = scene.gbuffer->descriptor().width; stats.target_height = scene.gbuffer->descriptor().height; }
+    }
     constexpr std::size_t max_light_count = 65535;
     if (!mImpl || !mImpl->device || !scene.gbuffer ||
         (scene.light_count != 0 && !scene.lights) ||
@@ -12831,7 +13026,8 @@ bool ALMetalWorldGBufferRenderer::prepareProjectorLighting(
 }
 
 bool ALMetalWorldGBufferRenderer::encodeProjectorLighting(
-    ALMetalRenderEncoder& encoder, const ALMetalWorldProjectorLightingScene& scene,
+    ALMetalRenderEncoder& encoder, ALMetalCommandBuffer& command,
+    const ALMetalWorldProjectorLightingScene& scene,
     bool needs_shadows, LightingAttachments attachments, std::string* error)
 {
     if (scene.light_count == 0) return true;
@@ -12901,9 +13097,65 @@ bool ALMetalWorldGBufferRenderer::encodeProjectorLighting(
         encoder.setFragmentSampler(
             2, mImpl->diffuse_sampler.get(), error);
 
-    for (std::size_t index = 0; encoded && index < scene.light_count;
-         ++index)
+    auto stats = mImpl->projector_batch_stats;
+    const auto completion = command.completionToken();
+    const bool batch_enabled = scene.batch_unshadowed_projectors && scene.ordinary_main_view &&
+        scene.hdr && !scene.classic_mode && attachments != LightingAttachments::with_ssr_tile;
+    for (std::size_t index = 0; encoded && index < scene.light_count;)
     {
+        const std::size_t batch_count = batch_enabled ? projectorBatchLength(scene, index) : 1;
+        Impl::ProjectorCookieArray* array = nullptr;
+        if (batch_count >= 2)
+            for (auto& entry : mImpl->projector_cookie_arrays)
+                if (entry.prepared && entry.last_use == completion &&
+                    entry.plan_serial == mImpl->projector_array_plan_serial &&
+                    entry.first_light == scene.lights + index && entry.count == batch_count)
+                { array = &entry; break; }
+        if (array)
+        {
+            std::array<WorldProjectorBatchLight, 16> packed{};
+            for (std::size_t layer = 0; layer < batch_count; ++layer)
+            {
+                const auto& light = scene.lights[index + layer];
+                auto& constants = packed[layer].light;
+                std::memcpy(constants.inverse_projection, scene.inverse_projection, sizeof(constants.inverse_projection));
+                std::memcpy(constants.projector_matrix, light.projector_matrix, sizeof(constants.projector_matrix));
+                std::memcpy(constants.position_radius, light.position_radius, sizeof(constants.position_radius));
+                std::memcpy(constants.color_falloff, light.color_falloff, sizeof(constants.color_falloff));
+                std::memcpy(constants.projector_plane, light.projector_plane, sizeof(constants.projector_plane));
+                std::memcpy(constants.projector_normal, light.projector_normal, sizeof(constants.projector_normal));
+                std::memcpy(constants.projector_origin, light.projector_origin, sizeof(constants.projector_origin));
+                constants.sampling[0] = light.sampling[0]; constants.sampling[1] = light.sampling[1];
+                constants.sampling[2] = scene.specular_exponent; constants.sampling[3] = 1.f;
+                constants.config[0] = scene.reverse_z ? 1u : 0u;
+                constants.config[1] = 0;
+                constants.config[2] = scene.normal_hdr ? 1u : 0u;
+                constants.config[3] = static_cast<std::uint32_t>(std::min<std::size_t>(
+                    std::max(scene.light_count, scene.additive_pass_count != 0
+                        ? scene.additive_pass_count : 2u * scene.light_count),
+                    std::numeric_limits<std::uint32_t>::max()));
+                if (light.screen_rect[2] && light.screen_rect[3])
+                    std::copy_n(light.screen_rect, 4, packed[layer].screen_rect);
+                else
+                { packed[layer].screen_rect[2] = input.width; packed[layer].screen_rect[3] = input.height; }
+            }
+            auto header = packed[0].light;
+            header.config[1] = static_cast<std::uint32_t>(batch_count);
+            encoded = encoder.setScissor(scissor, error) &&
+                encoder.setPipeline(*mImpl->projector_batch_pipelines[with_depth ? 1 : 0], error) &&
+                encoder.setFragmentBytes(0, &header, sizeof(header), error) &&
+                mImpl->setLightingData(encoder, command, 2, packed.data(), batch_count * sizeof(packed[0]), error) &&
+                encoder.setFragmentTexture(5, array->texture.get(), error) &&
+                encoder.draw(ALMetalPrimitiveType::triangle, 0, 3, 1, error);
+            if (encoded)
+            {
+                ++stats.batch_draws; stats.batched_lights += batch_count; stats.active = true;
+                stats.maximum_lights_in_batch = std::max(stats.maximum_lights_in_batch,
+                    static_cast<std::uint32_t>(batch_count));
+            }
+            index += batch_count;
+            continue;
+        }
         const ALMetalWorldProjectorLight& light = scene.lights[index];
         const bool default_screen_rect =
             light.screen_rect[0] == 0 && light.screen_rect[1] == 0 &&
@@ -12944,14 +13196,19 @@ bool ALMetalWorldGBufferRenderer::encodeProjectorLighting(
             std::numeric_limits<std::uint32_t>::max()));
         encoded =
             encoder.setScissor(light_scissor, error) &&
+            encoder.setPipeline(*pipeline, error) &&
             encoder.setFragmentBytes(
                 0, &constants, sizeof(constants), error) &&
             encoder.setFragmentTexture(
                 5, light.cookie_texture, error) &&
             encoder.draw(
                 ALMetalPrimitiveType::triangle, 0, 3, 1, error);
+        if (encoded && scene.ordinary_main_view)
+        { ++stats.scalar_draws; stats.shadowed_scalar_draws += light.shadow_channel >= 0; }
+        ++index;
     }
 
+    if (encoded && scene.ordinary_main_view) mImpl->projector_batch_stats = stats;
     return encoded;
 }
 
@@ -12970,6 +13227,8 @@ bool ALMetalWorldGBufferRenderer::accumulateProjectorLights(
     {
         return false;
     }
+
+    mImpl->prepareProjectorArrays(*command, scene, true);
 
     constexpr std::uint32_t brdf_lut_size = 512;
     const bool generate_brdf_lut =
@@ -13005,7 +13264,7 @@ bool ALMetalWorldGBufferRenderer::accumulateProjectorLights(
         return false;
     }
 
-    const bool encoded = encodeProjectorLighting(*encoder, scene, needs_shadows, LightingAttachments::color_only, error);
+    const bool encoded = encodeProjectorLighting(*encoder, *command, scene, needs_shadows, LightingAttachments::color_only, error);
     const bool ended = encoder->end(error);
     if (!mImpl->finishCommandBuffer(
             owned_command, encoded && ended, error))
@@ -13611,6 +13870,20 @@ ALMetalWorldGBufferRenderer::renderExposureInternal(
     if (scene.meter_output) scene.meter_output->reset();
     constexpr std::uint32_t meter_width = 128;
     constexpr std::uint32_t meter_height = 72;
+    if (mImpl && scene.ordinary_main_view)
+    {
+        auto& stats = mImpl->exposure_meter_stats;
+        stats = {};
+        stats.frame_index = scene.diagnostic_frame;
+        stats.requested = scene.coarse_meter;
+        stats.meter_width = meter_width;
+        stats.meter_height = meter_height;
+        if (scene.source)
+        {
+            stats.source_width = scene.source->descriptor().width;
+            stats.source_height = scene.source->descriptor().height;
+        }
+    }
     if (!mImpl || !mImpl->device || !scene.source || !scene.normal)
     {
         setError(error, "Metal world exposure scene is incomplete");
@@ -13721,6 +13994,27 @@ ALMetalWorldGBufferRenderer::renderExposureInternal(
         1.f, std::ceil(meter_constants.patch[0] * 0.5f));
     meter_constants.patch[3] = std::max(
         1.f, std::ceil(meter_constants.patch[1] * 0.5f));
+    const auto reference_taps_x = static_cast<std::uint32_t>(meter_constants.patch[2]);
+    const auto reference_taps_y = static_cast<std::uint32_t>(meter_constants.patch[3]);
+    // Keep the 128x72 histogram lattice, completed-depth/water classification
+    // and reduction unchanged. The temporary main-view experiment changes only
+    // the number of scene taps within each cell of that existing lattice.
+    if (scene.coarse_meter && scene.ordinary_main_view && scene.depth)
+    {
+        meter_constants.patch[2] = std::min(meter_constants.patch[2], 2.f);
+        meter_constants.patch[3] = std::min(meter_constants.patch[3], 2.f);
+    }
+    if (scene.ordinary_main_view)
+    {
+        auto& stats = mImpl->exposure_meter_stats;
+        stats.reference_taps_x = reference_taps_x;
+        stats.reference_taps_y = reference_taps_y;
+        stats.actual_taps_x = static_cast<std::uint32_t>(meter_constants.patch[2]);
+        stats.actual_taps_y = static_cast<std::uint32_t>(meter_constants.patch[3]);
+        const auto cells = std::uint64_t{meter_width} * meter_height;
+        stats.reference_scene_taps = cells * stats.reference_taps_x * stats.reference_taps_y;
+        stats.actual_scene_taps = cells * stats.actual_taps_x * stats.actual_taps_y;
+    }
 
     WorldExposureConstants exposure_constants;
     constexpr float exposure_key = 0.18f;
@@ -13801,6 +14095,13 @@ ALMetalWorldGBufferRenderer::renderExposureInternal(
     {
         mImpl->finishCommandBuffer(owned_command, false, error);
         return nullptr;
+    }
+    if (scene.ordinary_main_view)
+    {
+        auto& stats = mImpl->exposure_meter_stats;
+        stats.encoded = true;
+        stats.active = stats.actual_taps_x < stats.reference_taps_x ||
+            stats.actual_taps_y < stats.reference_taps_y;
     }
 
     if (meter_only)
@@ -24919,52 +25220,47 @@ bool validateWorldLightMap(const ALMetalWorldLightMapScene& scene, std::string* 
 std::unique_ptr<ALMetalRenderTarget>
 ALMetalWorldGBufferRenderer::renderLightMap(
     const ALMetalWorldLightMapScene& scene,
-    std::string* error)
+    std::string* error,
+    std::unique_ptr<ALMetalRenderTarget>* separate_ssao)
 {
+    if (separate_ssao) separate_ssao->reset();
     if (!mImpl || !mImpl->device || !validateWorldLightMap(scene, error)) return nullptr;
     const auto& constants = scene.constants;
     const bool directional_shadows = constants.config[1] != 0;
     const bool ssao = constants.config[2] != 0;
+    const bool half_ssao = scene.half_resolution_ssao;
     const auto& input = scene.gbuffer->descriptor();
     const auto* normal = scene.gbuffer->colorTexture(2);
     const auto* depth = scene.gbuffer->depthStencilTexture();
+    if (half_ssao && (!ssao || !separate_ssao || input.width < 2 || input.height < 2))
+    {
+        setError(error, "Metal half-resolution SSAO requires active SSAO, a separate output owner and a two-dimensional extent");
+        return nullptr;
+    }
 
     ALMetalRenderTargetDescriptor output_descriptor;
     output_descriptor.width = input.width;
     output_descriptor.height = input.height;
     output_descriptor.colors[0].format = ALMetalPixelFormat::rg8_unorm;
-    output_descriptor.colors[0].label =
-        "Alchemy world directional-shadow and SSAO light map";
-    output_descriptor.label = "Alchemy native world light-map target";
+    output_descriptor.colors[0].label = half_ssao
+        ? "Alchemy full-resolution directional-sun-shadow light map"
+        : "Alchemy world directional-shadow and SSAO light map";
+    output_descriptor.label = half_ssao
+        ? "Alchemy full-resolution directional-sun-shadow target"
+        : "Alchemy native world light-map target";
     auto raw = mImpl->makeRenderTarget(
         *mImpl->device, output_descriptor, error);
-    if (!raw)
-    {
-        return nullptr;
-    }
+    if (!raw) return nullptr;
 
     std::unique_ptr<ALMetalCommandBuffer> owned_command;
     ALMetalCommandBuffer* command = mImpl->acquireCommandBuffer(
         "Alchemy native world light-map production", owned_command, error);
-    if (!command)
-    {
-        return nullptr;
-    }
+    if (!command) return nullptr;
 
     ALMetalRenderPassConfig pass_config;
     pass_config.colors[0].load = ALMetalLoadAction::clear;
     pass_config.colors[0].store = ALMetalStoreAction::store;
     pass_config.colors[0].clear = {1.0, 1.0, 0.0, 0.0};
-    auto pass = raw->makeRenderPass(pass_config, error);
-    auto encoder = pass ? ALMetalRenderEncoder::begin(
-        *command, *pass, "Alchemy world light-map encoder", error)
-        : nullptr;
-    if (!encoder)
-    {
-        mImpl->finishCommandBuffer(owned_command, false, error);
-        return nullptr;
-    }
-
     const ALMetalWorldDirectionalShadowConstants& shadow_constants =
         directional_shadows && scene.directional_shadows
             ? scene.directional_shadows->constants
@@ -24976,46 +25272,86 @@ ALMetalWorldGBufferRenderer::renderLightMap(
         directional_shadows && scene.directional_shadows
             ? scene.directional_shadows->depth_texture
             : mImpl->unshadowed_depth.get();
-    const ALMetalTexture* noise_texture = ssao
-        ? scene.noise_texture : mImpl->inactive_ssr_color.get();
-    const ALMetalViewport viewport{
-        0.0, 0.0, static_cast<double>(input.width),
-        static_cast<double>(input.height), 0.0, 1.0,
+    const auto encode_raw = [&](ALMetalRenderTarget& destination,
+                                const ALMetalWorldLightMapConstants& pass_constants,
+                                const char* label)
+    {
+        const auto& descriptor = destination.descriptor();
+        const ALMetalViewport viewport{
+            0.0, 0.0, static_cast<double>(descriptor.width),
+            static_cast<double>(descriptor.height), 0.0, 1.0,
+        };
+        const ALMetalScissorRect scissor{0, 0, descriptor.width, descriptor.height};
+        const ALMetalTexture* noise_texture = pass_constants.config[2] != 0u
+            ? scene.noise_texture : mImpl->inactive_ssr_color.get();
+        auto pass = destination.makeRenderPass(pass_config, error);
+        auto encoder = pass ? ALMetalRenderEncoder::begin(
+            *command, *pass, label, error) : nullptr;
+        return encoder &&
+            encoder->setViewport(viewport, error) &&
+            encoder->setScissor(scissor, error) &&
+            encoder->setCullMode(ALMetalCullMode::none, error) &&
+            encoder->setPipeline(*light_map_pipeline, error) &&
+            encoder->setFragmentBytes(
+                0, &pass_constants, sizeof(pass_constants), error) &&
+            encoder->setFragmentBytes(
+                1, &shadow_constants, sizeof(shadow_constants), error) &&
+            encoder->setFragmentTexture(0, normal, error) &&
+            encoder->setFragmentTexture(1, depth, error) &&
+            encoder->setFragmentTexture(2, shadow_texture, error) &&
+            encoder->setFragmentTexture(3, noise_texture, error) &&
+            encoder->setFragmentSampler(
+                0, mImpl->point_clamp_sampler.get(), error) &&
+            encoder->setFragmentSampler(
+                1, mImpl->point_repeat_sampler.get(), error) &&
+            encoder->draw(ALMetalPrimitiveType::triangle, 0, 3, 1, error) &&
+            encoder->end(error);
     };
-    const ALMetalScissorRect scissor{0, 0, input.width, input.height};
-    bool encoded =
-        encoder->setViewport(viewport, error) &&
-        encoder->setScissor(scissor, error) &&
-        encoder->setCullMode(ALMetalCullMode::none, error) &&
-        encoder->setPipeline(*light_map_pipeline, error) &&
-        encoder->setFragmentBytes(
-            0, &constants, sizeof(constants), error) &&
-        encoder->setFragmentBytes(
-            1, &shadow_constants, sizeof(shadow_constants), error) &&
-        encoder->setFragmentTexture(0, normal, error) &&
-        encoder->setFragmentTexture(1, depth, error) &&
-        encoder->setFragmentTexture(2, shadow_texture, error) &&
-        encoder->setFragmentTexture(3, noise_texture, error) &&
-        encoder->setFragmentSampler(
-            0, mImpl->point_clamp_sampler.get(), error) &&
-        encoder->setFragmentSampler(
-            1, mImpl->point_repeat_sampler.get(), error) &&
-        encoder->draw(ALMetalPrimitiveType::triangle, 0, 3, 1, error) &&
-        encoder->end(error);
-    if (!encoded)
+    auto raw_constants = constants;
+    if (half_ssao) raw_constants.config[2] = 0u;
+    if (!encode_raw(*raw, raw_constants, half_ssao
+            ? "Alchemy full-resolution directional-sun-shadow encoder"
+            : "Alchemy world light-map encoder"))
     {
         mImpl->finishCommandBuffer(owned_command, false, error);
         return nullptr;
     }
-
     if (!ssao)
     {
         return mImpl->finishCommandBuffer(owned_command, true, error)
             ? std::move(raw) : nullptr;
     }
 
+    std::unique_ptr<ALMetalRenderTarget> full_shadow;
+    auto blur_constants = constants;
+    if (half_ssao)
+    {
+        full_shadow = std::move(raw);
+        output_descriptor.width = (input.width + 1u) / 2u;
+        output_descriptor.height = (input.height + 1u) / 2u;
+        output_descriptor.colors[0].label = "Alchemy half-resolution SSAO";
+        output_descriptor.label = "Alchemy half-resolution SSAO raw target";
+        raw = mImpl->makeRenderTarget(*mImpl->device, output_descriptor, error);
+        raw_constants = constants;
+        raw_constants.config[1] = 0u;
+        // Raw SSAO retains full-size pixel units for its radius and noise.
+        // Its normalized UVs still address the original depth/normal textures.
+        if (!raw || !encode_raw(*raw, raw_constants,
+                "Alchemy half-resolution SSAO raw encoder"))
+        {
+            mImpl->finishCommandBuffer(owned_command, false, error);
+            return nullptr;
+        }
+        // Bilateral geometry and AO texel reads use the reduced grid. The
+        // shader maps these centers/taps back to the full G-buffer through UVs.
+        blur_constants.screen[0] = static_cast<float>(output_descriptor.width);
+        blur_constants.screen[1] = static_cast<float>(output_descriptor.height);
+        output_descriptor.label = "Alchemy half-resolution SSAO horizontal blur target";
+    }
     auto scratch = mImpl->makeRenderTarget(
         *mImpl->device, output_descriptor, error);
+    if (half_ssao)
+        output_descriptor.label = "Alchemy half-resolution SSAO vertical blur target";
     auto output = mImpl->makeRenderTarget(
         *mImpl->device, output_descriptor, error);
     if (!scratch || !output)
@@ -25023,8 +25359,20 @@ ALMetalWorldGBufferRenderer::renderLightMap(
         mImpl->finishCommandBuffer(owned_command, false, error);
         return nullptr;
     }
-    const float horizontal[4] = {1.f, 0.f, 0.f, 0.f};
-    const float vertical[4] = {0.f, 1.f, 0.f, 0.f};
+    const float horizontal[4] = {
+        half_ssao ? static_cast<float>(output_descriptor.width) / input.width : 1.f,
+        0.f, 0.f, 0.f,
+    };
+    const float vertical[4] = {
+        0.f,
+        half_ssao ? static_cast<float>(output_descriptor.height) / input.height : 1.f,
+        0.f, 0.f,
+    };
+    const ALMetalViewport viewport{
+        0.0, 0.0, static_cast<double>(output_descriptor.width),
+        static_cast<double>(output_descriptor.height), 0.0, 1.0,
+    };
+    const ALMetalScissorRect scissor{0, 0, output_descriptor.width, output_descriptor.height};
     ALMetalRenderTarget* destinations[2] = {scratch.get(), output.get()};
     const ALMetalTexture* sources[2] = {
         raw->colorTexture(0), scratch->colorTexture(0),
@@ -25034,19 +25382,22 @@ ALMetalWorldGBufferRenderer::renderLightMap(
     {
         auto blur_pass = destinations[axis]->makeRenderPass(
             pass_config, error);
+        const char* label = half_ssao
+            ? (axis == 0 ? "Alchemy half-resolution SSAO horizontal blur encoder"
+                         : "Alchemy half-resolution SSAO vertical blur encoder")
+            : (axis == 0 ? "Alchemy world horizontal SSAO blur encoder"
+                         : "Alchemy world vertical SSAO blur encoder");
         auto blur_encoder = blur_pass ? ALMetalRenderEncoder::begin(
-            *command, *blur_pass,
-            axis == 0 ? "Alchemy world horizontal SSAO blur encoder"
-                      : "Alchemy world vertical SSAO blur encoder",
-            error) : nullptr;
-        encoded = blur_encoder &&
+            *command, *blur_pass, label, error) : nullptr;
+        const bool encoded = blur_encoder &&
             blur_encoder->setViewport(viewport, error) &&
             blur_encoder->setScissor(scissor, error) &&
             blur_encoder->setCullMode(ALMetalCullMode::none, error) &&
             blur_encoder->setPipeline(
-                *mImpl->light_map_blur_pipeline, error) &&
+                *(half_ssao ? mImpl->half_ssao_blur_pipeline
+                            : mImpl->light_map_blur_pipeline), error) &&
             blur_encoder->setFragmentBytes(
-                0, &constants, sizeof(constants), error) &&
+                0, &blur_constants, sizeof(blur_constants), error) &&
             blur_encoder->setFragmentBytes(
                 1, deltas[axis], sizeof(horizontal), error) &&
             blur_encoder->setFragmentTexture(0, sources[axis], error) &&
@@ -25064,8 +25415,13 @@ ALMetalWorldGBufferRenderer::renderLightMap(
         }
     }
 
-    return mImpl->finishCommandBuffer(owned_command, true, error)
-        ? std::move(output) : nullptr;
+    if (!mImpl->finishCommandBuffer(owned_command, true, error)) return nullptr;
+    if (half_ssao)
+    {
+        *separate_ssao = std::move(output);
+        return full_shadow;
+    }
+    return output;
 }
 
 bool ALMetalWorldGBufferRenderer::compositeHDRISky(
@@ -26409,9 +26765,11 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderProbeLig
         if (result && path) *path = ALMetalProbeLightingPath::memoryless_tile;
         return result;
     }
-    auto map = renderLightMap(light_map, error);
+    std::unique_ptr<ALMetalRenderTarget> separate_ssao;
+    auto map = renderLightMap(light_map, error, &separate_ssao);
     if (!map) return nullptr;
     auto separate = base;separate.light_map = map->colorTexture(0);
+    separate.separate_ssao = separate_ssao ? separate_ssao->colorTexture(0) : nullptr;
     auto result = renderBaseLighting(separate, error);
     if (result && path) *path = ALMetalProbeLightingPath::separate_passes;
     return result;
@@ -26585,6 +26943,8 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         validLegacyEnvironment(scene.legacy_environment);
     if (!mImpl || !mImpl->device || !scene.gbuffer ||
         (!tile_light_map && !sampleableTexture(scene.light_map)) ||
+        (scene.separate_ssao && (tile_light_map || scene.constants.config[3] == 0u ||
+            !sampleableTexture(scene.separate_ssao))) ||
         probe_environment == legacy_environment ||
         probe_environment != (scene.reflection_probes != nullptr) ||
         legacy_environment != (scene.legacy_environment != nullptr) ||
@@ -26652,6 +27012,8 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         ? ALMetalPixelFormat::rg11b10_float
         : ALMetalPixelFormat::rgba8_unorm;
     const ALMetalTextureDescriptor* light_map = scene.light_map ? &scene.light_map->descriptor() : nullptr;
+    const ALMetalTextureDescriptor* separate_ssao = scene.separate_ssao
+        ? &scene.separate_ssao->descriptor() : nullptr;
     if (input.width == 0 || input.height == 0 || input.sample_count != 1 ||
         input.color_attachment_count != 4 ||
         input.colors[0].format != ALMetalPixelFormat::rgba8_unorm_srgb ||
@@ -26662,6 +27024,11 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         !input.depth_stencil_shader_read ||
         (!tile_light_map && (!light_map || light_map->format != ALMetalPixelFormat::rg8_unorm ||
          light_map->width != input.width || light_map->height != input.height)) ||
+        (separate_ssao && (separate_ssao->type != ALMetalTextureType::texture_2d ||
+         separate_ssao->format != ALMetalPixelFormat::rg8_unorm ||
+         separate_ssao->width != (input.width + 1u) / 2u ||
+         separate_ssao->height != (input.height + 1u) / 2u ||
+         separate_ssao->sample_count != 1 || separate_ssao->mipmap_level_count != 1)) ||
         !sampleableTexture(albedo) || !sampleableTexture(specular) ||
         !sampleableTexture(normal) || !sampleableTexture(emissive) ||
         !sampleableTexture(depth))
@@ -26804,6 +27171,8 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
     {
         return nullptr;
     }
+
+    if (projector) mImpl->prepareProjectorArrays(*command, *projector, !tile_texture && !tile_light_map);
 
     std::string optional_error;
     auto pass = tile_texture && !tile_light_map ? make_pass(&optional_error) : nullptr;
@@ -27045,6 +27414,8 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         encoder->setFragmentTexture(3, emissive, error) &&
         encoder->setFragmentTexture(4, depth, error) &&
         encoder->setFragmentTexture(5, scene.light_map, error) &&
+        encoder->setFragmentTexture(14,
+            scene.separate_ssao ? scene.separate_ssao : scene.light_map, error) &&
         encoder->setFragmentTexture(6, probe_radiance, error) &&
         encoder->setFragmentTexture(7, probe_irradiance, error) &&
         encoder->setFragmentTexture(8, mImpl->brdf_lut.get(), error) &&
@@ -27095,7 +27466,7 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
                                               : LightingAttachments::with_depth;
         encoded = encoder->setDepthStencilState(mImpl->overlay_composite_depth.get(), error) &&
             encodeLocalLighting(*encoder, *command, *local, attachments, error) &&
-            encodeProjectorLighting(*encoder, *projector, projector_needs_shadows, attachments, error);
+            encodeProjectorLighting(*encoder, *command, *projector, projector_needs_shadows, attachments, error);
     }
     const bool ended = encoder->end(error);
     const bool copied_depth =

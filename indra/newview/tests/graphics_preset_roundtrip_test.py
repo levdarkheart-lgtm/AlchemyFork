@@ -52,6 +52,10 @@ def generate(revision=None):
     advanced = ET.fromstring(read('indra/newview/skins/default/xui/en/floater_preferences_graphics_advanced.xml'))
     binding = advanced.find(".//slider[@name='RenderAuroraSharpness']").get('control_name')
     assert binding == 'RenderAuroraSharpness'
+    ssao_binding = advanced.find(".//combo_box[@name='SSAOResolution']").get('control_name')
+    ssao = list(declared[ssao_binding])
+    ssao_fields = {key.text: value for key, value in zip(ssao[::2], ssao[1::2])}
+    assert ssao_fields['Type'].text == 'S32' and ssao_fields['Persist'].text == '1'
     header = read('indra/newview/llpresetsmanager.h')
     constants = '\n'.join(re.findall(r'^static const std::string [A-Z_]+ = .*?;', header, re.MULTILINE))
     camera_enum = block(read('indra/newview/llagentcamera.h'), 'enum ECameraPreset') + ';'
@@ -62,6 +66,9 @@ def generate(revision=None):
     generated = generated.replace('// @AURORA_SETTING@',
         'constexpr const char* AURORA = ' + json.dumps(binding) + ';\n' +
         'constexpr S32 AURORA_DEFAULT = ' + str(int(fields['Value'].text)) + ';')
+    generated = generated.replace('// @SSAO_SETTING@',
+        'constexpr const char* SSAO = ' + json.dumps(ssao_binding) + ';\n' +
+        'constexpr S32 SSAO_DEFAULT = ' + str(int(ssao_fields['Value'].text)) + ';')
     return generated
 
 
