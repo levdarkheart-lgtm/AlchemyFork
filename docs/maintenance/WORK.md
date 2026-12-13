@@ -1,5 +1,9 @@
 # Maintenance transition work
 
+## Issue113 — full-resolution SSAO projection experiment
+
+[Task](../metal/work/active/issue-113-ssao-depth.md) records Class2/defaultOFF, finite exact-W certificate,128frozen axis comparisons with zeroRG8differences,6focused validation CTests and900rowcomplete-cost5.2–5.5%GPU benefit in authored fixtures. Live comparison and owner acceptance remain pending. Owner authorizes saved login/fullscreen while preserving camera/environment. No main/default/release approval.
+
 ## Current assignment — accepted native lighting integration
 
 [Probe107](../metal/work/active/issue-107-ordinary-probe-traversal.md) preserves104+106, exact-output qualification and owner-confirmed19.1368→21.4039FPS (+11.85%) in one settled Standard scene. Owner explicitly approves main integration/push. Cleanupc21ebb901d removes experiment controls and retains the identical admitted ON behavior; final69899 passes build/static and7focused CTests/31cases/5,083,762assertions. PR109 mergesc06cc1b9ed; main/origin match and issues104/106/107 close. Receipt-only changes preserve the qualified owned source. Do not infer broad release performance or independent light-bound FPS gains.

@@ -13847,6 +13847,7 @@ static int almetal_world_light_map_mirror(int value, int size)
     return mirrored < size ? mirrored : period - 1 - mirrored;
 }
 
+template<bool perspective>
 static float almetal_world_light_map_view_depth(
     int2 texel, texture2d<float> depth_texture,
     constant ALMetalWorldLightMapConstants& constants)
@@ -13858,6 +13859,14 @@ static float almetal_world_light_map_view_depth(
     if ((reverse_z && depth <= 0.0) || (!reverse_z && depth >= 1.0))
     {
         return -1.0;
+    }
+    if constexpr (perspective)
+    {
+        // CPU admission requires finite constants and inverse W.xy == 0.
+        const float ndc_z = reverse_z ? depth : depth * 2.0 - 1.0;
+        const float w = constants.inverse_projection[2].w * ndc_z +
+            constants.inverse_projection[3].w;
+        return 1.0 / max(w, 0.000001);
     }
     const float2 texcoord =
         (float2(clamped) + 0.5) / constants.screen.xy;
@@ -13931,18 +13940,19 @@ static ALMetalWorldLightMapBlurPixel almetal_world_light_map_blur_pixel(
     return result;
 }
 
-fragment float2 almetal_world_light_map_blur_fragment(
-    ALMetalWorldLocalLightVaryings input [[stage_in]],
-    constant ALMetalWorldLightMapConstants& constants [[buffer(0)]],
-    constant float4& blur_delta [[buffer(1)]],
-    texture2d<float> light_map [[texture(0)]],
-    texture2d<float> normal_texture [[texture(1)]],
-    texture2d<float> depth_texture [[texture(2)]],
-    sampler point_sampler [[sampler(0)]])
+template<bool perspective>
+static float2 almetal_world_light_map_blur_value(
+    ALMetalWorldLocalLightVaryings input,
+    constant ALMetalWorldLightMapConstants& constants,
+    constant float4& blur_delta,
+    texture2d<float> light_map,
+    texture2d<float> normal_texture,
+    texture2d<float> depth_texture,
+    sampler point_sampler)
 {
     const int2 pixel = int2(input.position.xy);
     const float2 center = light_map.read(uint2(pixel)).rg;
-    const float center_depth = almetal_world_light_map_view_depth(
+    const float center_depth = almetal_world_light_map_view_depth<perspective>(
         pixel, depth_texture, constants);
     if (center_depth <= 0.0)
     {
@@ -13964,7 +13974,7 @@ fragment float2 almetal_world_light_map_blur_fragment(
             step, constants);
         const int2 unmirrored = int2(floor(
             blur.origin + side * tap.z * blur.step * 2.0));
-        const float view_depth = almetal_world_light_map_view_depth(
+        const float view_depth = almetal_world_light_map_view_depth<perspective>(
             unmirrored, depth_texture, constants);
         const float distance =
             (blur.plane.x + float(unmirrored.x) * blur.plane.y +
@@ -13984,6 +13994,34 @@ fragment float2 almetal_world_light_map_blur_fragment(
     }
     return float2(
         center.r, max(ambient_occlusion / defined_weight, 0.0));
+}
+
+fragment float2 almetal_world_light_map_blur_fragment(
+    ALMetalWorldLocalLightVaryings input [[stage_in]],
+    constant ALMetalWorldLightMapConstants& constants [[buffer(0)]],
+    constant float4& blur_delta [[buffer(1)]],
+    texture2d<float> light_map [[texture(0)]],
+    texture2d<float> normal_texture [[texture(1)]],
+    texture2d<float> depth_texture [[texture(2)]],
+    sampler point_sampler [[sampler(0)]])
+{
+    return almetal_world_light_map_blur_value<false>(
+        input, constants, blur_delta, light_map, normal_texture,
+        depth_texture, point_sampler);
+}
+
+fragment float2 almetal_world_light_map_blur_perspective_fragment(
+    ALMetalWorldLocalLightVaryings input [[stage_in]],
+    constant ALMetalWorldLightMapConstants& constants [[buffer(0)]],
+    constant float4& blur_delta [[buffer(1)]],
+    texture2d<float> light_map [[texture(0)]],
+    texture2d<float> normal_texture [[texture(1)]],
+    texture2d<float> depth_texture [[texture(2)]],
+    sampler point_sampler [[sampler(0)]])
+{
+    return almetal_world_light_map_blur_value<true>(
+        input, constants, blur_delta, light_map, normal_texture,
+        depth_texture, point_sampler);
 }
 
 static float almetal_world_ssao_visibility(

@@ -3779,6 +3779,13 @@ function="World.EnvPreset"
             <menu_item_call.on_click
              function="Advanced.ClickRenderProfile" />
           </menu_item_call>
+          <menu_item_call label="Compare SSAO Depth Once" name="Compare SSAO Depth Once">
+            <menu_item_call.on_click function="ToggleControl" parameter="RenderMetalCompareSSAODepthOnce" />
+          </menu_item_call>
+          <menu_item_check label="SSAO Depth (Performance Experiment)" name="SSAO Depth Experiment">
+            <menu_item_check.on_check function="CheckControl" parameter="RenderMetalExperimentalSSAODepth" />
+            <menu_item_check.on_click function="ToggleControl" parameter="RenderMetalExperimentalSSAODepth" />
+          </menu_item_check>
             <menu_item_call
              label="Benchmark"
              name="Benchmark">

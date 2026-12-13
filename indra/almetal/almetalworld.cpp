@@ -3447,6 +3447,13 @@ struct ALMetalWorldGBufferRenderer::Impl
     std::unique_ptr<ALMetalRenderPipeline> light_map_pipeline;
     std::unique_ptr<ALMetalRenderPipeline> high_light_map_pipeline;
     std::unique_ptr<ALMetalRenderPipeline> light_map_blur_pipeline;
+    std::unique_ptr<ALMetalRenderPipeline> perspective_light_map_blur_pipeline;
+    struct SSAOComparison
+    {
+        std::array<std::unique_ptr<ALMetalRenderTarget>, 4> targets;
+        std::shared_ptr<const ALMetalCommandCompletion> completion;
+    };
+    std::unique_ptr<SSAOComparison> ssao_comparison;
     std::unique_ptr<ALMetalRenderPipeline> modern_sky_pipeline, modern_cube_pipeline, meter_water_pipeline;
     std::array<std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>, 3> modern_star_pipelines;
     std::unique_ptr<ALMetalDepthStencilState> modern_sky_depth, meter_water_depth;
@@ -5245,6 +5252,14 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
     {
         return nullptr;
     }
+
+    light_map_descriptor.fragment_function =
+        "almetal_world_light_map_blur_perspective_fragment";
+    light_map_descriptor.label = "Alchemy experimental perspective SSAO blur pipeline";
+    // Optional experiment PSO failure preserves ordinary filter availability.
+    std::string optional_blur_error;
+    impl->perspective_light_map_blur_pipeline = ALMetalRenderPipeline::create(
+        device, light_map_descriptor, &optional_blur_error);
 
     ALMetalRenderPipelineDescriptor display_sample_descriptor;
     display_sample_descriptor.library = impl->library.get();
@@ -25023,6 +25038,14 @@ ALMetalWorldGBufferRenderer::renderLightMap(
         mImpl->finishCommandBuffer(owned_command, false, error);
         return nullptr;
     }
+    const bool certified_blur = mImpl->perspective_light_map_blur_pipeline &&
+        finiteValues(constants.inverse_projection, 16) &&
+        constants.inverse_projection[3] == 0.f &&
+        constants.inverse_projection[7] == 0.f;
+    const bool perspective_blur = scene.experimental_ssao_depth && certified_blur;
+    const auto* blur_pipeline = perspective_blur
+        ? mImpl->perspective_light_map_blur_pipeline.get()
+        : mImpl->light_map_blur_pipeline.get();
     const float horizontal[4] = {1.f, 0.f, 0.f, 0.f};
     const float vertical[4] = {0.f, 1.f, 0.f, 0.f};
     ALMetalRenderTarget* destinations[2] = {scratch.get(), output.get()};
@@ -25030,9 +25053,10 @@ ALMetalWorldGBufferRenderer::renderLightMap(
         raw->colorTexture(0), scratch->colorTexture(0),
     };
     const float* deltas[2] = {horizontal, vertical};
-    for (std::size_t axis = 0; axis < 2; ++axis)
+    auto encode_blur = [&](ALMetalRenderTarget* destination, const ALMetalTexture* source,
+                           std::size_t axis, const ALMetalRenderPipeline* pipeline)
     {
-        auto blur_pass = destinations[axis]->makeRenderPass(
+        auto blur_pass = destination->makeRenderPass(
             pass_config, error);
         auto blur_encoder = blur_pass ? ALMetalRenderEncoder::begin(
             *command, *blur_pass,
@@ -25044,12 +25068,12 @@ ALMetalWorldGBufferRenderer::renderLightMap(
             blur_encoder->setScissor(scissor, error) &&
             blur_encoder->setCullMode(ALMetalCullMode::none, error) &&
             blur_encoder->setPipeline(
-                *mImpl->light_map_blur_pipeline, error) &&
+                *pipeline, error) &&
             blur_encoder->setFragmentBytes(
                 0, &constants, sizeof(constants), error) &&
             blur_encoder->setFragmentBytes(
                 1, deltas[axis], sizeof(horizontal), error) &&
-            blur_encoder->setFragmentTexture(0, sources[axis], error) &&
+            blur_encoder->setFragmentTexture(0, source, error) &&
             blur_encoder->setFragmentTexture(1, normal, error) &&
             blur_encoder->setFragmentTexture(2, depth, error) &&
             blur_encoder->setFragmentSampler(
@@ -25057,15 +25081,94 @@ ALMetalWorldGBufferRenderer::renderLightMap(
             blur_encoder->draw(
                 ALMetalPrimitiveType::triangle, 0, 3, 1, error) &&
             blur_encoder->end(error);
-        if (!encoded)
+        return encoded;
+    };
+    for (std::size_t axis = 0; axis < 2; ++axis)
+    {
+        if (!encode_blur(destinations[axis], sources[axis], axis, blur_pipeline))
         {
             mImpl->finishCommandBuffer(owned_command, false, error);
             return nullptr;
         }
     }
+    if (scene.compare_ssao_depth && certified_blur && !mImpl->ssao_comparison)
+    {
+        // Both paths share this exact raw map, constants, normal and depth.
+        // Diagnostic targets stay owned until the producing command completes.
+        auto other_h = mImpl->makeRenderTarget(*mImpl->device, output_descriptor, error);
+        auto other_v = mImpl->makeRenderTarget(*mImpl->device, output_descriptor, error);
+        auto selected_v = mImpl->makeRenderTarget(*mImpl->device, output_descriptor, error);
+        const auto* other_pipeline = perspective_blur ? mImpl->light_map_blur_pipeline.get()
+            : mImpl->perspective_light_map_blur_pipeline.get();
+        if (!other_h || !other_v || !selected_v ||
+            !encode_blur(other_h.get(), raw->colorTexture(0), 0, other_pipeline) ||
+            !encode_blur(other_v.get(), other_h->colorTexture(0), 1, other_pipeline) ||
+            !selected_v->copyColorFrom(*command, 0, *output->colorTexture(0), {}, error))
+        {
+            mImpl->finishCommandBuffer(owned_command, false, error);
+            return nullptr;
+        }
+        auto comparison = std::make_unique<Impl::SSAOComparison>();
+        comparison->completion = command->completionToken();
+        if (!comparison->completion)
+        {
+            setError(error, "SSAO comparison has no producing command identity");
+            mImpl->finishCommandBuffer(owned_command, false, error);
+            return nullptr;
+        }
+        const unsigned selected = perspective_blur ? 2 : 0, other = perspective_blur ? 0 : 2;
+        comparison->targets[selected] = std::move(scratch);
+        comparison->targets[selected + 1] = std::move(selected_v);
+        comparison->targets[other] = std::move(other_h);
+        comparison->targets[other + 1] = std::move(other_v);
+        mImpl->ssao_comparison = std::move(comparison);
+    }
 
     return mImpl->finishCommandBuffer(owned_command, true, error)
         ? std::move(output) : nullptr;
+}
+
+bool ALMetalWorldGBufferRenderer::pollSSAODepthComparison(
+    ALMetalSSAODepthComparison& output, std::string* error)
+{
+    if (!mImpl || !mImpl->ssao_comparison) return false;
+    auto& pending = *mImpl->ssao_comparison;
+    if (!pending.completion || !pending.completion->isComplete()) return false;
+    auto comparison = std::move(mImpl->ssao_comparison);
+    if (comparison->completion->status() != ALMetalCommandStatus::completed)
+    {
+        setError(error, "SSAO comparison producer did not complete successfully");
+        return false;
+    }
+    ALMetalSSAODepthComparison result;
+    const auto& d = comparison->targets[0]->descriptor();
+    result.width = d.width; result.height = d.height;
+    const auto pixels = std::size_t(d.width) * d.height;
+    std::vector<std::uint8_t> reference(pixels * 2), candidate(pixels * 2);
+    result.heatmap_rgba.resize(pixels * 4, 0);
+    for (std::size_t p = 0; p < pixels; ++p) result.heatmap_rgba[p * 4 + 3] = 255;
+    for (unsigned axis = 0; axis < 2; ++axis)
+    {
+        if (!comparison->targets[axis]->colorTexture(0)->readback(
+                *mImpl->device, 0, 0, {}, reference.data(), d.width * 2, error) ||
+            !comparison->targets[axis + 2]->colorTexture(0)->readback(
+                *mImpl->device, 0, 0, {}, candidate.data(), d.width * 2, error)) return false;
+        for (std::size_t p = 0; p < pixels; ++p)
+        {
+            unsigned maximum = 0;
+            for (unsigned c = 0; c < 2; ++c)
+            {
+                const unsigned difference = std::abs(int(reference[p * 2 + c]) - int(candidate[p * 2 + c]));
+                result.changed_components[axis] += difference != 0;
+                maximum = std::max(maximum, difference);
+            }
+            result.changed_pixels[axis] += maximum != 0;
+            result.maximum_difference[axis] = std::max<unsigned>(result.maximum_difference[axis], maximum);
+            result.heatmap_rgba[p * 4 + axis] = static_cast<std::uint8_t>(std::min(255u, maximum * 32));
+        }
+    }
+    output = std::move(result);
+    return true;
 }
 
 bool ALMetalWorldGBufferRenderer::compositeHDRISky(

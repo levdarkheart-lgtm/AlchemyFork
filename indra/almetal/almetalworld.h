@@ -2381,6 +2381,18 @@ struct ALMetalWorldLightMapScene
     const ALMetalWorldDirectionalShadows* directional_shadows = nullptr;
     const ALMetalTexture* noise_texture = nullptr;
     ALMetalWorldLightMapConstants constants;
+    // Default-off Class2 projection-arithmetic experiment; generic fallback.
+    bool experimental_ssao_depth = false;
+    // One-shot diagnostic only; excluded from performance recordings.
+    bool compare_ssao_depth = false;
+};
+
+struct ALMetalSSAODepthComparison
+{
+    std::uint32_t width = 0, height = 0;
+    std::array<std::uint64_t, 2> changed_pixels{}, changed_components{};
+    std::array<std::uint8_t, 2> maximum_difference{};
+    std::vector<std::uint8_t> heatmap_rgba;
 };
 
 // One retained strip of the WindLight sky dome. The vertex/index buffers are
@@ -3063,6 +3075,8 @@ public:
     void failNextOpaqueIndirectPreparationForTesting(
         ALMetalShadowPrepareFailure failure) noexcept;
     void failNextOpaqueIndirectPublicationForTesting() noexcept;
+    // Returns only successfully completed same-input H/V comparisons.
+    bool pollSSAODepthComparison(ALMetalSSAODepthComparison&, std::string* error = nullptr);
     ALMetalWorldConstantStats constantStats() const noexcept;
     ALMetalWorldSourceRoutingStats worldSourceRoutingStats() const noexcept;
     ALMetalWorldCohortStats worldCohortStats() const noexcept;

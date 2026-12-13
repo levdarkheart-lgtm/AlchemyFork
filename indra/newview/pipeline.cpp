@@ -18121,6 +18121,32 @@ bool LLPipeline::renderMetalWorldLightMap(
         }
     }
 
+    // One-shot comparison is never part of a timed recording. Read only
+    // successfully completed outputs; no frame/history is evaluated twice.
+    static U32 ssao_comparison_frame = 0;
+    ALMetalSSAODepthComparison comparison;
+    std::string comparison_error;
+    if (capture.renderer->pollSSAODepthComparison(comparison, &comparison_error))
+    {
+        LLPointer<LLImageRaw> raw = new LLImageRaw(comparison.heatmap_rgba.data(),
+            comparison.width, comparison.height, 4);
+        LLPointer<LLImagePNG> png = new LLImagePNG;
+        const std::string path = gDirUtilp->getExpandedFilename(LL_PATH_LOGS,
+            "ssao-depth-compare-" + LLDate::now().toHTTPDateString("%Y%m%dT%H%M%S") +
+            "-" + std::to_string(ssao_comparison_frame) + ".png");
+        const bool saved = png->encode(raw, 0.f) && png->save(path);
+        LL_INFOS("Metal") << "Native SSAO same-input comparison: requested_frame="
+            << ssao_comparison_frame << ", dimensions=" << comparison.width << "x" << comparison.height
+            << ", H/V changed_pixels=" << comparison.changed_pixels[0] << "/" << comparison.changed_pixels[1]
+            << ", changed_components=" << comparison.changed_components[0] << "/" << comparison.changed_components[1]
+            << ", max_RG8_steps=" << unsigned(comparison.maximum_difference[0]) << "/" << unsigned(comparison.maximum_difference[1])
+            << ", heatmap_saved=" << saved << ", path=" << path << LL_ENDL;
+    }
+    else if (!comparison_error.empty())
+    {
+        LL_WARNS("Metal") << "Native SSAO comparison unavailable: " << comparison_error << LL_ENDL;
+    }
+
     ALMetalWorldLightMapScene scene;
     scene.gbuffer = capture.target.get();
     scene.directional_shadows = has_sun_shadow &&
@@ -18128,6 +18154,23 @@ bool LLPipeline::renderMetalWorldLightMap(
         ? &capture.impostor_directional_shadows : nullptr;
     scene.noise_texture = has_ssao
         ? capture.base_noise_texture.get() : nullptr;
+    static LLCachedControl<bool> experimental_ssao_depth(
+        gSavedSettings, "RenderMetalExperimentalSSAODepth", false);
+    scene.experimental_ssao_depth = experimental_ssao_depth && capture.hdr &&
+        mResourceInputs.mMainResolutionMode == ALRenderResourceInputs::MainResolutionMode::Native &&
+        mRT == &mMainRT && !mMetalHeroWorldCaptureActive &&
+        !mMetalReflectionWorldCaptureActive && !gSnapshot && !gCubeSnapshot &&
+        !sCutoutRender && !sRenderingHUDs;
+    if (has_ssao && mRT == &mMainRT && !mMetalHeroWorldCaptureActive &&
+        !mMetalReflectionWorldCaptureActive && !gSnapshot && !gCubeSnapshot &&
+        gSavedSettings.getBOOL("RenderMetalCompareSSAODepthOnce"))
+    {
+        gSavedSettings.setBOOL("RenderMetalCompareSSAODepthOnce", false);
+        scene.compare_ssao_depth = true;
+        ssao_comparison_frame = gFrameCount;
+        LL_INFOS("Metal") << "Native SSAO same-input comparison requested at frame="
+            << ssao_comparison_frame << "; excluded from timing" << LL_ENDL;
+    }
     ALMetalWorldLightMapConstants& constants = scene.constants;
     LLMatrix4a inverse_projection;
     inverse_projection.setInverse(metalWorldProjection(camera.getProjection()));

@@ -2351,6 +2351,8 @@ void getProfileStatsContext(LLSD& stats)
         context["parcelid"] = parcel->getLocalID();
     }
     context["time"] = LLDate::now().toHTTPDateString("%Y-%m-%dT%H:%M:%S");
+    context["EXPERIMENTAL_SSAO_DEPTH_REQUESTED"] =
+        gSavedSettings.getBOOL("RenderMetalExperimentalSSAODepth");
 }
 
 std::string getProfileStatsFilename()

@@ -3,6 +3,7 @@
  */
 #include "../almetalworld.h"
 #include "../almetalpipeline.h"
+#include "../almetalstagetiming.h"
 #include <catch2/catch_test_macros.hpp>
 #include <algorithm>
 #include <array>
@@ -130,7 +131,9 @@ struct Fixture
         const auto y = static_cast<unsigned>(std::lround(oct_y * levels));
         return float(x * (levels + 1) + y) / range;
     }
-    std::vector<Visibility> render(float blue, bool pbr, bool shadow)
+    std::vector<Visibility> render(float blue, bool pbr, bool shadow,
+        bool experiment = false, float projection_xy = 0.f, float blur_radius = 0.f,
+        float projection_z = 0.f, bool compare = false)
     {
         auto upload = device->makeCommandBuffer("Light-map material-tagged normal payload", &error); REQUIRE(upload);
         auto* normal = const_cast<ALMetalTexture*>(gbuffer->colorTexture(2));
@@ -157,6 +160,11 @@ struct Fixture
         scene.directional_shadows = shadow ? &shadows : nullptr;
         for (unsigned axis = 0; axis < 4; ++axis) scene.constants.inverse_projection[axis * 5] = 1.f;
         scene.constants.inverse_projection[14] = -2.f;
+        scene.constants.inverse_projection[3] = projection_xy;
+        scene.constants.inverse_projection[7] = -projection_xy;
+        scene.constants.inverse_projection[11] = projection_z;
+        scene.experimental_ssao_depth = experiment;
+        scene.compare_ssao_depth = compare;
         scene.constants.light_direction[2] = 1.f;
         scene.constants.screen[0] = scene.constants.screen[1] = side;
         scene.constants.config[1] = shadow; scene.constants.config[2] = 1;
@@ -164,7 +172,16 @@ struct Fixture
         scene.constants.ssao[0] = scene.constants.ssao[1] = 16.f;
         scene.constants.ssao[2] = 4.f; scene.constants.ssao[3] = .25f;
         scene.constants.blur_taps[0][0] = scene.constants.blur_taps[0][1] = 1.f;
-        scene.constants.blur[1] = .1f; // Zero blur radius preserves the raw SSAO oracle.
+        scene.constants.blur[0] = blur_radius;
+        scene.constants.blur[1] = .1f; // Default zero radius preserves the raw SSAO oracle.
+        if (blur_radius != 0.f)
+        {
+            for (unsigned tap = 1; tap < 4; ++tap)
+            {
+                scene.constants.blur_taps[tap][1] = 1.f / (tap + 1.f);
+                scene.constants.blur_taps[tap][2] = static_cast<float>(tap);
+            }
+        }
         auto result = renderer->renderLightMap(scene, &error); INFO(error); REQUIRE(result);
         std::vector<Visibility> pixels(side * side);
         REQUIRE(result->colorTexture(0)->readback(*device, 0, 0, {}, pixels.data(), side * 2, &error));
@@ -223,5 +240,66 @@ TEST_CASE("Main light-map PBR geometry payload still controls SSAO and shadow re
         CAPTURE(ao_changes, shadow_changes);
         CHECK(ao_changes > 16);
         CHECK(shadow_changes > 16);
+    }
+}
+
+
+TEST_CASE("Certified SSAO blur projection experiment selects its shader and preserves RG8",
+          "[almetal][ssao-depth-experiment]")
+{
+    for (bool high : {false, true})
+    {
+        Fixture f(high);
+        for (bool pbr : {false, true})
+        for (float xy : {0.f, .03125f})
+        for (float z : {0.f, -.5f, .5f})
+        {
+            CAPTURE(high, pbr, xy, z);
+            const auto reference = f.render(.5f, pbr, false, false, xy, 2.1f, z);
+            auto window = ALMetalStageTimingWindow::create(*f.device, 8, &f.error, true);
+            REQUIRE(window);
+            std::vector<Visibility> candidate;
+            {
+                ALMetalStageTimingScope scope(window.get(), 1, 1, -1);
+                candidate = f.render(.5f, pbr, false, true, xy, 2.1f, z);
+            }
+            CHECK(candidate == reference);
+            REQUIRE(window->seal(&f.error));
+            std::vector<ALMetalStageTimingResult> results;
+            REQUIRE(window->poll(results, &f.error));
+            REQUIRE(window->isFinished());
+            unsigned specialized = 0, generic = 0;
+            for (const auto& pass : results)
+            for (const auto& pipeline : pass.pipelines)
+            {
+                specialized += pipeline.fragment == "almetal_world_light_map_blur_perspective_fragment";
+                generic += pipeline.fragment == "almetal_world_light_map_blur_fragment";
+            }
+            CHECK(specialized == (xy == 0.f ? 2 : 0));
+            CHECK(generic == (xy == 0.f ? 0 : 2));
+            CHECK(f.render(.5f, pbr, false, false, xy, 2.1f, z) == reference);
+        }
+        for (bool enabled : {false, true})
+        {
+            f.render(.5f, false, false, enabled, 0.f, 2.1f, .5f, true);
+            ALMetalSSAODepthComparison result;
+            REQUIRE(f.renderer->pollSSAODepthComparison(result, &f.error));
+            CHECK(result.width == side);
+            CHECK(result.height == side);
+            CHECK(result.changed_pixels[0] == 0);
+            CHECK(result.changed_pixels[1] == 0);
+            CHECK(result.changed_components[0] == 0);
+            CHECK(result.changed_components[1] == 0);
+            CHECK(result.maximum_difference[0] == 0);
+            CHECK(result.maximum_difference[1] == 0);
+            REQUIRE(result.heatmap_rgba.size() == side * side * 4);
+            for (std::size_t pixel = 0; pixel < side * side; ++pixel)
+            {
+                CHECK(result.heatmap_rgba[pixel * 4] == 0);
+                CHECK(result.heatmap_rgba[pixel * 4 + 1] == 0);
+                CHECK(result.heatmap_rgba[pixel * 4 + 3] == 255);
+            }
+            CHECK_FALSE(f.renderer->pollSSAODepthComparison(result, &f.error));
+        }
     }
 }
