@@ -2,7 +2,7 @@
 
 ## Issue115 — owner-selected half-resolution SSAO crude gate
 
-[Task](../work/active/issue-115-half-ssao.md): Class3/Full default. Build69910/source6d57c5a33e crude live4OFF/4ON proves half AO/full sun and light-map+blurs14.337→10.142ms; mean display interval47.612→42.523ms, combined lighting19.475→20.891ms. Owner declines restoredOFF; drift limits exact gain. Observed4.194ms meets crude gate. Careful69912/source6062da69f2 builds and passes5focused validation CTests; Full/Half graphics option is open for owner quality/live check. No private performance harness rounds or main/default approval. Projectors second; exposure skipped below3ms.
+[Task](../work/active/issue-115-half-ssao.md): Class3/Full default, PR116 unmerged. Crude69910 gives AOunion14.337→10.142ms and mean frame47.612→42.523ms; owner declines restoredOFF. Corrected careful69912/6062 proves depth-aware Half, AOunion7.666ms, lighting26.492ms, mean frame48.597ms; no FPS gain demonstrated against old Full47.612ms. Probe shader changes automatic→generic, live reason unrecorded; existing automatic GPU test passes. Midday owner-attested; wrong75%Spatial profiles excluded. Quality gates pending; Full stays reference. Ordered projector117 next; exposure skipped below3ms.
 
 ## Issues104/106/107 — accepted native lighting improvements — 12 December 2026
 

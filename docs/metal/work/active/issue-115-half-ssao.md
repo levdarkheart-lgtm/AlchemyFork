@@ -84,15 +84,15 @@ frame, four expected passes and two half-blur shader bindings. All ON encoders
 are complete. OFF03 lacks one hero-view face4 opaque-post counter; all main-view
 stages in all four OFF profiles are complete. No missing counter is filled in.
 
-| Stage (ms) | OFF | ON | Restored OFF |
-|---|---:|---:|---|
-| Light-map producer (OFF sun+AO; ON sun only) | 6.978 | 6.499 | Not taken |
-| Separate half AO generation | Included above | 0.995 | Not taken |
-| Horizontal SSAO blur | 4.239 | 1.321 | Not taken |
-| Vertical SSAO blur | 3.043 | 1.317 | Not taken |
-| Light map plus blurs, fragment interval union including full sun | 14.337 | 10.142 | Not taken |
-| Combined BASE/sky/point/projector lighting | 19.475 | 20.891 | Not taken |
-| Displayed frame interval, weighted mean | 47.612 | 42.523 | Not taken |
+| Stage (ms) | Initial Full | Crude Half | Careful Half | Restored Full |
+|---|---:|---:|---:|---|
+| Light-map producer (Full sun+AO; Half sun only) | 6.978 | 6.499 | 4.703 | Not taken |
+| Separate half AO generation | Included above | 0.995 | 0.726 | Not taken |
+| Horizontal SSAO blur | 4.239 | 1.321 | 1.134 | Not taken |
+| Vertical SSAO blur | 3.043 | 1.317 | 1.083 | Not taken |
+| Light map plus blurs, fragment interval union including full sun | 14.337 | 10.142 | 7.666 | Not taken |
+| Combined BASE/sky/point/projector lighting | 19.475 | 20.891 | 26.492 | Not taken |
+| Displayed frame interval, weighted mean | 47.612 | 42.523 | 48.597 | Not taken |
 
 Stage rows are medians of four main-view observations; the total is the median
 of per-frame interval unions, not a sum of overlapping intervals or medians.
@@ -159,6 +159,48 @@ FD. Startup confirms actual OpenHTJ2K0.27.0 pixel decoder;0.141s initial delay i
 retro-scanned. Owner login, same prepared EDR view, effective Full/Half selection,
 visual/difference review and careful timing remain pending. No new scene/camera
 automation and no restored-OFF request follows the owner's decision.
+
+## Corrected careful live run and interpretation
+
+The first four69912profiles use75%Spatial and correctly fall back to Full AO at
+2592x1626 despite Half being requested. The owner identifies and corrects that
+setting. Those observations remain private under ineligible-spatial75 and are
+excluded from the comparison. Four corrected profiles all prove depth_aware,
+Half AO1728x1084/full sun3456x2168, current producer frame, four expected passes
+and two half-blur bindings; all encoders are complete. Owner attests Midday,
+not Shared. No environment/camera automation occurs.
+
+Corrected AO union samples7.728/10.962/7.150/7.605ms give median7.666ms; main
+lighting median26.492ms ranges25.826–27.265ms. Separate29.9945s delivery has
+618on-glass intervals/30positive bins, reconciled weighted mean48.597ms, no
+presented-bin head/tail gap and one RGBA16Float3456x2168 config with28.992s
+clipped configuration coverage. No raw interval percentiles are available.
+
+This is not a controlled isolated upsample comparison: every corrected careful
+profile binds almetal_world_base_light_geometry_candidates_fragment while all
+earlier Full/crude profiles bind its automatic_traversal companion. That native
+selector requires an exact all-automatic-sphere published probe certificate and
+an available optional PSO. Half SSAO is not an eligibility predicate; native
+selection CPP did not change. Actual live certificate/PSO-availability bits are
+not recorded, so neither legitimate manual/mixed-probe fallback nor a transient
+missing PSO is proved. Midday alone does not establish those packet bits.
+
+The existing canonical almetal_probe_candidate_lighting_test passes5048307
+assertions/3cases under API/GPU validation using a test metallib byte-identical
+to the careful app. It verifies actual automatic selection and exact HDR/depth/
+stencil/fallback behavior, ruling out a reproducible current-library failure;
+it does not prove availability inside the ended viewer session. No new code or
+performance harness is used for this check.
+
+AO producer/blur source is unchanged between crude and careful, yet its timings
+also move; do not credit that change to the upsampler. Current observations show
+no demonstrated careful whole-viewer FPS gain over the earlier Full window.
+Full remains default/reference, PR116 stays unmerged, quality acceptance and
+same-input/display difference gates remain pending. All data are saved and the
+owned viewer exits with normal Goodbye/statusstopped. Watcher retains safeQuit,
+no crash, exit2 after final process-identity disappearance as previously noted.
+Proceed to the owner's second selected projector-batching screen separately;
+do not turn this route uncertainty into an unrelated probe optimization.
 
 The recorded viewer exits with normal Goodbye/statusstopped after owned SIGTERM.
 Its watcher retains the safe-Quit marker and no crash indication, but exits2 on
