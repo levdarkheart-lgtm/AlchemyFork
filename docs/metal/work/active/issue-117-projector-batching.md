@@ -103,3 +103,52 @@ This is the same projector batch experiment, not a new performance round. Final
 clean-candidate build, full selected CTest and static verification are pending;
 no owner performance or full-scene colour acceptance is inferred. A non-HDR
 lighting scene uses scalar fallback; SDR display with an HDR scene is distinct.
+
+## Clean candidate ready for owner live check
+
+Code source a03f9b431c8ce595d01bc524a6030800d6151a1e, review26.4.0.69910,
+channel Alchemy Native Projector Batch Review. Draft[PR118](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/118)
+is pushed for review and unmerged. Follow-up receipt-only commits do not change
+this qualified executable or shader source.
+
+Canonical configure/build with AL_METAL_MODE=tests, channel above, six jobs and
+the shared pinned public dependency root passes. Actual commands:
+
+```sh
+tools/metal/doctor.sh
+tools/metal/build.sh bootstrap
+tools/metal/build.sh configure
+tools/metal/build.sh build --target alchemy-bin almetal_tests
+MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1 tools/metal/build.sh test -V -R '^almetal_tests/almetal_main_lighting_renderpass_test$'
+python3 tools/metal/validate_harness.py
+python3 tools/metal/audit_gl.py --mode strict
+```
+
+Final selected CTest passes10cases/86371assertions in7.04s; both API and GPU
+validation explicitly report Enabled, with no validation failure. The temporary
+image discriminator is absent from this candidate. No separate CPU-only suite
+was selected; the changed scene preparation/lifetime/cancellation is exercised
+by those actual Metal cases. Python-peer/Linden compiler checks are unavailable
+in this Python3.14 environment without llsd; no broad C++ suite is claimed.
+
+Static review helper reuses canonical verify_app.sh and existing release-helper
+import/receipt predicates without a release tag assertion.346Mach-O slices are
+ARM64-only; strict deep ad-hoc signature, embedded source, owned direct imports,
+sole compiled OpenHT decoder marker/provenance and packaged/built metallib match
+pass. No Developer ID/notarization or foreign-subprocess runtime API claim. No
+adjacent application dSYM; no symbolication claim.
+
+- Executable SHA256 e67fd92f97a6bd00ea68ac66d2452fcedd797517f76809d4381c65774c60b80f
+- UUID8EF03A1A-244A-3057-B894-B6EE11E7F9B7
+- Metallib SHA25656b8a7d071d70418e3cece4a123bffc0a9885cfc621ee0eaf4b20f53e4b3edac
+
+The exact app is launched directly with its normal saved profile, no injected
+graphics/profile settings, and a private explicit logfile. Canonical byte-zero
+watch starts immediately (4.8ms spawn delay); actual startup identity/decoder/
+writer binding is verified separately in private receipts. Owner controls login,
+Midday environment, fullscreen, camera and graphics. No live profile or stage
+performance result yet. Next: four OFF main profiles and quiet delivery, then
+first ON actual shader/counter proof before the remaining profiles. Continue
+only at the owner's2.5ms combined-lighting gate and retain copy overhead in frame
+interval. Full-scene Class2/display certificate, other GPUs, HDR extremes, mips/
+mixed layouts/pool pressure and owner acceptance remain open.

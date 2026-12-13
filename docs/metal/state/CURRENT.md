@@ -2,7 +2,7 @@
 
 ## Issue117 — owner-selected unshadowed projector batching screen
 
-[Task](../work/active/issue-117-projector-batching.md): Class2/defaultOFF, up16unshadowed projectors/fullscreen draw, radius first/cookie arrays; historical6.24ms optimistic budget stated before code, current unknown. Full SSAO reference; Half115/PR116 remains separate/unmerged after inconclusive careful FPS comparison. Native code/tests underway, doctor/bootstrap pass, no private performance harness rounds. Live combined-lighting gate>=2.5ms; no owner/default/main approval. Exposure skipped below3ms.
+[Task](../work/active/issue-117-projector-batching.md): Class2/defaultOFF, up16unshadowed projectors/fullscreen draw, radius first/cookie arrays; historical6.24ms optimistic budget stated before code, current unknown. Full SSAO reference; Half115/PR116 remains separate/unmerged after inconclusive careful FPS comparison. Candidate69910/sourcea03f9b431c passes canonical build,10lighting cases/86371assertions with API+GPU validation, and346ARM64/static identity checks; [draft PR118](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/118) remains unmerged. Initial colour/census failures are retained and corrected via per-light FP16 tile recurrence. Exact normal-profile viewer is launched under byte-zero log watch for owner-controlled Midday EDR/fullscreen OFF baseline. No private performance harness rounds or live benefit yet. Live combined-lighting gate>=2.5ms; no owner/default/main approval. Exposure skipped below3ms.
 
 ## Issues104/106/107 — accepted native lighting improvements — 12 December 2026
 
