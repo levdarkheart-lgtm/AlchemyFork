@@ -27,6 +27,7 @@
 #include "llviewerprecompiledheaders.h"
 
 #include "llviewerregion.h"
+#include "alattachmentrecovery.h"
 
 #include <utility>
 #include "llgltfmaterial.h"
@@ -244,6 +245,9 @@ public:
     std::string mEventQueueURL;
     std::string mUntrustedSimulatorURL;
     U64 mEventQueueGeneration = 0;
+
+    ALAttachmentRecovery::RegionGate mAttachmentRecovery;
+    LLCoreHttpUtil::HttpCoroutineAdapter::ptr_t mAttachmentRecoveryAdapter;
 
     LLEventPoll* mEventPoll;
 
@@ -729,6 +733,7 @@ LLViewerRegion::~LLViewerRegion()
 {
     LL_PROFILE_ZONE_SCOPED;
     mNativeModel.withdraw();
+    cancelAttachmentRecovery();
     mDead = true;
     mImpl->mActiveSet.clear();
     mImpl->mVisibleEntries.clear();
@@ -2347,6 +2352,7 @@ void LLViewerRegion::updateNetStats()
     LLCircuitData *cdp = gMessageSystem->mCircuitInfo.findCircuit(mImpl->mHost);
     if (!cdp)
     {
+        cancelAttachmentRecovery();
         mAlive = false;
         return;
     }
@@ -3729,6 +3735,7 @@ void LLViewerRegion::setSeedCapability(const std::string& url)
         return;
     }
 
+    cancelAttachmentRecovery();
     mImpl->mSeedCapabilityEpoch = std::make_shared<const bool>(false);
     const auto epoch = mImpl->mSeedCapabilityEpoch;
     mImpl->mSeedCapabilityAcceptedSequence = 0;
@@ -3766,6 +3773,10 @@ void LLViewerRegion::setCapability(const std::string& name, const std::string& u
         {
             effective_url = override_url;
         }
+    }
+    if (name == "InterestList" && getCapability(name) != effective_url)
+    {
+        cancelAttachmentRecovery();
     }
     bool add_to_mapping = true;
 
@@ -4033,6 +4044,7 @@ void LLViewerRegion::setInterestListMode(const std::string &new_mode)
 {
     if (new_mode != mInterestListMode)
     {
+        cancelAttachmentRecovery();
         mInterestListMode = new_mode;
 
         if (mInterestListMode != IL_MODE_DEFAULT && mInterestListMode != IL_MODE_360)
@@ -4069,8 +4081,140 @@ void LLViewerRegion::setInterestListMode(const std::string &new_mode)
 }
 
 
+namespace
+{
+// Viewer-thread scalar, shared only by automatic requests across region owners.
+F64 sNextAutomaticAttachmentRecovery = 0.0;
+}
+
+void LLViewerRegion::cancelAttachmentRecovery()
+{
+    mImpl->mAttachmentRecovery.cancel();
+    auto adapter = std::exchange(mImpl->mAttachmentRecoveryAdapter, nullptr);
+    if (adapter)
+    {
+        try { adapter->cancelSuspendedOperation(); }
+        catch (...) {} // Lease is already invalid; timeout still retires transport.
+    }
+}
+
+void LLViewerRegion::requestAttachmentRecovery()
+{
+    const F64 now = LLFrameTimer::getTotalSeconds();
+    auto& gate = mImpl->mAttachmentRecovery;
+    if (!gate.eligible(now, sNextAutomaticAttachmentRecovery) || LLApp::isExiting() ||
+        gDisconnected || !isAlive() || !capabilitiesReceived() ||
+        !LLWorld::instanceExists() || !LLWorld::getInstance()->isRegionListed(this) ||
+        gAgent.getInterestListMode() != IL_MODE_DEFAULT || mInterestListMode != IL_MODE_DEFAULT ||
+        !isCapabilityAvailable("InterestList"))
+    {
+        return;
+    }
+
+    const U64 handle = getHandle();
+    const auto epoch = mImpl->mSeedCapabilityEpoch;
+    const U64 attempt = gate.begin(now, sNextAutomaticAttachmentRecovery);
+    if (!attempt) return;
+
+    try
+    {
+        const std::string seed = getCapability("Seed");
+        const std::string url = getCapability("InterestList");
+        auto adapter = std::make_shared<LLCoreHttpUtil::HttpCoroutineAdapter>(
+            "AttachmentInterestRecovery", gAgent.getAgentPolicy());
+        mImpl->mAttachmentRecoveryAdapter = adapter;
+        LL_INFOS("AvatarAttachmentRecovery") << "Requesting bounded region interest recovery; handle="
+            << handle << " attempt=" << gate.attempts << LL_ENDL;
+        // No region/avatar pointer crosses a coroutine suspension. The existing
+        // Seed lease and exact endpoint/attempt protect replacement and reuse.
+        LLCoros::instance().launch("AttachmentInterestRecovery",
+            [handle, epoch, seed, url, attempt, adapter]
+            {
+                const auto owned = [&]() -> LLViewerRegion*
+                {
+                    if (!LLWorld::instanceExists()) return nullptr;
+                    LLViewerRegion* region = LLWorld::getInstance()->getRegionFromHandle(handle);
+                    if (!region) return nullptr;
+                    auto* impl = region->getRegionImplNC();
+                    const auto seed_cap = impl->mCapabilities.find("Seed");
+                    const auto interest_cap = impl->mCapabilities.find("InterestList");
+                    if (impl->mSeedCapabilityEpoch != epoch ||
+                        seed_cap == impl->mCapabilities.end() || seed_cap->second != seed ||
+                        interest_cap == impl->mCapabilities.end() || interest_cap->second != url ||
+                        !region->getRegionImplNC()->mAttachmentRecovery.inFlight ||
+                        region->getRegionImplNC()->mAttachmentRecovery.sequence != attempt)
+                    {
+                        return nullptr;
+                    }
+                    return region;
+                };
+                LLViewerRegion* region = owned();
+                if (!region) return;
+                if (LLApp::isExiting() || gDisconnected || !region->isAlive() ||
+                    !region->capabilitiesReceived() || region->getInterestListMode() != IL_MODE_DEFAULT ||
+                    gAgent.getInterestListMode() != IL_MODE_DEFAULT)
+                {
+                    region->cancelAttachmentRecovery();
+                    return;
+                }
+                region = nullptr; // No raw owner is retained across suspension.
+                LLCore::HttpStatus status;
+                bool exception = false;
+                try
+                {
+                    auto request = std::make_shared<LLCore::HttpRequest>();
+                    auto options = std::make_shared<LLCore::HttpOptions>();
+                    options->setTimeout(30);
+                    options->setRetries(0);
+                    const LLSD result = adapter->deleteAndSuspend(request, url, options);
+                    status = LLCoreHttpUtil::HttpCoroutineAdapter::getStatusFromLLSD(
+                        result[LLCoreHttpUtil::HttpCoroutineAdapter::HTTP_RESULTS]);
+                }
+                catch (const LLCoros::Stop&)
+                {
+                    region = owned();
+                    if (region) region->cancelAttachmentRecovery();
+                    throw; // Preserve ordinary coroutine shutdown/cancellation.
+                }
+                catch (...)
+                {
+                    exception = true;
+                }
+                region = owned();
+                if (!region) return;
+                auto* impl = region->getRegionImplNC();
+                if (impl->mAttachmentRecovery.finish(attempt))
+                {
+                    impl->mAttachmentRecoveryAdapter.reset();
+                    LL_INFOS("AvatarAttachmentRecovery") << "Region interest recovery completed; handle=" << handle << " success="
+                        << (!exception && bool(status)) << " exception=" << exception
+                        << " status=" << status.toTerseString()
+                        << "; HTTP acknowledgement does not certify linked-child completeness" << LL_ENDL;
+                }
+            });
+    }
+    catch (...)
+    {
+        LLViewerRegion* region = LLWorld::instanceExists() ? LLWorld::getInstance()->getRegionFromHandle(handle) : nullptr;
+        if (region && region->getRegionImplNC()->mSeedCapabilityEpoch == epoch &&
+            region->getRegionImplNC()->mAttachmentRecovery.finish(attempt))
+        {
+            auto adapter = std::exchange(region->getRegionImplNC()->mAttachmentRecoveryAdapter, nullptr);
+            if (adapter)
+            {
+                try { adapter->cancelSuspendedOperation(); }
+                catch (...) {} // Invalidated attempt still cannot publish a completion.
+            }
+        }
+        // Allocation/launch failure must not escape an avatar idle update or
+        // bypass the already charged cooldown/budget.
+    }
+}
+
 void LLViewerRegion::resetInterestList()
 {
+    cancelAttachmentRecovery();
+    mImpl->mAttachmentRecovery.manual(LLFrameTimer::getTotalSeconds(), sNextAutomaticAttachmentRecovery);
     if (requestDelCapability("InterestList", [](const LLSD &response) {
                             LL_DEBUGS("360Capture") << "InterestList capability DEL responded: \n" << ll_pretty_print_sd(response) << LL_ENDL;
                         }))

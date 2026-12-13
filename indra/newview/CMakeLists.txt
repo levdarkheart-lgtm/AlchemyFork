@@ -3351,6 +3351,25 @@ if(AL_BUILD_TESTS)
     target_link_options(viewerasset_region_contract_test PRIVATE -fsanitize=address,undefined)
     add_test(NAME newview/viewerasset_region_contract COMMAND viewerasset_region_contract_test)
     set_tests_properties(newview/viewerasset_region_contract PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+    set(avatar_attachment_recovery_source "${CMAKE_CURRENT_BINARY_DIR}/avatar_attachment_recovery_generated.cpp")
+    add_custom_command(OUTPUT "${avatar_attachment_recovery_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/avatar_attachment_recovery_test.py"
+        --emit-source "${avatar_attachment_recovery_source}"
+      DEPENDS llvoavatar.cpp llviewerregion.cpp alattachmentrecovery.h
+        tests/avatar_attachment_recovery_test.py tests/avatar_attachment_recovery_fixture.cpp
+        tests/seed_capability_grant_contract_test.py
+      VERBATIM)
+    add_executable(avatar_attachment_recovery_test "${avatar_attachment_recovery_source}")
+    target_compile_features(avatar_attachment_recovery_test PRIVATE cxx_std_20)
+    target_include_directories(avatar_attachment_recovery_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_link_libraries(avatar_attachment_recovery_test PRIVATE al::flags)
+    target_compile_options(avatar_attachment_recovery_test PRIVATE
+      -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+    target_link_options(avatar_attachment_recovery_test PRIVATE -fsanitize=address,undefined)
+    add_test(NAME newview/avatar_attachment_recovery COMMAND avatar_attachment_recovery_test)
+    set_tests_properties(newview/avatar_attachment_recovery PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+
     set(seed_capability_grant_source "${CMAKE_CURRENT_BINARY_DIR}/seed_capability_grant_generated.cpp")
     add_custom_command(OUTPUT "${seed_capability_grant_source}"
       COMMAND "${Python3_EXECUTABLE}"

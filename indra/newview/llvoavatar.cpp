@@ -2807,6 +2807,57 @@ void LLVOAvatar::dumpAnimationState()
     }
 }
 
+// A base avatar can finish loading while advertised attachment objects never
+// arrive. Check object identity independently of the Ruth/cloud loading guard.
+void LLVOAvatar::updateAttachmentRecovery()
+{
+    const F64 now = LLFrameTimer::getTotalSeconds();
+    if (!mAttachmentRecovery.poll(now)) return;
+
+    LLViewerRegion* region = getRegion();
+    static LLCachedControl<bool> friends_only(gSavedSettings, "RenderAvatarFriendsOnly", false);
+    static LLCachedControl<bool> disable_all_render_types(gSavedSettings, "DisableAllRenderTypes");
+    const bool recently_displayed = mDrawable.notNull() && mDrawable->getVisible() != 0 &&
+        static_cast<U32>(LLDrawable::getCurrentFrame()) - mDrawable->getVisible() <= 1;
+    if (isSelf() || isControlAvatar() || isUIAvatar() || mIsDummy || isDead() ||
+        gDisconnected || !recently_displayed || isInMuteList() || (friends_only && !isBuddy()) ||
+        (!gPipeline.hasRenderType(LLPipeline::RENDER_TYPE_AVATAR) && !disable_all_render_types) ||
+        getOverallAppearance() != AOA_NORMAL || !region || !LLWorld::instanceExists() ||
+        !LLWorld::getInstance()->isRegionListed(region) || !region->isAlive() ||
+        !region->capabilitiesReceived())
+    {
+        mAttachmentRecovery.clear();
+        return;
+    }
+
+    LLUUID missing;
+    // Keep an existing witness until it arrives or is no longer expected. This
+    // avoids a changed appearance or map order indefinitely postponing recovery.
+    const auto previous = mSimAttachments.find(mAttachmentRecovery.witness);
+    if (previous != mSimAttachments.end() && previous->second != 0 &&
+        !gObjectList.findObject(previous->first))
+    {
+        missing = previous->first;
+    }
+    else
+    {
+        for (const auto& [id, point] : mSimAttachments)
+        {
+            if (point != 0 && !gObjectList.findObject(id))
+            {
+                missing = id;
+                break;
+            }
+        }
+    }
+    // Point zero means the simulator is still loading an attachment. A present
+    // root with unknown missing linked children is not diagnosed by this test.
+    if (mAttachmentRecovery.observe(now, region->getRegionID(), missing))
+    {
+        region->requestAttachmentRecovery();
+    }
+}
+
 //------------------------------------------------------------------------
 // idleUpdate()
 //------------------------------------------------------------------------
@@ -2822,6 +2873,8 @@ void LLVOAvatar::idleUpdate(LLAgent &agent, const F64 &time)
         LL_INFOS() << "Warning!  Idle on dead avatar" << LL_ENDL;
         return;
     }
+
+    updateAttachmentRecovery();
 
     if (mMeshVisibilityDirty)
     {

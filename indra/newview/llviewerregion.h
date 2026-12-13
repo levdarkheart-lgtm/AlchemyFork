@@ -567,6 +567,9 @@ public:
     const std::string & getInterestListMode() const { return mInterestListMode; }
 
     void resetInterestList();
+    // Coalesced PPD-837 recovery; never changes the selected interest mode.
+    void requestAttachmentRecovery();
+    void cancelAttachmentRecovery();
 
   private:
     static S32  sNewObjectCreationThrottle;
