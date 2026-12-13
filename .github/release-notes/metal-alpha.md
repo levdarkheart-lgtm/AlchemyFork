@@ -1,22 +1,30 @@
-Alchemy Metal Alpha 15 is an Apple Silicon preview for **macOS 26 or later**.
+Alchemy Metal Alpha 16 is an Apple Silicon preview for **macOS 26 or later**.
 
-## Changes since Alpha 14
+## Changes since Alpha 15
 
-- The Object edit panel keeps its divider inside the tab when switching between
-  General and Object.
-- Opaque lighting keeps four-ray screen-space reflections. The tracer and
-  lighting resolve share the reflection result within the same GPU tile, and a
-  conservative depth bound reduces tracing work.
-- Opaque lighting evaluates packed spherical harmonics more efficiently for
-  certified automatic sphere probes.
-- Ordinary forward PBR alpha uses a spill-free shader for certified single-slot
-  draws with High shadows. Water-contact and other draws retain their existing
-  paths.
+- Ordinary opaque lighting uses the qualified automatic-sphere probe traversal
+  path while preserving probe contributions and the reference arithmetic.
+- Native local lighting skips certified behind-eye lights and applies tighter
+  conservative bounds to supported lights crossing the eye plane.
+- People icons refresh correctly when staged texture uploads become available.
+- Selected upstream fixes improve avatar appearance reload, material-response
+  limits, local mesh preview and validation, manual texture reload, and closing
+  360 Capture. Material-preview alpha no longer contributes to bloom glow.
+- The public PFFFT dependency source is fetched from a pinned Git mirror for
+  native build bootstrap.
 
-On M1 Max, the forward-alpha change matched stock HDR, depth and stencil in native
-validation. It saved **1.00 ms** in a selected frozen replay and **0.79 ms** of GPU
-activity in the complete live opaque and optical post command. Presented frame
-delivery matched restored stock.
+## Optional rendering controls
+
+Advanced Graphics now offers **SSAO resolution: Full or Half**. Half computes AO
+and its filtering at half width and height, with depth-aware reconstruction; sun
+visibility keeps its full-size target. Full remains the default and reference.
+
+Develop → Render Tests retains **Unshadowed Projector Batching (Performance
+Experiment)** and **Coarse Exposure Meter (Performance Experiment)**. Both are
+OFF by default and retain the reference paths. Eligibility and fallback depend
+on the active view and rendering mode. The coarse meter can change automatic
+exposure, and Half SSAO is a quality trade. No general or combined FPS increase
+is promised for these options.
 
 ## Rendering and installation
 

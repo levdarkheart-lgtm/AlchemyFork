@@ -3492,7 +3492,7 @@
       "id": "PPD-727",
       "title": "Manual release workflow reuses previous alpha identity in notes",
       "status": "ready_for_owner",
-      "next_action": "Dispatch one source-pinned Alpha15 publication with the corrected notes. Retain the dispatch receipt privately and leave hosted completion unobserved at the owner\u2019s direction."
+      "next_action": "Dispatch one source-pinned Alpha16 publication with the corrected notes. Retain the dispatch receipt privately; accepted dispatch does not establish hosted completion."
     },
     {
       "id": "PPD-733",
