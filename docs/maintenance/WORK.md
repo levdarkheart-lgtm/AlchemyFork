@@ -1,5 +1,9 @@
 # Maintenance transition work
 
+## Current assignment — Issue110 Class2 GPU-point experiment
+
+[Task](../metal/work/active/issue-110-gpu-point-tiles.md) pins main9c3e2cf0a3 and the owner acceptance rules before implementation. First numerical and full-cost gates precede runtime eligibility/compare mode and owner build; defaultOFF/reference/fallback remain. Push scoped branch for Claude review before owner build; main merge/default activation unapproved. No gain inferred from historical point samples or synthetic44-blend results.
+
 ## Current assignment — accepted native lighting integration
 
 [Probe107](../metal/work/active/issue-107-ordinary-probe-traversal.md) preserves104+106, exact-output qualification and owner-confirmed19.1368→21.4039FPS (+11.85%) in one settled Standard scene. Owner explicitly approves main integration/push. Cleanupc21ebb901d removes experiment controls and retains the identical admitted ON behavior; final69899 passes build/static and7focused CTests/31cases/5,083,762assertions. PR109 mergesc06cc1b9ed; main/origin match and issues104/106/107 close. Receipt-only changes preserve the qualified owned source. Do not infer broad release performance or independent light-bound FPS gains.
