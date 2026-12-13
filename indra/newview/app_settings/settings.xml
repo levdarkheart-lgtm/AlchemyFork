@@ -8025,6 +8025,13 @@
     <key>Type</key><string>Boolean</string>
     <key>Value</key><integer>0</integer>
   </map>
+  <key>RenderMetalHalfResolutionSSAO</key>
+  <map>
+    <key>Comment</key><string>Temporary default-off quality experiment: half-width and half-height SSAO with bilinear upsample; directional sun shadows retain full resolution.</string>
+    <key>Persist</key><integer>0</integer>
+    <key>Type</key><string>Boolean</string>
+    <key>Value</key><integer>0</integer>
+  </map>
   <key>RenderMetalShadowViewOverlap</key>
   <map>
     <key>Comment</key><string>Diagnostic one-view CPU overlap: capture the next main shadow view while native encoding consumes the previous owned view. Original shadow submission admission and owner query/cache settlement remain authoritative. Disabled pending complete-path costs.</string>

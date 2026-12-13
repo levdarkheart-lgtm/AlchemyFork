@@ -3447,6 +3447,7 @@ struct ALMetalWorldGBufferRenderer::Impl
     std::unique_ptr<ALMetalRenderPipeline> light_map_pipeline;
     std::unique_ptr<ALMetalRenderPipeline> high_light_map_pipeline;
     std::unique_ptr<ALMetalRenderPipeline> light_map_blur_pipeline;
+    std::unique_ptr<ALMetalRenderPipeline> half_ssao_blur_pipeline;
     std::unique_ptr<ALMetalRenderPipeline> modern_sky_pipeline, modern_cube_pipeline, meter_water_pipeline;
     std::array<std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>, 3> modern_star_pipelines;
     std::unique_ptr<ALMetalDepthStencilState> modern_sky_depth, meter_water_depth;
@@ -5039,6 +5040,8 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
         !impl->library->hasFunction("almetal_world_light_map_fragment") ||
         !impl->library->hasFunction(
             "almetal_world_light_map_blur_fragment") ||
+        !impl->library->hasFunction(
+            "almetal_world_light_map_half_ssao_blur_fragment") ||
         !impl->library->hasFunction("almetal_world_hdri_sky_vertex") ||
         !impl->library->hasFunction("almetal_world_hdri_sky_fragment") ||
         !impl->library->hasFunction(
@@ -5242,6 +5245,15 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
     impl->light_map_blur_pipeline = ALMetalRenderPipeline::create(
         device, light_map_descriptor, error);
     if (!impl->light_map_blur_pipeline)
+    {
+        return nullptr;
+    }
+    light_map_descriptor.fragment_function =
+        "almetal_world_light_map_half_ssao_blur_fragment";
+    light_map_descriptor.label = "Alchemy half-resolution SSAO bilateral-blur pipeline";
+    impl->half_ssao_blur_pipeline = ALMetalRenderPipeline::create(
+        device, light_map_descriptor, error);
+    if (!impl->half_ssao_blur_pipeline)
     {
         return nullptr;
     }
@@ -24919,52 +24931,47 @@ bool validateWorldLightMap(const ALMetalWorldLightMapScene& scene, std::string* 
 std::unique_ptr<ALMetalRenderTarget>
 ALMetalWorldGBufferRenderer::renderLightMap(
     const ALMetalWorldLightMapScene& scene,
-    std::string* error)
+    std::string* error,
+    std::unique_ptr<ALMetalRenderTarget>* separate_ssao)
 {
+    if (separate_ssao) separate_ssao->reset();
     if (!mImpl || !mImpl->device || !validateWorldLightMap(scene, error)) return nullptr;
     const auto& constants = scene.constants;
     const bool directional_shadows = constants.config[1] != 0;
     const bool ssao = constants.config[2] != 0;
+    const bool half_ssao = scene.half_resolution_ssao;
     const auto& input = scene.gbuffer->descriptor();
     const auto* normal = scene.gbuffer->colorTexture(2);
     const auto* depth = scene.gbuffer->depthStencilTexture();
+    if (half_ssao && (!ssao || !separate_ssao || input.width < 2 || input.height < 2))
+    {
+        setError(error, "Metal half-resolution SSAO requires active SSAO, a separate output owner and a two-dimensional extent");
+        return nullptr;
+    }
 
     ALMetalRenderTargetDescriptor output_descriptor;
     output_descriptor.width = input.width;
     output_descriptor.height = input.height;
     output_descriptor.colors[0].format = ALMetalPixelFormat::rg8_unorm;
-    output_descriptor.colors[0].label =
-        "Alchemy world directional-shadow and SSAO light map";
-    output_descriptor.label = "Alchemy native world light-map target";
+    output_descriptor.colors[0].label = half_ssao
+        ? "Alchemy full-resolution directional-sun-shadow light map"
+        : "Alchemy world directional-shadow and SSAO light map";
+    output_descriptor.label = half_ssao
+        ? "Alchemy full-resolution directional-sun-shadow target"
+        : "Alchemy native world light-map target";
     auto raw = mImpl->makeRenderTarget(
         *mImpl->device, output_descriptor, error);
-    if (!raw)
-    {
-        return nullptr;
-    }
+    if (!raw) return nullptr;
 
     std::unique_ptr<ALMetalCommandBuffer> owned_command;
     ALMetalCommandBuffer* command = mImpl->acquireCommandBuffer(
         "Alchemy native world light-map production", owned_command, error);
-    if (!command)
-    {
-        return nullptr;
-    }
+    if (!command) return nullptr;
 
     ALMetalRenderPassConfig pass_config;
     pass_config.colors[0].load = ALMetalLoadAction::clear;
     pass_config.colors[0].store = ALMetalStoreAction::store;
     pass_config.colors[0].clear = {1.0, 1.0, 0.0, 0.0};
-    auto pass = raw->makeRenderPass(pass_config, error);
-    auto encoder = pass ? ALMetalRenderEncoder::begin(
-        *command, *pass, "Alchemy world light-map encoder", error)
-        : nullptr;
-    if (!encoder)
-    {
-        mImpl->finishCommandBuffer(owned_command, false, error);
-        return nullptr;
-    }
-
     const ALMetalWorldDirectionalShadowConstants& shadow_constants =
         directional_shadows && scene.directional_shadows
             ? scene.directional_shadows->constants
@@ -24976,46 +24983,86 @@ ALMetalWorldGBufferRenderer::renderLightMap(
         directional_shadows && scene.directional_shadows
             ? scene.directional_shadows->depth_texture
             : mImpl->unshadowed_depth.get();
-    const ALMetalTexture* noise_texture = ssao
-        ? scene.noise_texture : mImpl->inactive_ssr_color.get();
-    const ALMetalViewport viewport{
-        0.0, 0.0, static_cast<double>(input.width),
-        static_cast<double>(input.height), 0.0, 1.0,
+    const auto encode_raw = [&](ALMetalRenderTarget& destination,
+                                const ALMetalWorldLightMapConstants& pass_constants,
+                                const char* label)
+    {
+        const auto& descriptor = destination.descriptor();
+        const ALMetalViewport viewport{
+            0.0, 0.0, static_cast<double>(descriptor.width),
+            static_cast<double>(descriptor.height), 0.0, 1.0,
+        };
+        const ALMetalScissorRect scissor{0, 0, descriptor.width, descriptor.height};
+        const ALMetalTexture* noise_texture = pass_constants.config[2] != 0u
+            ? scene.noise_texture : mImpl->inactive_ssr_color.get();
+        auto pass = destination.makeRenderPass(pass_config, error);
+        auto encoder = pass ? ALMetalRenderEncoder::begin(
+            *command, *pass, label, error) : nullptr;
+        return encoder &&
+            encoder->setViewport(viewport, error) &&
+            encoder->setScissor(scissor, error) &&
+            encoder->setCullMode(ALMetalCullMode::none, error) &&
+            encoder->setPipeline(*light_map_pipeline, error) &&
+            encoder->setFragmentBytes(
+                0, &pass_constants, sizeof(pass_constants), error) &&
+            encoder->setFragmentBytes(
+                1, &shadow_constants, sizeof(shadow_constants), error) &&
+            encoder->setFragmentTexture(0, normal, error) &&
+            encoder->setFragmentTexture(1, depth, error) &&
+            encoder->setFragmentTexture(2, shadow_texture, error) &&
+            encoder->setFragmentTexture(3, noise_texture, error) &&
+            encoder->setFragmentSampler(
+                0, mImpl->point_clamp_sampler.get(), error) &&
+            encoder->setFragmentSampler(
+                1, mImpl->point_repeat_sampler.get(), error) &&
+            encoder->draw(ALMetalPrimitiveType::triangle, 0, 3, 1, error) &&
+            encoder->end(error);
     };
-    const ALMetalScissorRect scissor{0, 0, input.width, input.height};
-    bool encoded =
-        encoder->setViewport(viewport, error) &&
-        encoder->setScissor(scissor, error) &&
-        encoder->setCullMode(ALMetalCullMode::none, error) &&
-        encoder->setPipeline(*light_map_pipeline, error) &&
-        encoder->setFragmentBytes(
-            0, &constants, sizeof(constants), error) &&
-        encoder->setFragmentBytes(
-            1, &shadow_constants, sizeof(shadow_constants), error) &&
-        encoder->setFragmentTexture(0, normal, error) &&
-        encoder->setFragmentTexture(1, depth, error) &&
-        encoder->setFragmentTexture(2, shadow_texture, error) &&
-        encoder->setFragmentTexture(3, noise_texture, error) &&
-        encoder->setFragmentSampler(
-            0, mImpl->point_clamp_sampler.get(), error) &&
-        encoder->setFragmentSampler(
-            1, mImpl->point_repeat_sampler.get(), error) &&
-        encoder->draw(ALMetalPrimitiveType::triangle, 0, 3, 1, error) &&
-        encoder->end(error);
-    if (!encoded)
+    auto raw_constants = constants;
+    if (half_ssao) raw_constants.config[2] = 0u;
+    if (!encode_raw(*raw, raw_constants, half_ssao
+            ? "Alchemy full-resolution directional-sun-shadow encoder"
+            : "Alchemy world light-map encoder"))
     {
         mImpl->finishCommandBuffer(owned_command, false, error);
         return nullptr;
     }
-
     if (!ssao)
     {
         return mImpl->finishCommandBuffer(owned_command, true, error)
             ? std::move(raw) : nullptr;
     }
 
+    std::unique_ptr<ALMetalRenderTarget> full_shadow;
+    auto blur_constants = constants;
+    if (half_ssao)
+    {
+        full_shadow = std::move(raw);
+        output_descriptor.width = (input.width + 1u) / 2u;
+        output_descriptor.height = (input.height + 1u) / 2u;
+        output_descriptor.colors[0].label = "Alchemy half-resolution SSAO";
+        output_descriptor.label = "Alchemy half-resolution SSAO raw target";
+        raw = mImpl->makeRenderTarget(*mImpl->device, output_descriptor, error);
+        raw_constants = constants;
+        raw_constants.config[1] = 0u;
+        // Raw SSAO retains full-size pixel units for its radius and noise.
+        // Its normalized UVs still address the original depth/normal textures.
+        if (!raw || !encode_raw(*raw, raw_constants,
+                "Alchemy half-resolution SSAO raw encoder"))
+        {
+            mImpl->finishCommandBuffer(owned_command, false, error);
+            return nullptr;
+        }
+        // Bilateral geometry and AO texel reads use the reduced grid. The
+        // shader maps these centers/taps back to the full G-buffer through UVs.
+        blur_constants.screen[0] = static_cast<float>(output_descriptor.width);
+        blur_constants.screen[1] = static_cast<float>(output_descriptor.height);
+        output_descriptor.label = "Alchemy half-resolution SSAO horizontal blur target";
+    }
     auto scratch = mImpl->makeRenderTarget(
         *mImpl->device, output_descriptor, error);
+    if (half_ssao)
+        output_descriptor.label = "Alchemy half-resolution SSAO vertical blur target";
     auto output = mImpl->makeRenderTarget(
         *mImpl->device, output_descriptor, error);
     if (!scratch || !output)
@@ -25023,8 +25070,20 @@ ALMetalWorldGBufferRenderer::renderLightMap(
         mImpl->finishCommandBuffer(owned_command, false, error);
         return nullptr;
     }
-    const float horizontal[4] = {1.f, 0.f, 0.f, 0.f};
-    const float vertical[4] = {0.f, 1.f, 0.f, 0.f};
+    const float horizontal[4] = {
+        half_ssao ? static_cast<float>(output_descriptor.width) / input.width : 1.f,
+        0.f, 0.f, 0.f,
+    };
+    const float vertical[4] = {
+        0.f,
+        half_ssao ? static_cast<float>(output_descriptor.height) / input.height : 1.f,
+        0.f, 0.f,
+    };
+    const ALMetalViewport viewport{
+        0.0, 0.0, static_cast<double>(output_descriptor.width),
+        static_cast<double>(output_descriptor.height), 0.0, 1.0,
+    };
+    const ALMetalScissorRect scissor{0, 0, output_descriptor.width, output_descriptor.height};
     ALMetalRenderTarget* destinations[2] = {scratch.get(), output.get()};
     const ALMetalTexture* sources[2] = {
         raw->colorTexture(0), scratch->colorTexture(0),
@@ -25034,19 +25093,22 @@ ALMetalWorldGBufferRenderer::renderLightMap(
     {
         auto blur_pass = destinations[axis]->makeRenderPass(
             pass_config, error);
+        const char* label = half_ssao
+            ? (axis == 0 ? "Alchemy half-resolution SSAO horizontal blur encoder"
+                         : "Alchemy half-resolution SSAO vertical blur encoder")
+            : (axis == 0 ? "Alchemy world horizontal SSAO blur encoder"
+                         : "Alchemy world vertical SSAO blur encoder");
         auto blur_encoder = blur_pass ? ALMetalRenderEncoder::begin(
-            *command, *blur_pass,
-            axis == 0 ? "Alchemy world horizontal SSAO blur encoder"
-                      : "Alchemy world vertical SSAO blur encoder",
-            error) : nullptr;
-        encoded = blur_encoder &&
+            *command, *blur_pass, label, error) : nullptr;
+        const bool encoded = blur_encoder &&
             blur_encoder->setViewport(viewport, error) &&
             blur_encoder->setScissor(scissor, error) &&
             blur_encoder->setCullMode(ALMetalCullMode::none, error) &&
             blur_encoder->setPipeline(
-                *mImpl->light_map_blur_pipeline, error) &&
+                *(half_ssao ? mImpl->half_ssao_blur_pipeline
+                            : mImpl->light_map_blur_pipeline), error) &&
             blur_encoder->setFragmentBytes(
-                0, &constants, sizeof(constants), error) &&
+                0, &blur_constants, sizeof(blur_constants), error) &&
             blur_encoder->setFragmentBytes(
                 1, deltas[axis], sizeof(horizontal), error) &&
             blur_encoder->setFragmentTexture(0, sources[axis], error) &&
@@ -25064,8 +25126,13 @@ ALMetalWorldGBufferRenderer::renderLightMap(
         }
     }
 
-    return mImpl->finishCommandBuffer(owned_command, true, error)
-        ? std::move(output) : nullptr;
+    if (!mImpl->finishCommandBuffer(owned_command, true, error)) return nullptr;
+    if (half_ssao)
+    {
+        *separate_ssao = std::move(output);
+        return full_shadow;
+    }
+    return output;
 }
 
 bool ALMetalWorldGBufferRenderer::compositeHDRISky(
@@ -26409,9 +26476,11 @@ std::unique_ptr<ALMetalRenderTarget> ALMetalWorldGBufferRenderer::renderProbeLig
         if (result && path) *path = ALMetalProbeLightingPath::memoryless_tile;
         return result;
     }
-    auto map = renderLightMap(light_map, error);
+    std::unique_ptr<ALMetalRenderTarget> separate_ssao;
+    auto map = renderLightMap(light_map, error, &separate_ssao);
     if (!map) return nullptr;
     auto separate = base;separate.light_map = map->colorTexture(0);
+    separate.separate_ssao = separate_ssao ? separate_ssao->colorTexture(0) : nullptr;
     auto result = renderBaseLighting(separate, error);
     if (result && path) *path = ALMetalProbeLightingPath::separate_passes;
     return result;
@@ -26585,6 +26654,8 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         validLegacyEnvironment(scene.legacy_environment);
     if (!mImpl || !mImpl->device || !scene.gbuffer ||
         (!tile_light_map && !sampleableTexture(scene.light_map)) ||
+        (scene.separate_ssao && (tile_light_map || scene.constants.config[3] == 0u ||
+            !sampleableTexture(scene.separate_ssao))) ||
         probe_environment == legacy_environment ||
         probe_environment != (scene.reflection_probes != nullptr) ||
         legacy_environment != (scene.legacy_environment != nullptr) ||
@@ -26652,6 +26723,8 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         ? ALMetalPixelFormat::rg11b10_float
         : ALMetalPixelFormat::rgba8_unorm;
     const ALMetalTextureDescriptor* light_map = scene.light_map ? &scene.light_map->descriptor() : nullptr;
+    const ALMetalTextureDescriptor* separate_ssao = scene.separate_ssao
+        ? &scene.separate_ssao->descriptor() : nullptr;
     if (input.width == 0 || input.height == 0 || input.sample_count != 1 ||
         input.color_attachment_count != 4 ||
         input.colors[0].format != ALMetalPixelFormat::rgba8_unorm_srgb ||
@@ -26662,6 +26735,11 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         !input.depth_stencil_shader_read ||
         (!tile_light_map && (!light_map || light_map->format != ALMetalPixelFormat::rg8_unorm ||
          light_map->width != input.width || light_map->height != input.height)) ||
+        (separate_ssao && (separate_ssao->type != ALMetalTextureType::texture_2d ||
+         separate_ssao->format != ALMetalPixelFormat::rg8_unorm ||
+         separate_ssao->width != (input.width + 1u) / 2u ||
+         separate_ssao->height != (input.height + 1u) / 2u ||
+         separate_ssao->sample_count != 1 || separate_ssao->mipmap_level_count != 1)) ||
         !sampleableTexture(albedo) || !sampleableTexture(specular) ||
         !sampleableTexture(normal) || !sampleableTexture(emissive) ||
         !sampleableTexture(depth))
@@ -27045,6 +27123,8 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         encoder->setFragmentTexture(3, emissive, error) &&
         encoder->setFragmentTexture(4, depth, error) &&
         encoder->setFragmentTexture(5, scene.light_map, error) &&
+        encoder->setFragmentTexture(14,
+            scene.separate_ssao ? scene.separate_ssao : scene.light_map, error) &&
         encoder->setFragmentTexture(6, probe_radiance, error) &&
         encoder->setFragmentTexture(7, probe_irradiance, error) &&
         encoder->setFragmentTexture(8, mImpl->brdf_lut.get(), error) &&

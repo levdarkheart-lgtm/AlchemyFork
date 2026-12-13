@@ -1,5 +1,9 @@
 # Maintenance transition work
 
+## Issue115 — owner-selected half-resolution SSAO crude gate
+
+[Task](../metal/work/active/issue-115-half-ssao.md): Class3/defaultOFF, AO+both blurs at half dimensions with full-size sun visibility; ideal blur-only opportunity4.9–5.1ms stated before code. Live EDR OFF/ON/OFF first; continue only at>=4ms light-map+blurs saving. No private performance harness rounds. Projectors second; exposure skipped below3ms. Build/activation/results pending; no main/default approval.
+
 ## Current assignment — accepted native lighting integration
 
 [Probe107](../metal/work/active/issue-107-ordinary-probe-traversal.md) preserves104+106, exact-output qualification and owner-confirmed19.1368→21.4039FPS (+11.85%) in one settled Standard scene. Owner explicitly approves main integration/push. Cleanupc21ebb901d removes experiment controls and retains the identical admitted ON behavior; final69899 passes build/static and7focused CTests/31cases/5,083,762assertions. PR109 mergesc06cc1b9ed; main/origin match and issues104/106/107 close. Receipt-only changes preserve the qualified owned source. Do not infer broad release performance or independent light-bound FPS gains.

@@ -13847,13 +13847,30 @@ static int almetal_world_light_map_mirror(int value, int size)
     return mirrored < size ? mirrored : period - 1 - mirrored;
 }
 
+static uint2 almetal_world_light_map_source_pixel(
+    int2 pixel, uint2 source_size,
+    constant ALMetalWorldLightMapConstants& constants)
+{
+    // Only the half-resolution specialization calls this mapping. Depth taps
+    // have already been clamped; center normals are inside the reduced target.
+    const float2 texcoord = (float2(pixel) + 0.5) / constants.screen.xy;
+    return min(uint2(texcoord * float2(source_size)), source_size - 1u);
+}
+
+template<bool HalfResolution>
 static float almetal_world_light_map_view_depth(
     int2 texel, texture2d<float> depth_texture,
     constant ALMetalWorldLightMapConstants& constants)
 {
     const int2 size = int2(constants.screen.xy);
     const int2 clamped = clamp(texel, int2(0), size - 1);
-    const float depth = depth_texture.read(uint2(clamped)).r;
+    uint2 source_pixel = uint2(clamped);
+    if (HalfResolution)
+    {
+        source_pixel = almetal_world_light_map_source_pixel(clamped,
+            uint2(depth_texture.get_width(), depth_texture.get_height()), constants);
+    }
+    const float depth = depth_texture.read(source_pixel).r;
     const bool reverse_z = constants.config.x != 0u;
     if ((reverse_z && depth <= 0.0) || (!reverse_z && depth >= 1.0))
     {
@@ -13890,6 +13907,7 @@ struct ALMetalWorldLightMapBlurPixel
     float tolerance;
 };
 
+template<bool HalfResolution>
 static ALMetalWorldLightMapBlurPixel almetal_world_light_map_blur_pixel(
     int2 pixel, float2 delta, float view_depth,
     texture2d<float> normal_texture,
@@ -13898,7 +13916,13 @@ static ALMetalWorldLightMapBlurPixel almetal_world_light_map_blur_pixel(
     ALMetalWorldLightMapBlurPixel result;
     const float2 texcoord =
         (float2(pixel) + 0.5) / constants.screen.xy;
-    const float4 normal_sample = normal_texture.read(uint2(pixel));
+    uint2 source_pixel = uint2(pixel);
+    if (HalfResolution)
+    {
+        source_pixel = almetal_world_light_map_source_pixel(pixel,
+            uint2(normal_texture.get_width(), normal_texture.get_height()), constants);
+    }
+    const float4 normal_sample = normal_texture.read(source_pixel);
     const float3 normal = almetal_world_oct_decode(normal_sample.xy);
     const float2 texel_size = 2.0 / constants.screen.xy;
     const float across = dot(
@@ -13931,18 +13955,19 @@ static ALMetalWorldLightMapBlurPixel almetal_world_light_map_blur_pixel(
     return result;
 }
 
-fragment float2 almetal_world_light_map_blur_fragment(
-    ALMetalWorldLocalLightVaryings input [[stage_in]],
-    constant ALMetalWorldLightMapConstants& constants [[buffer(0)]],
-    constant float4& blur_delta [[buffer(1)]],
-    texture2d<float> light_map [[texture(0)]],
-    texture2d<float> normal_texture [[texture(1)]],
-    texture2d<float> depth_texture [[texture(2)]],
-    sampler point_sampler [[sampler(0)]])
+template<bool HalfResolution>
+static float2 almetal_world_light_map_blur(
+    ALMetalWorldLocalLightVaryings input,
+    constant ALMetalWorldLightMapConstants& constants,
+    constant float4& blur_delta,
+    texture2d<float> light_map,
+    texture2d<float> normal_texture,
+    texture2d<float> depth_texture,
+    sampler point_sampler)
 {
     const int2 pixel = int2(input.position.xy);
     const float2 center = light_map.read(uint2(pixel)).rg;
-    const float center_depth = almetal_world_light_map_view_depth(
+    const float center_depth = almetal_world_light_map_view_depth<HalfResolution>(
         pixel, depth_texture, constants);
     if (center_depth <= 0.0)
     {
@@ -13950,7 +13975,7 @@ fragment float2 almetal_world_light_map_blur_fragment(
     }
 
     const ALMetalWorldLightMapBlurPixel blur =
-        almetal_world_light_map_blur_pixel(
+        almetal_world_light_map_blur_pixel<HalfResolution>(
             pixel, blur_delta.xy, center_depth,
             normal_texture, constants);
     float defined_weight = constants.blur_taps[0].y;
@@ -13964,7 +13989,7 @@ fragment float2 almetal_world_light_map_blur_fragment(
             step, constants);
         const int2 unmirrored = int2(floor(
             blur.origin + side * tap.z * blur.step * 2.0));
-        const float view_depth = almetal_world_light_map_view_depth(
+        const float view_depth = almetal_world_light_map_view_depth<HalfResolution>(
             unmirrored, depth_texture, constants);
         const float distance =
             (blur.plane.x + float(unmirrored.x) * blur.plane.y +
@@ -13984,6 +14009,32 @@ fragment float2 almetal_world_light_map_blur_fragment(
     }
     return float2(
         center.r, max(ambient_occlusion / defined_weight, 0.0));
+}
+
+fragment float2 almetal_world_light_map_blur_fragment(
+    ALMetalWorldLocalLightVaryings input [[stage_in]],
+    constant ALMetalWorldLightMapConstants& constants [[buffer(0)]],
+    constant float4& blur_delta [[buffer(1)]],
+    texture2d<float> light_map [[texture(0)]],
+    texture2d<float> normal_texture [[texture(1)]],
+    texture2d<float> depth_texture [[texture(2)]],
+    sampler point_sampler [[sampler(0)]])
+{
+    return almetal_world_light_map_blur<false>(input, constants, blur_delta,
+        light_map, normal_texture, depth_texture, point_sampler);
+}
+
+fragment float2 almetal_world_light_map_half_ssao_blur_fragment(
+    ALMetalWorldLocalLightVaryings input [[stage_in]],
+    constant ALMetalWorldLightMapConstants& constants [[buffer(0)]],
+    constant float4& blur_delta [[buffer(1)]],
+    texture2d<float> light_map [[texture(0)]],
+    texture2d<float> normal_texture [[texture(1)]],
+    texture2d<float> depth_texture [[texture(2)]],
+    sampler point_sampler [[sampler(0)]])
+{
+    return almetal_world_light_map_blur<true>(input, constants, blur_delta,
+        light_map, normal_texture, depth_texture, point_sampler);
 }
 
 static float almetal_world_ssao_visibility(
@@ -14494,6 +14545,19 @@ fragment ALMetalWorldSSRReflection almetal_world_ssr_tile_bounded_producer_fragm
         ssr_scene_color, ssr_scene_depth, point_sampler, brdf_sampler, nearest_bounds) };
 }
 
+static float2 almetal_world_base_shadow_occlusion(
+    float2 texcoord, texture2d<float> light_map,
+    texture2d<float> separate_ssao,
+    sampler point_sampler, sampler linear_sampler)
+{
+    const float2 visibility = light_map.sample(point_sampler, texcoord).rg;
+    // The ordinary path binds the same full-resolution map twice and keeps
+    // its original point sample exactly. Only the separate reduced AO is linear.
+    if (separate_ssao.get_width() == light_map.get_width() &&
+        separate_ssao.get_height() == light_map.get_height()) return visibility;
+    return float2(visibility.r, separate_ssao.sample(linear_sampler, texcoord).g);
+}
+
 fragment float4 almetal_world_ssr_tile_base_fragment(
     ALMetalWorldLocalLightVaryings input [[stage_in]],
     constant ALMetalWorldBaseLightingConstants& constants [[buffer(0)]],
@@ -14506,6 +14570,7 @@ fragment float4 almetal_world_ssr_tile_base_fragment(
     texture2d<float> emissive_texture [[texture(3)]],
     texture2d<float> depth_texture [[texture(4)]],
     texture2d<float> light_map [[texture(5)]],
+    texture2d<float> separate_ssao [[texture(14)]],
     texturecube_array<float> probe_radiance [[texture(6)]],
     texture2d<uint> probe_irradiance [[texture(7)]],
     texture2d<float> brdf_lut [[texture(8)]],
@@ -14523,13 +14588,13 @@ fragment float4 almetal_world_ssr_tile_base_fragment(
     {
         return almetal_world_base_light_geometry<true, true>(input, constants, probes, hero, ssr,
             albedo_texture, specular_texture, normal_texture, emissive_texture,
-            depth_texture, light_map.sample(point_sampler, input.texcoord).rg, probe_radiance, probe_irradiance,
+            depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, point_sampler, brdf_sampler), probe_radiance, probe_irradiance,
             brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
             legacy_environment_map, point_sampler, probe_sampler, brdf_sampler, nullptr, 0u, tile_reflection);
     }
     return almetal_world_base_light_geometry<true>(input, constants, probes, hero, ssr,
         albedo_texture, specular_texture, normal_texture, emissive_texture,
-        depth_texture, light_map.sample(point_sampler, input.texcoord).rg, probe_radiance, probe_irradiance,
+        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, point_sampler, brdf_sampler), probe_radiance, probe_irradiance,
         brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
         legacy_environment_map, point_sampler, probe_sampler, brdf_sampler, nullptr, 0u, tile_reflection);
 }
@@ -14546,6 +14611,7 @@ fragment float4 almetal_world_ssr_tile_base_candidates_fragment(
     texture2d<float> emissive_texture [[texture(3)]],
     texture2d<float> depth_texture [[texture(4)]],
     texture2d<float> light_map [[texture(5)]],
+    texture2d<float> separate_ssao [[texture(14)]],
     texturecube_array<float> probe_radiance [[texture(6)]],
     texture2d<uint> probe_irradiance [[texture(7)]],
     texture2d<float> brdf_lut [[texture(8)]],
@@ -14574,14 +14640,14 @@ fragment float4 almetal_world_ssr_tile_base_candidates_fragment(
     {
         return almetal_world_base_light_geometry<true, true>(input, constants, probes, hero, ssr,
             albedo_texture, specular_texture, normal_texture, emissive_texture,
-            depth_texture, light_map.sample(point_sampler, input.texcoord).rg, probe_radiance, probe_irradiance,
+            depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, point_sampler, brdf_sampler), probe_radiance, probe_irradiance,
             brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
             legacy_environment_map, point_sampler, probe_sampler, brdf_sampler,
             selected_masks, word_offset, tile_reflection);
     }
     return almetal_world_base_light_geometry<true>(input, constants, probes, hero, ssr,
         albedo_texture, specular_texture, normal_texture, emissive_texture,
-        depth_texture, light_map.sample(point_sampler, input.texcoord).rg, probe_radiance, probe_irradiance,
+        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, point_sampler, brdf_sampler), probe_radiance, probe_irradiance,
         brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
         legacy_environment_map, point_sampler, probe_sampler, brdf_sampler,
         selected_masks, word_offset, tile_reflection);
@@ -14599,6 +14665,7 @@ fragment float4 almetal_world_base_light_geometry_fragment(
     texture2d<float> emissive_texture [[texture(3)]],
     texture2d<float> depth_texture [[texture(4)]],
     texture2d<float> light_map [[texture(5)]],
+    texture2d<float> separate_ssao [[texture(14)]],
     texturecube_array<float> probe_radiance [[texture(6)]],
     texture2d<uint> probe_irradiance [[texture(7)]],
     texture2d<float> brdf_lut [[texture(8)]],
@@ -14612,7 +14679,7 @@ fragment float4 almetal_world_base_light_geometry_fragment(
 {
     return almetal_world_base_light_geometry(input, constants, probes, hero, ssr,
         albedo_texture, specular_texture, normal_texture, emissive_texture,
-        depth_texture, light_map.sample(point_sampler, input.texcoord).rg, probe_radiance, probe_irradiance,
+        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, point_sampler, brdf_sampler), probe_radiance, probe_irradiance,
         brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
         legacy_environment_map, point_sampler, probe_sampler, brdf_sampler);
 }
@@ -14661,6 +14728,7 @@ fragment float4 almetal_world_base_light_geometry_candidates_fragment(
     texture2d<float> emissive_texture [[texture(3)]],
     texture2d<float> depth_texture [[texture(4)]],
     texture2d<float> light_map [[texture(5)]],
+    texture2d<float> separate_ssao [[texture(14)]],
     texturecube_array<float> probe_radiance [[texture(6)]],
     texture2d<uint> probe_irradiance [[texture(7)]],
     texture2d<float> brdf_lut [[texture(8)]],
@@ -14685,7 +14753,7 @@ fragment float4 almetal_world_base_light_geometry_candidates_fragment(
     const device uint* selected_masks = inside ? candidate_masks : nullptr;
     return almetal_world_base_light_geometry(input, constants, probes, hero, ssr,
         albedo_texture, specular_texture, normal_texture, emissive_texture,
-        depth_texture, light_map.sample(point_sampler, input.texcoord).rg, probe_radiance, probe_irradiance,
+        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, point_sampler, brdf_sampler), probe_radiance, probe_irradiance,
         brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
         legacy_environment_map, point_sampler, probe_sampler, brdf_sampler,
         selected_masks, word_offset);
@@ -14706,6 +14774,7 @@ fragment float4 almetal_world_base_light_geometry_automatic_traversal_candidates
     texture2d<float> emissive_texture [[texture(3)]],
     texture2d<float> depth_texture [[texture(4)]],
     texture2d<float> light_map [[texture(5)]],
+    texture2d<float> separate_ssao [[texture(14)]],
     texturecube_array<float> probe_radiance [[texture(6)]],
     texture2d<uint> probe_irradiance [[texture(7)]],
     texture2d<float> brdf_lut [[texture(8)]],
@@ -14729,7 +14798,7 @@ fragment float4 almetal_world_base_light_geometry_automatic_traversal_candidates
     return almetal_world_base_light_geometry<false, true, false>(
         input, constants, probes, hero, ssr,
         albedo_texture, specular_texture, normal_texture, emissive_texture,
-        depth_texture, light_map.sample(point_sampler, input.texcoord).rg, probe_radiance, probe_irradiance,
+        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, point_sampler, brdf_sampler), probe_radiance, probe_irradiance,
         brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
         legacy_environment_map, point_sampler, probe_sampler, brdf_sampler,
         selected_masks, word_offset);
