@@ -136,7 +136,7 @@ and Full fallback remain. Presets/Cancel/old-preset loading/hardware Default
 generation include this quality choice without silently capturing Half as Full.
 Authored regressions cover actual BASE legacy/PBR, both Z conventions/normal
 formats, odd/even extents, flat AO, sharp depth edges, sky/thin foreground,
-interpolation, restored Full and malformed optional input. Execution is pending.
+interpolation, restored Full and malformed optional input.
 
 Careful source6062da69f2 now passes canonical build (alchemy-bin, almetal_tests,
 almetal_light_map_normal_tests, alnative_graphics_preferences_tests and
