@@ -29,3 +29,30 @@ Retain failures distinctly: HDRfinite source-control helper assumes a shader tok
 Debug-buffer file has one failing negative case (threeassertions): it still expects RGBA16F output rejection, whereas the accepted native function permits it. The exact negative case also fails3/55assertions on original117/a03binary; both the entire debugtest file and renderDebugBuffer function are byte-identical to currentorigin/main. Other five cases pass. This is a confirmed pre-existing test-contract mismatch, not a coarse/combined renderer regression; no unrelated production/test repair is made. Preserve its failure and do not claim all ten entries passed.
 
 Next: final scoped fixture commit/source-pin, affectedHDR/UI checks and final static identity, then owner nextreviewlaunch with all3explicitcontrolsON. Unchanged successful GPU cases are not a performance result. No viewer is running.
+
+## Qualified owner review launch
+
+Final code/source d3d37c6263396141ac8fdb2a3aa990022344de6e, build26.4.0.69922,
+channel Alchemy Native Combined Experiments Review; draft[PR120](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/120). Finalsource delta from e83 is the HDRfinite fixture scope and receipt only; production shader/renderer source is unchanged.
+
+Canonical configure/build passes; final affected CTests pass HDRfinite1355assertions/2cases, mainlighting86371/10, nativegraphics preferences and presetroundtrip231checks. The six successful initial entries remain applicable to unchanged production code; packaged metallib is byte-identical across e83/final. Initial and reference debug-negative failures remain explicitly retained above; no all-ten-pass claim. API/GPU validation reports Enabled, without validation failure. No private performance harness rounds.
+
+Final static verification passes346ARM64slices, embedded source, pinned OpenHT receipt/compiledsoledecoder, owned imports, built/package shader identity and strict deep ad-hoc signature. No DeveloperID/notarization or foreign-subprocess runtime claim; no adjacentappdSYM. Actual commands use AL_METAL_MODE=tests, channel above, sixjobs/sharedpublicdependencyroot with tools/metal/build.sh configure/build/test. Selectedtest commands/completeoutputs remain private, alongside verifier command/receipts and all failures.
+
+- Executable SHA256f24773497abca58e6063054d07c0e17033b7537b2def00854c1de7bb6c779c9e
+- UUID8A1C3860-719A-367C-B1D4-247DCE92898D
+- Metallib SHA256c91fd109e06f62ff13381d0b40769c1cbfc58633cf0c067da1c52beb3071fc7c
+
+Exact app launched directly with the ordinary saved profile and these owner-authorized session overrides:
+
+```text
+--set RenderMetalSSAOResolution 1
+--set RenderMetalBatchUnshadowedProjectors 1
+--set RenderMetalCoarseExposureMeter 1
+```
+
+The canonical watcher starts4.7ms after spawn, scansbytezero; initial0.149s identity-setup interval is covered retroactively and actualwriterFD is verified. Metal HUD is enabled for the exact newPID via metalperftrace setup; unrelated graphics/environment/camera/login remain owner-controlled. Runtime actualfeatureactivation and combined FPS remain pending the first settled owner FrameProfile. No three-path speedup or quality acceptance is claimed. Original full/scalar references and three separate controls remain available.
+
+The independent secondHUD report analysis is preserved privately:30s/630intervals, mean47.5924ms/median49.9997/p9558.3332; largest last-frame lightingfragment22.17ms, SSAOblurs3.18/3.13ms, exposuremeter2.13ms. Its lastframe291430 differs from reportedend291427, label-occurrence scopes are uncertified and noInsights section is emitted. It cannot certify projector switchstate/all-OFF and comes from a different venue/HUDconfiguration than117, so it is a standalone diagnostic, not a paired combined baseline.
+
+Next: ownerlogs in/prepares the desired scene, firstprofile proves all three actual paths/taps/currentframe and BASE identity, then owner decides whether to collect further profiles/HUD data. Continue actual-log watch through Quit/crash. No main/default/release approval.
