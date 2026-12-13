@@ -2,7 +2,7 @@
 
 ## Issue115 — owner-selected half-resolution SSAO crude gate
 
-[Task](../metal/work/active/issue-115-half-ssao.md): Class3/Full default. Build69910/source6d57c5a33e crude live4OFF/4ON proves half AO/full sun and light-map+blurs14.337→10.142ms; mean display interval47.612→42.523ms, combined lighting19.475→20.891ms. Owner declines restoredOFF; baseline drift limits exact gain. Observed4.194ms meets crude gate; careful edge-aware version/graphics choice underway. No private performance rounds or main/default approval. Projectors second; exposure skipped below3ms.
+[Task](../metal/work/active/issue-115-half-ssao.md): Class3/Full default. Build69910/source6d57c5a33e crude live4OFF/4ON proves half AO/full sun and light-map+blurs14.337→10.142ms; mean display interval47.612→42.523ms, combined lighting19.475→20.891ms. Owner declines restoredOFF; drift limits exact gain. Observed4.194ms meets crude gate. Careful69912/source6062da69f2 builds and passes5focused validation CTests; Full/Half graphics option is open for owner quality/live check. No private performance harness rounds or main/default approval. Projectors second; exposure skipped below3ms.
 
 ## Current assignment — accepted native lighting integration
 

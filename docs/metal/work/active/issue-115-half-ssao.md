@@ -138,6 +138,28 @@ Authored regressions cover actual BASE legacy/PBR, both Z conventions/normal
 formats, odd/even extents, flat AO, sharp depth edges, sky/thin foreground,
 interpolation, restored Full and malformed optional input. Execution is pending.
 
+Careful source6062da69f2 now passes canonical build (alchemy-bin, almetal_tests,
+almetal_light_map_normal_tests, alnative_graphics_preferences_tests and
+algraphics_preset_roundtrip_tests) and five selected CTest groups. Native normal
+and BASE cases pass24145assertions/5cases with Metal API/GPU validation enabled;
+the new BASE matrix includes16legacy/PBR x Z x normal-format x extent cells.
+Graphics packaging/runtime and231real preset roundtrip checks pass. Strict GL
+source audit, doctor, XML, harness and whitespace checks pass. No private cost
+screen is run. Native commands use the same tests-mode canonical configuration
+and channel, without changing dependency or compiler setup.
+
+Review app26.4.0.69912 embeds6062da69f286bf6c8cd392f1d51e540e17bffe26.
+Executable SHA256e9f99fdb49d2b724ffa451a6aee95066a5b87cfa59ab4698a57fa6b6d66e03f4;
+UUID5CEE407E-3C3F-30A1-B03F-E5EEEA067F5B. Static verification passes346ARM64-only
+slices, owned imports/features, OpenHT receipt/license, exact built/packaged
+metallib and strict ad-hoc signature. No adjacent app dSYM; no symbolication or
+release claim. The measured69910 executable/metallib are preserved privately.
+The careful app is open with byte-zero continuous log watch and verified writer
+FD. Startup confirms actual OpenHTJ2K0.27.0 pixel decoder;0.141s initial delay is
+retro-scanned. Owner login, same prepared EDR view, effective Full/Half selection,
+visual/difference review and careful timing remain pending. No new scene/camera
+automation and no restored-OFF request follows the owner's decision.
+
 The recorded viewer exits with normal Goodbye/statusstopped after owned SIGTERM.
 Its watcher retains the safe-Quit marker and no crash indication, but exits2 on
 the final unavailable process identity; preserve this monitoring-end limitation.
