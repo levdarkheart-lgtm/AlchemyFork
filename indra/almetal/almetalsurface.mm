@@ -10,6 +10,7 @@
 
 #include "almetalsurface.h"
 #include "almetalpairedpresentationpolicy.h"
+#include "almetalsurfacecallback.h"
 
 #import <AppKit/AppKit.h>
 #import <Metal/Metal.h>
@@ -289,12 +290,10 @@ namespace
                     event.request_time = now;
                     event.generated_deadline = deadlines.generated;
                     event.real_deadline = deadlines.real;
-                    [generated addPresentedHandler:^(id<MTLDrawable> drawable) {
-                        pair->presented(true, drawable.presentedTime);
-                    }];
-                    [real addPresentedHandler:^(id<MTLDrawable> drawable) {
-                        pair->presented(false, drawable.presentedTime);
-                    }];
+                    // pair is a reference parameter. Each native block must
+                    // own a value copy after the completed block has returned.
+                    [generated addPresentedHandler:ALMetalSurfaceCallbacks::makePresentedHandler(pair,true)];
+                    [real addPresentedHandler:ALMetalSurfaceCallbacks::makePresentedHandler(pair,false)];
                     // Work has completed. Distinct future absolute deadlines
                     // cannot collapse because the producer finished GPU-late.
                     // This conservative experiment intentionally adds latency.

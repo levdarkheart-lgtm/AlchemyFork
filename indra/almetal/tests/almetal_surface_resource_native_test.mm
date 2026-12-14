@@ -8,6 +8,7 @@
 #include "../almetalpipeline.h"
 #include "../almetalresource.h"
 #include "../almetalsurface.h"
+#include "../almetalsurfacecallback.h"
 #include "../almetaluirenderer.h"
 #include "../almetalworld.h"
 #include "../../llrender/llmetaluicaptureformat.h"
@@ -29,7 +30,22 @@
 #include <mutex>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
+
+// CPU-only timestamp object for the production callback factory. This does
+// not create a Metal device, drawable allocation, Cocoa window or display.
+@interface ALMetalSurfacePresentedTimestampStub : NSObject <MTLDrawable>
+@property(nonatomic, readwrite) CFTimeInterval presentedTime;
+@end
+
+@implementation ALMetalSurfacePresentedTimestampStub
+- (void)present {}
+- (void)presentAtTime:(CFTimeInterval)time { (void)time; }
+- (void)presentAfterMinimumDuration:(CFTimeInterval)duration { (void)duration; }
+- (void)addPresentedHandler:(MTLDrawablePresentedHandler)handler { (void)handler; }
+- (NSUInteger)drawableID { return 0; }
+@end
 
 namespace surface_resource
 {
@@ -367,6 +383,64 @@ TEST_CASE("Actual drawable rendering readback and presentation share one importe
         pass.reset(); drawable.reset(); readback.reset(); frame.reset();
         CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
         CHECK(f.device->uniqueResourceStats().owned_backings == 0);
+    }
+}
+
+TEST_CASE("Production presented blocks each own their shared owner beyond a reference caller",
+          "[surface-resource-pair-owner]")
+{
+    struct Journal
+    {
+        std::vector<std::pair<bool, double>> observations;
+        unsigned destructions = 0;
+    };
+    struct Owner
+    {
+        std::shared_ptr<Journal> journal;
+        void presented(bool generated, double time)
+        { journal->observations.emplace_back(generated, time); }
+        ~Owner() { ++journal->destructions; }
+    };
+    for (bool generated_first : {false, true})
+    {
+        CAPTURE(generated_first);
+        auto journal = std::make_shared<Journal>();
+        std::weak_ptr<Owner> weak;
+        MTLDrawablePresentedHandler generated = nil, real = nil;
+        @autoreleasepool
+        {
+            auto owner = std::make_shared<Owner>(); owner->journal = journal;
+            weak = owner;
+            const std::shared_ptr<Owner>& reference_caller = owner;
+            generated = ALMetalSurfaceCallbacks::makePresentedHandler(reference_caller, true);
+            real = ALMetalSurfaceCallbacks::makePresentedHandler(reference_caller, false);
+            REQUIRE(generated != nil); REQUIRE(real != nil);
+            owner.reset();
+            // If factory capture regresses to the reference, fail before any
+            // callback invocation, avoiding a dangling-reference test crash.
+            REQUIRE_FALSE(weak.expired());
+        }
+        // All caller shared_ptrs, their const-reference bindings and transient
+        // returned-block autoreleases have ended. Only the two blocks remain.
+        REQUIRE_FALSE(weak.expired()); CHECK(journal->destructions == 0);
+        @autoreleasepool
+        {
+            auto drawable = [ALMetalSurfacePresentedTimestampStub new];
+            drawable.presentedTime = generated_first ? 12.5 : 12.52;
+            if (generated_first) { generated(drawable); generated = nil; }
+            else { real(drawable); real = nil; }
+            REQUIRE_FALSE(weak.expired()); CHECK(journal->destructions == 0);
+            REQUIRE(journal->observations.size() == 1);
+            CHECK(journal->observations[0].first == generated_first);
+            CHECK(journal->observations[0].second == (generated_first ? 12.5 : 12.52));
+            drawable.presentedTime = generated_first ? 12.52 : 12.5;
+            if (generated_first) { real(drawable); real = nil; }
+            else { generated(drawable); generated = nil; }
+        }
+        CHECK(weak.expired()); CHECK(journal->destructions == 1);
+        REQUIRE(journal->observations.size() == 2);
+        CHECK(journal->observations[1].first == !generated_first);
+        CHECK(journal->observations[1].second == (generated_first ? 12.52 : 12.5));
     }
 }
 

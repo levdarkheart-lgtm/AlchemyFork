@@ -173,6 +173,7 @@ target_sources(
       almetalshadowtask.h
       almetalsculptpreview.h
       almetalsurface.h
+      almetalsurfacecallback.h
       almetalterrainpaint.h
       almetaltexturebenchmark.h
       almetaltextureops.h
