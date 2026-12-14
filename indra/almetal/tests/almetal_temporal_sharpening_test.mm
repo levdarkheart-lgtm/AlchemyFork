@@ -262,7 +262,7 @@ struct Fixture
         REQUIRE(world->commitCommandBatch(&error)); INFO(error);
         CHECK(ALMetalDevice::committedCommandBufferCount() == commits + 1);
         // The idle wait submits its own barrier; it is not a frame submission.
-        device->waitUntilIdle();
+        REQUIRE(device->waitUntilIdle(&error)); INFO(error);
         for (const auto& settled : output.settlements)
         { CHECK(settled->committed == 1); CHECK(settled->abandoned == 0); CHECK(settled->history); }
     }
@@ -531,4 +531,93 @@ TEST_CASE("Invalid fused temporal strengths abandon history without changing ret
         CHECK(stream.scaler->stats().submitted_calls == 2); CHECK(stream.scaler->stats().gpu_failures == 0);
     }
     CHECK(f.bytes(*accepted.final->colorTexture(0)) == retained);
+}
+
+TEST_CASE("Fused temporal HDR sharpening bounds signed nonfinite and extreme samples",
+          "[almetal][temporal-sharpening][hdr]")
+{
+    const unsigned pattern = GENERATE(0u, 1u, 2u, 3u);
+    const float strength = GENERATE(.01f, .35f, 1.f);
+    CAPTURE(pattern, strength);
+    Fixture f;
+    constexpr unsigned size = 5, count = size * size;
+    constexpr float scale = 1024.f, ceiling = 65504.f;
+    auto raw = f.target(size, size, ALMetalPixelFormat::rgba16_float);
+    auto original = f.target(size, size, ALMetalPixelFormat::rgba16_float);
+    auto scaled = f.target(size, size, ALMetalPixelFormat::rgba16_float);
+    auto bypassed = f.target(size, size, ALMetalPixelFormat::rgba16_float);
+    auto filtered = f.target(size, size, ALMetalPixelFormat::rgba16_float);
+    std::array<std::array<__fp16, 4>, count> input{}, glow{}, normalized{};
+    for (unsigned p = 0; p < count; ++p)
+    {
+        Pixel value{};
+        if (pattern == 1) value = {2.f, 4.f, 8.f, 0.f};
+        if (pattern == 2) value = {ceiling, 32768.f, 2048.f, 0.f};
+        if (pattern == 3)
+        {
+            value = {16.f + float(p) * 8.f, 4.f + float(p) * 4.f, 64.f, 0.f};
+            if (p == 0) value[0] = std::numeric_limits<float>::quiet_NaN();
+            if (p == 6) value[1] = -std::numeric_limits<float>::infinity();
+            if (p == 12) value[2] = std::numeric_limits<float>::infinity();
+            if (p == 13) value = {-.25f, -.5f, -2.f, 0.f};
+            if (p == 24) value = {ceiling, 32768.f, 2048.f, 0.f};
+        }
+        for (unsigned c = 0; c < 4; ++c)
+        {
+            input[p][c] = value[c];
+            const float stored = input[p][c];
+            normalized[p][c] = std::isfinite(stored) ? std::clamp(stored, 0.f, ceiling) / scale : 0.f;
+            glow[p][c] = c == 3 ? (p % 2 ? .75f : .25f) : 0.f;
+        }
+    }
+    auto upload = f.device->makeCommandBuffer("Authored HDR sharpening edge cases", &f.error);
+    REQUIRE(upload);
+    for (auto [target, pixels] : std::array{
+        std::pair{raw.get(), input.data()}, std::pair{original.get(), glow.data()},
+        std::pair{scaled.get(), normalized.data()}})
+        REQUIRE(const_cast<ALMetalTexture*>(target->colorTexture(0))->upload(
+            *upload, 0, 0, {}, pixels, size * 8, &f.error));
+    REQUIRE(upload->commitAndWait(&f.error));
+    const auto untouched = f.bytes(*raw->colorTexture(0));
+
+    // Independent existing display-CAS control: power-of-two normalization
+    // retains the HDR values while satisfying its explicit <=64 headroom API.
+    auto oracle = f.world->renderCAS(*scaled, strength, &f.error, ceiling / scale);
+    INFO(f.error); REQUIRE(oracle);
+    const auto expected = f.read(*oracle);
+    f.frame_data->beginFrame(2);
+    REQUIRE(f.world->beginMainFrameBatch(2, "Fused HDR sharpening edge cases", &f.error));
+    const auto before_pool = f.world->renderTargetPoolStats();
+    REQUIRE(f.world->resolveTemporalColor(*original, *raw, *bypassed, &f.error));
+    REQUIRE(f.world->resolveTemporalColor(*original, *raw, *filtered, &f.error, nullptr, strength));
+    CHECK(f.world->renderTargetPoolStats().acquisitions == before_pool.acquisitions);
+    REQUIRE(f.world->commitCommandBatch(&f.error));
+    REQUIRE(f.device->waitUntilIdle(&f.error));
+    const auto off = f.read(*bypassed), on = f.read(*filtered);
+    unsigned nonfinite_off = 0;
+    for (unsigned p = 0; p < count; ++p)
+    {
+        CHECK(off[p][3] == float(glow[p][3]));
+        CHECK(on[p][3] == off[p][3]);
+        for (unsigned c = 0; c < 3; ++c)
+        {
+            nonfinite_off += !std::isfinite(off[p][c]);
+            if (pattern != 3) CHECK(off[p][c] == float(input[p][c]));
+            REQUIRE(std::isfinite(on[p][c]));
+            CHECK(on[p][c] >= 0.f); CHECK(on[p][c] <= ceiling);
+            const float reference = expected[p][c] * scale;
+            int exponent = 0;
+            std::frexp(std::max(reference, 0x1p-14f), &exponent);
+            // Both controls store binary16. Allow two representational ULPs
+            // plus normalized-control subnormal rounding, not a visual budget.
+            const float tolerance = 2.f * std::ldexp(1.f, exponent - 11) + .0002f;
+            CHECK(std::abs(on[p][c] - reference) <= tolerance);
+        }
+    }
+    if (pattern == 3)
+    {
+        CHECK(nonfinite_off > 0);
+        CHECK(off[13][0] < 0.f); // Off does not sanitize the original RGB expression.
+    }
+    CHECK(f.bytes(*raw->colorTexture(0)) == untouched);
 }
