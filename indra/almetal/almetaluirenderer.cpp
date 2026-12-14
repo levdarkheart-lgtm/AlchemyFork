@@ -3459,6 +3459,7 @@ try
     {
         return true;
     }
+    if (!interpolation || !interpolation->requested) mImpl->interpolation_unavailable = {};
     if (interpolation && interpolation->requested && !mImpl->interpolation)
     {
         try { mImpl->interpolation = std::make_unique<ALMetalFrameInterpolationBridge>(*mImpl->device); }
