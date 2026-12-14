@@ -361,3 +361,25 @@ The next owner-assisted run must first show increasing **generated-submitted and
 positive generated-presented counts**, then actual/target spacing, in normal EDR
 Spatial75. Cadence, quality, cost, latency and allocation acceptance remain pending;
 the root's pool/motion task retains priority and owns the launch/log-watch boundary.
+
+
+## New loading crash under investigation — before repair
+
+Owner build69960/source2ffb6552ab exited during world loading in two retained
+sessions (23:35:47–23:36:09 and23:37:30–23:37:50 UTC). The current executable
+identity is unchanged from the69960 receipt. The later log reaches its first
+generated submission, successful GPU completion/scheduling, then unexpectedly
+emits the PairOwner destruction/abandonment event before any presentation callback.
+Both logs, static debug records and exact executable/metallib/metadata are retained
+privately under`loading-crash69960/`; these owner runs have posthoc log evidence,
+not an invented startup-to-crash continuous watch. No matching new system .ips or
+minidump has been found; the exact owner fault/stack remains unavailable so far.
+
+Independent CPU-only Objective-C++ proof confirms a concrete ownership defect:
+completePresentationPair's const shared_ptr reference parameter is captured as a
+reference by its nested presented blocks. The owner can expire when the completed
+block returns while those callbacks still exist. An owning value-copy control
+keeps it alive. This predicts the observed sequence but is not yet a captured
+owner backtrace. No renderer fix has been made. Root authorized one bounded LLDB
+normal-profile Home reproduction, without a competing viewer, to catch the first
+fault before repair. Primary pool work remains separate.
