@@ -42,6 +42,12 @@ struct GlassSettings
     float camera_x = 0.f, pane_x = 0.f, wall_x = 0.f;
     float uv_shift = 0.f;
     bool  overlap = false, invalid_previous = false, zero_alpha = false, glare = false;
+    // Independent lower-level controls keep sampling fixed while testing the
+    // reactive-only policy. Production selects both through one opt-in route.
+    bool  animated_alpha_filtering = false, animated_alpha_stabilization = false;
+    float animated_alpha_reactivity = .9f;
+    bool  reset_history = false;
+    float water_input_depth = 0.f;
 };
 struct GlassPixels
 {
@@ -351,6 +357,23 @@ struct GlassFixture : Fixture
     {
         ++world_id;
         data->beginFrame(world_id);
+        std::unique_ptr<ALMetalRenderTarget> motion_water_inputs;
+        if (settings.water_input_depth > 0.f)
+        {
+            // Fixture-only actual-depth/coverage inputs isolate the unchanged
+            // native-water safeguard; this is not a displayed water scene.
+            motion_water_inputs = renderer->prepareTemporalWaterInputs(GW, GH, &error);
+            REQUIRE(motion_water_inputs);
+            std::vector<float> depths(GW * GH, settings.water_input_depth);
+            std::vector<std::uint8_t> coverage(GW * GH, 255);
+            auto upload = device->makeCommandBuffer("Animated-alpha fixture water safeguard inputs", &error);
+            REQUIRE(upload);
+            REQUIRE(const_cast<ALMetalTexture*>(motion_water_inputs->colorTexture(0))
+                        ->upload(*upload, 0, 0, {}, depths.data(), GW * 4, &error));
+            REQUIRE(const_cast<ALMetalTexture*>(motion_water_inputs->colorTexture(1))
+                        ->upload(*upload, 0, 0, {}, coverage.data(), GW, &error));
+            REQUIRE(upload->commitAndWait(&error));
+        }
         auto opaque_draw = wall;
         auto glass       = settings.glare && family == GlassFamily::legacy ? glare_pane : pane;
         auto layer       = second;
@@ -358,6 +381,7 @@ struct GlassFixture : Fixture
         transform(glass, settings.pane_x, settings.camera_x);
         transform(layer, 0, settings.camera_x);
         glass.texture_matrix[12] = settings.uv_shift;
+        glass.temporal_animated_alpha_filtering = settings.animated_alpha_filtering;
         if (settings.zero_alpha)
         {
             const auto* zero = flatColor({ .13f, .4f, .6f, 0 });
@@ -403,6 +427,7 @@ struct GlassFixture : Fixture
         hi.output_height      = GOH;
         hi.mode               = use_metalfx ? 6 : 8;
         hi.jitter_phase_count = GPhases;
+        hi.force_reset        = settings.reset_history;
         const auto p          = projection();
         std::copy(p.begin(), p.end(), hi.camera_mvp);
         hi.camera_mvp[12] = -p[0] * settings.camera_x;
@@ -464,6 +489,10 @@ struct GlassFixture : Fixture
                 previous_forward[i].valid && std::memcmp(previous_forward[i].modelview_projection, forwards[i].modelview_projection,
                                                         sizeof(forwards[i].modelview_projection)) == 0;
         m.reset                  = history.resetRequired();
+        m.animated_alpha_stabilization = settings.animated_alpha_stabilization;
+        m.animated_alpha_reactivity = settings.animated_alpha_reactivity;
+        m.water_inputs = motion_water_inputs.get();
+        m.reject_water = motion_water_inputs != nullptr;
         std::copy(jitter.begin(), jitter.end(), m.jitter_pixels);
         std::copy(history.clipToPrevious().begin(), history.clipToPrevious().end(), m.clip_to_previous_clip);
         simd_float4x4 matrix;
@@ -881,6 +910,142 @@ struct GlassBackgroundFixture : Fixture
     }
 };
 } // namespace
+
+namespace
+{
+void animatedFlatPane(GlassFixture& fixture, float alpha)
+{
+    const auto* image = fixture.flatColor({.13f, .4f, .6f, alpha});
+    for (unsigned slot = 0; slot < fixture.pane.texture_count; ++slot)
+        fixture.pane.diffuse_textures[slot] = image;
+}
+
+void sameAnimatedInputs(const GlassPixels& reference, const GlassPixels& experiment)
+{
+    REQUIRE(reference.color.size() == experiment.color.size());
+    REQUIRE(reference.motion.size() == experiment.motion.size());
+    REQUIRE(reference.depth.size() == experiment.depth.size());
+    CHECK(reference.phase == experiment.phase);
+    CHECK(reference.jitter == experiment.jitter);
+    CHECK(std::memcmp(reference.color.data(), experiment.color.data(), reference.color.size() * sizeof(GColor)) == 0);
+    CHECK(std::memcmp(reference.motion.data(), experiment.motion.data(),
+                      reference.motion.size() * sizeof(reference.motion[0])) == 0);
+    CHECK(std::memcmp(reference.depth.data(), experiment.depth.data(), reference.depth.size() * sizeof(float)) == 0);
+}
+
+void animatedInteriorMask(const GlassPixels& pixels, int expected)
+{
+    // Both material slots and all jitter phases remain inside this pane inset.
+    // Depth proves that a culled/missing pane cannot satisfy the mask assertion.
+    unsigned contributors = 0;
+    for (unsigned y = 16; y < 48; ++y)
+        for (unsigned x = 26; x < 60; ++x)
+        {
+            const auto i = y * GW + x;
+            REQUIRE(pixels.depth[i] > .04f);
+            CHECK(std::abs(int(pixels.actual_rejection[i]) - expected) <= 1);
+            ++contributors;
+        }
+    REQUIRE(contributors > 100);
+}
+} // namespace
+
+TEST_CASE("Animated PBR opacity stabilization is opt-in and changes only the qualified rejection at fixed sampling",
+          "[metal][temporal-glass][animated-alpha]")
+{
+    for (auto family : {GlassFamily::pbr_single, GlassFamily::pbr_multi})
+        for (float scale : {.5f, .9f})
+        {
+            CAPTURE(familyName(family), scale);
+            GlassFixture reference(family, true), experiment(family, true);
+            constexpr float opacity = .75f;
+            animatedFlatPane(reference, opacity);
+            animatedFlatPane(experiment, opacity);
+            GlassSettings off;
+            // Hold C fixed on both sides: this case isolates the mask change.
+            off.animated_alpha_filtering = true;
+            off.animated_alpha_reactivity = scale;
+            auto on = off;
+            on.animated_alpha_stabilization = true;
+            reference.render(off);
+            experiment.render(on);
+            off.uv_shift = on.uv_shift = .125f;
+            const auto before = reference.render(off), after = experiment.render(on);
+            REQUIRE(before.valid_previous == 2);
+            REQUIRE(after.valid_previous == 2);
+            sameAnimatedInputs(before, after);
+            animatedInteriorMask(before, 255);
+            animatedInteriorMask(after, int(std::lround(255.f * opacity * scale)));
+            for (unsigned y = 16; y < 48; ++y)
+                for (unsigned x = 104; x < 120; ++x)
+                {
+                    const auto i = y * GW + x;
+                    CHECK(after.actual_rejection[i] == before.actual_rejection[i]);
+                    CHECK(after.actual_rejection[i] == 0);
+                }
+        }
+}
+
+TEST_CASE("Animated PBR stabilization preserves zero contribution full replacement and held-phase behavior",
+          "[metal][temporal-glass][animated-alpha]")
+{
+    for (unsigned control = 0; control != 3; ++control)
+    {
+        CAPTURE(control);
+        GlassFixture reference(GlassFamily::pbr_single, true), experiment(GlassFamily::pbr_single, true);
+        animatedFlatPane(reference, control == 0 ? 0.f : control == 1 ? 1.f : .75f);
+        animatedFlatPane(experiment, control == 0 ? 0.f : control == 1 ? 1.f : .75f);
+        GlassSettings off;
+        off.animated_alpha_filtering = true;
+        auto on = off;
+        on.animated_alpha_stabilization = true;
+        reference.render(off);
+        experiment.render(on);
+        if (control != 2) off.uv_shift = on.uv_shift = .125f;
+        const auto before = reference.render(off), after = experiment.render(on);
+        sameAnimatedInputs(before, after);
+        CHECK(before.actual_rejection == after.actual_rejection);
+        if (control == 1) animatedInteriorMask(after, 255);
+        if (control == 2) animatedInteriorMask(after, 0);
+    }
+}
+
+TEST_CASE("Animated PBR opacity stabilization cannot override moving invalid reset material or native-water history",
+          "[metal][temporal-glass][animated-alpha][animated-alpha-hard-gates]")
+{
+    for (unsigned guard = 0; guard != 10; ++guard)
+    {
+        CAPTURE(guard);
+        GlassFixture fixture(GlassFamily::pbr_single, true);
+        animatedFlatPane(fixture, .75f);
+        GlassSettings settings;
+        settings.animated_alpha_filtering = settings.animated_alpha_stabilization = true;
+        fixture.render(settings);
+        settings.uv_shift = .125f;
+        switch (guard)
+        {
+            case 0: settings.camera_x = .0001f; break;
+            case 1: settings.pane_x = .0001f; break;
+            case 2: settings.wall_x = .0001f; break;
+            case 3: settings.invalid_previous = true; break;
+            case 4: settings.reset_history = true; break;
+            case 5: ++fixture.pane.temporal_material_revision; break;
+            case 6: settings.animated_alpha_filtering = false; break;
+            case 7: settings.water_input_depth = .075f; break; // Actual water is in front of the pane.
+            case 8: settings.water_input_depth = .04f; break; // Behind pane: underlying hard rejection must propagate.
+            case 9: fixture.pane.pbrSlots()[0].texture_transform[0][4] += .125f; break;
+        }
+        const auto pixels = fixture.render(settings);
+        // Front water can own the depth instead of the pane; both must reject.
+        if (guard == 7)
+        {
+            for (unsigned y = 16; y < 48; ++y)
+                for (unsigned x = 26; x < 60; ++x)
+                    CHECK(pixels.actual_rejection[y * GW + x] == 255);
+        }
+        else animatedInteriorMask(pixels, 255);
+    }
+}
 
 TEST_CASE("Stationary modern sky agrees exactly with partial glass motion without accepting dynamic sky",
           "[metal][temporal-glass][temporal-glass-static-sky]")

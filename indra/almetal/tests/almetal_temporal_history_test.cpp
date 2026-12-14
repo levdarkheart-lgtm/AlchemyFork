@@ -11,6 +11,7 @@
 #include <catch2/catch_approx.hpp>
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstring>
 #include <limits>
 
@@ -548,6 +549,135 @@ TEST_CASE("Temporal foreground UV changes are reactive and forward history stays
     b.modelview_projection[12] = 1.f;
     CHECK(history.stats().submitted_worlds == before);
     CHECK(history.committedWorld() == 1);
+}
+
+TEST_CASE("Temporal matrix-only reactivity names the submitted UV discontinuity without weakening intrinsic rejection",
+          "[temporal-history][animated-alpha]")
+{
+    History history;
+    auto b = batch(1251);
+    identity(b.texture_matrix);
+    b.pre_water_alpha = b.pre_water_pbr = true;
+    b.pbr_slot_count = 1;
+    b.temporal_animated_alpha_filtering = true;
+    ALMetalWorldGBufferScene opaque;
+    ALMetalWorldOpaquePostDeferredScene forward;
+    forward.batches = &b;
+    forward.batch_count = 1;
+    REQUIRE(history.beginFrame(input(1)));
+    REQUIRE(history.stage(opaque, forward));
+    REQUIRE(history.previousForward().size() == 1);
+    CHECK_FALSE(history.previousForward()[0].valid);
+    CHECK_FALSE(history.previousForward()[0].matrix_only_reactive);
+    REQUIRE(history.commit(1));
+
+    b.texture_matrix[12] = .125f;
+    REQUIRE(history.beginFrame(input(2)));
+    REQUIRE(history.stage(opaque, forward));
+    REQUIRE(history.previousForward()[0].valid);
+    CHECK(history.previousForward()[0].reactive);
+    CHECK(history.previousForward()[0].matrix_only_reactive);
+    CHECK(history.previousForward()[0].texture_matrix[12] == 0.f);
+    history.abandon(2);
+
+    // Abandonment cannot become the UV predecessor or consume the new reason.
+    b.texture_matrix[12] = .25f;
+    REQUIRE(history.beginFrame(input(3)));
+    REQUIRE(history.stage(opaque, forward));
+    REQUIRE(history.previousForward()[0].valid);
+    CHECK(history.previousForward()[0].matrix_only_reactive);
+    CHECK(history.previousForward()[0].texture_matrix[12] == 0.f);
+    REQUIRE(history.commit(3));
+    REQUIRE(history.beginFrame(input(4)));
+    REQUIRE(history.stage(opaque, forward));
+    REQUIRE(history.previousForward()[0].valid);
+    CHECK_FALSE(history.previousForward()[0].reactive);
+    CHECK_FALSE(history.previousForward()[0].matrix_only_reactive);
+    CHECK(history.previousForward()[0].texture_matrix[12] == .25f);
+    REQUIRE(history.commit(4));
+
+    for (unsigned intrinsic = 0; intrinsic != 4; ++intrinsic)
+    {
+        CAPTURE(intrinsic);
+        History unsafe;
+        auto special = b;
+        special.pre_water_particle = intrinsic == 0;
+        special.impostor = intrinsic == 1;
+        special.water_surface = intrinsic == 2;
+        special.water_haze = intrinsic == 3;
+        forward.batches = &special;
+        REQUIRE(unsafe.beginFrame(input(1)));
+        REQUIRE(unsafe.stage(opaque, forward));
+        REQUIRE(unsafe.commit(1));
+        special.texture_matrix[12] = .5f;
+        REQUIRE(unsafe.beginFrame(input(2)));
+        REQUIRE(unsafe.stage(opaque, forward));
+        REQUIRE(unsafe.previousForward()[0].valid);
+        CHECK(unsafe.previousForward()[0].reactive);
+        CHECK_FALSE(unsafe.previousForward()[0].matrix_only_reactive);
+    }
+}
+
+TEST_CASE("Temporal animated filtering is stable across held phases and hard material or pose changes stay ineligible",
+          "[temporal-history][animated-alpha][material-semantics]")
+{
+    const float base_bias = std::log2(.75f) - 1.f;
+    auto filtered = batch(1252);
+    filtered.pre_water_alpha = filtered.pre_water_pbr = true;
+    filtered.pbr_slot_count = 1;
+    CHECK(alMetalWorldMaterialMipBias(filtered, base_bias) == base_bias);
+    filtered.temporal_animated_alpha_filtering = true;
+    const float filtered_bias = alMetalWorldMaterialMipBias(filtered, base_bias);
+    CHECK(filtered_bias == base_bias + 1.f);
+    for (float phase : {0.f, .125f, .875f, .875f})
+    {
+        filtered.texture_matrix[12] = phase;
+        CHECK(alMetalWorldMaterialMipBias(filtered, base_bias) == filtered_bias);
+    }
+
+    for (unsigned change = 0; change != 9; ++change)
+    {
+        CAPTURE(change);
+        History history;
+        auto b = batch(1253);
+        identity(b.texture_matrix);
+        b.pre_water_alpha = b.pre_water_pbr = true;
+        b.pbr_slot_count = 1;
+        b.temporal_animated_alpha_filtering = true;
+        ALMetalWorldGBufferScene opaque;
+        ALMetalWorldOpaquePostDeferredScene forward;
+        forward.batches = &b;
+        forward.batch_count = 1;
+        forward.material_mip_bias = base_bias;
+        REQUIRE(history.beginFrame(input(1)));
+        REQUIRE(history.stage(opaque, forward));
+        REQUIRE(history.commit(1));
+        b.texture_matrix[12] = .125f;
+        auto next = input(2);
+        switch (change)
+        {
+            case 0: ++b.temporal_material_revision; break;
+            case 1: ++b.temporal_generation; break;
+            case 2: ++b.temporal_instance_id; break;
+            case 3: b.index_count += 3; break;
+            case 4: b.pbrSlots()[0].texture_transform[0][4] = .125f; break;
+            case 5: b.pbrSlots()[0].base_color_factor[3] = .5f; break;
+            case 6: next.force_reset = true; break;
+            case 7: forward.material_mip_bias += .25f; break;
+            case 8:
+                // Equal resulting bias does not hide a changed producer route.
+                b.temporal_animated_alpha_filtering = false;
+                forward.material_mip_bias += 1.f;
+                CHECK(alMetalWorldMaterialMipBias(b, forward.material_mip_bias) == filtered_bias);
+                break;
+        }
+        REQUIRE(history.beginFrame(next));
+        REQUIRE(history.stage(opaque, forward));
+        REQUIRE(history.previousForward().size() == 1);
+        CHECK_FALSE(history.previousForward()[0].valid);
+        CHECK(history.previousForward()[0].reactive);
+        CHECK_FALSE(history.previousForward()[0].matrix_only_reactive);
+    }
 }
 
 TEST_CASE("Temporal glTF material UV animation cannot inherit static coverage history", "[temporal-history]")
