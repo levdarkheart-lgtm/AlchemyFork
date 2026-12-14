@@ -181,7 +181,10 @@ try
     p.minimum_duration = p.encoding.interpolation_ready ? double(frame.delta_seconds)*.5 : 0.;
     {
         std::lock_guard lock(p.counters->mutex);
-        if (reset) { ++p.counters->epoch; p.cancel_pending_pairs = true; }
+        if (reset) {
+            ++p.counters->epoch; p.cancel_pending_pairs = true;
+            p.counters->last_schedule_host=0.; p.counters->latest_pair=0;
+        }
         p.consumers->observation->epoch = p.counters->epoch;
         p.consumers->observation->desired_interval = p.minimum_duration;
         p.counters->value.state = p.encoding.interpolation_ready ? "awaiting presentation" : "warmup";
@@ -221,7 +224,8 @@ ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
             if (current && event.pair_id >= c.latest_pair)
             {
                 c.latest_pair = event.pair_id;
-                c.last_schedule_host = event.request_time;
+                c.last_schedule_host = owner->generated_time>0. && owner->real_time>0.
+                    ? 0. : event.request_time;
                 value.last_gpu_completion_time = event.gpu_completion_time;
                 value.last_request_time = event.request_time;
                 value.generated_deadline = event.generated_deadline;
@@ -236,7 +240,7 @@ ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
             event.kind == ALMetalSurfacePairEventKind::gpuFailed)
         {
             ++value.cancelled;
-            value.last_failure=event.reason;
+            value.last_failure=(current ? "" : "old epoch: ")+event.reason;
             if (current) { c.restart_required=true; c.last_schedule_host=0.; value.reason=event.reason; }
             return;
         }
