@@ -434,3 +434,20 @@ head and prospective source equivalence, merge, synchronize local main, then
 dispatch Alpha17 against the immutable merged source. [Release ledger](release-alpha17-main-20261214.md)
 will retain the actual merge/run identities. Publication is authorized, not yet
 observed by this preparation entry. No private captures or account data are uploaded.
+
+
+## Main promotion and release dispatch
+
+Owner-authorized [PR122](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/122)
+merges expected7f1e98c1ee as12467fd890fba47a84e1238fd83319f0159b882d. Main's
+prospective tree equals the reviewed branch; its application/test/workflow inputs
+are identical to owner-qualified55eac366f4. No branch protection or applied rules
+require hosted checks. Documentation/tooling and actionlint pass; optional native
+CI is pending. Local main is fast-forward synchronized. Issue121 closes through
+the merged PR; PPD466 initial-cause/child-only limits remain retained.
+
+Alpha17 publish=true is dispatched once against immutable12467fd890, standard
+Alchemy Native Preview channel, generated tag26.4.0.69934-alpha17. [Run49182765112](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/49182765112)
+is in progress; package verification and publication remain pending. The [release
+ledger](release-alpha17-main-20261214.md) records exact inputs. This subsequent
+metadata-only record does not change the qualified application code or release source.

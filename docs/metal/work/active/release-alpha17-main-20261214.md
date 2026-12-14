@@ -24,3 +24,29 @@ Requested dispatch: existing `tag-release.yaml`, next unused alpha17,
 Latest published release observed before dispatch is Alpha16. Actual PR, merge
 and workflow-run identities remain pending at this source preparation checkpoint.
 Queued/building status must not be reported as a published downloadable release.
+
+
+## Observed merge and dispatch
+
+[PR122](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/122) merges the expected
+head7f1e98c1eee70e462f9ffc9115659a5e54c3170d at00:04:56UTC into main as
+`12467fd890fba47a84e1238fd83319f0159b882d`. The prospective root tree matches the
+accepted branch, and application/test/workflow inputs match qualified55eac366f4.
+Main has no applied branch rules or required status checks. Documentation/tooling
+and actionlint pass; optional hosted native validation is still in progress at
+handoff and is not reported as passed. Local main fast-forwards to the actual
+remote merge; the worktree is clean before this documentation-only dispatch record.
+
+The existing workflow accepts the single explicit dispatch at00:06:18UTC:
+
+- Workflow: `tag-release.yaml`, ref `main`.
+- Source: `12467fd890fba47a84e1238fd83319f0159b882d` (immutable).
+- Alpha17, channel `Alchemy Native Preview`, `publish=true`.
+- Generated expected tag: `26.4.0.69934-alpha17` (source history count69934).
+- [Actual run49182765112](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/49182765112), status in_progress; job151299333011 has started source checkout.
+
+No existing Alpha17 tag/release is overwritten. This is a confirmed running
+release build, not a published-package result. Its hosted bootstrap/build/archive/
+extraction/signing/provenance and publication remain pending. A later main
+metadata commit only records this dispatch; release source remains pinned to12467
+and the owned application/test/workflow tree is unchanged. Raw evidence stays private.
