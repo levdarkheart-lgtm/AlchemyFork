@@ -383,3 +383,25 @@ keeps it alive. This predicts the observed sequence but is not yet a captured
 owner backtrace. No renderer fix has been made. Root authorized one bounded LLDB
 normal-profile Home reproduction, without a competing viewer, to catch the first
 fault before repair. Primary pool work remains separate.
+
+
+### Confirmed first fault before owning-callback repair
+
+The root-authorized single LLDB reproduction used the unchanged69960 executable
+SHA096991…883649, normal profile and transient --autologin only. There was no
+competing viewer. Its watch was initialized while PID75417 was stopped at entry,
+before application startup; raw preexisting/rotated log segments remain distinct.
+The run caught the first fault in32.6s: thread31, Core Animation reply queue,
+EXC_BAD_ACCESS address0x150, PairedPresentationOwner::presented(this=0x0,
+generated=true) at almetalsurface.mm173, called by CAMetalDrawable::didPresentAtTime.
+This establishes the reference-captured callback ownership failure as the actual
+loading crash. All thread stacks, registers, modules and a16.8MB stack-only core
+were preserved before terminating the stopped faulted owned process. Its kernel
+absence was verified. The watch reports process-identity-unavailable at debugger
+teardown; that qualification is retained rather than calling this normal Quit.
+No avatar, camera, environment or personal settings were changed.
+
+The repair will give both native presented callbacks independent owning copies
+and add a CPU lifetime check against the actual production callback factory.
+GPU/live ownership was released to the root before offline repair/build.
+Private receipt: loading-crash69960/lldb-repro/first-fault-identity.json.
