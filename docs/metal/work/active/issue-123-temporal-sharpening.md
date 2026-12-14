@@ -20,6 +20,8 @@ internal sharpening behavior or prove a reported softness cause. The retained
 [renderer acceptance policy](issue-107-ordinary-probe-traversal.md#owners-next-experiment-acceptance-rules)
 applies. Owner visual acceptance, five views and any default change remain separate.
 No main merge or release is authorized. No private evidence may be uploaded.
+The retained Class3 policy separately authorizes a scoped review-branch push
+before an owner build; this is not owner acceptance or default activation.
 
 ## Implementation contract and ownership
 
@@ -77,6 +79,17 @@ Temporal history. SDR and EDR need independent rendered qualification.
 
 Private raw logs, captures and receipts: ignored `artifacts/metal/issue-123-temporal-sharpening/`.
 Tests/builds/source inspection are not owner image-quality acceptance.
+
+## Explicit allocation-policy limit
+
+Positive strength adds one CAS pass and ordinary per-pass CPU/native encoding
+objects. The existing pool reuses GPU backing but allocates render-target
+wrappers; pass/encoder owners also allocate. Tests require steady pooled backing
+reuse and no target acquisition after opaque Temporal encoding. They do not prove
+CPU allocation freedom or measure that CPU cost. The owner's strict no-new-
+per-frame-allocation gate remains open; no waiver or merge-ready claim follows.
+Removing all those objects would require a separately qualified lifetime/encoder
+reuse change, not a generic pool rewrite hidden in this sharpening enhancement.
 
 ## Actual-frame comparison plan
 
