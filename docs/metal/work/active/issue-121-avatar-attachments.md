@@ -399,3 +399,38 @@ populations. The complete portable suite then passes 287 tests with one explicit
 skip. Preserve both prior failures; final metadata rebuild and independent app,
 source/import/decoder and signature verification remain next. Owner automatic
 trigger and healthy no-reset validation remain pending; nothing is pushed.
+
+## Accepted review and authorized main/release integration
+
+Final review69932 embeds `55eac366f4a7c047bca26433c56d5d831a8db929`, executable
+SHA256 `50ffdd2868ed06c3c2b631bbdcdf95fa6e48e7a122214d50ec2c2dcafb2c3b6f`.
+Final canonical configure/build and both CTests pass; app verification checks
+346 ARM64 slices, exact source/import/feature/OpenHT receipt and strict deep
+ad-hoc signature. These are local review checks, not a published release result.
+
+Normal-profile production run starts at 23:48:44 UTC and reaches STATE_STARTED
+at 23:49:11. Actual OpenHTJ2K0.27.0 pixel decoder is verified at startup. Automatic
+recovery activates at 23:49:40 and 23:51:42; both attempts report Easy_28 after
+30 seconds. No manual Generic DEL starts occur. The owner first reports still
+incomplete, then says "fixed all" and "loaded" after the second activation.
+Earlier visually successful manual resets also eventually exhaust five retries
+with the same timeout. Neither run certifies a2xx acknowledgement, exact server
+execution or new-child counts. Preserve those limits rather than changing the
+transport from a timeout guess. The initial delivery cause stays open under466.
+
+The production run quits normally at 23:57:34, viewer and continuous watcher both
+exit zero and both kernel PIDs are absent. Actual/copied logs match byte-for-byte:
+2,780,185 bytes /8,337lines, SHA256
+`ba6cdc3432b2351732a78fa9515ce48629723208ec8044c853cb6541a28b4ffe`.
+Full census286warnings, zeroERROR/FATAL; all172native completion samples failed0.
+Live healthy-arrival/no-reset and present-root/child-only recovery are not claimed;
+healthy conditions are covered by the actual-source fixture.
+
+On 14December the owner explicitly requests main merge, GitHub push and release
+dispatch for this accepted scope. Main remains d848 before integration; its
+protection/API rules report no applied rules or required status checks. Actor and
+origin match levdarkheart-lgtm/AlchemyFork. Prepare the scoped PR, verify expected
+head and prospective source equivalence, merge, synchronize local main, then
+dispatch Alpha17 against the immutable merged source. [Release ledger](release-alpha17-main-20261214.md)
+will retain the actual merge/run identities. Publication is authorized, not yet
+observed by this preparation entry. No private captures or account data are uploaded.

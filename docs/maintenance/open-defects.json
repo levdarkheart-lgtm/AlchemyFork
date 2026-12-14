@@ -3775,12 +3775,6 @@
       "title": "Uncached dependency bootstrap cannot retrieve pinned PFFFT source",
       "status": "open",
       "next_action": "Restore a retrievable, provenance-verified pinned PFFFT archive or separately qualify a port adaptation, then run uncached bootstrap and affected build/CPU checks. Existing cached builds do not prove source download availability. Keep this dependency work separate from renderer acceptance and OpenHT-only pixel decoding."
-    },
-    {
-      "id": "PPD-837",
-      "title": "Missing remote attachment objects stop receiving recovery after loading timeout",
-      "status": "open",
-      "next_action": "Build and qualify local productionefdae994c4 bounded missing-root detection/coalesced region recovery, including both affected CPU targets and the actual cleaned review app. Obtain owner verification of an automatic trigger and healthy no-reset case. Initial simulator/transport cause remains open under PPD466; present-root child-only loss remains outside this detector."
     }
   ]
 }

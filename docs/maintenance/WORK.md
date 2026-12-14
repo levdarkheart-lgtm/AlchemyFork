@@ -1,6 +1,6 @@
 # Maintenance transition work
 
-[Issue121 — stalled remote attachments](../metal/work/active/issue-121-avatar-attachments.md): PPD466/837; owner's Reset Interest Lists restores incomplete avatars across the club. Localefdae994c4 adds bounded missing-root detection/coalesced region recovery;48actual-source sanitizer checks pass, canonical build/app and live automatic-trigger acceptance pending. Diagnostic Quit/log closure recorded, watcher terminal identity exit2 preserved. Temporary implementation worktree removed; proposed main diff excludes diagnostic instrumentation. No repair acceptance/publication.
+[Issue121 — accepted attachment recovery](../metal/work/active/issue-121-avatar-attachments.md): PPD837 verified in review69932/source55eac366f4; owner reports all formerly incomplete avatars loaded after two automatic activations and no manual reset. Both DELETE timeouts remain documented; original delivery cause/child-only cases stay under466. Canonical build,2CPU tests/756checks,287portable tests(one skip),346ARM64/source/OpenHT/signature gates pass. Viewer/watch Quit0/0. Owner explicitly authorizes main/push/release; [Alpha17 ledger](../metal/work/active/release-alpha17-main-20261214.md) tracks pending PR/merge/immutable dispatch. No temporary diagnostics in production diff.
 
 ## Issue119 — owner-approved retention and main integration
 

@@ -20362,19 +20362,21 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 ## PPD-837 — Missing remote attachment objects stop receiving recovery after loading timeout
 
-- Status: open
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Issue121 attachment delivery recovery
 - Discovered: 2026-12-13
 - Original reference: Native source743fa4 `LLVOAvatar::idleUpdateLoadingEffect` skips loading/retry checks once `mFullyLoaded` is true. Attachment waiting can time out while advertised roots remain absent. The inherited appearance request recovers roots but does not establish linked-child completeness.
 - Evidence: [Issue121 task ledger](work/active/issue-121-avatar-attachments.md), six private same-scene diagnostic runs, source-pinned upstream refresh/Edit Shape comparisons and owner-assisted Reset Interest Lists recovery.
-- Next action: Build and qualify local productionefdae994c4 bounded missing-root detection/coalesced region recovery, including both affected CPU targets and the actual cleaned review app. Obtain owner verification of an automatic trigger and healthy no-reset case. Initial simulator/transport cause remains open under PPD466; present-root child-only loss remains outside this detector.
+- Next action: Publish and merge the owner-accepted bounded recovery scope, then dispatch the explicitly requested GitHub release. Preserve PPD466 initial-delivery causation and the present-root/child-only detector limit. Retain both HTTP timeout outcomes; no2xx or server-execution certificate is claimed.
 - Verification: Diagnostic69933/source743fa4 records advertised roots absent for600s before mesh admission; local appearance requests restore roots but leave128historical linked children absent. The owner invokes existing Develop→World→Reset Interest Lists and confirms the previously incomplete avatars across the club fill in; CUA observes both specifically tested avatars with bodies, heads and clothing. An INFO Generic DEL submission is recorded23:10:55; a second same-endpoint submission occurs23:14:04 after the first visible recovery. Exact HTTP completion and descendant counts are not certified: the earlier packet budgets expired, and the attempted live DEBUG window cannot emit its selected tags because Release defines `LL_DISABLE_DEBUG_LOGGING=1`. Its log configuration is restored byte-identically and strict app signing verification passes. This proves an effective owner-visible recovery action, not the initial cause or a production repair.
-- Owner verification: pending
-- Push approval: not_granted
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
 - 2026-12-13: Registered before behavioral repair. Preserve failed/partial diagnostic attempts, the root-count correction, accepted Issue102/49 behavior and private evidence. The owner-confirmed manual workaround does not approve an untested automatic implementation, push, merge or release.
 
 - 2026-12-13: Localefdae994c4 implements five-second stable-root checks,30-second grace, one targeted in-flight InterestList DELETE, at most2automatic attempts per region lifetime,120-second region/60-second global spacing, manual coordination and Seed/capability/cancellation guards. Actual-source fixture passes48ASan/UBSan checks and rejects an incorrect visibility-clock control; intermediate review gaps are corrected before build. Native build/app/combined Seed target and owner automatic-recovery acceptance remain pending. The diagnostic run ends normally with byte-identical complete log preservation; watcher terminal identity exit2 is retained. No temporary diagnostics in the proposed main diff, no publication or closure.
+
+- 2026-12-14: Review69932/source55eac366f4 passes canonical M1Max build,2affected CTests/756checks,287portable tests(one explicit retained-fixture skip),51-file harness, strict source audit0blocking,346ARM64/source/import/OpenHT/ad-hoc-signature gates. In the actual normal-profile club run automatic requests occur23:49:40 and23:51:42; both complete withEasy_28 after30s and there are no manualGenericDEL starts. Owner first reports still incomplete, then "fixed all" and "loaded". Earlier visually successful manual resets also exhausted5retries withEasy_28, so these timeouts do not establish nonapplication or a new regression. Viewer/watch exit0/0 with complete byte-identical logs and172native failure samples at0. Owner then explicitly instructs merge to main, push to GitHub and trigger release. This accepts the bounded repair and authorizes those operations; all transport/child-census/healthy-live-control limits remain retained.

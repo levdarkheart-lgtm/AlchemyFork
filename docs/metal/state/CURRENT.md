@@ -1,6 +1,6 @@
 # Current maintenance state
 
-[Issue121 — stalled remote attachments](../work/active/issue-121-avatar-attachments.md): PPD466/837; source743fa4 diagnostics locate missing roots/linked children before mesh admission. Owner's Reset Interest Lists restores incomplete avatars across the club. Local productionefdae994c4 adds bounded missing-root detection/coalesced region recovery;48actual-source sanitizer checks pass, canonical build/app and live automatic-trigger acceptance pending. Diagnostic viewer Quit normal23:28:13, complete copied log byte-identical; watcher terminal identity exit2 retained. Proposed main diff contains no temporary diagnostics. No repair acceptance/publication; preserve accepted102/49 fixes.
+[Issue121 — accepted attachment recovery](../work/active/issue-121-avatar-attachments.md): PPD837 verified in review69932/source55eac366f4; owner reports all formerly incomplete avatars loaded after two automatic activations and no manual reset. Both DELETE timeouts remain documented; original delivery cause/child-only cases stay under466. Canonical build,2CPU tests/756checks,287portable tests(one skip),346ARM64/source/OpenHT/signature gates pass. Viewer/watch Quit0/0. Owner explicitly authorizes main/push/release; [Alpha17 ledger](../work/active/release-alpha17-main-20261214.md) tracks pending PR/merge/immutable dispatch. No temporary diagnostics in production diff.
 
 ## Issue119 — owner-approved retention and main integration
 
