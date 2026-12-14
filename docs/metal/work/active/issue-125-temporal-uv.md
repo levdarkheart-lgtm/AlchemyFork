@@ -228,3 +228,54 @@ The first unanchored gpudebug session disappeared after useful exports; exact
 cause is unproved. One anchored retry completed the remaining fetches, and all
 owned replay sessions were terminated; no session remains. No per-draw profiling
 was requested. Issue67's independent experiment remains on its separate branch.
+
+## Owner-selected Class3 experiment — implementation in progress
+
+The owner explicitly selects the narrower stationary animated-translucency
+proposal after the actual capture: exact previous geometry/material validity,
+texture matrix as the sole changed content signal, and foreground/background
+representably identical zero motion. This supersedes the earlier decision to
+stop at review. It does not approve the original fake-UV-motion or opaque/final
+contrast bundle. This is a Class3 quality trade with current path retained.
+
+The local candidate now adds default-Off RenderMetalAnimatedAlphaStabilization
+and tunable RenderMetalAnimatedAlphaReactivity (default90%, clamp0–99%). Ordinary
+main MetalFX Temporal75, linear HDR input and reverse-Z qualify initially;
+Aurora, other scales, independent views, snapshots, mirrors and impostors keep
+the reference policy. A copied per-capture batch marks the stable matrix-driven
+rigid PBR standard-alpha route. It removes only Temporal's extra-1 bias across
+all held phases; color, alpha replay and exact material-history tokens share
+that effective bias. The predicate never depends on prior validity.
+
+A separate matrix_only_reactive reason is produced only after exact material
+and source/geometry identity match. The new shader permission additionally
+requires valid stationary geometry, partial finite alpha, zero represented
+underlying motion, finite underlying depth/reactivity and no native water in
+front. The experimental mask is max(underlying_reactive,alpha*R); existing zero
+contribution, static-glass, full-alpha and hard rejection rules remain. It is
+cross-fading authored atlas content, not proving texture motion. Switch/strength
+changes settle prior work and invalidate both reconstruction and pose histories.
+
+The current owner review's optional Temporal sharpening is retained unchanged
+by locally merging issue123 into this experiment branch. This is pending review
+lineage, not a main merge or an assertion of issue123 owner acceptance. The
+separate interpolation experiment is not imported. The shader/resource change
+adds no render targets, queues or explicit per-frame heap allocations; runtime
+allocation/quality certificates are not yet established.
+
+Core and focused CPU/GPU regression cases are committed locally. Tests include
+matrix-only provenance, held phases/abandonment, hard material/topology/source
+edits, stationary opacity/R, zero/full-alpha and moving/reset/water exclusions.
+The low-level GPU fixture has its existing67% dimensions and does not by itself
+certify the owner75% view. Combined filtering may change nonuniform-alpha coverage;
+reactive-only byte comparisons hold sampling fixed. No test/build pass or visual
+repair is claimed until execution. Same-frame final-color comparison/heatmap,
+full Class3 image metrics, owner reference views, live Spatial75/off/on/pan-stop
+and any performance claim remain pending. The default must not flip on this work.
+
+Doctor passed on the actual M1 Max/macOS27.2.1/Xcode27.2. The first configure
+correctly rejected uninitialized worktree submodules; pinned vcpkg/Dullahan were
+then initialized. Canonical configuration and fresh Release app/native/CPU-test
+build use the qualified shared public dependency cache, six workers and a new
+issue125 build tree. No qualified running app bundle is overwritten. Final
+source-pinned rebuild/verify_app and affected tests are still required.
