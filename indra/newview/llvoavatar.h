@@ -37,6 +37,7 @@
 #include <boost/signals2/trackable.hpp>
 #include <boost/unordered_map.hpp>
 
+#include "alattachmentrecovery.h"
 #include "llavatarappearance.h"
 #include "llchat.h"
 #include "lldrawpoolalpha.h"
@@ -455,6 +456,9 @@ private:
     LLColor4        mMutedAVColor;
     LLFrameTimer    mFullyLoadedTimer;
     LLFrameTimer    mRuthTimer;
+
+    void updateAttachmentRecovery();
+    ALAttachmentRecovery::MissingRoot<LLUUID> mAttachmentRecovery;
 
     // variables to hold "slowness" status
     bool            mTooSlow{false};

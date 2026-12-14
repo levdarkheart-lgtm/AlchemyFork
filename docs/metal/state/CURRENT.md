@@ -1,5 +1,7 @@
 # Current maintenance state
 
+[Issue121 — accepted attachment recovery](../work/active/issue-121-avatar-attachments.md): PPD837 verified in review69932/source55eac366f4; owner reports all formerly incomplete avatars loaded after two automatic activations and no manual reset. Both DELETE timeouts remain documented; original delivery cause/child-only cases stay under466. Canonical build,2CPU tests/756checks,287portable tests(one skip),346ARM64/source/OpenHT/signature gates pass. Viewer/watch Quit0/0. Owner explicitly authorizes main/push/release; [Alpha17 ledger](../work/active/release-alpha17-main-20261214.md) tracks pending PR/merge/immutable dispatch. No temporary diagnostics in production diff.
+
 ## Issue119 — owner-approved retention and main integration
 
 [Task](../work/active/issue-119-combined-experiments.md): owner explicitly says keep all three and merge to main (13December2026). Retain Half SSAO115, projector batching117 and coarse exposure119 with Full/scalar/full-meter references and current Full/OFF source defaults. Qualified69922/d3d37c6263, affected GPU/UI/static gates pass; confirmedpre-existing debug-negative mismatch remains documented. Prior combined review launched all3ON through explicit session controls; actual combined GPU activation/performance and full-scene colour certificate are not inferred. Owner acceptance is a retention/integration decision overriding earlier experimental no-merge/gate instructions. Viewerquitnormal; private logs/HUD reports retained. PR120 merged11f3fa518e; localmain is synchronized. Both complete histories/final projector screen retained; redundant115/117worktrees removed, verified69922app retained in119. Branch has no protection/appliedrules/requiredchecks; optionalnative CI is pending; documentation/tooling passed on mergedF8head. [Alpha16 release/local-session ledger](../work/active/release-alpha16-main-20261213.md): owner now authorizes GitHub publication and keeps verified69922/PID50682 open with normal profile/no overrides, actualOpenHT and continuous log review during login/use. Alpha16 dispatch[source90c50b0621/run49134021586](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/49134021586) is accepted; hosted completion is separate.
@@ -27,8 +29,7 @@
 
 ## Manual release dispatches; issue92 closed
 
-[Alpha15](../work/active/release-alpha15-main-20261209.md): owner-authorized publication with updated notes and no run monitoring. [Alpha14 history](../work/active/release-alpha14-main-20261207.md) retains run47937808112. [Issue92](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/92)/PPD808–810:
-[ledger](../work/active/issue-92-edr-headroom.md) retains failures/source/private evidence.
+[Alpha15](../work/active/release-alpha15-main-20261209.md): owner-authorized publication with updated notes and no run monitoring. [Alpha14 history](../work/active/release-alpha14-main-20261207.md) retains run47937808112. [Issue92](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/92)/PPD808–810: [ledger](../work/active/issue-92-edr-headroom.md) retains failures/source/private evidence.
 Original HDR/SDR shots had effective1; supported HDRVideo→XDR1600 roundtrip restores14.6093 to
 identical native control and unchanged69825; all display preferences restored.
 The original OS wedge trigger/internal component is unknown. No shader rewrite.

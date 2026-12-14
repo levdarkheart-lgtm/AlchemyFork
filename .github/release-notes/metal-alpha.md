@@ -1,17 +1,12 @@
-Alchemy Metal Alpha 16 is an Apple Silicon preview for **macOS 26 or later**.
+Alchemy Metal Alpha 17 is an Apple Silicon preview for **macOS 26 or later**.
 
-## Changes since Alpha 15
+## Changes since Alpha 16
 
-- Ordinary opaque lighting uses the qualified automatic-sphere probe traversal
-  path while preserving probe contributions and the reference arithmetic.
-- Native local lighting skips certified behind-eye lights and applies tighter
-  conservative bounds to supported lights crossing the eye plane.
-- People icons refresh correctly when staged texture uploads become available.
-- Selected upstream fixes improve avatar appearance reload, material-response
-  limits, local mesh preview and validation, manual texture reload, and closing
-  360 Capture. Material-preview alpha no longer contributes to bloom glow.
-- The public PFFFT dependency source is fetched from a pinned Git mirror for
-  native build bootstrap.
+- Adds automatic recovery when visible remote avatars keep missing their mesh
+  bodies, heads, hair or clothes after arrival. Recovery requests are shared and
+  rate-limited per region.
+- If parts still remain missing, **Develop → World → Reset Interest Lists**
+  remains available as a manual recovery action.
 
 ## Optional rendering controls
 

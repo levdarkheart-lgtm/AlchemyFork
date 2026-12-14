@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-837 -->
+<!-- next-defect-id: PPD-838 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -11560,6 +11560,10 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-22 current-truth reconciliation: Current Verification/Next action now distinguish the implemented or completed scoped result from retained failures and unexecuted owner/runtime gates. Source/history proof: PPD559 accepted69445;a2aaaf2942;current required decoder dependency. No new build, viewer run, GPU measurement, owner acceptance or push scope is inferred by this documentation correction.
 
+- 2026-12-13: Owner reports recurring remote mesh bodies/heads/hair/clothes remaining absent after more than ten minutes in an 86-avatar club, downloaded Alpha16 69928/source90c50b0621. [Issue121](work/active/issue-121-avatar-attachments.md) begins from main d84804ada0. Complete session log and screenshots retained privately. Some logged remote avatars have completed bakes but attachment-count mismatch; pictured avatar/object correspondence is not established. Separate texture/material failures and zero native execution failures do not prove the missing stage. Prepare bounded opt-in expected-attachment/object/mesh/skin/drawable observations before behavioral repair. Preserve accepted Issue102 recovery and Issue49 HTTP fixes; no cache purge or guessed retry change. Owner verification and production repair remain pending.
+
+- 2026-12-13 Issue121 follow-up: diagnostic69933/source743fa4 joins89absent roots across4owner targets to no full/compressed update in600s of dequeued/preparse UDP, with47healthy-control roots delivered. Kernel/wire loss and simulator cause remain unproved. Same-binary cache bypass changes handshake5→6 without repair and leaves18diskcache files unchanged. One resident later reports rebake:22missing roots and128additional linked children arrive and the avatar recovers visually. Our subsequent captured appearance requests recover24/24roots but leave those128children absent; the owner still sees missing parts. Do not equate root counts with full recovery. Later full-object root queries produce partial visible changes after packet/state budgets expire, so their responses remain unqualified. The inherited fully-loaded guard stops automatic appearance retries, but a root-only retry cannot claim full linkset repair. Recent refresh intake and Firestorm Edit Shape comparison remain under investigation. [Issue121 ledger](work/active/issue-121-avatar-attachments.md) retains complete bounds. No behavioral fix, acceptance, push or closure is claimed.
+
 ## PPD-467 — Fetched worker upload finalizes failed native texture publication
 
 - Status: ready_for_owner
@@ -18911,6 +18915,7 @@ pointer, measured CPU-information error on the current M1 Max, or onboarding blo
 - 2026-12-04: The owner states “Merge all the fixes to main they are accepted”, accepts this selected scope and explicitly authorizes push, PR and main merge. Final integration bee95663e70b passes its source-pinned build/native/tool/package gates; the accepted branch is pushed in [PR 48](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/48), whose remote state records actual main merge. Prior failures, reverts and claim limits remain retained.
   Final full pipeline qualification passes 445410 assertions/102 cases at bee956, after the previously retained 445401-assertion run had eight failures in the old budget fixture.
 
+
 ## PPD-774 — Material and texture HTTP403/404 deliveries fail during owner travel
 
 - Status: investigating
@@ -20354,3 +20359,24 @@ The following811–824 histories are carried forward from published issue68/PR93
 ### History
 
 - 2026-12-12: Registered after read-only CI failure attribution, before any dependency repair. Ninja1.13.2 installation succeeded earlier; later unsetNinja/compiler messages follow the configure abort. No source renderer failure, dependency replacement, CI rerun, main merge or new implementation scope is inferred.
+
+## PPD-837 — Missing remote attachment objects stop receiving recovery after loading timeout
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue121 attachment delivery recovery
+- Discovered: 2026-12-13
+- Original reference: Native source743fa4 `LLVOAvatar::idleUpdateLoadingEffect` skips loading/retry checks once `mFullyLoaded` is true. Attachment waiting can time out while advertised roots remain absent. The inherited appearance request recovers roots but does not establish linked-child completeness.
+- Evidence: [Issue121 task ledger](work/active/issue-121-avatar-attachments.md), six private same-scene diagnostic runs, source-pinned upstream refresh/Edit Shape comparisons and owner-assisted Reset Interest Lists recovery.
+- Next action: Publish and merge the owner-accepted bounded recovery scope, then dispatch the explicitly requested GitHub release. Preserve PPD466 initial-delivery causation and the present-root/child-only detector limit. Retain both HTTP timeout outcomes; no2xx or server-execution certificate is claimed.
+- Verification: Diagnostic69933/source743fa4 records advertised roots absent for600s before mesh admission; local appearance requests restore roots but leave128historical linked children absent. The owner invokes existing Develop→World→Reset Interest Lists and confirms the previously incomplete avatars across the club fill in; CUA observes both specifically tested avatars with bodies, heads and clothing. An INFO Generic DEL submission is recorded23:10:55; a second same-endpoint submission occurs23:14:04 after the first visible recovery. Exact HTTP completion and descendant counts are not certified: the earlier packet budgets expired, and the attempted live DEBUG window cannot emit its selected tags because Release defines `LL_DISABLE_DEBUG_LOGGING=1`. Its log configuration is restored byte-identically and strict app signing verification passes. This proves an effective owner-visible recovery action, not the initial cause or a production repair.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-13: Registered before behavioral repair. Preserve failed/partial diagnostic attempts, the root-count correction, accepted Issue102/49 behavior and private evidence. The owner-confirmed manual workaround does not approve an untested automatic implementation, push, merge or release.
+
+- 2026-12-13: Localefdae994c4 implements five-second stable-root checks,30-second grace, one targeted in-flight InterestList DELETE, at most2automatic attempts per region lifetime,120-second region/60-second global spacing, manual coordination and Seed/capability/cancellation guards. Actual-source fixture passes48ASan/UBSan checks and rejects an incorrect visibility-clock control; intermediate review gaps are corrected before build. Native build/app/combined Seed target and owner automatic-recovery acceptance remain pending. The diagnostic run ends normally with byte-identical complete log preservation; watcher terminal identity exit2 is retained. No temporary diagnostics in the proposed main diff, no publication or closure.
+
+- 2026-12-14: Review69932/source55eac366f4 passes canonical M1Max build,2affected CTests/756checks,287portable tests(one explicit retained-fixture skip),51-file harness, strict source audit0blocking,346ARM64/source/import/OpenHT/ad-hoc-signature gates. In the actual normal-profile club run automatic requests occur23:49:40 and23:51:42; both complete withEasy_28 after30s and there are no manualGenericDEL starts. Owner first reports still incomplete, then "fixed all" and "loaded". Earlier visually successful manual resets also exhausted5retries withEasy_28, so these timeouts do not establish nonapplication or a new regression. Viewer/watch exit0/0 with complete byte-identical logs and172native failure samples at0. Owner then explicitly instructs merge to main, push to GitHub and trigger release. This accepts the bounded repair and authorizes those operations; all transport/child-census/healthy-live-control limits remain retained.

@@ -59,7 +59,8 @@ class ManualWorkflowTests(unittest.TestCase):
                      if step.get('run', '').startswith('tools/metal/build.sh build --target'))
         self.assertCountEqual(build[build.index('--target') + 1:], [
             'alchemy-bin', 'llcommon_tests', 'llcorehttp_tests',
-            'seed_capability_grant_contract_test', 'reconstruction_eligibility_test',
+            'seed_capability_grant_contract_test', 'avatar_attachment_recovery_test',
+            'reconstruction_eligibility_test',
             'llprimitive_tests', 'llcircuit_test', 'lltinygltfhelper_tests',
             'seated_crossing_kill_contract_test', 'inventory_focus_contract_test',
         ])
@@ -69,7 +70,8 @@ class ManualWorkflowTests(unittest.TestCase):
         exact_tests = (
             'llprimitive_tests/llmodel_test', 'llcircuit_test/llcircuit_test',
             'lltinygltfhelper_tests/lltinygltfhelper_test',
-            'newview/seed_capability_grant_contract', 'newview/reconstruction_eligibility',
+            'newview/seed_capability_grant_contract', 'newview/avatar_attachment_recovery',
+            'newview/reconstruction_eligibility',
             'newview/voice_provisioning_contract', 'newview/voice_channel_lifetime_contract',
             'newview/conference_invitation_contract', 'newview/seated_crossing_kill_contract',
             'newview/inventory_focus_contract',

@@ -161,6 +161,7 @@ struct LLViewerRegion
     void showReleaseNotes() {}
     void setInterestListMode(S32) { ++effects.interests; }
     void requestSimulatorFeatures();
+    void cancelAttachmentRecovery() {} // Separate PPD-837 fixture executes the actual owner.
     void setSeedCapability(const std::string&);
     void setCapability(const std::string&, const std::string&);
     void setCapabilityDebug(const std::string&, const std::string&);
