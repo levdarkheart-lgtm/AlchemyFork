@@ -256,6 +256,7 @@ struct Capture
     bool impostor_alpha_active=false,world_post_deferred_active=false,impostor_bake=false;
     bool impostor_fullbright=false,impostor_shiny=false,impostor_emboss=false;
     bool alpha_mask=false,rigged=false,pbr=true;
+    bool animated_alpha_stabilization_active=false;
     bool material_normal_map=false,material_specular_map=false,pbr_glow=false;
     bool post_water_pbr_glow=false,world_post_deferred_phase=false,world_post_water_alpha_active=false;
     U32 material_alpha_mode=0;

@@ -23106,6 +23106,16 @@ static ALMetalTemporalMotionOutput almetal_temporal_resolve_surface(
         output.reactive = full_coverage
             ? (reliable && !water_in_front ? 0.0 : 1.0)
             : max(underlying_reactive, coherent && same_motion ? 0.0 : 1.0);
+        // Class3 opt-in: average authored atlas content only when geometry and
+        // the represented background are exactly stationary. No UV motion is
+        // invented, and hard rejection still dominates the combined mask.
+        const float reactive_scale = c.thresholds[min(input.material_index, 7u)].z;
+        if ((c.coverage.w & 4096u) != 0u && valid && identical_positions &&
+            isfinite(alpha) && alpha > 0.0 && alpha < 1.0 &&
+            isfinite(reactive_scale) && reactive_scale >= 0.0 && reactive_scale < 1.0 &&
+            all(motion == float2(0.0)) && all(underlying_motion == float2(0.0)) &&
+            isfinite(underlying_depth) && isfinite(underlying_reactive) && !water_in_front)
+            output.reactive = max(underlying_reactive, alpha * reactive_scale);
         // A full-alpha standard blend replaces all preceding color, even in
         // a read-only-depth far-after-near order. Partial layers retain every
         // unsafe visible contribution; choose their nearest represented depth.

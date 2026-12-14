@@ -148,7 +148,8 @@ template<class Emit> void materialTokens(const ALMetalWorldSimpleBatch& b, float
         (std::uint64_t(b.legacy_glow) << 16u) | (std::uint64_t(b.pbr_glow) << 17u) |
         (std::uint64_t(b.impostor) << 18u) | (std::uint64_t(b.impostor_fullbright) << 19u) |
         (std::uint64_t(b.impostor_shiny) << 20u) | (std::uint64_t(b.impostor_emboss) << 21u);
-    emit(flags); real(b.alpha_cutoff); real(b.pre_water_minimum_alpha);
+    emit(flags); emit(b.temporal_animated_alpha_filtering);
+    real(b.alpha_cutoff); real(b.pre_water_minimum_alpha);
     emit(static_cast<std::uint64_t>(b.pre_water_source_rgb));
     emit(static_cast<std::uint64_t>(b.pre_water_destination_rgb));
     for (std::size_t slot = 0; slot < b.texture_count; ++slot) texture(b.diffuse_textures[slot]);
@@ -400,7 +401,8 @@ bool ALMetalTemporalWorldHistory::stage(const ALMetalWorldGBufferScene& opaque,
                 return fail(error, "Temporal material table or diffuse texture count exceeds its layout");
             Impl::Entry entry;
             entry.key = key(draw, is_forward);
-            const float mip_bias = is_forward && forward ? forward->material_mip_bias : opaque.material_mip_bias;
+            const float mip_bias = alMetalWorldMaterialMipBias(source,
+                is_forward && forward ? forward->material_mip_bias : opaque.material_mip_bias);
             std::size_t token_count = 0;
             materialTokens(source, mip_bias, [&](std::uint64_t) { ++token_count; });
             if (token_count > (state.limits.bytes_per_frame - next.bytes) / sizeof(std::uint64_t))
@@ -459,9 +461,11 @@ bool ALMetalTemporalWorldHistory::stage(const ALMetalWorldGBufferScene& opaque,
                     if (pose.valid && prior.material_tokens == current.material_tokens)
                     {
                         *previous = pose;
-                        previous->reactive = previous->reactive || current.pose.reactive ||
-                            std::memcmp(previous->texture_matrix, current.pose.texture_matrix,
-                                        sizeof(previous->texture_matrix)) != 0;
+                        const bool intrinsic = pose.reactive || current.pose.reactive;
+                        const bool matrix_changed = std::memcmp(previous->texture_matrix,
+                            current.pose.texture_matrix, sizeof(previous->texture_matrix)) != 0;
+                        previous->reactive = intrinsic || matrix_changed;
+                        previous->matrix_only_reactive = matrix_changed && !intrinsic;
                     }
                 }
             }

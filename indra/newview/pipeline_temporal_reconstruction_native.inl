@@ -34,6 +34,29 @@
                 std::copy(capture.temporal_jitter.begin(),capture.temporal_jitter.end(),motion.jitter_pixels);
                 motion.width=capture.width; motion.height=capture.height;
                 motion.reverse_z=capture.reverse_z; motion.reset=capture.temporal_history.resetRequired();
+                motion.animated_alpha_stabilization = capture.animated_alpha_stabilization_active;
+                motion.animated_alpha_reactivity = capture.animated_alpha_reactivity;
+                if (motion.animated_alpha_stabilization)
+                {
+                    U32 filtered = 0, matrix_only = 0;
+                    for (std::size_t i = 0; i < scene.batch_count; ++i)
+                    {
+                        if (!scene.batches[i].temporal_animated_alpha_filtering) continue;
+                        ++filtered;
+                        if (i < previous_forward.size() && previous_forward[i].valid &&
+                            previous_forward[i].matrix_only_reactive) ++matrix_only;
+                    }
+                    static F64 last_animated_alpha_report = -10.;
+                    const F64 now = LLFrameTimer::getTotalSeconds();
+                    if (now - last_animated_alpha_report >= 5.)
+                    {
+                        LL_INFOS("Metal") << "Animated alpha stabilization experiment: Temporal75 reverse-Z main HDR; "
+                            << "filtered_draws=" << filtered << ", matrix_only_draws=" << matrix_only
+                            << ", reactive_scale=" << motion.animated_alpha_reactivity
+                            << "; per-pixel stationary/depth/water gates still apply" << LL_ENDL;
+                        last_animated_alpha_report = now;
+                    }
+                }
                 LLMatrix4a inverse_projection;
                 inverse_projection.setInverse(LLViewerCamera::getCurrent().getProjection());
                 std::copy_n(inverse_projection.getF32ptr(),16,motion.inverse_projection);

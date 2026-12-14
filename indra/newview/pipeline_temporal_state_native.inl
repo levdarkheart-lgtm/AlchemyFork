@@ -58,6 +58,9 @@
     LLVector3 temporal_camera_position, temporal_previous_camera_position;
     LLVector3 temporal_camera_direction, temporal_previous_camera_direction;
     bool temporal_previous_camera_valid = false;
+    std::optional<std::pair<bool, S32>> animated_alpha_configuration;
+    bool animated_alpha_stabilization_active = false;
+    F32 animated_alpha_reactivity = .9f;
 
     // Only discontinuous sky inputs belong here. Camera matrices, cloud scroll,
     // time and the frame-owned star attachment must not invalidate a static dome.
@@ -120,6 +123,20 @@
         const ALRenderResourceInputs::MainViewDimensions& dimensions, bool ordinary,
         const std::string& ineligible, const LLViewerCamera& camera, std::string* error)
     {
+        static LLCachedControl<bool> animated_alpha_enabled(
+            gSavedSettings, "RenderMetalAnimatedAlphaStabilization", false);
+        static LLCachedControl<S32> animated_alpha_strength(
+            gSavedSettings, "RenderMetalAnimatedAlphaReactivity", 90);
+        const auto animated_configuration = std::make_pair(
+            bool(animated_alpha_enabled()), llclamp(animated_alpha_strength(), 0, 99));
+        if (animated_alpha_configuration && *animated_alpha_configuration != animated_configuration)
+        {
+            temporal_history.invalidate(); invalidateReconstruction();
+            temporal_previous_camera_valid = false;
+        }
+        animated_alpha_configuration = animated_configuration;
+        animated_alpha_reactivity = F32(animated_configuration.second) / 100.f;
+        animated_alpha_stabilization_active = false;
         // Native/Spatial frames do not update or allocate Temporal resources. Clean up once on mode exit.
         if (!inputs.mainResolutionPolicy().usesTemporal() && !temporal_stream_selected)
         { temporal_effective=false; temporal_jitter={}; return false; }
@@ -228,6 +245,10 @@
               temporal_camera_direction*temporal_previous_camera_direction < 0.3f));
         if (!temporal_history.beginFrame(frame,error)) return fail(error ? *error : "Temporal camera history is invalid");
         temporal_jitter = temporal_history.jitterPixels();
+        const auto policy = inputs.mainResolutionPolicy();
+        animated_alpha_stabilization_active = animated_configuration.first && ordinary &&
+            policy.usesMetalFXTemporal() && policy.numerator == 3 && policy.denominator == 4 &&
+            LLRender::sReverseZ;
         temporal_effective = true;
         return true;
     }
