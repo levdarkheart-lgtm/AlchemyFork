@@ -30,6 +30,11 @@ struct ALMainResolutionControls
     {
         return effective == Method::Aurora;
     }
+
+    bool allowsMetalFXTemporalSharpening() const
+    {
+        return effective == Method::Temporal;
+    }
 };
 
 struct ALMainResolutionStatus

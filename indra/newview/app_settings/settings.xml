@@ -10418,6 +10418,17 @@
         <key>Value</key>
         <integer>80</integer>
     </map>
+    <key>RenderMetalFXTemporalSharpness</key>
+    <map>
+        <key>Comment</key>
+        <string>MetalFX Temporal output sharpening strength in percent (0 disables sharpening, 100 is maximum). Only applies when MetalFX Temporal is active.</string>
+        <key>Persist</key>
+        <integer>1</integer>
+        <key>Type</key>
+        <string>S32</string>
+        <key>Value</key>
+        <integer>0</integer>
+    </map>
     <key>RenderCASSharpness</key>
     <map>
         <key>Comment</key>
