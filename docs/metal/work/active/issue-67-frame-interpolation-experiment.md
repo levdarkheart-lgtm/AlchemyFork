@@ -16,7 +16,7 @@ active viewer. The main Temporal animated-texture task remains separate.
 - No changes to the main checkout, personal profile, owner camera, credentials,
   running application bundle or Temporal 125 source. Parent owns shared ledgers.
 
-## Bounded implementation
+## Initial bounded implementation (build 69941)
 
 `RenderMetalFrameInterpolation` is saved, default false. It consumes only a newly
 submitted ordinary Temporal/Aurora world with coherent raw motion/depth; other
@@ -117,7 +117,7 @@ not by itself explain the first two pass-through outputs.
 - Owner reference is default-off. No push, merge, release, owner-app launch or
   default flip has occurred. Temporal capture has priority over GPU execution.
 
-## Local candidate — not launched
+## Initial local candidate (subsequently owner-launched)
 
 Code source: `fd7215a501c955a95af931417689111fe4fb8a03`.
 Later task-record-only commits do not change that compiled app code identity.
@@ -157,3 +157,77 @@ verify actual positive generated/real presentation counts and spacing in the
 visible normal EDR view, then static/pan quality and real-vs-display FPS. The
 advanced graphics resolution-status tooltip and five-second Metal log report
 expose the distinct counters; the ordinary viewer FPS remains the real rate.
+
+
+## Owner live trial and Spatial75/pacing follow-up — 2026-12-14
+
+The owner launched build69941, PID78633, at21:44:18 UTC. Root verified its
+identity and scanned the actual normal-profile log from byte zero before
+following it; live watch started21:48, a recorded startup coverage gap. Actual
+startup decoder was OpenHTJ2K0.27.0; OpenJPEG remained parsing/encoding support.
+Normal Quit at21:55:24 was observed by root. The app was never replaced, closed,
+or relaunched by this agent; the owner camera/avatar/environment were untouched.
+
+This supersedes the earlier unlaunched status above. The initial setting was On
+while no fresh coherent Temporal packet arrived; it truthfully stayed real-only.
+After real Temporal work resumed, generated/real positive presentation callbacks
+proved generation was displayed (381 generated positive callbacks), but **did not
+qualify pacing**: observed8.33ms pair gap versus26.79ms target. Three timestamp-zero
+callbacks then permanently latched the original path real-only. Their underlying
+cause was not captured: do not infer occlusion or blame the compositor.
+
+The owner then explicitly selected Spatial75 support and a pacing/recovery repair.
+The local follow-up:
+
+- Shares the existing submission-owned real pose ledger with explicit jitter
+  disabled for Spatial75. Current camera, actual object/avatar/cloth previous
+  poses and the existing raw depth/motion replay are genuine; zero raster jitter
+  does not manufacture zero object motion. Pristine opaque depth is copied before
+  forward content; actual water depth/coverage uses the existing capture pass.
+- Keeps Spatial AA, material sampling bias, compact/source routing, real color
+  reconstruction and SDR/EDR output unchanged. Only actual successful native
+  Spatial output (effective mode2) can generate; AA-off/linear fallback, unsupported
+  views/modes, wireframe/restricted vision and missing inputs remain real-only.
+- Reserves the existing outer generation lane before extra Spatial GPU work,
+  retains that credit through real GPU/source use, and transfers the actual raw
+  target lease into the UI packet. Pose history advances only with the submitted
+  matching real world; abandoned work does not advance it. Observed real-command
+  GPU failure invalidates its history before another pair.
+- Replaces same-command minimum-duration convenience presents with two absolute
+  host deadlines issued only after successful GPU completion. Generated first,
+  real one actual half-real interval later. Pairs cannot overtake the previous
+  issued real deadline, are limited to two retained pairs and500ms future horizon.
+  This conservative crude path adds latency; deadline arithmetic is not proof of
+  physical display cadence.
+- Samples actual window visibility on the main thread. Toggle/context cancellation
+  invalidates unscheduled work, preserves an already-issued native tail and orders
+  subsequent real-only fallback behind it. Off cannot retract issued platform
+  requests instantaneously. Missing callbacks retire only GPU-complete heavy
+  source/pool/admission ownership after the last requested deadline plus500ms;
+  display outcome stays unknown. GPU-incomplete ownership never times out.
+- Presentation callbacks retain only lightweight observation state, so late
+  callbacks cannot pin heavy generation credits or activate a newer epoch. A
+  dropped/incomplete pair triggers bounded cancellation, cooldown/reseed recovery,
+  rather than requiring Off/On forever. Counters separate real/generated
+  submissions, positive presentations, drops, cancellations and old callbacks;
+  diagnostics retain exact deadlines and the last known display failure.
+
+Independent read-only review found no concrete Spatial transaction/source-routing
+blocker. Surface and deadline policy had Release/-Werror compile-only checks.
+Doctor passed on the actual M1Max/ARM64/Xcode27.2 host. Harness and strict owned-API
+audit passed. A **fresh separate** canonical tests-mode build tree/channel is being
+qualified: `build-Darwin-ninja-os-arm64-issue67-spatial-pacing`, channel
+`Alchemy Spatial Interpolation Experiment`; no old app/build tree is reused.
+
+New focused checks cover unjittered history reset/commit/abandon and real previous
+transforms, CPU future-deadline/order/horizon/GPU-incomplete retirement policy, and
+native rigid/attachment/avatar nonzero motion with byte-identical stored real
+G-buffer color/depth/stencil. Build/execution results will be recorded below;
+source review or compilation is not GPU/visible evidence.
+
+Qualification still pending: visible Spatial75 activation, screen cadence,
+static/pan/disocclusion/transparency/UI quality, real cost and end-to-end latency.
+The existing ideal-centroid failure and unpassed no-new-host-allocation gate remain.
+This branch still excludes issue123 sharpening and root issue125 pool changes;
+root owns any later combined accepted-lineage integration. No push/merge/release,
+new viewer launch, owner settings change or final quality acceptance is claimed.
