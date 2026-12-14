@@ -339,6 +339,7 @@ if(AL_BUILD_TESTS)
             tests/almetal_frame_interpolator_test.mm
             tests/almetal_temporal_motion_test.mm
             tests/almetal_temporal_history_test.cpp
+            tests/almetal_paired_presentation_policy_test.cpp
             tests/almetal_spatial_scaler_test.mm
             tests/almetal_spatial_presentation_test.mm
             tests/almetal_command_timing_test.mm
@@ -464,6 +465,7 @@ if(AL_BUILD_TESTS)
                               tests/almetal_frame_interpolator_test.mm
                               tests/almetal_temporal_motion_test.mm
                               tests/almetal_temporal_history_test.cpp
+            tests/almetal_paired_presentation_policy_test.cpp
                               tests/almetal_spatial_scaler_test.mm
                               tests/almetal_spatial_presentation_test.mm
                               PROPERTIES SKIP_PRECOMPILE_HEADERS ON)

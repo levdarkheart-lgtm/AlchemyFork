@@ -50,6 +50,10 @@ public:
         // algorithms may provide their documented phase count, owned by this
         // same submission transaction rather than a second jitter sequence.
         std::uint32_t jitter_phase_count = 0;
+        // Spatial interpolation needs the same submitted camera/pose history,
+        // while its real color is never jittered. This does not select a
+        // reconstruction method or manufacture zero object motion.
+        bool jitter_enabled = true;
         // Column-major, unjittered viewer clip matrix. Native rasterization
         // negates clip Y; storage UV is original clip.xy / w * .5 + .5.
         float camera_mvp[16]{};

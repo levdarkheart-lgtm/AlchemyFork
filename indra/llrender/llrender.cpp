@@ -1603,13 +1603,16 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
         if (!status.reason.empty()) mMetalFrameInterpolationStatus += " — " + status.reason;
         if (status.requested)
             mMetalFrameInterpolationStatus += llformat(
-                " | real/generated submitted %llu/%llu; presented %llu/%llu; dropped %llu; pair %.2f/target %.2f ms",
+                " | real/generated submitted %llu/%llu; presented %llu/%llu; dropped %llu; pair %.2f/target %.2f ms; cancelled %llu; old callbacks %llu; tail %.2f ms",
                 static_cast<unsigned long long>(status.real_submitted),
                 static_cast<unsigned long long>(status.generated_submitted),
                 static_cast<unsigned long long>(status.real_presented),
                 static_cast<unsigned long long>(status.generated_presented),
                 static_cast<unsigned long long>(status.dropped), status.last_pair_interval*1000.,
-                status.desired_pair_interval*1000.);
+                status.desired_pair_interval*1000.,
+                static_cast<unsigned long long>(status.cancelled),
+                static_cast<unsigned long long>(status.old_epoch_callbacks),
+                status.scheduled_tail_seconds*1000.);
         surface_submitted = submitted;
         if (surface_submitted)
         {

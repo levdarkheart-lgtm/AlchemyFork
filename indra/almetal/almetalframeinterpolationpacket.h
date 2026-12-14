@@ -25,5 +25,8 @@ struct ALMetalFrameInterpolationStatus
     std::string state = "off", reason;
     std::uint64_t real_submitted = 0, generated_submitted = 0;
     std::uint64_t real_presented = 0, generated_presented = 0, dropped = 0;
+    std::uint64_t cancelled = 0, old_epoch_callbacks = 0;
+    double last_gpu_completion_time = 0., last_request_time = 0.;
+    double generated_deadline = 0., real_deadline = 0., scheduled_tail_seconds = 0.;
     double last_generated_time = 0., last_real_time = 0., last_pair_interval = 0., desired_pair_interval = 0.;
 };

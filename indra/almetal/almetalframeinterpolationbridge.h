@@ -1,6 +1,7 @@
 /** Existing-owner bridge for the explicitly temporary interpolation trial. */
 #pragma once
 #include "almetalframeinterpolationpacket.h"
+#include "almetalsurface.h"
 #include <functional>
 
 class ALMetalFrameInterpolationBridge
@@ -10,10 +11,12 @@ public:
     ~ALMetalFrameInterpolationBridge();
     // Must run after the UI encoder ends, before any drawable copy.
     // false means partial native encoding may exist: abandon the command.
-    bool encode(ALMetalCommandBuffer&, const ALMetalTexture& composited_ui,
+    bool encode(ALMetalSurface&, ALMetalCommandBuffer&, const ALMetalTexture& composited_ui,
                 const ALMetalFrameInterpolationPacket*, std::string*);
     const ALMetalTexture* generated() const noexcept;
-    double previousMinimumDuration() const noexcept;
+    double halfInterval() const noexcept;
+    std::shared_ptr<const void> presentationOwner() const noexcept;
+    ALMetalSurface::PairObserver pairObserver();
     std::function<void(double)> presentedHandler(bool generated);
     void settle(bool committed) noexcept;
     ALMetalFrameInterpolationStatus status() const;

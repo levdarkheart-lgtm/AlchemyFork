@@ -10,7 +10,9 @@ struct ALMetalFrameInterpolationBridge::Impl
         std::mutex mutex;
         ALMetalFrameInterpolationStatus value;
         std::uint64_t epoch = 0;
-        bool pairing_failed = false;
+        bool restart_required = false;
+        double last_schedule_host = 0., resume_after_host = 0.;
+        std::uint64_t latest_pair = 0;
     };
     struct Consumers
     {
@@ -31,12 +33,13 @@ struct ALMetalFrameInterpolationBridge::Impl
     std::shared_ptr<Counters> counters = std::make_shared<Counters>();
     ALMetalFrameInterpolator::Encoding encoding;
     std::uint64_t gpu_failures = 0;
-    bool encoding_attempted = false;
+    bool encoding_attempted = false, cancel_pending_pairs = false;
     explicit Impl(const ALMetalDevice& d) : device(d) {}
     void suspend(const char* reason, bool invalidate = true)
     {
         if (invalidate)
         {
+            cancel_pending_pairs = true;
             if (effect) effect->invalidate();
             previous_color.reset(); previous_world = 0; previous_time = 0.;
         }
@@ -51,23 +54,43 @@ ALMetalFrameInterpolationBridge::ALMetalFrameInterpolationBridge(const ALMetalDe
     : mImpl(std::make_unique<Impl>(d)) {}
 ALMetalFrameInterpolationBridge::~ALMetalFrameInterpolationBridge() { settle(false); }
 
-bool ALMetalFrameInterpolationBridge::encode(ALMetalCommandBuffer& command,
+bool ALMetalFrameInterpolationBridge::encode(ALMetalSurface& surface, ALMetalCommandBuffer& command,
     const ALMetalTexture& ui, const ALMetalFrameInterpolationPacket* packet, std::string* error)
 try
 {
     auto& p = *mImpl;
+    struct CancelGuard { Impl& p; ALMetalSurface& s; ~CancelGuard() {
+        if (p.cancel_pending_pairs) { s.cancelPendingPairs("interpolation stream reset/suspended"); p.cancel_pending_pairs=false; }
+    }} cancel_guard{p, surface};
     settle(false);
     p.encoding_attempted = false;
     {
         std::lock_guard lock(p.counters->mutex);
         p.counters->value.requested = packet && packet->requested;
-        if (!packet || !packet->requested) p.counters->pairing_failed = false;
+        if (!packet || !packet->requested) { p.counters->restart_required = false; p.counters->resume_after_host = 0.; }
     }
     if (!packet || !packet->requested) { p.suspend(""); return true; }
-    bool pairing_failed = false;
-    { std::lock_guard lock(p.counters->mutex); pairing_failed = p.counters->pairing_failed; }
-    if (pairing_failed)
-    { p.suspend("paired presentation failed; toggle off/on to retry"); return true; }
+    const auto visibility = surface.presentationVisibility();
+    if (!visibility.known || !visibility.visible)
+    { p.suspend(visibility.reason.empty() ? "actual surface visibility unknown" : visibility.reason.c_str()); return true; }
+    bool restart = false, cooldown = false;
+    {
+        std::lock_guard lock(p.counters->mutex);
+        auto& c = *p.counters;
+        // Missing callbacks do not retain admission forever. Cancel the bounded
+        // outstanding epoch after 500ms; an issued native tail remains ordered.
+        if (c.last_schedule_host > 0. && visibility.sampled_host_time - c.last_schedule_host > .5)
+        {
+            c.restart_required = true;
+            c.value.reason = "pair callbacks incomplete after 500ms; cause unknown";
+        }
+        restart = c.restart_required;
+        c.restart_required = false;
+        cooldown = visibility.sampled_host_time < c.resume_after_host;
+        c.value.scheduled_tail_seconds = surface.pairedPresentationTailSeconds();
+    }
+    if (restart) { p.suspend("recovering dropped/incomplete paired presentation (cause in diagnostics)"); return true; }
+    if (cooldown) { p.suspend("paired presentation recovery cooldown"); return true; }
     if (packet->retained_ui_redraw && packet->color_owner && p.previous_color &&
         packet->color_owner->context == p.previous_color->context &&
         packet->color_owner->source_frame == p.previous_color->source_frame &&
@@ -77,7 +100,7 @@ try
     if (!packet->color_owner || !packet->motion_owner || !packet->generation_credit ||
         !packet->color_owner->colorTexture() || !packet->motion_owner->colorTexture(0) ||
         !packet->motion_owner->colorTexture(2))
-    { p.suspend("no coherent admitted real Temporal packet"); return true; }
+    { p.suspend("no coherent admitted real motion packet"); return true; }
     // A real stream may restart its world serial. Only the exact retained
     // backing check above identifies a UI redraw; an ID collision alone must
     // not suppress a new stream's reset/epoch transaction.
@@ -149,7 +172,7 @@ try
     p.minimum_duration = p.encoding.interpolation_ready ? double(frame.delta_seconds)*.5 : 0.;
     {
         std::lock_guard lock(p.counters->mutex);
-        if (reset) ++p.counters->epoch;
+        if (reset) { ++p.counters->epoch; p.cancel_pending_pairs = true; }
         p.consumers->epoch = p.counters->epoch;
         p.consumers->desired_interval = p.minimum_duration;
         p.counters->value.state = p.encoding.interpolation_ready ? "awaiting presentation" : "warmup";
@@ -169,37 +192,84 @@ const ALMetalTexture* ALMetalFrameInterpolationBridge::generated() const noexcep
     return mImpl->encoding.interpolation_ready && mImpl->consumers
         ? mImpl->consumers->output->colorTexture(0) : nullptr;
 }
-double ALMetalFrameInterpolationBridge::previousMinimumDuration() const noexcept { return mImpl->minimum_duration; }
+double ALMetalFrameInterpolationBridge::halfInterval() const noexcept { return mImpl->minimum_duration; }
 
-std::function<void(double)> ALMetalFrameInterpolationBridge::presentedHandler(bool generated)
+std::shared_ptr<const void> ALMetalFrameInterpolationBridge::presentationOwner() const noexcept
+{ return mImpl->consumers; }
+
+ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
 {
     auto owner = mImpl->consumers;
     if (!owner) return {};
     auto counters = mImpl->counters;
-    return [owner, counters, generated](double time) {
+    return [owner, counters](const ALMetalSurfacePairEvent& event) {
         std::lock_guard lock(counters->mutex);
-        auto& value = counters->value;
-        const bool current_epoch = owner->epoch == counters->epoch;
+        auto& c = *counters; auto& value = c.value;
+        const bool current = owner->epoch == c.epoch && !event.old_epoch;
+        if (!current) ++value.old_epoch_callbacks;
+        if (event.kind == ALMetalSurfacePairEventKind::scheduled)
+        {
+            if (current && event.pair_id >= c.latest_pair)
+            {
+                c.latest_pair = event.pair_id;
+                c.last_schedule_host = event.request_time;
+                value.last_gpu_completion_time = event.gpu_completion_time;
+                value.last_request_time = event.request_time;
+                value.generated_deadline = event.generated_deadline;
+                value.real_deadline = event.real_deadline;
+                // Callback delivery can race an earlier presented callback.
+                if (!owner->generated_time || !owner->real_time)
+                    value.state = "awaiting presentation";
+            }
+            return;
+        }
+        if (event.kind == ALMetalSurfacePairEventKind::cancelled ||
+            event.kind == ALMetalSurfacePairEventKind::gpuFailed)
+        {
+            ++value.cancelled;
+            if (current) { c.restart_required=true; c.last_schedule_host=0.; value.reason=event.reason; }
+            return;
+        }
+        const bool generated = event.kind == ALMetalSurfacePairEventKind::generatedPresented;
+        const double time = event.presented_time;
         if (!std::isfinite(time) || time <= 0.)
         {
             ++value.dropped;
-            if (current_epoch && owner->desired_interval > 0.) counters->pairing_failed = true;
+            if (current) {
+                c.restart_required=true; c.last_schedule_host=0.;
+                c.resume_after_host=event.request_time+.25;
+                value.state="suspended";
+                value.reason=event.visibility.known && !event.visibility.visible
+                    ? "drawable unpresented; actual surface was not visible"
+                    : "drawable unpresented; cause unknown (not attributed to compositor)";
+            }
             return;
         }
-        if (generated)
+        if (generated) { ++value.generated_presented; owner->generated_time=time; }
+        else { ++value.real_presented; owner->real_time=time; }
+        if (current && event.pair_id >= c.latest_pair && owner->generated_time>0. && owner->real_time>0.)
         {
-            ++value.generated_presented;
-            if (current_epoch) value.last_generated_time = owner->generated_time = time;
+            c.latest_pair=event.pair_id; c.last_schedule_host=0.;
+            value.last_generated_time=owner->generated_time; value.last_real_time=owner->real_time;
+            value.last_pair_interval=owner->real_time-owner->generated_time;
+            value.desired_pair_interval=owner->desired_interval;
+            // Actual timestamps are retained. The owner-visible run must still
+            // qualify cadence against its actual refresh period; positive order
+            // alone is no longer labelled active/pacing-qualified.
+            value.state="generated (cadence pending visible check)";
+            value.reason="completion-driven deadlines add one pair of presentation latency";
+            if (value.last_pair_interval<=0.) { c.restart_required=true; value.reason="paired drawable order failed"; }
         }
-        else { ++value.real_presented; if (current_epoch) value.last_real_time = owner->real_time = time; }
-        if (current_epoch && owner->generated_time > 0. && owner->real_time > 0.)
-        {
-            value.last_pair_interval = owner->real_time - owner->generated_time;
-            value.desired_pair_interval = owner->desired_interval;
-            value.state = value.last_pair_interval > 0. ? "active (pacing unverified)" : "suspended";
-            value.reason = value.last_pair_interval > 0. ? "" : "paired drawable order failed";
-            if (value.last_pair_interval <= 0.) counters->pairing_failed = true;
-        }
+    };
+}
+
+std::function<void(double)> ALMetalFrameInterpolationBridge::presentedHandler(bool)
+{
+    auto counters=mImpl->counters;
+    return [counters](double time) {
+        std::lock_guard lock(counters->mutex);
+        if (std::isfinite(time) && time>0.) ++counters->value.real_presented;
+        else ++counters->value.dropped;
     };
 }
 

@@ -126,6 +126,34 @@ TEST_CASE("Temporal history advances jitter and poses only at successful world s
     CHECK(history.stats().abandoned_worlds == 1);
 }
 
+TEST_CASE("Spatial pose history remains unjittered and commits genuine previous transforms", "[temporal-history][frame-interpolation]")
+{
+    History history;
+    auto b = batch(51); auto opaque = scene(&b, 1);
+    auto frame = input(1); frame.mode = 4; frame.jitter_enabled = false;
+    REQUIRE(history.beginFrame(frame));
+    CHECK((history.jitterPixels() == std::array<float,2>{0.f,0.f}));
+    REQUIRE(history.stage(opaque, nullptr)); REQUIRE(history.commit(1));
+    frame.world_id = 2; b.modelview_projection[12] = .25f;
+    REQUIRE(history.beginFrame(frame));
+    CHECK_FALSE(history.resetRequired());
+    CHECK((history.jitterPixels() == std::array<float,2>{0.f,0.f}));
+    REQUIRE(history.stage(opaque, nullptr));
+    REQUIRE(history.previousOpaque()[0].valid);
+    CHECK(history.previousOpaque()[0].modelview_projection[12] == 0.f);
+    CHECK(b.modelview_projection[12] == .25f);
+    history.abandon(2);
+    CHECK(history.committedWorld() == 1);
+    frame.world_id = 3;
+    REQUIRE(history.beginFrame(frame)); REQUIRE(history.stage(opaque, nullptr));
+    CHECK(history.previousOpaque()[0].modelview_projection[12] == 0.f);
+    REQUIRE(history.commit(3));
+    frame.world_id = 4; frame.jitter_enabled = true;
+    REQUIRE(history.beginFrame(frame));
+    CHECK(history.resetRequired());
+    CHECK(history.jitterPixels()[1] == Approx(-1.f/6.f));
+}
+
 TEST_CASE("Temporal stationary camera reprojection is exactly identity after invertibility validation", "[temporal-history][stationary-exact-motion]")
 {
     History history;

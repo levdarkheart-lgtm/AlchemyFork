@@ -9,6 +9,7 @@
  */
 
 #include "almetalsurface.h"
+#include "almetalpairedpresentationpolicy.h"
 
 #import <AppKit/AppKit.h>
 #import <Metal/Metal.h>
@@ -18,8 +19,12 @@
 #include <SDL3/SDL.h>
 
 #include <algorithm>
+#include <array>
+#include <atomic>
 #include <cmath>
 #include <limits>
+#include <mutex>
+#include <new>
 #include <utility>
 
 // The product keeps SDL responsible for window/input lifecycle while this
@@ -96,6 +101,219 @@ namespace
         }
         return CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
     }
+
+    struct PairedPresentationOwner;
+    struct PairedPresentationState
+    {
+        std::mutex mutex;
+        std::atomic<unsigned> pending{0};
+        bool alive = true;
+        std::uint64_t epoch = 1, generation = 0, next_pair = 1;
+        std::string cancellation_reason = "surface generation changed";
+        ALMetalPresentationVisibility visibility;
+        ALMetalPairedPresentationPolicy timeline;
+        double last_issued_real_deadline = 0.;
+        std::array<std::weak_ptr<PairedPresentationOwner>, 2> active;
+        void invalidate(std::uint64_t new_generation, const char* reason) noexcept;
+    };
+
+    struct PairedPresentationOwner
+    {
+        std::shared_ptr<PairedPresentationState> state;
+        std::shared_ptr<const void> consumers;
+        ALMetalSurface::PairObserver observer;
+        std::mutex event_mutex;
+        ALMetalSurfacePairEvent event;
+        std::uint64_t epoch = 0;
+        double half_interval = 0.;
+        std::atomic<unsigned> presented_mask{0};
+        std::atomic<bool> retired{false};
+        std::atomic<bool> gpu_complete{false};
+        bool reserved = false;
+
+        void observe(const ALMetalSurfacePairEvent& value) const noexcept
+        { try { if (observer) observer(value); } catch (...) {} }
+        bool retire() noexcept
+        {
+            if (!reserved) return false;
+            if (!retired.exchange(true, std::memory_order_acq_rel))
+            {
+                consumers.reset();
+                state->pending.fetch_sub(1, std::memory_order_acq_rel);
+                return true;
+            }
+            return false;
+        }
+        void retireUnobserved(double now) noexcept
+        {
+            if (retired.load(std::memory_order_acquire) ||
+                !gpu_complete.load(std::memory_order_acquire) ||
+                presented_mask.load(std::memory_order_acquire) == 3) return;
+            try
+            {
+                ALMetalSurfacePairEvent value;
+                { std::lock_guard lock(event_mutex); value = event; }
+                if (!ALMetalPairedPresentationPolicy::unobservedRetirementDue(now,
+                    value.real_deadline, gpu_complete.load(std::memory_order_acquire),
+                    presented_mask.load(std::memory_order_acquire) == 3) || !retire()) return;
+                {
+                    std::lock_guard lock(state->mutex);
+                    value.old_epoch = !state->alive || state->epoch != epoch ||
+                        state->generation != value.surface_generation;
+                }
+                value.kind = ALMetalSurfacePairEventKind::cancelled;
+                value.reason = "GPU-complete pair retired after presentation callback timeout; display outcome unknown";
+                observe(value);
+            }
+            catch (...) {}
+        }
+        void presented(bool generated, double time) noexcept
+        {
+            const unsigned bit = generated ? 1u : 2u;
+            const auto prior = presented_mask.fetch_or(bit, std::memory_order_acq_rel);
+            if (prior & bit) return;
+            try
+            {
+                ALMetalSurfacePairEvent value;
+                { std::lock_guard lock(event_mutex); value = event; }
+                {
+                    std::lock_guard lock(state->mutex);
+                    value.old_epoch = !state->alive || state->epoch != epoch ||
+                        state->generation != value.surface_generation;
+                }
+                value.kind = generated ? ALMetalSurfacePairEventKind::generatedPresented
+                                       : ALMetalSurfacePairEventKind::realPresented;
+                value.presented_time = time;
+                if (!std::isfinite(time) || time <= 0.)
+                    value.reason = "drawable was skipped or not presented; cause unknown";
+                observe(value);
+            }
+            catch (...) {}
+            if ((prior | bit) == 3) retire();
+        }
+        ~PairedPresentationOwner()
+        {
+            if (reserved && !retired.load(std::memory_order_acquire))
+            {
+                try
+                {
+                    auto value = event;
+                    value.kind = ALMetalSurfacePairEventKind::cancelled;
+                    value.reason = "paired command abandoned before presentation retirement";
+                    observe(value);
+                }
+                catch (...) {}
+            }
+            retire();
+        }
+    };
+
+    void PairedPresentationState::invalidate(std::uint64_t new_generation, const char* reason) noexcept
+    {
+        // Caller holds mutex, including across the native layer change.
+        ++epoch; generation = new_generation;
+        try { cancellation_reason = reason ? reason : "paired presentation cancelled"; }
+        catch (...) { cancellation_reason.clear(); }
+        timeline.reset();
+        for (auto& weak : active)
+            if (const auto pair = weak.lock(); pair && pair->gpu_complete.load(std::memory_order_acquire))
+            {
+                // Native drawable copies no longer read the source pool.
+                // Already-issued timestamps remain observable, not revocable.
+                pair->retire(); weak.reset();
+            }
+    }
+
+    void completePresentationPair(const std::shared_ptr<PairedPresentationOwner>& pair,
+        id<CAMetalDrawable> generated, id<CAMetalDrawable> real, id<MTLCommandBuffer> command)
+    try
+    {
+        std::unique_lock event_lock(pair->event_mutex);
+        auto& event = pair->event;
+        event.gpu_completion_time = CACurrentMediaTime();
+        event.native_command_status = static_cast<std::uint32_t>(command.status);
+        event.native_error_code = command.error.code;
+        pair->gpu_complete.store(true, std::memory_order_release);
+        {
+            std::lock_guard lock(pair->state->mutex);
+            event.old_epoch = !pair->state->alive || pair->state->epoch != pair->epoch ||
+                pair->state->generation != event.surface_generation;
+            event.visibility = pair->state->visibility;
+            event.visibility_age_seconds = event.visibility.sampled_host_time > 0.
+                ? std::max(0., event.gpu_completion_time - event.visibility.sampled_host_time)
+                : std::numeric_limits<double>::infinity();
+        }
+        if (command.status != MTLCommandBufferStatusCompleted)
+        {
+            event.kind = ALMetalSurfacePairEventKind::gpuFailed;
+            event.reason = "paired UI/copy command did not complete successfully";
+            const auto observed = event; event_lock.unlock();
+            pair->observe(observed); pair->retire(); return;
+        }
+        event.gpu_start_time = command.GPUStartTime;
+        event.gpu_end_time = command.GPUEndTime;
+        bool accepted = false;
+        @try
+        {
+            // Only native presentation and scalar state are protected here.
+            // No observer, AppKit call, GPU wait or main-queue dispatch runs
+            // under this lock. Surface mutation takes the same short lock.
+            std::lock_guard lock(pair->state->mutex);
+            auto& state = *pair->state;
+            event.visibility = state.visibility;
+            const double now = CACurrentMediaTime();
+            event.visibility_age_seconds = event.visibility.sampled_host_time > 0.
+                ? std::max(0., now - event.visibility.sampled_host_time)
+                : std::numeric_limits<double>::infinity();
+            if (!state.alive || state.epoch != pair->epoch || state.generation != event.surface_generation)
+            {
+                event.old_epoch = true;
+                event.reason = state.cancellation_reason.empty()
+                    ? "surface presentation epoch changed" : state.cancellation_reason;
+            }
+            else if (!event.visibility.known || !event.visibility.visible)
+                event.reason = event.visibility.reason.empty() ? "window visibility is unknown" : event.visibility.reason;
+            else if (event.visibility_age_seconds > .5)
+                event.reason = "main-thread window visibility snapshot is stale";
+            else
+            {
+                ALMetalPairedPresentationPolicy::Deadlines deadlines;
+                // Already-issued native requests cannot be unscheduled. A
+                // newer epoch may not overtake that finite old-epoch tail.
+                state.timeline.previous_real_deadline = std::max(
+                    state.timeline.previous_real_deadline, state.last_issued_real_deadline);
+                if (!state.timeline.plan(now, pair->half_interval, deadlines))
+                    event.reason = "paired host-deadline policy rejected the interval or future horizon";
+                else
+                {
+                    event.request_time = now;
+                    event.generated_deadline = deadlines.generated;
+                    event.real_deadline = deadlines.real;
+                    [generated addPresentedHandler:^(id<MTLDrawable> drawable) {
+                        pair->presented(true, drawable.presentedTime);
+                    }];
+                    [real addPresentedHandler:^(id<MTLDrawable> drawable) {
+                        pair->presented(false, drawable.presentedTime);
+                    }];
+                    // Work has completed. Distinct future absolute deadlines
+                    // cannot collapse because the producer finished GPU-late.
+                    // This conservative experiment intentionally adds latency.
+                    [generated presentAtTime:deadlines.generated];
+                    state.last_issued_real_deadline = std::max(
+                        state.last_issued_real_deadline, deadlines.generated);
+                    [real presentAtTime:deadlines.real];
+                    state.last_issued_real_deadline = deadlines.real;
+                    accepted = true;
+                }
+            }
+        }
+        @catch (NSException*) { event.reason = "native paired presentation raised an exception"; }
+        event.kind = accepted ? ALMetalSurfacePairEventKind::scheduled : ALMetalSurfacePairEventKind::cancelled;
+        const auto observed = event; event_lock.unlock();
+        pair->observe(observed);
+        if (!accepted) pair->retire();
+    }
+    catch (...) { pair->retire(); }
 }
 
 struct ALMetalDrawable::Impl
@@ -115,6 +333,7 @@ struct ALMetalSurface::Impl
     NSView* view = nil;
     CAMetalLayer* layer = nil;
     id<MTLDevice> device = nil;
+    std::shared_ptr<PairedPresentationState> paired;
 };
 
 ALMetalDrawable::ALMetalDrawable(std::unique_ptr<Impl> impl)
@@ -191,6 +410,12 @@ ALMetalSurface::ALMetalSurface(std::unique_ptr<Impl> impl, ALMetalSurfaceInfo in
 
 ALMetalSurface::~ALMetalSurface()
 {
+    if (mImpl && mImpl->paired)
+    {
+        std::lock_guard lock(mImpl->paired->mutex);
+        mImpl->paired->alive = false;
+        mImpl->paired->invalidate(mInfo.generation, "surface was destroyed");
+    }
     if (!mImpl || !mImpl->view)
     {
         return;
@@ -369,6 +594,8 @@ bool ALMetalSurface::resize(std::uint32_t width, std::uint32_t height, std::stri
     // across Retina/non-Retina displays. drawableSize remains explicit pixels;
     // contentsScale keeps Core Animation's logical composition in agreement.
     const CGFloat backing_scale = mImpl->view.window.backingScaleFactor;
+    std::unique_lock<std::mutex> pair_lock;
+    if (mImpl->paired) pair_lock = std::unique_lock(mImpl->paired->mutex);
     mImpl->layer.contentsScale = backing_scale > 0.0 ? backing_scale : 1.0;
     if (mInfo.width == width && mInfo.height == height)
     {
@@ -379,6 +606,7 @@ bool ALMetalSurface::resize(std::uint32_t width, std::uint32_t height, std::stri
     mInfo.width = width;
     mInfo.height = height;
     ++mInfo.generation;
+    if (mImpl->paired) mImpl->paired->invalidate(mInfo.generation, "surface was resized");
     return true;
 }
 
@@ -393,8 +621,12 @@ bool ALMetalSurface::setDisplaySyncEnabled(bool enabled, std::string* error)
         setError(error, "Metal surface has no CAMetalLayer");
         return false;
     }
+    std::unique_lock<std::mutex> pair_lock;
+    if (mImpl->paired) pair_lock = std::unique_lock(mImpl->paired->mutex);
+    if (mInfo.display_sync_enabled == enabled) return true;
     mImpl->layer.displaySyncEnabled = enabled;
     mInfo.display_sync_enabled = enabled;
+    if (mImpl->paired) mImpl->paired->invalidate(mInfo.generation, "display synchronization changed");
     return true;
 }
 
@@ -413,8 +645,11 @@ bool ALMetalSurface::setOpaque(bool opaque, std::string* error)
     {
         return true;
     }
+    std::unique_lock<std::mutex> pair_lock;
+    if (mImpl->paired) pair_lock = std::unique_lock(mImpl->paired->mutex);
     mImpl->layer.opaque = opaque;
     mInfo.opaque = opaque;
+    if (mImpl->paired) mImpl->paired->invalidate(mInfo.generation, "surface opacity changed");
     return true;
 }
 
@@ -446,6 +681,75 @@ ALMetalDisplayCapabilities ALMetalSurface::displayCapabilities() const
     return result;
 }
 
+ALMetalPresentationVisibility ALMetalSurface::presentationVisibility() const
+{
+    ALMetalPresentationVisibility result;
+    result.sampled_host_time = CACurrentMediaTime();
+    if (![NSThread isMainThread])
+    {
+        result.reason = "window visibility requires a main-thread observation";
+        return result;
+    }
+    if (!mImpl || !mImpl->view || !mImpl->layer)
+        result.reason = "surface overlay is unavailable";
+    else
+    {
+        NSWindow* window = mImpl->view.window;
+        result.layer_attached = window && mImpl->view.superview &&
+            mImpl->view.layer == mImpl->layer && ![mImpl->view isHiddenOrHasHiddenAncestor];
+        result.known = window != nil;
+        if (window)
+        {
+            result.window_visible = window.visible;
+            result.miniaturized = window.miniaturized;
+            result.occluded = (window.occlusionState & NSWindowOcclusionStateVisible) == 0;
+            result.application_hidden = NSApp.hidden;
+        }
+        result.visible = result.known && result.window_visible && !result.miniaturized &&
+            !result.occluded && !result.application_hidden && result.layer_attached;
+        if (!result.known) result.reason = "overlay has no actual Cocoa window";
+        else if (!result.layer_attached) result.reason = "surface overlay is detached or hidden";
+        else if (result.miniaturized) result.reason = "window is miniaturized";
+        else if (result.application_hidden) result.reason = "application is hidden";
+        else if (!result.window_visible) result.reason = "window is not visible";
+        else if (result.occluded) result.reason = "window is occluded";
+    }
+    if (mImpl && mImpl->paired)
+    {
+        std::array<std::shared_ptr<PairedPresentationOwner>, 2> active;
+        {
+            std::lock_guard lock(mImpl->paired->mutex);
+            mImpl->paired->visibility = result;
+            for (std::size_t index = 0; index != active.size(); ++index)
+                active[index] = mImpl->paired->active[index].lock();
+        }
+        // Never acquire a pair's event lock or invoke an observer while the
+        // Surface mutation lock is held. Completion uses the opposite phase.
+        for (const auto& pair : active)
+            if (pair) pair->retireUnobserved(result.sampled_host_time);
+    }
+    return result;
+}
+
+void ALMetalSurface::cancelPendingPairs(const char* reason) noexcept
+{
+    if (![NSThread isMainThread] || !mImpl || !mImpl->paired) return;
+    std::lock_guard lock(mImpl->paired->mutex);
+    mImpl->paired->invalidate(mInfo.generation, reason);
+}
+
+double ALMetalSurface::lastPairedPresentationDeadline() const noexcept
+{
+    if (!mImpl || !mImpl->paired) return 0.;
+    std::lock_guard lock(mImpl->paired->mutex);
+    return mImpl->paired->last_issued_real_deadline;
+}
+
+double ALMetalSurface::pairedPresentationTailSeconds() const noexcept
+{
+    return std::max(0., lastPairedPresentationDeadline() - CACurrentMediaTime());
+}
+
 bool ALMetalSurface::setDisplayOutput(bool edr, std::string* error)
 {
     if (!requireMainThread(error))
@@ -472,6 +776,8 @@ bool ALMetalSurface::setDisplayOutput(bool edr, std::string* error)
 
     // Caller serializes this transition against frame acquisition/submission.
     // Keep Core Animation's format and interpretation in one layer update.
+    std::unique_lock<std::mutex> pair_lock;
+    if (mImpl->paired) pair_lock = std::unique_lock(mImpl->paired->mutex);
     [CATransaction begin];
     [CATransaction setDisableActions:YES];
     mImpl->layer.pixelFormat = pixelFormat(format);
@@ -485,6 +791,7 @@ bool ALMetalSurface::setDisplayOutput(bool edr, std::string* error)
     mInfo.format = format;
     mInfo.extended_dynamic_range = edr;
     ++mInfo.generation;
+    if (mImpl->paired) mImpl->paired->invalidate(mInfo.generation, "surface display output changed");
     return true;
 }
 
@@ -526,8 +833,38 @@ bool ALMetalSurface::present(
     double previous_minimum_duration,
     std::function<void(double)> presented_handler)
 {
+    return presentWithTiming(command_buffer, drawable, error,
+        previous_minimum_duration, std::move(presented_handler), 0.);
+}
+
+bool ALMetalSurface::presentRealAfterPairs(ALMetalCommandBuffer& command_buffer,
+    ALMetalDrawable& drawable, std::function<void(double)> presented_handler, std::string* error)
+{
+    if (!requireMainThread(error)) return false;
+    presentationVisibility();
+    if (!mImpl || !mImpl->paired)
+        return present(command_buffer, drawable, error, 0., std::move(presented_handler));
+    std::lock_guard lock(mImpl->paired->mutex);
+    const double now = CACurrentMediaTime();
+    const double tail = mImpl->paired->last_issued_real_deadline;
+    const double deadline = tail > now ? tail + ALMetalPairedPresentationPolicy::scheduling_lead : 0.;
+    if (deadline > 0. && deadline - now > ALMetalPairedPresentationPolicy::maximum_future_lead)
+    {
+        setError(error, "Real-only fallback would exceed the bounded paired presentation tail");
+        return false;
+    }
+    const bool registered = presentWithTiming(command_buffer, drawable, error,
+        0., std::move(presented_handler), deadline);
+    if (registered && deadline > 0.) mImpl->paired->last_issued_real_deadline = deadline;
+    return registered;
+}
+
+bool ALMetalSurface::presentWithTiming(ALMetalCommandBuffer& command_buffer,
+    ALMetalDrawable& drawable, std::string* error, double previous_minimum_duration,
+    std::function<void(double)> presented_handler, double absolute_host_time)
+{
     if (!std::isfinite(previous_minimum_duration) || previous_minimum_duration < 0. ||
-        previous_minimum_duration > .5)
+        previous_minimum_duration > .5 || !std::isfinite(absolute_host_time) || absolute_host_time < 0.)
     {
         setError(error, "Invalid previous-drawable minimum duration");
         return false;
@@ -591,11 +928,95 @@ bool ALMetalSurface::present(
     }
     // This duration applies to the PREVIOUS drawable. There is no
     // CAMetalDisplayLink in this existing presentation owner.
-    if (previous_minimum_duration > 0.)
+    if (absolute_host_time > 0.)
+        [native_command presentDrawable:drawable.mImpl->drawable atTime:absolute_host_time];
+    else if (previous_minimum_duration > 0.)
         [native_command presentDrawable:drawable.mImpl->drawable
                  afterMinimumDuration:previous_minimum_duration];
     else [native_command presentDrawable:drawable.mImpl->drawable];
     if (!command_buffer.endResourcePass(resource_pass, error)) return false;
     drawable.mImpl->presented = true;
     return true;
+}
+
+bool ALMetalSurface::presentPair(ALMetalCommandBuffer& command_buffer,
+    ALMetalDrawable& generated, ALMetalDrawable& real, double half_interval,
+    std::shared_ptr<const void> consumers_owner, PairObserver observer, std::string* error)
+try
+{
+    if (!requireMainThread(error)) return false;
+    if (!std::isfinite(half_interval) || half_interval <= 0. ||
+        half_interval > ALMetalPairedPresentationPolicy::maximum_half_interval || !consumers_owner)
+    { setError(error, "Paired presentation requires a bounded half interval and retained consumers"); return false; }
+    if (!mImpl || !mImpl->layer || !mImpl->device || mInfo.maximum_drawable_count != 3)
+    { setError(error, "Paired presentation requires the existing three-drawable surface"); return false; }
+    if (command_buffer.isCommitted() || command_buffer.nativeDevice() != (__bridge void*)mImpl->device)
+    { setError(error, "Paired presentation requires this device's uncommitted command"); return false; }
+    const auto valid = [&](const ALMetalDrawable& value)
+    {
+        return value.mImpl && value.mImpl->drawable && !value.mImpl->presented &&
+            value.mImpl->generation == mInfo.generation &&
+            value.mImpl->width == mInfo.width && value.mImpl->height == mInfo.height &&
+            value.mImpl->texture.device == mImpl->device &&
+            value.mImpl->texture.pixelFormat == pixelFormat(mInfo.format);
+    };
+    if (!valid(generated) || !valid(real) || generated.nativeHandle() == real.nativeHandle())
+    { setError(error, "Paired presentation requires two distinct current compatible drawables"); return false; }
+    if (!mImpl->paired)
+    {
+        mImpl->paired = std::make_shared<PairedPresentationState>();
+        mImpl->paired->generation = mInfo.generation;
+    }
+    const auto visibility = presentationVisibility();
+    auto pair = std::make_shared<PairedPresentationOwner>();
+    pair->state = mImpl->paired;
+    pair->consumers = std::move(consumers_owner); pair->observer = std::move(observer);
+    pair->half_interval = half_interval;
+    pair->event.surface_generation = mInfo.generation;
+    pair->event.generated_drawable_id = generated.mImpl->drawable.drawableID;
+    pair->event.real_drawable_id = real.mImpl->drawable.drawableID;
+    pair->event.visibility = visibility;
+    {
+        std::lock_guard lock(pair->state->mutex);
+        if (!pair->state->alive || pair->state->pending.load(std::memory_order_acquire) >= 2)
+        { setError(error, "Paired presentation has reached its two-pair completion/presentation bound"); return false; }
+        pair->event.pair_id = pair->state->next_pair++;
+        if (!pair->state->next_pair) ++pair->state->next_pair;
+        pair->epoch = pair->state->epoch;
+        pair->state->pending.fetch_add(1, std::memory_order_acq_rel); pair->reserved = true;
+        bool retained = false;
+        for (auto& weak : pair->state->active)
+            if (auto active = weak.lock(); !active || active->retired.load(std::memory_order_acquire))
+            { weak = pair; retained = true; break; }
+        if (!retained)
+        { setError(error, "Paired presentation active slots do not match its completion bound"); return false; }
+    }
+    for (auto* drawable : {&generated, &real})
+        if (!drawable->mImpl->resource_view && !command_buffer.registerExternalBacking(
+            (__bridge void*)drawable->mImpl->texture, drawable->mImpl->resource_view, error)) return false;
+    std::uint64_t resource_pass = 0;
+    if (!command_buffer.beginResourcePass(ALMetalResourcePlanning::Pass::present, resource_pass, error)) return false;
+    const bool resources = command_buffer.useResource(generated.mImpl->resource_view,
+            ALMetalResourcePlanning::Access::read, error) &&
+        command_buffer.useResource(real.mImpl->resource_view,
+            ALMetalResourcePlanning::Access::read, error);
+    const bool ended = command_buffer.endResourcePass(resource_pass, error);
+    if (!resources || !ended) return false;
+    auto native = (__bridge id<MTLCommandBuffer>)command_buffer.nativeHandleForDeclaredResources();
+    if (!native) { setError(error, "Paired presentation command has no native handle"); return false; }
+    id<CAMetalDrawable> generated_native = generated.mImpl->drawable;
+    id<CAMetalDrawable> real_native = real.mImpl->drawable;
+    // The block owns the native drawables independently of their C++ wrappers;
+    // it has no Surface, NSView or NSWindow pointer. On uncommitted abandonment
+    // its RAII pair releases the reservation and consumer lease without waiting.
+    [native addCompletedHandler:^(id<MTLCommandBuffer> completed) {
+        @autoreleasepool { completePresentationPair(pair, generated_native, real_native, completed); }
+    }];
+    generated.mImpl->presented = true; real.mImpl->presented = true;
+    return true;
+}
+catch (const std::bad_alloc&)
+{
+    setError(error, "Could not retain the bounded paired presentation transaction");
+    return false;
 }

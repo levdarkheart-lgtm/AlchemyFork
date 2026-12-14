@@ -270,6 +270,8 @@ struct ALMetalUIRenderer::Impl
     std::unique_ptr<ALMetalTexture> output_owner;
     std::unique_ptr<ALMetalTexture> depth_owner;
     std::unique_ptr<ALMetalDrawable> drawable;
+    std::unique_ptr<ALMetalDrawable> generated_drawable;
+    std::unique_ptr<ALMetalRenderPass> generated_drawable_pass;
     std::unique_ptr<ALMetalRenderPass> pass;
     std::unique_ptr<ALMetalFrame> frame;
     std::unique_ptr<ALMetalFrameInterpolationBridge> interpolation;
@@ -479,11 +481,19 @@ struct ALMetalUIRenderer::Impl
         {
             return false;
         }
+        if (generated)
+        {
+            generated_drawable_pass = std::move(drawable_pass);
+            generated_drawable = std::move(drawable);
+            return true; // Exact native copies finish before pair scheduling.
+        }
         pass = std::move(drawable_pass);
-        return presentation_surface.present(
-            frame->commandBuffer(), *drawable, error,
-            interpolation ? interpolation->previousMinimumDuration() : 0.,
-            interpolation ? interpolation->presentedHandler(generated) : std::function<void(double)>{});
+        if (generated_drawable && interpolation)
+            return presentation_surface.presentPair(frame->commandBuffer(),
+                *generated_drawable, *drawable, interpolation->halfInterval(),
+                interpolation->presentationOwner(), interpolation->pairObserver(), error);
+        return presentation_surface.presentRealAfterPairs(frame->commandBuffer(), *drawable,
+            interpolation ? interpolation->presentedHandler(false) : std::function<void(double)>{}, error);
     }
 
     bool prepareDepthRegions(std::string* error)
@@ -3516,7 +3526,7 @@ try
         mImpl->encoder.reset();
         mImpl->frame.reset();
         mImpl->pass.reset();
-        mImpl->drawable.reset();
+        mImpl->drawable.reset(); mImpl->generated_drawable.reset(); mImpl->generated_drawable_pass.reset();
         mImpl->frame_background = nullptr;
         mImpl->frame_depth = nullptr;
         mImpl->selection_frame_palettes.clear();
@@ -3524,13 +3534,13 @@ try
     }
     mImpl->encoder.reset();
     if (presentation_surface && mImpl->interpolation &&
-        (!mImpl->interpolation->encode(mImpl->frame->commandBuffer(),
+        (!mImpl->interpolation->encode(*presentation_surface, mImpl->frame->commandBuffer(),
             *mImpl->target->colorTexture(0), interpolation, error) ||
          (mImpl->interpolation->generated() &&
           !mImpl->appendDrawablePresentation(*presentation_surface, error,
               mImpl->interpolation->generated(), true))))
     {
-        mImpl->frame.reset(); mImpl->pass.reset(); mImpl->drawable.reset();
+        mImpl->frame.reset(); mImpl->pass.reset(); mImpl->drawable.reset(); mImpl->generated_drawable.reset(); mImpl->generated_drawable_pass.reset();
         mImpl->frame_background = nullptr; mImpl->frame_depth = nullptr;
         mImpl->selection_frame_palettes.clear(); return false;
     }
@@ -3539,7 +3549,7 @@ try
     {
         mImpl->frame.reset();
         mImpl->pass.reset();
-        mImpl->drawable.reset();
+        mImpl->drawable.reset(); mImpl->generated_drawable.reset(); mImpl->generated_drawable_pass.reset();
         mImpl->frame_background = nullptr;
         mImpl->frame_depth = nullptr;
         mImpl->selection_frame_palettes.clear();
@@ -3551,7 +3561,7 @@ try
     {
         mImpl->frame.reset();
         mImpl->pass.reset();
-        mImpl->drawable.reset();
+        mImpl->drawable.reset(); mImpl->generated_drawable.reset(); mImpl->generated_drawable_pass.reset();
         mImpl->frame_background = nullptr;
         mImpl->frame_depth = nullptr;
         mImpl->selection_frame_palettes.clear();
@@ -3561,7 +3571,7 @@ try
     {
         mImpl->frame.reset();
         mImpl->pass.reset();
-        mImpl->drawable.reset();
+        mImpl->drawable.reset(); mImpl->generated_drawable.reset(); mImpl->generated_drawable_pass.reset();
         mImpl->frame_background = nullptr;
         mImpl->frame_depth = nullptr;
         mImpl->selection_frame_palettes.clear();
@@ -3570,7 +3580,7 @@ try
     interpolation_settlement.committed = true;
     mImpl->frame.reset();
     mImpl->pass.reset();
-    mImpl->drawable.reset();
+    mImpl->drawable.reset(); mImpl->generated_drawable.reset(); mImpl->generated_drawable_pass.reset();
     mImpl->frame_background = nullptr;
     mImpl->frame_depth = nullptr;
     mImpl->selection_frame_palettes.clear();
@@ -3584,7 +3594,7 @@ catch (const std::bad_alloc&)
     // New optional callback/consumer bookkeeping must not escape through the
     // viewer. The transaction guard abandons interpolation before this catch.
     if (!mImpl || !mImpl->interpolation) throw;
-    mImpl->encoder.reset(); mImpl->frame.reset(); mImpl->pass.reset(); mImpl->drawable.reset();
+    mImpl->encoder.reset(); mImpl->frame.reset(); mImpl->pass.reset(); mImpl->drawable.reset(); mImpl->generated_drawable.reset(); mImpl->generated_drawable_pass.reset();
     mImpl->frame_background = nullptr; mImpl->frame_depth = nullptr;
     mImpl->selection_frame_palettes.clear();
     if (error) *error = "Interpolation OOM";
