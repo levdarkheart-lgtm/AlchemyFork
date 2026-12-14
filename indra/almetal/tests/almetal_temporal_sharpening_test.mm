@@ -39,6 +39,7 @@ struct Output
     std::array<std::shared_ptr<Settlement>, 2> settlements;
     const ALMetalRenderTarget& selected() const { return sharpened ? *sharpened : *display; }
 };
+enum class SharpeningPreparation { valid, incompatible, missing };
 
 struct Fixture
 {
@@ -163,14 +164,15 @@ struct Fixture
         auto result = world->prepareTemporalPostTargets(config, &error);
         INFO(error); REQUIRE(result); return std::move(*result);
     }
-    Output encode(unsigned frame_id, float strength, bool edr, bool invalid_prepared = false)
+    Output encode(unsigned frame_id, float strength, bool edr,
+        SharpeningPreparation preparation = SharpeningPreparation::valid)
     {
         frame_data->beginFrame(frame_id);
         REQUIRE(world->beginMainFrameBatch(frame_id, "Temporal display sharpening transaction", &error));
-        auto output_targets = post(edr, strength > 0.f, true);
+        auto output_targets = post(edr, strength > 0.f && preparation != SharpeningPreparation::missing, true);
         auto control_targets = post(edr, false, false);
         auto reference_targets = post(edr, false, false);
-        if (invalid_prepared)
+        if (preparation == SharpeningPreparation::incompatible)
             output_targets.sharpening = target(OW - 1, OH, edr
                 ? ALMetalPixelFormat::rgba16_float : ALMetalPixelFormat::rgb10a2_unorm);
         auto exposure = world->prepareTemporalExposure(.5f, nullptr, &error);
@@ -210,9 +212,22 @@ struct Fixture
         result.control_display = display(1, std::move(control_targets.display));
         if (strength > 0.f)
         {
+            const auto before = world->renderTargetPoolStats();
             result.sharpened = world->renderCAS(*result.display, strength, &error,
                 edr ? Headroom : 0.f, true, std::move(output_targets.sharpening));
-            if (invalid_prepared) { CHECK_FALSE(result.sharpened); return result; }
+            const auto after = world->renderTargetPoolStats();
+            // Both accepted prepared owners and rejected missing/wrong owners
+            // must avoid acquisition after MetalFX made the command opaque.
+            CHECK(after.acquisitions - before.acquisitions == 0);
+            CHECK(after.reuses - before.reuses == 0);
+            if (preparation != SharpeningPreparation::valid)
+            {
+                CHECK_FALSE(result.sharpened);
+                CHECK(error == (preparation == SharpeningPreparation::missing
+                    ? "Temporal sharpening requires a pre-acquired output"
+                    : "Pre-acquired Temporal sharpening output is incompatible"));
+                return result;
+            }
             INFO(error); REQUIRE(result.sharpened);
         }
         result.reference = world->capturePresentationReference(result.selected(), &error,
@@ -471,17 +486,18 @@ TEST_CASE("Temporal sharpening rejection and cancellation abandon history withou
           "[almetal][temporal-sharpening][transaction]")
 {
     const bool edr = GENERATE(false, true);
-    const bool invalid_prepared = GENERATE(false, true);
-    CAPTURE(edr, invalid_prepared);
+    const auto preparation = GENERATE(SharpeningPreparation::valid,
+        SharpeningPreparation::incompatible, SharpeningPreparation::missing);
+    CAPTURE(edr, static_cast<int>(preparation));
     Fixture f;
     auto accepted = f.encode(1, .35f, edr); f.commit(accepted);
     const auto retained = f.bytes(*accepted.final->colorTexture(0));
     const auto source = f.bytes(*f.source->colorTexture(0));
     const auto depth = f.bytes(*f.motion->colorTexture(2));
     const auto commits = ALMetalDevice::committedCommandBufferCount();
-    auto rejected = f.encode(2, 1.f, edr, invalid_prepared);
+    auto rejected = f.encode(2, 1.f, edr, preparation);
     auto completion = f.world->commandBatchCompletion(); REQUIRE(completion);
-    if (invalid_prepared) CHECK_FALSE(f.world->commitCommandBatch(&f.error));
+    if (preparation != SharpeningPreparation::valid) CHECK_FALSE(f.world->commitCommandBatch(&f.error));
     else f.world->cancelCommandBatch();
     CHECK(ALMetalDevice::committedCommandBufferCount() == commits);
     CHECK_FALSE(f.world->commandBatchActive()); CHECK(completion->isComplete());
