@@ -129,11 +129,8 @@
             gSavedSettings, "RenderMetalAnimatedAlphaReactivity", 90);
         const auto animated_configuration = std::make_pair(
             bool(animated_alpha_enabled()), llclamp(animated_alpha_strength(), 0, 99));
-        if (animated_alpha_configuration && *animated_alpha_configuration != animated_configuration)
-        {
-            temporal_history.invalidate(); invalidateReconstruction();
-            temporal_previous_camera_valid = false;
-        }
+        const bool animated_configuration_changed = animated_alpha_configuration &&
+            *animated_alpha_configuration != animated_configuration;
         animated_alpha_configuration = animated_configuration;
         animated_alpha_reactivity = F32(animated_configuration.second) / 100.f;
         animated_alpha_stabilization_active = false;
@@ -141,6 +138,11 @@
         if (!inputs.mainResolutionPolicy().usesTemporal() && !temporal_stream_selected)
         { temporal_effective=false; temporal_jitter={}; return false; }
         abandonTemporalFrame();
+        if (animated_configuration_changed)
+        {
+            temporal_history.invalidate(); invalidateReconstruction();
+            temporal_previous_camera_valid = false;
+        }
         temporal_effective = false;
         temporal_submitted = false;
         temporal_jitter = {};
