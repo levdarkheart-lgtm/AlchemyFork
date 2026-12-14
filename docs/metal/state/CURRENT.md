@@ -1,5 +1,11 @@
 # Current maintenance state
 
+[Issue123 — optional MetalFX Temporal output sharpening](../work/active/issue-123-temporal-sharpening.md)
+is the selected local Class3 enhancement, based on main `dd766e9`. Current output
+remains the default at0%; ordinary CAS, Aurora and foliage/history policies are
+unchanged. UI CPU checks pass; canonical build and physical GPU/live Home
+qualification are in progress. Owner acceptance/default activation remain pending.
+
 [Issue121 — accepted attachment recovery](../work/active/issue-121-avatar-attachments.md): PPD837 verified in owner review69932/source55eac366f4; all formerly incomplete avatars load after two automatic activations, no manual reset. Canonical build,756CPU checks,287portable tests(one skip),346ARM64/source/OpenHT/signature gates pass. [PR122](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/122) merged12467fd890; local main synchronized. [Alpha17 release](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/49182765112) is in progress with publish=true and immutable source12467fd890; [ledger](../work/active/release-alpha17-main-20261214.md) retains inputs/limits. Publication/package success pending. Initial delivery cause/child-only cases remain under466; no temporary diagnostics ship.
 
 ## Issue119 — owner-approved retention and main integration

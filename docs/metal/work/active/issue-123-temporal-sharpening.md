@@ -50,7 +50,18 @@ Temporal history. SDR and EDR need independent rendered qualification.
   deprecation warnings are retained; they are not renderer/runtime warnings.
 - Public pinned submodules initialize successfully. Canonical tests-mode Release
   configuration succeeds using the existing authenticated OpenHTJ2K bootstrap and
-  public binary cache; no copied CMake/object tree. Initial full build is running.
+  public binary cache; no copied CMake/object tree. The first all-target build was
+  intentionally interrupted(exit130) after source/libraries compiled, then resumed
+  with six workers on the viewer, Metal tests and three affected CPU targets.
+  This is a build selection change, not a compiler failure; both logs are retained.
+- UI source `9aa417383d`, integrated as `45dda68014`: ASan/UBSan preferences1107,
+  eligibility994 and real-control/XML preset375 checks pass. An initial private
+  preset link omitted re2/absl; the corrected run passes and both receipts remain.
+- Native regression authoring `71ed7a4`/`c2e3ffd`, integrated as `fe54cb6`/`3eee268`:
+  syntax checks pass, physical execution pending. Covers Temporal50/67/75,
+  forward/reverseZ, SDR/EDR, live0/.35/1/0, exact unfiltered streams/alpha/depth,
+  reference presentation and pooling/cancellation. The initial reference-wipe
+  oracle incorrectly ignored its white seam; corrected before native execution.
 - Required focused checks: UI/persistence/old presets; actual0/positive/live
   output; exact alpha/depth/unfiltered-history; failure/cancellation/recovery;
   pre-acquired target reuse; SDR/EDR and existing reconstruction controls.
@@ -66,3 +77,16 @@ Temporal history. SDR and EDR need independent rendered qualification.
 
 Private raw logs, captures and receipts: ignored `artifacts/metal/issue-123-temporal-sharpening/`.
 Tests/builds/source inspection are not owner image-quality acceptance.
+
+## Actual-frame comparison plan
+
+Installed Apple tools `/usr/bin/gpucapture` and `/usr/bin/gpudebug` are available.
+Launch the exact candidate with `MTL_CAPTURE_ENABLED=1`, select the observed
+`CAMetalLayer: ALMetalOverlayView` boundary and count1 for one displayed frame.
+Inspect the Temporal output-sharpening draw, its fragment texture0 and color0.
+Device/Queue count1 is only one command buffer and cannot replace the layer capture.
+CLI texture fetch emits PNG; it cannot prove rawFP16 HDR/alpha. Quantitative live
+EDR comparison requires actual KTX exports or another verified raw mechanism.
+The focused fixture separately emits paired same-frame metrics/heatmaps with
+raw linear units and an explicit fixed-headroom visualization; it is mechanism
+evidence, not a completed live accepted-post-chain or owner visual certificate.
