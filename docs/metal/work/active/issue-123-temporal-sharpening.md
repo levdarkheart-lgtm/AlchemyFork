@@ -23,13 +23,38 @@ No main merge or release is authorized. No private evidence may be uploaded.
 The retained Class3 policy separately authorizes a scoped review-branch push
 before an owner build; this is not owner acceptance or default activation.
 
-## Implementation contract and ownership
+## Current fused implementation and ownership
 
 Root owns pipeline/backend/MSL, canonical build, integration and this ledger.
 Independent UI agent owns settings/preferences/status/presets and affected CPU
 regressions in a separate worktree. Independent GPU agent owns one focused native
 regression file. Read-only design review checks resource/history/display contracts.
 The integrator reviews/cherry-picks scoped commits and removes helper worktrees.
+
+Current source `ecfb21e312` fuses the optional filter into the existing full-
+resolution `resolveTemporalColor` draw after MetalFX, before bloom/display mapping.
+The saved0–100/default0control and its effective-mode/preset UI are unchanged.
+The zero branch retains the original RGB and jittered alpha sampling expressions.
+Positive strength reuses unused words in the same16-byte constant packet: CAS
+peak and65504HDR ceiling. There is no added target, pass, encoder, buffer, history
+owner or per-frame CPU allocation path. The original resolve already owns these
+objects; only arithmetic and texture reads change. No backend lifetime redesign.
+
+Only the MetalFX branch supplies positive strength. Aurora, Spatial, Linear,
+snapshots, hero/mirror and early fallback retain their existing routes. MetalFX
+raw output/internal history and current-frame glow alpha remain unmodified. The
+filtered resolved image feeds the accepted bloom/display/presentation chain.
+This is bounded scene-linear HDR CAS, not an assertion of RCAS equivalence or
+Apple's internal filtering. Positive samples clamp finite signed RGB to0..65504
+and map nonfinite components to0 using an exponent-bit check; Off does not sanitize
+or change its reference. Comparisons reject invalid values in normal quality data.
+
+Fresh fused qualification is required; the earlier post-display prototype's
+measurements below cannot certify the changed placement. The final regression
+compares raw history, resolved HDR, display and final presentation on frozen inputs,
+including negative/nonfinite/extreme-HDR controls and unchanged pass/target counts.
+
+## Initial post-display prototype — historical, removed from shipping source
 
 Use the existing native one-to-one CAS filter on the full-resolution display
 image, after MetalFX Temporal reconstruction and display mapping, before legacy
@@ -80,7 +105,7 @@ Temporal history. SDR and EDR need independent rendered qualification.
 Private raw logs, captures and receipts: ignored `artifacts/metal/issue-123-temporal-sharpening/`.
 Tests/builds/source inspection are not owner image-quality acceptance.
 
-## Explicit allocation-policy limit
+## Initial prototype allocation-policy limit — superseded by fusion
 
 Positive strength adds one CAS pass and ordinary per-pass CPU/native encoding
 objects. The existing pool reuses GPU backing but allocates render-target
@@ -90,6 +115,10 @@ CPU allocation freedom or measure that CPU cost. The owner's strict no-new-
 per-frame-allocation gate remains open; no waiver or merge-ready claim follows.
 Removing all those objects would require a separately qualified lifetime/encoder
 reuse change, not a generic pool rewrite hidden in this sharpening enhancement.
+The current fused design removes the additional pass/objects instead. All
+prototype-only prepared-target fields, CAS API flags and their exclusive tests
+are removed from the proposed production diff; Git and private evidence retain
+the prototype. Its physical passes do not certify the fused HDR implementation.
 
 ## Actual-frame comparison plan
 
@@ -104,7 +133,7 @@ The focused fixture separately emits paired same-frame metrics/heatmaps with
 raw linear units and an explicit fixed-headroom visualization; it is mechanism
 evidence, not a completed live accepted-post-chain or owner visual certificate.
 
-## Native qualification before Home
+## Post-display prototype qualification before Home — retained history
 
 The focused canonical Release build succeeds with the three affected CPU targets
 and almetal tests. Actual pipeline/world compile commands use-O3/-DNDEBUG and
