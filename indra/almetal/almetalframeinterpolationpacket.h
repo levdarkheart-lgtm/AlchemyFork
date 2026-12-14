@@ -22,7 +22,7 @@ struct ALMetalFrameInterpolationPacket
 struct ALMetalFrameInterpolationStatus
 {
     bool requested = false;
-    std::string state = "off", reason;
+    std::string state = "off", reason, last_failure;
     std::uint64_t real_submitted = 0, generated_submitted = 0;
     std::uint64_t real_presented = 0, generated_presented = 0, dropped = 0;
     std::uint64_t cancelled = 0, old_epoch_callbacks = 0;

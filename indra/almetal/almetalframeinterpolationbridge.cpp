@@ -232,6 +232,7 @@ ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
             event.kind == ALMetalSurfacePairEventKind::gpuFailed)
         {
             ++value.cancelled;
+            value.last_failure=event.reason;
             if (current) { c.restart_required=true; c.last_schedule_host=0.; value.reason=event.reason; }
             return;
         }
@@ -247,6 +248,7 @@ ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
                 value.reason=event.visibility.known && !event.visibility.visible
                     ? "drawable unpresented; actual surface was not visible"
                     : "drawable unpresented; cause unknown (not attributed to compositor)";
+                value.last_failure=value.reason;
             }
             return;
         }

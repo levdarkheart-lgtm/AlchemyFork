@@ -1613,6 +1613,11 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
                 static_cast<unsigned long long>(status.cancelled),
                 static_cast<unsigned long long>(status.old_epoch_callbacks),
                 status.scheduled_tail_seconds*1000.);
+        if (status.requested && status.last_request_time>0.)
+            mMetalFrameInterpolationStatus += llformat(" | deadline G/R %.6f/%.6f; GPU done/request %.6f/%.6f",
+                status.generated_deadline,status.real_deadline,status.last_gpu_completion_time,status.last_request_time);
+        if (status.requested && !status.last_failure.empty())
+            mMetalFrameInterpolationStatus += " | last display failure: " + status.last_failure;
         surface_submitted = submitted;
         if (surface_submitted)
         {
