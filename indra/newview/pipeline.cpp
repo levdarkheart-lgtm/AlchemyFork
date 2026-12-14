@@ -103,6 +103,7 @@
 #include "../almetal/almetalpipeline.h"
 #include "../almetal/almetalavatarresources.h"
 #include "../almetal/almetalretainedbackground.h"
+#include "../almetal/almetalframeinterpolationpacket.h"
 #include "../almetal/almetalsurface.h"
 #include "../almetal/almetalframecapture.h"
 #include "../almetal/almetalstagetiming.h"
@@ -8780,6 +8781,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                     {
                         capture.temporal_ticket=0;
                         capture.temporal_submitted=true;
+                        capture.interpolation_last_real_time = capture.interpolation_world_time;
                         capture.temporal_previous_camera_position=capture.temporal_camera_position;
                         capture.temporal_previous_camera_direction=capture.temporal_camera_direction;
                         capture.temporal_previous_camera_valid=true;
@@ -11414,9 +11416,63 @@ void LLPipeline::endMetalWorldUICompositionCapture()
     std::string capture_failure;
     LLRender::EMetalUICaptureEndState capture_end_state =
         LLRender::EMetalUICaptureEndState::INACTIVE;
+    ALMetalFrameInterpolationPacket interpolation;
+    interpolation.requested = gSavedSettings.getBOOL("RenderMetalFrameInterpolation");
+    if (interpolation.requested)
+    {
+        interpolation.source_frame = gFrameCount;
+        interpolation.world_time_seconds = capture.interpolation_world_time;
+        interpolation.camera = capture.interpolation_camera;
+        interpolation.color_owner = capture.ui_frame_background;
+        if (!surface_ready || capture.world_ui_chain_snapshot || gSnapshot || gCubeSnapshot ||
+            capture.world_ui_chain_debug_color || !isMainWorldPass())
+            interpolation.suspension = "this view is real-only";
+        else if (!capture.temporal_effective || !capture.temporal_submitted ||
+            !capture.temporal_motion || !interpolation.color_owner ||
+            interpolation.color_owner->source_frame != gFrameCount)
+        {
+            interpolation.retained_ui_redraw = resourceInputs().mainResolutionPolicy().usesTemporal() &&
+                interpolation.color_owner && interpolation.color_owner->source_frame != gFrameCount;
+            interpolation.suspension = "requires a newly submitted Temporal/Aurora real world";
+        }
+        else if (interpolation.camera.delta_seconds <= 0.f)
+            interpolation.suspension = "waiting for real-world time predecessor";
+        else
+        {
+            const auto& context = interpolation.color_owner->context;
+            interpolation.camera.context = {context.surface_identity, context.surface_generation,
+                context.output_epoch, context.linear_display};
+            const auto bytes = U64(context.width)*U64(context.height)*
+                (context.color_format == ALMetalPixelFormat::rgba16_float ? 8ULL : 4ULL);
+            auto admission = ALNativeFrameBudget::instance().tryAcquire(
+                ALNativeFrameBudget::Work::frame_interpolation, bytes, capture.interpolation_budget_frame);
+            if (!admission) interpolation.suspension = "outer frame budget denied generation";
+            else
+            {
+                interpolation.generation_credit = std::move(admission.credit);
+                // This transfers the actual target lease, not merely an ObjC
+                // texture retain. Next real frame acquires another pool slot.
+                interpolation.motion_owner = std::move(capture.temporal_motion);
+            }
+        }
+    }
     capture.world_ui_target = gGL.endMetalUITextureCapture(
         true, surface_ready, &surface_submitted, &capture_failure,
-        &capture_end_state);
+        &capture_end_state, &interpolation);
+    if (interpolation.requested)
+    {
+        static F64 last_interpolation_report = -10.;
+        static std::string last_interpolation_status;
+        const auto& status = gGL.getMetalFrameInterpolationStatusText();
+        const auto now = LLFrameTimer::getTotalSeconds();
+        if (now-last_interpolation_report >= 5. ||
+            status.substr(0, status.find(" |")) != last_interpolation_status)
+        {
+            LL_INFOS("Metal") << status << LL_ENDL;
+            last_interpolation_report = now;
+            last_interpolation_status = status.substr(0, status.find(" |"));
+        }
+    }
     capture.world_ui_capture_active = false;
     const auto submitted_background = capture.ui_frame_background;
     const bool real_world_background = submitted_background &&

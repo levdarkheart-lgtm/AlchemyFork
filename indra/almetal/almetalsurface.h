@@ -18,6 +18,7 @@
 #include "almetaldevice.h"
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 
@@ -140,7 +141,9 @@ public:
     bool present(
         ALMetalCommandBuffer& command_buffer,
         ALMetalDrawable& drawable,
-        std::string* error = nullptr);
+        std::string* error = nullptr,
+        double previous_minimum_duration = 0.,
+        std::function<void(double)> presented_handler = {});
 
 private:
     struct Impl;

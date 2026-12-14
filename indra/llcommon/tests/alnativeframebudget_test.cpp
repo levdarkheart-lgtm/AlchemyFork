@@ -1248,6 +1248,220 @@ TEST_CASE("Oversize maintenance is exclusive and checked debt retires without a 
     CHECK(budget.snapshot().maintenance_in_flight==0);CHECK(budget.snapshot().maintenance_bytes_in_flight==0);
 }
 
+TEST_CASE("Interpolation grants one bounded generation for the current real frame even at 25 FPS",
+          "[native-frame-budget][frame-interpolation]")
+{
+    constexpr auto MiB = std::uint64_t{1024} * 1024;
+    const Budget::Limits defaults;
+    CHECK(defaults.frame_interpolations_per_frame == 1);
+    CHECK(defaults.frame_interpolations_in_flight == 2);
+    CHECK(defaults.frame_interpolation_bytes_per_frame == 128 * MiB);
+    CHECK(defaults.frame_interpolation_bytes_in_flight == 256 * MiB);
+    for (bool gpu_wait : {false, true})
+    {
+        CAPTURE(gpu_wait);
+        Budget budget;
+        auto unplanned = budget.tryAcquire(Budget::Work::frame_interpolation, 16, 10);
+        CHECK_FALSE(unplanned); CHECK(unplanned.reason == Budget::Reason::invalid_budget);
+        auto input = frame(10);
+        input.frame_interval_ns = 40'000'000;
+        input.required_main_cpu_ns = gpu_wait ? 5'000'000 : 38'000'000;
+        budget.beginFrame(input);
+        if (gpu_wait) REQUIRE(budget.recordRequiredMainGpuWait(10, 34'000'000, 1'000'000));
+        REQUIRE(budget.snapshot().main_busy);
+        REQUIRE_FALSE(budget.snapshot().memory_pressure);
+        for (auto bytes : {std::uint64_t{0}, Budget::unknown_bytes, 128 * MiB + 1})
+        {
+            auto invalid = budget.tryAcquire(Budget::Work::frame_interpolation, bytes, 10);
+            CHECK_FALSE(invalid); CHECK(invalid.reason == Budget::Reason::frame_work);
+        }
+        auto admitted = budget.tryAcquire(Budget::Work::frame_interpolation, 128 * MiB, 10);
+        REQUIRE(admitted); CHECK(admitted.reason == Budget::Reason::admitted);
+        CHECK(admitted.credit->work() == Budget::Work::frame_interpolation);
+        CHECK(admitted.credit->logicalBytes() == 128 * MiB);
+        CHECK(budget.snapshot().frame_interpolations_admitted == 1);
+        CHECK(budget.snapshot().frame_interpolation_bytes_this_frame == 128 * MiB);
+        CHECK(budget.snapshot().progress_admissions == 0);
+        admitted.credit.reset();
+        CHECK(budget.snapshot().frame_interpolations_retired == 1);
+        CHECK(budget.snapshot().frame_interpolations_in_flight == 0);
+        // Completion and duplicate/stale frame starts cannot mint another
+        // generated image for the real frame already published.
+        budget.beginFrame(input); budget.beginFrame(frame(9));
+        auto duplicate = budget.tryAcquire(Budget::Work::frame_interpolation, 1, 10);
+        CHECK_FALSE(duplicate); CHECK(duplicate.reason == Budget::Reason::frame_work);
+        CHECK(budget.snapshot().frame_interpolations_this_frame == 1);
+        CHECK(budget.snapshot().uploads_this_frame == 0);
+        CHECK(budget.snapshot().optional_views_this_frame == 0);
+    }
+}
+
+TEST_CASE("Interpolation retains exact byte debt through the last completion owner",
+          "[native-frame-budget][frame-interpolation]")
+{
+    Budget::Limits limits;
+    limits.frame_interpolation_bytes_per_frame = 16;
+    limits.frame_interpolation_bytes_in_flight = 24;
+    Budget budget(limits); budget.beginFrame(frame(10));
+    for (auto source : {Budget::Frame{9}, Budget::Frame{11}})
+    {
+        auto wrong_source = budget.tryAcquire(Budget::Work::frame_interpolation, 16, source);
+        CHECK_FALSE(wrong_source); CHECK(wrong_source.reason == Budget::Reason::frame_work);
+    }
+    auto first = budget.tryAcquire(Budget::Work::frame_interpolation, 16, 10); REQUIRE(first);
+    auto completion = first.credit; first.credit.reset();
+    CHECK(budget.snapshot().frame_interpolation_bytes_in_flight == 16);
+    CHECK(budget.snapshot().frame_interpolations_retired == 0);
+    budget.beginFrame(frame(11));
+    CHECK_FALSE(budget.tryAcquire(Budget::Work::frame_interpolation, 1, 10));
+    auto too_many_bytes = budget.tryAcquire(Budget::Work::frame_interpolation, 9, 11);
+    CHECK_FALSE(too_many_bytes); CHECK(too_many_bytes.reason == Budget::Reason::in_flight);
+    auto second = budget.tryAcquire(Budget::Work::frame_interpolation, 8, 11); REQUIRE(second);
+    CHECK(budget.snapshot().frame_interpolation_bytes_in_flight == 24);
+    CHECK(budget.snapshot().frame_interpolations_in_flight == 2);
+    budget.beginFrame(frame(12));
+    auto too_many_frames = budget.tryAcquire(Budget::Work::frame_interpolation, 1, 12);
+    CHECK_FALSE(too_many_frames); CHECK(too_many_frames.reason == Budget::Reason::in_flight);
+    CHECK(budget.snapshot().frame_interpolations_this_frame == 0);
+    // The last real callback may release on another thread, without a tick.
+    std::thread retire([owner = std::move(completion)]() mutable { owner.reset(); });
+    retire.join();
+    CHECK(budget.snapshot().frame_interpolations_retired == 1);
+    CHECK(budget.snapshot().frame_interpolation_bytes_in_flight == 8);
+    auto replacement = budget.tryAcquire(Budget::Work::frame_interpolation, 16, 12); REQUIRE(replacement);
+    second.credit.reset(); replacement.credit.reset();
+    const auto retired = budget.snapshot();
+    CHECK(retired.frame_interpolations_admitted == 3);
+    CHECK(retired.frame_interpolations_retired == 3);
+    CHECK(retired.frame_interpolations_in_flight == 0);
+    CHECK(retired.frame_interpolation_bytes_in_flight == 0);
+    CHECK(retired.admitted == 3); CHECK(retired.retired == 3);
+    CHECK(retired.progress_admissions == 0);
+    CHECK_FALSE(budget.tryAcquire(Budget::Work::frame_interpolation, 1, 12));
+}
+
+TEST_CASE("Interpolation rejects invalid limits and unmeasured plans without granting progress",
+          "[native-frame-budget][frame-interpolation]")
+{
+    std::vector<Budget::Limits> invalid_limits;
+    const auto add = [&](auto edit)
+    {
+        Budget::Limits limits; edit(limits); invalid_limits.push_back(limits);
+    };
+    add([](auto& limits) { limits.frame_interpolations_per_frame = 0; });
+    add([](auto& limits) { limits.frame_interpolations_per_frame = 2; });
+    add([](auto& limits) { limits.frame_interpolations_in_flight = 0; });
+    add([](auto& limits) { limits.frame_interpolations_in_flight = 3; });
+    add([](auto& limits) { limits.frame_interpolation_bytes_per_frame = 0; });
+    add([](auto& limits) { ++limits.frame_interpolation_bytes_per_frame; });
+    add([](auto& limits) { limits.frame_interpolation_bytes_in_flight = 0; });
+    add([](auto& limits) { ++limits.frame_interpolation_bytes_in_flight; });
+    // Bad signed-to-unsigned configuration must not become an enormous cap.
+    add([](auto& limits) { limits.frame_interpolations_per_frame = static_cast<unsigned>(-1); });
+    add([](auto& limits) { limits.frame_interpolations_in_flight = static_cast<unsigned>(-1); });
+    add([](auto& limits) { limits.frame_interpolation_bytes_per_frame = static_cast<std::uint64_t>(-1); });
+    add([](auto& limits) { limits.frame_interpolation_bytes_in_flight = static_cast<std::uint64_t>(-1); });
+    for (const auto& limits : invalid_limits)
+    {
+        CAPTURE(limits.frame_interpolations_per_frame, limits.frame_interpolations_in_flight,
+                limits.frame_interpolation_bytes_per_frame, limits.frame_interpolation_bytes_in_flight);
+        Budget budget(limits); budget.beginFrame(frame(10));
+        REQUIRE_FALSE(budget.snapshot().frame_interpolation_budget_valid);
+        auto invalid = budget.tryAcquire(Budget::Work::frame_interpolation, 1, 10);
+        CHECK_FALSE(invalid); CHECK(invalid.reason == Budget::Reason::invalid_budget);
+        CHECK(budget.snapshot().frame_interpolations_deferred == 1);
+        CHECK(budget.snapshot().frame_interpolations_admitted == 0);
+        CHECK(budget.snapshot().frame_interpolations_in_flight == 0);
+        CHECK(budget.snapshot().frame_interpolation_bytes_in_flight == 0);
+    }
+    Budget unmeasured;
+    auto input = frame(10); input.frame_interval_ns = 0;
+    unmeasured.beginFrame(input);
+    auto invalid = unmeasured.tryAcquire(Budget::Work::frame_interpolation, 1, 10);
+    CHECK_FALSE(invalid); CHECK(invalid.reason == Budget::Reason::invalid_budget);
+    input.frame = 11; input.frame_interval_ns = 40'000'000;
+    unmeasured.beginFrame(input);
+    CHECK(unmeasured.tryAcquire(Budget::Work::frame_interpolation, 1, 11));
+}
+
+TEST_CASE("Interpolation pressure and drain fail closed while existing completion leases retire",
+          "[native-frame-budget][frame-interpolation]")
+{
+    for (unsigned pressure = 0; pressure != 3; ++pressure)
+    {
+        CAPTURE(pressure);
+        Budget budget; budget.beginFrame(frame(10));
+        auto active = budget.tryAcquire(Budget::Work::frame_interpolation, 4, 10); REQUIRE(active);
+        auto input = frame(11);
+        if (pressure == 0) input.native_allocated_bytes = input.native_budget_bytes = 16;
+        else if (pressure == 1) input.os_available_bytes = 0;
+        else input.process_headroom_bytes = 0;
+        budget.beginFrame(input); REQUIRE(budget.snapshot().memory_pressure);
+        auto denied = budget.tryAcquire(Budget::Work::frame_interpolation, 1, 11);
+        CHECK_FALSE(denied); CHECK(denied.reason == Budget::Reason::memory_pressure);
+        CHECK(budget.snapshot().frame_interpolations_in_flight == 1);
+        CHECK(budget.snapshot().frame_interpolation_bytes_in_flight == 4);
+        active.credit.reset();
+        CHECK(budget.snapshot().frame_interpolations_retired == 1);
+        CHECK_FALSE(budget.tryAcquire(Budget::Work::frame_interpolation, 1, 11));
+        budget.beginFrame(frame(12));
+        auto recovered = budget.tryAcquire(Budget::Work::frame_interpolation, 4, 12); REQUIRE(recovered);
+        budget.beginDrain(); budget.beginFrame(frame(13));
+        auto draining = budget.tryAcquire(Budget::Work::frame_interpolation, 1, 13);
+        CHECK_FALSE(draining); CHECK(draining.reason == Budget::Reason::draining);
+        recovered.credit.reset();
+        CHECK(budget.snapshot().frame_interpolations_retired == 2);
+        CHECK(budget.snapshot().frame_interpolations_in_flight == 0);
+        CHECK(budget.snapshot().frame_interpolation_bytes_in_flight == 0);
+        CHECK(budget.snapshot().progress_admissions == 0);
+    }
+    Budget::Lease detached;
+    {
+        Budget owner; owner.beginFrame(frame(1));
+        detached = owner.tryAcquire(Budget::Work::frame_interpolation, 4, 1).credit;
+        REQUIRE(detached); owner.beginDrain();
+    }
+    detached.reset(); // Late callback ownership can outlive the policy owner.
+}
+
+TEST_CASE("Interpolation never borrows upload probe preparation scene or maintenance quotas",
+          "[native-frame-budget][frame-interpolation]")
+{
+    auto limits = smallScene();
+    limits.uploads_per_frame = limits.uploads_in_flight = 1;
+    limits.optional_views_per_frame = 1;
+    limits.preparation_jobs = 1;
+    limits.scene_publications_per_frame = limits.scene_publications_in_flight = 1;
+    limits.maintenance_per_frame = limits.maintenance_in_flight = 1;
+    Budget budget(limits); budget.beginFrame(frame(10));
+    auto upload = budget.tryAcquire(Budget::Work::upload, 4, 10); REQUIRE(upload);
+    auto probe = budget.tryAcquire(Budget::Work::ordinary_probe, 0, 10); REQUIRE(probe);
+    auto preparation = budget.tryAcquire(Budget::Work::preparation, 4, 10); REQUIRE(preparation);
+    auto scene = budget.tryAcquire(Budget::Work::scene_publication, 4, 10); REQUIRE(scene);
+    auto maintenance = budget.tryAcquire(Budget::Work::native_maintenance, 4, 10); REQUIRE(maintenance);
+    auto interpolation = budget.tryAcquire(Budget::Work::frame_interpolation, 8, 10); REQUIRE(interpolation);
+    CHECK_FALSE(budget.tryAcquire(Budget::Work::upload, 1, 10));
+    CHECK_FALSE(budget.tryAcquire(Budget::Work::hero_probe, 0, 10));
+    CHECK_FALSE(budget.tryAcquire(Budget::Work::preparation, 1, 10));
+    CHECK_FALSE(budget.tryAcquire(Budget::Work::scene_publication, 1, 10));
+    CHECK_FALSE(budget.tryAcquire(Budget::Work::native_maintenance, 1, 10));
+    interpolation.credit.reset();
+    const auto separate = budget.snapshot();
+    CHECK(separate.frame_interpolations_admitted == 1); CHECK(separate.frame_interpolations_retired == 1);
+    CHECK(separate.frame_interpolation_bytes_in_flight == 0);
+    CHECK(separate.uploads_in_flight == 1); CHECK(separate.upload_bytes_in_flight == 4);
+    CHECK(separate.optional_views_in_flight == 1);
+    CHECK(separate.preparation_in_flight == 1); CHECK(separate.preparation_bytes_in_flight == 4);
+    CHECK(separate.scene_publications_in_flight == 1); CHECK(separate.scene_bytes_in_flight == 4);
+    CHECK(separate.maintenance_in_flight == 1); CHECK(separate.maintenance_bytes_in_flight == 4);
+    CHECK(separate.admitted == 6); CHECK(separate.retired == 1);
+    CHECK(separate.frame_interpolations_deferred == 0);
+    upload.credit.reset(); probe.credit.reset(); preparation.credit.reset();
+    scene.credit.reset(); maintenance.credit.reset();
+    CHECK(budget.snapshot().retired == 6);
+    CHECK(budget.snapshot().frame_interpolations_retired == 1);
+}
+
 TEST_CASE("Retained preparation packets share hard startup job and byte bounds",
           "[native-frame-budget][preparation-bytes]")
 {

@@ -16,6 +16,7 @@
 #include "almetaluirenderer.h"
 
 #include "almetalsurface.h"
+#include "almetalframeinterpolationbridge.h"
 
 #include <algorithm>
 #include <cmath>
@@ -271,6 +272,8 @@ struct ALMetalUIRenderer::Impl
     std::unique_ptr<ALMetalDrawable> drawable;
     std::unique_ptr<ALMetalRenderPass> pass;
     std::unique_ptr<ALMetalFrame> frame;
+    std::unique_ptr<ALMetalFrameInterpolationBridge> interpolation;
+    ALMetalFrameInterpolationStatus interpolation_unavailable;
     std::unique_ptr<ALMetalRenderEncoder> encoder;
     std::vector<PipelineEntry> pipelines;
     std::vector<HUDPipelineEntry> hud_pipelines;
@@ -396,7 +399,9 @@ struct ALMetalUIRenderer::Impl
 
     bool appendDrawablePresentation(
         ALMetalSurface& presentation_surface,
-        std::string* error)
+        std::string* error,
+        const ALMetalTexture* interpolated_source = nullptr,
+        bool generated = false)
     {
         if (surface || !frame || !target || encoder)
         {
@@ -408,7 +413,7 @@ struct ALMetalUIRenderer::Impl
         ALMetalPixelFormat surface_format;
         bool surface_linear;
         if (!surfaceOutput(surface_info, surface_format, surface_linear, error)) return false;
-        const ALMetalTexture* source = target->colorTexture(0);
+        const ALMetalTexture* source = interpolated_source ? interpolated_source : target->colorTexture(0);
         if (!source || output_format != surface_format ||
             linear_display != surface_linear ||
             surface_info.width != frame_width ||
@@ -476,7 +481,9 @@ struct ALMetalUIRenderer::Impl
         }
         pass = std::move(drawable_pass);
         return presentation_surface.present(
-            frame->commandBuffer(), *drawable, error);
+            frame->commandBuffer(), *drawable, error,
+            interpolation ? interpolation->previousMinimumDuration() : 0.,
+            interpolation ? interpolation->presentedHandler(generated) : std::function<void(double)>{});
     }
 
     bool prepareDepthRegions(std::string* error)
@@ -3431,9 +3438,10 @@ bool ALMetalUIRenderer::endFrame(std::string* error)
 
 bool ALMetalUIRenderer::endFrameAndPresent(
     ALMetalSurface& surface,
-    std::string* error)
+    std::string* error,
+    const ALMetalFrameInterpolationPacket* interpolation)
 {
-    const bool complete = finishFrame(&surface, error);
+    const bool complete = finishFrame(&surface, error, interpolation);
     if (mImpl)
     {
         mImpl->frame_background_owner.reset();
@@ -3443,12 +3451,30 @@ bool ALMetalUIRenderer::endFrameAndPresent(
 
 bool ALMetalUIRenderer::finishFrame(
     ALMetalSurface* presentation_surface,
-    std::string* error)
+    std::string* error,
+    const ALMetalFrameInterpolationPacket* interpolation)
+try
 {
     if (!mImpl)
     {
         return true;
     }
+    if (interpolation && interpolation->requested && !mImpl->interpolation)
+    {
+        try { mImpl->interpolation = std::make_unique<ALMetalFrameInterpolationBridge>(*mImpl->device); }
+        catch (const std::bad_alloc&)
+        {
+            mImpl->interpolation_unavailable.requested = true;
+            mImpl->interpolation_unavailable.state = "suspended";
+            mImpl->interpolation_unavailable.reason = "allocation failure";
+        }
+    }
+    struct InterpolationSettlement
+    {
+        ALMetalFrameInterpolationBridge* owner;
+        bool committed = false;
+        ~InterpolationSettlement() { if (owner) owner->settle(committed); }
+    } interpolation_settlement{mImpl->interpolation.get()};
     if (!mImpl->frame && mImpl->frame_background)
     {
         const ALMetalTextureDescriptor& source =
@@ -3496,6 +3522,17 @@ bool ALMetalUIRenderer::finishFrame(
         return false;
     }
     mImpl->encoder.reset();
+    if (presentation_surface && mImpl->interpolation &&
+        (!mImpl->interpolation->encode(mImpl->frame->commandBuffer(),
+            *mImpl->target->colorTexture(0), interpolation, error) ||
+         (mImpl->interpolation->generated() &&
+          !mImpl->appendDrawablePresentation(*presentation_surface, error,
+              mImpl->interpolation->generated(), true))))
+    {
+        mImpl->frame.reset(); mImpl->pass.reset(); mImpl->drawable.reset();
+        mImpl->frame_background = nullptr; mImpl->frame_depth = nullptr;
+        mImpl->selection_frame_palettes.clear(); return false;
+    }
     if (presentation_surface &&
         !mImpl->appendDrawablePresentation(*presentation_surface, error))
     {
@@ -3529,6 +3566,7 @@ bool ALMetalUIRenderer::finishFrame(
         mImpl->selection_frame_palettes.clear();
         return false;
     }
+    interpolation_settlement.committed = true;
     mImpl->frame.reset();
     mImpl->pass.reset();
     mImpl->drawable.reset();
@@ -3539,6 +3577,17 @@ bool ALMetalUIRenderer::finishFrame(
     mImpl->totals.batches += mImpl->frame_batches;
     mImpl->totals.vertices += mImpl->frame_vertices;
     return true;
+}
+catch (const std::bad_alloc&)
+{
+    // New optional callback/consumer bookkeeping must not escape through the
+    // viewer. The transaction guard abandons interpolation before this catch.
+    if (!mImpl || !mImpl->interpolation) throw;
+    mImpl->encoder.reset(); mImpl->frame.reset(); mImpl->pass.reset(); mImpl->drawable.reset();
+    mImpl->frame_background = nullptr; mImpl->frame_depth = nullptr;
+    mImpl->selection_frame_palettes.clear();
+    if (error) *error = "Interpolation OOM";
+    return false;
 }
 
 bool ALMetalUIRenderer::hasOpenFrame() const noexcept
@@ -3582,5 +3631,11 @@ std::unique_ptr<ALMetalTexture> ALMetalUIRenderer::takeOutputTexture() noexcept
 ALMetalUIRendererStats ALMetalUIRenderer::stats() const noexcept
 {
     return mImpl ? mImpl->totals : ALMetalUIRendererStats{};
+}
+
+ALMetalFrameInterpolationStatus ALMetalUIRenderer::interpolationStatus() const
+{
+    return mImpl && mImpl->interpolation ? mImpl->interpolation->status()
+        : mImpl ? mImpl->interpolation_unavailable : ALMetalFrameInterpolationStatus{};
 }
 

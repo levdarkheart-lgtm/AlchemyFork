@@ -35,6 +35,7 @@
 #include "llfloaterpreference.h"
 #include "llfloaterreg.h"
 #include "llnotificationsutil.h"
+#include "llrender.h"
 #include "llsliderctrl.h"
 #include "lltextbox.h"
 #include "lltrans.h"
@@ -203,6 +204,12 @@ void LLFloaterPreferenceGraphicsAdvanced::refreshMainResolutionStatus()
         }
     }
     if (tooltip.empty()) tooltip = text;
+    if (gSavedSettings.getBOOL("RenderMetalFrameInterpolation"))
+    {
+        // The ordinary viewer FPS counter counts real simulation/rendering.
+        // Expose actual generated/presented counts separately for this trial.
+        tooltip += "\n" + gGL.getMetalFrameInterpolationStatusText();
+    }
     if (text != mMainResolutionStatus->getText())
     {
         mMainResolutionStatus->setText(text);

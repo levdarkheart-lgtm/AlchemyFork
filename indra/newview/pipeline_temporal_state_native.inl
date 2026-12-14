@@ -58,6 +58,9 @@
     LLVector3 temporal_camera_position, temporal_previous_camera_position;
     LLVector3 temporal_camera_direction, temporal_previous_camera_direction;
     bool temporal_previous_camera_valid = false;
+    ALMetalFrameInterpolatorFrame interpolation_camera;
+    F64 interpolation_world_time = 0., interpolation_last_real_time = 0.;
+    ALNativeFrameBudget::Frame interpolation_budget_frame = 0;
 
     // Only discontinuous sky inputs belong here. Camera matrices, cloud scroll,
     // time and the frame-owned star attachment must not invalidate a static dome.
@@ -228,6 +231,36 @@
               temporal_camera_direction*temporal_previous_camera_direction < 0.3f));
         if (!temporal_history.beginFrame(frame,error)) return fail(error ? *error : "Temporal camera history is invalid");
         temporal_jitter = temporal_history.jitterPixels();
+        interpolation_world_time = F64(LLFrameTimer::getTotalTime())*1.e-6;
+        interpolation_budget_frame = ALNativeFrameBudget::instance().snapshot().frame;
+        interpolation_camera = {};
+        if (gSavedSettings.getBOOL("RenderMetalFrameInterpolation"))
+        {
+            auto& current = interpolation_camera;
+            current.world_id = frame.world_id;
+            current.previous_world_id = temporal_history.committedWorld();
+            current.delta_seconds = interpolation_last_real_time > 0.
+                ? F32(interpolation_world_time-interpolation_last_real_time) : 0.f;
+            current.jitter_x = temporal_jitter[0]; current.jitter_y = temporal_jitter[1];
+            current.near_plane = camera.getNear(); current.far_plane = camera.getProjectionFar();
+            current.vertical_fov_degrees = camera.getView()*RAD_TO_DEG;
+            current.aspect_ratio = F32(dimensions.mOutputWidth)/F32(dimensions.mOutputHeight);
+            current.depth_reversed = LLRender::sReverseZ;
+            current.reset = temporal_history.resetRequired();
+            current.camera_matrices = true;
+            std::copy_n(camera.getModelview().getF32ptr(),16,current.world_to_view.begin());
+            const auto* projection = camera.getProjection().getF32ptr();
+            std::copy_n(projection,16,current.view_to_clip.begin());
+            for (U32 column=0;column<4;++column)
+            {
+                current.view_to_clip[column*4+1] = -projection[column*4+1];
+                if (!LLRender::sReverseZ)
+                    current.view_to_clip[column*4+2] = .5f*(projection[column*4+2]+projection[column*4+3]);
+            }
+            if (LLRender::sReverseZ && std::abs(projection[10])<1.e-12f &&
+                std::abs(projection[11]+1.f)<1.e-6f && std::abs(projection[15])<1.e-6f)
+                current.far_plane = std::numeric_limits<F32>::infinity();
+        }
         temporal_effective = true;
         return true;
     }

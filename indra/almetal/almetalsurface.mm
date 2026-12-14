@@ -522,8 +522,16 @@ std::unique_ptr<ALMetalDrawable> ALMetalSurface::nextDrawable(std::string* error
 bool ALMetalSurface::present(
     ALMetalCommandBuffer& command_buffer,
     ALMetalDrawable& drawable,
-    std::string* error)
+    std::string* error,
+    double previous_minimum_duration,
+    std::function<void(double)> presented_handler)
 {
+    if (!std::isfinite(previous_minimum_duration) || previous_minimum_duration < 0. ||
+        previous_minimum_duration > .5)
+    {
+        setError(error, "Invalid previous-drawable minimum duration");
+        return false;
+    }
     if (!mImpl || !mImpl->layer || !mImpl->device)
     {
         setError(error, "Metal surface is unavailable");
@@ -575,7 +583,18 @@ bool ALMetalSurface::present(
         setError(error, "Metal command buffer has no native handle");
         return false;
     }
-    [native_command presentDrawable:drawable.mImpl->drawable];
+    if (presented_handler)
+    {
+        [drawable.mImpl->drawable addPresentedHandler:^(id<MTLDrawable> value) {
+            presented_handler(value.presentedTime);
+        }];
+    }
+    // This duration applies to the PREVIOUS drawable. There is no
+    // CAMetalDisplayLink in this existing presentation owner.
+    if (previous_minimum_duration > 0.)
+        [native_command presentDrawable:drawable.mImpl->drawable
+                 afterMinimumDuration:previous_minimum_duration];
+    else [native_command presentDrawable:drawable.mImpl->drawable];
     if (!command_buffer.endResourcePass(resource_pass, error)) return false;
     drawable.mImpl->presented = true;
     return true;

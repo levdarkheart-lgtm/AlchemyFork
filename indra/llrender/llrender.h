@@ -71,6 +71,7 @@ class ALMetalUIRenderer;
 struct ALMetalSelectionIDScene;
 struct ALMetalSelectionContourScene;
 struct ALMetalHUDIndexedBatch;
+struct ALMetalFrameInterpolationPacket;
 enum class ALMetalPixelFormat;
 #endif
 
@@ -388,7 +389,9 @@ public:
         bool present_surface = false,
         bool* presented = nullptr,
         std::string* failure = nullptr,
-        EMetalUICaptureEndState* end_state = nullptr);
+        EMetalUICaptureEndState* end_state = nullptr,
+        const ALMetalFrameInterpolationPacket* interpolation = nullptr);
+    const std::string& getMetalFrameInterpolationStatusText() const { return mMetalFrameInterpolationStatus; }
 
     // A startup frame has complete native coverage only when every eligible
     // UI batch was encoded.
@@ -809,6 +812,7 @@ private:
     U64 mMetalUICaptureBatches = 0;
     U64 mMetalUICaptureRendererCreations = 0;
     U64 mMetalUICaptureRendererReuses = 0;
+    std::string mMetalFrameInterpolationStatus = "Frame interpolation: off";
     U32 mMetalUICaptureCacheIndex = METAL_UI_CAPTURE_CACHE_SIZE;
     // Known retained backing dimensions, independent of its current viewport.
     U32 mMetalUICaptureTargetWidth = 0;

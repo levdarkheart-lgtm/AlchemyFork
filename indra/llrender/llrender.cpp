@@ -1557,7 +1557,8 @@ void LLRender::invalidateMetalUITextureCapture(const char* reason)
 
 std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
     bool source_success, bool present_surface, bool* presented,
-    std::string* failure, EMetalUICaptureEndState* end_state)
+    std::string* failure, EMetalUICaptureEndState* end_state,
+    const ALMetalFrameInterpolationPacket* interpolation)
 {
     if (end_state)
     {
@@ -1577,6 +1578,8 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
         {
             *failure = "offscreen UI capture was not active";
         }
+        mMetalFrameInterpolationStatus = interpolation && interpolation->requested
+            ? "Frame interpolation: suspended — UI capture unavailable" : "Frame interpolation: off";
         return nullptr;
     }
 
@@ -1594,7 +1597,19 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
     if (exact && present_surface && mMetalUISurface)
     {
         submitted = mMetalUICaptureRenderer->endFrameAndPresent(
-            *mMetalUISurface, &error);
+            *mMetalUISurface, &error, interpolation);
+        const auto status = mMetalUICaptureRenderer->interpolationStatus();
+        mMetalFrameInterpolationStatus = "Frame interpolation: " + status.state;
+        if (!status.reason.empty()) mMetalFrameInterpolationStatus += " — " + status.reason;
+        if (status.requested)
+            mMetalFrameInterpolationStatus += llformat(
+                " | real/generated submitted %llu/%llu; presented %llu/%llu; dropped %llu; pair %.2f/target %.2f ms",
+                static_cast<unsigned long long>(status.real_submitted),
+                static_cast<unsigned long long>(status.generated_submitted),
+                static_cast<unsigned long long>(status.real_presented),
+                static_cast<unsigned long long>(status.generated_presented),
+                static_cast<unsigned long long>(status.dropped), status.last_pair_interval*1000.,
+                status.desired_pair_interval*1000.);
         surface_submitted = submitted;
         if (surface_submitted)
         {
@@ -1604,6 +1619,8 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
     else
     {
         submitted = mMetalUICaptureRenderer->endFrame(&error);
+        mMetalFrameInterpolationStatus = interpolation && interpolation->requested
+            ? "Frame interpolation: suspended — exact surface frame unavailable" : "Frame interpolation: off";
     }
     if (presented)
     {
