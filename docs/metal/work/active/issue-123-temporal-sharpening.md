@@ -198,3 +198,97 @@ integrator when delegated agents became unavailable. Helper worktrees are remove
 Fresh `origin/main` remainsdd766e9. The next boundary is exact-app verification,
 normal-profile Home/Temporal75 live checks and owner visual acceptance. Defaults
 remain0; no main merge, release, owner acceptance or FPS improvement is claimed.
+
+## Home execution and captured activation — 14 December 2026
+
+The verified review app is version 26.4.0.69952, source
+`1993fbf46b59ba2696e4eda8de9b77c1a97f1ad4`, executable SHA256
+`5663c99dd49756e64ca4030bfc7ac62d40d6b44ad79aa554ebf1d7bd8cbaba98`.
+Canonical configuration/build, `verify_app.sh`, strict deep ad-hoc signature and
+the source/import/OpenHTJ2K release verifier pass; this is a local review build,
+not a published or notarized release. All 346 Mach-O files are ARM64.
+
+Normal AlchemyNext profile and remembered-account Home login were used without
+copying credentials. Actual pixel decoding reports OpenHTJ2K 0.27.0. Native
+fullscreen is observed; Graphics status and physical profiles agree on Temporal
+75%, scene 2592x1626 to 3456x2168, with automatic EDR active and headroom 16x.
+The full new control label, enabled slider and restored value 0 fit in Advanced
+Graphics. Normal CAS and Aurora controls remain distinct and disabled in this
+effective mode. No avatar/camera input or environment change was sent.
+
+Desktop custom-control clicks/keys did not activate login. The existing LEAP
+`LLPanelLogin.onClickConnect`, settings and Frame Profile APIs provided the live
+control instead. The initial login-only session was closed by a verified owned
+SIGTERM after native Quit had no observed effect; its cleanup completed. The
+first in-world capture session exited through `LLAppViewer.requestQuit`, with
+kernel exit and Goodbye observed. Continuous byte-zero log watchers retain both.
+
+Four resolved Frame Profiles per arm, 0/35/0 in one session, measured 45 encoders
+in every frame. Resolve fragment-stage medians/ranges in ms were:
+
+| Stage | OFF | ON 35% | Restored OFF |
+| --- | ---: | ---: | ---: |
+| Existing RGB resolve, fragment | 0.3753 (0.3700–0.3805) | 0.4768 (0.4747–0.4777) | 0.3748 (0.3725–0.3757) |
+| Existing RGB resolve, vertex | 0.0234 (0.0204–0.0241) | 0.0233 (0.0219–1.4287) | 0.0224 (0.0206–0.0232) |
+
+The approximately 0.10 ms fragment increase is this filter's measured interval,
+not a total GPU busy-time or FPS result. The ON vertex outlier is retained.
+All measured stage medians/ranges are in private `all-stages.csv`; overlapping
+intervals are not summed. Native Frame Profiles omit frame interval, prompting
+a separate bounded follow-up with the existing read-only LLStats API.
+
+`gpucapture boundaries --pid` identifies CAMetalLayer/ALMetalOverlayView, boundary
+3. `gpucapture start --pid ... --boundary 3 --count 1 --output ...` completes one
+drawable capture in 13.6 seconds. `gpudebug` identifies the existing one-draw
+resolve, original RGBA16F MetalFX output, original glow source and distinct
+RGBA16F resolved output. Its captured 16-byte packet has CAS peak -0.1438848972
+and ceiling 65504, independently confirming strength 35%. The private debugger
+session was terminated. PNG previews are not raw FP16/EDR quality measurements.
+
+One follow-up launch failed before login because the private controller posted
+to LLPanelLogin before its API existed, creating a conflicting event-pump name.
+The retained exception is `LLEventPump::DupPumpName`; no in-world sharpening ran.
+The private controller now waits for observed STATE_LOGIN_WAIT. No production
+source changed. The watcher's fatal flag missed this untagged exception;
+manual raw-log review identified it. Failed evidence is retained, not counted as
+a runtime pass. A corrected follow-up is recorded below.
+
+The corrected follow-up waits for login readiness, reaches Home normally, enters
+native fullscreen and collects four fresh resolved profiles for each 0/35/0 arm.
+It also queries `LLStats.getPerfData` after each arm, retaining the 199 completed
+periods from its 200-period recording buffer. Each arm settles for 15 seconds
+before its four profiles. No capture or replay is active during this run.
+
+| Stage or viewer statistic | OFF | ON 35% | Restored OFF |
+| --- | ---: | ---: | ---: |
+| Resolve fragment ms, median (range) | 0.3555 (0.3266–0.3841) | 0.5249 (0.5245–0.5278) | 0.3539 (0.3185–0.4081) |
+| Resolve vertex ms, median (range) | 0.0239 (0.0220–0.0263) | 0.0242 (0.0231–0.0253) | 0.0235 (0.0168–0.0266) |
+| Frame interval ms, median (range) | 46.647 (30.732–245.038) | 47.765 (33.695–284.484) | 48.352 (31.208–243.263) |
+
+This repeat measures approximately 0.17 ms extra in the resolve fragment stage.
+Whole-frame intervals drift across the three arms and have large outliers; they
+do not establish an FPS improvement or a precise whole-frame penalty. Both runs
+show the optional filter costs work. The first OFF profile has one additional
+`Alchemy per-view probe candidate preparation` compute encoder (46 total); the
+other eleven have 45. Every frame has exactly one RGB resolve. The extra probe
+preparation is retained in the all-stage data, not omitted to equalize counts.
+
+The corrected run finishes with a confirmed strength-0 response, normal API Quit,
+Goodbye, kernel exit and completed continuous log watch. No unhandled exception
+occurs in this run. Its private directory is
+`home-stats-ready-20261214T112105Z`; `all-stages.csv` contains all 250 per-arm
+stage rows, including the single-sample extra probe preparation. The earlier
+capture/timing directory is `home-leap-20261214T111059Z`. Raw logs, scene data,
+profile context, textures and trace remain private under the task artifact root.
+
+Application logs also contain material/texture HTTP failures and exhausted
+retries, including warnings before sharpening was enabled. They remain unresolved
+scene/service limits, not classified as harmless or attributed to this filter.
+Renderer scheduler diagnostics show zero failed main submissions in the reviewed
+capture session. Production-run Metal validation was disabled for timing;
+API/GPU-validation passes belong to the separate physical fixtures above.
+
+Owner image judgement, five reference views and full raw same-frame live HDR/
+display comparison remain pending. The 144 paired fixture populations are
+mechanism evidence; a sequential screenshot or PNG export cannot replace those
+live acceptance gates. Default remains Off. Draft PR124 is review-only.
