@@ -74,6 +74,7 @@ TEST_CASE("Spatial interpolation reads genuine unjittered motion without changin
         REQUIRE(world.temporal_jitter_pixels[0]==0.f); REQUIRE(world.temporal_jitter_pixels[1]==0.f);
         auto gbuffer=f.renderer->render(world,&f.error); INFO(f.error); REQUIRE(gbuffer);
         const auto before=f.read(*gbuffer);
+        REQUIRE(f.renderer->beginCommandBatch("Unjittered Spatial depth and motion extraction",&f.error));
         auto opaque=f.renderer->prepareTemporalOpaqueDepth(side,side,&f.error); REQUIRE(opaque);
         REQUIRE(f.renderer->captureTemporalOpaqueDepth(*gbuffer->depthStencilTexture(),*opaque,&f.error));
         ALMetalWorldTemporalMotionScene motion;
@@ -83,6 +84,7 @@ TEST_CASE("Spatial interpolation reads genuine unjittered motion without changin
         motion.previous_opaque=&previous; motion.previous_opaque_count=1;
         identity(motion.clip_to_previous_clip); identity(motion.inverse_projection);
         auto target=f.renderer->renderTemporalMotion(motion,&f.error); INFO(f.error); REQUIRE(target);
+        REQUIRE(f.renderer->commitCommandBatch(&f.error));
         std::vector<std::array<std::uint16_t,2>> pixels(side*side);
         REQUIRE(target->colorTexture(0)->readback(*f.device,0,0,{},pixels.data(),side*4,&f.error));
         __fp16 x; std::memcpy(&x,&pixels[16*side+17][0],sizeof(x));
