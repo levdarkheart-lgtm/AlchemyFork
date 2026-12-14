@@ -103,3 +103,31 @@ EDR comparison requires actual KTX exports or another verified raw mechanism.
 The focused fixture separately emits paired same-frame metrics/heatmaps with
 raw linear units and an explicit fixed-headroom visualization; it is mechanism
 evidence, not a completed live accepted-post-chain or owner visual certificate.
+
+## Native qualification before Home
+
+The focused canonical Release build succeeds with the three affected CPU targets
+and almetal tests. Actual pipeline/world compile commands use-O3/-DNDEBUG and
+no-O0. Native API/GPU Validation is observed enabled in test output.
+
+- New matrix:10548698assertions/3cases pass,20generated mode/failure combinations,
+  including Temporal50/67/75, forward/reverseZ, SDR/EDR and0/.35/1/0. All zero
+  arms have zero changed pixels; alpha/depth/unfiltered streams remain exact.
+  Forty-eight paired CSVs and heatmaps are retained privately. Temporal75/.35
+  authored SDR pattern differs by mean2.31779,p99.9=13.7097,max16.7009steps;
+ 12266/12288pixels change,zeroalpha mismatches. EDR headroom4-relative visualization
+  gives1.27509/8.39044/12.1291steps,raw linear max.143555; these are deliberate
+  pattern differences, not limits, JNDs or live scene acceptance.
+- Six affected native suites pass: Temporal presentation/orchestration/scaler,
+  EDR reconstruction/quality and legacy post-chain admission. The ordinary
+  standalone CAS production-kernel control passes120assertions/1case.
+- PPD838 retains the first failed48 submission-count assertions. Its fixture
+  included a separately committed idle barrier; the corrected exact-one boundary
+  is before that wait, without weakening output/history/pool assertions.
+- Initial app architecture/signature checks pass346ARM64 files. A later test-only
+  build regenerates app metadata, so a stale69942 verification argument correctly
+  rejects its new69944version. That app is not launched; rebuild/re-identify the
+  full app after final source selection, retain both failed and final receipts.
+
+Home live execution, full same-frame raw exports, timing, layout and owner image
+review remain pending at this checkpoint. No default change or FPS gain claimed.

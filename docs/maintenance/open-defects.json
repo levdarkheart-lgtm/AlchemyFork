@@ -3779,8 +3779,8 @@
     {
       "id": "PPD-838",
       "title": "Temporal sharpening fixture includes its idle barrier in frame-submission count",
-      "status": "investigating",
-      "next_action": "Keep the exact one-commit assertion immediately around `commitCommandBatch`, before calling the independently submitted idle barrier, and rerun the original physical matrix without changing image/history/pool assertions."
+      "status": "ready_for_owner",
+      "next_action": "Preserve the corrected boundary and failed control while Issue123 awaits owner feature review; no duplicate viewer submission was established."
     }
   ]
 }
