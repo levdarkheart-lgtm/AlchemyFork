@@ -78,8 +78,9 @@ try
         !packet->color_owner->colorTexture() || !packet->motion_owner->colorTexture(0) ||
         !packet->motion_owner->colorTexture(2))
     { p.suspend("no coherent admitted real Temporal packet"); return true; }
-    if (packet->camera.world_id == p.previous_world)
-    { p.suspend("UI redraw: no new real world", false); return true; }
+    // A real stream may restart its world serial. Only the exact retained
+    // backing check above identifies a UI redraw; an ID collision alone must
+    // not suppress a new stream's reset/epoch transaction.
     std::string local;
     if (!p.effect) p.effect = ALMetalFrameInterpolator::create(p.device, &local);
     if (!p.effect) { p.suspend(local.c_str()); return true; }
