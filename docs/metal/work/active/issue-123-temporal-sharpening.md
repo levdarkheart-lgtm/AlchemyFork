@@ -160,3 +160,41 @@ no-O0. Native API/GPU Validation is observed enabled in test output.
 
 Home live execution, full same-frame raw exports, timing, layout and owner image
 review remain pending at this checkpoint. No default change or FPS gain claimed.
+
+## Fused candidate qualification — 14 December 2026
+
+The source and test changes supersede the extra-pass prototype. Canonical fused
+viewer and native-test builds pass. The final physical matrix passes
+27660169assertions/4cases under observed Metal API/GPU Validation: all three
+Temporal scales, both depth directions, SDR/EDR, live0/.35/1/0, exact raw history,
+alpha/depth/source preservation, references, one resolve draw, unchanged target
+plan, invalid-strength cancellation/recovery and bounded signed/nonfinite/HDR
+inputs. The edge-case oracle normalizes by2^10 into the separately tested
+standalone CAS, allowing only declared binary16 representation error.
+
+Six affected native suites pass again with the fused shader, and the standalone
+CAS production-kernel control passes120assertions/1case. UI CPU qualifications
+remain applicable; no UI behavior changes after that qualification. The strict
+source gate has0blocking findings. Harness passes51required files after compacting
+the new recovery pointers to their160/180-line budgets; its earlier over-limit
+failure is retained privately.
+
+All144same-frame CSV populations and144heatmaps are retained. For the authored
+Temporal75/35% forward-Z pattern, final SDR presentation differs by mean2.31405,
+p99.9=18,max25display steps with10775/12288changed pixels. EDR's explicit fixed-
+headroom4 visualization gives1.36402/9.85557/13.6996steps with12283changed pixels.
+Resolved scene-HDR max difference is.335938radiance units. Every alpha comparison
+is exact, and Off/restored-Off populations have zero difference. These are
+intentional Class3 differences, not limits, JNDs or live scene acceptance. Export
+filenames include display mode so both resolved-HDR populations remain separate.
+
+The final production diff has no prototype-only target fields, standalone CAS
+flags, extra pass, compare-only renderer instrumentation or abandoned tests. It
+adds no per-world render owner/allocation path; the existing resolve's packet and
+owners are reused. Independent design review established the placement/history
+contract; final implementation and physical qualification were completed by the
+integrator when delegated agents became unavailable. Helper worktrees are removed.
+
+Fresh `origin/main` remainsdd766e9. The next boundary is exact-app verification,
+normal-profile Home/Temporal75 live checks and owner visual acceptance. Defaults
+remain0; no main merge, release, owner acceptance or FPS improvement is claimed.
