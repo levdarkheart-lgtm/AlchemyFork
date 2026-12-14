@@ -49,7 +49,11 @@ struct ALMetalFrameInterpolationBridge::Impl
             previous_color.reset(); previous_world = 0; previous_time = 0.;
         }
         std::lock_guard lock(counters->mutex);
-        if (invalidate) ++counters->epoch;
+        if (invalidate)
+        {
+            ++counters->epoch;
+            counters->last_schedule_host=0.; counters->latest_pair=0;
+        }
         counters->value.state = counters->value.requested ? "suspended" : "off";
         counters->value.reason = reason;
     }
