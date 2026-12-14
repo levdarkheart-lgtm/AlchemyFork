@@ -71,7 +71,7 @@ struct ALMetalFrameInterpolatorFrame
     float vertical_fov_degrees = 0.f, aspect_ratio = 0.f;
     bool depth_reversed = true, reset = false;
     // macOS27 can take the exact projection, including reverse infinite-Z.
-    // Earlier systems reject an infinite far plane instead of inventing one.
+    // Older SDKs/runtimes reject infinite far instead of inventing a plane.
     bool camera_matrices = false;
     std::array<float, 16> world_to_view{}, view_to_clip{};
 };

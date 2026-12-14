@@ -215,7 +215,9 @@ bool ALMetalFrameInterpolator::prepare(const ALMetalFrameInterpolatorDescriptor&
             auto native = [MTLFXFrameInterpolatorDescriptor new];
             // Do not infer this from the SDK's documented default: the
             // macOS27.2.1 factory was observed to default to NO on M1 Max.
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 270000
             if (@available(macOS 27.0, *)) native.requiresPrevColorTexture = YES;
+#endif
             native.inputWidth = d.input_width; native.inputHeight = d.input_height;
             native.outputWidth = d.output_width; native.outputHeight = d.output_height;
             native.colorTextureFormat = nativeFormat(d.color_format);
@@ -264,7 +266,12 @@ bool ALMetalFrameInterpolator::encode(ALMetalCommandBuffer& command,
         (std::all_of(f.world_to_view.begin(), f.world_to_view.end(), [](float v) { return std::isfinite(v); }) &&
          std::all_of(f.view_to_clip.begin(), f.view_to_clip.end(), [](float v) { return std::isfinite(v); }));
     bool exact_projection_available = false;
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 270000
     if (@available(macOS 27.0, *)) exact_projection_available = f.camera_matrices;
+#endif
+    if (std::isinf(f.far_plane) && !exact_projection_available)
+        return impl.fail(Failure::invalid_descriptor,
+            "Infinite projection interpolation requires SDK/runtime27 exact matrices; real-only", error);
     if (!f.context.surface_identity || !f.context.surface_generation || !f.world_id ||
         !std::isfinite(f.delta_seconds) || f.delta_seconds <= 0.f || f.delta_seconds > 1.f ||
         !std::isfinite(f.jitter_x) || !std::isfinite(f.jitter_y) ||
@@ -332,6 +339,7 @@ bool ALMetalFrameInterpolator::encode(ALMetalCommandBuffer& command,
         effect.deltaTime = f.delta_seconds; effect.nearPlane = f.near_plane; effect.farPlane = f.far_plane;
         effect.fieldOfView = f.vertical_fov_degrees; effect.aspectRatio = f.aspect_ratio;
         effect.depthReversed = f.depth_reversed; effect.shouldResetHistory = reset;
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 270000
         if (@available(macOS 27.0, *))
         {
             effect.contentWidth = d.input_width; effect.contentHeight = d.input_height;
@@ -343,6 +351,7 @@ bool ALMetalFrameInterpolator::encode(ALMetalCommandBuffer& command,
             }
             effect.worldToViewMatrix = view; effect.viewToClipMatrix = projection;
         }
+#endif
         [effect encodeToCommandBuffer:native_command];
     }
     @catch (NSException*)

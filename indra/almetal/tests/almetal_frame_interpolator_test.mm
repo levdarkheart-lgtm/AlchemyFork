@@ -198,11 +198,14 @@ TEST_CASE("Frame interpolator seeds twice and preserves real-only transaction hi
 
     auto invalid_command = fixture.device->makeCommandBuffer("Interpolation alias negative controls", &fixture.error);
     REQUIRE(invalid_command);
-    auto shared_current = ALMetalTexture::retainSharedBacking(*fixture.colors[3], &fixture.error);
+    // Both aliases point to the last submitted real color. The previous
+    // identity/world contract is therefore valid: only the new pair-alias
+    // guard can reject falsely relabeling this same storage as world4.
+    auto shared_current = ALMetalTexture::retainSharedBacking(*fixture.colors[2], &fixture.error);
     REQUIRE(shared_current);
-    REQUIRE(shared_current.get() != fixture.colors[3].get());
-    REQUIRE(shared_current->nativeHandle() == fixture.colors[3]->nativeHandle());
-    auto aliased = fixture.inputs(3, 2);
+    REQUIRE(shared_current.get() != fixture.colors[2].get());
+    REQUIRE(shared_current->nativeHandle() == fixture.colors[2]->nativeHandle());
+    auto aliased = fixture.inputs(2, 2);
     aliased.previous_color = shared_current.get();
     Encoding rejected{999, true};
     CHECK_FALSE(fixture.interpolator->encode(*invalid_command, fixture.descriptor,

@@ -114,7 +114,11 @@ not by itself explain the first two pass-through outputs.
 ## Local candidate — not launched
 
 Code source: `08da0964202faa73f22d82835d1c6b4f6aa0702e`.
-Later task-record-only commits do not change that compiled code identity.
+Later task-record/test-only commits do not change that compiled app code identity.
+This initial artifact is superseded by the SDK-compatibility follow-up; its
+replacement must be rebuilt and verified before a trial. The follow-up guards
+new27-only properties at compile time, retaining the documented SDK26.4 build
+floor. Infinite projection is real-only without the newer exact-matrix API.
 App: `build-Darwin-ninja-os-arm64-issue67/newview/Release/Alchemy Frame Interpolation Experiment.app`,
 version26.4.0.69938, bundle ID
 `org.alchemyviewer.viewer.frame-interpolation-experiment`.
