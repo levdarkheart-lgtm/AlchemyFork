@@ -218,6 +218,14 @@ ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
         std::lock_guard lock(counters->mutex);
         auto& c = *counters; auto& value = c.value;
         const bool current = owner->epoch == c.epoch && !event.old_epoch;
+        const auto failure_details = [&] {
+            return std::string(current ? "" : "old epoch: ") + event.reason +
+                " [native status="+std::to_string(event.native_command_status)+
+                ", error="+std::to_string(event.native_error_code)+
+                ", visible-known/value="+std::to_string(event.visibility.known)+"/"+std::to_string(event.visibility.visible)+
+                ", visibility-age="+std::to_string(event.visibility_age_seconds)+
+                ", GPU-start/end="+std::to_string(event.gpu_start_time)+"/"+std::to_string(event.gpu_end_time)+"]";
+        };
         if (!current) ++value.old_epoch_callbacks;
         if (event.kind == ALMetalSurfacePairEventKind::scheduled)
         {
@@ -240,7 +248,7 @@ ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
             event.kind == ALMetalSurfacePairEventKind::gpuFailed)
         {
             ++value.cancelled;
-            value.last_failure=(current ? "" : "old epoch: ")+event.reason;
+            value.last_failure=failure_details();
             if (current) { c.restart_required=true; c.last_schedule_host=0.; value.reason=event.reason; }
             return;
         }
@@ -256,7 +264,7 @@ ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
                 value.reason=event.visibility.known && !event.visibility.visible
                     ? "drawable unpresented; actual surface was not visible"
                     : "drawable unpresented; cause unknown (not attributed to compositor)";
-                value.last_failure=value.reason;
+                value.last_failure=value.reason+"; "+failure_details();
             }
             return;
         }
