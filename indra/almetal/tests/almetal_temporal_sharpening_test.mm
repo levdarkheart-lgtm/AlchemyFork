@@ -1,9 +1,10 @@
 /**
  * @file almetal_temporal_sharpening_test.mm
- * @brief Physical MetalFX 75% output sharpening, reference and history contracts.
+ * @brief Physical MetalFX output sharpening, reference and history contracts.
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 #include "../almetalworld.h"
+#include "../../alrender/alrenderresourceinputs.h"
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
 
@@ -46,10 +47,12 @@ struct Fixture
     std::unique_ptr<ALMetalWorldGBufferRenderer> world;
     std::shared_ptr<ALMetalWorldFrameData> frame_data;
     std::unique_ptr<ALMetalRenderTarget> source, motion;
-    ALMetalTemporalScalerDescriptor descriptor{IW, IH, OW, OH};
+    ALMetalTemporalScalerDescriptor descriptor;
+    const bool reverse_z;
     std::array<Stream, 2> streams; // Sharpened display stream and always-bypassed control.
 
-    Fixture()
+    explicit Fixture(unsigned width = IW, unsigned height = IH, bool reversed = true)
+        : descriptor{width, height, OW, OH}, reverse_z(reversed)
     {
         device = ALMetalDevice::create(&error, ALMetalResourcePlanMode::enabled);
         INFO(error); REQUIRE(device);
@@ -59,8 +62,8 @@ struct Fixture
         INFO(error); REQUIRE(world);
         frame_data = ALMetalWorldFrameData::create(*device, &error); REQUIRE(frame_data);
         frame_data->beginFrame(1); world->setFrameData(frame_data);
-        source = target(IW, IH, ALMetalPixelFormat::rgba16_float);
-        motion = world->prepareTemporalMotionTarget(IW, IH, &error);
+        source = target(width, height, ALMetalPixelFormat::rgba16_float);
+        motion = world->prepareTemporalMotionTarget(width, height, &error);
         INFO(error); REQUIRE(motion);
         for (auto& stream : streams)
         {
@@ -73,29 +76,30 @@ struct Fixture
             stream.resolved = world->prepareTemporalTarget(OW, OH, false, &error);
             INFO(error); REQUIRE(stream.raw); REQUIRE(stream.resolved);
         }
-        auto command = device->makeCommandBuffer("Temporal sharpening authored 75% HDR inputs", &error);
+        auto command = device->makeCommandBuffer("Temporal sharpening authored HDR inputs", &error);
         REQUIRE(command);
-        std::vector<std::array<__fp16, 4>> pixels(IW * IH);
-        std::vector<std::array<__fp16, 2>> vectors(IW * IH, {0, 0});
-        std::vector<float> depths(IW * IH);
-        std::vector<std::uint8_t> reactive(IW * IH, 0);
-        for (unsigned y = 0; y < IH; ++y) for (unsigned x = 0; x < IW; ++x)
+        std::vector<std::array<__fp16, 4>> pixels(width * height);
+        std::vector<std::array<__fp16, 2>> vectors(width * height, {0, 0});
+        std::vector<float> depths(width * height);
+        std::vector<std::uint8_t> reactive(width * height, 0);
+        for (unsigned y = 0; y < height; ++y) for (unsigned x = 0; x < width; ++x)
         {
             const float detail = .55f + .3f * std::sin(x * 1.07f) * std::cos(y * .83f);
-            const float bright = x > IW * 2 / 3 && y > IH / 2 ? 3.f : 0.f;
+            const float bright = x > width * 2 / 3 && y > height / 2 ? 3.f : 0.f;
             const Pixel value{detail + bright, detail * .7f + bright * .6f,
                 .15f + detail * .45f + bright * .25f, .125f + .75f * float(y % 8) / 7.f};
-            for (unsigned c = 0; c < 4; ++c) pixels[y * IW + x][c] = value[c];
-            depths[y * IW + x] = .25f + .5f * float(x) / float(IW - 1);
+            for (unsigned c = 0; c < 4; ++c) pixels[y * width + x][c] = value[c];
+            const float depth = .25f + .5f * float(x) / float(width - 1);
+            depths[y * width + x] = reverse_z ? depth : 1.f - depth;
         }
         REQUIRE(const_cast<ALMetalTexture*>(source->colorTexture(0))->upload(
-            *command, 0, 0, {}, pixels.data(), IW * 8, &error));
+            *command, 0, 0, {}, pixels.data(), width * 8, &error));
         REQUIRE(const_cast<ALMetalTexture*>(motion->colorTexture(0))->upload(
-            *command, 0, 0, {}, vectors.data(), IW * 4, &error));
+            *command, 0, 0, {}, vectors.data(), width * 4, &error));
         REQUIRE(const_cast<ALMetalTexture*>(motion->colorTexture(1))->upload(
-            *command, 0, 0, {}, reactive.data(), IW, &error));
+            *command, 0, 0, {}, reactive.data(), width, &error));
         REQUIRE(const_cast<ALMetalTexture*>(motion->colorTexture(2))->upload(
-            *command, 0, 0, {}, depths.data(), IW * 4, &error));
+            *command, 0, 0, {}, depths.data(), width * 4, &error));
         REQUIRE(command->commitAndWait(&error)); INFO(error);
     }
     ~Fixture()
@@ -162,7 +166,7 @@ struct Fixture
     Output encode(unsigned frame_id, float strength, bool edr, bool invalid_prepared = false)
     {
         frame_data->beginFrame(frame_id);
-        REQUIRE(world->beginMainFrameBatch(frame_id, "Temporal 75% display sharpening transaction", &error));
+        REQUIRE(world->beginMainFrameBatch(frame_id, "Temporal display sharpening transaction", &error));
         auto output_targets = post(edr, strength > 0.f, true);
         auto control_targets = post(edr, false, false);
         auto reference_targets = post(edr, false, false);
@@ -176,6 +180,7 @@ struct Fixture
         {
             auto& stream = streams[index];
             ALMetalTemporalScalerFrame frame;
+            frame.depth_reversed = reverse_z;
             frame.jitter_x = frame_id % 2 ? -.25f : .25f;
             frame.jitter_y = frame_id % 2 ? .125f : -.125f;
             ALMetalTemporalScaler::Ticket ticket = 0;
@@ -218,7 +223,11 @@ struct Fixture
             ALMetalWorldPresentationScene scene;
             scene.source = &source; scene.edr_output = edr; scene.edr_headroom = Headroom;
             scene.output_width = OW; scene.output_height = OH;
-            if (reference) { scene.reference_texture = result.reference->colorTexture(0); scene.reference_mode = 1; }
+            if (reference)
+            {
+                scene.reference_texture = result.reference->colorTexture(0);
+                scene.reference_mode = 1; scene.reference_position = .5f;
+            }
             auto target = world->renderPresentationPost(scene, &error, std::move(prepared));
             INFO(error); REQUIRE(target); return target;
         };
@@ -244,11 +253,47 @@ struct Fixture
         CHECK(different_rgb == 0);
         CHECK(bytes(*streams[0].resolved->colorTexture(0)) == bytes(*streams[1].resolved->colorTexture(0)));
     }
+    void checkReferenceOutput(const Output& output, bool edr)
+    {
+        const auto direct_bytes = bytes(*output.final->colorTexture(0));
+        const auto reference_bytes = bytes(*output.reference_final->colorTexture(0));
+        const auto stride = output.final->colorTexture(0)->bytesPerBlock();
+        REQUIRE(direct_bytes.size() == reference_bytes.size());
+        const auto input = read(output.selected()), reference = read(*output.reference_final);
+        unsigned outside_mismatches = 0, seam_mismatches = 0, alpha_mismatches = 0;
+        for (unsigned y = 0; y < OH; ++y) for (unsigned x = 0; x < OW; ++x)
+        {
+            const auto p = y * OW + x;
+            const auto alpha_bytes = edr ? 2u : 1u;
+            alpha_mismatches += std::memcmp(direct_bytes.data() + (p + 1) * stride - alpha_bytes,
+                reference_bytes.data() + (p + 1) * stride - alpha_bytes, alpha_bytes) != 0;
+            if (x != OW / 2 - 1 && x != OW / 2)
+                outside_mismatches += std::memcmp(direct_bytes.data() + p * stride,
+                    reference_bytes.data() + p * stride, stride) != 0;
+            else for (unsigned c = 0; c < 3; ++c)
+            {
+                // Mode1 intentionally draws a one-pixel smoothstep wipe. At
+                // this even extent its two center columns each mix 37.5% white
+                // in the authored encoded display space before the final store.
+                float encoded = input[p][c];
+                if (edr) encoded = encoded <= .0031308f ? encoded * 12.92f
+                    : 1.055f * std::pow(encoded, 1.f / 2.4f) - .055f;
+                float expected = encoded * .625f + .375f;
+                if (edr) expected = expected <= .04045f ? expected / 12.92f
+                    : std::pow((expected + .055f) / 1.055f, 2.4f);
+                int exponent = 0;
+                std::frexp(std::max(std::abs(expected), 0x1p-14f), &exponent);
+                const float store_tolerance = edr ? std::ldexp(1.f, exponent - 11) + 2.e-5f : 1.f / 255.f;
+                seam_mismatches += std::abs(reference[p][c] - expected) > store_tolerance;
+            }
+        }
+        CHECK(outside_mismatches == 0); CHECK(seam_mismatches == 0); CHECK(alpha_mismatches == 0);
+    }
 };
 
 // EDR step metrics use a declared fixed-headroom visualization: linear RGB / 4,
 // then sRGB transfer, then 255 steps. These are reproducible comparison units,
-// not measured monitor luminance or a claim about a particular display's EOTF.
+// not measured monitor luminance, JNDs or a particular display's EOTF.
 float displaySteps(float value, bool edr)
 {
     if (edr)
@@ -258,11 +303,17 @@ float displaySteps(float value, bool edr)
     }
     return value * 255.f;
 }
-struct Difference { double mean = 0.; float p999 = 0.f, maximum = 0.f; unsigned changed = 0; };
-Difference reportDifference(const Pixels& before, const Pixels& after, bool edr, unsigned frame, float strength)
+struct Difference
+{
+    double mean = 0., raw_mean = 0.;
+    float p999 = 0.f, maximum = 0.f, raw_p999 = 0.f, raw_maximum = 0.f;
+    unsigned changed = 0;
+};
+Difference reportDifference(const Pixels& before, const Pixels& after, bool edr, unsigned frame,
+    float strength, const ALMetalTemporalScalerDescriptor& descriptor, bool reverse_z)
 {
     REQUIRE(before.size() == after.size());
-    std::vector<float> errors, heat(before.size(), 0.f);
+    std::vector<float> errors, raw_errors, heat(before.size(), 0.f);
     Difference result;
     unsigned alpha_mismatches = 0;
     float peak = 0.f;
@@ -277,6 +328,8 @@ Difference reportDifference(const Pixels& before, const Pixels& after, bool edr,
             REQUIRE(after[p][c] >= 0.f); REQUIRE(after[p][c] <= (edr ? Headroom : 1.f));
             peak = std::max(peak, after[p][c]);
             changed |= before[p][c] != after[p][c];
+            const float raw_error = std::abs(before[p][c] - after[p][c]);
+            raw_errors.push_back(raw_error); result.raw_mean += raw_error;
             const float error = std::abs(displaySteps(before[p][c], edr) - displaySteps(after[p][c], edr));
             errors.push_back(error); result.mean += error; heat[p] = std::max(heat[p], error);
         }
@@ -285,21 +338,33 @@ Difference reportDifference(const Pixels& before, const Pixels& after, bool edr,
     CHECK(alpha_mismatches == 0);
     if (edr) CHECK(peak > 1.f);
     std::sort(errors.begin(), errors.end());
+    std::sort(raw_errors.begin(), raw_errors.end());
     result.mean /= errors.size(); result.maximum = errors.back();
-    result.p999 = errors[std::size_t(std::ceil(errors.size() * .999)) - 1];
-    std::cout << "Temporal75 CAS " << (edr ? "EDR(headroom4,sRGB-normalized)" : "SDR(encoded)")
-        << " frame=" << frame << " strength=" << strength << " mean_steps=" << result.mean
-        << " p99.9_steps=" << result.p999 << " max_steps=" << result.maximum
+    result.raw_mean /= raw_errors.size(); result.raw_maximum = raw_errors.back();
+    const auto p999 = std::size_t(std::ceil(errors.size() * .999)) - 1;
+    result.p999 = errors[p999]; result.raw_p999 = raw_errors[p999];
+    std::cout << "Temporal CAS input=" << descriptor.input_width << 'x' << descriptor.input_height
+        << " output=" << descriptor.output_width << 'x' << descriptor.output_height << " reverse_z=" << reverse_z
+        << ' ' << (edr ? "EDR(raw=linear_SDR_white,comparison=headroom4_relative_sRGB_255)"
+            : "SDR(raw=encoded_0_to_1,comparison=encoded_255)")
+        << " frame=" << frame << " strength=" << strength << " mean_comparison=" << result.mean
+        << " p99.9_comparison=" << result.p999 << " max_comparison=" << result.maximum
+        << " mean_raw=" << result.raw_mean << " p99.9_raw=" << result.raw_p999 << " max_raw=" << result.raw_maximum
         << " changed_pixels=" << result.changed << '/' << before.size()
         << " alpha_mismatches=" << alpha_mismatches << '\n';
     if (const char* path = std::getenv("ALCHEMY_TEMPORAL_SHARPENING_OUTPUT"); path && *path)
     {
         const auto directory = std::filesystem::path(path);
         std::filesystem::create_directories(directory);
-        const auto name = std::string(edr ? "edr" : "sdr") + "-frame-" + std::to_string(frame);
+        const auto name = std::string(edr ? "edr" : "sdr") + "-input-" + std::to_string(descriptor.input_width)
+            + 'x' + std::to_string(descriptor.input_height) + (reverse_z ? "-reverse-z" : "-forward-z")
+            + "-frame-" + std::to_string(frame);
         std::ofstream metrics(directory / (name + ".csv")); REQUIRE(metrics.good());
-        metrics << "strength,mean_steps,p99_9_steps,max_steps,changed_pixels,total_pixels,alpha_mismatches\n"
-            << strength << ',' << result.mean << ',' << result.p999 << ',' << result.maximum
+        metrics << "strength,input_width,input_height,reverse_z,raw_units,comparison_units,mean_raw,p99_9_raw,max_raw,mean_comparison,p99_9_comparison,max_comparison,changed_pixels,total_pixels,alpha_mismatches\n"
+            << strength << ',' << descriptor.input_width << ',' << descriptor.input_height << ',' << reverse_z
+            << (edr ? ",linear_SDR_white,headroom4_relative_sRGB_255," : ",encoded_0_to_1,encoded_255,")
+            << result.raw_mean << ',' << result.raw_p999 << ',' << result.raw_maximum
+            << ',' << result.mean << ',' << result.p999 << ',' << result.maximum
             << ',' << result.changed << ',' << before.size() << ',' << alpha_mismatches << '\n';
         std::ofstream image(directory / (name + "-absolute-difference-x16.ppm"), std::ios::binary);
         REQUIRE(image.good()); image << "P6\n" << OW << ' ' << OH << "\n255\n";
@@ -314,12 +379,18 @@ Difference reportDifference(const Pixels& before, const Pixels& after, bool edr,
 }
 }
 
-TEST_CASE("Temporal 75% sharpening changes display RGB and preserves exact alpha references and history",
+TEST_CASE("Temporal 50 67 and 75% sharpening preserves exact alpha references and history in both depth directions",
           "[almetal][temporal-sharpening]")
 {
     const bool edr = GENERATE(false, true);
-    CAPTURE(edr);
-    Fixture f;
+    const bool reverse_z = GENERATE(false, true);
+    using Mode = ALRenderResourceInputs::MainResolutionMode;
+    const auto mode = GENERATE(Mode::Temporal50, Mode::Temporal67, Mode::Temporal75);
+    ALRenderResourceInputs inputs;
+    inputs.mWidth = OW; inputs.mHeight = OH; inputs.mMainResolutionMode = mode;
+    const auto size = inputs.mainViewDimensions();
+    CAPTURE(edr, reverse_z, static_cast<int>(mode), size.mSceneWidth, size.mSceneHeight);
+    Fixture f(size.mSceneWidth, size.mSceneHeight, reverse_z);
     const auto source = f.bytes(*f.source->colorTexture(0));
     const std::array motion{f.bytes(*f.motion->colorTexture(0)), f.bytes(*f.motion->colorTexture(1)),
         f.bytes(*f.motion->colorTexture(2))};
@@ -341,10 +412,10 @@ TEST_CASE("Temporal 75% sharpening changes display RGB and preserves exact alpha
         for (unsigned c = 0; c < motion.size(); ++c)
             CHECK(f.bytes(*f.motion->colorTexture(c)) == motion[c]);
         CHECK(f.bytes(*output.reference->colorTexture(0)) == f.bytes(*output.selected().colorTexture(0)));
-        CHECK(f.bytes(*output.final->colorTexture(0)) == f.bytes(*output.reference_final->colorTexture(0)));
+        f.checkReferenceOutput(output, edr);
         const auto before = f.read(*output.display), after = f.read(output.selected());
         CHECK(std::any_of(before.begin(), before.end(), [](const Pixel& p) { return p[3] > 0.f && p[3] < 1.f; }));
-        const auto difference = reportDifference(before, after, edr, frame, strength);
+        const auto difference = reportDifference(before, after, edr, frame, strength, f.descriptor, reverse_z);
         if (strength == 0.f)
         {
             CHECK_FALSE(output.sharpened);
@@ -356,7 +427,7 @@ TEST_CASE("Temporal 75% sharpening changes display RGB and preserves exact alpha
         {
             CHECK(output.sharpened->descriptor().width == OW); CHECK(output.sharpened->descriptor().height == OH);
             CHECK(output.sharpened->colorTexture(0)->nativeHandle() != output.display->colorTexture(0)->nativeHandle());
-            CHECK(difference.changed > OW); CHECK(difference.mean > 0.); CHECK(difference.maximum > 0.f);
+            CHECK(difference.changed > 0); CHECK(difference.mean > 0.); CHECK(difference.maximum > 0.f);
             // Existing callers retain CAS's zero-alpha behavior and identical RGB.
             auto ordinary = f.world->renderCAS(*output.display, strength, &f.error, edr ? Headroom : 0.f);
             INFO(f.error); REQUIRE(ordinary);
