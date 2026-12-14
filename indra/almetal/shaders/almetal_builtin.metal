@@ -23040,6 +23040,20 @@ vertex ALMetalTemporalMotionVaryings almetal_temporal_motion_vertex(
     return output;
 }
 
+// Match the native RG16Float target conversion measured on the certified M1
+// Max experiment. The language half conversion rounds to nearest; this native
+// target rounds toward zero. Remove only an overshooting half step, preserving
+// exact encoded equality instead of introducing a rolling motion tolerance.
+static ushort2 almetal_temporal_motion_rg16_bits(float2 value)
+{
+    const half2 nearest = half2(value);
+    ushort2 bits = as_type<ushort2>(nearest);
+    bits -= select(ushort2(0), ushort2(1), abs(float2(nearest)) > abs(value));
+    // Integer equality also preserves subnormal distinctions under fast math.
+    // Only the two representations of numeric zero are equivalent.
+    return select(bits, ushort2(0), (bits & ushort2(0x7fffu)) == ushort2(0));
+}
+
 static ALMetalTemporalMotionOutput almetal_temporal_resolve_surface(
     ALMetalTemporalMotionVaryings input, float alpha,
     float2 underlying_motion, float underlying_reactive, float underlying_depth,
@@ -23111,10 +23125,14 @@ static ALMetalTemporalMotionOutput almetal_temporal_resolve_surface(
         // admits common camera rotation, while parallax remains fail-closed.
         // No UV motion is invented; hard rejection still dominates the mask.
         const float reactive_scale = c.thresholds[min(input.material_index, 7u)].z;
+        // Compare both operands in the actual target representation, without
+        // changing the reference glass rule or the published motion vectors.
+        const bool same_represented_motion = all(almetal_temporal_motion_rg16_bits(motion) ==
+                                                almetal_temporal_motion_rg16_bits(underlying_motion));
         if ((c.coverage.w & 4096u) != 0u && valid &&
             isfinite(alpha) && alpha > 0.0 && alpha < 1.0 &&
             isfinite(reactive_scale) && reactive_scale >= 0.0 && reactive_scale < 1.0 &&
-            all(isfinite(underlying_motion)) && same_motion &&
+            all(isfinite(underlying_motion)) && same_represented_motion &&
             isfinite(underlying_depth) && isfinite(underlying_reactive) && !water_in_front)
             output.reactive = max(underlying_reactive, alpha * reactive_scale);
         // A full-alpha standard blend replaces all preceding color, even in

@@ -57,6 +57,7 @@ struct GlassPixels
     std::vector<std::uint8_t>          actual_rejection, used_rejection, generated_reactivity;
     std::array<float, 2>               jitter{};
     unsigned                           phase = 0, valid_previous = 0, identical_previous_forward_mvp = 0;
+    unsigned                           matrix_only_previous_forward = 0;
 };
 template<class T>
 void glassRaw(const std::filesystem::path& path, const std::vector<T>& pixels)
@@ -507,9 +508,12 @@ struct GlassFixture : Fixture
         m.previous_forward       = previous_forward.data();
         m.previous_forward_count = previous_forward.size();
         for (unsigned i = 0; i < std::min(forwards.size(), previous_forward.size()); ++i)
+        {
             result.identical_previous_forward_mvp +=
                 previous_forward[i].valid && std::memcmp(previous_forward[i].modelview_projection, forwards[i].modelview_projection,
                                                         sizeof(forwards[i].modelview_projection)) == 0;
+            result.matrix_only_previous_forward += previous_forward[i].valid && previous_forward[i].matrix_only_reactive;
+        }
         m.reset                  = history.resetRequired();
         m.animated_alpha_stabilization = settings.animated_alpha_stabilization;
         m.animated_alpha_reactivity = settings.animated_alpha_reactivity;
@@ -1063,6 +1067,7 @@ TEST_CASE("Animated PBR stabilization follows real shared camera rotation and re
                 const auto before = reference.render(off), after = experiment.render(on), under = background.render(on);
                 REQUIRE(after.valid_previous == 2);
                 REQUIRE(after.identical_previous_forward_mvp == 0);
+                REQUIRE(after.matrix_only_previous_forward == 1);
                 sameAnimatedInputs(before, after);
                 unsigned moving = 0, shared = 0;
                 for (unsigned y = 16; y < 48; ++y)
@@ -1077,6 +1082,13 @@ TEST_CASE("Animated PBR stabilization follows real shared camera rotation and re
                                              after.motion[i][1] == under.motion[i][1] && under.actual_rejection[i] == 0;
                         shared += agrees;
                         const int expected = agrees ? int(std::lround(255.f * opacity * scale)) : 255;
+                        if (std::abs(int(after.actual_rejection[i]) - expected) > 1)
+                        {
+                            CAPTURE(yaw, x, y, agrees, expected, int(after.actual_rejection[i]),
+                                    float(after.motion[i][0]), float(after.motion[i][1]),
+                                    float(under.motion[i][0]), float(under.motion[i][1]), int(under.actual_rejection[i]));
+                            REQUIRE(std::abs(int(after.actual_rejection[i]) - expected) <= 1);
+                        }
                         CHECK(std::abs(int(after.actual_rejection[i]) - expected) <= 1);
                     }
                 REQUIRE(moving > 100);
@@ -1102,7 +1114,7 @@ TEST_CASE("Animated PBR stabilization follows real shared camera rotation and re
 TEST_CASE("Animated PBR opacity stabilization cannot override parallax invalid reset material or native-water history",
           "[metal][temporal-glass][animated-alpha][animated-alpha-hard-gates]")
 {
-    for (unsigned guard = 0; guard != 10; ++guard)
+    for (unsigned guard = 0; guard != 11; ++guard)
     {
         CAPTURE(guard);
         GlassFixture fixture(GlassFamily::pbr_single, true);
@@ -1123,6 +1135,7 @@ TEST_CASE("Animated PBR opacity stabilization cannot override parallax invalid r
             case 7: settings.water_input_depth = .075f; break; // Actual water is in front of the pane.
             case 8: settings.water_input_depth = .04f; break; // Behind pane: underlying hard rejection must propagate.
             case 9: fixture.pane.pbrSlots()[0].texture_transform[0][4] += .125f; break;
+            case 10: settings.camera_x = .000001f; break; // Distinct half-subnormal motion must not collapse to zero.
         }
         const auto pixels = fixture.render(settings);
         // Front water can own the depth instead of the pane; both must reject.

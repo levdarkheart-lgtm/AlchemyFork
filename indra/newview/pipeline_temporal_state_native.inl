@@ -248,7 +248,10 @@
         if (!temporal_history.beginFrame(frame,error)) return fail(error ? *error : "Temporal camera history is invalid");
         temporal_jitter = temporal_history.jitterPixels();
         const auto policy = inputs.mainResolutionPolicy();
+        // Native RG16 target rounding is physically qualified on this device.
+        // Other GPUs retain the reference until their conversion is certified.
         animated_alpha_stabilization_active = animated_configuration.first && ordinary &&
+            device->info().name == "Apple M1 Max" &&
             policy.usesMetalFXTemporal() && policy.numerator == 3 && policy.denominator == 4 &&
             LLRender::sReverseZ;
         temporal_effective = true;

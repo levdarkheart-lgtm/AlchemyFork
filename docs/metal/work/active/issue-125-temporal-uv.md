@@ -357,3 +357,42 @@ mask permission against a real zero-alpha background control, preserve uncovered
 pixels and test camera stop. Existing tiny translation/foreground/background
 movement, invalid/material/reset/water exclusions remain. Source changes and
 tests are uncompiled at this checkpoint; live motion benefit remains pending.
+
+## Moving-mask failure, native conversion proof and correction
+
+The first actual rotation run atfdf09d6920 fails4,912/41,800checks. Matching
+stored foreground/background vectors still produce full rejection. A symmetric
+nearest-half comparison fails identically; it is not claimed as a repair.
+Diagnostic counters prove valid matrix-only previous pose. A tiny native
+fixture capture proves the actual uploaded4096permission/R0, reverse-Z1,
+reset0/water-reject0 and runtime builtin hash7dfbcd4c9e7d. An initial capture
+attempt with validation layers rejects native start(code1); a separate
+capture-only launch succeeds. All failed outputs and the temporary diagnostic
+patch remain private. These are source/test diagnostics, not owner FPS samples.
+
+A temporary per-fragment gate mask returns119 atpixel26,16: valid pose, finite
+partial opacity/reactivity/inputs, no water and safe background all pass; only
+motion equality fails. Same-fragment R32/RG16 exports then show raw current
+motion.x0.7449417114257812 storing as0.74462890625, matching fetched background;
+a language nearest-half conversion gives0.7451171875 instead. This directly
+demonstrates toward-zero target storage on this M1Max, not a generic promise
+that every Metal target/GPU rounds this way. [Apple MSL§1.6.7](https://developer.apple.com/metal/Metal-Shading-Language-Specification.pdf#page=18)
+documents native hardware texture-write rounding as the compiler default; the canonical3.1
+offline/runtime flags remain unchanged.
+
+The correction constructs target-format toward-zero codes only for the new
+permission. Integer equality preserves subnormal distinctions; only signed-zero
+encodings canonicalize. It changes no published motion/depth/color bytes or
+reference glass rule. The viewer certificate now explicitly requires AppleM1Max;
+other hardware retains the reference until its native conversion is qualified.
+There is no tolerance, fabricated motion or broad fast-math/compiler change.
+Temporary shader output substitutions and capture/dump hooks are removed.
+
+With API/GPU validation, actual rotation cases now pass41,808assertions and the
+whole glass file passes174,842assertions/12cases. This includes tiny1e-6camera
+translation with distinct half-subnormal motion, existing parallax/material/
+reset/water guards, exact fixed-sampling color/depth/motion identity and stop.
+A read-only integerIEEEcross-check of the conversion algorithm covers253,946
+finite endpoints/adjacent midpoint cases, both signs and subnormal boundaries.
+Final source-pinned app packaging remains next; owner moving-camera image quality,
+full same-frame final-output certificate and performance remain unverified.
