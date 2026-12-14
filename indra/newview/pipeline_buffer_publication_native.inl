@@ -149,19 +149,9 @@ try
     std::memcpy(batch.normal_matrix, view.normal_matrix, sizeof(batch.normal_matrix));
     std::memcpy(batch.rigged_normal_matrix, view.rigged_normal_matrix, sizeof(batch.rigged_normal_matrix));
     std::memcpy(batch.texture_matrix, view.texture_matrix, sizeof(batch.texture_matrix));
-    // Stamp the stable matrix-driven route after copying the immutable source.
-    // Held atlas phases keep the same filtering policy; prior validity does not
-    // participate in color sampling or material-history identity.
-    batch.temporal_animated_alpha_filtering = capture.animated_alpha_stabilization_active &&
-        !gCubeSnapshot && !gSnapshot && !capture.impostor_bake &&
-        !indexed_source && params.mTextureMatrix &&
-        (!gCubeSnapshot || mHeroProbeManager.isMirrorPass()) &&
-        batch.pre_water_pbr && (batch.pre_water_alpha || batch.post_water_alpha) &&
-        !capture.rigged && !batch.avatar_skinning && !batch.avatar_rigid &&
-        !batch.avatar_alpha && !batch.alpha_mask && !batch.pre_water_particle &&
-        !batch.water_surface && !batch.water_haze && !batch.impostor &&
-        batch.pre_water_source_rgb == ALMetalBlendFactor::source_alpha &&
-        batch.pre_water_destination_rgb == ALMetalBlendFactor::one_minus_source_alpha;
+    // View policy is finalized by the PBR-alpha decorator, after alpha/blend
+    // facts exist; it must never be inherited from the immutable prototype.
+    batch.temporal_animated_alpha_filtering = false;
 
     if (capture.rigged)
     {

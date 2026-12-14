@@ -13112,6 +13112,17 @@ void LLPipeline::captureMetalImpostorPBRAlphaBatch(
             capture.clearDraws();
             return;
         }
+        // PBR alpha is decorated only after generic source publication. Stamp
+        // this per-view policy here, with final alpha/blend/depth facts. Held
+        // atlas cells retain the policy independently of previous validity.
+        batch.temporal_animated_alpha_filtering = capture.animated_alpha_stabilization_active &&
+            params.mTextureMatrix && !gCubeSnapshot && !gSnapshot && !capture.impostor_bake &&
+            !depth_only && !batch.post_water_depth_only && !batch.post_water_glow &&
+            !capture.rigged && !batch.avatar_skinning && !batch.avatar_rigid &&
+            !batch.avatar_alpha && !batch.alpha_mask && !batch.pre_water_particle &&
+            !batch.water_surface && !batch.water_haze && !batch.impostor &&
+            batch.pre_water_source_rgb == ALMetalBlendFactor::source_alpha &&
+            batch.pre_water_destination_rgb == ALMetalBlendFactor::one_minus_source_alpha;
     }
 }
 

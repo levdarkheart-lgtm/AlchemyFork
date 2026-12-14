@@ -256,7 +256,6 @@ struct Capture
     bool impostor_alpha_active=false,world_post_deferred_active=false,impostor_bake=false;
     bool impostor_fullbright=false,impostor_shiny=false,impostor_emboss=false;
     bool alpha_mask=false,rigged=false,pbr=true;
-    bool animated_alpha_stabilization_active=false;
     bool material_normal_map=false,material_specular_map=false,pbr_glow=false;
     bool post_water_pbr_glow=false,world_post_deferred_phase=false,world_post_water_alpha_active=false;
     U32 material_alpha_mode=0;
@@ -297,7 +296,7 @@ struct LLPipeline
     LLCullResult::drawinfo_iterator beginRenderMap(U32 type){return sCull->beginRenderMap(type);}
     LLCullResult::drawinfo_iterator endRenderMap(U32 type){return sCull->endRenderMap(type);}
 };
-bool gCubeSnapshot=false,gSnapshot=false;
+bool gCubeSnapshot=false;
 U64 matrix_builds=0;
 // Named identity-camera inputs shared identically by raw and group capture.
 // These preserve the actual owner model values, including region rebases;
