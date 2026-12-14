@@ -91,9 +91,15 @@ not by itself explain the first two pass-through outputs.
   selected no tests and exited 8; it is retained separately from the corrected
   file-level invocation. Graphics-preferences ASan/UBSan fixture passed 631 checks.
 - Harness and final strict owned-API audit passed. Both canonical CPU CTests
-  passed again against the final code. The native wrapper test is compiled and
-  registered as `almetal_tests/almetal_frame_interpolator_test`; execution is
-  paused for the parent's Temporal capture.
+  passed again against the final code. After the parent's explicit GPU release,
+  `almetal_tests/almetal_frame_interpolator_test` passed295,038 assertions in one
+  case under confirmed Metal API/GPU validation, with no validation failures.
+  CTest time was0.17s; the independently55s-bounded invocation completed in0.655s.
+  Six native encode calls/five submissions exercised two seeds, third ready,
+  precommit refusal, meaningful last-color/output alias negatives, abandon/reseed
+  and stream reset. The fixture used private RGBA16F color/UI/output,
+  128×72 motion/depth →256×144 color, finite forward depth and zero jitter.
+  This is transaction/finite-output evidence, not visible pacing or image parity.
 - Physical visible paired order/spacing, bounded drawable backpressure and
   latency remain unverified. No viewer FPS improvement is claimed.
 - The direct moving-feature fixture used finite forward depth and zero jitter.
@@ -142,11 +148,11 @@ One early ad-hoc surface syntax check lacked the SDL dependency include and
 failed; the later canonical configured builds compiled the surface successfully.
 The corrected alias negative control uses the last submitted color for both
 current and previous, so the existing previous-world identity check would pass
-without the new alias guard. Its compiled GPU test still has not been executed.
+without the new alias guard. The test binary SHA256 was
+`5f60d0caeacd9d1da0d2271e92dc2517b28a34be625a3e18a46fa1043d197f98`;
+its later validation run passed. Viewer remained closed and no display work ran.
 
-Next: when the parent releases the GPU boundary, execute the one bounded native
-wrapper CTest under `MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1`. Keep the app closed
-while the owner's current review build is in use. In the later owner trial,
+Next: keep the app closed until the separately coordinated owner trial. In that trial,
 verify actual positive generated/real presentation counts and spacing in the
 visible normal EDR view, then static/pan quality and real-vs-display FPS. The
 advanced graphics resolution-status tooltip and five-second Metal log report
