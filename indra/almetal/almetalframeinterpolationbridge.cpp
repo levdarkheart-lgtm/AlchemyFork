@@ -14,14 +14,19 @@ struct ALMetalFrameInterpolationBridge::Impl
         double last_schedule_host = 0., resume_after_host = 0.;
         std::uint64_t latest_pair = 0;
     };
+    struct Observation
+    {
+        double generated_time = 0., real_time = 0., desired_interval = 0.;
+        std::uint64_t epoch = 0;
+    };
     struct Consumers
     {
         ALMetalFrameInterpolationPacket current;
         ALMetalRetainedBackground::Lease previous;
         std::shared_ptr<const ALMetalRenderTarget> output;
-        double generated_time = 0., real_time = 0.;
-        double desired_interval = 0.;
-        std::uint64_t epoch = 0;
+        // Late native callbacks retain only this small observation record,
+        // never the pool/history/budget leases after Surface retirement.
+        std::shared_ptr<Observation> observation = std::make_shared<Observation>();
     };
     const ALMetalDevice& device;
     std::unique_ptr<ALMetalFrameInterpolator> effect;
@@ -173,8 +178,8 @@ try
     {
         std::lock_guard lock(p.counters->mutex);
         if (reset) { ++p.counters->epoch; p.cancel_pending_pairs = true; }
-        p.consumers->epoch = p.counters->epoch;
-        p.consumers->desired_interval = p.minimum_duration;
+        p.consumers->observation->epoch = p.counters->epoch;
+        p.consumers->observation->desired_interval = p.minimum_duration;
         p.counters->value.state = p.encoding.interpolation_ready ? "awaiting presentation" : "warmup";
         p.counters->value.reason = p.encoding.interpolation_ready ? "" : "two real-only seed calls after reset";
     }
@@ -199,8 +204,8 @@ std::shared_ptr<const void> ALMetalFrameInterpolationBridge::presentationOwner()
 
 ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
 {
-    auto owner = mImpl->consumers;
-    if (!owner) return {};
+    if (!mImpl->consumers) return {};
+    auto owner = mImpl->consumers->observation;
     auto counters = mImpl->counters;
     return [owner, counters](const ALMetalSurfacePairEvent& event) {
         std::lock_guard lock(counters->mutex);
