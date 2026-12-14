@@ -9449,6 +9449,13 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
 
             // Acquire every active downstream pooled owner before MetalFX exposes the native command.
             // The opaque-generation safeguard remains in force throughout encoding and abandonment.
+            static LLCachedControl<S32> temporal_sharpness(
+                gSavedSettings, "RenderMetalFXTemporalSharpness", 0);
+            // Freeze the control for this world before reserving its output. It
+            // never feeds Temporal history or changes the history identity.
+            const F32 temporal_output_sharpness = capture.temporal_effective &&
+                !capture.aurora_selected && !cutout_snapshot
+                ? F32(llclamp(temporal_sharpness(), 0, 100)) / 100.f : 0.f;
             ALMetalWorldTemporalPostTargets temporal_post_targets;
             if (capture.temporal_effective)
             {
@@ -9465,6 +9472,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                 config.bloom_halation = bloom.halation;
                 config.cross_filter = wants_native_bloom && bloom.cross_filter;
                 config.reference_capture = mReferenceStillWanted && !sCutoutRender && !gCubeSnapshot;
+                config.temporal_sharpening = temporal_output_sharpness > 0.f;
                 std::string prepare_error;
                 auto prepared = capture.renderer->prepareTemporalPostTargets(config, &prepare_error);
                 if (!prepared)
@@ -10095,24 +10103,28 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                         spatial_fallback = "This view does not support MetalFX reconstruction";
                     capture.presentation_resolution_mode = capture.temporal_effective && capture.temporal_encoded ? (capture.aurora_selected ? 4u : 3u) : fixed_scaled_scene ? 1u : 0u;
 
-                    // MetalFX owns reconstruction sharpening. Keep the configured
-                    // CAS value for Standard/linear modes and creation fallback,
-                    // without stacking it in front of an admitted MetalFX pass.
-                    // Darwin's display sharpening is native-only. Demand CAS
-                    // whenever the configured sharpness is positive; a
-                    // pipeline or execution failure makes the complete native
-                    // display transaction ineligible for publication.
+                    // Spatial and Aurora retain their existing sharpening policy.
+                    // MetalFX Temporal has an independent optional output filter:
+                    // after reconstruction/display mapping, before glow/UI, with
+                    // no feedback into the retained reconstruction history.
                     static LLCachedControl<F32> cas_sharpness(
                         gSavedSettings, "RenderCASSharpness", 0.4f);
+                    const bool temporal_output_cas = capture.temporal_effective &&
+                        capture.temporal_encoded && !capture.aurora_selected &&
+                        temporal_output_sharpness > 0.f;
+                    const F32 output_sharpness = temporal_output_cas
+                        ? temporal_output_sharpness : cas_sharpness();
                     const bool wants_native_cas =
-                        !cutout_snapshot && !metalfx_ready && !capture.temporal_effective && cas_sharpness() > 0.f;
+                        !cutout_snapshot && (temporal_output_cas ||
+                            (!metalfx_ready && !capture.temporal_effective && cas_sharpness() > 0.f));
                     bool exact_cas = exact_antialiasing;
                     if (exact_antialiasing && wants_native_cas)
                     {
                         std::string cas_error;
                         auto cas_target = capture.renderer->renderCAS(
-                            *display_target, cas_sharpness(), &cas_error,
-                            display.edr_output ? display.edr_headroom : 0.f);
+                            *display_target, output_sharpness, &cas_error,
+                            display.edr_output ? display.edr_headroom : 0.f,
+                            temporal_output_cas, std::move(temporal_post_targets.sharpening));
                         if (cas_target)
                         {
                             display_target = std::move(cas_target);
@@ -10121,7 +10133,8 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                         {
                             exact_cas = false;
                             LL_WARNS("Metal")
-                                << "Native world CAS retained GL: "
+                                << (temporal_output_cas ? "Temporal output sharpening canceled this world: "
+                                    : "Native world CAS retained GL: ")
                                 << cas_error << LL_ENDL;
                         }
                     }

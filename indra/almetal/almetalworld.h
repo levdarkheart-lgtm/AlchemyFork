@@ -2307,12 +2307,13 @@ struct ALMetalWorldTemporalPostConfig
     bool edr_output = false;
     std::uint32_t bloom_mip_count = 0, bloom_resolution_scale = 0;
     bool bloom_halation = false, cross_filter = false, reference_capture = false;
+    bool temporal_sharpening = false;
 };
 
 struct ALMetalWorldTemporalPostTargets
 {
     ALMetalWorldBloomTargets bloom;
-    std::unique_ptr<ALMetalRenderTarget> display, presentation, reference;
+    std::unique_ptr<ALMetalRenderTarget> display, presentation, reference, sharpening;
 };
 
 // The production non-HDR glow owner. It preserves glowExtractF/glowF's
@@ -3327,12 +3328,15 @@ public:
     // scope or another post owner prevents sharpening from being folded into
     // final presentation. SDR retains its normalized format; positive explicit
     // edr_headroom selects linear RGBA16Float and its HDR amplitude range. Alpha
-    // intentionally becomes zero, matching CASF.glsl's vec4-zero
-    // initialization.
+    // normally becomes zero, matching CASF.glsl's vec4-zero initialization.
+    // Output-only Temporal sharpening preserves center alpha explicitly and
+    // consumes its pre-acquired target after native Temporal makes the plan opaque.
     std::unique_ptr<ALMetalRenderTarget> renderCAS(
         const ALMetalRenderTarget& source,
         float sharpness,
-        std::string* error = nullptr, float edr_headroom = 0.f);
+        std::string* error = nullptr, float edr_headroom = 0.f,
+        bool preserve_alpha = false,
+        std::unique_ptr<ALMetalRenderTarget> prepared_output = nullptr);
 
     // Apply the post-tonemap one-pass FXAA 3.11 quality path used by the
     // viewer. Quality 0..3 maps to the legacy presets 12/23/28/39; the retained

@@ -18882,9 +18882,9 @@ fragment float4 almetal_world_cas_fragment(
         ((b + d + f + h) * weight + e) * reciprocal_weight,
         float3(0.0), float3(limit));
 
-    // The standalone GLSL pass initializes a vec4 to zero and only writes
-    // RGB through CasFilter, so alpha intentionally remains zero.
-    return float4(result, 0.0);
+    // Standalone CAS retains its historical zero alpha. Temporal's optional
+    // output-only filter leaves the current display alpha untouched.
+    return float4(result, constants.params.z != 0.0 ? source.read(uint2(p)).a : 0.0);
 }
 
 fragment float4 almetal_pbr_preview_fragment(

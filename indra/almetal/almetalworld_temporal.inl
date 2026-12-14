@@ -40,6 +40,13 @@ ALMetalWorldGBufferRenderer::prepareTemporalPostTargets(
         "Alchemy native world display-post target");
     result.display = mImpl->makeRenderTarget(*mImpl->device, display_descriptor, error);
     if (!result.display) return std::nullopt;
+    if (config.temporal_sharpening)
+    {
+        const auto sharpening_descriptor = postTargetDescriptor(config.width, config.height,
+            display_descriptor.colors[0].format, "Alchemy MetalFX Temporal output sharpening");
+        result.sharpening = mImpl->makeRenderTarget(*mImpl->device, sharpening_descriptor, error);
+        if (!result.sharpening) return std::nullopt;
+    }
     const auto presentation_descriptor = postTargetDescriptor(config.presentation_width, config.presentation_height,
         config.edr_output ? ALMetalPixelFormat::rgba16_float : ALMetalPixelFormat::bgra8_unorm,
         "Alchemy native world final-presentation target");

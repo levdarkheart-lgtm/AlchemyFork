@@ -685,6 +685,7 @@ namespace
     struct alignas(16) WorldCASConstants
     {
         // x = the negative CAS peak produced by CasSetup.
+        // y = explicit EDR headroom; z = preserve source alpha for Temporal output.
         float params[4]{};
     };
     static_assert(sizeof(WorldCASConstants) == 16);
@@ -15929,8 +15930,11 @@ std::unique_ptr<ALMetalRenderTarget>
 ALMetalWorldGBufferRenderer::renderCAS(
     const ALMetalRenderTarget& source,
     float sharpness,
-    std::string* error, float edr_headroom)
+    std::string* error, float edr_headroom, bool preserve_alpha,
+    std::unique_ptr<ALMetalRenderTarget> prepared_output)
 {
+    Impl::GBufferFailureScope temporal_transaction(
+        mImpl && mImpl->command_batch_temporal_encoded ? mImpl.get() : nullptr, error);
     if (!mImpl || !mImpl->device)
     {
         setError(error, "Metal world CAS is incomplete");
@@ -15981,8 +15985,18 @@ ALMetalWorldGBufferRenderer::renderCAS(
     output_descriptor.label = format == ALMetalPixelFormat::rgb10a2_unorm
         ? "Alchemy native HDR world CAS target"
         : "Alchemy native non-HDR world CAS target";
-    auto output = mImpl->makeRenderTarget(
-        *mImpl->device, output_descriptor, error);
+    if (prepared_output && !preparedPostTargetMatches(*prepared_output, output_descriptor))
+    {
+        setError(error, "Pre-acquired Temporal sharpening output is incompatible");
+        return nullptr;
+    }
+    if (mImpl->command_batch_temporal_encoded && !prepared_output)
+    {
+        setError(error, "Temporal sharpening requires a pre-acquired output");
+        return nullptr;
+    }
+    auto output = prepared_output ? std::move(prepared_output)
+        : mImpl->makeRenderTarget(*mImpl->device, output_descriptor, error);
     if (!output)
     {
         return nullptr;
@@ -15990,13 +16004,15 @@ ALMetalWorldGBufferRenderer::renderCAS(
 
     WorldCASConstants constants{};
     constants.params[1] = edr_headroom;
+    constants.params[2] = preserve_alpha ? 1.f : 0.f;
     const float clamped_sharpness = std::clamp(sharpness, 0.f, 1.f);
     constants.params[0] = -1.f /
         (8.f + (5.f - 8.f) * clamped_sharpness);
 
     std::unique_ptr<ALMetalCommandBuffer> owned_command;
     ALMetalCommandBuffer* command = mImpl->acquireCommandBuffer(
-        "Alchemy native world CAS", owned_command, error);
+        preserve_alpha ? "Alchemy native Temporal output sharpening" : "Alchemy native world CAS",
+        owned_command, error);
     if (!command)
     {
         return nullptr;
@@ -16006,7 +16022,8 @@ ALMetalWorldGBufferRenderer::renderCAS(
     pass_config.colors[0].store = ALMetalStoreAction::store;
     auto pass = output->makeRenderPass(pass_config, error);
     auto encoder = pass ? ALMetalRenderEncoder::begin(
-        *command, *pass, "Alchemy world CAS encoder", error) : nullptr;
+        *command, *pass, preserve_alpha ? "Alchemy Temporal output sharpening encoder"
+            : "Alchemy world CAS encoder", error) : nullptr;
     if (!encoder)
     {
         return nullptr;
@@ -16032,6 +16049,7 @@ ALMetalWorldGBufferRenderer::renderCAS(
     {
         return nullptr;
     }
+    temporal_transaction.succeeded = true;
     return output;
 }
 
