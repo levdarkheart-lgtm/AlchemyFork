@@ -3786,7 +3786,7 @@
       "id": "PPD-839",
       "title": "Animated-texture pool loses temporal coherence in owner recordings",
       "status": "investigating",
-      "next_action": "Resume the same verified build with capture enabled after owner Quit, identify actual pool draws/transforms/blend/motion/reactive, then select only the attributed bounded repair."
+      "next_action": "Select a bounded animated-material quality experiment using the actual atlas/translucency contract; do not treat atlas steps as exact UV motion or apply a blanket reactive cap. A filtering-only Class3 route must use stable producer qualification and matched live evidence."
     }
   ]
 }

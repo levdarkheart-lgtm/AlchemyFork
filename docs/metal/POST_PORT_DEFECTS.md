@@ -20409,12 +20409,14 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Owner: Issue125 Temporal material attribution
 - Discovered: 2026-12-14
 - Original reference: Owner-supplied stationary Spatial75/Temporal75 recordings of the same apparent pool view; exact material and effective paths require actual-frame qualification.
-- Evidence: [Issue125 investigation](work/active/issue-125-temporal-uv.md); private originals and independent ROI metrics support a localized pool coherence difference while pavement/trunk remain static. Current source rejects changed UV transforms, but incident causation is not established.
-- Next action: Resume the same verified build with capture enabled after owner Quit, identify actual pool draws/transforms/blend/motion/reactive, then select only the attributed bounded repair.
-- Verification: Source and recording review completed; the pasted Aurora explanation and projection-space motion formula require correction. Current-session capture attach is unavailable; a guarded same-build launcher is prepared. No behavioral repair, native build, rendered candidate or owner fix acceptance is claimed.
+- Evidence: [Issue125 investigation](work/active/issue-125-temporal-uv.md); three same-build captures and replay exports join the pool PBR-alpha color/motion draws to stationary geometry, discrete1/8 texture-atlas selections and full reactive rejection. Spatial executes FXAA and uses a different bias; complete displayed-instability causation and a repair remain unqualified.
+- Next action: Select a bounded animated-material quality experiment using the actual atlas/translucency contract; do not treat atlas steps as exact UV motion or apply a blanket reactive cap. A filtering-only Class3 route must use stable producer qualification and matched live evidence.
+- Verification: Recording/source review, three actual-frame captures, replay attachments and captured-to-bundled shader hash match completed on review69952/source1993fbf46b. Settings restored; startup-to-normal-Quit log watch completed with unresolved asset/HTTP families retained. No behavioral repair, native build, rendered candidate or owner fix acceptance is claimed.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-14: Registered the owner report before any behavioral repair. Preserve accepted static glass and independent foliage failures; do not apply A/B/C together or assume no FPS cost.
+
+- 2026-12-14: Actual-frame attribution confirms the object PBR-alpha pool, atlas-style tile jumps and full history rejection with sharpening0. Source-identical geometry and bound draw inputs reject proposalA as an exact atlas-motion repair. Preserve failed unanchored CLI session and successful anchored replay exports; no renderer behavior changed.

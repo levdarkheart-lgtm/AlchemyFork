@@ -128,8 +128,10 @@ marker, process exit and no fatal indication. The same verified69952 executable
 was reopened with capture enabled as PID37218. Its actual private log is open,
 OpenHTJ2K0.27.0 is confirmed and the byte-zero startup watcher is following it.
 `gpucapture list` now exposes that exact process and its CAMetalLayer boundary.
-The session is at login readiness; owner login/settling is pending. No behavioral
-source edit, native build or GPU repair test has begun in this task.
+The owner logged in at Home, prepared the pool and selected Temporal75. Three
+actual-frame captures completed; normal Quit and process exit were verified after
+restoring Temporal75/sharpening60. No behavioral source edit, native build or GPU
+repair test has begun in this task.
 
 Next: inspect one or two CAMetalLayer drawables with a240-second finish deadline
 and at most one retry. Join the pool to actual color/motion draws, blend family,
@@ -153,3 +155,76 @@ and last-successfully-submitted predecessor. Existing motion varyings cannot
 prove transported texel containment within the same triangle or affine chart.
 These facts constrain a possible repair; they do not identify the pool producer.
 The private producer-contract review preserves exact source references.
+
+## Actual pool attribution — completed 14 December 2026
+
+Same review69952/source1993fbf46b and executable hash above. Captured builtin
+library is3,184,496bytes, SHA2568d23ed3a6e12c80b0c356ff018d1dc9e0da39a340e530e935be7dc17dc522d82,
+byte-identical to the app's almetal_builtin.metallib. Sole OpenHTJ2K decoding and
+actual private log binding were verified. The startup-to-Quit watcher retained
+material/texture/HTTP failures without claiming they explain the pool; it reports
+normal Quit/process exit and no fatal indication. No other viewer was launched.
+
+| Control | Requested layer iterations | Collector wall seconds | Saved bytes |
+| --- | ---: | ---: | ---: |
+| Temporal75, sharpening60 | 2 | 17.14 | 12,943,651,571 |
+| Temporal75, sharpening0 | 1 | 15.56 | 12,453,152,406 |
+| Spatial75 | 1 | 15.94 | 12,634,693,122 |
+
+All collectors returned0 within240-second deadlines. These wall times are capture
+costs, not rendering benchmarks. Effective input2592x1626/output3456x2168 is75%
+per dimension. Actual final drawable isRGBA16Float with automatic display output
+selected; this does not assert constant macOS EDR headroom. Camera, avatar and
+environment were not changed. Spatial executes MetalFX Spatial with a preceding
+FXAA encoder. Temporal executes MetalFX Temporal, with the captured mask joined
+through the actual native reactiveMaskTexture setter to reconstruction.
+
+The pool is an object, as the owner confirms, not native Linden water. In the
+unsharpened trace, color cb9/re14/draw91 is the PBR-alpha pipeline:64triangles,
+source-alpha/one-minus-source-alpha RGB blending, read-only reverse-Z depth.
+The before/after attachment shows the empty tiled pool becoming the water illusion.
+Motion cb9/re19/draw1072 uses the identical vertex/index resources and192indices.
+At raw input pixel800,600, reactive changes0 atdraw1071 to255 atdraw1072; the
+final mask covers the pool. This attribution is independent of native-water
+rejection. Bound PBR alpha factor is approximately.749 and geometric current and
+previous MVPs are byte-identical. Motion extent_bias is-1.4150375/reactive1, with
+coverage0x78e: qualified current coverage exists, trustworthy-history bit32 absent.
+Color's actual sampling bias matches motion replay exactly.
+
+Both real worlds in the sharpening60 trace retain identical pool geometry hash
+01c0e494857d14871b4b4990fdb1b1f939ae81b335b49473151efef32915d4fc.
+Their texture matrices scale each axis by1/8; translation jumps from(0,1/8) to
+(7/8,0). The unsharpened capture selects another1/8 cell. These are discrete
+atlas-style selections, not evidence of a continuous flowing-UV correspondence.
+The exact network animation flags/rate were not captured and are not inferred.
+Spatial's matched geometry uses bias-.4150375 and its ordinary FXAA route.
+
+## Decision from actual evidence
+
+The history-rejection lead is grounded. ProposalA is not an exact repair for this
+pool: jumping to a different authored atlas frame does not establish movement of
+last frame's texels; inverse UV translation can leave the prior surface chart.
+The translucent foreground also combines with a stationary background. Do not
+turn that jump into geometric motion or silently grant history. ProposalB's
+blanket cap/opaque-final contrast remains unjustified and can retain wrong history.
+
+A smaller proposalC variant is technically feasible as Class3/default-Off:
+remove only Temporal's extra-1 bias for a stable, producer-qualified matrix-driven
+PBR-alpha route, sharing the bias across color, motion-alpha and history tokens.
+It must not depend on frame-to-frame validity or matrix-change results. This is
+a detail/filtering trade, not an exact motion repair or a demonstrated solution.
+CPU estimates from the actual mesh put much of the normal-map footprint in
+magnification; sampler LOD/benefit is not measured, so a large gain is not promised.
+No A/B/C behavior was implemented or owner acceptance claimed. Any next renderer
+candidate needs an explicitly selected quality contract and matched live check;
+current reference, static glass and water safeguards remain intact.
+
+Private attribution JSON, bound constants/maps/geometry, native API joins,
+before/after PNGs and previews remain with the capture receipt. Diagnostic PNG
+previews are reduced; motion/reactive previews flip native GL-row storage for
+viewing. Numeric mask checks use original PNG samples. No display/HDR equality
+certificate or whole-application performance conclusion is derived from previews.
+The first unanchored gpudebug session disappeared after useful exports; exact
+cause is unproved. One anchored retry completed the remaining fetches, and all
+owned replay sessions were terminated; no session remains. No per-draw profiling
+was requested. Issue67's independent experiment remains on its separate branch.
