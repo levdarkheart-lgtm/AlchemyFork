@@ -113,26 +113,36 @@ not by itself explain the first two pass-through outputs.
 
 ## Local candidate — not launched
 
-Code source: `08da0964202faa73f22d82835d1c6b4f6aa0702e`.
-Later task-record/test-only commits do not change that compiled app code identity.
-This initial artifact is superseded by the SDK-compatibility follow-up; its
-replacement must be rebuilt and verified before a trial. The follow-up guards
-new27-only properties at compile time, retaining the documented SDK26.4 build
-floor. Infinite projection is real-only without the newer exact-matrix API.
+Code source: `fd7215a501c955a95af931417689111fe4fb8a03`.
+Later task-record-only commits do not change that compiled app code identity.
 App: `build-Darwin-ninja-os-arm64-issue67/newview/Release/Alchemy Frame Interpolation Experiment.app`,
-version26.4.0.69938, bundle ID
+version 26.4.0.69941, bundle ID
 `org.alchemyviewer.viewer.frame-interpolation-experiment`.
 
-`verify_app.sh` checked346 Mach-O slices, with0 non-ARM64 slices. Deep/strict
+The native property guards preserve compilation against older SDK headers;
+actual SDK26.4 compilation was not run. Infinite projection is real-only without
+SDK/runtime27 exact matrices. The ordinary main stream's real world serial may
+restart, so only exact retained backing identity classifies a UI redraw; an ID
+collision cannot suppress a reset transaction.
+
+`verify_app.sh` checked 346 Mach-O slices, with 0 non-ARM64 slices. Deep/strict
 codesign verification passed; signature is ad-hoc, not Developer ID/notarization.
-Executable UUID: `3AA25031-B141-3296-9C8C-63902309E725`.
+Executable UUID: `3D28F163-BBC3-38A8-B09F-DF2D6B91B2F8`.
 Executable SHA256:
-`0be63e6bab7d7717323316055e1ff4f52e9e578ff1b8de6b59fb0c2105ae4289`.
+`c0eda7cf514d2dbf978086e7b687db211202a060db8872bae0614b9bb21b955d`.
 Built-in metallib SHA256:
 `c91fd109e06f62ff13381d0b40769c1cbfc58633cf0c067da1c52beb3071fc7c`.
 Full commands, build logs and artifact receipt remain private under the evidence
 root above. No viewer run means actual runtime decoder/log identity is still
 unobserved; the canonical build consumed its CMake-verified OpenHTJ2K receipt.
+The prior unlaunched source08da/version69938 receipt is preserved separately;
+that artifact was superseded by SDK/stream-reset follow-ups.
+
+One early ad-hoc surface syntax check lacked the SDL dependency include and
+failed; the later canonical configured builds compiled the surface successfully.
+The corrected alias negative control uses the last submitted color for both
+current and previous, so the existing previous-world identity check would pass
+without the new alias guard. Its compiled GPU test still has not been executed.
 
 Next: when the parent releases the GPU boundary, execute the one bounded native
 wrapper CTest under `MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1`. Keep the app closed
