@@ -1,0 +1,436 @@
+/**
+ * @file almetal_temporal_sharpening_test.mm
+ * @brief Physical MetalFX 75% output sharpening, reference and history contracts.
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+#include "../almetalworld.h"
+#include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
+
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdlib>
+#include <cstring>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <memory>
+#include <vector>
+
+namespace
+{
+using Pixel = std::array<float, 4>;
+using Pixels = std::vector<Pixel>;
+constexpr unsigned IW = 96, IH = 72, OW = 128, OH = 96;
+constexpr float Headroom = 4.f;
+
+struct Settlement { unsigned committed = 0, abandoned = 0; bool history = false; };
+struct Stream
+{
+    std::unique_ptr<ALMetalTemporalScaler> scaler;
+    std::unique_ptr<ALMetalRenderTarget> raw, resolved;
+};
+struct Output
+{
+    std::unique_ptr<ALMetalRenderTarget> display, control_display, sharpened;
+    std::unique_ptr<ALMetalRenderTarget> reference, final, reference_final, control_final;
+    std::array<std::shared_ptr<Settlement>, 2> settlements;
+    const ALMetalRenderTarget& selected() const { return sharpened ? *sharpened : *display; }
+};
+
+struct Fixture
+{
+    std::string error;
+    std::unique_ptr<ALMetalDevice> device;
+    std::unique_ptr<ALMetalWorldGBufferRenderer> world;
+    std::shared_ptr<ALMetalWorldFrameData> frame_data;
+    std::unique_ptr<ALMetalRenderTarget> source, motion;
+    ALMetalTemporalScalerDescriptor descriptor{IW, IH, OW, OH};
+    std::array<Stream, 2> streams; // Sharpened display stream and always-bypassed control.
+
+    Fixture()
+    {
+        device = ALMetalDevice::create(&error, ALMetalResourcePlanMode::enabled);
+        INFO(error); REQUIRE(device);
+        const auto support = ALMetalTemporalScaler::support(*device);
+        REQUIRE(support.supported); REQUIRE(support.reactive_mask);
+        world = ALMetalWorldGBufferRenderer::create(*device, 1, &error);
+        INFO(error); REQUIRE(world);
+        frame_data = ALMetalWorldFrameData::create(*device, &error); REQUIRE(frame_data);
+        frame_data->beginFrame(1); world->setFrameData(frame_data);
+        source = target(IW, IH, ALMetalPixelFormat::rgba16_float);
+        motion = world->prepareTemporalMotionTarget(IW, IH, &error);
+        INFO(error); REQUIRE(motion);
+        for (auto& stream : streams)
+        {
+            stream.scaler = ALMetalTemporalScaler::create(*device, &error);
+            INFO(error); REQUIRE(stream.scaler);
+            ALMetalTemporalScalerRequirements requirements;
+            REQUIRE(stream.scaler->prepare(descriptor, requirements, &error)); INFO(error);
+            stream.raw = world->prepareTemporalTarget(OW, OH,
+                alMetalHasUsage(requirements.output_usage, ALMetalTextureUsage::shader_write), &error);
+            stream.resolved = world->prepareTemporalTarget(OW, OH, false, &error);
+            INFO(error); REQUIRE(stream.raw); REQUIRE(stream.resolved);
+        }
+        auto command = device->makeCommandBuffer("Temporal sharpening authored 75% HDR inputs", &error);
+        REQUIRE(command);
+        std::vector<std::array<__fp16, 4>> pixels(IW * IH);
+        std::vector<std::array<__fp16, 2>> vectors(IW * IH, {0, 0});
+        std::vector<float> depths(IW * IH);
+        std::vector<std::uint8_t> reactive(IW * IH, 0);
+        for (unsigned y = 0; y < IH; ++y) for (unsigned x = 0; x < IW; ++x)
+        {
+            const float detail = .55f + .3f * std::sin(x * 1.07f) * std::cos(y * .83f);
+            const float bright = x > IW * 2 / 3 && y > IH / 2 ? 3.f : 0.f;
+            const Pixel value{detail + bright, detail * .7f + bright * .6f,
+                .15f + detail * .45f + bright * .25f, .125f + .75f * float(y % 8) / 7.f};
+            for (unsigned c = 0; c < 4; ++c) pixels[y * IW + x][c] = value[c];
+            depths[y * IW + x] = .25f + .5f * float(x) / float(IW - 1);
+        }
+        REQUIRE(const_cast<ALMetalTexture*>(source->colorTexture(0))->upload(
+            *command, 0, 0, {}, pixels.data(), IW * 8, &error));
+        REQUIRE(const_cast<ALMetalTexture*>(motion->colorTexture(0))->upload(
+            *command, 0, 0, {}, vectors.data(), IW * 4, &error));
+        REQUIRE(const_cast<ALMetalTexture*>(motion->colorTexture(1))->upload(
+            *command, 0, 0, {}, reactive.data(), IW, &error));
+        REQUIRE(const_cast<ALMetalTexture*>(motion->colorTexture(2))->upload(
+            *command, 0, 0, {}, depths.data(), IW * 4, &error));
+        REQUIRE(command->commitAndWait(&error)); INFO(error);
+    }
+    ~Fixture()
+    {
+        // Callbacks must settle before their reconstructors are destroyed.
+        if (world) world->cancelCommandBatch();
+        if (device) device->waitUntilIdle();
+    }
+    std::unique_ptr<ALMetalRenderTarget> target(unsigned width, unsigned height,
+        ALMetalPixelFormat format)
+    {
+        ALMetalRenderTargetDescriptor config;
+        config.width = width; config.height = height; config.colors[0].format = format;
+        auto result = ALMetalRenderTarget::create(*device, config, &error);
+        INFO(error); REQUIRE(result); return result;
+    }
+    std::vector<std::uint8_t> bytes(const ALMetalTexture& texture)
+    {
+        const auto stride = texture.width() * texture.bytesPerBlock();
+        std::vector<std::uint8_t> result(stride * texture.height());
+        REQUIRE(texture.readback(*device, 0, 0, {}, result.data(), stride, &error));
+        INFO(error); return result;
+    }
+    Pixels read(const ALMetalRenderTarget& target)
+    {
+        const auto& texture = *target.colorTexture(0);
+        const auto raw = bytes(texture);
+        Pixels result(texture.width() * texture.height());
+        for (unsigned p = 0; p < result.size(); ++p)
+        {
+            if (texture.descriptor().format == ALMetalPixelFormat::rgba16_float)
+            {
+                std::array<__fp16, 4> half;
+                std::memcpy(half.data(), raw.data() + p * 8, 8);
+                for (unsigned c = 0; c < 4; ++c) result[p][c] = half[c];
+            }
+            else if (texture.descriptor().format == ALMetalPixelFormat::rgb10a2_unorm)
+            {
+                std::uint32_t packed;
+                std::memcpy(&packed, raw.data() + p * 4, 4);
+                result[p] = {float(packed & 1023u) / 1023.f,
+                    float((packed >> 10) & 1023u) / 1023.f,
+                    float((packed >> 20) & 1023u) / 1023.f, float(packed >> 30) / 3.f};
+            }
+            else
+            {
+                REQUIRE(texture.descriptor().format == ALMetalPixelFormat::bgra8_unorm);
+                result[p] = {raw[p * 4 + 2] / 255.f, raw[p * 4 + 1] / 255.f,
+                    raw[p * 4] / 255.f, raw[p * 4 + 3] / 255.f};
+            }
+        }
+        return result;
+    }
+    ALMetalWorldTemporalPostTargets post(bool edr, bool sharpening, bool reference)
+    {
+        ALMetalWorldTemporalPostConfig config;
+        config.width = config.presentation_width = OW;
+        config.height = config.presentation_height = OH;
+        config.edr_output = edr; config.temporal_sharpening = sharpening;
+        config.reference_capture = reference;
+        auto result = world->prepareTemporalPostTargets(config, &error);
+        INFO(error); REQUIRE(result); return std::move(*result);
+    }
+    Output encode(unsigned frame_id, float strength, bool edr, bool invalid_prepared = false)
+    {
+        frame_data->beginFrame(frame_id);
+        REQUIRE(world->beginMainFrameBatch(frame_id, "Temporal 75% display sharpening transaction", &error));
+        auto output_targets = post(edr, strength > 0.f, true);
+        auto control_targets = post(edr, false, false);
+        auto reference_targets = post(edr, false, false);
+        if (invalid_prepared)
+            output_targets.sharpening = target(OW - 1, OH, edr
+                ? ALMetalPixelFormat::rgba16_float : ALMetalPixelFormat::rgb10a2_unorm);
+        auto exposure = world->prepareTemporalExposure(.5f, nullptr, &error);
+        INFO(error); REQUIRE(exposure);
+        Output result;
+        for (unsigned index = 0; index < streams.size(); ++index)
+        {
+            auto& stream = streams[index];
+            ALMetalTemporalScalerFrame frame;
+            frame.jitter_x = frame_id % 2 ? -.25f : .25f;
+            frame.jitter_y = frame_id % 2 ? .125f : -.125f;
+            ALMetalTemporalScaler::Ticket ticket = 0;
+            REQUIRE(world->encodeTemporalUpscale(*stream.scaler, descriptor,
+                *source->colorTexture(0), *motion, *stream.raw, frame, ticket, &error,
+                exposure->colorTexture(0))); INFO(error); REQUIRE(ticket);
+            const std::array<float, 2> jitter{frame.jitter_x, frame.jitter_y};
+            REQUIRE(world->resolveTemporalColor(*source, *stream.raw, *stream.resolved,
+                &error, jitter.data())); INFO(error);
+            auto settled = result.settlements[index] = std::make_shared<Settlement>();
+            auto* scaler = stream.scaler.get();
+            REQUIRE(world->observeCommandBatchSettlement([scaler, ticket, settled](bool committed)
+            {
+                if (committed) { ++settled->committed; settled->history = scaler->submitted(ticket); }
+                else { ++settled->abandoned; scaler->abandon(ticket); }
+            }, &error));
+        }
+        const auto display = [&](unsigned index, std::unique_ptr<ALMetalRenderTarget> prepared)
+        {
+            ALMetalWorldDisplayPostScene scene;
+            scene.source = streams[index].resolved.get(); scene.hdr = true;
+            scene.static_exposure = .5f; scene.edr_output = edr; scene.edr_headroom = Headroom;
+            auto target = world->renderDisplayPost(scene, &error, std::move(prepared));
+            INFO(error); REQUIRE(target); return target;
+        };
+        result.display = display(0, std::move(output_targets.display));
+        result.control_display = display(1, std::move(control_targets.display));
+        if (strength > 0.f)
+        {
+            result.sharpened = world->renderCAS(*result.display, strength, &error,
+                edr ? Headroom : 0.f, true, std::move(output_targets.sharpening));
+            if (invalid_prepared) { CHECK_FALSE(result.sharpened); return result; }
+            INFO(error); REQUIRE(result.sharpened);
+        }
+        result.reference = world->capturePresentationReference(result.selected(), &error,
+            std::move(output_targets.reference)); INFO(error); REQUIRE(result.reference);
+        const auto present = [&](const ALMetalRenderTarget& source,
+            std::unique_ptr<ALMetalRenderTarget> prepared, bool reference)
+        {
+            ALMetalWorldPresentationScene scene;
+            scene.source = &source; scene.edr_output = edr; scene.edr_headroom = Headroom;
+            scene.output_width = OW; scene.output_height = OH;
+            if (reference) { scene.reference_texture = result.reference->colorTexture(0); scene.reference_mode = 1; }
+            auto target = world->renderPresentationPost(scene, &error, std::move(prepared));
+            INFO(error); REQUIRE(target); return target;
+        };
+        result.final = present(result.selected(), std::move(output_targets.presentation), false);
+        result.reference_final = present(result.selected(), std::move(reference_targets.presentation), true);
+        result.control_final = present(*result.control_display, std::move(control_targets.presentation), false);
+        return result;
+    }
+    void commit(const Output& output)
+    {
+        REQUIRE(world->commitCommandBatch(&error)); INFO(error);
+        device->waitUntilIdle();
+        for (const auto& settled : output.settlements)
+        { CHECK(settled->committed == 1); CHECK(settled->abandoned == 0); CHECK(settled->history); }
+    }
+    void checkUnsharpenedStreams()
+    {
+        const auto raw = read(*streams[0].raw), control = read(*streams[1].raw);
+        unsigned different_rgb = 0;
+        // MetalFX alpha is unspecified; resolve restores the authored world alpha.
+        for (unsigned p = 0; p < raw.size(); ++p) for (unsigned c = 0; c < 3; ++c)
+        { REQUIRE(std::isfinite(raw[p][c])); different_rgb += raw[p][c] != control[p][c]; }
+        CHECK(different_rgb == 0);
+        CHECK(bytes(*streams[0].resolved->colorTexture(0)) == bytes(*streams[1].resolved->colorTexture(0)));
+    }
+};
+
+// EDR step metrics use a declared fixed-headroom visualization: linear RGB / 4,
+// then sRGB transfer, then 255 steps. These are reproducible comparison units,
+// not measured monitor luminance or a claim about a particular display's EOTF.
+float displaySteps(float value, bool edr)
+{
+    if (edr)
+    {
+        value = std::clamp(value / Headroom, 0.f, 1.f);
+        value = value <= .0031308f ? value * 12.92f : 1.055f * std::pow(value, 1.f / 2.4f) - .055f;
+    }
+    return value * 255.f;
+}
+struct Difference { double mean = 0.; float p999 = 0.f, maximum = 0.f; unsigned changed = 0; };
+Difference reportDifference(const Pixels& before, const Pixels& after, bool edr, unsigned frame, float strength)
+{
+    REQUIRE(before.size() == after.size());
+    std::vector<float> errors, heat(before.size(), 0.f);
+    Difference result;
+    unsigned alpha_mismatches = 0;
+    float peak = 0.f;
+    for (unsigned p = 0; p < before.size(); ++p)
+    {
+        bool changed = false;
+        alpha_mismatches += before[p][3] != after[p][3];
+        for (unsigned c = 0; c < 4; ++c)
+        { REQUIRE(std::isfinite(before[p][c])); REQUIRE(std::isfinite(after[p][c])); }
+        for (unsigned c = 0; c < 3; ++c)
+        {
+            REQUIRE(after[p][c] >= 0.f); REQUIRE(after[p][c] <= (edr ? Headroom : 1.f));
+            peak = std::max(peak, after[p][c]);
+            changed |= before[p][c] != after[p][c];
+            const float error = std::abs(displaySteps(before[p][c], edr) - displaySteps(after[p][c], edr));
+            errors.push_back(error); result.mean += error; heat[p] = std::max(heat[p], error);
+        }
+        result.changed += changed;
+    }
+    CHECK(alpha_mismatches == 0);
+    if (edr) CHECK(peak > 1.f);
+    std::sort(errors.begin(), errors.end());
+    result.mean /= errors.size(); result.maximum = errors.back();
+    result.p999 = errors[std::size_t(std::ceil(errors.size() * .999)) - 1];
+    std::cout << "Temporal75 CAS " << (edr ? "EDR(headroom4,sRGB-normalized)" : "SDR(encoded)")
+        << " frame=" << frame << " strength=" << strength << " mean_steps=" << result.mean
+        << " p99.9_steps=" << result.p999 << " max_steps=" << result.maximum
+        << " changed_pixels=" << result.changed << '/' << before.size()
+        << " alpha_mismatches=" << alpha_mismatches << '\n';
+    if (const char* path = std::getenv("ALCHEMY_TEMPORAL_SHARPENING_OUTPUT"); path && *path)
+    {
+        const auto directory = std::filesystem::path(path);
+        std::filesystem::create_directories(directory);
+        const auto name = std::string(edr ? "edr" : "sdr") + "-frame-" + std::to_string(frame);
+        std::ofstream metrics(directory / (name + ".csv")); REQUIRE(metrics.good());
+        metrics << "strength,mean_steps,p99_9_steps,max_steps,changed_pixels,total_pixels,alpha_mismatches\n"
+            << strength << ',' << result.mean << ',' << result.p999 << ',' << result.maximum
+            << ',' << result.changed << ',' << before.size() << ',' << alpha_mismatches << '\n';
+        std::ofstream image(directory / (name + "-absolute-difference-x16.ppm"), std::ios::binary);
+        REQUIRE(image.good()); image << "P6\n" << OW << ' ' << OH << "\n255\n";
+        for (float error : heat)
+        {
+            const std::array<std::uint8_t, 3> color{std::uint8_t(std::lround(std::min(error * 16.f, 255.f))), 0, 0};
+            image.write(reinterpret_cast<const char*>(color.data()), color.size());
+        }
+        REQUIRE(metrics.good()); REQUIRE(image.good());
+    }
+    return result;
+}
+}
+
+TEST_CASE("Temporal 75% sharpening changes display RGB and preserves exact alpha references and history",
+          "[almetal][temporal-sharpening]")
+{
+    const bool edr = GENERATE(false, true);
+    CAPTURE(edr);
+    Fixture f;
+    const auto source = f.bytes(*f.source->colorTexture(0));
+    const std::array motion{f.bytes(*f.motion->colorTexture(0)), f.bytes(*f.motion->colorTexture(1)),
+        f.bytes(*f.motion->colorTexture(2))};
+    constexpr std::array strengths{0.f, .35f, 1.f, 0.f};
+    for (unsigned frame = 1; frame <= strengths.size(); ++frame)
+    {
+        const float strength = strengths[frame - 1]; CAPTURE(frame, strength);
+        const auto commits = ALMetalDevice::committedCommandBufferCount();
+        auto output = f.encode(frame, strength, edr);
+        CHECK(ALMetalDevice::committedCommandBufferCount() == commits);
+        f.commit(output);
+        CHECK(ALMetalDevice::committedCommandBufferCount() == commits + 1);
+        CHECK(output.display->descriptor().colors[0].format == (edr
+            ? ALMetalPixelFormat::rgba16_float : ALMetalPixelFormat::rgb10a2_unorm));
+        CHECK(output.final->descriptor().colors[0].format == (edr
+            ? ALMetalPixelFormat::rgba16_float : ALMetalPixelFormat::bgra8_unorm));
+        f.checkUnsharpenedStreams();
+        CHECK(f.bytes(*f.source->colorTexture(0)) == source);
+        for (unsigned c = 0; c < motion.size(); ++c)
+            CHECK(f.bytes(*f.motion->colorTexture(c)) == motion[c]);
+        CHECK(f.bytes(*output.reference->colorTexture(0)) == f.bytes(*output.selected().colorTexture(0)));
+        CHECK(f.bytes(*output.final->colorTexture(0)) == f.bytes(*output.reference_final->colorTexture(0)));
+        const auto before = f.read(*output.display), after = f.read(output.selected());
+        CHECK(std::any_of(before.begin(), before.end(), [](const Pixel& p) { return p[3] > 0.f && p[3] < 1.f; }));
+        const auto difference = reportDifference(before, after, edr, frame, strength);
+        if (strength == 0.f)
+        {
+            CHECK_FALSE(output.sharpened);
+            CHECK(&output.selected() == output.display.get());
+            CHECK(difference.changed == 0); CHECK(difference.maximum == 0.f);
+            CHECK(f.bytes(*output.final->colorTexture(0)) == f.bytes(*output.control_final->colorTexture(0)));
+        }
+        else
+        {
+            CHECK(output.sharpened->descriptor().width == OW); CHECK(output.sharpened->descriptor().height == OH);
+            CHECK(output.sharpened->colorTexture(0)->nativeHandle() != output.display->colorTexture(0)->nativeHandle());
+            CHECK(difference.changed > OW); CHECK(difference.mean > 0.); CHECK(difference.maximum > 0.f);
+            // Existing callers retain CAS's zero-alpha behavior and identical RGB.
+            auto ordinary = f.world->renderCAS(*output.display, strength, &f.error, edr ? Headroom : 0.f);
+            INFO(f.error); REQUIRE(ordinary);
+            const auto original_contract = f.read(*ordinary);
+            unsigned rgb_mismatches = 0, nonzero_alpha = 0;
+            for (unsigned p = 0; p < after.size(); ++p)
+            {
+                for (unsigned c = 0; c < 3; ++c) rgb_mismatches += original_contract[p][c] != after[p][c];
+                nonzero_alpha += original_contract[p][3] != 0.f;
+            }
+            CHECK(rgb_mismatches == 0); CHECK(nonzero_alpha == 0);
+        }
+        for (const auto& stream : f.streams)
+        {
+            const auto stats = stream.scaler->stats();
+            CHECK(stats.submitted_calls == frame); CHECK(stats.reset_calls == 1);
+            CHECK(stats.creation_successes == 1); CHECK(stats.abandoned_calls == 0);
+            CHECK(stats.gpu_failures == 0); CHECK(stats.history_valid);
+        }
+    }
+}
+
+TEST_CASE("Temporal sharpening preacquires pooled output before opaque MetalFX work",
+          "[almetal][temporal-sharpening][resource-plan]")
+{
+    const bool edr = GENERATE(false, true);
+    Fixture f;
+    for (unsigned frame = 1; frame <= 4; ++frame)
+    {
+        CAPTURE(edr, frame);
+        const auto before = f.world->renderTargetPoolStats();
+        { auto output = f.encode(frame, .5f, edr); f.commit(output); }
+        const auto after = f.world->renderTargetPoolStats();
+        CHECK(after.acquisitions > before.acquisitions);
+        if (frame > 1)
+            CHECK(after.acquisitions - before.acquisitions == after.reuses - before.reuses);
+    }
+}
+
+TEST_CASE("Temporal sharpening rejection and cancellation abandon history without changing retained output",
+          "[almetal][temporal-sharpening][transaction]")
+{
+    const bool edr = GENERATE(false, true);
+    const bool invalid_prepared = GENERATE(false, true);
+    CAPTURE(edr, invalid_prepared);
+    Fixture f;
+    auto accepted = f.encode(1, .35f, edr); f.commit(accepted);
+    const auto retained = f.bytes(*accepted.final->colorTexture(0));
+    const auto source = f.bytes(*f.source->colorTexture(0));
+    const auto depth = f.bytes(*f.motion->colorTexture(2));
+    const auto commits = ALMetalDevice::committedCommandBufferCount();
+    auto rejected = f.encode(2, 1.f, edr, invalid_prepared);
+    auto completion = f.world->commandBatchCompletion(); REQUIRE(completion);
+    if (invalid_prepared) CHECK_FALSE(f.world->commitCommandBatch(&f.error));
+    else f.world->cancelCommandBatch();
+    CHECK(ALMetalDevice::committedCommandBufferCount() == commits);
+    CHECK_FALSE(f.world->commandBatchActive()); CHECK(completion->isComplete());
+    for (unsigned index = 0; index < f.streams.size(); ++index)
+    {
+        CHECK(rejected.settlements[index]->committed == 0);
+        CHECK(rejected.settlements[index]->abandoned == 1);
+        const auto stats = f.streams[index].scaler->stats();
+        CHECK(stats.encoded_calls == 2); CHECK(stats.submitted_calls == 1);
+        CHECK(stats.abandoned_calls == 1); CHECK_FALSE(stats.history_valid);
+    }
+    CHECK(f.bytes(*accepted.final->colorTexture(0)) == retained);
+    CHECK(f.bytes(*f.source->colorTexture(0)) == source);
+    CHECK(f.bytes(*f.motion->colorTexture(2)) == depth);
+    auto recovered = f.encode(3, .5f, edr); f.commit(recovered);
+    f.checkUnsharpenedStreams();
+    for (const auto& stream : f.streams)
+    {
+        CHECK(stream.scaler->stats().reset_calls == 2); // Cancellation, not strength, invalidates history.
+        CHECK(stream.scaler->stats().submitted_calls == 2); CHECK(stream.scaler->stats().gpu_failures == 0);
+    }
+    CHECK(f.bytes(*accepted.final->colorTexture(0)) == retained);
+}
