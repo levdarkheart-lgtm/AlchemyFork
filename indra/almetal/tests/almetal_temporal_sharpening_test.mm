@@ -253,7 +253,10 @@ struct Fixture
     }
     void commit(const Output& output)
     {
+        const auto commits = ALMetalDevice::committedCommandBufferCount();
         REQUIRE(world->commitCommandBatch(&error)); INFO(error);
+        CHECK(ALMetalDevice::committedCommandBufferCount() == commits + 1);
+        // The idle wait submits its own barrier; it is not a frame submission.
         device->waitUntilIdle();
         for (const auto& settled : output.settlements)
         { CHECK(settled->committed == 1); CHECK(settled->abandoned == 0); CHECK(settled->history); }
@@ -417,7 +420,6 @@ TEST_CASE("Temporal 50 67 and 75% sharpening preserves exact alpha references an
         auto output = f.encode(frame, strength, edr);
         CHECK(ALMetalDevice::committedCommandBufferCount() == commits);
         f.commit(output);
-        CHECK(ALMetalDevice::committedCommandBufferCount() == commits + 1);
         CHECK(output.display->descriptor().colors[0].format == (edr
             ? ALMetalPixelFormat::rgba16_float : ALMetalPixelFormat::rgb10a2_unorm));
         CHECK(output.final->descriptor().colors[0].format == (edr
