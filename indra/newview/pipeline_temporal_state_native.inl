@@ -218,6 +218,8 @@
         catch (const std::bad_alloc&) { return fail("Real motion completion storage is unavailable"); }
         if (spatial_motion)
         {
+            if (!ALMetalFrameInterpolator::supported(*device))
+                return fail("Native frame interpolation is unsupported on this device/OS");
             if (gUseWireframe || RlvActions::hasBehaviour(RLV_BHVR_SETSPHERE))
                 return fail("Spatial motion unsupported in wireframe or restricted vision");
             const auto* surface = gGL.getMetalPresentationSurface();
