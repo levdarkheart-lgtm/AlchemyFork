@@ -297,7 +297,7 @@ struct LLPipeline
     LLCullResult::drawinfo_iterator beginRenderMap(U32 type){return sCull->beginRenderMap(type);}
     LLCullResult::drawinfo_iterator endRenderMap(U32 type){return sCull->endRenderMap(type);}
 };
-bool gCubeSnapshot=false;
+bool gCubeSnapshot=false,gSnapshot=false;
 U64 matrix_builds=0;
 // Named identity-camera inputs shared identically by raw and group capture.
 // These preserve the actual owner model values, including region rebases;

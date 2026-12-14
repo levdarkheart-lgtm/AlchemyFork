@@ -153,6 +153,7 @@ try
     // Held atlas phases keep the same filtering policy; prior validity does not
     // participate in color sampling or material-history identity.
     batch.temporal_animated_alpha_filtering = capture.animated_alpha_stabilization_active &&
+        !gCubeSnapshot && !gSnapshot && !capture.impostor_bake &&
         !indexed_source && params.mTextureMatrix &&
         (!gCubeSnapshot || mHeroProbeManager.isMirrorPass()) &&
         batch.pre_water_pbr && (batch.pre_water_alpha || batch.post_water_alpha) &&
