@@ -280,7 +280,7 @@ ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
             // qualify cadence against its actual refresh period; positive order
             // alone is no longer labelled active/pacing-qualified.
             value.state="generated (cadence pending visible check)";
-            value.reason="completion-driven deadlines add one pair of presentation latency";
+            value.reason="completion-driven deadlines add presentation latency (not yet measured)";
             if (value.last_pair_interval<=0.) { c.restart_required=true; value.reason="paired drawable order failed"; }
         }
     };
