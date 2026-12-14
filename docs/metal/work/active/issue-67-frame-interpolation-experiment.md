@@ -235,7 +235,7 @@ new viewer launch, owner settings change or final quality acceptance is claimed.
 
 ## Qualified local handoff — build 26.4.0.69957
 
-This remains a **Class3 deliberate-quality-trade experiment**, default off;
+This remains a **Class 3 deliberate-quality-trade experiment**, default off;
 no final image-quality/default acceptance or release qualification is implied.
 
 Final compiled source is `85b4b091ddae0cdf0aa5423944dbc09ecc6abf31` (also verified in the generated
@@ -248,41 +248,41 @@ there was no compile/link failure.
 
 | Focused check | Actual result |
 | --- | --- |
-| Production interpolation wrapper | 295,038 assertions /1case passed |
-| Real pose/history ledger | 2,237 assertions /25cases passed |
-| Paired deadline/timeout policy (CPU) | 56 assertions /5cases passed |
-| Outer frame budget | 6,301 assertions /62cases passed |
-| Motion/depth/render regression, including new Spatial case | 53,014 assertions /17cases passed |
+| Production interpolation wrapper | 295,038 assertions / 1 case passed |
+| Real pose/history ledger | 2,237 assertions / 25 cases passed |
+| Paired deadline/timeout policy (CPU) | 56 assertions / 5 cases passed |
+| Outer frame budget | 6,301 assertions / 62 cases passed |
+| Motion/depth/render regression, including new Spatial case | 53,014 assertions / 17 cases passed |
 
 Native tests confirmed Metal API and GPU validation enabled with no validation
-failure. The initial combined invocation took23.49s, exited8 because the new test
+failure. The initial combined invocation took 23.49 s, exited 8 because the new test
 called the batch-only opaque-depth copy outside a batch; the other four selections
 passed. That failure and its receipt remain private. Production already uses the
-proper active main batch. Test-only commit`e8f97120be` began the depth/motion batch
-and committed before readback; the affected motion selection then passed in19.01s
-CTest /19.47s bounded invocation. The new case verifies real nonzero rigid,
+proper active main batch. Test-only commit `e8f97120be` began the depth/motion batch
+and committed before readback; the affected motion selection then passed in 19.01 s
+CTest / 19.47 s bounded invocation. The new case verifies real nonzero rigid,
 attachment and avatar motion at zero raster jitter and byte-identical original
 G-buffer colors, depth and stencil. It does not claim whole-scene final-HDR parity.
 
-Native evidence source is`e8f97120be` (the four unchanged selections ran on
+Native evidence source is `e8f97120be` (the four unchanged selections ran on
 `273b6b9424`). The only subsequent product-code change was one diagnostic string:
 latency is now explicitly unmeasured rather than described by an assumed amount.
 No extra GPU run was performed for that wording change. GPU ownership was released
 to the parent immediately after the affected check, with no viewer/window launch.
 
 Final app: `/Users/dekstroza/.codex/worktrees/issue-67-frame-interpolation/Alchemy/build-Darwin-ninja-os-arm64-issue67-spatial-pacing/newview/Release/Alchemy Spatial Interpolation Experiment.app`.
-Bundle ID:`org.alchemyviewer.viewer.spatial-interpolation-experiment`.
-Executable UUID:`62082F36-D97F-3382-9494-68B5EB4A1131`.
-Executable SHA256:`0b536a86c4237884aa72868fc919c8a547ca645cebaee69ff3c6da2b7a1ce3da`.
-Built-in metallib SHA256:`c91fd109e06f62ff13381d0b40769c1cbfc58633cf0c067da1c52beb3071fc7c` (unchanged shader source).
-`verify_app.sh` checked346 Mach-O slices, zero non-ARM64; final deep/strict codesign
+Bundle ID: `org.alchemyviewer.viewer.spatial-interpolation-experiment`.
+Executable UUID: `62082F36-D97F-3382-9494-68B5EB4A1131`.
+Executable SHA256: `0b536a86c4237884aa72868fc919c8a547ca645cebaee69ff3c6da2b7a1ce3da`.
+Built-in metallib SHA256: `c91fd109e06f62ff13381d0b40769c1cbfc58633cf0c067da1c52beb3071fc7c` (unchanged shader source).
+`verify_app.sh` checked 346 Mach-O slices, zero non-ARM64; final deep/strict codesign
 verification passed. Signature is ad-hoc, not Developer ID/notarized. Harness,
 strict owned-API audit and `git diff --check` passed. Full command/log/source/app
 receipts are in the private evidence root above, notably
 `spatial-pacing-app-receipt.json`; no private captures are uploaded.
 
 To try later, when the parent releases the owner viewer boundary: use the named
-app, keep normal EDR, select Spatial75, then Develop→Rendering→**Frame Interpolation
+app, keep normal EDR, select Spatial75, then Develop → Rendering → **Frame Interpolation
 (Performance Experiment)**. Preserve the normal camera/environment. The ordinary
 viewer FPS still counts real rendering; inspect increasing generated/real positive
 presentation counts and actual/target pair intervals in the graphics resolution
@@ -296,5 +296,5 @@ requires the parent's continuous actual-session log watch from startup to Quit.
 Visible activation/cadence/backpressure, static/pan/animated content/transparent UI
 quality, real rendering cost and end-to-end added latency remain **pending**.
 The earlier centroid failure and no-new-host-allocation gate remain **unpassed**.
-This app was not launched, and no camera/avatar/settings, old app bundles, other
+This app was not launched, and no camera/avatar/personal settings, old app bundles, other
 worktrees, main/shared ledgers, publication or releases were changed.
