@@ -20,7 +20,10 @@ app/source and worktree are retained, not treated as accepted main behavior.
 The existing owner viewer is review69952, source1993fbf46b, executable SHA256
 5663c99dd49756e64ca4030bfc7ac62d40d6b44ad79aa554ebf1d7bd8cbaba98.
 Its motion-owner/history files agree with main; optional resolve sharpening is a
-separate downstream change. Do not rebuild its running bundle. Runtime actual
+separate downstream change. Its live strength in the supplied clips is not
+established; capture and record that control and use an explicit zero-strength
+Temporal control before attributing amplification to the base reconstruction.
+Do not rebuild its running bundle. Runtime actual
 pixel decoding is OpenHTJ2K0.27.0; OpenJPEG is header/encoding support.
 
 ## Recording review
@@ -84,6 +87,25 @@ declare its supported material/animation contract and preserve hard rejection fo
 invalid poses, camera cuts, depth/disocclusion, unsupported transforms and water.
 No FPS invariance or gain is assumed. Correlation alone can reward smearing or
 frozen animation; correct flow, trails and movement-stop checks remain necessary.
+
+## Bounded mathematical alternative, not a selected repair
+
+Independent source/mathematical review confirms a previous-space solve on a
+single nondegenerate UV triangle: recover homogeneous previous clip as an affine
+function of UV, shift all four clip components to the corresponding previous
+texel, then perspective-divide. Derivative-basis coefficients must not simply be
+added to geometric screen motion. This still needs current/previous effective UV
+transforms, coherent derivatives and proof that transport stays within the same
+triangle or continuous chart, plus finite/positive-W/conditioning bounds.
+
+Existing input.texcoord is already current-transformed sampling UV, including
+PBR transforms; it is not raw base UV. Legacy BLEND's adapter also does not copy
+those UV coordinates into its zero-initialized motion varying. Any implementation
+must qualify each actual material caller, continuous animation semantics and map
+transform relationships. Matrix differences alone cannot identify atlas flips.
+Partial transparency still combines multiple motion fields, so this solve cannot
+by itself justify history for a moving translucent layer over static background.
+No code or synthetic pass substitutes for the missing actual pool attribution.
 
 ## Actual-frame boundary and prepared capture
 
