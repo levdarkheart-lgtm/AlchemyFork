@@ -841,9 +841,9 @@ bool ALMetalSurface::presentRealAfterPairs(ALMetalCommandBuffer& command_buffer,
     ALMetalDrawable& drawable, std::function<void(double)> presented_handler, std::string* error)
 {
     if (!requireMainThread(error)) return false;
-    presentationVisibility();
     if (!mImpl || !mImpl->paired)
         return present(command_buffer, drawable, error, 0., std::move(presented_handler));
+    presentationVisibility(); // Only a previously enabled pair has a tail to retire.
     std::lock_guard lock(mImpl->paired->mutex);
     const double now = CACurrentMediaTime();
     const double tail = mImpl->paired->last_issued_real_deadline;
