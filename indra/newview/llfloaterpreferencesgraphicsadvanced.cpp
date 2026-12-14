@@ -76,6 +76,7 @@ bool LLFloaterPreferenceGraphicsAdvanced::postBuild()
     mAntialiasingQuality = getChild<LLComboBox>("fsaa quality");
     mSharpening = getChild<LLSliderCtrl>("RenderSharpness");
     mAuroraSharpening = getChild<LLSliderCtrl>("RenderAuroraSharpness");
+    mMetalFXTemporalSharpening = getChild<LLSliderCtrl>("RenderMetalFXTemporalSharpness");
     refreshMainResolutionStatus();
 
     mComplexityChangedSignal = gSavedSettings.getControl("RenderAvatarMaxComplexity")->getCommitSignal()->connect(
@@ -122,6 +123,17 @@ void LLFloaterPreferenceGraphicsAdvanced::refreshMainResolutionStatus()
     const auto choice = ALRenderResourceInputs::mainResolutionModeFromSetting(
         gSavedSettings.getS32("RenderMetalMainResolutionMode"));
     const auto policy = ALRenderResourceInputs::mainResolutionPolicy(choice);
+    using Fallback = ALMainResolutionStatus::Fallback;
+    const char* fallback_reason = "main_resolution_unavailable";
+    switch (status.fallback)
+    {
+        case Fallback::Unavailable: break;
+        case Fallback::SpatialAARequired: fallback_reason = "main_resolution_spatial_aa_required"; break;
+        case Fallback::TemporalHDRRequired: fallback_reason = "main_resolution_temporal_hdr_required"; break;
+        case Fallback::RestrictedVision: fallback_reason = "main_resolution_restricted_vision"; break;
+        case Fallback::Wireframe: fallback_reason = "main_resolution_wireframe"; break;
+        case Fallback::LegacyOrNoPost: fallback_reason = "main_resolution_legacy_or_no_post"; break;
+    }
     const U32 aa = gSavedSettings.getU32("RenderFSAAType");
     const bool post_aa_selected = aa == 1 || aa == 2;
     const bool spatial_requires_aa = policy.usesSpatial() && !post_aa_selected;
@@ -137,6 +149,14 @@ void LLFloaterPreferenceGraphicsAdvanced::refreshMainResolutionStatus()
         : !controls.effective ? "main_resolution_pending"
         : policy.usesAurora() ? "main_resolution_aurora_sharpening_fallback"
         : "main_resolution_aurora_sharpening_select"));
+    mMetalFXTemporalSharpening->setEnabled(controls.allowsMetalFXTemporalSharpening());
+    LLStringUtil::format_map_t sharpening_args;
+    sharpening_args["[REASON]"] = getString(fallback_reason);
+    mMetalFXTemporalSharpening->setToolTip(getString(controls.allowsMetalFXTemporalSharpening()
+        ? "main_resolution_metalfx_temporal_sharpening"
+        : !controls.effective ? "main_resolution_pending"
+        : policy.method == ALMainResolutionControls::Method::Temporal ? "main_resolution_metalfx_temporal_sharpening_fallback"
+        : "main_resolution_metalfx_temporal_sharpening_select", sharpening_args));
 
     const std::string aa_tooltip = !post_aa_available ? getString("main_resolution_temporal_aa") :
         spatial_requires_aa ? getString("main_resolution_spatial_aa_required") : std::string{};
@@ -169,18 +189,7 @@ void LLFloaterPreferenceGraphicsAdvanced::refreshMainResolutionStatus()
         }
         if (*controls.effective != policy.method)
         {
-            using Fallback = ALMainResolutionStatus::Fallback;
-            const char* reason = "main_resolution_unavailable";
-            switch (status.fallback)
-            {
-                case Fallback::Unavailable: break;
-                case Fallback::SpatialAARequired: reason = "main_resolution_spatial_aa_required"; break;
-                case Fallback::TemporalHDRRequired: reason = "main_resolution_temporal_hdr_required"; break;
-                case Fallback::RestrictedVision: reason = "main_resolution_restricted_vision"; break;
-                case Fallback::Wireframe: reason = "main_resolution_wireframe"; break;
-                case Fallback::LegacyOrNoPost: reason = "main_resolution_legacy_or_no_post"; break;
-            }
-            args["[REASON]"] = getString(reason);
+            args["[REASON]"] = getString(fallback_reason);
             text = getString("main_resolution_fallback", args);
         }
         else

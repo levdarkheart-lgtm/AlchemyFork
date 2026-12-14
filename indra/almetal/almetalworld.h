@@ -3244,7 +3244,8 @@ public:
         ALMetalAuroraReconstructor::Ticket& ticket, std::string* error = nullptr, const ALMetalTexture* exposure = nullptr);
     bool resolveTemporalColor(const ALMetalRenderTarget& original,
         const ALMetalRenderTarget& reconstructed, ALMetalRenderTarget& preallocated_output,
-        std::string* error = nullptr, const float* jitter_pixels = nullptr);
+        std::string* error = nullptr, const float* jitter_pixels = nullptr,
+        float output_sharpness = 0.f);
     // Pack the display's static scale and optional GPU adaptation into
     // the R16Float exposure hint required by classic MetalFX. Aurora reads
     // the same hint. Encoding joins the active pre-reconstruction batch.

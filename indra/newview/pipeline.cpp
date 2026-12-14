@@ -10095,9 +10095,9 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                         spatial_fallback = "This view does not support MetalFX reconstruction";
                     capture.presentation_resolution_mode = capture.temporal_effective && capture.temporal_encoded ? (capture.aurora_selected ? 4u : 3u) : fixed_scaled_scene ? 1u : 0u;
 
-                    // MetalFX owns reconstruction sharpening. Keep the configured
-                    // CAS value for Standard/linear modes and creation fallback,
-                    // without stacking it in front of an admitted MetalFX pass.
+                    // Reconstructed modes do not stack ordinary display CAS.
+                    // MetalFX Temporal's independent optional output filter runs
+                    // in its HDR color resolve, leaving reconstruction history untouched.
                     // Darwin's display sharpening is native-only. Demand CAS
                     // whenever the configured sharpness is positive; a
                     // pipeline or execution failure makes the complete native

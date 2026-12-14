@@ -196,7 +196,7 @@ bool ALMetalWorldGBufferRenderer::encodeAuroraUpscale(ALMetalAuroraReconstructor
 
 bool ALMetalWorldGBufferRenderer::resolveTemporalColor(const ALMetalRenderTarget& original,
     const ALMetalRenderTarget& reconstructed, ALMetalRenderTarget& output,
-    std::string* error, const float* jitter_pixels)
+    std::string* error, const float* jitter_pixels, float output_sharpness)
 {
     Impl::GBufferFailureScope transaction(mImpl.get(), error);
     if (!mImpl || !mImpl->command_batch || !mImpl->command_batch_valid ||
@@ -209,17 +209,26 @@ bool ALMetalWorldGBufferRenderer::resolveTemporalColor(const ALMetalRenderTarget
         setError(error, "Temporal color resolve requires complete matching preallocated HDR outputs");
         return false;
     }
+    if (!std::isfinite(output_sharpness) || output_sharpness < 0.f || output_sharpness > 1.f)
+    {
+        setError(error, "Temporal output sharpening strength must be finite and in [0,1]");
+        return false;
+    }
     const auto& input_descriptor=original.descriptor();
+    // Reuse the existing resolve constants/target/pass. Only the displayed HDR
+    // resolve is filtered; the vendor output and its internal history are read-only.
     const std::array<float,4> alpha_offset{
         jitter_pixels ? jitter_pixels[0]/float(input_descriptor.width) : 0.f,
-        jitter_pixels ? jitter_pixels[1]/float(input_descriptor.height) : 0.f,0.f,0.f};
+        jitter_pixels ? jitter_pixels[1]/float(input_descriptor.height) : 0.f,
+        output_sharpness > 0.f ? -1.f / (8.f - 3.f * output_sharpness) : 0.f, 65504.f};
     if (!std::isfinite(alpha_offset[0]) || !std::isfinite(alpha_offset[1]))
     { setError(error,"Temporal glow-alpha jitter must be finite"); return false; }
     ALMetalRenderPassConfig config;
     config.colors[0].load = ALMetalLoadAction::dont_care;
     auto pass = output.makeRenderPass(config, error);
     auto encoder = pass ? ALMetalRenderEncoder::begin(*mImpl->command_batch, *pass,
-        "Alchemy Temporal RGB with original glow alpha", error) : nullptr;
+        output_sharpness > 0.f ? "Alchemy Temporal RGB sharpening with original glow alpha"
+            : "Alchemy Temporal RGB with original glow alpha", error) : nullptr;
     const auto& desc = output.descriptor();
     const ALMetalViewport viewport{0.,0.,double(desc.width),double(desc.height),0.,1.};
     const ALMetalScissorRect scissor{0,0,desc.width,desc.height};

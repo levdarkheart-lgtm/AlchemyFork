@@ -138,11 +138,14 @@ void selection_and_status_identity()
         CHECK(status.controlsFor(selected, false).effective == methods[choice]);
         CHECK(status.controlsFor(selected, false).allowsAuroraSharpening() == (choice == 8));
         CHECK(!status.controlsFor(selected, true).allowsAuroraSharpening());
+        CHECK(status.controlsFor(selected, false).allowsMetalFXTemporalSharpening() == (choice >= 5 && choice <= 7));
+        CHECK(!status.controlsFor(selected, true).allowsMetalFXTemporalSharpening());
         CHECK(!status.controlsFor(selected, true).effective);
         CHECK(!status.controlsFor(Inputs::mainResolutionModeFromSetting((choice + 1) % 9), false).effective);
         status.known = false;
         CHECK(!status.controlsFor(selected, false).effective);
         CHECK(!status.controlsFor(selected, false).allowsAuroraSharpening());
+        CHECK(!status.controlsFor(selected, false).allowsMetalFXTemporalSharpening());
     }
     for (S32 invalid : {-1, 9, 99}) CHECK(Inputs::mainResolutionModeFromSetting(invalid) == Mode::Native);
 }

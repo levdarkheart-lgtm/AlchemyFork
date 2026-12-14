@@ -330,6 +330,7 @@ if(AL_BUILD_TESTS)
             tests/almetal_temporal_presentation_test.mm
             tests/almetal_temporal_orchestration_test.mm
             tests/almetal_temporal_scaler_test.mm
+            tests/almetal_temporal_sharpening_test.mm
             tests/almetal_temporal_motion_test.mm
             tests/almetal_temporal_history_test.cpp
             tests/almetal_spatial_scaler_test.mm
@@ -454,6 +455,7 @@ if(AL_BUILD_TESTS)
                               tests/almetal_temporal_presentation_test.mm
                               tests/almetal_temporal_orchestration_test.mm
                               tests/almetal_temporal_scaler_test.mm
+                              tests/almetal_temporal_sharpening_test.mm
                               tests/almetal_temporal_motion_test.mm
                               tests/almetal_temporal_history_test.cpp
                               tests/almetal_spatial_scaler_test.mm
