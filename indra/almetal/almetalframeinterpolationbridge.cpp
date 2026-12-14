@@ -271,6 +271,7 @@ ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
 std::function<void(double)> ALMetalFrameInterpolationBridge::presentedHandler(bool)
 {
     auto counters=mImpl->counters;
+    { std::lock_guard lock(counters->mutex); if (!counters->value.requested) return {}; }
     return [counters](double time) {
         std::lock_guard lock(counters->mutex);
         if (std::isfinite(time) && time>0.) ++counters->value.real_presented;
@@ -281,7 +282,12 @@ std::function<void(double)> ALMetalFrameInterpolationBridge::presentedHandler(bo
 void ALMetalFrameInterpolationBridge::settle(bool committed) noexcept
 {
     auto& p = *mImpl;
-    if (!p.encoding.ticket) return;
+    if (!p.encoding.ticket)
+    {
+        std::lock_guard lock(p.counters->mutex);
+        if (committed && p.counters->value.requested) ++p.counters->value.real_submitted;
+        return;
+    }
     if (committed && p.effect->submitted(p.encoding.ticket))
     {
         p.previous_color = p.consumers->current.color_owner;
