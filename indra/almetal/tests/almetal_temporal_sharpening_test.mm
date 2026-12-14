@@ -388,7 +388,8 @@ Difference reportDifference(const Pixels& before, const Pixels& after, bool edr,
     {
         const auto directory = std::filesystem::path(path);
         std::filesystem::create_directories(directory);
-        const auto name = std::string(stage) + "-input-" + std::to_string(descriptor.input_width)
+        const auto name = std::string(stage) + (edr ? "-edr" : "-sdr")
+            + "-input-" + std::to_string(descriptor.input_width)
             + 'x' + std::to_string(descriptor.input_height) + (reverse_z ? "-reverse-z" : "-forward-z")
             + "-frame-" + std::to_string(frame);
         std::ofstream metrics(directory / (name + ".csv")); REQUIRE(metrics.good());
