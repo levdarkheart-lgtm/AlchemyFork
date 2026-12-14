@@ -1000,10 +1000,14 @@ try
             ALMetalResourcePlanning::Access::read, error) &&
         command_buffer.useResource(real.mImpl->resource_view,
             ALMetalResourcePlanning::Access::read, error);
+    // The declared-resource native accessor is valid only inside this pass.
+    // Acquiring it after endResourcePass deterministically rejects every pair
+    // when the production planner is enabled (unlike disabled-mode fixtures).
+    auto native = resources ? (__bridge id<MTLCommandBuffer>)
+        command_buffer.nativeHandleForDeclaredResources() : nil;
     const bool ended = command_buffer.endResourcePass(resource_pass, error);
     if (!resources || !ended) return false;
-    auto native = (__bridge id<MTLCommandBuffer>)command_buffer.nativeHandleForDeclaredResources();
-    if (!native) { setError(error, "Paired presentation command has no native handle"); return false; }
+    if (!native) { setError(error, "Paired presentation command has no declared native handle"); return false; }
     id<CAMetalDrawable> generated_native = generated.mImpl->drawable;
     id<CAMetalDrawable> real_native = real.mImpl->drawable;
     // The block owns the native drawables independently of their C++ wrappers;

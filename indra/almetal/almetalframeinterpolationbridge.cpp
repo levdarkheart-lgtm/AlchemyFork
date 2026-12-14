@@ -297,7 +297,7 @@ std::function<void(double)> ALMetalFrameInterpolationBridge::presentedHandler(bo
     };
 }
 
-void ALMetalFrameInterpolationBridge::settle(bool committed) noexcept
+void ALMetalFrameInterpolationBridge::settle(bool committed, const std::string* failure) noexcept
 {
     auto& p = *mImpl;
     if (!p.encoding.ticket)
@@ -306,7 +306,8 @@ void ALMetalFrameInterpolationBridge::settle(bool committed) noexcept
         if (committed && p.counters->value.requested) ++p.counters->value.real_submitted;
         return;
     }
-    if (committed && p.effect->submitted(p.encoding.ticket))
+    std::string submission_error;
+    if (committed && p.effect->submitted(p.encoding.ticket,&submission_error))
     {
         p.previous_color = p.consumers->current.color_owner;
         p.previous_world = p.consumers->current.camera.world_id;
@@ -318,7 +319,8 @@ void ALMetalFrameInterpolationBridge::settle(bool committed) noexcept
     else
     {
         p.effect->abandon(p.encoding.ticket);
-        p.suspend("interpolation/UI command did not commit");
+        p.suspend(!submission_error.empty() ? submission_error.c_str() :
+            failure && !failure->empty() ? failure->c_str() : "interpolation/UI command did not commit");
     }
     p.encoding = {}; p.consumers.reset(); p.minimum_duration = 0.;
 }

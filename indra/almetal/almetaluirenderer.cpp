@@ -3483,9 +3483,10 @@ try
     struct InterpolationSettlement
     {
         ALMetalFrameInterpolationBridge* owner;
+        const std::string* failure;
         bool committed = false;
-        ~InterpolationSettlement() { if (owner) owner->settle(committed); }
-    } interpolation_settlement{mImpl->interpolation.get()};
+        ~InterpolationSettlement() { if (owner) owner->settle(committed,failure); }
+    } interpolation_settlement{mImpl->interpolation.get(),error};
     if (!mImpl->frame && mImpl->frame_background)
     {
         const ALMetalTextureDescriptor& source =

@@ -232,7 +232,26 @@
             auto admission = ALNativeFrameBudget::instance().tryAcquire(
                 ALNativeFrameBudget::Work::frame_interpolation,bytes,
                 ALNativeFrameBudget::instance().snapshot().frame);
-            if (!admission) return fail("Outer frame budget denied Spatial motion/generation");
+            if (!admission)
+            {
+                const char* reason="unknown";
+                switch (admission.reason)
+                {
+                case ALNativeFrameBudget::Reason::admitted: reason="admitted without lease"; break;
+                case ALNativeFrameBudget::Reason::progress: reason="progress without lease"; break;
+                case ALNativeFrameBudget::Reason::frame_work: reason="frame work"; break;
+                case ALNativeFrameBudget::Reason::in_flight: reason="in-flight"; break;
+                case ALNativeFrameBudget::Reason::memory_pressure: reason="memory pressure"; break;
+                case ALNativeFrameBudget::Reason::draining: reason="draining"; break;
+                case ALNativeFrameBudget::Reason::invalid_budget: reason="invalid budget"; break;
+                }
+                const auto budget=ALNativeFrameBudget::instance().snapshot();
+                return fail(llformat("Outer frame budget denied Spatial motion/generation: %s "
+                    "(active %u, this frame %u, in-flight bytes %llu, memory pressure %u)",reason,
+                    budget.frame_interpolations_in_flight,budget.frame_interpolations_this_frame,
+                    static_cast<unsigned long long>(budget.frame_interpolation_bytes_in_flight),
+                    unsigned(budget.memory_pressure)));
+            }
             spatial_generation_credit=std::move(admission.credit);
             try { if (world_resources) world_resources->retain(spatial_generation_credit); }
             catch (const std::bad_alloc&) { spatial_generation_credit.reset(); return fail("Spatial motion lease retention failed"); }

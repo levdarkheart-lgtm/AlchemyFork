@@ -18,7 +18,7 @@ public:
     std::shared_ptr<const void> presentationOwner() const noexcept;
     ALMetalSurface::PairObserver pairObserver();
     std::function<void(double)> presentedHandler(bool generated);
-    void settle(bool committed) noexcept;
+    void settle(bool committed, const std::string* failure = nullptr) noexcept;
     ALMetalFrameInterpolationStatus status() const;
 private:
     struct Impl;
