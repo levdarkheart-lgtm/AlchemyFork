@@ -1072,8 +1072,9 @@ TEST_CASE("Animated PBR stabilization follows real shared camera rotation and re
                         REQUIRE(after.depth[i] > .04f);
                         CHECK(before.actual_rejection[i] == 255);
                         moving += after.motion[i][0] != 0 || after.motion[i][1] != 0;
-                        const bool agrees = std::memcmp(after.motion[i].data(), under.motion[i].data(),
-                                                         sizeof(after.motion[i])) == 0 && under.actual_rejection[i] == 0;
+                        // Match shader numeric equality, including +0 == -0.
+                        const bool agrees = after.motion[i][0] == under.motion[i][0] &&
+                                             after.motion[i][1] == under.motion[i][1] && under.actual_rejection[i] == 0;
                         shared += agrees;
                         const int expected = agrees ? int(std::lround(255.f * opacity * scale)) : 255;
                         CHECK(std::abs(int(after.actual_rejection[i]) - expected) <= 1);
