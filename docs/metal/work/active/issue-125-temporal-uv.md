@@ -279,3 +279,81 @@ then initialized. Canonical configuration and fresh Release app/native/CPU-test
 build use the qualified shared public dependency cache, six workers and a new
 issue125 build tree. No qualified running app bundle is overwritten. Final
 source-pinned rebuild/verify_app and affected tests are still required.
+
+## Candidate69965 — local validation and owner trial
+
+Final canonical Release configure/build at260ef3af72 completes successfully
+after the initial build. This revision fixes a source-review activation blocker:
+the stable filtering policy is stamped after final PBR alpha decoration, rather
+than before the wrapper assigns those flags. The executable is26.4.0.69965,
+SHA25652adf857483c96b379745f3f49c43dcc5fe155b9a399d12c17be4fde66f73bfc.
+It remains a local issue125 branch; neither main nor issue67 is modified.
+
+| Actual check | Result |
+| --- | --- |
+| Canonical configure with explicit CMAKE_BUILD_TYPE=Release; build targets alchemy-bin, almetal_tests, llrender_tests | Pass |
+| almetal_tests '[#almetal_temporal_history_test]~[.]' |26cases/2,363assertions pass |
+| llrender_tests '[#alpipeline_buffer_publication_metal_test]~[.]' |52cases/9,228assertions pass |
+| almetal_tests '[animated-alpha]' with MTL_DEBUG_LAYER=1 and MTL_SHADER_VALIDATION=1 |5cases/50,873assertions pass |
+| almetal_tests '[#almetal_temporal_glass_test]~[.]' with both validation layers |11cases/119,226assertions pass; includes the new cases |
+| tools/metal/verify_app.sh exact app |346Mach-O files, all ARM64 |
+| codesign --verify --deep --strict exact app | Pass |
+| python3 tools/metal/audit_gl.py --mode strict at final code revision | Pass; source audit only |
+
+Private bounded receipts retain argv, deadlines, source and test-binary hashes.
+The normal AlchemyNext candidate launch has an actual-PID/log binding and byte0
+continuous watch. Startup confirms sole OpenHTJ2K0.27.0 pixel decoding. Saved
+Temporal75/sharpening60 are read back; the new switch initially reads Off/R90.
+No agent camera/avatar/environment change is made; the owner prepares the pool.
+Startup asset/material/HTTP families remain visible and unresolved; no fatal or
+GPU fault is seen during this live interval. The owner quits normally; the full
+4,816,370byte log and watcher raw copy have identical hashes through stopped.
+The watcher ends on process_identity_unavailable at exit; a separate kernel
+check confirms PID2407 absent. This is retained explicitly, with no missing log
+bytes. Experimental controls are restored to initial Off/R90 before Quit.
+
+Two count1 actual CAMetalLayer captures complete at the same owner-prepared
+view, switch Off then On/R90. Each collector exits0;16.99/17.38seconds are
+collection overhead, not frame timing. Input remains2592x1626. On replay joins
+pool motion cb19/re19/draw1048 to192indices/64triangles, exact stationary MVPs,
+1/8 texture scale and mask bit0x1000. Actual effective bias is-0.4150375 instead
+of Temporal's-1.4150375; alpha0.7490196 and R0.9 produce stored R8code172 over
+585,276pixels of the pool. Of these,579,095 are255 in the preceding Off capture;
+edge/occlusion/jitter differences prevent treating these sequential frames as a
+same-frame image certificate. The grey region is visually the pool in the mask
+export. CLI sessions109/112 terminate normally. This proves activation, not
+displayed image quality or MetalFX's internal history weight.
+
+Owner reports little/no improvement at R90 and R25, but **clear improvement at
+R0**. At R0 only this qualified layer's reactive contribution is removed; hard
+background/water/motion rules and MetalFX's own rejection still apply. The owner
+then clarifies that the settled quality is acceptable, but movement looks broken
+and takes1–2seconds to settle after stopping. This accepts the stationary
+appearance only. A third count1 capture at R0 completes0 in16.98seconds after
+the owner's camera test. Pool motion cb9/re19/draw1049 has the active shader
+permission/R0 and sampled pool-interior mask codes are0. It is not a matched
+final-color comparison. No default, full repair, performance or publication
+decision is inferred from this promising stationary result.
+
+## Coherent-motion follow-up — implemented, not yet validated
+
+The owner asks whether camera-motion breakup is fixable. Independent source
+review identifies two deliberate stationary-only restrictions: CPU bit1024 is
+required to publish4096, and the shader requires literal zero foreground and
+background motion. The follow-up replaces only these restrictions with the
+existing static-glass exact RG16 same_motion comparison. It retains valid prior
+pose, exact tracked material/source identity, matrix-only reactivity, finite
+partial opacity, actual motion/depth, hard underlying rejection, reset/cut and
+native-water safeguards. Bit32 is not granted to UV-changing content and no
+motion vector is invented. This remains the same default-Off Class3 experiment.
+
+Pure camera rotation has depth-independent reprojection and can qualify where
+the represented vectors agree. Translation/orbit can introduce depth parallax;
+those pixels must still reject. Quantization boundaries may also fail closed.
+This is a grounded narrow trial, not a promise to eliminate all moving breakup.
+New fixtures apply actual shared camera rotation to draw and camera-history
+matrices, compare original color/depth/motion bytes at fixed sampling, classify
+mask permission against a real zero-alpha background control, preserve uncovered
+pixels and test camera stop. Existing tiny translation/foreground/background
+movement, invalid/material/reset/water exclusions remain. Source changes and
+tests are uncompiled at this checkpoint; live motion benefit remains pending.

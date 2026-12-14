@@ -39,7 +39,7 @@ const char* familyName(GlassFamily family)
 }
 struct GlassSettings
 {
-    float camera_x = 0.f, pane_x = 0.f, wall_x = 0.f;
+    float camera_x = 0.f, camera_yaw = 0.f, pane_x = 0.f, wall_x = 0.f;
     float uv_shift = 0.f;
     bool  overlap = false, invalid_previous = false, zero_alpha = false, glare = false;
     // Independent lower-level controls keep sampling fixed while testing the
@@ -345,13 +345,29 @@ struct GlassFixture : Fixture
         }
         return value;
     }
-    static void transform(ALMetalWorldSimpleBatch& value, float x, float camera)
+    static void transform(ALMetalWorldSimpleBatch& value, float x, float camera, float yaw = 0.f)
     {
         identity(value.modelview);
         value.modelview[12] = x - camera;
         const auto p        = projection();
         std::copy(p.begin(), p.end(), value.modelview_projection);
         value.modelview_projection[12] = p[0] * (x - camera);
+        if (yaw != 0.f)
+        {
+            // Actual camera rotation, shared by every draw and camera history.
+            // Keep the original zero-yaw fixture path byte-identical.
+            const float c = std::cos(yaw), s = std::sin(yaw);
+            simd_float4x4 rotation = matrix_identity_float4x4;
+            rotation.columns[0] = {c, 0.f, -s, 0.f};
+            rotation.columns[2] = {s, 0.f, c, 0.f};
+            simd_float4x4 modelview, projection_matrix;
+            std::memcpy(&modelview, value.modelview, sizeof(modelview));
+            std::memcpy(&projection_matrix, p.data(), sizeof(projection_matrix));
+            modelview = simd_mul(rotation, modelview);
+            const auto mvp = simd_mul(projection_matrix, modelview);
+            std::memcpy(value.modelview, &modelview, sizeof(modelview));
+            std::memcpy(value.modelview_projection, &mvp, sizeof(mvp));
+        }
     }
     GlassPixels render(GlassSettings settings = {}, bool diagnostic_composition_zero = false)
     {
@@ -377,9 +393,9 @@ struct GlassFixture : Fixture
         auto opaque_draw = wall;
         auto glass       = settings.glare && family == GlassFamily::legacy ? glare_pane : pane;
         auto layer       = second;
-        transform(opaque_draw, settings.wall_x, settings.camera_x);
-        transform(glass, settings.pane_x, settings.camera_x);
-        transform(layer, 0, settings.camera_x);
+        transform(opaque_draw, settings.wall_x, settings.camera_x, settings.camera_yaw);
+        transform(glass, settings.pane_x, settings.camera_x, settings.camera_yaw);
+        transform(layer, 0, settings.camera_x, settings.camera_yaw);
         glass.texture_matrix[12] = settings.uv_shift;
         glass.temporal_animated_alpha_filtering = settings.animated_alpha_filtering;
         if (settings.zero_alpha)
@@ -431,6 +447,12 @@ struct GlassFixture : Fixture
         const auto p          = projection();
         std::copy(p.begin(), p.end(), hi.camera_mvp);
         hi.camera_mvp[12] = -p[0] * settings.camera_x;
+        if (settings.camera_yaw != 0.f)
+        {
+            auto camera = wall;
+            transform(camera, 0.f, settings.camera_x, settings.camera_yaw);
+            std::copy_n(camera.modelview_projection, 16, hi.camera_mvp);
+        }
         REQUIRE(history.beginFrame(hi, &error));
         REQUIRE(history.stage(g, f, &error));
         const auto  jitter = history.jitterPixels();
@@ -508,6 +530,7 @@ struct GlassFixture : Fixture
         REQUIRE(diagnostic);
         REQUIRE(rejection_snapshot->copyFrom(*diagnostic, *motion->colorTexture(1), {}, &error));
         const bool stationary = has_previous_settings && settings.camera_x == previous_settings.camera_x &&
+                                settings.camera_yaw == previous_settings.camera_yaw &&
                                 settings.pane_x == previous_settings.pane_x && settings.wall_x == previous_settings.wall_x &&
                                 settings.uv_shift == previous_settings.uv_shift && settings.overlap == previous_settings.overlap &&
                                 !settings.invalid_previous && !settings.glare && !settings.zero_alpha;
@@ -954,7 +977,7 @@ TEST_CASE("Animated PBR opacity stabilization is opt-in and changes only the qua
           "[metal][temporal-glass][animated-alpha]")
 {
     for (auto family : {GlassFamily::pbr_single, GlassFamily::pbr_multi})
-        for (float scale : {.5f, .9f})
+        for (float scale : {0.f, .5f, .9f})
         {
             CAPTURE(familyName(family), scale);
             GlassFixture reference(family, true), experiment(family, true);
@@ -1010,7 +1033,72 @@ TEST_CASE("Animated PBR stabilization preserves zero contribution full replaceme
     }
 }
 
-TEST_CASE("Animated PBR opacity stabilization cannot override moving invalid reset material or native-water history",
+TEST_CASE("Animated PBR stabilization follows real shared camera rotation and rejects represented motion disagreement",
+          "[metal][temporal-glass][animated-alpha][animated-alpha-rotation]")
+{
+    for (auto family : {GlassFamily::pbr_single, GlassFamily::pbr_multi})
+        for (float scale : {0.f, .9f})
+        {
+            CAPTURE(familyName(family), scale);
+            GlassFixture reference(family, true), experiment(family, true), background(family, true);
+            constexpr float opacity = .75f;
+            animatedFlatPane(reference, opacity);
+            animatedFlatPane(experiment, opacity);
+            // A real zero-contribution layer exposes the composed background
+            // vector and rejection without fabricating a desired motion input.
+            animatedFlatPane(background, 0.f);
+            GlassSettings off;
+            off.animated_alpha_filtering = true;
+            off.animated_alpha_reactivity = scale;
+            auto on = off;
+            on.animated_alpha_stabilization = true;
+            reference.render(off);
+            experiment.render(on);
+            background.render(on);
+            for (float yaw : {.01f, -.015f})
+            {
+                off.camera_yaw = on.camera_yaw = yaw;
+                off.uv_shift += .125f;
+                on.uv_shift = off.uv_shift;
+                const auto before = reference.render(off), after = experiment.render(on), under = background.render(on);
+                REQUIRE(after.valid_previous == 2);
+                REQUIRE(after.identical_previous_forward_mvp == 0);
+                sameAnimatedInputs(before, after);
+                unsigned moving = 0, shared = 0;
+                for (unsigned y = 16; y < 48; ++y)
+                    for (unsigned x = 26; x < 60; ++x)
+                    {
+                        const auto i = y * GW + x;
+                        REQUIRE(after.depth[i] > .04f);
+                        CHECK(before.actual_rejection[i] == 255);
+                        moving += after.motion[i][0] != 0 || after.motion[i][1] != 0;
+                        const bool agrees = std::memcmp(after.motion[i].data(), under.motion[i].data(),
+                                                         sizeof(after.motion[i])) == 0 && under.actual_rejection[i] == 0;
+                        shared += agrees;
+                        const int expected = agrees ? int(std::lround(255.f * opacity * scale)) : 255;
+                        CHECK(std::abs(int(after.actual_rejection[i]) - expected) <= 1);
+                    }
+                REQUIRE(moving > 100);
+                REQUIRE(shared > 100); // Real nonzero camera motion reaches the experiment.
+                for (unsigned y = 16; y < 48; ++y)
+                    for (unsigned x = 104; x < 120; ++x)
+                    {
+                        const auto i = y * GW + x;
+                        CHECK(after.actual_rejection[i] == before.actual_rejection[i]);
+                    }
+            }
+            // A stopped camera returns to the exact-zero agreement path while
+            // authored texture animation continues. No reset/history shortcut.
+            off.uv_shift += .125f;
+            on.uv_shift = off.uv_shift;
+            const auto before = reference.render(off), after = experiment.render(on);
+            REQUIRE(after.identical_previous_forward_mvp == 1);
+            sameAnimatedInputs(before, after);
+            animatedInteriorMask(after, int(std::lround(255.f * opacity * scale)));
+        }
+}
+
+TEST_CASE("Animated PBR opacity stabilization cannot override parallax invalid reset material or native-water history",
           "[metal][temporal-glass][animated-alpha][animated-alpha-hard-gates]")
 {
     for (unsigned guard = 0; guard != 10; ++guard)

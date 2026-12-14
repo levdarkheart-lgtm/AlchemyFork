@@ -20410,8 +20410,8 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Discovered: 2026-12-14
 - Original reference: Owner-supplied stationary Spatial75/Temporal75 recordings of the same apparent pool view; exact material and effective paths require actual-frame qualification.
 - Evidence: [Issue125 investigation](work/active/issue-125-temporal-uv.md); three same-build captures and replay exports join the pool PBR-alpha color/motion draws to stationary geometry, discrete1/8 texture-atlas selections and full reactive rejection. Spatial executes FXAA and uses a different bias; complete displayed-instability causation and a repair remain unqualified.
-- Next action: Finish the owner-selected default-Off Class3 opacity/bias experiment build and affected CPU/Metal checks, then verify actual activation and compare Spatial75/off/on/pan-stop in the pool view. Full image certificate, reference views and acceptance remain pending.
-- Verification: Recording/source review, three actual-frame captures, replay attachments and captured-to-bundled shader hash match completed on review69952/source1993fbf46b. Settings restored; startup-to-normal-Quit log watch completed with unresolved asset/HTTP families retained. No behavioral repair, native build, rendered candidate or owner fix acceptance is claimed.
+- Next action: Build/test the coherent-screen-motion extension and retest owner pan/stop; mismatched/parallax motion must still reject. Full image certificate, reference views and complete repair acceptance remain pending.
+- Verification: Initial actual-frame attribution on69952/source1993fbf46b; candidate69965/code260ef3af72 passes canonical build, affected CPU/Metal validation,346ARM64/signing/strict-source checks. Actual pool mask/bias activation verified in Off/On captures. R90/25 show little owner benefit; R0 clearly improves settled appearance. Full startup-to-normal-Quit log retained; controls restored, kernel exit verified, unresolved HTTP/material families retained. New moving extension remains uncompiled/unverified.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -20422,3 +20422,5 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-14: Actual-frame attribution confirms the object PBR-alpha pool, atlas-style tile jumps and full history rejection with sharpening0. Source-identical geometry and bound draw inputs reject proposalA as an exact atlas-motion repair. Preserve failed unanchored CLI session and successful anchored replay exports; no renderer behavior changed.
 
 - 2026-12-14: Owner explicitly selects narrow Class3 matrix-only/stationary graded opacity reactivity plus stable animated-material filtering. Local implementation and regression tests committed; optional issue123 review sharpening lineage retained, independent issue67 not imported. Fresh canonical Release build running; visual repair/default change/publication not accepted.
+
+- 2026-12-14: Candidate69965 demonstrates actual pool mask172 atR90 and0 atR0, with extra-1bias removed. Owner finds onlyR0 clearly improves settled quality and asks about movement breakup. Coherent RG16 screen-motion follow-up implemented locally after source review, retaining parallax/reset/water rejection. No default flip, merge/push or completed motion acceptance.

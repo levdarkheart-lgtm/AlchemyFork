@@ -53,7 +53,7 @@
                         LL_INFOS("Metal") << "Animated alpha stabilization experiment: Temporal75 reverse-Z main HDR; "
                             << "filtered_draws=" << filtered << ", matrix_only_draws=" << matrix_only
                             << ", reactive_scale=" << motion.animated_alpha_reactivity
-                            << "; per-pixel stationary/depth/water gates still apply" << LL_ENDL;
+                            << "; per-pixel same-motion/depth/water gates still apply" << LL_ENDL;
                         last_animated_alpha_report = now;
                     }
                 }

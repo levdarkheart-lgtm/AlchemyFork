@@ -10432,7 +10432,7 @@
     <key>RenderMetalAnimatedAlphaStabilization</key>
     <map>
         <key>Comment</key>
-        <string>Experimental animated-alpha stabilization for qualified stationary animated PBR translucency in ordinary Temporal 75% main views. Disabled keeps the reference path. This quality trade can cross-fade texture frames, soften detail or produce ghosting.</string>
+        <string>Experimental animated-alpha stabilization for qualified animated PBR translucency with matching foreground/background screen motion in ordinary Temporal 75% main views. Disabled keeps the reference path. This quality trade can cross-fade texture frames, soften detail or produce ghosting.</string>
         <key>Persist</key>
         <integer>1</integer>
         <key>Type</key>

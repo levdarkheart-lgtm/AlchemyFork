@@ -450,7 +450,7 @@ try
         // cross-atlas averaging. Existing static-glass permission stays separate.
         if (scene.animated_alpha_stabilization && scene.reverse_z && batch.temporal_animated_alpha_filtering &&
             pbr_alpha && valid && previous->matrix_only_reactive && animated_uv &&
-            (constants.coverage[3] & (128u | 1024u)) == (128u | 1024u) &&
+            (constants.coverage[3] & 128u) != 0u &&
             !batch.water_surface && !batch.water_haze && !batch.pre_water_particle &&
             std::isfinite(scene.animated_alpha_reactivity) && scene.animated_alpha_reactivity >= 0.f &&
             scene.animated_alpha_reactivity < 1.f)

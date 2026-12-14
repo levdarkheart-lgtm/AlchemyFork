@@ -3786,7 +3786,7 @@
       "id": "PPD-839",
       "title": "Animated-texture pool loses temporal coherence in owner recordings",
       "status": "investigating",
-      "next_action": "Finish the owner-selected default-Off Class3 opacity/bias experiment build and affected CPU/Metal checks, then verify actual activation and compare Spatial75/off/on/pan-stop in the pool view. Full image certificate, reference views and acceptance remain pending."
+      "next_action": "Build/test the coherent-screen-motion extension and retest owner pan/stop; mismatched/parallax motion must still reject. Full image certificate, reference views and complete repair acceptance remain pending."
     }
   ]
 }
