@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-838 -->
+<!-- next-defect-id: PPD-839 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20382,3 +20382,20 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-14: Review69932/source55eac366f4 passes canonical M1Max build,2affected CTests/756checks,287portable tests(one explicit retained-fixture skip),51-file harness, strict source audit0blocking,346ARM64/source/import/OpenHT/ad-hoc-signature gates. In the actual normal-profile club run automatic requests occur23:49:40 and23:51:42; both complete withEasy_28 after30s and there are no manualGenericDEL starts. Owner first reports still incomplete, then "fixed all" and "loaded". Earlier visually successful manual resets also exhausted5retries withEasy_28, so these timeouts do not establish nonapplication or a new regression. Viewer/watch exit0/0 with complete byte-identical logs and172native failure samples at0. Owner then explicitly instructs merge to main, push to GitHub and trigger release. This accepts the bounded repair and authorizes those operations; all transport/child-census/healthy-live-control limits remain retained.
 
 - 2026-12-14: Owner-authorized PR122 merges expected7f1e98c1ee as12467fd890. Prospective root tree matches the accepted branch; application/test/workflow inputs equal qualified55eac366f4. Documentation/tooling and actionlint pass; optional native CI is pending, with no protected/applied required checks. Local main synchronizes. Alpha17 publish=true run49182765112 is accepted/in_progress against immutable12467fd890; hosted package and publication are pending. [Release ledger](work/active/release-alpha17-main-20261214.md) retains exact inputs and limits. No transport/server-causation or child-only completeness claim is added.
+
+## PPD-838 — Temporal sharpening fixture includes its idle barrier in frame-submission count
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue123 native qualification
+- Discovered: 2026-12-14
+- Original reference: New sharpening fixture at source001cfa9061 counts committed commands before encode and after its commit helper calls `ALMetalDevice::waitUntilIdle`; that helper submits a separate named idle-barrier command.
+- Evidence: [Issue123 ledger](work/active/issue-123-temporal-sharpening.md); retained private focused-validation.log. All48 frame-count assertions fail by exactly one while the remaining10548630 assertions pass, including image/alpha/history/pool/cancellation checks; three CPU CTests pass. This is a new fixture defect, not an observed viewer duplicate submission.
+- Next action: Keep the exact one-commit assertion immediately around `commitCommandBatch`, before calling the independently submitted idle barrier, and rerun the original physical matrix without changing image/history/pool assertions.
+- Verification: `almetaldevice.mm` source proves `waitUntilIdle` creates and commits `Alchemy idle barrier`; physical test run reproduces48 count failures at the post-wait boundary. Corrected execution is pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-14: Registered before correcting the native fixture. Preserve the failed run and its exact10548678 assertion population; no product behavior or acceptance threshold is changed by the proposed test correction.
