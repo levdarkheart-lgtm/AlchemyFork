@@ -298,3 +298,66 @@ quality, real rendering cost and end-to-end added latency remain **pending**.
 The earlier centroid failure and no-new-host-allocation gate remain **unpassed**.
 This app was not launched, and no camera/avatar/personal settings, old app bundles, other
 worktrees, main/shared ledgers, publication or releases were changed.
+
+
+## Failed owner trial 69957 and declared-pass repair — 2026-12-14
+
+The owner launched69957/source85b4b091dd at22:52:48 UTC, PID47185. Root adopted
+its continuous actual log watch at22:57:44 after verifying identity, scanning the
+entire existing log and confirming actual OpenHTJ2K decoding; the startup watch
+gap remains explicit. Kernel exit was verified and actual Goodbye/stopped markers
+occurred23:02:12 UTC before any app-tree configure/build write. The failed
+executable, metallib, plist/build metadata and complete final5.19MB log were
+cloned privately under`failed-owner69957/`, with hashes in`identity.json`.
+
+This owner trial was a **failure**, not a performance result:6,257 interpolation
+status rows, maximum generated-submitted0. Offline counts were3,125 warmup,
+1,717 interpolation/UI abandonment,1,403 outer-budget denial, and12 other
+occlusion/time-discontinuity/retained-UI statuses. No improvement or successful
+Spatial generation can be inferred from that trial.
+
+The actual log also stated`Paired presentation command has no native handle`.
+The deterministic source cause was the new Surface pair path closing its typed
+present-resource pass **before** calling`nativeHandleForDeclaredResources()`.
+That accessor correctly rejects an inactive pass with the production planner
+enabled. Every ready third call therefore abandoned the UI command before
+submission and reset the stream. This was an implementation error in the
+experiment, not a MetalFX capability limitation or compositor diagnosis.
+
+Repair`2ffb6552ab` acquires the declared handle while the pass is active, then
+closes the pass, matching the ordinary presentation owner's contract. It does
+not substitute an opaque/raw accessor. UI settlement now preserves the actual
+submission error. Budget denials now name the exact reason, active/this-frame
+counts, retained bytes and memory-pressure state. Independent source tracing did
+**not** prove a persistent cache pin: the known credit owners are current CPU
+inputs until the next prepare/abandon and actual G-buffer/motion GPU completion.
+The cache-leak hypothesis is retained as unsupported; no speculative lifetime
+rewrite or fake cross-skipped-world interpolation was made. Any remaining budget
+pressure loop must be assessed from the new live diagnostics.
+
+Focused regression`[surface-resource-pair]` passed **76 assertions in1case** in
+0.385s with Metal API/GPU validation confirmed. It used the real production
+Surface with an explicitly enabled planner and two actual hidden drawables,
+checked2 resources/3 declared passes/no active pass/nonopaque state, cancelled
+before submit, then proved successful GPU completion, exact old-epoch cancellation
+and credit-sentinel retirement. It was **not skipped**, never showed/activated the
+window and requested no native presentation. Thus it proves registration,
+submission and cancellation retirement, **not visible pacing**. Test binary and
+source hashes, exact command and timing are in
+`pair-pass-hidden-validation-receipt.json`. GPU ownership was immediately released
+to the parent. There was no viewer launch.
+
+Corrected app remains at the named Spatial Interpolation Experiment path above,
+now **26.4.0.69960**, compiled/embedded source`2ffb6552abc847306c264f2da23583ef45b1008d`.
+Executable SHA256:`0969919464efc4bdc4d4c57d34fe0766a7944c18f248f4d335b0f203ca883649`.
+UUID:`FC66A6A9-BFF6-3045-9186-3D62FE7CDDE5`.
+Metallib SHA256 remains`c91fd109e06f62ff13381d0b40769c1cbfc58633cf0c067da1c52beb3071fc7c`.
+Canonical source-pinned configure/build, final346-slice ARM64 inspection,
+deep/strict ad-hoc signature verification, harness and strict owned-API audit
+passed. Full private identity is`pair-pass-app-receipt.json`. Later ledger-only
+commits do not change this compiled app. No publication or default flip occurred.
+
+The next owner-assisted run must first show increasing **generated-submitted and
+positive generated-presented counts**, then actual/target spacing, in normal EDR
+Spatial75. Cadence, quality, cost, latency and allocation acceptance remain pending;
+the root's pool/motion task retains priority and owns the launch/log-watch boundary.
