@@ -4097,6 +4097,16 @@ function="World.EnvPreset"
          label="Rendering"
          name="Rendering"
          tear_off="true">
+            <menu_item_check
+             label="Animated Alpha Stabilization (Experiment)"
+             name="Animated Alpha Stabilization Experiment">
+                <menu_item_check.on_check
+                 function="CheckControl"
+                 parameter="RenderMetalAnimatedAlphaStabilization" />
+                <menu_item_check.on_click
+                 function="ToggleControl"
+                 parameter="RenderMetalAnimatedAlphaStabilization" />
+            </menu_item_check>
             <menu
              create_jump_keys="true"
              label="Far Plane"
