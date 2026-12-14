@@ -75,13 +75,17 @@
                 }
                 else
                 {
+                    static LLCachedControl<S32> temporal_sharpness(
+                        gSavedSettings, "RenderMetalFXTemporalSharpness", 0);
+                    const F32 output_sharpness = F32(llclamp(temporal_sharpness(), 0, 100)) / 100.f;
                     reconstructed=capture.temporal_motion && capture.temporal_raw_output &&
                         capture.temporal_resolved_output &&
                         capture.renderer->encodeTemporalUpscale(*capture.temporal_scaler,capture.temporal_descriptor,
                             *post_source->colorTexture(0),*capture.temporal_motion,*capture.temporal_raw_output,
                             temporal_frame,capture.temporal_ticket,&temporal_error,exposure_texture) &&
                         capture.renderer->resolveTemporalColor(*post_source,*capture.temporal_raw_output,
-                            *capture.temporal_resolved_output,&temporal_error,capture.temporal_jitter.data());
+                            *capture.temporal_resolved_output,&temporal_error,capture.temporal_jitter.data(),
+                            output_sharpness);
                 }
                 if (!reconstructed)
                 {

@@ -2307,13 +2307,12 @@ struct ALMetalWorldTemporalPostConfig
     bool edr_output = false;
     std::uint32_t bloom_mip_count = 0, bloom_resolution_scale = 0;
     bool bloom_halation = false, cross_filter = false, reference_capture = false;
-    bool temporal_sharpening = false;
 };
 
 struct ALMetalWorldTemporalPostTargets
 {
     ALMetalWorldBloomTargets bloom;
-    std::unique_ptr<ALMetalRenderTarget> display, presentation, reference, sharpening;
+    std::unique_ptr<ALMetalRenderTarget> display, presentation, reference;
 };
 
 // The production non-HDR glow owner. It preserves glowExtractF/glowF's
@@ -3245,7 +3244,8 @@ public:
         ALMetalAuroraReconstructor::Ticket& ticket, std::string* error = nullptr, const ALMetalTexture* exposure = nullptr);
     bool resolveTemporalColor(const ALMetalRenderTarget& original,
         const ALMetalRenderTarget& reconstructed, ALMetalRenderTarget& preallocated_output,
-        std::string* error = nullptr, const float* jitter_pixels = nullptr);
+        std::string* error = nullptr, const float* jitter_pixels = nullptr,
+        float output_sharpness = 0.f);
     // Pack the display's static scale and optional GPU adaptation into
     // the R16Float exposure hint required by classic MetalFX. Aurora reads
     // the same hint. Encoding joins the active pre-reconstruction batch.
@@ -3328,15 +3328,12 @@ public:
     // scope or another post owner prevents sharpening from being folded into
     // final presentation. SDR retains its normalized format; positive explicit
     // edr_headroom selects linear RGBA16Float and its HDR amplitude range. Alpha
-    // normally becomes zero, matching CASF.glsl's vec4-zero initialization.
-    // Output-only Temporal sharpening preserves center alpha explicitly and
-    // consumes its pre-acquired target after native Temporal makes the plan opaque.
+    // intentionally becomes zero, matching CASF.glsl's vec4-zero
+    // initialization.
     std::unique_ptr<ALMetalRenderTarget> renderCAS(
         const ALMetalRenderTarget& source,
         float sharpness,
-        std::string* error = nullptr, float edr_headroom = 0.f,
-        bool preserve_alpha = false,
-        std::unique_ptr<ALMetalRenderTarget> prepared_output = nullptr);
+        std::string* error = nullptr, float edr_headroom = 0.f);
 
     // Apply the post-tonemap one-pass FXAA 3.11 quality path used by the
     // viewer. Quality 0..3 maps to the legacy presets 12/23/28/39; the retained

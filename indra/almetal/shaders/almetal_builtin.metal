@@ -18846,21 +18846,39 @@ static float3 almetal_world_cas_medium_reciprocal(float3 value)
     return estimate * (-estimate * value + 2.0);
 }
 
-fragment float4 almetal_world_cas_fragment(
-    ALMetalResampleVaryings input [[stage_in]],
-    texture2d<float> source [[texture(0)]],
-    constant ALMetalWorldCASConstants& constants [[buffer(0)]])
+static float3 almetal_world_cas_bounded_hdr(float3 value, float limit)
 {
-    const int2 p = int2(input.position.xy);
-    const float3 a = almetal_world_cas_load(source, p + int2(-1, -1));
-    const float3 b = almetal_world_cas_load(source, p + int2( 0, -1));
-    const float3 c = almetal_world_cas_load(source, p + int2( 1, -1));
-    const float3 d = almetal_world_cas_load(source, p + int2(-1,  0));
-    const float3 e = almetal_world_cas_load(source, p);
-    const float3 f = almetal_world_cas_load(source, p + int2( 1,  0));
-    const float3 g = almetal_world_cas_load(source, p + int2(-1,  1));
-    const float3 h = almetal_world_cas_load(source, p + int2( 0,  1));
-    const float3 i = almetal_world_cas_load(source, p + int2( 1,  1));
+    // Temporal output is scene-linear HDR, not a bounded display texture.
+    // Keep signed/nonfinite vendor samples out of CAS's bit approximations.
+    const uint3 bits = as_type<uint3>(value);
+    const bool3 nonfinite = (bits & uint3(0x7f800000u)) == uint3(0x7f800000u);
+    return select(clamp(value, float3(0.0), float3(limit)), float3(0.0), nonfinite);
+}
+
+static float3 almetal_world_cas_filter(texture2d<float> source, int2 p,
+    float peak, float limit, bool bounded_hdr)
+{
+    float3 a = almetal_world_cas_load(source, p + int2(-1, -1));
+    float3 b = almetal_world_cas_load(source, p + int2( 0, -1));
+    float3 c = almetal_world_cas_load(source, p + int2( 1, -1));
+    float3 d = almetal_world_cas_load(source, p + int2(-1,  0));
+    float3 e = almetal_world_cas_load(source, p);
+    float3 f = almetal_world_cas_load(source, p + int2( 1,  0));
+    float3 g = almetal_world_cas_load(source, p + int2(-1,  1));
+    float3 h = almetal_world_cas_load(source, p + int2( 0,  1));
+    float3 i = almetal_world_cas_load(source, p + int2( 1,  1));
+    if (bounded_hdr)
+    {
+        a = almetal_world_cas_bounded_hdr(a, limit);
+        b = almetal_world_cas_bounded_hdr(b, limit);
+        c = almetal_world_cas_bounded_hdr(c, limit);
+        d = almetal_world_cas_bounded_hdr(d, limit);
+        e = almetal_world_cas_bounded_hdr(e, limit);
+        f = almetal_world_cas_bounded_hdr(f, limit);
+        g = almetal_world_cas_bounded_hdr(g, limit);
+        h = almetal_world_cas_bounded_hdr(h, limit);
+        i = almetal_world_cas_bounded_hdr(i, limit);
+    }
 
     // CAS_BETTER_DIAGONALS: preserve the reference's factored 2x soft
     // extrema rather than dividing both neighborhoods by two.
@@ -18869,22 +18887,31 @@ fragment float4 almetal_world_cas_fragment(
     float3 maximum = max(max(max(d, e), f), max(b, h));
     maximum += max(max(max(maximum, a), c), max(g, i));
 
-    const float limit = almetal_world_is_linear_display() ? constants.params.y : 1.0;
     float3 amplitude = clamp(
         min(minimum, 2.0 * limit - maximum) *
             almetal_world_cas_low_reciprocal(maximum),
         float3(0.0), float3(1.0));
     amplitude = almetal_world_cas_low_sqrt(amplitude);
-    const float3 weight = amplitude * constants.params.x;
+    const float3 weight = amplitude * peak;
     const float3 reciprocal_weight =
         almetal_world_cas_medium_reciprocal(1.0 + 4.0 * weight);
     const float3 result = clamp(
         ((b + d + f + h) * weight + e) * reciprocal_weight,
         float3(0.0), float3(limit));
 
-    // Standalone CAS retains its historical zero alpha. Temporal's optional
-    // output-only filter leaves the current display alpha untouched.
-    return float4(result, constants.params.z != 0.0 ? source.read(uint2(p)).a : 0.0);
+    return result;
+}
+
+fragment float4 almetal_world_cas_fragment(
+    ALMetalResampleVaryings input [[stage_in]],
+    texture2d<float> source [[texture(0)]],
+    constant ALMetalWorldCASConstants& constants [[buffer(0)]])
+{
+    const float limit = almetal_world_is_linear_display() ? constants.params.y : 1.0;
+    // The standalone GLSL pass initializes a vec4 to zero and only writes
+    // RGB through CasFilter, so alpha intentionally remains zero.
+    return float4(almetal_world_cas_filter(source, int2(input.position.xy),
+        constants.params.x, limit, false), 0.0);
 }
 
 fragment float4 almetal_pbr_preview_fragment(
@@ -23371,7 +23398,13 @@ fragment float4 almetal_world_temporal_color_fragment(
 {
     // RGB is reconstructed onto the unjittered grid. Sample current-frame glow/coverage at the corresponding
     // jittered input location; MetalFX's output alpha has no viewer glow contract and is deliberately ignored.
-    return float4(reconstructed.sample(color_sampler, input.texcoord).rgb,
+    if (alpha_uv_offset.z == 0.0)
+        return float4(reconstructed.sample(color_sampler, input.texcoord).rgb,
+                      original.sample(color_sampler, input.texcoord + alpha_uv_offset.xy).a);
+    // Optional bounded-HDR CAS shares this existing resolve and never writes
+    // the vendor output/history. Alpha keeps the exact current-frame sample.
+    return float4(almetal_world_cas_filter(reconstructed, int2(input.position.xy),
+                      alpha_uv_offset.z, alpha_uv_offset.w, true),
                   original.sample(color_sampler, input.texcoord + alpha_uv_offset.xy).a);
 }
 
