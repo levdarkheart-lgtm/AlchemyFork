@@ -107,7 +107,7 @@ Partial transparency still combines multiple motion fields, so this solve cannot
 by itself justify history for a moving translucent layer over static background.
 No code or synthetic pass substitutes for the missing actual pool attribution.
 
-## Actual-frame boundary and prepared capture
+## Actual-frame boundary and capture-enabled launch
 
 Existing owner PID22935 is verified by kernel executable, SHA and its open log.
 A new byte-zero scan/follow watcher starts after session startup; earlier live
@@ -123,8 +123,13 @@ performed. Do not treat this as proof of a viewer crash or capture permission ca
 A private launcher is prepared for the same verified69952 app with capture enabled
 and existing LEAP observation. It refuses to compete with the running viewer,
 queues no automatic login/pose/mode commands and starts a continuous log watcher.
-The owner has been asked to close the existing viewer before this launch. No
-behavioral source edit, native build or GPU repair test has begun in this task.
+The owner closed the original viewer normally; its watcher recorded the Quit
+marker, process exit and no fatal indication. The same verified69952 executable
+was reopened with capture enabled as PID37218. Its actual private log is open,
+OpenHTJ2K0.27.0 is confirmed and the byte-zero startup watcher is following it.
+`gpucapture list` now exposes that exact process and its CAMetalLayer boundary.
+The session is at login readiness; owner login/settling is pending. No behavioral
+source edit, native build or GPU repair test has begun in this task.
 
 Next: inspect one or two CAMetalLayer drawables with a240-second finish deadline
 and at most one retry. Join the pool to actual color/motion draws, blend family,
@@ -136,3 +141,15 @@ Private originals/derivatives/metrics/capture launcher/log receipt live under th
 owned animated-pool-20261214 evidence directory. PPD838 was already reserved by
 issue123, so its existing record is retained by reference before allocating839;
 this imports no sharpening implementation or acceptance into this branch.
+
+## Producer-contract follow-up
+
+Read-only source review finds ON/LOOP/SMOOTH/grid/rate/phase semantics in the
+authoritative texture-animation producer. LLDrawInfo, native batches and committed
+history receive only its evaluated matrix. SMOOTH includes atlas row changes;
+LOOP need not wrap by one texture period. A future narrow translation certificate
+would need source/face generation, authoritative phase/branch, effective transform
+and last-successfully-submitted predecessor. Existing motion varyings cannot
+prove transported texel containment within the same triangle or affine chart.
+These facts constrain a possible repair; they do not identify the pool producer.
+The private producer-contract review preserves exact source references.
