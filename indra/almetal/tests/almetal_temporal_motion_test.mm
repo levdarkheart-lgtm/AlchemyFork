@@ -78,6 +78,7 @@ TEST_CASE("Spatial interpolation reads genuine unjittered motion without changin
         REQUIRE(f.renderer->captureTemporalOpaqueDepth(*gbuffer->depthStencilTexture(),*opaque,&f.error));
         ALMetalWorldTemporalMotionScene motion;
         motion.width=motion.height=side; motion.opaque_scene=&world;
+        motion.reverse_z=world.reverse_z; motion.reset=false;
         motion.depth=gbuffer->depthStencilTexture(); motion.opaque_depth=opaque->colorTexture(0);
         motion.previous_opaque=&previous; motion.previous_opaque_count=1;
         identity(motion.clip_to_previous_clip); identity(motion.inverse_projection);
