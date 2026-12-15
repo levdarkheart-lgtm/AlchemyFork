@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-845 -->
+<!-- next-defect-id: PPD-846 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20518,11 +20518,28 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Discovered: 2026-12-15
 - Original reference: Owner reports frozen display in70031/source536fdce807 after enabling interpolation at Home Spatial75/EDR. Main rendering continues about20FPS; only1positive real and0generated presentation callbacks accumulate.
 - Evidence: [Issue67 live failure and source diagnosis](work/active/issue-67-presentation-lock.md); two independent source reviews trace budget-denial preparation to Bridge suspend/CancelGuard and shared Surface epoch invalidation. Deferred worker checks that epoch and silently releases committed real snapshots.
-- Next action: After owner closes the current recovered viewer, execute actual Bridge/Surface pressure regression and targeted hard-reset negative control, then affected API/GPU suites. Candidate70037 is compiled/static-qualified only; no owner On trial before hardware proof. Preserve hard cancellation, coherent predecessors and ordinary Off behavior.
-- Verification: Owner70031 On failure is retained, no performance gain. Eight prior passing suites waited between admissions and missed overlap. Source9977ee0a8a/app70037 adds typed coherent Spatial skips, withheld post-gap midpoint and overlapping native regression. Canonical build,21CPUcases/1994assertions,346ARM64/signature/source/harness pass; new GPU regression/control remain unrun while owner uses restored70021. Original LLDB attach timeout/no stacks and live attribution limits are retained.
+- Next action: Retain owner70039/source64586c90c57 responsive presentation progress separately from the failed performance result. Continue PPD845 early display admission and phase timing. The standalone pressure fixture remains failed/unqualified; owner explicitly ended its test-host detour. Preserve hard cancellation, coherent predecessors and ordinary Off behavior.
+- Verification: Owner70031 On failure is retained, no performance gain. Source9977ee0a8a/app70037 adds typed coherent Spatial skips and withheld post-gap midpoint. Canonical build,21CPUcases/1994assertions,346ARM64/signature/source/harness pass. Original targeted hard-reset control fails the expected copy assertion; repaired standalone fixture fails one first-burst positive-present assertion, and later faithful Off-prerequisite attempts fail before interpolation. None are counted as a pass. Other8native suites pass49cases/3266064assertions with API/GPU validation. Final source64586c90c57/app70039 is qualified and owner confirms responsive On then recovered Off. Both On phases advance real/generated callbacks; the full8879574-byte startup-to-Goodbye14:15:16UTC log is continuously watched without gaps. Actual display cadence, broad cancellation qualification and performance acceptance remain unproved. Original LLDB timeout/no stacks is retained.
 - Owner verification: failed
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-15: Registered before next repair. In-flight active2 denial invalidates motion history and Bridge effect predecessor; denial and following seed reset also cancel the Surface epoch used by real-only display snapshots. The actual live series repeats denial every third submitted real frame, then warmup. Final producer3244real/19generated, positivecallback1real/0generated, deferredqueued2154/skipped1090/copies28/28, stale/cancelled/old0. These observations establish a serious presentation failure despite completed GPU work.
+
+## PPD-845 — Optional interpolation work precedes bounded display admission
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue67 interpolation admission and presentation owners
+- Discovered: 2026-12-15
+- Original reference: Owner70039/source64586c90c57 Home Spatial75/EDR On stays responsive and Off recovers FPS, but the performance goal fails.
+- Evidence: [Issue67 live failure and source diagnosis](work/active/issue-67-presentation-lock.md). Complete immediate Off6 mean31.733FPS versus On6 mean22.633FPS. In the first33seconds,757real producers have318deferred admissions and439rejections; copies316/315 and positive real/generated callbacks315/187. These are callback notifications, not a unique visible refresh measurement. Source encodes MetalFX before deferred slot admission; rejected producers still commit. Of502ready MetalFX outputs,250are withheld after committed real-only budget skips, whether or not those real worlds obtained display admission.
+- Next action: Check existing display capacity before optional Spatial motion/generation; reserve the fixed display slot before MetalFX encoding, and distinguish a queued real-only display from a rejected producer when marking a history gap. Keep full queue bounds, hard cancellation and coherent color/motion predecessors. Reuse existing validation; retain the standalone scanout fixture failure without another host detour.
+- Verification: Registered before repair. Eight affected native suites passed API/GPU validation for70039, but the separate pressure scanout fixture remains failed/unqualified. Existing MetalFX busy-union median12.439ms is a per-call workload observation, not an additive frame budget; at58%display rejection the optimistic avoided-work ceiling is about7.2ms per rendered world, not a promised gain. No new implementation or performance acceptance yet.
+- Owner verification: failed
+- Push approval: not_granted
+
+### History
+
+- 2026-12-15: Owner confirms70039 stays responsive, then interpolationOff restores FPS. Retain the successful bounded presentation progress separately from the failed performance result. Actual acquisition-versus-GPU slot residency split is unmeasured; do not attribute every rejected frame to drawable acquisition or increase queue depth to hide pressure.

@@ -248,6 +248,18 @@ TEST_CASE("Deferred UI snapshots preserve exact display bytes for SDR and linear
             REQUIRE(eventually([&] { return f.completed(); }));
             CHECK(f.presenter->stats().copy_submitted == 1);
             CHECK(f.presenter->stats().copy_completed == 1);
+            const auto timing = f.presenter->stats();
+            CHECK(timing.producer_wall_samples == 1);
+            CHECK(timing.ready_wait_samples == 1);
+            CHECK(timing.generated_acquire_samples == (paired ? 1u : 0u));
+            CHECK(timing.real_acquire_samples == 1);
+            CHECK(timing.copy_wall_samples == 1);
+            CHECK(timing.slot_residence_samples == 1);
+            CHECK(timing.producer_wall_seconds >= 0.);
+            CHECK(timing.copy_wall_seconds >= 0.);
+            // Native timestamp availability is not a completion/cadence oracle.
+            CHECK(timing.producer_gpu_samples <= timing.producer_wall_samples);
+            CHECK(timing.copy_gpu_samples <= timing.copy_wall_samples);
             std::vector<std::uint8_t> read(pixels.size());
             const auto real_index = paired ? 1u : 0u;
             REQUIRE(f.outputs[real_index]->readback(*f.device, 0, 0, {}, read.data(),
@@ -313,6 +325,59 @@ TEST_CASE("Two deferred slots bound admission and stop never joins a blocked acq
         CHECK(f.presenter->isStopped());
         CHECK(f.presenter->stats().copy_submitted == 0);
         CHECK_FALSE(f.completed());
+    }
+}
+
+TEST_CASE("Display reservations bound optional work before a producer exists",
+          "[deferred-presenter]")
+{
+    @autoreleasepool
+    {
+        using namespace deferred_presenter_test;
+        Fixture f(ALMetalPixelFormat::bgra8_unorm);
+        REQUIRE(f.presenter->hasCapacity());
+        {
+            ALMetalDeferredPresenter::Ticket one;
+            REQUIRE(f.presenter->reserve(one, &f.error) == ALMetalDeferredPresenter::Result::queued);
+            CHECK(f.presenter->hasCapacity());
+            CHECK_FALSE(f.presenter->isIdle());
+            {
+                ALMetalDeferredPresenter::Ticket two, three;
+                REQUIRE(f.presenter->reserve(two, &f.error) == ALMetalDeferredPresenter::Result::queued);
+                CHECK_FALSE(f.presenter->hasCapacity());
+                CHECK(f.presenter->reserve(three, &f.error) == ALMetalDeferredPresenter::Result::skipped);
+                CHECK(f.presenter->stats().queued == 0); // Nothing encoded or committed.
+                CHECK(f.presenter->stats().skipped == 1);
+                CHECK(f.acquisitions() == 0);
+                // A Surface can hide after reservation and skip finalization
+                // while its unrelated UI producer commits. Acknowledgement
+                // cannot turn the unused reservation into a live GPU writer.
+                two.submitted();
+            }
+            CHECK(f.presenter->hasCapacity()); // Unencoded reservations retire immediately.
+            auto ui = f.makeTexture(ALMetalTextureUsage::shader_read);
+            auto producer = f.producer(); REQUIRE(producer);
+            f.upload(*producer, *ui, f.pattern());
+            // Finalization binds the current epoch; no producer/token existed
+            // when the reservation was made. It must consume this same slot.
+            REQUIRE(f.presenter->capture(*producer, *ui, {}, 0., 7, 11, {}, {}, one, &f.error)
+                == ALMetalDeferredPresenter::Result::queued);
+            CHECK(f.presenter->stats().queued == 1);
+            CHECK(f.presenter->capture(*producer, *ui, {}, 0., 7, 11, {}, {}, one, &f.error)
+                == ALMetalDeferredPresenter::Result::failed); // No double-finalization.
+            REQUIRE(producer->commit(&f.error)); one.submitted();
+            REQUIRE(eventually([&] { return f.completed(); }));
+            REQUIRE(eventually([&] { return f.presenter->isIdle(); }));
+        }
+        CHECK(f.presenter->hasCapacity());
+        {
+            ALMetalDeferredPresenter::Ticket reserved;
+            REQUIRE(f.presenter->reserve(reserved, &f.error) == ALMetalDeferredPresenter::Result::queued);
+            f.presenter->stop();
+            CHECK(f.presenter->isIdle());
+            CHECK_FALSE(f.presenter->hasCapacity());
+        }
+        CHECK(f.presenter->isIdle());
     }
 }
 

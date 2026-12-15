@@ -45,7 +45,8 @@ struct ALMetalFrameInterpolationBridge::Impl
     ALMetalFrameInterpolator::Encoding encoding;
     std::uint64_t gpu_failures = 0;
     bool encoding_attempted = false, cancel_pending_pairs = false;
-    bool spatial_real_gap = false, pending_spatial_budget_skip = false, presentation_ready = false;
+    bool spatial_real_gap = false, presentation_ready = false;
+    ALMetalFrameInterpolationDisposition pending_disposition = ALMetalFrameInterpolationDisposition::real_packet;
     explicit Impl(const ALMetalDevice& d) : device(d) {}
     void suspend(const char* reason, bool invalidate = true)
     {
@@ -54,7 +55,7 @@ struct ALMetalFrameInterpolationBridge::Impl
             cancel_pending_pairs = true;
             if (effect) effect->invalidate();
             previous_color.reset(); previous_world = 0; previous_source_frame = 0; previous_time = 0.;
-            spatial_real_gap = false; pending_spatial_budget_skip = false;
+            spatial_real_gap = false; pending_disposition = ALMetalFrameInterpolationDisposition::real_packet;
         }
         std::lock_guard lock(counters->mutex);
         if (invalidate)
@@ -108,7 +109,8 @@ try
     }
     if (restart) { p.suspend("recovering dropped/incomplete paired presentation (cause in diagnostics)"); return true; }
     if (cooldown) { p.suspend("paired presentation recovery cooldown"); return true; }
-    if (packet->disposition == ALMetalFrameInterpolationDisposition::spatial_budget_skip)
+    if (packet->disposition == ALMetalFrameInterpolationDisposition::spatial_budget_skip ||
+        packet->disposition == ALMetalFrameInterpolationDisposition::spatial_display_skip)
     {
         // This is a typed, continuity-checked omission of an optional Spatial
         // transaction, not a reconstruction failure or a new motion packet.
@@ -124,9 +126,11 @@ try
                 packet->color_owner->context.surface_identity, packet->color_owner->context.surface_generation,
                 packet->color_owner->context.output_epoch, packet->color_owner->context.linear_display} ||
             !std::isfinite(elapsed) || elapsed <= 0. || elapsed > .2)
-        { p.suspend("Spatial budget skip has no matching admitted predecessor"); return true; }
-        p.pending_spatial_budget_skip = true;
-        p.suspend("Spatial generation budget busy; real-only display continues", false);
+        { p.suspend("Spatial pressure skip has no matching admitted predecessor"); return true; }
+        p.pending_disposition = packet->disposition;
+        p.suspend(packet->disposition == ALMetalFrameInterpolationDisposition::spatial_display_skip
+            ? "Deferred display full; optional Spatial generation skipped"
+            : "Spatial generation budget busy; real-only display continues", false);
         return true;
     }
     if (packet->retained_ui_redraw && packet->color_owner && p.previous_color &&
@@ -341,7 +345,8 @@ std::function<void(double)> ALMetalFrameInterpolationBridge::presentedHandler(bo
     };
 }
 
-void ALMetalFrameInterpolationBridge::settle(bool committed, const std::string* failure) noexcept
+void ALMetalFrameInterpolationBridge::settle(bool committed, const std::string* failure,
+    bool presentation_admitted) noexcept
 {
     auto& p = *mImpl;
     if (!p.encoding.ticket)
@@ -350,10 +355,17 @@ void ALMetalFrameInterpolationBridge::settle(bool committed, const std::string* 
         if (committed && p.counters->value.requested)
         {
             ++p.counters->value.real_submitted;
-            if (p.pending_spatial_budget_skip)
-            { p.spatial_real_gap = true; ++p.counters->value.spatial_budget_skipped; }
+            if (p.pending_disposition == ALMetalFrameInterpolationDisposition::spatial_budget_skip ||
+                p.pending_disposition == ALMetalFrameInterpolationDisposition::spatial_display_skip)
+            {
+                if (presentation_admitted) p.spatial_real_gap = true;
+                if (p.pending_disposition == ALMetalFrameInterpolationDisposition::spatial_budget_skip)
+                    ++p.counters->value.spatial_budget_skipped;
+                else ++p.counters->value.spatial_display_skipped;
+            }
         }
-        p.pending_spatial_budget_skip = false; p.presentation_ready = false;
+        p.pending_disposition = ALMetalFrameInterpolationDisposition::real_packet;
+        p.presentation_ready = false;
         return;
     }
     std::string submission_error;

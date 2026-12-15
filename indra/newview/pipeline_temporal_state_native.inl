@@ -65,7 +65,7 @@
         ALMetalRetainedBackground::Context context;
     };
     std::optional<SpatialMotionPredecessor> spatial_motion_predecessor, spatial_motion_pending;
-    bool spatial_generation_budget_skipped = false;
+    bool spatial_generation_budget_skipped = false, spatial_generation_display_skipped = false;
     bool motionHistoryActive() const noexcept { return temporal_effective || spatial_interpolation_effective; }
     bool submittedMotionWorld() const noexcept { return temporal_submitted || spatial_motion_submitted; }
     std::vector<std::shared_ptr<const ALMetalCommandCompletion>> motion_world_completions;
@@ -200,7 +200,7 @@
         const ALRenderResourceInputs::MainViewDimensions& dimensions, bool ordinary,
         const std::string& ineligible, const LLViewerCamera& camera, std::string* error)
     {
-        spatial_generation_budget_skipped = false;
+        spatial_generation_budget_skipped = false; spatial_generation_display_skipped = false;
         static LLCachedControl<bool> animated_alpha_enabled(
             gSavedSettings, "RenderMetalAnimatedAlphaStabilization", true);
         static LLCachedControl<S32> animated_alpha_strength(
@@ -282,6 +282,46 @@
                 info.width,info.height,LLRender::sReverseZ,
                 info.extended_dynamic_range ? ALMetalPixelFormat::rgba16_float : ALMetalPixelFormat::bgra8_unorm,
                 info.extended_dynamic_range,gPipeline.getMetalDisplayOutputStatus().output_epoch};
+            const auto skip_optional_generation = [&](const std::string& reason_text, bool display_pressure)
+            {
+                // Transient budget or display pressure may omit this optional motion
+                // transaction. Keep the last ADMITTED pose/camera/time, not the
+                // immediately preceding displayed real world. The next admitted
+                // motion must refer to the same color predecessor as MetalFX.
+                const auto now=F64(LLFrameTimer::getTotalTime())*1.e-6;
+                std::array<F64,3> origin{};
+                if (gAgent.getRegion())
+                    std::copy_n(gAgent.getRegion()->getOriginGlobal().mdV,3,origin.begin());
+                const auto elapsed=now-interpolation_last_real_time;
+                const bool continuous=spatial_motion_predecessor && temporal_previous_camera_valid &&
+                    spatial_motion_predecessor->world==temporal_history.committedWorld() &&
+                    spatial_motion_predecessor->dimensions==std::array<U32,4>{width,height,
+                        dimensions.mOutputWidth,dimensions.mOutputHeight} &&
+                    spatial_motion_predecessor->origin==origin &&
+                    spatial_motion_predecessor->reverse_z==LLRender::sReverseZ &&
+                    spatial_motion_predecessor->underwater==camera.cameraUnderWater() &&
+                    spatial_motion_predecessor->context==*spatial_context &&
+                    gAgent.getTeleportState()==LLAgent::TELEPORT_NONE &&
+                    (camera.getOrigin()-temporal_previous_camera_position).lengthSquared()<=4096.f &&
+                    camera.getAtAxis()*temporal_previous_camera_direction>=0.3f &&
+                    std::isfinite(elapsed) && elapsed>0. && elapsed<=.2;
+                if (continuous)
+                {
+                    temporal_fallback=reason_text;
+                    spatial_generation_budget_skipped=!display_pressure;
+                    spatial_generation_display_skipped=display_pressure;
+                    interpolation_world_time=now;
+                    interpolation_camera={};
+                    interpolation_camera.previous_world_id=spatial_motion_predecessor->world;
+                    return false;
+                }
+                return fail(reason_text);
+            };
+            if (!surface->deferredPresentationHasCapacity())
+            {
+                static const std::string reason="Deferred display full; optional Spatial generation skipped";
+                return skip_optional_generation(reason,true);
+            }
             const auto bytes = U64(dimensions.mOutputWidth)*U64(dimensions.mOutputHeight)*
                 (surface->info().extended_dynamic_range ? 8ULL : 4ULL);
             auto admission = ALNativeFrameBudget::instance().tryAcquire(
@@ -306,38 +346,9 @@
                     budget.frame_interpolations_in_flight,budget.frame_interpolations_this_frame,
                     static_cast<unsigned long long>(budget.frame_interpolation_bytes_in_flight),
                     unsigned(budget.memory_pressure));
-                // Only transient lane pressure may omit this optional motion
-                // transaction. Keep the last ADMITTED pose/camera/time, not the
-                // immediately preceding displayed real world. The next admitted
-                // motion must refer to the same color predecessor as MetalFX.
-                const auto now=F64(LLFrameTimer::getTotalTime())*1.e-6;
-                std::array<F64,3> origin{};
-                if (gAgent.getRegion())
-                    std::copy_n(gAgent.getRegion()->getOriginGlobal().mdV,3,origin.begin());
-                const auto elapsed=now-interpolation_last_real_time;
-                const bool pressure=admission.reason==ALNativeFrameBudget::Reason::in_flight ||
-                    admission.reason==ALNativeFrameBudget::Reason::frame_work;
-                const bool continuous=spatial_motion_predecessor && temporal_previous_camera_valid &&
-                    spatial_motion_predecessor->world==temporal_history.committedWorld() &&
-                    spatial_motion_predecessor->dimensions==std::array<U32,4>{width,height,
-                        dimensions.mOutputWidth,dimensions.mOutputHeight} &&
-                    spatial_motion_predecessor->origin==origin &&
-                    spatial_motion_predecessor->reverse_z==LLRender::sReverseZ &&
-                    spatial_motion_predecessor->underwater==camera.cameraUnderWater() &&
-                    spatial_motion_predecessor->context==*spatial_context &&
-                    gAgent.getTeleportState()==LLAgent::TELEPORT_NONE &&
-                    (camera.getOrigin()-temporal_previous_camera_position).lengthSquared()<=4096.f &&
-                    camera.getAtAxis()*temporal_previous_camera_direction>=0.3f &&
-                    std::isfinite(elapsed) && elapsed>0. && elapsed<=.2;
-                if (pressure && continuous)
-                {
-                    temporal_fallback=reason_text;
-                    spatial_generation_budget_skipped=true;
-                    interpolation_world_time=now;
-                    interpolation_camera={};
-                    interpolation_camera.previous_world_id=spatial_motion_predecessor->world;
-                    return false;
-                }
+                if (admission.reason==ALNativeFrameBudget::Reason::in_flight ||
+                    admission.reason==ALNativeFrameBudget::Reason::frame_work)
+                    return skip_optional_generation(reason_text,false);
                 return fail(reason_text);
             }
             spatial_generation_credit=std::move(admission.credit);

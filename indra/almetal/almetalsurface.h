@@ -218,6 +218,9 @@ public:
 
     // Main-only nonblocking capture admission. Queued means the producer owns
     // an immutable UI snapshot write; it is NOT a copy/presentation submission.
+    bool deferredPresentationHasCapacity() const noexcept;
+    ALMetalDeferredPresenter::Result reserveDeferredPresentation(const ALMetalDevice&,
+        ALMetalDeferredPresenter::Ticket&, std::string* error = nullptr);
     ALMetalDeferredPresenter::Result deferPresentation(const ALMetalDevice&, ALMetalCommandBuffer&,
         const ALMetalTexture& real_ui, std::shared_ptr<const ALMetalRenderTarget> generated,
         double half_interval, PairObserver, std::function<void(double)>,
@@ -227,6 +230,7 @@ public:
 
 private:
     struct Impl;
+    ALMetalDeferredPresenter::Result prepareDeferredPresentation(const ALMetalDevice&, std::string*);
     bool presentWithTiming(ALMetalCommandBuffer&, ALMetalDrawable&, std::string*,
         double previous_minimum_duration, std::function<void(double)> presented_handler,
         double absolute_host_time);

@@ -11488,9 +11488,12 @@ void LLPipeline::endMetalWorldUICompositionCapture()
         if (!surface_ready || capture.world_ui_chain_snapshot || gSnapshot || gCubeSnapshot ||
             capture.world_ui_chain_debug_color || !isMainWorldPass())
             interpolation.suspension = "this view is real-only";
-        else if (capture.spatial_generation_budget_skipped && interpolation.color_owner &&
+        else if ((capture.spatial_generation_budget_skipped || capture.spatial_generation_display_skipped) &&
+            interpolation.color_owner &&
             interpolation.color_owner->source_frame==gFrameCount && capture.presentation_resolution_mode==2u)
-            interpolation.disposition=ALMetalFrameInterpolationDisposition::spatial_budget_skip;
+            interpolation.disposition=capture.spatial_generation_display_skipped
+                ? ALMetalFrameInterpolationDisposition::spatial_display_skip
+                : ALMetalFrameInterpolationDisposition::spatial_budget_skip;
         else if (!capture.motionHistoryActive() || !capture.submittedMotionWorld() ||
             !capture.temporal_motion || !interpolation.color_owner ||
             interpolation.color_owner->source_frame != gFrameCount)

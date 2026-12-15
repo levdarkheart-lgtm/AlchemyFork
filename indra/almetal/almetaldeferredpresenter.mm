@@ -8,12 +8,25 @@
 #import <Foundation/NSThread.h>
 #import <Foundation/NSException.h>
 #include <array>
+#include <cmath>
 #include <mutex>
 #include <limits>
 
 namespace
 {
 void failure(std::string* output, const char* text) { if (output) *output = text; }
+// Call only while holding the existing State mutex. Native timing endpoints
+// are read before that lock; unavailable/non-finite/reversed intervals never
+// enter the cumulative sample population.
+void recordInterval(std::uint64_t& samples, double& seconds, double start, double end,
+                    double* maximum = nullptr) noexcept
+{
+    if (!std::isfinite(start) || !std::isfinite(end) || start <= 0. || end < start) return;
+    const double elapsed = end - start;
+    if (!std::isfinite(elapsed)) return;
+    ++samples; seconds += elapsed;
+    if (maximum && elapsed > *maximum) *maximum = elapsed;
+}
 // A single lifetime CPU acquisition worker, not a second Metal command queue.
 // Descriptor replacements use this same serial execution owner.
 dispatch_queue_t copyWorker()
@@ -31,7 +44,7 @@ struct ALMetalDeferredPresenter::State : std::enable_shared_from_this<State>
         Phase phase = Phase::free;
         std::uint64_t serial = 0, epoch = 0, generation = 0;
         bool cancel = false;
-        double ready_at = 0., half_interval = 0.;
+        double reserved_at = 0., capture_at = 0., ready_at = 0., half_interval = 0.;
         std::unique_ptr<ALMetalTexture> real;
         std::shared_ptr<const ALMetalRenderTarget> generated;
         ALMetalSurface::PairObserver pair_observer;
@@ -67,6 +80,9 @@ struct ALMetalDeferredPresenter::State : std::enable_shared_from_this<State>
             // the source callable alive. Swap with known-empty locals so the
             // fixed slot cannot retain an old observer after retirement.
             pair.swap(slot.pair_observer); real.swap(slot.real_observer);
+            recordInterval(counters.slot_residence_samples, counters.slot_residence_seconds,
+                slot.reserved_at, CACurrentMediaTime());
+            slot.reserved_at = slot.capture_at = slot.ready_at = 0.;
             slot.phase = Phase::free;
         }
         // Source leases and callback/native destructors run outside the mutex.
@@ -78,15 +94,23 @@ struct ALMetalDeferredPresenter::State : std::enable_shared_from_this<State>
           slots[index].cancel = true; }
         release(index, serial); // Caller proves its producer was not committed.
     }
-    void producerComplete(unsigned index, std::uint64_t serial, bool success) noexcept
+    void producerComplete(unsigned index, std::uint64_t serial, id<MTLCommandBuffer> command) noexcept
     {
+        const double completed_at = CACurrentMediaTime();
+        const bool success = command.status == MTLCommandBufferStatusCompleted;
+        const double gpu_start = success ? command.GPUStartTime : 0.;
+        const double gpu_end = success ? command.GPUEndTime : 0.;
         bool discard = false;
         {
             std::lock_guard lock(mutex); auto& slot = slots[index];
             if (slot.serial != serial || slot.phase != Phase::producer) return;
+            recordInterval(counters.producer_wall_samples, counters.producer_wall_seconds,
+                slot.capture_at, completed_at);
+            recordInterval(counters.producer_gpu_samples, counters.producer_gpu_seconds,
+                gpu_start, gpu_end);
             discard = !success || stopped || slot.cancel;
             if (discard) ++counters.cancelled;
-            else { slot.phase = Phase::ready; slot.ready_at = CACurrentMediaTime(); }
+            else { slot.phase = Phase::ready; slot.ready_at = completed_at; }
         }
         if (discard) release(index, serial);
         else dispatch_source_merge_data(wakeup, 1);
@@ -128,6 +152,24 @@ struct ALMetalDeferredPresenter::State : std::enable_shared_from_this<State>
             drawable.texture.pixelFormat == (descriptor.format == ALMetalSurfaceFormat::rgba16_float
                 ? MTLPixelFormatRGBA16Float : MTLPixelFormatBGRA8Unorm);
     }
+    id<CAMetalDrawable> acquireDrawable(bool generated)
+    {
+        const double started_at = CACurrentMediaTime();
+        @try { return [layer nextDrawable]; }
+        @finally
+        {
+            // Count every native acquisition call, including nil returns and
+            // native exceptions. The timed interval excludes this stats lock.
+            const double finished_at = CACurrentMediaTime();
+            std::lock_guard lock(mutex);
+            if (generated)
+                recordInterval(counters.generated_acquire_samples, counters.generated_acquire_seconds,
+                    started_at, finished_at, &counters.generated_acquire_max_seconds);
+            else
+                recordInterval(counters.real_acquire_samples, counters.real_acquire_seconds,
+                    started_at, finished_at, &counters.real_acquire_max_seconds);
+        }
+    }
     void copy(unsigned index, std::uint64_t serial) noexcept
     {
         @autoreleasepool
@@ -138,12 +180,13 @@ struct ALMetalDeferredPresenter::State : std::enable_shared_from_this<State>
                 if (!valid(index, serial)) { release(index, serial); return; }
                 auto& slot = slots[index]; // Copying slot is immutable until GPU completion.
                 id<CAMetalDrawable> generated = nil;
-                if (slot.generated) generated = [layer nextDrawable];
+                if (slot.generated) generated = acquireDrawable(true);
                 if (!valid(index, serial) || (slot.generated && !compatible(generated)))
                 { release(index, serial); return; }
-                id<CAMetalDrawable> real = [layer nextDrawable];
+                id<CAMetalDrawable> real = acquireDrawable(false);
                 if (!valid(index, serial) || !compatible(real)) { release(index, serial); return; }
                 std::string error;
+                const double copy_created_at = CACurrentMediaTime();
                 auto command = device->makeCommandBuffer("Alchemy deferred interpolation drawable copies", &error);
                 if (!command) { release(index, serial); return; }
                 auto owner = shared_from_this();
@@ -169,21 +212,30 @@ struct ALMetalDeferredPresenter::State : std::enable_shared_from_this<State>
                         auto owner = weak.lock();
                         if (!owner) return;
                         Ready ready;
+                        const double completed_at = CACurrentMediaTime();
                         const bool success = value.status == MTLCommandBufferStatusCompleted;
                         bool handoff = false;
                         if (success) {
                             ready.generated = (__bridge void*)generated; ready.real = (__bridge void*)real;
-                            ready.completed_at = CACurrentMediaTime(); ready.gpu_start = value.GPUStartTime;
+                            ready.completed_at = completed_at; ready.gpu_start = value.GPUStartTime;
                             ready.gpu_end = value.GPUEndTime;
                         }
                         {
                             std::lock_guard lock(owner->mutex); auto& completed_slot = owner->slots[index];
                             if (completed_slot.serial == serial) {
+                                // Includes CPU copy encoding and queue residence,
+                                // from command creation to its terminal callback.
+                                recordInterval(owner->counters.copy_wall_samples, owner->counters.copy_wall_seconds,
+                                    copy_created_at, completed_at);
                                 ready.epoch = completed_slot.epoch; ready.generation = completed_slot.generation;
                                 ready.half_interval = completed_slot.half_interval;
                                 ready.pair_observer.swap(completed_slot.pair_observer);
                                 ready.real_observer.swap(completed_slot.real_observer);
-                                if (success) ++owner->counters.copy_completed;
+                                if (success) {
+                                    ++owner->counters.copy_completed;
+                                    recordInterval(owner->counters.copy_gpu_samples, owner->counters.copy_gpu_seconds,
+                                        ready.gpu_start, ready.gpu_end);
+                                }
                                 else ++owner->counters.cancelled;
                                 handoff = success && !owner->stopped && !completed_slot.cancel;
                             }
@@ -219,7 +271,10 @@ struct ALMetalDeferredPresenter::State : std::enable_shared_from_this<State>
                     { selected = index; serial = slots[index].serial; }
                 if (selected == slots.size()) return;
                 auto& slot = slots[selected]; slot.phase = Phase::copying;
-                stale = CACurrentMediaTime() - slot.ready_at > .1;
+                const double started_at = CACurrentMediaTime();
+                recordInterval(counters.ready_wait_samples, counters.ready_wait_seconds,
+                    slot.ready_at, started_at);
+                stale = started_at - slot.ready_at > .1;
                 if (stale) { ++counters.stale; ++counters.skipped; }
             }
             if (stale) release(selected, serial);
@@ -294,16 +349,21 @@ std::unique_ptr<ALMetalDeferredPresenter> ALMetalDeferredPresenter::create(
     return std::unique_ptr<ALMetalDeferredPresenter>(new ALMetalDeferredPresenter(std::move(state)));
 }
 
-ALMetalDeferredPresenter::Result ALMetalDeferredPresenter::capture(ALMetalCommandBuffer& producer,
-    const ALMetalTexture& real_ui, std::shared_ptr<const ALMetalRenderTarget> generated,
-    double half_interval, std::uint64_t epoch, std::uint64_t generation,
-    ALMetalSurface::PairObserver pair, std::function<void(double)> real, Ticket& ticket, std::string* error)
+bool ALMetalDeferredPresenter::hasCapacity() const noexcept
 {
     auto owner = mState;
-    if (!owner || ![NSThread isMainThread] || producer.isCommitted() ||
-        real_ui.descriptor().width != owner->descriptor.width || real_ui.descriptor().height != owner->descriptor.height ||
-        ticket.mState)
-    { failure(error, "Deferred capture has an incompatible producer/descriptor"); return Result::failed; }
+    if (!owner || ![NSThread isMainThread]) return false;
+    std::lock_guard lock(owner->mutex);
+    if (owner->stopped) return false;
+    for (const auto& slot : owner->slots) if (slot.phase == State::Phase::free) return true;
+    return false;
+}
+
+ALMetalDeferredPresenter::Result ALMetalDeferredPresenter::reserve(Ticket& ticket, std::string* error)
+{
+    auto owner = mState;
+    if (!owner || ![NSThread isMainThread] || ticket.mState)
+    { failure(error, "Deferred reservation requires an empty main-owner ticket"); return Result::failed; }
     unsigned selected = owner->slots.size(); std::uint64_t serial;
     {
         std::lock_guard lock(owner->mutex);
@@ -312,12 +372,44 @@ ALMetalDeferredPresenter::Result ALMetalDeferredPresenter::capture(ALMetalComman
             if (owner->slots[index].phase == State::Phase::free) { selected = index; break; }
         if (selected == owner->slots.size()) { ++owner->counters.skipped; return Result::skipped; }
         auto& slot = owner->slots[selected]; serial = owner->next_serial++;
-        slot.serial = serial; slot.epoch = epoch; slot.generation = generation; slot.cancel = false;
-        slot.half_interval = half_interval; slot.generated = std::move(generated);
-        slot.pair_observer = std::move(pair); slot.real_observer = std::move(real);
+        slot.serial = serial; slot.cancel = false;
+        slot.reserved_at = CACurrentMediaTime(); slot.capture_at = slot.ready_at = 0.;
         slot.phase = State::Phase::reserved;
     }
     ticket.mState = owner; ticket.mSlot = selected; ticket.mSerial = serial;
+    return Result::queued;
+}
+
+ALMetalDeferredPresenter::Result ALMetalDeferredPresenter::capture(ALMetalCommandBuffer& producer,
+    const ALMetalTexture& real_ui, std::shared_ptr<const ALMetalRenderTarget> generated,
+    double half_interval, std::uint64_t epoch, std::uint64_t generation,
+    ALMetalSurface::PairObserver pair, std::function<void(double)> real, Ticket& ticket, std::string* error)
+{
+    auto owner = mState;
+    if (!owner || ![NSThread isMainThread] || producer.isCommitted() ||
+        real_ui.descriptor().width != owner->descriptor.width || real_ui.descriptor().height != owner->descriptor.height)
+    { failure(error, "Deferred capture has an incompatible producer/descriptor"); return Result::failed; }
+    if (!ticket.mState)
+    {
+        const auto admitted = reserve(ticket, error);
+        if (admitted != Result::queued) return admitted;
+    }
+    const auto selected = ticket.mSlot;
+    const auto serial = ticket.mSerial;
+    {
+        std::lock_guard lock(owner->mutex);
+        if (ticket.mState != owner || ticket.mSubmitted || ticket.mProducer || owner->stopped ||
+            selected >= owner->slots.size() || owner->slots[selected].serial != serial ||
+            owner->slots[selected].phase != State::Phase::reserved)
+        { failure(error, "Deferred capture has a stale or consumed reservation"); return Result::failed; }
+        auto& slot = owner->slots[selected];
+        // A Bridge reset can change the Surface epoch before any snapshot was
+        // written. Bind that current epoch at finalization, not reservation.
+        slot.epoch = epoch; slot.generation = generation; slot.half_interval = half_interval;
+        slot.capture_at = CACurrentMediaTime();
+        slot.generated = std::move(generated);
+        slot.pair_observer = std::move(pair); slot.real_observer = std::move(real);
+    }
     ticket.mProducer = producer.completionToken();
     auto& slot = owner->slots[selected];
     if (!producer.retainUntilCompletion(owner, error) || !slot.real->copyFrom(producer, real_ui, {}, error)) return Result::failed;
@@ -329,7 +421,7 @@ ALMetalDeferredPresenter::Result ALMetalDeferredPresenter::capture(ALMetalComman
     std::weak_ptr<State> weak = owner;
     [native addCompletedHandler:^(id<MTLCommandBuffer> value) {
         if (auto owner = weak.lock())
-            owner->producerComplete(selected, serial, value.status == MTLCommandBufferStatusCompleted);
+            owner->producerComplete(selected, serial, value);
     }];
     return Result::queued;
 }

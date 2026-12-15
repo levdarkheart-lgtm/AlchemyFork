@@ -1605,7 +1605,7 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
         if (!status.reason.empty()) mMetalFrameInterpolationStatus += " — " + status.reason;
         if (status.requested)
             mMetalFrameInterpolationStatus += llformat(
-                " | real/generated submitted %llu/%llu; presented %llu/%llu; dropped %llu; pair %.2f/target %.2f ms; cancelled %llu; old callbacks %llu; tail %.2f ms; generation encoded/withheld %llu/%llu; Spatial budget skips %llu",
+                " | real/generated submitted %llu/%llu; presented %llu/%llu; dropped %llu; pair %.2f/target %.2f ms; cancelled %llu; old callbacks %llu; tail %.2f ms; generation encoded/withheld %llu/%llu; Spatial budget skips %llu; display early skips %llu",
                 static_cast<unsigned long long>(status.real_submitted),
                 static_cast<unsigned long long>(status.generated_submitted),
                 static_cast<unsigned long long>(status.real_presented),
@@ -1617,7 +1617,8 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
                 status.scheduled_tail_seconds*1000.,
                 static_cast<unsigned long long>(status.generated_encoded),
                 static_cast<unsigned long long>(status.generated_withheld),
-                static_cast<unsigned long long>(status.spatial_budget_skipped));
+                static_cast<unsigned long long>(status.spatial_budget_skipped),
+                static_cast<unsigned long long>(status.spatial_display_skipped));
         if (status.requested && status.last_request_time>0.)
             mMetalFrameInterpolationStatus += llformat(" | deadline G/R %.6f/%.6f; GPU done/request %.6f/%.6f",
                 status.generated_deadline,status.real_deadline,status.last_gpu_completion_time,status.last_request_time);
@@ -1631,10 +1632,23 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
         if (status.requested)
         {
             const auto deferred = mMetalUICaptureRenderer->deferredPresentationStats();
-            mMetalFrameInterpolationStatus += llformat(" | deferred queued/skipped %llu/%llu; copies submitted/completed %llu/%llu; stale %llu",
+            // Raw cumulative totals and their distinct sample populations let
+            // one owner run separate producer/queue/acquisition/copy residency.
+            // GPU intervals nest inside wall intervals; do not add them.
+            mMetalFrameInterpolationStatus += llformat(" | deferred queued/skipped %llu/%llu; copies submitted/completed %llu/%llu; stale %llu"
+                " | deferred timing totals ms pw[%llu]=%.3f pg[%llu]=%.3f rw[%llu]=%.3f ag[%llu]=%.3f ar[%llu]=%.3f cw[%llu]=%.3f cg[%llu]=%.3f slot[%llu]=%.3f; acquire max G/R %.3f/%.3f",
                 static_cast<unsigned long long>(deferred.queued), static_cast<unsigned long long>(deferred.skipped),
                 static_cast<unsigned long long>(deferred.copy_submitted), static_cast<unsigned long long>(deferred.copy_completed),
-                static_cast<unsigned long long>(deferred.stale));
+                static_cast<unsigned long long>(deferred.stale),
+                static_cast<unsigned long long>(deferred.producer_wall_samples), deferred.producer_wall_seconds*1000.,
+                static_cast<unsigned long long>(deferred.producer_gpu_samples), deferred.producer_gpu_seconds*1000.,
+                static_cast<unsigned long long>(deferred.ready_wait_samples), deferred.ready_wait_seconds*1000.,
+                static_cast<unsigned long long>(deferred.generated_acquire_samples), deferred.generated_acquire_seconds*1000.,
+                static_cast<unsigned long long>(deferred.real_acquire_samples), deferred.real_acquire_seconds*1000.,
+                static_cast<unsigned long long>(deferred.copy_wall_samples), deferred.copy_wall_seconds*1000.,
+                static_cast<unsigned long long>(deferred.copy_gpu_samples), deferred.copy_gpu_seconds*1000.,
+                static_cast<unsigned long long>(deferred.slot_residence_samples), deferred.slot_residence_seconds*1000.,
+                deferred.generated_acquire_max_seconds*1000., deferred.real_acquire_max_seconds*1000.);
         }
         if (surface_submitted)
         {

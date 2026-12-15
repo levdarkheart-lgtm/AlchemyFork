@@ -1255,11 +1255,20 @@ catch (const std::bad_alloc&)
     return false;
 }
 
-ALMetalDeferredPresenter::Result ALMetalSurface::deferPresentation(const ALMetalDevice& device,
-    ALMetalCommandBuffer& producer, const ALMetalTexture& real_ui,
-    std::shared_ptr<const ALMetalRenderTarget> generated, double half_interval,
-    PairObserver observer, std::function<void(double)> real_observer,
-    ALMetalDeferredPresenter::Ticket& ticket, std::string* error)
+bool ALMetalSurface::deferredPresentationHasCapacity() const noexcept
+{
+    if (![NSThread isMainThread] || !mImpl || !mImpl->layer) return false;
+    // This is a conservative preparation hint, not a lease. Only main admits
+    // snapshots; the worker can only make more capacity available. The final
+    // UI owner still reserves a slot before encoding MetalFX.
+    if (!mImpl->deferred) return true;
+    if (mImpl->deferred_generation != mInfo.generation ||
+        mImpl->deferred_shader_generation != ALMetalShaderLibrary::builtinReloadGeneration()) return false;
+    return mImpl->deferred->hasCapacity();
+}
+
+ALMetalDeferredPresenter::Result ALMetalSurface::prepareDeferredPresentation(const ALMetalDevice& device,
+    std::string* error)
 {
     if (!requireMainThread(error) || !mImpl || !mImpl->layer ||
         device.nativeHandle() != (__bridge void*)mImpl->device)
@@ -1309,6 +1318,25 @@ ALMetalDeferredPresenter::Result ALMetalSurface::deferPresentation(const ALMetal
         mImpl->deferred_generation = mInfo.generation;
         mImpl->deferred_shader_generation = shader_generation;
     }
+    return ALMetalDeferredPresenter::Result::queued;
+}
+
+ALMetalDeferredPresenter::Result ALMetalSurface::reserveDeferredPresentation(const ALMetalDevice& device,
+    ALMetalDeferredPresenter::Ticket& ticket, std::string* error)
+{
+    const auto prepared = prepareDeferredPresentation(device, error);
+    if (prepared != ALMetalDeferredPresenter::Result::queued) return prepared;
+    return mImpl->deferred->reserve(ticket, error);
+}
+
+ALMetalDeferredPresenter::Result ALMetalSurface::deferPresentation(const ALMetalDevice& device,
+    ALMetalCommandBuffer& producer, const ALMetalTexture& real_ui,
+    std::shared_ptr<const ALMetalRenderTarget> generated, double half_interval,
+    PairObserver observer, std::function<void(double)> real_observer,
+    ALMetalDeferredPresenter::Ticket& ticket, std::string* error)
+{
+    const auto prepared = prepareDeferredPresentation(device, error);
+    if (prepared != ALMetalDeferredPresenter::Result::queued) return prepared;
     std::uint64_t epoch;
     { std::lock_guard lock(mImpl->paired->mutex); epoch = mImpl->paired->epoch; }
     return mImpl->deferred->capture(producer, real_ui, std::move(generated), half_interval,

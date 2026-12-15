@@ -3488,9 +3488,10 @@ try
             mImpl->interpolation_unavailable.reason = "allocation failure";
         }
     }
+    bool interpolation_display_admitted = true;
     ALMetalUISubmissionTransaction interpolation_settlement{
-        [owner = mImpl->interpolation.get(), error](bool committed) {
-            if (owner) owner->settle(committed, error);
+        [owner = mImpl->interpolation.get(), error, &interpolation_display_admitted](bool committed) {
+            if (owner) owner->settle(committed, error, interpolation_display_admitted);
         }};
     if (!mImpl->frame && mImpl->frame_background)
     {
@@ -3539,9 +3540,22 @@ try
         return false;
     }
     mImpl->encoder.reset();
-    if (presentation_surface && mImpl->interpolation &&
+    ALMetalDeferredPresenter::Ticket deferred_ticket;
+    auto deferred_reservation = ALMetalDeferredPresenter::Result::unsupported;
+    if (presentation_surface && interpolation && interpolation->requested)
+    {
+        // Reserve the fixed display opportunity before optional MetalFX work.
+        // The Spatial preparation hint already omitted motion/generation when
+        // both slots were full; this is the authoritative admission decision.
+        deferred_reservation = presentation_surface->reserveDeferredPresentation(
+            *mImpl->device, deferred_ticket, error);
+        interpolation_display_admitted = deferred_reservation == ALMetalDeferredPresenter::Result::queued ||
+            deferred_reservation == ALMetalDeferredPresenter::Result::unsupported;
+    }
+    if (deferred_reservation == ALMetalDeferredPresenter::Result::failed ||
+        (presentation_surface && mImpl->interpolation &&
         !mImpl->interpolation->encode(*presentation_surface, mImpl->frame->commandBuffer(),
-            *mImpl->target->colorTexture(0), interpolation, error))
+            *mImpl->target->colorTexture(0), interpolation, error)))
     {
         mImpl->frame.reset(); mImpl->pass.reset(); mImpl->drawable.reset(); mImpl->generated_drawable.reset(); mImpl->generated_drawable_pass.reset();
         mImpl->frame_background = nullptr; mImpl->frame_depth = nullptr;
@@ -3559,19 +3573,21 @@ try
     };
 
     bool complete = false;
-    ALMetalDeferredPresenter::Ticket deferred_ticket;
     if (presentation_surface && interpolation && interpolation->requested)
     {
         // All On packets, including real-only warmup/fallback, use the same
         // nonblocking display owner. Its fixed UI snapshot is written on this
         // producer before takeOutputTexture/reuse can expose later UI writes.
         const auto generated = mImpl->interpolation ? mImpl->interpolation->generatedOwner() : nullptr;
-        const auto deferred = presentation_surface->deferPresentation(*mImpl->device,
+        const auto deferred = deferred_reservation == ALMetalDeferredPresenter::Result::queued
+            ? presentation_surface->deferPresentation(*mImpl->device,
             mImpl->frame->commandBuffer(), *mImpl->target->colorTexture(0), generated,
             generated ? mImpl->interpolation->halfInterval() : 0.,
             generated ? mImpl->interpolation->pairObserver() : ALMetalSurface::PairObserver{},
             !generated && mImpl->interpolation ? mImpl->interpolation->presentedHandler(false) : std::function<void(double)>{},
-            deferred_ticket, error);
+            deferred_ticket, error) : deferred_reservation;
+        interpolation_display_admitted = deferred == ALMetalDeferredPresenter::Result::queued ||
+            deferred == ALMetalDeferredPresenter::Result::unsupported;
         if (deferred == ALMetalDeferredPresenter::Result::unsupported)
         {
             // Initial unsupported/preflight failure never entered the async
@@ -3587,7 +3603,8 @@ try
         {
             complete = interpolation_settlement.commitBeforeDrawableWork([&] {
                 if (!mImpl->scheduler->submit(*mImpl->frame, error)) return false;
-                deferred_ticket.submitted(); return true;
+                if (deferred == ALMetalDeferredPresenter::Result::queued) deferred_ticket.submitted();
+                return true;
             }, [&] {
                 mImpl->presentation_result = deferred == ALMetalDeferredPresenter::Result::queued
                     ? ALMetalUIPresentationResult::queued : ALMetalUIPresentationResult::skipped;

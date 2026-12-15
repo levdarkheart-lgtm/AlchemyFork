@@ -479,3 +479,85 @@ result or publication gates. No broad release/scanout/cadence/default acceptance
 is implied. A test-target build changed inactivebundleInfo70037→70038 without
 relinking viewer; it is not launched. Finalfullappbuild and identity/signature
 checks must reconcile that metadata before any review launch.
+
+
+## Owner70039 live result and PPD845
+
+Final source64586c90c57bb5dd1ac043ec984595318603ffd4 builds70039; executable
+f350dbc8cfa3902aea37dbb985123ad3d563fafa6867521c117e7b88599a530f,
+metallibff7eb11e36111bfb2377fab998d49d522d5940420f5d3d6c81db373ea4c5620c.
+Other8native API/GPU suites pass49cases/3266064assertions in20.84s; the separate
+standalone pressure/scanout fixture remains failed, not excluded as a pass.
+Startup14:00:12, ownerlogin14:00:49, Spatial75effective2/EDR active14:00:51.
+Normalprofile, only interpolationOff launch override, OpenHT0.27 sole pixel
+ decoder verified. Actual PID32427/watch32428 have continuous byte0 coverage.
+
+OwnerOn14:05:22 stays responsive. Complete immediateOff6 mean31.733FPS versus
+On6 mean22.633; earlier selectedOff6mean31.883 retained. Owner switchesOff and
+confirms responsive/recovered; recoveredOff6mean29.467, not identical enough to
+claim a paired speedup. At first33seconds757world producers yield318deferred
+admissions/439skips and copies316/315. PositiveR315/G187 callbacks prove progress,
+not unique display cadence. Of502ready MetalFX outputs250are withheld after
+real-only budget skips. At63seconds callback deltasR597/G354 (~9.48/5.62 per
+second, coarseUTCseconds) remain below Off real-loop rate. Performance fails.
+
+SecondownerOn starts14:13:12; no stale-status freeze is inferred from the prior
+Off interval. Both phases keep callbacks/copies progressing. FinalOn14:15:05
+cumulativeR2443/G1443, deferred secondphase1075queued/1481skipped, copies1073/1072,
+stale/drop/cancel0, oldcallback1. Owner closes; Goodbye14:15:16. Rawwatch exactly
+matches8879574-byte log, no rotation/truncation/UTF8loss, no ERROR/FATAL/GPU or
+circuit failure; logical/mainfailed0, snapshotreadback completes. Content28
+material failures/6exhaustions/4texture403 transitions remain real unresolved.
+
+PPD845 is registered before edits. Source confirms optional MetalFX is encoded
+before display admission, then producers are committed even on slotfull. Fixed2
+slots remain occupied across producerGPU, serial drawable acquisition and copyGPU;
+which phase dominates is not measured. Owner correctly asks for that distinction.
+Existing MetalFXbusy median12.439ms and58%displayrejection imply an optimistic
+avoided-work ceiling about7.2ms per world, not a prediction or additive frame cost.
+The next scoped Class3 correction keeps defaultOff, caps and queues unchanged:
+Spatial capacity hint before optional motion/credit, authoritative slot reservation
+before UI MetalFX, and gap withholding only for real-only worlds actually queued
+for display. Temporal/Aurora full-slot behavior is outside this newgate. Add fixed
+cumulative phase timings to the same status formatter for the next actualviewer
+run; no separate private test-host rounds. Current source-only changes are not
+a viewer performance result. No publication or default flip is authorized.
+
+
+PPD845 implementation reviewed before qualification: Surface main-only capacity
+hint precedes Spatial motion/credit; UI reserves the actual fixed slot before
+Bridge encoding. Capture finalizes the same ticket and binds the current Surface
+epoch after Bridge may reset. Both typed skips retain strict matched predecessor
+validation; settlement marks a real history gap only when display admission is
+queued/reference, not when a full/hidden owner rejects it. A transition that hides
+a Surface between reserve/finalize cannot leak a slot: only queued capture is
+acknowledged, and Ticket ignores acknowledgement without a producer token. New
+fifth deferred case checks two pre-producer reservations, full rejection, immediate
+RAII return including the unused-ack case, same-slot finalization, double-finalize
+rejection and stopped-reservation retirement. Existing exact SDR/EDR snapshots and
+producer/native lifecycle cases remain unchanged except timing assertions.
+
+Read-only reviews find no remaining blocking lifetime/history issue. Important
+scope limit: UI still invokes Bridge on skipped reservations. Ordinary Spatial75
+full-slot packets have already skipped optional work through the main-only hint;
+Temporal/Aurora and exceptional context transitions are not claimed universally
+gated. Caps, queue depth, ordinary Off and shader math stay unchanged.
+
+Fixed cumulative stats separate: producerwall capture-finalization→terminal
+callback (includes failed terminal producers); producerGPU valid successful native
+start/end; readywait producer terminal→worker selection (including stale ready
+slots); G/R nextDrawable callwall includes nil/exception calls and records maxima;
+copywall immediately before command creation→terminal callback (CPU encoding,
+queueing,GPU,callbackdelay); copyGPU successful valid native start/end; slot
+residence reservation→exactly-once free (including unused/abandoned reservations).
+Each has its own sample count; nested intervals are NOT additive. All totals/max
+use seconds internally and raw cumulative milliseconds in the existing status
+formatter. No new queue/thread/block or per-frame heap owner is introduced; an
+actual allocation census is unrun. These observations will describe the new
+candidate, not retrospectively measure the old70039 residency split.
+
+Doctor passes on M1Max/macOS27.2.1/Xcode27.2. Initial harness run correctly rejects
+stale next-defect ID/index after registering845; update846/index637 repairs that
+metadata and51required-file validation passes. Original failure log is retained.
+Initial test-target compilation passes before final timing/acknowledgement edits;
+it is not final source qualification or a runnable-app identity receipt.

@@ -15,6 +15,16 @@ public:
     {
         std::uint64_t queued = 0, skipped = 0, stale = 0, cancelled = 0;
         std::uint64_t copy_submitted = 0, copy_completed = 0;
+        // Cumulative observed intervals in seconds, with distinct sample
+        // populations. Producer GPU time is nested within producer wall time;
+        // slot residence contains all phases and is not an additive component.
+        std::uint64_t producer_wall_samples = 0, producer_gpu_samples = 0;
+        std::uint64_t ready_wait_samples = 0, generated_acquire_samples = 0, real_acquire_samples = 0;
+        std::uint64_t copy_wall_samples = 0, copy_gpu_samples = 0, slot_residence_samples = 0;
+        double producer_wall_seconds = 0., producer_gpu_seconds = 0., ready_wait_seconds = 0.;
+        double generated_acquire_seconds = 0., generated_acquire_max_seconds = 0.;
+        double real_acquire_seconds = 0., real_acquire_max_seconds = 0.;
+        double copy_wall_seconds = 0., copy_gpu_seconds = 0., slot_residence_seconds = 0.;
     };
     struct Ready
     {
@@ -35,7 +45,9 @@ public:
         ~Ticket();
         Ticket(const Ticket&) = delete;
         Ticket& operator=(const Ticket&) = delete;
-        void submitted() noexcept { mSubmitted = true; }
+        // A reservation is not a GPU writer. A skipped Surface finalization
+        // must still abandon it even if the unrelated UI producer committed.
+        void submitted() noexcept { if (mProducer) mSubmitted = true; }
     private:
         std::shared_ptr<State> mState;
         std::shared_ptr<const ALMetalCommandCompletion> mProducer;
@@ -49,8 +61,14 @@ public:
         const ALMetalDevice&, void* native_layer, const ALMetalSurfaceInfo&,
         Current, Completed, std::string*);
     ~ALMetalDeferredPresenter();
+    // Main-only capacity hint. The worker only retires slots; reservation is
+    // still required before optional encoding. Neither call waits for a slot.
+    bool hasCapacity() const noexcept;
+    Result reserve(Ticket&, std::string*);
     // Main-only, never waits for a slot/drawable. Producer owns all snapshot
     // writes. Only successful producer completion wakes the serial worker.
+    // An already-reserved ticket is finalized here. Callers without one keep
+    // the existing single-call admission behavior.
     Result capture(ALMetalCommandBuffer& producer, const ALMetalTexture& real_ui,
         std::shared_ptr<const ALMetalRenderTarget> generated, double half_interval,
         std::uint64_t epoch, std::uint64_t generation,

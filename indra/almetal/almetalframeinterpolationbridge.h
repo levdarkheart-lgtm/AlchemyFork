@@ -27,7 +27,10 @@ public:
     std::shared_ptr<const ALMetalRenderTarget> generatedOwner() const noexcept;
     ALMetalSurface::PairObserver pairObserver();
     std::function<void(double)> presentedHandler(bool generated);
-    void settle(bool committed, const std::string* failure = nullptr) noexcept;
+    // A committed real-only omission creates a display gap only when its real
+    // image actually entered the bounded presentation owner.
+    void settle(bool committed, const std::string* failure = nullptr,
+                bool presentation_admitted = true) noexcept;
     ALMetalFrameInterpolationStatus status() const;
 private:
     struct Impl;
