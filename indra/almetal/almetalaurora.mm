@@ -1,6 +1,6 @@
 /**
  * @file almetalaurora.mm
- * @brief Native Metal graph for Aurora ee458fb's WGSL port of FSR 3.1 with optional RCAS.
+ * @brief Native Metal graph for Aurora ee458fb plus scoped PR6141 shaders, with optional RCAS.
  * Native host derived from Aurora's pinned fsr.rs, GPL-3.0-or-later.
  * Additional native integration Copyright (C) 2026, Alchemy Viewer Project.
  * The generated algorithm is separately covered by retained upstream notices
@@ -959,5 +959,5 @@ ALMetalAuroraStats ALMetalAuroraReconstructor::stats() const noexcept
 }
 const char* ALMetalAuroraReconstructor::algorithmIdentity() noexcept
 {
-    return "Aurora WGSL FSR 3.1 ee458fbf1d95e98c5b3a55c0027a523bb28d7e7f / Naga 6c13013b / native Metal / optional RCAS";
+    return "Aurora WGSL FSR 3.1 ee458fbf1d95e98c5b3a55c0027a523bb28d7e7f + scoped PR6141 e5b5a8bc7f95410e826e55721b830fb8879beae3 / Naga 6c13013b / native Metal / optional RCAS";
 }

@@ -4,6 +4,13 @@ This directory qualifies the production `ALMetalAuroraReconstructor`, not a
 second renderer. The viewer has no Rust/wgpu runtime dependency. The pinned
 offline translation and exact upstream mapping are in [translator](translator/README.md).
 
+The single canonical production bundle now contains the four scoped Aurora
+PR6141 shader patches over the preserved algorithm base. Its patched WGSL and
+historical import receipt are in [wgsl](wgsl/README.md). The native host, original
+common module, render graph and ABI remain pinned to the base. Historical parity
+and cost results below describe the original qualification; they do not establish
+new rendered equivalence or a performance gain for this shader promotion.
+
 The viewer now supports optional RCAS, default80%, with0% bypassing the pass.
 The retained parity and cost harness below explicitly selects0% to preserve its
 original sharpening-OFF controls. Those historical timings are not measurements

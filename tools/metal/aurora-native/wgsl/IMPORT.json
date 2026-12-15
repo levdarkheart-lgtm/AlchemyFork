@@ -1,0 +1,39 @@
+{
+  "scope": "Only four WGSL changes from Aurora PR6141 applied cleanly to the preserved algorithm base; common.wgsl and fsr.rs unchanged",
+  "base_revision": "ee458fbf1d95e98c5b3a55c0027a523bb28d7e7f",
+  "upstream_PR": 6141,
+  "upstream_head": "e5b5a8bc7f95410e826e55721b830fb8879beae3",
+  "upstream_merge": "73d0b91cb4b8756ffa2a459ebde40c7b08f2b290",
+  "upstream_url": "https://github.com/Aurora-Viewer/Aurora-Viewer/pull/6141",
+  "files": {
+    "accumulate.wgsl": {
+      "sha256": "efe08c6ace29b3e96445f4684b3e3b5cf68e67def0294faf6348aa41590290db",
+      "upstream_PR_blob": "0dfab25e01aca261758a7bee4b1c8b8dd2438c3e",
+      "actual_git_blob": "f2c3d80297988a714c50cea08d0ce04cb488da06",
+      "matches_PR_head_blob": false
+    },
+    "prepare_inputs.wgsl": {
+      "sha256": "ce1c2dbcafd189d623fc9421b63e483d6e2903577cd9aef085b9dfca6c9f4a21",
+      "upstream_PR_blob": "412fd193f8138d2c1919f8ac6625569c3f855abf",
+      "actual_git_blob": "e080f36c13639247030d0ea49f64aad5dad439a4",
+      "matches_PR_head_blob": false
+    },
+    "pyramids.wgsl": {
+      "sha256": "10183a267540798c68891725749d97b69d86d37b516cabc7527dfaf32e15035d",
+      "upstream_PR_blob": "9b450d7fb4a10ebfd76736c45bb1c54ca02356cf",
+      "actual_git_blob": "23831d2369b3752906e07357be534a2aeb6c60fc",
+      "matches_PR_head_blob": false
+    },
+    "reactivity.wgsl": {
+      "sha256": "32cbc142ad02898680d880348de0b538767c37d0230044617aebd20d4a720171",
+      "upstream_PR_blob": "8793b900a5109ebcc8adef8d009bda4d26f6c040",
+      "actual_git_blob": "cbf4034bcfa8a38617c93d3f0d741640122660da",
+      "matches_PR_head_blob": false
+    }
+  },
+  "naga_revision": "6c13013b3f9c8a7e45154d45d120ada0cbe55a23",
+  "generation_compiler": "rustc 1.100.1 (20ddd0171 2026-11-25) (Homebrew)\nbinary: rustc\ncommit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf\ncommit-date: 2026-11-25\nhost: aarch64-apple-darwin\nrelease: 1.100.1\nLLVM version: 23.1.6\n",
+  "generation_cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05) (Homebrew)",
+  "reference_control": "All four reference MSL modules and sources.h regenerated in memory byte-identically using the same locked translator before optimized outputs were written",
+  "reference_original_compiler": "Rust1.99.0 per retained evaluation provenance; not installed/executed in this regeneration"
+}
