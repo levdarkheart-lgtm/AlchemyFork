@@ -155,6 +155,8 @@ const char* presentation_state_name(
         case State::surface_unavailable: return "surface_unavailable";
         case State::surface_submit_failed: return "surface_submit_failed";
         case State::submitted: return "submitted";
+        case State::queued: return "queued";
+        case State::skipped: return "skipped";
     }
     return nullptr;
 }
@@ -710,8 +712,12 @@ ALMetalBenchmarkRecorder::Result ALMetalBenchmarkRecorder::record(
     const bool native_submitted =
         frame.native_presentation_state ==
             NativePresentationState::submitted;
+    const bool native_deferred =
+        frame.native_presentation_state == NativePresentationState::queued ||
+        frame.native_presentation_state == NativePresentationState::skipped;
     const bool valid_presentation_snapshot = presentation_state &&
         frame.native_exact == native_submitted &&
+        (!native_deferred || !frame.gl_fallback) &&
         (!frame.gl_fallback ||
          (native_requested && !native_submitted));
     if (!valid_presentation_snapshot)

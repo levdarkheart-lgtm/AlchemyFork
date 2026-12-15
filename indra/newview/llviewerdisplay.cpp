@@ -1316,6 +1316,10 @@ benchmark_presentation_state(
             return BenchmarkState::surface_submit_failed;
         case PipelineState::Submitted:
             return BenchmarkState::submitted;
+        case PipelineState::Queued:
+            return BenchmarkState::queued;
+        case PipelineState::Skipped:
+            return BenchmarkState::skipped;
     }
     return BenchmarkState::disabled;
 }
