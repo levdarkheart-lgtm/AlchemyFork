@@ -405,3 +405,49 @@ The repair will give both native presented callbacks independent owning copies
 and add a CPU lifetime check against the actual production callback factory.
 GPU/live ownership was released to the root before offline repair/build.
 Private receipt: loading-crash69960/lldb-repro/first-fault-identity.json.
+
+
+### Owning factory repair and validation limits — 2026-12-15
+
+Codea9e2fe99cd routes both generated and real presented callbacks through
+ALMetalSurfaceCallbacks::makePresentedHandler, whose shared_ptr parameter owns by
+value. A CPU regression exercises that actual production factory through a
+const-reference caller, both callback release orders, timestamps and exactly-once
+owner destruction. It passed30 assertions in1case in0.062s without constructing
+a Metal device, window or GPU work. Source-pinned canonical build69964, ARM64
+inspection, deep/strict ad-hoc signature, harness and strict owned-API audit passed.
+The original69960 dSYM was generated and UUID-matched before object rebuild.
+
+The subsequent live run86944 is **not a complete validation pass**. Its initial
+post-detach controller used the wrong process_identity module accessor and exited
+with AttributeError after launch. The startup watcher existed before entry, but
+its lifecycle finalization was incomplete. A recovery monitor adopted the same
+PID without relaunch; its original empty counters are superseded by offline
+review of the complete retained actual log. The fixed app reached world-ready
+at00:08:09 UTC and delivered genuine positive generated callbacks, reaching
+55 generated submissions /53 positive presentations by00:08:12. That narrowly
+demonstrates the original first-callback null-owner fault did not recur.
+
+Frame/status progress then stopped while HTTP worker logging continued. The app
+logged QUITTING at00:09:08 and exited around00:09:11 without a final Goodbye.
+Neither the failed controller nor root recorded a Quit request; the actor/cause
+is unknown and no new actual fault stack proves another app crash. Whole loading,
+continued progress and normal Quit remain **inconclusive**. The failed supervision
+is retained, not relabeled as product success or a second confirmed renderer bug.
+Saved resolution/interpolation controls remained semantically unchanged. The only
+requested runtime controls were unsaved Spatial75 and interpolation On overrides;
+no avatar, camera or environment change was made.
+
+Supervision was corrected offline to import the verified process identity helper
+before launch and use a native start-suspended/new-session spawn with exact
+waitpid status capture. A CPU-only /bin/sleep smoke proved stopped identity,
+resume, exit0 and absence. No additional viewer was launched. A later bounded
+retry was explicitly held when the owner chose the primary pool69969 review;
+GPU/viewer ownership was released immediately. Root owns the next live boundary.
+
+Private receipts: owner-copy-app-receipt.json, owner-copy-cpu-receipt.json,
+fixed-live/result-offline-reviewed.json and supervision/smoke-receipt.json, under
+loading-crash69960/. Current build69964 remains local/default-off and unpushed.
+The required next check is supervised world loading, continued increasing
+generated/presented counts and normal Quit; cadence/quality/cost/latency/allocation
+acceptance still remain pending afterward.
