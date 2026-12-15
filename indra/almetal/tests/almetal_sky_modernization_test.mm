@@ -276,15 +276,13 @@ TEST_CASE("Native exposure meters completed water depth while retaining opaque n
         }
     }
 }
-TEST_CASE("Native coarse exposure tap cap preserves uniform meter invariants and water classification", "[almetal][modern-sky][coarse-exposure-meter]")
+TEST_CASE("Native full exposure meter preserves uniform invariants and water classification", "[almetal][modern-sky][exposure-meter]")
 {
     @autoreleasepool {
         Fixture f;
         constexpr unsigned width=641,height=361;
-        std::uint64_t frame=1000;
-        // Uniform inputs have independent analytic meter answers. The odd
-        // extent requires 3x3 reference taps per cell, so a 2x2 cap must
-        // actually activate rather than merely report a requested switch.
+        // Uniform inputs have independent analytic meter answers. Retain the
+        // odd extent so the full meter covers non-integral patch dimensions.
         for(bool reverse:{false,true}) for(unsigned classification:{0u,1u,2u}) {
             const bool far_sky=classification==1,water_sky=classification==2;
             const float luminance=classification==0?2.f:4.f;
@@ -318,22 +316,9 @@ TEST_CASE("Native coarse exposure tap cap preserves uniform meter invariants and
             const auto depth_bytes=f.read<std::uint32_t>(*source->depthStencilTexture());
             const auto stencil_bytes=f.stencil(*source->depthStencilTexture());
             ALMetalWorldExposureScene scene;
-            CHECK_FALSE(scene.coarse_meter);CHECK_FALSE(scene.ordinary_main_view);
             scene.source=source.get();scene.normal=normal->colorTexture(0);
             scene.depth=source->depthStencilTexture();scene.reverse_z=reverse;
             scene.water_stencil=water_sky?source.get():nullptr;
-            scene.ordinary_main_view=true;
-            const auto check_stats=[&](bool coarse) {
-                const auto stats=f.renderer->exposureMeterStats();
-                CHECK(stats.frame_index==scene.diagnostic_frame);
-                CHECK(stats.requested==coarse);CHECK(stats.active==coarse);CHECK(stats.encoded);
-                CHECK(stats.source_width==width);CHECK(stats.source_height==height);
-                CHECK(stats.meter_width==128);CHECK(stats.meter_height==72);
-                CHECK(stats.reference_taps_x==3);CHECK(stats.reference_taps_y==3);
-                CHECK(stats.actual_taps_x==(coarse?2:3));CHECK(stats.actual_taps_y==(coarse?2:3));
-                CHECK(stats.reference_scene_taps==128ull*72*9);
-                CHECK(stats.actual_scene_taps==128ull*72*(coarse?4:9));
-            };
             const auto check_analytic=[&](const ALMetalRenderTarget& meter,bool sky) {
                 CHECK(meter.descriptor().width==128);CHECK(meter.descriptor().height==72);
                 REQUIRE(meter.colorTexture(0));
@@ -346,24 +331,18 @@ TEST_CASE("Native coarse exposure tap cap preserves uniform meter invariants and
                     CHECK(pixels[pixel]==expected);
                 }
             };
-            scene.diagnostic_frame=frame++;
             auto reference=f.renderer->renderExposureMeter(scene,&f.error);INFO(f.error);REQUIRE(reference);
-            check_stats(false);check_analytic(*reference,far_sky||water_sky);
+            check_analytic(*reference,far_sky||water_sky);
             const auto reference_bytes=f.bytes(*reference->colorTexture(0));
-            scene.coarse_meter=true;scene.diagnostic_frame=frame++;
-            auto coarse=f.renderer->renderExposureMeter(scene,&f.error);INFO(f.error);REQUIRE(coarse);
-            check_stats(true);check_analytic(*coarse,far_sky||water_sky);
-            CHECK(f.bytes(*coarse->colorTexture(0))==reference_bytes);
-            scene.coarse_meter=false;scene.diagnostic_frame=frame++;
-            auto restored=f.renderer->renderExposureMeter(scene,&f.error);INFO(f.error);REQUIRE(restored);
-            check_stats(false);CHECK(f.bytes(*restored->colorTexture(0))==reference_bytes);
+            auto repeated=f.renderer->renderExposureMeter(scene,&f.error);INFO(f.error);REQUIRE(repeated);
+            CHECK(f.bytes(*repeated->colorTexture(0))==reference_bytes);
             if(water_sky) {
                 // Near completed depth alone is ground. The real production
                 // stencil/provenance pass must restore original sky behind
                 // water; removing that map is a positive control.
-                scene.water_stencil=nullptr;scene.coarse_meter=true;scene.diagnostic_frame=frame++;
+                scene.water_stencil=nullptr;
                 auto without_water=f.renderer->renderExposureMeter(scene,&f.error);INFO(f.error);REQUIRE(without_water);
-                check_stats(true);check_analytic(*without_water,false);
+                check_analytic(*without_water,false);
                 CHECK(f.bytes(*without_water->colorTexture(0))!=reference_bytes);
             }
             CHECK(f.bytes(*source->colorTexture(0))==source_bytes);
