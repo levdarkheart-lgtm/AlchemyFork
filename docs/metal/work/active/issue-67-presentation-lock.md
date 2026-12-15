@@ -994,3 +994,15 @@ encoding. If B displays without FX, C must reseed from actual C metadata rather
 than invent A-to-C motion. This generation-only reseed preserves compatible real
 work; camera/context/GPU failures retain hard cancellation. Spatial's existing
 typed admission semantics remain. These changes remain local and unaccepted.
+
+First combined source2995194537 builds as70070 (244 steps,225.69s). All six
+focused policy/history/interpolator/handoff/deferred/UI CTests pass under Metal
+API+GPU validation. The separate observer/history component reports2926/2930
+assertions: its20 new observer scenarios pass, but all four existing history
+boundary variants fail their unchanged observer-marker retirement assertions.
+The new combined Ticket retains mPresentation after submitted(), even though
+the captured slot/native handoff already owns that reservation. This delays
+retirement until the caller destroys its ticket. Release that redundant owner
+on successful producer acknowledgement; preserve unsubmitted abandonment and
+all actual GPU-read leases. No owner launch or new pacing claim. Failed output
+is retained privately; do not weaken the existing retirement assertions.

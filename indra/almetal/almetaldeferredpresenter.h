@@ -70,7 +70,17 @@ public:
         Ticket& operator=(const Ticket&) = delete;
         // A reservation is not a GPU writer. A skipped Surface finalization
         // must still abandon it even if the unrelated UI producer committed.
-        void submitted() noexcept { if (mProducer) mSubmitted = true; }
+        void submitted() noexcept
+        {
+            if (mProducer)
+            {
+                mSubmitted = true;
+                // The captured slot and native handoff now own this lease.
+                // Keeping a second owner in the acknowledged ticket delays
+                // retirement after GPU completion or a hard cancellation.
+                mPresentation.reset();
+            }
+        }
     private:
         std::shared_ptr<State> mState;
         std::shared_ptr<void> mPresentation;
