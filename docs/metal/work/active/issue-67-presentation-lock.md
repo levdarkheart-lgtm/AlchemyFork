@@ -678,3 +678,167 @@ once the region restart permits, with normalprofile/camera/settings unchanged an
 only interpolationFalse sessionoverride. Root will monitor exact actualstartup
 throughQuit and wait for owner scene readiness; no automatic login/navigation.
 No owner acceptance, push/main promotion or release is authorized.
+
+
+## LOCAL RESUME CHECKPOINT — 15 December 2026, owner reprioritization
+
+**Interpolation is NOT fixed or accepted. Do not push/merge this repair branch.**
+Owner now asks to preserve it locally, complete three separate main promotions
+and the GitHub release, then return to interpolation. Do not restart old tests,
+lose this lineage, or treat a newer main head as containing these local repairs.
+
+### Exact stopped state
+
+- Worktree: `/Users/dekstroza/.codex/worktrees/issue-67-frame-interpolation/Alchemy`.
+- Working branch: `codex/issue-67-presentation-lock`; create a stable local
+  `codex/issue-67-checkpoint-20261215` ref at this handoff commit.
+- Last implementation4ea9d0143beeb10e5cc556cf622fe13bfea7b843; prior docs5c84d5d894.
+- Last app26.4.0.70042, `Alchemy Interpolation Deferred Review.app` under
+  `build-Darwin-ninja-os-arm64-issue67-spatial-pacing/newview/Release`.
+- Executable1432c45bec5353db985a3fc6275dfad69d6bb963c672aca3250b9f9c46ea028f;
+  builtinmetallibff7eb11e36111bfb2377fab998d49d522d5940420f5d3d6c81db373ea4c5620c.
+- Owner session PID56708/watch56709 ended normallyGoodbye14:58:41UTC; both absent.
+  No viewer, GPU test, capture or canonical build remains running.
+- Normal profile, sole startup override interpolationFalse. Root never logged in,
+  moved camera/avatar, changed environment/quality or toggled owner controls.
+- Owner selected full-screen Home Spatial75/EDR; actual resize14:50:41 to
+  scene2592x1626/output3456x2168. No cross-region/restart/view comparisons are valid.
+- All evidence lives privately below `.codex/private/alchemy/issue-67-presentation-lock-20261215`;
+  current `continuity.json`/`owner-session.json` identify exact runs. Do not upload
+  raw logs, trace, account/environment details or private captures.
+
+### 70042 live failure (preserve, do not repeat blindly)
+
+OwnerOn14:51:36. Same-view completeOff4[27.4,26.7,26.3,26.0] mean26.6FPS;
+On2[22.1,20.5] mean21.3. Over30s positive callback deltas188real/146generated
+(~6.27/4.87 notifications/s, not unique displayed cadence), copies192/191,
+queued235, stale37, earlydisplay399, encoded187/withheld0, dropped4/oldcallbacks21.
+The residual queued−submittedcopy−stale6 is NOT6occupied slots; cancellation and
+pending event populations require reconciliation (cancelled exists in Stats but
+is not printed). Ownerexplicitly says OFF—stilljerky/freezing. No acceptance or
+matched postOff recovery is inferred. No further ownerOn was requested.
+
+30s timing means(ms,distinct N): producerwall90.126[235], producerGPUinterval
+23.849[235], readywait0.0254[235], generatedacquire18.212[186], realacquire
+37.623[229], copywall77.862[191], copyGPUinterval49.555[191], slotresidence
+204.677[234]; acquiremaxG/R59.360/99.900. NativeGPU timestamps are command
+ENVELOPES, not exclusive shader busy time. These intervals nest and cannot be
+added. All12 status transitions with actualdelta>200ms had reseed/expired reason
+and unchanged generated_encoded on that row; no clamp was used. This is joined
+status evidence, not GPU argument readback.
+
+Ownerlater independently changes toTemporal75 at14:56:44(request7/effective3),
+thenOn14:57:21. That separate run is not the prepared Spatial comparison; by
+14:57:51 realcallbackdelta35/generated0, copies130/130, queued270, stale0,
+generationencoded172. Spatialdelta/earlyskip fields are stale in this generic
+Temporal route. Preserve mode identity; do not combine phases or claim it works.
+
+Full4131677-byte startup→Quit log equals continuousrawwatch, no truncation,
+rotation orUTF8loss. Main/logicalfailed0, no logged GPUexecution/circuitfailure.
+Drawable-unpresented callbacks remain cause unknown, native status4/error0,
+visibleknown/value1/1; do not attribute them to the compositor without evidence.
+One TextureFetch delete-list residue warning remains existingPPD482.
+
+### What is implemented and proved locally
+
+- Existing lock/observer/async-submission repairs and all rejected candidates stay
+  in branch history; knownOffstable70021 SubmissionReview artifact stays intact.
+- PPD845/846 final display denial: a no-motion typeddisplaySkip cannot reacquire
+  a newly freed slot atterminalUI. Nextpreparation gets that opportunity.
+- Explicit Spatialreal disposition separates optionalgeneration recovery from
+  Temporal/Aurora. Hard camera/context/output/Surface/visibility boundaries stay.
+- Aged/missingFX history expires without cancelling compatible real snapshots;
+  fresh actualfinitepositive<=200ms permits internal seed, no fake/clampeddelta.
+- New native GPU/history case689assertions/1case/4boundaryvariants passes.
+  Existing8affectednative suites50cases/3266137assertions pass API+GPUvalidation;
+  total selected51cases/3266826. CPUhistory21cases/1994 passes. Canonicalbuild,
+  doctor,346ARM64/signature/embeddedsource, strictGL0blocking/0scanerrors,51file
+  harness pass. This does NOT establish pacing or owner acceptance.
+- Original standalone pressure/physical-scanout fixture remains FAILED and
+  unqualified. Owner explicitly ended its test-host detour. Its strict reference
+  and positive-display oracles remain unchanged; new component Fixture(false)
+  tests GPUcopy/history only and does not waive them. Do not repeat host rounds.
+
+### Current root cause / next design boundary (READ-ONLY; not implemented)
+
+Source and log show requiredreal is coupled to optionalG twice. Worker acquiresG
+thenR and commits neither copy until both return; stale/validity failure can drop
+wholepair. After BOTH copies complete, Surfacepolicy intentionally schedules
+G=max(now+1ms,previousR+half), R=G+half, withhalf=actualADMITTEDFXendpointdelta/2.
+One realready request279118.529907 schedulesR279118.642570:112.663ms deliberate
+additionaldelay. Sample145unique loggeddeadline snapshots had medianRlead74.886ms
+andhalf73.135ms; this sampled subset is NOT a complete per-pair distribution.
+LongerADMITTEDgaps enlargefutureRholds; held drawables inpool3 can stallacquisition,
+lengthen fixed2snapshot residence, trigger display denials and further enlargegap.
+Specific recycled-drawable/cost-share attribution still needs a joined timeline.
+Changing one timing constant or raising caps does not solve this contract.
+
+Proposed direction (not coded): stagedREAL-first copying with one existing serial
+acquisitionworker. Acquire one unassigned drawable, then assign to readyrequiredR
+beforeoptionalG—even ifR became ready duringacquisition. Submit/publishRcopy
+independently. Realdeadline has a fixed explicit intentionallatencybudget B and
+SAME CACurrentMediaTime hostclock, never moves because FXadmission slowed. Atmain
+firstRreadydrain useG onlyifalreadycopied/timely/content-valid; issueG thenR.
+OtherwiseRonly, permanentlycloseGopportunity. NeverissuefutureRthenassumelaterG
+at an earliernative deadline will reorder safely. Do not drop real because G is
+stale. Keeptwoimmutable slots/three nativeDrawables/no growing queue. Preserve
+sourceUI andgenerated leases until respectiveGPUreads retire. Include generic
+acquisition-in-flight in idle/resize/stop; stop nonjoining; no appmutex across
+nativeissue. Main-only nativeissue remains the selected contract. FullGPUpriority
+would additionally moveoptionalFX outof requiredUIproducer and admit its complete
+motion/FX/copycost onlywhenknownslack exists; samecanonicalqueue is nonpreemptible.
+Unknown slack meansnoG, not a fictional timing gain. Such a rewrite needs explicit
+state/lease/cancellation tests before another owner run. No implementation chosen.
+
+Before coding, establish B and independentrealdeadline/closure semantics plus
+content eligibility: an output spanning skipped-but-already-displayed real frames
+must not be replayed as their newest midpoint. A205ms average slotresidence with
+2slots gives an illustrative stationarycapacityestimate2/.205*2≈19.5outputs/s,
+belowOff26.6—not a hardlaw or prediction after changing retirement boundaries.
+
+### Apple API / prior trace investigations (completed, no new runtime collection)
+
+InstalledmacOS27.2SDK `MetalFX.framework/Headers/MTLFXFrameInterpolator.h` and
+Apple docs confirmdeltaTimeSECONDS; .03 is correct, not milliseconds. Motion is
+currentpixel→previousColorlocation; nativeoutput/input scaling and existing
+rowstorage/finalflip/projection mapping are consistent at owned sourceboundary.
+No units, polarity or missingmandatoryprovider bug was found. RequiresPrevColor
+YES only makescaller ownpreviouscolor. Withoutreset, previousColor MUST equal
+colorTexture from precedingMetalFX ENCODE, not preceding merelyrenderedworld.
+SkippingrealB afterlastFX A permitsFX C onlywithA,C→A motion,actualC−A. LatestB/C
+cannot be substituted unreset. Wrapper permits worldIDgaps, correctly no +1rule.
+Two seedcalls are wrapperpolicy backed by retained actualM1Max evidence(first2
+pass-through,3–6generatedchangedimages), not an Apple fixedcount guarantee.
+Descriptor.scaler is optionalnullable; SpatialScaler is not the temporalprovider
+protocol. MTL4 shares the continuity contract, no documentedstateless escape.
+Sources: developer.apple.com/documentation/metalfx/mtlfxframeinterpolatorbase/
+prevcolortexture, deltatime, motionvectorscalex; local SDKheader283 forseconds.
+
+Offline raw reduction of retained70021/sourcef0a89b0/PID20794 MetalSystemTrace
+ppd842-timeline-20261215T112358Z,11:24:00.616→11:24:04.528UTC(3.912180s):42interior
+copycommands(excludefirst/last of44) combinedGPUActiveunionmedian0.4000415ms,
+range0.354875–0.668542,sum18.515577ms; G-source-order median0.190333/R0.220854ms.
+Labelsidentical; G/Rmapping uses exactsourceorder+encoderIDs, nottexturebinding.
+Copyenvelopemedian13.3738125ms; gaps498.130ms,77.3%overlaprecordedMetalFXactivity.
+MetalFXcompute+fragmentunionN44median12.438730ms. Intervals overlap/nonadditive;
+event-loss coverageunavailable. This does NOT measurecurrent70042copycost or
+quantitativelyexplainits49.55msenvelope. Privatecopy-active-offline-analysis.md/json
+retain rawprovenance. Reuse these facts; do not inventanothercurrenttrace.
+
+### Owner's ordered interruption / return procedure
+
+1. Saveall interpolationstate LOCALLY oncheckpointbranch; no upload/merge/release
+   of interpolation work. Current viewer and GPU tooling are closed.
+2. Promote existing small-loop/array optimizations alwayson, remove experiment
+   choice/reference wiring, scopedissue/PR, merge/pushmain andclose. Existing127
+   covers this task; originalarraytree0054342 stayspreserved until integration.
+3. Newbranch/issue for both poolfixes alwayson across ALL MetalFXTemporalmodes,
+   excludeAurora; qualify modewidening, merge/push andclose issue/PR.
+4. Newissue/PR retire CoarseExposureMeter and UnshadowedProjectorBatching
+   completely, notjusthidecontrols. KeepHalfSSAO. Merge/push andclose.
+5. Trigger existingGitHubrelease from finalmergedmain with explicitownerauthority.
+6. ReturnHERE. Fetch/reconcile all new owneracceptedmainline into workingrepair
+   branch, reviewconflicts/wholeacceptedlineage; do not overwrite or lose this
+   checkpoint, or silently resume oldbaseline without newproductionchanges.
+   Rebuildsourcepinnedcandidate onlyafterintegration. No furtherOnuntilcoherent
+   realpriorityproposal/tests; ownerdriveslogin/camera/environment/controls.

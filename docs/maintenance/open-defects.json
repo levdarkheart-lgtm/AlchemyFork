@@ -3804,7 +3804,7 @@
       "id": "PPD-842",
       "title": "Interpolation reduces real-frame throughput and produces unstable pacing",
       "status": "investigating",
-      "next_action": "Qualify the fixed2-slot deferred drawable-copy worker with canonical build and physical native tests, then repeat the owner On check. Preserve real MetalFX delta and explicitly unpublished queued/skipped states. No acceptance or gain is claimed for the rejected producer-split candidate."
+      "next_action": "Owner70042 still rejects pacing; fixed2slot worker/expiry fixes do not deliver usable interpolation. Resume from localcheckpoint after owner-ordered production promotions/release. Design independent requiredreal deadline and stagedreal-first acquisition/copy; lateG must not delay/dropR. Preserve actualFXdelta/history and fixedbounds, no further blindOn or test-host rounds."
     },
     {
       "id": "PPD-843",
@@ -3827,8 +3827,8 @@
     {
       "id": "PPD-846",
       "title": "Split display admission starves generation and restarts real display epochs",
-      "status": "ready_for_owner",
-      "next_action": "Candidate4ea9d0143bee/app70042 makes denial final and generation-only expiry preserves compatible real epochs; new GPU/history regression689assertions and8affected suites pass. Owner scene/pacing test remains pending after region restart; launchOff and monitor actual log. Keep the existing failed physical-scanout fixture unqualified; no gain/default/publication claim."
+      "status": "investigating",
+      "next_action": "Owner70042 rejects jerky/freezingOn. Generation expiry/copy component passes, but overall pacing remains failed under842. Preserve localcheckpoint; owner orders three separate production promotions/release before returning to real-priority presentation redesign. Do not repeatOn or promote interpolation. Keep existing failed physical-scanout fixture unqualified."
     }
   ]
 }

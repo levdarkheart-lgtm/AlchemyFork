@@ -20482,7 +20482,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Discovered: 2026-12-15
 - Original reference: Owner enables candidate70013/source542e34c49a in Home Spatial75/EDR. The PPD841 hang no longer occurs, but owner reports10–12FPS and strange frame(mean) readings; this is not acceptance of the candidate.
 - Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md); actual source-pinned log records positive generated and real presentations, roughly11.4real plus11.2generated callback notifications/second over69seconds, compared with about31.5logged real FPS beforeOn. These callbacks do not certify unique visible display cadence. Repeated two-credit in-flight suspensions/reset/reseeding and variable pair targets/tails remain observed.
-- Next action: Qualify the fixed2-slot deferred drawable-copy worker with canonical build and physical native tests, then repeat the owner On check. Preserve real MetalFX delta and explicitly unpublished queued/skipped states. No acceptance or gain is claimed for the rejected producer-split candidate.
+- Next action: Owner70042 still rejects pacing; fixed2slot worker/expiry fixes do not deliver usable interpolation. Resume from localcheckpoint after owner-ordered production promotions/release. Design independent requiredreal deadline and stagedreal-first acquisition/copy; lateG must not delay/dropR. Preserve actualFXdelta/history and fixedbounds, no further blindOn or test-host rounds.
 - Verification: Initial actual-PID LLDB confirms main waiting for the second drawable before producer submission; failed15second sample is retained. Sourcef0a89b0/app70021 splits producer submission and passes seven affected API/GPU suites, but owner still sees11–17FPS and oscillation; Off returns about30FPS. Saved3.912second trace has22.002ms median nontrivial main drawable wait,979.661ms wait in3.335seconds common interior, and12.439ms median named MetalFX GPU Active union. These are different metrics, not additive frame costs. The deferred worker is under combined qualification; see the ledger for complete source, collection gaps and retained failures.
 - Owner verification: failed
 - Push approval: not_granted
@@ -20546,15 +20546,15 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 ## PPD-846 — Split display admission starves generation and restarts real display epochs
 
-- Status: ready_for_owner
+- Status: investigating
 - Confirmation: source_confirmed
 - Owner: Issue67 interpolation admission and presentation owners
 - Discovered: 2026-12-15
 - Original reference: Owner rejects70040/sourcea042ae120022 as jerky and occasionally freezing; interpolationOff recovers. No repeatOn is requested. Region restart is imminent after the normal Quit.
 - Evidence: [Issue67 live failure and source diagnosis](work/active/issue-67-presentation-lock.md). At real producer3, earlydisplaySkip1 coexists with queued3/skipped0: preparation declines motion but terminalUI consumes a freed slot for the same real-only producer. The first time-discontinuity rejection at real32 is immediately followed by missing Bridge predecessor at real33. Real39→59 adds20queued/ready/retired producers while copies stay11/11 and acquisitions12, with stale/drop/cancel0. Source traces soft generation history rejection to shared Surface epoch invalidation before acquisition.
-- Next action: Candidate4ea9d0143bee/app70042 makes denial final and generation-only expiry preserves compatible real epochs; new GPU/history regression689assertions and8affected suites pass. Owner scene/pacing test remains pending after region restart; launchOff and monitor actual log. Keep the existing failed physical-scanout fixture unqualified; no gain/default/publication claim.
+- Next action: Owner70042 rejects jerky/freezingOn. Generation expiry/copy component passes, but overall pacing remains failed under842. Preserve localcheckpoint; owner orders three separate production promotions/release before returning to real-priority presentation redesign. Do not repeatOn or promote interpolation. Keep existing failed physical-scanout fixture unqualified.
 - Verification: Registered before repair.70040's selected8native suites/50cases pass but miss this liveness counterexample. New4ea9d0143bee/70042 passes canonical build, focused compatible-copy/expiry/no-predecessor/fresh-seed/hardcut/context/Surface GPU control689assertions, plus8native suites(50cases/3266137assertions),21CPUcases/1994assertions and ARM64/signature/source/harness/static gates. Live cadence/performance/owner acceptance and allocation census remain unproved; original scanout fixture remains failed/unqualified.29s timing means(ms,distinct populations) producerwall62.719/nativeGPUinterval11.386, readywait0.0183, acquisitionG12.547/R12.926, copywall52.700/nativeGPUinterval24.050, slot71.114. Nested wall/GPU intervals are not additive or exclusive GPU busy time; they do not explain all epoch-discarded producers. Actual elapsed values/predicate operands are unlogged; the time-discontinuity source guard proves time rejection, not each numeric delta.
-- Owner verification: pending
+- Owner verification: failed
 - Push approval: not_granted
 
 ### History
