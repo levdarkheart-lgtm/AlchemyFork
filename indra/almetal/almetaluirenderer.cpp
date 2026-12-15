@@ -406,7 +406,7 @@ struct ALMetalUIRenderer::Impl
         std::shared_ptr<const void> consumers;
         double half_interval = 0.;
         ALMetalSurface::PairObserver pair_observer;
-        std::function<void(double)> real_observer;
+        std::shared_ptr<const ALMetalCommandCompletion> producer_completion;
     };
 
     bool appendDrawablePresentation(
@@ -414,6 +414,7 @@ struct ALMetalUIRenderer::Impl
         std::string* error,
         const ALMetalTexture* interpolated_source = nullptr,
         bool generated = false,
+        std::shared_ptr<const ALMetalCommandCompletion> producer_completion = {},
         InterpolationPresentation* prepared = nullptr)
     {
         if (surface || !frame || !target || encoder)
@@ -504,14 +505,14 @@ struct ALMetalUIRenderer::Impl
             if (prepared)
                 return presentation_surface.presentPair(frame->commandBuffer(),
                     *generated_drawable, *drawable, prepared->half_interval,
-                    prepared->consumers, std::move(prepared->pair_observer), error);
+                    prepared->consumers, std::move(prepared->pair_observer), error,
+                    std::move(producer_completion));
             return presentation_surface.presentPair(frame->commandBuffer(),
                 *generated_drawable, *drawable, interpolation->halfInterval(),
                 interpolation->presentationOwner(), interpolation->pairObserver(), error);
         }
         return presentation_surface.presentRealAfterPairs(frame->commandBuffer(), *drawable,
-            prepared ? std::move(prepared->real_observer) :
-                interpolation ? interpolation->presentedHandler(false) : std::function<void(double)>{}, error);
+            interpolation ? interpolation->presentedHandler(false) : std::function<void(double)>{}, error);
     }
 
     bool prepareDepthRegions(std::string* error)
@@ -3559,27 +3560,29 @@ try
     }
 
     // Snapshot before settlement clears the pending native ticket/consumers.
-    // Only successful MetalFX encode (including its two seeds) owns consumers.
+    // Only a ready generated pair needs two drawable acquisitions. Seeds,
     // Off/unsupported/admission-denied frames retain their one-command path.
     Impl::InterpolationPresentation prepared;
     if (presentation_surface && mImpl->interpolation)
     {
-        prepared.consumers = mImpl->interpolation->presentationOwner();
-        if (prepared.consumers)
+        prepared.generated = mImpl->interpolation->generated();
+        if (prepared.generated)
         {
-            prepared.generated = mImpl->interpolation->generated();
+            prepared.consumers = mImpl->interpolation->presentationOwner();
+            prepared.producer_completion = mImpl->frame->commandBuffer().completionToken();
             prepared.half_interval = mImpl->interpolation->halfInterval();
-            if (prepared.generated) prepared.pair_observer = mImpl->interpolation->pairObserver();
-            else prepared.real_observer = mImpl->interpolation->presentedHandler(false);
+            prepared.pair_observer = mImpl->interpolation->pairObserver();
         }
     }
     const auto append_and_submit = [&](Impl::InterpolationPresentation* snapshot) {
         const auto* generated = snapshot ? snapshot->generated :
             mImpl->interpolation ? mImpl->interpolation->generated() : nullptr;
         if (presentation_surface && generated &&
-            !mImpl->appendDrawablePresentation(*presentation_surface, error, generated, true, snapshot)) return false;
+            !mImpl->appendDrawablePresentation(*presentation_surface, error, generated, true,
+                snapshot ? snapshot->producer_completion : nullptr, snapshot)) return false;
         if (presentation_surface &&
-            !mImpl->appendDrawablePresentation(*presentation_surface, error, nullptr, false, snapshot)) return false;
+            !mImpl->appendDrawablePresentation(*presentation_surface, error, nullptr, false,
+                snapshot ? snapshot->producer_completion : nullptr, snapshot)) return false;
         if (mImpl->surface &&
             (!mImpl->drawable ||
              !mImpl->surface->present(mImpl->frame->commandBuffer(), *mImpl->drawable, error))) return false;
@@ -3587,9 +3590,14 @@ try
     };
 
     bool complete;
-    if (prepared.consumers)
+    if (prepared.generated)
     {
-        complete = interpolation_settlement.commitBeforeDrawableWork(
+        if (!prepared.consumers || !prepared.producer_completion)
+        {
+            setError(error, "Generated presentation requires retained producer completion and consumers");
+            complete = false;
+        }
+        else complete = interpolation_settlement.commitBeforeDrawableWork(
             [&] { return mImpl->scheduler->submit(*mImpl->frame, error); }, [&] {
                 // The expensive UI/interpolation producer is now committed and
                 // its ticket settled true exactly once. Native drawable waits
