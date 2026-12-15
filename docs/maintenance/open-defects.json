@@ -3804,7 +3804,7 @@
       "id": "PPD-842",
       "title": "Interpolation reduces real-frame throughput and produces unstable pacing",
       "status": "investigating",
-      "next_action": "Measure actual main-thread drawable/submission waiting, preserve truthful MetalFX real-world delta time, and separate offscreen generation submission from later drawable acquisition/copies on existing bounded owners if the wait is confirmed. Do not manufacture a speedup by changing FPS accounting or capping the effect's real delta."
+      "next_action": "Qualify the fixed2-slot deferred drawable-copy worker with canonical build and physical native tests, then repeat the owner On check. Preserve real MetalFX delta and explicitly unpublished queued/skipped states. No acceptance or gain is claimed for the rejected producer-split candidate."
     }
   ]
 }
