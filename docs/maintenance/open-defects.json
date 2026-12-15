@@ -3805,6 +3805,12 @@
       "title": "Interpolation reduces real-frame throughput and produces unstable pacing",
       "status": "investigating",
       "next_action": "Qualify the fixed2-slot deferred drawable-copy worker with canonical build and physical native tests, then repeat the owner On check. Preserve real MetalFX delta and explicitly unpublished queued/skipped states. No acceptance or gain is claimed for the rejected producer-split candidate."
+    },
+    {
+      "id": "PPD-843",
+      "title": "Deferred free slots retain observer captures after abandonment",
+      "status": "investigating",
+      "next_action": "Explicitly empty persistent slot callbacks by swapping into empty local/Ready functions, retain the immediate exactly-once oracle, rebuild and rerun physical native checks before launching."
     }
   ]
 }

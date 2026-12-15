@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-843 -->
+<!-- next-defect-id: PPD-844 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20488,3 +20488,20 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-15: Registered before corrective implementation. Owner's responsive-after-minute answer concerns the freeze only; the subsequent throughput complaint keeps issue67 acceptance and publication open. Viewer FPS counts real main-loop frames; generated callbacks do not increment it. The frame(mean) sample-stat widget may switch between current value and period mean around its rapid-change threshold, but that cannot explain away the real slowdown. Preserve both issues and the executed PPD841 checks.
 
 - 2026-12-15: Owner rejects producer-split70021 pacing and confirms Off recovery. Actual timeline supports moving blocking drawable acquisition off main; it also contains an unclassified large allocation-adjacent gap, so this is not claimed to explain every lost interval. One canonical CPU worker and fixed2 immutable UI slots now separate acquisition/copy from producer admission. Resizing waits by skipping admission until retiring slots are idle, without a main join. Startup authority uses the actual reference route before enabling async admission. No push/main/release authorization or owner acceptance is inferred.
+
+## PPD-843 — Deferred free slots retain observer captures after abandonment
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue67 deferred presentation owner
+- Discovered: 2026-12-15
+- Original reference: Local candidate e3032fc844, almetaldeferredpresenter.mm release() and copy-completion observer transfer; native worker fixture immediate destruction check at deferred_presenter_test347 fails. This candidate has not been run as a viewer.
+- Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md); actual API/GPU run has4cases/283assertions,282pass and one failure: generated weak lease expires while observer destruction remains0 instead of1. Installed libc++ small-buffer std::function move clones without necessarily clearing its source.
+- Next action: Explicitly empty persistent slot callbacks by swapping into empty local/Ready functions, retain the immediate exactly-once oracle, rebuild and rerun physical native checks before launching.
+- Verification: Canonical candidate build passes. Original4-case worker run fails one assertion with API/GPU validation enabled and no validation errors. Minimal local helper draft is under qualification; no viewer or owner acceptance.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-15: Native fixture exposes retained callback while image lease is already retired. Read-only review confirms libc++ source semantics; do not weaken the immediate destruction assertion or substitute a sleep. This record follows the local repair draft and precedes its canonical qualification; chronology is retained explicitly.

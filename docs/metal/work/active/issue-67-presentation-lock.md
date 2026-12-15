@@ -304,3 +304,15 @@ Strict graphics source audit passes with0blocking/0scan errors. The initial
 harness correctly rejects the stale compact issue index after PPD updates;
 regeneration preserves634unresolved records and the rerun passes51required files.
 No viewer/capture/GPU test overlaps the build.
+
+Canonical e3032fc844/app70029 build completes0. Initial physical worker suite
+with Metal API/GPU validation fails1/283assertions in4cases: abandoned producer
+releases its generated lease but observer destruction is0instead of1. PPD843
+retains this introduced candidate defect. libc++ small-buffer std::function
+move can clone without clearing its source; persistent slot callbacks therefore
+need swap/exchange into empty destinations. The immediate oracle is unchanged.
+Actual-Surface integration fixture now adds real-only/generated sequential
+admission, callback identity, cancellation and repeated stop; syntax0, runtime
+pending. Benchmark CPU source-exact19cases/1860assertions pass0 privately using
+canonical flags/static dependencies; initial missing probe-policy link is retained
+and corrected by linking its actual existing CPU source. No viewer is launched.

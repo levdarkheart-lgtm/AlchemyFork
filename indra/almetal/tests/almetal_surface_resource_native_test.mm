@@ -19,6 +19,7 @@
 #import <QuartzCore/CAMetalLayer.h>
 #include <SDL3/SDL.h>
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 
 #include <array>
 #include <atomic>
@@ -688,6 +689,181 @@ TEST_CASE("Completed paired copies release source owners before main presentatio
             }
             CHECK(platform.surface->lastPairedPresentationDeadline() == 0.);
         }
+    }
+}
+
+TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main presentation",
+          "[surface-resource][surface-resource-platform][surface-resource-deferred]")
+{
+    const bool paired = GENERATE(false, true);
+    CAPTURE(paired);
+    @autoreleasepool
+    {
+        using namespace surface_resource;
+        Fixture f;
+        Platform platform(f);
+        // This is the fixture's own contained window. Do not activate/focus a
+        // user window or invent visibility merely because a drawable exists.
+        REQUIRE(SDL_ShowWindow(platform.window.get()));
+        REQUIRE(SDL_SyncWindow(platform.window.get()));
+        if (!eventually([&] {
+            SDL_PumpEvents();
+            return platform.surface->presentationVisibility().visible;
+        })) SKIP("Contained deferred Surface is not actually visible; native issue is unproved");
+        const auto generation = platform.surface->info().generation;
+        const auto width = platform.surface->info().width;
+        const auto height = platform.surface->info().height;
+        struct Journal
+        {
+            std::mutex mutex;
+            std::vector<ALMetalSurfacePairEvent> events;
+            std::vector<double> real_only_callbacks;
+        };
+        auto journal = std::make_shared<Journal>();
+        const auto observer = [journal](const ALMetalSurfacePairEvent& event) {
+            std::lock_guard lock(journal->mutex); journal->events.push_back(event);
+        };
+        const auto real_observer = [journal](double time) {
+            std::lock_guard lock(journal->mutex); journal->real_only_callbacks.push_back(time);
+        };
+        const auto snapshots = [&] {
+            std::lock_guard lock(journal->mutex); return journal->events;
+        };
+        const auto make_target = [&] {
+            ALMetalRenderTargetDescriptor descriptor;
+            descriptor.width = width; descriptor.height = height;
+            descriptor.colors[0].format = ALMetalPixelFormat::bgra8_unorm;
+            descriptor.colors[0].shader_read = true;
+            return std::shared_ptr<const ALMetalRenderTarget>(ALMetalRenderTarget::create(*f.device, descriptor, &f.error));
+        };
+        double first_real_deadline = 0.;
+        unsigned observed_positive = 0;
+        // Three sequential admissions exercise expected_mask=2 retirement:
+        // leaving a real-only transaction waiting for a nonexistent generated
+        // callback would exhaust the Surface's two pending-pair slots.
+        for (unsigned round = 0; round != 3; ++round)
+        {
+            CAPTURE(round);
+            if (round == 2 && CACurrentMediaTime() >= first_real_deadline + .4)
+                SKIP("Native callbacks exceeded the pre-timeout retirement window; do not infer one-callback retirement");
+            const auto prior = snapshots().size();
+            std::size_t prior_real_only;
+            { std::lock_guard lock(journal->mutex); prior_real_only = journal->real_only_callbacks.size(); }
+            auto real = make_target(); INFO(f.error); REQUIRE(real);
+            auto frame = f.scheduler->beginFrame("Contained deferred Surface producer", 1000, &f.error);
+            REQUIRE(frame);
+            auto graph = frame->commandBuffer().resourceUsePlan(); REQUIRE(graph);
+            auto real_pass = real->makeRenderPass({}, &f.error); REQUIRE(real_pass);
+            f.draw(frame->commandBuffer(), *real_pass, width, height);
+            REQUIRE(frame->commandBuffer().retainUntilCompletion(real, &f.error));
+            std::shared_ptr<const ALMetalRenderTarget> generated;
+            if (paired)
+            {
+                generated = make_target(); REQUIRE(generated);
+                auto generated_pass = generated->makeRenderPass({}, &f.error); REQUIRE(generated_pass);
+                f.draw(frame->commandBuffer(), *generated_pass, width, height);
+            }
+            std::weak_ptr<const ALMetalRenderTarget> generated_lease = generated;
+            ALMetalDeferredPresenter::Ticket ticket;
+            REQUIRE(platform.surface->deferPresentation(*f.device, frame->commandBuffer(),
+                *real->colorTexture(0), generated, paired ? .02 : 0., observer,
+                paired ? std::function<void(double)>{} : real_observer, ticket, &f.error)
+                == ALMetalDeferredPresenter::Result::queued);
+            CHECK(graph->stats().valid); CHECK_FALSE(graph->stats().opaque);
+            REQUIRE(f.scheduler->submit(*frame, &f.error)); ticket.submitted();
+            generated.reset(); real.reset(); real_pass.reset(); frame.reset();
+            // No main presentation pump yet. Copy completion alone must retire
+            // the generated target lease before display dwell/callbacks.
+            REQUIRE(eventually([&] { return platform.surface->deferredPresentationStats().copy_completed == round + 1; }));
+            if (paired) REQUIRE(eventually([&] { return generated_lease.expired(); }));
+            CHECK(snapshots().size() == prior);
+            REQUIRE(eventually([&] {
+                SDL_PumpEvents(); platform.surface->presentationVisibility();
+                const auto events = snapshots();
+                const auto count = [&](ALMetalSurfacePairEventKind kind) {
+                    return std::count_if(events.begin() + prior, events.end(),
+                        [&](const auto& event) { return event.kind == kind; });
+                };
+                bool real_observed;
+                { std::lock_guard lock(journal->mutex);
+                  real_observed = journal->real_only_callbacks.size() - prior_real_only == (paired ? 0u : 1u); }
+                return (count(ALMetalSurfacePairEventKind::scheduled) == 1 &&
+                        count(ALMetalSurfacePairEventKind::realPresented) == 1 &&
+                        count(ALMetalSurfacePairEventKind::generatedPresented) == (paired ? 1 : 0) && real_observed) ||
+                    count(ALMetalSurfacePairEventKind::cancelled) != 0 ||
+                    count(ALMetalSurfacePairEventKind::gpuFailed) != 0 ||
+                    count(ALMetalSurfacePairEventKind::skipped) != 0;
+            }));
+            const auto events = snapshots();
+            std::vector<ALMetalSurfacePairEvent> current(events.begin() + prior, events.end());
+            if (std::any_of(current.begin(), current.end(), [](const auto& event) {
+                return event.kind == ALMetalSurfacePairEventKind::cancelled &&
+                    event.visibility.known && !event.visibility.visible;
+            })) SKIP("Contained Surface lost observed visibility; native display request is unproved");
+            const auto scheduled = std::find_if(current.begin(), current.end(), [](const auto& event) {
+                return event.kind == ALMetalSurfacePairEventKind::scheduled;
+            });
+            INFO(f.error); REQUIRE(scheduled != current.end());
+            REQUIRE(scheduled->pair_id != 0); CHECK(scheduled->surface_generation == generation);
+            if (paired) CHECK(scheduled->generated_drawable_id != scheduled->real_drawable_id);
+            else CHECK(scheduled->generated_drawable_id == 0);
+            CHECK(scheduled->native_command_status == static_cast<std::uint32_t>(MTLCommandBufferStatusCompleted));
+            CHECK(scheduled->native_error_code == 0);
+            CHECK(scheduled->gpu_completion_time > 0.); CHECK(scheduled->gpu_end_time > scheduled->gpu_start_time);
+            CHECK(scheduled->request_time > 0.); CHECK(scheduled->real_deadline > scheduled->request_time);
+            if (paired) CHECK(std::abs(scheduled->real_deadline - scheduled->generated_deadline - .02) < 1.e-9);
+            else CHECK(scheduled->generated_deadline == 0.);
+            if (round == 0) first_real_deadline = scheduled->real_deadline;
+            unsigned real_count = 0, generated_count = 0;
+            for (const auto& event : current)
+            {
+                CHECK(event.pair_id == scheduled->pair_id);
+                CHECK(event.surface_generation == generation);
+                CHECK(event.real_drawable_id == scheduled->real_drawable_id);
+                CHECK(event.generated_drawable_id == scheduled->generated_drawable_id);
+                CHECK_FALSE(event.old_epoch);
+                CHECK(event.kind != ALMetalSurfacePairEventKind::cancelled);
+                CHECK(event.kind != ALMetalSurfacePairEventKind::gpuFailed);
+                CHECK(event.kind != ALMetalSurfacePairEventKind::skipped);
+                if (event.kind == ALMetalSurfacePairEventKind::realPresented) ++real_count;
+                if (event.kind == ALMetalSurfacePairEventKind::generatedPresented) ++generated_count;
+                if ((event.kind == ALMetalSurfacePairEventKind::realPresented ||
+                     event.kind == ALMetalSurfacePairEventKind::generatedPresented) &&
+                    std::isfinite(event.presented_time) && event.presented_time > 0.) ++observed_positive;
+            }
+            CHECK(real_count == 1); CHECK(generated_count == (paired ? 1u : 0u));
+            { std::lock_guard lock(journal->mutex);
+              CHECK(journal->real_only_callbacks.size() - prior_real_only == (paired ? 0u : 1u)); }
+            CHECK(platform.surface->deferredPresentationStats().copy_submitted == round + 1);
+        }
+        // Cancellation after snapshot capture but before producer submission
+        // must never rebind this source to the Surface's new epoch.
+        const auto before_cancel = snapshots().size();
+        const auto copied = platform.surface->deferredPresentationStats().copy_submitted;
+        auto real = make_target(); REQUIRE(real);
+        auto generated = make_target(); REQUIRE(generated);
+        std::weak_ptr<const ALMetalRenderTarget> cancelled_lease = generated;
+        auto producer = f.device->makeCommandBuffer("Deferred Surface old-epoch control", &f.error); REQUIRE(producer);
+        auto pass = real->makeRenderPass({}, &f.error); REQUIRE(pass);
+        f.draw(*producer, *pass, width, height);
+        ALMetalDeferredPresenter::Ticket ticket;
+        REQUIRE(platform.surface->deferPresentation(*f.device, *producer, *real->colorTexture(0),
+            generated, .02, observer, {}, ticket, &f.error) == ALMetalDeferredPresenter::Result::queued);
+        platform.surface->cancelPendingPairs("contained deferred epoch cancellation");
+        REQUIRE(producer->commit(&f.error)); ticket.submitted(); generated.reset();
+        REQUIRE(eventually([&] { return cancelled_lease.expired(); }));
+        CHECK(platform.surface->deferredPresentationStats().copy_submitted == copied);
+        CHECK(snapshots().size() == before_cancel);
+        platform.surface->stopDeferredPresentation();
+        platform.surface->stopDeferredPresentation(); // Repeated stop is harmless.
+        REQUIRE(f.scheduler->waitUntilIdle(2000, &f.error));
+        CHECK(f.scheduler->stats().failed == 0);
+        CHECK(f.device->uniqueResourceStats().opaque_uncommitted_commands == 0);
+        CHECK(eventually([&] { return f.device->uniqueResourceStats().submitted_uses == 0; }));
+        std::cout << "actual_deferred_surface_paired=" << paired
+                  << " positive_callbacks=" << observed_positive << '\n';
+        // Positive callbacks are reported only when observed. A scheduled
+        // request or zero timestamp is not physical cadence/visibility proof.
     }
 }
 
