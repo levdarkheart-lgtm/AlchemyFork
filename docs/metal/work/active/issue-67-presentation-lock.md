@@ -3,7 +3,8 @@
 [Open issue67](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/67), PPD841.
 The earlier [experiment/lifetime history](issue-67-frame-interpolation-experiment.md)
 remains intact. This is a separate captured hang, not a recurrence of the
-null-owner callback lifetime crash. No implementation repair is made yet.
+null-owner callback lifetime crash. A local repair is now prepared; owner
+continuation and normal-Quit acceptance remain pending.
 
 ## Source and ownership
 
@@ -60,3 +61,44 @@ build/package/strict-source/decoder/signature checks and owner same-mode continu
 generation/presentation plus normalQuit remain necessary. No image, FPS, latency,
 allocation or whole feature acceptance is inferred from host tests. No code push,
 main merge or release authorization is supplied by this bug report.
+
+## Local repair and executed checks
+
+Source `d3f25e8eb252f90a40f40d05fcc0de0035d1e8a9` moves native pair issuance
+to the existing main Surface owner. GPU completion writes facts into a fixed
+two-slot owning mailbox and returns; one coalescing main dispatch source and
+visibility/acquisition pumps drain it. Native presented-handler registration,
+presentation, layer setters and consumer/native releases run outside application
+state/event locks. Epoch/generation checks, bounded pair ownership, finite issued
+deadline tails and strong callback ownership remain. Drawable acquisition can
+wait at most100ms for an older submitted copy's worker handoff, with a steady
+clock bound and no main-dispatch dependency. No new per-frame dispatch block or
+growing queue is introduced. Interpolation remains defaultOff.
+
+The focused CPU test executes the production lock-scope helper and mailbox:
+55assertions/5cases pass. A private old-lock-scope control compiles and fails
+exactly3reentry assertions, without hanging. Native Surface syntax using actual
+project flags passes. These are host checks; the scheduler-release flag is a
+model, not actual Metal scheduler/presentation evidence. Independent read-only
+review finds no remaining scoped blocker. Strict owned-API audit passes with
+0blocking/0scan errors; harness51 and diff check pass. Canonical configuration
+passes for the separate `Alchemy Interpolation Lock Review` channel, reusing
+only this checkout's existing build tree and shared pinned public dependencies.
+Canonical build and applicable native API/GPU checks are next.
+
+The recovered70020 session ends with owner logout10:39:16UTC, Goodbye10:39:26
+and watcher process-absent10:39:28. It was not terminated by this repair task.
+Full byte-zero-through-Quit review shows ongoing rendering and no logged GPU
+command failures/ERROR/FATAL. Significant server403/material retry and missing
+texture failures remain separately documented in the private review; they are
+not excused or attributed to interpolation. All event-poll timeout endpoints
+are attributed, but individual held durations are not logged, so expected
+no-event completion is not certified for each timeout.
+
+Private evidence root: issue-67-presentation-lock-20261215, including exact
+CPU/syntax/negative-control commands and results, configure/audit receipts and
+recovered session review. An agent's accidental Surface-only edit in primary
+was preserved privately, applied to this assigned checkout and reversed only
+from primary; primary4198 is verified clean. No app/settings were touched by
+that correction. Source is not pushed; sustained same-mode owner interpolation
+and normal Quit remain required before acceptance/publication.
