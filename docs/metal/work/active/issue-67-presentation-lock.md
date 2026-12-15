@@ -1067,3 +1067,61 @@ was observed in this startup coverage. Watcher72145 remains running; owner Home
 readiness was requested asynchronously. This startup does not establish world,
 EDR, generation activation or pacing. Current live receipt: owner-session.json
 and owner-run-20261215T220249Z/startup-review.json, retained privately.
+
+
+## Owner rejects 70071 — generated output never reaches copy admission
+
+Owner prepared Home full-screen Spatial75%/EDR with interpolation Off. Actual
+PID72144, executable/source/decoder and writer FD match the qualified receipt;
+the continuous raw watcher matches the log prefix. Off baseline22:23:17–22:24:11
+has six logged rolling FPS observations25.9–26.2, median26.05. These are not raw
+frame percentiles. Actual On telemetry spans22:24:34–22:25:45 (71 seconds, not the
+requested approximate30); the Off request occurred after capture, and the owner
+confirms Off restored responsiveness. Owner describes On as jerky/stalled with
+heavy camera turning and movement. Later Off camera movement is not a matched
+restored performance window.
+
+Last On cumulative values:603 FX generations encoded;632 required-real copies
+submitted/completed; zero generated copies and zero positive generated callbacks;
+631 positive real callbacks,602 generated opportunities closed,943 early display
+skips. No dropped/cancelled/old callbacks. The observed R callback rate is about
+8.89/s; unique visible cadence is not certified. Six later On logged FPS samples
+have median22.3 versus the earlier stationary Off26.05. Neither main-loop FPS
+nor callback counts excuse the owner's visible failure.
+
+Per-phase distinct means: producer wall88.131ms / GPU envelope23.993ms; required
+R acquisition0.024ms (maximum0.077ms); copy wall84.292ms / GPU envelope9.254ms;
+slot residence172.582ms. They are nested/different populations, not additive
+isolated GPU costs. Last actual scheduled R lateness149.191ms beyond its fixed
+50ms target. This identifies late delivery and an unusable G admission window;
+it does not partition CPU callback delay, queue wait and active GPU work.
+
+Source confirms a remaining ordering problem: capture appends the immutable R
+snapshot after optional FX in the producer, waits for that entire producer's GPU
+completion, then creates/commits a second R-copy command to the same canonical
+queue. A future world committed while A is unfinished therefore precedes A's
+late R copy. Exact live commit attribution needs a joined trace; source proves
+that the route permits it. G eligibility is checked only after FX. Any actual
+FX interval >98ms already leaves no positive1ms G scheduling lead within the
+selected50ms target, even with zero-cost FX/copy. Do not repair this by silently
+extending latency or fabricating delta/history.
+
+Next selected investigation: reserve bounded worker-prefetched drawables before
+optional generation, encode required R copy in its original producer order, and
+admit G only when its drawable/content/time contract is viable before FX. Never
+reserve an uncommitted canonical-queue placeholder ahead of a potentially
+blocking drawable acquisition: it could block GPU/main presentation progress.
+Keep2 credits/3 native drawables, actual previous-encoded-color/motion semantics,
+hard context cancellation and all read retirement. Two independent source reviews
+are refining this contract; no new code or further owner On test yet. Viewer
+stays Off and usable; no running app bundle replacement/build while it is in use.
+
+Independent full-log review through22:28:44 (private diagnostic-family-review):
+138 warnings/23 callers, no ERROR/FATAL or logged GPU/device failure. All56 HTTP
+Easy_28 POST timeouts match event-poll starts and the source's no-events long-poll
+handling; the earlier broad asset-timeout description was too loose. Four real
+texture403/missing chains and six exhausted material retries began before On.
+Native mirror warm-up has same-second successful radiance publication. No asset
+or personal worker settings were changed. Evidence lives in the same private
+owner-run folder, including real-first-70071-owner-rejected.json. Interpolation
+remains failed/unaccepted, defaultOff and local; main/release are unchanged.

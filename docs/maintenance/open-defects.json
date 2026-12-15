@@ -3804,7 +3804,7 @@
       "id": "PPD-842",
       "title": "Interpolation reduces real-frame throughput and produces unstable pacing",
       "status": "investigating",
-      "next_action": "Source acb8e42101/build70071 has staged real-first copying and independent50ms requested target. Six CTests and2945 observer/history assertions pass; native Surface paired-callback fixture remains failed/unqualified. Next is owner-controlled Home Spatial75%/EDR Off/On review with actual R/G/deadline telemetry. Keep defaultOff/local; do not claim pacing fixed or repeat a private test-host loop."
+      "next_action": "Owner rejects70071 On (jerky/stalled/heavy motion), Off recovers. 603FX encodes yield zeroG copies/presentations; actual Rcallback rate8.89/s and Rtarget149mslate. Investigate producer-ordered copy with bounded prefetched drawables and G admission before FX; no latency-budget stretch, queue placeholder, invented delta or new blind On. Current viewer stays Off, local changes unaccepted."
     },
     {
       "id": "PPD-843",
