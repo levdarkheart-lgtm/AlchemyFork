@@ -20499,6 +20499,8 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 - 2026-12-15: Owner explicitly directs continued work after production promotions. [Selected real-first attempt](work/active/issue-67-presentation-lock.md) uses existing owners with independent R copying, permanent G closure at first R-ready drain, content/epoch guards and a declared50ms real-target allowance. The target no longer derives from slowed FX half-interval; late/native-order constraints remain separate. Local/defaultOff only; no repair or performance acceptance, and no new viewer/host run yet.
 
+- 2026-12-15: Real-first integration source review adds an explicit frozen2/3output-mask requirement: the Bridge otherwise awaits a nonexistent Gcallback after R-only selection and spuriously restarts at500ms. Its current optional-G nonpresentation branch also triggers global restart/cooldown; this attempt separates optional terminal/drop observations from required-real/GPU failure and preserves reversed-positive-order recovery. This is a bounded PPD842 repair, not physical cadence proof.
+
 ## PPD-843 — Deferred free slots retain observer captures after abandonment
 
 - Status: ready_for_owner

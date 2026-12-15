@@ -956,3 +956,17 @@ Root integrates/builds/records evidence. Exclusive helper worktrees own policy,
 native Surface/deferred lifecycle and Bridge/UI metadata wiring. Build and scoped
 CPU/API/GPU regressions follow combined source review; owner login/camera/On
 remains owner-controlled after a source-pinned candidate is ready.
+
+
+Selected-stage integration safeguards: a deferred pair whose generated copy is
+withheld must publish a frozen expected-output mask2, not leave Bridge waiting
+for both callbacks. Track terminal callback observations separately from positive
+display timestamps. An optional generated callback reporting no presentation is
+counted/recorded without restarting successful real history; required-real/GPU
+failures and proven reversed positive presentation order keep hard recovery.
+This prevents a false500ms timeout after successful real-only selection.
+
+Record independent real/generated copy commands and completed reads. Aggregate
+copy samples now describe per-half commands rather than old combined-pair
+commands; do not compare their means as unchanged populations. Unassigned
+acquisition is attributed to the output actually served after native return.
