@@ -58,8 +58,16 @@
     LLVector3 temporal_camera_position, temporal_previous_camera_position;
     LLVector3 temporal_camera_direction, temporal_previous_camera_direction;
     bool temporal_previous_camera_valid = false;
-    std::optional<std::pair<bool, S32>> animated_alpha_configuration;
+    struct AnimatedAlphaConfiguration
+    {
+        bool enabled = false;
+        S32 strength = 90;
+        bool parallax_history = false;
+        bool operator==(const AnimatedAlphaConfiguration&) const = default;
+    };
+    std::optional<AnimatedAlphaConfiguration> animated_alpha_configuration;
     bool animated_alpha_stabilization_active = false;
+    bool animated_alpha_parallax_history_active = false;
     F32 animated_alpha_reactivity = .9f;
 
     // Only discontinuous sky inputs belong here. Camera matrices, cloud scroll,
@@ -127,13 +135,17 @@
             gSavedSettings, "RenderMetalAnimatedAlphaStabilization", false);
         static LLCachedControl<S32> animated_alpha_strength(
             gSavedSettings, "RenderMetalAnimatedAlphaReactivity", 90);
-        const auto animated_configuration = std::make_pair(
-            bool(animated_alpha_enabled()), llclamp(animated_alpha_strength(), 0, 99));
+        static LLCachedControl<bool> animated_alpha_parallax(
+            gSavedSettings, "RenderMetalAnimatedAlphaParallaxHistory", false);
+        const AnimatedAlphaConfiguration animated_configuration{
+            bool(animated_alpha_enabled()), llclamp(animated_alpha_strength(), 0, 99),
+            bool(animated_alpha_parallax())};
         const bool animated_configuration_changed = animated_alpha_configuration &&
             *animated_alpha_configuration != animated_configuration;
         animated_alpha_configuration = animated_configuration;
-        animated_alpha_reactivity = F32(animated_configuration.second) / 100.f;
+        animated_alpha_reactivity = F32(animated_configuration.strength) / 100.f;
         animated_alpha_stabilization_active = false;
+        animated_alpha_parallax_history_active = false;
         // Native/Spatial frames do not update or allocate Temporal resources. Clean up once on mode exit.
         if (!inputs.mainResolutionPolicy().usesTemporal() && !temporal_stream_selected)
         { temporal_effective=false; temporal_jitter={}; return false; }
@@ -250,10 +262,12 @@
         const auto policy = inputs.mainResolutionPolicy();
         // Native RG16 target rounding is physically qualified on this device.
         // Other GPUs retain the reference until their conversion is certified.
-        animated_alpha_stabilization_active = animated_configuration.first && ordinary &&
+        animated_alpha_stabilization_active = animated_configuration.enabled && ordinary &&
             device->info().name == "Apple M1 Max" &&
             policy.usesMetalFXTemporal() && policy.numerator == 3 && policy.denominator == 4 &&
             LLRender::sReverseZ;
+        animated_alpha_parallax_history_active = animated_alpha_stabilization_active &&
+            animated_configuration.parallax_history;
         temporal_effective = true;
         return true;
     }

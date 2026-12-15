@@ -448,18 +448,25 @@ try
         }
         // Only a stable, producer-qualified rigid PBR-alpha route may opt into
         // cross-atlas averaging. Existing static-glass permission stays separate.
+        // The separate parallax trade also covers held atlas phases; stable
+        // content then needs no extra reactive penalty, regardless of UI R.
+        const bool animated_history = valid && ((previous->matrix_only_reactive && animated_uv) ||
+            (scene.animated_alpha_parallax_history && !previous->reactive && !animated_uv));
         if (scene.animated_alpha_stabilization && scene.reverse_z && batch.temporal_animated_alpha_filtering &&
-            pbr_alpha && valid && previous->matrix_only_reactive && animated_uv &&
+            pbr_alpha && animated_history &&
             (constants.coverage[3] & 128u) != 0u &&
             !batch.water_surface && !batch.water_haze && !batch.pre_water_particle &&
             std::isfinite(scene.animated_alpha_reactivity) && scene.animated_alpha_reactivity >= 0.f &&
             scene.animated_alpha_reactivity < 1.f)
+        {
             constants.coverage[3] |= 4096u;
+            if (scene.animated_alpha_parallax_history) constants.coverage[3] |= 8192u;
+        }
         for (unsigned i = 0; i < 8; ++i)
         {
             constants.thresholds[i][0] = batch.alpha_cutoff;
             constants.thresholds[i][1] = 1.f;
-            constants.thresholds[i][2] = scene.animated_alpha_reactivity;
+            constants.thresholds[i][2] = animated_uv ? scene.animated_alpha_reactivity : 0.f;
             if (family == 1 && i < batch.material_slot_count) constants.thresholds[i][0] = batch.materialSlots()[i].alpha_cutoff;
             if (family == 2 && i < batch.pbr_slot_count)
             { constants.thresholds[i][0] = batch.pbrSlots()[i].alpha_cutoff;

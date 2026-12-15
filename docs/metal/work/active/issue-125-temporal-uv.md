@@ -396,3 +396,37 @@ A read-only integerIEEEcross-check of the conversion algorithm covers253,946
 finite endpoints/adjacent midpoint cases, both signs and subnormal boundaries.
 Final source-pinned app packaging remains next; owner moving-camera image quality,
 full same-frame final-output certificate and performance remain unverified.
+
+## Owner pan result and separate parallax-history quality test
+
+Candidate69968/source05ef69b87d completes canonical Release build and the exact
+packaged CPU/Metal/API/GPU/app/signature/strict-audit checks. Owner still reports
+little change during a real pan: the pool jiggles and settles in about2seconds.
+The strict candidate and verified app are preserved before further changes.
+The actual session was watched from startup through normal Quit; OpenHTJ2K0.27.0
+was confirmed, controls restored to Off/R90 and process exit verified. The AX
+read confirms69968/fullscreen; ScreenCaptureKit image acquisition failed, so it
+does not supply a displayed-image certificate.
+
+A one-frame owner-pan trace retains the actual active4096/R0/+1bias route. At
+the pool draw,586,697pixels change from underlying reactive0 to255, with native
+water coverage0. Captured view matrices include real camera translation. This
+explains why strict foreground/background motion equality can reject camera
+parallax; it does not prove a separate raw-vector reason for every pixel. The
+17.681second capture overhead is not a frame-time measurement.
+
+Class3 proposed continuation: separate default-Off parallax-history option,
+dependent on the parent stabilization setting and the same narrow producer/view
+certificate. It may keep history despite different foreground/background motion;
+this deliberately risks ghosting/smearing of the background and independently
+moving qualified objects. It keeps finite/valid source/material/history, native
+water, partial-alpha and underlying-reactivity guards, and changes no published
+color/depth/motion at fixed sampling. Held atlas phases use effective reactivity0
+only in the new option. Strict mode remains exactly available as the reference.
+
+Implementation is on codex/issue-125-pool-parallax-history derived from preserved
+05ef69b87d, in the existing exclusively owned125worktree to reuse its canonical
+build tree. This is dependent issue125continuation, not a fresh main baseline.
+No new default, owner moving-quality acceptance, push or release is authorized.
+Prepare and validate the concrete option before offering its explicit trade to
+the owner; do not silently enable it under the earlier matching-motion contract.

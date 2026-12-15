@@ -10440,6 +10440,17 @@
         <key>Value</key>
         <integer>0</integer>
     </map>
+    <key>RenderMetalAnimatedAlphaParallaxHistory</key>
+    <map>
+        <key>Comment</key>
+        <string>Separate default-off quality experiment requiring Animated Alpha Stabilization. Qualified partial PBR layers retain history despite different foreground/background motion, including held atlas frames. May reduce moving breakup but smear or ghost moving objects and backgrounds. Off retains the strict same-motion route. Same main-view Temporal 75% and M1 Max certificate as its parent.</string>
+        <key>Persist</key>
+        <integer>1</integer>
+        <key>Type</key>
+        <string>Boolean</string>
+        <key>Value</key>
+        <integer>0</integer>
+    </map>
     <key>RenderMetalAnimatedAlphaReactivity</key>
     <map>
         <key>Comment</key>

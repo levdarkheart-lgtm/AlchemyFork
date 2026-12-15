@@ -23122,7 +23122,9 @@ static ALMetalTemporalMotionOutput almetal_temporal_resolve_surface(
             : max(underlying_reactive, coherent && same_motion ? 0.0 : 1.0);
         // Class3 opt-in: average authored atlas content only when geometry and
         // the represented background agree in actual RG16 screen motion. This
-        // admits common camera rotation, while parallax remains fail-closed.
+        // admits common camera rotation, while strict mode rejects parallax.
+        // Separate bit8192 explicitly trades exact layer reprojection for more
+        // history under parallax. Moving objects/backgrounds can smear or ghost.
         // No UV motion is invented; hard rejection still dominates the mask.
         const float reactive_scale = c.thresholds[min(input.material_index, 7u)].z;
         // Compare both operands in the actual target representation, without
@@ -23132,7 +23134,8 @@ static ALMetalTemporalMotionOutput almetal_temporal_resolve_surface(
         if ((c.coverage.w & 4096u) != 0u && valid &&
             isfinite(alpha) && alpha > 0.0 && alpha < 1.0 &&
             isfinite(reactive_scale) && reactive_scale >= 0.0 && reactive_scale < 1.0 &&
-            all(isfinite(underlying_motion)) && same_represented_motion &&
+            all(isfinite(underlying_motion)) &&
+            (same_represented_motion || (c.coverage.w & 8192u) != 0u) &&
             isfinite(underlying_depth) && isfinite(underlying_reactive) && !water_in_front)
             output.reactive = max(underlying_reactive, alpha * reactive_scale);
         // A full-alpha standard blend replaces all preceding color, even in

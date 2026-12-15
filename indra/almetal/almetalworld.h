@@ -2048,6 +2048,9 @@ struct ALMetalWorldTemporalMotionScene
     bool reverse_z = true;
     bool reset = true;
     bool animated_alpha_stabilization = false;
+    // Separate Class3 trade: keep qualified partial-layer history despite
+    // parallax. Can smear moving backgrounds/objects; parent is still required.
+    bool animated_alpha_parallax_history = false;
     float animated_alpha_reactivity = .9f;
     // Actual rasterized water depth/coverage, captured before later alpha.
     // Independent of the opaque-only snapshot and final forward depth.

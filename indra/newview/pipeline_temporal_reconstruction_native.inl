@@ -35,6 +35,7 @@
                 motion.width=capture.width; motion.height=capture.height;
                 motion.reverse_z=capture.reverse_z; motion.reset=capture.temporal_history.resetRequired();
                 motion.animated_alpha_stabilization = capture.animated_alpha_stabilization_active;
+                motion.animated_alpha_parallax_history = capture.animated_alpha_parallax_history_active;
                 motion.animated_alpha_reactivity = capture.animated_alpha_reactivity;
                 if (motion.animated_alpha_stabilization)
                 {
@@ -53,7 +54,10 @@
                         LL_INFOS("Metal") << "Animated alpha stabilization experiment: Temporal75 reverse-Z main HDR; "
                             << "filtered_draws=" << filtered << ", matrix_only_draws=" << matrix_only
                             << ", reactive_scale=" << motion.animated_alpha_reactivity
-                            << "; per-pixel same-motion/depth/water gates still apply" << LL_ENDL;
+                            << ", parallax_history=" << (motion.animated_alpha_parallax_history ? "ON (quality trade)" : "OFF")
+                            << (motion.animated_alpha_parallax_history
+                                ? "; mismatched-layer history may ghost; depth/water/hard-rejection gates apply"
+                                : "; per-pixel same-motion/depth/water gates still apply") << LL_ENDL;
                         last_animated_alpha_report = now;
                     }
                 }

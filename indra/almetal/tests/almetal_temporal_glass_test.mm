@@ -10,6 +10,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iomanip>
+#include <limits>
 #include <numeric>
 #include <simd/simd.h>
 
@@ -45,6 +46,7 @@ struct GlassSettings
     // Independent lower-level controls keep sampling fixed while testing the
     // reactive-only policy. Production selects both through one opt-in route.
     bool  animated_alpha_filtering = false, animated_alpha_stabilization = false;
+    bool  animated_alpha_parallax_history = false;
     float animated_alpha_reactivity = .9f;
     bool  reset_history = false;
     float water_input_depth = 0.f;
@@ -516,6 +518,7 @@ struct GlassFixture : Fixture
         }
         m.reset                  = history.resetRequired();
         m.animated_alpha_stabilization = settings.animated_alpha_stabilization;
+        m.animated_alpha_parallax_history = settings.animated_alpha_parallax_history;
         m.animated_alpha_reactivity = settings.animated_alpha_reactivity;
         m.water_inputs = motion_water_inputs.get();
         m.reject_water = motion_water_inputs != nullptr;
@@ -1016,9 +1019,10 @@ TEST_CASE("Animated PBR opacity stabilization is opt-in and changes only the qua
 TEST_CASE("Animated PBR stabilization preserves zero contribution full replacement and held-phase behavior",
           "[metal][temporal-glass][animated-alpha]")
 {
+    for (bool parallax_history : {false, true})
     for (unsigned control = 0; control != 3; ++control)
     {
-        CAPTURE(control);
+        CAPTURE(control, parallax_history);
         GlassFixture reference(GlassFamily::pbr_single, true), experiment(GlassFamily::pbr_single, true);
         animatedFlatPane(reference, control == 0 ? 0.f : control == 1 ? 1.f : .75f);
         animatedFlatPane(experiment, control == 0 ? 0.f : control == 1 ? 1.f : .75f);
@@ -1026,6 +1030,7 @@ TEST_CASE("Animated PBR stabilization preserves zero contribution full replaceme
         off.animated_alpha_filtering = true;
         auto on = off;
         on.animated_alpha_stabilization = true;
+        on.animated_alpha_parallax_history = parallax_history;
         reference.render(off);
         experiment.render(on);
         if (control != 2) off.uv_shift = on.uv_shift = .125f;
@@ -1147,6 +1152,137 @@ TEST_CASE("Animated PBR opacity stabilization cannot override parallax invalid r
         }
         else animatedInteriorMask(pixels, 255);
     }
+}
+
+TEST_CASE("Animated alpha parallax history is a separate trade for changed and held atlas phases",
+          "[metal][temporal-glass][animated-alpha][animated-alpha-parallax]")
+{
+    for (auto family : {GlassFamily::pbr_single, GlassFamily::pbr_multi})
+        for (float scale : {0.f, .9f})
+            for (unsigned movement = 0; movement != 3; ++movement)
+            {
+                CAPTURE(familyName(family), scale, movement);
+                GlassFixture strict(family, true), relaxed(family, true), background(family, true);
+                constexpr float opacity = .75f;
+                animatedFlatPane(strict, opacity);
+                animatedFlatPane(relaxed, opacity);
+                animatedFlatPane(background, 0.f);
+                GlassSettings reference;
+                reference.animated_alpha_filtering = reference.animated_alpha_stabilization = true;
+                reference.animated_alpha_reactivity = scale;
+                auto experiment = reference;
+                experiment.animated_alpha_parallax_history = true;
+                strict.render(reference);
+                relaxed.render(experiment);
+                background.render(experiment);
+                for (unsigned phase = 0; phase != 2; ++phase)
+                {
+                    CAPTURE(phase);
+                    // A real translation creates different layer/background
+                    // screen motion. Also document the trade's consequence for
+                    // independently moving panes and moving backgrounds.
+                    const float x = .01f * float(phase + 1);
+                    if (movement == 0) reference.camera_x = experiment.camera_x = x;
+                    if (movement == 1) reference.pane_x = experiment.pane_x = x;
+                    if (movement == 2) reference.wall_x = experiment.wall_x = x;
+                    reference.uv_shift = experiment.uv_shift = .125f; // Phase1 holds UV while moving.
+                    const auto before = strict.render(reference), after = relaxed.render(experiment),
+                               under = background.render(experiment);
+                    REQUIRE(after.valid_previous == 2);
+                    REQUIRE(after.matrix_only_previous_forward == (phase == 0 ? 1 : 0));
+                    sameAnimatedInputs(before, after);
+                    unsigned different = 0;
+                    for (unsigned y = 16; y < 48; ++y)
+                        for (unsigned x = 26; x < 60; ++x)
+                        {
+                            const auto i = y * GW + x;
+                            REQUIRE(after.depth[i] > .04f);
+                            REQUIRE(under.actual_rejection[i] == 0);
+                            different += after.motion[i][0] != under.motion[i][0] ||
+                                         after.motion[i][1] != under.motion[i][1];
+                            CHECK(before.actual_rejection[i] == 255);
+                            const int expected = phase == 0 ? int(std::lround(255.f * opacity * scale)) : 0;
+                            CHECK(std::abs(int(after.actual_rejection[i]) - expected) <= 1);
+                        }
+                    REQUIRE(different > 100); // Cannot pass by accidentally using shared/zero motion.
+                    for (unsigned y = 16; y < 48; ++y)
+                        for (unsigned x = 104; x < 120; ++x)
+                        {
+                            const auto i = y * GW + x;
+                            CHECK(after.actual_rejection[i] == before.actual_rejection[i]);
+                        }
+                }
+            }
+}
+
+TEST_CASE("Animated alpha parallax history covers moving held content without a reactive penalty",
+          "[metal][temporal-glass][animated-alpha][animated-alpha-parallax]")
+{
+    GlassFixture strict(GlassFamily::pbr_single, true), relaxed(GlassFamily::pbr_single, true);
+    animatedFlatPane(strict, .75f);
+    animatedFlatPane(relaxed, .75f);
+    GlassSettings reference;
+    reference.animated_alpha_filtering = reference.animated_alpha_stabilization = true;
+    reference.animated_alpha_reactivity = .9f;
+    auto experiment = reference;
+    experiment.animated_alpha_parallax_history = true;
+    strict.render(reference);
+    relaxed.render(experiment);
+    for (float yaw : {.01f, -.015f})
+    {
+        reference.camera_yaw = experiment.camera_yaw = yaw;
+        const auto before = strict.render(reference), after = relaxed.render(experiment);
+        REQUIRE(after.valid_previous == 2);
+        REQUIRE(after.identical_previous_forward_mvp == 0);
+        REQUIRE(after.matrix_only_previous_forward == 0);
+        sameAnimatedInputs(before, after);
+        animatedInteriorMask(after, 0);
+        unsigned moving = 0;
+        for (unsigned y = 16; y < 48; ++y)
+            for (unsigned x = 26; x < 60; ++x)
+            {
+                const auto i = y * GW + x;
+                moving += after.motion[i][0] != 0 || after.motion[i][1] != 0;
+            }
+        REQUIRE(moving > 100);
+    }
+}
+
+TEST_CASE("Animated alpha parallax trade retains parent source reset water and underlying rejection guards",
+          "[metal][temporal-glass][animated-alpha][animated-alpha-parallax]")
+{
+    for (bool held : {false, true})
+        for (unsigned guard = 0; guard != 11; ++guard)
+        {
+            CAPTURE(held, guard);
+            GlassFixture fixture(GlassFamily::pbr_single, true);
+            animatedFlatPane(fixture, .75f);
+            GlassSettings settings;
+            settings.animated_alpha_filtering = settings.animated_alpha_stabilization = true;
+            settings.animated_alpha_parallax_history = true;
+            fixture.render(settings);
+            settings.camera_x = .01f;
+            settings.uv_shift = held ? 0.f : .125f;
+            switch (guard)
+            {
+                case 0: settings.animated_alpha_stabilization = false; break;
+                case 1: settings.invalid_previous = true; break;
+                case 2: settings.reset_history = true; break;
+                case 3: ++fixture.pane.temporal_material_revision; break;
+                case 4: settings.animated_alpha_filtering = false; break;
+                case 5: settings.water_input_depth = .075f; break;
+                case 6: settings.water_input_depth = .04f; break;
+                case 7: fixture.pane.pbrSlots()[0].texture_transform[0][4] += .125f; break;
+                case 8: settings.overlap = true; break; // Newly visible invalid background layer.
+                case 9: settings.animated_alpha_reactivity = 1.f; break;
+                case 10: settings.animated_alpha_reactivity = std::numeric_limits<float>::quiet_NaN(); break;
+            }
+            const auto pixels = fixture.render(settings);
+            // Inset shared by both layers; front water may own its depth.
+            for (unsigned y = 18; y < 46; ++y)
+                for (unsigned x = 40; x < 56; ++x)
+                    CHECK(pixels.actual_rejection[y * GW + x] == 255);
+        }
 }
 
 TEST_CASE("Stationary modern sky agrees exactly with partial glass motion without accepting dynamic sky",
