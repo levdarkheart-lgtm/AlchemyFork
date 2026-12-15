@@ -3845,7 +3845,7 @@
     {
       "id": "PPD-849",
       "title": "Shared-event device check rejects interpolation real-frame delivery",
-      "status": "investigating",
+      "status": "ready_for_owner",
       "next_action": "Remove the invalid device-local requirement for device-independent shared events, retain native type/uncommitted/nonzero/closed-pass checks, and run the actual synchronization tests with validation OFF and ON. Then qualify real-frame presentation takeover/release before requesting another generated-frame review. No deadline tuning or performance/promotion claim."
     }
   ]

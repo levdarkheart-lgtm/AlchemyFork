@@ -20615,7 +20615,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 ## PPD-849 — Shared-event device check rejects interpolation real-frame delivery
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue67 command synchronization and presentation owners
 - Discovered: 2026-12-15
@@ -20623,5 +20623,9 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md). At23:38:42 required-real preparation reports `GPU readiness signal requires this device's uncommitted command and shared event`, repeated through occurrence1400 at23:40:31. The actual SDK specifies nil device for MTLSharedEvent; the helper incorrectly requires equality with the command device. The existing producer-order tests fail2/3 with all MTL environment overrides removed, on the same binary whose API/GPU validation run passes. Raw log, sample and source identity remain private.
 - Next action: Remove the invalid device-local requirement for device-independent shared events, retain native type/uncommitted/nonzero/closed-pass checks, and run the actual synchronization tests with validation OFF and ON. Then qualify real-frame presentation takeover/release before requesting another generated-frame review. No deadline tuning or performance/promotion claim.
 - Verification: Plain-Metal negative control on test binary4315fc053ad587c87963bbe6e05b1d150d77f76275a978bc9ee649e4ab292a35 exits42 in0.16s: producer-order2/3 cases fail at prepareReal,53assertions/2failures. Six earlier API/GPU CTests passed; validation-wrapped success does not cover the production environment. Sample has only2 main-thread observations and does not prove a deadlock. Viewer force-stopped after capture at23:40:38; no normal Quit.
-- Owner verification: failed
+- Owner verification: pending
 - Push approval: not_granted
+
+### History
+
+- 2026-12-15: Local e2b2de3e2d removes only the invalid device equality, checks the MTLSharedEvent protocol and retains existing uncommitted/native-status/nonzero/closed-pass requirements. No queue, deadline, history, shader or resource-retirement behavior changes. New direct GPU signal regression records device nil in plain Metal and nonnil under validation. Same old binary4315fc control passes3/3 with API/GPU validation and fails2/3 plain. Corrected binary024943e7 passes all7selected CTests in each environment (66cases/298887assertions per run); direct signal15assertions also pass each. Canonical295-step build227.84s, ARM64/source/OpenHT/ad-hoc signature and strict source gates pass. Candidate70083/sourcee2b2de3e2d is built but not launched. Real display takeover and user-visible interpolation remain pending; old70080 failure stays retained.

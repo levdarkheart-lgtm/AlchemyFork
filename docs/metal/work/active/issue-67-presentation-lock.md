@@ -1301,3 +1301,52 @@ protocol/uncommitted/nonzero/closed-pass checks and whole-command lifetime, then
 run the same synchronization tests with validation OFF and ON. Reliable real-
 frame takeover and release are the next boundary before any new generated-frame
 cadence claim. No new framework, default flip, push, merge or release is authorized.
+
+
+## Shared-event correction 70083 — local build, pause before live review
+
+Source `e2b2de3e2d3464ae869df76ca9f3dfd6152bea8f` removes the invalid event-device
+comparison, adds a MTLSharedEvent protocol check and retains uncommitted/native
+status/nonzero/closed-resource-pass checks. This changes neither queue/deadline
+policy nor whole-command lease retirement. Apple's cross-device event example
+also explicitly signals the same shared event from different devices:
+https://developer.apple.com/documentation/metal/synchronizing-events-across-multiple-devices-or-processes
+The local SDK MTLEvent.h documents nil device for shared events.
+
+The exact old test binary4315fc053ad587c87963bbe6e05b1d150d77f76275a978bc9ee649e4ab292a35
+passes producer-order3/3 with API/GPU validation (161assertions), and fails2/3 in
+plain Metal. The corrected direct signal case proves actual event.device is nil
+plain and nonnil wrapped, signals GPUvalue1, rejects null/zero/active-pass and
+post-commit calls, and leaves the resource graph nonopaque.15assertions pass
+in each environment. This explains why validation-only checks missed the defect.
+
+Canonical `tools/metal/doctor.sh`, `tools/metal/build.sh configure` and
+`tools/metal/build.sh build --target alchemy-bin almetal_tests llcommon_tests`
+pass using the same issue67tree/Release/testsmode/jobs6. Build295steps/227.84s.
+The selected canonical test regex is
+`almetal_tests/almetal_(frame_interpolator|temporal_history|paired_presentation_policy|surface_handoff|deferred_presenter|ui_submission_transaction|command_timing)_test$`.
+All7suites/66cases/298887assertions pass with allMTL overrides removed, then with
+MTL_DEBUG_LAYER=1 andMTL_SHADER_VALIDATION=1 on the same rebuilt executable.
+Direct `[shared-readiness] --success` records both actual property values.
+No scanout/native-window/history-visibility qualification is inferred.
+
+Static `tools/metal/verify_app.sh`, deep strict ad-hoc signature, embedded source,
+sole OpenHTJ2K marker/pinned archive+receipt+license and strict owned-source audit
+pass. Harness51 and diff check pass. Source review independently approves the
+bounded API correction. The actual candidate is Alchemy Interpolation Producer
+Test26.4.0.70083, UUIDBEE242A5-41BE-39DF-A208-90F9257A74CA, executableSHA256
+e311250acdce8b45e720fd585a95a059cf3801c487855ac2b0c088ba7ff4357d.
+Builtin metallib remains0f5bc2baaa0acff13009ba1ad895489402143d109ad0d55acac056e4691dbde2.
+Test executableSHA256024943e7f54164d0f8c1508ccf9c5fc7058b7687af6851e0d979843f0b6bce0b.
+Private shared-event-* receipts retain exact commands/environments/results.
+
+No viewer runs;70083 has not been launched. Stop here before another live test.
+On owner readiness use private launch_shared_event_off.py (not the older70080
+launcher), verify this exact source/executable/log/runtime decoder, and leave the
+owner in control of login/Home/fullscreen/Spatial75/EDR. The first decision is
+actual required-real copy/presentation progress and Off recovery, followed by G
+encoding/copy/positive-presentation and visible pacing. Abort immediately on a new
+ordered native UI transaction failure even if logged INFO or status says Off.
+The original failed native/standalone scanout and visibility-gated history suites
+remain unqualified. No live freeze resolution, speedup, default or publication
+acceptance is claimed. Original70080 and all local checkpoints remain retained.
