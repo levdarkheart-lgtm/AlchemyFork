@@ -109,7 +109,9 @@ env \
   retains the prior Metal drawable after a failed current-frame transaction.
   `native_presentation_state` identifies the boundary:
   `disabled`, `not_attempted`, `capture_started`, `capture_failed`,
-  `surface_unavailable`, `surface_submit_failed` or `submitted`. Contradictory
+  `surface_unavailable`, `surface_submit_failed`, `queued`, `skipped` or
+  `submitted`. Deferred `queued` and `skipped` frames are attempted but do not
+  claim a committed current-frame drawable or fallback. Contradictory
   flags fail the run rather than producing ambiguous evidence; a fallback may
   only accompany a requested, unpublished native frame, but such a frame does
   not imply that a fallback occurred.

@@ -267,3 +267,40 @@ array branch alone.70021does not include the array menu; that omission is
 explained and accepted as the current experiment scope. Both branches share
 main4198; issue127full0054342/eeb7500 and its app remain preserved, with no
 application-source overlap with these presentation fixes. No integration occurs.
+
+## Bounded deferred presentation candidate
+
+The saved70021 session ends normally at11:52:20UTC; its byte0 log watcher records
+process absence/safe Quit at11:52:22. Final main submissions/completions/failures
+are55136/55134/0. All raw startup-to-Quit warnings and handled input failures
+remain in the private live-review receipt. No viewer is left running during
+native fixture/build work, and later teleport/content activity is excluded from
+the original Home comparison.
+
+The new candidate keeps two immutable real-UI snapshots and generated output
+leases behind one process-lifetime serial CPU acquisition worker. It uses the
+same canonical native Metal device, command queue and resource Plan. Main admits
+without waiting; producer completion makes a slot ready. Copies retain their
+source until GPU read retirement, then publish only native drawables and light
+observations to the existing unlocked main-only presentation handoff. Full,
+stale, hidden and old-epoch display work cannot trigger synchronous fallback.
+Reference presentation remains available for an unsupported preflight generation
+and initial startup authority. Queued/skipped frames are explicitly unpublished;
+they do not advance current/startup/native-exact evidence or invent generated FPS.
+
+Reviewer-written27eb08573f adds actual production-worker fixtures for BGRA8 and
+RGBA16F bytes, real-only and generated pairs, source/lease retirement, fixed2
+queue pressure, blocked acquisition with nonjoining stop, abandonment and late
+epoch cancellation. Their project-flag syntax check passes; GPU execution and
+canonical candidate build remain pending. Initial full-tool run under the
+unconfigured system Python fails only because PyYAML is absent; the supported
+project virtual environment is used for the retained rerun. No code push or
+owner acceptance follows from this implementation.
+
+Native core28c8ed743b and benchmark445055d27f are now frozen for combined
+qualification, with test idle/stop extensionf0c6c5d452. Supported-venv tool tests
+pass289checks(one existing skip); doctor confirms M1Max/nativeARM64/Xcode27.2.
+Strict graphics source audit passes with0blocking/0scan errors. The initial
+harness correctly rejects the stale compact issue index after PPD updates;
+regeneration preserves634unresolved records and the rerun passes51required files.
+No viewer/capture/GPU test overlaps the build.

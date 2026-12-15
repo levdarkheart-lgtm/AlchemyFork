@@ -123,6 +123,7 @@ target_sources(
     almetalstagetiming.mm
     almetalsculptpreview.cpp
     almetalsurface.mm
+    almetaldeferredpresenter.mm
     almetalterrainpaint.cpp
     almetaltexturebenchmark.mm
     almetaltextureops.cpp
@@ -173,6 +174,7 @@ target_sources(
       almetalshadowtask.h
       almetalsculptpreview.h
       almetalsurface.h
+      almetaldeferredpresenter.h
       almetalsurfacecallback.h
       almetalsurfacehandoff.h
       almetaluisubmissiontransaction.h
@@ -228,6 +230,7 @@ set_source_files_properties(
   almetalshadowprepare.mm
   almetalstagetiming.mm
   almetalsurface.mm
+  almetaldeferredpresenter.mm
   almetaltexturebenchmark.mm
   almetalworldinputs.cpp
   almetalworldresources.mm
@@ -345,6 +348,7 @@ if(AL_BUILD_TESTS)
             tests/almetal_temporal_history_test.cpp
             tests/almetal_paired_presentation_policy_test.cpp
             tests/almetal_surface_handoff_test.cpp
+            tests/almetal_deferred_presenter_test.mm
             tests/almetal_ui_submission_transaction_test.cpp
             tests/almetal_spatial_scaler_test.mm
             tests/almetal_spatial_presentation_test.mm
@@ -474,6 +478,7 @@ if(AL_BUILD_TESTS)
                               tests/almetal_temporal_history_test.cpp
                               tests/almetal_paired_presentation_policy_test.cpp
                               tests/almetal_surface_handoff_test.cpp
+                              tests/almetal_deferred_presenter_test.mm
                               tests/almetal_ui_submission_transaction_test.cpp
                               tests/almetal_spatial_scaler_test.mm
                               tests/almetal_spatial_presentation_test.mm

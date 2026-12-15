@@ -36,6 +36,7 @@ PRESENTATION_EXTRA_HEADERS = PRESENTATION_HEADERS - {"native_exact"}
 PRESENTATION_STATES = {
     "disabled", "not_attempted", "capture_started", "capture_failed",
     "surface_unavailable", "surface_submit_failed", "submitted",
+    "queued", "skipped",
 }
 
 
@@ -105,6 +106,7 @@ def load_capture(path: Path, require_provenance=False, candidate=False):
                 if (bool(requested) != expected_requested or
                         bool(attempted) != expected_attempted or
                         bool(exact) != expected_exact or
+                        (state in ("queued", "skipped") and bool(fallback)) or
                         (bool(fallback) and
                          (not expected_requested or expected_exact))):
                     raise ValueError(
