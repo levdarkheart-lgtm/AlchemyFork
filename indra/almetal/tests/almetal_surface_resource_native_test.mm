@@ -610,6 +610,9 @@ TEST_CASE("Completed paired copies release source owners before main presentatio
     @autoreleasepool
     {
         using namespace surface_resource;
+        for (unsigned producer_case = 0; producer_case != 3; ++producer_case)
+        {
+        CAPTURE(producer_case); // Existing unsplit, successful split, abandoned producer.
         Fixture f;
         Platform platform(f);
         REQUIRE((SDL_GetWindowFlags(platform.window.get()) & SDL_WINDOW_HIDDEN) != 0);
@@ -642,8 +645,17 @@ TEST_CASE("Completed paired copies release source owners before main presentatio
         const auto observer = [journal](const ALMetalSurfacePairEvent& event) {
             std::lock_guard lock(journal->mutex); journal->events.push_back(event);
         };
+        std::shared_ptr<const ALMetalCommandCompletion> producer_completion;
+        auto producer = f.device->makeCommandBuffer("Surface producer completion control", &f.error);
+        REQUIRE(producer);
+        if (producer_case != 0)
+        {
+            producer_completion = producer->completionToken(); REQUIRE(producer_completion);
+            if (producer_case == 1) REQUIRE(producer->commit(&f.error));
+            else producer.reset(); // Unknown/abandoned output is never a successful producer.
+        }
         REQUIRE(platform.surface->presentPair(frame->commandBuffer(), *generated, *real,
-            .02, consumers, observer, &f.error));
+            .02, consumers, observer, &f.error, producer_completion));
         consumers.reset();
         CHECK_FALSE(source_owner.expired()); // Unsubmitted GPU reads still own the source.
         CHECK(destructions->load() == 0);
@@ -652,17 +664,30 @@ TEST_CASE("Completed paired copies release source owners before main presentatio
         // Display dwell must not keep the source's admission credit alive.
         CHECK(eventually([&] { return source_owner.expired(); }));
         CHECK(destructions->load() == 1);
-        { std::lock_guard lock(journal->mutex); CHECK(journal->events.empty()); }
+        {
+            std::lock_guard lock(journal->mutex);
+            if (producer_case != 2) CHECK(journal->events.empty());
+            else
+            {
+                REQUIRE(journal->events.size() == 1);
+                CHECK(journal->events.front().kind == ALMetalSurfacePairEventKind::gpuFailed);
+                CHECK(journal->events.front().request_time == 0.);
+                CHECK(journal->events.front().generated_deadline == 0.);
+                CHECK(journal->events.front().real_deadline == 0.);
+            }
+        }
         platform.surface->cancelPendingPairs("retire queued source-complete pair");
         platform.surface->cancelPendingPairs("duplicate cancellation must not retire twice");
         CHECK(destructions->load() == 1);
         {
             std::lock_guard lock(journal->mutex);
             REQUIRE(journal->events.size() == 1);
-            CHECK(journal->events.front().kind == ALMetalSurfacePairEventKind::cancelled);
-            CHECK(journal->events.front().old_epoch);
+            CHECK(journal->events.front().kind == (producer_case == 2
+                ? ALMetalSurfacePairEventKind::gpuFailed : ALMetalSurfacePairEventKind::cancelled));
+            if (producer_case != 2) CHECK(journal->events.front().old_epoch);
         }
         CHECK(platform.surface->lastPairedPresentationDeadline() == 0.);
+        }
     }
 }
 

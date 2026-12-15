@@ -128,6 +128,7 @@ namespace
     {
         std::shared_ptr<PairedPresentationState> state;
         std::shared_ptr<const void> consumers;
+        std::shared_ptr<const ALMetalCommandCompletion> producer_completion;
         ALMetalSurface::PairObserver observer;
         std::mutex event_mutex;
         ALMetalSurfacePairEvent event;
@@ -422,6 +423,8 @@ namespace
             const auto status = command.status;
             const auto error = command.error.code;
             const double start = command.GPUStartTime, end = command.GPUEndTime;
+            const bool producer_succeeded = !pair->producer_completion ||
+                pair->producer_completion->status() == ALMetalCommandStatus::completed;
             {
                 std::lock_guard lock(pair->event_mutex);
                 pair->event.gpu_completion_time = completion_time;
@@ -439,6 +442,12 @@ namespace
             if (status != MTLCommandBufferStatusCompleted)
             {
                 cancelReadyPair(pair, "paired UI/copy command did not complete successfully",
+                                ALMetalSurfacePairEventKind::gpuFailed);
+                return;
+            }
+            if (!producer_succeeded)
+            {
+                cancelReadyPair(pair, "interpolation producer was not successfully complete at display-copy retirement",
                                 ALMetalSurfacePairEventKind::gpuFailed);
                 return;
             }
@@ -1105,7 +1114,8 @@ bool ALMetalSurface::presentWithTiming(ALMetalCommandBuffer& command_buffer,
 
 bool ALMetalSurface::presentPair(ALMetalCommandBuffer& command_buffer,
     ALMetalDrawable& generated, ALMetalDrawable& real, double half_interval,
-    std::shared_ptr<const void> consumers_owner, PairObserver observer, std::string* error)
+    std::shared_ptr<const void> consumers_owner, PairObserver observer, std::string* error,
+    std::shared_ptr<const ALMetalCommandCompletion> producer_completion)
 try
 {
     if (!requireMainThread(error)) return false;
@@ -1135,6 +1145,7 @@ try
     auto pair = std::make_shared<PairedPresentationOwner>();
     pair->state = mImpl->paired;
     pair->consumers = std::move(consumers_owner); pair->observer = std::move(observer);
+    pair->producer_completion = std::move(producer_completion);
     pair->half_interval = half_interval;
     pair->event.surface_generation = mInfo.generation;
     pair->event.generated_drawable_id = generated.mImpl->drawable.drawableID;

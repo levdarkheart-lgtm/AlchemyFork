@@ -204,13 +204,16 @@ public:
     // unsubmitted command. This adds
     // latency and is not proof of actual display spacing. Main-only window
     // observations and generation cancellation outlive this Surface safely.
-    // At most two pairs are retained; source/backing credit remains the
-    // caller's consumers_owner until cancellation or both presentation calls
-    // retire. Normal real-only present() keeps its existing behavior.
+    // At most two pairs are retained. The source/backing owner ends at copy
+    // GPU completion; native presentation ownership remains through callbacks.
+    // A split producer must supply its native completion token, which is
+    // checked without waiting before either copied image can be presented.
+    // Normal real-only present() keeps its existing behavior.
     bool presentPair(ALMetalCommandBuffer& command_buffer,
         ALMetalDrawable& generated, ALMetalDrawable& real, double half_interval,
         std::shared_ptr<const void> consumers_owner, PairObserver observer,
-        std::string* error = nullptr);
+        std::string* error = nullptr,
+        std::shared_ptr<const ALMetalCommandCompletion> producer_completion = {});
 
 private:
     struct Impl;
