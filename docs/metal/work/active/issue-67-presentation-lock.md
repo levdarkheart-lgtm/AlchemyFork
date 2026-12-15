@@ -842,3 +842,12 @@ retain rawprovenance. Reuse these facts; do not inventanothercurrenttrace.
    checkpoint, or silently resume oldbaseline without newproductionchanges.
    Rebuildsourcepinnedcandidate onlyafterintegration. No furtherOnuntilcoherent
    realpriorityproposal/tests; ownerdriveslogin/camera/environment/controls.
+
+
+Owner correction after the checkpoint: REMOVE HalfSSAO TOO. The retirement PR
+must delete allthree performanceexperiments (HalfSSAO, CoarseExposureMeter,
+UnshadowedProjectorBatching); fullresolutionSSAO/fullmeter/scalarprojectors remain.
+This supersedes only the earlier keepHalf note above. Promotion order and local
+interpolation pause remain unchanged. Current queue lives in the separate private
+production-promotions-20261215/promotion-state.json; do not resume interpolation
+before allthreeproductionpromotions and GitHubrelease are handled.
