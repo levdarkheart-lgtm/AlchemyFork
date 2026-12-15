@@ -425,6 +425,7 @@ namespace
             const double start = command.GPUStartTime, end = command.GPUEndTime;
             const bool producer_succeeded = !pair->producer_completion ||
                 pair->producer_completion->status() == ALMetalCommandStatus::completed;
+            pair->producer_completion.reset(); // Its terminal status is now latched locally.
             {
                 std::lock_guard lock(pair->event_mutex);
                 pair->event.gpu_completion_time = completion_time;

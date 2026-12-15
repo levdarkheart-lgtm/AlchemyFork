@@ -175,6 +175,7 @@ target_sources(
       almetalsurface.h
       almetalsurfacecallback.h
       almetalsurfacehandoff.h
+      almetaluisubmissiontransaction.h
       almetalterrainpaint.h
       almetaltexturebenchmark.h
       almetaltextureops.h
@@ -344,6 +345,7 @@ if(AL_BUILD_TESTS)
             tests/almetal_temporal_history_test.cpp
             tests/almetal_paired_presentation_policy_test.cpp
             tests/almetal_surface_handoff_test.cpp
+            tests/almetal_ui_submission_transaction_test.cpp
             tests/almetal_spatial_scaler_test.mm
             tests/almetal_spatial_presentation_test.mm
             tests/almetal_command_timing_test.mm
@@ -472,6 +474,7 @@ if(AL_BUILD_TESTS)
                               tests/almetal_temporal_history_test.cpp
                               tests/almetal_paired_presentation_policy_test.cpp
                               tests/almetal_surface_handoff_test.cpp
+                              tests/almetal_ui_submission_transaction_test.cpp
                               tests/almetal_spatial_scaler_test.mm
                               tests/almetal_spatial_presentation_test.mm
                               PROPERTIES SKIP_PRECOMPILE_HEADERS ON)

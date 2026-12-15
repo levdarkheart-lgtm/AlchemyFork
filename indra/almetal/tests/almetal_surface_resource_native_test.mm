@@ -612,81 +612,81 @@ TEST_CASE("Completed paired copies release source owners before main presentatio
         using namespace surface_resource;
         for (unsigned producer_case = 0; producer_case != 3; ++producer_case)
         {
-        CAPTURE(producer_case); // Existing unsplit, successful split, abandoned producer.
-        Fixture f;
-        Platform platform(f);
-        REQUIRE((SDL_GetWindowFlags(platform.window.get()) & SDL_WINDOW_HIDDEN) != 0);
-        auto generated = platform.surface->nextDrawable(&f.error);
-        if (!generated) SKIP("Hidden generated drawable unavailable: " << f.error);
-        auto real = platform.surface->nextDrawable(&f.error);
-        if (!real) SKIP("Second hidden drawable unavailable: " << f.error);
-        auto frame = f.scheduler->beginFrame("Paired source retirement before main drain", 1000, &f.error);
-        INFO(f.error); REQUIRE(frame);
-        auto graph = frame->commandBuffer().resourceUsePlan(); REQUIRE(graph);
-        std::array<std::unique_ptr<ALMetalRenderPass>, 2> passes;
-        const std::array<ALMetalDrawable*, 2> drawables{generated.get(), real.get()};
-        for (std::size_t index = 0; index != drawables.size(); ++index)
-        {
-            auto& drawable = *drawables[index];
-            REQUIRE(drawable.prepareResourceUse(*f.device, &f.error));
-            passes[index] = ALMetalRenderPass::createForColorAttachment(*f.device,
-                drawable.nativeTexture(), ALMetalPixelFormat::bgra8_unorm,
-                {}, drawable.resourceView(), &f.error);
-            INFO(f.error); REQUIRE(passes[index]);
-            f.draw(frame->commandBuffer(), *passes[index], drawable.width(), drawable.height());
-        }
-        struct Journal { std::mutex mutex; std::vector<ALMetalSurfacePairEvent> events; };
-        auto journal = std::make_shared<Journal>();
-        auto destructions = std::make_shared<std::atomic<unsigned>>(0);
-        auto consumers = std::shared_ptr<int>(new int(42), [destructions](int* value) {
-            delete value; ++*destructions;
-        });
-        std::weak_ptr<int> source_owner = consumers;
-        const auto observer = [journal](const ALMetalSurfacePairEvent& event) {
-            std::lock_guard lock(journal->mutex); journal->events.push_back(event);
-        };
-        std::shared_ptr<const ALMetalCommandCompletion> producer_completion;
-        auto producer = f.device->makeCommandBuffer("Surface producer completion control", &f.error);
-        REQUIRE(producer);
-        if (producer_case != 0)
-        {
-            producer_completion = producer->completionToken(); REQUIRE(producer_completion);
-            if (producer_case == 1) REQUIRE(producer->commit(&f.error));
-            else producer.reset(); // Unknown/abandoned output is never a successful producer.
-        }
-        REQUIRE(platform.surface->presentPair(frame->commandBuffer(), *generated, *real,
-            .02, consumers, observer, &f.error, producer_completion));
-        consumers.reset();
-        CHECK_FALSE(source_owner.expired()); // Unsubmitted GPU reads still own the source.
-        CHECK(destructions->load() == 0);
-        f.completed(*frame, graph);
-        // No main runloop/presentation pump and no cancellation has occurred.
-        // Display dwell must not keep the source's admission credit alive.
-        CHECK(eventually([&] { return source_owner.expired(); }));
-        CHECK(destructions->load() == 1);
-        {
-            std::lock_guard lock(journal->mutex);
-            if (producer_case != 2) CHECK(journal->events.empty());
-            else
+            CAPTURE(producer_case); // Existing unsplit, successful split, abandoned producer.
+            Fixture f;
+            Platform platform(f);
+            REQUIRE((SDL_GetWindowFlags(platform.window.get()) & SDL_WINDOW_HIDDEN) != 0);
+            auto generated = platform.surface->nextDrawable(&f.error);
+            if (!generated) SKIP("Hidden generated drawable unavailable: " << f.error);
+            auto real = platform.surface->nextDrawable(&f.error);
+            if (!real) SKIP("Second hidden drawable unavailable: " << f.error);
+            auto frame = f.scheduler->beginFrame("Paired source retirement before main drain", 1000, &f.error);
+            INFO(f.error); REQUIRE(frame);
+            auto graph = frame->commandBuffer().resourceUsePlan(); REQUIRE(graph);
+            std::array<std::unique_ptr<ALMetalRenderPass>, 2> passes;
+            const std::array<ALMetalDrawable*, 2> drawables{generated.get(), real.get()};
+            for (std::size_t index = 0; index != drawables.size(); ++index)
             {
-                REQUIRE(journal->events.size() == 1);
-                CHECK(journal->events.front().kind == ALMetalSurfacePairEventKind::gpuFailed);
-                CHECK(journal->events.front().request_time == 0.);
-                CHECK(journal->events.front().generated_deadline == 0.);
-                CHECK(journal->events.front().real_deadline == 0.);
+                auto& drawable = *drawables[index];
+                REQUIRE(drawable.prepareResourceUse(*f.device, &f.error));
+                passes[index] = ALMetalRenderPass::createForColorAttachment(*f.device,
+                    drawable.nativeTexture(), ALMetalPixelFormat::bgra8_unorm,
+                    {}, drawable.resourceView(), &f.error);
+                INFO(f.error); REQUIRE(passes[index]);
+                f.draw(frame->commandBuffer(), *passes[index], drawable.width(), drawable.height());
             }
-        }
-        platform.surface->cancelPendingPairs("retire queued source-complete pair");
-        platform.surface->cancelPendingPairs("duplicate cancellation must not retire twice");
-        CHECK(destructions->load() == 1);
-        {
-            std::lock_guard lock(journal->mutex);
-            REQUIRE(journal->events.size() == 1);
-            CHECK(journal->events.front().kind == (producer_case == 2
-                ? ALMetalSurfacePairEventKind::gpuFailed : ALMetalSurfacePairEventKind::cancelled));
-            if (producer_case != 2) CHECK(journal->events.front().old_epoch);
-        }
-        CHECK(platform.surface->lastPairedPresentationDeadline() == 0.);
+            struct Journal { std::mutex mutex; std::vector<ALMetalSurfacePairEvent> events; };
+            auto journal = std::make_shared<Journal>();
+            auto destructions = std::make_shared<std::atomic<unsigned>>(0);
+            auto consumers = std::shared_ptr<int>(new int(42), [destructions](int* value) {
+                delete value; ++*destructions;
+            });
+            std::weak_ptr<int> source_owner = consumers;
+            const auto observer = [journal](const ALMetalSurfacePairEvent& event) {
+                std::lock_guard lock(journal->mutex); journal->events.push_back(event);
+            };
+            std::shared_ptr<const ALMetalCommandCompletion> producer_completion;
+            auto producer = f.device->makeCommandBuffer("Surface producer completion control", &f.error);
+            REQUIRE(producer);
+            if (producer_case != 0)
+            {
+                producer_completion = producer->completionToken(); REQUIRE(producer_completion);
+                if (producer_case == 1) REQUIRE(producer->commit(&f.error));
+                else producer.reset(); // Unknown/abandoned output is never a successful producer.
+            }
+            REQUIRE(platform.surface->presentPair(frame->commandBuffer(), *generated, *real,
+                .02, consumers, observer, &f.error, producer_completion));
+            consumers.reset();
+            CHECK_FALSE(source_owner.expired()); // Unsubmitted GPU reads still own the source.
+            CHECK(destructions->load() == 0);
+            f.completed(*frame, graph);
+            // No main runloop/presentation pump and no cancellation has occurred.
+            // Display dwell must not keep the source's admission credit alive.
+            CHECK(eventually([&] { return source_owner.expired(); }));
+            CHECK(destructions->load() == 1);
+            {
+                std::lock_guard lock(journal->mutex);
+                if (producer_case != 2) CHECK(journal->events.empty());
+                else
+                {
+                    REQUIRE(journal->events.size() == 1);
+                    CHECK(journal->events.front().kind == ALMetalSurfacePairEventKind::gpuFailed);
+                    CHECK(journal->events.front().request_time == 0.);
+                    CHECK(journal->events.front().generated_deadline == 0.);
+                    CHECK(journal->events.front().real_deadline == 0.);
+                }
+            }
+            platform.surface->cancelPendingPairs("retire queued source-complete pair");
+            platform.surface->cancelPendingPairs("duplicate cancellation must not retire twice");
+            CHECK(destructions->load() == 1);
+            {
+                std::lock_guard lock(journal->mutex);
+                REQUIRE(journal->events.size() == 1);
+                CHECK(journal->events.front().kind == (producer_case == 2
+                    ? ALMetalSurfacePairEventKind::gpuFailed : ALMetalSurfacePairEventKind::cancelled));
+                if (producer_case != 2) CHECK(journal->events.front().old_epoch);
+            }
+            CHECK(platform.surface->lastPairedPresentationDeadline() == 0.);
         }
     }
 }
