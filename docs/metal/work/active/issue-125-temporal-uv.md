@@ -510,3 +510,11 @@ pool baseline is preserved. Integration with separately owned issue67 will be
 validated as one combined candidate before publication. Owner acceptance remains
 the recorded pool view; broader image/mode/reference/allocation/latency limits
 are retained rather than claimed passed. No release publication is requested.
+
+The combined integration branch is codex/pool-interpolation-integration. It
+merges issue67fdc5e36d43 into pool990565e912 while retaining issue123644ccd2588
+lineage. Shared conflicts preserve both test groups/menu controls/configurations
+and move all three pool fields into encodeRealMotion(), alongside the original
+sky/water/pose inputs. Independent reviews of both sides find no blocking issue.
+Combined native checks, source-pinned smoke, remote PR/CI and exact-head merge
+are next; source default interpolation remainsOff, poolOn/On/R0.

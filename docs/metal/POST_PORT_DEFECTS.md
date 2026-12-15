@@ -20413,7 +20413,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Next action: Preserve the owner-reviewed69969 default-Off parallax-history option and strict reference. One home-pool pan/stop improves without obvious trails; same-frame displayed-error/heatmap, broader modes/five reference views, allocation/latency and complete default/repair acceptance remain pending. No shipping default or publication is inferred from this limited trial.
 - Verification: Initial actual-frame attribution on69952/source1993fbf46b; candidate69965/code260ef3af72 passes canonical build, affected CPU/Metal validation,346ARM64/signing/strict-source checks. Actual pool mask/bias activation verified in Off/On captures. R90/25 show little owner benefit; R0 clearly improves settled appearance. Full startup-to-normal-Quit logs retained; controls restored, kernel exits verified, unresolved HTTP/material families retained. Candidate69968/source05ef69b87d passes final canonical/CPU/Metal/API/GPU/app gates, but owner pan still jiggles and settles in about2seconds. Actual active pool draw adds rejection at586,697previously safe/no-native-water pixels; captured camera translation proves parallax is present. New separately named parallax-history option is being prepared; quality/performance unverified.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -20432,3 +20432,5 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-15: Separate default-Off parallax-history candidate69969/sourceaca0b0da08 passes323,093native glass assertions with API/GPU validation, CPU/package/source gates and independent source review. Owner explicitly trials it atTemporal75/R0 and reports reduced moving breakup without obvious lingering trails. Source-pinned runtime/menu activation and normal Quit recorded. This one-view improvement does not complete the full image/mode/reference/default gates; timing follow-up in progress.
 
 - 2026-12-15: Twelve live Frame Profiles complete (four Off/On/Off); motion/rejection fragment medians4.025/4.137/4.683ms and frame-period medians70.74/69.11/69.15ms show no reliable net FPS effect within drift. Unavailable counters retained as such. Unattended foreground state not attested; absolute periods do not certify owner FPS. Both new runs quit normally with complete log hashes and persisted task controls unchanged.
+
+- 2026-12-15: Owner explicitly authorizes poolOn/On/R0 with menu Off controls, interpolation retained/defaultOff, push and merge to main. Combined integration retains reviewed issue123 sharpening lineage and issue67callback repair. Prior broad qualification gaps remain recorded; this owner decision does not invent their results or authorize a release.

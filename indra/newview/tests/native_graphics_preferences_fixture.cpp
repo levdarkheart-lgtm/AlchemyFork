@@ -116,6 +116,11 @@ struct Capabilities
     F32 maxAnisotropy() const { return max_anisotropy; }
 } gRenderCapabilities;
 struct { F32 mMaxAnisotropy = 16.f; } gGLManager;
+struct
+{
+    const std::string& getMetalFrameInterpolationStatusText() const
+    { static const std::string text = "Frame interpolation: off"; return text; }
+} gGL;
 // @RESOLUTION_CONTROL_TYPES@
 struct
 {
@@ -245,7 +250,7 @@ void checkResolutionStatus()
     auto& text = floater.controls.at("main resolution status");
     floater.mMainResolutionStatus = &text;
 #if HAS_RECONSTRUCTION_CONTROLS
-    gSavedSettings.values = {{"RenderDisableVintageMode", true}};
+    gSavedSettings.values = {{"RenderDisableVintageMode", true}, {"RenderMetalFrameInterpolation", false}};
     const std::string spatial_notice = "\n" + LLTrans::getString("ReconstructionCASSpatial");
     const std::string temporal_notice = "\n" + floater.getString("main_resolution_temporal_controls");
     const auto fallback_reason = [](const std::string&) { return "Reconstruction is unavailable for this view"; };
@@ -418,7 +423,7 @@ void checkReconstructionControlAvailability()
     aa.value = 2;
     quality.value = 3;
     cas.value = .43;
-    gSavedSettings.values = {{"RenderDisableVintageMode", true}};
+    gSavedSettings.values = {{"RenderDisableVintageMode", true}, {"RenderMetalFrameInterpolation", false}};
     gSavedSettings.aa_type = 2;
 
     const auto check_controls = [&](bool aa_enabled, bool quality_enabled, bool cas_enabled)

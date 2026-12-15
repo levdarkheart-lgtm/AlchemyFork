@@ -59,6 +59,40 @@ MotionPixels motionPixels(Fixture& f, ALMetalWorldSimpleBatch& batch,
 }
 }
 
+TEST_CASE("Spatial interpolation reads genuine unjittered motion without changing the real G-buffer", "[almetal][frame-interpolation][spatial-motion]")
+{
+    for (unsigned family : {0u,4u,6u})
+    {
+        CAPTURE(family);
+        Fixture f; auto batch=f.batch(family); auto previous=previousDraw(batch);
+        if (family==4u) f.attachment_pose[7]=.125f;
+        else if (family==6u) for (unsigned joint=0;joint<15;++joint) f.avatar_pose[joint*4+3]=.125f;
+        else batch.modelview_projection[12]=.125f;
+        auto world=f.scene(); world.batches=&batch; world.batch_count=1;
+        // Spatial's real raster remains unjittered. Motion is independently
+        // nonzero from the actual previous object or skin pose.
+        REQUIRE(world.temporal_jitter_pixels[0]==0.f); REQUIRE(world.temporal_jitter_pixels[1]==0.f);
+        auto gbuffer=f.renderer->render(world,&f.error); INFO(f.error); REQUIRE(gbuffer);
+        const auto before=f.read(*gbuffer);
+        REQUIRE(f.renderer->beginCommandBatch("Unjittered Spatial depth and motion extraction",&f.error));
+        auto opaque=f.renderer->prepareTemporalOpaqueDepth(side,side,&f.error); REQUIRE(opaque);
+        REQUIRE(f.renderer->captureTemporalOpaqueDepth(*gbuffer->depthStencilTexture(),*opaque,&f.error));
+        ALMetalWorldTemporalMotionScene motion;
+        motion.width=motion.height=side; motion.opaque_scene=&world;
+        motion.reverse_z=world.reverse_z; motion.reset=false;
+        motion.depth=gbuffer->depthStencilTexture(); motion.opaque_depth=opaque->colorTexture(0);
+        motion.previous_opaque=&previous; motion.previous_opaque_count=1;
+        identity(motion.clip_to_previous_clip); identity(motion.inverse_projection);
+        auto target=f.renderer->renderTemporalMotion(motion,&f.error); INFO(f.error); REQUIRE(target);
+        REQUIRE(f.renderer->commitCommandBatch(&f.error));
+        std::vector<std::array<std::uint16_t,2>> pixels(side*side);
+        REQUIRE(target->colorTexture(0)->readback(*f.device,0,0,{},pixels.data(),side*4,&f.error));
+        __fp16 x; std::memcpy(&x,&pixels[16*side+17][0],sizeof(x));
+        CHECK(std::abs(float(x)+2.f)<.02f);
+        CHECK(f.read(*gbuffer)==before); // every stored color/depth/stencil byte
+    }
+}
+
 TEST_CASE("Temporal rigid object motion excludes camera-independent background and raster jitter", "[almetal][temporal][motion]")
 {
     Fixture f;

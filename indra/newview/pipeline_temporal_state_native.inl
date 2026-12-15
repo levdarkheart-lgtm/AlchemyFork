@@ -54,6 +54,25 @@
     std::array<F32, 2> temporal_jitter{};
     U64 temporal_world_serial = 0, temporal_gpu_failures = 0;
     bool temporal_effective = false, temporal_encoded = false, temporal_submitted = false, temporal_stream_selected = false;
+    bool spatial_interpolation_effective = false, spatial_motion_encoded = false, spatial_motion_submitted = false;
+    ALNativeFrameBudget::Lease spatial_generation_credit;
+    bool motionHistoryActive() const noexcept { return temporal_effective || spatial_interpolation_effective; }
+    bool submittedMotionWorld() const noexcept { return temporal_submitted || spatial_motion_submitted; }
+    std::vector<std::shared_ptr<const ALMetalCommandCompletion>> motion_world_completions;
+    bool pollMotionWorlds()
+    {
+        bool failed = false;
+        std::size_t keep = 0;
+        for (const auto& completion : motion_world_completions)
+        {
+            if (completion->status() == ALMetalCommandStatus::error ||
+                completion->status() == ALMetalCommandStatus::unknown) failed = true;
+            else if (!completion->isComplete()) motion_world_completions[keep++] = completion;
+        }
+        motion_world_completions.resize(keep);
+        if (failed) { temporal_history.invalidate(); interpolation_last_real_time = 0.; }
+        return !failed;
+    }
     std::string temporal_fallback;
     LLVector3 temporal_camera_position, temporal_previous_camera_position;
     LLVector3 temporal_camera_direction, temporal_previous_camera_direction;
@@ -69,6 +88,9 @@
     bool animated_alpha_stabilization_active = false;
     bool animated_alpha_parallax_history_active = false;
     F32 animated_alpha_reactivity = 0.f;
+    ALMetalFrameInterpolatorFrame interpolation_camera;
+    F64 interpolation_world_time = 0., interpolation_last_real_time = 0.;
+    ALNativeFrameBudget::Frame interpolation_budget_frame = 0;
 
     // Only discontinuous sky inputs belong here. Camera matrices, cloud scroll,
     // time and the frame-owned star attachment must not invalidate a static dome.
@@ -115,6 +137,41 @@
         return changed;
     }
 
+    bool encodeRealMotion(const ALMetalWorldOpaquePostDeferredScene& scene, std::string* error)
+    {
+        ALMetalWorldTemporalMotionScene motion;
+        motion.opaque_scene = temporal_opaque_inputs ? &temporal_opaque_inputs->scene() : nullptr;
+        motion.forward_scene = &scene;
+        motion.modern_sky = modern_sky_valid && modern_sky_drawn ? &modern_sky.scene : nullptr;
+        motion.reject_sky_history = stageTemporalSky(motion.modern_sky);
+        motion.depth = target ? target->depthStencilTexture() : nullptr;
+        motion.opaque_depth = temporal_opaque_depth ? temporal_opaque_depth->colorTexture(0) : nullptr;
+        const auto& opaque = temporal_history.previousOpaque();
+        const auto& forward = temporal_history.previousForward();
+        motion.previous_opaque = opaque.data(); motion.previous_opaque_count = opaque.size();
+        motion.previous_forward = forward.data(); motion.previous_forward_count = forward.size();
+        std::copy(temporal_history.clipToPrevious().begin(),temporal_history.clipToPrevious().end(),motion.clip_to_previous_clip);
+        std::copy(temporal_jitter.begin(),temporal_jitter.end(),motion.jitter_pixels);
+        motion.width=width; motion.height=height; motion.reverse_z=reverse_z;
+        motion.reset=temporal_history.resetRequired();
+        motion.animated_alpha_stabilization = animated_alpha_stabilization_active;
+        motion.animated_alpha_parallax_history = animated_alpha_parallax_history_active;
+        motion.animated_alpha_reactivity = animated_alpha_reactivity;
+        LLMatrix4a inverse_projection;
+        inverse_projection.setInverse(LLViewerCamera::getCurrent().getProjection());
+        std::copy_n(inverse_projection.getF32ptr(),16,motion.inverse_projection);
+        if (scene.water_surface)
+        {
+            motion.reject_water=true; motion.water_inputs=temporal_water_inputs.get();
+            std::copy_n(scene.water_surface->field.water_plane,4,motion.eye_water_plane);
+            motion.water_rejection_margin=scene.water_surface->waves
+                ? std::abs(scene.water_surface->wave_reach_amplitude[1]) : 0.f;
+        }
+        temporal_motion = motion.opaque_scene
+            ? renderer->renderTemporalMotion(motion,error,std::move(temporal_motion)) : nullptr;
+        return temporal_motion != nullptr;
+    }
+
     void abandonTemporalFrame() noexcept
     {
         if (temporal_scaler && temporal_ticket) temporal_scaler->abandon(temporal_ticket);
@@ -123,6 +180,7 @@
         temporal_ticket = 0;
         temporal_history.abandon();
         temporal_encoded = false;
+        spatial_motion_encoded = false;
         temporal_opaque_inputs.reset();
         temporal_pending_sky.reset();
     }
@@ -146,9 +204,13 @@
         animated_alpha_reactivity = F32(animated_configuration.strength) / 100.f;
         animated_alpha_stabilization_active = false;
         animated_alpha_parallax_history_active = false;
-        // Native/Spatial frames do not update or allocate Temporal resources. Clean up once on mode exit.
-        if (!inputs.mainResolutionPolicy().usesTemporal() && !temporal_stream_selected)
-        { temporal_effective=false; temporal_jitter={}; return false; }
+        // Spatial75 gets a genuine unjittered pose/motion stream only for the
+        // owner-selected interpolation experiment. Its color reconstruction,
+        // AA, sampling bias and source routing remain the ordinary Spatial path.
+        const bool spatial_motion = inputs.mMainResolutionMode == ALRenderResourceInputs::MainResolutionMode::MetalFX75 &&
+            gSavedSettings.getBOOL("RenderMetalFrameInterpolation");
+        if (!inputs.mainResolutionPolicy().usesTemporal() && !spatial_motion && !temporal_stream_selected)
+        { temporal_effective=false; spatial_interpolation_effective=false; temporal_jitter={}; return false; }
         abandonTemporalFrame();
         if (animated_configuration_changed)
         {
@@ -156,12 +218,15 @@
             temporal_previous_camera_valid = false;
         }
         temporal_effective = false;
+        spatial_interpolation_effective = false;
+        spatial_motion_submitted = false;
+        spatial_generation_credit.reset();
         temporal_submitted = false;
         temporal_jitter = {};
         temporal_raw_output.reset(); temporal_resolved_output.reset(); temporal_motion.reset();
         temporal_opaque_depth.reset(); temporal_water_inputs.reset(); aurora_opaque_color.reset();
         temporal_fallback.clear();
-        if (!inputs.mainResolutionPolicy().usesTemporal())
+        if (!inputs.mainResolutionPolicy().usesTemporal() && !spatial_motion)
         {
             temporal_history.invalidate();
             temporal_scaler.reset(); aurora_reconstructor.reset(); aurora_selected=false;
@@ -180,6 +245,51 @@
         };
         if (!ordinary || !ineligible.empty()) return fail(ineligible.empty()
             ? "This independent view does not use main-world Temporal history" : ineligible);
+        pollMotionWorlds();
+        if (motion_world_completions.size() >= 8)
+            return fail("Real motion completion retirement is full");
+        try { motion_world_completions.reserve(8); }
+        catch (const std::bad_alloc&) { return fail("Real motion completion storage is unavailable"); }
+        if (spatial_motion)
+        {
+            if (!ALMetalFrameInterpolator::supported(*device))
+                return fail("Native frame interpolation is unsupported on this device/OS");
+            if (gUseWireframe || RlvActions::hasBehaviour(RLV_BHVR_SETSPHERE))
+                return fail("Spatial motion unsupported in wireframe or restricted vision");
+            const auto* surface = gGL.getMetalPresentationSurface();
+            if (!surface) return fail("Spatial motion waits for a presentation surface");
+            const auto visibility = surface->presentationVisibility();
+            if (!visibility.known || !visibility.visible)
+                return fail("Spatial motion waits for a visible presentation surface");
+            const auto bytes = U64(dimensions.mOutputWidth)*U64(dimensions.mOutputHeight)*
+                (surface->info().extended_dynamic_range ? 8ULL : 4ULL);
+            auto admission = ALNativeFrameBudget::instance().tryAcquire(
+                ALNativeFrameBudget::Work::frame_interpolation,bytes,
+                ALNativeFrameBudget::instance().snapshot().frame);
+            if (!admission)
+            {
+                const char* reason="unknown";
+                switch (admission.reason)
+                {
+                case ALNativeFrameBudget::Reason::admitted: reason="admitted without lease"; break;
+                case ALNativeFrameBudget::Reason::progress: reason="progress without lease"; break;
+                case ALNativeFrameBudget::Reason::frame_work: reason="frame work"; break;
+                case ALNativeFrameBudget::Reason::in_flight: reason="in-flight"; break;
+                case ALNativeFrameBudget::Reason::memory_pressure: reason="memory pressure"; break;
+                case ALNativeFrameBudget::Reason::draining: reason="draining"; break;
+                case ALNativeFrameBudget::Reason::invalid_budget: reason="invalid budget"; break;
+                }
+                const auto budget=ALNativeFrameBudget::instance().snapshot();
+                return fail(llformat("Outer frame budget denied Spatial motion/generation: %s "
+                    "(active %u, this frame %u, in-flight bytes %llu, memory pressure %u)",reason,
+                    budget.frame_interpolations_in_flight,budget.frame_interpolations_this_frame,
+                    static_cast<unsigned long long>(budget.frame_interpolation_bytes_in_flight),
+                    unsigned(budget.memory_pressure)));
+            }
+            spatial_generation_credit=std::move(admission.credit);
+            try { if (world_resources) world_resources->retain(spatial_generation_credit); }
+            catch (const std::bad_alloc&) { spatial_generation_credit.reset(); return fail("Spatial motion lease retention failed"); }
+        }
         const bool wants_aurora = inputs.mainResolutionPolicy().usesAurora();
         if (aurora_selected != wants_aurora)
         {
@@ -189,7 +299,12 @@
         }
         aurora_selected = wants_aurora;
         bool output_shader_write = false;
-        if (aurora_selected)
+        if (spatial_motion)
+        {
+            // No temporal upscaler is admitted, encoded or substituted here.
+            temporal_scaler.reset(); aurora_reconstructor.reset();
+        }
+        else if (aurora_selected)
         {
             const auto* p=camera.getProjection().getF32ptr();
             const bool perspective=std::all_of(p,p+16,[](F32 v){return std::isfinite(v);}) &&
@@ -220,20 +335,23 @@
             temporal_gpu_failures = reconstructionStats().gpu_failures;
             temporal_history.invalidate();
         }
-        if (!aurora_selected)
+        if (!spatial_motion && !aurora_selected)
             temporal_raw_output = renderer->prepareTemporalTarget(dimensions.mOutputWidth,
                 dimensions.mOutputHeight,output_shader_write,error);
-        temporal_resolved_output = renderer->prepareTemporalTarget(dimensions.mOutputWidth,
-            dimensions.mOutputHeight,false,error);
+        if (!spatial_motion)
+            temporal_resolved_output = renderer->prepareTemporalTarget(dimensions.mOutputWidth,
+                dimensions.mOutputHeight,false,error);
         temporal_motion=renderer->prepareTemporalMotionTarget(width,height,error);
         temporal_opaque_depth=renderer->prepareTemporalOpaqueDepth(width,height,error);
-        if ((!aurora_selected && !temporal_raw_output) || !temporal_resolved_output || !temporal_motion || !temporal_opaque_depth)
+        if ((!spatial_motion && ((!aurora_selected && !temporal_raw_output) || !temporal_resolved_output)) ||
+            !temporal_motion || !temporal_opaque_depth)
             return fail(error ? *error : "Temporal frame-input/output allocation failed");
         ALMetalTemporalWorldHistory::FrameInput frame;
         frame.world_id = ++temporal_world_serial;
         frame.input_width = width; frame.input_height = height;
         frame.output_width = dimensions.mOutputWidth; frame.output_height = dimensions.mOutputHeight;
         frame.mode = static_cast<U32>(inputs.mMainResolutionMode);
+        frame.jitter_enabled = !spatial_motion;
         if (aurora_selected)
         {
             const F32 ratio=F32(dimensions.mOutputWidth)/F32(width);
@@ -268,6 +386,37 @@
             LLRender::sReverseZ;
         animated_alpha_parallax_history_active = animated_alpha_stabilization_active &&
             animated_configuration.parallax_history;
-        temporal_effective = true;
-        return true;
+        interpolation_world_time = F64(LLFrameTimer::getTotalTime())*1.e-6;
+        interpolation_budget_frame = ALNativeFrameBudget::instance().snapshot().frame;
+        interpolation_camera = {};
+        if (gSavedSettings.getBOOL("RenderMetalFrameInterpolation"))
+        {
+            auto& current = interpolation_camera;
+            current.world_id = frame.world_id;
+            current.previous_world_id = temporal_history.committedWorld();
+            current.delta_seconds = interpolation_last_real_time > 0.
+                ? F32(interpolation_world_time-interpolation_last_real_time) : 0.f;
+            current.jitter_x = temporal_jitter[0]; current.jitter_y = temporal_jitter[1];
+            current.near_plane = camera.getNear(); current.far_plane = camera.getProjectionFar();
+            current.vertical_fov_degrees = camera.getView()*RAD_TO_DEG;
+            current.aspect_ratio = F32(dimensions.mOutputWidth)/F32(dimensions.mOutputHeight);
+            current.depth_reversed = LLRender::sReverseZ;
+            current.reset = temporal_history.resetRequired();
+            current.camera_matrices = true;
+            std::copy_n(camera.getModelview().getF32ptr(),16,current.world_to_view.begin());
+            const auto* projection = camera.getProjection().getF32ptr();
+            std::copy_n(projection,16,current.view_to_clip.begin());
+            for (U32 column=0;column<4;++column)
+            {
+                current.view_to_clip[column*4+1] = -projection[column*4+1];
+                if (!LLRender::sReverseZ)
+                    current.view_to_clip[column*4+2] = .5f*(projection[column*4+2]+projection[column*4+3]);
+            }
+            if (LLRender::sReverseZ && std::abs(projection[10])<1.e-12f &&
+                std::abs(projection[11]+1.f)<1.e-6f && std::abs(projection[15])<1.e-6f)
+                current.far_plane = std::numeric_limits<F32>::infinity();
+        }
+        temporal_effective = !spatial_motion;
+        spatial_interpolation_effective = spatial_motion;
+        return temporal_effective;
     }

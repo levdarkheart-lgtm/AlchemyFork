@@ -87,7 +87,8 @@ bool compatible(const Input& a, const Input& b) noexcept
 {
     return a.input_width == b.input_width && a.input_height == b.input_height &&
         a.output_width == b.output_width && a.output_height == b.output_height &&
-        a.mode == b.mode && a.jitter_phase_count == b.jitter_phase_count && a.reverse_z == b.reverse_z &&
+        a.mode == b.mode && a.jitter_phase_count == b.jitter_phase_count &&
+        a.jitter_enabled == b.jitter_enabled && a.reverse_z == b.reverse_z &&
         a.underwater == b.underwater && a.origin == b.origin;
 }
 
@@ -350,13 +351,16 @@ bool ALMetalTemporalWorldHistory::beginFrame(const FrameInput& in, std::string* 
         auto pending = std::make_unique<Impl::Frame>();
         pending->input = in;
         state.reset = in.force_reset || !state.committed || !compatible(in, state.committed->input);
-        pending->phase_count = in.jitter_phase_count ? std::clamp(in.jitter_phase_count,1u,128u) :
+        pending->phase_count = !in.jitter_enabled ? 1u : in.jitter_phase_count ?
+            std::clamp(in.jitter_phase_count,1u,128u) :
             recommendedJitterPhaseCount(in.input_width,in.input_height,in.output_width,in.output_height);
         pending->phase = state.reset ? 0u : (state.committed->phase + 1u) % pending->phase_count;
         if (!state.reset && !previousClip(in.camera_mvp, state.committed->input.camera_mvp, clip))
             return fail(error, "Temporal current-to-previous camera projection could not be formed");
         state.clip_to_previous = state.reset ? identity() : clip;
-        state.jitter = {halton(pending->phase + 1u, 2), halton(pending->phase + 1u, 3)};
+        state.jitter = in.jitter_enabled
+            ? std::array<float,2>{halton(pending->phase + 1u, 2), halton(pending->phase + 1u, 3)}
+            : std::array<float,2>{0.f,0.f};
         state.pending = std::move(pending);
         state.staged = false;
         state.counters.valid_previous_draws = state.counters.rejected_previous_draws = 0;

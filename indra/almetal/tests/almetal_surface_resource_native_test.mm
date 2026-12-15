@@ -8,6 +8,7 @@
 #include "../almetalpipeline.h"
 #include "../almetalresource.h"
 #include "../almetalsurface.h"
+#include "../almetalsurfacecallback.h"
 #include "../almetaluirenderer.h"
 #include "../almetalworld.h"
 #include "../../llrender/llmetaluicaptureformat.h"
@@ -26,9 +27,25 @@
 #include <cstring>
 #include <iostream>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <thread>
+#include <utility>
 #include <vector>
+
+// CPU-only timestamp object for the production callback factory. This does
+// not create a Metal device, drawable allocation, Cocoa window or display.
+@interface ALMetalSurfacePresentedTimestampStub : NSObject <MTLDrawable>
+@property(nonatomic, readwrite) CFTimeInterval presentedTime;
+@end
+
+@implementation ALMetalSurfacePresentedTimestampStub
+- (void)present {}
+- (void)presentAtTime:(CFTimeInterval)time { (void)time; }
+- (void)presentAfterMinimumDuration:(CFTimeInterval)duration { (void)duration; }
+- (void)addPresentedHandler:(MTLDrawablePresentedHandler)handler { (void)handler; }
+- (NSUInteger)drawableID { return 0; }
+@end
 
 namespace surface_resource
 {
@@ -366,6 +383,167 @@ TEST_CASE("Actual drawable rendering readback and presentation share one importe
         pass.reset(); drawable.reset(); readback.reset(); frame.reset();
         CHECK(f.device->uniqueResourceStats().external_unknown_records == 0);
         CHECK(f.device->uniqueResourceStats().owned_backings == 0);
+    }
+}
+
+TEST_CASE("Production presented blocks each own their shared owner beyond a reference caller",
+          "[surface-resource-pair-owner]")
+{
+    struct Journal
+    {
+        std::vector<std::pair<bool, double>> observations;
+        unsigned destructions = 0;
+    };
+    struct Owner
+    {
+        std::shared_ptr<Journal> journal;
+        void presented(bool generated, double time)
+        { journal->observations.emplace_back(generated, time); }
+        ~Owner() { ++journal->destructions; }
+    };
+    for (bool generated_first : {false, true})
+    {
+        CAPTURE(generated_first);
+        auto journal = std::make_shared<Journal>();
+        std::weak_ptr<Owner> weak;
+        MTLDrawablePresentedHandler generated = nil, real = nil;
+        @autoreleasepool
+        {
+            auto owner = std::make_shared<Owner>(); owner->journal = journal;
+            weak = owner;
+            const std::shared_ptr<Owner>& reference_caller = owner;
+            generated = ALMetalSurfaceCallbacks::makePresentedHandler(reference_caller, true);
+            real = ALMetalSurfaceCallbacks::makePresentedHandler(reference_caller, false);
+            REQUIRE(generated != nil); REQUIRE(real != nil);
+            owner.reset();
+            // If factory capture regresses to the reference, fail before any
+            // callback invocation, avoiding a dangling-reference test crash.
+            REQUIRE_FALSE(weak.expired());
+        }
+        // All caller shared_ptrs, their const-reference bindings and transient
+        // returned-block autoreleases have ended. Only the two blocks remain.
+        REQUIRE_FALSE(weak.expired()); CHECK(journal->destructions == 0);
+        @autoreleasepool
+        {
+            auto drawable = [ALMetalSurfacePresentedTimestampStub new];
+            drawable.presentedTime = generated_first ? 12.5 : 12.52;
+            if (generated_first) { generated(drawable); generated = nil; }
+            else { real(drawable); real = nil; }
+            REQUIRE_FALSE(weak.expired()); CHECK(journal->destructions == 0);
+            REQUIRE(journal->observations.size() == 1);
+            CHECK(journal->observations[0].first == generated_first);
+            CHECK(journal->observations[0].second == (generated_first ? 12.5 : 12.52));
+            drawable.presentedTime = generated_first ? 12.52 : 12.5;
+            if (generated_first) { real(drawable); real = nil; }
+            else { generated(drawable); generated = nil; }
+        }
+        CHECK(weak.expired()); CHECK(journal->destructions == 1);
+        REQUIRE(journal->observations.size() == 2);
+        CHECK(journal->observations[1].first == !generated_first);
+        CHECK(journal->observations[1].second == (generated_first ? 12.52 : 12.5));
+    }
+}
+
+TEST_CASE("Paired Surface registration preserves enabled resource scope before hidden cancellation",
+          "[surface-resource][surface-resource-platform][surface-resource-pair]")
+{
+    @autoreleasepool
+    {
+        using namespace surface_resource;
+        Fixture f;
+        REQUIRE(f.device->resourcePlanningMode() == ALMetalResourcePlanMode::enabled);
+        Platform platform(f);
+        REQUIRE((SDL_GetWindowFlags(platform.window.get()) & SDL_WINDOW_HIDDEN) != 0);
+        // Never use Platform::acquire(): its availability fallback may show a
+        // window. This case must stay hidden, and absence is missing evidence.
+        auto generated = platform.surface->nextDrawable(&f.error);
+        if (!generated) SKIP("Hidden generated drawable unavailable; paired registration is unproved: " << f.error);
+        auto real = platform.surface->nextDrawable(&f.error);
+        if (!real) SKIP("Second hidden drawable unavailable; paired registration is unproved: " << f.error);
+        REQUIRE(generated->nativeHandle() != real->nativeHandle());
+        REQUIRE(generated->prepareResourceUse(*f.device, &f.error));
+        REQUIRE(real->prepareResourceUse(*f.device, &f.error));
+        const auto generated_id = (__bridge id<CAMetalDrawable>)generated->nativeHandle();
+        const auto real_id = (__bridge id<CAMetalDrawable>)real->nativeHandle();
+        const std::uint64_t expected_generated_id = generated_id.drawableID;
+        const std::uint64_t expected_real_id = real_id.drawableID;
+        const auto expected_generation = platform.surface->info().generation;
+        auto frame = f.scheduler->beginFrame("Hidden paired resource-plan regression", 1000, &f.error);
+        INFO(f.error); REQUIRE(frame);
+        auto graph = frame->commandBuffer().resourceUsePlan(); REQUIRE(graph);
+        std::array<std::unique_ptr<ALMetalRenderPass>, 2> passes;
+        const std::array<ALMetalDrawable*, 2> drawables{generated.get(), real.get()};
+        for (std::size_t index = 0; index != drawables.size(); ++index)
+        {
+            auto& drawable = *drawables[index];
+            passes[index] = ALMetalRenderPass::createForColorAttachment(*f.device,
+                drawable.nativeTexture(), ALMetalPixelFormat::bgra8_unorm,
+                {}, drawable.resourceView(), &f.error);
+            INFO(f.error); REQUIRE(passes[index]);
+            f.draw(frame->commandBuffer(), *passes[index], drawable.width(), drawable.height());
+        }
+        struct Journal
+        {
+            std::mutex mutex;
+            std::vector<ALMetalSurfacePairEvent> events;
+        };
+        auto journal = std::make_shared<Journal>();
+        auto sentinel = std::make_shared<int>(42);
+        std::weak_ptr<int> retired = sentinel;
+        // The observer deliberately retains no sentinel/source owner, allowing
+        // this check to catch hidden heavy observer captures at this boundary.
+        const auto observer = [journal](const ALMetalSurfacePairEvent& event)
+        {
+            std::lock_guard lock(journal->mutex);
+            journal->events.push_back(event);
+        };
+        // Original ordering closed the resource pass before asking for the
+        // declared native handle, making this exact production call fail even
+        // though compilation and the disabled-planner path succeeded.
+        REQUIRE(platform.surface->presentPair(frame->commandBuffer(), *generated, *real,
+            .02, sentinel, observer, &f.error));
+        INFO(f.error);
+        CHECK(graph->stats().valid); CHECK(graph->stats().active_pass == 0);
+        CHECK_FALSE(graph->stats().opaque);
+        CHECK(graph->stats().resources == 2);
+        CHECK(graph->stats().passes == 3); // Two color passes and one present/read pass.
+        CHECK(generated->wasPresented()); CHECK(real->wasPresented());
+        CHECK_FALSE(frame->commandBuffer().isCommitted());
+        {
+            std::lock_guard lock(journal->mutex);
+            CHECK(journal->events.empty());
+        }
+        sentinel.reset(); CHECK_FALSE(retired.expired());
+        platform.surface->cancelPendingPairs("regression cancellation before submit");
+        CHECK_FALSE(retired.expired()); // GPU-incomplete cancellation must retain the owner.
+        f.completed(*frame, graph);
+        REQUIRE(eventually([&] {
+            std::lock_guard lock(journal->mutex);
+            return !journal->events.empty();
+        }));
+        {
+            std::lock_guard lock(journal->mutex);
+            REQUIRE(journal->events.size() == 1);
+            const auto& event = journal->events.front();
+            CHECK(event.kind == ALMetalSurfacePairEventKind::cancelled);
+            CHECK(event.old_epoch);
+            CHECK(event.reason == "regression cancellation before submit");
+            CHECK(event.native_command_status == static_cast<std::uint32_t>(MTLCommandBufferStatusCompleted));
+            CHECK(event.native_error_code == 0);
+            CHECK(event.pair_id != 0);
+            CHECK(event.surface_generation == expected_generation);
+            CHECK(event.generated_drawable_id == expected_generated_id);
+            CHECK(event.real_drawable_id == expected_real_id);
+            CHECK(event.gpu_completion_time > 0.);
+            CHECK(event.request_time == 0.);
+            CHECK(event.generated_deadline == 0.); CHECK(event.real_deadline == 0.);
+        }
+        CHECK(eventually([&] { return retired.expired(); }));
+        CHECK(platform.surface->lastPairedPresentationDeadline() == 0.);
+        CHECK(platform.surface->pairedPresentationTailSeconds() == 0.);
+        CHECK((SDL_GetWindowFlags(platform.window.get()) & SDL_WINDOW_HIDDEN) != 0);
+        // The successful GPU command and cancellation prove registration and
+        // retirement only. Neither drawable is sent to native presentation.
     }
 }
 
