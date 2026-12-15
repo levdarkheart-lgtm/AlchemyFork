@@ -101,3 +101,13 @@ and no-running-process checks. Their code, branches, privateevidence and failure
 receipts remain retained; the119worktree keeps the verified69922app available.
 No release/tag published and no new viewer run or combined performance evidence
 is created by this merge. Remaining qualification limits above stay visible.
+
+
+## Owner retirement decision — 15 December 2026
+
+The owner now explicitly requests removal of Half SSAO, coarse exposure and
+unshadowed projector batching, superseding the earlier retention decision.
+[Issue130](issue-130-retire-performance-experiments.md) removes their exclusive
+production paths/controls while retaining full SSAO/full metering/scalar projectors.
+This record and its original measurements, failures and acceptance remain intact.
+No new performance claim follows from retirement.
