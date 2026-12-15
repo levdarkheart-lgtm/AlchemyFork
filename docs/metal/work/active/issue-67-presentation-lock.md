@@ -344,3 +344,12 @@ and byte0 log watch, verify runtime soleOpenHTJ2K and actual source/profile, the
 owner prepares the unchanged view and triesOn. No camera/environment/quality
 overrides are authorized here. PPD842 pacing remains unknown until that trial;
 PPD843 remains pending joint owner acceptance. Arrays remain separate.
+
+Exact70031 starts at12:32:57UTC asPID93490 with watcher93491 from byte0 and
+only interpolationOff launch override. Actual kernel path/hash, target-open log
+FD, normal AlchemyNext profile and both runtime OpenHTJ2K0.27.0 pixel-decoder
+messages are verified. Through12:33:38startup has4warnings and no ERROR/FATAL;
+caller/context review continues. CUA observes the correct70031 login screen
+with saved Home destination; no login, camera or world navigation is performed.
+Owner is asked to prepare the same Home view withOff before the On trial.
+The session remains under continuous log watch; no owner performance result yet.
