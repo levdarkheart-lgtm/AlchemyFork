@@ -1,4 +1,4 @@
-// GENERATED from Aurora ee458fbf1d95e98c5b3a55c0027a523bb28d7e7f / pinned Naga 6c13013.
+// GENERATED from Aurora ee458fbf1d95e98c5b3a55c0027a523bb28d7e7f + scoped PR6141 e5b5a8bc7f95410e826e55721b830fb8879beae3 / pinned Naga 6c13013.
 // FidelityFX SDK 1.1.4 / MIT: see tools/metal/aurora-evaluation/vendor/aurora/NOTICE.md.
 // language: metal4.0
 #include <metal_stdlib>
@@ -62,8 +62,12 @@ struct PrepareOut {
     metal::float4 farthest_depth;
     metal::float4 luma;
 };
-struct type_16 {
-    metal::int2 inner[9];
+struct Dilated {
+    float nearest;
+    char _pad1[4];
+    metal::int2 nearest_at;
+    float farthest;
+    char _pad3[4];
 };
 constant float FP16_MIN = 0.000061;
 constant float FP16_MAX = 65504.0;
@@ -342,12 +346,12 @@ void box_compute_variance(
 ) {
     float _e2 = b_2.center_weight;
     float _e4 = b_2.center_weight;
-    float w_1 = (metal::abs(_e4) > FP32_MIN) ? _e2 : 1.0;
-    b_2.center_weight = w_1;
+    float w_2 = (metal::abs(_e4) > FP32_MIN) ? _e2 : 1.0;
+    b_2.center_weight = w_2;
     metal::float3 _e12 = b_2.center;
-    b_2.center = _e12 / metal::float3(w_1);
+    b_2.center = _e12 / metal::float3(w_2);
     metal::float3 _e16 = b_2.vec_;
-    b_2.vec_ = _e16 / metal::float3(w_1);
+    b_2.vec_ = _e16 / metal::float3(w_2);
     metal::float3 _e21 = b_2.vec_;
     metal::float3 _e23 = b_2.center;
     metal::float3 _e25 = b_2.center;
@@ -403,10 +407,10 @@ metal::float2 load_input_motion_vector(
     metal::float4 _e9 = motion_tex.read(metal::min(metal::uint2(_e6), metal::uint2(motion_tex.get_width(clamped_lod_e9), motion_tex.get_height(clamped_lod_e9)) - 1), clamped_lod_e9);
     metal::float2 motion = _e9.zw;
     uint clamped_lod_e13 = metal::min(uint(0), depth_tex.get_num_mip_levels() - 1);
-    float depth_2 = depth_tex.read(metal::min(metal::uint2(_e6), metal::uint2(depth_tex.get_width(clamped_lod_e13), depth_tex.get_height(clamped_lod_e13)) - 1), clamped_lod_e13);
+    float depth_3 = depth_tex.read(metal::min(metal::uint2(_e6), metal::uint2(depth_tex.get_width(clamped_lod_e13), depth_tex.get_height(clamped_lod_e13)) - 1), clamped_lod_e13);
     float _e16 = fsr.motion_on;
     if (_e16 > 0.5) {
-        local_3 = depth_2 > 0.0;
+        local_3 = depth_3 > 0.0;
     } else {
         local_3 = false;
     }
@@ -425,21 +429,45 @@ metal::float2 load_input_motion_vector(
     metal::float4x4 _e42 = fsr.motion_reproj;
     metal::float2 _e45 = fsr.jitter;
     metal::float2 _e46 = render_size(fsr);
-    metal::float2 _e48 = camera_motion(_e42, uv_4, depth_2, _e45 / _e46);
+    metal::float2 _e48 = camera_motion(_e42, uv_4, depth_3, _e45 / _e46);
     return _e48;
+}
+
+void push_depth(
+    metal::int2 q,
+    float w_1,
+    float depth_1,
+    constant FsrParams& fsr,
+    device type_15& reconstructed,
+    constant _mslBufferSizes& _buffer_sizes
+) {
+    bool local_5 = {};
+    if (w_1 > RECONSTRUCTED_DEPTH_BILINEAR_WEIGHT_THRESHOLD) {
+        metal::int2 _e9 = fsr.render_size;
+        bool _e10 = is_on_screen(q, _e9);
+        local_5 = _e10;
+    } else {
+        local_5 = false;
+    }
+    bool _e12 = local_5;
+    if (_e12) {
+        int _e18 = fsr.render_size.x;
+        uint _e24 = metal::atomic_fetch_max_explicit(&reconstructed[metal::min(unsigned(as_type<int>(as_type<uint>(as_type<int>(as_type<uint>(q.y) * as_type<uint>(_e18))) + as_type<uint>(q.x))), (_buffer_sizes.size5 - 0 - 4) / 4)], as_type<uint>(depth_1), metal::memory_order_relaxed);
+        return;
+    } else {
+        return;
+    }
 }
 
 void reconstruct_prev_depth(
     metal::int2 p_3,
-    float depth_1,
+    float depth_2,
     metal::float2 mv_in,
     constant FsrParams& fsr,
     device type_15& reconstructed,
     constant _mslBufferSizes& _buffer_sizes
 ) {
-    type_10 offsets_1 = BILINEAR_OFFSETS;
-    int i_1 = 0;
-    float _e3 = view_space_depth_in_meters(depth_1, fsr);
+    float _e3 = view_space_depth_in_meters(depth_2, fsr);
     float nearest_m = metal::min(_e3, FP16_MAX);
     float _e6 = reconstructed_depth_mv_px_threshold(nearest_m);
     float _e7 = get_4k_velocity(mv_in);
@@ -448,37 +476,33 @@ void reconstruct_prev_depth(
     metal::float2 uv_5 = (static_cast<metal::float2>(p_3) + metal::float2(0.5)) / _e15;
     metal::int2 _e20 = fsr.render_size;
     Bilinear _e21 = bilinear_data(uv_5 + mv_1, _e20);
-    uint2 loop_bound = uint2(4294967295u);
-    bool loop_init = true;
-    while(true) {
-        if (metal::all(loop_bound == uint2(0u))) { break; }
-        loop_bound -= uint2(loop_bound.y == 0u, 1u);
-        if (!loop_init) {
-            int _e56 = i_1;
-            i_1 = as_type<int>(as_type<uint>(_e56) + as_type<uint>(1));
-        }
-        loop_init = false;
-        int _e26 = i_1;
-        if (_e26 < 4) {
-        } else {
-            break;
-        }
-        {
-            int _e30 = i_1;
-            if (_e21.weights[metal::min(unsigned(_e30), 3u)] > RECONSTRUCTED_DEPTH_BILINEAR_WEIGHT_THRESHOLD) {
-                int _e35 = i_1;
-                metal::int2 _e37 = offsets_1.inner[metal::min(unsigned(_e35), 3u)];
-                metal::int2 q = as_type<metal::int2>(as_type<metal::uint2>(_e21.base) + as_type<metal::uint2>(_e37));
-                metal::int2 _e41 = fsr.render_size;
-                bool _e42 = is_on_screen(q, _e41);
-                if (_e42) {
-                    int _e48 = fsr.render_size.x;
-                    uint _e54 = metal::atomic_fetch_max_explicit(&reconstructed[metal::min(unsigned(as_type<int>(as_type<uint>(as_type<int>(as_type<uint>(q.y) * as_type<uint>(_e48))) + as_type<uint>(q.x))), (_buffer_sizes.size5 - 0 - 4) / 4)], as_type<uint>(depth_1), metal::memory_order_relaxed);
-                }
-            }
+    push_depth(_e21.base, _e21.weights.x, depth_2, fsr, reconstructed, _buffer_sizes);
+    push_depth(as_type<metal::int2>(as_type<metal::uint2>(_e21.base) + as_type<metal::uint2>(metal::int2(1, 0))), _e21.weights.y, depth_2, fsr, reconstructed, _buffer_sizes);
+    push_depth(as_type<metal::int2>(as_type<metal::uint2>(_e21.base) + as_type<metal::uint2>(metal::int2(0, 1))), _e21.weights.z, depth_2, fsr, reconstructed, _buffer_sizes);
+    push_depth(as_type<metal::int2>(as_type<metal::uint2>(_e21.base) + as_type<metal::uint2>(metal::int2(1, 1))), _e21.weights.w, depth_2, fsr, reconstructed, _buffer_sizes);
+    return;
+}
+
+Dilated dilate_depth(
+    Dilated n_1,
+    metal::int2 q_1,
+    constant FsrParams& fsr,
+    metal::depth2d<float, metal::access::sample> depth_tex
+) {
+    Dilated o_2 = {};
+    o_2 = n_1;
+    metal::int2 _e5 = fsr.render_size;
+    bool _e6 = is_on_screen(q_1, _e5);
+    if (_e6) {
+        float _e7 = load_depth(q_1, fsr, depth_tex);
+        if (_e7 > n_1.nearest) {
+            o_2.farthest = metal::min(n_1.farthest, _e7);
+            o_2.nearest_at = q_1;
+            o_2.nearest = _e7;
         }
     }
-    return;
+    Dilated _e15 = o_2;
+    return _e15;
 }
 
 struct vs_fsrInput {
@@ -517,71 +541,54 @@ fragment fs_prepare_inputsOutput fs_prepare_inputs(
 , constant _mslBufferSizes& _buffer_sizes [[buffer(30)]]
 ) {
     const VsOut in = { clip };
-    type_16 offsets = type_16 {{metal::int2(0, 0), metal::int2(1, 0), metal::int2(0, 1), metal::int2(0, -1), metal::int2(-1, 0), metal::int2(-1, 1), metal::int2(1, 1), metal::int2(-1, -1), metal::int2(1, -1)}};
-    float nearest = {};
-    metal::int2 nearest_at = {};
-    float farthest = {};
-    int i = 1;
+    Dilated n = {};
     PrepareOut o_1 = {};
     metal::int2 _e1 = px_of(in);
-    float _e31 = load_depth(_e1, fsr, depth_tex);
-    nearest = _e31;
-    nearest_at = _e1;
-    float _e34 = nearest;
-    farthest = _e34;
-    uint2 loop_bound_1 = uint2(4294967295u);
-    bool loop_init_1 = true;
-    while(true) {
-        if (metal::all(loop_bound_1 == uint2(0u))) { break; }
-        loop_bound_1 -= uint2(loop_bound_1.y == 0u, 1u);
-        if (!loop_init_1) {
-            int _e55 = i;
-            i = as_type<int>(as_type<uint>(_e55) + as_type<uint>(1));
-        }
-        loop_init_1 = false;
-        int _e38 = i;
-        if (_e38 < 9) {
-        } else {
-            break;
-        }
-        {
-            int _e41 = i;
-            metal::int2 _e43 = offsets.inner[metal::min(unsigned(_e41), 8u)];
-            metal::int2 q_1 = as_type<metal::int2>(as_type<metal::uint2>(_e1) + as_type<metal::uint2>(_e43));
-            metal::int2 _e47 = fsr.render_size;
-            bool _e48 = is_on_screen(q_1, _e47);
-            if (_e48) {
-                float _e49 = load_depth(q_1, fsr, depth_tex);
-                float _e50 = nearest;
-                if (_e49 > _e50) {
-                    float _e52 = farthest;
-                    farthest = metal::min(_e52, _e49);
-                    nearest_at = q_1;
-                    nearest = _e49;
-                }
-            }
-        }
-    }
-    metal::int2 _e57 = nearest_at;
-    metal::float2 _e58 = load_input_motion_vector(_e57, fsr, depth_tex, motion_tex);
-    float _e59 = nearest;
-    reconstruct_prev_depth(_e1, _e59, _e58, fsr, reconstructed, _buffer_sizes);
+    float _e2 = load_depth(_e1, fsr, depth_tex);
+    n = Dilated {_e2, {}, _e1, _e2};
+    Dilated _e5 = n;
+    Dilated _e10 = dilate_depth(_e5, as_type<metal::int2>(as_type<metal::uint2>(_e1) + as_type<metal::uint2>(metal::int2(1, 0))), fsr, depth_tex);
+    n = _e10;
+    Dilated _e11 = n;
+    Dilated _e16 = dilate_depth(_e11, as_type<metal::int2>(as_type<metal::uint2>(_e1) + as_type<metal::uint2>(metal::int2(0, 1))), fsr, depth_tex);
+    n = _e16;
+    Dilated _e17 = n;
+    Dilated _e22 = dilate_depth(_e17, as_type<metal::int2>(as_type<metal::uint2>(_e1) + as_type<metal::uint2>(metal::int2(0, -1))), fsr, depth_tex);
+    n = _e22;
+    Dilated _e23 = n;
+    Dilated _e28 = dilate_depth(_e23, as_type<metal::int2>(as_type<metal::uint2>(_e1) + as_type<metal::uint2>(metal::int2(-1, 0))), fsr, depth_tex);
+    n = _e28;
+    Dilated _e29 = n;
+    Dilated _e34 = dilate_depth(_e29, as_type<metal::int2>(as_type<metal::uint2>(_e1) + as_type<metal::uint2>(metal::int2(-1, 1))), fsr, depth_tex);
+    n = _e34;
+    Dilated _e35 = n;
+    Dilated _e40 = dilate_depth(_e35, as_type<metal::int2>(as_type<metal::uint2>(_e1) + as_type<metal::uint2>(metal::int2(1, 1))), fsr, depth_tex);
+    n = _e40;
+    Dilated _e41 = n;
+    Dilated _e46 = dilate_depth(_e41, as_type<metal::int2>(as_type<metal::uint2>(_e1) + as_type<metal::uint2>(metal::int2(-1, -1))), fsr, depth_tex);
+    n = _e46;
+    Dilated _e47 = n;
+    Dilated _e52 = dilate_depth(_e47, as_type<metal::int2>(as_type<metal::uint2>(_e1) + as_type<metal::uint2>(metal::int2(1, -1))), fsr, depth_tex);
+    n = _e52;
+    float nearest = n.nearest;
+    float farthest = n.farthest;
+    metal::int2 _e58 = n.nearest_at;
+    metal::float2 _e59 = load_input_motion_vector(_e58, fsr, depth_tex, motion_tex);
+    reconstruct_prev_depth(_e1, nearest, _e59, fsr, reconstructed, _buffer_sizes);
     metal::int2 _e67 = fsr.render_size;
     metal::int2 _e68 = clamp_load(_e1, metal::int2(0), _e67);
     uint clamped_lod_e70 = metal::min(uint(0), color_tex.get_num_mip_levels() - 1);
     metal::float4 _e70 = color_tex.read(metal::min(metal::uint2(_e68), metal::uint2(color_tex.get_width(clamped_lod_e70), color_tex.get_height(clamped_lod_e70)) - 1), clamped_lod_e70);
     metal::float3 _e72 = safe_color(_e70.xyz);
     metal::float3 rgb = metal::max(metal::float3(0.0), _e72);
-    o_1.dilated_motion = metal::float4(_e58, 0.0, 0.0);
-    float _e80 = nearest;
-    o_1.dilated_depth = metal::float4(_e80, 0.0, 0.0, 0.0);
-    float _e86 = farthest;
-    float _e87 = view_space_depth_in_meters(_e86, fsr);
-    o_1.farthest_depth = metal::float4(metal::min(_e87, FP16_MAX), 0.0, 0.0, 0.0);
-    float _e95 = rgb_to_luma(rgb);
-    o_1.luma = metal::float4(_e95, 0.0, 0.0, 0.0);
-    PrepareOut _e100 = o_1;
-    const auto _tmp_1 = _e100;
+    o_1.dilated_motion = metal::float4(_e59, 0.0, 0.0);
+    o_1.dilated_depth = metal::float4(nearest, 0.0, 0.0, 0.0);
+    float _e85 = view_space_depth_in_meters(farthest, fsr);
+    o_1.farthest_depth = metal::float4(metal::min(_e85, FP16_MAX), 0.0, 0.0, 0.0);
+    float _e93 = rgb_to_luma(rgb);
+    o_1.luma = metal::float4(_e93, 0.0, 0.0, 0.0);
+    PrepareOut _e98 = o_1;
+    const auto _tmp_1 = _e98;
     return fs_prepare_inputsOutput { _tmp_1.dilated_motion, _tmp_1.dilated_depth, _tmp_1.farthest_depth, _tmp_1.luma };
 }
 

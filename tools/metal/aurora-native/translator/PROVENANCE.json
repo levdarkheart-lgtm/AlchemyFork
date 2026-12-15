@@ -1,6 +1,13 @@
 {
   "algorithm": "Aurora WGSL port of FSR 3.1 (FidelityFX SDK 1.1.4)",
   "upstream": "ee458fbf1d95e98c5b3a55c0027a523bb28d7e7f",
+  "scoped_shader_patch": {
+    "upstream_pr": 6141,
+    "upstream_head": "e5b5a8bc7f95410e826e55721b830fb8879beae3",
+    "receipt": "tools/metal/aurora-native/wgsl/IMPORT.json",
+    "preserved_source_tree": "0054342aaf406917e0d02149f1683a6485827698",
+    "scope": "Four patched pass modules only; original common.wgsl, fsr.rs, graph and ABI retained"
+  },
   "naga": "6c13013b3f9c8a7e45154d45d120ada0cbe55a23",
   "msl_version": "4.0",
   "evaluated_wgpu_msl_version": "4.0 on macOS26",
@@ -13,18 +20,24 @@
     "tools/metal/aurora-native/translator/Cargo.toml": "9d72cb7d60d86d2d6911273477c4bbedd4c68a54bd67f2926c90dd074271daf0",
     "tools/metal/aurora-native/translator/rust-toolchain.toml": "515c80a149c1e927d497dbebc399e241822aa0197e8f778c21bf5c136c90afd2",
     "tools/metal/aurora-native/translator/Cargo.lock": "704e8e9a6c0d6b7c66222413cecedb72349e8392ae86191794fdbfe8a2c9f5a1",
-    "tools/metal/aurora-native/translator/src/main.rs": "fd013d49e3fde3a33363bde354e62c4203cd2ff9980d5f507995d6ad2fe666c3",
-    "indra/almetal/almetalaurora.h": "652a5d15ab197dc2d6b2fea692252f291ffcdc7ee46b30fa34b4399433301044",
-    "indra/almetal/almetalaurora.mm": "a8a1ef625f01a7b33ecba6b5f67410772b2dacd969a8d145654565281443c13c",
+    "tools/metal/aurora-native/translator/src/main.rs": "068b11c61c61e88c919e90fede0307dc7ec5a8b94aaf0164b6fae9c30ce2c742",
+    "indra/almetal/almetalaurora.h": "efda5dc8cc162ad8d2e448ca0ad643d508e8e12403963d742733541c577718c3",
+    "indra/almetal/almetalaurora.mm": "42c9a09a992dc848a8c26f32bed761d4c611a5dc1b26ffa11e518897dd72a061",
     "tools/metal/aurora-evaluation/vendor/aurora/shaders/fsr/common.wgsl": "328b2d8d367f0e7280a385ecf7a59e9299af3f8e00dc8461ec6ddf88e0e7abf5",
     "tools/metal/aurora-evaluation/vendor/aurora/shaders/fsr/prepare_inputs.wgsl": "987b93e3c20b53c94902fea13b2ae5192a2c60768e1a6e8fc05276546213c486",
     "tools/metal/aurora-evaluation/vendor/aurora/shaders/fsr/pyramids.wgsl": "4b6fe2f7c1d375c54d93a5a9e1c8ad0faeccae77f8f6ce816ca29992746759e9",
     "tools/metal/aurora-evaluation/vendor/aurora/shaders/fsr/reactivity.wgsl": "93147d1514ddf246fff19cc14f4df6a9a17415eef94b548ca66e7a07ca265d96",
     "tools/metal/aurora-evaluation/vendor/aurora/shaders/fsr/accumulate.wgsl": "261a55bfe459a133ca2a67e951fad0a6b99944ea11c7e5351d2d10b18d98f807",
-    "indra/almetal/shaders/aurora/prepare_inputs.metal": "2d4e371e0290836e7a110a8309c0e8a58ea8772c20b806d75b7c3ede4b9597cf",
-    "indra/almetal/shaders/aurora/pyramids.metal": "d9dc80768093e261acc9102902d16638813d1a95816032e611cc9305955a443b",
-    "indra/almetal/shaders/aurora/reactivity.metal": "846340ea23f978862a03b61b88821625a8d8b88c7d87b14b6a1d710b6de0bc68",
-    "indra/almetal/shaders/aurora/accumulate.metal": "aa8f84e72b8713bb5b4f251101daf8f57198ec245007538864a6da71d61278b8",
-    "indra/almetal/shaders/aurora/sources.h": "9dd3a205ff55b2e401f7d3c4b4faba17c62051bd94f39401806b65c95d9f8070"
+    "tools/metal/aurora-evaluation/vendor/aurora/fsr.rs": "db99fc611ccdccda8526905bdc094c440b9f3e83bdc059c30cffa754ebdd0960",
+    "tools/metal/aurora-native/wgsl/prepare_inputs.wgsl": "ce1c2dbcafd189d623fc9421b63e483d6e2903577cd9aef085b9dfca6c9f4a21",
+    "tools/metal/aurora-native/wgsl/pyramids.wgsl": "10183a267540798c68891725749d97b69d86d37b516cabc7527dfaf32e15035d",
+    "tools/metal/aurora-native/wgsl/reactivity.wgsl": "32cbc142ad02898680d880348de0b538767c37d0230044617aebd20d4a720171",
+    "tools/metal/aurora-native/wgsl/accumulate.wgsl": "efe08c6ace29b3e96445f4684b3e3b5cf68e67def0294faf6348aa41590290db",
+    "tools/metal/aurora-native/wgsl/IMPORT.json": "9a647404c05a0e255bb09b8802d3e3024d4a0ffffcb06353a5ba6e8a6617475d",
+    "indra/almetal/shaders/aurora/prepare_inputs.metal": "8d82851f5770798951c1c345c3719710ace04c066fbe2f7d6b30cc0b1bc46e05",
+    "indra/almetal/shaders/aurora/pyramids.metal": "01b5aca525739da54e961913f690938656ced06ca528dd41b47e8146e2a9c940",
+    "indra/almetal/shaders/aurora/reactivity.metal": "7f878723fcfa7baf02675070a6feee937240b3965d226d7481ecac01ca717d53",
+    "indra/almetal/shaders/aurora/accumulate.metal": "4cc2f354c44ac06ecd4aedbc53e3be4d7ff08e21d7180b43dce0a00c36ae15cb",
+    "indra/almetal/shaders/aurora/sources.h": "fc7b259c0466cebd91dc30b50624d78229936852aec1189f3f947a7891b61ded"
   }
 }
