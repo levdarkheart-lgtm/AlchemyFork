@@ -19,6 +19,8 @@ OBSOLETE = {
     "GPUBenchmarkResult", "SkipBenchmark", "RenderClass1MemoryBandwidth", "RenderCPUBasis",
     "ALMesaRDNA35SettingsRestored", "RenderMetalCompactInputs", "RenderMetalJoinStaticDraws",
     "RenderMetalHalfResolutionSSAO",
+    "RenderMetalAnimatedAlphaStabilization", "RenderMetalAnimatedAlphaParallaxHistory",
+    "RenderMetalAnimatedAlphaReactivity",
 }
 
 

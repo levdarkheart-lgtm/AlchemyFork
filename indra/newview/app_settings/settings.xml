@@ -10436,39 +10436,6 @@
         <key>Value</key>
         <integer>0</integer>
     </map>
-    <key>RenderMetalAnimatedAlphaStabilization</key>
-    <map>
-        <key>Comment</key>
-        <string>Experimental animated-alpha stabilization, initially certified on Apple M1 Max, for qualified animated PBR translucency with matching foreground/background screen motion in ordinary Temporal 75% main views. Disabled keeps the reference path. This quality trade can cross-fade texture frames, soften detail or produce ghosting.</string>
-        <key>Persist</key>
-        <integer>1</integer>
-        <key>Type</key>
-        <string>Boolean</string>
-        <key>Value</key>
-        <integer>1</integer>
-    </map>
-    <key>RenderMetalAnimatedAlphaParallaxHistory</key>
-    <map>
-        <key>Comment</key>
-        <string>Quality option requiring Animated Alpha Stabilization, enabled by default by owner decision. Qualified partial PBR layers retain history despite different foreground/background motion, including held atlas frames. May reduce moving breakup but smear or ghost moving objects and backgrounds. Off retains the strict same-motion route. Same main-view Temporal 75% and M1 Max certificate as its parent.</string>
-        <key>Persist</key>
-        <integer>1</integer>
-        <key>Type</key>
-        <string>Boolean</string>
-        <key>Value</key>
-        <integer>1</integer>
-    </map>
-    <key>RenderMetalAnimatedAlphaReactivity</key>
-    <map>
-        <key>Comment</key>
-        <string>Animated-alpha stabilization reactive scale in percent, clamped to 0-99 and multiplied by the layer alpha. Lower values retain more history and can soften or blend consecutive texture frames. Used only when RenderMetalAnimatedAlphaStabilization is enabled and its surface/view contract qualifies.</string>
-        <key>Persist</key>
-        <integer>1</integer>
-        <key>Type</key>
-        <string>S32</string>
-        <key>Value</key>
-        <integer>0</integer>
-    </map>
     <key>RenderCASSharpness</key>
     <map>
         <key>Comment</key>

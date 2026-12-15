@@ -44,7 +44,7 @@ struct GlassSettings
     float uv_shift = 0.f;
     bool  overlap = false, invalid_previous = false, zero_alpha = false, glare = false;
     // Independent lower-level controls keep sampling fixed while testing the
-    // reactive-only policy. Production selects both through one opt-in route.
+    // reactive-only policy. Production selects both through its qualified route.
     bool  animated_alpha_filtering = false, animated_alpha_stabilization = false;
     bool  animated_alpha_parallax_history = false;
     float animated_alpha_reactivity = .9f;
@@ -100,44 +100,65 @@ struct GlassFixture : Fixture
                          *white = nullptr;
     ALMetalWorldSimpleBatch wall, pane, second, glare_pane;
     GlassFamily             family;
-    bool                    use_metalfx = false;
+    bool                    use_metalfx = false, reverse_z = true;
+    unsigned                resolution_mode = 6, output_width = GOW, output_height = GOH;
+    unsigned                jitter_phase_count = GPhases;
     float                   opacity     = .35f;
     GlassSettings           previous_settings{};
     bool                    has_previous_settings = false;
     std::filesystem::path   output_dir;
     std::uint64_t           world_id = 0;
 
-    static std::array<float, 16> projection()
+    static std::array<float, 16> projection(bool reverse = true)
     {
         std::array<float, 16> p{};
         p[0]  = .5f;
         p[5]  = 1.f;
         p[11] = -1.f;
         p[14] = .1f;
+        if (!reverse)
+        {
+            // Forward depth follows the viewer's GL clip convention before
+            // the owned vertex path converts it to Metal [0,1] raster depth.
+            constexpr float near = .1f, far = 100.f;
+            p[10] = -(far + near) / (far - near);
+            p[14] = -2.f * far * near / (far - near);
+        }
         return p;
     }
-    explicit GlassFixture(GlassFamily f, bool mfx = false, float alpha = .35f) : family(f), use_metalfx(mfx), opacity(alpha)
+    explicit GlassFixture(GlassFamily f, bool mfx = false, float alpha = .35f,
+                          unsigned mode = 6, bool reverse = true)
+        : family(f), use_metalfx(mfx), reverse_z(reverse), resolution_mode(mfx ? mode : 8), opacity(alpha)
     {
+        if (use_metalfx)
+        {
+            REQUIRE(mode >= 5);
+            REQUIRE(mode <= 7);
+            // Keep the existing 128x64 source/insets. Each output produces
+            // exactly that source under the production rational ceil policy.
+            output_width = mode == 5 ? 256u : mode == 6 ? 192u : 170u;
+            output_height = mode == 5 ? 128u : mode == 6 ? 96u : 85u;
+        }
         if (const char* p = std::getenv("ALCHEMY_TEMPORAL_GLASS_OUTPUT"))
             output_dir = p;
         aurora = ALMetalAuroraReconstructor::create(*device, &error);
         REQUIRE(aurora);
         INFO(error);
         aurora->setFrameData(data);
-        ALMetalAuroraDescriptor ad{ GW, GH, GOW, GOH };
+        ALMetalAuroraDescriptor ad{ GW, GH, output_width, output_height };
         REQUIRE(aurora->prepare(ad, &error));
         if (use_metalfx)
         {
             metalfx = ALMetalTemporalScaler::create(*device, &error);
             REQUIRE(metalfx);
             ALMetalTemporalScalerRequirements r;
-            REQUIRE(metalfx->prepare({ GW, GH, GOW, GOH }, r, &error));
+            REQUIRE(metalfx->prepare({ GW, GH, output_width, output_height }, r, &error));
         }
         hdr           = renderer->prepareTemporalTarget(GW, GH, false, &error);
         opaque_color  = renderer->prepareTemporalTarget(GW, GH, false, &error);
         opaque_depth  = renderer->prepareTemporalOpaqueDepth(GW, GH, &error);
-        reconstructed = renderer->prepareTemporalTarget(GOW, GOH, use_metalfx, &error);
-        resolved      = renderer->prepareTemporalTarget(GOW, GOH, false, &error);
+        reconstructed = renderer->prepareTemporalTarget(output_width, output_height, use_metalfx, &error);
+        resolved      = renderer->prepareTemporalTarget(output_width, output_height, false, &error);
         REQUIRE(hdr);
         REQUIRE(opaque_color);
         REQUIRE(opaque_depth);
@@ -348,11 +369,11 @@ struct GlassFixture : Fixture
         }
         return value;
     }
-    static void transform(ALMetalWorldSimpleBatch& value, float x, float camera, float yaw = 0.f)
+    void transform(ALMetalWorldSimpleBatch& value, float x, float camera, float yaw = 0.f) const
     {
         identity(value.modelview);
         value.modelview[12] = x - camera;
-        const auto p        = projection();
+        const auto p        = projection(reverse_z);
         std::copy(p.begin(), p.end(), value.modelview_projection);
         value.modelview_projection[12] = p[0] * (x - camera);
         if (yaw != 0.f)
@@ -421,16 +442,16 @@ struct GlassFixture : Fixture
         g.width             = GW;
         g.height            = GH;
         g.hdr               = true;
-        g.reverse_z         = true;
+        g.reverse_z         = reverse_z;
         g.batches           = &opaque_draw;
         g.batch_count       = 1;
-        g.material_mip_bias = std::log2(float(GW) / GOW) - 1.f;
+        g.material_mip_bias = std::log2(float(GW) / output_width) - 1.f;
         g.source_owner      = resources;
         ALMetalWorldOpaquePostDeferredScene f;
         f.width              = GW;
         f.height             = GH;
         f.hdr                = true;
-        f.reverse_z          = true;
+        f.reverse_z          = reverse_z;
         f.batches            = forwards.data();
         f.batch_count        = forwards.size();
         f.material_mip_bias  = g.material_mip_bias;
@@ -442,12 +463,13 @@ struct GlassFixture : Fixture
         hi.world_id           = world_id;
         hi.input_width        = GW;
         hi.input_height       = GH;
-        hi.output_width       = GOW;
-        hi.output_height      = GOH;
-        hi.mode               = use_metalfx ? 6 : 8;
-        hi.jitter_phase_count = GPhases;
+        hi.output_width       = output_width;
+        hi.output_height      = output_height;
+        hi.mode               = resolution_mode;
+        hi.reverse_z          = reverse_z;
+        hi.jitter_phase_count = jitter_phase_count;
         hi.force_reset        = settings.reset_history;
-        const auto p          = projection();
+        const auto p          = projection(reverse_z);
         std::copy(p.begin(), p.end(), hi.camera_mvp);
         hi.camera_mvp[12] = -p[0] * settings.camera_x;
         if (settings.camera_yaw != 0.f)
@@ -466,8 +488,8 @@ struct GlassFixture : Fixture
         g.temporal_jitter_pixels[0] = jitter[0];
         g.temporal_jitter_pixels[1] = jitter[1];
         ALMetalWorldTemporalPostConfig post;
-        post.width = post.presentation_width = GOW;
-        post.height = post.presentation_height = GOH;
+        post.width = post.presentation_width = output_width;
+        post.height = post.presentation_height = output_height;
         auto targets                           = renderer->prepareTemporalPostTargets(post, &error);
         REQUIRE(targets);
         REQUIRE(renderer->beginCommandBatch("Glass production color and Temporal input preparation", &error));
@@ -497,7 +519,7 @@ struct GlassFixture : Fixture
         ALMetalWorldTemporalMotionScene m;
         m.width                 = GW;
         m.height                = GH;
-        m.reverse_z             = true;
+        m.reverse_z             = reverse_z;
         m.opaque_scene          = &g;
         m.forward_scene         = &f;
         m.depth                 = gbuffer->depthStencilTexture();
@@ -556,8 +578,9 @@ struct GlassFixture : Fixture
             ALMetalTemporalScalerFrame frame;
             frame.jitter_x = jitter[0];
             frame.jitter_y = jitter[1];
+            frame.depth_reversed = reverse_z;
             frame.reset    = history.resetRequired();
-            REQUIRE(renderer->encodeTemporalUpscale(*metalfx, { GW, GH, GOW, GOH }, *final->colorTexture(0), *motion, *reconstructed, frame,
+            REQUIRE(renderer->encodeTemporalUpscale(*metalfx, { GW, GH, output_width, output_height }, *final->colorTexture(0), *motion, *reconstructed, frame,
                                                     mt, &error));
             REQUIRE(renderer->resolveTemporalColor(*final, *reconstructed, *resolved, &error, jitter.data()));
         }
@@ -567,9 +590,9 @@ struct GlassFixture : Fixture
             alMetalAuroraSetViewerCamera(frame, p.data(), history.clipToPrevious().data());
             frame.jitter_x           = jitter[0];
             frame.jitter_y           = jitter[1];
-            frame.jitter_phase_count = GPhases;
+            frame.jitter_phase_count = jitter_phase_count;
             frame.reset              = history.resetRequired();
-            REQUIRE(renderer->encodeAuroraUpscale(*aurora, { GW, GH, GOW, GOH }, *final->colorTexture(0), *opaque_color->colorTexture(0),
+            REQUIRE(renderer->encodeAuroraUpscale(*aurora, { GW, GH, output_width, output_height }, *final->colorTexture(0), *opaque_color->colorTexture(0),
                                                   *motion, *resolved, frame, at, &error));
         }
         ALMetalWorldDisplayPostScene display;
@@ -579,8 +602,8 @@ struct GlassFixture : Fixture
         REQUIRE(displayed);
         ALMetalWorldPresentationScene presentation;
         presentation.source        = displayed.get();
-        presentation.output_width  = GOW;
-        presentation.output_height = GOH;
+        presentation.output_width  = output_width;
+        presentation.output_height = output_height;
         auto presented             = renderer->renderPresentationPost(presentation, &error, std::move(targets->presentation));
         REQUIRE(presented);
         const auto completed = renderer->commandBatchCompletion();
@@ -979,6 +1002,119 @@ void animatedInteriorMask(const GlassPixels& pixels, int expected)
     REQUIRE(contributors > 100);
 }
 } // namespace
+
+TEST_CASE("Qualified animated PBR history covers all MetalFX Temporal modes and depth conventions",
+          "[metal][temporal-glass][animated-alpha][animated-alpha-production]")
+{
+    for (unsigned mode : {5u, 6u, 7u})
+        for (bool reverse : {false, true})
+            for (auto family : {GlassFamily::pbr_single, GlassFamily::pbr_multi})
+            {
+                CAPTURE(mode, reverse, familyName(family));
+                GlassFixture strict(family, true, .75f, mode, reverse),
+                             production(family, true, .75f, mode, reverse),
+                             background(family, true, 0.f, mode, reverse);
+                for (auto* fixture : {&strict, &production, &background})
+                {
+                    // Exercise the same dimension-derived history phases as
+                    // production, keeping older fixtures' explicit18 default.
+                    fixture->jitter_phase_count = 0;
+                    animatedFlatPane(*fixture, fixture == &background ? 0.f : .75f);
+                }
+                GlassSettings reference;
+                reference.animated_alpha_filtering = reference.animated_alpha_stabilization = true;
+                reference.animated_alpha_reactivity = 0.f;
+                auto promoted = reference;
+                promoted.animated_alpha_parallax_history = true;
+                strict.render(reference);
+                production.render(promoted);
+                background.render(promoted);
+                CHECK(production.history.jitterPhaseCount() ==
+                      ALMetalTemporalWorldHistory::recommendedJitterPhaseCount(
+                          GW, GH, production.output_width, production.output_height));
+                const auto p = GlassFixture::projection(reverse);
+                const float pane_clip_depth = (-2.f * p[10] + p[14]) / 2.f;
+                const float pane_depth = reverse ? pane_clip_depth : pane_clip_depth * .5f + .5f;
+                for (unsigned phase = 0; phase != 2; ++phase)
+                {
+                    CAPTURE(phase);
+                    // Phase0 changes the atlas tile; phase1 holds that tile
+                    // while real camera translation keeps layer parallax.
+                    reference.camera_x = promoted.camera_x = .01f * float(phase + 1);
+                    reference.uv_shift = promoted.uv_shift = .125f;
+                    const auto before = strict.render(reference), after = production.render(promoted),
+                               under = background.render(promoted);
+                    REQUIRE(after.valid_previous == 2);
+                    REQUIRE(after.matrix_only_previous_forward == (phase == 0 ? 1 : 0));
+                    sameAnimatedInputs(before, after);
+                    unsigned different = 0;
+                    for (unsigned y = 16; y < 48; ++y)
+                        for (unsigned x = 26; x < 60; ++x)
+                        {
+                            const auto i = y * GW + x;
+                            // Real pane depth distinguishes coverage from a
+                            // missing/culled pane in either depth convention.
+                            REQUIRE(std::abs(after.depth[i] - pane_depth) < .000001f);
+                            REQUIRE(under.actual_rejection[i] == 0);
+                            different += after.motion[i][0] != under.motion[i][0] ||
+                                         after.motion[i][1] != under.motion[i][1];
+                            CHECK(before.actual_rejection[i] == 255);
+                            CHECK(after.actual_rejection[i] == 0);
+                        }
+                    REQUIRE(different > 100);
+                    REQUIRE(after.output.size() == std::size_t(production.output_width) * production.output_height);
+                    CHECK(std::all_of(after.output.begin(), after.output.end(), [](const GColor& pixel)
+                        { return std::all_of(pixel.begin(), pixel.end(), [](float value) { return std::isfinite(value); }); }));
+                    for (unsigned y = 16; y < 48; ++y)
+                        for (unsigned x = 104; x < 120; ++x)
+                        {
+                            const auto i = y * GW + x;
+                            CHECK(after.actual_rejection[i] == before.actual_rejection[i]);
+                            CHECK(after.actual_rejection[i] == 0);
+                        }
+                }
+
+                // The accepted parallax route cannot override a real reset or
+                // missing predecessor. Existing full hard-guard cases remain.
+                promoted.reset_history = true;
+                promoted.uv_shift = .25f;
+                const auto reset = production.render(promoted);
+                promoted.reset_history = false;
+                promoted.invalid_previous = true;
+                const auto invalid = production.render(promoted);
+                for (unsigned y = 16; y < 48; ++y)
+                    for (unsigned x = 26; x < 60; ++x)
+                    {
+                        const auto i = y * GW + x;
+                        CHECK(reset.actual_rejection[i] == 255);
+                        CHECK(invalid.actual_rejection[i] == 255);
+                    }
+
+                // Retain a strict control with real half-subnormal motion.
+                // No epsilon or flushing-to-zero may turn distinct layer
+                // reprojections into permission to reuse their history.
+                GlassFixture half_guard(family, true, .75f, mode, reverse);
+                half_guard.jitter_phase_count = 0;
+                animatedFlatPane(half_guard, .75f);
+                GlassSettings tiny = reference;
+                tiny.camera_x = tiny.uv_shift = 0.f;
+                half_guard.render(tiny);
+                tiny.camera_x = .000001f;
+                tiny.uv_shift = .125f;
+                const auto half = half_guard.render(tiny);
+                unsigned subnormal = 0;
+                for (unsigned y = 16; y < 48; ++y)
+                    for (unsigned x = 26; x < 60; ++x)
+                    {
+                        const auto i = y * GW + x;
+                        REQUIRE(std::abs(half.depth[i] - pane_depth) < .000001f);
+                        CHECK(half.actual_rejection[i] == 255);
+                        const float motion = std::abs(float(half.motion[i][0]));
+                        subnormal += motion > 0.f && motion < std::ldexp(1.f, -14);
+                    }
+                REQUIRE(subnormal > 100);
+            }
+}
 
 TEST_CASE("Animated PBR opacity stabilization is opt-in and changes only the qualified rejection at fixed sampling",
           "[metal][temporal-glass][animated-alpha]")

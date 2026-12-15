@@ -448,11 +448,11 @@ try
         }
         // Only a stable, producer-qualified rigid PBR-alpha route may opt into
         // cross-atlas averaging. Existing static-glass permission stays separate.
-        // The separate parallax trade also covers held atlas phases; stable
-        // content then needs no extra reactive penalty, regardless of UI R.
+        // Parallax history also covers held atlas phases. Stable content needs
+        // no extra reactive penalty; production uses zero reactivity.
         const bool animated_history = valid && ((previous->matrix_only_reactive && animated_uv) ||
             (scene.animated_alpha_parallax_history && !previous->reactive && !animated_uv));
-        if (scene.animated_alpha_stabilization && scene.reverse_z && batch.temporal_animated_alpha_filtering &&
+        if (scene.animated_alpha_stabilization && batch.temporal_animated_alpha_filtering &&
             pbr_alpha && animated_history &&
             (constants.coverage[3] & 128u) != 0u &&
             !batch.water_surface && !batch.water_haze && !batch.pre_water_particle &&

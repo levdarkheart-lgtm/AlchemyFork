@@ -20435,6 +20435,8 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 - 2026-12-15: Owner explicitly authorizes poolOn/On/R0 with menu Off controls, interpolation retained/defaultOff, push and merge to main. Combined integration retains reviewed issue123 sharpening lineage and issue67callback repair. Prior broad qualification gaps remain recorded; this owner decision does not invent their results or authorize a release.
 
+- 2026-12-15: Owner now explicitly requests both accepted fixes always on across all MetalFX Temporal modes, except Aurora, removing product controls and retaining R0. [Issue125 production promotion](work/active/issue-125-temporal-uv.md) starts at fabd00e8b4 after shader PR128. All material/history/water safeguards remain; mode/depth fixture qualification is pending. This supersedes older default-Off/menu policy while retaining the limited live-view evidence and unresolved broader image/hardware limits.
+
 ## PPD-840 — Reconstruction eligibility fixture cannot locate factored water motion
 
 - Status: investigating

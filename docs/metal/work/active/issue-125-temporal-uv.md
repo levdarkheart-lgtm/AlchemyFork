@@ -541,3 +541,33 @@ built in that explicit target list; this is retained as a coverage failure,
 not a passing result. Their named targets are added to the follow-up build.
 The water fixture's CMake generation dependency now also names the moved state
 include, preventing stale extraction on future incremental builds.
+
+
+## Always-on MetalFX Temporal promotion — 15 December 2026
+
+Owner explicitly requests both accepted pool fixes always on for every MetalFX
+Temporal scale, excluding Aurora, with scoped issue/PR/push/main merge/closure.
+This reuses issue125 and its actual-frame/failed-attempt history; it supersedes
+the previous product On/Off controls. It does not claim new live-view, five-view,
+all-hardware or complete-image certificates. Interpolation remains local/unaccepted.
+
+Branch `codex/issue-125-temporal-production` starts at main
+`fabd00e8b4c1406779d6194d793ea8192b02427f` after PR128/issue127 shader promotion.
+Both accepted behaviors are automatic only after ordinary successful MetalFX
+Temporal admission (50/67/75%): animated-material filtering without the extra
+minus-one mip bias and zero-reactivity parallax/atlas history. Existing rigid PBR
+producer, material/source/geometry, pose/history/reset, finite-input, native-water
+and blend guards remain. Aurora, Spatial and independent views stay outside this
+policy. The accepted parallax route does not rely on the M1-specific strict RG16
+same-motion comparator; that helper and its strict reference tests remain.
+
+Remove three saved controls, two menu entries and configuration-toggle tracking;
+retire persisted names at startup. No new allocations or shader algorithm are
+introduced. Remove the 75%/M1 device restriction and low-level reverse-Z predicate;
+actual mode/depth fixture coverage is required before promotion. Preserve issue123
+Temporal sharpening and the existing default-Off interpolation experiment.
+
+Canonical app/test build, affected mode/depth/history GPU/CPU, preference retirement,
+ARM64/source/signature, strict audit and harness qualification are pending. Private
+evidence stays under production-promotions-20261215. No new owner login is needed
+for this already authorized promotion; broader quality limits remain recorded.
