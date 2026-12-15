@@ -877,3 +877,54 @@ including content eligibility across skipped-but-displayed real frames. Two
 read-only agent reviews are checking those contracts before code. The earlier
 failed70042 result and the original unqualified physical-scanout fixture remain
 unchanged. No push/main merge/release authority exists for this working repair.
+
+
+### Resumed source review — no new behavior implemented
+
+Local merge3955bc54d9 includes accepted main936b9a7715. Builtin/Aurora shaders,
+pool-motion owner, settings/menu and presets are byte-identical to main; retired
+Half/coarse/batch API names and obsolete pool-toggle configuration are absent.
+Harness and diff checks pass. No post-merge canonical build, viewer launch,
+GPU capture or new owner On test has run. Interpolation remains unaccepted.
+
+Two independent read-only reviews refine the next contract:
+
+- Reserve the existing Surface pair owner before its real copy. Submit real
+  independently; generated completion must not publish the same owner twice
+  into the mailbox, because duplicate publication currently cancels the owner.
+- One acquisition worker takes an unassigned drawable. After it returns,
+  recheck all ready required real outputs before optional generated work. Track
+  acquisition-in-flight in idle/resize/stop; stop stays nonjoining.
+- Publish once on real-copy completion. At the first main real-ready drain,
+  freeze expected outputs to real-only or generated-plus-real and close the
+  generated opportunity permanently before handlers/native calls. A late
+  generated result releases its resources without cancelling the real output.
+- Keep separate real-ready and all-copy-terminal facts. Submitted GPU reads
+  retain each source until their own completion. Native releases/observer
+  destruction and presentation remain outside application mutexes.
+- Pin a real deadline to a CA host-clock stamp taken before optional Bridge
+  encoding, plus an explicit fixed latency allowance. Never derive that
+  allowance from slowed On/FX admission gaps or completion time. A late real
+  output issues promptly; optional work cannot move its deadline.
+- One healthy Off interval (about37.6ms in the retained Home run) is only a
+  candidate latency allowance, not a measured cure or selected production
+  policy. At14real/s it leaves less than2ms beyond the35.7ms midpoint gap for
+  optional work. A larger allowance buys intentional input latency. The
+  precise allowance and anchor/late-real rules must be chosen before coding.
+- Require generated copy ready, matching context, a future native deadline
+  with lead, and the last irreversibly issued real-world content equal to FX's
+  previous encoded endpoint. An already-issued intervening real means ingestion
+  only, even when FX A-to-C history is valid. Actual content comes from
+  `color_owner->source_frame`, not the per-UI `packet.source_frame` serial.
+- Preserve actual FX delta and previous-encoded-color continuity. Keep real
+  and generated produced/copied/issued/positive-callback populations distinct.
+  Native callback totals do not establish unique visible cadence.
+
+Bounded regression cases belong in the existing fake-layer/real-Metal component
+fixture: required real arriving during optional acquisition; real copy completing
+while another acquisition is blocked; stop/resize with acquisition in flight;
+GPU-gated source leases; late/duplicate generated closure; deadline invariance;
+intervening content and retained-UI redraws. No new test host or weakened original
+scanout oracle. Optional FX remains in the required producer/canonical queue, so
+this stage alone cannot promise Off throughput or strict real deadline delivery.
+Do not repeat another owner On run before a coherent implementation and tests.
