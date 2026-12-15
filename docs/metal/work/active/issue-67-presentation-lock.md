@@ -353,3 +353,49 @@ caller/context review continues. CUA observes the correct70031 login screen
 with saved Home destination; no login, camera or world navigation is performed.
 Owner is asked to prepare the same Home view withOff before the On trial.
 The session remains under continuous log watch; no owner performance result yet.
+
+## Owner70031 On rejection and safe recovery
+
+Owner confirms same Home Spatial75/EDR ready withOff. Last six loggedOff
+periods12:58:56–12:59:46 are25.9/25.7/25.9/25.8/25.6/25.9FPS(mean25.8), not
+raw presented-frame intervals. On starts12:59:52. First sixOnperiods average
+20.4FPS; owner reports the display frozen. Main commands continue, so no
+CPU-lock conclusion is claimed for this failure. At final13:02:53 counters are
+producer3244real/19generated; positive presentation1real/0generated; deferred
+queued2154/skipped1090/copies28/28; stale/cancelled/old0,dropped3. No gain or
+generated display cadence is established. LLDB attach times out20s plus3s
+interrupt without stacks; debugger terminates, target remains running.
+
+ExactPID93490 receivesSIGTERM only13:02:53 and reachesGoodbye13:02:55; noSIGKILL.
+Watcher process-absence13:02:57; byte0 raw==full log3,740,835bytes/10,410lines,
+0rotation/truncation/UTF8 gaps.137warnings, noERROR/FATAL; actual logout snapshot
+failure is preserved separately under493 rather than hidden by severity census.
+
+Same70031 reopensOff as4104/watch4107 at13:02:57. Owner reports incomplete avatar/
+world then frozen again. Logs instead establish simulator/capability failure: a
+100.946second unanswered circuit reaches disconnect at13:04:47; noOnstatus orGPU
+execution error. PPD348 retains the observation family and unknown root cause.
+After exactSIGTERM13:07:43 the app reachesGoodbye13:07:46; noSIGKILL. Full raw
+log965,118bytes/4,446lines matches watcher; terminalprocess_identity_unavailable
+is reconciled by independent viewer+watcher absence, not silently counted as
+the stronger watcher terminal. A native logout snapshot succeeds in this run.
+
+Restore preserved70021/sourcef0a89b0c58d2ca1c408e77eb8e59df9f41aaaa14 rather than
+retry70031: PID5521/watch5522,13:07:47, same normal profile and only interpolation
+Off override. Original known artifact version/executable06eca282…/metallibff7eb…/
+signature guards pass; restore launcher explicitly allows current checkout code
+to differ from that preserved binary. Owner logs in themselves13:11:14. Actual
+Spatial752592x1626→3456x2168/EDR, main/logical failure0 and continuing rendering
+pass the prior100second disconnect boundary. Content403/material failures remain
+real/unresolved under774; this is not a clean-content or new performance result.
+No controls, login, environment, camera or world navigation are performed by root.
+
+Two independent read-only reviews identify PPD844 before corrective edits:
+spatial preparation active2 denial invalidates motion history, Bridge suspends
+its effect predecessor and cancels Surface's shared epoch, and following seed
+reset cancels it again. Asynchronous real UI snapshots check that same epoch and
+are discarded silently. No direct observer→input credit cycle is found; two
+legitimate incomplete producers can exhaust the lane. Do not simply keep
+mismatched motion/color history or raise caps. Generic SDL/swap pumping was
+traced and ruled out as the proposed missing-pump cause. Next proof must cover
+continuous production and actual Bridge cancellation before another owner trial.

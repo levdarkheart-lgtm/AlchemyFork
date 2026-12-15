@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-844 -->
+<!-- next-defect-id: PPD-845 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -9027,6 +9027,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-22 current-truth reconciliation: Current Verification/Next action now distinguish the implemented or completed scoped result from retained failures and unexecuted owner/runtime gates. Source/history proof: PPD34820261117 successful healthy replacement history. No new build, viewer run, GPU measurement, owner acceptance or push scope is inferred by this documentation correction.
 
+- 2026-12-15: Issue67 recovery70031/source536fdce807 with interpolationOff reproduces the retained Home capability/attachment/circuit observation family: AIS NotFound52, SimulatorFeatures retry-cap30, attachment expiry18, then last-ping100.946s/circuit dead/logout at13:04:47UTC. No GPU execution failure or On status. Server/session/network/render cause remains unassigned; this is not a valid Off performance baseline. Preserved70021/sourcef0a89b0 was restored with interpolationOff and passes this observed timeout boundary after the next owner login.
+
 ## PPD-349 — Copied checkpoint specifications retain stale version and library metadata
 
 - Status: ready_for_owner
@@ -12311,6 +12313,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 
 - 2026-11-22 current-truth reconciliation: Current Verification/Next action now distinguish the implemented or completed scoped result from retained failures and unexecuted owner/runtime gates. Source/history proof: llappviewer.cpp:5530-5547;actualbody68checks12cases history. No new build, viewer run, GPU measurement, owner acceptance or push scope is inferred by this documentation correction.
+
+- 2026-12-15: Failed issue67 On session70031/source536fdce807 reaches logout13:02:53 with a native final screenshot failure (screen_last.png,0tiles). Capture remains chain_snapshot=false/chain_active=true, but world UI/presentation frame9426 differs from current9428; saveFinalSnapshot returnsfalse before latch/Home copy. No later successful save row. Causality is unassigned. The separate disconnected Off recovery has a successful native snapshot readback. Raw receipts remain private in issue67 evidence.
 
 ## PPD-494 — Atmospheric shader disabled leaves no native lighting target
 
@@ -20505,3 +20509,20 @@ The following811–824 histories are carried forward from published issue68/PR93
 ### History
 
 - 2026-12-15: Native fixture exposes retained callback while image lease is already retired. Read-only review confirms libc++ source semantics; do not weaken the immediate destruction assertion or substitute a sleep. This record follows the local repair draft and precedes its canonical qualification; chronology is retained explicitly.
+
+## PPD-844 — Interpolation history resets invalidate deferred real display under pressure
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue67 interpolation admission and presentation owners
+- Discovered: 2026-12-15
+- Original reference: Owner reports frozen display in70031/source536fdce807 after enabling interpolation at Home Spatial75/EDR. Main rendering continues about20FPS; only1positive real and0generated presentation callbacks accumulate.
+- Evidence: [Issue67 live failure and source diagnosis](work/active/issue-67-presentation-lock.md); two independent source reviews trace budget-denial preparation to Bridge suspend/CancelGuard and shared Surface epoch invalidation. Deferred worker checks that epoch and silently releases committed real snapshots.
+- Next action: Add a continuous-production regression through actual Bridge pressure/reset and deferred Surface ownership before repair; preserve genuine Surface/visibility cancellation and coherent motion/color/effect predecessors. Separate optional generation failure from mandatory real-display progress. Do not merely raise caps or preserve mismatched history.
+- Verification: Owner70031 On failure is retained, no performance gain. Eight passing native suites previously waited between admissions and did not cover this overlap. Exact source path is confirmed; live counters cannot identify every discard site or prove exclusive causality. LLDB attach20s plus3s interruption times out without stacks; no stack attribution is claimed.
+- Owner verification: failed
+- Push approval: not_granted
+
+### History
+
+- 2026-12-15: Registered before next repair. In-flight active2 denial invalidates motion history and Bridge effect predecessor; denial and following seed reset also cancel the Surface epoch used by real-only display snapshots. The actual live series repeats denial every third submitted real frame, then warmup. Final producer3244real/19generated, positivecallback1real/0generated, deferredqueued2154/skipped1090/copies28/28, stale/cancelled/old0. These observations establish a serious presentation failure despite completed GPU work.

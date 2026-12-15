@@ -3811,6 +3811,12 @@
       "title": "Deferred free slots retain observer captures after abandonment",
       "status": "ready_for_owner",
       "next_action": "Explicitly empty persistent slot callbacks by swapping into empty local/Ready functions, retain the immediate exactly-once oracle, rebuild and rerun physical native checks before launching."
+    },
+    {
+      "id": "PPD-844",
+      "title": "Interpolation history resets invalidate deferred real display under pressure",
+      "status": "investigating",
+      "next_action": "Add a continuous-production regression through actual Bridge pressure/reset and deferred Surface ownership before repair; preserve genuine Surface/visibility cancellation and coherent motion/color/effect predecessors. Separate optional generation failure from mandatory real-display progress. Do not merely raise caps or preserve mismatched history."
     }
   ]
 }
