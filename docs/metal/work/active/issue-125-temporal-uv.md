@@ -532,3 +532,12 @@ system-Python missingPyYAML run is retained separately, no source workaround.
 Publication and combined validation are tracked in [PR126](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/126). The native source candidate isd683068476; later handoff-only documentation is required to remain code-tree-equivalent. Final source-pinned build/test receipts remain private and the PR records actual check outcomes before exact-head merge. No raw captures are uploaded.
 
 The owner also requests the next separate issue/branch for an Apple GPU local-array/scalarization audit after this integration. Do not mix that investigation into this PR. The normal profile now explicitly saves only the four authorized preferences: interpolationOff, pool parentOn/parallaxOn/R0. All other preference values compare semantically identical; the original file and scoped receipt are private.
+
+The combined1262-step native build passes and all seven focused native GPU
+suites pass with API/GPU validation. App346ARM64/signing/strict-source checks
+pass. Initial CPU CTest selection runs budget/publication/reconstruction but
+reports the two preferences/preset executablesNotRun because they were not
+built in that explicit target list; this is retained as a coverage failure,
+not a passing result. Their named targets are added to the follow-up build.
+The water fixture's CMake generation dependency now also names the moved state
+include, preventing stale extraction on future incremental builds.
