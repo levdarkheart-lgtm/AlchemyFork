@@ -23,6 +23,7 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include "almetalframeinterpolationpacket.h"
 
 class ALMetalSurface;
 
@@ -423,7 +424,9 @@ public:
     // failure abandons the complete command buffer without publishing.
     bool endFrameAndPresent(
         ALMetalSurface& surface,
-        std::string* error = nullptr);
+        std::string* error = nullptr,
+        const ALMetalFrameInterpolationPacket* interpolation = nullptr);
+    ALMetalFrameInterpolationStatus interpolationStatus() const;
 
     bool hasOpenFrame() const noexcept;
     const ALMetalTexture* outputTexture() const noexcept;
@@ -441,7 +444,8 @@ private:
     explicit ALMetalUIRenderer(std::unique_ptr<Impl> impl);
     bool finishFrame(
         ALMetalSurface* presentation_surface,
-        std::string* error);
+        std::string* error,
+        const ALMetalFrameInterpolationPacket* interpolation = nullptr);
     std::unique_ptr<Impl> mImpl;
 };
 

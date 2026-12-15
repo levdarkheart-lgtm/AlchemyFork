@@ -20,9 +20,9 @@ class ALNativeFrameBudget final
 public:
     using Frame = std::uint64_t;
     static constexpr std::uint64_t unknown_bytes = std::numeric_limits<std::uint64_t>::max();
-    enum class Work { upload, ordinary_probe, hero_probe, preparation, scene_publication, native_maintenance };
+    enum class Work { upload, ordinary_probe, hero_probe, preparation, scene_publication, native_maintenance, frame_interpolation };
     enum class ScenePublicationKind { native_metadata, cohort_compilation };
-    enum class Reason { admitted, progress, frame_work, in_flight, memory_pressure, draining };
+    enum class Reason { admitted, progress, frame_work, in_flight, memory_pressure, draining, invalid_budget };
     struct Limits
     {
         unsigned uploads_per_frame = 16;
@@ -40,6 +40,13 @@ public:
         unsigned maintenance_in_flight = 2;
         std::uint64_t maintenance_bytes_per_frame = 16ULL * 1024 * 1024;
         std::uint64_t maintenance_bytes_in_flight = 32ULL * 1024 * 1024;
+        // Optional generation has its own hard lane, not upload/probe credit.
+        // Counts/bytes may be lowered, but zero or limits above these bounds
+        // disable this lane rather than silently granting unbounded work.
+        unsigned frame_interpolations_per_frame = 1;
+        unsigned frame_interpolations_in_flight = 2;
+        std::uint64_t frame_interpolation_bytes_per_frame = 128ULL * 1024 * 1024;
+        std::uint64_t frame_interpolation_bytes_in_flight = 256ULL * 1024 * 1024;
         unsigned optional_views_per_frame = 2;
         unsigned preparation_jobs = 2;
         // Logical retained CPU packet capacities while the next producer
@@ -134,16 +141,24 @@ public:
         unsigned scene_publications_in_flight = 0;
         unsigned maintenance_in_flight = 0;
         std::uint64_t maintenance_bytes_in_flight = 0;
+        bool frame_interpolation_budget_valid = false;
+        unsigned frame_interpolations_in_flight = 0;
+        std::uint64_t frame_interpolation_bytes_in_flight = 0;
         unsigned preparation_in_flight = 0;
         std::uint64_t preparation_bytes_in_flight = 0;
         unsigned optional_views_in_flight = 0;
         unsigned uploads_this_frame = 0;
         unsigned scene_publications_this_frame = 0;
         unsigned maintenance_this_frame = 0;
+        unsigned frame_interpolations_this_frame = 0;
         unsigned optional_views_this_frame = 0;
         std::uint64_t upload_bytes_this_frame = 0;
         std::uint64_t scene_bytes_this_frame = 0;
         std::uint64_t maintenance_bytes_this_frame = 0;
+        std::uint64_t frame_interpolation_bytes_this_frame = 0;
+        std::uint64_t frame_interpolations_admitted = 0;
+        std::uint64_t frame_interpolations_deferred = 0;
+        std::uint64_t frame_interpolations_retired = 0;
         std::uint64_t admitted = 0;
         std::uint64_t deferred = 0;
         std::uint64_t progress_admissions = 0;
@@ -227,6 +242,12 @@ public:
     // exactly as before, independently of this pressure-only service order.
     // Optional service_order changes only ordering between already-aged
     // requests. It never replaces the genuine dirty age used for progress.
+    // For frame_interpolation ONLY, oldest_frame is the actual real world's
+    // outer-budget source frame and must equal the current plan. Reserve the
+    // credit while publishing that real packet; later presentation callbacks
+    // retain it, never refill/reacquire it. Unknown/zero bytes, uninitialized
+    // or zero-interval plans, stale source frames, pressure and drain fail
+    // closed. Main CPU/GPU busy status alone does not deny this experiment.
     Decision tryAcquire(Work, std::uint64_t logical_bytes = 0, Frame oldest_frame = 0,
                         ScenePublicationKind = ScenePublicationKind::native_metadata,
                         std::optional<Frame> service_order = std::nullopt);

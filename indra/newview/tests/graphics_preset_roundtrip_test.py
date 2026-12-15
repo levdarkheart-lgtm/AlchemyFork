@@ -52,6 +52,12 @@ def generate(revision=None):
     advanced = ET.fromstring(read('indra/newview/skins/default/xui/en/floater_preferences_graphics_advanced.xml'))
     binding = advanced.find(".//slider[@name='RenderAuroraSharpness']").get('control_name')
     assert binding == 'RenderAuroraSharpness'
+    temporal_binding = advanced.find(".//slider[@name='RenderMetalFXTemporalSharpness']").get('control_name')
+    assert temporal_binding == 'RenderMetalFXTemporalSharpness'
+    temporal = list(declared[temporal_binding])
+    temporal_fields = {key.text: value for key, value in zip(temporal[::2], temporal[1::2])}
+    assert temporal_fields['Type'].text == 'S32' and temporal_fields['Persist'].text == '1'
+    assert temporal_fields['Value'].text == '0'
     ssao_binding = advanced.find(".//combo_box[@name='SSAOResolution']").get('control_name')
     ssao = list(declared[ssao_binding])
     ssao_fields = {key.text: value for key, value in zip(ssao[::2], ssao[1::2])}
@@ -69,6 +75,9 @@ def generate(revision=None):
     generated = generated.replace('// @SSAO_SETTING@',
         'constexpr const char* SSAO = ' + json.dumps(ssao_binding) + ';\n' +
         'constexpr S32 SSAO_DEFAULT = ' + str(int(ssao_fields['Value'].text)) + ';')
+    generated = generated.replace('// @METALFX_TEMPORAL_SETTING@',
+        'constexpr const char* METALFX_TEMPORAL = ' + json.dumps(temporal_binding) + ';\n' +
+        'constexpr S32 METALFX_TEMPORAL_DEFAULT = ' + str(int(temporal_fields['Value'].text)) + ';')
     return generated
 
 

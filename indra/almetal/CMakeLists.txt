@@ -98,6 +98,8 @@ target_sources(
     almetaldevice.mm
     almetalspatialscaler.mm
     almetaltemporalscaler.mm
+    almetalframeinterpolator.mm
+    almetalframeinterpolationbridge.cpp
     almetalaurora.mm
     almetaltemporalworldhistory.cpp
     almetalresourceplan.cpp
@@ -143,6 +145,9 @@ target_sources(
       almetaldevice.h
       almetalspatialscaler.h
       almetaltemporalscaler.h
+      almetalframeinterpolator.h
+      almetalframeinterpolationpacket.h
+      almetalframeinterpolationbridge.h
       almetalaurora.h
       almetalauroraconventions.h
       almetaltemporalworldhistory.h
@@ -168,6 +173,7 @@ target_sources(
       almetalshadowtask.h
       almetalsculptpreview.h
       almetalsurface.h
+      almetalsurfacecallback.h
       almetalterrainpaint.h
       almetaltexturebenchmark.h
       almetaltextureops.h
@@ -208,6 +214,7 @@ endif()
 set_source_files_properties(
   almetaldevice.mm
   almetaltemporalscaler.mm
+  almetalframeinterpolator.mm
   almetaltemporalworldhistory.cpp
   almetalspatialscaler.mm
   almetalframe.mm
@@ -330,8 +337,11 @@ if(AL_BUILD_TESTS)
             tests/almetal_temporal_presentation_test.mm
             tests/almetal_temporal_orchestration_test.mm
             tests/almetal_temporal_scaler_test.mm
+            tests/almetal_temporal_sharpening_test.mm
+            tests/almetal_frame_interpolator_test.mm
             tests/almetal_temporal_motion_test.mm
             tests/almetal_temporal_history_test.cpp
+            tests/almetal_paired_presentation_policy_test.cpp
             tests/almetal_spatial_scaler_test.mm
             tests/almetal_spatial_presentation_test.mm
             tests/almetal_command_timing_test.mm
@@ -454,8 +464,11 @@ if(AL_BUILD_TESTS)
                               tests/almetal_temporal_presentation_test.mm
                               tests/almetal_temporal_orchestration_test.mm
                               tests/almetal_temporal_scaler_test.mm
+                              tests/almetal_temporal_sharpening_test.mm
+                              tests/almetal_frame_interpolator_test.mm
                               tests/almetal_temporal_motion_test.mm
                               tests/almetal_temporal_history_test.cpp
+                              tests/almetal_paired_presentation_policy_test.cpp
                               tests/almetal_spatial_scaler_test.mm
                               tests/almetal_spatial_presentation_test.mm
                               PROPERTIES SKIP_PRECOMPILE_HEADERS ON)

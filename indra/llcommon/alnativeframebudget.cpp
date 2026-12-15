@@ -27,6 +27,19 @@ struct ALNativeFrameBudget::State
 {
     explicit State(Limits supplied) : limits(supplied)
     {
+        // This optional experiment never takes a progress/oversize exception.
+        // Preserve invalid limits for inspection and reject admission, rather
+        // than normalizing zero or unsigned-negative values into usable credit.
+        const Limits defaults;
+        stats.frame_interpolation_budget_valid =
+            limits.frame_interpolations_per_frame != 0 &&
+            limits.frame_interpolations_per_frame <= defaults.frame_interpolations_per_frame &&
+            limits.frame_interpolations_in_flight != 0 &&
+            limits.frame_interpolations_in_flight <= defaults.frame_interpolations_in_flight &&
+            limits.frame_interpolation_bytes_per_frame != 0 &&
+            limits.frame_interpolation_bytes_per_frame <= defaults.frame_interpolation_bytes_per_frame &&
+            limits.frame_interpolation_bytes_in_flight != 0 &&
+            limits.frame_interpolation_bytes_in_flight <= defaults.frame_interpolation_bytes_in_flight;
         limits.uploads_per_frame = std::max(limits.uploads_per_frame, 1u);
         limits.uploads_in_flight = std::max(limits.uploads_in_flight, 1u);
         limits.upload_bytes_per_frame = std::max<std::uint64_t>(limits.upload_bytes_per_frame, 1);
@@ -297,6 +310,8 @@ void ALNativeFrameBudget::beginFrame(const FrameInputs& inputs)
     state.stats.scene_bytes_this_frame = 0;
     state.stats.maintenance_this_frame = 0;
     state.stats.maintenance_bytes_this_frame = 0;
+    state.stats.frame_interpolations_this_frame = 0;
+    state.stats.frame_interpolation_bytes_this_frame = 0;
     state.stats.optional_views_this_frame = 0;
     state.ordinary_this_frame = state.hero_this_frame = 0;
     state.updateMainPressure();
@@ -453,6 +468,11 @@ ALNativeFrameBudget::Credit::~Credit()
         stats.scene_bytes_in_flight -= mBytes;
         if (mBytes > mState->limits.scene_bytes_per_frame) mState->oversized_scene_in_flight = false;
         break;
+    case Work::frame_interpolation:
+        --stats.frame_interpolations_in_flight;
+        stats.frame_interpolation_bytes_in_flight -= mBytes;
+        ++stats.frame_interpolations_retired;
+        break;
     default: --stats.optional_views_in_flight; break;
     }
     ++stats.retired;
@@ -475,11 +495,31 @@ ALNativeFrameBudget::Decision ALNativeFrameBudget::tryAcquire(
     {
         if (work == Work::scene_publication && !stats.draining && kind < state.scene_history.size())
             state.sceneDenied(kind, bytes, oldest_frame, order_frame);
+        if (work == Work::frame_interpolation) ++stats.frame_interpolations_deferred;
         ++stats.deferred;
         return {{}, why};
     };
     if (stats.draining && work != Work::upload) return deny(Reason::draining);
-    if(work==Work::native_maintenance)
+    if (work == Work::frame_interpolation)
+    {
+        if (!stats.initialized || !stats.frame_interpolation_budget_valid ||
+            state.inputs.frame_interval_ns == 0)
+            return deny(Reason::invalid_budget);
+        // A retained real world shown by a later UI tick is not another pair.
+        // Duplicate/stale beginFrame calls cannot refill the current plan.
+        if (oldest_frame != stats.frame) return deny(Reason::frame_work);
+        if (stats.memory_pressure) return deny(Reason::memory_pressure);
+        if (bytes == 0 || bytes == unknown_bytes ||
+            bytes > limits.frame_interpolation_bytes_per_frame ||
+            stats.frame_interpolations_this_frame >= limits.frame_interpolations_per_frame ||
+            stats.frame_interpolation_bytes_this_frame > limits.frame_interpolation_bytes_per_frame - bytes)
+            return deny(Reason::frame_work);
+        if (stats.frame_interpolations_in_flight >= limits.frame_interpolations_in_flight ||
+            bytes > limits.frame_interpolation_bytes_in_flight ||
+            stats.frame_interpolation_bytes_in_flight > limits.frame_interpolation_bytes_in_flight - bytes)
+            return deny(Reason::in_flight);
+    }
+    else if(work==Work::native_maintenance)
     {
         if(bytes==unknown_bytes)return deny(Reason::frame_work);
         if(state.oversized_maintenance_in_flight || stats.maintenance_in_flight>=limits.maintenance_in_flight)
@@ -611,7 +651,15 @@ ALNativeFrameBudget::Decision ALNativeFrameBudget::tryAcquire(
     // Allocate before changing any counters: allocation failure cannot leave a
     // phantom reservation that blocks future work or shutdown.
     std::shared_ptr<Credit> credit(new Credit(mState, work, bytes));
-    if(work==Work::native_maintenance)
+    if (work == Work::frame_interpolation)
+    {
+        ++stats.frame_interpolations_in_flight;
+        ++stats.frame_interpolations_this_frame;
+        stats.frame_interpolation_bytes_in_flight += bytes;
+        stats.frame_interpolation_bytes_this_frame += bytes;
+        ++stats.frame_interpolations_admitted;
+    }
+    else if(work==Work::native_maintenance)
     {
         ++stats.maintenance_in_flight;++stats.maintenance_this_frame;
         stats.maintenance_bytes_in_flight+=bytes;stats.maintenance_bytes_this_frame+=bytes;

@@ -549,6 +549,7 @@ void LLPresetsManager::getGraphicsControlNames(std::vector<std::string>& names)
         "RenderMirrors",
         "RenderCASSharpness",
         "RenderAuroraSharpness",
+        "RenderMetalFXTemporalSharpness",
         "RenderMetalMainResolutionMode",
         "RenderHeroProbeResolution",
         "RenderHeroProbeUpdateRate",
@@ -844,10 +845,11 @@ bool LLPresetsManager::savePreset(const std::string& subdirectory, std::string n
                 std::string comment = ctrl->getComment();
                 std::string type = LLControlGroup::typeEnumToString(ctrl->type());
                 // The generated hardware Default must not capture an active
-                // optional resolution or AO quality mode. Other dynamic controls keep
-                // their established current-value behavior.
+                // optional resolution, AO quality or Temporal sharpening.
+                // Other dynamic controls keep their current-value behavior.
                 LLSD value = (ctrl_name == "RenderMetalMainResolutionMode" ||
-                              ctrl_name == "RenderMetalSSAOResolution")
+                              ctrl_name == "RenderMetalSSAOResolution" ||
+                              ctrl_name == "RenderMetalFXTemporalSharpness")
                     ? ctrl->getDefault() : ctrl->getValue();
 
                 paramsData[ctrl_name]["Comment"] = comment;
@@ -1012,16 +1014,19 @@ void LLPresetsManager::loadPreset(const std::string& subdirectory, std::string n
         ? gSavedSettings.getS32("RenderMetalMainResolutionMode") : 0;
     const S32 previous_ssao_resolution = graphics_preset
         ? gSavedSettings.getS32("RenderMetalSSAOResolution") : 0;
+    const S32 previous_temporal_sharpness = graphics_preset
+        ? gSavedSettings.getS32("RenderMetalFXTemporalSharpness") : 0;
 
     mIgnoreChangedSignal = true;
     if (graphics_preset)
     {
         // Presets saved before these optional modes existed mean Standard
-        // world resolution and Full SSAO.
+        // world resolution, Full SSAO and no MetalFX Temporal sharpening.
         // Stage that baseline before the normal loader so explicit values,
         // including those supplied by an Include, retain normal precedence.
         gSavedSettings.setS32("RenderMetalMainResolutionMode", 0);
         gSavedSettings.setS32("RenderMetalSSAOResolution", 0);
+        gSavedSettings.setS32("RenderMetalFXTemporalSharpness", 0);
     }
     if(gSavedSettings.loadFromFile(full_path, false, true) > 0)
     {
@@ -1057,9 +1062,10 @@ void LLPresetsManager::loadPreset(const std::string& subdirectory, std::string n
     {
         if (graphics_preset)
         {
-            // A missing or invalid preset must not change the current mode.
+            // A missing or invalid preset must not change the current options.
             gSavedSettings.setS32("RenderMetalMainResolutionMode", previous_resolution_mode);
             gSavedSettings.setS32("RenderMetalSSAOResolution", previous_ssao_resolution);
+            gSavedSettings.setS32("RenderMetalFXTemporalSharpness", previous_temporal_sharpness);
         }
         mIgnoreChangedSignal = false;
         LL_WARNS("Presets") << "failed to load preset '"<<name<<"' from '"<<full_path<<"'" << LL_ENDL;

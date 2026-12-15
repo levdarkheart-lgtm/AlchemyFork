@@ -149,6 +149,9 @@ try
     std::memcpy(batch.normal_matrix, view.normal_matrix, sizeof(batch.normal_matrix));
     std::memcpy(batch.rigged_normal_matrix, view.rigged_normal_matrix, sizeof(batch.rigged_normal_matrix));
     std::memcpy(batch.texture_matrix, view.texture_matrix, sizeof(batch.texture_matrix));
+    // View policy is finalized by the PBR-alpha decorator, after alpha/blend
+    // facts exist; it must never be inherited from the immutable prototype.
+    batch.temporal_animated_alpha_filtering = false;
 
     if (capture.rigged)
     {

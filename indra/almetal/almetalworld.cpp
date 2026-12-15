@@ -21832,6 +21832,7 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
             encoder->setFragmentSampler(0, mImpl->diffuse_sampler.get(), error) &&
             bind_forward_resources(*encoder);
     };
+    bool animated_sampling_adjusted = false;
     for (std::size_t index = 0;
          encoded && index < scene.batch_count; ++index)
     {
@@ -21839,6 +21840,13 @@ ALMetalWorldGBufferRenderer::renderOpaquePostDeferred(
         if (!reconstruction_opaque_captured &&
             (batch.pre_water_alpha || batch.post_water_alpha || batch.avatar_alpha))
             if (!capture_reconstruction_opaque()) return fail_command();
+        const float batch_mip_bias = alMetalWorldMaterialMipBias(batch, scene.material_mip_bias);
+        const bool adjust_sampling = batch_mip_bias != scene.material_mip_bias;
+        if (adjust_sampling || animated_sampling_adjusted)
+        {
+            if (!mImpl->setMaterialSampling(*encoder, batch_mip_bias, error)) return fail_command();
+        }
+        animated_sampling_adjusted = adjust_sampling;
         const bool rigged = batch.skin_palette != nullptr;
         if (batch.water_haze)
         {

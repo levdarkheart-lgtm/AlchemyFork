@@ -18,6 +18,7 @@
 #include "almetaldevice.h"
 
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <string>
 
@@ -65,6 +66,39 @@ struct ALMetalDisplayCapabilities
     bool application_suppressed = false;
     float current_headroom = 1.f;
     float potential_headroom = 1.f;
+};
+
+// Main-thread observation of this actual Cocoa window, never focus-based.
+// Completion callbacks use the latest snapshot and report its age explicitly.
+struct ALMetalPresentationVisibility
+{
+    bool known = false, window_visible = false, miniaturized = false;
+    bool occluded = false, application_hidden = false, layer_attached = false;
+    bool visible = false;
+    double sampled_host_time = 0.;
+    std::string reason;
+};
+
+enum class ALMetalSurfacePairEventKind
+{
+    scheduled, generatedPresented, realPresented, cancelled, gpuFailed,
+};
+
+struct ALMetalSurfacePairEvent
+{
+    ALMetalSurfacePairEventKind kind = ALMetalSurfacePairEventKind::cancelled;
+    std::uint64_t pair_id = 0, surface_generation = 0;
+    std::uint64_t generated_drawable_id = 0, real_drawable_id = 0;
+    // Completion callback host observation and actual native GPU timestamps
+    // are distinct; callback delivery may be delayed after GPU execution.
+    double gpu_completion_time = 0., gpu_start_time = 0., gpu_end_time = 0., request_time = 0.;
+    double generated_deadline = 0., real_deadline = 0., presented_time = 0.;
+    ALMetalPresentationVisibility visibility;
+    double visibility_age_seconds = 0.;
+    std::uint32_t native_command_status = 0;
+    std::int64_t native_error_code = 0;
+    bool old_epoch = false;
+    std::string reason;
 };
 
 class ALMetalDrawable final
@@ -140,10 +174,44 @@ public:
     bool present(
         ALMetalCommandBuffer& command_buffer,
         ALMetalDrawable& drawable,
+        std::string* error = nullptr,
+        double previous_minimum_duration = 0.,
+        std::function<void(double)> presented_handler = {});
+
+    // Real-only fallback after an experiment transition must not overtake an
+    // already-issued paired tail. At an expired/absent tail, ordinary present
+    // behavior is retained. The successful command may still arrive GPU-late.
+    bool presentRealAfterPairs(ALMetalCommandBuffer& command_buffer,
+        ALMetalDrawable& drawable, std::function<void(double)> presented_handler = {},
+        std::string* error = nullptr);
+
+    ALMetalPresentationVisibility presentationVisibility() const;
+    // Cancel not-yet-issued pairs after a main-thread mode/toggle transition.
+    // Native presentation requests already issued cannot be unscheduled.
+    void cancelPendingPairs(const char* reason = "paired presentation disabled") noexcept;
+    double lastPairedPresentationDeadline() const noexcept;
+    double pairedPresentationTailSeconds() const noexcept;
+    // Metal callbacks may outlive Surface and run concurrently. Pair identity
+    // and timestamps, rather than observer delivery order, are authoritative.
+    using PairObserver = std::function<void(const ALMetalSurfacePairEvent&)>;
+    // Experimental conservative pacing: both copy writes belong to this
+    // uncommitted command. Its successful GPU completion assigns future host
+    // deadlines, generated then real, separated by half_interval. This adds
+    // latency and is not proof of actual display spacing. Main-only window
+    // observations and generation cancellation outlive this Surface safely.
+    // At most two pairs are retained; source/backing credit remains the
+    // caller's consumers_owner until cancellation or both presentation calls
+    // retire. Normal real-only present() keeps its existing behavior.
+    bool presentPair(ALMetalCommandBuffer& command_buffer,
+        ALMetalDrawable& generated, ALMetalDrawable& real, double half_interval,
+        std::shared_ptr<const void> consumers_owner, PairObserver observer,
         std::string* error = nullptr);
 
 private:
     struct Impl;
+    bool presentWithTiming(ALMetalCommandBuffer&, ALMetalDrawable&, std::string*,
+        double previous_minimum_duration, std::function<void(double)> presented_handler,
+        double absolute_host_time);
     explicit ALMetalSurface(std::unique_ptr<Impl> impl, ALMetalSurfaceInfo info);
     std::unique_ptr<Impl> mImpl;
     ALMetalSurfaceInfo mInfo;

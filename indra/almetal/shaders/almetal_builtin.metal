@@ -18846,21 +18846,39 @@ static float3 almetal_world_cas_medium_reciprocal(float3 value)
     return estimate * (-estimate * value + 2.0);
 }
 
-fragment float4 almetal_world_cas_fragment(
-    ALMetalResampleVaryings input [[stage_in]],
-    texture2d<float> source [[texture(0)]],
-    constant ALMetalWorldCASConstants& constants [[buffer(0)]])
+static float3 almetal_world_cas_bounded_hdr(float3 value, float limit)
 {
-    const int2 p = int2(input.position.xy);
-    const float3 a = almetal_world_cas_load(source, p + int2(-1, -1));
-    const float3 b = almetal_world_cas_load(source, p + int2( 0, -1));
-    const float3 c = almetal_world_cas_load(source, p + int2( 1, -1));
-    const float3 d = almetal_world_cas_load(source, p + int2(-1,  0));
-    const float3 e = almetal_world_cas_load(source, p);
-    const float3 f = almetal_world_cas_load(source, p + int2( 1,  0));
-    const float3 g = almetal_world_cas_load(source, p + int2(-1,  1));
-    const float3 h = almetal_world_cas_load(source, p + int2( 0,  1));
-    const float3 i = almetal_world_cas_load(source, p + int2( 1,  1));
+    // Temporal output is scene-linear HDR, not a bounded display texture.
+    // Keep signed/nonfinite vendor samples out of CAS's bit approximations.
+    const uint3 bits = as_type<uint3>(value);
+    const bool3 nonfinite = (bits & uint3(0x7f800000u)) == uint3(0x7f800000u);
+    return select(clamp(value, float3(0.0), float3(limit)), float3(0.0), nonfinite);
+}
+
+static float3 almetal_world_cas_filter(texture2d<float> source, int2 p,
+    float peak, float limit, bool bounded_hdr)
+{
+    float3 a = almetal_world_cas_load(source, p + int2(-1, -1));
+    float3 b = almetal_world_cas_load(source, p + int2( 0, -1));
+    float3 c = almetal_world_cas_load(source, p + int2( 1, -1));
+    float3 d = almetal_world_cas_load(source, p + int2(-1,  0));
+    float3 e = almetal_world_cas_load(source, p);
+    float3 f = almetal_world_cas_load(source, p + int2( 1,  0));
+    float3 g = almetal_world_cas_load(source, p + int2(-1,  1));
+    float3 h = almetal_world_cas_load(source, p + int2( 0,  1));
+    float3 i = almetal_world_cas_load(source, p + int2( 1,  1));
+    if (bounded_hdr)
+    {
+        a = almetal_world_cas_bounded_hdr(a, limit);
+        b = almetal_world_cas_bounded_hdr(b, limit);
+        c = almetal_world_cas_bounded_hdr(c, limit);
+        d = almetal_world_cas_bounded_hdr(d, limit);
+        e = almetal_world_cas_bounded_hdr(e, limit);
+        f = almetal_world_cas_bounded_hdr(f, limit);
+        g = almetal_world_cas_bounded_hdr(g, limit);
+        h = almetal_world_cas_bounded_hdr(h, limit);
+        i = almetal_world_cas_bounded_hdr(i, limit);
+    }
 
     // CAS_BETTER_DIAGONALS: preserve the reference's factored 2x soft
     // extrema rather than dividing both neighborhoods by two.
@@ -18869,22 +18887,31 @@ fragment float4 almetal_world_cas_fragment(
     float3 maximum = max(max(max(d, e), f), max(b, h));
     maximum += max(max(max(maximum, a), c), max(g, i));
 
-    const float limit = almetal_world_is_linear_display() ? constants.params.y : 1.0;
     float3 amplitude = clamp(
         min(minimum, 2.0 * limit - maximum) *
             almetal_world_cas_low_reciprocal(maximum),
         float3(0.0), float3(1.0));
     amplitude = almetal_world_cas_low_sqrt(amplitude);
-    const float3 weight = amplitude * constants.params.x;
+    const float3 weight = amplitude * peak;
     const float3 reciprocal_weight =
         almetal_world_cas_medium_reciprocal(1.0 + 4.0 * weight);
     const float3 result = clamp(
         ((b + d + f + h) * weight + e) * reciprocal_weight,
         float3(0.0), float3(limit));
 
+    return result;
+}
+
+fragment float4 almetal_world_cas_fragment(
+    ALMetalResampleVaryings input [[stage_in]],
+    texture2d<float> source [[texture(0)]],
+    constant ALMetalWorldCASConstants& constants [[buffer(0)]])
+{
+    const float limit = almetal_world_is_linear_display() ? constants.params.y : 1.0;
     // The standalone GLSL pass initializes a vec4 to zero and only writes
     // RGB through CasFilter, so alpha intentionally remains zero.
-    return float4(result, 0.0);
+    return float4(almetal_world_cas_filter(source, int2(input.position.xy),
+        constants.params.x, limit, false), 0.0);
 }
 
 fragment float4 almetal_pbr_preview_fragment(
@@ -23013,6 +23040,20 @@ vertex ALMetalTemporalMotionVaryings almetal_temporal_motion_vertex(
     return output;
 }
 
+// Match the native RG16Float target conversion measured on the certified M1
+// Max experiment. The language half conversion rounds to nearest; this native
+// target rounds toward zero. Remove only an overshooting half step, preserving
+// exact encoded equality instead of introducing a rolling motion tolerance.
+static ushort2 almetal_temporal_motion_rg16_bits(float2 value)
+{
+    const half2 nearest = half2(value);
+    ushort2 bits = as_type<ushort2>(nearest);
+    bits -= select(ushort2(0), ushort2(1), abs(float2(nearest)) > abs(value));
+    // Integer equality also preserves subnormal distinctions under fast math.
+    // Only the two representations of numeric zero are equivalent.
+    return select(bits, ushort2(0), (bits & ushort2(0x7fffu)) == ushort2(0));
+}
+
 static ALMetalTemporalMotionOutput almetal_temporal_resolve_surface(
     ALMetalTemporalMotionVaryings input, float alpha,
     float2 underlying_motion, float underlying_reactive, float underlying_depth,
@@ -23079,6 +23120,24 @@ static ALMetalTemporalMotionOutput almetal_temporal_resolve_surface(
         output.reactive = full_coverage
             ? (reliable && !water_in_front ? 0.0 : 1.0)
             : max(underlying_reactive, coherent && same_motion ? 0.0 : 1.0);
+        // Class3 opt-in: average authored atlas content only when geometry and
+        // the represented background agree in actual RG16 screen motion. This
+        // admits common camera rotation, while strict mode rejects parallax.
+        // Separate bit8192 explicitly trades exact layer reprojection for more
+        // history under parallax. Moving objects/backgrounds can smear or ghost.
+        // No UV motion is invented; hard rejection still dominates the mask.
+        const float reactive_scale = c.thresholds[min(input.material_index, 7u)].z;
+        // Compare both operands in the actual target representation, without
+        // changing the reference glass rule or the published motion vectors.
+        const bool same_represented_motion = all(almetal_temporal_motion_rg16_bits(motion) ==
+                                                almetal_temporal_motion_rg16_bits(underlying_motion));
+        if ((c.coverage.w & 4096u) != 0u && valid &&
+            isfinite(alpha) && alpha > 0.0 && alpha < 1.0 &&
+            isfinite(reactive_scale) && reactive_scale >= 0.0 && reactive_scale < 1.0 &&
+            all(isfinite(underlying_motion)) &&
+            (same_represented_motion || (c.coverage.w & 8192u) != 0u) &&
+            isfinite(underlying_depth) && isfinite(underlying_reactive) && !water_in_front)
+            output.reactive = max(underlying_reactive, alpha * reactive_scale);
         // A full-alpha standard blend replaces all preceding color, even in
         // a read-only-depth far-after-near order. Partial layers retain every
         // unsafe visible contribution; choose their nearest represented depth.
@@ -23371,7 +23430,13 @@ fragment float4 almetal_world_temporal_color_fragment(
 {
     // RGB is reconstructed onto the unjittered grid. Sample current-frame glow/coverage at the corresponding
     // jittered input location; MetalFX's output alpha has no viewer glow contract and is deliberately ignored.
-    return float4(reconstructed.sample(color_sampler, input.texcoord).rgb,
+    if (alpha_uv_offset.z == 0.0)
+        return float4(reconstructed.sample(color_sampler, input.texcoord).rgb,
+                      original.sample(color_sampler, input.texcoord + alpha_uv_offset.xy).a);
+    // Optional bounded-HDR CAS shares this existing resolve and never writes
+    // the vendor output/history. Alpha keeps the exact current-frame sample.
+    return float4(almetal_world_cas_filter(reconstructed, int2(input.position.xy),
+                      alpha_uv_offset.z, alpha_uv_offset.w, true),
                   original.sample(color_sampler, input.texcoord + alpha_uv_offset.xy).a);
 }
 

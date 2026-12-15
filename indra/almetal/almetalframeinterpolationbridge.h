@@ -1,0 +1,31 @@
+/**
+ * @file almetalframeinterpolationbridge.h
+ * @brief Existing-owner bridge for the default-off interpolation experiment.
+ * Copyright (C) 2026, Alchemy Viewer Project
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
+#pragma once
+#include "almetalframeinterpolationpacket.h"
+#include "almetalsurface.h"
+#include <functional>
+
+class ALMetalFrameInterpolationBridge
+{
+public:
+    explicit ALMetalFrameInterpolationBridge(const ALMetalDevice&);
+    ~ALMetalFrameInterpolationBridge();
+    // Must run after the UI encoder ends, before any drawable copy.
+    // false means partial native encoding may exist: abandon the command.
+    bool encode(ALMetalSurface&, ALMetalCommandBuffer&, const ALMetalTexture& composited_ui,
+                const ALMetalFrameInterpolationPacket*, std::string*);
+    const ALMetalTexture* generated() const noexcept;
+    double halfInterval() const noexcept;
+    std::shared_ptr<const void> presentationOwner() const noexcept;
+    ALMetalSurface::PairObserver pairObserver();
+    std::function<void(double)> presentedHandler(bool generated);
+    void settle(bool committed, const std::string* failure = nullptr) noexcept;
+    ALMetalFrameInterpolationStatus status() const;
+private:
+    struct Impl;
+    std::unique_ptr<Impl> mImpl;
+};

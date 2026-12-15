@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-838 -->
+<!-- next-defect-id: PPD-841 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20382,3 +20382,72 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-14: Review69932/source55eac366f4 passes canonical M1Max build,2affected CTests/756checks,287portable tests(one explicit retained-fixture skip),51-file harness, strict source audit0blocking,346ARM64/source/import/OpenHT/ad-hoc-signature gates. In the actual normal-profile club run automatic requests occur23:49:40 and23:51:42; both complete withEasy_28 after30s and there are no manualGenericDEL starts. Owner first reports still incomplete, then "fixed all" and "loaded". Earlier visually successful manual resets also exhausted5retries withEasy_28, so these timeouts do not establish nonapplication or a new regression. Viewer/watch exit0/0 with complete byte-identical logs and172native failure samples at0. Owner then explicitly instructs merge to main, push to GitHub and trigger release. This accepts the bounded repair and authorizes those operations; all transport/child-census/healthy-live-control limits remain retained.
 
 - 2026-12-14: Owner-authorized PR122 merges expected7f1e98c1ee as12467fd890. Prospective root tree matches the accepted branch; application/test/workflow inputs equal qualified55eac366f4. Documentation/tooling and actionlint pass; optional native CI is pending, with no protected/applied required checks. Local main synchronizes. Alpha17 publish=true run49182765112 is accepted/in_progress against immutable12467fd890; hosted package and publication are pending. [Release ledger](work/active/release-alpha17-main-20261214.md) retains exact inputs and limits. No transport/server-causation or child-only completeness claim is added.
+
+## PPD-838 — Temporal sharpening fixture includes its idle barrier in frame-submission count
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Issue123 native qualification
+- Discovered: 2026-12-14
+- Original reference: New sharpening fixture at source001cfa9061 counts committed commands before encode and after its commit helper calls `ALMetalDevice::waitUntilIdle`; that helper submits a separate named idle-barrier command.
+- Evidence: [Issue123 ledger](https://github.com/levdarkheart-lgtm/AlchemyFork/blob/644ccd2588b21ed0897868c11b1df7d7e4671687/docs/metal/work/active/issue-123-temporal-sharpening.md); retained private focused-validation.log. All48 frame-count assertions fail by exactly one while the remaining10548630 assertions pass, including image/alpha/history/pool/cancellation checks; three CPU CTests pass. This is a new fixture defect, not an observed viewer duplicate submission.
+- Next action: Preserve the corrected boundary and failed control while Issue123 awaits owner feature review; no duplicate viewer submission was established.
+- Verification: `almetaldevice.mm` source proves `waitUntilIdle` creates and commits `Alchemy idle barrier`; physical test run reproduces48 count failures at the post-wait boundary. Corrected sourceb368ea1073 passes10548698assertions/3cases under API/GPU Validation, retaining exactly-one-frame-commit before the independent wait and all original image/history/pool checks.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-14: Registered before correcting the native fixture. Preserve the failed run and its exact10548678 assertion population; no product behavior or acceptance threshold is changed by the proposed test correction.
+
+- 2026-12-14: Move the exact-one assertion into the commit helper before its idle barrier; original encode-before-commit check remains. Corrected full matrix passes. Six affected native suites and the standalone CAS control also pass. This qualifies the fixture correction, not the owner's image-quality or strict allocation acceptance.
+
+## PPD-839 — Animated-texture pool loses temporal coherence in owner recordings
+
+- Status: investigating
+- Confirmation: reported
+- Owner: Issue125 Temporal material attribution
+- Discovered: 2026-12-14
+- Original reference: Owner-supplied stationary Spatial75/Temporal75 recordings of the same apparent pool view; exact material and effective paths require actual-frame qualification.
+- Evidence: [Issue125 investigation](work/active/issue-125-temporal-uv.md); three same-build captures and replay exports join the pool PBR-alpha color/motion draws to stationary geometry, discrete1/8 texture-atlas selections and full reactive rejection. Spatial executes FXAA and uses a different bias; complete displayed-instability causation and a repair remain unqualified.
+- Next action: Preserve the owner-reviewed69969 default-Off parallax-history option and strict reference. One home-pool pan/stop improves without obvious trails; same-frame displayed-error/heatmap, broader modes/five reference views, allocation/latency and complete default/repair acceptance remain pending. No shipping default or publication is inferred from this limited trial.
+- Verification: Initial actual-frame attribution on69952/source1993fbf46b; candidate69965/code260ef3af72 passes canonical build, affected CPU/Metal validation,346ARM64/signing/strict-source checks. Actual pool mask/bias activation verified in Off/On captures. R90/25 show little owner benefit; R0 clearly improves settled appearance. Full startup-to-normal-Quit logs retained; controls restored, kernel exits verified, unresolved HTTP/material families retained. Candidate69968/source05ef69b87d passes final canonical/CPU/Metal/API/GPU/app gates, but owner pan still jiggles and settles in about2seconds. Actual active pool draw adds rejection at586,697previously safe/no-native-water pixels; captured camera translation proves parallax is present. New separately named parallax-history option is being prepared; quality/performance unverified.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-12-14: Registered the owner report before any behavioral repair. Preserve accepted static glass and independent foliage failures; do not apply A/B/C together or assume no FPS cost.
+
+- 2026-12-14: Actual-frame attribution confirms the object PBR-alpha pool, atlas-style tile jumps and full history rejection with sharpening0. Source-identical geometry and bound draw inputs reject proposalA as an exact atlas-motion repair. Preserve failed unanchored CLI session and successful anchored replay exports; no renderer behavior changed.
+
+- 2026-12-14: Owner explicitly selects narrow Class3 matrix-only/stationary graded opacity reactivity plus stable animated-material filtering. Local implementation and regression tests committed; optional issue123 review sharpening lineage retained, independent issue67 not imported. Fresh canonical Release build running; visual repair/default change/publication not accepted.
+
+- 2026-12-14: Candidate69965 demonstrates actual pool mask172 atR90 and0 atR0, with extra-1bias removed. Owner finds onlyR0 clearly improves settled quality and asks about movement breakup. Coherent RG16 screen-motion follow-up implemented locally after source review, retaining parallax/reset/water rejection. No default flip, merge/push or completed motion acceptance.
+
+- 2026-12-14: Actual rotating fixture exposes nearest-half versus native target-rounding mismatch. Captured constants/runtime library/gate bits and same-fragment float/half outputs isolate it; symmetric nearest-half alone fails. M1Max-qualified exact target-code comparison fixes the new path, preserving reference and published inputs. Rotation41,808/wholeglass174,842assertions pass with API/GPU validation, including subnormal parallax. Temporary diagnostic code removed; final package/live moving quality still pending.
+
+- 2026-12-15: Owner69968 pan shows little/no improvement despite active4096/R0/+1bias. Exact-session log/normal Quit retained, previous candidate preserved, and actual pool rejection isolated without native-water coverage. Separate default-Off Class3 parallax-history branch prepares a deliberate mismatched-layer history trade; strict behavior and all other hard guards retained. No owner moving-quality acceptance or publication.
+
+- 2026-12-15: Separate default-Off parallax-history candidate69969/sourceaca0b0da08 passes323,093native glass assertions with API/GPU validation, CPU/package/source gates and independent source review. Owner explicitly trials it atTemporal75/R0 and reports reduced moving breakup without obvious lingering trails. Source-pinned runtime/menu activation and normal Quit recorded. This one-view improvement does not complete the full image/mode/reference/default gates; timing follow-up in progress.
+
+- 2026-12-15: Twelve live Frame Profiles complete (four Off/On/Off); motion/rejection fragment medians4.025/4.137/4.683ms and frame-period medians70.74/69.11/69.15ms show no reliable net FPS effect within drift. Unavailable counters retained as such. Unattended foreground state not attested; absolute periods do not certify owner FPS. Both new runs quit normally with complete log hashes and persisted task controls unchanged.
+
+- 2026-12-15: Owner explicitly authorizes poolOn/On/R0 with menu Off controls, interpolation retained/defaultOff, push and merge to main. Combined integration retains reviewed issue123 sharpening lineage and issue67callback repair. Prior broad qualification gaps remain recorded; this owner decision does not invent their results or authorize a release.
+
+## PPD-840 — Reconstruction eligibility fixture cannot locate factored water motion
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue67/125 integration
+- Discovered: 2026-12-15
+- Original reference: Canonical combined build6921d1ac1e fails reconstruction_eligibility_test.py generate() with ValueError before compiling its fixture.
+- Evidence: [Combined issue125 ledger](work/active/issue-125-temporal-uv.md); production water bindings moved intact from reconstruction into encodeRealMotion() in the state include, while the fixture searches only the old include. Combined source reviews confirm the bindings remain. Raw failed build retained privately.
+- Next action: Preserve actual helper-owner extraction, backward revision comparisons and scope alias; combined build/CI evidence is tracked in [PR126](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/126).
+- Verification: Failed build reproduced. Owner-aware extraction follows encodeRealMotion() when present and retains the old include for pinned revisions; source block remains verbatim/hashed. Current combined and main control dd766e9 each execute7cases/994checks with zero failures under ASan/UBSan. Combined build/CI evidence is tracked in [PR126](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/126); no viewer-rendering result is inferred.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-12-15: Registered before repair. This is source-derived test fixture drift during the authorized combined integration, not evidence that native water rendering failed.

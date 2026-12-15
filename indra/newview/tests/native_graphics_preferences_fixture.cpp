@@ -116,6 +116,11 @@ struct Capabilities
     F32 maxAnisotropy() const { return max_anisotropy; }
 } gRenderCapabilities;
 struct { F32 mMaxAnisotropy = 16.f; } gGLManager;
+struct
+{
+    const std::string& getMetalFrameInterpolationStatusText() const
+    { static const std::string text = "Frame interpolation: off"; return text; }
+} gGL;
 // @RESOLUTION_CONTROL_TYPES@
 struct
 {
@@ -199,6 +204,9 @@ public:
 #if HAS_AURORA_SHARPNESS
     LLSliderCtrl* mAuroraSharpening = getChild<LLSliderCtrl>("RenderAuroraSharpness");
 #endif
+#if HAS_METALFX_TEMPORAL_SHARPNESS
+    LLSliderCtrl* mMetalFXTemporalSharpening = getChild<LLSliderCtrl>("RenderMetalFXTemporalSharpness");
+#endif
 #endif
     std::string getString(const std::string& name, const LLStringUtil::format_map_t& args = {}) const
     {
@@ -242,9 +250,9 @@ void checkResolutionStatus()
     auto& text = floater.controls.at("main resolution status");
     floater.mMainResolutionStatus = &text;
 #if HAS_RECONSTRUCTION_CONTROLS
-    gSavedSettings.values = {{"RenderDisableVintageMode", true}};
+    gSavedSettings.values = {{"RenderDisableVintageMode", true}, {"RenderMetalFrameInterpolation", false}};
     const std::string spatial_notice = "\n" + LLTrans::getString("ReconstructionCASSpatial");
-    const std::string temporal_notice = "\nTemporal supplies AA. CAS is off.";
+    const std::string temporal_notice = "\n" + floater.getString("main_resolution_temporal_controls");
     const auto fallback_reason = [](const std::string&) { return "Reconstruction is unavailable for this view"; };
 #else
     const std::string spatial_notice, temporal_notice;
@@ -408,10 +416,14 @@ void checkReconstructionControlAvailability()
     auto& aurora = floater.controls.at("RenderAuroraSharpness");
     aurora.value = 80;
 #endif
+#if HAS_METALFX_TEMPORAL_SHARPNESS
+    auto& temporal = floater.controls.at("RenderMetalFXTemporalSharpness");
+    temporal.value = 0;
+#endif
     aa.value = 2;
     quality.value = 3;
     cas.value = .43;
-    gSavedSettings.values = {{"RenderDisableVintageMode", true}};
+    gSavedSettings.values = {{"RenderDisableVintageMode", true}, {"RenderMetalFrameInterpolation", false}};
     gSavedSettings.aa_type = 2;
 
     const auto check_controls = [&](bool aa_enabled, bool quality_enabled, bool cas_enabled)
@@ -423,6 +435,9 @@ void checkReconstructionControlAvailability()
 #if HAS_AURORA_SHARPNESS
         const auto aurora_value = aurora.value;
 #endif
+#if HAS_METALFX_TEMPORAL_SHARPNESS
+        const auto temporal_value = temporal.value;
+#endif
         floater.draw();
         CHECK(aa.enabled == aa_enabled);
         CHECK(quality.enabled == quality_enabled);
@@ -432,6 +447,9 @@ void checkReconstructionControlAvailability()
         CHECK(cas.value == .43);
 #if HAS_AURORA_SHARPNESS
         CHECK(aurora.value == aurora_value);
+#endif
+#if HAS_METALFX_TEMPORAL_SHARPNESS
+        CHECK(temporal.value == temporal_value);
 #endif
         CHECK(gSavedSettings.values == saved);
         CHECK(gSavedSettings.resolution_mode == selected);
@@ -445,8 +463,13 @@ void checkReconstructionControlAvailability()
     };
     const Case cases[]{
         {0, 0, true, true, ""},
+        {1, 1, true, true, ""},
+        {2, 2, true, false, LLTrans::getString("ReconstructionCASSpatial")},
         {3, 2, true, false, LLTrans::getString("ReconstructionCASSpatial")},
+        {4, 2, true, false, LLTrans::getString("ReconstructionCASSpatial")},
+        {5, 3, false, false, LLTrans::getString("ReconstructionCASTemporal")},
         {6, 3, false, false, LLTrans::getString("ReconstructionCASTemporal")},
+        {7, 3, false, false, LLTrans::getString("ReconstructionCASTemporal")},
         {8, 4, false, false, LLTrans::getString("ReconstructionCASTemporal")},
     };
     for (const auto& current : cases)
@@ -460,6 +483,11 @@ void checkReconstructionControlAvailability()
         CHECK(aurora.tooltip == (current.method == 4 ? "Adjust Aurora Temporal sharpening. 0% turns it off."
             : "Select Aurora Temporal to adjust its sharpening."));
 #endif
+#if HAS_METALFX_TEMPORAL_SHARPNESS
+        CHECK(temporal.enabled == (current.method == 3));
+        CHECK(temporal.tooltip == (current.method == 3 ? "Adjust sharpening for MetalFX Temporal. 0% turns it off."
+            : "Select MetalFX Temporal to adjust its sharpening."));
+#endif
     }
     gPipeline.inputs_pending = true; // Same requested mode, but its previous frame is stale.
     check_controls(true, true, true);
@@ -467,6 +495,10 @@ void checkReconstructionControlAvailability()
 #if HAS_AURORA_SHARPNESS
     CHECK(!aurora.enabled);
     CHECK(aurora.tooltip == "Pending next world frame");
+#endif
+#if HAS_METALFX_TEMPORAL_SHARPNESS
+    CHECK(!temporal.enabled);
+    CHECK(temporal.tooltip == "Pending next world frame");
 #endif
     gPipeline.inputs_pending = false;
     setResolutionStatus(8, 1, true, "Temporal is unavailable");
@@ -493,6 +525,44 @@ void checkReconstructionControlAvailability()
         CHECK(!aurora.enabled);
         gPipeline.inputs_pending = false;
     }
+#endif
+
+#if HAS_METALFX_TEMPORAL_SHARPNESS
+    gSavedSettings.resolution_mode = 6;
+    using Fallback = ALMainResolutionStatus::Fallback;
+    const std::pair<Fallback, const char*> reasons[]{
+        {Fallback::Unavailable, "Reconstruction is unavailable for this view"},
+        {Fallback::TemporalHDRRequired, "Temporal requires HDR and Emissive."},
+        {Fallback::RestrictedVision, "Temporal is unavailable with restricted vision."},
+        {Fallback::Wireframe, "Temporal is unavailable in Wireframe."},
+        {Fallback::LegacyOrNoPost, "Temporal requires atmospheric rendering."},
+    };
+    for (const auto& [cause, reason] : reasons)
+    {
+        setResolutionStatus(6, 1, true, "");
+        gPipeline.status.fallback = cause;
+        check_controls(true, true, true);
+        CHECK(!temporal.enabled);
+        CHECK(temporal.tooltip == std::string("MetalFX Temporal sharpening is unavailable: ") + reason);
+    }
+    for (S32 choice : {5, 6, 7})
+    {
+        gSavedSettings.resolution_mode = choice;
+        for (S32 percent : {0, 1, 37, 100})
+        {
+            temporal.value = percent;
+            setResolutionStatus(choice, 3, true, "");
+            check_controls(false, false, false);
+            CHECK(temporal.enabled);
+            setResolutionStatus(choice, 1, true, "");
+            check_controls(true, true, true);
+            CHECK(!temporal.enabled);
+        }
+    }
+    setResolutionStatus(7, 3, false, "");
+    check_controls(true, true, true);
+    CHECK(!temporal.enabled);
+    CHECK(temporal.tooltip == "Pending next world frame");
 #endif
 
     gSavedSettings.resolution_mode = 3;

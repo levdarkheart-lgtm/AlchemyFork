@@ -103,6 +103,7 @@
 #include "../almetal/almetalpipeline.h"
 #include "../almetal/almetalavatarresources.h"
 #include "../almetal/almetalretainedbackground.h"
+#include "../almetal/almetalframeinterpolationpacket.h"
 #include "../almetal/almetalsurface.h"
 #include "../almetal/almetalframecapture.h"
 #include "../almetal/almetalstagetiming.h"
@@ -2561,7 +2562,8 @@ void LLPipeline::initializeMetalWorldCaptureDevice(
         capture.abandonTemporalFrame(); capture.temporal_history.invalidate();
         capture.temporal_scaler.reset(); capture.aurora_reconstructor.reset(); capture.aurora_opaque_color.reset(); capture.temporal_raw_output.reset();
         capture.temporal_resolved_output.reset(); capture.temporal_motion.reset(); capture.temporal_water_inputs.reset();
-        capture.temporal_effective=false; capture.temporal_previous_camera_valid=false;
+        capture.temporal_effective=false; capture.spatial_interpolation_effective=false;
+        capture.spatial_motion_submitted=false; capture.temporal_previous_camera_valid=false;
 
         capture.finishShadowEncoding(false);
         capture.shadow_view_task.reset();
@@ -4300,7 +4302,7 @@ void LLPipeline::beginMetalImpostorBakeCapture(
     {
         return;
     }
-    capture.temporal_effective=false; capture.temporal_jitter={};
+    capture.temporal_effective=false; capture.spatial_interpolation_effective=false; capture.temporal_jitter={};
 
     ALMetalDevice* device = getViewerMetalDevice();
     if (!device)
@@ -4312,7 +4314,8 @@ void LLPipeline::beginMetalImpostorBakeCapture(
         capture.abandonTemporalFrame(); capture.temporal_history.invalidate();
         capture.temporal_scaler.reset(); capture.aurora_reconstructor.reset(); capture.aurora_opaque_color.reset(); capture.temporal_raw_output.reset();
         capture.temporal_resolved_output.reset(); capture.temporal_motion.reset(); capture.temporal_water_inputs.reset();
-        capture.temporal_effective=false; capture.temporal_previous_camera_valid=false;
+        capture.temporal_effective=false; capture.spatial_interpolation_effective=false;
+        capture.spatial_motion_submitted=false; capture.temporal_previous_camera_valid=false;
 
         capture.finishShadowEncoding(false);
         capture.shadow_view_task.reset();
@@ -8763,27 +8766,33 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
             }
         }
         std::string temporal_observer_error;
-        if (capture.temporal_effective)
+        if (capture.motionHistoryActive())
         {
             if (!opaque_post_batch_active)
             {
                 capture.abandonTemporalFrame(); capture.markIncomplete(__LINE__); return;
             }
             const auto world=capture.temporal_world_serial;
-            if (!capture.renderer->observeCommandBatchSettlement([&capture,world](bool committed)
+            const auto motion_completion = capture.renderer->commandBatchCompletion();
+            if (!motion_completion || !capture.renderer->observeCommandBatchSettlement([&capture,world,motion_completion](bool committed)
                 {
                     std::string error;
-                    if (committed && capture.temporal_encoded &&
+                    const bool motion_encoded = capture.spatial_interpolation_effective
+                        ? capture.spatial_motion_encoded : capture.temporal_encoded;
+                    if (committed && motion_encoded &&
                         capture.presentation_target && capture.presentation_frame==gFrameCount &&
-                        capture.submitReconstruction(&error) &&
+                        (capture.spatial_interpolation_effective || capture.submitReconstruction(&error)) &&
                         capture.temporal_history.commit(world,&error))
                     {
                         capture.temporal_ticket=0;
-                        capture.temporal_submitted=true;
+                        capture.temporal_submitted=capture.temporal_effective;
+                        capture.spatial_motion_submitted=capture.spatial_interpolation_effective;
+                        capture.interpolation_last_real_time = capture.interpolation_world_time;
                         capture.temporal_previous_camera_position=capture.temporal_camera_position;
                         capture.temporal_previous_camera_direction=capture.temporal_camera_direction;
                         capture.temporal_previous_camera_valid=true;
                         capture.temporal_previous_sky=std::move(capture.temporal_pending_sky);
+                        capture.motion_world_completions.push_back(motion_completion);
                     }
                     else
                     {
@@ -8836,7 +8845,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
         std::vector<ALMetalWorldSimpleBatch> temporal_color_batches;
         ALMetalWorldWaterSurface temporal_water;
         ALMetalWorldWaterHaze temporal_water_haze;
-        if (capture.temporal_effective)
+        if (capture.motionHistoryActive())
         {
             if (!capture.temporal_opaque_inputs ||
                 !capture.temporal_history.stage(capture.temporal_opaque_inputs->scene(),scene,&error) ||
@@ -8847,6 +8856,9 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                 capture.renderer->cancelCommandBatch(); capture.abandonTemporalFrame();
                 capture.markIncomplete(__LINE__); return;
             }
+        }
+        if (capture.temporal_effective)
+        {
             try
             {
                 if (scene.batch_count) temporal_color_batches.assign(scene.batches,scene.batches+scene.batch_count);
@@ -8885,6 +8897,19 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                 capture.renderer->cancelCommandBatch(); capture.abandonTemporalFrame();
                 capture.markIncomplete(__LINE__); return;
             }
+        }
+        else if (capture.spatial_interpolation_effective && scene.water_surface)
+        {
+            // Capture the same actual water depth/coverage without applying
+            // jitter or replacing any Spatial color shader/post stage.
+            capture.temporal_water_inputs = capture.renderer->prepareTemporalWaterInputs(
+                capture.width,capture.height,&error);
+            if (!capture.temporal_water_inputs)
+            {
+                capture.renderer->cancelCommandBatch(); capture.abandonTemporalFrame();
+                capture.markIncomplete(__LINE__); return;
+            }
+            color_scene.temporal_water_inputs = capture.temporal_water_inputs.get();
         }
         auto target = capture.renderer->renderOpaquePostDeferred(
             color_scene, std::move(capture.composed_light_target), &error,
@@ -9485,6 +9510,20 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                 exact_dynamic_exposure ? capture.exposure_target->colorTexture(0) : nullptr;
 
             #include "pipeline_temporal_reconstruction_native.inl"
+
+            if (capture.spatial_interpolation_effective)
+            {
+                std::string motion_error;
+                capture.spatial_motion_encoded = exact_dof && capture.encodeRealMotion(scene,&motion_error);
+                if (!capture.spatial_motion_encoded)
+                {
+                    capture.renderer->cancelCommandBatch(); capture.abandonTemporalFrame();
+                    capture.temporal_history.invalidate(); capture.markIncomplete(__LINE__);
+                    LL_WARNS("Metal") << "Spatial interpolation motion could not commit; retaining prior world: "
+                        << motion_error << LL_ENDL;
+                    return;
+                }
+            }
 
             if (wants_native_bloom)
             {
@@ -10095,9 +10134,9 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                         spatial_fallback = "This view does not support MetalFX reconstruction";
                     capture.presentation_resolution_mode = capture.temporal_effective && capture.temporal_encoded ? (capture.aurora_selected ? 4u : 3u) : fixed_scaled_scene ? 1u : 0u;
 
-                    // MetalFX owns reconstruction sharpening. Keep the configured
-                    // CAS value for Standard/linear modes and creation fallback,
-                    // without stacking it in front of an admitted MetalFX pass.
+                    // Reconstructed modes do not stack ordinary display CAS.
+                    // MetalFX Temporal's independent optional output filter runs
+                    // in its HDR color resolve, leaving reconstruction history untouched.
                     // Darwin's display sharpening is native-only. Demand CAS
                     // whenever the configured sharpness is positive; a
                     // pipeline or execution failure makes the complete native
@@ -10658,7 +10697,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                     post_batch_active = false;
                     opaque_post_batch_active = false;
                 }
-                if (capture.temporal_effective && !capture.temporal_submitted)
+                if (capture.motionHistoryActive() && !capture.submittedMotionWorld())
                 {
                     // Native submission alone cannot publish a world whose history transaction failed settlement.
                     capture.presentation_target.reset();
@@ -10688,6 +10727,11 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                                  static_cast<U32>(mResourceInputs.mMainResolutionMode)});
                         LL_INFOS_ONCE("Metal") << (capture.aurora_selected ? "EXPERIMENTAL Aurora FSR 3.1 67% submitted: " : "Native MetalFX Temporal main-world reconstruction submitted: ") << "HDR before tone mapping, "
                             "object/avatar motion and reactive rejection, saved FXAA/SMAA/CAS bypassed" << LL_ENDL;
+                    }
+                    else if (capture.spatial_interpolation_effective && capture.spatial_motion_submitted)
+                    {
+                        LL_INFOS_ONCE("Metal") << "Spatial75 real-world motion history submitted: "
+                            "unjittered Spatial AA/color, actual camera/object/avatar transforms and raw depth" << LL_ENDL;
                     }
                     LL_INFOS_ONCE("Metal")
                         << "Native world final BGRA8 presentation is "
@@ -11414,9 +11458,69 @@ void LLPipeline::endMetalWorldUICompositionCapture()
     std::string capture_failure;
     LLRender::EMetalUICaptureEndState capture_end_state =
         LLRender::EMetalUICaptureEndState::INACTIVE;
+    ALMetalFrameInterpolationPacket interpolation;
+    interpolation.requested = gSavedSettings.getBOOL("RenderMetalFrameInterpolation");
+    if (interpolation.requested)
+    {
+        interpolation.source_frame = gFrameCount;
+        interpolation.world_time_seconds = capture.interpolation_world_time;
+        interpolation.camera = capture.interpolation_camera;
+        interpolation.color_owner = capture.ui_frame_background;
+        if (!surface_ready || capture.world_ui_chain_snapshot || gSnapshot || gCubeSnapshot ||
+            capture.world_ui_chain_debug_color || !isMainWorldPass())
+            interpolation.suspension = "this view is real-only";
+        else if (!capture.motionHistoryActive() || !capture.submittedMotionWorld() ||
+            !capture.temporal_motion || !interpolation.color_owner ||
+            interpolation.color_owner->source_frame != gFrameCount)
+        {
+            interpolation.retained_ui_redraw = (resourceInputs().mainResolutionPolicy().usesTemporal() ||
+                resourceInputs().mMainResolutionMode == ALRenderResourceInputs::MainResolutionMode::MetalFX75) &&
+                interpolation.color_owner && interpolation.color_owner->source_frame != gFrameCount;
+            interpolation.suspension = capture.temporal_fallback.empty()
+                ? "requires fresh real motion from Spatial75, Temporal or Aurora" : capture.temporal_fallback;
+        }
+        else if (capture.spatial_interpolation_effective && capture.presentation_resolution_mode != 2u)
+            interpolation.suspension = "Spatial75 did not submit the native Spatial image; real-only fallback";
+        else if (interpolation.camera.delta_seconds <= 0.f)
+            interpolation.suspension = "waiting for real-world time predecessor";
+        else
+        {
+            const auto& context = interpolation.color_owner->context;
+            interpolation.camera.context = {context.surface_identity, context.surface_generation,
+                context.output_epoch, context.linear_display};
+            const auto bytes = U64(context.width)*U64(context.height)*
+                (context.color_format == ALMetalPixelFormat::rgba16_float ? 8ULL : 4ULL);
+            auto admission = capture.spatial_interpolation_effective
+                ? ALNativeFrameBudget::Decision{capture.spatial_generation_credit,ALNativeFrameBudget::Reason::admitted}
+                : ALNativeFrameBudget::instance().tryAcquire(ALNativeFrameBudget::Work::frame_interpolation,
+                    bytes,capture.interpolation_budget_frame);
+            if (!admission) interpolation.suspension = "outer frame budget denied generation";
+            else
+            {
+                interpolation.generation_credit = std::move(admission.credit);
+                // This transfers the actual target lease, not merely an ObjC
+                // texture retain. Next real frame acquires another pool slot.
+                interpolation.motion_owner = std::move(capture.temporal_motion);
+            }
+        }
+    }
     capture.world_ui_target = gGL.endMetalUITextureCapture(
         true, surface_ready, &surface_submitted, &capture_failure,
-        &capture_end_state);
+        &capture_end_state, &interpolation);
+    if (interpolation.requested)
+    {
+        static F64 last_interpolation_report = -10.;
+        static std::string last_interpolation_status;
+        const auto& status = gGL.getMetalFrameInterpolationStatusText();
+        const auto now = LLFrameTimer::getTotalSeconds();
+        if (now-last_interpolation_report >= 5. ||
+            status.substr(0, status.find(" |")) != last_interpolation_status)
+        {
+            LL_INFOS("Metal") << status << LL_ENDL;
+            last_interpolation_report = now;
+            last_interpolation_status = status.substr(0, status.find(" |"));
+        }
+    }
     capture.world_ui_capture_active = false;
     const auto submitted_background = capture.ui_frame_background;
     const bool real_world_background = submitted_background &&
@@ -13112,6 +13216,17 @@ void LLPipeline::captureMetalImpostorPBRAlphaBatch(
             capture.clearDraws();
             return;
         }
+        // PBR alpha is decorated only after generic source publication. Stamp
+        // this per-view policy here, with final alpha/blend/depth facts. Held
+        // atlas cells retain the policy independently of previous validity.
+        batch.temporal_animated_alpha_filtering = capture.animated_alpha_stabilization_active &&
+            params.mTextureMatrix && !gCubeSnapshot && !gSnapshot && !capture.impostor_bake &&
+            !depth_only && !batch.post_water_depth_only && !batch.post_water_glow &&
+            !capture.rigged && !batch.avatar_skinning && !batch.avatar_rigid &&
+            !batch.avatar_alpha && !batch.alpha_mask && !batch.pre_water_particle &&
+            !batch.water_surface && !batch.water_haze && !batch.impostor &&
+            batch.pre_water_source_rgb == ALMetalBlendFactor::source_alpha &&
+            batch.pre_water_destination_rgb == ALMetalBlendFactor::one_minus_source_alpha;
     }
 }
 
@@ -17418,7 +17533,7 @@ void LLPipeline::endMetalWorldGBufferCapture()
         capture.cpu_packets_reclaimed, capture.cpu_packets_retained};
     if (inputs)
     {
-        if (capture.temporal_effective) capture.temporal_opaque_inputs=inputs;
+        if (capture.motionHistoryActive()) capture.temporal_opaque_inputs=inputs;
         scene = inputs->scene();
         scene.source_owner = inputs->resourceLease();
     }
@@ -18811,7 +18926,8 @@ bool LLPipeline::reloadMetalShaders(std::string* error)
         if (!owner) continue;
         owner->abandonTemporalFrame(); owner->temporal_history.invalidate();
         owner->invalidateReconstruction();
-        owner->temporal_effective=false; owner->temporal_previous_camera_valid=false;
+        owner->temporal_effective=false; owner->spatial_interpolation_effective=false;
+        owner->spatial_motion_submitted=false; owner->temporal_previous_camera_valid=false;
         // Only the successful shared-epoch commit retires asynchronous builds.
         // A failed second owner leaves both old renderers and build epochs live.
         owner->renderer_build.reset();

@@ -730,6 +730,9 @@ public:
     bool pre_water_simple = false;
     bool pre_water_material = false;
     bool pre_water_pbr = false;
+    // Per-capture Class3 policy, never authored into an immutable prototype.
+    // Stable across held atlas cells; independent of previous-pose validity.
+    bool temporal_animated_alpha_filtering = false;
     bool pre_water_shadows = false;
     bool pre_water_particle = false;
     bool pre_water_alpha_writes_coverage = false;
@@ -812,6 +815,12 @@ private:
 
 static_assert(std::is_nothrow_move_constructible_v<ALMetalWorldSimpleBatch> &&
               std::is_nothrow_move_assignable_v<ALMetalWorldSimpleBatch>);
+
+inline float alMetalWorldMaterialMipBias(const ALMetalWorldSimpleBatch& batch, float base) noexcept
+{
+    // Remove only Temporal's additional -1, retaining the scale's ordinary bias.
+    return batch.temporal_animated_alpha_filtering && base <= -1.f ? base + 1.f : base;
+}
 
 // Immutable stable G-buffer material uniforms, shared across main/probe views.
 // Publication leaves the prototype unchanged on failure and seals/installs
@@ -2003,6 +2012,9 @@ struct ALMetalWorldTemporalPreviousDraw
     float avatar_wind[4]{}, avatar_sin_wave[4]{}, avatar_gravity[4]{}, avatar_cloth_depth[4]{};
     bool valid = false;
     bool reactive = false;
+    // Proven only after valid prior lookup and exact active-material equality.
+    // This is a quality-experiment reason, not trustworthy content motion.
+    bool matrix_only_reactive = false;
 };
 
 struct ALMetalWorldTemporalMotionScene
@@ -2035,6 +2047,11 @@ struct ALMetalWorldTemporalMotionScene
     std::uint32_t width = 0, height = 0;
     bool reverse_z = true;
     bool reset = true;
+    bool animated_alpha_stabilization = false;
+    // Separate Class3 trade: keep qualified partial-layer history despite
+    // parallax. Can smear moving backgrounds/objects; parent is still required.
+    bool animated_alpha_parallax_history = false;
+    float animated_alpha_reactivity = .9f;
     // Actual rasterized water depth/coverage, captured before later alpha.
     // Independent of the opaque-only snapshot and final forward depth.
     const ALMetalRenderTarget* water_inputs = nullptr;
@@ -3244,7 +3261,8 @@ public:
         ALMetalAuroraReconstructor::Ticket& ticket, std::string* error = nullptr, const ALMetalTexture* exposure = nullptr);
     bool resolveTemporalColor(const ALMetalRenderTarget& original,
         const ALMetalRenderTarget& reconstructed, ALMetalRenderTarget& preallocated_output,
-        std::string* error = nullptr, const float* jitter_pixels = nullptr);
+        std::string* error = nullptr, const float* jitter_pixels = nullptr,
+        float output_sharpness = 0.f);
     // Pack the display's static scale and optional GPU adaptation into
     // the R16Float exposure hint required by classic MetalFX. Aurora reads
     // the same hint. Encoding joins the active pre-reconstruction batch.

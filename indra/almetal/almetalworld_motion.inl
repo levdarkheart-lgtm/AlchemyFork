@@ -366,7 +366,8 @@ try
         std::memcpy(constants.previous_gravity, valid ? previous->avatar_gravity : batch.avatar_gravity, sizeof(constants.previous_gravity));
         std::memcpy(constants.previous_cloth_depth, valid ? previous->avatar_cloth_depth : batch.avatar_cloth_depth, sizeof(constants.previous_cloth_depth));
         constants.extent_bias[0] = float(scene.width); constants.extent_bias[1] = float(scene.height);
-        constants.extent_bias[2] = forward && scene.forward_scene ? scene.forward_scene->material_mip_bias : opaque.material_mip_bias;
+        constants.extent_bias[2] = alMetalWorldMaterialMipBias(batch,
+            forward && scene.forward_scene ? scene.forward_scene->material_mip_bias : opaque.material_mip_bias);
         constants.extent_bias[3] = valid && !previous->reactive ? 0.f : 1.f;
         constants.raster[0] = scene.jitter_pixels[0]; constants.raster[1] = scene.jitter_pixels[1];
         constants.raster[2] = alpha_family ? batch.pre_water_minimum_alpha : batch.alpha_cutoff;
@@ -445,10 +446,27 @@ try
             constants.coverage[3] |= 128u;
             if (valid && !previous->reactive && !animated_uv) constants.coverage[3] |= 32u;
         }
+        // Only a stable, producer-qualified rigid PBR-alpha route may opt into
+        // cross-atlas averaging. Existing static-glass permission stays separate.
+        // The separate parallax trade also covers held atlas phases; stable
+        // content then needs no extra reactive penalty, regardless of UI R.
+        const bool animated_history = valid && ((previous->matrix_only_reactive && animated_uv) ||
+            (scene.animated_alpha_parallax_history && !previous->reactive && !animated_uv));
+        if (scene.animated_alpha_stabilization && scene.reverse_z && batch.temporal_animated_alpha_filtering &&
+            pbr_alpha && animated_history &&
+            (constants.coverage[3] & 128u) != 0u &&
+            !batch.water_surface && !batch.water_haze && !batch.pre_water_particle &&
+            std::isfinite(scene.animated_alpha_reactivity) && scene.animated_alpha_reactivity >= 0.f &&
+            scene.animated_alpha_reactivity < 1.f)
+        {
+            constants.coverage[3] |= 4096u;
+            if (scene.animated_alpha_parallax_history) constants.coverage[3] |= 8192u;
+        }
         for (unsigned i = 0; i < 8; ++i)
         {
             constants.thresholds[i][0] = batch.alpha_cutoff;
             constants.thresholds[i][1] = 1.f;
+            constants.thresholds[i][2] = animated_uv ? scene.animated_alpha_reactivity : 0.f;
             if (family == 1 && i < batch.material_slot_count) constants.thresholds[i][0] = batch.materialSlots()[i].alpha_cutoff;
             if (family == 2 && i < batch.pbr_slot_count)
             { constants.thresholds[i][0] = batch.pbrSlots()[i].alpha_cutoff;

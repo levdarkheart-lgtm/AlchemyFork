@@ -103,6 +103,17 @@ def verify_packaging(read, advanced):
     assert "%" in aurora.get("label", "") and aurora.get("show_text") == "true"
     sharpness = llsd_map(settings["RenderAuroraSharpness"])
     assert sharpness["Type"].text == "S32" and sharpness["Value"].text == "80" and sharpness["Persist"].text == "1"
+    temporal = controls["RenderMetalFXTemporalSharpness"]
+    assert temporal.tag == "slider" and temporal.get("control_name") == "RenderMetalFXTemporalSharpness"
+    assert {key: temporal.get(key) for key in ("min_val", "max_val", "increment", "decimal_digits", "initial_value")} == {
+        "min_val": "0", "max_val": "100", "increment": "1", "decimal_digits": "0", "initial_value": "0"}
+    assert temporal.get("label") == "MetalFX Temporal sharpening (%):" and temporal.get("show_text") == "true"
+    assert int(temporal.get("left")) + int(temporal.get("width")) <= int(advanced.get("width")) - 20
+    assert int(temporal.get("label_width")) >= 220, "Temporal sharpening label needs room beside its slider"
+    sharpness = llsd_map(settings["RenderMetalFXTemporalSharpness"])
+    assert sharpness["Type"].text == "S32" and sharpness["Value"].text == "0" and sharpness["Persist"].text == "1"
+    children = list(advanced)
+    assert children[children.index(aurora) + 1] is temporal and int(temporal.get("top_delta")) >= 22
     # The extra row must leave the established footer and column spacing intact.
     assert int(advanced.get("height")) - int(controls["horiz_border"].get("top")) == 37
     assert int(controls["vert_border"].get("height")) == int(controls["horiz_border"].get("top")) - 38
@@ -145,7 +156,8 @@ def verify_packaging(read, advanced):
     names = set(re.findall(r'"([A-Za-z0-9_]+)"', presets))
     assert names <= settings.keys(), "preset refers to a removed setting"
     assert {"RenderFSAAType", "RenderFSAASamples", "RenderDepthOfField", "RenderDeferredSSAO", "RenderMetalSSAOResolution",
-            "RenderShadowDetail", "RenderMirrors", "RenderReflectionProbeCount", "RenderAuroraSharpness"} <= names
+            "RenderShadowDetail", "RenderMirrors", "RenderReflectionProbeCount", "RenderAuroraSharpness",
+            "RenderMetalFXTemporalSharpness"} <= names
     print("native graphics packaging: settings, startup tombstones, retained controls, bindings, translations, feature tables and presets passed")
 
 
@@ -207,6 +219,7 @@ def main():
     generated = generated.replace("// @RESOLUTION_STATUS_TESTS@", "checkResolutionStatus();" if has_resolution_status else "")
     generated = "#define HAS_RESOLUTION_STATUS " + str(int(has_resolution_status)) + "\n" + generated
     generated = "#define HAS_AURORA_SHARPNESS " + str(int(advanced.find(".//slider[@control_name='RenderAuroraSharpness']") is not None)) + "\n" + generated
+    generated = "#define HAS_METALFX_TEMPORAL_SHARPNESS " + str(int(advanced.find(".//slider[@control_name='RenderMetalFXTemporalSharpness']") is not None)) + "\n" + generated
     generated = "#define HAS_RECONSTRUCTION_CONTROLS " + str(int(has_reconstruction_controls)) + "\n" + generated
     generated = "#define HAS_AURORA_RESOLUTION " + str(int("main_resolution_aurora" in strings)) + "\n" + generated
     generated = "#define HAS_TEMPORAL_RESOLUTION " + str(int("main_resolution_temporal" in strings)) + "\n" + generated

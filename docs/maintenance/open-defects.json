@@ -3775,6 +3775,24 @@
       "title": "Uncached dependency bootstrap cannot retrieve pinned PFFFT source",
       "status": "open",
       "next_action": "Restore a retrievable, provenance-verified pinned PFFFT archive or separately qualify a port adaptation, then run uncached bootstrap and affected build/CPU checks. Existing cached builds do not prove source download availability. Keep this dependency work separate from renderer acceptance and OpenHT-only pixel decoding."
+    },
+    {
+      "id": "PPD-838",
+      "title": "Temporal sharpening fixture includes its idle barrier in frame-submission count",
+      "status": "ready_for_owner",
+      "next_action": "Preserve the corrected boundary and failed control while Issue123 awaits owner feature review; no duplicate viewer submission was established."
+    },
+    {
+      "id": "PPD-839",
+      "title": "Animated-texture pool loses temporal coherence in owner recordings",
+      "status": "investigating",
+      "next_action": "Preserve the owner-reviewed69969 default-Off parallax-history option and strict reference. One home-pool pan/stop improves without obvious trails; same-frame displayed-error/heatmap, broader modes/five reference views, allocation/latency and complete default/repair acceptance remain pending. No shipping default or publication is inferred from this limited trial."
+    },
+    {
+      "id": "PPD-840",
+      "title": "Reconstruction eligibility fixture cannot locate factored water motion",
+      "status": "investigating",
+      "next_action": "Preserve actual helper-owner extraction, backward revision comparisons and scope alias; combined build/CI evidence is tracked in [PR126](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/126)."
     }
   ]
 }
