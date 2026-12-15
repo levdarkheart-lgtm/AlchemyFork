@@ -138,3 +138,31 @@ Spatial75 motion/generation and positive paired presentations are confirmed;
 the initial logged On span is shorter than the owner's report, so continued
 log review is collecting the actual duration. Normal Quit remains pending.
 No FPS, latency, whole-feature or broad image/mode qualification is inferred.
+
+## Owner pacing failure, PPD842
+
+Owner then reports10–12FPS and strange frame(mean). The responsive-after-minute
+answer is not overall acceptance. Actual status over69logged seconds has
+about11.4real plus11.2generated positive presentation callbacks/second, versus
+about31.5logged real FPS beforeOn. Generated callbacks are real evidence of the
+effect running, but do not certify unique visible cadence/order. Repeated
+two-credit admission suspensions, reseeding, time-discontinuity resets and
+variable pair intervals/tails remain observed. PPD842 is registered before
+corrective implementation; no publication is approved.
+
+The2second sample/10ms attempt times out15seconds without a stack file. A bounded
+read-only LLDB attach/backtrace/detach succeeds0/5.43s at10:58:15UTC. The exact
+candidate main stack is QuartzCore CAMetalLayerPrivateNextDrawableLocked →
+ALMetalSurface::nextDrawable963 → appendDrawablePresentation435/generated=false
+→ finishFrame3549. Actual source submits the still-unsubmitted offscreen
+UI/interpolation/copy command later at3573. This confirms the live second-drawable
+wait before that submission. It does not measure the total percentage of time
+spent there; the debug pause is excluded from representative pacing observations.
+
+Wall-clock time between real worlds sets the next half interval, while issued
+future pairs hold the three-drawable surface and presentation-held generation
+credits. Source therefore supports a scheduling feedback mechanism. Native work
+will separate the finished offscreen UI/interpolation submission from later
+bounded display-copy submission on the existing queue, retaining truthful effect
+delta time, leases, cancellation and exactly-once history settlement. No FPS
+counter, quality setting, camera or environment change is part of the repair.
