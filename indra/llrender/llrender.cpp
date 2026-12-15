@@ -1621,8 +1621,9 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
                 static_cast<unsigned long long>(status.spatial_display_skipped),
                 status.last_actual_delta_seconds*1000.);
         if (status.requested && status.last_request_time>0.)
-            mMetalFrameInterpolationStatus += llformat(" | deadline G/R %.6f/%.6f; GPU done/request %.6f/%.6f",
-                status.generated_deadline,status.real_deadline,status.last_gpu_completion_time,status.last_request_time);
+            mMetalFrameInterpolationStatus += llformat(" | deadline G/R %.6f/%.6f; requested R %.6f; scheduled R lateness %.3f ms; GPU done/request %.6f/%.6f",
+                status.generated_deadline,status.real_deadline,status.requested_real_deadline,
+                status.scheduled_real_lateness*1000.,status.last_gpu_completion_time,status.last_request_time);
         if (status.requested && !status.last_failure.empty())
             mMetalFrameInterpolationStatus += " | last display failure: " + status.last_failure;
         const auto presentation = mMetalUICaptureRenderer->presentationResult();
@@ -1636,16 +1637,23 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
             // Raw cumulative totals and their distinct sample populations let
             // one owner run separate producer/queue/acquisition/copy residency.
             // GPU intervals nest inside wall intervals; do not add them.
-            mMetalFrameInterpolationStatus += llformat(" | deferred queued/skipped %llu/%llu; copies submitted/completed %llu/%llu; stale %llu"
-                " | deferred timing totals ms pw[%llu]=%.3f pg[%llu]=%.3f rw[%llu]=%.3f ag[%llu]=%.3f ar[%llu]=%.3f cw[%llu]=%.3f cg[%llu]=%.3f slot[%llu]=%.3f; acquire max G/R %.3f/%.3f",
+            mMetalFrameInterpolationStatus += llformat(" | deferred queued/skipped %llu/%llu; copy transactions submitted/completed %llu/%llu; stale %llu"
+                "; copy commands R %llu/%llu G %llu/%llu; G closed %llu"
+                " | deferred timing totals ms pw[%llu]=%.3f pg[%llu]=%.3f rw[%llu]=%.3f ag[%llu]=%.3f ar[%llu]=%.3f au[%llu]=%.3f cw[%llu]=%.3f cg[%llu]=%.3f slot[%llu]=%.3f; acquire max G/R %.3f/%.3f",
                 static_cast<unsigned long long>(deferred.queued), static_cast<unsigned long long>(deferred.skipped),
                 static_cast<unsigned long long>(deferred.copy_submitted), static_cast<unsigned long long>(deferred.copy_completed),
                 static_cast<unsigned long long>(deferred.stale),
+                static_cast<unsigned long long>(deferred.real_copy_submitted),
+                static_cast<unsigned long long>(deferred.real_copy_completed),
+                static_cast<unsigned long long>(deferred.generated_copy_submitted),
+                static_cast<unsigned long long>(deferred.generated_copy_completed),
+                static_cast<unsigned long long>(deferred.generated_closed),
                 static_cast<unsigned long long>(deferred.producer_wall_samples), deferred.producer_wall_seconds*1000.,
                 static_cast<unsigned long long>(deferred.producer_gpu_samples), deferred.producer_gpu_seconds*1000.,
                 static_cast<unsigned long long>(deferred.ready_wait_samples), deferred.ready_wait_seconds*1000.,
                 static_cast<unsigned long long>(deferred.generated_acquire_samples), deferred.generated_acquire_seconds*1000.,
                 static_cast<unsigned long long>(deferred.real_acquire_samples), deferred.real_acquire_seconds*1000.,
+                static_cast<unsigned long long>(deferred.unassigned_acquire_samples), deferred.unassigned_acquire_seconds*1000.,
                 static_cast<unsigned long long>(deferred.copy_wall_samples), deferred.copy_wall_seconds*1000.,
                 static_cast<unsigned long long>(deferred.copy_gpu_samples), deferred.copy_gpu_seconds*1000.,
                 static_cast<unsigned long long>(deferred.slot_residence_samples), deferred.slot_residence_seconds*1000.,

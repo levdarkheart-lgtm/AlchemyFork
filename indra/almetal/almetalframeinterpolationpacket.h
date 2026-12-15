@@ -52,6 +52,9 @@ struct ALMetalFrameInterpolationStatus
     std::uint64_t cancelled = 0, old_epoch_callbacks = 0;
     double last_gpu_completion_time = 0., last_request_time = 0.;
     double generated_deadline = 0., real_deadline = 0., scheduled_tail_seconds = 0.;
+    // Requested R target is anchored before optional FX. Scheduled lateness is
+    // native ordering/readiness delay, not an observed display callback delay.
+    double requested_real_deadline = 0., scheduled_real_lateness = 0.;
     double last_generated_time = 0., last_real_time = 0., last_pair_interval = 0., desired_pair_interval = 0.;
     // Actual Spatial predecessor interval evaluated by the no-FX expiry or
     // generation gate, in seconds; initialized to zero before any observation.
