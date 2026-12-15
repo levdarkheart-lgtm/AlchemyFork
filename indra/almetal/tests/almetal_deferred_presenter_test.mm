@@ -27,6 +27,7 @@ struct AcquireGate
     std::mutex mutex;
     std::condition_variable changed;
     bool block = false, released = false;
+    int block_call = -1;
     unsigned calls = 0, main_calls = 0, escaped = 0, returned = 0;
     void release()
     {
@@ -85,7 +86,7 @@ template<class Predicate> bool eventually(Predicate predicate)
     gate->changed.notify_all();
     // Every failure path has both an RAII release and an independent timeout:
     // a failed assertion cannot strand the process-lifetime serial worker.
-    if (gate->block && !gate->changed.wait_for(lock, std::chrono::seconds(3), [&] { return gate->released; }))
+    if (gate->block && (gate->block_call < 0 || index == unsigned(gate->block_call)) && !gate->changed.wait_for(lock, std::chrono::seconds(3), [&] { return gate->released; }))
     {
         ++gate->escaped; ++gate->returned;
         return nil;
@@ -104,6 +105,11 @@ struct Journal
     std::mutex mutex;
     unsigned completed = 0;
     bool generated = false;
+    unsigned real_completed = 0, generated_completed = 0;
+    std::vector<std::uint64_t> real_ids, generated_ids;
+    ALMetalDeferredPresenter::GenerationControl control;
+    id<MTLSharedEvent> copy_event = nil;
+    bool arm_real_gate = false;
 };
 struct Fixture
 {
@@ -145,12 +151,39 @@ struct Fixture
         descriptor.maximum_drawable_count = 3;
         const auto epoch = current_epoch;
         const auto events = journal;
+        id<MTLCommandQueue> queue = (__bridge id<MTLCommandQueue>)device->nativeCommandQueue();
         presenter = ALMetalDeferredPresenter::create(*device, (__bridge void*)layer, descriptor,
             [epoch](std::uint64_t value, std::uint64_t generation) {
                 return value == epoch->load() && generation == 11;
-            }, [events](ALMetalDeferredPresenter::Ready ready) {
-                std::lock_guard lock(events->mutex);
-                ++events->completed; events->generated = ready.generated != nullptr;
+            }, [events, queue](ALMetalDeferredPresenter::Ready ready) {
+                using Stage = ALMetalDeferredPresenter::CopyStage;
+                id<MTLSharedEvent> gate = nil;
+                {
+                    std::lock_guard lock(events->mutex);
+                    if (ready.stage == Stage::realSubmitted)
+                    {
+                        events->control = ready.generation_control;
+                        if (events->arm_real_gate) { gate = events->copy_event; events->arm_real_gate = false; }
+                    }
+                    if (ready.success && ready.stage == Stage::realCompleted)
+                    {
+                        ++events->completed; ++events->real_completed;
+                        events->control = ready.generation_control;
+                        events->real_ids.push_back([(__bridge id<CAMetalDrawable>)ready.real drawableID]);
+                    }
+                    if (ready.success && ready.stage == Stage::generatedCompleted)
+                    {
+                        ++events->generated_completed; events->generated = true;
+                        events->generated_ids.push_back([(__bridge id<CAMetalDrawable>)ready.generated drawableID]);
+                    }
+                }
+                if (gate)
+                {
+                    // Synchronization-only fixture command, inserted before
+                    // the observed real copy commits on the canonical queue.
+                    id<MTLCommandBuffer> wait = [queue commandBuffer];
+                    [wait encodeWaitForEvent:gate value:1]; [wait commit];
+                }
             }, &error);
         INFO(error); REQUIRE(presenter);
     }
@@ -191,7 +224,7 @@ struct Fixture
     }
     bool completed() const
     {
-        std::lock_guard lock(journal->mutex); return journal->completed != 0;
+        std::lock_guard lock(journal->mutex); return journal->completed != 0 && presenter->isIdle();
     }
     unsigned acquisitions() const
     {
@@ -248,12 +281,16 @@ TEST_CASE("Deferred UI snapshots preserve exact display bytes for SDR and linear
             REQUIRE(eventually([&] { return f.completed(); }));
             CHECK(f.presenter->stats().copy_submitted == 1);
             CHECK(f.presenter->stats().copy_completed == 1);
+            CHECK(f.presenter->stats().real_copy_submitted == 1);
+            CHECK(f.presenter->stats().real_copy_completed == 1);
+            CHECK(f.presenter->stats().generated_copy_submitted == (paired ? 1u : 0u));
+            CHECK(f.presenter->stats().generated_copy_completed == (paired ? 1u : 0u));
             const auto timing = f.presenter->stats();
             CHECK(timing.producer_wall_samples == 1);
             CHECK(timing.ready_wait_samples == 1);
             CHECK(timing.generated_acquire_samples == (paired ? 1u : 0u));
             CHECK(timing.real_acquire_samples == 1);
-            CHECK(timing.copy_wall_samples == 1);
+            CHECK(timing.copy_wall_samples == (paired ? 2u : 1u));
             CHECK(timing.slot_residence_samples == 1);
             CHECK(timing.producer_wall_seconds >= 0.);
             CHECK(timing.copy_wall_seconds >= 0.);
@@ -261,7 +298,7 @@ TEST_CASE("Deferred UI snapshots preserve exact display bytes for SDR and linear
             CHECK(timing.producer_gpu_samples <= timing.producer_wall_samples);
             CHECK(timing.copy_gpu_samples <= timing.copy_wall_samples);
             std::vector<std::uint8_t> read(pixels.size());
-            const auto real_index = paired ? 1u : 0u;
+            const auto real_index = 0u;
             REQUIRE(f.outputs[real_index]->readback(*f.device, 0, 0, {}, read.data(),
                 width * f.outputs[real_index]->bytesPerPixel(), &f.error));
             const auto stride = width * f.outputs[real_index]->bytesPerPixel();
@@ -270,12 +307,12 @@ TEST_CASE("Deferred UI snapshots preserve exact display bytes for SDR and linear
                     pixels.data() + (height - 1 - y) * stride, stride) == 0);
             if (paired)
             {
-                REQUIRE(f.outputs[0]->readback(*f.device, 0, 0, {}, read.data(), stride, &f.error));
+                REQUIRE(f.outputs[1]->readback(*f.device, 0, 0, {}, read.data(), stride, &f.error));
                 const std::array<std::uint8_t, 4> red_bgra{0, 0, 255, 255};
                 const std::array<std::uint16_t, 4> red_hdr{0x3c00, 0, 0, 0x3c00};
                 const auto* expected = format == ALMetalPixelFormat::rgba16_float
                     ? reinterpret_cast<const std::uint8_t*>(red_hdr.data()) : red_bgra.data();
-                const auto pixel_size = f.outputs[0]->bytesPerPixel();
+                const auto pixel_size = f.outputs[1]->bytesPerPixel();
                 for (std::size_t offset = 0; offset != read.size(); offset += pixel_size)
                     CHECK(std::memcmp(read.data() + offset, expected, pixel_size) == 0);
                 CHECK(generated_lease.expired());
@@ -445,7 +482,7 @@ TEST_CASE("Actual producer commit survives a missing ticket acknowledgement and 
         {
             ALMetalDeferredPresenter::Ticket ticket;
             auto producer = f.producer(); REQUIRE(producer);
-            [(__bridge id<MTLCommandBuffer>)producer->nativeHandle() encodeWaitForEvent:event value:1];
+            [(__bridge id<MTLCommandBuffer>)producer->nativeIdentity() encodeWaitForEvent:event value:1];
             f.upload(*producer, *ui, f.pattern());
             REQUIRE(f.presenter->capture(*producer, *ui, generated, .02, 7, 11, {}, {}, ticket, &f.error)
                 == ALMetalDeferredPresenter::Result::queued);
@@ -475,5 +512,157 @@ TEST_CASE("Actual producer commit survives a missing ticket acknowledgement and 
         CHECK(f.presenter->isStopped()); CHECK(f.presenter->isIdle());
         CHECK(lease.expired());
         }
+    }
+}
+
+namespace
+{
+std::shared_ptr<const ALMetalRenderTarget> deferredGenerated(deferred_presenter_test::Fixture& f,
+    ALMetalCommandBuffer& producer)
+{
+    ALMetalRenderTargetDescriptor descriptor;
+    descriptor.width = deferred_presenter_test::width; descriptor.height = deferred_presenter_test::height;
+    descriptor.colors[0].format = f.format; descriptor.colors[0].shader_read = true;
+    auto result = std::shared_ptr<const ALMetalRenderTarget>(ALMetalRenderTarget::create(*f.device, descriptor, &f.error));
+    REQUIRE(result);
+    auto pass = result->makeRenderPass({}, &f.error); REQUIRE(pass);
+    auto encoder = ALMetalRenderEncoder::begin(producer, *pass, "Real-first optional generated fixture", &f.error);
+    REQUIRE(encoder); REQUIRE(encoder->end(&f.error));
+    return result;
+}
+}
+
+TEST_CASE("A drawable acquired for optional work serves a real arriving during acquisition",
+          "[deferred-presenter][deferred-real-first]")
+{
+    @autoreleasepool
+    {
+        using namespace deferred_presenter_test;
+        for (auto format : {ALMetalPixelFormat::bgra8_unorm, ALMetalPixelFormat::rgba16_float})
+        {
+            CAPTURE(unsigned(format));
+            Fixture f(format, true); Escape escape{f.gate}; f.gate->block_call = 1;
+            auto ui = f.makeTexture(ALMetalTextureUsage::shader_read);
+            auto producer = f.producer(); REQUIRE(producer); f.upload(*producer, *ui, f.pattern());
+            auto generated = deferredGenerated(f, *producer);
+            ALMetalDeferredPresenter::Ticket first, second;
+            REQUIRE(f.presenter->capture(*producer, *ui, generated, .02, 7, 11, {}, {}, first, &f.error)
+                == ALMetalDeferredPresenter::Result::queued);
+            REQUIRE(producer->commit(&f.error)); first.submitted();
+            REQUIRE(eventually([&] { return f.acquisitions() == 2; }));
+            REQUIRE(eventually([&] { return f.presenter->stats().real_copy_completed == 1; }));
+            // Required real is already copied while the optional second native
+            // acquisition is still blocked. Its command did not await G.
+            CHECK(f.presenter->stats().generated_copy_submitted == 0);
+            auto next = f.producer(); REQUIRE(next); f.upload(*next, *ui, f.pattern());
+            REQUIRE(f.presenter->capture(*next, *ui, {}, 0., 7, 11, {}, {}, second, &f.error)
+                == ALMetalDeferredPresenter::Result::queued);
+            REQUIRE(next->commit(&f.error)); second.submitted();
+            REQUIRE(eventually([&] { return f.presenter->stats().producer_wall_samples == 2; }));
+            escape.gate->release();
+            REQUIRE(eventually([&] { return f.presenter->stats().copy_completed == 2 && f.presenter->isIdle(); }));
+            const auto stats = f.presenter->stats();
+            CHECK(stats.real_copy_submitted == 2); CHECK(stats.real_copy_completed == 2);
+            CHECK(stats.generated_copy_submitted == 1); CHECK(stats.generated_copy_completed == 1);
+            CHECK(stats.real_acquire_samples == 2); CHECK(stats.generated_acquire_samples == 1);
+            { std::lock_guard lock(f.journal->mutex);
+              REQUIRE(f.journal->real_ids.size() == 2); REQUIRE(f.journal->generated_ids.size() == 1);
+              CHECK(f.journal->real_ids[0] == 1); CHECK(f.journal->real_ids[1] == 2);
+              CHECK(f.journal->generated_ids[0] == 3); }
+        }
+    }
+}
+
+TEST_CASE("Closing optional work releases its slot but an unassigned native acquisition stays non-idle",
+          "[deferred-presenter][deferred-real-first]")
+{
+    @autoreleasepool
+    {
+        using namespace deferred_presenter_test;
+        Fixture f(ALMetalPixelFormat::bgra8_unorm, true); Escape escape{f.gate}; f.gate->block_call = 1;
+        auto ui = f.makeTexture(ALMetalTextureUsage::shader_read);
+        auto producer = f.producer(); REQUIRE(producer); f.upload(*producer, *ui, f.pattern());
+        auto generated = deferredGenerated(f, *producer);
+        std::weak_ptr<const ALMetalRenderTarget> lease = generated;
+        ALMetalDeferredPresenter::Ticket ticket;
+        REQUIRE(f.presenter->capture(*producer, *ui, generated, .02, 7, 11, {}, {}, ticket, &f.error)
+            == ALMetalDeferredPresenter::Result::queued);
+        REQUIRE(producer->commit(&f.error)); ticket.submitted(); generated.reset();
+        REQUIRE(eventually([&] { return f.acquisitions() == 2 && f.presenter->stats().real_copy_completed == 1; }));
+        ALMetalDeferredPresenter::GenerationControl control;
+        { std::lock_guard lock(f.journal->mutex); control = f.journal->control; }
+        control.close(); control.close(); // One-way and idempotent while acquisition has no assigned reader.
+        REQUIRE(eventually([&] { return lease.expired(); }));
+        CHECK(f.presenter->hasCapacity()); CHECK_FALSE(f.presenter->isIdle());
+        const auto started = std::chrono::steady_clock::now(); f.presenter->stop();
+        CHECK(std::chrono::steady_clock::now() - started < 1s);
+        CHECK_FALSE(f.presenter->isIdle());
+        escape.gate->release();
+        REQUIRE(eventually([&] { return f.presenter->isIdle(); }));
+        CHECK(f.presenter->stats().real_copy_completed == 1);
+        CHECK(f.presenter->stats().generated_copy_submitted == 0);
+        CHECK(f.presenter->stats().generated_closed == 1);
+        { std::lock_guard lock(f.journal->mutex); CHECK(f.journal->real_completed == 1); CHECK_FALSE(f.journal->generated); }
+    }
+}
+
+TEST_CASE("Submitted real and generated GPU reads retain snapshots through stop and closed selection",
+          "[deferred-presenter][deferred-real-first]")
+{
+    @autoreleasepool
+    {
+        using namespace deferred_presenter_test;
+        Fixture f(ALMetalPixelFormat::bgra8_unorm);
+        id<MTLSharedEvent> event = [(__bridge id<MTLDevice>)f.device->nativeHandle() newSharedEvent]; REQUIRE(event);
+        struct Signal { id<MTLSharedEvent> event; ~Signal() { event.signaledValue = 1; } } signal{event};
+        { std::lock_guard lock(f.journal->mutex); f.journal->copy_event = event; f.journal->arm_real_gate = true; }
+        auto ui = f.makeTexture(ALMetalTextureUsage::shader_read);
+        auto producer = f.producer(); REQUIRE(producer); f.upload(*producer, *ui, f.pattern());
+        auto generated = deferredGenerated(f, *producer); std::weak_ptr<const ALMetalRenderTarget> lease = generated;
+        ALMetalDeferredPresenter::Ticket ticket, reserved, excess;
+        REQUIRE(f.presenter->capture(*producer, *ui, generated, .02, 7, 11, {}, {}, ticket, &f.error)
+            == ALMetalDeferredPresenter::Result::queued);
+        REQUIRE(producer->commit(&f.error)); ticket.submitted(); generated.reset();
+        REQUIRE(eventually([&] { return f.presenter->stats().generated_copy_submitted == 1; }));
+        CHECK(f.presenter->stats().real_copy_completed == 0); CHECK(f.presenter->stats().generated_copy_completed == 0);
+        REQUIRE(f.presenter->reserve(reserved, &f.error) == ALMetalDeferredPresenter::Result::queued);
+        CHECK(f.presenter->reserve(excess, &f.error) == ALMetalDeferredPresenter::Result::skipped);
+        ALMetalDeferredPresenter::GenerationControl control;
+        { std::lock_guard lock(f.journal->mutex); control = f.journal->control; }
+        control.close(); f.presenter->stop();
+        CHECK_FALSE(lease.expired()); CHECK_FALSE(f.presenter->isIdle());
+        event.signaledValue = 1;
+        REQUIRE(eventually([&] { return f.presenter->isIdle() && lease.expired(); }));
+        CHECK(f.presenter->stats().real_copy_completed == 1); CHECK(f.presenter->stats().generated_copy_completed == 1);
+        CHECK(f.presenter->stats().copy_submitted == 1); CHECK(f.presenter->stats().copy_completed == 1);
+    }
+}
+
+TEST_CASE("Completed optional Metal copy is selected by the real-first policy with actual host time",
+          "[deferred-presenter][deferred-real-first]")
+{
+    @autoreleasepool
+    {
+        using namespace deferred_presenter_test;
+        Fixture f(ALMetalPixelFormat::bgra8_unorm);
+        auto ui = f.makeTexture(ALMetalTextureUsage::shader_read);
+        auto producer = f.producer(); REQUIRE(producer); f.upload(*producer, *ui, f.pattern());
+        auto generated = deferredGenerated(f, *producer);
+        ALMetalRealPresentationSchedule schedule;
+        schedule.content_epoch = 9; schedule.current_source_frame = 12; schedule.previous_encoded_source_frame = 11;
+        schedule.ready_host_time = CACurrentMediaTime();
+        ALMetalDeferredPresenter::Ticket ticket;
+        REQUIRE(f.presenter->capture(*producer, *ui, generated, .001, 7, 11, {}, {}, ticket, &f.error, schedule)
+            == ALMetalDeferredPresenter::Result::queued);
+        REQUIRE(producer->commit(&f.error)); ticket.submitted();
+        REQUIRE(eventually([&] { return f.completed(); }));
+        ALMetalPairedPresentationPolicy::IssuedState issued;
+        issued.content_epoch = 9; issued.source_frame = 11;
+        ALMetalPairedPresentationPolicy::RealFirstDeadlines deadlines;
+        REQUIRE(ALMetalPairedPresentationPolicy::planRealFirst(CACurrentMediaTime(), schedule, issued,
+            f.presenter->stats().generated_copy_completed == 1, .001, deadlines));
+        CHECK(deadlines.generated_selected);
+        CHECK(deadlines.generated < deadlines.real);
+        CHECK(deadlines.requested_real == schedule.ready_host_time + ALMetalPairedPresentationPolicy::real_latency_budget);
     }
 }

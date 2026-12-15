@@ -741,9 +741,12 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
         // Three sequential admissions exercise expected_mask=2 retirement:
         // leaving a real-only transaction waiting for a nonexistent generated
         // callback would exhaust the Surface's two pending-pair slots.
-        for (unsigned round = 0; round != 3; ++round)
+        for (unsigned round = 0; round != (paired ? 4u : 3u); ++round)
         {
             CAPTURE(round);
+            // A genuine R-only first world establishes the irreversibly issued
+            // predecessor before the paired arm can certify its midpoint.
+            const bool present_generated = paired && round != 0;
             if (round == 2 && CACurrentMediaTime() >= first_real_deadline + .4)
                 SKIP("Native callbacks exceeded the pre-timeout retirement window; do not infer one-callback retirement");
             const auto prior = snapshots().size();
@@ -756,18 +759,36 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
             auto real_pass = real->makeRenderPass({}, &f.error); REQUIRE(real_pass);
             f.draw(frame->commandBuffer(), *real_pass, width, height);
             REQUIRE(frame->commandBuffer().retainUntilCompletion(real, &f.error));
+            ALMetalDeferredPresenter::Ticket ticket;
+            REQUIRE(platform.surface->reserveDeferredPresentation(*f.device, ticket, &f.error)
+                == ALMetalDeferredPresenter::Result::queued);
+            if (round == 0)
+            {
+                // Both existing bounds are reserved before optional work. A
+                // compatible Bridge reset may rebind the unencoded ticket.
+                ALMetalDeferredPresenter::Ticket second, excess;
+                REQUIRE(platform.surface->reserveDeferredPresentation(*f.device, second, &f.error)
+                    == ALMetalDeferredPresenter::Result::queued);
+                CHECK_FALSE(platform.surface->deferredPresentationHasCapacity());
+                CHECK(platform.surface->reserveDeferredPresentation(*f.device, excess, &f.error)
+                    == ALMetalDeferredPresenter::Result::skipped);
+                platform.surface->cancelPendingPairs("contained unbound deferred reservation reset");
+            }
             std::shared_ptr<const ALMetalRenderTarget> generated;
-            if (paired)
+            if (present_generated)
             {
                 generated = make_target(); REQUIRE(generated);
                 auto generated_pass = generated->makeRenderPass({}, &f.error); REQUIRE(generated_pass);
                 f.draw(frame->commandBuffer(), *generated_pass, width, height);
             }
             std::weak_ptr<const ALMetalRenderTarget> generated_lease = generated;
-            ALMetalDeferredPresenter::Ticket ticket;
+            ALMetalRealPresentationSchedule schedule;
+            schedule.ready_host_time = CACurrentMediaTime();
+            schedule.content_epoch = 1; schedule.current_source_frame = round + 1;
+            schedule.previous_encoded_source_frame = round;
             REQUIRE(platform.surface->deferPresentation(*f.device, frame->commandBuffer(),
-                *real->colorTexture(0), generated, paired ? .02 : 0., observer,
-                paired ? std::function<void(double)>{} : real_observer, ticket, &f.error)
+                *real->colorTexture(0), generated, present_generated ? .02 : 0., observer,
+                present_generated ? std::function<void(double)>{} : real_observer, ticket, &f.error, schedule)
                 == ALMetalDeferredPresenter::Result::queued);
             CHECK(graph->stats().valid); CHECK_FALSE(graph->stats().opaque);
             REQUIRE(f.scheduler->submit(*frame, &f.error)); ticket.submitted();
@@ -775,7 +796,7 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
             // No main presentation pump yet. Copy completion alone must retire
             // the generated target lease before display dwell/callbacks.
             REQUIRE(eventually([&] { return platform.surface->deferredPresentationStats().copy_completed == round + 1; }));
-            if (paired) REQUIRE(eventually([&] { return generated_lease.expired(); }));
+            if (present_generated) REQUIRE(eventually([&] { return generated_lease.expired(); }));
             CHECK(snapshots().size() == prior);
             REQUIRE(eventually([&] {
                 SDL_PumpEvents(); platform.surface->presentationVisibility();
@@ -786,10 +807,10 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
                 };
                 bool real_observed;
                 { std::lock_guard lock(journal->mutex);
-                  real_observed = journal->real_only_callbacks.size() - prior_real_only == (paired ? 0u : 1u); }
+                  real_observed = journal->real_only_callbacks.size() - prior_real_only == (present_generated ? 0u : 1u); }
                 return (count(ALMetalSurfacePairEventKind::scheduled) == 1 &&
                         count(ALMetalSurfacePairEventKind::realPresented) == 1 &&
-                        count(ALMetalSurfacePairEventKind::generatedPresented) == (paired ? 1 : 0) && real_observed) ||
+                        count(ALMetalSurfacePairEventKind::generatedPresented) == (present_generated ? 1 : 0) && real_observed) ||
                     count(ALMetalSurfacePairEventKind::cancelled) != 0 ||
                     count(ALMetalSurfacePairEventKind::gpuFailed) != 0 ||
                     count(ALMetalSurfacePairEventKind::skipped) != 0;
@@ -805,13 +826,14 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
             });
             INFO(f.error); REQUIRE(scheduled != current.end());
             REQUIRE(scheduled->pair_id != 0); CHECK(scheduled->surface_generation == generation);
-            if (paired) CHECK(scheduled->generated_drawable_id != scheduled->real_drawable_id);
+            CHECK(scheduled->expected_mask == (present_generated ? 3u : 2u));
+            if (present_generated) CHECK(scheduled->generated_drawable_id != scheduled->real_drawable_id);
             else CHECK(scheduled->generated_drawable_id == 0);
             CHECK(scheduled->native_command_status == static_cast<std::uint32_t>(MTLCommandBufferStatusCompleted));
             CHECK(scheduled->native_error_code == 0);
             CHECK(scheduled->gpu_completion_time > 0.); CHECK(scheduled->gpu_end_time > scheduled->gpu_start_time);
             CHECK(scheduled->request_time > 0.); CHECK(scheduled->real_deadline > scheduled->request_time);
-            if (paired) CHECK(std::abs(scheduled->real_deadline - scheduled->generated_deadline - .02) < 1.e-9);
+            if (present_generated) CHECK(std::abs(scheduled->real_deadline - scheduled->generated_deadline - .02) < 1.e-9);
             else CHECK(scheduled->generated_deadline == 0.);
             if (round == 0) first_real_deadline = scheduled->real_deadline;
             unsigned real_count = 0, generated_count = 0;
@@ -831,9 +853,9 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
                      event.kind == ALMetalSurfacePairEventKind::generatedPresented) &&
                     std::isfinite(event.presented_time) && event.presented_time > 0.) ++observed_positive;
             }
-            CHECK(real_count == 1); CHECK(generated_count == (paired ? 1u : 0u));
+            CHECK(real_count == 1); CHECK(generated_count == (present_generated ? 1u : 0u));
             { std::lock_guard lock(journal->mutex);
-              CHECK(journal->real_only_callbacks.size() - prior_real_only == (paired ? 0u : 1u)); }
+              CHECK(journal->real_only_callbacks.size() - prior_real_only == (present_generated ? 0u : 1u)); }
             CHECK(platform.surface->deferredPresentationStats().copy_submitted == round + 1);
         }
         // Cancellation after snapshot capture but before producer submission

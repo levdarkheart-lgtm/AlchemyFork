@@ -82,7 +82,7 @@ struct ALMetalPresentationVisibility
 
 enum class ALMetalSurfacePairEventKind
 {
-    scheduled, generatedPresented, realPresented, cancelled, gpuFailed, skipped,
+    scheduled, generatedPresented, realPresented, cancelled, gpuFailed, skipped, optionalExpired,
 };
 
 struct ALMetalSurfacePairEvent
@@ -98,6 +98,8 @@ struct ALMetalSurfacePairEvent
     double visibility_age_seconds = 0.;
     std::uint32_t native_command_status = 0;
     std::int64_t native_error_code = 0;
+    std::uint32_t expected_mask = 3, observed_mask = 0;
+    double requested_real_deadline = 0., real_lateness = 0.;
     bool old_epoch = false;
     std::string reason;
 };
@@ -224,7 +226,8 @@ public:
     ALMetalDeferredPresenter::Result deferPresentation(const ALMetalDevice&, ALMetalCommandBuffer&,
         const ALMetalTexture& real_ui, std::shared_ptr<const ALMetalRenderTarget> generated,
         double half_interval, PairObserver, std::function<void(double)>,
-        ALMetalDeferredPresenter::Ticket&, std::string* error = nullptr);
+        ALMetalDeferredPresenter::Ticket&, std::string* error = nullptr,
+        const ALMetalRealPresentationSchedule& schedule = {});
     ALMetalDeferredPresenter::Stats deferredPresentationStats() const noexcept;
     void stopDeferredPresentation() noexcept;
 
