@@ -20497,6 +20497,8 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 - 2026-12-15: Owner rejects producer-split70021 pacing and confirms Off recovery. Actual timeline supports moving blocking drawable acquisition off main; it also contains an unclassified large allocation-adjacent gap, so this is not claimed to explain every lost interval. One canonical CPU worker and fixed2 immutable UI slots now separate acquisition/copy from producer admission. Resizing waits by skipping admission until retiring slots are idle, without a main join. Startup authority uses the actual reference route before enabling async admission. No push/main/release authorization or owner acceptance is inferred.
 
+- 2026-12-15: Owner explicitly directs continued work after production promotions. [Selected real-first attempt](work/active/issue-67-presentation-lock.md) uses existing owners with independent R copying, permanent G closure at first R-ready drain, content/epoch guards and a declared50ms real-target allowance. The target no longer derives from slowed FX half-interval; late/native-order constraints remain separate. Local/defaultOff only; no repair or performance acceptance, and no new viewer/host run yet.
+
 ## PPD-843 — Deferred free slots retain observer captures after abandonment
 
 - Status: ready_for_owner

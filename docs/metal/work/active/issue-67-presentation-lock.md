@@ -928,3 +928,31 @@ intervening content and retained-UI redraws. No new test host or weakened origin
 scanout oracle. Optional FX remains in the required producer/canonical queue, so
 this stage alone cannot promise Off throughput or strict real deadline delivery.
 Do not repeat another owner On run before a coherent implementation and tests.
+
+
+## Selected next local repair — real-first deferred presentation
+
+Owner explicitly corrects the premature stop and directs continued interpolation
+work. Implement now in existing native owners; keep defaultOff, local/unaccepted.
+Use an explicit50ms experimental real latency allowance anchored with the actual
+CA host-clock observation before optional Bridge encoding. This is a declared
+local test policy, not a measured cure or production latency acceptance. The
+requested real deadline never scales with admitted FX gaps or copy completion;
+late real/native-order constraints are reported separately. Generated deadline
+is requested real target minus actual FX half-interval; missing/late/content-stale
+generation is withheld without postponing the real target.
+
+Required invariants: one unassigned acquisition with real priority after return;
+independent R/G copy completion/leases; reserve the existing pair owner before
+copy; publish once on R completion; final2/3mask and Gclosure before native calls;
+no duplicate publication or late upgrade; current Surface/context/visibility
+boundaries; monotonic content from retained-color source_frame, not UI serial.
+An intervening already-issued real invalidates the older generated midpoint.
+Two immutable slots/three drawables and existing main-only unlocked issuance stay.
+No new test host or standalone scanout workaround. Optional FX remains inside
+the producer/canonical queue: this repair cannot promise Off throughput.
+
+Root integrates/builds/records evidence. Exclusive helper worktrees own policy,
+native Surface/deferred lifecycle and Bridge/UI metadata wiring. Build and scoped
+CPU/API/GPU regressions follow combined source review; owner login/camera/On
+remains owner-controlled after a source-pinned candidate is ready.
