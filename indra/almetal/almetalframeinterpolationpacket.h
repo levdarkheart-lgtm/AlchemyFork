@@ -8,10 +8,19 @@
 #include "almetalframeinterpolator.h"
 #include "almetalretainedbackground.h"
 
+enum class ALMetalFrameInterpolationDisposition
+{
+    real_packet,
+    // Spatial75 skipped only optional motion/generation admission. Its last
+    // admitted pose/color predecessor remains authoritative; real UI proceeds.
+    spatial_budget_skip
+};
+
 struct ALMetalFrameInterpolationPacket
 {
     bool requested = false;
     bool retained_ui_redraw = false;
+    ALMetalFrameInterpolationDisposition disposition = ALMetalFrameInterpolationDisposition::real_packet;
     std::string suspension;
     std::uint64_t source_frame = 0;
     double world_time_seconds = 0.;
@@ -29,6 +38,9 @@ struct ALMetalFrameInterpolationStatus
     bool requested = false;
     std::string state = "off", reason, last_failure;
     std::uint64_t real_submitted = 0, generated_submitted = 0;
+    // Successfully committed, MetalFX-ready outputs versus outputs withheld
+    // because an intervening real-only world has already entered display.
+    std::uint64_t generated_encoded = 0, generated_withheld = 0, spatial_budget_skipped = 0;
     std::uint64_t real_presented = 0, generated_presented = 0, dropped = 0;
     std::uint64_t cancelled = 0, old_epoch_callbacks = 0;
     double last_gpu_completion_time = 0., last_request_time = 0.;

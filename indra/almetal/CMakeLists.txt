@@ -349,6 +349,7 @@ if(AL_BUILD_TESTS)
             tests/almetal_paired_presentation_policy_test.cpp
             tests/almetal_surface_handoff_test.cpp
             tests/almetal_deferred_presenter_test.mm
+            tests/almetal_interpolation_pressure_test.mm
             tests/almetal_ui_submission_transaction_test.cpp
             tests/almetal_spatial_scaler_test.mm
             tests/almetal_spatial_presentation_test.mm
@@ -479,6 +480,7 @@ if(AL_BUILD_TESTS)
                               tests/almetal_paired_presentation_policy_test.cpp
                               tests/almetal_surface_handoff_test.cpp
                               tests/almetal_deferred_presenter_test.mm
+                              tests/almetal_interpolation_pressure_test.mm
                               tests/almetal_ui_submission_transaction_test.cpp
                               tests/almetal_spatial_scaler_test.mm
                               tests/almetal_spatial_presentation_test.mm

@@ -38,13 +38,14 @@ struct ALMetalFrameInterpolationBridge::Impl
     std::unique_ptr<ALMetalFrameInterpolator> effect;
     std::shared_ptr<ALMetalRenderTargetPool> pool;
     ALMetalRetainedBackground::Lease previous_color;
-    std::uint64_t previous_world = 0;
+    std::uint64_t previous_world = 0, previous_source_frame = 0;
     double previous_time = 0., minimum_duration = 0.;
     std::shared_ptr<Consumers> consumers;
     std::shared_ptr<Counters> counters = std::make_shared<Counters>();
     ALMetalFrameInterpolator::Encoding encoding;
     std::uint64_t gpu_failures = 0;
     bool encoding_attempted = false, cancel_pending_pairs = false;
+    bool spatial_real_gap = false, pending_spatial_budget_skip = false, presentation_ready = false;
     explicit Impl(const ALMetalDevice& d) : device(d) {}
     void suspend(const char* reason, bool invalidate = true)
     {
@@ -52,7 +53,8 @@ struct ALMetalFrameInterpolationBridge::Impl
         {
             cancel_pending_pairs = true;
             if (effect) effect->invalidate();
-            previous_color.reset(); previous_world = 0; previous_time = 0.;
+            previous_color.reset(); previous_world = 0; previous_source_frame = 0; previous_time = 0.;
+            spatial_real_gap = false; pending_spatial_budget_skip = false;
         }
         std::lock_guard lock(counters->mutex);
         if (invalidate)
@@ -106,6 +108,27 @@ try
     }
     if (restart) { p.suspend("recovering dropped/incomplete paired presentation (cause in diagnostics)"); return true; }
     if (cooldown) { p.suspend("paired presentation recovery cooldown"); return true; }
+    if (packet->disposition == ALMetalFrameInterpolationDisposition::spatial_budget_skip)
+    {
+        // This is a typed, continuity-checked omission of an optional Spatial
+        // transaction, not a reconstruction failure or a new motion packet.
+        // Do not cancel the shared Surface epoch: it also owns real-only UI.
+        const auto elapsed = packet->world_time_seconds - p.previous_time;
+        if (!packet->suspension.empty() || !packet->color_owner || !p.previous_color ||
+            packet->color_owner->source_frame != packet->source_frame ||
+            packet->source_frame <= p.previous_source_frame || packet->camera.world_id ||
+            packet->camera.reset || packet->camera.previous_world_id != p.previous_world ||
+            packet->motion_owner || packet->generation_credit ||
+            packet->color_owner->context != p.previous_color->context ||
+            packet->camera.context != ALMetalFrameInterpolatorContext{
+                packet->color_owner->context.surface_identity, packet->color_owner->context.surface_generation,
+                packet->color_owner->context.output_epoch, packet->color_owner->context.linear_display} ||
+            !std::isfinite(elapsed) || elapsed <= 0. || elapsed > .2)
+        { p.suspend("Spatial budget skip has no matching admitted predecessor"); return true; }
+        p.pending_spatial_budget_skip = true;
+        p.suspend("Spatial generation budget busy; real-only display continues", false);
+        return true;
+    }
     if (packet->retained_ui_redraw && packet->color_owner && p.previous_color &&
         packet->color_owner->context == p.previous_color->context &&
         packet->color_owner->source_frame == p.previous_color->source_frame &&
@@ -184,7 +207,10 @@ try
         }
     }
     p.consumers = std::move(consumers);
-    p.minimum_duration = p.encoding.interpolation_ready ? double(frame.delta_seconds)*.5 : 0.;
+    // A real-only world intervened. Ingest this coherent admitted predecessor
+    // pair, but never display its older midpoint after that real world.
+    p.presentation_ready = p.encoding.interpolation_ready && !p.spatial_real_gap;
+    p.minimum_duration = p.presentation_ready ? double(frame.delta_seconds)*.5 : 0.;
     {
         std::lock_guard lock(p.counters->mutex);
         if (reset) {
@@ -193,8 +219,11 @@ try
         }
         p.consumers->observation->epoch = p.counters->epoch;
         p.consumers->observation->desired_interval = p.minimum_duration;
-        p.counters->value.state = p.encoding.interpolation_ready ? "awaiting presentation" : "warmup";
-        p.counters->value.reason = p.encoding.interpolation_ready ? "" : "two real-only seed calls after reset";
+        p.counters->value.state = p.presentation_ready ? "awaiting presentation" :
+            p.encoding.interpolation_ready ? "history ingestion" : "warmup";
+        p.counters->value.reason = p.presentation_ready ? "" : p.encoding.interpolation_ready
+            ? "generated midpoint withheld after a real-only Spatial budget skip"
+            : "two real-only seed calls after reset";
     }
     return true;
 }
@@ -207,7 +236,7 @@ catch (const std::bad_alloc&)
 
 const ALMetalTexture* ALMetalFrameInterpolationBridge::generated() const noexcept
 {
-    return mImpl->encoding.interpolation_ready && mImpl->consumers
+    return mImpl->presentation_ready && mImpl->consumers
         ? mImpl->consumers->output->colorTexture(0) : nullptr;
 }
 double ALMetalFrameInterpolationBridge::halfInterval() const noexcept { return mImpl->minimum_duration; }
@@ -215,7 +244,7 @@ double ALMetalFrameInterpolationBridge::halfInterval() const noexcept { return m
 std::shared_ptr<const void> ALMetalFrameInterpolationBridge::presentationOwner() const noexcept
 { return mImpl->consumers; }
 std::shared_ptr<const ALMetalRenderTarget> ALMetalFrameInterpolationBridge::generatedOwner() const noexcept
-{ return mImpl->encoding.interpolation_ready && mImpl->consumers ? mImpl->consumers->output : nullptr; }
+{ return mImpl->presentation_ready && mImpl->consumers ? mImpl->consumers->output : nullptr; }
 
 ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
 {
@@ -318,7 +347,13 @@ void ALMetalFrameInterpolationBridge::settle(bool committed, const std::string* 
     if (!p.encoding.ticket)
     {
         std::lock_guard lock(p.counters->mutex);
-        if (committed && p.counters->value.requested) ++p.counters->value.real_submitted;
+        if (committed && p.counters->value.requested)
+        {
+            ++p.counters->value.real_submitted;
+            if (p.pending_spatial_budget_skip)
+            { p.spatial_real_gap = true; ++p.counters->value.spatial_budget_skipped; }
+        }
+        p.pending_spatial_budget_skip = false; p.presentation_ready = false;
         return;
     }
     std::string submission_error;
@@ -326,10 +361,17 @@ void ALMetalFrameInterpolationBridge::settle(bool committed, const std::string* 
     {
         p.previous_color = p.consumers->current.color_owner;
         p.previous_world = p.consumers->current.camera.world_id;
+        p.previous_source_frame = p.consumers->current.source_frame;
         p.previous_time = p.consumers->current.world_time_seconds;
+        p.spatial_real_gap = false; // Only actual producer commitment retires the gap.
         std::lock_guard lock(p.counters->mutex);
         ++p.counters->value.real_submitted;
-        if (p.encoding.interpolation_ready) ++p.counters->value.generated_submitted;
+        if (p.encoding.interpolation_ready)
+        {
+            ++p.counters->value.generated_encoded;
+            if (p.presentation_ready) ++p.counters->value.generated_submitted;
+            else ++p.counters->value.generated_withheld;
+        }
     }
     else
     {
@@ -337,7 +379,7 @@ void ALMetalFrameInterpolationBridge::settle(bool committed, const std::string* 
         p.suspend(!submission_error.empty() ? submission_error.c_str() :
             failure && !failure->empty() ? failure->c_str() : "interpolation/UI command did not commit");
     }
-    p.encoding = {}; p.consumers.reset(); p.minimum_duration = 0.;
+    p.encoding = {}; p.consumers.reset(); p.minimum_duration = 0.; p.presentation_ready = false;
 }
 ALMetalFrameInterpolationStatus ALMetalFrameInterpolationBridge::status() const
 {

@@ -1615,6 +1615,12 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
                 static_cast<unsigned long long>(status.cancelled),
                 static_cast<unsigned long long>(status.old_epoch_callbacks),
                 status.scheduled_tail_seconds*1000.);
+        if (status.requested)
+            mMetalFrameInterpolationStatus += llformat(
+                " | generation encoded/withheld %llu/%llu; Spatial budget skips %llu",
+                static_cast<unsigned long long>(status.generated_encoded),
+                static_cast<unsigned long long>(status.generated_withheld),
+                static_cast<unsigned long long>(status.spatial_budget_skipped));
         if (status.requested && status.last_request_time>0.)
             mMetalFrameInterpolationStatus += llformat(" | deadline G/R %.6f/%.6f; GPU done/request %.6f/%.6f",
                 status.generated_deadline,status.real_deadline,status.last_gpu_completion_time,status.last_request_time);

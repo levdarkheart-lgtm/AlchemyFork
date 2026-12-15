@@ -18,6 +18,8 @@ public:
     // false means partial native encoding may exist: abandon the command.
     bool encode(ALMetalSurface&, ALMetalCommandBuffer&, const ALMetalTexture& composited_ui,
                 const ALMetalFrameInterpolationPacket*, std::string*);
+    // Present-ready only. A post-budget-gap MetalFX output is ingested into
+    // history without exposing a midpoint older than an intervening real UI.
     const ALMetalTexture* generated() const noexcept;
     double halfInterval() const noexcept;
     std::shared_ptr<const void> presentationOwner() const noexcept;

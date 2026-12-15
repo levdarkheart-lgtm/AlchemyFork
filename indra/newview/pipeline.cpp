@@ -8790,6 +8790,11 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                         capture.temporal_ticket=0;
                         capture.temporal_submitted=capture.temporal_effective;
                         capture.spatial_motion_submitted=capture.spatial_interpolation_effective;
+                        if (capture.spatial_interpolation_effective)
+                        {
+                            capture.spatial_motion_predecessor=std::move(capture.spatial_motion_pending);
+                            capture.spatial_motion_pending.reset();
+                        }
                         capture.interpolation_last_real_time = capture.interpolation_world_time;
                         capture.temporal_previous_camera_position=capture.temporal_camera_position;
                         capture.temporal_previous_camera_direction=capture.temporal_camera_direction;
@@ -11474,9 +11479,18 @@ void LLPipeline::endMetalWorldUICompositionCapture()
         interpolation.world_time_seconds = capture.interpolation_world_time;
         interpolation.camera = capture.interpolation_camera;
         interpolation.color_owner = capture.ui_frame_background;
+        if (interpolation.color_owner)
+        {
+            const auto& context=interpolation.color_owner->context;
+            interpolation.camera.context={context.surface_identity,context.surface_generation,
+                context.output_epoch,context.linear_display};
+        }
         if (!surface_ready || capture.world_ui_chain_snapshot || gSnapshot || gCubeSnapshot ||
             capture.world_ui_chain_debug_color || !isMainWorldPass())
             interpolation.suspension = "this view is real-only";
+        else if (capture.spatial_generation_budget_skipped && interpolation.color_owner &&
+            interpolation.color_owner->source_frame==gFrameCount && capture.presentation_resolution_mode==2u)
+            interpolation.disposition=ALMetalFrameInterpolationDisposition::spatial_budget_skip;
         else if (!capture.motionHistoryActive() || !capture.submittedMotionWorld() ||
             !capture.temporal_motion || !interpolation.color_owner ||
             interpolation.color_owner->source_frame != gFrameCount)

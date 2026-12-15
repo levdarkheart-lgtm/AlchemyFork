@@ -399,3 +399,35 @@ legitimate incomplete producers can exhaust the lane. Do not simply keep
 mismatched motion/color history or raise caps. Generic SDL/swap pumping was
 traced and ruled out as the proposed missing-pump cause. Next proof must cover
 continuous production and actual Bridge cancellation before another owner trial.
+
+## PPD844 coherent Spatial pressure candidate
+
+Renderer acceptance class remains Class3: the existing interpolation experiment
+is explicitly defaultOff, with ordinary real presentation as reference; no
+default/quality acceptance or cadence gain is inferred. This is a correctness
+repair inside that experimental path. The earlier saved22ms main-drawable wait
+remains the measured stall target; this repair does not remove MetalFX's measured
+12.44ms GPU cost or promise a net gain. No shader math/cap/queue/decoder changes.
+
+Typed spatial_budget_skip is admitted only for actual in_flight/frame_work
+pressure with a matching last-admitted motion descriptor, Surface/device/output
+context, dimensions/origin/medium/Z, fresh cut-free camera and0<delta<=200ms.
+Denied real worlds do not begin/stage/commit motion history. Bridge retains the
+matching admitted colour/time and leaves compatible real-display epochs alive.
+The first next-admitted MetalFX call ingests that coherent longer predecessor
+without exposing its already-old midpoint; only the following admitted pair can
+expose generated output. Explicit cuts/context/time/failure resets stay strict.
+Temporal/Aurora behavior, snapshot/nativeExact authority and Off reference stay
+unchanged. New committed encoded/withheld/skip diagnostics distinguish the work.
+
+Regression846895691f contains actual Bridge native seeds, four gated overlapping
+producer bursts(fixed2slots plus skipped third), typed pressure, real callbacks,
+ingest-only recovery and generated resumption, plus explicit camera-cut/Surface
+generation cancellation controls. It assumes no nonzero native drawable IDs.
+The shared-event test control intentionally uses documented nativeHandle and
+asserts the resulting opaque test encoding; production typed-resource policy is
+unchanged. Source-only canonical Release-flag syntax passes; physical GPU tests
+and a negative control remain unrun while owner uses restored70021. The candidate
+will compile into the inactive Deferred Review bundle, preserving running
+Submission Review5521/sourcef0a89 and its profile. No owner On run is requested
+until the actual overlapping regression and hard controls execute successfully.
