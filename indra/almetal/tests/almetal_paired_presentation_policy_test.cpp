@@ -320,3 +320,31 @@ TEST_CASE("Invalid host clocks and excessive irreversible tails fail without mut
     CHECK(issued.last_native_deadline == 99.98);
     CHECK(issued.source_frame == 8);
 }
+
+TEST_CASE("Generated decision stays inside the unchanged required-real budget",
+          "[paired-presentation-policy]")
+{
+    using Policy = ALMetalPairedPresentationPolicy;
+    auto schedule = realSchedule();
+    const double decision = Policy::generatedDecisionTime(schedule, .02);
+    CHECK(std::abs(decision - (schedule.ready_host_time + .05 - .02 - .001)) < 1.e-12);
+    Policy::IssuedState issued{99.98, 5, 8};
+    Policy::RealFirstDeadlines early, closed;
+    REQUIRE(Policy::planRealFirst(decision - .001, schedule, issued, true, .02, early));
+    CHECK(early.generated_selected);
+    REQUIRE(Policy::planRealFirst(decision, schedule, issued, false, .02, closed));
+    CHECK_FALSE(closed.generated_selected);
+    CHECK(closed.requested_real == early.requested_real);
+    CHECK(closed.real == early.real);
+    CHECK(decision < closed.requested_real);
+}
+
+TEST_CASE("Generated decision rejects malformed timing without inventing a later real target",
+          "[paired-presentation-policy]")
+{
+    using Policy = ALMetalPairedPresentationPolicy;
+    for (double interval : {0., -1., .101, std::numeric_limits<double>::quiet_NaN()})
+        CHECK(Policy::generatedDecisionTime(realSchedule(), interval) == 0.);
+    auto schedule = realSchedule(); schedule.ready_host_time = 0.;
+    CHECK(Policy::generatedDecisionTime(schedule, .02) == 0.);
+}

@@ -90,8 +90,9 @@ struct ALMetalSurfacePairEvent
     ALMetalSurfacePairEventKind kind = ALMetalSurfacePairEventKind::cancelled;
     std::uint64_t pair_id = 0, surface_generation = 0;
     std::uint64_t generated_drawable_id = 0, real_drawable_id = 0;
-    // Completion callback host observation and actual native GPU timestamps
-    // are distinct; callback delivery may be delayed after GPU execution.
+    // Copy-ready host observation, from a GPU-event notification or terminal
+    // command callback. This is not whole-producer completion or GPU execution
+    // cost; the typed readiness/producer flags distinguish those facts.
     double gpu_completion_time = 0., gpu_start_time = 0., gpu_end_time = 0., request_time = 0.;
     double generated_deadline = 0., real_deadline = 0., presented_time = 0.;
     ALMetalPresentationVisibility visibility;
@@ -100,6 +101,9 @@ struct ALMetalSurfacePairEvent
     std::int64_t native_error_code = 0;
     std::uint32_t expected_mask = 3, observed_mask = 0;
     double requested_real_deadline = 0., real_lateness = 0.;
+    // Early shared-event proof has no whole-command GPU timestamps. If a fused
+    // producer has completed, its timestamps cover that entire UI/FX command.
+    bool gpu_readiness_proven = false, producer_complete = false;
     bool old_epoch = false;
     std::string reason;
 };
@@ -223,6 +227,10 @@ public:
     bool deferredPresentationHasCapacity() const noexcept;
     ALMetalDeferredPresenter::Result reserveDeferredPresentation(const ALMetalDevice&,
         ALMetalDeferredPresenter::Ticket&, std::string* error = nullptr);
+    ALMetalDeferredPresenter::Result prepareDeferredRealPresentation(const ALMetalDevice&, ALMetalCommandBuffer&,
+        const ALMetalTexture& real_ui, ALMetalDeferredPresenter::Ticket&, std::string* error = nullptr);
+    bool reserveDeferredGeneratedPresentation(ALMetalDeferredPresenter::Ticket&,
+        const ALMetalRealPresentationSchedule&, double half_interval) noexcept;
     ALMetalDeferredPresenter::Result deferPresentation(const ALMetalDevice&, ALMetalCommandBuffer&,
         const ALMetalTexture& real_ui, std::shared_ptr<const ALMetalRenderTarget> generated,
         double half_interval, PairObserver, std::function<void(double)>,

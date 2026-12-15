@@ -774,6 +774,15 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
                     == ALMetalDeferredPresenter::Result::skipped);
                 platform.surface->cancelPendingPairs("contained unbound deferred reservation reset");
             }
+            if (present_generated)
+                REQUIRE(eventually([&] { return platform.surface->deferredPresentationStats().prefetched_available >= 2; }));
+            REQUIRE(platform.surface->prepareDeferredRealPresentation(*f.device, frame->commandBuffer(),
+                *real->colorTexture(0), ticket, &f.error) == ALMetalDeferredPresenter::Result::queued);
+            ALMetalRealPresentationSchedule schedule;
+            schedule.ready_host_time = ticket.readyHostTime();
+            schedule.content_epoch = 1; schedule.current_source_frame = round + 1;
+            schedule.previous_encoded_source_frame = round;
+            if (present_generated) REQUIRE(platform.surface->reserveDeferredGeneratedPresentation(ticket, schedule, .02));
             std::shared_ptr<const ALMetalRenderTarget> generated;
             if (present_generated)
             {
@@ -782,10 +791,6 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
                 f.draw(frame->commandBuffer(), *generated_pass, width, height);
             }
             std::weak_ptr<const ALMetalRenderTarget> generated_lease = generated;
-            ALMetalRealPresentationSchedule schedule;
-            schedule.ready_host_time = CACurrentMediaTime();
-            schedule.content_epoch = 1; schedule.current_source_frame = round + 1;
-            schedule.previous_encoded_source_frame = round;
             REQUIRE(platform.surface->deferPresentation(*f.device, frame->commandBuffer(),
                 *real->colorTexture(0), generated, present_generated ? .02 : 0., observer,
                 present_generated ? std::function<void(double)>{} : real_observer, ticket, &f.error, schedule)
@@ -829,9 +834,20 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
             CHECK(scheduled->expected_mask == (present_generated ? 3u : 2u));
             if (present_generated) CHECK(scheduled->generated_drawable_id != scheduled->real_drawable_id);
             else CHECK(scheduled->generated_drawable_id == 0);
-            CHECK(scheduled->native_command_status == static_cast<std::uint32_t>(MTLCommandBufferStatusCompleted));
             CHECK(scheduled->native_error_code == 0);
-            CHECK(scheduled->gpu_completion_time > 0.); CHECK(scheduled->gpu_end_time > scheduled->gpu_start_time);
+            CHECK(scheduled->gpu_completion_time > 0.);
+            if (scheduled->gpu_readiness_proven)
+            {
+                CHECK(scheduled->native_command_status >= static_cast<std::uint32_t>(MTLCommandBufferStatusCommitted));
+                CHECK(scheduled->native_command_status <= static_cast<std::uint32_t>(MTLCommandBufferStatusCompleted));
+                CHECK(scheduled->gpu_end_time == 0.); // Event proof has no isolated copy GPU timestamps.
+            }
+            else
+            {
+                REQUIRE(scheduled->producer_complete);
+                CHECK(scheduled->native_command_status == static_cast<std::uint32_t>(MTLCommandBufferStatusCompleted));
+                CHECK(scheduled->gpu_end_time > scheduled->gpu_start_time);
+            }
             CHECK(scheduled->request_time > 0.); CHECK(scheduled->real_deadline > scheduled->request_time);
             if (present_generated) CHECK(std::abs(scheduled->real_deadline - scheduled->generated_deadline - .02) < 1.e-9);
             else CHECK(scheduled->generated_deadline == 0.);

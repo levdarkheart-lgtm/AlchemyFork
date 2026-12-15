@@ -44,9 +44,16 @@ struct ALMetalPairedPresentationPolicy
     };
     double previous_real_deadline = 0.;
 
-    // The Surface closes the generated opportunity at its first real-ready
-    // drain and updates issued state only after irreversible native issue.
+    // The Surface decides by the fixed generated opportunity deadline within
+    // R's unchanged target, and updates content only after irreversible issue.
     // This helper neither waits for generated work nor mutates either state.
+    static double generatedDecisionTime(const ALMetalRealPresentationSchedule& schedule, double half_interval) noexcept
+    {
+        if (!std::isfinite(schedule.ready_host_time) || schedule.ready_host_time <= 0. ||
+            !std::isfinite(half_interval) || half_interval <= 0. || half_interval > maximum_half_interval) return 0.;
+        return schedule.ready_host_time + real_latency_budget - half_interval - scheduling_lead;
+    }
+
     static bool planRealFirst(double now, const ALMetalRealPresentationSchedule& schedule,
         const IssuedState& issued, bool generated_copied, double half_interval,
         RealFirstDeadlines& result) noexcept

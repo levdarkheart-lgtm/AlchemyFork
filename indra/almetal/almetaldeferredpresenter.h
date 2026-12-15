@@ -20,6 +20,10 @@ public:
         std::uint64_t copy_submitted = 0, copy_completed = 0;
         std::uint64_t real_copy_submitted = 0, real_copy_completed = 0;
         std::uint64_t generated_copy_submitted = 0, generated_copy_completed = 0, generated_closed = 0;
+        std::uint64_t producer_real_copies = 0, producer_generated_copies = 0, fallback_real_copies = 0;
+        std::uint64_t real_gpu_readiness = 0, generated_gpu_readiness = 0;
+        std::uint32_t prefetched_available = 0, pending_slots = 0;
+        double real_readiness_seconds = 0., generated_readiness_seconds = 0.;
         std::uint64_t unassigned_acquire_samples = 0;
         double unassigned_acquire_seconds = 0.;
         // Cumulative observed intervals in seconds, with distinct sample
@@ -43,12 +47,15 @@ public:
         std::uint64_t mSerial = 0;
         friend struct State;
     };
-    enum class CopyStage { realSubmitted, generatedSubmitted, realCompleted, generatedCompleted, retired };
+    enum class CopyStage { realSubmitted, generatedSubmitted, realCompleted, generatedCompleted, producerCompleted, retired };
     struct Ready
     {
         // Borrowed only for this callback; receiver must retain native drawables.
         CopyStage stage = CopyStage::realCompleted;
         bool success = true, all_reads_retired = false;
+        bool gpu_readiness_proven = false, producer_complete = false;
+        std::uint32_t native_command_status = 0;
+        std::int64_t native_error_code = 0;
         std::shared_ptr<void> presentation;
         GenerationControl generation_control;
         void* generated = nullptr;
@@ -70,24 +77,18 @@ public:
         Ticket& operator=(const Ticket&) = delete;
         // A reservation is not a GPU writer. A skipped Surface finalization
         // must still abandon it even if the unrelated UI producer committed.
-        void submitted() noexcept
-        {
-            if (mProducer)
-            {
-                mSubmitted = true;
-                // The captured slot and native handoff now own this lease.
-                // Keeping a second owner in the acknowledged ticket delays
-                // retirement after GPU completion or a hard cancellation.
-                mPresentation.reset();
-            }
-        }
+        void submitted() noexcept;
+        bool producerRealCopyPrepared() const noexcept { return mProducerReal; }
+        double readyHostTime() const noexcept { return mReadyHostTime; }
+
     private:
         std::shared_ptr<State> mState;
         std::shared_ptr<void> mPresentation;
         std::shared_ptr<const ALMetalCommandCompletion> mProducer;
         std::uint32_t mSlot = 0;
         std::uint64_t mSerial = 0;
-        bool mSubmitted = false;
+        bool mSubmitted = false, mPrepared = false, mProducerReal = false, mGeneratedReserved = false;
+        double mReadyHostTime = 0.;
         friend class ALMetalDeferredPresenter;
         friend class ALMetalSurface;
     };
@@ -100,10 +101,15 @@ public:
     // still required before optional encoding. Neither call waits for a slot.
     bool hasCapacity() const noexcept;
     Result reserve(Ticket&, std::string*);
-    // Main-only, never waits for a slot/drawable. Producer owns all snapshot
-    // writes. Only successful producer completion wakes the serial worker.
-    // An already-reserved ticket is finalized here. Callers without one keep
-    // the existing single-call admission behavior.
+    Result prepareReal(ALMetalCommandBuffer&, const ALMetalTexture&, Ticket&, std::string*);
+    bool reserveGenerated(Ticket&) noexcept;
+    bool acquisitionInFlight() const noexcept;
+    // Main-only, never waits for a slot/drawable. prepareReal encodes an
+    // already-prefetched R copy in the original producer, or an immutable
+    // fallback snapshot. capture finalizes metadata and optional G after FX.
+    // CPU-confirmed submission wakes fallback copying; actual GPU event/command
+    // proof gates issue, and whole-producer completion retains all read leases.
+    // One-call callers prepare and finalize together for source compatibility.
     Result capture(ALMetalCommandBuffer& producer, const ALMetalTexture& real_ui,
         std::shared_ptr<const ALMetalRenderTarget> generated, double half_interval,
         std::uint64_t epoch, std::uint64_t generation,

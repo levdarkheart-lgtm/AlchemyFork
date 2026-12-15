@@ -123,9 +123,10 @@ namespace
         struct OptionalWatch { std::weak_ptr<PairedPresentationOwner> owner; std::uint64_t pair_id = 0; };
         std::array<OptionalWatch, 2> optional;
         ALMetalSurfaceCallbacks::MainOwnerHandoff<PairedPresentationOwner, 2> ready;
-        dispatch_source_t wakeup = nil;
+        dispatch_source_t wakeup = nil, decision_timer = nil;
         bool draining = false; // Main-owner only; native calls can reenter.
-        ~PairedPresentationState() { if (wakeup) dispatch_source_cancel(wakeup); }
+        ~PairedPresentationState()
+        { if (wakeup) dispatch_source_cancel(wakeup); if (decision_timer) dispatch_source_cancel(decision_timer); }
     };
 
     struct PairedPresentationOwner
@@ -136,6 +137,7 @@ namespace
         ALMetalSurface::PairObserver observer;
         std::function<void(double)> real_observer;
         unsigned expected_mask = 3;
+        bool generated_expected = false;
         bool deferred = false, bound = false, selection_closed = false, real_copy_complete = false, handoff_published = false;
         ALMetalRealPresentationSchedule schedule;
         ALMetalDeferredPresenter::GenerationControl generation_control;
@@ -341,6 +343,7 @@ namespace
         auto active = observedPairs(state);
         auto queued = stop ? state->ready.stop() : state->ready.take();
         if (stop && state->wakeup) dispatch_source_cancel(state->wakeup);
+        if (stop && state->decision_timer) dispatch_source_cancel(state->decision_timer);
         // Destructors and observers run outside the mutation lock. Queued
         // owners are a subset of active; deduplicate before notifying them.
         for (const auto& pair : queued)
@@ -548,11 +551,41 @@ namespace
     {
         if (![NSThread isMainThread] || state->draining) return;
         state->draining = true;
-        struct DrainGuard { PairedPresentationState& state; ~DrainGuard() { state.draining = false; } } guard{*state};
+        struct Guard { PairedPresentationState& state; ~Guard() { state.draining = false; } } guard{*state};
         auto ready = state->ready.take();
-        if (ready[0] && ready[1] && ready[0]->event.pair_id > ready[1]->event.pair_id)
-            std::swap(ready[0], ready[1]);
-        for (const auto& pair : ready) if (pair) issueReadyPair(pair);
+        if (ready[0] && ready[1] && ready[0]->event.pair_id > ready[1]->event.pair_id) std::swap(ready[0], ready[1]);
+        double earliest = 0.;
+        for (const auto& pair : ready) if (pair)
+        {
+            bool wait = false; double decision = 0.;
+            const double now = CACurrentMediaTime();
+            {
+                std::scoped_lock lock(state->mutex, pair->event_mutex);
+                if (pair->deferred && pair->generated_expected && !pair->generated_native && !pair->selection_closed &&
+                    state->alive && state->epoch == pair->epoch && state->generation == pair->event.surface_generation &&
+                    !pair->retired.load(std::memory_order_acquire))
+                {
+                    auto issued = state->real_first_issued;
+                    issued.last_native_deadline = std::max(issued.last_native_deadline, state->last_issued_real_deadline);
+                    ALMetalPairedPresentationPolicy::RealFirstDeadlines candidate;
+                    decision = ALMetalPairedPresentationPolicy::generatedDecisionTime(pair->schedule, pair->half_interval);
+                    wait = decision > now && ALMetalPairedPresentationPolicy::planRealFirst(now, pair->schedule,
+                        issued, true, pair->half_interval, candidate) && candidate.generated_selected;
+                }
+            }
+            if (wait)
+            {
+                if (!state->ready.publish(pair)) cancelReadyPair(pair, "bounded generated-decision handoff stopped or full");
+                else earliest = earliest == 0. ? decision : std::min(earliest, decision);
+            }
+            else issueReadyPair(pair);
+        }
+        if (state->decision_timer)
+        {
+            const auto deadline = earliest > 0. ? dispatch_time(DISPATCH_TIME_NOW,
+                static_cast<std::int64_t>(std::max(0., earliest - CACurrentMediaTime()) * NSEC_PER_SEC)) : DISPATCH_TIME_FOREVER;
+            dispatch_source_set_timer(state->decision_timer, deadline, DISPATCH_TIME_FOREVER, 0);
+        }
     }
 
     std::shared_ptr<PairedPresentationState> createPairedState(std::uint64_t generation)
@@ -560,13 +593,17 @@ namespace
         auto state = std::make_shared<PairedPresentationState>();
         state->generation = generation;
         state->wakeup = dispatch_source_create(DISPATCH_SOURCE_TYPE_DATA_ADD, 0, 0, dispatch_get_main_queue());
-        if (!state->wakeup) return {};
+        state->decision_timer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, dispatch_get_main_queue());
+        if (!state->wakeup || !state->decision_timer) return {};
+        dispatch_source_set_timer(state->decision_timer, DISPATCH_TIME_FOREVER, DISPATCH_TIME_FOREVER, 0);
         // One coalescing source, created once; no per-frame async block or
         // unbounded queue. A weak capture avoids state -> source -> state cycles.
         std::weak_ptr<PairedPresentationState> weak = state;
         dispatch_source_set_event_handler(state->wakeup, ^{
             if (auto owner = weak.lock()) pumpReadyPairs(owner);
         });
+        dispatch_source_set_event_handler(state->decision_timer, ^{ if (auto owner = weak.lock()) pumpReadyPairs(owner); });
+        dispatch_activate(state->decision_timer);
         dispatch_activate(state->wakeup);
         return state;
     }
@@ -641,7 +678,19 @@ namespace
             pair->gpu_complete.store(false, std::memory_order_release);
             return;
         }
-        pair->gpu_complete.store(ready.all_reads_retired, std::memory_order_release);
+        if (ready.all_reads_retired) pair->gpu_complete.store(true, std::memory_order_release);
+        if (ready.stage == Stage::producerCompleted)
+        {
+            {
+                std::lock_guard lock(pair->event_mutex);
+                pair->event.producer_complete = true;
+                pair->event.native_command_status = ready.native_command_status;
+                pair->event.native_error_code = ready.native_error_code;
+            }
+            if (!ready.success) cancelReadyPair(pair, "original UI producer failed after deferred GPU readiness",
+                ALMetalSurfacePairEventKind::gpuFailed);
+            return;
+        }
         if (ready.stage == Stage::retired)
         {
             bool real_complete;
@@ -680,7 +729,10 @@ namespace
                 pair->real_native = real; pair->event.real_drawable_id = drawable_id;
                 pair->event.gpu_completion_time = ready.completed_at;
                 pair->event.gpu_start_time = ready.gpu_start; pair->event.gpu_end_time = ready.gpu_end;
-                pair->event.native_command_status = static_cast<std::uint32_t>(MTLCommandBufferStatusCompleted);
+                pair->event.native_command_status = ready.native_command_status;
+                pair->event.native_error_code = ready.native_error_code;
+                pair->event.gpu_readiness_proven = ready.gpu_readiness_proven;
+                pair->event.producer_complete = ready.producer_complete;
                 pair->generation_control = ready.generation_control;
                 pair->real_copy_complete = true;
                 if (!pair->handoff_published) { pair->handoff_published = true; publish = true; }
@@ -1180,6 +1232,12 @@ std::unique_ptr<ALMetalDrawable> ALMetalSurface::nextDrawable(std::string* error
             setError(error, "Metal surface has no CAMetalLayer");
             return nullptr;
         }
+        if (mImpl->deferred && [NSThread isMainThread])
+        {
+            mImpl->deferred->stop();
+            if (mImpl->deferred->acquisitionInFlight())
+            { setError(error, "Ordinary drawable acquisition deferred until stopped prefetch returns"); return nullptr; }
+        }
         if (mImpl->paired && [NSThread isMainThread])
         {
             const auto awaiting_issue = [&] {
@@ -1553,6 +1611,42 @@ try
 catch (const std::bad_alloc&)
 { setError(error, "Could not reserve the bounded deferred presentation owner"); return ALMetalDeferredPresenter::Result::failed; }
 
+ALMetalDeferredPresenter::Result ALMetalSurface::prepareDeferredRealPresentation(const ALMetalDevice& device,
+    ALMetalCommandBuffer& producer, const ALMetalTexture& real_ui, ALMetalDeferredPresenter::Ticket& ticket, std::string* error)
+{
+    const auto prepared = prepareDeferredPresentation(device, error);
+    if (prepared != ALMetalDeferredPresenter::Result::queued) return prepared;
+    if (!ticket.mPresentation)
+    {
+        const auto reserved = reserveDeferredPresentation(device, ticket, error);
+        if (reserved != ALMetalDeferredPresenter::Result::queued) return reserved;
+    }
+    return mImpl->deferred->prepareReal(producer, real_ui, ticket, error);
+}
+
+bool ALMetalSurface::reserveDeferredGeneratedPresentation(ALMetalDeferredPresenter::Ticket& ticket,
+    const ALMetalRealPresentationSchedule& schedule, double half_interval) noexcept
+{
+    if (![NSThread isMainThread] || !mImpl || !mImpl->paired || !mImpl->deferred ||
+        !ticket.producerRealCopyPrepared() || !ticket.mPresentation) return false;
+    auto pair = std::static_pointer_cast<PairedPresentationOwner>(ticket.mPresentation);
+    const double now = CACurrentMediaTime();
+    {
+        std::scoped_lock lock(mImpl->paired->mutex, pair->event_mutex);
+        if (!mImpl->paired->alive || pair->bound || pair->retired.load(std::memory_order_acquire)) return false;
+        bool capacity = false;
+        for (const auto& watch : mImpl->paired->optional) capacity |= watch.owner.expired();
+        if (!capacity) return false;
+        auto issued = mImpl->paired->real_first_issued;
+        issued.last_native_deadline = std::max(issued.last_native_deadline, mImpl->paired->last_issued_real_deadline);
+        auto candidate = schedule; candidate.ready_host_time = ticket.readyHostTime();
+        ALMetalPairedPresentationPolicy::RealFirstDeadlines deadlines;
+        if (!ALMetalPairedPresentationPolicy::planRealFirst(now, candidate, issued, true, half_interval, deadlines) ||
+            !deadlines.generated_selected) return false;
+    }
+    return mImpl->deferred->reserveGenerated(ticket);
+}
+
 ALMetalDeferredPresenter::Result ALMetalSurface::deferPresentation(const ALMetalDevice& device,
     ALMetalCommandBuffer& producer, const ALMetalTexture& real_ui,
     std::shared_ptr<const ALMetalRenderTarget> generated, double half_interval,
@@ -1563,10 +1657,11 @@ try
 {
     const auto prepared = prepareDeferredPresentation(device, error);
     if (prepared != ALMetalDeferredPresenter::Result::queued) return prepared;
-    if (!ticket.mPresentation)
+    if (!ticket.mPrepared)
     {
-        const auto reserved = reserveDeferredPresentation(device, ticket, error);
-        if (reserved != ALMetalDeferredPresenter::Result::queued) return reserved;
+        const auto result = prepareDeferredRealPresentation(device, producer, real_ui, ticket, error);
+        if (result != ALMetalDeferredPresenter::Result::queued) return result;
+        if (generated) reserveDeferredGeneratedPresentation(ticket, schedule, half_interval);
     }
     auto state = mImpl->paired;
     auto pair = std::static_pointer_cast<PairedPresentationOwner>(ticket.mPresentation);
@@ -1580,8 +1675,19 @@ try
         pair->bound = true;
     }
     pair->schedule = schedule;
-    if (!std::isfinite(pair->schedule.ready_host_time) || pair->schedule.ready_host_time <= 0.)
-        pair->schedule.ready_host_time = CACurrentMediaTime();
+    pair->schedule.ready_host_time = ticket.readyHostTime();
+    if (ticket.mGeneratedReserved && generated)
+    {
+        const double now = CACurrentMediaTime();
+        std::scoped_lock lock(state->mutex, pair->event_mutex);
+        auto issued = state->real_first_issued;
+        issued.last_native_deadline = std::max(issued.last_native_deadline, state->last_issued_real_deadline);
+        ALMetalPairedPresentationPolicy::RealFirstDeadlines candidate;
+        bool capacity = false; for (const auto& watch : state->optional) capacity |= watch.owner.expired();
+        if (!capacity || !ALMetalPairedPresentationPolicy::planRealFirst(now, pair->schedule, issued, true,
+            half_interval, candidate) || !candidate.generated_selected) ticket.mGeneratedReserved = false;
+    }
+    pair->generated_expected = ticket.mGeneratedReserved && generated != nullptr;
     pair->half_interval = half_interval;
     pair->observer = std::move(observer); pair->real_observer = std::move(real_observer);
 
