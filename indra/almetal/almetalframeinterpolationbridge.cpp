@@ -482,6 +482,9 @@ ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
                 value.real_deadline = event.real_deadline;
                 value.requested_real_deadline = event.requested_real_deadline;
                 value.scheduled_real_lateness = event.real_lateness;
+                value.copy_readiness_at_request = event.gpu_readiness_proven;
+                value.producer_complete_at_request = event.producer_complete;
+                value.native_status_at_request = event.native_command_status;
                 // Callback delivery can race an earlier presented callback.
                 if (!real_terminal)
                     value.state = "awaiting presentation";
