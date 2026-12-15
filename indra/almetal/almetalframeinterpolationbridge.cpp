@@ -25,6 +25,7 @@ struct ALMetalFrameInterpolationBridge::Impl
     {
         double generated_time = 0., real_time = 0., desired_interval = 0.;
         std::uint64_t epoch = 0;
+        std::uint32_t observed_mask = 0;
     };
     struct Consumers
     {
@@ -47,6 +48,7 @@ struct ALMetalFrameInterpolationBridge::Impl
     std::shared_ptr<Consumers> consumers;
     std::shared_ptr<Counters> counters = std::make_shared<Counters>();
     ALMetalFrameInterpolator::Encoding encoding;
+    ALMetalRealPresentationSchedule presentation_schedule;
     std::uint64_t gpu_failures = 0;
     bool encoding_attempted = false, cancel_pending_pairs = false;
     bool spatial_real_gap = false, presentation_ready = false;
@@ -116,13 +118,25 @@ try
     }} cancel_guard{p, surface};
     settle(false);
     p.encoding_attempted = false;
+    p.presentation_schedule = {};
     {
         std::lock_guard lock(p.counters->mutex);
         p.counters->value.requested = packet && packet->requested;
         if (!packet || !packet->requested) { p.counters->restart_required = false; p.counters->resume_after_host = 0.; }
     }
     if (!packet || !packet->requested) { p.suspend(""); return true; }
+    // Snapshot the actual encoded predecessor before this packet can reset or
+    // settle FX history. Retained UI redraws have a newer outer frame ID but
+    // still display the source frame owned by the retained color publication.
+    p.presentation_schedule.current_source_frame = packet->color_owner
+        ? packet->color_owner->source_frame : 0;
+    p.presentation_schedule.previous_encoded_source_frame = p.previous_color
+        ? p.previous_color->source_frame : 0;
+    p.presentation_schedule.retained_ui_redraw = packet->retained_ui_redraw;
     const auto visibility = surface.presentationVisibility();
+    // This CA-clock anchor precedes all optional MetalFX preparation/encoding,
+    // including typed generation skips and retained real-only UI redraws.
+    p.presentation_schedule.ready_host_time = visibility.sampled_host_time;
     if (!visibility.known || !visibility.visible)
     { p.suspend(visibility.reason.empty() ? "actual surface visibility unknown" : visibility.reason.c_str()); return true; }
     bool restart = false, cooldown = false;
@@ -302,6 +316,15 @@ const ALMetalTexture* ALMetalFrameInterpolationBridge::generated() const noexcep
         ? mImpl->consumers->output->colorTexture(0) : nullptr;
 }
 double ALMetalFrameInterpolationBridge::halfInterval() const noexcept { return mImpl->minimum_duration; }
+ALMetalRealPresentationSchedule ALMetalFrameInterpolationBridge::presentationSchedule() const
+{
+    auto schedule = mImpl->presentation_schedule;
+    // encode may reset/suspend history after stamping readiness. Publish that
+    // final content epoch, without replacing the pre-encode content operands.
+    std::lock_guard lock(mImpl->counters->mutex);
+    schedule.content_epoch = mImpl->counters->epoch;
+    return schedule;
+}
 
 std::shared_ptr<const void> ALMetalFrameInterpolationBridge::presentationOwner() const noexcept
 { return mImpl->consumers; }
@@ -338,14 +361,14 @@ ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
             if (current && event.pair_id >= c.latest_pair)
             {
                 c.latest_pair = event.pair_id;
-                c.last_schedule_host = owner->generated_time>0. && owner->real_time>0.
-                    ? 0. : event.request_time;
+                const bool complete = (owner->observed_mask & event.expected_mask) == event.expected_mask;
+                c.last_schedule_host = complete ? 0. : event.request_time;
                 value.last_gpu_completion_time = event.gpu_completion_time;
                 value.last_request_time = event.request_time;
                 value.generated_deadline = event.generated_deadline;
                 value.real_deadline = event.real_deadline;
                 // Callback delivery can race an earlier presented callback.
-                if (!owner->generated_time || !owner->real_time)
+                if (!complete)
                     value.state = "awaiting presentation";
             }
             return;
@@ -359,35 +382,47 @@ ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
             return;
         }
         const bool generated = event.kind == ALMetalSurfacePairEventKind::generatedPresented;
+        owner->observed_mask |= generated ? 1u : 2u;
         const double time = event.presented_time;
         if (!std::isfinite(time) || time <= 0.)
         {
             ++value.dropped;
             if (current) {
-                c.restart_required=true; c.last_schedule_host=0.;
-                c.resume_after_host=event.request_time+.25;
-                value.state="suspended";
                 value.reason=event.visibility.known && !event.visibility.visible
                     ? "drawable unpresented; actual surface was not visible"
                     : "drawable unpresented; cause unknown (not attributed to compositor)";
                 value.last_failure=value.reason+"; "+failure_details();
+                // G is optional. Its terminal nonpositive callback retires
+                // that observation without cancelling R or committed history.
+                if (!generated)
+                {
+                    c.restart_required=true; c.last_schedule_host=0.;
+                    c.resume_after_host=event.request_time+.25;
+                    value.state="suspended";
+                }
             }
-            return;
+            if (!generated) return;
         }
-        if (generated) { ++value.generated_presented; owner->generated_time=time; }
+        else if (generated) { ++value.generated_presented; owner->generated_time=time; }
         else { ++value.real_presented; owner->real_time=time; }
-        if (current && event.pair_id >= c.latest_pair && owner->generated_time>0. && owner->real_time>0.)
+        if (current && event.pair_id >= c.latest_pair &&
+            (owner->observed_mask & event.expected_mask) == event.expected_mask && owner->real_time>0.)
         {
             c.latest_pair=event.pair_id; c.last_schedule_host=0.;
             value.last_generated_time=owner->generated_time; value.last_real_time=owner->real_time;
-            value.last_pair_interval=owner->real_time-owner->generated_time;
-            value.desired_pair_interval=owner->desired_interval;
+            const bool positive_pair = (event.expected_mask & 1u) != 0 &&
+                owner->generated_time>0. && owner->real_time>0.;
+            value.last_pair_interval=positive_pair ? owner->real_time-owner->generated_time : 0.;
+            value.desired_pair_interval=positive_pair ? owner->desired_interval : 0.;
             // Actual timestamps are retained. The owner-visible run must still
             // qualify cadence against its actual refresh period; positive order
             // alone is no longer labelled active/pacing-qualified.
-            value.state="generated (cadence pending visible check)";
-            value.reason="completion-driven deadlines add presentation latency (not yet measured)";
-            if (value.last_pair_interval<=0.) { c.restart_required=true; value.reason="paired drawable order failed"; }
+            value.state=positive_pair ? "generated (cadence pending visible check)" : "real-only presentation observed";
+            value.reason=positive_pair
+                ? "fixed presentation target; cadence and latency require visible measurement"
+                : "fixed presentation target; optional generated presentation omitted or unpresented";
+            if (positive_pair && value.last_pair_interval<=0.)
+            { c.restart_required=true; value.state="suspended"; value.reason="paired drawable order failed"; }
         }
     };
 }

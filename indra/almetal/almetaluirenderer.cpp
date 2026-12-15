@@ -3590,7 +3590,9 @@ try
             generated ? mImpl->interpolation->halfInterval() : 0.,
             generated ? mImpl->interpolation->pairObserver() : ALMetalSurface::PairObserver{},
             !generated && mImpl->interpolation ? mImpl->interpolation->presentedHandler(false) : std::function<void(double)>{},
-            deferred_ticket, error) : deferred_reservation;
+            deferred_ticket, error, mImpl->interpolation
+                ? mImpl->interpolation->presentationSchedule() : ALMetalRealPresentationSchedule{})
+            : deferred_reservation;
         interpolation_display_admitted = deferred == ALMetalDeferredPresenter::Result::queued ||
             deferred == ALMetalDeferredPresenter::Result::unsupported;
         if (deferred == ALMetalDeferredPresenter::Result::unsupported)

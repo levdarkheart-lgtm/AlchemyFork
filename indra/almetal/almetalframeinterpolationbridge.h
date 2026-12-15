@@ -6,6 +6,7 @@
  */
 #pragma once
 #include "almetalframeinterpolationpacket.h"
+#include "almetalpairedpresentationpolicy.h"
 #include "almetalsurface.h"
 #include <functional>
 
@@ -22,6 +23,9 @@ public:
     // history without exposing a midpoint older than an intervening real UI.
     const ALMetalTexture* generated() const noexcept;
     double halfInterval() const noexcept;
+    // Real UI readiness uses the Surface's Core Animation clock. Source keys
+    // describe retained world content, independently of UI redraw frame IDs.
+    ALMetalRealPresentationSchedule presentationSchedule() const;
     std::shared_ptr<const void> presentationOwner() const noexcept;
     // Copies need only the generated target, not input motion/world/credit.
     std::shared_ptr<const ALMetalRenderTarget> generatedOwner() const noexcept;

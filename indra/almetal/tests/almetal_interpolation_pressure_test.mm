@@ -677,6 +677,19 @@ TEST_CASE("Spatial generation history recovery preserves compatible real GPU cop
         Worlds worlds(f, 8);
         ALMetalFrameInterpolationBridge bridge(*f.device);
         worlds.seed(bridge, ALMetalFrameInterpolationDisposition::spatial_real_packet);
+        const auto schedule_for = [&](std::uint64_t current, std::uint64_t previous, bool retained_ui = false) {
+            const auto schedule = bridge.presentationSchedule();
+            const auto visibility = f.surface->presentationVisibility();
+            CHECK(std::isfinite(schedule.ready_host_time));
+            CHECK(schedule.ready_host_time > 0.);
+            CHECK(schedule.ready_host_time <= visibility.sampled_host_time);
+            CHECK(schedule.content_epoch > 0);
+            CHECK(schedule.current_source_frame == current);
+            CHECK(schedule.previous_encoded_source_frame == previous);
+            CHECK(schedule.retained_ui_redraw == retained_ui);
+            return schedule;
+        };
+        const auto seeded_schedule = schedule_for(2, 1);
         auto changed_context = worlds.context;
         ++changed_context.output_epoch;
         const auto changed_color = worlds.colorWithContext(8, changed_context);
@@ -689,6 +702,20 @@ TEST_CASE("Spatial generation history recovery preserves compatible real GPU cop
             bridge.settle(true, nullptr, display_admitted);
             completions.push_back(std::move(completion));
         };
+        // A retained world can receive a new outer UI frame ID without
+        // becoming new content or a newly encoded generation predecessor.
+        auto redraw = f.device->makeCommandBuffer("Retained UI schedule metadata", &f.error);
+        REQUIRE(redraw); f.writeUI(*redraw, 2);
+        auto redraw_packet = worlds.packet(2, 2, 1, 1.04);
+        redraw_packet.source_frame = 1000;
+        redraw_packet.retained_ui_redraw = true;
+        redraw_packet.motion_owner.reset(); redraw_packet.generation_credit.reset();
+        REQUIRE(bridge.encode(*f.surface, *redraw, *f.ui, &redraw_packet, &f.error));
+        const auto redraw_schedule = schedule_for(2, 2, true);
+        CHECK(redraw_schedule.content_epoch == seeded_schedule.content_epoch);
+        CHECK(bridge.generated() == nullptr); CHECK_FALSE(bridge.presentationOwner());
+        commit(*redraw, false);
+
         auto marker = std::make_shared<unsigned>(1);
         std::weak_ptr<unsigned> retired = marker;
         auto producer = f.device->makeCommandBuffer("Compatible real snapshot before generation expiry", &f.error);
@@ -696,9 +723,12 @@ TEST_CASE("Spatial generation history recovery preserves compatible real GPU cop
         auto snapshot = worlds.pressure(3, 2, 1.06);
         snapshot.camera.delta_seconds = .02f; // 1.06 - last admitted pose time 1.04.
         REQUIRE(bridge.encode(*f.surface, *producer, *f.ui, &snapshot, &f.error));
+        const auto snapshot_schedule = schedule_for(3, 2);
+        CHECK(snapshot_schedule.content_epoch == seeded_schedule.content_epoch);
         ALMetalDeferredPresenter::Ticket ticket;
         REQUIRE(f.surface->deferPresentation(*f.device, *producer, *f.ui, {}, 0.,
-            [marker](const ALMetalSurfacePairEvent&) { (void)marker; }, {}, ticket, &f.error)
+            [marker](const ALMetalSurfacePairEvent&) { (void)marker; }, {}, ticket, &f.error,
+            snapshot_schedule)
             == ALMetalDeferredPresenter::Result::queued);
         marker.reset();
         auto snapshot_completion = producer->completionToken(); REQUIRE(snapshot_completion);
@@ -720,6 +750,8 @@ TEST_CASE("Spatial generation history recovery preserves compatible real GPU cop
             pressure.camera.delta_seconds = static_cast<float>(time - 1.04);
             REQUIRE(pressure.camera.delta_seconds > .2f);
             REQUIRE(bridge.encode(*f.surface, *omitted, *f.ui, &pressure, &f.error));
+            const auto omitted_schedule = schedule_for(source, source == 4 ? 2 : 0);
+            CHECK(omitted_schedule.content_epoch > snapshot_schedule.content_epoch);
             CHECK(std::isfinite(bridge.status().last_actual_delta_seconds));
             CHECK(bridge.status().last_actual_delta_seconds > .2);
             CHECK(bridge.generated() == nullptr);
@@ -751,7 +783,10 @@ TEST_CASE("Spatial generation history recovery preserves compatible real GPU cop
         REQUIRE(fresh_packet.camera.delta_seconds > 0.f);
         REQUIRE(fresh_packet.camera.delta_seconds <= .2f);
         REQUIRE_FALSE(fresh_packet.camera.reset);
+        const auto before_fx = f.surface->presentationVisibility().sampled_host_time;
         REQUIRE(bridge.encode(*f.surface, *fresh, *f.ui, &fresh_packet, &f.error));
+        const auto fresh_schedule = schedule_for(7, 0);
+        CHECK(fresh_schedule.ready_host_time >= before_fx);
         CHECK(bridge.status().last_actual_delta_seconds == double(fresh_packet.camera.delta_seconds));
         CHECK(bridge.generated() == nullptr);
         REQUIRE(bridge.presentationOwner()); // Actual native seed transaction, not a skipped packet.
@@ -809,5 +844,102 @@ TEST_CASE("Spatial generation history recovery preserves compatible real GPU cop
         f.surface->cancelPendingPairs("History-recovery component completed without scanout");
         f.surface->stopDeferredPresentation();
         REQUIRE(eventually([&] { return retired.expired(); }));
+    }
+}
+
+TEST_CASE("Interpolation observer retires the frozen real-first callback population",
+          "[surface-resource-platform][interpolation-history-recovery]")
+{
+    @autoreleasepool
+    {
+        using namespace interpolation_pressure;
+        enum class Callbacks { real_before_schedule, real_after_schedule, generated_drop_first,
+            generated_drop_last, paired, real_drop, gpu_failure, wrong_order };
+        const auto callbacks = GENERATE(Callbacks::real_before_schedule, Callbacks::real_after_schedule,
+            Callbacks::generated_drop_first, Callbacks::generated_drop_last, Callbacks::paired,
+            Callbacks::real_drop, Callbacks::gpu_failure, Callbacks::wrong_order);
+        CAPTURE(static_cast<unsigned>(callbacks));
+        // Actual native seeds/ready encoding supply the Bridge observation.
+        // Synthetic events test only callback retirement/recovery semantics;
+        // they do not establish native scanout or weaken the host oracles.
+        Fixture f(false);
+        Worlds worlds(f, 4);
+        ALMetalFrameInterpolationBridge bridge(*f.device);
+        worlds.seed(bridge);
+        auto producer = f.device->makeCommandBuffer("Ready Bridge callback component", &f.error);
+        REQUIRE(producer); f.writeUI(*producer, 3);
+        auto packet = worlds.packet(3, 3, 2, 1.06);
+        REQUIRE(bridge.encode(*f.surface, *producer, *f.ui, &packet, &f.error));
+        REQUIRE(bridge.generated());
+        auto observer = bridge.pairObserver(); REQUIRE(observer);
+        REQUIRE(producer->commit(&f.error)); bridge.settle(true);
+        REQUIRE(producer->waitUntilCompleted(&f.error));
+
+        ALMetalSurfacePairEvent event;
+        event.pair_id = 1; event.surface_generation = f.surface->info().generation;
+        event.expected_mask = callbacks == Callbacks::real_before_schedule ||
+            callbacks == Callbacks::real_after_schedule ? 2u : 3u;
+        event.request_time = f.surface->presentationVisibility().sampled_host_time;
+        REQUIRE(std::isfinite(event.request_time)); REQUIRE(event.request_time > 0.);
+        event.generated_deadline = event.request_time + .03;
+        event.real_deadline = event.request_time + .05;
+        event.reason = "Component callback observation; no native presentation claim";
+        const auto emit = [&](ALMetalSurfacePairEventKind kind, double presented = 0.) {
+            event.kind = kind; event.presented_time = presented; observer(event);
+        };
+        using Kind = ALMetalSurfacePairEventKind;
+        switch (callbacks)
+        {
+        case Callbacks::real_before_schedule:
+            emit(Kind::realPresented, event.real_deadline); emit(Kind::scheduled); break;
+        case Callbacks::real_after_schedule:
+            emit(Kind::scheduled); emit(Kind::realPresented, event.real_deadline); break;
+        case Callbacks::generated_drop_first:
+            emit(Kind::generatedPresented); emit(Kind::realPresented, event.real_deadline);
+            emit(Kind::scheduled); break;
+        case Callbacks::generated_drop_last:
+            emit(Kind::scheduled); emit(Kind::realPresented, event.real_deadline);
+            emit(Kind::generatedPresented); break;
+        case Callbacks::paired:
+            emit(Kind::generatedPresented, event.generated_deadline);
+            emit(Kind::realPresented, event.real_deadline); emit(Kind::scheduled); break;
+        case Callbacks::real_drop:
+            emit(Kind::scheduled); emit(Kind::generatedPresented, event.generated_deadline);
+            emit(Kind::realPresented); break;
+        case Callbacks::gpu_failure:
+            emit(Kind::scheduled); emit(Kind::gpuFailed); break;
+        case Callbacks::wrong_order:
+            emit(Kind::scheduled); emit(Kind::realPresented, event.real_deadline);
+            emit(Kind::generatedPresented, event.real_deadline + .01); break;
+        }
+        const bool hard_recovery = callbacks == Callbacks::real_drop ||
+            callbacks == Callbacks::gpu_failure || callbacks == Callbacks::wrong_order;
+        const auto status = bridge.status();
+        if (callbacks == Callbacks::generated_drop_first || callbacks == Callbacks::generated_drop_last)
+        {
+            CHECK(status.dropped == 1); CHECK(status.cancelled == 0);
+            CHECK(status.last_failure.find("cause unknown") != std::string::npos);
+            CHECK(status.real_presented == 1); CHECK(status.generated_presented == 0);
+        }
+        if (!hard_recovery)
+        {
+            CHECK(status.state != "awaiting presentation");
+            CHECK(status.state != "suspended");
+            CHECK(status.last_real_time == event.real_deadline);
+            if (callbacks == Callbacks::paired)
+            {
+                CHECK(status.generated_presented == 1);
+                CHECK(status.last_pair_interval > 0.);
+            }
+            else CHECK(status.last_pair_interval == 0.);
+        }
+        auto next = f.device->makeCommandBuffer("Observer recovery decision on next real packet", &f.error);
+        REQUIRE(next); f.writeUI(*next, 4);
+        auto next_packet = worlds.packet(4, 4, 3, 1.08);
+        REQUIRE(bridge.encode(*f.surface, *next, *f.ui, &next_packet, &f.error));
+        CHECK(static_cast<bool>(bridge.presentationOwner()) == !hard_recovery);
+        if (hard_recovery) CHECK(bridge.generated() == nullptr);
+        REQUIRE(next->commit(&f.error)); bridge.settle(true);
+        REQUIRE(next->waitUntilCompleted(&f.error));
     }
 }
