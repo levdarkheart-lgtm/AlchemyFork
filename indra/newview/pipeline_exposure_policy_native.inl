@@ -12,9 +12,6 @@ const bool main_exposure_meter = capture.hdr &&
     !mMetalReflectionWorldCaptureActive && !sCutoutRender;
 const bool main_dynamic_exposure = main_exposure_meter &&
     dynamic_exposure && !LLRender::sClassicMode;
-const bool coarse_exposure_main_view = main_exposure_meter &&
-    !gSnapshot && !gCubeSnapshot &&
-    mResourceInputs.mMainResolutionMode == ALRenderResourceInputs::MainResolutionMode::Native;
 const bool use_exposure_history =
     capture.exposure_target &&
     capture.exposure_epoch == mMetalExposureHistoryEpoch;

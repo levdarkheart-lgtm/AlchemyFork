@@ -817,22 +817,6 @@
       function="Pref.RenderOptionUpdate" />
   </check_box>
 
-  <combo_box
-    control_name="RenderMetalSSAOResolution"
-    enabled_control="RenderDeferredSSAO"
-    height="20"
-    initial_value="0"
-    label="SSAO resolution"
-    layout="topleft"
-    left="665"
-    name="SSAOResolution"
-    top_delta="0"
-    width="110"
-    tool_tip="Full preserves the original ambient occlusion quality. Half reduces AO detail and preserves surface edges during upsampling. Sun shadows keep full resolution. Half currently applies to Standard world resolution with HDR and Emissive. Other world resolution modes, snapshots, mirrors and reflection probes use Full.">
-    <combo_box.item label="Full" name="SSAOFull" value="0" />
-    <combo_box.item label="Half" name="SSAOHalf" value="1" />
-  </combo_box>
-
   <check_box
     control_name="RenderDepthOfField"
     height="16"

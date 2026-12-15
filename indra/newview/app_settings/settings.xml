@@ -8032,13 +8032,6 @@
     <key>Type</key><string>Boolean</string>
     <key>Value</key><integer>0</integer>
   </map>
-  <key>RenderMetalSSAOResolution</key>
-  <map>
-    <key>Comment</key><string>SSAO quality: 0 Full (original reference), 1 Half with depth-aware upsampling. Directional sun shadows remain full resolution. Unsupported views use Full.</string>
-    <key>Persist</key><integer>1</integer>
-    <key>Type</key><string>S32</string>
-    <key>Value</key><integer>0</integer>
-  </map>
   <key>RenderMetalShadowViewOverlap</key>
   <map>
     <key>Comment</key><string>Diagnostic one-view CPU overlap: capture the next main shadow view while native encoding consumes the previous owned view. Original shadow submission admission and owner query/cache settlement remain authoritative. Disabled pending complete-path costs.</string>
@@ -8046,23 +8039,9 @@
     <key>Type</key><string>Boolean</string>
     <key>Value</key><integer>0</integer>
   </map>
-  <key>RenderMetalBatchUnshadowedProjectors</key>
-  <map>
-    <key>Comment</key><string>Default-off Class2 experiment: one fullscreen draw evaluates up to16 compatible unshadowed projectors with shared pixel setup and cookie arrays. Shadowed projectors, point lights and unsupported views retain the original route.</string>
-    <key>Persist</key><integer>0</integer>
-    <key>Type</key><string>Boolean</string>
-    <key>Value</key><integer>0</integer>
-  </map>
   <key>RenderMetalGroupSourceStability</key>
   <map>
     <key>Comment</key><string>Diagnostic delay of optional group compilation until the same publisher revision is observed in two outer frames. Requires GroupSources; required current native rendering remains active.</string>
-    <key>Persist</key><integer>0</integer>
-    <key>Type</key><string>Boolean</string>
-    <key>Value</key><integer>0</integer>
-  </map>
-  <key>RenderMetalCoarseExposureMeter</key>
-  <map>
-    <key>Comment</key><string>Class3 exposure experiment: at most2x2 scene taps per cell of the original128x72 meter in ordinary main HDR Standard views. Disable for the current full meter; auxiliary and scaled views retain full sampling.</string>
     <key>Persist</key><integer>0</integer>
     <key>Type</key><string>Boolean</string>
     <key>Value</key><integer>0</integer>

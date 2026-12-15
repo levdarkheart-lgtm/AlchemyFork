@@ -207,3 +207,13 @@ Its watcher retains the safe-Quit marker and no crash indication, but exits2 on
 the final unavailable process identity; preserve this monitoring-end limitation.
 No careful candidate performance or full-scene/display quality certificate is
 claimed. The extra guide reads consume part of the crude saving budget.
+
+
+## Owner retirement decision — 15 December 2026
+
+The owner now explicitly requests removal of Half SSAO, coarse exposure and
+unshadowed projector batching, superseding the earlier retention decision.
+[Issue130](issue-130-retire-performance-experiments.md) removes their exclusive
+production paths/controls while retaining full SSAO/full metering/scalar projectors.
+This record and its original measurements, failures and acceptance remain intact.
+No new performance claim follows from retirement.

@@ -247,14 +247,11 @@ TEST_CASE("PPD082 an actual native input failure invalidates exposure and permit
     else CHECK(f.capture.exposure_frame == f.gFrameCount);
 }
 
-TEST_CASE("Issue119 coarse request preserves full exposure in snapshot and scaled views", "[exposure-transition][coarse-exposure]")
+TEST_CASE("Full exposure remains current in snapshot and scaled views", "[exposure-transition]")
 {
     Fixture f;
-    gSavedSettings.values["RenderMetalCoarseExposureMeter"] = 1;
     REQUIRE(f.produce(sky(false)));
-    auto stats = f.capture.renderer->exposureMeterStats();
-    REQUIRE(stats.encoded); CHECK(stats.requested);
-    CHECK(stats.frame_index == f.gFrameCount);
+    CHECK(f.capture.exposure_frame == f.gFrameCount);
     for (unsigned mode = 0; mode < 3; ++mode)
     {
         f.gSnapshot = mode == 0;
@@ -262,16 +259,11 @@ TEST_CASE("Issue119 coarse request preserves full exposure in snapshot and scale
         f.mResourceInputs.mMainResolutionMode = mode == 2
             ? ALRenderResourceInputs::MainResolutionMode::MetalFX75
             : ALRenderResourceInputs::MainResolutionMode::Native;
-        const auto prior_main_frame = f.capture.renderer->exposureMeterStats().frame_index;
         REQUIRE(f.produce(sky(false)));
         CHECK(f.capture.exposure_frame == f.gFrameCount);
-        CHECK(f.capture.renderer->exposureMeterStats().frame_index == prior_main_frame);
-        CHECK(f.capture.renderer->exposureMeterStats().frame_index != f.gFrameCount);
     }
     f.gSnapshot = f.gCubeSnapshot = false;
     f.mResourceInputs.mMainResolutionMode = ALRenderResourceInputs::MainResolutionMode::Native;
     REQUIRE(f.produce(sky(false)));
-    stats = f.capture.renderer->exposureMeterStats();
-    CHECK(stats.requested); CHECK(stats.encoded);
-    CHECK(stats.frame_index == f.gFrameCount);
+    CHECK(f.capture.exposure_frame == f.gFrameCount);
 }

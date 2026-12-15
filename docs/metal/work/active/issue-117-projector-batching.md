@@ -204,3 +204,13 @@ a different venue. First is invalidated by seated movement; second563653bytes
 the matched screen. Owner logs out; actual Goodbye/safeQuit and PIDabsence
 confirm normal exit, no crash. Canonical watcher ends2 at process-identity
 disappearance; startup0.148s interval was scanned retroactively frombytezero.
+
+
+## Owner retirement decision — 15 December 2026
+
+The owner now explicitly requests removal of Half SSAO, coarse exposure and
+unshadowed projector batching, superseding the earlier retention decision.
+[Issue130](issue-130-retire-performance-experiments.md) removes their exclusive
+production paths/controls while retaining full SSAO/full metering/scalar projectors.
+This record and its original measurements, failures and acceptance remain intact.
+No new performance claim follows from retirement.

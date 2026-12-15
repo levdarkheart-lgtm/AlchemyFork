@@ -130,8 +130,7 @@ struct Fixture
         const auto y = static_cast<unsigned>(std::lround(oct_y * levels));
         return float(x * (levels + 1) + y) / range;
     }
-    std::vector<Visibility> render(float blue, bool pbr, bool shadow,
-                                   bool half_ssao = false)
+    std::vector<Visibility> render(float blue, bool pbr, bool shadow)
     {
         auto upload = device->makeCommandBuffer("Light-map material-tagged normal payload", &error); REQUIRE(upload);
         auto* normal = const_cast<ALMetalTexture*>(gbuffer->colorTexture(2));
@@ -166,22 +165,10 @@ struct Fixture
         scene.constants.ssao[2] = 4.f; scene.constants.ssao[3] = .25f;
         scene.constants.blur_taps[0][0] = scene.constants.blur_taps[0][1] = 1.f;
         scene.constants.blur[1] = .1f; // Zero blur radius preserves the raw SSAO oracle.
-        scene.half_resolution_ssao = half_ssao;
-        std::unique_ptr<ALMetalRenderTarget> separate_ao;
-        auto result = renderer->renderLightMap(scene, &error, &separate_ao);
+        auto result = renderer->renderLightMap(scene, &error);
         INFO(error); REQUIRE(result);
         REQUIRE(result->descriptor().width == side);
         REQUIRE(result->descriptor().height == side);
-        if (half_ssao)
-        {
-            REQUIRE(separate_ao);
-            REQUIRE(separate_ao->descriptor().width == (side + 1) / 2);
-            REQUIRE(separate_ao->descriptor().height == (side + 1) / 2);
-            std::vector<Visibility> ao_pixels(((side + 1) / 2) * ((side + 1) / 2));
-            REQUIRE(separate_ao->colorTexture(0)->readback(*device, 0, 0, {},
-                ao_pixels.data(), ((side + 1) / 2) * 2, &error));
-        }
-        else CHECK_FALSE(separate_ao);
         std::vector<Visibility> pixels(side * side);
         REQUIRE(result->colorTexture(0)->readback(*device, 0, 0, {}, pixels.data(), side * 2, &error));
         return pixels;
@@ -239,23 +226,5 @@ TEST_CASE("Main light-map PBR geometry payload still controls SSAO and shadow re
         CAPTURE(ao_changes, shadow_changes);
         CHECK(ao_changes > 16);
         CHECK(shadow_changes > 16);
-    }
-}
-
-
-TEST_CASE("Half-resolution SSAO keeps directional sun visibility at full size",
-          "[almetal][half-ssao-contract]")
-{
-    for (bool high : {false, true})
-    for (bool shadow : {false, true})
-    {
-        CAPTURE(high, shadow);
-        Fixture f(high);
-        const auto full = f.render(.5f, false, shadow);
-        const auto half = f.render(.5f, false, shadow, true);
-        REQUIRE(full.size() == half.size());
-        for (std::size_t pixel = 0; pixel < full.size(); ++pixel)
-            CHECK(full[pixel][0] == half[pixel][0]);
-        CHECK(f.render(.5f, false, shadow) == full);
     }
 }

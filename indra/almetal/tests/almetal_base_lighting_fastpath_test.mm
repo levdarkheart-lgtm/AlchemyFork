@@ -247,7 +247,7 @@ namespace
     // black environment. PBR keeps valid material AO and finite roughness.
     // Depth is produced by public clear/copy owners, never interleaved CPU
     // writes to the combined depth-stencil attachment.
-    struct SSAOUpsampleInputs
+    struct FullSSAOInputs
     {
         ALMetalDevice& device;
         ALMetalWorldGBufferRenderer& renderer;
@@ -256,10 +256,10 @@ namespace
         const bool reverse, high_normal, pbr;
         std::array<std::unique_ptr<ALMetalTexture>, 4> colors;
         std::unique_ptr<ALMetalRenderTarget> gbuffer, near_depth, far_depth, sky_depth;
-        std::unique_ptr<ALMetalTexture> environment, full_map, half_map;
+        std::unique_ptr<ALMetalTexture> environment, full_map;
 
-        SSAOUpsampleInputs(ALMetalDevice& gpu, ALMetalWorldGBufferRenderer& world,
-                           unsigned w, unsigned h, bool reverse_z, bool high, bool material_pbr)
+        FullSSAOInputs(ALMetalDevice& gpu, ALMetalWorldGBufferRenderer& world,
+                       unsigned w, unsigned h, bool reverse_z, bool high, bool material_pbr)
             : device(gpu), renderer(world), width(w), height(h),
               reverse(reverse_z), high_normal(high), pbr(material_pbr)
         {
@@ -273,7 +273,7 @@ namespace
             descriptor.colors[3].format = ALMetalPixelFormat::rg11b10_float;
             descriptor.depth_stencil_format = ALMetalPixelFormat::depth32_float_stencil8;
             descriptor.depth_stencil_shader_read = true;
-            descriptor.label = "SSAO upsample authored G-buffer";
+            descriptor.label = "Full SSAO authored G-buffer";
             for (unsigned attachment = 0; attachment < colors.size(); ++attachment)
             {
                 ALMetalTextureDescriptor texture;
@@ -300,10 +300,8 @@ namespace
             map.type = ALMetalTextureType::texture_2d;
             map.width = width; map.height = height; map.format = ALMetalPixelFormat::rg8_unorm;
             full_map = ALMetalTexture::create(device, map, &error); REQUIRE(full_map);
-            map.width = (width + 1) / 2; map.height = (height + 1) / 2;
-            half_map = ALMetalTexture::create(device, map, &error); REQUIRE(half_map);
 
-            auto command = device.makeCommandBuffer("SSAO upsample fixed authored inputs", &error);
+            auto command = device.makeCommandBuffer("Full SSAO fixed authored inputs", &error);
             REQUIRE(command);
             const auto clear = [&](ALMetalRenderTarget& target, double depth)
             {
@@ -312,7 +310,7 @@ namespace
                 config.depth_store = config.stencil_store = ALMetalStoreAction::store;
                 auto pass = target.makeRenderPass(config, &error); REQUIRE(pass);
                 auto encoder = ALMetalRenderEncoder::begin(*command, *pass,
-                    "SSAO upsample fixed guide depth", &error); REQUIRE(encoder);
+                    "Full SSAO fixed guide depth", &error); REQUIRE(encoder);
                 REQUIRE(encoder->end(&error));
             };
             clear(*near_depth, reverse ? .75 : .25);
@@ -350,7 +348,7 @@ namespace
 
         void guides(bool edge, bool vertical, bool right_is_sky = false)
         {
-            auto command = device.makeCommandBuffer("SSAO upsample guide-depth layout", &error);
+            auto command = device.makeCommandBuffer("Full SSAO guide-depth layout", &error);
             REQUIRE(command);
             REQUIRE(gbuffer->copyDepthStencilFrom(*command, *near_depth->depthStencilTexture(), {}, &error));
             if (edge)
@@ -367,66 +365,24 @@ namespace
             REQUIRE(command->commitAndWait(&error));
         }
 
-        unsigned thinSurface(bool background_is_sky)
-        {
-            // Neither of the adjacent coarse guides lies on this one-pixel
-            // surface. A nearest-AO fallback would incorrectly darken it.
-            const unsigned column = width == 8 ? 2 : 3;
-            auto command = device.makeCommandBuffer("SSAO upsample unmatched thin surface", &error);
-            REQUIRE(command);
-            const auto& background = background_is_sky ? sky_depth : far_depth;
-            REQUIRE(gbuffer->copyDepthStencilFrom(*command, *background->depthStencilTexture(), {}, &error));
-            ALMetalTextureCopy copy;
-            copy.source_region.width = 1; copy.source_region.height = height;
-            copy.destination_x = column;
-            REQUIRE(gbuffer->copyDepthStencilFrom(*command, *near_depth->depthStencilTexture(), copy, &error));
-            REQUIRE(command->commitAndWait(&error));
-            return column;
-        }
-
-        void halfConstant(std::uint8_t value)
-        {
-            const unsigned w = (width + 1) / 2, h = (height + 1) / 2;
-            std::vector<std::uint8_t> values(w * h * 2, 255);
-            for (unsigned pixel = 0; pixel < w * h; ++pixel) values[pixel * 2 + 1] = value;
-            auto command = device.makeCommandBuffer("SSAO upsample constant reduced AO", &error);
-            REQUIRE(command);
-            REQUIRE(half_map->upload(*command, 0, 0, {}, values.data(), w * 2, &error));
-            REQUIRE(command->commitAndWait(&error));
-        }
-
         void maps(bool edge, bool vertical, std::uint8_t constant = 255)
         {
-            const auto fill = [&](unsigned w, unsigned h, bool reduced)
+            std::vector<std::uint8_t> values(width * height * 2, 255);
+            for (unsigned y = 0; y < height; ++y) for (unsigned x = 0; x < width; ++x)
             {
-                std::vector<std::uint8_t> values(w * h * 2, 255);
-                for (unsigned y = 0; y < h; ++y) for (unsigned x = 0; x < w; ++x)
-                {
-                    // This is the authored half image's classification, not
-                    // the reconstruction formula under test. Align each AO
-                    // value with the producer's nearest full-depth texel.
-                    const unsigned px = reduced ? ((2 * x + 1) * width) / (2 * w) : x;
-                    const unsigned py = reduced ? ((2 * y + 1) * height) / (2 * h) : y;
-                    const bool first = (vertical ? py : px) < (vertical ? height : width) / 2;
-                    values[(y * w + x) * 2 + 1] = edge ? (first ? 0 : constant) : constant;
-                }
-                return values;
-            };
-            const auto full = fill(width, height, false);
-            const unsigned half_width = (width + 1) / 2, half_height = (height + 1) / 2;
-            const auto half = fill(half_width, half_height, true);
-            auto command = device.makeCommandBuffer("SSAO upsample authored visibility maps", &error);
+                const bool first = (vertical ? y : x) < (vertical ? height : width) / 2;
+                values[(y * width + x) * 2 + 1] = edge ? (first ? 0 : constant) : constant;
+            }
+            auto command = device.makeCommandBuffer("Full SSAO authored visibility map", &error);
             REQUIRE(command);
-            REQUIRE(full_map->upload(*command, 0, 0, {}, full.data(), width * 2, &error));
-            REQUIRE(half_map->upload(*command, 0, 0, {}, half.data(), half_width * 2, &error));
+            REQUIRE(full_map->upload(*command, 0, 0, {}, values.data(), width * 2, &error));
             REQUIRE(command->commitAndWait(&error));
         }
 
-        ALMetalWorldBaseLightingScene baseScene(bool half)
+        ALMetalWorldBaseLightingScene baseScene()
         {
             ALMetalWorldBaseLightingScene scene;
             scene.gbuffer = gbuffer.get(); scene.light_map = full_map.get();
-            scene.separate_ssao = half ? half_map.get() : nullptr;
             scene.legacy_environment = environment.get(); scene.hdr = true;
             scene.constants.environment_config[0] = 1;
             scene.constants.config[0] = reverse;
@@ -446,9 +402,9 @@ namespace
             return scene;
         }
 
-        std::vector<std::uint16_t> render(bool half)
+        std::vector<std::uint16_t> render()
         {
-            const auto scene = baseScene(half);
+            const auto scene = baseScene();
             auto output = renderer.renderBaseLighting(scene, &error);
             INFO(error); REQUIRE(output);
             std::vector<std::uint16_t> result(width * height * 4);
@@ -459,8 +415,8 @@ namespace
     };
 }
 
-TEST_CASE("almetal: half SSAO BASE reconstruction preserves flat surfaces and rejects depth-edge bleed",
-          "[almetal][half-ssao-upsample]")
+TEST_CASE("almetal: full SSAO BASE preserves authored visibility across materials and depth edges",
+          "[almetal][full-ssao]")
 {
     @autoreleasepool
     {
@@ -476,28 +432,23 @@ TEST_CASE("almetal: half SSAO BASE reconstruction preserves flat surfaces and re
         for (const auto extent : {std::array<unsigned, 2>{8, 6}, std::array<unsigned, 2>{7, 5}})
         {
             CAPTURE(reverse, high_normal, pbr, extent[0], extent[1]);
-            SSAOUpsampleInputs input(*device, *renderer, extent[0], extent[1], reverse, high_normal, pbr);
+            FullSSAOInputs input(*device, *renderer, extent[0], extent[1], reverse, high_normal, pbr);
             for (const std::uint8_t value : {std::uint8_t{0}, std::uint8_t{64}, std::uint8_t{255}})
             {
                 CAPTURE(value);
                 input.guides(false, false); input.maps(false, false, value);
-                const auto full = input.render(false);
-                CHECK(input.render(true) == full);
-                CHECK(input.render(false) == full);
+                const auto full = input.render();
+                CHECK(input.render() == full);
                 for (const auto sample : full) CHECK((sample & 0x7c00u) != 0x7c00u);
+                if (value == 0) CHECK(halfValue(full[0]) == 0.f);
                 if (value == 255) CHECK(halfValue(full[0]) > .1f);
             }
             for (const bool vertical : {false, true})
             {
                 CAPTURE(vertical);
                 input.guides(true, vertical); input.maps(true, vertical);
-                const auto full = input.render(false);
-                const auto reduced = input.render(true);
-                // Surface-constant AO is unchanged at both sides and right
-                // beside the depth discontinuity. Plain bilinear upsampling
-                // necessarily mixes these authored 0/1 surfaces at the edge.
-                CHECK(reduced == full);
-                CHECK(input.render(false) == full);
+                const auto full = input.render();
+                CHECK(input.render() == full);
                 const unsigned boundary = (vertical ? input.height : input.width) / 2;
                 const unsigned before = vertical ? (boundary - 1) * input.width : boundary - 1;
                 const unsigned after = vertical ? boundary * input.width : boundary;
@@ -505,56 +456,9 @@ TEST_CASE("almetal: half SSAO BASE reconstruction preserves flat surfaces and re
                 CHECK(halfValue(full[after * 4]) > .1f);
 
                 input.guides(true, vertical, true);
-                const auto sky_full = input.render(false);
-                CHECK(input.render(true) == sky_full);
-                CHECK(input.render(false) == sky_full);
+                const auto sky_full = input.render();
+                CHECK(input.render() == sky_full);
             }
-
-            input.guides(false, false);
-            input.maps(false, false, input.width == 8 ? 63 : 126);
-            const auto linear_reference = input.render(false);
-            input.maps(true, false, 252);
-            const auto interpolated = input.render(true);
-            // With equal guide depths the edge-aware result must retain
-            // ordinary linear reconstruction, rather than always selecting
-            // one nearest AO texel. These two centres are known quarter/half
-            // points between authored RG8 values0 and252: the expected AO is
-            // exactly63/255 or126/255. Evaluate that AO through Full itself;
-            // PBR's multibounce response is deliberately not assumed linear.
-            const unsigned probe = (input.height / 2 * input.width + 3) * 4;
-            for (unsigned channel = 0; channel < 4; ++channel)
-                CHECK(interpolated[probe + channel] == linear_reference[probe + channel]);
-            CHECK(halfValue(interpolated[probe]) > .01f);
-
-            for (const bool sky_background : {false, true})
-            {
-                CAPTURE(sky_background);
-                const unsigned column = input.thinSurface(sky_background);
-                input.maps(false, false, 255); input.halfConstant(0);
-                const auto full = input.render(false);
-                const auto reduced = input.render(true);
-                for (unsigned row = 0; row < input.height; ++row)
-                    for (unsigned channel = 0; channel < 4; ++channel)
-                    {
-                        const unsigned pixel = (row * input.width + column) * 4 + channel;
-                        // No guide represents this thin foreground. Keep it
-                        // unoccluded instead of borrowing the background AO.
-                        CHECK(reduced[pixel] == full[pixel]);
-                    }
-                CHECK(halfValue(reduced[column * 4]) > .1f);
-                CHECK(input.render(false) == full);
-            }
-
-            const auto full_control = input.render(false);
-            auto invalid = input.baseScene(true);
-            invalid.separate_ssao = input.full_map.get();
-            // An explicit reduced attachment must really have reduced size.
-            // Full binds the original map internally through the null API;
-            // an incompatible optional attachment is rejected before encode.
-            CHECK_FALSE(renderer->renderBaseLighting(invalid, &input.error));
-            CHECK(input.error.find("incompatible") != std::string::npos);
-            input.error.clear();
-            CHECK(input.render(false) == full_control);
         }
         device->waitUntilIdle();
     }
