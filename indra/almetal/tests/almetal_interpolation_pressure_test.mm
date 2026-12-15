@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -719,6 +720,7 @@ TEST_CASE("Spatial generation history recovery preserves compatible real GPU cop
         auto marker = std::make_shared<unsigned>(1);
         std::weak_ptr<unsigned> retired = marker;
         auto producer = f.device->makeCommandBuffer("Compatible real snapshot before generation expiry", &f.error);
+        auto presentation_events = std::make_shared<std::atomic<unsigned>>(0);
         REQUIRE(producer); gate.wait(*producer); f.writeUI(*producer, 3);
         auto snapshot = worlds.pressure(3, 2, 1.06);
         snapshot.camera.delta_seconds = .02f; // 1.06 - last admitted pose time 1.04.
@@ -727,7 +729,13 @@ TEST_CASE("Spatial generation history recovery preserves compatible real GPU cop
         CHECK(snapshot_schedule.content_epoch == seeded_schedule.content_epoch);
         ALMetalDeferredPresenter::Ticket ticket;
         REQUIRE(f.surface->deferPresentation(*f.device, *producer, *f.ui, {}, 0.,
-            [marker](const ALMetalSurfacePairEvent&) { (void)marker; }, {}, ticket, &f.error,
+            [marker, presentation_events](const ALMetalSurfacePairEvent& event) {
+                (void)marker;
+                if (event.kind == ALMetalSurfacePairEventKind::scheduled ||
+                    event.kind == ALMetalSurfacePairEventKind::realPresented ||
+                    event.kind == ALMetalSurfacePairEventKind::generatedPresented)
+                    presentation_events->fetch_add(1);
+            }, {}, ticket, &f.error,
             snapshot_schedule)
             == ALMetalDeferredPresenter::Result::queued);
         marker.reset();
@@ -817,7 +825,11 @@ TEST_CASE("Spatial generation history recovery preserves compatible real GPU cop
             CHECK(f.surface->info().generation == generation);
         }
         CHECK_FALSE(snapshot_completion->isComplete());
-        CHECK(f.surface->deferredPresentationStats().copy_submitted == 0);
+        // Producer-order R may already be committed before a hard boundary.
+        // The gated producer cannot have completed its R image or presented it.
+        CHECK(f.surface->deferredPresentationStats().copy_submitted <= 1);
+        CHECK(f.surface->deferredPresentationStats().real_copy_completed == 0);
+        CHECK(presentation_events->load() == 0);
         gate.release();
         for (const auto& completion : completions)
         {
@@ -833,7 +845,8 @@ TEST_CASE("Spatial generation history recovery preserves compatible real GPU cop
         else
         {
             REQUIRE(eventually([&] { return retired.expired(); }));
-            CHECK(f.surface->deferredPresentationStats().copy_submitted == 0);
+            CHECK(f.surface->deferredPresentationStats().copy_submitted <= 1);
+            CHECK(presentation_events->load() == 0);
         }
         CHECK(bridge.status().generated_encoded == 0);
         CHECK(bridge.status().generated_submitted == 0);
@@ -844,6 +857,7 @@ TEST_CASE("Spatial generation history recovery preserves compatible real GPU cop
         f.surface->cancelPendingPairs("History-recovery component completed without scanout");
         f.surface->stopDeferredPresentation();
         REQUIRE(eventually([&] { return retired.expired(); }));
+        CHECK(presentation_events->load() == 0);
     }
 }
 
@@ -1130,7 +1144,10 @@ TEST_CASE("Pre-FX generated denial keeps the true predecessor and prepared real 
         REQUIRE(eventually([&] { return real_completion->isComplete() && next_completion->isComplete(); }));
         CHECK(real_completion->status() == ALMetalCommandStatus::completed);
         CHECK(next_completion->status() == ALMetalCommandStatus::completed);
-        REQUIRE(eventually([&] { return f.surface->deferredPresentationStats().real_gpu_readiness == 2; }));
+        // Whole-command completion can retire these writes before the main
+        // listener runs. Strict early event delivery is independently required
+        // by the deferred A/B test with a gated post-R producer tail.
+        REQUIRE(eventually([&] { return f.surface->deferredPresentationStats().real_copy_completed == 2; }));
         CHECK(f.surface->deferredPresentationStats().producer_real_copies == 2);
         CHECK(f.surface->deferredPresentationStats().generated_copy_submitted == 0);
         CHECK(f.surface->deferredPresentationStats().cancelled == cancelled_before);
