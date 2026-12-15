@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-841 -->
+<!-- next-defect-id: PPD-842 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20451,3 +20451,21 @@ The following811–824 histories are carried forward from published issue68/PR93
 ### History
 
 - 2026-12-15: Registered before repair. This is source-derived test fixture drift during the authorized combined integration, not evidence that native water rendering failed.
+
+
+## PPD-841 — Interpolation presentation locks the main viewer thread
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue67 native presentation owner
+- Discovered: 2026-12-15
+- Original reference: Owner enables retained frame interpolation in build70020/sourceeeb7500 while using Home Spatial75; main rendering/UI stops. Surface/callback/interpolator source is byte-identical to accepted main4198afc14c.
+- Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md); actual-PID LLDB all-thread stacks show main presentationVisibility and a CoreAnimation presented callback waiting on the same Surface state mutex while Metal completion holds it across native presentAtTime and waits in QuartzCore. The private QuartzCore reverse-edge owner is not printed; no exact internal lock identity is invented.
+- Next action: Serialize native pair issuance with the main Surface mutation owner, perform native presented-handler registration/presentation outside application state/event locks, and preserve epoch, cancellation, deadline-tail, pending-pair and lease retirement contracts. Add an actual-path reentrant-call regression before owner retest.
+- Verification: Hang/log/app/source identities captured; bounded LLDB attach/backtrace/detach exits0. Two sample attempts time out15/45seconds without stack output and are retained as failures. No repair or passing retest yet. Owner-approved forced termination and exact70020 recovery with only an interpolationOff session override completed; normal-profile login screen/OpenHTJ2K0.27.0/log watch verified.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-15: Registered before repair. Last progress at10:08:56UTC shows501real/2generated submissions,498real/0generated presentations and one old-epoch cancellation; watchdog later expires in RenderGeomDeferred. This is a captured locking failure, separate from the previously repaired null-owner presented-handler crash. The shader-array switch wasOff. Main thread and CoreAnimation callback wait on the same application mutex; native presentation is issued while that mutex is held. Do not equate the inferred QuartzCore reverse edge with a printed native-lock owner.

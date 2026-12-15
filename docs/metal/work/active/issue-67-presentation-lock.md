@@ -1,0 +1,62 @@
+# Issue67 — interpolation presentation lockup
+
+[Open issue67](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/67), PPD841.
+The earlier [experiment/lifetime history](issue-67-frame-interpolation-experiment.md)
+remains intact. This is a separate captured hang, not a recurrence of the
+null-owner callback lifetime crash. No implementation repair is made yet.
+
+## Source and ownership
+
+Reuse the completed isolated issue67checkout on new branch
+`codex/issue-67-presentation-lock`, from fetched origin/main
+`4198afc14c90a4e04d0bfc470e08c2e9e16089a0`. The old branch ref/app/evidence remain.
+Main is untouched; the array experiment remains separately on its local127branch.
+Surface/callback/interpolator bytes match the hanging70020/eeb7500 exactly.
+Root owns ledger/PPD/CMake/integration/build/tests; native agent owns only assigned
+Surface/helper/test paths after registration. No concurrent canonical build.
+
+## Observed failure and recovery
+
+Owner enables interpolation in normal-profile Home Spatial75. Shader arrays
+wereOff. At10:08:56UTC generation reaches501real/2generated submissions,
+498real/0generated positive presentations, one cancellation/oldcallback. Main
+render/status logging then stops while background HTTP logging continues;
+watchdog expires in Pipeline:RenderGeomDeferred at10:09:57. No product crash is
+claimed. Continuous actual-log watcher remains present through forced exit.
+
+Two bounded native sample attempts (3s/1ms with15sdeadline, then1s/10ms with45s)
+time out without finished stacks; retain both failures. A read-only bounded
+LLDB attach, all-thread backtrace45frames and explicit detach completes0 in4.7s.
+Main thread is blocked in presentationVisibility atSurface720 on the same mutex
+as the CoreAnimation presented callback atSurface181. Metal completion is inside
+completePresentationPair atSurface300, generated presentAtTime, waiting on a
+QuartzCore unfair lock while source scope holds both pair-event and Surface-state
+mutexes. This proves an owned lock/native-call dependency obstructing main and
+callbacks. QuartzCore's private reverse-edge owner remains inferred.
+
+All raw logs/stacks/identities/failed samples are private under the issue127
+owner-run hang receipt; no account data or raw trace is published. Exact native
+fileSHA is5aec41825238c2de0dbe5363b7be5977ae58695ecaf05064427cbde8a4d56be7.
+Owner explicitly authorizes forcequit/reopenOff. Identity-checked SIGTERM does
+not exit in5seconds; authorizedSIGKILL ends only the frozenPID13876. Exact unchanged
+signed70020 is reopened asPID49552 with only --set RenderMetalFrameInterpolation
+false, preserving normal profile, camera/environment/quality/reconstruction.
+New actual startup/soleOpenHTJ2K0.27.0 and UI login screen are verified with a
+new byte0-to-Quit watcher. This is recovery, not a repaired interpolation test.
+
+## Repair and validation boundary
+
+Native presentation must be issued on the existing main Surface mutation owner
+without holding application event/state mutexes across CoreAnimation calls.
+Preserve strong presented-handler ownership, Surface generations/epochs,
+visibility admission, bounded2pair budget, deadline-tail monotonicity and exactly
+once lease retirement. Avoid a new per-frame allocation or an unbounded async
+queue. A pure unlocked call on the worker would race Surface mutation and is not
+an adequate repair. Use existing owners and a bounded handoff if required.
+
+Require a deterministic actual-production helper/native-call reentry regression,
+late/cancelled/abandoned pair controls and focused CPU/API/GPU checks. Canonical
+build/package/strict-source/decoder/signature checks and owner same-mode continued
+generation/presentation plus normalQuit remain necessary. No image, FPS, latency,
+allocation or whole feature acceptance is inferred from host tests. No code push,
+main merge or release authorization is supplied by this bug report.

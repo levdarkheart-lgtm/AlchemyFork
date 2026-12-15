@@ -3793,6 +3793,12 @@
       "title": "Reconstruction eligibility fixture cannot locate factored water motion",
       "status": "investigating",
       "next_action": "Preserve actual helper-owner extraction, backward revision comparisons and scope alias; combined build/CI evidence is tracked in [PR126](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/126)."
+    },
+    {
+      "id": "PPD-841",
+      "title": "Interpolation presentation locks the main viewer thread",
+      "status": "investigating",
+      "next_action": "Serialize native pair issuance with the main Surface mutation owner, perform native presented-handler registration/presentation outside application state/event locks, and preserve epoch, cancellation, deadline-tail, pending-pair and lease retirement contracts. Add an actual-path reentrant-call regression before owner retest."
     }
   ]
 }
