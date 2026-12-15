@@ -3,7 +3,6 @@
  * @brief Actual bridge/deferred display overlap under optional generation pressure.
  * SPDX-License-Identifier: LGPL-2.1-only
  *
- * Source-only draft: wire into the existing native test target after review.
  * This exercises the production bridge and Surface; it does not measure pacing.
  */
 #include "../almetaldevice.h"
@@ -12,8 +11,11 @@
 #include "../almetalresource.h"
 #include "../almetalsurface.h"
 
+#import <AppKit/AppKit.h>
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
+#import <QuartzCore/CAMetalLayer.h>
+#import <QuartzCore/CATransaction.h>
 #include <SDL3/SDL.h>
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
@@ -26,6 +28,7 @@
 #include <cstdlib>
 #include <memory>
 #include <mutex>
+#include <sstream>
 #include <string>
 #include <thread>
 #include <utility>
@@ -106,7 +109,7 @@ struct Fixture
         CHECK((SDL_GetWindowFlags(window.get()) & SDL_WINDOW_OPENGL) == 0);
         REQUIRE(SDL_ShowWindow(window.get())); REQUIRE(SDL_SyncWindow(window.get()));
         if (!eventually([&] {
-            SDL_PumpEvents();
+            pump();
             return surface->presentationVisibility().visible;
         })) SKIP("Contained pressure Surface is not actually visible");
 
@@ -119,6 +122,7 @@ struct Fixture
         texture.label = "Interpolation pressure mutable UI producer";
         ui = ALMetalTexture::create(*device, texture, &error);
         INFO(error); REQUIRE(ui);
+        presentReferenceFrame();
     }
 
     ~Fixture()
@@ -145,7 +149,118 @@ struct Fixture
         REQUIRE(ui->upload(command, 0, 0, {}, pixels.data(), width * 4, &error));
     }
 
-    void pump() { SDL_PumpEvents(); surface->presentationVisibility(); }
+    NSWindow* cocoaWindow() const
+    {
+        return (__bridge NSWindow*)SDL_GetPointerProperty(SDL_GetWindowProperties(window.get()),
+            SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
+    }
+
+    NSView* ownedOverlay(NSWindow* native) const
+    {
+        const auto layer = (__bridge CAMetalLayer*)surface->nativeLayer();
+        for (NSView* child in native.contentView.subviews)
+            if (child.layer == layer) return child;
+        return nil;
+    }
+
+    void pump()
+    {
+        SDL_PumpEvents();
+        NSWindow* native = cocoaWindow();
+        [native.contentView layoutSubtreeIfNeeded];
+        [native displayIfNeeded];
+        // Catch's main does not run NSApplication's event loop. Input pumping
+        // alone does not service that loop's layout/transaction lifecycle.
+        // The SDK documents this as one immediate, nonblocking run-loop pass.
+        [[NSRunLoop currentRunLoop] limitDateForMode:NSDefaultRunLoopMode];
+        [CATransaction flush]; // Commit the test host's extant implicit changes.
+        surface->presentationVisibility();
+    }
+
+    std::string windowMetadata(const char* stage) const
+    {
+        NSWindow* native = cocoaWindow();
+        NSView* content = native.contentView;
+        NSView* overlay = ownedOverlay(native);
+        CAMetalLayer* layer = (__bridge CAMetalLayer*)surface->nativeLayer();
+        int pixel_width = 0, pixel_height = 0;
+        const bool pixels_known = SDL_GetWindowSizeInPixels(window.get(), &pixel_width, &pixel_height);
+        std::ostringstream result;
+        result << stage << " SDL-window=" << SDL_GetWindowID(window.get())
+            << " flags=" << static_cast<std::uint64_t>(SDL_GetWindowFlags(window.get()))
+            << " pixel-size-known=" << pixels_known << " pixels=" << pixel_width << 'x' << pixel_height
+            << " Cocoa-window=" << bool(native) << " window-number=" << native.windowNumber
+            << " visible=" << bool(native.visible) << " miniaturized=" << bool(native.miniaturized)
+            << " occlusion=" << static_cast<std::uint64_t>(native.occlusionState)
+            << " key=" << bool(native.keyWindow) << " main=" << bool(native.mainWindow)
+            << " App-active=" << bool(NSApp.active) << " App-hidden=" << bool(NSApp.hidden)
+            << " App-running=" << bool(NSApp.running) << " activation-policy=" << NSApp.activationPolicy
+            << " backing-scale=" << native.backingScaleFactor
+            << " window-frame=" << NSStringFromRect(native.frame).UTF8String
+            << " content-bounds=" << NSStringFromRect(content.bounds).UTF8String
+            << " owned-overlay=" << bool(overlay) << " overlay-hidden=" << bool(overlay.hiddenOrHasHiddenAncestor)
+            << " overlay-frame=" << NSStringFromRect(overlay.frame).UTF8String
+            << " overlay-bounds=" << NSStringFromRect(overlay.bounds).UTF8String
+            << " overlay-window-matches=" << bool(overlay.window == native)
+            << " layer-attached=" << bool(layer.superlayer)
+            << " layer-frame=" << NSStringFromRect(layer.frame).UTF8String
+            << " layer-bounds=" << NSStringFromRect(layer.bounds).UTF8String
+            << " drawable-size=" << layer.drawableSize.width << 'x' << layer.drawableSize.height
+            << " contents-scale=" << layer.contentsScale << " pixel-format=" << layer.pixelFormat
+            << " presents-with-transaction=" << bool(layer.presentsWithTransaction);
+        return result.str();
+    }
+
+    void presentReferenceFrame()
+    {
+        // Production On admission follows an actual reference native world;
+        // a shown window and offscreen interpolation seeds do not establish
+        // that baseline. Require this owned Surface's real Off presentation
+        // before any Bridge seed or deferred pressure admission.
+        struct ReferenceObservation
+        {
+            std::mutex mutex;
+            unsigned callbacks = 0;
+            double presented_time = 0.;
+        };
+        auto observed = std::make_shared<ReferenceObservation>();
+        pump();
+        INFO(windowMetadata("before-reference"));
+        auto drawable = surface->nextDrawable(&error);
+        INFO(error); REQUIRE(drawable);
+        REQUIRE(drawable->prepareResourceUse(*device, &error));
+        auto command = device->makeCommandBuffer("Pressure fixture reference Off world", &error);
+        REQUIRE(command);
+        const auto graph = command->resourceUsePlan(); REQUIRE(graph);
+        ALMetalRenderPassColorConfig clear;
+        clear.clear = {.12, .2, .3, 1.};
+        auto pass = ALMetalRenderPass::createForColorAttachment(*device,
+            drawable->nativeTexture(), ALMetalPixelFormat::bgra8_unorm,
+            clear, drawable->resourceView(), &error);
+        REQUIRE(pass);
+        auto encoder = ALMetalRenderEncoder::begin(*command, *pass,
+            "Pressure reference Off clear", &error);
+        REQUIRE(encoder); REQUIRE(encoder->end(&error)); encoder.reset(); pass.reset();
+        REQUIRE(surface->present(*command, *drawable, &error, 0.,
+            [observed](double time) {
+                std::lock_guard lock(observed->mutex);
+                ++observed->callbacks; observed->presented_time = time;
+            }));
+        CHECK(graph->stats().valid); CHECK_FALSE(graph->stats().opaque);
+        REQUIRE(command->commit(&error));
+        REQUIRE(command->waitUntilCompleted(&error));
+        REQUIRE(command->status() == ALMetalCommandStatus::completed);
+        drawable.reset();
+        REQUIRE(eventually([&] {
+            pump();
+            std::lock_guard lock(observed->mutex); return observed->callbacks == 1;
+        }));
+        INFO(windowMetadata("after-reference-callback"));
+        std::lock_guard lock(observed->mutex);
+        REQUIRE(observed->callbacks == 1);
+        REQUIRE(std::isfinite(observed->presented_time));
+        REQUIRE(observed->presented_time > 0.);
+    }
 };
 
 // The real producer cannot complete before the next bridge packet is encoded.

@@ -451,3 +451,31 @@ complete original536binary. Both control and repaired actual Surface/nativeFX
 fixtures must execute after the owner closes the current viewer, before another
 On review. Owner current scene/navigation/content activity is excluded from the
 earlier matched Home baseline; root has performed no corresponding actions.
+
+## Owner-directed exit from standalone scanout detour
+
+After owner closes70021normally13:40:14, exactviewer/watchabsence isverified.
+The targeted hard-reset mutant fails at the intended firstburstcopycount:
+2cases/422assertions,1failure, no Metalvalidation error. Repaired9977 runs all
+copy/history/ingest/withhold/resume/hardcancel assertions but fails one strict
+positive-display assertion onburst0 (975/976assertions pass). This is not a pass.
+
+A faithful one-frame Offreference prerequisite is added to the test and kept
+strict. It returns0nativepresentedTime inallthree sections before interpolation
+evenstarts. The corresponding primed mutant failure is at that reference
+prerequisite, so it is NOTcounted as the intended negativecontrol success. A
+subsequent owned-window layout/nonblockingrunloop/CAflush test-only attempt also
+fails there. Metadata shows active/key/main/visible/unoccluded/fullattached
+nonzero geometry, App-running0. Missinghostlifecycle remains a hypothesis, not
+a proven production cause. All failed receipts and exacttestpatch are private.
+No sleep/retry/tolerance/oraclewaiver is introduced; the failed fixture remains
+retained and unqualified.
+
+Owner explicitly objects to time spent on this standalone test. Stop this
+detour. Run the other8affected native validation suites, rebuild/pin the actual
+review app after test-only changes, and use the owner-prepared real Offview for
+one bounded live check. This changes the validation plan, not the failed test
+result or publication gates. No broad release/scanout/cadence/default acceptance
+is implied. A test-target build changed inactivebundleInfo70037→70038 without
+relinking viewer; it is not launched. Finalfullappbuild and identity/signature
+checks must reconcile that metadata before any review launch.
