@@ -561,3 +561,20 @@ stale next-defect ID/index after registering845; update846/index637 repairs that
 metadata and51required-file validation passes. Original failure log is retained.
 Initial test-target compilation passes before final timing/acknowledgement edits;
 it is not final source qualification or a runnable-app identity receipt.
+
+
+PPD845 candidate `a042ae1200220d3a10fc8285e72a58505359ced9` builds canonically as `26.4.0.70040`.
+ExecutableSHA256 `1d50e220084647b760b188538f437c0582e3b4b27298aafd3db657a3cee9d428`; builtinmetallib unchanged
+`ff7eb11e36111bfb2377fab998d49d522d5940420f5d3d6c81db373ea4c5620c`. All8affected native CTests pass in20.56s,
+50cases/3266137assertions, with MTL_DEBUG_LAYER=1 and MTL_SHADER_VALIDATION=1;
+no validation failure rows. Deferred case now5cases/356assertions including
+reservation/no-producer acknowledgement cleanup and timing populations. CPU
+history filter excluding metal passes21cases/1994assertions. All346Mach-O slices
+ARM64, deep/strict ad-hoc signature and embedded source pass. Doctor passes;
+strict owned-boundary audit0blocking/0scanerrors. The separate standalone pressure
+scanout failure remains retained/unqualified; these selected8are not a claim that
+all registered tests pass. No live performance/cadence/allocation/owner acceptance
+or publication yet. Reopen this source-pinned candidate with only interpolationOff
+session override; owner drives login/camera and controls. Next On test checks
+`display early skips` activation, encoded/withheld work, admission rate and raw
+phase totals, with quick abort if presentation stops progressing.
