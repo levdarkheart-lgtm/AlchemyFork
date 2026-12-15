@@ -272,7 +272,9 @@ public:
         EMPTY,
         COMMAND_SUBMISSION_FAILED,
         SURFACE_SUBMISSION_FAILED,
-        COMPLETE
+        COMPLETE,
+        PRESENTATION_QUEUED,
+        PRESENTATION_SKIPPED
     };
 
     // Install the window-owned native device and bounded frame scheduler on
@@ -856,6 +858,7 @@ private:
     bool mMetalUICaptureLinearDisplay = false;
     bool mMetalUIReplacementEnabled = true;
     bool mMetalUISurfaceFrameSubmitted = false;
+    bool mMetalUISurfaceFrameDeferred = false;
 #endif
 
     std::vector<LLVector4a> mUIOffset;

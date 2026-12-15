@@ -812,6 +812,7 @@ void LLRender::setMetalBackend(ALMetalDevice* device, ALMetalFrameScheduler* sch
     mMetalUICaptureFirstFailure.clear();
     mMetalUIReplacementEnabled = true;
     mMetalUISurfaceFrameSubmitted = false;
+    mMetalUISurfaceFrameDeferred = false;
     if (!device || !scheduler)
     {
         return;
@@ -1594,6 +1595,7 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
         (mMetalUICaptureBatches != 0 || mMetalUICaptureUsesDepth);
     bool submitted = false;
     bool surface_submitted = false;
+    bool surface_queued = false, surface_skipped = false;
     if (exact && present_surface && mMetalUISurface)
     {
         submitted = mMetalUICaptureRenderer->endFrameAndPresent(
@@ -1618,7 +1620,19 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
                 status.generated_deadline,status.real_deadline,status.last_gpu_completion_time,status.last_request_time);
         if (status.requested && !status.last_failure.empty())
             mMetalFrameInterpolationStatus += " | last display failure: " + status.last_failure;
-        surface_submitted = submitted;
+        const auto presentation = mMetalUICaptureRenderer->presentationResult();
+        surface_submitted = submitted && presentation == ALMetalUIPresentationResult::submitted;
+        surface_queued = submitted && presentation == ALMetalUIPresentationResult::queued;
+        surface_skipped = submitted && presentation == ALMetalUIPresentationResult::skipped;
+        mMetalUISurfaceFrameDeferred = surface_queued || surface_skipped;
+        if (status.requested)
+        {
+            const auto deferred = mMetalUICaptureRenderer->deferredPresentationStats();
+            mMetalFrameInterpolationStatus += llformat(" | deferred queued/skipped %llu/%llu; copies submitted/completed %llu/%llu; stale %llu",
+                static_cast<unsigned long long>(deferred.queued), static_cast<unsigned long long>(deferred.skipped),
+                static_cast<unsigned long long>(deferred.copy_submitted), static_cast<unsigned long long>(deferred.copy_completed),
+                static_cast<unsigned long long>(deferred.stale));
+        }
         if (surface_submitted)
         {
             mMetalUISurfaceFrameSubmitted = true;
@@ -1635,7 +1649,7 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
         *presented = surface_submitted;
     }
     const bool complete = exact && submitted &&
-                          (!present_surface || surface_submitted);
+                          (!present_surface || surface_submitted || surface_queued || surface_skipped);
     std::unique_ptr<ALMetalTexture> output;
     if (complete)
     {
@@ -1695,7 +1709,8 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
     {
         if (complete)
         {
-            *end_state = EMetalUICaptureEndState::COMPLETE;
+            *end_state = surface_queued ? EMetalUICaptureEndState::PRESENTATION_QUEUED :
+                surface_skipped ? EMetalUICaptureEndState::PRESENTATION_SKIPPED : EMetalUICaptureEndState::COMPLETE;
         }
         else if (!source_success)
         {
@@ -1792,7 +1807,7 @@ void LLRender::setMetalUIReplacementEnabled(bool enabled) noexcept
 bool LLRender::presentMetalTexture(const ALMetalTexture* texture)
 {
     if (!mMetalUIRenderer || !mMetalUISurface || !texture ||
-        mMetalUISurfaceFrameSubmitted || mMetalUIRenderer->hasOpenFrame())
+        (mMetalUISurfaceFrameSubmitted || mMetalUISurfaceFrameDeferred) || mMetalUIRenderer->hasOpenFrame())
     {
         return false;
     }
@@ -1841,7 +1856,7 @@ bool LLRender::setMetalDisplayOutput(bool edr, std::string* error)
     if (previous.format == desired && previous.extended_dynamic_range == edr)
         return true;
     if (mMetalUICaptureRenderer || mMetalUIRenderer->hasOpenFrame() ||
-        mMetalUISurfaceFrameSubmitted || mCount != 0)
+        mMetalUISurfaceFrameSubmitted || mMetalUISurfaceFrameDeferred || mCount != 0)
         return fail("Metal display output cannot change during an open UI transaction");
     for (const auto& cached : mMetalUICaptureCache)
         if (cached && cached->hasOpenFrame())
@@ -1876,8 +1891,11 @@ void LLRender::endFrame(U32 frames_ahead)
     if (mMetalUIRenderer)
     {
         std::string error;
-        if (mMetalUISurfaceFrameSubmitted)
+        if (mMetalUISurfaceFrameSubmitted || mMetalUISurfaceFrameDeferred)
         {
+            // A deferred producer is handled without claiming a display copy
+            // was submitted. Do not acquire another drawable as a fallback.
+            mMetalUISurfaceFrameDeferred = false;
             // presentMetalTexture already submitted this surface frame. A
             // second endFrame would acquire and present a transparent clear
             // over the completed world/UI drawable.

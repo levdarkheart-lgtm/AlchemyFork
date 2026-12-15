@@ -214,6 +214,8 @@ double ALMetalFrameInterpolationBridge::halfInterval() const noexcept { return m
 
 std::shared_ptr<const void> ALMetalFrameInterpolationBridge::presentationOwner() const noexcept
 { return mImpl->consumers; }
+std::shared_ptr<const ALMetalRenderTarget> ALMetalFrameInterpolationBridge::generatedOwner() const noexcept
+{ return mImpl->encoding.interpolation_ready && mImpl->consumers ? mImpl->consumers->output : nullptr; }
 
 ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
 {
@@ -233,6 +235,13 @@ ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
                 ", GPU-start/end="+std::to_string(event.gpu_start_time)+"/"+std::to_string(event.gpu_end_time)+"]";
         };
         if (!current) ++value.old_epoch_callbacks;
+        if (event.kind == ALMetalSurfacePairEventKind::skipped)
+        {
+            // Display pressure must not invalidate successfully committed
+            // real-input/MetalFX history or restart its two seed calls.
+            if (current) { value.state = "display skipped"; value.reason = event.reason; }
+            return;
+        }
         if (event.kind == ALMetalSurfacePairEventKind::scheduled)
         {
             if (current && event.pair_id >= c.latest_pair)

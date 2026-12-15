@@ -405,7 +405,9 @@ public:
         CaptureFailed,
         SurfaceUnavailable,
         SurfaceSubmitFailed,
-        Submitted
+        Submitted,
+        Queued,
+        Skipped
     };
 
     // Retain the successfully allocated Develop far-plane overlay at its GL

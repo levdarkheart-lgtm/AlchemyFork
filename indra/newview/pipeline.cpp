@@ -3840,6 +3840,9 @@ void LLPipeline::beginMetalWorldGBufferCapture()
         capture.continuous_world_frame != gFrameCount &&
         capture.world_ui_last_submitted_frame !=
             capture.continuous_world_frame &&
+        !(capture.world_ui_presentation_state_frame == capture.continuous_world_frame &&
+          (capture.world_ui_presentation_state == MetalWorldPresentationState::Queued ||
+           capture.world_ui_presentation_state == MetalWorldPresentationState::Skipped)) &&
         capture.world_ui_continuous_last_failure_frame !=
             capture.continuous_world_frame)
     {
@@ -11459,7 +11462,12 @@ void LLPipeline::endMetalWorldUICompositionCapture()
     LLRender::EMetalUICaptureEndState capture_end_state =
         LLRender::EMetalUICaptureEndState::INACTIVE;
     ALMetalFrameInterpolationPacket interpolation;
-    interpolation.requested = gSavedSettings.getBOOL("RenderMetalFrameInterpolation");
+    const bool interpolation_selected = gSavedSettings.getBOOL("RenderMetalFrameInterpolation");
+    // Startup/teleport authority requires an actual reference real submission
+    // before async display admission. Queued work cannot establish that proof.
+    interpolation.requested = interpolation_selected && hasPresentedMetalStartupWorld();
+    if (interpolation_selected && !interpolation.requested)
+        LL_INFOS_ONCE("Metal") << "Frame interpolation awaits an actual native startup world; reference real presentation remains active" << LL_ENDL;
     if (interpolation.requested)
     {
         interpolation.source_frame = gFrameCount;
@@ -11536,6 +11544,10 @@ void LLPipeline::endMetalWorldUICompositionCapture()
             capture.world_ui_presentation_state =
                 MetalWorldPresentationState::Submitted;
         }
+        else if (capture_end_state == LLRender::EMetalUICaptureEndState::PRESENTATION_QUEUED)
+            capture.world_ui_presentation_state = MetalWorldPresentationState::Queued;
+        else if (capture_end_state == LLRender::EMetalUICaptureEndState::PRESENTATION_SKIPPED)
+            capture.world_ui_presentation_state = MetalWorldPresentationState::Skipped;
         else if (capture.world_ui_target && !surface_ready)
         {
             capture.world_ui_presentation_state =
@@ -11609,6 +11621,15 @@ void LLPipeline::endMetalWorldUICompositionCapture()
                        "each incomplete frame retains the previous native "
                        "drawable"
                     << LL_ENDL;
+            }
+            else if (capture_end_state == LLRender::EMetalUICaptureEndState::PRESENTATION_QUEUED ||
+                     capture_end_state == LLRender::EMetalUICaptureEndState::PRESENTATION_SKIPPED)
+            {
+                // The exact UI producer committed. Its immutable source is
+                // queued or deliberately skipped; neither proves a current
+                // drawable/startup world or advances last_submitted_frame.
+                gDisplaySwapBuffers = false;
+                capture.world_ui_probe_attempted = false;
             }
             else
             {

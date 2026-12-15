@@ -16,6 +16,7 @@
 #pragma once
 
 #include "almetaldevice.h"
+#include "almetaldeferredpresenter.h"
 
 #include <cstdint>
 #include <functional>
@@ -81,7 +82,7 @@ struct ALMetalPresentationVisibility
 
 enum class ALMetalSurfacePairEventKind
 {
-    scheduled, generatedPresented, realPresented, cancelled, gpuFailed,
+    scheduled, generatedPresented, realPresented, cancelled, gpuFailed, skipped,
 };
 
 struct ALMetalSurfacePairEvent
@@ -214,6 +215,15 @@ public:
         std::shared_ptr<const void> consumers_owner, PairObserver observer,
         std::string* error = nullptr,
         std::shared_ptr<const ALMetalCommandCompletion> producer_completion = {});
+
+    // Main-only nonblocking capture admission. Queued means the producer owns
+    // an immutable UI snapshot write; it is NOT a copy/presentation submission.
+    ALMetalDeferredPresenter::Result deferPresentation(const ALMetalDevice&, ALMetalCommandBuffer&,
+        const ALMetalTexture& real_ui, std::shared_ptr<const ALMetalRenderTarget> generated,
+        double half_interval, PairObserver, std::function<void(double)>,
+        ALMetalDeferredPresenter::Ticket&, std::string* error = nullptr);
+    ALMetalDeferredPresenter::Stats deferredPresentationStats() const noexcept;
+    void stopDeferredPresentation() noexcept;
 
 private:
     struct Impl;

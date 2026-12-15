@@ -21,6 +21,8 @@ public:
     const ALMetalTexture* generated() const noexcept;
     double halfInterval() const noexcept;
     std::shared_ptr<const void> presentationOwner() const noexcept;
+    // Copies need only the generated target, not input motion/world/credit.
+    std::shared_ptr<const ALMetalRenderTarget> generatedOwner() const noexcept;
     ALMetalSurface::PairObserver pairObserver();
     std::function<void(double)> presentedHandler(bool generated);
     void settle(bool committed, const std::string* failure = nullptr) noexcept;

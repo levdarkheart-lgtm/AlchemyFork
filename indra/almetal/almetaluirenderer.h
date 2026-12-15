@@ -24,6 +24,9 @@
 #include <memory>
 #include <string>
 #include "almetalframeinterpolationpacket.h"
+#include "almetaldeferredpresenter.h"
+
+enum class ALMetalUIPresentationResult { none, submitted, queued, skipped };
 
 class ALMetalSurface;
 
@@ -438,6 +441,8 @@ public:
     // next offscreen draw lazily allocates a fresh target.
     std::unique_ptr<ALMetalTexture> takeOutputTexture() noexcept;
     ALMetalUIRendererStats stats() const noexcept;
+    ALMetalUIPresentationResult presentationResult() const noexcept;
+    ALMetalDeferredPresenter::Stats deferredPresentationStats() const noexcept;
 
 private:
     struct Impl;

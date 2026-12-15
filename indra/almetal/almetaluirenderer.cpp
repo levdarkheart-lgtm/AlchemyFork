@@ -283,6 +283,9 @@ struct ALMetalUIRenderer::Impl
     std::vector<SamplerEntry> samplers;
     std::vector<DepthEntry> depths;
     ALMetalUIRendererStats totals{};
+    ALMetalUIPresentationResult presentation_result = ALMetalUIPresentationResult::none;
+    ALMetalDeferredPresenter::Stats deferred_stats{};
+    std::string deferred_reference_reason;
     std::uint64_t frame_batches = 0;
     std::uint64_t frame_vertices = 0;
     std::uint32_t frame_width = 0;
@@ -400,22 +403,11 @@ struct ALMetalUIRenderer::Impl
         return drawable_presentation_sampler != nullptr;
     }
 
-    struct InterpolationPresentation
-    {
-        const ALMetalTexture* generated = nullptr;
-        std::shared_ptr<const void> consumers;
-        double half_interval = 0.;
-        ALMetalSurface::PairObserver pair_observer;
-        std::shared_ptr<const ALMetalCommandCompletion> producer_completion;
-    };
-
     bool appendDrawablePresentation(
         ALMetalSurface& presentation_surface,
         std::string* error,
         const ALMetalTexture* interpolated_source = nullptr,
-        bool generated = false,
-        std::shared_ptr<const ALMetalCommandCompletion> producer_completion = {},
-        InterpolationPresentation* prepared = nullptr)
+        bool generated = false)
     {
         if (surface || !frame || !target || encoder)
         {
@@ -501,16 +493,9 @@ struct ALMetalUIRenderer::Impl
         }
         pass = std::move(drawable_pass);
         if (generated_drawable && interpolation)
-        {
-            if (prepared)
-                return presentation_surface.presentPair(frame->commandBuffer(),
-                    *generated_drawable, *drawable, prepared->half_interval,
-                    prepared->consumers, std::move(prepared->pair_observer), error,
-                    std::move(producer_completion));
             return presentation_surface.presentPair(frame->commandBuffer(),
                 *generated_drawable, *drawable, interpolation->halfInterval(),
                 interpolation->presentationOwner(), interpolation->pairObserver(), error);
-        }
         return presentation_surface.presentRealAfterPairs(frame->commandBuffer(), *drawable,
             interpolation ? interpolation->presentedHandler(false) : std::function<void(double)>{}, error);
     }
@@ -3488,6 +3473,10 @@ try
     {
         return true;
     }
+    mImpl->presentation_result = ALMetalUIPresentationResult::none;
+    mImpl->deferred_reference_reason.clear();
+    if (presentation_surface && (!interpolation || !interpolation->requested))
+        presentation_surface->stopDeferredPresentation();
     if (!interpolation || !interpolation->requested) mImpl->interpolation_unavailable = {};
     if (interpolation && interpolation->requested && !mImpl->interpolation)
     {
@@ -3559,68 +3548,59 @@ try
         mImpl->selection_frame_palettes.clear(); return false;
     }
 
-    // Snapshot before settlement clears the pending native ticket/consumers.
-    // Only a ready generated pair needs two drawable acquisitions. Seeds,
-    // Off/unsupported/admission-denied frames retain their one-command path.
-    Impl::InterpolationPresentation prepared;
-    if (presentation_surface && mImpl->interpolation)
-    {
-        prepared.generated = mImpl->interpolation->generated();
-        if (prepared.generated)
-        {
-            prepared.consumers = mImpl->interpolation->presentationOwner();
-            prepared.producer_completion = mImpl->frame->commandBuffer().completionToken();
-            prepared.half_interval = mImpl->interpolation->halfInterval();
-            prepared.pair_observer = mImpl->interpolation->pairObserver();
-        }
-    }
-    const auto append_and_submit = [&](Impl::InterpolationPresentation* snapshot) {
-        const auto* generated = snapshot ? snapshot->generated :
-            mImpl->interpolation ? mImpl->interpolation->generated() : nullptr;
+    const auto append_and_submit_reference = [&] {
+        const auto* generated = mImpl->interpolation ? mImpl->interpolation->generated() : nullptr;
         if (presentation_surface && generated &&
-            !mImpl->appendDrawablePresentation(*presentation_surface, error, generated, true,
-                snapshot ? snapshot->producer_completion : nullptr, snapshot)) return false;
-        if (presentation_surface &&
-            !mImpl->appendDrawablePresentation(*presentation_surface, error, nullptr, false,
-                snapshot ? snapshot->producer_completion : nullptr, snapshot)) return false;
-        if (mImpl->surface &&
-            (!mImpl->drawable ||
-             !mImpl->surface->present(mImpl->frame->commandBuffer(), *mImpl->drawable, error))) return false;
+            !mImpl->appendDrawablePresentation(*presentation_surface, error, generated, true)) return false;
+        if (presentation_surface && !mImpl->appendDrawablePresentation(*presentation_surface, error)) return false;
+        if (mImpl->surface && (!mImpl->drawable ||
+            !mImpl->surface->present(mImpl->frame->commandBuffer(), *mImpl->drawable, error))) return false;
         return mImpl->scheduler->submit(*mImpl->frame, error);
     };
 
-    bool complete;
-    if (prepared.generated)
+    bool complete = false;
+    ALMetalDeferredPresenter::Ticket deferred_ticket;
+    if (presentation_surface && interpolation && interpolation->requested)
     {
-        if (!prepared.consumers || !prepared.producer_completion)
+        // All On packets, including real-only warmup/fallback, use the same
+        // nonblocking display owner. Its fixed UI snapshot is written on this
+        // producer before takeOutputTexture/reuse can expose later UI writes.
+        const auto generated = mImpl->interpolation ? mImpl->interpolation->generatedOwner() : nullptr;
+        const auto deferred = presentation_surface->deferPresentation(*mImpl->device,
+            mImpl->frame->commandBuffer(), *mImpl->target->colorTexture(0), generated,
+            generated ? mImpl->interpolation->halfInterval() : 0.,
+            generated ? mImpl->interpolation->pairObserver() : ALMetalSurface::PairObserver{},
+            !generated && mImpl->interpolation ? mImpl->interpolation->presentedHandler(false) : std::function<void(double)>{},
+            deferred_ticket, error);
+        if (deferred == ALMetalDeferredPresenter::Result::unsupported)
         {
-            setError(error, "Generated presentation requires retained producer completion and consumers");
-            complete = false;
+            // Initial unsupported/preflight failure never entered the async
+            // owner. The unsupported generation keeps the reference route;
+            // full/stale queues never use synchronous fallback.
+            mImpl->deferred_reference_reason = error && !error->empty() ? *error : "deferred preflight unavailable";
+            if (error) error->clear();
+            complete = append_and_submit_reference();
+            if (complete) { interpolation_settlement.markCommitted();
+                mImpl->presentation_result = ALMetalUIPresentationResult::submitted; }
         }
-        else complete = interpolation_settlement.commitBeforeDrawableWork(
-            [&] { return mImpl->scheduler->submit(*mImpl->frame, error); }, [&] {
-                // The expensive UI/interpolation producer is now committed and
-                // its ticket settled true exactly once. Native drawable waits
-                // must not hold that GPU work in this thread's unsubmitted CB.
-                mImpl->frame.reset(); mImpl->pass.reset();
-                mImpl->frame = mImpl->scheduler->beginFrame(
-                    "Alchemy interpolation drawable copies", 100, error);
-                if (!mImpl->frame) return false;
-                // Separate completion ownership: the producer can finish and
-                // release its retain before this copy command finishes reading
-                // pooled world/motion/generated backing. Surface retirement is
-                // independent of that source-read completion.
-                if (!mImpl->frame->commandBuffer().retainUntilCompletion(prepared.consumers, error)) return false;
-                // UI color is an ordinary nonpooled allocation. Its existing
-                // takeOutput/reuse happens only after this copy is encoded and
-                // submitted; this same device queue orders later UI writes.
-                return append_and_submit(&prepared);
+        else if (deferred != ALMetalDeferredPresenter::Result::failed)
+        {
+            complete = interpolation_settlement.commitBeforeDrawableWork([&] {
+                if (!mImpl->scheduler->submit(*mImpl->frame, error)) return false;
+                deferred_ticket.submitted(); return true;
+            }, [&] {
+                mImpl->presentation_result = deferred == ALMetalDeferredPresenter::Result::queued
+                    ? ALMetalUIPresentationResult::queued : ALMetalUIPresentationResult::skipped;
+                return true; // Producer committed; display copy is explicitly pending/skipped.
             });
+        }
+        mImpl->deferred_stats = presentation_surface->deferredPresentationStats();
     }
     else
     {
-        complete = append_and_submit(nullptr);
-        if (complete) interpolation_settlement.markCommitted();
+        complete = append_and_submit_reference();
+        if (complete) { interpolation_settlement.markCommitted();
+            mImpl->presentation_result = ALMetalUIPresentationResult::submitted; }
     }
     mImpl->frame.reset();
     mImpl->pass.reset();
@@ -3692,7 +3672,18 @@ ALMetalUIRendererStats ALMetalUIRenderer::stats() const noexcept
 
 ALMetalFrameInterpolationStatus ALMetalUIRenderer::interpolationStatus() const
 {
-    return mImpl && mImpl->interpolation ? mImpl->interpolation->status()
+    auto status = mImpl && mImpl->interpolation ? mImpl->interpolation->status()
         : mImpl ? mImpl->interpolation_unavailable : ALMetalFrameInterpolationStatus{};
+    if (mImpl && !mImpl->deferred_reference_reason.empty())
+    {
+        status.state = "reference presentation";
+        status.reason = mImpl->deferred_reference_reason;
+    }
+    return status;
 }
 
+
+ALMetalUIPresentationResult ALMetalUIRenderer::presentationResult() const noexcept
+{ return mImpl ? mImpl->presentation_result : ALMetalUIPresentationResult::none; }
+ALMetalDeferredPresenter::Stats ALMetalUIRenderer::deferredPresentationStats() const noexcept
+{ return mImpl ? mImpl->deferred_stats : ALMetalDeferredPresenter::Stats{}; }
