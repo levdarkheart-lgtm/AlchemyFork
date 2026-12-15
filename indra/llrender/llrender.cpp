@@ -1605,7 +1605,7 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
         if (!status.reason.empty()) mMetalFrameInterpolationStatus += " — " + status.reason;
         if (status.requested)
             mMetalFrameInterpolationStatus += llformat(
-                " | real/generated submitted %llu/%llu; presented %llu/%llu; dropped %llu; pair %.2f/target %.2f ms; cancelled %llu; old callbacks %llu; tail %.2f ms",
+                " | real/generated submitted %llu/%llu; presented %llu/%llu; dropped %llu; pair %.2f/target %.2f ms; cancelled %llu; old callbacks %llu; tail %.2f ms; generation encoded/withheld %llu/%llu; Spatial budget skips %llu",
                 static_cast<unsigned long long>(status.real_submitted),
                 static_cast<unsigned long long>(status.generated_submitted),
                 static_cast<unsigned long long>(status.real_presented),
@@ -1614,10 +1614,7 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
                 status.desired_pair_interval*1000.,
                 static_cast<unsigned long long>(status.cancelled),
                 static_cast<unsigned long long>(status.old_epoch_callbacks),
-                status.scheduled_tail_seconds*1000.);
-        if (status.requested)
-            mMetalFrameInterpolationStatus += llformat(
-                " | generation encoded/withheld %llu/%llu; Spatial budget skips %llu",
+                status.scheduled_tail_seconds*1000.,
                 static_cast<unsigned long long>(status.generated_encoded),
                 static_cast<unsigned long long>(status.generated_withheld),
                 static_cast<unsigned long long>(status.spatial_budget_skipped));
