@@ -17,6 +17,7 @@
 
 #include "almetalsurface.h"
 #include "almetalframeinterpolationbridge.h"
+#include "almetaluisubmissiontransaction.h"
 
 #include <algorithm>
 #include <cmath>
@@ -399,11 +400,21 @@ struct ALMetalUIRenderer::Impl
         return drawable_presentation_sampler != nullptr;
     }
 
+    struct InterpolationPresentation
+    {
+        const ALMetalTexture* generated = nullptr;
+        std::shared_ptr<const void> consumers;
+        double half_interval = 0.;
+        ALMetalSurface::PairObserver pair_observer;
+        std::function<void(double)> real_observer;
+    };
+
     bool appendDrawablePresentation(
         ALMetalSurface& presentation_surface,
         std::string* error,
         const ALMetalTexture* interpolated_source = nullptr,
-        bool generated = false)
+        bool generated = false,
+        InterpolationPresentation* prepared = nullptr)
     {
         if (surface || !frame || !target || encoder)
         {
@@ -489,11 +500,18 @@ struct ALMetalUIRenderer::Impl
         }
         pass = std::move(drawable_pass);
         if (generated_drawable && interpolation)
+        {
+            if (prepared)
+                return presentation_surface.presentPair(frame->commandBuffer(),
+                    *generated_drawable, *drawable, prepared->half_interval,
+                    prepared->consumers, std::move(prepared->pair_observer), error);
             return presentation_surface.presentPair(frame->commandBuffer(),
                 *generated_drawable, *drawable, interpolation->halfInterval(),
                 interpolation->presentationOwner(), interpolation->pairObserver(), error);
+        }
         return presentation_surface.presentRealAfterPairs(frame->commandBuffer(), *drawable,
-            interpolation ? interpolation->presentedHandler(false) : std::function<void(double)>{}, error);
+            prepared ? std::move(prepared->real_observer) :
+                interpolation ? interpolation->presentedHandler(false) : std::function<void(double)>{}, error);
     }
 
     bool prepareDepthRegions(std::string* error)
@@ -3480,13 +3498,10 @@ try
             mImpl->interpolation_unavailable.reason = "allocation failure";
         }
     }
-    struct InterpolationSettlement
-    {
-        ALMetalFrameInterpolationBridge* owner;
-        const std::string* failure;
-        bool committed = false;
-        ~InterpolationSettlement() { if (owner) owner->settle(committed,failure); }
-    } interpolation_settlement{mImpl->interpolation.get(),error};
+    ALMetalUISubmissionTransaction interpolation_settlement{
+        [owner = mImpl->interpolation.get(), error](bool committed) {
+            if (owner) owner->settle(committed, error);
+        }};
     if (!mImpl->frame && mImpl->frame_background)
     {
         const ALMetalTextureDescriptor& source =
@@ -3535,56 +3550,77 @@ try
     }
     mImpl->encoder.reset();
     if (presentation_surface && mImpl->interpolation &&
-        (!mImpl->interpolation->encode(*presentation_surface, mImpl->frame->commandBuffer(),
-            *mImpl->target->colorTexture(0), interpolation, error) ||
-         (mImpl->interpolation->generated() &&
-          !mImpl->appendDrawablePresentation(*presentation_surface, error,
-              mImpl->interpolation->generated(), true))))
+        !mImpl->interpolation->encode(*presentation_surface, mImpl->frame->commandBuffer(),
+            *mImpl->target->colorTexture(0), interpolation, error))
     {
         mImpl->frame.reset(); mImpl->pass.reset(); mImpl->drawable.reset(); mImpl->generated_drawable.reset(); mImpl->generated_drawable_pass.reset();
         mImpl->frame_background = nullptr; mImpl->frame_depth = nullptr;
         mImpl->selection_frame_palettes.clear(); return false;
     }
-    if (presentation_surface &&
-        !mImpl->appendDrawablePresentation(*presentation_surface, error))
+
+    // Snapshot before settlement clears the pending native ticket/consumers.
+    // Only successful MetalFX encode (including its two seeds) owns consumers.
+    // Off/unsupported/admission-denied frames retain their one-command path.
+    Impl::InterpolationPresentation prepared;
+    if (presentation_surface && mImpl->interpolation)
     {
-        mImpl->frame.reset();
-        mImpl->pass.reset();
-        mImpl->drawable.reset(); mImpl->generated_drawable.reset(); mImpl->generated_drawable_pass.reset();
-        mImpl->frame_background = nullptr;
-        mImpl->frame_depth = nullptr;
-        mImpl->selection_frame_palettes.clear();
-        return false;
+        prepared.consumers = mImpl->interpolation->presentationOwner();
+        if (prepared.consumers)
+        {
+            prepared.generated = mImpl->interpolation->generated();
+            prepared.half_interval = mImpl->interpolation->halfInterval();
+            if (prepared.generated) prepared.pair_observer = mImpl->interpolation->pairObserver();
+            else prepared.real_observer = mImpl->interpolation->presentedHandler(false);
+        }
     }
-    if (mImpl->surface &&
-        (!mImpl->drawable ||
-         !mImpl->surface->present(mImpl->frame->commandBuffer(), *mImpl->drawable, error)))
+    const auto append_and_submit = [&](Impl::InterpolationPresentation* snapshot) {
+        const auto* generated = snapshot ? snapshot->generated :
+            mImpl->interpolation ? mImpl->interpolation->generated() : nullptr;
+        if (presentation_surface && generated &&
+            !mImpl->appendDrawablePresentation(*presentation_surface, error, generated, true, snapshot)) return false;
+        if (presentation_surface &&
+            !mImpl->appendDrawablePresentation(*presentation_surface, error, nullptr, false, snapshot)) return false;
+        if (mImpl->surface &&
+            (!mImpl->drawable ||
+             !mImpl->surface->present(mImpl->frame->commandBuffer(), *mImpl->drawable, error))) return false;
+        return mImpl->scheduler->submit(*mImpl->frame, error);
+    };
+
+    bool complete;
+    if (prepared.consumers)
     {
-        mImpl->frame.reset();
-        mImpl->pass.reset();
-        mImpl->drawable.reset(); mImpl->generated_drawable.reset(); mImpl->generated_drawable_pass.reset();
-        mImpl->frame_background = nullptr;
-        mImpl->frame_depth = nullptr;
-        mImpl->selection_frame_palettes.clear();
-        return false;
+        complete = interpolation_settlement.commitBeforeDrawableWork(
+            [&] { return mImpl->scheduler->submit(*mImpl->frame, error); }, [&] {
+                // The expensive UI/interpolation producer is now committed and
+                // its ticket settled true exactly once. Native drawable waits
+                // must not hold that GPU work in this thread's unsubmitted CB.
+                mImpl->frame.reset(); mImpl->pass.reset();
+                mImpl->frame = mImpl->scheduler->beginFrame(
+                    "Alchemy interpolation drawable copies", 100, error);
+                if (!mImpl->frame) return false;
+                // Separate completion ownership: the producer can finish and
+                // release its retain before this copy command finishes reading
+                // pooled world/motion/generated backing. Surface retirement is
+                // independent of that source-read completion.
+                if (!mImpl->frame->commandBuffer().retainUntilCompletion(prepared.consumers, error)) return false;
+                // UI color is an ordinary nonpooled allocation. Its existing
+                // takeOutput/reuse happens only after this copy is encoded and
+                // submitted; this same device queue orders later UI writes.
+                return append_and_submit(&prepared);
+            });
     }
-    if (!mImpl->scheduler->submit(*mImpl->frame, error))
+    else
     {
-        mImpl->frame.reset();
-        mImpl->pass.reset();
-        mImpl->drawable.reset(); mImpl->generated_drawable.reset(); mImpl->generated_drawable_pass.reset();
-        mImpl->frame_background = nullptr;
-        mImpl->frame_depth = nullptr;
-        mImpl->selection_frame_palettes.clear();
-        return false;
+        complete = append_and_submit(nullptr);
+        if (complete) interpolation_settlement.markCommitted();
     }
-    interpolation_settlement.committed = true;
     mImpl->frame.reset();
     mImpl->pass.reset();
     mImpl->drawable.reset(); mImpl->generated_drawable.reset(); mImpl->generated_drawable_pass.reset();
     mImpl->frame_background = nullptr;
     mImpl->frame_depth = nullptr;
     mImpl->selection_frame_palettes.clear();
+    if (!complete) return false;
     ++mImpl->totals.frames;
     mImpl->totals.batches += mImpl->frame_batches;
     mImpl->totals.vertices += mImpl->frame_vertices;
@@ -3593,7 +3629,8 @@ try
 catch (const std::bad_alloc&)
 {
     // New optional callback/consumer bookkeeping must not escape through the
-    // viewer. The transaction guard abandons interpolation before this catch.
+    // viewer. The transaction guard reports the actual first-commit result:
+    // after producer submission, a copy-stage exception cannot abandon it.
     if (!mImpl || !mImpl->interpolation) throw;
     mImpl->encoder.reset(); mImpl->frame.reset(); mImpl->pass.reset(); mImpl->drawable.reset(); mImpl->generated_drawable.reset(); mImpl->generated_drawable_pass.reset();
     mImpl->frame_background = nullptr; mImpl->frame_depth = nullptr;
