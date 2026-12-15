@@ -657,3 +657,24 @@ omitted intervals, a .30admitted noFX rejection, then a genuine .02native seed.
 Compatible oldreal must still GPUcopy; camera cut, outputepoch and Surface resize
 must cancel it. This proves native GPU/history ownership, never physical scanout
 or performance. No fixturehost/runloop/sleep/oracle workaround is added.
+
+
+PPD846 candidate `4ea9d0143beeb10e5cc556cf622fe13bfea7b843` builds canonically as `26.4.0.70042`.
+Executable `1432c45bec5353db985a3fc6275dfad69d6bb963c672aca3250b9f9c46ea028f`; builtinmetallib unchanged
+`ff7eb11e36111bfb2377fab998d49d522d5940420f5d3d6c81db373ea4c5620c`. New focused GPU/history component passes
+689assertions/1case including compatible plus3hard-boundary variants, with actual
+Metal API Validation Enabled and Metal GPU Validation Enabled log proof. Existing
+8selected native suites pass50cases/3266137assertions in19.79s; CPUhistory excluding
+metal passes21cases/1994assertions. Selected native total51cases/3266826assertions.
+No API/GPU validation failure.346ARM64 slices/0invalid, deep/strict ad-hoc signature,
+embeddedsource, strictGL0blocking/0scanerrors,51file harness pass. Doctor's prior
+same-host M1Max/macOS27.2.1/Xcode27.2 receipt remains valid; no host/toolchainchange.
+
+This component proves GPUcopy/history recovery and hard cancellation, not scanout,
+cadence, latency, allocation or performance. The separate original pressure/reference
+fixture remains failed/unqualified; its positive oracle was not waived or rerun.
+No further private host/performance rounds. Candidate is readyOff for ownerlogin
+once the region restart permits, with normalprofile/camera/settings unchanged and
+only interpolationFalse sessionoverride. Root will monitor exact actualstartup
+throughQuit and wait for owner scene readiness; no automatic login/navigation.
+No owner acceptance, push/main promotion or release is authorized.

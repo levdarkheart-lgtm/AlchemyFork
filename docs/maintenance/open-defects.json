@@ -3827,8 +3827,8 @@
     {
       "id": "PPD-846",
       "title": "Split display admission starves generation and restarts real display epochs",
-      "status": "investigating",
-      "next_action": "Make a typed display denial final for that producer; it must not reacquire at terminalUI. Keep the newly freed opportunity for the next prepared motion world. Separate optional generation-history recovery from compatible real-display cancellation, retaining hard cut/context/visibility/Surface safeguards and the200ms bound. Prove transaction/history recovery before another owner run."
+      "status": "ready_for_owner",
+      "next_action": "Candidate4ea9d0143bee/app70042 makes denial final and generation-only expiry preserves compatible real epochs; new GPU/history regression689assertions and8affected suites pass. Owner scene/pacing test remains pending after region restart; launchOff and monitor actual log. Keep the existing failed physical-scanout fixture unqualified; no gain/default/publication claim."
     }
   ]
 }

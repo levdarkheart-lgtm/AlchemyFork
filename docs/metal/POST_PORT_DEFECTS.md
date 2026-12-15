@@ -20546,15 +20546,15 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 ## PPD-846 — Split display admission starves generation and restarts real display epochs
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue67 interpolation admission and presentation owners
 - Discovered: 2026-12-15
 - Original reference: Owner rejects70040/sourcea042ae120022 as jerky and occasionally freezing; interpolationOff recovers. No repeatOn is requested. Region restart is imminent after the normal Quit.
 - Evidence: [Issue67 live failure and source diagnosis](work/active/issue-67-presentation-lock.md). At real producer3, earlydisplaySkip1 coexists with queued3/skipped0: preparation declines motion but terminalUI consumes a freed slot for the same real-only producer. The first time-discontinuity rejection at real32 is immediately followed by missing Bridge predecessor at real33. Real39→59 adds20queued/ready/retired producers while copies stay11/11 and acquisitions12, with stale/drop/cancel0. Source traces soft generation history rejection to shared Surface epoch invalidation before acquisition.
-- Next action: Make a typed display denial final for that producer; it must not reacquire at terminalUI. Keep the newly freed opportunity for the next prepared motion world. Separate optional generation-history recovery from compatible real-display cancellation, retaining hard cut/context/visibility/Surface safeguards and the200ms bound. Prove transaction/history recovery before another owner run.
-- Verification: Registered before repair.70040's selected8native suites/50cases pass but miss this liveness counterexample.29s timing means(ms,distinct populations) producerwall62.719/nativeGPUinterval11.386, readywait0.0183, acquisitionG12.547/R12.926, copywall52.700/nativeGPUinterval24.050, slot71.114. Nested wall/GPU intervals are not additive or exclusive GPU busy time; they do not explain all epoch-discarded producers. Actual elapsed values/predicate operands are unlogged; the time-discontinuity source guard proves time rejection, not each numeric delta.
-- Owner verification: failed
+- Next action: Candidate4ea9d0143bee/app70042 makes denial final and generation-only expiry preserves compatible real epochs; new GPU/history regression689assertions and8affected suites pass. Owner scene/pacing test remains pending after region restart; launchOff and monitor actual log. Keep the existing failed physical-scanout fixture unqualified; no gain/default/publication claim.
+- Verification: Registered before repair.70040's selected8native suites/50cases pass but miss this liveness counterexample. New4ea9d0143bee/70042 passes canonical build, focused compatible-copy/expiry/no-predecessor/fresh-seed/hardcut/context/Surface GPU control689assertions, plus8native suites(50cases/3266137assertions),21CPUcases/1994assertions and ARM64/signature/source/harness/static gates. Live cadence/performance/owner acceptance and allocation census remain unproved; original scanout fixture remains failed/unqualified.29s timing means(ms,distinct populations) producerwall62.719/nativeGPUinterval11.386, readywait0.0183, acquisitionG12.547/R12.926, copywall52.700/nativeGPUinterval24.050, slot71.114. Nested wall/GPU intervals are not additive or exclusive GPU busy time; they do not explain all epoch-discarded producers. Actual elapsed values/predicate operands are unlogged; the time-discontinuity source guard proves time rejection, not each numeric delta.
+- Owner verification: pending
 - Push approval: not_granted
 
 ### History
