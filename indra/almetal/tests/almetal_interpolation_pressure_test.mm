@@ -854,16 +854,23 @@ TEST_CASE("Interpolation observer retires the frozen real-first callback populat
     {
         using namespace interpolation_pressure;
         enum class Callbacks { real_before_schedule, real_after_schedule, generated_drop_first,
-            generated_drop_last, paired, real_drop, gpu_failure, wrong_order };
+            generated_drop_last, paired, real_drop, gpu_failure, wrong_order,
+            missing_generated, late_generated, superseded, deadline_not_due, missing_real,
+            older_real_missing, real_only_drop, real_only_gpu, generation_gap_positive,
+            generation_gap_gpu, generation_hard_old_gpu };
         const auto callbacks = GENERATE(Callbacks::real_before_schedule, Callbacks::real_after_schedule,
             Callbacks::generated_drop_first, Callbacks::generated_drop_last, Callbacks::paired,
-            Callbacks::real_drop, Callbacks::gpu_failure, Callbacks::wrong_order);
+            Callbacks::real_drop, Callbacks::gpu_failure, Callbacks::wrong_order,
+            Callbacks::missing_generated, Callbacks::late_generated, Callbacks::superseded,
+            Callbacks::deadline_not_due, Callbacks::missing_real, Callbacks::older_real_missing,
+            Callbacks::real_only_drop, Callbacks::real_only_gpu, Callbacks::generation_gap_positive,
+            Callbacks::generation_gap_gpu, Callbacks::generation_hard_old_gpu);
         CAPTURE(static_cast<unsigned>(callbacks));
         // Actual native seeds/ready encoding supply the Bridge observation.
         // Synthetic events test only callback retirement/recovery semantics;
         // they do not establish native scanout or weaken the host oracles.
         Fixture f(false);
-        Worlds worlds(f, 4);
+        Worlds worlds(f, 6);
         ALMetalFrameInterpolationBridge bridge(*f.device);
         worlds.seed(bridge);
         auto producer = f.device->makeCommandBuffer("Ready Bridge callback component", &f.error);
@@ -877,13 +884,29 @@ TEST_CASE("Interpolation observer retires the frozen real-first callback populat
 
         ALMetalSurfacePairEvent event;
         event.pair_id = 1; event.surface_generation = f.surface->info().generation;
-        event.expected_mask = callbacks == Callbacks::real_before_schedule ||
-            callbacks == Callbacks::real_after_schedule ? 2u : 3u;
+        const bool real_only = callbacks == Callbacks::real_before_schedule ||
+            callbacks == Callbacks::real_after_schedule || callbacks == Callbacks::real_only_drop ||
+            callbacks == Callbacks::real_only_gpu || callbacks == Callbacks::generation_gap_positive ||
+            callbacks == Callbacks::generation_gap_gpu || callbacks == Callbacks::generation_hard_old_gpu;
+        if (real_only) { observer = bridge.pairObserver(); REQUIRE(observer); } // No FX Consumers remain.
+        event.expected_mask = real_only ? 2u : 3u;
         event.request_time = f.surface->presentationVisibility().sampled_host_time;
         REQUIRE(std::isfinite(event.request_time)); REQUIRE(event.request_time > 0.);
         event.generated_deadline = event.request_time + .03;
         event.real_deadline = event.request_time + .05;
+        if (callbacks == Callbacks::missing_generated || callbacks == Callbacks::late_generated ||
+            callbacks == Callbacks::missing_real || callbacks == Callbacks::older_real_missing ||
+            callbacks == Callbacks::superseded)
+        {
+            event.real_deadline = event.request_time - 1.;
+            event.generated_deadline = event.real_deadline - .02;
+        }
+        if (callbacks == Callbacks::deadline_not_due)
+        { event.request_time -= 2.; event.real_deadline += .25; }
+        event.requested_real_deadline = event.real_deadline - .01;
+        event.real_lateness = .01;
         event.reason = "Component callback observation; no native presentation claim";
+        unsigned next_source = 4;
         const auto emit = [&](ALMetalSurfacePairEventKind kind, double presented = 0.) {
             event.kind = kind; event.presented_time = presented; observer(event);
         };
@@ -911,22 +934,99 @@ TEST_CASE("Interpolation observer retires the frozen real-first callback populat
         case Callbacks::wrong_order:
             emit(Kind::scheduled); emit(Kind::realPresented, event.real_deadline);
             emit(Kind::generatedPresented, event.real_deadline + .01); break;
+        case Callbacks::missing_generated:
+        case Callbacks::late_generated:
+            emit(Kind::scheduled); emit(Kind::realPresented, event.real_deadline);
+            if (callbacks == Callbacks::late_generated)
+            {
+                event.observed_mask = 2u;
+                emit(Kind::optionalExpired);
+                emit(Kind::generatedPresented, event.generated_deadline);
+            }
+            break;
+        case Callbacks::superseded:
+            emit(Kind::scheduled); emit(Kind::skipped); break;
+        case Callbacks::deadline_not_due:
+        case Callbacks::missing_real:
+            emit(Kind::scheduled); break;
+        case Callbacks::older_real_missing:
+        {
+            emit(Kind::scheduled);
+            auto newer_observer = bridge.pairObserver(); REQUIRE(newer_observer);
+            auto newer = event; newer.pair_id = 2; newer.expected_mask = 2;
+            newer.real_deadline = f.surface->presentationVisibility().sampled_host_time + .05;
+            newer.kind = Kind::scheduled; newer_observer(newer);
+            newer.kind = Kind::realPresented; newer.presented_time = newer.real_deadline;
+            newer_observer(newer);
+            break;
+        }
+        case Callbacks::real_only_drop:
+            emit(Kind::realPresented); break; // Failure can precede scheduled.
+        case Callbacks::real_only_gpu:
+            emit(Kind::gpuFailed); break; // R-only copy failed before scheduling.
+        case Callbacks::generation_gap_positive:
+        case Callbacks::generation_gap_gpu:
+        case Callbacks::generation_hard_old_gpu:
+        {
+            // Logical pending R is observed independently of FX Consumers.
+            // Actual native history commits, but callbacks remain component
+            // inputs; existing fenced-copy tests retain ownership coverage.
+            event.real_deadline += .25;
+            emit(Kind::scheduled);
+            const auto prior = bridge.presentationSchedule();
+            auto skipped = f.device->makeCommandBuffer("Display-denied generic B", &f.error);
+            REQUIRE(skipped); f.writeUI(*skipped, 4);
+            auto b_packet = worlds.packet(4, 4, 3, 1.08);
+            REQUIRE(bridge.encode(*f.surface, *skipped, *f.ui, &b_packet, &f.error, false));
+            CHECK_FALSE(bridge.presentationOwner()); CHECK(bridge.generated() == nullptr);
+            CHECK(bridge.presentationSchedule().content_epoch == prior.content_epoch);
+            REQUIRE(skipped->commit(&f.error)); bridge.settle(true, nullptr, false);
+            REQUIRE(skipped->waitUntilCompleted(&f.error));
+            auto reseed = f.device->makeCommandBuffer("Actual C motion after denied B", &f.error);
+            REQUIRE(reseed); f.writeUI(*reseed, 5);
+            auto c_packet = worlds.packet(5, 5, 4, 1.10,
+                callbacks == Callbacks::generation_hard_old_gpu);
+            REQUIRE(bridge.encode(*f.surface, *reseed, *f.ui, &c_packet, &f.error));
+            REQUIRE(bridge.presentationOwner()); CHECK(bridge.generated() == nullptr);
+            CHECK(bridge.presentationSchedule().previous_encoded_source_frame == 3);
+            CHECK(bridge.presentationSchedule().content_epoch > prior.content_epoch);
+            REQUIRE(reseed->commit(&f.error)); bridge.settle(true, nullptr, false);
+            REQUIRE(reseed->waitUntilCompleted(&f.error));
+            if (callbacks == Callbacks::generation_gap_positive)
+                emit(Kind::realPresented, event.real_deadline);
+            else emit(Kind::gpuFailed);
+            CHECK(bridge.status().old_epoch_callbacks ==
+                (callbacks == Callbacks::generation_hard_old_gpu ? 1u : 0u));
+            next_source = 6;
+            break;
+        }
         }
         const bool hard_recovery = callbacks == Callbacks::real_drop ||
-            callbacks == Callbacks::gpu_failure || callbacks == Callbacks::wrong_order;
+            callbacks == Callbacks::gpu_failure || callbacks == Callbacks::wrong_order ||
+            callbacks == Callbacks::missing_real || callbacks == Callbacks::older_real_missing ||
+            callbacks == Callbacks::real_only_drop || callbacks == Callbacks::real_only_gpu ||
+            callbacks == Callbacks::generation_gap_gpu;
         const auto status = bridge.status();
+        if (callbacks == Callbacks::real_only_drop || callbacks == Callbacks::real_only_gpu)
+            CHECK(status.requested_real_deadline == 0.); // No scheduled event occurred.
+        else
+        {
+            CHECK(status.requested_real_deadline == event.requested_real_deadline);
+            CHECK(status.scheduled_real_lateness == event.real_lateness);
+        }
         if (callbacks == Callbacks::generated_drop_first || callbacks == Callbacks::generated_drop_last)
         {
             CHECK(status.dropped == 1); CHECK(status.cancelled == 0);
             CHECK(status.last_failure.find("cause unknown") != std::string::npos);
             CHECK(status.real_presented == 1); CHECK(status.generated_presented == 0);
         }
-        if (!hard_recovery)
+        if (!hard_recovery && callbacks != Callbacks::deadline_not_due &&
+            callbacks != Callbacks::superseded && callbacks != Callbacks::generation_hard_old_gpu)
         {
             CHECK(status.state != "awaiting presentation");
             CHECK(status.state != "suspended");
             CHECK(status.last_real_time == event.real_deadline);
-            if (callbacks == Callbacks::paired)
+            if (callbacks == Callbacks::paired || callbacks == Callbacks::late_generated)
             {
                 CHECK(status.generated_presented == 1);
                 CHECK(status.last_pair_interval > 0.);
@@ -934,8 +1034,9 @@ TEST_CASE("Interpolation observer retires the frozen real-first callback populat
             else CHECK(status.last_pair_interval == 0.);
         }
         auto next = f.device->makeCommandBuffer("Observer recovery decision on next real packet", &f.error);
-        REQUIRE(next); f.writeUI(*next, 4);
-        auto next_packet = worlds.packet(4, 4, 3, 1.08);
+        REQUIRE(next); f.writeUI(*next, next_source);
+        auto next_packet = worlds.packet(next_source, next_source, next_source - 1,
+            1. + next_source * .02);
         REQUIRE(bridge.encode(*f.surface, *next, *f.ui, &next_packet, &f.error));
         CHECK(static_cast<bool>(bridge.presentationOwner()) == !hard_recovery);
         if (hard_recovery) CHECK(bridge.generated() == nullptr);

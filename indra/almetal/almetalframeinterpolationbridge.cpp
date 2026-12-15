@@ -6,6 +6,7 @@
  */
 #include "almetalframeinterpolationbridge.h"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <mutex>
 #include <optional>
@@ -17,9 +18,23 @@ struct ALMetalFrameInterpolationBridge::Impl
         std::mutex mutex;
         ALMetalFrameInterpolationStatus value;
         std::uint64_t epoch = 0;
+        std::uint64_t recovery_epoch = 0;
         bool restart_required = false;
-        double last_schedule_host = 0., resume_after_host = 0.;
+        struct RequiredReal { std::uint64_t pair = 0; double deadline = 0.; };
+        std::array<RequiredReal, 2> required_real{};
+        double resume_after_host = 0.;
         std::uint64_t latest_pair = 0;
+        void retireReal(std::uint64_t pair) noexcept
+        { for (auto& pending : required_real) if (pending.pair == pair) pending = {}; }
+        bool watchReal(std::uint64_t pair, double deadline) noexcept
+        {
+            for (auto& pending : required_real)
+                if (pending.pair == pair) { pending.deadline=deadline; return true; }
+            for (auto& pending : required_real)
+                if (!pending.pair)
+                { pending = {pair, deadline}; return true; }
+            return false;
+        }
     };
     struct Observation
     {
@@ -43,6 +58,7 @@ struct ALMetalFrameInterpolationBridge::Impl
     // Context outlives optional FX history so a missing FX predecessor never
     // hides a real Surface/output transition or misclassifies ordinary expiry.
     std::optional<ALMetalRetainedBackground::Context> spatial_context;
+    std::optional<ALMetalRetainedBackground::Context> generic_context;
     std::uint64_t previous_world = 0, previous_source_frame = 0;
     double previous_time = 0., minimum_duration = 0.;
     std::shared_ptr<Consumers> consumers;
@@ -52,6 +68,7 @@ struct ALMetalFrameInterpolationBridge::Impl
     std::uint64_t gpu_failures = 0;
     bool encoding_attempted = false, cancel_pending_pairs = false;
     bool spatial_real_gap = false, presentation_ready = false;
+    bool generic_generation_gap = false;
     ALMetalFrameInterpolationDisposition pending_disposition = ALMetalFrameInterpolationDisposition::real_packet;
     explicit Impl(const ALMetalDevice& d) : device(d) {}
     void suspend(const char* reason, bool invalidate = true)
@@ -62,13 +79,15 @@ struct ALMetalFrameInterpolationBridge::Impl
             if (effect) effect->invalidate();
             previous_color.reset(); previous_world = 0; previous_source_frame = 0; previous_time = 0.;
             spatial_context.reset();
+            generic_context.reset(); generic_generation_gap=false;
             spatial_real_gap = false; pending_disposition = ALMetalFrameInterpolationDisposition::real_packet;
         }
         std::lock_guard lock(counters->mutex);
         if (invalidate)
         {
             ++counters->epoch;
-            counters->last_schedule_host=0.; counters->latest_pair=0;
+            ++counters->recovery_epoch;
+            counters->required_real={}; counters->latest_pair=0;
         }
         counters->value.state = counters->value.requested ? "suspended" : "off";
         counters->value.reason = reason;
@@ -83,7 +102,6 @@ struct ALMetalFrameInterpolationBridge::Impl
         // snapshots still belong to the unchanged Surface generation/epoch.
         std::lock_guard lock(counters->mutex);
         if (had_history) ++counters->epoch;
-        counters->last_schedule_host=0.; counters->latest_pair=0;
         counters->value.state="reseed";
         counters->value.reason=reason;
     }
@@ -109,7 +127,8 @@ ALMetalFrameInterpolationBridge::ALMetalFrameInterpolationBridge(const ALMetalDe
 ALMetalFrameInterpolationBridge::~ALMetalFrameInterpolationBridge() { settle(false); }
 
 bool ALMetalFrameInterpolationBridge::encode(ALMetalSurface& surface, ALMetalCommandBuffer& command,
-    const ALMetalTexture& ui, const ALMetalFrameInterpolationPacket* packet, std::string* error)
+    const ALMetalTexture& ui, const ALMetalFrameInterpolationPacket* packet, std::string* error,
+    bool display_admitted)
 try
 {
     auto& p = *mImpl;
@@ -143,12 +162,15 @@ try
     {
         std::lock_guard lock(p.counters->mutex);
         auto& c = *p.counters;
-        // Missing callbacks do not retain admission forever. Cancel the bounded
-        // outstanding epoch after 500ms; an issued native tail remains ordered.
-        if (c.last_schedule_host > 0. && visibility.sampled_host_time - c.last_schedule_host > .5)
+        // Only required R is a recovery obligation. Optional G may expire
+        // after R without resetting valid history or compatible real display.
+        if (std::any_of(c.required_real.begin(), c.required_real.end(), [&](const auto& pending) {
+            return pending.pair && std::isfinite(pending.deadline) && pending.deadline>0. &&
+                visibility.sampled_host_time > pending.deadline + ALMetalPairedPresentationPolicy::callback_retirement_grace;
+        }))
         {
             c.restart_required = true;
-            c.value.reason = "pair callbacks incomplete after 500ms; cause unknown";
+            c.value.reason = "required real callback missing after scheduled deadline and grace; cause unknown";
         }
         restart = c.restart_required;
         c.restart_required = false;
@@ -197,6 +219,7 @@ try
     { p.suspend("no coherent admitted real motion packet"); return true; }
     const bool spatial=packet->disposition==ALMetalFrameInterpolationDisposition::spatial_real_packet;
     bool hard_spatial_reset=false;
+    bool hard_generic_reset=false;
     if (spatial)
     {
         if (!p.spatialContextMatches(surface,*packet))
@@ -205,6 +228,31 @@ try
             (p.spatial_context && *p.spatial_context!=packet->color_owner->context);
         if (hard_spatial_reset) p.suspend("Spatial pose/presentation context reset");
         p.spatial_context=packet->color_owner->context;
+    }
+    else
+    {
+        hard_generic_reset=packet->camera.reset ||
+            (p.generic_context && *p.generic_context!=packet->color_owner->context) ||
+            (p.previous_color && p.previous_color->context!=packet->color_owner->context);
+        if (hard_generic_reset) p.suspend("real pose/presentation context reset");
+        p.generic_context=packet->color_owner->context;
+        if (p.effect && p.effect->stats().gpu_failures!=p.gpu_failures)
+        {
+            p.gpu_failures=p.effect->stats().gpu_failures;
+            p.suspend("previous interpolation command failed");
+            p.generic_context=packet->color_owner->context;
+        }
+        if (!display_admitted)
+        {
+            // Temporal/Aurora motion can advance without an optional FX call.
+            // Keep the actual FX predecessor; the next mismatching motion
+            // predecessor requires a generation seed, never a fabricated pair.
+            p.generic_generation_gap=true;
+            std::lock_guard lock(p.counters->mutex);
+            p.counters->value.state="display skipped";
+            p.counters->value.reason="display admission denied; optional generation not encoded";
+            return true;
+        }
     }
     // A real stream may restart its world serial. Only the exact retained
     // backing check above identifies a UI redraw; an ID collision alone must
@@ -241,6 +289,7 @@ try
     const bool reset = frame.reset || !p.previous_color ||
         p.previous_color->context != packet->color_owner->context ||
         frame.previous_world_id != p.previous_world;
+    const bool compatible_generation_reset = !spatial && p.generic_generation_gap && !hard_generic_reset;
     frame.reset = reset;
     const auto previous = reset ? packet->color_owner : p.previous_color;
     if (!reset) frame.delta_seconds = float(packet->world_time_seconds - p.previous_time);
@@ -290,10 +339,14 @@ try
         std::lock_guard lock(p.counters->mutex);
         if (reset) {
             ++p.counters->epoch;
-            if (!spatial || hard_spatial_reset) p.cancel_pending_pairs = true;
-            p.counters->last_schedule_host=0.; p.counters->latest_pair=0;
+            if (spatial ? hard_spatial_reset : !compatible_generation_reset)
+            {
+                p.cancel_pending_pairs = true;
+                ++p.counters->recovery_epoch;
+                p.counters->required_real={}; p.counters->latest_pair=0;
+            }
         }
-        p.consumers->observation->epoch = p.counters->epoch;
+        p.consumers->observation->epoch = p.counters->recovery_epoch;
         p.consumers->observation->desired_interval = p.minimum_duration;
         p.counters->value.state = p.presentation_ready ? "awaiting presentation" :
             p.encoding.interpolation_ready ? "history ingestion" : "warmup";
@@ -333,13 +386,16 @@ std::shared_ptr<const ALMetalRenderTarget> ALMetalFrameInterpolationBridge::gene
 
 ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
 {
-    if (!mImpl->consumers) return {};
-    auto owner = mImpl->consumers->observation;
+    auto owner = mImpl->consumers ? mImpl->consumers->observation : std::make_shared<Impl::Observation>();
     auto counters = mImpl->counters;
+    if (!mImpl->consumers)
+    { std::lock_guard lock(counters->mutex); if (!counters->value.requested) return {}; owner->epoch=counters->recovery_epoch; }
     return [owner, counters](const ALMetalSurfacePairEvent& event) {
         std::lock_guard lock(counters->mutex);
         auto& c = *counters; auto& value = c.value;
-        const bool current = owner->epoch == c.epoch && !event.old_epoch;
+        const bool current = owner->epoch == c.recovery_epoch && !event.old_epoch;
+        owner->observed_mask |= event.observed_mask;
+        if (current && (owner->observed_mask & 2u)) c.retireReal(event.pair_id);
         const auto failure_details = [&] {
             return std::string(current ? "" : "old epoch: ") + event.reason +
                 " [native status="+std::to_string(event.native_command_status)+
@@ -349,26 +405,31 @@ ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
                 ", GPU-start/end="+std::to_string(event.gpu_start_time)+"/"+std::to_string(event.gpu_end_time)+"]";
         };
         if (!current) ++value.old_epoch_callbacks;
+        if (event.kind == ALMetalSurfacePairEventKind::optionalExpired)
+        { owner->observed_mask |= event.expected_mask & 1u; return; }
         if (event.kind == ALMetalSurfacePairEventKind::skipped)
         {
             // Display pressure must not invalidate successfully committed
             // real-input/MetalFX history or restart its two seed calls.
-            if (current) { value.state = "display skipped"; value.reason = event.reason; }
+            if (current) { c.retireReal(event.pair_id); value.state = "display skipped"; value.reason = event.reason; }
             return;
         }
         if (event.kind == ALMetalSurfacePairEventKind::scheduled)
         {
+            const bool real_terminal = (owner->observed_mask & 2u) != 0;
+            if (current && !real_terminal && !c.watchReal(event.pair_id, event.real_deadline))
+            { c.restart_required=true; value.reason="required real watchdog capacity exceeded"; }
             if (current && event.pair_id >= c.latest_pair)
             {
                 c.latest_pair = event.pair_id;
-                const bool complete = (owner->observed_mask & event.expected_mask) == event.expected_mask;
-                c.last_schedule_host = complete ? 0. : event.request_time;
                 value.last_gpu_completion_time = event.gpu_completion_time;
                 value.last_request_time = event.request_time;
                 value.generated_deadline = event.generated_deadline;
                 value.real_deadline = event.real_deadline;
+                value.requested_real_deadline = event.requested_real_deadline;
+                value.scheduled_real_lateness = event.real_lateness;
                 // Callback delivery can race an earlier presented callback.
-                if (!complete)
+                if (!real_terminal)
                     value.state = "awaiting presentation";
             }
             return;
@@ -378,11 +439,12 @@ ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
         {
             ++value.cancelled;
             value.last_failure=failure_details();
-            if (current) { c.restart_required=true; c.last_schedule_host=0.; value.reason=event.reason; }
+            if (current) { c.restart_required=true; c.retireReal(event.pair_id); value.reason=event.reason; }
             return;
         }
         const bool generated = event.kind == ALMetalSurfacePairEventKind::generatedPresented;
         owner->observed_mask |= generated ? 1u : 2u;
+        if (current && !generated) c.retireReal(event.pair_id);
         const double time = event.presented_time;
         if (!std::isfinite(time) || time <= 0.)
         {
@@ -396,7 +458,7 @@ ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
                 // that observation without cancelling R or committed history.
                 if (!generated)
                 {
-                    c.restart_required=true; c.last_schedule_host=0.;
+                    c.restart_required=true; c.retireReal(event.pair_id);
                     c.resume_after_host=event.request_time+.25;
                     value.state="suspended";
                 }
@@ -405,10 +467,9 @@ ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
         }
         else if (generated) { ++value.generated_presented; owner->generated_time=time; }
         else { ++value.real_presented; owner->real_time=time; }
-        if (current && event.pair_id >= c.latest_pair &&
-            (owner->observed_mask & event.expected_mask) == event.expected_mask && owner->real_time>0.)
+        if (current && event.pair_id >= c.latest_pair && owner->real_time>0.)
         {
-            c.latest_pair=event.pair_id; c.last_schedule_host=0.;
+            c.latest_pair=event.pair_id;
             value.last_generated_time=owner->generated_time; value.last_real_time=owner->real_time;
             const bool positive_pair = (event.expected_mask & 1u) != 0 &&
                 owner->generated_time>0. && owner->real_time>0.;
@@ -469,6 +530,7 @@ void ALMetalFrameInterpolationBridge::settle(bool committed, const std::string* 
         p.previous_source_frame = p.consumers->current.source_frame;
         p.previous_time = p.consumers->current.world_time_seconds;
         p.spatial_real_gap = false; // Only actual producer commitment retires the gap.
+        p.generic_generation_gap = false;
         std::lock_guard lock(p.counters->mutex);
         ++p.counters->value.real_submitted;
         if (p.encoding.interpolation_ready)

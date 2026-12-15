@@ -3560,7 +3560,7 @@ try
     if (deferred_reservation == ALMetalDeferredPresenter::Result::failed ||
         (presentation_surface && mImpl->interpolation &&
         !mImpl->interpolation->encode(*presentation_surface, mImpl->frame->commandBuffer(),
-            *mImpl->target->colorTexture(0), interpolation, error)))
+            *mImpl->target->colorTexture(0), interpolation, error, interpolation_display_admitted)))
     {
         mImpl->frame.reset(); mImpl->pass.reset(); mImpl->drawable.reset(); mImpl->generated_drawable.reset(); mImpl->generated_drawable_pass.reset();
         mImpl->frame_background = nullptr; mImpl->frame_depth = nullptr;
@@ -3588,8 +3588,8 @@ try
             ? presentation_surface->deferPresentation(*mImpl->device,
             mImpl->frame->commandBuffer(), *mImpl->target->colorTexture(0), generated,
             generated ? mImpl->interpolation->halfInterval() : 0.,
-            generated ? mImpl->interpolation->pairObserver() : ALMetalSurface::PairObserver{},
-            !generated && mImpl->interpolation ? mImpl->interpolation->presentedHandler(false) : std::function<void(double)>{},
+            mImpl->interpolation ? mImpl->interpolation->pairObserver() : ALMetalSurface::PairObserver{},
+            {},
             deferred_ticket, error, mImpl->interpolation
                 ? mImpl->interpolation->presentationSchedule() : ALMetalRealPresentationSchedule{})
             : deferred_reservation;

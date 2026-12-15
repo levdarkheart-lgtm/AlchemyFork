@@ -17,8 +17,10 @@ public:
     ~ALMetalFrameInterpolationBridge();
     // Must run after the UI encoder ends, before any drawable copy.
     // false means partial native encoding may exist: abandon the command.
+    // Compatible generic packets without display admission omit optional FX;
+    // their next motion predecessor may require generation-only reseeding.
     bool encode(ALMetalSurface&, ALMetalCommandBuffer&, const ALMetalTexture& composited_ui,
-                const ALMetalFrameInterpolationPacket*, std::string*);
+                const ALMetalFrameInterpolationPacket*, std::string*, bool display_admitted = true);
     // Present-ready only. A post-budget-gap MetalFX output is ingested into
     // history without exposing a midpoint older than an intervening real UI.
     const ALMetalTexture* generated() const noexcept;
