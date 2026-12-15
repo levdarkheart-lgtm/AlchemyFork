@@ -1,4 +1,9 @@
-/** Existing-owner bridge for the explicitly temporary interpolation trial. */
+/**
+ * @file almetalframeinterpolationbridge.h
+ * @brief Existing-owner bridge for the default-off interpolation experiment.
+ * Copyright (C) 2026, Alchemy Viewer Project
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
 #pragma once
 #include "almetalframeinterpolationpacket.h"
 #include "almetalsurface.h"

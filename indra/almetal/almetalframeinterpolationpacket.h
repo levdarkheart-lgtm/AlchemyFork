@@ -1,4 +1,9 @@
-/** Opt-in experiment: immutable real-world inputs and completion admission. */
+/**
+ * @file almetalframeinterpolationpacket.h
+ * @brief Immutable real-world interpolation inputs and completion admission.
+ * Copyright (C) 2026, Alchemy Viewer Project
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
 #pragma once
 #include "almetalframeinterpolator.h"
 #include "almetalretainedbackground.h"

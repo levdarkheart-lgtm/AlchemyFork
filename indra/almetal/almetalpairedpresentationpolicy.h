@@ -1,4 +1,9 @@
-/** Pure host-deadline policy for the opt-in paired presentation experiment. */
+/**
+ * @file almetalpairedpresentationpolicy.h
+ * @brief Pure host-deadline policy for opt-in paired presentation.
+ * Copyright (C) 2026, Alchemy Viewer Project
+ * SPDX-License-Identifier: LGPL-2.1-only
+ */
 #pragma once
 #include <algorithm>
 #include <cmath>

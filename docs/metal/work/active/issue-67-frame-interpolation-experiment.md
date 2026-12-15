@@ -518,3 +518,59 @@ Production source is stilla9e2fe99cd; subsequent ledger commits are documentatio
 only. This isolated issue67 branch remains local/unpushed/default-off, does not
 include the separate accepted-for-review issue123/125 changes, and still needs
 owner visual quality/cadence/cost/latency acceptance and the allocation gate.
+
+### Owner-selected retention and publication cleanup — 2026-12-15
+
+The owner explicitly selected retaining this experiment **default off**, available
+to enable alongside the separately retained pool options, and authorized the
+parent integrator to push and merge the combined work. This decision permits
+retention despite the recorded experimental limits; it does not convert those
+limits into passes. The parent owns combined source qualification/publication.
+No push, merge, release, build or viewer launch was performed by this child.
+
+Complete merge-diff audit against local`origin/main`dd766e9 found no abandoned
+tracked probe, capture, private fixture or ownership-reproducer helper. Backend,
+Surface/pacing, actual-motion history, bounded budget and UI/menu integration are
+the retained feature. The callback factory and meaningful regression tests cover
+the observed native-handle registration and callback-lifetime faults. Runtime
+state, submission/presentation counts, timing and failure diagnostics remain
+because a checked menu/real FPS counter cannot prove generation or pacing; these
+are supported experiment diagnostics, not hidden capture tools. Raw evidence,
+standalone native fixtures, controller code and the core stay private/untracked.
+
+Verified defaults: saved Boolean`RenderMetalFrameInterpolation`Value0; packet
+requested=false and status=off; lazy bridge/native pair allocation only after an
+On request. Exact Spatial75 additionally needs that request, real submitted
+motion/history and actual native Spatial output; Temporal/Aurora use their genuine
+submitted history. Other modes/views, missing capability, budget/resource failure
+and incoherent inputs remain real-only with reasons. Before any pair is enabled,
+Surface real presentation delegates to its ordinary path. After Off, an already
+issued bounded pair tail remains ordered until retirement. The unconditional
+Develop → Rendering check menu uses existing CheckControl/ToggleControl handlers.
+Saved preferences are preserved: a prior saved On remains On until explicitly
+toggled Off; default0 is not a forced personal-profile rewrite.
+
+Cleanup is comment/formatting only: normalized SPDX banners on four new owners
+and one CMake-list indent. No shared pipeline/pool hunk was changed. A targeted
+XML check confirms default0/Persist1 and exactly one unconditional existing-handler
+menu item; its first generic all-settings walker failed on unrelated XML shape,
+then the targeted check passed. Harness validation and`git diff --check`passed.
+No build/test run was repeated for comments/whitespace; the parent must build and
+test the integrated source, including preserving newer issue123/125 behavior.
+In particular, integrate issue125's current motion options into this branch's
+shared`encodeRealMotion`helper rather than restoring the older inline assembly.
+
+Focused integrated regression commands (substitute the combined build tree):
+
+```sh
+ctest --test-dir "$build_dir" -C Release --output-on-failure -R '^llcommon_tests/alnativeframebudget_test$|^newview/native_graphics_preferences$'
+env MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1 ctest --test-dir "$build_dir" -C Release --output-on-failure -R '^almetal_tests/almetal_(frame_interpolator|paired_presentation_policy|temporal_history|temporal_motion|surface_resource_native)_test$'
+```
+
+The native ownership factory also has the narrower CPU filter
+`[surface-resource-pair-owner]`; hidden pair registration/retirement uses
+`[surface-resource-pair]`, and genuine unjittered motion uses`[spatial-motion]`.
+Record skips distinctly and serialize physical GPU tests. Build69964/a9e remains
+the last actually loaded standalone artifact; comment cleanup is not represented
+as a new runtime result. Shutdown delay, override persistence, quality/cadence,
+added latency/cost and host per-frame allocations remain as recorded above.
