@@ -451,3 +451,62 @@ loading-crash69960/. Current build69964 remains local/default-off and unpushed.
 The required next check is supervised world loading, continued increasing
 generated/presented counts and normal Quit; cadence/quality/cost/latency/allocation
 acceptance still remain pending afterward.
+
+### Correctly supervised loading/callback validation — 2026-12-15
+
+After the primary pool trial exited normally, the parent released one bounded
+validation window. The unchanged **69964/codea9e2fe99cd** app was launched in the
+normal profile, with temporary Spatial75/interpolation-On arguments and a private
+explicit logfile. Its executable SHA256 remains
+`e38c6ec437037f12c6056c074fbfcfb2e775b133fd86966304f48acf0c208bd9`.
+The repaired supervisor imports the verified process identity helper before any
+launch, starts a new-session child suspended, confirms its exact executable and
+waits for log-watch readiness before resuming it. The watcher covered the actual
+session from byte zero before startup through process absence: one328,989-byte
+segment,1,809 lines, no invalid UTF-8 and no ERROR/FATAL rows. It reported
+`normal_quit_observed`, `process_absent` and a Goodbye marker. Its explicit
+launcher/PID/log binding was not an independent writer-FD verification.
+Startup independently identifies OpenHTJ2K0.27.0 as the pixel decoder on the
+Apple M1 Max/macOS27.2.1 native Metal renderer.
+
+PID99796 loaded the world and continued making progress for45.35s before cleanup,
+reaching **236 generated submissions /235 positive generated presentations**.
+The last observed progress was0.51s old; the last status had274/236 real/generated
+submissions,273/235 positive presentations and zero reported drops, cancellations
+or old-epoch callbacks. The captured69960 first-callback null-owner crash did not
+recur. These counts establish actual live generation/presentation and continued
+loading progress, not an FPS, quality, latency or pacing acceptance result. The
+last measured pair50.00ms/target54.92ms remains explicitly cadence-pending.
+No avatar, camera or environment was changed.
+
+**Shutdown remains qualified.** The owned-PID normal Quit API returned accepted,
+but the process was still present after12s, so the bounded supervisor sent
+SIGTERM only to that verified child. It then logged Goodbye/stopped and the
+native waitpid result was a normal exit0, not a signal exit. Kernel absence was
+verified. This proves eventual owned cleanup; it does not prove prompt normal
+Quit or a clean shutdown-only path. No new fault stack was observed. No additional
+viewer launch is planned for this trial; GPU/viewer ownership was released.
+
+The immediate prelaunch direct disk read recorded saved mode7/interpolation1.
+After exit the viewer had persisted mode4/interpolation1 despite the temporary
+launch override. Only that named resolution value was atomically restored to7
+after verified kernel exit; interpolation1 and all other bytes were preserved by
+the restore operation. The parent's earlier pool before/after receipts each
+record mode string4/interpolation1. The intervening4-to7 transition is unattributed;
+the restoration used this supervisor's immediate prelaunch disk value, not an
+older cached baseline. Both scopes and the immutable raw result are preserved.
+
+Residual WARN families include material/texture HTTP failures, four unattributed
+HTTP timeouts, an unavailable hero-radiance snapshot, a withheld shutdown snapshot
+and logout-marker cleanup. They remain recorded for caller/context review rather
+than waived as harmless; no whole-product or release pass is claimed.
+
+Private evidence under`loading-crash69960/`:
+`corrected-validation/result-final-reviewed.json`, the original`result.json`,
+`corrected-validation/saved-control-provenance.json`, complete`viewer.log`,
+`watch/summary.json`/raw segment and updated`owner-copy-app-receipt.json`.
+The previous failed supervision and actual69960 crash/core remain intact.
+Production source is stilla9e2fe99cd; subsequent ledger commits are documentation
+only. This isolated issue67 branch remains local/unpushed/default-off, does not
+include the separate accepted-for-review issue123/125 changes, and still needs
+owner visual quality/cadence/cost/latency acceptance and the allocation gate.
