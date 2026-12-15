@@ -166,3 +166,104 @@ will separate the finished offscreen UI/interpolation submission from later
 bounded display-copy submission on the existing queue, retaining truthful effect
 delta time, leases, cancellation and exactly-once history settlement. No FPS
 counter, quality setting, camera or environment change is part of the repair.
+
+## Split candidate70021 and live rejection
+
+Sourcef0a89b0c58d2ca1c408e77eb8e59df9f41aaaa14 contains the local split:
+229089f004/c0b092d752 commit and settle ready-pair offscreen production before
+either drawable acquisition. Seeds/Off/fallback retain one command. A separate
+bounded copy frame uses the same scheduler/device queue and retains Consumers
+independently. The production stack-only transaction helper reports the first
+commit truthfully on every later acquire/copy/submit failure; its CPU48/4check
+passes and its private old-order control fails as expected.
+
+1aa11a6880 releases source Consumers/admission credit after copyGPU completion,
+before the release-store that permits main retirement; lightweight native pair
+ownership remains through callbacks. b6ec57f8c1/f0a89b0c58 retain a non-null
+producer completion token for split pairs and reject any non-completed producer
+status before native presentation, without waiting or holding application locks.
+The actual native fixture covers unsplit, successful same-queue producer and
+abandoned producer, source release before main pumping, and duplicate cancellation.
+Physical GPU-error injection is not performed. Independent review finds no blocker.
+
+Canonical configure/build pass for the separate
+`Alchemy Interpolation Submission Review.app`, version26.4.0.70021. Seven affected
+file suites pass3,265,373assertions/44cases in21.95s; four native processes report
+both API/GPU validation enabled and their retained output has no failure/error
+rows.346ARM64slices, deep/strict ad-hoc signature, strict owned-API audit
+(0blocking/0scan errors), harness51 and diff check pass. This does not certify
+DeveloperID/notarization. One extra native command/frame/planner transaction is
+allocated per ready generated pair; the no-new-per-frame-allocation gate is not
+claimed. No new queue or quality/FPS accounting change is introduced.
+
+ExecutableSHA06eca282fea5a0126240ea2a11206095905bd5ed6d02815365e334a3bf1e22c3;
+builtin metallib remainsff7eb11e36111bfb2377fab998d49d522d5940420f5d3d6c81db373ea4c5620c.
+The compiled source and sole selectedOpenHTJ2K0.27.0 marker are verified. Old70013
+is quit normally through UI: logout11:16:53UTC, Goodbye11:16:55, exactPID86703
+absent/watcher-safeQuit11:16:57. New exact70021 launches11:17:40 asPID20794 with
+normal profile, only interpolationOff override, new byte-zero watcher20795,
+actual sole decoder and exactPID-open-log verification. Home login/world is
+observed without successful camera/avatar/environment actions.
+
+Owner reports On15–17, then17, then14FPS, then supplies13.2FPS/90.1msmean/
+72.6msjitter and11.4FPS/100.7msmean/100msmedian screenshots, with150→42→150ms
+oscillation. This is a failed performance/pacing result. Initial prospective
+116s actual status window has1489real+1489generated positive notifications,
+zero drops/cancellations/oldcallbacks and no budget-denial/producer-gate error;
+notifications are not unique visible scanout cadence. Off logs are30.5/30.1/30.1.
+The later steady On rate also declines; no net gain is claimed.
+
+A bounded3second MetalSystemTrace is saved86,617,384bytes, exit0, recorder plus
+finalization74.155s (11:23:58.591–11:25:12.758). Actual TOC duration3.912180s
+(11:24:00.616–11:24:04.528) differs from requested3s. Four new unpresented
+callbacks at11:24:01 are adjacent to collector attach; cause remains unassigned
+and the complete collector-active interval is excluded from representative FPS.
+GPU/submission and CPU/presentation exports are being analysed offline. Earlier
+failed sample10:57:05–20 and LLDB10:58:15–20 are excluded from old-candidate pacing.
+
+Owner confirms exactly: "OFF — FPS and frame times recovered". The toggle is
+bounded after last On status11:28:14 and by the owner answer; its exact instant
+is not invented. Subsequent Off logs29.3–29.9support recovery. Keep interpolation
+defaultOff and this joint candidate local/unaccepted. Remaining work is the
+saved timeline cause, not another speculative tuning round; no main merge,
+code push or release is performed.
+
+## Saved timeline result and next corrective boundary
+
+Actual GPU execution joins1201/1202target command buffers to their current
+native labels; the unmatched leading edge is excluded. Conservative per-label
+first/last-edge exclusion yields combined named MetalFX compute+fragment Active
+union median12.439ms/44samples, containing11.060mscompute and1.297msfragment
+medians. These medians are not an additive whole-frame budget. UI producer
+Active union is12.823ms/51samples; drawable copy Active union0.400ms/42samples.
+The copy envelope13.374ms includes dependencies/gaps, not copy math alone.
+Shader Timeline is disabled: no spill/per-draw-counter claim is made.
+
+In the common interior0.458797–3.794042s, target main has979.661ms of actual
+CoreAnimation next-drawable wait intervals. Across the complete exported wait
+population there are82intervals/1036.170ms union;45waits exceed1ms, with
+22.002msmedian and74.926msmaximum. Two approximately55ms gaps without recorded
+GPU activity coincide with54.235/53.811ms of main drawable waiting. This is
+blocked wall time, not CPU execution or hardware occupancy. The largest166.7ms
+GPU gap has no drawable-wait overlap. Running-only CPU samples around it are
+under immediate UI buffer/native IOGPU buffer allocation; the blocked primitive
+and share of cost remain unclassified. No invented cause is assigned.
+
+The first split removed holding the producer unsubmitted and eliminated the
+observed budget-reset churn in the prospective test, but main still performs
+both blocking acquisitions. Next repair must decouple that display work from
+real-world production using a bounded owner, preserving immutable real UI and
+generated source backings, Surface epochs/layer lifetime, source completion,
+truthful history settlement and explicit queued-versus-submitted semantics.
+One lifetime worker may wait for drawables; it must not capture a raw Surface,
+NSView/window or renderer pointer, wait on main, create a second Metal queue,
+or use an unbounded async job stream. Main remains the native presentation/
+window-mutation owner. Best-case targeted avoidable stall is the measured
+22ms median blocking acquisition; actual net saving remains to be tested.
+MetalFX's measured GPU work is retained rather than disguised by changing delta.
+
+Owner explicitly says to continue frame interpolation and leave the separate
+array branch alone.70021does not include the array menu; that omission is
+explained and accepted as the current experiment scope. Both branches share
+main4198; issue127full0054342/eeb7500 and its app remain preserved, with no
+application-source overlap with these presentation fixes. No integration occurs.
