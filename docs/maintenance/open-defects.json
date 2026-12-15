@@ -3804,7 +3804,7 @@
       "id": "PPD-842",
       "title": "Interpolation reduces real-frame throughput and produces unstable pacing",
       "status": "investigating",
-      "next_action": "Owner rejects70071 On (jerky/stalled/heavy motion), Off recovers. 603FX encodes yield zeroG copies/presentations; actual Rcallback rate8.89/s and Rtarget149mslate. Investigate producer-ordered copy with bounded prefetched drawables and G admission before FX; no latency-budget stretch, queue placeholder, invented delta or new blind On. Current viewer stays Off, local changes unaccepted."
+      "next_action": "Owner orders pause after build70080/source6d7b52df78. Producer-order/prefetch/pre-FX admission code compiles and static app/source gates pass; no new candidate launch or CPU/GPU/live test execution. On readiness, reconcile old70071 Off/log/process, run focused physical correctness checks and then owner-controlled Home test. Native scanout/performance/default acceptance remains open. Do not retry unqualified private host loops or push this repair."
     },
     {
       "id": "PPD-843",

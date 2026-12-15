@@ -1185,3 +1185,64 @@ G destination and validate content/delta/deadline before encoding. Denied frames
 do not advance FX's encoded predecessor; subsequent mismatched motion reseeds
 without cancelling compatible R. Seed progression follows actual committed FX
 history, never an assumed fabricated predecessor or uncommitted call count.
+
+
+## Paused after build 70080 — owner instruction
+
+Owner explicitly directs: finish building, then stop until the owner is ready.
+Producer-order source `6d7b52df7853532c2805c4de3d4493ea52d7d563` now builds
+successfully as **Alchemy Interpolation Producer Test 26.4.0.70080**. Native
+helper08680d5b9c integrates as6d7b52df78; Bridge7e9276d520 integrates as828960480a,
+with root dimension/readiness telemetry5606bfed55/9307700796. Both temporary
+helper worktrees are removed cleanly; their commits remain. Main936b9a7715,
+Alpha18, original checkpoint24a81ad4a6 and rejected70071 checkpoint92cd517422
+remain unchanged. Interpolation is still defaultOff/local/unaccepted.
+
+Canonical commands: `tools/metal/doctor.sh`, then `tools/metal/build.sh configure`
+and `tools/metal/build.sh build --target alchemy-bin almetal_tests llcommon_tests`,
+using tests mode, Release, jobs6, existing issue67-spatial-pacing build tree,
+shared pinned public dependencies and channel `Alchemy Interpolation Producer Test`.
+Doctor/configure/build pass; build297 steps/303.86 seconds. Shader/settings/menu
+and original standalone/history/20-observer test prefix preservation pass. Harness
+51-file and strict owned-source audits pass. These are build/static results.
+
+Static bundle verification passes: ARM64-only package, embedded full6d7b52 source,
+deep strict ad-hoc signature, executable UUID783C748E-91A3-3F6F-80FA-AACCEDD31B33,
+selected OpenHTJ2K0.27.0 marker, pinned72ea0450 ARM64 archive/receipt/hash and
+packaged license. This is not Developer ID/notarization or runtime decoder proof.
+Executable SHA256 `106a59a9f418b7a9725c6de1ecd3f68dc4cd15f5906358b9bc1c3ccadf5fb37a`;
+builtin metallib `0f5bc2baaa0acff13009ba1ad895489402143d109ad0d55acac056e4691dbde2`.
+The candidate app is in the existing build tree's `newview/Release` directory.
+
+The new bundle has **not been launched**. Test executables compile, but no new
+CPU/API/GPU test execution or owner On run was performed after this instruction.
+Physical scanout timing, generation contribution, performance, allocation and
+colour/mode qualification remain pending. The failed70071 evidence remains a
+failure; its earlier passing2945 assertions/six CTests are not70080 evidence.
+The GPU event's early CPU notification still does not establish early physical
+scanout before later work in its command buffer.
+
+The current user-owned70071/PID72144 was left Off. The separate named build has
+no generated Ninja references to that old bundle; all8292 old bundle entries,
+executable and metallib hashes are unchanged after building. Its watcher72145
+continues. At23:12:37UTC,17,908,717 bytes of raw prefix match the actual log and
+no fatal/crash indication is observed. Full model warning review pauses with
+this handoff; automatic watcher evidence continues through user Quit. Owner
+teleported after22:30, so later Off observations are not a matched Home result.
+Private receipts are `producer-order-*.json/.log` and `continuity.json` in the
+same retained issue67 directory. No source/artifact/evidence was pushed.
+
+When the owner says ready: first reconcile the current process/log and this
+exact app identity. Close/reconcile the owner-used old viewer before GPU checks
+or another login. Run the focused existing policy/handoff/deferred/interpolator/
+history/UI CTests and `[interpolation-history-recovery]` cases with Metal API/GPU
+validation; new gated cases must prove original-producer R readiness before
+future B, exact pixels and whole-producer lease/error retirement. Preserve failed
+native Surface/standalone evidence and positive oracles; do not retry a private
+host loop to coax timing. Fix actual regressions before launch. Then launch the
+exact70080 candidate with normal profile/interpolation Off and continuous actual
+log watch, verify runtime OpenHT identity, and let the owner prepare Home/camera/
+full-screen Spatial75%/EDR. The next live decision uses producer R/G copy counts,
+fallback counts, GPU-ready/whole-command flags, actual dimensions, deadlines and
+positive callback populations. No performance/default/promotion claim follows
+from this successful build.
