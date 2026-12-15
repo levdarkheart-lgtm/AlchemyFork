@@ -1458,22 +1458,6 @@ struct alignas(16) ALMetalWorldProjectorLight
     std::uint32_t screen_rect[4]{};
 };
 
-// Main-view encoded operations, not GPU completion or elapsed time. The frame
-// witness prevents later probe/hero work from replacing a profiled main result.
-struct ALMetalProjectorBatchingStats
-{
-    std::uint64_t frame_index = 0;
-    bool requested = false;
-    bool active = false;
-    std::uint32_t target_width = 0, target_height = 0;
-    std::uint32_t maximum_lights_in_batch = 0;
-    std::uint64_t batch_draws = 0, batched_lights = 0, scalar_draws = 0;
-    std::uint64_t shadowed_scalar_draws = 0;
-    // Hits reuse completed array STORAGE; cookie contents are refreshed every
-    // invocation because a legal texture upload need not issue a generation.
-    std::uint64_t array_cache_hits = 0, array_copies = 0, declined_groups = 0;
-};
-
 struct ALMetalWorldProjectorLightingScene
 {
     const ALMetalRenderTarget* gbuffer = nullptr;
@@ -1492,9 +1476,6 @@ struct ALMetalWorldProjectorLightingScene
     bool hdr = false;
     bool normal_hdr = false;
     bool classic_mode = false;
-    bool batch_unshadowed_projectors = false;
-    bool ordinary_main_view = false;
-    std::uint64_t diagnostic_frame = 0;
 };
 
 // The native water-exclusion fragment needs the live height field and
@@ -2354,19 +2335,6 @@ struct ALMetalWorldLegacyGlowScene
     bool high_precision = false;
 };
 
-// Main-view meter dispatch witness, not command completion or elapsed time.
-// Auxiliary calls leave the last ordinary-main frame's record untouched.
-struct ALMetalExposureMeterStats
-{
-    std::uint64_t frame_index = 0;
-    bool requested = false, active = false, encoded = false;
-    std::uint32_t source_width = 0, source_height = 0;
-    std::uint32_t meter_width = 0, meter_height = 0;
-    std::uint32_t reference_taps_x = 0, reference_taps_y = 0;
-    std::uint32_t actual_taps_x = 0, actual_taps_y = 0;
-    std::uint64_t reference_scene_taps = 0, actual_scene_taps = 0;
-};
-
 // The production HDR exposure owner. The first compute pass reproduces the
 // fixed 128x72 luminance grid, including the G-buffer sky split; the second
 // constructs and trims the 64-bin log-luminance histogram and adapts from the
@@ -2393,9 +2361,6 @@ struct ALMetalWorldExposureScene
     float speed_down = 1.f;
     float sky_weight = 1.f;
     std::uint32_t metering_mode = 1;
-    bool coarse_meter = false;
-    bool ordinary_main_view = false;
-    std::uint64_t diagnostic_frame = 0;
 };
 
 // Original postDeferredVisualizeBuffers: raw RGBA textureLod copy, bilinear
@@ -2434,9 +2399,6 @@ struct ALMetalWorldLightMapScene
     const ALMetalWorldDirectionalShadows* directional_shadows = nullptr;
     const ALMetalTexture* noise_texture = nullptr;
     ALMetalWorldLightMapConstants constants;
-    // Keep sun visibility at the G-buffer extent and produce SSAO plus both
-    // blurs at half width/height in the optional separate output owner.
-    bool half_resolution_ssao = false;
 };
 
 // One retained strip of the WindLight sky dome. The vertex/index buffers are
@@ -2796,10 +2758,6 @@ struct ALMetalWorldBaseLightingScene
     const ALMetalRenderTarget* gbuffer = nullptr;
     // Native full-resolution RG8 directional visibility and SSAO after blur.
     const ALMetalTexture* light_map = nullptr;
-    // Optional half-resolution RG8 SSAO publication. Its G channel replaces
-    // light_map.g through four-tap depth-aware reconstruction; full G-buffer
-    // depth guides reject other surfaces and sun visibility stays full size.
-    const ALMetalTexture* separate_ssao = nullptr;
     const ALMetalWorldReflectionProbes* reflection_probes = nullptr;
     // Mutually exclusive with reflection_probes. This is the current
     // LLCubeMap publication used by class2/deferred/reflectionProbeF.glsl
@@ -3093,8 +3051,6 @@ public:
                              std::string* error = nullptr);
     ALMetalWorldMainFrameStats mainFrameStats() const noexcept;
     ALMetalWorldLightingTileStats lightingTileStats() const noexcept;
-    ALMetalProjectorBatchingStats projectorBatchingStats() const noexcept;
-    ALMetalExposureMeterStats exposureMeterStats() const noexcept;
     // The identity is a monotonic logical shadow-view GROUP serial, which
     // need not equal the simulation/presentation gFrameCount. Production
     // streams up to six view commands per group with two pending groups,
@@ -3512,12 +3468,9 @@ public:
 
     // Produce the deferred RG light map from native G-buffer depth/normals:
     // directional visibility in R and bilateral two-axis SSAO in G.
-    // With half_resolution_ssao, the return retains full-size sun visibility
-    // and the required separate owner receives the reduced SSAO G channel.
     std::unique_ptr<ALMetalRenderTarget> renderLightMap(
         const ALMetalWorldLightMapScene& scene,
-        std::string* error = nullptr,
-        std::unique_ptr<ALMetalRenderTarget>* separate_ssao = nullptr);
+        std::string* error = nullptr);
 
     // Load the retained world G-buffer and fill only its clear-depth pixels
     // with the exact full-HDRI branch of the deferred sky dome. Geometry is
@@ -3672,7 +3625,7 @@ private:
     bool prepareProjectorLighting(const ALMetalRenderTarget& target,
         const ALMetalWorldProjectorLightingScene& scene,
         bool& needs_shadows, std::string* error);
-    bool encodeProjectorLighting(ALMetalRenderEncoder& encoder, ALMetalCommandBuffer& command,
+    bool encodeProjectorLighting(ALMetalRenderEncoder& encoder,
         const ALMetalWorldProjectorLightingScene& scene,
         bool needs_shadows, LightingAttachments attachments, std::string* error);
     bool encodeModernSky(ALMetalRenderEncoder& encoder,
