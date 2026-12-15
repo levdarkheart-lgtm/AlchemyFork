@@ -1125,3 +1125,40 @@ Native mirror warm-up has same-second successful radiance publication. No asset
 or personal worker settings were changed. Evidence lives in the same private
 owner-run folder, including real-first-70071-owner-rejected.json. Interpolation
 remains failed/unaccepted, defaultOff and local; main/release are unchanged.
+
+
+### Selected producer-order repair contract (before code)
+
+Continue locally/defaultOff as a correction to the same unaccepted experiment.
+The existing worker may prefetch at most two unassigned native drawables within
+CAMetalLayer's three-drawable limit. Reservation never waits: take R first and
+only an already-ready spare for G. Encode R's drawable copy in the original UI
+producer before optional FX and publish a GPU-event readiness proof. If G is
+admitted, its copy and readiness signal follow FX in that same producer. Final
+whole-producer success and all actual GPU read leases remain independently
+tracked; an early R readiness event is not whole-command completion.
+
+Do not close G immediately on early R signal, which would repeat G=0. A fixed
+main-owner timer may wait for G only until H=D_G−1ms, within the unchanged
+D_R=ready_CA+50ms. If G is ready/timely/content-valid before H, issue G then R;
+otherwise issue R-only. Missing/late G never moves R's requested target. Once R
+is irreversibly issued no older G may be inserted. Preserve the issued tail,
+content ordering, true previous-encoded-color/motion intervals and hard context
+cancellation. Early G rejection must be known before FX. Generation-only gaps
+reseed from actual metadata and preserve compatible required-real work.
+
+When no prefetched R exists, keep the current immutable R snapshot but wake its
+worker at CPU-confirmed producer submission, not GPU completion. Same-queue order
+protects the read; success/readiness proof still gates presentation. This is safe
+progress without a strict same-producer latency guarantee, and must be counted
+separately. Never enqueue a GPU queue placeholder while waiting for a drawable.
+Off must stop/release unused prefetched drawables before ordinary reference
+acquisition. Stop/resize remain nonjoining and retain all submitted readers.
+No extra queue, unbounded acquisition, snapshot pool or native timing fallback.
+
+Focused regression: gate producer A, commit future work B and prove R's repaired
+GPU readiness precedes B, with exact pixels, cancellation and all read lifetimes.
+Keep the original standalone/positive oracles; no private host pacing workaround.
+Two independent edit worktrees will own native lifecycle/policy and Bridge/UI
+respectively. The owner is using70071 Off; replacement build and GPU checks wait
+until the running bundle is closed or a separately qualified build is selected.
