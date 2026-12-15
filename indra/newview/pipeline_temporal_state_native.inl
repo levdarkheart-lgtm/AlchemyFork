@@ -60,15 +60,15 @@
     bool temporal_previous_camera_valid = false;
     struct AnimatedAlphaConfiguration
     {
-        bool enabled = false;
-        S32 strength = 90;
-        bool parallax_history = false;
+        bool enabled = true;
+        S32 strength = 0;
+        bool parallax_history = true;
         bool operator==(const AnimatedAlphaConfiguration&) const = default;
     };
     std::optional<AnimatedAlphaConfiguration> animated_alpha_configuration;
     bool animated_alpha_stabilization_active = false;
     bool animated_alpha_parallax_history_active = false;
-    F32 animated_alpha_reactivity = .9f;
+    F32 animated_alpha_reactivity = 0.f;
 
     // Only discontinuous sky inputs belong here. Camera matrices, cloud scroll,
     // time and the frame-owned star attachment must not invalidate a static dome.
@@ -132,11 +132,11 @@
         const std::string& ineligible, const LLViewerCamera& camera, std::string* error)
     {
         static LLCachedControl<bool> animated_alpha_enabled(
-            gSavedSettings, "RenderMetalAnimatedAlphaStabilization", false);
+            gSavedSettings, "RenderMetalAnimatedAlphaStabilization", true);
         static LLCachedControl<S32> animated_alpha_strength(
-            gSavedSettings, "RenderMetalAnimatedAlphaReactivity", 90);
+            gSavedSettings, "RenderMetalAnimatedAlphaReactivity", 0);
         static LLCachedControl<bool> animated_alpha_parallax(
-            gSavedSettings, "RenderMetalAnimatedAlphaParallaxHistory", false);
+            gSavedSettings, "RenderMetalAnimatedAlphaParallaxHistory", true);
         const AnimatedAlphaConfiguration animated_configuration{
             bool(animated_alpha_enabled()), llclamp(animated_alpha_strength(), 0, 99),
             bool(animated_alpha_parallax())};

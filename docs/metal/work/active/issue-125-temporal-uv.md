@@ -492,3 +492,21 @@ open. Both the accepted one-view quality run and timing run quit normally;
 startup-to-Quit watched bytes match actual logs. Existing persisted task controls
 are unchanged, including the owner's Spatial4/interpolationOn settings. The
 new option remains defaultOff in source; no publication/default flip is inferred.
+
+## Owner integration decision — 2026-12-15
+
+Owner explicitly requests interpolation retained/defaultOff, the reviewed pool
+fixes enabled by default with menu Off controls, and push plus merge to main.
+This supersedes the earlier default/publication boundary for this named scope.
+Pool defaults and controller fallbacks become On/On/R0; independent views,
+unsupported modes and hardware still retain their existing reference behavior.
+Both menu controls remain. The temporary per-frame batch-count scan/five-second
+activation log is removed before publication; it supplied trial evidence and is
+not needed in the supported default path. No rendered input/history policy is
+changed by that diagnostic cleanup. Earlier source-pinned evidence remains.
+
+The optional issue123 sharpening lineage already included in the owner-reviewed
+pool baseline is preserved. Integration with separately owned issue67 will be
+validated as one combined candidate before publication. Owner acceptance remains
+the recorded pool view; broader image/mode/reference/allocation/latency limits
+are retained rather than claimed passed. No release publication is requested.
