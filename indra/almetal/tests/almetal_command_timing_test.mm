@@ -82,6 +82,38 @@ TEST_CASE("almetal: command GPU timing fails closed on abandonment",
     CHECK(ALMetalDevice::committedCommandBufferCount() == before);
 }
 
+TEST_CASE("almetal: shared readiness events signal without device-local identity",
+          "[almetal][completion][shared-readiness]")
+{
+    @autoreleasepool
+    {
+        std::string error;
+        auto device = ALMetalDevice::create(&error, ALMetalResourcePlanMode::enabled);
+        REQUIRE(device);
+        id<MTLSharedEvent> event = [(__bridge id<MTLDevice>)device->nativeHandle() newSharedEvent];
+        REQUIRE(event);
+        // Run this case in plain Metal AND with validation. The validation
+        // wrapper's device property can hide the production nil-device case.
+        CAPTURE(event.device == nil);
+        auto command = device->makeCommandBuffer("Device-independent readiness signal", &error);
+        REQUIRE(command);
+        CHECK_FALSE(command->signalSharedEvent(nullptr, 1, &error));
+        CHECK_FALSE(command->signalSharedEvent((__bridge void*)event, 0, &error));
+        std::uint64_t pass = 0;
+        REQUIRE(command->beginResourcePass(ALMetalResourcePlanning::Pass::blit, pass, &error));
+        CHECK_FALSE(command->signalSharedEvent((__bridge void*)event, 1, &error));
+        REQUIRE(command->endResourcePass(pass, &error));
+        REQUIRE(command->signalSharedEvent((__bridge void*)event, 1, &error));
+        const auto plan = command->resourceUsePlan();
+        REQUIRE(plan);
+        CHECK_FALSE(plan->stats().opaque);
+        REQUIRE(command->commitAndWait(&error));
+        CHECK(event.signaledValue == 1);
+        CHECK_FALSE(command->signalSharedEvent((__bridge void*)event, 2, &error));
+        CHECK(event.signaledValue == 1);
+    }
+}
+
 TEST_CASE("almetal: command GPU timing survives wrappers and excludes queue delay",
           "[almetal][completion][command-timing]")
 {

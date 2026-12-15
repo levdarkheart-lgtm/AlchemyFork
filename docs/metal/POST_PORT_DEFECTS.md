@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-849 -->
+<!-- next-defect-id: PPD-850 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20486,7 +20486,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Discovered: 2026-12-15
 - Original reference: Owner enables candidate70013/source542e34c49a in Home Spatial75/EDR. The PPD841 hang no longer occurs, but owner reports10–12FPS and strange frame(mean) readings; this is not acceptance of the candidate.
 - Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md); actual source-pinned log records positive generated and real presentations, roughly11.4real plus11.2generated callback notifications/second over69seconds, compared with about31.5logged real FPS beforeOn. These callbacks do not certify unique visible display cadence. Repeated two-credit in-flight suspensions/reset/reseeding and variable pair targets/tails remain observed.
-- Next action: Owner orders pause after build70080/source6d7b52df78. Producer-order/prefetch/pre-FX admission code compiles and static app/source gates pass; no new candidate launch or CPU/GPU/live test execution. On readiness, reconcile old70071 Off/log/process, run focused physical correctness checks and then owner-controlled Home test. Native scanout/performance/default acceptance remains open. Do not retry unqualified private host loops or push this repair.
+- Next action: Owner resumes70080 and reports frozen scene/UI. PPD849 identifies repeated required-real preparation failures before any generated output. Correct the shared-event contract, qualify with validation OFF as well as ON, and establish real-frame takeover/release before further generated-frame timing work. No deadline tuning, private host retry loops, push or acceptance claim.
 - Verification: Initial actual-PID LLDB confirms main waiting for the second drawable before producer submission; failed15second sample is retained. Sourcef0a89b0/app70021 splits producer submission and passes seven affected API/GPU suites, but owner still sees11–17FPS and oscillation; Off returns about30FPS. Saved3.912second trace has22.002ms median nontrivial main drawable wait,979.661ms wait in3.335seconds common interior, and12.439ms median named MetalFX GPU Active union. These are different metrics, not additive frame costs. The deferred worker is under combined qualification; see the ledger for complete source, collection gaps and retained failures.
 - Owner verification: failed
 - Push approval: not_granted
@@ -20506,6 +20506,8 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-15: Owner70071 live review fails. Stationary Off logged FPS25.9–26.2; On logged median22.3 and631 positiveR/zeroG callbacks over71s,632Rcopies/zeroGcopies despite603FXencodes. Owner confirms jerky/heavy movement and Off recovery. Source admits R copy only after producerGPU completion, behind future same-queue worlds; G viability is tested after FX. Per-phase wall/GPU envelopes do not isolate active cost. See task ledger for exact counters, failed native fixture, independent log review and selected next investigation. No push/main/release authority or acceptance.
 
 - 2026-12-15: Build70080/source6d7b52df78 completes (297 steps,303.86s), separately named to preserve the running70071 bundle. It encodes prefetched R in the original UI producer before FX, checks G eligibility before generation and holds a bounded fixed opportunity without extending the50ms requested target. Explicit events distinguish GPU readiness from whole-producer completion; early physical scanout remains unproved. Static ARM64/source/signature/OpenHT and source-preservation gates pass; new tests compile but are not executed. Owner explicitly pauses after building until ready. Original/70071 failures, local checkpoints and unaccepted/defaultOff status retained.
+
+- 2026-12-15: Resumed owner70080 run fails at the first prefetched real copy, with repeated readiness-signal rejection. The apparent Off status is a new Bridge's untouched default after preparation short-circuits encoding; it is not evidence that the owner disabled the setting. See PPD849. Owner rejects continued deadline tweaks and asks to rethink presentation integration. Required-real progress must be demonstrated independently of generated output.
 
 ## PPD-843 — Deferred free slots retain observer captures after abandonment
 
@@ -20609,3 +20611,17 @@ The following811–824 histories are carried forward from published issue68/PR93
 ### History
 
 - 2026-12-15: Reproduced independently before any future repair; preserved locally with exact limits after issue127/125/130 promotions. Not part of Alpha18 source.
+
+
+## PPD-849 — Shared-event device check rejects interpolation real-frame delivery
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue67 command synchronization and presentation owners
+- Discovered: 2026-12-15
+- Original reference: Owner resumes exact70080/source6d7b52df78 in Home/fullscreen/Spatial75/EDR. Enabling interpolation leaves the displayed scene/UI frozen; the owner cannot disable it through that frozen UI.
+- Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md). At23:38:42 required-real preparation reports `GPU readiness signal requires this device's uncommitted command and shared event`, repeated through occurrence1400 at23:40:31. The actual SDK specifies nil device for MTLSharedEvent; the helper incorrectly requires equality with the command device. The existing producer-order tests fail2/3 with all MTL environment overrides removed, on the same binary whose API/GPU validation run passes. Raw log, sample and source identity remain private.
+- Next action: Remove the invalid device-local requirement for device-independent shared events, retain native type/uncommitted/nonzero/closed-pass checks, and run the actual synchronization tests with validation OFF and ON. Then qualify real-frame presentation takeover/release before requesting another generated-frame review. No deadline tuning or performance/promotion claim.
+- Verification: Plain-Metal negative control on test binary4315fc053ad587c87963bbe6e05b1d150d77f76275a978bc9ee649e4ab292a35 exits42 in0.16s: producer-order2/3 cases fail at prepareReal,53assertions/2failures. Six earlier API/GPU CTests passed; validation-wrapped success does not cover the production environment. Sample has only2 main-thread observations and does not prove a deadlock. Viewer force-stopped after capture at23:40:38; no normal Quit.
+- Owner verification: failed
+- Push approval: not_granted

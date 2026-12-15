@@ -1246,3 +1246,58 @@ full-screen Spatial75%/EDR. The next live decision uses producer R/G copy counts
 fallback counts, GPU-ready/whole-command flags, actual dimensions, deadlines and
 positive callback populations. No performance/default/promotion claim follows
 from this successful build.
+
+
+## Resumed 70080 — required-real preparation fails before generation
+
+Owner readiness ends the earlier pause. Old70071 closed normally at23:22:40;
+its complete raw log is preserved. Six selected canonical CTests pass with
+Metal API/GPU validation. The history suite first exposes obsolete copy-submission
+and late-event fixture expectations; test-onlyb2ee7126bf corrects those while
+retaining positive-presentation oracles. Its rerun is unqualified:338pre-visibility
+assertions pass, but all cases skip because the contained Surface is not actually
+visible (exit125). No further private window rounds are attempted.
+
+The original70080 bundle is renamed with a70080 suffix to protect it during the
+test-only relink. Exact executable106a59a9f418b7a9725c6de1ecd3f68dc4cd15f5906358b9bc1c3ccadf5fb37a
+and builtin metallib0f5bc2baaa0acff13009ba1ad895489402143d109ad0d55acac056e4691dbde2
+remain unchanged. Exact normal-profile launchPID35858 at23:33:58 has continuous
+byte-zero log coverage and actual OpenHTJ2K0.27.0 pixel-decoder proof. Owner
+confirms Home/fullscreen/Spatial75/EDR. The four complete OFF samples after ready
+are24.7,24.7,24.6,25.8FPS (median24.7); later rendered-loop FPS is not ON evidence.
+Actual scaling2592x1626 to3456x2168 and RGBA16Float/EDR are logged.
+
+On at23:38:42 queues one initial fallbackR. Required-real preparation then fails:
+`GPU readiness signal requires this device's uncommitted command and shared event`.
+The error repeats through occurrence1400 at23:40:31. No generated output was
+encoded. Preparation short-circuits Bridge.encode; failed renderer destruction
+creates a fresh Bridge with untouched default state Off each frame. Therefore
+Off text does not prove setting disablement or recovered presentation. Owner
+reports frozen UI and cannot turn the option off. Source explicitly retains the
+previous drawable when the ordered UI transaction fails closed, explaining a
+frozen displayed image while CPU scene work can continue.
+
+The command helper incorrectly comparesMTLSharedEvent.device with the command's
+device. The SDK states this property is nil for device-independent shared events.
+A same-binary plain-Metal control (allMTL overrides removed) fails the existing
+producer-order first/third cases at prefetchedR preparation, while the missing-
+prefetch fallback case passes:2failed/1passed,53assertions,0.16s,exit42. Earlier
+validation-wrapped success concealed this production-path difference. The exact
+native property value was not logged in the viewer; the source contract defect
+and matching plain-Metal rejection are independently established. PPD849 records
+this failure before repair. No stale-test-bundle or GPU-deadline explanation is
+needed.
+
+A three-second requested sample produces only two main-thread observations and
+does not establish a deadlock. After that file is saved, identity-checkedSIGKILL
+ends35858 at23:40:38. All5917lines/2000975bytes match the raw watcher mirror;
+no normal-Quit claim. Actual asset403/material failures remain separate, not
+excused as expected warnings. Private owner-run-20261215T233358Z receipts retain
+all source/log/force-stop and independent reviews.
+
+The owner asks to rethink after a day without a usable result. Stop deadline
+tweaks. First correct the device-independent event API contract, preserve native
+protocol/uncommitted/nonzero/closed-pass checks and whole-command lifetime, then
+run the same synchronization tests with validation OFF and ON. Reliable real-
+frame takeover and release are the next boundary before any new generated-frame
+cadence claim. No new framework, default flip, push, merge or release is authorized.

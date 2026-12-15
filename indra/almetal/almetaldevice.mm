@@ -479,9 +479,14 @@ bool ALMetalCommandBuffer::useResource(const ALMetalResourcePlanning::View& view
 bool ALMetalCommandBuffer::signalSharedEvent(void* native_shared_event, std::uint64_t value, std::string* error)
 {
     id<MTLSharedEvent> event = (__bridge id<MTLSharedEvent>)native_shared_event;
+    // Shared events are device-independent. MTLEvent.device is nil for a
+    // native MTLSharedEvent, though validation wrappers can expose a device.
+    // Its identity/lifetime is retained by the caller and encoded command;
+    // comparing event.device would reject the normal, unwrapped GPU path.
     if (!mImpl || !mImpl->command_buffer || mImpl->committed || !event || !value ||
-        event.device != mImpl->device || mImpl->command_buffer.status >= MTLCommandBufferStatusCommitted)
-    { setError(error, "GPU readiness signal requires this device's uncommitted command and shared event"); return false; }
+        ![event conformsToProtocol:@protocol(MTLSharedEvent)] ||
+        mImpl->command_buffer.status >= MTLCommandBufferStatusCommitted)
+    { setError(error, "GPU readiness signal requires an uncommitted command, shared event and nonzero value"); return false; }
     if (mImpl->resource_plan)
     {
         const auto scope = mImpl->resource_plan->stats();
