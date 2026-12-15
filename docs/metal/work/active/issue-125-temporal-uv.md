@@ -541,3 +541,60 @@ built in that explicit target list; this is retained as a coverage failure,
 not a passing result. Their named targets are added to the follow-up build.
 The water fixture's CMake generation dependency now also names the moved state
 include, preventing stale extraction on future incremental builds.
+
+
+## Always-on MetalFX Temporal promotion — 15 December 2026
+
+Owner explicitly requests both accepted pool fixes always on for every MetalFX
+Temporal scale, excluding Aurora, with scoped issue/PR/push/main merge/closure.
+This reuses issue125 and its actual-frame/failed-attempt history; it supersedes
+the previous product On/Off controls. It does not claim new live-view, five-view,
+all-hardware or complete-image certificates. Interpolation remains local/unaccepted.
+
+Branch `codex/issue-125-temporal-production` starts at main
+`fabd00e8b4c1406779d6194d793ea8192b02427f` after PR128/issue127 shader promotion.
+Both accepted behaviors are automatic only after ordinary successful MetalFX
+Temporal admission (50/67/75%): animated-material filtering without the extra
+minus-one mip bias and zero-reactivity parallax/atlas history. Existing rigid PBR
+producer, material/source/geometry, pose/history/reset, finite-input, native-water
+and blend guards remain. Aurora, Spatial and independent views stay outside this
+policy. The accepted parallax route does not rely on the M1-specific strict RG16
+same-motion comparator; that helper and its strict reference tests remain.
+
+Remove three saved controls, two menu entries and configuration-toggle tracking;
+retire persisted names at startup. No new allocations or shader algorithm are
+introduced. Remove the 75%/M1 device restriction and low-level reverse-Z predicate;
+actual mode/depth fixture coverage is required before promotion. Preserve issue123
+Temporal sharpening and the existing default-Off interpolation experiment.
+
+Canonical app/test build, affected mode/depth/history GPU/CPU, preference retirement,
+ARM64/source/signature, strict audit and harness qualification are pending. Private
+evidence stays under production-promotions-20261215. No new owner login is needed
+for this already authorized promotion; broader quality limits remain recorded.
+
+
+### Production qualification receipt
+
+Core source `6c01c53c433169ada4b99f31b617b8e57a4c6728` passes canonical
+`tools/metal/build.sh build --target alchemy-bin almetal_tests alrender_tests
+alnative_graphics_preferences_tests algraphics_preset_roundtrip_tests`. Eight
+affected CTests pass with Metal API/GPU validation: Aurora317388assertions/3cases;
+glass515297/16 (including the new three-scale/two-depth/both-PBR-family matrix);
+Temporal sharpening27659593/4; motion53014/17; history2382/27; resourceplan3584/34;
+preferences1107checks; presetroundtrip375checks. Existing15 glass cases remain
+unchanged below the fixture extension. Actual input/depth/motion, R0 changed/held
+parallax rejection and finite reconstructed output are exercised, with reset,
+invalid-history and half-subnormal controls. Source review confirms all three
+MetalFX Temporal modes, Aurora exclusion and preservation of hard guards.
+
+Harness51 files, strict owned-GL audit and diff checks pass. Review app70013 embeds
+6c01c53c43;346 ARM64 slices, deep/strict ad-hoc signature and UUID checks pass.
+ExecutableSHA256 `3673906f6df16feb6d26f1e63c6898c54caa3d753ab5c0937ff5560b72e46353`;
+builtin remains byte-identical to the qualified shader promotion:
+`883e2b1559dd2d62e05e7b1f815579275a22fc6c58092a289359e3c185ae43ce`.
+Supported pinned OpenHTJ2K provenance is retained from the same canonical dependency
+bootstrap. No new viewer session, runtime decoder observation, live quality/FPS
+comparison, other-GPU certificate or notarization is claimed. Owner acceptance
+remains the actual69969 pool result plus explicit always-on/main/release decision.
+The later receipt commit changes documentation only; no further configure/build
+is used to relabel this qualified app. Next: retire all three experiments.
