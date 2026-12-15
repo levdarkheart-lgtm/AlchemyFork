@@ -89,3 +89,234 @@ TEST_CASE("Missing presentation callbacks only retire GPU-complete leases after 
     CHECK_FALSE(Policy::unobservedRetirementDue(102.,
         std::numeric_limits<double>::infinity(), true, false));
 }
+
+namespace
+{
+using Policy = ALMetalPairedPresentationPolicy;
+using RealDeadlines = Policy::RealFirstDeadlines;
+
+ALMetalRealPresentationSchedule realSchedule()
+{
+    return {100., 5, 9, 8, false};
+}
+
+void checkEmpty(const RealDeadlines& value)
+{
+    CHECK(value.requested_real == 0.);
+    CHECK(value.real == 0.);
+    CHECK(value.generated == 0.);
+    CHECK(value.real_lateness == 0.);
+    CHECK_FALSE(value.generated_selected);
+}
+}
+
+TEST_CASE("Real presentation target is fixed before optional generation and copy completion",
+          "[paired-presentation-policy][real-first-policy]")
+{
+    const auto schedule = realSchedule();
+    const Policy::IssuedState issued{99.98, 5, 8};
+    for (const double half : {.005, .02, .08, .1, .2,
+                              std::numeric_limits<double>::quiet_NaN()})
+    for (const bool copied : {false, true})
+    for (const double now : {100.001, 100.01, 100.04})
+    {
+        CAPTURE(half, copied, now);
+        RealDeadlines output;
+        REQUIRE(Policy::planRealFirst(now, schedule, issued, copied, half, output));
+        CHECK(std::abs(output.requested_real - 100.05) < 1.e-12);
+        CHECK(output.real == output.requested_real);
+        CHECK(output.real_lateness == 0.);
+        if (!copied) CHECK_FALSE(output.generated_selected);
+    }
+    CHECK(issued.last_native_deadline == 99.98);
+    CHECK(issued.source_frame == 8);
+    CHECK(issued.content_epoch == 5);
+}
+
+TEST_CASE("Already copied timely generation precedes the independently targeted real frame",
+          "[paired-presentation-policy][real-first-policy]")
+{
+    RealDeadlines output;
+    const Policy::IssuedState issued{99.98, 5, 8};
+    REQUIRE(Policy::planRealFirst(100.01, realSchedule(), issued, true, .01, output));
+    REQUIRE(output.generated_selected);
+    CHECK(std::abs(output.generated - 100.04) < 1.e-12);
+    CHECK(std::abs(output.real - 100.05) < 1.e-12);
+    CHECK(output.generated < output.real);
+    CHECK(output.generated > issued.last_native_deadline);
+    CHECK(output.real_lateness == 0.);
+
+    const double generated_target = output.generated;
+    REQUIRE(Policy::planRealFirst(generated_target - Policy::scheduling_lead - .000001,
+        realSchedule(), issued, true, .01, output));
+    CHECK(output.generated_selected);
+    REQUIRE(Policy::planRealFirst(generated_target - Policy::scheduling_lead + .000001,
+        realSchedule(), issued, true, .01, output));
+    CHECK_FALSE(output.generated_selected);
+    CHECK(output.generated == 0.);
+    CHECK(std::abs(output.real - 100.05) < 1.e-12);
+}
+
+TEST_CASE("Late real presentation proceeds without rebasing its target or waiting for generated output",
+          "[paired-presentation-policy][real-first-policy]")
+{
+    for (const bool copied : {false, true})
+    {
+        RealDeadlines output;
+        REQUIRE(Policy::planRealFirst(100.12, realSchedule(), {99.98, 5, 8}, copied, .02, output));
+        CHECK(std::abs(output.requested_real - 100.05) < 1.e-12);
+        CHECK(std::abs(output.real - 100.121) < 1.e-12);
+        CHECK(std::abs(output.real_lateness - .071) < 1.e-12);
+        CHECK_FALSE(output.generated_selected);
+        CHECK(output.generated == 0.);
+    }
+}
+
+TEST_CASE("An irreversible native tail orders real output without moving its requested target",
+          "[paired-presentation-policy][real-first-policy]")
+{
+    Policy policy;
+    policy.previous_real_deadline = 102.; // Legacy reference state is independent.
+    const Policy::IssuedState issued{100.075, 5, 8};
+    RealDeadlines output;
+    REQUIRE(policy.planRealFirst(100.01, realSchedule(), issued, true, .01, output));
+    CHECK(std::abs(output.requested_real - 100.05) < 1.e-12);
+    CHECK(std::abs(output.real - 100.076) < 1.e-12);
+    CHECK(std::abs(output.real_lateness - .026) < 1.e-12);
+    CHECK_FALSE(output.generated_selected);
+    CHECK(issued.last_native_deadline == 100.075);
+    CHECK(issued.source_frame == 8);
+    CHECK(policy.previous_real_deadline == 102.);
+
+    auto touching = issued;
+    touching.last_native_deadline = realSchedule().ready_host_time + Policy::real_latency_budget - .02;
+    REQUIRE(Policy::planRealFirst(100.01, realSchedule(), touching, true, .02, output));
+    CHECK_FALSE(output.generated_selected); // G cannot issue before or at an earlier native tail.
+    touching.last_native_deadline -= .000001;
+    REQUIRE(Policy::planRealFirst(100.01, realSchedule(), touching, true, .02, output));
+    CHECK(output.generated_selected);
+}
+
+TEST_CASE("A real frame issued between FX endpoints withholds their midpoint while preserving real progress",
+          "[paired-presentation-policy][real-first-policy]")
+{
+    auto schedule = realSchedule();
+    schedule.current_source_frame = 10;
+    const Policy::IssuedState displayed_b{99.98, 5, 9};
+    RealDeadlines output;
+    REQUIRE(Policy::planRealFirst(100.01, schedule, displayed_b, true, .01, output));
+    CHECK_FALSE(output.generated_selected); // FX's previous encoded A is still 8, but real B=9 issued.
+    CHECK(std::abs(output.real - 100.05) < 1.e-12);
+    schedule.previous_encoded_source_frame = 9; // A later coherent encoded pair can become eligible.
+    REQUIRE(Policy::planRealFirst(100.01, schedule, displayed_b, true, .01, output));
+    CHECK(output.generated_selected);
+}
+
+TEST_CASE("Content ordering survives generation reseeds and permits equal-source UI redraws",
+          "[paired-presentation-policy][real-first-policy]")
+{
+    const Policy::IssuedState issued{99.98, 5, 8};
+    auto schedule = realSchedule();
+    RealDeadlines output;
+    for (const std::uint64_t epoch : {5u, 6u, 0u})
+    {
+        schedule.content_epoch = epoch;
+        schedule.current_source_frame = 7;
+        CHECK_FALSE(Policy::planRealFirst(100.01, schedule, issued, true, .01, output));
+        checkEmpty(output);
+    }
+    for (const bool retained : {false, true})
+    {
+        schedule = realSchedule();
+        schedule.current_source_frame = 8; // This is the background's world source, not a later UI serial.
+        schedule.retained_ui_redraw = retained;
+        REQUIRE(Policy::planRealFirst(100.01, schedule, issued, true, .01, output));
+        CHECK_FALSE(output.generated_selected);
+        schedule.ready_host_time = 100.02;
+        REQUIRE(Policy::planRealFirst(100.03, schedule, issued, true, .01, output));
+        CHECK_FALSE(output.generated_selected);
+        CHECK(std::abs(output.requested_real - 100.07) < 1.e-12);
+    }
+    schedule = realSchedule();
+    schedule.retained_ui_redraw = true;
+    REQUIRE(Policy::planRealFirst(100.01, schedule, issued, true, .01, output));
+    CHECK_FALSE(output.generated_selected);
+}
+
+TEST_CASE("Unknown or mismatched content keys preserve real output and cannot grant generation",
+          "[paired-presentation-policy][real-first-policy]")
+{
+    for (unsigned missing = 0; missing < 5; ++missing)
+    {
+        auto schedule = realSchedule();
+        Policy::IssuedState issued{99.98, 5, 8};
+        if (missing == 0) schedule.content_epoch = 0;
+        if (missing == 1) schedule.current_source_frame = 0;
+        if (missing == 2) schedule.previous_encoded_source_frame = 0;
+        if (missing == 3) issued.content_epoch = 0;
+        if (missing == 4) issued.source_frame = 0;
+        RealDeadlines output;
+        REQUIRE(Policy::planRealFirst(100.01, schedule, issued, true, .01, output));
+        CHECK_FALSE(output.generated_selected);
+        CHECK(std::abs(output.real - 100.05) < 1.e-12);
+    }
+    auto schedule = realSchedule();
+    schedule.content_epoch = 6;
+    RealDeadlines output;
+    REQUIRE(Policy::planRealFirst(100.01, schedule, {99.98, 5, 8}, true, .01, output));
+    CHECK_FALSE(output.generated_selected);
+    schedule.current_source_frame = 1;
+    schedule.previous_encoded_source_frame = 0;
+    // A hard Surface/context reset explicitly clears the issued state; a mere
+    // FX history reseed above did not grant permission to display older content.
+    REQUIRE(Policy::planRealFirst(100.01, schedule, {}, true, .01, output));
+    CHECK_FALSE(output.generated_selected);
+}
+
+TEST_CASE("Invalid generated intervals do not deny required real presentation",
+          "[paired-presentation-policy][real-first-policy]")
+{
+    for (const double half : {0., -.01, .100001,
+                              std::numeric_limits<double>::quiet_NaN(),
+                              std::numeric_limits<double>::infinity()})
+    {
+        RealDeadlines output;
+        REQUIRE(Policy::planRealFirst(100.01, realSchedule(), {99.98, 5, 8}, true, half, output));
+        CHECK_FALSE(output.generated_selected);
+        CHECK(output.generated == 0.);
+        CHECK(std::abs(output.real - 100.05) < 1.e-12);
+    }
+}
+
+TEST_CASE("Invalid host clocks and excessive irreversible tails fail without mutating issued state",
+          "[paired-presentation-policy][real-first-policy]")
+{
+    const double nan = std::numeric_limits<double>::quiet_NaN();
+    const double infinity = std::numeric_limits<double>::infinity();
+    const Policy::IssuedState issued{99.98, 5, 8};
+    RealDeadlines output;
+    REQUIRE(Policy::planRealFirst(100.01, realSchedule(), issued, true, .01, output));
+    REQUIRE(output.generated_selected);
+    for (const double now : {0., -1., nan, infinity})
+    {
+        CHECK_FALSE(Policy::planRealFirst(now, realSchedule(), issued, true, .01, output));
+        checkEmpty(output);
+    }
+    for (const double ready : {0., -1., 100.02, nan, infinity})
+    {
+        auto schedule = realSchedule();
+        schedule.ready_host_time = ready;
+        CHECK_FALSE(Policy::planRealFirst(100.01, schedule, issued, true, .01, output));
+        checkEmpty(output);
+    }
+    for (const double tail : {-1., 101., nan, infinity})
+    {
+        const Policy::IssuedState invalid{tail, 5, 8};
+        CHECK_FALSE(Policy::planRealFirst(100.01, realSchedule(), invalid, true, .01, output));
+        checkEmpty(output);
+        CHECK(invalid.source_frame == 8);
+        CHECK(invalid.content_epoch == 5);
+    }
+    CHECK(issued.last_native_deadline == 99.98);
+    CHECK(issued.source_frame == 8);
+}

@@ -7,6 +7,17 @@
 #pragma once
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
+
+// Immutable real-world identity and the CA host-clock observation made when
+// its UI is ready, before any optional interpolation encoding. UI redraw serials
+// are not world-content identities.
+struct ALMetalRealPresentationSchedule
+{
+    double ready_host_time = 0.;
+    std::uint64_t content_epoch = 0, current_source_frame = 0, previous_encoded_source_frame = 0;
+    bool retained_ui_redraw = false;
+};
 
 struct ALMetalPairedPresentationPolicy
 {
@@ -15,7 +26,69 @@ struct ALMetalPairedPresentationPolicy
     static constexpr double maximum_half_interval = .1;
     static constexpr double maximum_future_lead = .5;
     static constexpr double callback_retirement_grace = .5;
+    // Engineering allowance after real UI readiness, not a measured cure or a
+    // bound on earlier rendering, native acquisition, GPU or display latency.
+    static constexpr double real_latency_budget = .050;
+    struct IssuedState
+    {
+        double last_native_deadline = 0.;
+        std::uint64_t content_epoch = 0, source_frame = 0;
+    };
+    struct RealFirstDeadlines
+    {
+        double requested_real = 0., generated = 0., real = 0.;
+        // Scheduled excess over the fixed target; actual display lateness is
+        // observable only from the native presented callback.
+        double real_lateness = 0.;
+        bool generated_selected = false;
+    };
     double previous_real_deadline = 0.;
+
+    // The Surface closes the generated opportunity at its first real-ready
+    // drain and updates issued state only after irreversible native issue.
+    // This helper neither waits for generated work nor mutates either state.
+    static bool planRealFirst(double now, const ALMetalRealPresentationSchedule& schedule,
+        const IssuedState& issued, bool generated_copied, double half_interval,
+        RealFirstDeadlines& result) noexcept
+    {
+        result = {};
+        if (!std::isfinite(now) || now <= 0. || !std::isfinite(schedule.ready_host_time) ||
+            schedule.ready_host_time <= 0. || schedule.ready_host_time > now ||
+            !std::isfinite(issued.last_native_deadline) || issued.last_native_deadline < 0.) return false;
+        const bool same_epoch = schedule.content_epoch != 0 && schedule.content_epoch == issued.content_epoch;
+        // A generation-only reseed can change content_epoch while compatible
+        // real presentation survives. Only a hard Surface/context reset clears
+        // the issued source barrier; equal-source UI redraws remain valid.
+        if (schedule.current_source_frame && issued.source_frame &&
+            schedule.current_source_frame < issued.source_frame) return false;
+
+        const double requested = schedule.ready_host_time + real_latency_budget;
+        const double real = std::max({requested, now + scheduling_lead,
+            issued.last_native_deadline + scheduling_lead});
+        if (!std::isfinite(requested) || requested <= schedule.ready_host_time ||
+            !std::isfinite(real) || real <= now || real <= issued.last_native_deadline ||
+            real - now > maximum_future_lead) return false;
+        result.requested_real = requested;
+        result.real = real;
+        result.real_lateness = real - requested;
+
+        // Native FX continuity A->C is independent of display eligibility. If
+        // real B has already issued after A, never replay the A->C midpoint.
+        if (generated_copied && !schedule.retained_ui_redraw && same_epoch && issued.source_frame &&
+            schedule.previous_encoded_source_frame == issued.source_frame &&
+            schedule.current_source_frame > schedule.previous_encoded_source_frame &&
+            std::isfinite(half_interval) && half_interval > 0. && half_interval <= maximum_half_interval)
+        {
+            const double generated = requested - half_interval;
+            if (std::isfinite(generated) && generated >= now + scheduling_lead &&
+                generated > issued.last_native_deadline)
+            {
+                result.generated = generated;
+                result.generated_selected = true;
+            }
+        }
+        return true;
+    }
 
     void reset() noexcept { previous_real_deadline = 0.; }
     static bool unobservedRetirementDue(double now, double last_deadline,
