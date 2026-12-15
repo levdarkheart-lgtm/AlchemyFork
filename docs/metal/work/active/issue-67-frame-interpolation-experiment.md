@@ -496,10 +496,18 @@ record mode string4/interpolation1. The intervening4-to7 transition is unattribu
 the restoration used this supervisor's immediate prelaunch disk value, not an
 older cached baseline. Both scopes and the immutable raw result are preserved.
 
-Residual WARN families include material/texture HTTP failures, four unattributed
-HTTP timeouts, an unavailable hero-radiance snapshot, a withheld shutdown snapshot
-and logout-marker cleanup. They remain recorded for caller/context review rather
-than waived as harmless; no whole-product or release pass is claimed.
+Independent caller/context review found21 material-load failures across10 IDs,
+each correlated to that same ID's HTTP403; three non-map textures also received
+403, had no usable data and were marked missing. Their server/authorization/asset
+cause is not established. Four Easy_28 POST timeouts remain unattributed to an
+asset class. The hero-radiance warning was followed in the same timestamp by
+successful six-face publication. The shutdown last-screen snapshot really failed:
+source rejected stale frame563 while current565 and read zero tiles; no evidence
+links it to the earlier12s Quit delay. HTTP DATA SUMMARY is unconditional WARN-level
+statistics, not another failure. Other profile/list/marker/inventory/appearance
+and teardown warnings remain scoped observations; without a matched baseline they
+are neither proved new regressions nor waived. Total67WARN/0ERROR-FATAL; no
+whole-product or release pass is claimed.
 
 Private evidence under`loading-crash69960/`:
 `corrected-validation/result-final-reviewed.json`, the original`result.json`,
