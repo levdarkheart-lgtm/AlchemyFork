@@ -429,6 +429,12 @@ namespace
                 pair->event.native_error_code = error;
                 pair->event.gpu_start_time = start; pair->event.gpu_end_time = end;
             }
+            // Both display copies are finished. Source textures and their
+            // generation admission credit have no remaining GPU consumer;
+            // scheduled display dwell only needs the native drawables and
+            // lightweight observer. Publish completion after this reset so
+            // main cancellation/retirement cannot reset the shared_ptr too.
+            pair->consumers.reset();
             pair->gpu_complete.store(true, std::memory_order_release);
             if (status != MTLCommandBufferStatusCompleted)
             {
