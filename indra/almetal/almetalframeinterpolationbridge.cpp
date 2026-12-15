@@ -69,6 +69,9 @@ struct ALMetalFrameInterpolationBridge::Impl
     bool encoding_attempted = false, cancel_pending_pairs = false;
     bool spatial_real_gap = false, presentation_ready = false;
     bool generic_generation_gap = false;
+    bool pending_generation_skip = false, encoding_reset = false;
+    bool prefetch_generation_gap = false;
+    unsigned fx_seed_submissions = 0;
     ALMetalFrameInterpolationDisposition pending_disposition = ALMetalFrameInterpolationDisposition::real_packet;
     explicit Impl(const ALMetalDevice& d) : device(d) {}
     void suspend(const char* reason, bool invalidate = true)
@@ -80,6 +83,7 @@ struct ALMetalFrameInterpolationBridge::Impl
             previous_color.reset(); previous_world = 0; previous_source_frame = 0; previous_time = 0.;
             spatial_context.reset();
             generic_context.reset(); generic_generation_gap=false;
+            pending_generation_skip=false; prefetch_generation_gap=false; fx_seed_submissions=0;
             spatial_real_gap = false; pending_disposition = ALMetalFrameInterpolationDisposition::real_packet;
         }
         std::lock_guard lock(counters->mutex);
@@ -88,6 +92,8 @@ struct ALMetalFrameInterpolationBridge::Impl
             ++counters->epoch;
             ++counters->recovery_epoch;
             counters->required_real={}; counters->latest_pair=0;
+            counters->value.input_width=counters->value.input_height=0;
+            counters->value.output_width=counters->value.output_height=0;
         }
         counters->value.state = counters->value.requested ? "suspended" : "off";
         counters->value.reason = reason;
@@ -96,6 +102,7 @@ struct ALMetalFrameInterpolationBridge::Impl
     {
         const bool had_history = previous_color || previous_world;
         if (effect) effect->invalidate();
+        fx_seed_submissions=0; pending_generation_skip=false; prefetch_generation_gap=false;
         previous_color.reset(); previous_world = 0; previous_source_frame = 0; previous_time = 0.;
         spatial_real_gap = false; pending_disposition = ALMetalFrameInterpolationDisposition::real_packet;
         // Only optional generation metadata retires here. Issued/copying real
@@ -128,7 +135,7 @@ ALMetalFrameInterpolationBridge::~ALMetalFrameInterpolationBridge() { settle(fal
 
 bool ALMetalFrameInterpolationBridge::encode(ALMetalSurface& surface, ALMetalCommandBuffer& command,
     const ALMetalTexture& ui, const ALMetalFrameInterpolationPacket* packet, std::string* error,
-    bool display_admitted)
+    bool display_admitted, ALMetalDeferredPresenter::Ticket* presentation_ticket)
 try
 {
     auto& p = *mImpl;
@@ -141,6 +148,8 @@ try
     {
         std::lock_guard lock(p.counters->mutex);
         p.counters->value.requested = packet && packet->requested;
+        p.counters->value.input_width=p.counters->value.input_height=0;
+        p.counters->value.output_width=p.counters->value.output_height=0;
         if (!packet || !packet->requested) { p.counters->restart_required = false; p.counters->resume_after_host = 0.; }
     }
     if (!packet || !packet->requested) { p.suspend(""); return true; }
@@ -156,6 +165,9 @@ try
     // This CA-clock anchor precedes all optional MetalFX preparation/encoding,
     // including typed generation skips and retained real-only UI redraws.
     p.presentation_schedule.ready_host_time = visibility.sampled_host_time;
+    if (presentation_ticket && std::isfinite(presentation_ticket->readyHostTime()) &&
+        presentation_ticket->readyHostTime()>0.)
+        p.presentation_schedule.ready_host_time = presentation_ticket->readyHostTime();
     if (!visibility.known || !visibility.visible)
     { p.suspend(visibility.reason.empty() ? "actual surface visibility unknown" : visibility.reason.c_str()); return true; }
     bool restart = false, cooldown = false;
@@ -217,6 +229,14 @@ try
         !packet->color_owner->colorTexture() || !packet->motion_owner->colorTexture(0) ||
         !packet->motion_owner->colorTexture(2))
     { p.suspend("no coherent admitted real motion packet"); return true; }
+    const auto* color = packet->color_owner->colorTexture();
+    const auto* motion = packet->motion_owner->colorTexture(0);
+    const auto* depth = packet->motion_owner->colorTexture(2);
+    ALMetalFrameInterpolatorDescriptor descriptor;
+    descriptor.input_width = motion->width(); descriptor.input_height = motion->height();
+    descriptor.output_width = color->width(); descriptor.output_height = color->height();
+    descriptor.color_format = descriptor.output_format = color->descriptor().format;
+    descriptor.depth_format = depth->descriptor().format;
     const bool spatial=packet->disposition==ALMetalFrameInterpolationDisposition::spatial_real_packet;
     bool hard_spatial_reset=false;
     bool hard_generic_reset=false;
@@ -254,20 +274,24 @@ try
             return true;
         }
     }
+    const auto deny_generation = [&](const char* reason) {
+        p.pending_generation_skip=true;
+        p.prefetch_generation_gap=true;
+        if (!spatial) p.generic_generation_gap=true;
+        std::lock_guard lock(p.counters->mutex);
+        p.counters->value.state="generation skipped";
+        p.counters->value.reason=reason;
+        return true;
+    };
+    if (presentation_ticket && (!display_admitted || !presentation_ticket->producerRealCopyPrepared() ||
+        !std::isfinite(presentation_ticket->readyHostTime()) || presentation_ticket->readyHostTime()<=0.))
+        return deny_generation("required real has no confirmed prefetched producer copy/readiness; optional generation not encoded");
     // A real stream may restart its world serial. Only the exact retained
     // backing check above identifies a UI redraw; an ID collision alone must
     // not suppress a new stream's reset/epoch transaction.
     std::string local;
     if (!p.effect) p.effect = ALMetalFrameInterpolator::create(p.device, &local);
     if (!p.effect) { p.suspend(local.c_str()); return true; }
-    const auto* color = packet->color_owner->colorTexture();
-    const auto* motion = packet->motion_owner->colorTexture(0);
-    const auto* depth = packet->motion_owner->colorTexture(2);
-    ALMetalFrameInterpolatorDescriptor descriptor;
-    descriptor.input_width = motion->width(); descriptor.input_height = motion->height();
-    descriptor.output_width = color->width(); descriptor.output_height = color->height();
-    descriptor.color_format = descriptor.output_format = color->descriptor().format;
-    descriptor.depth_format = depth->descriptor().format;
     ALMetalFrameInterpolatorRequirements requirements;
     if (!p.effect->prepare(descriptor, requirements, &local)) { p.suspend(local.c_str()); return true; }
     if (p.effect->stats().gpu_failures != p.gpu_failures)
@@ -275,18 +299,22 @@ try
         p.gpu_failures = p.effect->stats().gpu_failures;
         p.suspend("previous interpolation command failed");
     }
-    if (!p.pool) p.pool = ALMetalRenderTargetPool::create(p.device, 256ULL*1024*1024);
-    if (!p.pool) { p.suspend("generated target pool unavailable"); return true; }
-    ALMetalRenderTargetDescriptor target;
-    target.width = descriptor.output_width; target.height = descriptor.output_height;
-    target.colors[0].format = descriptor.output_format;
-    target.colors[0].shader_read = true;
-    target.colors[0].shader_write = alMetalHasUsage(requirements.output_usage, ALMetalTextureUsage::shader_write);
-    target.label = target.colors[0].label = "Alchemy experimental interpolated display frame";
-    std::shared_ptr<const ALMetalRenderTarget> output = p.pool->acquire(target, &local, command.resourceUsePlan());
-    if (!output) { p.suspend(local.c_str()); return true; }
+    {
+        std::lock_guard lock(p.counters->mutex);
+        p.counters->value.input_width=descriptor.input_width;
+        p.counters->value.input_height=descriptor.input_height;
+        p.counters->value.output_width=descriptor.output_width;
+        p.counters->value.output_height=descriptor.output_height;
+    }
     auto frame = packet->camera;
-    const bool reset = frame.reset || !p.previous_color ||
+    const bool native_history_valid = p.effect->stats().history_valid;
+    if (!native_history_valid)
+    {
+        p.fx_seed_submissions=0;
+        if (!spatial && p.previous_color && !hard_generic_reset) p.generic_generation_gap=true;
+    }
+    const bool reset = frame.reset || !p.previous_color || !native_history_valid ||
+        (presentation_ticket && p.prefetch_generation_gap) ||
         p.previous_color->context != packet->color_owner->context ||
         frame.previous_world_id != p.previous_world;
     const bool compatible_generation_reset = !spatial && p.generic_generation_gap && !hard_generic_reset;
@@ -303,11 +331,33 @@ try
         else p.suspend("real-world time discontinuity");
         return true;
     }
+    // Actual seed/ingestion calls cannot expose G. Once both native seed
+    // submissions exist, a displayable midpoint needs a ready native G lease
+    // plus the true content/time proof before paying for optional FX encoding.
+    const bool may_present_generated = !reset && p.fx_seed_submissions>=2 && !p.spatial_real_gap;
+    if (presentation_ticket && may_present_generated)
+    {
+        auto schedule=presentationSchedule();
+        if (!surface.reserveDeferredGeneratedPresentation(*presentation_ticket, schedule,
+                double(frame.delta_seconds)*.5))
+            return deny_generation("no timely prefetched generated opportunity; optional generation not encoded");
+    }
+    if (!p.pool) p.pool = ALMetalRenderTargetPool::create(p.device, 256ULL*1024*1024);
+    if (!p.pool) { p.suspend("generated target pool unavailable"); return true; }
+    ALMetalRenderTargetDescriptor target;
+    target.width = descriptor.output_width; target.height = descriptor.output_height;
+    target.colors[0].format = descriptor.output_format;
+    target.colors[0].shader_read = true;
+    target.colors[0].shader_write = alMetalHasUsage(requirements.output_usage, ALMetalTextureUsage::shader_write);
+    target.label = target.colors[0].label = "Alchemy experimental interpolated display frame";
+    std::shared_ptr<const ALMetalRenderTarget> output = p.pool->acquire(target, &local, command.resourceUsePlan());
+    if (!output) { p.suspend(local.c_str()); return true; }
     auto consumers = std::make_shared<Impl::Consumers>();
     consumers->current = *packet; consumers->previous = previous; consumers->output = output;
     if (!command.retainUntilCompletion(consumers, &local)) { p.suspend(local.c_str()); return true; }
     ALMetalFrameInterpolatorInputs inputs{color, previous->colorTexture(), depth, motion, &ui,
         output->colorTexture(0)};
+    const auto resets_before_encode = p.effect->stats().reset_calls;
     p.encoding_attempted = true;
     if (!p.effect->encode(command, descriptor, inputs, frame, p.encoding, &local))
     {
@@ -330,6 +380,7 @@ try
         default: return false;
         }
     }
+    p.encoding_reset = p.effect->stats().reset_calls != resets_before_encode;
     p.consumers = std::move(consumers);
     // A real-only world intervened. Ingest this coherent admitted predecessor
     // pair, but never display its older midpoint after that real world.
@@ -351,7 +402,7 @@ try
         p.counters->value.state = p.presentation_ready ? "awaiting presentation" :
             p.encoding.interpolation_ready ? "history ingestion" : "warmup";
         p.counters->value.reason = p.presentation_ready ? "" : p.encoding.interpolation_ready
-            ? "generated midpoint withheld after a real-only Spatial budget skip"
+            ? "generated midpoint withheld after an intervening real-only presentation"
             : "two real-only seed calls after reset";
     }
     return true;
@@ -512,6 +563,7 @@ void ALMetalFrameInterpolationBridge::settle(bool committed, const std::string* 
         if (committed && p.counters->value.requested)
         {
             ++p.counters->value.real_submitted;
+            if (p.pending_generation_skip && presentation_admitted) p.spatial_real_gap=true;
             if (p.pending_disposition == ALMetalFrameInterpolationDisposition::spatial_budget_skip ||
                 p.pending_disposition == ALMetalFrameInterpolationDisposition::spatial_display_skip)
             {
@@ -522,6 +574,7 @@ void ALMetalFrameInterpolationBridge::settle(bool committed, const std::string* 
             }
         }
         p.pending_disposition = ALMetalFrameInterpolationDisposition::real_packet;
+        p.pending_generation_skip = false;
         p.presentation_ready = false;
         return;
     }
@@ -534,6 +587,9 @@ void ALMetalFrameInterpolationBridge::settle(bool committed, const std::string* 
         p.previous_time = p.consumers->current.world_time_seconds;
         p.spatial_real_gap = false; // Only actual producer commitment retires the gap.
         p.generic_generation_gap = false;
+        p.prefetch_generation_gap = false;
+        if (p.encoding_reset) p.fx_seed_submissions=1;
+        else if (p.fx_seed_submissions<2) ++p.fx_seed_submissions;
         std::lock_guard lock(p.counters->mutex);
         ++p.counters->value.real_submitted;
         if (p.encoding.interpolation_ready)

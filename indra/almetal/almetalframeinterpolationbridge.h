@@ -15,12 +15,14 @@ class ALMetalFrameInterpolationBridge
 public:
     explicit ALMetalFrameInterpolationBridge(const ALMetalDevice&);
     ~ALMetalFrameInterpolationBridge();
-    // Must run after the UI encoder ends, before any drawable copy.
+    // Must run after the UI encoder ends and any required producer R copy,
+    // before the optional generated copy is finalized.
     // false means partial native encoding may exist: abandon the command.
     // Compatible generic packets without display admission omit optional FX;
     // their next motion predecessor may require generation-only reseeding.
     bool encode(ALMetalSurface&, ALMetalCommandBuffer&, const ALMetalTexture& composited_ui,
-                const ALMetalFrameInterpolationPacket*, std::string*, bool display_admitted = true);
+                const ALMetalFrameInterpolationPacket*, std::string*, bool display_admitted = true,
+                ALMetalDeferredPresenter::Ticket* presentation_ticket = nullptr);
     // Present-ready only. A post-budget-gap MetalFX output is ingested into
     // history without exposing a midpoint older than an intervening real UI.
     const ALMetalTexture* generated() const noexcept;

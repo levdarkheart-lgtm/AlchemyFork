@@ -3476,6 +3476,7 @@ try
     mImpl->presentation_result = ALMetalUIPresentationResult::none;
     mImpl->deferred_reference_reason.clear();
     if (presentation_surface && (!interpolation || !interpolation->requested))
+        // Release unused worker prefetch before the ordinary reference acquire.
         presentation_surface->stopDeferredPresentation();
     if (!interpolation || !interpolation->requested) mImpl->interpolation_unavailable = {};
     if (interpolation && interpolation->requested && !mImpl->interpolation)
@@ -3546,21 +3547,24 @@ try
     {
         const bool preparation_denied_display = interpolation->disposition ==
             ALMetalFrameInterpolationDisposition::spatial_display_skip;
-        // Reserve the fixed display opportunity before optional MetalFX work.
+        // Prepare the required snapshot/drawable copy in this UI producer
+        // before optional MetalFX work. Reservation/acquisition never waits.
         // A Spatial preparation denial is FINAL for this producer. A slot
         // freed while its world renders belongs to the next preparation,
         // which can build matching motion. Reacquiring here would let real-only
         // worlds repeatedly consume every opportunity and starve generation.
         deferred_reservation = preparation_denied_display
             ? ALMetalDeferredPresenter::Result::skipped
-            : presentation_surface->reserveDeferredPresentation(*mImpl->device, deferred_ticket, error);
+            : presentation_surface->prepareDeferredRealPresentation(*mImpl->device,
+                mImpl->frame->commandBuffer(), *mImpl->target->colorTexture(0), deferred_ticket, error);
         interpolation_display_admitted = deferred_reservation == ALMetalDeferredPresenter::Result::queued ||
             deferred_reservation == ALMetalDeferredPresenter::Result::unsupported;
     }
     if (deferred_reservation == ALMetalDeferredPresenter::Result::failed ||
         (presentation_surface && mImpl->interpolation &&
         !mImpl->interpolation->encode(*presentation_surface, mImpl->frame->commandBuffer(),
-            *mImpl->target->colorTexture(0), interpolation, error, interpolation_display_admitted)))
+            *mImpl->target->colorTexture(0), interpolation, error, interpolation_display_admitted,
+            interpolation && interpolation->requested ? &deferred_ticket : nullptr)))
     {
         mImpl->frame.reset(); mImpl->pass.reset(); mImpl->drawable.reset(); mImpl->generated_drawable.reset(); mImpl->generated_drawable_pass.reset();
         mImpl->frame_background = nullptr; mImpl->frame_depth = nullptr;
@@ -3568,9 +3572,8 @@ try
     }
 
     const auto append_and_submit_reference = [&] {
-        const auto* generated = mImpl->interpolation ? mImpl->interpolation->generated() : nullptr;
-        if (presentation_surface && generated &&
-            !mImpl->appendDrawablePresentation(*presentation_surface, error, generated, true)) return false;
+        // Unsupported deferred admission retains the ordinary single R acquire.
+        // Optional G is restricted to the already-prefetched producer route.
         if (presentation_surface && !mImpl->appendDrawablePresentation(*presentation_surface, error)) return false;
         if (mImpl->surface && (!mImpl->drawable ||
             !mImpl->surface->present(mImpl->frame->commandBuffer(), *mImpl->drawable, error))) return false;
@@ -3580,9 +3583,8 @@ try
     bool complete = false;
     if (presentation_surface && interpolation && interpolation->requested)
     {
-        // All On packets, including real-only warmup/fallback, use the same
-        // nonblocking display owner. Its fixed UI snapshot is written on this
-        // producer before takeOutputTexture/reuse can expose later UI writes.
+        // Finalize the prepared real copy with the post-FX content epoch and
+        // lightweight callbacks. Only an early reserved G gets a copy here.
         const auto generated = mImpl->interpolation ? mImpl->interpolation->generatedOwner() : nullptr;
         const auto deferred = deferred_reservation == ALMetalDeferredPresenter::Result::queued
             ? presentation_surface->deferPresentation(*mImpl->device,

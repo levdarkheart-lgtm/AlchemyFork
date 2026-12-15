@@ -1048,3 +1048,95 @@ TEST_CASE("Interpolation observer retires the frozen real-first callback populat
         REQUIRE(next->waitUntilCompleted(&f.error));
     }
 }
+
+TEST_CASE("Pre-FX generated denial keeps the true predecessor and prepared real copy",
+          "[surface-resource-platform][interpolation-history-recovery]")
+{
+    @autoreleasepool
+    {
+        using namespace interpolation_pressure;
+        const bool motion_references_skipped = GENERATE(false, true);
+        CAPTURE(motion_references_skipped);
+        Fixture f(false);
+        Worlds worlds(f, 4);
+        ALMetalFrameInterpolationBridge bridge(*f.device);
+        worlds.seed(bridge);
+        const auto seeded = bridge.presentationSchedule();
+        {
+            ALMetalDeferredPresenter::Ticket warmup;
+            REQUIRE(f.surface->reserveDeferredPresentation(*f.device, warmup, &f.error)
+                == ALMetalDeferredPresenter::Result::queued);
+        }
+        REQUIRE(eventually([&] { return f.surface->deferredPresentationStats().prefetched_available >= 2; }));
+
+        ProducerGate gate(*f.device);
+        auto producer = f.device->makeCommandBuffer("Prepared R before known-ineligible FX", &f.error);
+        REQUIRE(producer); gate.wait(*producer); f.writeUI(*producer, 3);
+        ALMetalDeferredPresenter::Ticket ticket;
+        REQUIRE(f.surface->prepareDeferredRealPresentation(*f.device, *producer, *f.ui, ticket, &f.error)
+            == ALMetalDeferredPresenter::Result::queued);
+        REQUIRE(ticket.producerRealCopyPrepared());
+        const auto cancelled_before = f.surface->deferredPresentationStats().cancelled;
+        const auto ready = ticket.readyHostTime();
+        REQUIRE(std::isfinite(ready)); REQUIRE(ready > 0.);
+        auto denied = worlds.packet(3, 3, 2, 1.20);
+        denied.disposition = ALMetalFrameInterpolationDisposition::spatial_real_packet;
+        denied.camera.delta_seconds = static_cast<float>(1.20 - 1.04);
+        // Its true 160ms interval leaves no G lead in the fixed 50ms target.
+        // No display-source certificate is fabricated for this component.
+        REQUIRE(bridge.encode(*f.surface, *producer, *f.ui, &denied, &f.error, true, &ticket));
+        CHECK(bridge.status().last_actual_delta_seconds > .098);
+        CHECK(bridge.status().input_width == Fixture::width / 2);
+        CHECK(bridge.status().input_height == Fixture::height / 2);
+        CHECK(bridge.status().output_width == Fixture::width);
+        CHECK(bridge.status().output_height == Fixture::height);
+        CHECK_FALSE(bridge.presentationOwner()); CHECK(bridge.generated() == nullptr);
+        const auto denied_schedule = bridge.presentationSchedule();
+        CHECK(denied_schedule.ready_host_time == ready);
+        CHECK(denied_schedule.content_epoch == seeded.content_epoch);
+        CHECK(denied_schedule.current_source_frame == 3);
+        CHECK(denied_schedule.previous_encoded_source_frame == 2);
+        REQUIRE(f.surface->deferPresentation(*f.device, *producer, *f.ui, {}, 0., {}, {},
+            ticket, &f.error, denied_schedule) == ALMetalDeferredPresenter::Result::queued);
+        const auto real_completion = producer->completionToken(); REQUIRE(real_completion);
+        REQUIRE(producer->commit(&f.error)); ticket.submitted(); bridge.settle(true, nullptr, true);
+
+        auto next = f.device->makeCommandBuffer("Actual C motion after denied B generation", &f.error);
+        REQUIRE(next); f.writeUI(*next, 4);
+        ALMetalDeferredPresenter::Ticket next_ticket;
+        REQUIRE(f.surface->prepareDeferredRealPresentation(*f.device, *next, *f.ui, next_ticket, &f.error)
+            == ALMetalDeferredPresenter::Result::queued);
+        REQUIRE(next_ticket.producerRealCopyPrepared());
+        auto current = worlds.packet(4, 4, motion_references_skipped ? 3 : 2, 1.22);
+        current.disposition = ALMetalFrameInterpolationDisposition::spatial_real_packet;
+        current.camera.delta_seconds = static_cast<float>(1.22 - (motion_references_skipped ? 1.20 : 1.04));
+        REQUIRE_FALSE(current.camera.reset);
+        // C can retain actual A->C motion or reference skipped B. Neither
+        // changes the last submitted FX color A. The admission gap seeds C
+        // with that real interval; no older midpoint is ingested/displayed.
+        REQUIRE(bridge.encode(*f.surface, *next, *f.ui, &current, &f.error, true, &next_ticket));
+        REQUIRE(bridge.presentationOwner()); CHECK(bridge.generated() == nullptr);
+        CHECK(bridge.status().last_actual_delta_seconds == double(current.camera.delta_seconds));
+        CHECK(bridge.presentationSchedule().previous_encoded_source_frame == 2);
+        CHECK(bridge.presentationSchedule().content_epoch > denied_schedule.content_epoch);
+        REQUIRE(f.surface->deferPresentation(*f.device, *next, *f.ui, {}, 0., {}, {},
+            next_ticket, &f.error, bridge.presentationSchedule()) == ALMetalDeferredPresenter::Result::queued);
+        const auto next_completion = next->completionToken(); REQUIRE(next_completion);
+        REQUIRE(next->commit(&f.error)); next_ticket.submitted(); bridge.settle(true, nullptr, true);
+        CHECK_FALSE(real_completion->isComplete()); CHECK_FALSE(next_completion->isComplete());
+        CHECK(f.surface->deferredPresentationStats().real_gpu_readiness == 0);
+        CHECK(bridge.status().generated_encoded == 0);
+        gate.release();
+        REQUIRE(eventually([&] { return real_completion->isComplete() && next_completion->isComplete(); }));
+        CHECK(real_completion->status() == ALMetalCommandStatus::completed);
+        CHECK(next_completion->status() == ALMetalCommandStatus::completed);
+        REQUIRE(eventually([&] { return f.surface->deferredPresentationStats().real_gpu_readiness == 2; }));
+        CHECK(f.surface->deferredPresentationStats().producer_real_copies == 2);
+        CHECK(f.surface->deferredPresentationStats().generated_copy_submitted == 0);
+        CHECK(f.surface->deferredPresentationStats().cancelled == cancelled_before);
+        // Readiness and complete native commands are separate observations.
+        // This component makes no presented-timestamp or visible-cadence claim.
+        f.surface->cancelPendingPairs("Pre-FX admission component finished without scanout qualification");
+        f.surface->stopDeferredPresentation();
+    }
+}
