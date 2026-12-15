@@ -282,6 +282,7 @@ TEST_CASE("Two deferred slots bound admission and stop never joins a blocked acq
         using namespace deferred_presenter_test;
         Fixture f(ALMetalPixelFormat::bgra8_unorm, true);
         Escape escape{f.gate};
+        CHECK(f.presenter->isIdle()); CHECK_FALSE(f.presenter->isStopped());
         auto ui = f.makeTexture(ALMetalTextureUsage::shader_read);
         auto first = f.producer(); REQUIRE(first); f.upload(*first, *ui, f.pattern());
         ALMetalDeferredPresenter::Ticket one, two, three;
@@ -289,6 +290,7 @@ TEST_CASE("Two deferred slots bound admission and stop never joins a blocked acq
             == ALMetalDeferredPresenter::Result::queued);
         REQUIRE(first->commit(&f.error)); one.submitted();
         REQUIRE(eventually([&] { return f.acquisitions() == 1; }));
+        CHECK_FALSE(f.presenter->isIdle());
         auto second = f.producer(); REQUIRE(second);
         REQUIRE(f.presenter->capture(*second, *ui, {}, 0., 7, 11, {}, {}, two, &f.error)
             == ALMetalDeferredPresenter::Result::queued);
@@ -302,9 +304,13 @@ TEST_CASE("Two deferred slots bound admission and stop never joins a blocked acq
         const auto stop = std::chrono::steady_clock::now();
         f.presenter->stop();
         CHECK(std::chrono::steady_clock::now() - stop < 1s);
+        CHECK(f.presenter->isStopped());
+        CHECK_FALSE(f.presenter->isIdle()); // Native acquisition still owns its slot.
         { std::lock_guard lock(f.gate->mutex); CHECK_FALSE(f.gate->released); CHECK(f.gate->main_calls == 0); }
         escape.gate->release();
         REQUIRE(eventually([&] { std::lock_guard lock(f.gate->mutex); return f.gate->returned == 1; }));
+        REQUIRE(eventually([&] { return f.presenter->isIdle(); }));
+        CHECK(f.presenter->isStopped());
         CHECK(f.presenter->stats().copy_submitted == 0);
         CHECK_FALSE(f.completed());
     }
@@ -357,6 +363,9 @@ TEST_CASE("Actual producer commit survives a missing ticket acknowledgement and 
     @autoreleasepool
     {
         using namespace deferred_presenter_test;
+        for (bool stop_while_producing : {false, true})
+        {
+        CAPTURE(stop_while_producing);
         Fixture f(ALMetalPixelFormat::bgra8_unorm);
         auto ui = f.makeTexture(ALMetalTextureUsage::shader_read);
         ALMetalRenderTargetDescriptor target;
@@ -377,17 +386,29 @@ TEST_CASE("Actual producer commit survives a missing ticket acknowledgement and 
                 == ALMetalDeferredPresenter::Result::queued);
             completion = producer->completionToken(); REQUIRE(completion);
             REQUIRE(producer->commit(&f.error));
+            if (!stop_while_producing) ticket.submitted();
             generated.reset();
-            // Deliberately omit ticket.submitted(): actual command state must
-            // prevent Ticket destruction from releasing GPU-incomplete input.
+            // The epoch-only control acknowledges commit. The stop control
+            // deliberately omits acknowledgement: actual command state must
+            // still protect the GPU-incomplete writer at Ticket destruction.
         }
         CHECK_FALSE(lease.expired());
+        CHECK_FALSE(f.presenter->isIdle());
         f.current_epoch->store(8);
+        if (stop_while_producing)
+        {
+            f.presenter->stop();
+            CHECK(f.presenter->isStopped());
+            CHECK_FALSE(f.presenter->isIdle()); // The GPU producer has not retired.
+        }
         event.signaledValue = 1;
         REQUIRE(completion->waitUntilCompleted(&f.error));
         REQUIRE(eventually([&] { return lease.expired(); }));
+        REQUIRE(eventually([&] { return f.presenter->isIdle(); }));
         CHECK(f.acquisitions() == 0); CHECK_FALSE(f.completed());
         f.presenter->stop(); f.presenter->stop();
+        CHECK(f.presenter->isStopped()); CHECK(f.presenter->isIdle());
         CHECK(lease.expired());
+        }
     }
 }
