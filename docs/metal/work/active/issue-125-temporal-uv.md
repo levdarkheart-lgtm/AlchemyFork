@@ -528,3 +528,7 @@ production expressions or assertions. Combined-current and pinnedmaindd766e9
 controls both pass7cases/994ASan/UBSan checks. The first failure remains private.
 Canonical-venv portable tests pass286with1explicit retained-fixture skip; initial
 system-Python missingPyYAML run is retained separately, no source workaround.
+
+Publication and combined validation are tracked in [PR126](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/126). The native source candidate isd683068476; later handoff-only documentation is required to remain code-tree-equivalent. Final source-pinned build/test receipts remain private and the PR records actual check outcomes before exact-head merge. No raw captures are uploaded.
+
+The owner also requests the next separate issue/branch for an Apple GPU local-array/scalarization audit after this integration. Do not mix that investigation into this PR. The normal profile now explicitly saves only the four authorized preferences: interpolationOff, pool parentOn/parallaxOn/R0. All other preference values compare semantically identical; the original file and scoped receipt are private.

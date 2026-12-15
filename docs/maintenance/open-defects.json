@@ -3792,7 +3792,7 @@
       "id": "PPD-840",
       "title": "Reconstruction eligibility fixture cannot locate factored water motion",
       "status": "investigating",
-      "next_action": "Follow the actual helper owner, retain backward revision extraction and scope alias, execute current and main control fixtures, then rerun the canonical build."
+      "next_action": "Preserve actual helper-owner extraction, backward revision comparisons and scope alias; combined build/CI evidence is tracked in [PR126](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/126)."
     }
   ]
 }
