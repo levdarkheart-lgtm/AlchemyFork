@@ -26,10 +26,13 @@ gh workflow run tag-release.yaml --repo levdarkheart-lgtm/AlchemyFork \
 ```
 
 Dispatch accepted exit0. [Run49592166350](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/49592166350)
-is queued as observed16:40UTC, with exactsource936b9a7715 and alpha18 in its
-display title. Existing releases/tags/runs were checked first: highest release17,
-no alpha18 tag or queued predecessor. Package, signing/provenance checks, upload
-and actual public prerelease completion remain pending. No prior tag was moved.
+was queued as observed16:40UTC, with exactsource936b9a7715 and alpha18 in its
+display title. It is now completed/success. The public prerelease
+[26.4.0.70022-alpha18](https://github.com/levdarkheart-lgtm/AlchemyFork/releases/tag/26.4.0.70022-alpha18)
+was published18:25:24UTC (verified with the actual run and release APIs). Existing releases/tags/runs were checked first: highest release17,
+no alpha18 tag or queued predecessor. Hosted package/upload completion is established by that run and publication;
+no downloaded-package local runtime or independent signing/provenance audit is
+claimed. No prior tag was moved.
 
 Private dispatch/input/state receipt: production-promotions-20261215. No raw
 evidence is published. Unaccepted interpolation repairs are excluded from this
