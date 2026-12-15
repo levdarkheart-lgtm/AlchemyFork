@@ -578,3 +578,82 @@ or publication yet. Reopen this source-pinned candidate with only interpolationO
 session override; owner drives login/camera and controls. Next On test checks
 `display early skips` activation, encoded/withheld work, admission rate and raw
 phase totals, with quick abort if presentation stops progressing.
+
+
+## Rejected70040 and PPD846 transaction diagnosis
+
+Normal-profile70040/sourcea042ae120022/PID45133 launches14:25:02 with only
+interpolationOff override, source/hash/signature/decoder0.27/logFD3 verified.
+Ownerlogin14:25:42, actualSpatial75scene2592x1626→3456x2168/EDR14:25:44.
+Offselected6[33.0,32.1,32.3,31.9,31.4,31.6]mean32.05; On14:27:22.
+The29s bounded phase has2completeOn periods28.5/27.7 mean28.1, not a median
+or unique display cadence. Callbackdelta69real/29generated (~2.38/1.00 per
+coarseUTCsecond), copies88/88, encoded35/withheld3, earlydisplay125,
+Spatialbudget0, dropped7/oldcallbacks13/stale1. This is a FAILED live result,
+not a gain despite improved real-loop FPS over70039.
+
+|70040 interval observation|Mean ms|Samples|
+|---|---:|---:|
+|Producer capture-finalization→terminal callback|62.719|748|
+|Producer nativeGPU start/end interval|11.386|748|
+|Ready→worker selection|0.0183|748|
+|Generated nextDrawable wall|12.547|32|
+|Real nextDrawable wall|12.926|94|
+|Copy command creation→terminal callback|52.700|88|
+|Copy nativeGPU start/end interval|24.050|88|
+|Reserved slot→free, including discarded/unused|71.114|748|
+
+Raw totals retained; means have distinct sample populations. Nested intervals
+are NOT additive or exclusive GPU busy time. Worker scheduling wait is tiny;
+producer/copy/acquisition residency is substantial, but that is not the whole
+cause of missingcopies. Newgate changes workload; this does not retrospectively
+split70039's original58%full events.
+
+Ownerfirst questionnaire response says smooth, then explicitly corrects it:
+'During being enabled it was jerky', 'With off it recoveres', and 'jerky and
+freezing occasionally'. Preserve the correction as rejection. Root says no
+repeatOn needed. LastOn14:28:20 hasR147/G66, copies188/188, queued1437/skipped218,
+encoded76/withheld5, displayearly276, Spatialbudget0, dropped17/old32/stale2.
+QuietOnstatus afterward is owner-confirmedOff, not a stalled-On inference.
+OwnerQuitGoodbye14:33:40; exactPID/watch absent, full3422092-byte rawwatch equals
+log without truncation/rotation/UTF8loss. Main/logicalfailed0, noGPU/circuitfailure,
+snapshotreadback succeeds. PPD482TextureFetch residuecleanupwarning retained.
+Region restarts in5minutes; capture is saved and no more live check is requested.
+
+Two read-only reviews identify PPD846 before repair: real3 reports earlyskip1
+but queued3/skipped0—the denied no-motion frame takes a freed slot atterminalUI.
+Real32 rejects time, real33 immediately fails missingBridgepredecessor. Real39→59
+adds20queued, ready and retired producers while copies11/11 and acquisitions12
+stayflat, stale/drop/cancel0. Sourcevalid(currentepoch) is the releasing edge
+before acquisition. Pipeline motion/time commits earlier than Bridge effect/color;
+a Bridge time rejection clears its predecessor while the next pipeline typedskip
+can still refer to its newer committed motion. This repeats cancellation/reseed.
+Actual numeric deltas/predicate operands are unlogged; do not pretend every
+predicate was observed. Fix final display denial and generation-only expiry
+without weakening actual cut/context/visibility/Surface or200ms generation gates.
+No code/default/performance acceptance or push/main promotion is authorized.
+
+
+PPD846 source correction (unqualified): terminalUI treats typed display denial
+as final for that producer and cannot reacquire a newly freed slot. Fully admitted
+ordinary Spatial packets carry explicit spatial_real_packet; Temporal/Aurora stay
+generic. Hard pose/context/medium/Z/dims/origin checks remain before typed omission.
+Omission encodes no motion/FX and may carry its true aged interval to expire only
+optional generation. Bridge keeps its certified Spatial context independently of
+optional predecessor color, checks owned native texturedevice rather than
+ dereferencing borrowed Context.device, and preserves compatible real epochs on
+ordinary generation expiry or missing FX history. An admitted aged packet still
+executes NO MetalFX: the finitepositive<=200ms actualgenerationgate is unchanged,
+also for seeds. A later genuinely fresh interval may internally seed current as
+previous without exposing a generated midpoint or canceling compatible real UI.
+Explicit camera reset, context/output/Surface change and visibility failure stay
+hard boundaries. Actual evaluated delta is logged numerically without clamping.
+
+New native component tag[interpolation-history-recovery] uses an explicit
+non-scanout Fixture(false); existing two pressure/reference cases keep the same
+TRUE default and strict reference/positive assertions, and remain unqualified.
+Newcase gates a real-only GPU producer before expiry, exercises actual .26/.28
+omitted intervals, a .30admitted noFX rejection, then a genuine .02native seed.
+Compatible oldreal must still GPUcopy; camera cut, outputepoch and Surface resize
+must cancel it. This proves native GPU/history ownership, never physical scanout
+or performance. No fixturehost/runloop/sleep/oracle workaround is added.

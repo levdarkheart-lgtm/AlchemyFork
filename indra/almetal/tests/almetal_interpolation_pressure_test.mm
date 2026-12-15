@@ -82,7 +82,7 @@ struct Fixture
     std::unique_ptr<ALMetalTexture> ui;
     static constexpr std::uint32_t width = 256, height = 144;
 
-    Fixture()
+    explicit Fixture(bool require_reference = true)
     {
         const char* api = std::getenv("MTL_DEBUG_LAYER");
         const char* shader = std::getenv("MTL_SHADER_VALIDATION");
@@ -122,7 +122,7 @@ struct Fixture
         texture.label = "Interpolation pressure mutable UI producer";
         ui = ALMetalTexture::create(*device, texture, &error);
         INFO(error); REQUIRE(ui);
-        presentReferenceFrame();
+        if (require_reference) presentReferenceFrame();
     }
 
     ~Fixture()
@@ -309,6 +309,7 @@ struct Worlds
     Fixture& f;
     ALMetalRetainedBackground::Context context;
     std::shared_ptr<const ALMetalRenderTarget> motion;
+    std::vector<std::shared_ptr<const ALMetalRenderTarget>> targets;
     std::vector<ALMetalRetainedBackground::Lease> colors;
 
     explicit Worlds(Fixture& fixture, unsigned count) : f(fixture)
@@ -353,7 +354,6 @@ struct Worlds
         target.colors[0].shader_write = alMetalHasUsage(requirements.color_usage, ALMetalTextureUsage::shader_write);
         target.depth_stencil_format = ALMetalPixelFormat::depth32_float;
         target.depth_stencil_shader_read = true;
-        std::vector<std::shared_ptr<const ALMetalRenderTarget>> targets;
         for (unsigned source = 1; source <= count; ++source)
         {
             auto color = ALMetalRenderTarget::create(*f.device, target, &f.error); REQUIRE(color);
@@ -403,13 +403,22 @@ struct Worlds
         // disposition represents a source-pinned transient budget omission.
         return result;
     }
-    void seed(ALMetalFrameInterpolationBridge& bridge)
+    ALMetalRetainedBackground::Lease colorWithContext(unsigned source,
+        const ALMetalRetainedBackground::Context& changed) const
+    {
+        ALMetalRetainedBackground backing;
+        REQUIRE(backing.publish(changed, source, targets.at(source - 1), targets.at(source - 1), &f.error));
+        auto result = backing.find(changed); REQUIRE(result); return result;
+    }
+    void seed(ALMetalFrameInterpolationBridge& bridge,
+              ALMetalFrameInterpolationDisposition disposition = ALMetalFrameInterpolationDisposition::real_packet)
     {
         for (unsigned source = 1; source <= 2; ++source)
         {
             auto producer = f.device->makeCommandBuffer("Pressure bridge coherent native seed", &f.error);
             REQUIRE(producer); f.writeUI(*producer, source);
-            const auto real = packet(source, source, source - 1, 1. + source * .02, source == 1);
+            auto real = packet(source, source, source - 1, 1. + source * .02, source == 1);
+            real.disposition = disposition;
             REQUIRE(bridge.encode(*f.surface, *producer, *f.ui, &real, &f.error));
             CHECK(bridge.generated() == nullptr);
             REQUIRE(producer->commit(&f.error)); bridge.settle(true);
@@ -648,5 +657,157 @@ TEST_CASE("Hard Surface generations and explicit camera cuts still reject gated 
         CHECK(journal->snapshot().empty());
         CHECK(bridge.status().real_presented == 0);
         f.surface->stopDeferredPresentation();
+    }
+}
+
+TEST_CASE("Spatial generation history recovery preserves compatible real GPU copies",
+          "[surface-resource-platform][interpolation-history-recovery]")
+{
+    @autoreleasepool
+    {
+        using namespace interpolation_pressure;
+        enum class Boundary { compatible, camera_cut, output_context, surface_generation };
+        const auto boundary = GENERATE(Boundary::compatible, Boundary::camera_cut,
+            Boundary::output_context, Boundary::surface_generation);
+        CAPTURE(static_cast<unsigned>(boundary));
+        // This component control tests real Metal copy/history ownership.
+        // It never requests the reference presentation or asserts scanout.
+        // Existing pressure cases retain their required positive reference.
+        Fixture f(false);
+        Worlds worlds(f, 8);
+        ALMetalFrameInterpolationBridge bridge(*f.device);
+        worlds.seed(bridge, ALMetalFrameInterpolationDisposition::spatial_real_packet);
+        auto changed_context = worlds.context;
+        ++changed_context.output_epoch;
+        const auto changed_color = worlds.colorWithContext(8, changed_context);
+
+        ProducerGate gate(*f.device);
+        std::vector<std::shared_ptr<const ALMetalCommandCompletion>> completions;
+        const auto commit = [&](ALMetalCommandBuffer& command, bool display_admitted) {
+            auto completion = command.completionToken(); REQUIRE(completion);
+            REQUIRE(command.commit(&f.error));
+            bridge.settle(true, nullptr, display_admitted);
+            completions.push_back(std::move(completion));
+        };
+        auto marker = std::make_shared<unsigned>(1);
+        std::weak_ptr<unsigned> retired = marker;
+        auto producer = f.device->makeCommandBuffer("Compatible real snapshot before generation expiry", &f.error);
+        REQUIRE(producer); gate.wait(*producer); f.writeUI(*producer, 3);
+        auto snapshot = worlds.pressure(3, 2, 1.06);
+        snapshot.camera.delta_seconds = .02f; // 1.06 - last admitted pose time 1.04.
+        REQUIRE(bridge.encode(*f.surface, *producer, *f.ui, &snapshot, &f.error));
+        ALMetalDeferredPresenter::Ticket ticket;
+        REQUIRE(f.surface->deferPresentation(*f.device, *producer, *f.ui, {}, 0.,
+            [marker](const ALMetalSurfacePairEvent&) { (void)marker; }, {}, ticket, &f.error)
+            == ALMetalDeferredPresenter::Result::queued);
+        marker.reset();
+        auto snapshot_completion = producer->completionToken(); REQUIRE(snapshot_completion);
+        REQUIRE(producer->commit(&f.error)); ticket.submitted(); bridge.settle(true, nullptr, true);
+        completions.push_back(snapshot_completion);
+        CHECK_FALSE(snapshot_completion->isComplete()); CHECK_FALSE(retired.expired());
+
+        for (unsigned source : {4u, 5u})
+        {
+            CAPTURE(source);
+            auto omitted = f.device->makeCommandBuffer("Expired Spatial display omission", &f.error);
+            REQUIRE(omitted); f.writeUI(*omitted, source);
+            // These are actual elapsed times from the SAME admitted pose.
+            // Neither age is clamped, and the second packet has no Bridge
+            // generation predecessor after the first expires that history.
+            const double time = source == 4 ? 1.30 : 1.32;
+            auto pressure = worlds.pressure(source, 2, time);
+            pressure.disposition = ALMetalFrameInterpolationDisposition::spatial_display_skip;
+            pressure.camera.delta_seconds = static_cast<float>(time - 1.04);
+            REQUIRE(pressure.camera.delta_seconds > .2f);
+            REQUIRE(bridge.encode(*f.surface, *omitted, *f.ui, &pressure, &f.error));
+            CHECK(std::isfinite(bridge.status().last_actual_delta_seconds));
+            CHECK(bridge.status().last_actual_delta_seconds > .2);
+            CHECK(bridge.generated() == nullptr);
+            CHECK_FALSE(bridge.presentationOwner());
+            commit(*omitted, false); // Display admission was denied for these worlds.
+        }
+
+        // The first newly admitted pose is itself old relative to the prior
+        // admitted pose. It must not be encoded by inventing a shorter delta.
+        auto aged = f.device->makeCommandBuffer("Aged admitted Spatial pose", &f.error);
+        REQUIRE(aged); f.writeUI(*aged, 6);
+        auto aged_packet = worlds.packet(6, 3, 2, 1.34);
+        aged_packet.disposition = ALMetalFrameInterpolationDisposition::spatial_real_packet;
+        aged_packet.camera.delta_seconds = static_cast<float>(1.34 - 1.04);
+        REQUIRE(aged_packet.camera.delta_seconds > .2f);
+        REQUIRE(bridge.encode(*f.surface, *aged, *f.ui, &aged_packet, &f.error));
+        CHECK(bridge.status().last_actual_delta_seconds == double(aged_packet.camera.delta_seconds));
+        CHECK(bridge.generated() == nullptr); CHECK_FALSE(bridge.presentationOwner());
+        commit(*aged, false);
+
+        // Pose3 really committed at 1.34. This finite, genuinely fresh .02s
+        // interval permits an internal generation seed; it is not a camera
+        // cut and must not cancel the compatible real snapshot above.
+        auto fresh = f.device->makeCommandBuffer("Fresh Spatial generation seed after expiry", &f.error);
+        REQUIRE(fresh); f.writeUI(*fresh, 7);
+        auto fresh_packet = worlds.packet(7, 4, 3, 1.36);
+        fresh_packet.disposition = ALMetalFrameInterpolationDisposition::spatial_real_packet;
+        fresh_packet.camera.delta_seconds = static_cast<float>(1.36 - 1.34);
+        REQUIRE(fresh_packet.camera.delta_seconds > 0.f);
+        REQUIRE(fresh_packet.camera.delta_seconds <= .2f);
+        REQUIRE_FALSE(fresh_packet.camera.reset);
+        REQUIRE(bridge.encode(*f.surface, *fresh, *f.ui, &fresh_packet, &f.error));
+        CHECK(bridge.status().last_actual_delta_seconds == double(fresh_packet.camera.delta_seconds));
+        CHECK(bridge.generated() == nullptr);
+        REQUIRE(bridge.presentationOwner()); // Actual native seed transaction, not a skipped packet.
+        commit(*fresh, false);
+
+        const auto generation = f.surface->info().generation;
+        if (boundary == Boundary::surface_generation)
+        {
+            REQUIRE(f.surface->resize(Fixture::width + 8, Fixture::height, &f.error));
+            REQUIRE(f.surface->info().generation != generation);
+        }
+        else if (boundary != Boundary::compatible)
+        {
+            auto unsafe = f.device->makeCommandBuffer("Hard Spatial cut/context control", &f.error);
+            REQUIRE(unsafe); f.writeUI(*unsafe, 8);
+            auto unsafe_packet = worlds.packet(8, 5, 4, 1.38, boundary == Boundary::camera_cut);
+            unsafe_packet.disposition = ALMetalFrameInterpolationDisposition::spatial_real_packet;
+            unsafe_packet.camera.delta_seconds = static_cast<float>(1.38 - 1.36);
+            if (boundary == Boundary::output_context)
+            {
+                unsafe_packet.color_owner = changed_color;
+                unsafe_packet.camera.context = {changed_context.surface_identity,
+                    changed_context.surface_generation, changed_context.output_epoch, changed_context.linear_display};
+            }
+            REQUIRE(bridge.encode(*f.surface, *unsafe, *f.ui, &unsafe_packet, &f.error));
+            CHECK(bridge.generated() == nullptr);
+            commit(*unsafe, false);
+            CHECK(f.surface->info().generation == generation);
+        }
+        CHECK_FALSE(snapshot_completion->isComplete());
+        CHECK(f.surface->deferredPresentationStats().copy_submitted == 0);
+        gate.release();
+        for (const auto& completion : completions)
+        {
+            REQUIRE(eventually([&] { return completion->isComplete(); }));
+            REQUIRE(completion->status() == ALMetalCommandStatus::completed);
+        }
+        if (boundary == Boundary::compatible)
+        {
+            REQUIRE(eventually([&] { return f.surface->deferredPresentationStats().copy_completed == 1; }));
+            CHECK(f.surface->deferredPresentationStats().copy_submitted == 1);
+            CHECK(f.surface->info().generation == generation);
+        }
+        else
+        {
+            REQUIRE(eventually([&] { return retired.expired(); }));
+            CHECK(f.surface->deferredPresentationStats().copy_submitted == 0);
+        }
+        CHECK(bridge.status().generated_encoded == 0);
+        CHECK(bridge.status().generated_submitted == 0);
+        CHECK(bridge.status().generated_presented == 0);
+        // Do not pump or present the completed native drawables. These are
+        // copy/cancellation assertions, not a substitute for the failed
+        // standalone pressure suite's positive presentation gate.
+        f.surface->cancelPendingPairs("History-recovery component completed without scanout");
+        f.surface->stopDeferredPresentation();
+        REQUIRE(eventually([&] { return retired.expired(); }));
     }
 }

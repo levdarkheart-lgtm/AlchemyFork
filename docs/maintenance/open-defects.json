@@ -3822,7 +3822,13 @@
       "id": "PPD-845",
       "title": "Optional interpolation work precedes bounded display admission",
       "status": "investigating",
-      "next_action": "Check existing display capacity before optional Spatial motion/generation; reserve the fixed display slot before MetalFX encoding, and distinguish a queued real-only display from a rejected producer when marking a history gap. Keep full queue bounds, hard cancellation and coherent color/motion predecessors. Reuse existing validation; retain the standalone scanout fixture failure without another host detour."
+      "next_action": "Candidate70040 is owner-rejected as jerky/occasionally freezing, Off recovers. PPD846 tracks the proved split-admission starvation and generation-history/real-epoch recovery contradiction. Keep70040 failed; no repeatOn before corrected transaction proof, and no new test-host detour."
+    },
+    {
+      "id": "PPD-846",
+      "title": "Split display admission starves generation and restarts real display epochs",
+      "status": "investigating",
+      "next_action": "Make a typed display denial final for that producer; it must not reacquire at terminalUI. Keep the newly freed opportunity for the next prepared motion world. Separate optional generation-history recovery from compatible real-display cancellation, retaining hard cut/context/visibility/Surface safeguards and the200ms bound. Prove transaction/history recovery before another owner run."
     }
   ]
 }

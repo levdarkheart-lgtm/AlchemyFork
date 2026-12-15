@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <mutex>
+#include <optional>
 
 struct ALMetalFrameInterpolationBridge::Impl
 {
@@ -38,6 +39,9 @@ struct ALMetalFrameInterpolationBridge::Impl
     std::unique_ptr<ALMetalFrameInterpolator> effect;
     std::shared_ptr<ALMetalRenderTargetPool> pool;
     ALMetalRetainedBackground::Lease previous_color;
+    // Context outlives optional FX history so a missing FX predecessor never
+    // hides a real Surface/output transition or misclassifies ordinary expiry.
+    std::optional<ALMetalRetainedBackground::Context> spatial_context;
     std::uint64_t previous_world = 0, previous_source_frame = 0;
     double previous_time = 0., minimum_duration = 0.;
     std::shared_ptr<Consumers> consumers;
@@ -55,6 +59,7 @@ struct ALMetalFrameInterpolationBridge::Impl
             cancel_pending_pairs = true;
             if (effect) effect->invalidate();
             previous_color.reset(); previous_world = 0; previous_source_frame = 0; previous_time = 0.;
+            spatial_context.reset();
             spatial_real_gap = false; pending_disposition = ALMetalFrameInterpolationDisposition::real_packet;
         }
         std::lock_guard lock(counters->mutex);
@@ -65,6 +70,35 @@ struct ALMetalFrameInterpolationBridge::Impl
         }
         counters->value.state = counters->value.requested ? "suspended" : "off";
         counters->value.reason = reason;
+    }
+    void expireSpatialGeneration(const char* reason)
+    {
+        const bool had_history = previous_color || previous_world;
+        if (effect) effect->invalidate();
+        previous_color.reset(); previous_world = 0; previous_source_frame = 0; previous_time = 0.;
+        spatial_real_gap = false; pending_disposition = ALMetalFrameInterpolationDisposition::real_packet;
+        // Only optional generation metadata retires here. Issued/copying real
+        // snapshots still belong to the unchanged Surface generation/epoch.
+        std::lock_guard lock(counters->mutex);
+        if (had_history) ++counters->epoch;
+        counters->last_schedule_host=0.; counters->latest_pair=0;
+        counters->value.state="reseed";
+        counters->value.reason=reason;
+    }
+    bool spatialContextMatches(const ALMetalSurface& surface,
+        const ALMetalFrameInterpolationPacket& packet) const noexcept
+    {
+        if (!packet.color_owner || !packet.color_owner->colorTexture()) return false;
+        const auto& context=packet.color_owner->context;
+        const auto& info=surface.info();
+        return context.device && packet.color_owner->colorTexture()->nativeDevice()==device.nativeHandle() &&
+            context.surface_identity==&surface && context.surface_generation==info.generation &&
+            context.width==info.width && context.height==info.height &&
+            context.color_format==(info.extended_dynamic_range ? ALMetalPixelFormat::rgba16_float
+                : ALMetalPixelFormat::bgra8_unorm) && context.linear_display==info.extended_dynamic_range &&
+            packet.camera.depth_reversed==context.reverse_z &&
+            packet.camera.context==ALMetalFrameInterpolatorContext{context.surface_identity,
+                context.surface_generation,context.output_epoch,context.linear_display};
     }
 };
 
@@ -115,22 +149,26 @@ try
         // This is a typed, continuity-checked omission of an optional Spatial
         // transaction, not a reconstruction failure or a new motion packet.
         // Do not cancel the shared Surface epoch: it also owns real-only UI.
-        const auto elapsed = packet->world_time_seconds - p.previous_time;
-        if (!packet->suspension.empty() || !packet->color_owner || !p.previous_color ||
+        if (!packet->suspension.empty() || !p.spatialContextMatches(surface,*packet) ||
             packet->color_owner->source_frame != packet->source_frame ||
-            packet->source_frame <= p.previous_source_frame || packet->camera.world_id ||
-            packet->camera.reset || packet->camera.previous_world_id != p.previous_world ||
+            (p.previous_color && packet->source_frame <= p.previous_source_frame) || packet->camera.world_id ||
+            packet->camera.reset || !packet->camera.previous_world_id ||
             packet->motion_owner || packet->generation_credit ||
-            packet->color_owner->context != p.previous_color->context ||
-            packet->camera.context != ALMetalFrameInterpolatorContext{
-                packet->color_owner->context.surface_identity, packet->color_owner->context.surface_generation,
-                packet->color_owner->context.output_epoch, packet->color_owner->context.linear_display} ||
-            !std::isfinite(elapsed) || elapsed <= 0. || elapsed > .2)
-        { p.suspend("Spatial pressure skip has no matching admitted predecessor"); return true; }
+            (p.spatial_context && *p.spatial_context != packet->color_owner->context) ||
+            (p.previous_color && packet->color_owner->context != p.previous_color->context))
+        { p.suspend("Spatial pressure skip has invalid pose/presentation context"); return true; }
+        p.spatial_context=packet->color_owner->context;
+        const bool matching=p.previous_color && packet->camera.previous_world_id==p.previous_world;
+        const double elapsed=matching ? packet->world_time_seconds-p.previous_time
+            : double(packet->camera.delta_seconds);
+        { std::lock_guard lock(p.counters->mutex); p.counters->value.last_actual_delta_seconds=elapsed; }
+        const bool expired=!matching || !std::isfinite(elapsed) || elapsed<=0. || elapsed>.2;
+        if (expired) p.expireSpatialGeneration("Spatial generation predecessor expired; real-only display remains valid");
         p.pending_disposition = packet->disposition;
-        p.suspend(packet->disposition == ALMetalFrameInterpolationDisposition::spatial_display_skip
-            ? "Deferred display full; optional Spatial generation skipped"
-            : "Spatial generation budget busy; real-only display continues", false);
+        if (!expired)
+            p.suspend(packet->disposition == ALMetalFrameInterpolationDisposition::spatial_display_skip
+                ? "Deferred display full; optional Spatial generation skipped"
+                : "Spatial generation budget busy; real-only display continues", false);
         return true;
     }
     if (packet->retained_ui_redraw && packet->color_owner && p.previous_color &&
@@ -143,6 +181,17 @@ try
         !packet->color_owner->colorTexture() || !packet->motion_owner->colorTexture(0) ||
         !packet->motion_owner->colorTexture(2))
     { p.suspend("no coherent admitted real motion packet"); return true; }
+    const bool spatial=packet->disposition==ALMetalFrameInterpolationDisposition::spatial_real_packet;
+    bool hard_spatial_reset=false;
+    if (spatial)
+    {
+        if (!p.spatialContextMatches(surface,*packet))
+        { p.suspend("Spatial motion has invalid presentation context"); return true; }
+        hard_spatial_reset=packet->camera.reset ||
+            (p.spatial_context && *p.spatial_context!=packet->color_owner->context);
+        if (hard_spatial_reset) p.suspend("Spatial pose/presentation context reset");
+        p.spatial_context=packet->color_owner->context;
+    }
     // A real stream may restart its world serial. Only the exact retained
     // backing check above identifies a UI redraw; an ID collision alone must
     // not suppress a new stream's reset/epoch transaction.
@@ -181,8 +230,16 @@ try
     frame.reset = reset;
     const auto previous = reset ? packet->color_owner : p.previous_color;
     if (!reset) frame.delta_seconds = float(packet->world_time_seconds - p.previous_time);
+    if (spatial)
+    { std::lock_guard lock(p.counters->mutex); p.counters->value.last_actual_delta_seconds=frame.delta_seconds; }
+    // A generation reset grants no alternate time operand. Even its seed
+    // requires the actual finite, positive predecessor interval within 200ms.
     if (!std::isfinite(frame.delta_seconds) || frame.delta_seconds <= 0.f || frame.delta_seconds > .2f)
-    { p.suspend("real-world time discontinuity"); return true; }
+    {
+        if (spatial) p.expireSpatialGeneration("Spatial generation interval expired; waiting for a fresh actual seed interval");
+        else p.suspend("real-world time discontinuity");
+        return true;
+    }
     auto consumers = std::make_shared<Impl::Consumers>();
     consumers->current = *packet; consumers->previous = previous; consumers->output = output;
     if (!command.retainUntilCompletion(consumers, &local)) { p.suspend(local.c_str()); return true; }
@@ -218,7 +275,8 @@ try
     {
         std::lock_guard lock(p.counters->mutex);
         if (reset) {
-            ++p.counters->epoch; p.cancel_pending_pairs = true;
+            ++p.counters->epoch;
+            if (!spatial || hard_spatial_reset) p.cancel_pending_pairs = true;
             p.counters->last_schedule_host=0.; p.counters->latest_pair=0;
         }
         p.consumers->observation->epoch = p.counters->epoch;

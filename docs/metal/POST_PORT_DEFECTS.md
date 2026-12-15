@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-846 -->
+<!-- next-defect-id: PPD-847 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20535,11 +20535,28 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Discovered: 2026-12-15
 - Original reference: Owner70039/source64586c90c57 Home Spatial75/EDR On stays responsive and Off recovers FPS, but the performance goal fails.
 - Evidence: [Issue67 live failure and source diagnosis](work/active/issue-67-presentation-lock.md). Complete immediate Off6 mean31.733FPS versus On6 mean22.633FPS. In the first33seconds,757real producers have318deferred admissions and439rejections; copies316/315 and positive real/generated callbacks315/187. These are callback notifications, not a unique visible refresh measurement. Source encodes MetalFX before deferred slot admission; rejected producers still commit. Of502ready MetalFX outputs,250are withheld after committed real-only budget skips, whether or not those real worlds obtained display admission.
-- Next action: Check existing display capacity before optional Spatial motion/generation; reserve the fixed display slot before MetalFX encoding, and distinguish a queued real-only display from a rejected producer when marking a history gap. Keep full queue bounds, hard cancellation and coherent color/motion predecessors. Reuse existing validation; retain the standalone scanout fixture failure without another host detour.
-- Verification: Registered before repair. Eight affected native suites passed API/GPU validation for70039, but the separate pressure scanout fixture remains failed/unqualified. Existing MetalFX busy-union median12.439ms is a per-call workload observation, not an additive frame budget; at58%display rejection the optimistic avoided-work ceiling is about7.2ms per rendered world, not a promised gain. Candidatea042ae120022/app70040 now passes canonical build,8native API/GPU suites(50cases/3266137assertions),21CPUcases/1994assertions,346ARM64/signature/source gates. Early Spatial capacity/actual display reservation and queued-only gap semantics are implemented; cumulative phase timings are ready for a live run. Separate standalone pressure fixture remains failed/unqualified; no performance/cadence/allocation/owner acceptance yet.
+- Next action: Candidate70040 is owner-rejected as jerky/occasionally freezing, Off recovers. PPD846 tracks the proved split-admission starvation and generation-history/real-epoch recovery contradiction. Keep70040 failed; no repeatOn before corrected transaction proof, and no new test-host detour.
+- Verification: Registered before repair. Eight affected native suites passed API/GPU validation for70039, but the separate pressure scanout fixture remains failed/unqualified. Existing MetalFX busy-union median12.439ms is a per-call workload observation, not an additive frame budget; at58%display rejection the optimistic avoided-work ceiling is about7.2ms per rendered world, not a promised gain. Candidatea042ae120022/app70040 now passes canonical build,8native API/GPU suites(50cases/3266137assertions),21CPUcases/1994assertions,346ARM64/signature/source gates. Early Spatial capacity/terminal reservation and queued-only gap semantics are implemented, but owner70040 rejects their live behavior. The29s run has Offselected6mean32.05FPS/On2mean28.1 but positivecallback deltas only69real/29generated; resets discard many completed snapshots. Phase timing receipt and failed expectations are retained under846. Separate standalone pressure fixture remains failed/unqualified; no performance/cadence/allocation/owner acceptance.
 - Owner verification: failed
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-15: Owner confirms70039 stays responsive, then interpolationOff restores FPS. Retain the successful bounded presentation progress separately from the failed performance result. Actual acquisition-versus-GPU slot residency split is unmeasured; do not attribute every rejected frame to drawable acquisition or increase queue depth to hide pressure.
+
+## PPD-846 — Split display admission starves generation and restarts real display epochs
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue67 interpolation admission and presentation owners
+- Discovered: 2026-12-15
+- Original reference: Owner rejects70040/sourcea042ae120022 as jerky and occasionally freezing; interpolationOff recovers. No repeatOn is requested. Region restart is imminent after the normal Quit.
+- Evidence: [Issue67 live failure and source diagnosis](work/active/issue-67-presentation-lock.md). At real producer3, earlydisplaySkip1 coexists with queued3/skipped0: preparation declines motion but terminalUI consumes a freed slot for the same real-only producer. The first time-discontinuity rejection at real32 is immediately followed by missing Bridge predecessor at real33. Real39→59 adds20queued/ready/retired producers while copies stay11/11 and acquisitions12, with stale/drop/cancel0. Source traces soft generation history rejection to shared Surface epoch invalidation before acquisition.
+- Next action: Make a typed display denial final for that producer; it must not reacquire at terminalUI. Keep the newly freed opportunity for the next prepared motion world. Separate optional generation-history recovery from compatible real-display cancellation, retaining hard cut/context/visibility/Surface safeguards and the200ms bound. Prove transaction/history recovery before another owner run.
+- Verification: Registered before repair.70040's selected8native suites/50cases pass but miss this liveness counterexample.29s timing means(ms,distinct populations) producerwall62.719/nativeGPUinterval11.386, readywait0.0183, acquisitionG12.547/R12.926, copywall52.700/nativeGPUinterval24.050, slot71.114. Nested wall/GPU intervals are not additive or exclusive GPU busy time; they do not explain all epoch-discarded producers. Actual elapsed values/predicate operands are unlogged; the time-discontinuity source guard proves time rejection, not each numeric delta.
+- Owner verification: failed
+- Push approval: not_granted
+
+### History
+
+- 2026-12-15: Keep70040 rejected, even though its real-loop FPS rises to28.1. Positive callback deltas69real/29generated in29s are not acceptable display cadence. No logged GPU/circuit failure; full3422092-byte startup→Goodbye14:33:40 log matches raw watch. One TextureFetch residue-cleanup warning remains PPD482. No new live test before the region restart.

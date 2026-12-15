@@ -11,6 +11,9 @@
 enum class ALMetalFrameInterpolationDisposition
 {
     real_packet,
+    // Ordinary Spatial75 admitted motion. Generation-only history expiry can
+    // reseed this stream without invalidating compatible real presentation.
+    spatial_real_packet,
     // Spatial75 skipped only optional motion/generation admission. Its last
     // admitted pose/color predecessor remains authoritative; real UI proceeds.
     spatial_budget_skip,
@@ -50,4 +53,8 @@ struct ALMetalFrameInterpolationStatus
     double last_gpu_completion_time = 0., last_request_time = 0.;
     double generated_deadline = 0., real_deadline = 0., scheduled_tail_seconds = 0.;
     double last_generated_time = 0., last_real_time = 0., last_pair_interval = 0., desired_pair_interval = 0.;
+    // Actual Spatial predecessor interval evaluated by the no-FX expiry or
+    // generation gate, in seconds; initialized to zero before any observation.
+    // Observed values are never clamped or replaced with a seed interval.
+    double last_actual_delta_seconds = 0.;
 };

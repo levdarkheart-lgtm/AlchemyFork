@@ -11522,6 +11522,8 @@ void LLPipeline::endMetalWorldUICompositionCapture()
             if (!admission) interpolation.suspension = "outer frame budget denied generation";
             else
             {
+                if (capture.spatial_interpolation_effective)
+                    interpolation.disposition=ALMetalFrameInterpolationDisposition::spatial_real_packet;
                 interpolation.generation_credit = std::move(admission.credit);
                 // This transfers the actual target lease, not merely an ObjC
                 // texture retain. Next real frame acquires another pool slot.

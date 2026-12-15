@@ -3544,11 +3544,16 @@ try
     auto deferred_reservation = ALMetalDeferredPresenter::Result::unsupported;
     if (presentation_surface && interpolation && interpolation->requested)
     {
+        const bool preparation_denied_display = interpolation->disposition ==
+            ALMetalFrameInterpolationDisposition::spatial_display_skip;
         // Reserve the fixed display opportunity before optional MetalFX work.
-        // The Spatial preparation hint already omitted motion/generation when
-        // both slots were full; this is the authoritative admission decision.
-        deferred_reservation = presentation_surface->reserveDeferredPresentation(
-            *mImpl->device, deferred_ticket, error);
+        // A Spatial preparation denial is FINAL for this producer. A slot
+        // freed while its world renders belongs to the next preparation,
+        // which can build matching motion. Reacquiring here would let real-only
+        // worlds repeatedly consume every opportunity and starve generation.
+        deferred_reservation = preparation_denied_display
+            ? ALMetalDeferredPresenter::Result::skipped
+            : presentation_surface->reserveDeferredPresentation(*mImpl->device, deferred_ticket, error);
         interpolation_display_admitted = deferred_reservation == ALMetalDeferredPresenter::Result::queued ||
             deferred_reservation == ALMetalDeferredPresenter::Result::unsupported;
     }

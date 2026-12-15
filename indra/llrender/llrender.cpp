@@ -1605,7 +1605,7 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
         if (!status.reason.empty()) mMetalFrameInterpolationStatus += " — " + status.reason;
         if (status.requested)
             mMetalFrameInterpolationStatus += llformat(
-                " | real/generated submitted %llu/%llu; presented %llu/%llu; dropped %llu; pair %.2f/target %.2f ms; cancelled %llu; old callbacks %llu; tail %.2f ms; generation encoded/withheld %llu/%llu; Spatial budget skips %llu; display early skips %llu",
+                " | real/generated submitted %llu/%llu; presented %llu/%llu; dropped %llu; pair %.2f/target %.2f ms; cancelled %llu; old callbacks %llu; tail %.2f ms; generation encoded/withheld %llu/%llu; Spatial budget skips %llu; display early skips %llu; actual generation delta %.3f ms",
                 static_cast<unsigned long long>(status.real_submitted),
                 static_cast<unsigned long long>(status.generated_submitted),
                 static_cast<unsigned long long>(status.real_presented),
@@ -1618,7 +1618,8 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
                 static_cast<unsigned long long>(status.generated_encoded),
                 static_cast<unsigned long long>(status.generated_withheld),
                 static_cast<unsigned long long>(status.spatial_budget_skipped),
-                static_cast<unsigned long long>(status.spatial_display_skipped));
+                static_cast<unsigned long long>(status.spatial_display_skipped),
+                status.last_actual_delta_seconds*1000.);
         if (status.requested && status.last_request_time>0.)
             mMetalFrameInterpolationStatus += llformat(" | deadline G/R %.6f/%.6f; GPU done/request %.6f/%.6f",
                 status.generated_deadline,status.real_deadline,status.last_gpu_completion_time,status.last_request_time);

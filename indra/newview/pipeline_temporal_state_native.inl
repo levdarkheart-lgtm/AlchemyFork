@@ -293,7 +293,7 @@
                 if (gAgent.getRegion())
                     std::copy_n(gAgent.getRegion()->getOriginGlobal().mdV,3,origin.begin());
                 const auto elapsed=now-interpolation_last_real_time;
-                const bool continuous=spatial_motion_predecessor && temporal_previous_camera_valid &&
+                const bool coherent=spatial_motion_predecessor && temporal_previous_camera_valid &&
                     spatial_motion_predecessor->world==temporal_history.committedWorld() &&
                     spatial_motion_predecessor->dimensions==std::array<U32,4>{width,height,
                         dimensions.mOutputWidth,dimensions.mOutputHeight} &&
@@ -304,15 +304,20 @@
                     gAgent.getTeleportState()==LLAgent::TELEPORT_NONE &&
                     (camera.getOrigin()-temporal_previous_camera_position).lengthSquared()<=4096.f &&
                     camera.getAtAxis()*temporal_previous_camera_direction>=0.3f &&
-                    std::isfinite(elapsed) && elapsed>0. && elapsed<=.2;
-                if (continuous)
+                    std::isfinite(elapsed) && elapsed>0.;
+                if (coherent)
                 {
+                    // This route encodes no motion or MetalFX. An aged time
+                    // predecessor expires generation in Bridge, without turning
+                    // a compatible real snapshot into a Surface cancellation.
                     temporal_fallback=reason_text;
                     spatial_generation_budget_skipped=!display_pressure;
                     spatial_generation_display_skipped=display_pressure;
                     interpolation_world_time=now;
                     interpolation_camera={};
                     interpolation_camera.previous_world_id=spatial_motion_predecessor->world;
+                    interpolation_camera.delta_seconds=F32(elapsed);
+                    interpolation_camera.depth_reversed=LLRender::sReverseZ;
                     return false;
                 }
                 return fail(reason_text);
