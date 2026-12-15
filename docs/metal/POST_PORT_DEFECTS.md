@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-840 -->
+<!-- next-defect-id: PPD-841 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20434,3 +20434,20 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-15: Twelve live Frame Profiles complete (four Off/On/Off); motion/rejection fragment medians4.025/4.137/4.683ms and frame-period medians70.74/69.11/69.15ms show no reliable net FPS effect within drift. Unavailable counters retained as such. Unattended foreground state not attested; absolute periods do not certify owner FPS. Both new runs quit normally with complete log hashes and persisted task controls unchanged.
 
 - 2026-12-15: Owner explicitly authorizes poolOn/On/R0 with menu Off controls, interpolation retained/defaultOff, push and merge to main. Combined integration retains reviewed issue123 sharpening lineage and issue67callback repair. Prior broad qualification gaps remain recorded; this owner decision does not invent their results or authorize a release.
+
+## PPD-840 — Reconstruction eligibility fixture cannot locate factored water motion
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue67/125 integration
+- Discovered: 2026-12-15
+- Original reference: Canonical combined build6921d1ac1e fails reconstruction_eligibility_test.py generate() with ValueError before compiling its fixture.
+- Evidence: [Combined issue125 ledger](work/active/issue-125-temporal-uv.md); production water bindings moved intact from reconstruction into encodeRealMotion() in the state include, while the fixture searches only the old include. Combined source reviews confirm the bindings remain. Raw failed build retained privately.
+- Next action: Follow the actual helper owner, retain backward revision extraction and scope alias, execute current and main control fixtures, then rerun the canonical build.
+- Verification: Failed build reproduced. Owner-aware extraction follows encodeRealMotion() when present and retains the old include for pinned revisions; source block remains verbatim/hashed. Current combined and main control dd766e9 each execute7cases/994checks with zero failures under ASan/UBSan. Canonical combined rebuild/CI pending; no viewer-rendering result is inferred.
+- Owner verification: pending
+- Push approval: granted
+
+### History
+
+- 2026-12-15: Registered before repair. This is source-derived test fixture drift during the authorized combined integration, not evidence that native water rendering failed.

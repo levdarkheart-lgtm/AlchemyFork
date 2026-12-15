@@ -518,3 +518,13 @@ and move all three pool fields into encodeRealMotion(), alongside the original
 sky/water/pose inputs. Independent reviews of both sides find no blocking issue.
 Combined native checks, source-pinned smoke, remote PR/CI and exact-head merge
 are next; source default interpolation remainsOff, poolOn/On/R0.
+
+The first combined build stops at source-derived reconstruction fixture generation:
+its water-motion extraction still searches the old include after shared helper
+factoring. PPD840 records this before repair. The generator now reads the actual
+encodeRealMotion() owner when present, preserving old-revision comparisons and
+verbatim/hashed source blocks; a scope alias adapts the fixture without changing
+production expressions or assertions. Combined-current and pinnedmaindd766e9
+controls both pass7cases/994ASan/UBSan checks. The first failure remains private.
+Canonical-venv portable tests pass286with1explicit retained-fixture skip; initial
+system-Python missingPyYAML run is retained separately, no source workaround.

@@ -310,6 +310,9 @@ struct WaterFixture
     }
     void bindMotion()
     {
+        // Match the shared owner's member scope without changing the source
+        // block; old retained revisions still refer through capture directly.
+        [[maybe_unused]] auto& temporal_water_inputs = capture.temporal_water_inputs;
         @temporal_water_motion@
     }
 };

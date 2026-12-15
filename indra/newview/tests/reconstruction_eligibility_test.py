@@ -37,6 +37,11 @@ def generate(root, revision=None):
                 if revision else (root / path).read_text())
     source = read("indra/newview/pipeline.cpp")
     reconstruction = read("indra/newview/pipeline_temporal_reconstruction_native.inl")
+    temporal_state = read("indra/newview/pipeline_temporal_state_native.inl")
+    # Interpolation shares the real motion owner across Temporal and Spatial.
+    # Older retained revisions still bind water in the reconstruction include.
+    motion_source = (block(temporal_state, "bool encodeRealMotion(")
+                     if "bool encodeRealMotion(" in temporal_state else reconstruction)
     start = source.index("    using Fallback = ALMainResolutionStatus::Fallback;")
     end = source.index("    std::string temporal_error;", start)
     blocks = {
@@ -46,7 +51,7 @@ def generate(root, revision=None):
         "ordinary_scaled_view": statement(source, "const bool ordinary_scaled_view ="),
         "temporal_water_preparation": block(source, "if (scene.water_surface)",
                                             source.index("std::vector<ALMetalWorldSimpleBatch> temporal_color_batches;")),
-        "temporal_water_motion": block(reconstruction, "if (scene.water_surface"),
+        "temporal_water_motion": block(motion_source, "if (scene.water_surface"),
     }
     # Keep the new assertions when comparing their behavior against an older
     # production revision or another checkout's integration candidate.
