@@ -241,7 +241,10 @@ namespace
                     auto event = pair->event;
                     event.old_epoch = !pair->state->alive || pair->state->epoch != pair->epoch ||
                         pair->state->generation != event.surface_generation;
-                    event.kind = kind; event.reason = reason;
+                    event.kind = kind;
+                    event.reason = kind == ALMetalSurfacePairEventKind::cancelled &&
+                        event.old_epoch && !pair->state->cancellation_reason.empty()
+                        ? pair->state->cancellation_reason : reason;
                     pair->event = event;
                     return event;
                 }, [](auto event) { return event; });
