@@ -1006,3 +1006,48 @@ retirement until the caller destroys its ticket. Release that redundant owner
 on successful producer acknowledgement; preserve unsubmitted abandonment and
 all actual GPU-read leases. No owner launch or new pacing claim. Failed output
 is retained privately; do not weaken the existing retirement assertions.
+
+
+## Real-first candidate 70071 — local qualification, owner run next
+
+Executable source `acb8e421010aecb33e1c3c9c4ca434e3dcea3444` fixes the
+acknowledged Ticket's redundant presentation-owner retention. The unchanged
+history retirement assertions now pass. Canonical configuration/build passed
+(28 steps, 56.42 seconds). One earlier retry started before the test executable
+finished linking and is excluded from new-source evidence; the qualified retry
+ran after build exit. All failure output is retained, including 70070's four
+retirement failures. The tests' original positive and lifetime oracles remain.
+
+| Executed boundary | Actual result |
+| --- | --- |
+| Six focused CTests: interpolator, history, deadline policy, handoff, deferred copies, UI transaction | 6/6; 60 cases, 298472 assertions; Metal API and GPU validation enabled |
+| Existing history boundaries plus 20 observer scenarios | 2 cases, 2945 assertions passed; API/GPU validation enabled |
+| Existing native deferred Surface fixture | Failed: 285/286 assertions; paired round 1 did not receive its expected callback population. Real-only variant completes but reports zero positive timestamps. No native G scanout certificate. |
+| Harness / strict owned-source audit | Passed at parent 2995194537; 51 required files, zero blocking owned graphics findings. Later production change is only shared-owner release in the Ticket header. |
+| Main shader/Aurora/settings/menu and original standalone/history test prefix | Byte-identical to retained references at source audit; later change touches none of these |
+| App identity / ARM64 / deep strict ad-hoc signature | 70071, embedded acb8e42101; 346 ARM64 files, all four static command results zero |
+| Decoder provenance | Selected OpenHTJ2K 0.27.0 marker, pinned 72ea0450 source, ARM64 archive receipt/hash and packaged license verified. Runtime identity still requires actual viewer startup log. |
+
+Executable SHA256 `7d25a7ddf68b06b91a37d27d68001053e44b09c3cb0257afea1014c348c79f1a`;
+builtin metallib `0f5bc2baaa0acff13009ba1ad895489402143d109ad0d55acac056e4691dbde2`.
+The private directory remains issue-67-presentation-lock-20261215. The native
+Surface failure is retained, not waived or reported as a pass. No further
+standalone pressure/host rounds or reference-oracle changes were made.
+
+Material limits: the actual private Surface owner's missing-G credit/optional
+watch behavior has source review but no injectable native-owner test. R-only On
+packets add a small shared Observation allocation; no allocation gate is claimed.
+Optional FX remains inside the producer/canonical queue. The fixed 50ms requested
+real target is an experimental latency allowance, not a proven throughput cure.
+Callback counts do not certify unique visible cadence. Broad mode/scanout,
+performance, allocation and owner acceptance remain open. No interpolation push,
+main merge or publication is authorized.
+
+Next is one owner-assisted Home full-screen Spatial75%/EDR review, initially Off.
+The owner controls login, camera and environment. Verify actual startup source,
+OpenHT identity and continuous log coverage before On. Use the new independent
+R/G copy counters, frozen mask and requested/actual deadline telemetry to learn
+whether generation is admitted and whether real pacing improves. Do not retry a
+private test-host loop to substitute for that owner run. Three temporary helper
+worktrees were removed cleanly after integration; commits and checkpoint24a81ad4a6
+remain local. Main936b9a7715 and published Alpha18 are unchanged.
