@@ -3799,6 +3799,12 @@
       "title": "Interpolation presentation locks the main viewer thread",
       "status": "investigating",
       "next_action": "Serialize native pair issuance with the main Surface mutation owner, perform native presented-handler registration/presentation outside application state/event locks, and preserve epoch, cancellation, deadline-tail, pending-pair and lease retirement contracts. Add an actual-path reentrant-call regression before owner retest."
+    },
+    {
+      "id": "PPD-842",
+      "title": "Interpolation reduces real-frame throughput and produces unstable pacing",
+      "status": "investigating",
+      "next_action": "Measure actual main-thread drawable/submission waiting, preserve truthful MetalFX real-world delta time, and separate offscreen generation submission from later drawable acquisition/copies on existing bounded owners if the wait is confirmed. Do not manufacture a speedup by changing FPS accounting or capping the effect's real delta."
     }
   ]
 }

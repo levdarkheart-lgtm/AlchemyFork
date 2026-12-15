@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-842 -->
+<!-- next-defect-id: PPD-843 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20469,3 +20469,20 @@ The following811–824 histories are carried forward from published issue68/PR93
 ### History
 
 - 2026-12-15: Registered before repair. Last progress at10:08:56UTC shows501real/2generated submissions,498real/0generated presentations and one old-epoch cancellation; watchdog later expires in RenderGeomDeferred. This is a captured locking failure, separate from the previously repaired null-owner presented-handler crash. The shader-array switch wasOff. Main thread and CoreAnimation callback wait on the same application mutex; native presentation is issued while that mutex is held. Do not equate the inferred QuartzCore reverse edge with a printed native-lock owner.
+
+## PPD-842 — Interpolation reduces real-frame throughput and produces unstable pacing
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue67 interpolation submission and presentation owners
+- Discovered: 2026-12-15
+- Original reference: Owner enables candidate70013/source542e34c49a in Home Spatial75/EDR. The PPD841 hang no longer occurs, but owner reports10–12FPS and strange frame(mean) readings; this is not acceptance of the candidate.
+- Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md); actual source-pinned log records positive generated and real presentations, roughly11.4real plus11.2generated callback notifications/second over69seconds, compared with about31.5logged real FPS beforeOn. These callbacks do not certify unique visible display cadence. Repeated two-credit in-flight suspensions/reset/reseeding and variable pair targets/tails remain observed.
+- Next action: Measure actual main-thread drawable/submission waiting, preserve truthful MetalFX real-world delta time, and separate offscreen generation submission from later drawable acquisition/copies on existing bounded owners if the wait is confirmed. Do not manufacture a speedup by changing FPS accounting or capping the effect's real delta.
+- Verification: Source confirms both display drawables are acquired before the offscreen UI/interpolation/copy command is submitted, while future paired presentation holds the three-drawable surface and generation admission credits. Wall-time real delta then sets the next half interval. This is a source-supported feedback mechanism, not measured attribution of every lost millisecond. A2second sample attempt times out15seconds without a stack file; failure is retained. No pacing repair has been applied.
+- Owner verification: failed
+- Push approval: not_granted
+
+### History
+
+- 2026-12-15: Registered before corrective implementation. Owner's responsive-after-minute answer concerns the freeze only; the subsequent throughput complaint keeps issue67 acceptance and publication open. Viewer FPS counts real main-loop frames; generated callbacks do not increment it. The frame(mean) sample-stat widget may switch between current value and period mean around its rapid-change threshold, but that cannot explain away the real slowdown. Preserve both issues and the executed PPD841 checks.

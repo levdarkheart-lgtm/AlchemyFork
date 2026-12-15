@@ -102,3 +102,39 @@ was preserved privately, applied to this assigned checkout and reversed only
 from primary; primary4198 is verified clean. No app/settings were touched by
 that correction. Source is not pushed; sustained same-mode owner interpolation
 and normal Quit remain required before acceptance/publication.
+
+## Canonical candidate70013
+
+The first canonical build atdd757db94a passes. Its existing native hidden-pair
+test, with API/GPU validation actually enabled, exposes one cancellation-reason
+regression:75/76assertions pass, but the original Surface cancellation text is
+replaced by the new generic handoff text. The failed control is retained.
+Commit542e34c49a7593d850d012ef3abe11591bff207e restores that text inside the
+existing locked preparation, keeping GPU-failure reasons distinct. The incremental
+canonical build passes. No test oracle is weakened.
+
+Final canonical test selection is six file suites: Surface handoff, paired
+deadline policy, native Surface resources, frame interpolator, Temporal
+presentation and Spatial presentation. All6pass:3,265,154assertions/39cases,
+90.44s elapsed. Four native processes print both Metal API and GPU Validation
+Enabled; hidden pair registration/cancellation is included, not actual paired
+scanout. The test binarySHA is559dae04aef00537d569de4d2c3f681a44bc26b67f27f766364d1e887a7ad74d.
+
+App `Alchemy Interpolation Lock Review.app`, version26.4.0.70013, embeds source
+542e34c49a and selected OpenHTJ2K0.27.0 marker. ExecutableSHA:
+c76cc4d26be7aa3ed9b4ea5a4a58431e4af4b87d3f086565f7cb5c8fa6ba44fb.
+Builtin metallibSHA:
+ff7eb11e36111bfb2377fab998d49d522d5940420f5d3d6c81db373ea4c5620c.
+ARM64 verification passes346slices/0invalid; deep/strict codesign verifies
+ad-hoc signing, not DeveloperID/notarization. The app is separate from the
+preserved70020array and earlier69964interpolation apps.
+
+Exact app launched10:49:41UTC asPID86703 with normal AlchemyNext profile and
+only interpolationOff session override. Watcher86704 starts frombyte0; actual
+PID-open log, sole OpenHTJ2K decoder and source/binary/shader identity verified.
+Home is observed entering world without camera/avatar/environment interaction.
+Owner then enables interpolation and reports responsive after a minute. Actual
+Spatial75 motion/generation and positive paired presentations are confirmed;
+the initial logged On span is shorter than the owner's report, so continued
+log review is collecting the actual duration. Normal Quit remains pending.
+No FPS, latency, whole-feature or broad image/mode qualification is inferred.
