@@ -62,8 +62,12 @@ struct ALMetalDeferredPresenter::State : std::enable_shared_from_this<State>
             std::lock_guard lock(mutex);
             auto& slot = slots[index];
             if (slot.serial != serial || slot.phase == Phase::free) return;
-            generated = std::move(slot.generated); pair = std::move(slot.pair_observer);
-            real = std::move(slot.real_observer); slot.phase = Phase::free;
+            generated = std::move(slot.generated);
+            // libc++ may copy an inline std::function target on move and leave
+            // the source callable alive. Swap with known-empty locals so the
+            // fixed slot cannot retain an old observer after retirement.
+            pair.swap(slot.pair_observer); real.swap(slot.real_observer);
+            slot.phase = Phase::free;
         }
         // Source leases and callback/native destructors run outside the mutex.
     }
@@ -177,8 +181,8 @@ struct ALMetalDeferredPresenter::State : std::enable_shared_from_this<State>
                             if (completed_slot.serial == serial) {
                                 ready.epoch = completed_slot.epoch; ready.generation = completed_slot.generation;
                                 ready.half_interval = completed_slot.half_interval;
-                                ready.pair_observer = std::move(completed_slot.pair_observer);
-                                ready.real_observer = std::move(completed_slot.real_observer);
+                                ready.pair_observer.swap(completed_slot.pair_observer);
+                                ready.real_observer.swap(completed_slot.real_observer);
                                 if (success) ++owner->counters.copy_completed;
                                 else ++owner->counters.cancelled;
                                 handoff = success && !owner->stopped && !completed_slot.cancel;
