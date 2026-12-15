@@ -430,3 +430,65 @@ build tree. This is dependent issue125continuation, not a fresh main baseline.
 No new default, owner moving-quality acceptance, push or release is authorized.
 Prepare and validate the concrete option before offering its explicit trade to
 the owner; do not silently enable it under the earlier matching-motion contract.
+
+## Parallax-history candidate69969, sourceaca0b0da08
+
+The separate parent-dependent setting/menu is implemented locally. Bit8192 is
+granted only beneath qualified4096; it relaxes only layer-motion equality.
+Finite/valid source/material/history, native-water and underlying-reactivity
+guards remain. Only this option admits safe held atlas phases with effectiveR0;
+strict mode remains unchanged. Configuration changes settle the prior frame and
+reset both histories. No new target/resource allocation or color/depth/motion
+write is introduced. Full per-frame allocation instrumentation remains pending.
+
+Canonical Release configure/build passes. CPU history2363assertions/26cases and
+publication9228/52pass. The exact final native glass suite passes323,093assertions
+in15cases with Metal API/GPU validation. It covers camera/pane/background
+translation, held phases/yaw, parent dependency, invalid/reset/material/filter/
+native-water/overlap/finite-strength gates, zero/fullalpha, strict subnormal
+rejection and fixed-sampling C/D/M identity. The test log also retains
+“Context leak detected, CoreAnalytics returned false”; no cause or clean-log
+claim is inferred from that external diagnostic.346ARM64slices,0invalid, strict
+source audit, deep/strict signing, XML, harness51and diff checks pass.
+
+Build69969 binarySHA3c8a0fa7b46b567abb4310442b3a35e36f80954df89204002dd2374613ba403a
+and builtinSHAff7eb11e36111bfb2377fab998d49d522d5940420f5d3d6c81db373ea4c5620c
+are recorded privately. Independent source/test review finds no blocking issue.
+An initial private launcher has an argument-count error before world loading;
+its failed startup/watch is preserved. Corrected repeated--setpairs select only
+unsaved Temporal75/parentOn/R0/parallaxOn. This is a launcher correction, not a
+renderer repair or failed world-load test.
+
+Owner explicitly chooses the separate quality trade, then reports:
+“Breakup reduced, no obvious lingering trails.” Actual source-pinned run logs
+confirm mode7/R0/parallaxOn, OpenHTJ2K0.27.0 and the actual logfile writer. CUA
+observes69969 logged in at the pool with both menu checks visible; no agent
+camera/avatar/environment input. Startup-through-normal-Quit watch matches the
+actual log byte-for-byte; no critical families/crash indication. Warnings remain
+retained and are not blanket dismissed. Owner acceptance is limited to this
+pool pan/stop improvement; five reference views, same-frame displayed-error
+certificate/heatmap, broad modes and a shipping default remain pending. A
+bounded same-session live off/on/off timing check follows; no FPS benefit is
+claimed from either the image report or native tests.
+
+The bounded live timing run completes12resolved Frame Profiles: four per
+Off/On/Off arm, only the child setting changes, same session/saved pool view.
+No agent camera/avatar/environment input. Individual stage medians/ranges are
+retained privately for every captured encoder; unavailable counter samples are
+reported rather than zeroed (one encoder each inOff1andOff2, noneOn).
+
+| Metric, ms | Off1 | On | Off2 |
+|---|---:|---:|---:|
+| Motion/rejection fragment,4profiles median[range] | 4.025[4.017–4.032] | 4.137[3.962–4.204] | 4.683[4.000–5.251] |
+| Frame period,199recent samples median[range] | 70.74[66.85–99.68] | 69.11[66.50–79.16] | 69.15[66.78–101.27] |
+
+No reliable FPS gain or penalty is established: On is inside Off drift/ranges.
+These are physical stage elapsed intervals, not additive busy time. The native
+profile does not expose a complete per-pipeline MetalFX reconstruction cost.
+Foreground/presentation state was not separately attested during this unattended
+timing run, so absolute frame periods do not certify owner FPS. Allocation and
+latency measurement, full displayed-error/mode/reference qualification remain
+open. Both the accepted one-view quality run and timing run quit normally;
+startup-to-Quit watched bytes match actual logs. Existing persisted task controls
+are unchanged, including the owner's Spatial4/interpolationOn settings. The
+new option remains defaultOff in source; no publication/default flip is inferred.
