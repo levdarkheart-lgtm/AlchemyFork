@@ -36,3 +36,50 @@ preferences/preset/lighting-settlement CPU tests; stale production-reference sea
 app source/signature/decoder provenance; harness, portable and strict owned-boundary
 checks. Existing independent negative-fixture failures from issue127 remain
 recorded; no new FPS or live-scene colour certificate is inferred.
+
+
+## Combined qualification — 15 December 2026
+
+Integrated core `781fe534ac17244b48035b696c185b2575667be1` removes about1700
+lines across31files. Root newview cleanup and three exclusive helper commits
+are integrated. Helper worktrees were verified clean and removed; commits and
+review/evidence receipts remain preserved. Three independent reviews find no
+missing consumers or interface/resource/preset blocker.19 MSL source checks
+retain Full blur bodies/tap order and all unaffected shader regions; scalar
+projector bodies and208/336/240-byte uniform contracts stay unchanged.
+
+Actual command `tools/metal/build.sh build --target alchemy-bin almetal_tests
+almetal_light_map_normal_tests alrender_tests alnative_graphics_preferences_tests
+algraphics_preset_roundtrip_tests newview_tests` passes421steps on M1Max.
+Offline builtin MSL compilation also passes with the canonical Metal3.1/math flags.
+Twelve focused CTests pass with `MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1`:
+8native groups total5392233assertions/40cases cover Full light-map normals,
+BASE response, scalar main/projector/cookie/shadow/classic transactions, probe
+candidates/fusion, exposure transitions/water and HDR finite controls. Retained
+18 signed-infinity SH negative assertions pass. CPU resourceplan3584/34 and
+lighting retry/cancellation1741/5 pass; preferences1107 and presets333checks pass.
+Full raw CTest output is retained privately; no API/GPU validation error or
+warning appears. No performance or live-scene colour measurement was requested.
+
+Portable suite287 tests passes with one existing skip. Its initial invocation
+inherited the review build channel and failed the default-channel fixture; the
+complete rerun with build-only environment overrides removed passes, with no
+product/test-code repair. Initial failure remains private. Harness51files,
+strict owned-GL audit and complete-diff checks pass. Production search finds
+zero retired native/shader symbols; saved names remain only in startup
+tombstones and absence assertions. Old presets/Includes cannot revive them.
+
+App70020 embeds781fe534ac;346 ARM64 slices, deep/strict ad-hoc signature and
+executable UUID checks pass. Executable SHA256
+`a97dccb52ab9aedf1e22220779b7c4ddf00374a0941cf5714cf37b5ece760baf`;
+builtin metallib `0f5bc2baaa0acff13009ba1ad895489402143d109ad0d55acac056e4691dbde2`.
+Supported pinned OpenHTJ2K bootstrap/provenance is retained; no new viewer login
+or runtime decoder observation is claimed. No Developer ID/notarization or
+whole-product release-gate claim. Prior independent HDR-negative/function-constant
+fixture failures remain recorded under issue127; those owners/tests were not
+changed here. Source-qualified receipts and all raw evidence remain private.
+
+Owner explicitly authorizes this retirement/main merge and final GitHub release.
+After merge, dispatch Alpha18 against the exact merged SHA with publish=true,
+record its actual run/inputs, then reconcile accepted main into the local
+interpolation working branch. Do not push unaccepted interpolation repairs.
