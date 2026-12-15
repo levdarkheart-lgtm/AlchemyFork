@@ -195,8 +195,13 @@ public:
     // and timestamps, rather than observer delivery order, are authoritative.
     using PairObserver = std::function<void(const ALMetalSurfacePairEvent&)>;
     // Experimental conservative pacing: both copy writes belong to this
-    // uncommitted command. Its successful GPU completion assigns future host
-    // deadlines, generated then real, separated by half_interval. This adds
+    // uncommitted command. Successful GPU completion publishes to a fixed-size
+    // main-owner handoff and returns without waiting. The coalescing main wake
+    // and visibility/acquisition pumps assign future host deadlines, generated
+    // then real, separated by half_interval. Native issue/layer mutation is
+    // main-only and holds no application state/event mutex. Drawable acquisition
+    // can wait up to 100ms for an older submitted pair's handoff, never its own
+    // unsubmitted command. This adds
     // latency and is not proof of actual display spacing. Main-only window
     // observations and generation cancellation outlive this Surface safely.
     // At most two pairs are retained; source/backing credit remains the
