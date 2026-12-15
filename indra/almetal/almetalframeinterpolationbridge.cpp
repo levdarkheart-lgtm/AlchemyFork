@@ -409,6 +409,9 @@ ALMetalSurface::PairObserver ALMetalFrameInterpolationBridge::pairObserver()
         { owner->observed_mask |= event.expected_mask & 1u; return; }
         if (event.kind == ALMetalSurfacePairEventKind::skipped)
         {
+            // Intentional retirement is terminal without manufacturing a
+            // positive callback. A delayed scheduled observer must not re-arm R.
+            owner->observed_mask |= 2u;
             // Display pressure must not invalidate successfully committed
             // real-input/MetalFX history or restart its two seed calls.
             if (current) { c.retireReal(event.pair_id); value.state = "display skipped"; value.reason = event.reason; }

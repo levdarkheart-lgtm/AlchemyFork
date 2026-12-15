@@ -855,13 +855,14 @@ TEST_CASE("Interpolation observer retires the frozen real-first callback populat
         using namespace interpolation_pressure;
         enum class Callbacks { real_before_schedule, real_after_schedule, generated_drop_first,
             generated_drop_last, paired, real_drop, gpu_failure, wrong_order,
-            missing_generated, late_generated, superseded, deadline_not_due, missing_real,
+            missing_generated, late_generated, superseded, superseded_before_schedule, deadline_not_due, missing_real,
             older_real_missing, real_only_drop, real_only_gpu, generation_gap_positive,
             generation_gap_gpu, generation_hard_old_gpu };
         const auto callbacks = GENERATE(Callbacks::real_before_schedule, Callbacks::real_after_schedule,
             Callbacks::generated_drop_first, Callbacks::generated_drop_last, Callbacks::paired,
             Callbacks::real_drop, Callbacks::gpu_failure, Callbacks::wrong_order,
             Callbacks::missing_generated, Callbacks::late_generated, Callbacks::superseded,
+            Callbacks::superseded_before_schedule,
             Callbacks::deadline_not_due, Callbacks::missing_real, Callbacks::older_real_missing,
             Callbacks::real_only_drop, Callbacks::real_only_gpu, Callbacks::generation_gap_positive,
             Callbacks::generation_gap_gpu, Callbacks::generation_hard_old_gpu);
@@ -896,7 +897,7 @@ TEST_CASE("Interpolation observer retires the frozen real-first callback populat
         event.real_deadline = event.request_time + .05;
         if (callbacks == Callbacks::missing_generated || callbacks == Callbacks::late_generated ||
             callbacks == Callbacks::missing_real || callbacks == Callbacks::older_real_missing ||
-            callbacks == Callbacks::superseded)
+            callbacks == Callbacks::superseded || callbacks == Callbacks::superseded_before_schedule)
         {
             event.real_deadline = event.request_time - 1.;
             event.generated_deadline = event.real_deadline - .02;
@@ -946,6 +947,8 @@ TEST_CASE("Interpolation observer retires the frozen real-first callback populat
             break;
         case Callbacks::superseded:
             emit(Kind::scheduled); emit(Kind::skipped); break;
+        case Callbacks::superseded_before_schedule:
+            emit(Kind::skipped); emit(Kind::scheduled); break;
         case Callbacks::deadline_not_due:
         case Callbacks::missing_real:
             emit(Kind::scheduled); break;
@@ -1021,7 +1024,8 @@ TEST_CASE("Interpolation observer retires the frozen real-first callback populat
             CHECK(status.real_presented == 1); CHECK(status.generated_presented == 0);
         }
         if (!hard_recovery && callbacks != Callbacks::deadline_not_due &&
-            callbacks != Callbacks::superseded && callbacks != Callbacks::generation_hard_old_gpu)
+            callbacks != Callbacks::superseded && callbacks != Callbacks::superseded_before_schedule &&
+            callbacks != Callbacks::generation_hard_old_gpu)
         {
             CHECK(status.state != "awaiting presentation");
             CHECK(status.state != "suspended");
