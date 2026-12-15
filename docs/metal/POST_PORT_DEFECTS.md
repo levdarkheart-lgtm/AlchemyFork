@@ -20491,14 +20491,14 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 ## PPD-843 — Deferred free slots retain observer captures after abandonment
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue67 deferred presentation owner
 - Discovered: 2026-12-15
 - Original reference: Local candidate e3032fc844, almetaldeferredpresenter.mm release() and copy-completion observer transfer; native worker fixture immediate destruction check at deferred_presenter_test347 fails. This candidate has not been run as a viewer.
 - Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md); actual API/GPU run has4cases/283assertions,282pass and one failure: generated weak lease expires while observer destruction remains0 instead of1. Installed libc++ small-buffer std::function move clones without necessarily clearing its source.
 - Next action: Explicitly empty persistent slot callbacks by swapping into empty local/Ready functions, retain the immediate exactly-once oracle, rebuild and rerun physical native checks before launching.
-- Verification: Canonical candidate build passes. Original4-case worker run fails one assertion with API/GPU validation enabled and no validation errors. Minimal local helper draft is under qualification; no viewer or owner acceptance.
+- Verification: Original candidate fails one immediate assertion in4worker cases; raw receipt/binary are retained. Fixed536fdce807/app70031 passes canonical build and eight API/GPU suites, including the unchanged4-case283assertion worker oracle and actual real-only/generated Surface adapters. No validation errors; owner joint interpolation continuation remains pending.
 - Owner verification: pending
 - Push approval: not_granted
 

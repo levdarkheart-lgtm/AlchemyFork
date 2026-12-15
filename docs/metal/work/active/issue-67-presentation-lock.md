@@ -316,3 +316,31 @@ admission, callback identity, cancellation and repeated stop; syntax0, runtime
 pending. Benchmark CPU source-exact19cases/1860assertions pass0 privately using
 canonical flags/static dependencies; initial missing probe-policy link is retained
 and corrected by linking its actual existing CPU source. No viewer is launched.
+
+## Qualified deferred review70031
+
+Helper536fdce807 repairs the observed small-function retention; it leaves the
+original immediate oracle intact. Canonical configure/build exits0 for
+source536fdce80715bf1ad66ae8253c2c1b53bab41ac6, channelAlchemy Interpolation Deferred
+Review, version26.4.0.70031. Eight focused CTests all pass in21.07seconds with
+API/GPU validation:49cases/3,266,064assertions. These include the original failed
+worker case, both actual-Surface adapters, the UI transaction, main handoff and
+Temporal/Spatial presentation. The isolated first Surface run skips a real-only
+visibility subcase; the complete affected Surface suite subsequently runs both
+variants with no skips. Positive native callbacks are observed, not interpreted
+as representative display cadence. No API/GPU validation errors are printed.
+
+ExecutableSHA2565c131396ad5d662864b245edf6e39d69e042f95267c5ecda7c4449e33a6ee967;
+builtinmetallibff7eb11e36111bfb2377fab998d49d522d5940420f5d3d6c81db373ea4c5620c.
+All346Mach-O slices areARM64; deep/strict ad-hoc signature verification passes.
+The embedded source literal matches536fdce807. An initial identity helper refuses
+a relative path, and a private literal check uses mmap membership incorrectly;
+absolute identity and mmap.find correct those tooling checks against the same
+unchanged executable. Private receipts retain the failed attempts. This is a
+local review app, not DeveloperID/notarization or broad release qualification.
+
+Next: launch this exact candidate in the normal profile with interpolationOff
+and byte0 log watch, verify runtime soleOpenHTJ2K and actual source/profile, then
+owner prepares the unchanged view and triesOn. No camera/environment/quality
+overrides are authorized here. PPD842 pacing remains unknown until that trial;
+PPD843 remains pending joint owner acceptance. Arrays remain separate.

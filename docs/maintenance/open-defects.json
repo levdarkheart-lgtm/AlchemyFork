@@ -3809,7 +3809,7 @@
     {
       "id": "PPD-843",
       "title": "Deferred free slots retain observer captures after abandonment",
-      "status": "investigating",
+      "status": "ready_for_owner",
       "next_action": "Explicitly empty persistent slot callbacks by swapping into empty local/Ready functions, retain the immediate exactly-once oracle, rebuild and rerun physical native checks before launching."
     }
   ]
