@@ -1162,3 +1162,26 @@ Keep the original standalone/positive oracles; no private host pacing workaround
 Two independent edit worktrees will own native lifecycle/policy and Bridge/UI
 respectively. The owner is using70071 Off; replacement build and GPU checks wait
 until the running bundle is closed or a separately qualified build is selected.
+
+
+GPU-event scope is explicit: [Apple's GPU/CPU event example](https://developer.apple.com/documentation/metal/synchronizing-events-between-a-gpu-and-the-cpu)
+supports a CPU readiness notification between portions of one command buffer.
+It does not prove that physical scanout bypasses later FX in that command.
+[Current drawable timing](https://developer.apple.com/documentation/metal/mtldrawable/present(at:))
+and [Apple's drawable guide](https://developer.apple.com/library/archive/documentation/3DDrawing/Conceptual/MTLBestPracticesGuide/Drawables.html)
+retain outstanding-write/buffer-completion constraints. Claim only removal of the
+second copy-submission bounce until actual display evidence establishes more.
+A readiness event must not fabricate command completion or retire producer leases.
+Late whole-producer error remains hard recovery, including after an early R issue.
+Per-slot monotonic events and serial guards prevent another slot's higher event
+value from falsely completing an older failed copy. Listener callbacks must not
+run on the possibly blocked drawable-acquisition worker.
+
+Warmup exception: strict displayed-pair predecessor eligibility cannot prevent
+initial/reset FX seeding forever. Actual seed/history-ingestion calls require a
+prepared prefetched R and valid real metadata, but make no G display claim and
+need no G destination. Once output is potentially displayable, reserve the ready
+G destination and validate content/delta/deadline before encoding. Denied frames
+do not advance FX's encoded predecessor; subsequent mismatched motion reseeds
+without cancelling compatible R. Seed progression follows actual committed FX
+history, never an assumed fabricated predecessor or uncommitted call count.
