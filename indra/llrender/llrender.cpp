@@ -1624,6 +1624,9 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
             mMetalFrameInterpolationStatus += llformat(" | deadline G/R %.6f/%.6f; requested R %.6f; scheduled R lateness %.3f ms; GPU done/request %.6f/%.6f",
                 status.generated_deadline,status.real_deadline,status.requested_real_deadline,
                 status.scheduled_real_lateness*1000.,status.last_gpu_completion_time,status.last_request_time);
+        if (status.requested && status.output_width)
+            mMetalFrameInterpolationStatus += llformat(" | admitted motion/output %ux%u/%ux%u",
+                status.input_width, status.input_height, status.output_width, status.output_height);
         if (status.requested && !status.last_failure.empty())
             mMetalFrameInterpolationStatus += " | last display failure: " + status.last_failure;
         const auto presentation = mMetalUICaptureRenderer->presentationResult();
