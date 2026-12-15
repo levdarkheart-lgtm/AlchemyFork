@@ -970,3 +970,27 @@ Record independent real/generated copy commands and completed reads. Aggregate
 copy samples now describe per-half commands rather than old combined-pair
 commands; do not compare their means as unchanged populations. Unassigned
 acquisition is attributed to the output actually served after native return.
+
+Source review found two further real-first lifecycle requirements before the
+combined build. A successful required-real callback must retire its display
+admission credit and disarm the required-real watchdog even if its optional
+generated callback is absent. Keep optional observation bounded and separate;
+its expiry is not a GPU failure or reason to restart successful history. Arm
+required-real timeout against the actual issued real deadline plus its grace,
+and preserve independent older missing-real observations. Production real-only
+paths also need the same required-real/GPU failure channel without counting a
+real callback twice. Synthetic paired observers alone do not prove that wiring.
+
+The two existing immutable deferred slots still retain all submitted GPU reads
+until actual completion. Releasing required display admission does not retire
+those reads. Captured but uncommitted producer abandonment must return its slot;
+committed work still awaits completion. Advance native ordering only adjacent to
+an irreversible native request, never merely when preparing a pair, so an aborted
+ready item cannot leave a phantom future deadline. Keep the existing native tail
+through hard invalidation. No new standalone host/scanout rounds are authorized.
+
+Compatible display denial must also omit optional Temporal/Aurora FX before
+encoding. If B displays without FX, C must reseed from actual C metadata rather
+than invent A-to-C motion. This generation-only reseed preserves compatible real
+work; camera/context/GPU failures retain hard cancellation. Spatial's existing
+typed admission semantics remain. These changes remain local and unaccepted.
