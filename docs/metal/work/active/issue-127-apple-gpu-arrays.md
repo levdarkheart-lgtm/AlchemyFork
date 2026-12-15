@@ -388,3 +388,42 @@ tests, manifest and deterministic second generation pass. Rust/Cargo1.100.1, loc
 Naga6c13013b; logs private. Builtin offline Metal compilation passes. Full canonical
 app/test build, affected GPU correctness and package/owned-boundary checks follow;
 no new performance or spill claim. No interpolation checkpoint source is included.
+
+
+### Production qualification — 15 December 2026
+
+Core source `39dcd1c729c716f16404ea2141f998d6c7306dc5`, fresh main4198 ancestry.
+Independent review finds all717 remaining builtin function bodies preserve the
+enabled implementation's operation order and all316 entry signatures/bindings
+remain intact. Four Aurora modules regenerate deterministically; six translator
+tests, manifest and offline builtin Metal compilation pass. No spill/FPS claim.
+
+Canonical `tools/metal/build.sh build --target alchemy-bin almetal_tests
+llcommon_tests` and separate supported `alrender_tests` build pass on M1 Max.
+Retain initial unsupported `alrenderresourceplan_tests` target failure, corrected
+without source repair. Python suite:287 tests pass, one existing skip; initial
+harness line-limit failure was repaired and the complete suite rerun. Harness51
+files, strict owned-GL audit and `git diff --check` pass.
+
+32 focused CTests run with `MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1`:30 groups
+pass, including Aurora, temporal water/glass/motion, probe/BASE/main lighting,
+material, HDR finite, shadow/cutout, reload, post/display/selection, resource plan
+and native frame budget. Two broader groups fail only four stale HDR-rejection
+cases/eight assertions (retained baseline mismatch). Cache tests without instrumentation: pipeline,
+encoder and world-library pass; function-constants fails six assertions (retained baseline mismatch).
+The preserved earlier binary SHA256
+`3282b5eff8cbf459efa1a4f7f06b6068621911dbfd9d9b586d3e2fa8cb1e4b2a`
+reproduces all four HDR cases/eight failures and the six function-constant
+failures. Those owners/tests are unchanged from4198; these are retained baseline
+debt, not a clean whole-suite claim. No assertions were relaxed.
+
+Review app26.4.0.70010 embeds39dcd1c729;346 ARM64 slices, explicit deep/strict
+ad-hoc signature verification pass (no Developer ID/notarization claim).
+Executable SHA256 `76cb61e081c9ae746102bdb0f14a5ce64b7638cfa5029805d9c71f56e5dca209`;
+builtin metallib `883e2b1559dd2d62e05e7b1f815579275a22fc6c58092a289359e3c185ae43ce`.
+Supported pinned OpenHTJ2K bootstrap/provenance passes; no new viewer login or
+runtime decoder observation is claimed. Private logs/receipts are retained under
+production-promotions-20261215, not uploaded. Owner explicitly authorizes this
+production promotion/main merge; prior live evidence and its limits stay above.
+Interpolation checkpoint is now24a81ad4a6 (local only); next scoped task is pool
+promotion, then retirement of all three experiments and final GitHub release.
