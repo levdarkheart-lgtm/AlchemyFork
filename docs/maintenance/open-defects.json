@@ -3804,7 +3804,7 @@
       "id": "PPD-842",
       "title": "Interpolation reduces real-frame throughput and produces unstable pacing",
       "status": "investigating",
-      "next_action": "Owner70042 still rejects pacing; fixed2slot worker/expiry fixes do not deliver usable interpolation. Resume from localcheckpoint after owner-ordered production promotions/release. Design independent requiredreal deadline and stagedreal-first acquisition/copy; lateG must not delay/dropR. Preserve actualFXdelta/history and fixedbounds, no further blindOn or test-host rounds."
+      "next_action": "Source acb8e42101/build70071 has staged real-first copying and independent50ms requested target. Six CTests and2945 observer/history assertions pass; native Surface paired-callback fixture remains failed/unqualified. Next is owner-controlled Home Spatial75%/EDR Off/On review with actual R/G/deadline telemetry. Keep defaultOff/local; do not claim pacing fixed or repeat a private test-host loop."
     },
     {
       "id": "PPD-843",

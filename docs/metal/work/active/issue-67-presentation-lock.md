@@ -1051,3 +1051,19 @@ whether generation is admitted and whether real pacing improves. Do not retry a
 private test-host loop to substitute for that owner run. Three temporary helper
 worktrees were removed cleanly after integration; commits and checkpoint24a81ad4a6
 remain local. Main936b9a7715 and published Alpha18 are unchanged.
+
+
+Candidate70071 is now running as PID72144, with interpolation temporarily Off
+and the normal AlchemyNext profile. Owner login/camera/environment controls were
+not operated. Actual writer FD3 points to the unique private session log; the
+continuous watcher began at startup and raw prefix matches were verified through
+96635 bytes at22:04:52UTC. Runtime startup identifies both J2C engine and pixel
+decoder as OpenHTJ2K0.27.0. Four startup warnings are reviewed against callers:
+new unique logfile lacks a previous duration stat, optional per-user crash
+settings are absent, and the custom Review channel explicitly falls back to
+Test maturity twice. Async pipeline warming and configured/default worker counts
+are informational caller states. No fatal/crash or new native renderer failure
+was observed in this startup coverage. Watcher72145 remains running; owner Home
+readiness was requested asynchronously. This startup does not establish world,
+EDR, generation activation or pacing. Current live receipt: owner-session.json
+and owner-run-20261215T220249Z/startup-review.json, retained privately.
