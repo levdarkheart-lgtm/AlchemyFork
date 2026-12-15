@@ -1,6 +1,6 @@
 /**
  * @file almetalaurora.h
- * @brief Experimental native Metal execution of Aurora's pinned WGSL FSR 3.1.
+ * @brief Native Metal execution of pinned Aurora WGSL FSR 3.1 with scoped PR6141 shaders.
  * Copyright (C) 2026, Alchemy Viewer Project
  * LGPL-2.1-only; translated algorithm retains upstream MIT/GPL notices.
  */

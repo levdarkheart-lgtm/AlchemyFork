@@ -937,9 +937,6 @@ public:
             // around that submission, then seals before ordinary probes run.
             mScope.reset();
             auto& session = metal_frame_profile_session();
-            gPipeline.appendMetalSSAOProfileContext(session.stats["context"]);
-            gPipeline.appendMetalProjectorBatchProfileContext(session.stats["context"]);
-            gPipeline.appendMetalExposureMeterProfileContext(session.stats["context"]);
             session.stats["native_frame_profile"]["cancelled"] = !mCompleted;
             if (mCompleted && sFrameEndOwed != 0)
             {
@@ -2358,14 +2355,7 @@ void getProfileStatsContext(LLSD& stats)
         context["parcelid"] = parcel->getLocalID();
     }
     context["time"] = LLDate::now().toHTTPDateString("%Y-%m-%dT%H:%M:%S");
-    context["HALF_RESOLUTION_SSAO_REQUESTED"] =
-        gSavedSettings.getS32("RenderMetalSSAOResolution") == 1;
-    context["SSAO_RESOLUTION_REQUESTED"] =
-        gSavedSettings.getS32("RenderMetalSSAOResolution");
-    context["PROJECTOR_BATCH_REQUESTED"] =
-        gSavedSettings.getBOOL("RenderMetalBatchUnshadowedProjectors");
-    context["COARSE_EXPOSURE_REQUESTED"] =
-        gSavedSettings.getBOOL("RenderMetalCoarseExposureMeter");
+
 }
 
 std::string getProfileStatsFilename()

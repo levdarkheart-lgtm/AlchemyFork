@@ -1,4 +1,4 @@
-// GENERATED from Aurora ee458fbf1d95e98c5b3a55c0027a523bb28d7e7f / pinned Naga 6c13013.
+// GENERATED from Aurora ee458fbf1d95e98c5b3a55c0027a523bb28d7e7f + scoped PR6141 e5b5a8bc7f95410e826e55721b830fb8879beae3 / pinned Naga 6c13013.
 // FidelityFX SDK 1.1.4 / MIT: see tools/metal/aurora-evaluation/vendor/aurora/NOTICE.md.
 // language: metal4.0
 #include <metal_stdlib>
@@ -62,14 +62,16 @@ struct ReactivityOut {
     metal::float4 masks;
     metal::float4 accumulation;
 };
-struct type_15 {
-    metal::int2 inner[9];
+struct Disocclusion {
+    float sum;
+    float weight;
+    bool potential;
+    char _pad3[3];
 };
-struct type_16 {
-    float inner[9];
-};
-struct type_17 {
-    uint inner[4];
+struct ThinFeature {
+    uint pattern;
+    float dissimilar_min;
+    float dissimilar_max;
 };
 constant float FP16_MIN = 0.000061;
 constant float FP16_MAX = 65504.0;
@@ -281,9 +283,9 @@ Bilinear bilinear_data(
     metal::int2 size_2
 ) {
     Bilinear b = {};
-    metal::float2 p_8 = (uv_2 * static_cast<metal::float2>(size_2)) - metal::float2(0.5);
-    metal::float2 f = metal::fract(p_8);
-    b.base = naga_f2i32(metal::floor(p_8));
+    metal::float2 p_10 = (uv_2 * static_cast<metal::float2>(size_2)) - metal::float2(0.5);
+    metal::float2 f = metal::fract(p_10);
+    b.base = naga_f2i32(metal::floor(p_10));
     b.weights = metal::float4((1.0 - f.x) * (1.0 - f.y), f.x * (1.0 - f.y), (1.0 - f.x) * f.y, f.x * f.y);
     Bilinear _e34 = b;
     return _e34;
@@ -348,12 +350,12 @@ void box_compute_variance(
 ) {
     float _e2 = b_2.center_weight;
     float _e4 = b_2.center_weight;
-    float w_1 = (metal::abs(_e4) > FP32_MIN) ? _e2 : 1.0;
-    b_2.center_weight = w_1;
+    float w_2 = (metal::abs(_e4) > FP32_MIN) ? _e2 : 1.0;
+    b_2.center_weight = w_2;
     metal::float3 _e12 = b_2.center;
-    b_2.center = _e12 / metal::float3(w_1);
+    b_2.center = _e12 / metal::float3(w_2);
     metal::float3 _e16 = b_2.vec_;
-    b_2.vec_ = _e16 / metal::float3(w_1);
+    b_2.vec_ = _e16 / metal::float3(w_2);
     metal::float3 _e21 = b_2.vec_;
     metal::float3 _e23 = b_2.center;
     metal::float3 _e25 = b_2.center;
@@ -393,99 +395,92 @@ metal::float2 load_dilated_motion_or_zero(
     return _e10.xy;
 }
 
-float compute_disocclusions(
-    metal::float2 uv_3,
-    metal::float2 mv_in,
+Disocclusion disocclusion_texel(
+    Disocclusion d,
+    metal::int2 base,
+    metal::int2 offset_1,
+    float w_1,
     float current_depth_view,
     constant FsrParams& fsr,
     device type_13 const& reconstructed,
     constant _mslBufferSizes& _buffer_sizes
 ) {
-    type_10 offsets = BILINEAR_OFFSETS;
-    float disocclusion = 0.0;
-    float weight_sum = 0.0;
-    bool potential = true;
-    int i = 0;
+    Disocclusion o_2 = {};
     bool local_3 = {};
+    o_2 = d;
+    if (d.potential) {
+        local_3 = w_1 > RECONSTRUCTED_DEPTH_BILINEAR_WEIGHT_THRESHOLD;
+    } else {
+        local_3 = false;
+    }
+    bool _e12 = local_3;
+    if (_e12) {
+        metal::int2 _e15 = fsr.render_size;
+        metal::int2 _e16 = clamp_load(base, offset_1, _e15);
+        int _e22 = fsr.render_size.x;
+        uint _e27 = reconstructed[metal::min(unsigned(as_type<int>(as_type<uint>(as_type<int>(as_type<uint>(_e16.y) * as_type<uint>(_e22))) + as_type<uint>(_e16.x))), (_buffer_sizes.size7 - 0 - 4) / 4)];
+        float prev_depth = as_type<float>(_e27);
+        float _e29 = view_space_depth(prev_depth, fsr);
+        float difference = current_depth_view - _e29;
+        o_2.potential = difference > FP32_MIN;
+        bool _e35 = o_2.potential;
+        if (_e35) {
+            metal::float2 _e36 = render_size(fsr);
+            float half_viewport = metal::length(_e36 * 0.5);
+            float depth_threshold = metal::max(current_depth_view, _e29);
+            float separation = (0.0000137 * half_viewport) * depth_threshold;
+            float _e45 = o_2.sum;
+            float _e47 = sat(separation / difference);
+            o_2.sum = _e45 + (_e47 * w_1);
+            float _e51 = o_2.weight;
+            o_2.weight = _e51 + w_1;
+        }
+    }
+    Disocclusion _e53 = o_2;
+    return _e53;
+}
+
+float compute_disocclusions(
+    metal::float2 uv_3,
+    metal::float2 mv_in,
+    float current_depth_view_1,
+    constant FsrParams& fsr,
+    device type_13 const& reconstructed,
+    constant _mslBufferSizes& _buffer_sizes
+) {
+    Disocclusion d_1 = Disocclusion {0.0, 0.0, true};
     bool local_4 = {};
-    bool local_5 = {};
     float _e5 = fsr.view_to_meters;
-    float nearest_m = metal::min(current_depth_view * _e5, FP16_MAX);
+    float nearest_m = metal::min(current_depth_view_1 * _e5, FP16_MAX);
     float _e9 = reconstructed_depth_mv_px_threshold(nearest_m);
     float _e10 = get_4k_velocity(mv_in);
     metal::float2 mv_3 = mv_in * static_cast<float>(_e10 > _e9);
     metal::int2 _e17 = fsr.render_size;
     Bilinear _e18 = bilinear_data(uv_3 + mv_3, _e17);
-    uint2 loop_bound = uint2(4294967295u);
-    bool loop_init = true;
-    while(true) {
-        if (metal::all(loop_bound == uint2(0u))) { break; }
-        loop_bound -= uint2(loop_bound.y == 0u, 1u);
-        if (!loop_init) {
-            int _e88 = i;
-            i = as_type<int>(as_type<uint>(_e88) + as_type<uint>(1));
-        }
-        loop_init = false;
-        int _e29 = i;
-        if (_e29 < 4) {
-            bool _e34 = potential;
-            local_3 = _e34;
-        } else {
-            local_3 = false;
-        }
-        bool _e36 = local_3;
-        if (_e36) {
-        } else {
-            break;
-        }
-        {
-            int _e38 = i;
-            metal::int2 _e40 = offsets.inner[metal::min(unsigned(_e38), 3u)];
-            metal::int2 _e43 = fsr.render_size;
-            metal::int2 _e44 = clamp_load(_e18.base, _e40, _e43);
-            int _e46 = i;
-            float w_2 = _e18.weights[metal::min(unsigned(_e46), 3u)];
-            if (w_2 > RECONSTRUCTED_DEPTH_BILINEAR_WEIGHT_THRESHOLD) {
-                int _e55 = fsr.render_size.x;
-                uint _e60 = reconstructed[metal::min(unsigned(as_type<int>(as_type<uint>(as_type<int>(as_type<uint>(_e44.y) * as_type<uint>(_e55))) + as_type<uint>(_e44.x))), (_buffer_sizes.size7 - 0 - 4) / 4)];
-                float prev_depth = as_type<float>(_e60);
-                float _e62 = view_space_depth(prev_depth, fsr);
-                float difference = current_depth_view - _e62;
-                bool _e64 = potential;
-                if (_e64) {
-                    local_4 = difference > FP32_MIN;
-                } else {
-                    local_4 = false;
-                }
-                bool _e70 = local_4;
-                potential = _e70;
-                bool _e71 = potential;
-                if (_e71) {
-                    metal::float2 _e72 = render_size(fsr);
-                    float half_viewport = metal::length(_e72 * 0.5);
-                    float depth_threshold = metal::max(current_depth_view, _e62);
-                    float separation = (0.0000137 * half_viewport) * depth_threshold;
-                    float _e80 = disocclusion;
-                    float _e82 = sat(separation / difference);
-                    disocclusion = _e80 + (_e82 * w_2);
-                    float _e85 = weight_sum;
-                    weight_sum = _e85 + w_2;
-                }
-            }
-        }
-    }
-    float _e90 = disocclusion;
-    float _e91 = weight_sum;
-    float _e95 = sat(1.0 - (_e90 / _e91));
-    bool _e96 = potential;
-    if (_e96) {
-        float _e99 = weight_sum;
-        local_5 = _e99 > 0.0;
+    Disocclusion _e24 = d_1;
+    Disocclusion _e31 = disocclusion_texel(_e24, _e18.base, metal::int2(0, 0), _e18.weights.x, current_depth_view_1, fsr, reconstructed, _buffer_sizes);
+    d_1 = _e31;
+    Disocclusion _e32 = d_1;
+    Disocclusion _e39 = disocclusion_texel(_e32, _e18.base, metal::int2(1, 0), _e18.weights.y, current_depth_view_1, fsr, reconstructed, _buffer_sizes);
+    d_1 = _e39;
+    Disocclusion _e40 = d_1;
+    Disocclusion _e47 = disocclusion_texel(_e40, _e18.base, metal::int2(0, 1), _e18.weights.z, current_depth_view_1, fsr, reconstructed, _buffer_sizes);
+    d_1 = _e47;
+    Disocclusion _e48 = d_1;
+    Disocclusion _e55 = disocclusion_texel(_e48, _e18.base, metal::int2(1, 1), _e18.weights.w, current_depth_view_1, fsr, reconstructed, _buffer_sizes);
+    d_1 = _e55;
+    float _e57 = d_1.sum;
+    float _e59 = d_1.weight;
+    float _e63 = sat(1.0 - (_e57 / _e59));
+    bool _e65 = d_1.potential;
+    if (_e65) {
+        float _e69 = d_1.weight;
+        local_4 = _e69 > 0.0;
     } else {
-        local_5 = false;
+        local_4 = false;
     }
-    bool _e103 = local_5;
-    return _e103 ? _e95 : 0.0;
+    bool _e73 = local_4;
+    return _e73 ? _e63 : 0.0;
 }
 
 float compute_motion_divergence(
@@ -510,145 +505,132 @@ float compute_motion_divergence(
     return ((1.0 - _e18) * _e13) * _e16;
 }
 
-float thin_feature_confidence(
+float thin_feature_luma(
     metal::int2 p_4,
+    int x_3,
+    int y,
     constant FsrParams& fsr,
     metal::texture2d<float, metal::access::sample> luma_tex
 ) {
-    type_15 offsets_1 = type_15 {{metal::int2(0, 0), metal::int2(-1, -1), metal::int2(0, -1), metal::int2(1, -1), metal::int2(-1, 0), metal::int2(1, 0), metal::int2(-1, 1), metal::int2(0, 1), metal::int2(1, 1)}};
-    type_16 samples = {};
-    float luma_min = FP32_MAX;
-    float luma_max = FP32_MIN;
-    int i_1 = 0;
-    float dissimilar_min = FP32_MAX;
-    float dissimilar_max = 0.0;
-    uint pattern = 1u;
-    type_17 rejection = type_17 {{23u, 45u, 209u, 417u}};
-    int i_2 = 1;
-    bool local_6 = {};
-    int i_3 = 0;
-    uint2 loop_bound_1 = uint2(4294967295u);
-    bool loop_init_1 = true;
-    while(true) {
-        if (metal::all(loop_bound_1 == uint2(0u))) { break; }
-        loop_bound_1 -= uint2(loop_bound_1.y == 0u, 1u);
-        if (!loop_init_1) {
-            int _e68 = i_1;
-            i_1 = as_type<int>(as_type<uint>(_e68) + as_type<uint>(1));
-        }
-        loop_init_1 = false;
-        int _e37 = i_1;
-        if (_e37 < 9) {
-        } else {
-            break;
-        }
-        {
-            int _e40 = i_1;
-            int _e43 = i_1;
-            metal::int2 _e45 = offsets_1.inner[metal::min(unsigned(_e43), 8u)];
-            metal::int2 _e48 = fsr.render_size;
-            metal::int2 _e49 = clamp_load(p_4, _e45, _e48);
-            uint clamped_lod_e51 = metal::min(uint(0), luma_tex.get_num_mip_levels() - 1);
-            metal::float4 _e51 = luma_tex.read(metal::min(metal::uint2(_e49), metal::uint2(luma_tex.get_width(clamped_lod_e51), luma_tex.get_height(clamped_lod_e51)) - 1), clamped_lod_e51);
-            float _e55 = fsr.exposure;
-            samples.inner[metal::min(unsigned(_e40), 8u)] = _e51.x * _e55;
-            float _e57 = luma_min;
-            int _e58 = i_1;
-            float _e60 = samples.inner[metal::min(unsigned(_e58), 8u)];
-            luma_min = metal::min(_e57, _e60);
-            float _e62 = luma_max;
-            int _e63 = i_1;
-            float _e65 = samples.inner[metal::min(unsigned(_e63), 8u)];
-            luma_max = metal::max(_e62, _e65);
-        }
-    }
-    uint2 loop_bound_2 = uint2(4294967295u);
-    bool loop_init_2 = true;
-    while(true) {
-        if (metal::all(loop_bound_2 == uint2(0u))) { break; }
-        loop_bound_2 -= uint2(loop_bound_2.y == 0u, 1u);
-        if (!loop_init_2) {
-            int _e117 = i_2;
-            i_2 = as_type<int>(as_type<uint>(_e117) + as_type<uint>(1));
-        }
-        loop_init_2 = false;
-        int _e85 = i_2;
-        if (_e85 < 9) {
-        } else {
-            break;
-        }
-        {
-            int _e88 = i_2;
-            float _e90 = samples.inner[metal::min(unsigned(_e88), 8u)];
-            float _e92 = samples.inner[0];
-            float _e95 = luma_max;
-            float _e96 = luma_min;
-            float difference_1 = metal::abs(_e90 - _e92) / (_e95 - _e96);
-            if (difference_1 < 0.9) {
-                uint _e100 = pattern;
-                int _e102 = i_2;
-                pattern = _e100 | (1u << static_cast<uint>(_e102));
-            } else {
-                float _e106 = dissimilar_min;
-                int _e107 = i_2;
-                float _e109 = samples.inner[metal::min(unsigned(_e107), 8u)];
-                dissimilar_min = metal::min(_e106, _e109);
-                float _e111 = dissimilar_max;
-                int _e112 = i_2;
-                float _e114 = samples.inner[metal::min(unsigned(_e112), 8u)];
-                dissimilar_max = metal::max(_e111, _e114);
-            }
-        }
-    }
-    float _e120 = samples.inner[0];
-    float _e121 = dissimilar_max;
-    if (!((_e120 > _e121))) {
-        float _e127 = samples.inner[0];
-        float _e128 = dissimilar_min;
-        local_6 = _e127 < _e128;
+    metal::int2 _e7 = fsr.render_size;
+    metal::int2 _e8 = clamp_load(p_4, metal::int2(x_3, y), _e7);
+    uint clamped_lod_e10 = metal::min(uint(0), luma_tex.get_num_mip_levels() - 1);
+    metal::float4 _e10 = luma_tex.read(metal::min(metal::uint2(_e8), metal::uint2(luma_tex.get_width(clamped_lod_e10), luma_tex.get_height(clamped_lod_e10)) - 1), clamped_lod_e10);
+    float _e14 = fsr.exposure;
+    return _e10.x * _e14;
+}
+
+ThinFeature thin_feature_sample(
+    ThinFeature t,
+    float s,
+    float nucleus,
+    float range,
+    uint bit
+) {
+    ThinFeature o_3 = {};
+    o_3 = t;
+    float difference_1 = metal::abs(s - nucleus) / range;
+    if (difference_1 < 0.9) {
+        uint _e12 = o_3.pattern;
+        o_3.pattern = _e12 | (1u << bit);
     } else {
-        local_6 = true;
+        o_3.dissimilar_min = metal::min(t.dissimilar_min, s);
+        o_3.dissimilar_max = metal::max(t.dissimilar_max, s);
     }
-    bool ridge = local_6;
+    ThinFeature _e22 = o_3;
+    return _e22;
+}
+
+float thin_feature_confidence(
+    metal::int2 p_5,
+    constant FsrParams& fsr,
+    metal::texture2d<float, metal::access::sample> luma_tex
+) {
+    ThinFeature t_1 = ThinFeature {1u, 340282350000000000000000000000000000000.0, 0.0};
+    bool local_5 = {};
+    bool local_6 = {};
+    bool local_7 = {};
+    bool local_8 = {};
+    float _e3 = thin_feature_luma(p_5, 0, 0, fsr, luma_tex);
+    float _e6 = thin_feature_luma(p_5, -1, -1, fsr, luma_tex);
+    float _e9 = thin_feature_luma(p_5, 0, -1, fsr, luma_tex);
+    float _e12 = thin_feature_luma(p_5, 1, -1, fsr, luma_tex);
+    float _e15 = thin_feature_luma(p_5, -1, 0, fsr, luma_tex);
+    float _e18 = thin_feature_luma(p_5, 1, 0, fsr, luma_tex);
+    float _e21 = thin_feature_luma(p_5, -1, 1, fsr, luma_tex);
+    float _e24 = thin_feature_luma(p_5, 0, 1, fsr, luma_tex);
+    float _e27 = thin_feature_luma(p_5, 1, 1, fsr, luma_tex);
+    float luma_min = metal::min(metal::min(metal::min(metal::min(metal::min(metal::min(metal::min(metal::min(metal::min(FP32_MAX, _e3), _e6), _e9), _e12), _e15), _e18), _e21), _e24), _e27);
+    float luma_max = metal::max(metal::max(metal::max(metal::max(metal::max(metal::max(metal::max(metal::max(metal::max(FP32_MIN, _e3), _e6), _e9), _e12), _e15), _e18), _e21), _e24), _e27);
+    float range_1 = luma_max - luma_min;
+    ThinFeature _e54 = t_1;
+    ThinFeature _e56 = thin_feature_sample(_e54, _e6, _e3, range_1, 1u);
+    t_1 = _e56;
+    ThinFeature _e57 = t_1;
+    ThinFeature _e59 = thin_feature_sample(_e57, _e9, _e3, range_1, 2u);
+    t_1 = _e59;
+    ThinFeature _e60 = t_1;
+    ThinFeature _e62 = thin_feature_sample(_e60, _e12, _e3, range_1, 3u);
+    t_1 = _e62;
+    ThinFeature _e63 = t_1;
+    ThinFeature _e65 = thin_feature_sample(_e63, _e15, _e3, range_1, 4u);
+    t_1 = _e65;
+    ThinFeature _e66 = t_1;
+    ThinFeature _e68 = thin_feature_sample(_e66, _e18, _e3, range_1, 5u);
+    t_1 = _e68;
+    ThinFeature _e69 = t_1;
+    ThinFeature _e71 = thin_feature_sample(_e69, _e21, _e3, range_1, 6u);
+    t_1 = _e71;
+    ThinFeature _e72 = t_1;
+    ThinFeature _e74 = thin_feature_sample(_e72, _e24, _e3, range_1, 7u);
+    t_1 = _e74;
+    ThinFeature _e75 = t_1;
+    ThinFeature _e77 = thin_feature_sample(_e75, _e27, _e3, range_1, 8u);
+    t_1 = _e77;
+    float _e79 = t_1.dissimilar_max;
+    if (!((_e3 > _e79))) {
+        float _e85 = t_1.dissimilar_min;
+        local_5 = _e3 < _e85;
+    } else {
+        local_5 = true;
+    }
+    bool ridge = local_5;
     if (!(ridge)) {
         return 0.0;
     }
-    uint2 loop_bound_3 = uint2(4294967295u);
-    bool loop_init_3 = true;
-    while(true) {
-        if (metal::all(loop_bound_3 == uint2(0u))) { break; }
-        loop_bound_3 -= uint2(loop_bound_3.y == 0u, 1u);
-        if (!loop_init_3) {
-            int _e150 = i_3;
-            i_3 = as_type<int>(as_type<uint>(_e150) + as_type<uint>(1));
-        }
-        loop_init_3 = false;
-        int _e136 = i_3;
-        if (_e136 < 4) {
-        } else {
-            break;
-        }
-        {
-            uint _e139 = pattern;
-            int _e140 = i_3;
-            uint _e142 = rejection.inner[metal::min(unsigned(_e140), 3u)];
-            int _e144 = i_3;
-            uint _e146 = rejection.inner[metal::min(unsigned(_e144), 3u)];
-            if ((_e139 & _e142) == _e146) {
-                return 0.0;
-            }
-        }
+    uint _e96 = t_1.pattern;
+    if (!(((_e96 & 23u) == 23u))) {
+        uint _e103 = t_1.pattern;
+        local_6 = (_e103 & 45u) == 45u;
+    } else {
+        local_6 = true;
     }
-    float _e152 = luma_min;
-    float _e153 = luma_max;
-    return 1.0 - (_e152 / _e153);
+    bool _e107 = local_6;
+    if (!(_e107)) {
+        uint _e112 = t_1.pattern;
+        local_7 = (_e112 & 209u) == 209u;
+    } else {
+        local_7 = true;
+    }
+    bool _e116 = local_7;
+    if (!(_e116)) {
+        uint _e121 = t_1.pattern;
+        local_8 = (_e121 & 417u) == 417u;
+    } else {
+        local_8 = true;
+    }
+    bool _e125 = local_8;
+    if (_e125) {
+        return 0.0;
+    }
+    return 1.0 - (luma_min / luma_max);
 }
 
 metal::float2 update_accumulation(
-    metal::int2 p_5,
+    metal::int2 p_6,
     metal::float2 uv_5,
     metal::float2 mv_2,
-    float disocclusion_1,
+    float disocclusion,
     float shading_change,
     constant FsrParams& fsr,
     metal::sampler lin,
@@ -670,7 +652,7 @@ metal::float2 update_accumulation(
     float _e25 = accumulation;
     float _e28 = fsr.min_disocclusion_accumulation;
     float _e29 = accumulation;
-    accumulation = metal::mix(_e25, metal::min(_e28, _e29), disocclusion_1);
+    accumulation = metal::mix(_e25, metal::min(_e28, _e29), disocclusion);
     float _e32 = accumulation;
     float _e33 = accumulation;
     accumulation = _e32 * static_cast<float>(metal::rint(_e33 * 100.0) > 1.0);
@@ -681,61 +663,54 @@ metal::float2 update_accumulation(
     return metal::float2(_e41, _e47);
 }
 
-float dilate_reactive_masks(
-    metal::int2 p_6,
+float reactive_mask(
+    metal::int2 p_7,
+    int x_4,
+    int y_1,
     constant FsrParams& fsr,
     metal::texture2d<float, metal::access::sample> reactive_tex
 ) {
-    float m = 0.0;
-    int y = -1;
-    int x_3 = {};
-    uint2 loop_bound_4 = uint2(4294967295u);
-    bool loop_init_4 = true;
-    while(true) {
-        if (metal::all(loop_bound_4 == uint2(0u))) { break; }
-        loop_bound_4 -= uint2(loop_bound_4.y == 0u, 1u);
-        if (!loop_init_4) {
-            int _e30 = y;
-            y = as_type<int>(as_type<uint>(_e30) + as_type<uint>(1));
-        }
-        loop_init_4 = false;
-        int _e5 = y;
-        if (_e5 <= 1) {
-        } else {
-            break;
-        }
-        {
-            x_3 = -1;
-            uint2 loop_bound_5 = uint2(4294967295u);
-            bool loop_init_5 = true;
-            while(true) {
-                if (metal::all(loop_bound_5 == uint2(0u))) { break; }
-                loop_bound_5 -= uint2(loop_bound_5.y == 0u, 1u);
-                if (!loop_init_5) {
-                    int _e27 = x_3;
-                    x_3 = as_type<int>(as_type<uint>(_e27) + as_type<uint>(1));
-                }
-                loop_init_5 = false;
-                int _e10 = x_3;
-                if (_e10 <= 1) {
-                } else {
-                    break;
-                }
-                {
-                    float _e13 = m;
-                    int _e15 = x_3;
-                    int _e16 = y;
-                    metal::int2 _e20 = fsr.render_size;
-                    metal::int2 _e21 = clamp_load(p_6, metal::int2(_e15, _e16), _e20);
-                    uint clamped_lod_e23 = metal::min(uint(0), reactive_tex.get_num_mip_levels() - 1);
-                    metal::float4 _e23 = reactive_tex.read(metal::min(metal::uint2(_e21), metal::uint2(reactive_tex.get_width(clamped_lod_e23), reactive_tex.get_height(clamped_lod_e23)) - 1), clamped_lod_e23);
-                    m = metal::max(_e13, _e23.x);
-                }
-            }
-        }
-    }
+    metal::int2 _e7 = fsr.render_size;
+    metal::int2 _e8 = clamp_load(p_7, metal::int2(x_4, y_1), _e7);
+    uint clamped_lod_e10 = metal::min(uint(0), reactive_tex.get_num_mip_levels() - 1);
+    metal::float4 _e10 = reactive_tex.read(metal::min(metal::uint2(_e8), metal::uint2(reactive_tex.get_width(clamped_lod_e10), reactive_tex.get_height(clamped_lod_e10)) - 1), clamped_lod_e10);
+    return _e10.x;
+}
+
+float dilate_reactive_masks(
+    metal::int2 p_8,
+    constant FsrParams& fsr,
+    metal::texture2d<float, metal::access::sample> reactive_tex
+) {
+    float m = {};
+    float _e3 = reactive_mask(p_8, -1, -1, fsr, reactive_tex);
+    m = metal::max(0.0, _e3);
+    float _e7 = m;
+    float _e10 = reactive_mask(p_8, 0, -1, fsr, reactive_tex);
+    m = metal::max(_e7, _e10);
+    float _e12 = m;
+    float _e15 = reactive_mask(p_8, 1, -1, fsr, reactive_tex);
+    m = metal::max(_e12, _e15);
+    float _e17 = m;
+    float _e20 = reactive_mask(p_8, -1, 0, fsr, reactive_tex);
+    m = metal::max(_e17, _e20);
+    float _e22 = m;
+    float _e25 = reactive_mask(p_8, 0, 0, fsr, reactive_tex);
+    m = metal::max(_e22, _e25);
+    float _e27 = m;
+    float _e30 = reactive_mask(p_8, 1, 0, fsr, reactive_tex);
+    m = metal::max(_e27, _e30);
     float _e32 = m;
-    return _e32;
+    float _e35 = reactive_mask(p_8, -1, 1, fsr, reactive_tex);
+    m = metal::max(_e32, _e35);
+    float _e37 = m;
+    float _e40 = reactive_mask(p_8, 0, 1, fsr, reactive_tex);
+    m = metal::max(_e37, _e40);
+    float _e42 = m;
+    float _e45 = reactive_mask(p_8, 1, 1, fsr, reactive_tex);
+    m = metal::max(_e42, _e45);
+    float _e47 = m;
+    return _e47;
 }
 
 float compute_shading_change(
@@ -755,17 +730,17 @@ float compute_shading_change(
 }
 
 float composition_mask(
-    metal::int2 p_7,
+    metal::int2 p_9,
     constant FsrParams& fsr,
     metal::texture2d<float, metal::access::sample> normal_tex
 ) {
     metal::int2 _e6 = fsr.render_size;
-    metal::int2 _e7 = clamp_load(p_7, metal::int2(0), _e6);
+    metal::int2 _e7 = clamp_load(p_9, metal::int2(0), _e6);
     uint clamped_lod_e9 = metal::min(uint(0), normal_tex.get_num_mip_levels() - 1);
     metal::float4 _e9 = normal_tex.read(metal::min(metal::uint2(_e7), metal::uint2(normal_tex.get_width(clamped_lod_e9), normal_tex.get_height(clamped_lod_e9)) - 1), clamped_lod_e9);
-    float x_4 = _e9.x;
+    float x_5 = _e9.x;
     float _e13 = fsr.composition_on;
-    return (x_4 > 1.5) ? _e13 : 0.0;
+    return (x_5 > 1.5) ? _e13 : 0.0;
 }
 
 struct vs_fsrInput {
@@ -777,9 +752,9 @@ vertex vs_fsrOutput vs_fsr(
   uint vi [[vertex_id]]
 ) {
     VsOut o = {};
-    float x_5 = static_cast<float>((vi << 1u) & 2u);
-    float y_1 = static_cast<float>(vi & 2u);
-    o.clip = metal::float4((x_5 * 2.0) - 1.0, (y_1 * 2.0) - 1.0, 0.0, 1.0);
+    float x_6 = static_cast<float>((vi << 1u) & 2u);
+    float y_2 = static_cast<float>(vi & 2u);
+    o.clip = metal::float4((x_6 * 2.0) - 1.0, (y_2 * 2.0) - 1.0, 0.0, 1.0);
     VsOut _e22 = o;
     const auto _tmp = _e22;
     return vs_fsrOutput { _tmp.clip };

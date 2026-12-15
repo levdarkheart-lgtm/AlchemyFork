@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-847 -->
+<!-- next-defect-id: PPD-849 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20414,9 +20414,9 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Discovered: 2026-12-14
 - Original reference: Owner-supplied stationary Spatial75/Temporal75 recordings of the same apparent pool view; exact material and effective paths require actual-frame qualification.
 - Evidence: [Issue125 investigation](work/active/issue-125-temporal-uv.md); three same-build captures and replay exports join the pool PBR-alpha color/motion draws to stationary geometry, discrete1/8 texture-atlas selections and full reactive rejection. Spatial executes FXAA and uses a different bias; complete displayed-instability causation and a repair remain unqualified.
-- Next action: Preserve the owner-reviewed69969 default-Off parallax-history option and strict reference. One home-pool pan/stop improves without obvious trails; same-frame displayed-error/heatmap, broader modes/five reference views, allocation/latency and complete default/repair acceptance remain pending. No shipping default or publication is inferred from this limited trial.
+- Next action: Preserve the owner-selected always-on pool policy in all ordinary MetalFX Temporal modes except Aurora. The bounded promotion is owner-authorized and component-qualified; broad displayed-error/heatmap, five-view, other-GPU and allocation/latency evidence remain unclaimed. Keep the failed attempts and limited actual pool result distinct from those future checks.
 - Verification: Initial actual-frame attribution on69952/source1993fbf46b; candidate69965/code260ef3af72 passes canonical build, affected CPU/Metal validation,346ARM64/signing/strict-source checks. Actual pool mask/bias activation verified in Off/On captures. R90/25 show little owner benefit; R0 clearly improves settled appearance. Full startup-to-normal-Quit logs retained; controls restored, kernel exits verified, unresolved HTTP/material families retained. Candidate69968/source05ef69b87d passes final canonical/CPU/Metal/API/GPU/app gates, but owner pan still jiggles and settles in about2seconds. Actual active pool draw adds rejection at586,697previously safe/no-native-water pixels; captured camera translation proves parallax is present. New separately named parallax-history option is being prepared; quality/performance unverified.
-- Owner verification: pending
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -20438,6 +20438,10 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-15: Twelve live Frame Profiles complete (four Off/On/Off); motion/rejection fragment medians4.025/4.137/4.683ms and frame-period medians70.74/69.11/69.15ms show no reliable net FPS effect within drift. Unavailable counters retained as such. Unattended foreground state not attested; absolute periods do not certify owner FPS. Both new runs quit normally with complete log hashes and persisted task controls unchanged.
 
 - 2026-12-15: Owner explicitly authorizes poolOn/On/R0 with menu Off controls, interpolation retained/defaultOff, push and merge to main. Combined integration retains reviewed issue123 sharpening lineage and issue67callback repair. Prior broad qualification gaps remain recorded; this owner decision does not invent their results or authorize a release.
+
+- 2026-12-15: Owner now explicitly requests both accepted fixes always on across all MetalFX Temporal modes, except Aurora, removing product controls and retaining R0. [Issue125 production promotion](work/active/issue-125-temporal-uv.md) starts at fabd00e8b4 after shader PR128. All material/history/water safeguards remain; mode/depth fixture qualification is pending. This supersedes older default-Off/menu policy while retaining the limited live-view evidence and unresolved broader image/hardware limits.
+
+- 2026-12-15: Production core6c01c53c43 passes eight affected CTests with API/GPU validation, including actual50/67/75 forward/reverse-Z matrix and both PBR families (glass515297assertions/16cases), plus canonical app/preferences/source/signature/harness/strict gates. Controls and toggle-only history resets are removed; accepted R0/parallax activation is ordinary MetalFX Temporal only. Owner explicitly authorizes scoped main merge/closure. No new live-view or broad quality certificate is inferred; [production receipt](work/active/issue-125-temporal-uv.md) retains exact limits.
 
 ## PPD-840 — Reconstruction eligibility fixture cannot locate factored water motion
 
@@ -20560,3 +20564,38 @@ The following811–824 histories are carried forward from published issue68/PR93
 ### History
 
 - 2026-12-15: Keep70040 rejected, even though its real-loop FPS rises to28.1. Positive callback deltas69real/29generated in29s are not acceptable display cadence. No logged GPU/circuit failure; full3422092-byte startup→Goodbye14:33:40 log matches raw watch. One TextureFetch residue-cleanup warning remains PPD482. No new live test before the region restart.
+
+
+## PPD-847 — HDR negative fixtures expect rejection of accepted native formats
+
+- Status: open
+- Confirmation: reproduced
+- Owner: Baseline native fixture maintenance
+- Discovered: 2026-12-15
+- Original reference: Issue127 source39dcd1c729 qualification reports four negative cases/eight assertions expecting RGBA16F rejection from glow combine, display sampling and presentation-reference capture.
+- Evidence: [Issue127 production qualification](work/active/issue-127-apple-gpu-arrays.md), preserved current/earlier raw test logs and source-identical main4198 owner/test files.
+- Next action: In separately selected maintenance, reconcile the negative inputs with accepted HDR contracts while retaining positive HDR/lifetime coverage. No repair is selected in interpolation or the completed promotions.
+- Verification: Earlier almetal_tests binary SHA2563282b5eff8cbf459efa1a4f7f06b6068621911dbfd9d9b586d3e2fa8cb1e4b2a reproduces exactly the same four cases/eight failures with Metal API/GPU validation. Main explicitly permits these HDR formats; the failing capture uses a texture copy rather than promoted shader math. No assertions were relaxed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-15: Preserved as independent baseline debt during issue127, before any future repair. Recorded locally after ordered production promotions; not included in the already dispatched Alpha18 source.
+
+## PPD-848 — Self-contained function-constant rejection expectations fail on current host
+
+- Status: open
+- Confirmation: reproduced
+- Owner: Baseline native fixture maintenance
+- Discovered: 2026-12-15
+- Original reference: Uninstrumented almetal_function_constants_test fails six of431 assertions in two rejection calls on39dcd1c729.
+- Evidence: [Issue127 production qualification](work/active/issue-127-apple-gpu-arrays.md), current/earlier binary logs and unchanged self-contained inline MSL/pipeline/library owners.
+- Next action: Identify the two rejection calls and verify required-constant API behavior before a scoped fixture or owner repair. Missing required uint7 calls are a source hypothesis; logs do not name the failing call. No repair is selected now.
+- Verification: Earlier binary SHA2563282b5eff8cbf459efa1a4f7f06b6068621911dbfd9d9b586d3e2fa8cb1e4b2a reproduces the same six failures. The test compiles local MSL, never promoted builtin/Aurora code. Other425 assertions, including pixel specialization, pass; pipeline/encoder/world-library cache groups pass. No code or expectation changed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-15: Reproduced independently before any future repair; preserved locally with exact limits after issue127/125/130 promotions. Not part of Alpha18 source.

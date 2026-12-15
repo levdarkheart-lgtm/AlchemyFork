@@ -87,17 +87,7 @@
     LLVector3 temporal_camera_position, temporal_previous_camera_position;
     LLVector3 temporal_camera_direction, temporal_previous_camera_direction;
     bool temporal_previous_camera_valid = false;
-    struct AnimatedAlphaConfiguration
-    {
-        bool enabled = true;
-        S32 strength = 0;
-        bool parallax_history = true;
-        bool operator==(const AnimatedAlphaConfiguration&) const = default;
-    };
-    std::optional<AnimatedAlphaConfiguration> animated_alpha_configuration;
     bool animated_alpha_stabilization_active = false;
-    bool animated_alpha_parallax_history_active = false;
-    F32 animated_alpha_reactivity = 0.f;
     ALMetalFrameInterpolatorFrame interpolation_camera;
     F64 interpolation_world_time = 0., interpolation_last_real_time = 0.;
     ALNativeFrameBudget::Frame interpolation_budget_frame = 0;
@@ -165,8 +155,8 @@
         motion.width=width; motion.height=height; motion.reverse_z=reverse_z;
         motion.reset=temporal_history.resetRequired();
         motion.animated_alpha_stabilization = animated_alpha_stabilization_active;
-        motion.animated_alpha_parallax_history = animated_alpha_parallax_history_active;
-        motion.animated_alpha_reactivity = animated_alpha_reactivity;
+        motion.animated_alpha_parallax_history = animated_alpha_stabilization_active;
+        motion.animated_alpha_reactivity = 0.f;
         LLMatrix4a inverse_projection;
         inverse_projection.setInverse(LLViewerCamera::getCurrent().getProjection());
         std::copy_n(inverse_projection.getF32ptr(),16,motion.inverse_projection);
@@ -201,21 +191,7 @@
         const std::string& ineligible, const LLViewerCamera& camera, std::string* error)
     {
         spatial_generation_budget_skipped = false; spatial_generation_display_skipped = false;
-        static LLCachedControl<bool> animated_alpha_enabled(
-            gSavedSettings, "RenderMetalAnimatedAlphaStabilization", true);
-        static LLCachedControl<S32> animated_alpha_strength(
-            gSavedSettings, "RenderMetalAnimatedAlphaReactivity", 0);
-        static LLCachedControl<bool> animated_alpha_parallax(
-            gSavedSettings, "RenderMetalAnimatedAlphaParallaxHistory", true);
-        const AnimatedAlphaConfiguration animated_configuration{
-            bool(animated_alpha_enabled()), llclamp(animated_alpha_strength(), 0, 99),
-            bool(animated_alpha_parallax())};
-        const bool animated_configuration_changed = animated_alpha_configuration &&
-            *animated_alpha_configuration != animated_configuration;
-        animated_alpha_configuration = animated_configuration;
-        animated_alpha_reactivity = F32(animated_configuration.strength) / 100.f;
         animated_alpha_stabilization_active = false;
-        animated_alpha_parallax_history_active = false;
         // Spatial75 gets a genuine unjittered pose/motion stream only for the
         // owner-selected interpolation experiment. Its color reconstruction,
         // AA, sampling bias and source routing remain the ordinary Spatial path.
@@ -224,12 +200,6 @@
         if (!inputs.mainResolutionPolicy().usesTemporal() && !spatial_motion && !temporal_stream_selected)
         { temporal_effective=false; spatial_interpolation_effective=false; temporal_jitter={}; return false; }
         abandonTemporalFrame();
-        if (animated_configuration_changed)
-        {
-            temporal_history.invalidate(); invalidateReconstruction();
-            spatial_motion_predecessor.reset();
-            temporal_previous_camera_valid = false;
-        }
         temporal_effective = false;
         spatial_interpolation_effective = false;
         spatial_motion_submitted = false;
@@ -453,14 +423,10 @@
         else spatial_motion_predecessor.reset();
         temporal_jitter = temporal_history.jitterPixels();
         const auto policy = inputs.mainResolutionPolicy();
-        // Native RG16 target rounding is physically qualified on this device.
-        // Other GPUs retain the reference until their conversion is certified.
-        animated_alpha_stabilization_active = animated_configuration.enabled && ordinary &&
-            device->info().name == "Apple M1 Max" &&
-            policy.usesMetalFXTemporal() && policy.numerator == 3 && policy.denominator == 4 &&
-            LLRender::sReverseZ;
-        animated_alpha_parallax_history_active = animated_alpha_stabilization_active &&
-            animated_configuration.parallax_history;
+        // The accepted animated-material filtering and parallax-history trade
+        // apply to every ordinary MetalFX Temporal scale. Aurora owns its own
+        // reconstruction inputs and remains outside this material policy.
+        animated_alpha_stabilization_active = ordinary && policy.usesMetalFXTemporal();
         interpolation_world_time = F64(LLFrameTimer::getTotalTime())*1.e-6;
         interpolation_budget_frame = ALNativeFrameBudget::instance().snapshot().frame;
         interpolation_camera = {};

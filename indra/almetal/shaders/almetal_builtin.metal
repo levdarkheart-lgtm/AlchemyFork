@@ -423,12 +423,29 @@ static ALMetalObjectSkinnedVertex almetal_object_skin_vertex(
     float4 column0 = 0.0;
     float4 column1 = 0.0;
     float4 column2 = 0.0;
-    for (uint influence = 0; influence < 4; ++influence)
     {
-        const uint palette_base = 1u + indices[influence] * 3u;
-        column0 += skin_palette[palette_base] * weights[influence];
-        column1 += skin_palette[palette_base + 1u] * weights[influence];
-        column2 += skin_palette[palette_base + 2u] * weights[influence];
+        const uint palette_base = 1u + indices.x * 3u;
+        column0 += skin_palette[palette_base] * weights.x;
+        column1 += skin_palette[palette_base + 1u] * weights.x;
+        column2 += skin_palette[palette_base + 2u] * weights.x;
+    }
+    {
+        const uint palette_base = 1u + indices.y * 3u;
+        column0 += skin_palette[palette_base] * weights.y;
+        column1 += skin_palette[palette_base + 1u] * weights.y;
+        column2 += skin_palette[palette_base + 2u] * weights.y;
+    }
+    {
+        const uint palette_base = 1u + indices.z * 3u;
+        column0 += skin_palette[palette_base] * weights.z;
+        column1 += skin_palette[palette_base + 1u] * weights.z;
+        column2 += skin_palette[palette_base + 2u] * weights.z;
+    }
+    {
+        const uint palette_base = 1u + indices.w * 3u;
+        column0 += skin_palette[palette_base] * weights.w;
+        column1 += skin_palette[palette_base + 1u] * weights.w;
+        column2 += skin_palette[palette_base + 2u] * weights.w;
     }
 
     const float3x3 skin_matrix = float3x3(
@@ -472,12 +489,29 @@ static float3 almetal_object_skin_direction(
     float4 column0 = 0.0;
     float4 column1 = 0.0;
     float4 column2 = 0.0;
-    for (uint influence = 0; influence < 4; ++influence)
     {
-        const uint palette_base = 1u + indices[influence] * 3u;
-        column0 += skin_palette[palette_base] * weights[influence];
-        column1 += skin_palette[palette_base + 1u] * weights[influence];
-        column2 += skin_palette[palette_base + 2u] * weights[influence];
+        const uint palette_base = 1u + indices.x * 3u;
+        column0 += skin_palette[palette_base] * weights.x;
+        column1 += skin_palette[palette_base + 1u] * weights.x;
+        column2 += skin_palette[palette_base + 2u] * weights.x;
+    }
+    {
+        const uint palette_base = 1u + indices.y * 3u;
+        column0 += skin_palette[palette_base] * weights.y;
+        column1 += skin_palette[palette_base + 1u] * weights.y;
+        column2 += skin_palette[palette_base + 2u] * weights.y;
+    }
+    {
+        const uint palette_base = 1u + indices.z * 3u;
+        column0 += skin_palette[palette_base] * weights.z;
+        column1 += skin_palette[palette_base + 1u] * weights.z;
+        column2 += skin_palette[palette_base + 2u] * weights.z;
+    }
+    {
+        const uint palette_base = 1u + indices.w * 3u;
+        column0 += skin_palette[palette_base] * weights.w;
+        column1 += skin_palette[palette_base + 1u] * weights.w;
+        column2 += skin_palette[palette_base + 2u] * weights.w;
     }
     return float3x3(column0.xyz, column1.xyz, column2.xyz) * direction;
 }
@@ -943,12 +977,6 @@ struct ALMetalWorldProjectorLightingConstants
     float4 projector_origin;
     float4 sampling;
     uint4 config;
-};
-
-struct ALMetalWorldProjectorBatchLight
-{
-    ALMetalWorldProjectorLightingConstants light;
-    uint4 screen_rect;
 };
 
 struct ALMetalWorldLightMapConstants
@@ -4180,31 +4208,32 @@ static uint almetal_world_water_hex_hash(uint2 identifier)
     return hash;
 }
 
-static void almetal_world_water_hex_cells(
-    float2 point, float2 fraction, int2 base,
-    thread float2 offset[3], thread float3& weight)
+struct ALMetalWaterHexCells
 {
-    const float2 q = fraction +
-        almetal_world_water_hex_skew(point);
+    float2 offset0, offset1, offset2;
+    float3 weight;
+};
+static ALMetalWaterHexCells almetal_world_water_hex_cells(float2 point, float2 fraction, int2 base)
+{
+    const float2 q    = fraction + almetal_world_water_hex_skew(point);
     const float2 cell = floor(q);
-    int2 corners[3];
-    float3 barycentric;
-    almetal_world_water_hex_triangle(
-        q - cell, corners[0], corners[1], corners[2], barycentric);
+    int2         corner0, corner1, corner2;
+    float3       barycentric;
+    almetal_world_water_hex_triangle(q - cell, corner0, corner1, corner2, barycentric);
     float3 sharpened = pow(barycentric, 7.0);
     sharpened /= max(dot(sharpened, float3(1.0)), 1.0e-12);
     sharpened -= 0.01;
-    weight = max(float3(0.0), sharpened);
-    weight /= max(dot(weight, float3(1.0)), 1.0e-12);
+    ALMetalWaterHexCells result;
+    result.weight = max(float3(0.0), sharpened);
+    result.weight /= max(dot(result.weight, float3(1.0)), 1.0e-12);
     const uint2 identifier = uint2(base) + uint2(int2(cell));
-    for (uint index = 0; index < 3; ++index)
-    {
-        const uint hash = almetal_world_water_hex_hash(
-            identifier + uint2(corners[index]));
-        offset[index] = float2(hash & 0x7ffu,
-                               (hash >> 11) & 0x7ffu) /
-            2048.0;
-    }
+    const uint  hash0      = almetal_world_water_hex_hash(identifier + uint2(corner0));
+    result.offset0         = float2(hash0 & 0x7ffu, (hash0 >> 11) & 0x7ffu) / 2048.0;
+    const uint hash1       = almetal_world_water_hex_hash(identifier + uint2(corner1));
+    result.offset1         = float2(hash1 & 0x7ffu, (hash1 >> 11) & 0x7ffu) / 2048.0;
+    const uint hash2       = almetal_world_water_hex_hash(identifier + uint2(corner2));
+    result.offset2         = float2(hash2 & 0x7ffu, (hash2 >> 11) & 0x7ffu) / 2048.0;
+    return result;
 }
 
 static float almetal_world_water_hex_gain(
@@ -4217,51 +4246,52 @@ static float almetal_world_water_hex_gain(
                smoothstep(4.0, 16.0, cell_texels));
 }
 
-static float3 almetal_world_water_hex_read(
-    texture2d<float> map, sampler normal_sampler,
-    float2 uv, float2 uv_dx, float2 uv_dy,
-    thread float2 offset[3], float3 weight, float gain,
-    float2 mean)
+static float3 almetal_world_water_hex_read(texture2d<float> map, sampler normal_sampler, float2 uv, float2 uv_dx, float2 uv_dy,
+                                                  ALMetalWaterHexCells cells, float gain, float2 mean)
 {
     float2 xy = 0.0;
-    float z = 0.0;
-    for (uint index = 0; index < 3; ++index)
+    float  z  = 0.0;
     {
-        if (weight[index] > 0.0)
+        if (cells.weight.x > 0.0)
         {
-            const float3 normal = map.sample(
-                normal_sampler, uv + offset[index],
-                gradient2d(uv_dx, uv_dy)).xyz * 2.0 - 1.0;
-            xy += weight[index] * (normal.xy - mean);
-            z += weight[index] * normal.z;
+            const float3 normal = map.sample(normal_sampler, uv + cells.offset0, gradient2d(uv_dx, uv_dy)).xyz * 2.0 - 1.0;
+            xy += cells.weight.x * (normal.xy - mean);
+            z += cells.weight.x * normal.z;
         }
     }
+    {
+        if (cells.weight.y > 0.0)
+        {
+            const float3 normal = map.sample(normal_sampler, uv + cells.offset1, gradient2d(uv_dx, uv_dy)).xyz * 2.0 - 1.0;
+            xy += cells.weight.y * (normal.xy - mean);
+            z += cells.weight.y * normal.z;
+        }
+    }
+    {
+        if (cells.weight.z > 0.0)
+        {
+            const float3 normal = map.sample(normal_sampler, uv + cells.offset2, gradient2d(uv_dx, uv_dy)).xyz * 2.0 - 1.0;
+            xy += cells.weight.z * (normal.xy - mean);
+            z += cells.weight.z * normal.z;
+        }
+    }
+
     return float3(mean + gain * xy, z);
 }
 
-static float3 almetal_world_water_tiled_layer(
-    texture2d<float> map_a, texture2d<float> map_b,
-    sampler normal_sampler, float2 uv, float2 point,
-    float2 fraction, int2 base, float blend, float4 means)
+static float3 almetal_world_water_tiled_layer(texture2d<float> map_a, texture2d<float> map_b, sampler normal_sampler, float2 uv,
+                                                     float2 point, float2 fraction, int2 base, float blend, float4 means)
 {
-    const float2 uv_dx = dfdx(uv);
-    const float2 uv_dy = dfdy(uv);
-    float2 offset[3];
-    float3 weight;
-    almetal_world_water_hex_cells(
-        point, fraction, base, offset, weight);
+    const float2               uv_dx = dfdx(uv);
+    const float2               uv_dy = dfdy(uv);
+    ALMetalWaterHexCells cells;
+    cells               = almetal_world_water_hex_cells(point, fraction, base);
     const float2 texels = float2(map_a.get_width(), map_a.get_height());
-    const float gain = almetal_world_water_hex_gain(
-        weight, max(length(uv_dx * texels),
-                    length(uv_dy * texels)), texels);
-    float3 normal = almetal_world_water_hex_read(
-        map_a, normal_sampler, uv, uv_dx, uv_dy,
-        offset, weight, gain, means.xy);
+    const float  gain   = almetal_world_water_hex_gain(cells.weight, max(length(uv_dx * texels), length(uv_dy * texels)), texels);
+    float3       normal = almetal_world_water_hex_read(map_a, normal_sampler, uv, uv_dx, uv_dy, cells, gain, means.xy);
     if (blend > 0.0)
     {
-        normal = mix(normal, almetal_world_water_hex_read(
-            map_b, normal_sampler, uv, uv_dx, uv_dy,
-            offset, weight, gain, means.zw), blend);
+        normal = mix(normal, almetal_world_water_hex_read(map_b, normal_sampler, uv, uv_dx, uv_dy, cells, gain, means.zw), blend);
     }
     return normal;
 }
@@ -4334,66 +4364,68 @@ static void almetal_world_water_wave_normals(
     }
 }
 
-static float almetal_world_water_hex_height(
-    texture2d<float> map, sampler height_sampler, uint field,
-    float2 uv, float lod, thread float2 offset[3],
-    float3 weight, float gain)
+static float almetal_world_water_hex_height(texture2d<float> map, sampler height_sampler, uint field, float2 uv, float lod,
+                                                   ALMetalWaterHexCells cells, float gain)
 {
     float height = 0.0;
-    for (uint index = 0; index < 3; ++index)
     {
-        if (weight[index] > 0.0)
+        if (cells.weight.x > 0.0)
         {
-            height += weight[index] * map.sample(
-                height_sampler, uv + offset[index], level(lod))[field];
+            const float4 value   = map.sample(height_sampler, uv + cells.offset0, level(lod));
+            const float  channel = field == 0u ? value.r : field == 1u ? value.g : field == 2u ? value.b : value.a;
+            height += cells.weight.x * channel;
         }
     }
+    {
+        if (cells.weight.y > 0.0)
+        {
+            const float4 value   = map.sample(height_sampler, uv + cells.offset1, level(lod));
+            const float  channel = field == 0u ? value.r : field == 1u ? value.g : field == 2u ? value.b : value.a;
+            height += cells.weight.y * channel;
+        }
+    }
+    {
+        if (cells.weight.z > 0.0)
+        {
+            const float4 value   = map.sample(height_sampler, uv + cells.offset2, level(lod));
+            const float  channel = field == 0u ? value.r : field == 1u ? value.g : field == 2u ? value.b : value.a;
+            height += cells.weight.z * channel;
+        }
+    }
+
     return gain * height;
 }
 
-static float almetal_world_water_map_height(
-    texture2d<float> map, sampler height_sampler,
-    float2 big_uv, float2 mid_uv, float2 point, float spacing,
-    constant ALMetalWorldWaterSurfaceConstants& water)
+static float almetal_world_water_map_height(texture2d<float> map, sampler height_sampler, float2 big_uv, float2 mid_uv, float2 point,
+                                                   float spacing, constant ALMetalWorldWaterSurfaceConstants& water)
 {
-    const float2 texels = float2(map.get_width(), map.get_height());
-    const float big_step = spacing * 0.04 * max(texels.x, texels.y);
-    const float mid_step = spacing * 0.2 * max(texels.x, texels.y);
-    const float big_lod = log2(max(big_step, 1.0));
-    const float mid_lod = log2(max(mid_step, 1.0));
-    float big;
-    float mid;
-    float2 offset[3];
-    float3 weight;
+    const float2               texels   = float2(map.get_width(), map.get_height());
+    const float                big_step = spacing * 0.04 * max(texels.x, texels.y);
+    const float                mid_step = spacing * 0.2 * max(texels.x, texels.y);
+    const float                big_lod  = log2(max(big_step, 1.0));
+    const float                mid_lod  = log2(max(mid_step, 1.0));
+    float                      big;
+    float                      mid;
+    ALMetalWaterHexCells cells;
     if (water.config.z >= 1u)
     {
-        almetal_world_water_hex_cells(
-            point * 0.04, water.lattice_fraction.xy,
-            water.lattice_base.xy, offset, weight);
-        big = almetal_world_water_hex_height(
-            map, height_sampler, 0u, big_uv, big_lod,
-            offset, weight,
-            almetal_world_water_hex_gain(weight, big_step, texels));
+        cells = almetal_world_water_hex_cells(point * 0.04, water.lattice_fraction.xy, water.lattice_base.xy);
+        big   = almetal_world_water_hex_height(map, height_sampler, 0u, big_uv, big_lod, cells,
+                                                      almetal_world_water_hex_gain(cells.weight, big_step, texels));
     }
     else
     {
-        big = map.sample(
-            height_sampler, big_uv, level(big_lod)).r;
+        big = map.sample(height_sampler, big_uv, level(big_lod)).r;
     }
     if (water.config.z >= 2u)
     {
-        almetal_world_water_hex_cells(
-            point * float2(0.1, 0.2), water.lattice_fraction.zw,
-            water.lattice_base.zw, offset, weight);
-        mid = almetal_world_water_hex_height(
-            map, height_sampler, 1u, mid_uv, mid_lod,
-            offset, weight,
-            almetal_world_water_hex_gain(weight, mid_step, texels));
+        cells = almetal_world_water_hex_cells(point * float2(0.1, 0.2), water.lattice_fraction.zw, water.lattice_base.zw);
+        mid   = almetal_world_water_hex_height(map, height_sampler, 1u, mid_uv, mid_lod, cells,
+                                                      almetal_world_water_hex_gain(cells.weight, mid_step, texels));
     }
     else
     {
-        mid = map.sample(
-            height_sampler, mid_uv, level(mid_lod)).g;
+        mid = map.sample(height_sampler, mid_uv, level(mid_lod)).g;
     }
     return 12.5 * big + 3.0 * mid;
 }
@@ -6088,31 +6120,39 @@ static void almetal_probe_sphere_intersect_debug(
     }
     const float half_chord = sqrt(max(
         radius_squared - perpendicular_squared, 0.0));
-    const float intersections[2] = {
-        projection - half_chord,
-        projection + half_chord,
-    };
-    for (uint intersection = 0u; intersection < 2u; ++intersection)
     {
-        const float distance = intersections[intersection];
-        if (distance <= 0.0)
+        const float distance = projection - half_chord;
+        if (!(distance <= 0.0))
         {
-            continue;
-        }
-        if (distance > scene_depth)
-        {
-            const float weight =
-                0.125 / ((distance - scene_depth) * 0.125 + 1.0);
-            almetal_probe_debug_add(
-                color, float4(0.0, 0.0, weight, weight));
-        }
-        else
-        {
-            constexpr float weight = 0.25;
-            almetal_probe_debug_add(
-                color, float4(weight, weight, 0.0, weight));
+            if (distance > scene_depth)
+            {
+                const float weight = 0.125 / ((distance - scene_depth) * 0.125 + 1.0);
+                almetal_probe_debug_add(color, float4(0.0, 0.0, weight, weight));
+            }
+            else
+            {
+                constexpr float weight = 0.25;
+                almetal_probe_debug_add(color, float4(weight, weight, 0.0, weight));
+            }
         }
     }
+    {
+        const float distance = projection + half_chord;
+        if (!(distance <= 0.0))
+        {
+            if (distance > scene_depth)
+            {
+                const float weight = 0.125 / ((distance - scene_depth) * 0.125 + 1.0);
+                almetal_probe_debug_add(color, float4(0.0, 0.0, weight, weight));
+            }
+            else
+            {
+                constexpr float weight = 0.25;
+                almetal_probe_debug_add(color, float4(weight, weight, 0.0, weight));
+            }
+        }
+    }
+    return;
 }
 
 static void almetal_probe_box_intersection_color_debug(
@@ -6527,66 +6567,88 @@ static float3 almetal_probe_sh_irradiance(
     return mix(ambient, value, min(probes.ref_params[index].x, 1.0));
 }
 
-struct ALMetalBaseProbeSums
+struct ALMetalProbeSums
 {
-    float3 ambient[2];
-    float3 gloss[2];
-    float3 legacy[2];
-    float weight[2];
-    float distance_weight[2];
+    float3 ambient_auto, ambient_manual;
+    float3 gloss_auto, gloss_manual;
+    float3 legacy_auto, legacy_manual;
+    float  weight_auto, weight_manual;
+    float  distance_auto, distance_manual;
 };
 
-template <bool AutomaticSpheres = false, bool AutomaticTapMath = AutomaticSpheres>
-static void almetal_base_probe_tap(
-    int index, float3 position, float3 box_position,
-    float3 normal, float3 ambient, bool sample_ambient,
-    float3 gloss_direction, float gloss_lod, bool sample_gloss,
-    float3 legacy_direction, bool sample_legacy,
-    texturecube_array<float> radiance, texture2d<uint> irradiance,
-    sampler probe_sampler,
-    constant ALMetalWorldReflectionProbeConstants& probes,
-    thread ALMetalBaseProbeSums& sums)
+template<bool AutomaticSpheres = false, bool AutomaticTapMath = AutomaticSpheres>
+static ALMetalProbeSums almetal_base_probe_tap(int index, float3 position, float3 box_position, float3 normal, float3 ambient,
+                                                            bool sample_ambient, float3 gloss_direction, float gloss_lod, bool sample_gloss,
+                                                            float3 legacy_direction, bool sample_legacy, texturecube_array<float> radiance,
+                                                            texture2d<uint> irradiance, sampler probe_sampler,
+                                                            constant ALMetalWorldReflectionProbeConstants& probes,
+                                                            ALMetalProbeSums                         sums)
 {
     float distance_weight = 0.0;
     const float weight = almetal_probe_weight<AutomaticTapMath>(
         index, position, box_position, distance_weight, probes);
-    const uint family =
-        AutomaticSpheres || clamp(abs(probes.ref_index[index].w), 0, 1) == 0 ? 0u : 1u;
-    if (sample_ambient)
+    const bool automatic_family = AutomaticSpheres || clamp(abs(probes.ref_index[index].w), 0, 1) == 0;
+    if (automatic_family)
     {
-        sums.ambient[family] += almetal_probe_sh_irradiance<AutomaticTapMath>(
-            index, position, box_position, normal, ambient,
-            irradiance, probes) * weight;
+        if (sample_ambient)
+        {
+            sums.ambient_auto +=
+                almetal_probe_sh_irradiance<AutomaticTapMath>(index, position, box_position, normal, ambient, irradiance, probes) * weight;
+        }
+        if (sample_gloss)
+        {
+            sums.gloss_auto += almetal_probe_radiance<AutomaticTapMath>(index, position, box_position, gloss_direction, gloss_lod, false,
+                                                                        radiance, probe_sampler, probes) *
+                               weight;
+        }
+        if (sample_legacy)
+        {
+            sums.legacy_auto += almetal_probe_radiance<AutomaticTapMath>(index, position, box_position, legacy_direction, 0.0, false,
+                                                                         radiance, probe_sampler, probes) *
+                                weight;
+        }
+        sums.weight_auto += weight;
+        if (!AutomaticSpheres)
+        {
+            sums.distance_auto += distance_weight;
+        }
     }
-    if (sample_gloss)
+    else
     {
-        sums.gloss[family] += almetal_probe_radiance<AutomaticTapMath>(
-            index, position, box_position, gloss_direction, gloss_lod,
-            false, radiance, probe_sampler, probes) * weight;
+        if (sample_ambient)
+        {
+            sums.ambient_manual +=
+                almetal_probe_sh_irradiance<AutomaticTapMath>(index, position, box_position, normal, ambient, irradiance, probes) * weight;
+        }
+        if (sample_gloss)
+        {
+            sums.gloss_manual += almetal_probe_radiance<AutomaticTapMath>(index, position, box_position, gloss_direction, gloss_lod, false,
+                                                                          radiance, probe_sampler, probes) *
+                                 weight;
+        }
+        if (sample_legacy)
+        {
+            sums.legacy_manual += almetal_probe_radiance<AutomaticTapMath>(index, position, box_position, legacy_direction, 0.0, false,
+                                                                           radiance, probe_sampler, probes) *
+                                  weight;
+        }
+        sums.weight_manual += weight;
+        if (!AutomaticSpheres)
+        {
+            sums.distance_manual += distance_weight;
+        }
     }
-    if (sample_legacy)
-    {
-        sums.legacy[family] += almetal_probe_radiance<AutomaticTapMath>(
-            index, position, box_position, legacy_direction, 0.0,
-            false, radiance, probe_sampler, probes) * weight;
-    }
-    sums.weight[family] += weight;
-    if (!AutomaticSpheres)
-    {
-        sums.distance_weight[family] += distance_weight;
-    }
+    return sums;
 }
 
-template <bool AutomaticSpheres = false>
-static float3 almetal_base_probe_mix(
-    float3 automatic_color, float3 manual_color,
-    ALMetalBaseProbeSums sums, bool automatic)
+template<bool AutomaticSpheres = false>
+static float3 almetal_base_probe_mix(float3 automatic_color, float3 manual_color, ALMetalProbeSums sums, bool automatic)
 {
     if (AutomaticSpheres)
     {
-        if (sums.weight[0] > 0.0)
+        if (sums.weight_auto > 0.0)
         {
-            automatic_color /= sums.weight[0];
+            automatic_color /= sums.weight_auto;
         }
         return automatic_color + manual_color;
     }
@@ -6594,28 +6656,25 @@ static float3 almetal_base_probe_mix(
     {
         automatic_color = 0.0;
     }
-    if (automatic && sums.weight[0] > 0.0)
+    if (automatic && sums.weight_auto > 0.0)
     {
-        automatic_color /= sums.weight[0];
-        if (sums.weight[1] > 0.0)
+        automatic_color /= sums.weight_auto;
+        if (sums.weight_manual > 0.0)
         {
-            manual_color /= sums.weight[1];
-            manual_color = mix(
-                automatic_color, manual_color,
-                min(sums.distance_weight[1], 1.0));
+            manual_color /= sums.weight_manual;
+            manual_color    = mix(automatic_color, manual_color, min(sums.distance_manual, 1.0));
             automatic_color = 0.0;
         }
     }
-    else if (sums.weight[1] > 0.0)
+    else if (sums.weight_manual > 0.0)
     {
-        manual_color /= sums.weight[1];
+        manual_color /= sums.weight_manual;
         automatic_color = 0.0;
     }
     return automatic_color + manual_color;
 }
 
-static float3 almetal_base_dominant_direction(
-    float3 normal, float3 reflection, float perceptual_roughness)
+static float3 almetal_base_dominant_direction(float3 normal, float3 reflection, float perceptual_roughness)
 {
     const float smoothness = 1.0 - perceptual_roughness;
     const float factor = smoothness *
@@ -6623,42 +6682,35 @@ static float3 almetal_base_dominant_direction(
     return normalize(mix(normal, reflection, factor));
 }
 
-template <bool AutomaticSpheres = false, bool AutomaticTapMath = AutomaticSpheres>
-static void almetal_sample_base_probes(
-    bool pbr, float3 position, float3 normal, float glossiness,
-    float environment_intensity, float3 ambient, bool classic_mode,
-    texturecube_array<float> radiance, texture2d<uint> irradiance,
-    sampler probe_sampler,
-    constant ALMetalWorldReflectionProbeConstants& probes,
-    thread float3& ambient_environment,
-    thread float3& gloss_environment,
-    thread float3& legacy_environment,
-    const device uint* candidate_masks = nullptr,
-    size_t candidate_word_offset = 0u)
+template<bool AutomaticSpheres = false, bool AutomaticTapMath = AutomaticSpheres>
+static void almetal_sample_base_probes(bool pbr, float3 position, float3 normal, float glossiness, float environment_intensity,
+                                              float3 ambient, bool classic_mode, texturecube_array<float> radiance,
+                                              texture2d<uint> irradiance, sampler probe_sampler,
+                                              constant ALMetalWorldReflectionProbeConstants& probes, thread float3& ambient_environment,
+                                              thread float3& gloss_environment, thread float3& legacy_environment,
+                                              const device uint* candidate_masks = nullptr, size_t candidate_word_offset = 0u)
 {
-    const float3 reflection = normalize(reflect(position, normal));
-    const float perceptual_roughness = 1.0 - glossiness;
-    const float3 gloss_direction = almetal_base_dominant_direction(
-        normal, reflection, perceptual_roughness);
-    const bool sample_ambient = !classic_mode;
-    const bool sample_gloss = pbr || glossiness > 0.0;
-    const bool sample_legacy = !pbr && environment_intensity > 0.0;
-    const float gloss_lod = perceptual_roughness * probes.config.y;
-    ALMetalBaseProbeSums sums{};
-    bool automatic = true;
-    int accepted_count = 0;
-    const int probe_count = clamp(int(probes.config.x), 1, 256);
-    int index = almetal_probe_start_index(position, probe_count, probes);
-    int neighbor = -1;
-    int neighbor_base = 0;
-    int neighbor_count = 0;
+    const float3           reflection           = normalize(reflect(position, normal));
+    const float            perceptual_roughness = 1.0 - glossiness;
+    const float3           gloss_direction      = almetal_base_dominant_direction(normal, reflection, perceptual_roughness);
+    const bool             sample_ambient       = !classic_mode;
+    const bool             sample_gloss         = pbr || glossiness > 0.0;
+    const bool             sample_legacy        = !pbr && environment_intensity > 0.0;
+    const float            gloss_lod            = perceptual_roughness * probes.config.y;
+    ALMetalProbeSums sums{};
+    bool                   automatic      = true;
+    int                    accepted_count = 0;
+    const int              probe_count    = clamp(int(probes.config.x), 1, 256);
+    int                    index          = almetal_probe_start_index(position, probe_count, probes);
+    int                    neighbor       = -1;
+    int                    neighbor_base  = 0;
+    int                    neighbor_count = 0;
     while (accepted_count < 32)
     {
         int candidate;
         if (neighbor < 0)
         {
-            if (index >= probe_count ||
-                probes.ref_params[index].w > -position.z)
+            if (index >= probe_count || probes.ref_params[index].w > -position.z)
             {
                 break;
             }
@@ -6685,16 +6737,13 @@ static void almetal_sample_base_probes(
         // A mask may only reject an existing failed containment test. Keep
         // traversal and neighbor pivot exactly where the original accepts it.
         if (candidate_masks && candidate >= 0 && candidate < 256 &&
-            (candidate_masks[candidate_word_offset + (uint(candidate) >> 5u)] &
-                (1u << (uint(candidate) & 31u))) == 0u)
+            (candidate_masks[candidate_word_offset + (uint(candidate) >> 5u)] & (1u << (uint(candidate) & 31u))) == 0u)
         {
             continue;
         }
-        bool boxed = false;
+        bool   boxed        = false;
         float3 box_position = 0.0;
-        if (!almetal_probe_holds<AutomaticSpheres>(
-                candidate, position, automatic,
-                boxed, box_position, probes))
+        if (!almetal_probe_holds<AutomaticSpheres>(candidate, position, automatic, boxed, box_position, probes))
         {
             continue;
         }
@@ -6702,44 +6751,33 @@ static void almetal_sample_base_probes(
         {
             automatic = false;
         }
-        almetal_base_probe_tap<AutomaticSpheres, AutomaticTapMath>(
-            candidate, position, box_position, normal, ambient,
-            sample_ambient, gloss_direction, gloss_lod, sample_gloss,
-            reflection, sample_legacy, radiance, irradiance,
-            probe_sampler, probes, sums);
+        sums = almetal_base_probe_tap<AutomaticSpheres, AutomaticTapMath>(
+            candidate, position, box_position, normal, ambient, sample_ambient, gloss_direction, gloss_lod, sample_gloss, reflection,
+            sample_legacy, radiance, irradiance, probe_sampler, probes, sums);
         ++accepted_count;
         if (neighbor < 0 && probes.ref_index[candidate].y != -1)
         {
-            neighbor_base = probes.ref_index[candidate].y;
-            neighbor_count = clamp(
-                probes.ref_index[candidate].z, 0, 64);
-            neighbor = 0;
+            neighbor_base  = probes.ref_index[candidate].y;
+            neighbor_count = clamp(probes.ref_index[candidate].z, 0, 64);
+            neighbor       = 0;
         }
     }
 
     if (automatic && accepted_count < 32)
     {
-        const float3 box_position = !AutomaticSpheres && probes.ref_index[0].w < 0
-            ? (probes.ref_box[0] * float4(position, 1.0)).xyz
-            : float3(0.0);
-        almetal_base_probe_tap<AutomaticSpheres, AutomaticTapMath>(
-            0, position, box_position, normal, ambient,
-            sample_ambient, gloss_direction, gloss_lod, sample_gloss,
-            reflection, sample_legacy, radiance, irradiance,
-            probe_sampler, probes, sums);
+        const float3 box_position =
+            !AutomaticSpheres && probes.ref_index[0].w < 0 ? (probes.ref_box[0] * float4(position, 1.0)).xyz : float3(0.0);
+        sums = almetal_base_probe_tap<AutomaticSpheres, AutomaticTapMath>(
+            0, position, box_position, normal, ambient, sample_ambient, gloss_direction, gloss_lod, sample_gloss, reflection, sample_legacy,
+            radiance, irradiance, probe_sampler, probes, sums);
     }
-    ambient_environment = sample_ambient
-        ? almetal_base_probe_mix<AutomaticSpheres>(
-              sums.ambient[0], sums.ambient[1], sums, automatic)
-        : ambient;
-    gloss_environment = sample_gloss
-        ? almetal_base_probe_mix<AutomaticSpheres>(
-              sums.gloss[0], sums.gloss[1], sums, automatic)
-        : float3(0.0);
+    ambient_environment =
+        sample_ambient ? almetal_base_probe_mix<AutomaticSpheres>(sums.ambient_auto, sums.ambient_manual, sums, automatic) : ambient;
+    gloss_environment =
+        sample_gloss ? almetal_base_probe_mix<AutomaticSpheres>(sums.gloss_auto, sums.gloss_manual, sums, automatic) : float3(0.0);
     legacy_environment = sample_legacy
-        ? almetal_base_probe_mix<AutomaticSpheres>(
-              sums.legacy[0], sums.legacy[1], sums, automatic)
-        : float3(0.0);
+                             ? almetal_base_probe_mix<AutomaticSpheres>(sums.legacy_auto, sums.legacy_manual, sums, automatic)
+                             : float3(0.0);
 }
 
 static float3 almetal_finish_hero_probe(
@@ -8075,76 +8113,82 @@ static float2 almetal_shadow_receiver_plane_bias(
         dz_duv * texel, float2(-0.01), float2(0.01));
 }
 
-static float almetal_shadow_gaussian_pcf(
-    texture2d_array<float> shadow_maps, uint cascade,
-    float3 uvz, uint2 resolution, float2 dz_texel,
-    uint quality, bool reverse_z)
+struct ALMetalShadowSum
 {
-    const uint filter_width = quality == 0u ? 2u :
-                              (quality == 1u ? 4u : 6u);
-    const float2 c = uvz.xy * float2(resolution);
-    const int2 base = int2(floor(c + 0.5)) -
-                      int2(int(filter_width / 2u));
-    const float sigma = float(filter_width) * 0.25;
-    const float inv2s2 = 1.0 / (2.0 * sigma * sigma);
-    const float edge = float(filter_width) * 0.5;
-    const float pedestal = exp(-edge * edge * inv2s2);
-    float wx[6];
-    float wy[6];
-    for (uint index = 0; index < filter_width; ++index)
-    {
-        const float dx =
-            float(base.x + int(index)) + 0.5 - c.x;
-        const float dy =
-            float(base.y + int(index)) + 0.5 - c.y;
-        wx[index] = max(0.0, exp(-dx * dx * inv2s2) - pedestal);
-        wy[index] = max(0.0, exp(-dy * dy * inv2s2) - pedestal);
-    }
+    float shadow, weight;
+};
+static float2 almetal_scalar_gaussian_weight(int2 base, uint index, float2 center, float inv2s2, float pedestal)
+{
+    const float dx = float(base.x + int(index)) + 0.5 - center.x;
+    const float dy = float(base.y + int(index)) + 0.5 - center.y;
+    return float2(max(0.0, exp(-dx * dx * inv2s2) - pedestal), max(0.0, exp(-dy * dy * inv2s2) - pedestal));
+}
+static ALMetalShadowSum almetal_scalar_gaussian_block(texture2d_array<float> shadow_maps, uint cascade, float3 uvz, uint2 resolution,
+                                                            float2 dz_texel, bool reverse_z, int2 base, float2 center, float block_slope,
+                                                            int2 block, float wx0, float wx1, float wy0, float wy1,
+                                                            ALMetalShadowSum sum)
+{
+    const int2   lower_left   = base + block;
+    const float2 block_offset = float2(lower_left) + 1.0 - center;
+    const float  reference    = uvz.z + dot(block_offset, dz_texel) + block_slope;
+    const float  d00          = almetal_shadow_depth(shadow_maps, cascade, lower_left, resolution);
+    const float  d10          = almetal_shadow_depth(shadow_maps, cascade, lower_left + int2(1, 0), resolution);
+    const float  d01          = almetal_shadow_depth(shadow_maps, cascade, lower_left + int2(0, 1), resolution);
+    const float  d11          = almetal_shadow_depth(shadow_maps, cascade, lower_left + int2(1, 1), resolution);
+    sum.shadow += almetal_shadow_compare(d00, reference, reverse_z) * wx0 * wy0;
+    sum.shadow += almetal_shadow_compare(d10, reference, reverse_z) * wx1 * wy0;
+    sum.shadow += almetal_shadow_compare(d01, reference, reverse_z) * wx0 * wy1;
+    sum.shadow += almetal_shadow_compare(d11, reference, reverse_z) * wx1 * wy1;
+    sum.weight += (wx0 + wx1) * (wy0 + wy1);
+    return sum;
+}
 
-    const float toward_lit = reverse_z ? 1.0 : -1.0;
-    const float block_slope = toward_lit * 0.5 *
-        (abs(dz_texel.x) + abs(dz_texel.y));
-    float shadow = 0.0;
-    float weight_sum = 0.0;
-    for (uint by = 0; by < filter_width; by += 2u)
-    {
-        for (uint bx = 0; bx < filter_width; bx += 2u)
-        {
-            const int2 lower_left =
-                base + int2(int(bx), int(by));
-            const float2 block_offset =
-                float2(lower_left) + 1.0 - c;
-            const float reference = uvz.z +
-                dot(block_offset, dz_texel) + block_slope;
-            const float d00 = almetal_shadow_depth(
-                shadow_maps, cascade, lower_left,
-                resolution);
-            const float d10 = almetal_shadow_depth(
-                shadow_maps, cascade, lower_left + int2(1, 0),
-                resolution);
-            const float d01 = almetal_shadow_depth(
-                shadow_maps, cascade, lower_left + int2(0, 1),
-                resolution);
-            const float d11 = almetal_shadow_depth(
-                shadow_maps, cascade, lower_left + int2(1, 1),
-                resolution);
-            shadow += almetal_shadow_compare(
-                          d00, reference, reverse_z) *
-                      wx[bx] * wy[by];
-            shadow += almetal_shadow_compare(
-                          d10, reference, reverse_z) *
-                      wx[bx + 1u] * wy[by];
-            shadow += almetal_shadow_compare(
-                          d01, reference, reverse_z) *
-                      wx[bx] * wy[by + 1u];
-            shadow += almetal_shadow_compare(
-                          d11, reference, reverse_z) *
-                      wx[bx + 1u] * wy[by + 1u];
-            weight_sum += (wx[bx] + wx[bx + 1u]) *
-                          (wy[by] + wy[by + 1u]);
-        }
-    }
-    return shadow / weight_sum;
+static float almetal_shadow_gaussian_pcf(texture2d_array<float> shadow_maps, uint cascade, float3 uvz, uint2 resolution,
+                                                float2 dz_texel, uint quality, bool reverse_z)
+{
+    const uint             filter_width = quality == 0u ? 2u : (quality == 1u ? 4u : 6u);
+    const float2           c            = uvz.xy * float2(resolution);
+    const int2             base         = int2(floor(c + 0.5)) - int2(int(filter_width / 2u));
+    const float            sigma        = float(filter_width) * 0.25;
+    const float            inv2s2       = 1.0 / (2.0 * sigma * sigma);
+    const float            edge         = float(filter_width) * 0.5;
+    const float            pedestal     = exp(-edge * edge * inv2s2);
+    const float2           w0           = almetal_scalar_gaussian_weight(base, 0u, c, inv2s2, pedestal);
+    const float2           w1           = almetal_scalar_gaussian_weight(base, 1u, c, inv2s2, pedestal);
+    const float2           w2           = filter_width > 2u ? almetal_scalar_gaussian_weight(base, 2u, c, inv2s2, pedestal) : float2(0.0);
+    const float2           w3           = filter_width > 3u ? almetal_scalar_gaussian_weight(base, 3u, c, inv2s2, pedestal) : float2(0.0);
+    const float2           w4           = filter_width > 4u ? almetal_scalar_gaussian_weight(base, 4u, c, inv2s2, pedestal) : float2(0.0);
+    const float2           w5           = filter_width > 5u ? almetal_scalar_gaussian_weight(base, 5u, c, inv2s2, pedestal) : float2(0.0);
+    const float            toward_lit   = reverse_z ? 1.0 : -1.0;
+    const float            block_slope  = toward_lit * 0.5 * (abs(dz_texel.x) + abs(dz_texel.y));
+    ALMetalShadowSum sum{ 0.0, 0.0 };
+    sum = almetal_scalar_gaussian_block(shadow_maps, cascade, uvz, resolution, dz_texel, reverse_z, base, c, block_slope, int2(0, 0), w0.x,
+                                        w1.x, w0.y, w1.y, sum);
+    if (filter_width > 2u)
+        sum = almetal_scalar_gaussian_block(shadow_maps, cascade, uvz, resolution, dz_texel, reverse_z, base, c, block_slope, int2(2, 0),
+                                            w2.x, w3.x, w0.y, w1.y, sum);
+    if (filter_width > 4u)
+        sum = almetal_scalar_gaussian_block(shadow_maps, cascade, uvz, resolution, dz_texel, reverse_z, base, c, block_slope, int2(4, 0),
+                                            w4.x, w5.x, w0.y, w1.y, sum);
+    if (filter_width > 2u)
+        sum = almetal_scalar_gaussian_block(shadow_maps, cascade, uvz, resolution, dz_texel, reverse_z, base, c, block_slope, int2(0, 2),
+                                            w0.x, w1.x, w2.y, w3.y, sum);
+    if (filter_width > 2u)
+        sum = almetal_scalar_gaussian_block(shadow_maps, cascade, uvz, resolution, dz_texel, reverse_z, base, c, block_slope, int2(2, 2),
+                                            w2.x, w3.x, w2.y, w3.y, sum);
+    if (filter_width > 4u)
+        sum = almetal_scalar_gaussian_block(shadow_maps, cascade, uvz, resolution, dz_texel, reverse_z, base, c, block_slope, int2(4, 2),
+                                            w4.x, w5.x, w2.y, w3.y, sum);
+    if (filter_width > 4u)
+        sum = almetal_scalar_gaussian_block(shadow_maps, cascade, uvz, resolution, dz_texel, reverse_z, base, c, block_slope, int2(0, 4),
+                                            w0.x, w1.x, w4.y, w5.y, sum);
+    if (filter_width > 4u)
+        sum = almetal_scalar_gaussian_block(shadow_maps, cascade, uvz, resolution, dz_texel, reverse_z, base, c, block_slope, int2(2, 4),
+                                            w2.x, w3.x, w4.y, w5.y, sum);
+    if (filter_width > 4u)
+        sum = almetal_scalar_gaussian_block(shadow_maps, cascade, uvz, resolution, dz_texel, reverse_z, base, c, block_slope, int2(4, 4),
+                                            w4.x, w5.x, w4.y, w5.y, sum);
+    return sum.shadow / sum.weight;
 }
 
 constant float2 almetal_pcss_blocker_disc[8] = {
@@ -8450,50 +8494,54 @@ static float3 almetal_world_water_transform_normal(
 // default probe zero. This is reflectionProbeF.glsl's water=true probe walk;
 // the automatic family is enabled only at the final mix so probe zero can
 // smooth the manual result without allowing other automatic probes in.
-static void almetal_water_probe_tap(
-    int index, float3 position, float3 box_position,
-    float3 gloss_direction, float gloss_lod,
-    texturecube_array<float> radiance, sampler probe_sampler,
-    constant ALMetalWorldReflectionProbeConstants& probes,
-    thread ALMetalBaseProbeSums& sums)
+static ALMetalProbeSums almetal_water_probe_tap(int index, float3 position, float3 box_position, float3 gloss_direction,
+                                                             float gloss_lod, texturecube_array<float> radiance, sampler probe_sampler,
+                                                             constant ALMetalWorldReflectionProbeConstants& probes,
+                                                             ALMetalProbeSums                         sums)
 {
     float distance_weight = 0.0;
     const float weight = almetal_probe_weight(
         index, position, box_position, distance_weight, probes);
-    const uint family =
-        clamp(abs(probes.ref_index[index].w), 0, 1) == 0 ? 0u : 1u;
-    sums.gloss[family] += almetal_probe_radiance(
-        index, position, box_position, gloss_direction, gloss_lod,
-        true, radiance, probe_sampler, probes) * weight;
-    sums.weight[family] += weight;
-    sums.distance_weight[family] += distance_weight;
+    if (clamp(abs(probes.ref_index[index].w), 0, 1) == 0)
+    {
+        sums.gloss_auto +=
+            almetal_probe_radiance(index, position, box_position, gloss_direction, gloss_lod, true, radiance, probe_sampler, probes) *
+            weight;
+        sums.weight_auto += weight;
+        sums.distance_auto += distance_weight;
+    }
+    else
+    {
+        sums.gloss_manual +=
+            almetal_probe_radiance(index, position, box_position, gloss_direction, gloss_lod, true, radiance, probe_sampler, probes) *
+            weight;
+        sums.weight_manual += weight;
+        sums.distance_manual += distance_weight;
+    }
+    return sums;
 }
 
-static float3 almetal_sample_water_probes(
-    float3 position, float3 normal, float glossiness,
-    texturecube_array<float> radiance, sampler probe_sampler,
-    constant ALMetalWorldReflectionProbeConstants& probes)
+static float3 almetal_sample_water_probes(float3 position, float3 normal, float glossiness, texturecube_array<float> radiance,
+                                                 sampler probe_sampler, constant ALMetalWorldReflectionProbeConstants& probes)
 {
-    const float3 reflection = normalize(reflect(position, normal));
-    const float perceptual_roughness = 1.0 - glossiness;
-    const float3 gloss_direction = almetal_base_dominant_direction(
-        normal, reflection, perceptual_roughness);
-    const float gloss_lod = perceptual_roughness * probes.config.y;
-    ALMetalBaseProbeSums sums{};
-    const bool automatic = false;
-    int accepted_count = 0;
-    const int probe_count = clamp(int(probes.config.x), 1, 256);
-    int index = almetal_probe_start_index(position, probe_count, probes);
-    int neighbor = -1;
-    int neighbor_base = 0;
-    int neighbor_count = 0;
+    const float3           reflection           = normalize(reflect(position, normal));
+    const float            perceptual_roughness = 1.0 - glossiness;
+    const float3           gloss_direction      = almetal_base_dominant_direction(normal, reflection, perceptual_roughness);
+    const float            gloss_lod            = perceptual_roughness * probes.config.y;
+    ALMetalProbeSums sums{};
+    const bool             automatic      = false;
+    int                    accepted_count = 0;
+    const int              probe_count    = clamp(int(probes.config.x), 1, 256);
+    int                    index          = almetal_probe_start_index(position, probe_count, probes);
+    int                    neighbor       = -1;
+    int                    neighbor_base  = 0;
+    int                    neighbor_count = 0;
     while (accepted_count < 32)
     {
         int candidate;
         if (neighbor < 0)
         {
-            if (index >= probe_count ||
-                probes.ref_params[index].w > -position.z)
+            if (index >= probe_count || probes.ref_params[index].w > -position.z)
             {
                 break;
             }
@@ -8518,40 +8566,29 @@ static float3 almetal_sample_water_probes(
             }
         }
 
-        bool boxed = false;
+        bool   boxed        = false;
         float3 box_position = 0.0;
-        if (!almetal_probe_holds(
-                candidate, position, automatic,
-                boxed, box_position, probes))
+        if (!almetal_probe_holds(candidate, position, automatic, boxed, box_position, probes))
         {
             continue;
         }
-        almetal_water_probe_tap(
-            candidate, position, box_position,
-            gloss_direction, gloss_lod,
-            radiance, probe_sampler, probes, sums);
+        sums = almetal_water_probe_tap(candidate, position, box_position, gloss_direction, gloss_lod, radiance, probe_sampler,
+                                              probes, sums);
         ++accepted_count;
         if (neighbor < 0 && probes.ref_index[candidate].y != -1)
         {
-            neighbor_base = probes.ref_index[candidate].y;
-            neighbor_count = clamp(
-                probes.ref_index[candidate].z, 0, 64);
-            neighbor = 0;
+            neighbor_base  = probes.ref_index[candidate].y;
+            neighbor_count = clamp(probes.ref_index[candidate].z, 0, 64);
+            neighbor       = 0;
         }
     }
 
     if (accepted_count < 32)
     {
-        const float3 box_position = probes.ref_index[0].w < 0
-            ? (probes.ref_box[0] * float4(position, 1.0)).xyz
-            : float3(0.0);
-        almetal_water_probe_tap(
-            0, position, box_position,
-            gloss_direction, gloss_lod,
-            radiance, probe_sampler, probes, sums);
+        const float3 box_position = probes.ref_index[0].w < 0 ? (probes.ref_box[0] * float4(position, 1.0)).xyz : float3(0.0);
+        sums = almetal_water_probe_tap(0, position, box_position, gloss_direction, gloss_lod, radiance, probe_sampler, probes, sums);
     }
-    return almetal_base_probe_mix(
-        sums.gloss[0], sums.gloss[1], sums, true);
+    return almetal_base_probe_mix(sums.gloss_auto, sums.gloss_manual, sums, true);
 }
 
 static float3 almetal_sample_water_environment(
@@ -10067,42 +10104,33 @@ static float4 almetal_world_terrain_hermite_derivative(float value)
          3.0 * squared - 2.0 * value);
 }
 
-static ALMetalWorldTerrainSurface almetal_world_terrain_height_smooth(
-    texture2d<float> height_map, float2 grid)
+static ALMetalWorldTerrainSurface almetal_world_terrain_height_smooth(texture2d<float> height_map, float2 grid)
 {
-    const int2 cell = int2(floor(grid));
+    const int2   cell     = int2(floor(grid));
     const float2 fraction = grid - float2(cell);
 
-    float row0[4];
-    float row1[4];
-    for (int column = 0; column < 4; ++column)
-    {
-        row0[column] = almetal_world_terrain_height_at(
-            height_map, cell + int2(column - 1, 0));
-        row1[column] = almetal_world_terrain_height_at(
-            height_map, cell + int2(column - 1, 1));
-    }
-    const float c0m = almetal_world_terrain_height_at(
-        height_map, cell + int2(0, -1));
-    const float c0p = almetal_world_terrain_height_at(
-        height_map, cell + int2(0, 2));
-    const float c1m = almetal_world_terrain_height_at(
-        height_map, cell + int2(1, -1));
-    const float c1p = almetal_world_terrain_height_at(
-        height_map, cell + int2(1, 2));
+    const float row0_0 = almetal_world_terrain_height_at(height_map, cell + int2(0 - 1, 0));
+    const float row1_0 = almetal_world_terrain_height_at(height_map, cell + int2(0 - 1, 1));
+    const float row0_1 = almetal_world_terrain_height_at(height_map, cell + int2(1 - 1, 0));
+    const float row1_1 = almetal_world_terrain_height_at(height_map, cell + int2(1 - 1, 1));
+    const float row0_2 = almetal_world_terrain_height_at(height_map, cell + int2(2 - 1, 0));
+    const float row1_2 = almetal_world_terrain_height_at(height_map, cell + int2(2 - 1, 1));
+    const float row0_3 = almetal_world_terrain_height_at(height_map, cell + int2(3 - 1, 0));
+    const float row1_3 = almetal_world_terrain_height_at(height_map, cell + int2(3 - 1, 1));
 
-    const float f00 = row0[1];
-    const float f10 = row0[2];
-    const float f01 = row1[1];
-    const float f11 = row1[2];
-    const float fx00 = almetal_world_terrain_limited_slope(
-        row0[0], f00, f10);
-    const float fx10 = almetal_world_terrain_limited_slope(
-        f00, f10, row0[3]);
-    const float fx01 = almetal_world_terrain_limited_slope(
-        row1[0], f01, f11);
-    const float fx11 = almetal_world_terrain_limited_slope(
-        f01, f11, row1[3]);
+    const float c0m = almetal_world_terrain_height_at(height_map, cell + int2(0, -1));
+    const float c0p = almetal_world_terrain_height_at(height_map, cell + int2(0, 2));
+    const float c1m = almetal_world_terrain_height_at(height_map, cell + int2(1, -1));
+    const float c1p = almetal_world_terrain_height_at(height_map, cell + int2(1, 2));
+
+    const float f00  = row0_1;
+    const float f10  = row0_2;
+    const float f01  = row1_1;
+    const float f11  = row1_2;
+    const float fx00 = almetal_world_terrain_limited_slope(row0_0, f00, f10);
+    const float fx10 = almetal_world_terrain_limited_slope(f00, f10, row0_3);
+    const float fx01 = almetal_world_terrain_limited_slope(row1_0, f01, f11);
+    const float fx11 = almetal_world_terrain_limited_slope(f01, f11, row1_3);
     const float fy00 = almetal_world_terrain_limited_slope(c0m, f00, f01);
     const float fy01 = almetal_world_terrain_limited_slope(f00, f01, c0p);
     const float fy10 = almetal_world_terrain_limited_slope(c1m, f10, f11);
@@ -10114,31 +10142,13 @@ static ALMetalWorldTerrainSurface almetal_world_terrain_height_smooth(
     const float4 dv = almetal_world_terrain_hermite_derivative(fraction.y);
 
     ALMetalWorldTerrainSurface result;
-    result.height =
-        hu.x * (hv.x * f00 + hv.y * f01) +
-        hu.y * (hv.x * f10 + hv.y * f11) +
-        hu.z * (hv.x * fx00 + hv.y * fx01) +
-        hu.w * (hv.x * fx10 + hv.y * fx11) +
-        hu.x * (hv.z * fy00 + hv.w * fy01) +
-        hu.y * (hv.z * fy10 + hv.w * fy11);
-    result.gradient.x =
-        du.x * (hv.x * f00 + hv.y * f01) +
-        du.y * (hv.x * f10 + hv.y * f11) +
-        du.z * (hv.x * fx00 + hv.y * fx01) +
-        du.w * (hv.x * fx10 + hv.y * fx11) +
-        du.x * (hv.z * fy00 + hv.w * fy01) +
-        du.y * (hv.z * fy10 + hv.w * fy11);
-    result.gradient.y =
-        hu.x * (dv.x * f00 + dv.y * f01) +
-        hu.y * (dv.x * f10 + dv.y * f11) +
-        hu.z * (dv.x * fx00 + dv.y * fx01) +
-        hu.w * (dv.x * fx10 + dv.y * fx11) +
-        hu.x * (dv.z * fy00 + dv.w * fy01) +
-        hu.y * (dv.z * fy10 + dv.w * fy11);
-    result.height = clamp(
-        result.height,
-        min(min(f00, f10), min(f01, f11)),
-        max(max(f00, f10), max(f01, f11)));
+    result.height = hu.x * (hv.x * f00 + hv.y * f01) + hu.y * (hv.x * f10 + hv.y * f11) + hu.z * (hv.x * fx00 + hv.y * fx01) +
+                    hu.w * (hv.x * fx10 + hv.y * fx11) + hu.x * (hv.z * fy00 + hv.w * fy01) + hu.y * (hv.z * fy10 + hv.w * fy11);
+    result.gradient.x = du.x * (hv.x * f00 + hv.y * f01) + du.y * (hv.x * f10 + hv.y * f11) + du.z * (hv.x * fx00 + hv.y * fx01) +
+                        du.w * (hv.x * fx10 + hv.y * fx11) + du.x * (hv.z * fy00 + hv.w * fy01) + du.y * (hv.z * fy10 + hv.w * fy11);
+    result.gradient.y = hu.x * (dv.x * f00 + dv.y * f01) + hu.y * (dv.x * f10 + dv.y * f11) + hu.z * (dv.x * fx00 + dv.y * fx01) +
+                        hu.w * (dv.x * fx10 + dv.y * fx11) + hu.x * (dv.z * fy00 + dv.w * fy01) + hu.y * (dv.z * fy10 + dv.w * fy11);
+    result.height = clamp(result.height, min(min(f00, f10), min(f01, f11)), max(max(f00, f10), max(f01, f11)));
     return result;
 }
 
@@ -10324,15 +10334,6 @@ struct ALMetalWorldTerrainHexPlace
     int2 base;
 };
 
-struct ALMetalWorldTerrainHexTile
-{
-    int2 corner[3];
-    int2 base;
-    float2 q;
-    float3 weight;
-    uint type;
-};
-
 static float2 almetal_world_terrain_hex_skew(float2 point)
 {
     return float2(
@@ -10403,97 +10404,99 @@ static ALMetalWorldTerrainHexPlace almetal_world_terrain_hex_place(
     return place;
 }
 
-static ALMetalWorldTerrainHexTile almetal_world_terrain_hex_tile(
-    float2 uv, ALMetalWorldTerrainHexPlace place)
+struct ALMetalTerrainHexTile
+{
+    int2   corner0, corner1, corner2;
+    int2   base;
+    float2 q;
+    float3 weight;
+    uint   type;
+};
+
+static ALMetalTerrainHexTile almetal_world_terrain_hex_tile(float2 uv, ALMetalWorldTerrainHexPlace place)
 {
     constexpr float grid_scale = 3.4641016;
-    const float2 q = place.fraction +
-        almetal_world_terrain_hex_skew(uv * grid_scale);
-    const float2 cell_float = floor(q);
-    const int2 cell = int2(cell_float);
-    int2 corner0;
-    int2 corner1;
-    int2 corner2;
-    float3 barycentric;
-    almetal_world_terrain_hex_triangle(
-        q - cell_float, corner0, corner1, corner2, barycentric);
+    const float2    q          = place.fraction + almetal_world_terrain_hex_skew(uv * grid_scale);
+    const float2    cell_float = floor(q);
+    const int2      cell       = int2(cell_float);
+    int2            corner0;
+    int2            corner1;
+    int2            corner2;
+    float3          barycentric;
+    almetal_world_terrain_hex_triangle(q - cell_float, corner0, corner1, corner2, barycentric);
 
-    ALMetalWorldTerrainHexTile tile;
-    tile.corner[0] = cell + corner0;
-    tile.corner[1] = cell + corner1;
-    tile.corner[2] = cell + corner2;
-    tile.base = place.base;
-    tile.q = q;
-    tile.type = almetal_world_terrain_hex_sharpen(
-        barycentric, tile.weight);
+    ALMetalTerrainHexTile tile;
+    tile.corner0 = cell + corner0;
+    tile.corner1 = cell + corner1;
+    tile.corner2 = cell + corner2;
+    tile.base    = place.base;
+    tile.q       = q;
+    tile.type    = almetal_world_terrain_hex_sharpen(barycentric, tile.weight);
     return tile;
 }
 
-static float2x2 almetal_world_terrain_hex_cell(
-    ALMetalWorldTerrainHexTile tile, uint cell,
-    thread float2& texcoord)
+static float2x2 almetal_world_terrain_hex_cell(ALMetalTerrainHexTile tile, int2 corner, thread float2& texcoord)
 {
-    const uint hash = almetal_world_terrain_hex_hash(
-        uint2(tile.base) + uint2(tile.corner[cell]));
-    const float2 offset = float2(
-        hash & 0x7ffu, (hash >> 11) & 0x7ffu) * (1.0 / 2048.0);
-    const float angle =
-        (float(hash >> 22) * (1.0 / 512.0) - 1.0) * M_PI_F;
-    const float cosine = cos(angle);
-    const float sine = sin(angle);
-    const float2x2 rotation = float2x2(
-        float2(cosine, sine), float2(-sine, cosine));
-    const float2 lattice = tile.q - float2(tile.corner[cell]);
-    const float2 from_center = float2(
-        lattice.x + 0.5 * lattice.y,
-        0.8660254 * lattice.y) * (1.0 / 3.4641016);
-    texcoord = rotation * from_center + offset;
+    const uint     hash        = almetal_world_terrain_hex_hash(uint2(tile.base) + uint2(corner));
+    const float2   offset      = float2(hash & 0x7ffu, (hash >> 11) & 0x7ffu) * (1.0 / 2048.0);
+    const float    angle       = (float(hash >> 22) * (1.0 / 512.0) - 1.0) * M_PI_F;
+    const float    cosine      = cos(angle);
+    const float    sine        = sin(angle);
+    const float2x2 rotation    = float2x2(float2(cosine, sine), float2(-sine, cosine));
+    const float2   lattice     = tile.q - float2(corner);
+    const float2   from_center = float2(lattice.x + 0.5 * lattice.y, 0.8660254 * lattice.y) * (1.0 / 3.4641016);
+    texcoord                   = rotation * from_center + offset;
     return rotation;
 }
 
-static float4 almetal_world_terrain_detail_fetch(
-    texture2d<float> detail_texture, sampler detail_sampler,
-    float2 texcoord, float2 texcoord_dx, float2 texcoord_dy,
-    uint projection, float side,
-    constant ALMetalWorldTerrainConstants& constants,
-    constant float4& material_sampling)
+static float4 almetal_world_terrain_detail_fetch(texture2d<float> detail_texture, sampler detail_sampler, float2 texcoord,
+                                                        float2 texcoord_dx, float2 texcoord_dy, uint projection, float side,
+                                                        constant ALMetalWorldTerrainConstants& constants,
+                                                        constant float4&                       material_sampling)
 {
     // Scale the explicit material footprint without changing its UVs or anisotropy.
     texcoord_dx *= material_sampling.y;
     texcoord_dy *= material_sampling.y;
     if (constants.config.z == 0)
     {
-        return detail_texture.sample(
-            detail_sampler, texcoord,
-            gradient2d(texcoord_dx, texcoord_dy));
+        return detail_texture.sample(detail_sampler, texcoord, gradient2d(texcoord_dx, texcoord_dy));
     }
 
-    const ALMetalWorldTerrainHexTile tile =
-        almetal_world_terrain_hex_tile(
-            texcoord,
-            almetal_world_terrain_hex_place(
-                constants, 0, projection, side));
-    float4 cells[3] = {};
+    const ALMetalTerrainHexTile tile =
+        almetal_world_terrain_hex_tile(texcoord, almetal_world_terrain_hex_place(constants, 0, projection, side));
+    float4 cell0 = 0.0, cell1 = 0.0, cell2 = 0.0;
     float3 luma = 0.0;
-    for (uint cell = 0; cell < 3; ++cell)
     {
-        if ((tile.type & (1u << cell)) != 0)
+        if ((tile.type & (1u << 0u)) != 0)
         {
-            float2 cell_texcoord;
-            const float2x2 rotation = almetal_world_terrain_hex_cell(
-                tile, cell, cell_texcoord);
-            cells[cell] = detail_texture.sample(
-                detail_sampler, cell_texcoord,
-                gradient2d(rotation * texcoord_dx,
-                           rotation * texcoord_dy));
-            luma[cell] = dot(cells[cell].rgb,
-                             float3(0.299, 0.587, 0.114));
+            float2         cell_texcoord;
+            const float2x2 rotation = almetal_world_terrain_hex_cell(tile, tile.corner0, cell_texcoord);
+            cell0  = detail_texture.sample(detail_sampler, cell_texcoord, gradient2d(rotation * texcoord_dx, rotation * texcoord_dy));
+            luma.x = dot(cell0.rgb, float3(0.299, 0.587, 0.114));
         }
     }
+    {
+        if ((tile.type & (1u << 1u)) != 0)
+        {
+            float2         cell_texcoord;
+            const float2x2 rotation = almetal_world_terrain_hex_cell(tile, tile.corner1, cell_texcoord);
+            cell1  = detail_texture.sample(detail_sampler, cell_texcoord, gradient2d(rotation * texcoord_dx, rotation * texcoord_dy));
+            luma.y = dot(cell1.rgb, float3(0.299, 0.587, 0.114));
+        }
+    }
+    {
+        if ((tile.type & (1u << 2u)) != 0)
+        {
+            float2         cell_texcoord;
+            const float2x2 rotation = almetal_world_terrain_hex_cell(tile, tile.corner2, cell_texcoord);
+            cell2  = detail_texture.sample(detail_sampler, cell_texcoord, gradient2d(rotation * texcoord_dx, rotation * texcoord_dy));
+            luma.z = dot(cell2.rgb, float3(0.299, 0.587, 0.114));
+        }
+    }
+
     float3 weight = tile.weight * mix(float3(1.0), luma, 0.6);
     weight /= dot(weight, float3(1.0));
-    return cells[0] * weight.x + cells[1] * weight.y +
-           cells[2] * weight.z;
+    return cell0 * weight.x + cell1 * weight.y + cell2 * weight.z;
 }
 
 static float4 almetal_world_terrain_detail_sample(
@@ -10566,14 +10569,29 @@ fragment ALMetalWorldGBufferOutput almetal_world_terrain_fragment(
     const ALMetalWorldTerrainProjection projection =
         almetal_world_terrain_projection(input, height_map, constants);
     float4 color = 0.0;
-    for (uint detail = 0; detail < 4; ++detail)
+    if (usage.x != 0.0)
     {
-        if (usage[detail] != 0.0)
-        {
-            color += almetal_world_terrain_detail_sample(
-                detail_textures[detail], detail_sampler, input,
-                projection, constants, material_sampling) * weight[detail];
-        }
+        color += almetal_world_terrain_detail_sample(
+            detail_textures[0], detail_sampler, input,
+            projection, constants, material_sampling) * weight.x;
+    }
+    if (usage.y != 0.0)
+    {
+        color += almetal_world_terrain_detail_sample(
+            detail_textures[1], detail_sampler, input,
+            projection, constants, material_sampling) * weight.y;
+    }
+    if (usage.z != 0.0)
+    {
+        color += almetal_world_terrain_detail_sample(
+            detail_textures[2], detail_sampler, input,
+            projection, constants, material_sampling) * weight.z;
+    }
+    if (usage.w != 0.0)
+    {
+        color += almetal_world_terrain_detail_sample(
+            detail_textures[3], detail_sampler, input,
+            projection, constants, material_sampling) * weight.w;
     }
     if (constants.config.y != 0)
     {
@@ -10665,68 +10683,83 @@ static ALMetalWorldTerrainPBRMix almetal_world_terrain_pbr_fetch(
 }
 
 static ALMetalWorldTerrainPBRMix almetal_world_terrain_pbr_sample(
-    texture2d<float> base_color_texture,
-    texture2d<float> normal_texture,
-    texture2d<float> orm_texture,
-    texture2d<float> emissive_texture,
-    sampler material_sampler, float2 texcoord,
-    float2 texcoord_dx, float2 texcoord_dy,
-    uint material, uint projection, float side,
-    constant ALMetalWorldTerrainConstants& constants,
-    constant float4& material_sampling)
+    texture2d<float> base_color_texture, texture2d<float> normal_texture, texture2d<float> orm_texture, texture2d<float> emissive_texture,
+    sampler material_sampler, float2 texcoord, float2 texcoord_dx, float2 texcoord_dy, uint material, uint projection, float side,
+    constant ALMetalWorldTerrainConstants& constants, constant float4& material_sampling)
 {
     const uint detail = constants.pbr_config.x;
     if (constants.config.z == 0)
     {
-        return almetal_world_terrain_pbr_fetch(
-            base_color_texture, normal_texture, orm_texture,
-            emissive_texture, material_sampler, texcoord,
-            texcoord_dx, texcoord_dy, detail, material_sampling);
+        return almetal_world_terrain_pbr_fetch(base_color_texture, normal_texture, orm_texture, emissive_texture, material_sampler,
+                                               texcoord, texcoord_dx, texcoord_dy, detail, material_sampling);
     }
 
-    const ALMetalWorldTerrainHexTile tile =
-        almetal_world_terrain_hex_tile(
-            texcoord,
-            almetal_world_terrain_hex_place(
-                constants, material, projection, side));
-    ALMetalWorldTerrainPBRMix cells[3];
-    float2 slopes[3];
-    float3 luma = 0.0;
-    for (uint cell = 0; cell < 3; ++cell)
+    const ALMetalTerrainHexTile tile =
+        almetal_world_terrain_hex_tile(texcoord, almetal_world_terrain_hex_place(constants, material, projection, side));
+    ALMetalWorldTerrainPBRMix cell0, cell1, cell2;
+    float2                    slope0, slope1, slope2;
+    float3                    luma = 0.0;
     {
-        cells[cell] = almetal_world_terrain_pbr_zero();
-        slopes[cell] = 0.0;
-        if ((tile.type & (1u << cell)) != 0)
+        cell0  = almetal_world_terrain_pbr_zero();
+        slope0 = 0.0;
+        if ((tile.type & (1u << 0u)) != 0)
         {
-            float2 cell_texcoord;
-            const float2x2 rotation = almetal_world_terrain_hex_cell(
-                tile, cell, cell_texcoord);
-            cells[cell] = almetal_world_terrain_pbr_fetch(
-                base_color_texture, normal_texture, orm_texture,
-                emissive_texture, material_sampler, cell_texcoord,
-                rotation * texcoord_dx, rotation * texcoord_dy, detail, material_sampling);
-            luma[cell] = dot(cells[cell].color.rgb,
-                             float3(0.299, 0.587, 0.114));
+            float2         cell_texcoord;
+            const float2x2 rotation = almetal_world_terrain_hex_cell(tile, tile.corner0, cell_texcoord);
+            cell0 =
+                almetal_world_terrain_pbr_fetch(base_color_texture, normal_texture, orm_texture, emissive_texture, material_sampler,
+                                                cell_texcoord, rotation * texcoord_dx, rotation * texcoord_dy, detail, material_sampling);
+            luma.x = dot(cell0.color.rgb, float3(0.299, 0.587, 0.114));
             if (detail >= 2)
             {
-                slopes[cell] =
-                    (cells[cell].normal.xy * rotation) /
-                    max(cells[cell].normal.z, 0.015625);
+                slope0 = (cell0.normal.xy * rotation) / max(cell0.normal.z, 0.015625);
             }
         }
     }
+    {
+        cell1  = almetal_world_terrain_pbr_zero();
+        slope1 = 0.0;
+        if ((tile.type & (1u << 1u)) != 0)
+        {
+            float2         cell_texcoord;
+            const float2x2 rotation = almetal_world_terrain_hex_cell(tile, tile.corner1, cell_texcoord);
+            cell1 =
+                almetal_world_terrain_pbr_fetch(base_color_texture, normal_texture, orm_texture, emissive_texture, material_sampler,
+                                                cell_texcoord, rotation * texcoord_dx, rotation * texcoord_dy, detail, material_sampling);
+            luma.y = dot(cell1.color.rgb, float3(0.299, 0.587, 0.114));
+            if (detail >= 2)
+            {
+                slope1 = (cell1.normal.xy * rotation) / max(cell1.normal.z, 0.015625);
+            }
+        }
+    }
+    {
+        cell2  = almetal_world_terrain_pbr_zero();
+        slope2 = 0.0;
+        if ((tile.type & (1u << 2u)) != 0)
+        {
+            float2         cell_texcoord;
+            const float2x2 rotation = almetal_world_terrain_hex_cell(tile, tile.corner2, cell_texcoord);
+            cell2 =
+                almetal_world_terrain_pbr_fetch(base_color_texture, normal_texture, orm_texture, emissive_texture, material_sampler,
+                                                cell_texcoord, rotation * texcoord_dx, rotation * texcoord_dy, detail, material_sampling);
+            luma.z = dot(cell2.color.rgb, float3(0.299, 0.587, 0.114));
+            if (detail >= 2)
+            {
+                slope2 = (cell2.normal.xy * rotation) / max(cell2.normal.z, 0.015625);
+            }
+        }
+    }
+
     float3 weight = tile.weight * mix(float3(1.0), luma, 0.6);
     weight /= dot(weight, float3(1.0));
-    ALMetalWorldTerrainPBRMix result =
-        almetal_world_terrain_pbr_zero();
-    result = almetal_world_terrain_pbr_add(result, cells[0], weight.x);
-    result = almetal_world_terrain_pbr_add(result, cells[1], weight.y);
-    result = almetal_world_terrain_pbr_add(result, cells[2], weight.z);
+    ALMetalWorldTerrainPBRMix result = almetal_world_terrain_pbr_zero();
+    result                           = almetal_world_terrain_pbr_add(result, cell0, weight.x);
+    result                           = almetal_world_terrain_pbr_add(result, cell1, weight.y);
+    result                           = almetal_world_terrain_pbr_add(result, cell2, weight.z);
     if (detail >= 2)
     {
-        result.normal = float3(
-            slopes[0] * weight.x + slopes[1] * weight.y +
-            slopes[2] * weight.z, 1.0);
+        result.normal = float3(slope0 * weight.x + slope1 * weight.y + slope2 * weight.z, 1.0);
     }
     return result;
 }
@@ -10930,40 +10963,61 @@ fragment ALMetalWorldGBufferOutput almetal_world_pbr_terrain_fragment(
     }
     else
     {
-        float3 stored_weight = max(
-            blend_map.sample(
-                blend_sampler, input.region_texcoord).rgb,
-            float3(0.0));
+        float3 stored_weight = max(blend_map.sample(blend_sampler, input.region_texcoord).rgb, float3(0.0));
         stored_weight /= max(dot(stored_weight, float3(1.0)), 1.0);
-        material_weight = float4(
-            1.0 - dot(stored_weight, float3(1.0)), stored_weight);
+        material_weight = float4(1.0 - dot(stored_weight, float3(1.0)), stored_weight);
     }
 
-    const ALMetalWorldTerrainProjection projection =
-        almetal_world_terrain_projection(input, height_map, constants);
-    ALMetalWorldTerrainPBRMix mixed =
-        almetal_world_terrain_pbr_zero();
-    float coverage = 0.0;
-    float minimum_alpha = 0.0;
-    for (uint material = 0; material < 4; ++material)
+    const ALMetalWorldTerrainProjection projection    = almetal_world_terrain_projection(input, height_map, constants);
+    ALMetalWorldTerrainPBRMix           mixed         = almetal_world_terrain_pbr_zero();
+    float                               coverage      = 0.0;
+    float                               minimum_alpha = 0.0;
     {
-        if (material_weight[material] > 0.0)
+        if (material_weight.x > 0.0)
         {
-            const ALMetalWorldTerrainPBRMix sample =
-                almetal_world_terrain_pbr_sample_material(
-                    input, projection, point_dx, point_dy,
-                    geometric_normal_region,
-                    base_color_textures[material],
-                    normal_textures[material], orm_textures[material],
-                    emissive_textures[material], material_sampler,
-                    material, constants, material_sampling);
-            mixed = almetal_world_terrain_pbr_add(
-                mixed, sample, material_weight[material]);
-            const float cutoff =
-                constants.pbr_slots[material].properties.z;
-            coverage += material_weight[material] *
-                (cutoff < 0.0 ? 1.0 : sample.color.a);
-            minimum_alpha += material_weight[material] * max(cutoff, 0.0);
+            const ALMetalWorldTerrainPBRMix sample = almetal_world_terrain_pbr_sample_material(
+                input, projection, point_dx, point_dy, geometric_normal_region, base_color_textures[0u], normal_textures[0u],
+                orm_textures[0u], emissive_textures[0u], material_sampler, 0u, constants, material_sampling);
+            mixed              = almetal_world_terrain_pbr_add(mixed, sample, material_weight.x);
+            const float cutoff = constants.pbr_slots[0u].properties.z;
+            coverage += material_weight.x * (cutoff < 0.0 ? 1.0 : sample.color.a);
+            minimum_alpha += material_weight.x * max(cutoff, 0.0);
+        }
+    }
+    {
+        if (material_weight.y > 0.0)
+        {
+            const ALMetalWorldTerrainPBRMix sample = almetal_world_terrain_pbr_sample_material(
+                input, projection, point_dx, point_dy, geometric_normal_region, base_color_textures[1u], normal_textures[1u],
+                orm_textures[1u], emissive_textures[1u], material_sampler, 1u, constants, material_sampling);
+            mixed              = almetal_world_terrain_pbr_add(mixed, sample, material_weight.y);
+            const float cutoff = constants.pbr_slots[1u].properties.z;
+            coverage += material_weight.y * (cutoff < 0.0 ? 1.0 : sample.color.a);
+            minimum_alpha += material_weight.y * max(cutoff, 0.0);
+        }
+    }
+    {
+        if (material_weight.z > 0.0)
+        {
+            const ALMetalWorldTerrainPBRMix sample = almetal_world_terrain_pbr_sample_material(
+                input, projection, point_dx, point_dy, geometric_normal_region, base_color_textures[2u], normal_textures[2u],
+                orm_textures[2u], emissive_textures[2u], material_sampler, 2u, constants, material_sampling);
+            mixed              = almetal_world_terrain_pbr_add(mixed, sample, material_weight.z);
+            const float cutoff = constants.pbr_slots[2u].properties.z;
+            coverage += material_weight.z * (cutoff < 0.0 ? 1.0 : sample.color.a);
+            minimum_alpha += material_weight.z * max(cutoff, 0.0);
+        }
+    }
+    {
+        if (material_weight.w > 0.0)
+        {
+            const ALMetalWorldTerrainPBRMix sample = almetal_world_terrain_pbr_sample_material(
+                input, projection, point_dx, point_dy, geometric_normal_region, base_color_textures[3u], normal_textures[3u],
+                orm_textures[3u], emissive_textures[3u], material_sampler, 3u, constants, material_sampling);
+            mixed              = almetal_world_terrain_pbr_add(mixed, sample, material_weight.w);
+            const float cutoff = constants.pbr_slots[3u].properties.z;
+            coverage += material_weight.w * (cutoff < 0.0 ? 1.0 : sample.color.a);
+            minimum_alpha += material_weight.w * max(cutoff, 0.0);
         }
     }
     constexpr float quantization_bias = 1.0 / 512.0;
@@ -12353,6 +12407,58 @@ static uint almetal_world_probe_pack_halves(float2 values)
     return uint(bits.x) | (uint(bits.y) << 16u);
 }
 
+static float3 almetal_scalar_probe_sh_sum(texture2d<float, access::read> partial, uint coefficient, uint rows)
+{
+    float3 sum = 0.0;
+    for (uint row = 0u; row < rows; ++row)
+        sum += partial.read(uint2(coefficient, row)).rgb;
+    return sum;
+}
+
+static uint4 almetal_scalar_probe_sh_pack(texture2d<float, access::read> partial, uint position, uint rows)
+{
+    if (position == 0u)
+    {
+        const float3 c0 = almetal_scalar_probe_sh_sum(partial, 0u, rows);
+        const float3 c1 = almetal_scalar_probe_sh_sum(partial, 1u, rows);
+        const float3 c2 = almetal_scalar_probe_sh_sum(partial, 2u, rows);
+        return uint4(almetal_world_probe_pack_halves(float2(clamp(c0.r, -65504.0, 65504.0), clamp(c0.g, -65504.0, 65504.0))),
+                     almetal_world_probe_pack_halves(float2(clamp(c0.b, -65504.0, 65504.0), clamp(c1.r, -65504.0, 65504.0))),
+                     almetal_world_probe_pack_halves(float2(clamp(c1.g, -65504.0, 65504.0), clamp(c1.b, -65504.0, 65504.0))),
+                     almetal_world_probe_pack_halves(float2(clamp(c2.r, -65504.0, 65504.0), clamp(c2.g, -65504.0, 65504.0))));
+    }
+    else if (position == 1u)
+    {
+        const float3 c2 = almetal_scalar_probe_sh_sum(partial, 2u, rows);
+        const float3 c3 = almetal_scalar_probe_sh_sum(partial, 3u, rows);
+        const float3 c4 = almetal_scalar_probe_sh_sum(partial, 4u, rows);
+        const float3 c5 = almetal_scalar_probe_sh_sum(partial, 5u, rows);
+        return uint4(almetal_world_probe_pack_halves(float2(clamp(c2.b, -65504.0, 65504.0), clamp(c3.r, -65504.0, 65504.0))),
+                     almetal_world_probe_pack_halves(float2(clamp(c3.g, -65504.0, 65504.0), clamp(c3.b, -65504.0, 65504.0))),
+                     almetal_world_probe_pack_halves(float2(clamp(c4.r, -65504.0, 65504.0), clamp(c4.g, -65504.0, 65504.0))),
+                     almetal_world_probe_pack_halves(float2(clamp(c4.b, -65504.0, 65504.0), clamp(c5.r, -65504.0, 65504.0))));
+    }
+    else if (position == 2u)
+    {
+        const float3 c5 = almetal_scalar_probe_sh_sum(partial, 5u, rows);
+        const float3 c6 = almetal_scalar_probe_sh_sum(partial, 6u, rows);
+        const float3 c7 = almetal_scalar_probe_sh_sum(partial, 7u, rows);
+        return uint4(almetal_world_probe_pack_halves(float2(clamp(c5.g, -65504.0, 65504.0), clamp(c5.b, -65504.0, 65504.0))),
+                     almetal_world_probe_pack_halves(float2(clamp(c6.r, -65504.0, 65504.0), clamp(c6.g, -65504.0, 65504.0))),
+                     almetal_world_probe_pack_halves(float2(clamp(c6.b, -65504.0, 65504.0), clamp(c7.r, -65504.0, 65504.0))),
+                     almetal_world_probe_pack_halves(float2(clamp(c7.g, -65504.0, 65504.0), clamp(c7.b, -65504.0, 65504.0))));
+    }
+    else if (position == 3u)
+    {
+        const float3 c8 = almetal_scalar_probe_sh_sum(partial, 8u, rows);
+        return uint4(almetal_world_probe_pack_halves(float2(clamp(c8.r, -65504.0, 65504.0), clamp(c8.g, -65504.0, 65504.0))),
+                     almetal_world_probe_pack_halves(float2(clamp(c8.b, -65504.0, 65504.0), 0.0)),
+                     almetal_world_probe_pack_halves(float2(0.0, 0.0)),
+                     almetal_world_probe_pack_halves(float2(0.0, 0.0)));
+    }
+    return uint4(0u);
+}
+
 kernel void almetal_world_probe_sh_reduce(
     texture2d<float, access::read> partial [[texture(0)]],
     texture2d<uint, access::write> destination [[texture(1)]],
@@ -12361,41 +12467,11 @@ kernel void almetal_world_probe_sh_reduce(
     uint position [[thread_position_in_grid]])
 {
     if (position >= 4u)
-    {
         return;
-    }
-    const uint first = (8u * position) / 3u;
-    const uint last = min((8u * position + 7u) / 3u, 8u);
-    float3 sums[4] = {
-        float3(0.0), float3(0.0), float3(0.0), float3(0.0),
-    };
-    const uint rows = 6u * constants.source_resolution;
-    for (uint coefficient = first; coefficient <= last; ++coefficient)
-    {
-        for (uint row = 0u; row < rows; ++row)
-        {
-            sums[coefficient - first] +=
-                partial.read(uint2(coefficient, row)).rgb;
-        }
-    }
-
-    float values[8];
-    for (uint index = 0u; index < 8u; ++index)
-    {
-        const uint packed_index = 8u * position + index;
-        const uint coefficient = packed_index / 3u;
-        values[index] = coefficient < 9u
-            ? clamp(sums[coefficient - first][packed_index - 3u * coefficient],
-                    -65504.0, 65504.0)
-            : 0.0;
-    }
-    const uint4 packed = uint4(
-        almetal_world_probe_pack_halves(float2(values[0], values[1])),
-        almetal_world_probe_pack_halves(float2(values[2], values[3])),
-        almetal_world_probe_pack_halves(float2(values[4], values[5])),
-        almetal_world_probe_pack_halves(float2(values[6], values[7])));
+    const uint4 packed = almetal_scalar_probe_sh_pack(partial, position, 6u * constants.source_resolution);
     destination.write(packed, uint2(position, constants.destination_row));
     packed_words[position] = packed;
+    return;
 }
 
 kernel void almetal_world_hero_probe_filter(
@@ -13630,349 +13706,6 @@ fragment float4 almetal_world_projector_light_fragment(
         pass_ceiling), 0.0);
 }
 
-static float4 almetal_projector_diffuse_cookie_batch(
-    texture2d_array<float> cookie,
-    sampler cookie_sampler,
-    float2 texcoord,
-    float lod,
-    float lod_range, uint layer)
-{
-    float4 color = cookie.sample(
-        cookie_sampler, texcoord, layer, level(lod));
-    const float2 distance_to_edge =
-        float2(0.5) - abs(texcoord - float2(0.5));
-    const float detail = min(lod / (lod_range * 0.5), 1.0);
-    const float edge = 0.25 * detail;
-    color *= clamp(min(distance_to_edge.x, distance_to_edge.y) /
-                       max(edge, 1.0e-6),
-                   0.0, 1.0);
-    return color;
-}
-
-static float4 almetal_projector_ambient_cookie_batch(
-    texture2d_array<float> cookie,
-    sampler cookie_sampler,
-    float2 texcoord,
-    float lod_range, uint layer)
-{
-    float4 color = cookie.sample(
-        cookie_sampler, texcoord, layer, level(lod_range));
-    const float2 delta = texcoord - float2(0.5);
-    const float radial = dot(delta, delta);
-    color *= clamp((0.25 - radial) / 0.25, 0.0, 1.0);
-    return color;
-}
-
-static float4 almetal_projector_specular_cookie_batch(
-    texture2d_array<float> cookie,
-    sampler cookie_sampler,
-    float2 texcoord,
-    float lod,
-    float lod_range, uint layer)
-{
-    float4 color = cookie.sample(
-        cookie_sampler, texcoord, layer, level(lod));
-    const float2 distance_to_edge =
-        float2(0.5) - abs(texcoord - float2(0.5));
-    const float detail = min(lod / (lod_range * 0.5), 1.0);
-    float distance = min(distance_to_edge.x, distance_to_edge.y);
-    distance *= min(1.0, distance * (lod_range - lod));
-    const float edge = 0.25 * detail;
-    color *= clamp(distance / max(edge, 1.0e-6), 0.0, 1.0);
-    return color;
-}
-
-static float3 almetal_unshadowed_projector_batch_light(
-    constant ALMetalWorldProjectorLightingConstants& constants,
-    float4 position, float3 center_vector, float center_distance,
-    float4 normal_sample, float3 normal, float3 base_color, float4 specular,
-    float3 view, float perceptual_roughness, float3 diffuse_color,
-    float3 specular_color, float3 energy_compensation,
-    texture2d_array<float> cookie_texture, sampler cookie_sampler, uint layer)
-{
-    const bool has_pbr = abs(normal_sample.a - 0.67) < 0.1;
-    const float normalized_distance =
-        center_distance / constants.position_radius.w;
-    const float light_distance =
-        -dot(center_vector, constants.projector_normal.xyz);
-    float4 projected = constants.projector_matrix * position;
-    if (projected.z < 0.0)
-    {
-        return float3(0.0);
-    }
-    projected.xyz /= projected.w;
-
-    const float distance_attenuation =
-        almetal_legacy_distance_attenuation(
-            normalized_distance, constants.color_falloff.w);
-    if (distance_attenuation <= 0.0)
-    {
-        return float3(0.0);
-    }
-
-    const bool in_cookie = projected.x > 0.0 && projected.x < 1.0 &&
-                           projected.y > 0.0 && projected.y < 1.0 &&
-                           (has_pbr || projected.z > 0.0);
-    if (!in_cookie && (has_pbr || !(normal_sample.b > 0.0)))
-    {
-        return float3(0.0);
-    }
-
-    const float shadow = 1.0;
-    const float3 origin_vector = constants.projector_origin.xyz - position.xyz;
-    float3 half_vector;
-    float3 light_direction;
-    float nh;
-    float nl;
-    float nv;
-    float vh;
-    almetal_legacy_half_vectors(
-        origin_vector, normal, view, half_vector, light_direction,
-        nh, nl, nv, vh);
-
-    const float lod_range = constants.sampling.x;
-    const float focus = constants.projector_origin.w;
-    const float projector_range = constants.projector_normal.w;
-    const float ambiance = constants.projector_plane.w;
-    const float pass_ceiling = almetal_world_light_pass_ceiling(constants.config.w);
-    float3 final_color = 0.0;
-
-    if (has_pbr)
-    {
-        if (projected.x > 0.0 && projected.x < 1.0 &&
-            projected.y > 0.0 && projected.y < 1.0)
-        {
-            float lit = 0.0;
-            float ambient_amount = 0.0;
-            if (dot(normal, light_direction) > 0.0)
-            {
-                ambient_amount += (nl * 0.5 + 0.5) * ambiance;
-                const float lod = clamp(
-                    (light_distance - focus) / projector_range,
-                    0.0, 1.0) * lod_range;
-                const float4 cookie = almetal_projector_diffuse_cookie_batch(
-                    cookie_texture, cookie_sampler, projected.xy,
-                    lod, lod_range, layer);
-                const float3 projected_color =
-                    constants.color_falloff.rgb *
-                    cookie.rgb * cookie.a;
-                const ALMetalPBRPreviewPunctual punctual =
-                    almetal_pbr_punctual(
-                        diffuse_color, specular_color,
-                        perceptual_roughness, normal, view,
-                        light_direction);
-                nl = punctual.nl;
-                const float3 lobe = nl *
-                    (punctual.diffuse +
-                     punctual.specular * energy_compensation);
-                final_color += almetal_bounded_radiance(
-                    distance_attenuation * projected_color * 3.0 * shadow * lobe,
-                    pass_ceiling);
-                lit = clamp(nl * distance_attenuation, 0.0, 1.0);
-            }
-
-            const float4 ambient_cookie =
-                almetal_projector_ambient_cookie_batch(
-                    cookie_texture, cookie_sampler, projected.xy,
-                    lod_range, layer);
-            ambient_amount += ambiance;
-            ambient_amount +=
-                (nl * nl * 0.5 + 0.5) * ambiance;
-            ambient_amount *= distance_attenuation;
-            ambient_amount = min(ambient_amount, 1.0 - lit);
-            const float3 ambient_color = ambient_amount *
-                constants.color_falloff.rgb * ambient_cookie.rgb *
-                ambient_cookie.a * 3.0;
-            final_color += diffuse_color * ambient_color / M_PI_F;
-        }
-    }
-    else
-    {
-        const float environment_intensity = normal_sample.b;
-        float3 direct_cookie = 0.0;
-        if (projected.z > 0.0 && projected.x > 0.0 &&
-            projected.x < 1.0 && projected.y > 0.0 &&
-            projected.y < 1.0)
-        {
-            float ambient_amount = 0.0;
-            float lit = 0.0;
-            if (nl > 0.0)
-            {
-                lit = nl * distance_attenuation;
-                const float lod = clamp(
-                    (light_distance - focus) / projector_range,
-                    0.0, 1.0) * lod_range;
-                const float4 cookie = almetal_projector_diffuse_cookie_batch(
-                    cookie_texture, cookie_sampler, projected.xy,
-                    lod, lod_range, layer);
-                direct_cookie = constants.color_falloff.rgb *
-                    cookie.rgb * cookie.a;
-                final_color = direct_cookie * lit * base_color * shadow;
-                ambient_amount +=
-                    (nl * 0.5 + 0.5) * ambiance;
-            }
-            const float4 ambient_cookie =
-                almetal_projector_ambient_cookie_batch(
-                    cookie_texture, cookie_sampler, projected.xy,
-                    lod_range, layer);
-            ambient_amount += ambiance;
-            ambient_amount +=
-                (nl * nl * 0.5 + 0.5) * ambiance;
-            ambient_amount *= distance_attenuation;
-            ambient_amount = min(ambient_amount, 1.0 - lit);
-            const float3 ambient_color = ambient_amount *
-                constants.color_falloff.rgb * ambient_cookie.rgb *
-                ambient_cookie.a;
-            final_color += base_color * ambient_color *
-                max(dot(-normalize(origin_vector), normal), 0.0);
-        }
-
-        if (specular.a > 0.0)
-        {
-            direct_cookie *=
-                min(nl * 6.0, 1.0) * distance_attenuation;
-            const float fresnel =
-                pow(1.0 - vh, 5.0) * 0.4 + 0.5;
-            const float geometry_denominator = 2.0 * nh;
-            const float geometry = max(
-                0.0, min(geometry_denominator * nv / vh,
-                         geometry_denominator * nl / vh));
-            if (nh > 0.0)
-            {
-                const float lobe = fresnel *
-                    almetal_legacy_blinn_phong_lobe(
-                        nh, specular.a, constants.sampling.z) *
-                    geometry / (nh * nl);
-                final_color += clamp(
-                    direct_cookie * lobe * specular.rgb * shadow,
-                    float3(0.0), float3(1.0));
-            }
-        }
-
-        if (environment_intensity > 0.0)
-        {
-            const float3 reflection = reflect(
-                normalize(position.xyz), normal);
-            const float3 plane_delta =
-                constants.projector_plane.xyz - position.xyz;
-            const float plane_distance = dot(
-                reflection, constants.projector_normal.xyz);
-            if (plane_distance < 0.0)
-            {
-                const float3 reflected_position = position.xyz +
-                    reflection * dot(
-                        plane_delta, constants.projector_normal.xyz) /
-                    plane_distance;
-                float4 reflected_texcoord =
-                    constants.projector_matrix *
-                    float4(reflected_position, 1.0);
-                if (reflected_texcoord.z > 0.0)
-                {
-                    reflected_texcoord /= reflected_texcoord.w;
-                    if (reflected_texcoord.x > 0.0 &&
-                        reflected_texcoord.x < 1.0 &&
-                        reflected_texcoord.y > 0.0 &&
-                        reflected_texcoord.y < 1.0)
-                    {
-                        const float lod = (1.0 - specular.a) *
-                            (lod_range * 0.6);
-                        const float4 cookie =
-                            almetal_projector_specular_cookie_batch(
-                                cookie_texture, cookie_sampler,
-                                reflected_texcoord.xy, lod, lod_range, layer);
-                        final_color += constants.color_falloff.rgb *
-                            cookie.rgb * shadow *
-                            environment_intensity;
-                    }
-                }
-            }
-        }
-    }
-
-    return almetal_bounded_radiance(final_color * constants.sampling.w, pass_ceiling);
-}
-
-fragment float4 almetal_world_unshadowed_projector_batch_fragment(
-    ALMetalWorldLocalLightVaryings input [[stage_in]],
-    float4 destination [[color(0), raster_order_group(0)]],
-    constant ALMetalWorldProjectorLightingConstants& header [[buffer(0)]],
-    constant ALMetalWorldProjectorBatchLight* lights [[buffer(2)]],
-    texture2d<float> albedo_texture [[texture(0)]],
-    texture2d<float> specular_texture [[texture(1)]],
-    texture2d<float> normal_texture [[texture(2)]],
-    texture2d<float> depth_texture [[texture(3)]],
-    texture2d<float> brdf_lut [[texture(4)]],
-    texture2d_array<float> cookies [[texture(5)]],
-    sampler point_sampler [[sampler(0)]],
-    sampler brdf_sampler [[sampler(1)]],
-    sampler cookie_sampler [[sampler(2)]])
-{
-    const float depth = depth_texture.sample(point_sampler, input.texcoord).r;
-    const bool reverse_z = header.config.x != 0u;
-    if ((reverse_z && depth <= 0.0) || (!reverse_z && depth >= 1.0)) discard_fragment();
-    const float ndc_z = reverse_z ? depth : depth * 2.0 - 1.0;
-    float4 position = header.inverse_projection * float4(input.texcoord * 2.0 - 1.0, ndc_z, 1.0);
-    position.w = max(position.w, 0.000001);
-    position /= position.w;
-    const uint2 pixel = uint2(input.position.xy);
-    bool loaded = false;
-    float4 normal_sample = 0.0;
-    float3 normal = 0.0, base_color = 0.0, view = 0.0;
-    float4 specular = 0.0;
-    float perceptual_roughness = 0.0;
-    float3 diffuse_color = 0.0, specular_color = 0.0, energy_compensation = 0.0;
-    // Keep the incoming tile value and the scalar path's intermediate HDR
-    // stores. The validated M1 Max scalar blends truncate positive sums;
-    // a single FP32 sum exceeded the Class2 error budget. Convert
-    // explicitly so this recurrence does not depend on the cast's rounding.
-    float3 result = destination.rgb;
-    for (uint layer = 0; layer < min(header.config.y, 16u); ++layer)
-    {
-        constant ALMetalWorldProjectorBatchLight& entry = lights[layer];
-        constant ALMetalWorldProjectorLightingConstants& light = entry.light;
-        // Radius precedes all per-light cookie/material evaluation. Original
-        // rectangle masks remain authoritative even for authored tight bounds.
-        const float3 center_vector = light.position_radius.xyz - position.xyz;
-        const float center_distance = length(center_vector);
-        if (center_distance >= light.position_radius.w) continue;
-        if (pixel.x < entry.screen_rect.x || pixel.y < entry.screen_rect.y ||
-            pixel.x >= entry.screen_rect.x + entry.screen_rect.z ||
-            pixel.y >= entry.screen_rect.y + entry.screen_rect.w) continue;
-        if (!loaded)
-        {
-            normal_sample = normal_texture.sample(point_sampler, input.texcoord);
-            normal = almetal_world_oct_decode(normal_sample.xy);
-            base_color = albedo_texture.sample(point_sampler, input.texcoord).rgb;
-            specular = specular_texture.sample(point_sampler, input.texcoord);
-            view = -normalize(position.xyz);
-            const bool pbr = abs(normal_sample.a - 0.67) < 0.1;
-            if (pbr)
-            {
-                perceptual_roughness = specular.g + specular.a / 255.0;
-                const float metallic = specular.b;
-                diffuse_color = base_color * (1.0 - metallic);
-                specular_color = mix(float3(0.04), base_color, metallic);
-                energy_compensation = almetal_pbr_energy_compensation(
-                    brdf_lut, brdf_sampler, specular_color,
-                    perceptual_roughness, dot(normal, view));
-            }
-            else specular.rgb = almetal_srgb_to_linear(specular.rgb);
-            loaded = true;
-        }
-        const float3 contribution = almetal_unshadowed_projector_batch_light(light, position,
-            center_vector, center_distance, normal_sample, normal, base_color,
-            specular, view, perceptual_roughness, diffuse_color, specular_color,
-            energy_compensation, cookies, cookie_sampler, layer);
-        const float3 sum = result + contribution;
-        const half3 rounded = half3(sum);
-        ushort3 bits = as_type<ushort3>(rounded);
-        bits -= select(ushort3(0), ushort3(1), abs(float3(rounded)) > abs(sum));
-        result = float3(as_type<half3>(bits));
-    }
-    if (!loaded) discard_fragment();
-    return float4(result, destination.a);
-}
-
 fragment ALMetalWorldSSRHistoryOutput almetal_world_ssr_history_fragment(
     ALMetalWorldLocalLightVaryings input [[stage_in]],
     texture2d<float> scene_color [[texture(0)]],
@@ -14196,17 +13929,6 @@ static int almetal_world_light_map_mirror(int value, int size)
     return mirrored < size ? mirrored : period - 1 - mirrored;
 }
 
-static uint2 almetal_world_light_map_source_pixel(
-    int2 pixel, uint2 source_size,
-    constant ALMetalWorldLightMapConstants& constants)
-{
-    // Only the half-resolution specialization calls this mapping. Depth taps
-    // have already been clamped; center normals are inside the reduced target.
-    const float2 texcoord = (float2(pixel) + 0.5) / constants.screen.xy;
-    return min(uint2(texcoord * float2(source_size)), source_size - 1u);
-}
-
-template<bool HalfResolution>
 static float almetal_world_light_map_view_depth(
     int2 texel, texture2d<float> depth_texture,
     constant ALMetalWorldLightMapConstants& constants)
@@ -14214,11 +13936,6 @@ static float almetal_world_light_map_view_depth(
     const int2 size = int2(constants.screen.xy);
     const int2 clamped = clamp(texel, int2(0), size - 1);
     uint2 source_pixel = uint2(clamped);
-    if (HalfResolution)
-    {
-        source_pixel = almetal_world_light_map_source_pixel(clamped,
-            uint2(depth_texture.get_width(), depth_texture.get_height()), constants);
-    }
     const float depth = depth_texture.read(source_pixel).r;
     const bool reverse_z = constants.config.x != 0u;
     if ((reverse_z && depth <= 0.0) || (!reverse_z && depth >= 1.0))
@@ -14256,7 +13973,6 @@ struct ALMetalWorldLightMapBlurPixel
     float tolerance;
 };
 
-template<bool HalfResolution>
 static ALMetalWorldLightMapBlurPixel almetal_world_light_map_blur_pixel(
     int2 pixel, float2 delta, float view_depth,
     texture2d<float> normal_texture,
@@ -14266,11 +13982,6 @@ static ALMetalWorldLightMapBlurPixel almetal_world_light_map_blur_pixel(
     const float2 texcoord =
         (float2(pixel) + 0.5) / constants.screen.xy;
     uint2 source_pixel = uint2(pixel);
-    if (HalfResolution)
-    {
-        source_pixel = almetal_world_light_map_source_pixel(pixel,
-            uint2(normal_texture.get_width(), normal_texture.get_height()), constants);
-    }
     const float4 normal_sample = normal_texture.read(source_pixel);
     const float3 normal = almetal_world_oct_decode(normal_sample.xy);
     const float2 texel_size = 2.0 / constants.screen.xy;
@@ -14304,7 +14015,6 @@ static ALMetalWorldLightMapBlurPixel almetal_world_light_map_blur_pixel(
     return result;
 }
 
-template<bool HalfResolution>
 static float2 almetal_world_light_map_blur(
     ALMetalWorldLocalLightVaryings input,
     constant ALMetalWorldLightMapConstants& constants,
@@ -14316,7 +14026,7 @@ static float2 almetal_world_light_map_blur(
 {
     const int2 pixel = int2(input.position.xy);
     const float2 center = light_map.read(uint2(pixel)).rg;
-    const float center_depth = almetal_world_light_map_view_depth<HalfResolution>(
+    const float center_depth = almetal_world_light_map_view_depth(
         pixel, depth_texture, constants);
     if (center_depth <= 0.0)
     {
@@ -14324,7 +14034,7 @@ static float2 almetal_world_light_map_blur(
     }
 
     const ALMetalWorldLightMapBlurPixel blur =
-        almetal_world_light_map_blur_pixel<HalfResolution>(
+        almetal_world_light_map_blur_pixel(
             pixel, blur_delta.xy, center_depth,
             normal_texture, constants);
     float defined_weight = constants.blur_taps[0].y;
@@ -14338,7 +14048,7 @@ static float2 almetal_world_light_map_blur(
             step, constants);
         const int2 unmirrored = int2(floor(
             blur.origin + side * tap.z * blur.step * 2.0));
-        const float view_depth = almetal_world_light_map_view_depth<HalfResolution>(
+        const float view_depth = almetal_world_light_map_view_depth(
             unmirrored, depth_texture, constants);
         const float distance =
             (blur.plane.x + float(unmirrored.x) * blur.plane.y +
@@ -14369,20 +14079,7 @@ fragment float2 almetal_world_light_map_blur_fragment(
     texture2d<float> depth_texture [[texture(2)]],
     sampler point_sampler [[sampler(0)]])
 {
-    return almetal_world_light_map_blur<false>(input, constants, blur_delta,
-        light_map, normal_texture, depth_texture, point_sampler);
-}
-
-fragment float2 almetal_world_light_map_half_ssao_blur_fragment(
-    ALMetalWorldLocalLightVaryings input [[stage_in]],
-    constant ALMetalWorldLightMapConstants& constants [[buffer(0)]],
-    constant float4& blur_delta [[buffer(1)]],
-    texture2d<float> light_map [[texture(0)]],
-    texture2d<float> normal_texture [[texture(1)]],
-    texture2d<float> depth_texture [[texture(2)]],
-    sampler point_sampler [[sampler(0)]])
-{
-    return almetal_world_light_map_blur<true>(input, constants, blur_delta,
+    return almetal_world_light_map_blur(input, constants, blur_delta,
         light_map, normal_texture, depth_texture, point_sampler);
 }
 
@@ -14478,36 +14175,21 @@ fragment float4 almetal_world_base_light_sky_fragment(
     return float4(almetal_bounded_radiance(sky_color, 65504.0), 0.0);
 }
 
-template<bool TileReflection = false, bool AutomaticSpheres = false,
-         bool AutomaticTapMath = AutomaticSpheres>
+template<bool TileReflection = false, bool AutomaticSpheres = false, bool AutomaticTapMath = AutomaticSpheres>
 static float4 almetal_world_base_light_geometry(
-    ALMetalWorldLocalLightVaryings input,
-    constant ALMetalWorldBaseLightingConstants& constants,
-    constant ALMetalWorldReflectionProbeConstants& probes,
-    constant ALMetalWorldHeroProbeConstants& hero,
-    constant ALMetalWorldScreenSpaceReflectionConstants& ssr,
-    texture2d<float> albedo_texture,
-    texture2d<float> specular_texture,
-    texture2d<float> normal_texture,
-    texture2d<float> emissive_texture,
-    texture2d<float> depth_texture,
-    float2 shadow_occlusion,
-    texturecube_array<float> probe_radiance,
-    texture2d<uint> probe_irradiance,
-    texture2d<float> brdf_lut,
-    texturecube<float> hero_radiance,
-    texture2d<float> ssr_scene_color,
-    texture2d<float> ssr_scene_depth,
-    texturecube<float> legacy_environment_map,
-    sampler point_sampler,
-    sampler probe_sampler,
-    sampler brdf_sampler,
-    const device uint* candidate_masks = nullptr,
-    size_t candidate_word_offset = 0u,
-    float4 tile_reflection = 0.0)
+    ALMetalWorldLocalLightVaryings input, constant ALMetalWorldBaseLightingConstants& constants,
+    constant ALMetalWorldReflectionProbeConstants& probes, constant ALMetalWorldHeroProbeConstants& hero,
+    constant ALMetalWorldScreenSpaceReflectionConstants& ssr, texture2d<float> albedo_texture, texture2d<float> specular_texture,
+    texture2d<float> normal_texture, texture2d<float> emissive_texture, texture2d<float> depth_texture, float2 shadow_occlusion,
+    texturecube_array<float> probe_radiance, texture2d<uint> probe_irradiance, texture2d<float> brdf_lut, texturecube<float> hero_radiance,
+    texture2d<float> ssr_scene_color, texture2d<float> ssr_scene_depth, texturecube<float> legacy_environment_map, sampler point_sampler,
+    sampler probe_sampler, sampler brdf_sampler, const device uint* candidate_masks = nullptr, size_t candidate_word_offset = 0u,
+    float4 tile_reflection = 0.0, texture2d<float> sampled_light_map = {}, bool sample_light_map = false)
 {
     const float depth = depth_texture.sample(
         point_sampler, input.texcoord).r;
+    if (sample_light_map)
+        shadow_occlusion = sampled_light_map.sample(point_sampler, input.texcoord).rg;
     const bool reverse_z = constants.config.x != 0u;
     const float4 normal_sample = normal_texture.sample(
         point_sampler, input.texcoord);
@@ -14894,101 +14576,6 @@ fragment ALMetalWorldSSRReflection almetal_world_ssr_tile_bounded_producer_fragm
         ssr_scene_color, ssr_scene_depth, point_sampler, brdf_sampler, nearest_bounds) };
 }
 
-static float almetal_world_half_ssao_guide_depth(
-    float2 texcoord, float depth,
-    constant ALMetalWorldBaseLightingConstants& constants)
-{
-    const bool reverse_z = constants.config.x != 0u;
-    if (!isfinite(depth) || depth < 0.0 || depth > 1.0 ||
-        (reverse_z ? depth <= 0.0 : depth >= 1.0)) return 0.0;
-    const float4 clip(texcoord * 2.0 - 1.0,
-        reverse_z ? depth : depth * 2.0 - 1.0, 1.0);
-    const float z = constants.inverse_projection[0].z * clip.x +
-        constants.inverse_projection[1].z * clip.y +
-        constants.inverse_projection[2].z * clip.z +
-        constants.inverse_projection[3].z;
-    const float w = constants.inverse_projection[0].w * clip.x +
-        constants.inverse_projection[1].w * clip.y +
-        constants.inverse_projection[2].w * clip.z +
-        constants.inverse_projection[3].w;
-    if (!isfinite(z) || !isfinite(w) || w <= 0.0) return 0.0;
-    // Match BASE's positive-W floor, in the native camera's -Z eye units.
-    // Device-depth differences are unsuitable as a bilateral distance: their
-    // scale and sign vary with projection and the forward/reverse convention.
-    const float distance = -z / max(w, 0.000001);
-    return isfinite(distance) && distance > 0.0 ? distance : 0.0;
-}
-
-static float2 almetal_world_base_shadow_occlusion(
-    float2 texcoord, texture2d<float> light_map,
-    texture2d<float> separate_ssao, texture2d<float> depth_texture,
-    constant ALMetalWorldBaseLightingConstants& constants,
-    sampler point_sampler)
-{
-    const float2 visibility = light_map.sample(point_sampler, texcoord).rg;
-    // Full binds the original map twice. Return its original point sample
-    // before any guide reads or changed arithmetic; tile/probe ABI is unchanged.
-    if (separate_ssao.get_width() == light_map.get_width() &&
-        separate_ssao.get_height() == light_map.get_height()) return visibility;
-
-    const float center_depth = almetal_world_half_ssao_guide_depth(
-        texcoord, depth_texture.sample(point_sampler, texcoord).r, constants);
-    if (center_depth <= 0.0) return float2(visibility.r, 1.0);
-    const uint2 half_size(separate_ssao.get_width(), separate_ssao.get_height());
-    const uint2 full_size(depth_texture.get_width(), depth_texture.get_height());
-    const float2 grid = clamp(texcoord, float2(0.0), float2(1.0)) *
-        float2(half_size) - 0.5;
-    const int2 origin = int2(floor(grid));
-    const float2 fraction = fract(grid);
-    // Two centimetres near the camera, then one percent of eye distance.
-    // This bounded range is a quality policy for Half, not a change to Full's
-    // accepted blur. It rejects silhouette discontinuities without rejecting
-    // every adjacent guide on a smooth surface at ordinary scene distances.
-    const float tolerance = max(0.02, center_depth * 0.01);
-    float sum = 0.0;
-    float weight_sum = 0.0;
-    float nearest_ao = 1.0;
-    float nearest_error = tolerance;
-    float nearest_bilinear = -1.0;
-    for (uint index = 0; index < 4; ++index)
-    {
-        const uint2 offset(index & 1u, index >> 1u);
-        const uint2 texel = uint2(clamp(origin + int2(offset),
-            int2(0), int2(half_size) - 1));
-        const float2 guide_uv = (float2(texel) + 0.5) / float2(half_size);
-        // The raw half AO and both half blurs use this normalized center to
-        // point-read the full G-buffer. Use the same mapping for odd extents;
-        // assuming an exact two-pixel stride would select different surfaces.
-        const uint2 guide_texel = min(uint2(guide_uv * float2(full_size)),
-            full_size - 1u);
-        const float guide_depth = almetal_world_half_ssao_guide_depth(
-            guide_uv, depth_texture.read(guide_texel).r, constants);
-        if (guide_depth <= 0.0) continue;
-        const float error = abs(guide_depth - center_depth);
-        if (error > tolerance) continue;
-        const float2 axis_weight = mix(1.0 - fraction, fraction, float2(offset));
-        const float bilinear = axis_weight.x * axis_weight.y;
-        const float ao = separate_ssao.read(texel).g;
-        // Retain a deterministic nearest-depth guide even if the bilinear
-        // footprint gives it zero weight. Spatial weight resolves equal depths.
-        if (error < nearest_error ||
-            (error == nearest_error && bilinear > nearest_bilinear))
-        {
-            nearest_error = error;
-            nearest_bilinear = bilinear;
-            nearest_ao = ao;
-        }
-        const float range = max(1.0 - error / tolerance, 0.0);
-        const float weight = bilinear * range * range;
-        sum += weight * ao;
-        weight_sum += weight;
-    }
-    // With no same-surface guide (for example a one-pixel foreground strand),
-    // keep the neutral AO instead of borrowing occlusion from the background.
-    return float2(visibility.r,
-        weight_sum > 0.000001 ? sum / weight_sum : nearest_ao);
-}
-
 fragment float4 almetal_world_ssr_tile_base_fragment(
     ALMetalWorldLocalLightVaryings input [[stage_in]],
     constant ALMetalWorldBaseLightingConstants& constants [[buffer(0)]],
@@ -15001,7 +14588,6 @@ fragment float4 almetal_world_ssr_tile_base_fragment(
     texture2d<float> emissive_texture [[texture(3)]],
     texture2d<float> depth_texture [[texture(4)]],
     texture2d<float> light_map [[texture(5)]],
-    texture2d<float> separate_ssao [[texture(14)]],
     texturecube_array<float> probe_radiance [[texture(6)]],
     texture2d<uint> probe_irradiance [[texture(7)]],
     texture2d<float> brdf_lut [[texture(8)]],
@@ -15017,17 +14603,60 @@ fragment float4 almetal_world_ssr_tile_base_fragment(
     if (is_function_constant_defined(almetal_automatic_probe_spheres) &&
         almetal_automatic_probe_spheres)
     {
-        return almetal_world_base_light_geometry<true, true>(input, constants, probes, hero, ssr,
-            albedo_texture, specular_texture, normal_texture, emissive_texture,
-            depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, depth_texture, constants, point_sampler), probe_radiance, probe_irradiance,
-            brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
-            legacy_environment_map, point_sampler, probe_sampler, brdf_sampler, nullptr, 0u, tile_reflection);
+        return almetal_world_base_light_geometry<true, true>(input,
+                                                             constants,
+                                                             probes,
+                                                             hero,
+                                                             ssr,
+                                                             albedo_texture,
+                                                             specular_texture,
+                                                             normal_texture,
+                                                             emissive_texture,
+                                                             depth_texture,
+                                                             float2(0.0),
+                                                             probe_radiance,
+                                                             probe_irradiance,
+                                                             brdf_lut,
+                                                             hero_radiance,
+                                                             ssr_scene_color,
+                                                             ssr_scene_depth,
+                                                             legacy_environment_map,
+                                                             point_sampler,
+                                                             probe_sampler,
+                                                             brdf_sampler,
+                                                             nullptr,
+                                                             0u,
+                                                             tile_reflection,
+                                                             light_map,
+                                                             true);
+
     }
-    return almetal_world_base_light_geometry<true>(input, constants, probes, hero, ssr,
-        albedo_texture, specular_texture, normal_texture, emissive_texture,
-        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, depth_texture, constants, point_sampler), probe_radiance, probe_irradiance,
-        brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
-        legacy_environment_map, point_sampler, probe_sampler, brdf_sampler, nullptr, 0u, tile_reflection);
+    return almetal_world_base_light_geometry<true>(input,
+                                                   constants,
+                                                   probes,
+                                                   hero,
+                                                   ssr,
+                                                   albedo_texture,
+                                                   specular_texture,
+                                                   normal_texture,
+                                                   emissive_texture,
+                                                   depth_texture,
+                                                   float2(0.0),
+                                                   probe_radiance,
+                                                   probe_irradiance,
+                                                   brdf_lut,
+                                                   hero_radiance,
+                                                   ssr_scene_color,
+                                                   ssr_scene_depth,
+                                                   legacy_environment_map,
+                                                   point_sampler,
+                                                   probe_sampler,
+                                                   brdf_sampler,
+                                                   nullptr,
+                                                   0u,
+                                                   tile_reflection,
+                                                   light_map,
+                                                   true);
 }
 
 fragment float4 almetal_world_ssr_tile_base_candidates_fragment(
@@ -15042,7 +14671,6 @@ fragment float4 almetal_world_ssr_tile_base_candidates_fragment(
     texture2d<float> emissive_texture [[texture(3)]],
     texture2d<float> depth_texture [[texture(4)]],
     texture2d<float> light_map [[texture(5)]],
-    texture2d<float> separate_ssao [[texture(14)]],
     texturecube_array<float> probe_radiance [[texture(6)]],
     texture2d<uint> probe_irradiance [[texture(7)]],
     texture2d<float> brdf_lut [[texture(8)]],
@@ -15069,19 +14697,60 @@ fragment float4 almetal_world_ssr_tile_base_candidates_fragment(
     if (is_function_constant_defined(almetal_automatic_probe_spheres) &&
         almetal_automatic_probe_spheres)
     {
-        return almetal_world_base_light_geometry<true, true>(input, constants, probes, hero, ssr,
-            albedo_texture, specular_texture, normal_texture, emissive_texture,
-            depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, depth_texture, constants, point_sampler), probe_radiance, probe_irradiance,
-            brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
-            legacy_environment_map, point_sampler, probe_sampler, brdf_sampler,
-            selected_masks, word_offset, tile_reflection);
+        return almetal_world_base_light_geometry<true, true>(input,
+                                                             constants,
+                                                             probes,
+                                                             hero,
+                                                             ssr,
+                                                             albedo_texture,
+                                                             specular_texture,
+                                                             normal_texture,
+                                                             emissive_texture,
+                                                             depth_texture,
+                                                             float2(0.0),
+                                                             probe_radiance,
+                                                             probe_irradiance,
+                                                             brdf_lut,
+                                                             hero_radiance,
+                                                             ssr_scene_color,
+                                                             ssr_scene_depth,
+                                                             legacy_environment_map,
+                                                             point_sampler,
+                                                             probe_sampler,
+                                                             brdf_sampler,
+                                                             selected_masks,
+                                                             word_offset,
+                                                             tile_reflection,
+                                                             light_map,
+                                                             true);
+
     }
-    return almetal_world_base_light_geometry<true>(input, constants, probes, hero, ssr,
-        albedo_texture, specular_texture, normal_texture, emissive_texture,
-        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, depth_texture, constants, point_sampler), probe_radiance, probe_irradiance,
-        brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
-        legacy_environment_map, point_sampler, probe_sampler, brdf_sampler,
-        selected_masks, word_offset, tile_reflection);
+    return almetal_world_base_light_geometry<true>(input,
+                                                   constants,
+                                                   probes,
+                                                   hero,
+                                                   ssr,
+                                                   albedo_texture,
+                                                   specular_texture,
+                                                   normal_texture,
+                                                   emissive_texture,
+                                                   depth_texture,
+                                                   float2(0.0),
+                                                   probe_radiance,
+                                                   probe_irradiance,
+                                                   brdf_lut,
+                                                   hero_radiance,
+                                                   ssr_scene_color,
+                                                   ssr_scene_depth,
+                                                   legacy_environment_map,
+                                                   point_sampler,
+                                                   probe_sampler,
+                                                   brdf_sampler,
+                                                   selected_masks,
+                                                   word_offset,
+                                                   tile_reflection,
+                                                   light_map,
+                                                   true);
 }
 
 fragment float4 almetal_world_base_light_geometry_fragment(
@@ -15096,7 +14765,6 @@ fragment float4 almetal_world_base_light_geometry_fragment(
     texture2d<float> emissive_texture [[texture(3)]],
     texture2d<float> depth_texture [[texture(4)]],
     texture2d<float> light_map [[texture(5)]],
-    texture2d<float> separate_ssao [[texture(14)]],
     texturecube_array<float> probe_radiance [[texture(6)]],
     texture2d<uint> probe_irradiance [[texture(7)]],
     texture2d<float> brdf_lut [[texture(8)]],
@@ -15108,11 +14776,32 @@ fragment float4 almetal_world_base_light_geometry_fragment(
     sampler probe_sampler [[sampler(1)]],
     sampler brdf_sampler [[sampler(2)]])
 {
-    return almetal_world_base_light_geometry(input, constants, probes, hero, ssr,
-        albedo_texture, specular_texture, normal_texture, emissive_texture,
-        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, depth_texture, constants, point_sampler), probe_radiance, probe_irradiance,
-        brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
-        legacy_environment_map, point_sampler, probe_sampler, brdf_sampler);
+    return almetal_world_base_light_geometry(input,
+                                             constants,
+                                             probes,
+                                             hero,
+                                             ssr,
+                                             albedo_texture,
+                                             specular_texture,
+                                             normal_texture,
+                                             emissive_texture,
+                                             depth_texture,
+                                             float2(0.0),
+                                             probe_radiance,
+                                             probe_irradiance,
+                                             brdf_lut,
+                                             hero_radiance,
+                                             ssr_scene_color,
+                                             ssr_scene_depth,
+                                             legacy_environment_map,
+                                             point_sampler,
+                                             probe_sampler,
+                                             brdf_sampler,
+                                             nullptr,
+                                             0u,
+                                             float4(0.0),
+                                             light_map,
+                                             true);
 }
 
 fragment float4 almetal_world_probe_tile_base_light_fragment(
@@ -15159,7 +14848,6 @@ fragment float4 almetal_world_base_light_geometry_candidates_fragment(
     texture2d<float> emissive_texture [[texture(3)]],
     texture2d<float> depth_texture [[texture(4)]],
     texture2d<float> light_map [[texture(5)]],
-    texture2d<float> separate_ssao [[texture(14)]],
     texturecube_array<float> probe_radiance [[texture(6)]],
     texture2d<uint> probe_irradiance [[texture(7)]],
     texture2d<float> brdf_lut [[texture(8)]],
@@ -15182,12 +14870,32 @@ fragment float4 almetal_world_base_light_geometry_candidates_fragment(
     const size_t word_offset =
         (size_t(tile.y) * size_t(candidate_grid.x) + size_t(tile.x)) * 8u;
     const device uint* selected_masks = inside ? candidate_masks : nullptr;
-    return almetal_world_base_light_geometry(input, constants, probes, hero, ssr,
-        albedo_texture, specular_texture, normal_texture, emissive_texture,
-        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, depth_texture, constants, point_sampler), probe_radiance, probe_irradiance,
-        brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
-        legacy_environment_map, point_sampler, probe_sampler, brdf_sampler,
-        selected_masks, word_offset);
+    return almetal_world_base_light_geometry(input,
+                                             constants,
+                                             probes,
+                                             hero,
+                                             ssr,
+                                             albedo_texture,
+                                             specular_texture,
+                                             normal_texture,
+                                             emissive_texture,
+                                             depth_texture,
+                                             float2(0.0),
+                                             probe_radiance,
+                                             probe_irradiance,
+                                             brdf_lut,
+                                             hero_radiance,
+                                             ssr_scene_color,
+                                             ssr_scene_depth,
+                                             legacy_environment_map,
+                                             point_sampler,
+                                             probe_sampler,
+                                             brdf_sampler,
+                                             selected_masks,
+                                             word_offset,
+                                             float4(0.0),
+                                             light_map,
+                                             true);
 }
 
 // Ordinary opaque-only companion: specialize traversal/accumulation while
@@ -15205,7 +14913,6 @@ fragment float4 almetal_world_base_light_geometry_automatic_traversal_candidates
     texture2d<float> emissive_texture [[texture(3)]],
     texture2d<float> depth_texture [[texture(4)]],
     texture2d<float> light_map [[texture(5)]],
-    texture2d<float> separate_ssao [[texture(14)]],
     texturecube_array<float> probe_radiance [[texture(6)]],
     texture2d<uint> probe_irradiance [[texture(7)]],
     texture2d<float> brdf_lut [[texture(8)]],
@@ -15226,13 +14933,32 @@ fragment float4 almetal_world_base_light_geometry_automatic_traversal_candidates
     const size_t word_offset =
         (size_t(tile.y) * size_t(candidate_grid.x) + size_t(tile.x)) * 8u;
     const device uint* selected_masks = inside ? candidate_masks : nullptr;
-    return almetal_world_base_light_geometry<false, true, false>(
-        input, constants, probes, hero, ssr,
-        albedo_texture, specular_texture, normal_texture, emissive_texture,
-        depth_texture, almetal_world_base_shadow_occlusion(input.texcoord, light_map, separate_ssao, depth_texture, constants, point_sampler), probe_radiance, probe_irradiance,
-        brdf_lut, hero_radiance, ssr_scene_color, ssr_scene_depth,
-        legacy_environment_map, point_sampler, probe_sampler, brdf_sampler,
-        selected_masks, word_offset);
+    return almetal_world_base_light_geometry<false, true, false>(input,
+                                                                 constants,
+                                                                 probes,
+                                                                 hero,
+                                                                 ssr,
+                                                                 albedo_texture,
+                                                                 specular_texture,
+                                                                 normal_texture,
+                                                                 emissive_texture,
+                                                                 depth_texture,
+                                                                 float2(0.0),
+                                                                 probe_radiance,
+                                                                 probe_irradiance,
+                                                                 brdf_lut,
+                                                                 hero_radiance,
+                                                                 ssr_scene_color,
+                                                                 ssr_scene_depth,
+                                                                 legacy_environment_map,
+                                                                 point_sampler,
+                                                                 probe_sampler,
+                                                                 brdf_sampler,
+                                                                 selected_masks,
+                                                                 word_offset,
+                                                                 float4(0.0),
+                                                                 light_map,
+                                                                 true);
 }
 
 fragment float4 almetal_world_probe_tile_base_light_candidates_fragment(
@@ -16097,47 +15823,83 @@ fragment float4 almetal_world_dof_gather_near_shaped_fragment(
         constants, true, true);
 }
 
-static float3 almetal_world_dof_blur(
-    texture2d<float> blur,
-    texture2d<float> depth_texture,
-    sampler point_mirror_sampler,
-    float2 texcoord,
-    constant ALMetalWorldDepthOfFieldConstants& constants,
-    bool front_blur)
+static float3 almetal_world_dof_blur(texture2d<float> blur,
+                                            texture2d<float>
+                                                                                        depth_texture,
+                                            sampler                                     point_mirror_sampler,
+                                            float2                                      texcoord,
+                                            constant ALMetalWorldDepthOfFieldConstants& constants,
+                                            bool                                        front_blur)
 {
-    const float2 size = float2(blur.get_width(), blur.get_height());
-    const float2 position = texcoord * size - 0.5;
-    const float2 fraction = fract(position);
-    const int2 low = int2(floor(position));
-    const int2 high = int2(size) - 1;
-    const int2 taps[4] = {
-        low, low + int2(1, 0), low + int2(0, 1), low + int2(1, 1),
-    };
-    const float weights[4] = {
-        (1.0 - fraction.x) * (1.0 - fraction.y),
-        fraction.x * (1.0 - fraction.y),
-        (1.0 - fraction.x) * fraction.y,
-        fraction.x * fraction.y,
-    };
-    float3 sum = 0.0;
-    float sum_weight = 0.0;
-    float3 filtered = 0.0;
-    for (uint tap = 0; tap < 4; ++tap)
+    const float2 size       = float2(blur.get_width(), blur.get_height());
+    const float2 position   = texcoord * size - 0.5;
+    const float2 fraction   = fract(position);
+    const int2   low        = int2(floor(position));
+    const int2   high       = int2(size) - 1;
+    float3       sum        = 0.0;
+    float        sum_weight = 0.0;
+    float3       filtered   = 0.0;
     {
-        const int2 coordinate = clamp(taps[tap], int2(0), high);
-        const float3 value = blur.read(uint2(coordinate)).rgb;
-        filtered += value * weights[tap];
-        float weight = weights[tap];
+        const float tap_weight = (1.0 - fraction.x) * (1.0 - fraction.y);
+
+        const int2   coordinate = clamp(low, int2(0), high);
+        const float3 value      = blur.read(uint2(coordinate)).rgb;
+        filtered += value * tap_weight;
+        float weight = tap_weight;
         if (!front_blur)
         {
-            const float circle = almetal_world_dof_cof(
-                depth_texture, point_mirror_sampler,
-                (float2(coordinate) + 0.5) / size, constants);
-            weight = circle > 0.0 ? 0.0 : weight;
+            const float circle = almetal_world_dof_cof(depth_texture, point_mirror_sampler, (float2(coordinate) + 0.5) / size, constants);
+            weight             = circle > 0.0 ? 0.0 : weight;
         }
         sum += value * weight;
         sum_weight += weight;
     }
+    {
+        const float tap_weight = fraction.x * (1.0 - fraction.y);
+
+        const int2   coordinate = clamp(low + int2(1, 0), int2(0), high);
+        const float3 value      = blur.read(uint2(coordinate)).rgb;
+        filtered += value * tap_weight;
+        float weight = tap_weight;
+        if (!front_blur)
+        {
+            const float circle = almetal_world_dof_cof(depth_texture, point_mirror_sampler, (float2(coordinate) + 0.5) / size, constants);
+            weight             = circle > 0.0 ? 0.0 : weight;
+        }
+        sum += value * weight;
+        sum_weight += weight;
+    }
+    {
+        const float tap_weight = (1.0 - fraction.x) * fraction.y;
+
+        const int2   coordinate = clamp(low + int2(0, 1), int2(0), high);
+        const float3 value      = blur.read(uint2(coordinate)).rgb;
+        filtered += value * tap_weight;
+        float weight = tap_weight;
+        if (!front_blur)
+        {
+            const float circle = almetal_world_dof_cof(depth_texture, point_mirror_sampler, (float2(coordinate) + 0.5) / size, constants);
+            weight             = circle > 0.0 ? 0.0 : weight;
+        }
+        sum += value * weight;
+        sum_weight += weight;
+    }
+    {
+        const float tap_weight = fraction.x * fraction.y;
+
+        const int2   coordinate = clamp(low + int2(1, 1), int2(0), high);
+        const float3 value      = blur.read(uint2(coordinate)).rgb;
+        filtered += value * tap_weight;
+        float weight = tap_weight;
+        if (!front_blur)
+        {
+            const float circle = almetal_world_dof_cof(depth_texture, point_mirror_sampler, (float2(coordinate) + 0.5) / size, constants);
+            weight             = circle > 0.0 ? 0.0 : weight;
+        }
+        sum += value * weight;
+        sum_weight += weight;
+    }
+
     return sum_weight > 0.0 ? sum / sum_weight : filtered;
 }
 
@@ -16799,8 +16561,11 @@ static float almetal_hdr_curve_extrapolate(texture2d<float> curve, float u, uint
     const int width = int(curve.get_width());
     const float p = u * float(width) - 0.5;
     const int cell = int(clamp(floor(p), 0.0, float(width - 2)));
-    return mix(curve.read(uint2(cell, 0))[channel],
-        curve.read(uint2(cell + 1, 0))[channel], p - float(cell));
+    const float4 lower = curve.read(uint2(cell, 0));
+    const float4 upper = curve.read(uint2(cell + 1, 0));
+    const float  a     = channel == 0u ? lower.r : channel == 1u ? lower.g : channel == 2u ? lower.b : lower.a;
+    const float  b     = channel == 0u ? upper.r : channel == 1u ? upper.g : channel == 2u ? upper.b : upper.a;
+    return mix(a, b, p - float(cell));
 }
 
 static float3 almetal_world_grade_display(
@@ -16907,10 +16672,13 @@ static float3 almetal_world_grade_display(
         {
             const float lo = 0.5 / float(tone_curve.get_width());
             const float hi = 1.0 - lo;
-            for (uint channel = 0; channel < 3; ++channel)
-                if (u[channel] < lo || u[channel] > hi)
-                    curved[channel] = almetal_hdr_curve_extrapolate(
-                        tone_curve, u[channel], channel);
+            if (u.r < lo || u.r > hi)
+                curved.r = almetal_hdr_curve_extrapolate(tone_curve, u.r, 0u);
+            if (u.g < lo || u.g > hi)
+                curved.g = almetal_hdr_curve_extrapolate(tone_curve, u.g, 1u);
+            if (u.b < lo || u.b > hi)
+                curved.b = almetal_hdr_curve_extrapolate(tone_curve, u.b, 2u);
+
         }
         color = mix(color, curved, constants.grade_curve.z);
     }
@@ -19064,6 +18832,93 @@ static float almetal_pbr_preview_meter_weight(float2 uv, uint mode)
     return 1.0 - smoothstep(0.15, 0.3, sqrt(distance_squared));
 }
 
+struct ALMetalPreviewHistogram
+{
+    float2 bin0;
+    float2 bin1;
+    float2 bin2;
+    float2 bin3;
+    float2 bin4;
+    float2 bin5;
+    float2 bin6;
+    float2 bin7;
+    float2 bin8;
+    float2 bin9;
+    float2 bin10;
+    float2 bin11;
+    float2 bin12;
+    float2 bin13;
+    float2 bin14;
+    float2 bin15;
+    float2 bin16;
+    float2 bin17;
+    float2 bin18;
+    float2 bin19;
+    float2 bin20;
+    float2 bin21;
+    float2 bin22;
+    float2 bin23;
+    float2 bin24;
+    float2 bin25;
+    float2 bin26;
+    float2 bin27;
+    float2 bin28;
+    float2 bin29;
+    float2 bin30;
+    float2 bin31;
+    float2 bin32;
+    float2 bin33;
+    float2 bin34;
+    float2 bin35;
+    float2 bin36;
+    float2 bin37;
+    float2 bin38;
+    float2 bin39;
+    float2 bin40;
+    float2 bin41;
+    float2 bin42;
+    float2 bin43;
+    float2 bin44;
+    float2 bin45;
+    float2 bin46;
+    float2 bin47;
+    float2 bin48;
+    float2 bin49;
+    float2 bin50;
+    float2 bin51;
+    float2 bin52;
+    float2 bin53;
+    float2 bin54;
+    float2 bin55;
+    float2 bin56;
+    float2 bin57;
+    float2 bin58;
+    float2 bin59;
+    float2 bin60;
+    float2 bin61;
+    float2 bin62;
+    float2 bin63;
+};
+
+struct ALMetalPreviewRange
+{
+    float below, kept, kept_log;
+};
+static ALMetalPreviewRange almetal_scalar_preview_range(ALMetalPreviewRange sum, float2 bin, float low, float high)
+{
+    const float bin_weight = bin.x;
+    const float from       = max(low, sum.below);
+    const float to         = min(high, sum.below + bin_weight);
+    if (to > from)
+    {
+        const float share = (to - from) / bin_weight;
+        sum.kept += bin_weight * share;
+        sum.kept_log += bin.y * share;
+    }
+    sum.below += bin_weight;
+    return sum;
+}
+
 kernel void almetal_pbr_preview_exposure(
     texture2d<float> scene [[texture(0)]],
     texture2d<float, access::write> exposure [[texture(1)]],
@@ -19081,96 +18936,689 @@ kernel void almetal_pbr_preview_exposure(
         return;
     }
 
-    constexpr uint meter_width = 128;
-    constexpr uint meter_height = 72;
-    constexpr uint bins = 64;
-    constexpr float min_histogram_ev = -16.0;
-    constexpr float max_histogram_ev = 12.0;
-    constexpr float bins_per_ev =
-        float(bins) / (max_histogram_ev - min_histogram_ev);
-    thread float histogram_weight[bins];
-    thread float histogram_log[bins];
-    for (uint bin = 0; bin < bins; ++bin)
-    {
-        histogram_weight[bin] = 0.0;
-        histogram_log[bin] = 0.0;
-    }
+    constexpr uint                meter_width      = 128;
+    constexpr uint                meter_height     = 72;
+    constexpr uint                bins             = 64;
+    constexpr float               min_histogram_ev = -16.0;
+    constexpr float               max_histogram_ev = 12.0;
+    constexpr float               bins_per_ev      = float(bins) / (max_histogram_ev - min_histogram_ev);
+    ALMetalPreviewHistogram histogram{};
 
     const float2 scene_size = float2(scene.get_width(), scene.get_height());
-    const float2 patch_size = scene_size /
-                              float2(meter_width, meter_height);
-    const uint2 taps = uint2(
-        max(1.0, ceil(patch_size.x * 0.5)),
-        max(1.0, ceil(patch_size.y * 0.5)));
-    const float2 tap_step = patch_size / float2(taps);
-    const float tap_count = float(taps.x * taps.y);
+    const float2 patch_size = scene_size / float2(meter_width, meter_height);
+    const uint2  taps       = uint2(max(1.0, ceil(patch_size.x * 0.5)), max(1.0, ceil(patch_size.y * 0.5)));
+    const float2 tap_step   = patch_size / float2(taps);
+    const float  tap_count  = float(taps.x * taps.y);
 
     for (uint y = 0; y < meter_height; ++y)
     {
         for (uint x = 0; x < meter_width; ++x)
         {
             const float2 patch_origin = float2(x, y) * patch_size;
-            float luminance = 0.0;
+            float        luminance    = 0.0;
             for (uint tap_y = 0; tap_y < taps.y; ++tap_y)
             {
                 for (uint tap_x = 0; tap_x < taps.x; ++tap_x)
                 {
-                    const float2 pixel = patch_origin +
-                        (float2(tap_x, tap_y) + 0.5) * tap_step;
-                    const float3 color = scene.sample(
-                        scene_sampler, pixel / scene_size, level(0.0)).rgb;
-                    luminance += min(dot(float3(0.2126, 0.7152, 0.0722),
-                                         color),
-                                     60000.0);
+                    const float2 pixel = patch_origin + (float2(tap_x, tap_y) + 0.5) * tap_step;
+                    const float3 color = scene.sample(scene_sampler, pixel / scene_size, level(0.0)).rgb;
+                    luminance += min(dot(float3(0.2126, 0.7152, 0.0722), color), 60000.0);
                 }
             }
             luminance /= tap_count;
-            const float2 uv = (float2(x, y) + 0.5) /
-                              float2(meter_width, meter_height);
-            const float weight = almetal_pbr_preview_meter_weight(
-                uv, constants.metering_mode);
+            const float2 uv     = (float2(x, y) + 0.5) / float2(meter_width, meter_height);
+            const float  weight = almetal_pbr_preview_meter_weight(uv, constants.metering_mode);
             if (weight > 0.0 && luminance > 0.0)
             {
-                const float ev = clamp(log2(max(luminance, 1.0e-10)),
-                                       min_histogram_ev, max_histogram_ev);
-                const uint bin = min(
-                    uint(floor((ev - min_histogram_ev) * bins_per_ev)),
-                    bins - 1);
-                histogram_weight[bin] += weight;
-                histogram_log[bin] += weight * ev;
+                const float ev  = clamp(log2(max(luminance, 1.0e-10)), min_histogram_ev, max_histogram_ev);
+                const uint  bin = min(uint(floor((ev - min_histogram_ev) * bins_per_ev)), bins - 1);
+                if (bin < 32u)
+                {
+                    if (bin < 16u)
+                    {
+                        if (bin < 8u)
+                        {
+                            if (bin < 4u)
+                            {
+                                if (bin < 2u)
+                                {
+                                    if (bin < 1u)
+                                    {
+                                        histogram.bin0.x += weight;
+                                        histogram.bin0.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin1.x += weight;
+                                        histogram.bin1.y += weight * ev;
+                                    }
+                                }
+                                else
+                                {
+                                    if (bin < 3u)
+                                    {
+                                        histogram.bin2.x += weight;
+                                        histogram.bin2.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin3.x += weight;
+                                        histogram.bin3.y += weight * ev;
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                if (bin < 6u)
+                                {
+                                    if (bin < 5u)
+                                    {
+                                        histogram.bin4.x += weight;
+                                        histogram.bin4.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin5.x += weight;
+                                        histogram.bin5.y += weight * ev;
+                                    }
+                                }
+                                else
+                                {
+                                    if (bin < 7u)
+                                    {
+                                        histogram.bin6.x += weight;
+                                        histogram.bin6.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin7.x += weight;
+                                        histogram.bin7.y += weight * ev;
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            if (bin < 12u)
+                            {
+                                if (bin < 10u)
+                                {
+                                    if (bin < 9u)
+                                    {
+                                        histogram.bin8.x += weight;
+                                        histogram.bin8.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin9.x += weight;
+                                        histogram.bin9.y += weight * ev;
+                                    }
+                                }
+                                else
+                                {
+                                    if (bin < 11u)
+                                    {
+                                        histogram.bin10.x += weight;
+                                        histogram.bin10.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin11.x += weight;
+                                        histogram.bin11.y += weight * ev;
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                if (bin < 14u)
+                                {
+                                    if (bin < 13u)
+                                    {
+                                        histogram.bin12.x += weight;
+                                        histogram.bin12.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin13.x += weight;
+                                        histogram.bin13.y += weight * ev;
+                                    }
+                                }
+                                else
+                                {
+                                    if (bin < 15u)
+                                    {
+                                        histogram.bin14.x += weight;
+                                        histogram.bin14.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin15.x += weight;
+                                        histogram.bin15.y += weight * ev;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        if (bin < 24u)
+                        {
+                            if (bin < 20u)
+                            {
+                                if (bin < 18u)
+                                {
+                                    if (bin < 17u)
+                                    {
+                                        histogram.bin16.x += weight;
+                                        histogram.bin16.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin17.x += weight;
+                                        histogram.bin17.y += weight * ev;
+                                    }
+                                }
+                                else
+                                {
+                                    if (bin < 19u)
+                                    {
+                                        histogram.bin18.x += weight;
+                                        histogram.bin18.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin19.x += weight;
+                                        histogram.bin19.y += weight * ev;
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                if (bin < 22u)
+                                {
+                                    if (bin < 21u)
+                                    {
+                                        histogram.bin20.x += weight;
+                                        histogram.bin20.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin21.x += weight;
+                                        histogram.bin21.y += weight * ev;
+                                    }
+                                }
+                                else
+                                {
+                                    if (bin < 23u)
+                                    {
+                                        histogram.bin22.x += weight;
+                                        histogram.bin22.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin23.x += weight;
+                                        histogram.bin23.y += weight * ev;
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            if (bin < 28u)
+                            {
+                                if (bin < 26u)
+                                {
+                                    if (bin < 25u)
+                                    {
+                                        histogram.bin24.x += weight;
+                                        histogram.bin24.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin25.x += weight;
+                                        histogram.bin25.y += weight * ev;
+                                    }
+                                }
+                                else
+                                {
+                                    if (bin < 27u)
+                                    {
+                                        histogram.bin26.x += weight;
+                                        histogram.bin26.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin27.x += weight;
+                                        histogram.bin27.y += weight * ev;
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                if (bin < 30u)
+                                {
+                                    if (bin < 29u)
+                                    {
+                                        histogram.bin28.x += weight;
+                                        histogram.bin28.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin29.x += weight;
+                                        histogram.bin29.y += weight * ev;
+                                    }
+                                }
+                                else
+                                {
+                                    if (bin < 31u)
+                                    {
+                                        histogram.bin30.x += weight;
+                                        histogram.bin30.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin31.x += weight;
+                                        histogram.bin31.y += weight * ev;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                else
+                {
+                    if (bin < 48u)
+                    {
+                        if (bin < 40u)
+                        {
+                            if (bin < 36u)
+                            {
+                                if (bin < 34u)
+                                {
+                                    if (bin < 33u)
+                                    {
+                                        histogram.bin32.x += weight;
+                                        histogram.bin32.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin33.x += weight;
+                                        histogram.bin33.y += weight * ev;
+                                    }
+                                }
+                                else
+                                {
+                                    if (bin < 35u)
+                                    {
+                                        histogram.bin34.x += weight;
+                                        histogram.bin34.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin35.x += weight;
+                                        histogram.bin35.y += weight * ev;
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                if (bin < 38u)
+                                {
+                                    if (bin < 37u)
+                                    {
+                                        histogram.bin36.x += weight;
+                                        histogram.bin36.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin37.x += weight;
+                                        histogram.bin37.y += weight * ev;
+                                    }
+                                }
+                                else
+                                {
+                                    if (bin < 39u)
+                                    {
+                                        histogram.bin38.x += weight;
+                                        histogram.bin38.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin39.x += weight;
+                                        histogram.bin39.y += weight * ev;
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            if (bin < 44u)
+                            {
+                                if (bin < 42u)
+                                {
+                                    if (bin < 41u)
+                                    {
+                                        histogram.bin40.x += weight;
+                                        histogram.bin40.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin41.x += weight;
+                                        histogram.bin41.y += weight * ev;
+                                    }
+                                }
+                                else
+                                {
+                                    if (bin < 43u)
+                                    {
+                                        histogram.bin42.x += weight;
+                                        histogram.bin42.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin43.x += weight;
+                                        histogram.bin43.y += weight * ev;
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                if (bin < 46u)
+                                {
+                                    if (bin < 45u)
+                                    {
+                                        histogram.bin44.x += weight;
+                                        histogram.bin44.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin45.x += weight;
+                                        histogram.bin45.y += weight * ev;
+                                    }
+                                }
+                                else
+                                {
+                                    if (bin < 47u)
+                                    {
+                                        histogram.bin46.x += weight;
+                                        histogram.bin46.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin47.x += weight;
+                                        histogram.bin47.y += weight * ev;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    else
+                    {
+                        if (bin < 56u)
+                        {
+                            if (bin < 52u)
+                            {
+                                if (bin < 50u)
+                                {
+                                    if (bin < 49u)
+                                    {
+                                        histogram.bin48.x += weight;
+                                        histogram.bin48.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin49.x += weight;
+                                        histogram.bin49.y += weight * ev;
+                                    }
+                                }
+                                else
+                                {
+                                    if (bin < 51u)
+                                    {
+                                        histogram.bin50.x += weight;
+                                        histogram.bin50.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin51.x += weight;
+                                        histogram.bin51.y += weight * ev;
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                if (bin < 54u)
+                                {
+                                    if (bin < 53u)
+                                    {
+                                        histogram.bin52.x += weight;
+                                        histogram.bin52.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin53.x += weight;
+                                        histogram.bin53.y += weight * ev;
+                                    }
+                                }
+                                else
+                                {
+                                    if (bin < 55u)
+                                    {
+                                        histogram.bin54.x += weight;
+                                        histogram.bin54.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin55.x += weight;
+                                        histogram.bin55.y += weight * ev;
+                                    }
+                                }
+                            }
+                        }
+                        else
+                        {
+                            if (bin < 60u)
+                            {
+                                if (bin < 58u)
+                                {
+                                    if (bin < 57u)
+                                    {
+                                        histogram.bin56.x += weight;
+                                        histogram.bin56.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin57.x += weight;
+                                        histogram.bin57.y += weight * ev;
+                                    }
+                                }
+                                else
+                                {
+                                    if (bin < 59u)
+                                    {
+                                        histogram.bin58.x += weight;
+                                        histogram.bin58.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin59.x += weight;
+                                        histogram.bin59.y += weight * ev;
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                if (bin < 62u)
+                                {
+                                    if (bin < 61u)
+                                    {
+                                        histogram.bin60.x += weight;
+                                        histogram.bin60.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin61.x += weight;
+                                        histogram.bin61.y += weight * ev;
+                                    }
+                                }
+                                else
+                                {
+                                    if (bin < 63u)
+                                    {
+                                        histogram.bin62.x += weight;
+                                        histogram.bin62.y += weight * ev;
+                                    }
+                                    else
+                                    {
+                                        histogram.bin63.x += weight;
+                                        histogram.bin63.y += weight * ev;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
 
     float total = 0.0;
-    for (uint bin = 0; bin < bins; ++bin)
-    {
-        total += histogram_weight[bin];
-    }
-    const float low = total * constants.low_fraction;
-    const float high = total * constants.high_fraction;
-    float below = 0.0;
-    float kept = 0.0;
-    float kept_log = 0.0;
-    for (uint bin = 0; bin < bins; ++bin)
-    {
-        const float bin_weight = histogram_weight[bin];
-        const float from = max(low, below);
-        const float to = min(high, below + bin_weight);
-        if (to > from)
-        {
-            const float share = (to - from) / bin_weight;
-            kept += bin_weight * share;
-            kept_log += histogram_log[bin] * share;
-        }
-        below += bin_weight;
-    }
+    total += histogram.bin0.x;
+    total += histogram.bin1.x;
+    total += histogram.bin2.x;
+    total += histogram.bin3.x;
+    total += histogram.bin4.x;
+    total += histogram.bin5.x;
+    total += histogram.bin6.x;
+    total += histogram.bin7.x;
+    total += histogram.bin8.x;
+    total += histogram.bin9.x;
+    total += histogram.bin10.x;
+    total += histogram.bin11.x;
+    total += histogram.bin12.x;
+    total += histogram.bin13.x;
+    total += histogram.bin14.x;
+    total += histogram.bin15.x;
+    total += histogram.bin16.x;
+    total += histogram.bin17.x;
+    total += histogram.bin18.x;
+    total += histogram.bin19.x;
+    total += histogram.bin20.x;
+    total += histogram.bin21.x;
+    total += histogram.bin22.x;
+    total += histogram.bin23.x;
+    total += histogram.bin24.x;
+    total += histogram.bin25.x;
+    total += histogram.bin26.x;
+    total += histogram.bin27.x;
+    total += histogram.bin28.x;
+    total += histogram.bin29.x;
+    total += histogram.bin30.x;
+    total += histogram.bin31.x;
+    total += histogram.bin32.x;
+    total += histogram.bin33.x;
+    total += histogram.bin34.x;
+    total += histogram.bin35.x;
+    total += histogram.bin36.x;
+    total += histogram.bin37.x;
+    total += histogram.bin38.x;
+    total += histogram.bin39.x;
+    total += histogram.bin40.x;
+    total += histogram.bin41.x;
+    total += histogram.bin42.x;
+    total += histogram.bin43.x;
+    total += histogram.bin44.x;
+    total += histogram.bin45.x;
+    total += histogram.bin46.x;
+    total += histogram.bin47.x;
+    total += histogram.bin48.x;
+    total += histogram.bin49.x;
+    total += histogram.bin50.x;
+    total += histogram.bin51.x;
+    total += histogram.bin52.x;
+    total += histogram.bin53.x;
+    total += histogram.bin54.x;
+    total += histogram.bin55.x;
+    total += histogram.bin56.x;
+    total += histogram.bin57.x;
+    total += histogram.bin58.x;
+    total += histogram.bin59.x;
+    total += histogram.bin60.x;
+    total += histogram.bin61.x;
+    total += histogram.bin62.x;
+    total += histogram.bin63.x;
+
+    const float               low  = total * constants.low_fraction;
+    const float               high = total * constants.high_fraction;
+    ALMetalPreviewRange sum{ 0.0, 0.0, 0.0 };
+    sum = almetal_scalar_preview_range(sum, histogram.bin0, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin1, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin2, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin3, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin4, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin5, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin6, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin7, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin8, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin9, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin10, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin11, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin12, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin13, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin14, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin15, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin16, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin17, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin18, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin19, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin20, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin21, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin22, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin23, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin24, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin25, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin26, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin27, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin28, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin29, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin30, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin31, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin32, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin33, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin34, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin35, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin36, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin37, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin38, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin39, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin40, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin41, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin42, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin43, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin44, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin45, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin46, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin47, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin48, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin49, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin50, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin51, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin52, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin53, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin54, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin55, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin56, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin57, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin58, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin59, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin60, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin61, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin62, low, high);
+    sum = almetal_scalar_preview_range(sum, histogram.bin63, low, high);
 
     constexpr float exposure_key = 0.18;
-    float ev = kept > 0.0
-        ? kept_log / kept - (log2(exposure_key) + constants.compensation)
-        : constants.min_ev;
-    ev = clamp(ev, constants.min_ev, constants.max_ev);
+    float           ev = sum.kept > 0.0 ? sum.kept_log / sum.kept - (log2(exposure_key) + constants.compensation) : constants.min_ev;
+    ev                 = clamp(ev, constants.min_ev, constants.max_ev);
     exposure.write(float4(exp2(-ev), ev, ev, 1.0), uint2(0));
 }
 
@@ -20330,131 +20778,144 @@ static float2 almetal_selection_wire_texcoord(
     return texcoord;
 }
 
-static ALMetalSelectionWireVaryings almetal_selection_wire_vertex_common(
-    thread const float4* object_positions,
-    thread const float2* source_texcoords,
-    constant ALMetalSelectionWireConstants& constants,
-    uint lane)
+struct ALMetalWireTriangle
 {
-    const bool reverse_z = (constants.config.z & 1u) != 0u;
-    float4 source_clip[3];
-    float2 source_texcoord[3];
-    float inside[3];
-    bool cut = false;
-    bool kept = false;
-    for (uint index = 0u; index < 3u; ++index)
-    {
-        source_clip[index] = constants.modelview_projection *
-            object_positions[index];
-        source_texcoord[index] = almetal_selection_wire_texcoord(
-            source_texcoords[index], constants);
-        inside[index] = almetal_selection_wire_inside_near(
-            source_clip[index], reverse_z);
-        cut = cut || inside[index] < 0.0;
-        kept = kept || inside[index] >= 0.0;
-    }
-
-    float4 clip[4];
-    float2 texcoord[4];
-    uint count = 0u;
+    float4 position0, position1, position2;
+    float2 texcoord0, texcoord1, texcoord2;
+};
+struct ALMetalWirePoint
+{
+    float4 clip;
+    float2 texcoord;
+};
+struct ALMetalWirePolygon
+{
+    ALMetalWirePoint point0, point1, point2, point3;
+    uint                   count;
+};
+static ALMetalWirePolygon almetal_scalar_wire_append(ALMetalWirePolygon polygon, float4 clip, float2 texcoord)
+{
+    const ALMetalWirePoint point{ clip, texcoord };
+    if (polygon.count == 0u)
+        polygon.point0 = point;
+    else if (polygon.count == 1u)
+        polygon.point1 = point;
+    else if (polygon.count == 2u)
+        polygon.point2 = point;
+    else
+        polygon.point3 = point;
+    ++polygon.count;
+    return polygon;
+}
+struct ALMetalWireLine
+{
+    float2 start, direction;
+    bool   active;
+};
+static ALMetalWireLine almetal_scalar_wire_line(float4 from, float4 to, float from_inside, float to_inside, float2 screen)
+{
+    ALMetalWireLine line;
+    line.active = from_inside >= 0.0 || to_inside >= 0.0;
+    if (from_inside < 0.0)
+        from = mix(from, to, from_inside / (from_inside - to_inside));
+    else if (to_inside < 0.0)
+        to = mix(to, from, to_inside / (to_inside - from_inside));
+    line.start     = almetal_selection_wire_window(from, screen);
+    line.direction = almetal_selection_wire_window(to, screen) - line.start;
+    line.active    = line.active && length(line.direction) > 0.000001;
+    return line;
+}
+static float almetal_scalar_wire_distance(ALMetalWireLine line, float2 window)
+{
+    const float2 from_start = window - line.start;
+    return line.active ? abs(line.direction.x * from_start.y - line.direction.y * from_start.x) / length(line.direction) : 1000000.0;
+}
+static ALMetalSelectionWireVaryings almetal_selection_wire_vertex_common(ALMetalWireTriangle               triangle,
+                                                                                constant ALMetalSelectionWireConstants& constants,
+                                                                                uint                                    lane)
+{
+    const bool   reverse_z = (constants.config.z & 1u) != 0u;
+    bool         cut       = false;
+    bool         kept      = false;
+    const float4 clip0     = constants.modelview_projection * triangle.position0;
+    const float2 texcoord0 = almetal_selection_wire_texcoord(triangle.texcoord0, constants);
+    const float  inside0   = almetal_selection_wire_inside_near(clip0, reverse_z);
+    cut                    = cut || inside0 < 0.0;
+    kept                   = kept || inside0 >= 0.0;
+    const float4 clip1     = constants.modelview_projection * triangle.position1;
+    const float2 texcoord1 = almetal_selection_wire_texcoord(triangle.texcoord1, constants);
+    const float  inside1   = almetal_selection_wire_inside_near(clip1, reverse_z);
+    cut                    = cut || inside1 < 0.0;
+    kept                   = kept || inside1 >= 0.0;
+    const float4 clip2     = constants.modelview_projection * triangle.position2;
+    const float2 texcoord2 = almetal_selection_wire_texcoord(triangle.texcoord2, constants);
+    const float  inside2   = almetal_selection_wire_inside_near(clip2, reverse_z);
+    cut                    = cut || inside2 < 0.0;
+    kept                   = kept || inside2 >= 0.0;
+    ALMetalWirePolygon polygon{};
     if (kept && !cut)
     {
-        for (uint index = 0u; index < 3u; ++index)
-        {
-            clip[index] = source_clip[index];
-            texcoord[index] = source_texcoord[index];
-        }
-        count = 3u;
+        polygon.point0 = { clip0, texcoord0 };
+        polygon.point1 = { clip1, texcoord1 };
+        polygon.point2 = { clip2, texcoord2 };
+        polygon.count  = 3u;
     }
     else if (kept)
     {
-        for (uint index = 0u; index < 3u; ++index)
+        if (inside0 >= 0.0)
+            polygon = almetal_scalar_wire_append(polygon, clip0, texcoord0);
+        if ((inside0 >= 0.0) != (inside1 >= 0.0))
         {
-            const uint next = (index + 1u) % 3u;
-            if (inside[index] >= 0.0)
-            {
-                clip[count] = source_clip[index];
-                texcoord[count] = source_texcoord[index];
-                ++count;
-            }
-            if ((inside[index] >= 0.0) != (inside[next] >= 0.0))
-            {
-                const float amount = inside[index] /
-                    (inside[index] - inside[next]);
-                clip[count] = mix(
-                    source_clip[index], source_clip[next], amount);
-                texcoord[count] = mix(
-                    source_texcoord[index], source_texcoord[next], amount);
-                ++count;
-            }
+            const float amount = inside0 / (inside0 - inside1);
+            polygon            = almetal_scalar_wire_append(polygon, mix(clip0, clip1, amount), mix(texcoord0, texcoord1, amount));
+        }
+        if (inside1 >= 0.0)
+            polygon = almetal_scalar_wire_append(polygon, clip1, texcoord1);
+        if ((inside1 >= 0.0) != (inside2 >= 0.0))
+        {
+            const float amount = inside1 / (inside1 - inside2);
+            polygon            = almetal_scalar_wire_append(polygon, mix(clip1, clip2, amount), mix(texcoord1, texcoord2, amount));
+        }
+        if (inside2 >= 0.0)
+            polygon = almetal_scalar_wire_append(polygon, clip2, texcoord2);
+        if ((inside2 >= 0.0) != (inside0 >= 0.0))
+        {
+            const float amount = inside2 / (inside2 - inside0);
+            polygon            = almetal_scalar_wire_append(polygon, mix(clip2, clip0, amount), mix(texcoord2, texcoord0, amount));
         }
     }
-
     ALMetalSelectionWireVaryings output;
-    if (count < 3u)
+    if (polygon.count < 3u)
     {
-        output.position = float4(0.0, 0.0, 0.0, 1.0);
-        output.texcoord = float2(0.0);
-        output.edge_distance = float3(1000000.0);
+        output.position        = float4(0.0, 0.0, 0.0, 1.0);
+        output.texcoord        = float2(0.0);
+        output.edge_distance   = float3(1000000.0);
         output.window_position = float2(0.0);
         return output;
     }
-
-    const float2 screen = constants.screen_material.xy;
-    float2 line_start[3];
-    float2 line_direction[3];
-    bool has_line[3];
-    for (uint edge = 0u; edge < 3u; ++edge)
-    {
-        const uint from_index = (edge + 1u) % 3u;
-        const uint to_index = (edge + 2u) % 3u;
-        has_line[edge] = inside[from_index] >= 0.0 ||
-                         inside[to_index] >= 0.0;
-        float4 from = source_clip[from_index];
-        float4 to = source_clip[to_index];
-        if (inside[from_index] < 0.0)
-        {
-            from = mix(from, to, inside[from_index] /
-                (inside[from_index] - inside[to_index]));
-        }
-        else if (inside[to_index] < 0.0)
-        {
-            to = mix(to, from, inside[to_index] /
-                (inside[to_index] - inside[from_index]));
-        }
-        line_start[edge] = almetal_selection_wire_window(from, screen);
-        line_direction[edge] =
-            almetal_selection_wire_window(to, screen) - line_start[edge];
-        has_line[edge] = has_line[edge] &&
-            length(line_direction[edge]) > 0.000001;
-    }
-
-    constexpr uint triangle_vertices[6] = {0u, 1u, 3u, 3u, 1u, 2u};
-    uint corner = count == 4u ? triangle_vertices[lane] :
-        (lane < 3u ? lane : 0u);
-    const float2 window = almetal_selection_wire_window(
-        clip[corner], screen);
-    float3 distance;
-    for (uint edge = 0u; edge < 3u; ++edge)
-    {
-        const float2 from_start = window - line_start[edge];
-        distance[edge] = has_line[edge]
-            ? abs(line_direction[edge].x * from_start.y -
-                  line_direction[edge].y * from_start.x) /
-                  length(line_direction[edge])
-            : 1000000.0;
-    }
-    output.position = almetal_selection_wire_metal_clip(
-        clip[corner], reverse_z);
-    // The unused second triangle is exactly degenerate for an unclipped
-    // source triangle, so it produces no fragments under either cull mode.
-    if (count == 3u && lane >= 3u)
-    {
-        output.position = almetal_selection_wire_metal_clip(
-            clip[0], reverse_z);
-    }
-    output.texcoord = texcoord[corner];
-    output.edge_distance = distance;
+    const float2                 screen   = constants.screen_material.xy;
+    const ALMetalWireLine  line0    = almetal_scalar_wire_line(clip1, clip2, inside1, inside2, screen);
+    const ALMetalWireLine  line1    = almetal_scalar_wire_line(clip2, clip0, inside2, inside0, screen);
+    const ALMetalWireLine  line2    = almetal_scalar_wire_line(clip0, clip1, inside0, inside1, screen);
+    const uint                   corner   = polygon.count == 4u ? (lane == 0u   ? 0u
+                                                                   : lane == 1u ? 1u
+                                                                   : lane == 2u ? 3u
+                                                                   : lane == 3u ? 3u
+                                                                   : lane == 4u ? 1u
+                                                                                : 2u)
+                                                                : (lane < 3u ? lane : 0u);
+    const ALMetalWirePoint point    = corner == 0u   ? polygon.point0
+                                            : corner == 1u ? polygon.point1
+                                            : corner == 2u ? polygon.point2
+                                                           : polygon.point3;
+    const float2                 window   = almetal_selection_wire_window(point.clip, screen);
+    const float3                 distance = float3(almetal_scalar_wire_distance(line0, window), almetal_scalar_wire_distance(line1, window),
+                                                   almetal_scalar_wire_distance(line2, window));
+    output.position                       = almetal_selection_wire_metal_clip(point.clip, reverse_z);
+    if (polygon.count == 3u && lane >= 3u)
+        output.position = almetal_selection_wire_metal_clip(polygon.point0.clip, reverse_z);
+    output.texcoord        = point.texcoord;
+    output.edge_distance   = distance;
     output.window_position = window;
     return output;
 }
@@ -20465,16 +20926,14 @@ static ALMetalSelectionWireVaryings almetal_selection_wire_static_vertex(
     constant ALMetalSelectionWireConstants& constants,
     uint3 source_ids, uint lane)
 {
-    float4 triangle_positions[3];
-    float2 triangle_texcoords[3];
-    for (uint index = 0u; index < 3u; ++index)
-    {
-        triangle_positions[index] =
-            float4(positions[source_ids[index]].xyz, 1.0);
-        triangle_texcoords[index] = texcoords[source_ids[index]];
-    }
-    return almetal_selection_wire_vertex_common(
-        triangle_positions, triangle_texcoords, constants, lane);
+    ALMetalWireTriangle triangle;
+    triangle.position0 = float4(positions[source_ids.x].xyz, 1.0);
+    triangle.texcoord0 = texcoords[source_ids.x];
+    triangle.position1 = float4(positions[source_ids.y].xyz, 1.0);
+    triangle.texcoord1 = texcoords[source_ids.y];
+    triangle.position2 = float4(positions[source_ids.z].xyz, 1.0);
+    triangle.texcoord2 = texcoords[source_ids.z];
+    return almetal_selection_wire_vertex_common(triangle, constants, lane);
 }
 
 static ALMetalSelectionWireVaryings almetal_selection_wire_skinned_vertex(
@@ -20485,22 +20944,20 @@ static ALMetalSelectionWireVaryings almetal_selection_wire_skinned_vertex(
     constant ALMetalSelectionWireConstants& constants,
     uint3 source_ids, uint lane)
 {
-    float4 triangle_positions[3];
-    float2 triangle_texcoords[3];
-    for (uint index = 0u; index < 3u; ++index)
-    {
-        const uint source_id = source_ids[index];
-        const ALMetalObjectSkinnedVertex skinned =
-            almetal_object_skin_vertex(
-                positions[source_id], float4(0.0, 0.0, 1.0, 0.0),
-                encoded_weights[source_id], skin_palette,
-                constants.config.w);
-        triangle_positions[index] =
-            skinned.position + float4(skin_palette[0].xyz, 1.0);
-        triangle_texcoords[index] = texcoords[source_id];
-    }
-    return almetal_selection_wire_vertex_common(
-        triangle_positions, triangle_texcoords, constants, lane);
+    ALMetalWireTriangle        triangle;
+    const ALMetalObjectSkinnedVertex skinned0 = almetal_object_skin_vertex(
+        positions[source_ids.x], float4(0.0, 0.0, 1.0, 0.0), encoded_weights[source_ids.x], skin_palette, constants.config.w);
+    triangle.position0                        = skinned0.position + float4(skin_palette[0].xyz, 1.0);
+    triangle.texcoord0                        = texcoords[source_ids.x];
+    const ALMetalObjectSkinnedVertex skinned1 = almetal_object_skin_vertex(
+        positions[source_ids.y], float4(0.0, 0.0, 1.0, 0.0), encoded_weights[source_ids.y], skin_palette, constants.config.w);
+    triangle.position1                        = skinned1.position + float4(skin_palette[0].xyz, 1.0);
+    triangle.texcoord1                        = texcoords[source_ids.y];
+    const ALMetalObjectSkinnedVertex skinned2 = almetal_object_skin_vertex(
+        positions[source_ids.z], float4(0.0, 0.0, 1.0, 0.0), encoded_weights[source_ids.z], skin_palette, constants.config.w);
+    triangle.position2 = skinned2.position + float4(skin_palette[0].xyz, 1.0);
+    triangle.texcoord2 = texcoords[source_ids.z];
+    return almetal_selection_wire_vertex_common(triangle, constants, lane);
 }
 
 vertex ALMetalSelectionWireVaryings almetal_selection_wire_u16_vertex(

@@ -1073,7 +1073,6 @@ struct LLPipeline::MetalWorldSimpleCapture
     F32 spot_shadow_avatar_gravity[4]{};
     F32 spot_shadow_avatar_cloth_depth[4]{};
     std::unique_ptr<ALMetalRenderTarget> base_light_map_target;
-    std::unique_ptr<ALMetalRenderTarget> base_separate_ssao_target;
     // Owner-local dependency packet: consumed synchronously by base lighting.
     // Probe light maps have no external reader; an eligible native pass keeps
     // their RG8 intermediate in tile memory instead of publishing a texture.
@@ -2128,7 +2127,6 @@ bool LLPipeline::beginMetalHeroProbeFaceCapture(
     capture.bloom_target.reset();
     capture.bloom_frame = std::numeric_limits<U32>::max();
     capture.base_light_map_target.reset();
-    capture.base_separate_ssao_target.reset();
     capture.pending_probe_light_map.reset();
     capture.main_lighting_ready.reset();
     capture.base_light_target.reset();
@@ -2248,7 +2246,6 @@ bool LLPipeline::endMetalHeroProbeFaceCapture()
     capture.target.reset();
     capture.composed_light_target.reset();
     capture.base_light_map_target.reset();
-    capture.base_separate_ssao_target.reset();
     capture.pending_probe_light_map.reset();
     capture.main_lighting_ready.reset();
     capture.base_light_target.reset();
@@ -2364,7 +2361,6 @@ bool LLPipeline::beginMetalReflectionProbeFaceCapture(
     capture.bloom_target.reset();
     capture.bloom_frame = std::numeric_limits<U32>::max();
     capture.base_light_map_target.reset();
-    capture.base_separate_ssao_target.reset();
     capture.pending_probe_light_map.reset();
     capture.main_lighting_ready.reset();
     capture.base_light_target.reset();
@@ -2435,7 +2431,6 @@ bool LLPipeline::endMetalReflectionProbeFaceCapture()
     capture.target.reset();
     capture.composed_light_target.reset();
     capture.base_light_map_target.reset();
-    capture.base_separate_ssao_target.reset();
     capture.pending_probe_light_map.reset();
     capture.main_lighting_ready.reset();
     capture.base_light_target.reset();
@@ -2628,7 +2623,6 @@ void LLPipeline::initializeMetalWorldCaptureDevice(
         capture.projector_shadow_frame = std::numeric_limits<U32>::max();
         capture.invalidateShadowMaps();
         capture.base_light_map_target.reset();
-        capture.base_separate_ssao_target.reset();
         capture.pending_probe_light_map.reset();
         capture.base_noise_texture.reset();
         capture.legacy_glow_noise_texture.reset();
@@ -4377,7 +4371,6 @@ void LLPipeline::beginMetalImpostorBakeCapture(
         capture.projector_shadow_frame = std::numeric_limits<U32>::max();
         capture.invalidateShadowMaps();
         capture.base_light_map_target.reset();
-        capture.base_separate_ssao_target.reset();
         capture.pending_probe_light_map.reset();
         capture.base_noise_texture.reset();
         capture.legacy_glow_noise_texture.reset();
@@ -18050,17 +18043,6 @@ void LLPipeline::renderMetalWorldProjectorLights(
     scene.normal_hdr = capture.normal_hdr;
     scene.classic_mode = LLRender::sClassicMode;
 
-    const bool ordinary_main_projectors = isMainWorldPass() && mRT == &mMainRT &&
-        !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive &&
-        !sCutoutRender && !gSnapshot && !gCubeSnapshot && !sRenderingHUDs;
-    static LLCachedControl<bool> batch_unshadowed_projectors(
-        gSavedSettings, "RenderMetalBatchUnshadowedProjectors", false);
-    scene.ordinary_main_view = ordinary_main_projectors;
-    scene.diagnostic_frame = ordinary_main_projectors ? gFrameCount : 0;
-    scene.batch_unshadowed_projectors = batch_unshadowed_projectors &&
-        ordinary_main_projectors && capture.hdr && !scene.classic_mode &&
-        mResourceInputs.mMainResolutionMode == ALRenderResourceInputs::MainResolutionMode::Native;
-
     if (capture.main_lighting_ready)
     {
         auto& ready = *capture.main_lighting_ready;
@@ -18087,36 +18069,6 @@ void LLPipeline::renderMetalWorldProjectorLights(
                     : "; no live spot-shadow channel was consumed")
             << LL_ENDL;
     }
-}
-
-void LLPipeline::appendMetalProjectorBatchProfileContext(LLSD& context) const
-{
-    LLSD& report = context["PROJECTOR_BATCHES"];
-    if (!mMetalWorldSimpleCapture || !mMetalWorldSimpleCapture->renderer)
-    {
-        report["available"] = false;
-        return;
-    }
-    const auto stats = mMetalWorldSimpleCapture->renderer->projectorBatchingStats();
-    report["available"] = stats.frame_index != 0;
-    report["frame_index"] = static_cast<F64>(stats.frame_index);
-    report["frame_matches_display"] = stats.frame_index == gFrameCount;
-    report["native_requested"] = stats.requested;
-    report["active"] = stats.active;
-    report["target_width"] = static_cast<S32>(stats.target_width);
-    report["target_height"] = static_cast<S32>(stats.target_height);
-    report["maximum_lights_in_batch"] = static_cast<S32>(stats.maximum_lights_in_batch);
-    report["batch_draws"] = static_cast<S32>(stats.batch_draws);
-    report["batched_lights"] = static_cast<S32>(stats.batched_lights);
-    report["scalar_draws"] = static_cast<S32>(stats.scalar_draws);
-    report["shadowed_scalar_draws"] = static_cast<S32>(stats.shadowed_scalar_draws);
-    report["array_cache_hits"] = static_cast<S32>(stats.array_cache_hits);
-    report["array_copies"] = static_cast<S32>(stats.array_copies);
-    report["declined_groups"] = static_cast<S32>(stats.declined_groups);
-    report["draws_removed"] = static_cast<S32>(stats.batched_lights >= stats.batch_draws
-        ? stats.batched_lights - stats.batch_draws : 0);
-    report["recorded_after_display"] = true;
-    report["counter_scope"] = "main_encoded_operations_not_gpu_completion";
 }
 
 void LLPipeline::renderMetalWorldLightingComposition()
@@ -18213,48 +18165,6 @@ void LLPipeline::renderMetalWorldLightingComposition()
                "created, and native presentation remains fail-closed"
             << LL_ENDL;
     }
-}
-
-void LLPipeline::appendMetalExposureMeterProfileContext(LLSD& context) const
-{
-    LLSD& report = context["EXPOSURE_METER"];
-    if (!mMetalWorldSimpleCapture || !mMetalWorldSimpleCapture->renderer)
-    {
-        report["available"] = false;
-        return;
-    }
-    const auto stats = mMetalWorldSimpleCapture->renderer->exposureMeterStats();
-    report["available"] = stats.frame_index != 0;
-    report["frame_index"] = static_cast<F64>(stats.frame_index);
-    report["frame_matches_display"] = stats.frame_index == gFrameCount;
-    report["native_requested"] = stats.requested;
-    report["active"] = stats.active;
-    report["encoded"] = stats.encoded;
-    report["source_width"] = static_cast<S32>(stats.source_width);
-    report["source_height"] = static_cast<S32>(stats.source_height);
-    report["meter_width"] = static_cast<S32>(stats.meter_width);
-    report["meter_height"] = static_cast<S32>(stats.meter_height);
-    report["reference_taps_x"] = static_cast<S32>(stats.reference_taps_x);
-    report["reference_taps_y"] = static_cast<S32>(stats.reference_taps_y);
-    report["actual_taps_x"] = static_cast<S32>(stats.actual_taps_x);
-    report["actual_taps_y"] = static_cast<S32>(stats.actual_taps_y);
-    report["reference_scene_taps"] = static_cast<F64>(stats.reference_scene_taps);
-    report["actual_scene_taps"] = static_cast<F64>(stats.actual_scene_taps);
-    report["recorded_after_display"] = true;
-    report["counter_scope"] = "main_encoded_dispatch_not_gpu_completion";
-}
-
-void LLPipeline::appendMetalSSAOProfileContext(LLSD& context) const
-{
-    LLSD& production = context["SSAO_PRODUCTION"];
-    production["half_resolution_active"] = mMetalSSAOProfileHalf;
-    production["upsample"] = mMetalSSAOProfileHalf ? "depth_aware" : "full_point";
-    production["shadow_width"] = static_cast<S32>(mMetalSSAOProfileExtents[0]);
-    production["shadow_height"] = static_cast<S32>(mMetalSSAOProfileExtents[1]);
-    production["ao_width"] = static_cast<S32>(mMetalSSAOProfileExtents[2]);
-    production["ao_height"] = static_cast<S32>(mMetalSSAOProfileExtents[3]);
-    production["producer_frame"] = static_cast<S32>(mMetalSSAOProfileFrame);
-    production["recorded_after_display"] = true;
 }
 
 bool LLPipeline::renderMetalWorldLightMap(
@@ -18373,13 +18283,6 @@ bool LLPipeline::renderMetalWorldLightMap(
         ? &capture.impostor_directional_shadows : nullptr;
     scene.noise_texture = has_ssao
         ? capture.base_noise_texture.get() : nullptr;
-    static LLCachedControl<S32> ssao_resolution(
-        gSavedSettings, "RenderMetalSSAOResolution", 0);
-    scene.half_resolution_ssao = ssao_resolution == 1 && has_ssao && capture.hdr &&
-        mResourceInputs.mMainResolutionMode == ALRenderResourceInputs::MainResolutionMode::Native &&
-        mRT == &mMainRT && !mMetalHeroWorldCaptureActive &&
-        !mMetalReflectionWorldCaptureActive && !gSnapshot && !gCubeSnapshot &&
-        !sCutoutRender && !sRenderingHUDs && capture.width >= 2 && capture.height >= 2;
     ALMetalWorldLightMapConstants& constants = scene.constants;
     LLMatrix4a inverse_projection;
     inverse_projection.setInverse(metalWorldProjection(camera.getProjection()));
@@ -18421,7 +18324,7 @@ bool LLPipeline::renderMetalWorldLightMap(
 
     std::string error;
     auto target = capture.renderer->renderLightMap(
-        scene, &error, &capture.base_separate_ssao_target);
+        scene, &error);
     if (!target)
     {
         LL_WARNS("Metal")
@@ -18430,26 +18333,6 @@ bool LLPipeline::renderMetalWorldLightMap(
         return false;
     }
     capture.base_light_map_target = std::move(target);
-    if (mRT == &mMainRT && !mMetalHeroWorldCaptureActive &&
-        !mMetalReflectionWorldCaptureActive && !gSnapshot && !gCubeSnapshot &&
-        !sCutoutRender && !sRenderingHUDs)
-    {
-        const auto& shadow = capture.base_light_map_target->descriptor();
-        const auto& ao = capture.base_separate_ssao_target
-            ? capture.base_separate_ssao_target->descriptor() : shadow;
-        const std::array<U32, 4> extents{shadow.width, shadow.height, ao.width, ao.height};
-        const bool active = static_cast<bool>(capture.base_separate_ssao_target);
-        if (extents != mMetalSSAOProfileExtents || active != mMetalSSAOProfileHalf)
-        {
-            LL_INFOS("Metal") << "SSAO production resolution: half_active=" << active
-                << ", shadow=" << shadow.width << "x" << shadow.height
-                << ", AO=" << ao.width << "x" << ao.height
-                << ", frame=" << gFrameCount << LL_ENDL;
-        }
-        mMetalSSAOProfileExtents = extents;
-        mMetalSSAOProfileHalf = active;
-        mMetalSSAOProfileFrame = gFrameCount;
-    }
     if (!capture.continuous_world_capture &&
         !capture.world_ui_continuous_unlocked)
     {
@@ -18555,8 +18438,6 @@ void LLPipeline::renderMetalWorldBaseLighting(
     scene.gbuffer = capture.target.get();
     scene.light_map = capture.base_light_map_target
         ? capture.base_light_map_target->colorTexture(0) : nullptr;
-    scene.separate_ssao = capture.base_separate_ssao_target
-        ? capture.base_separate_ssao_target->colorTexture(0) : nullptr;
     scene.reflection_probes = use_reflection_probes
         ? &probes : nullptr;
     scene.legacy_environment = legacy_environment;

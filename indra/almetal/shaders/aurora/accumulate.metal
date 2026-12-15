@@ -1,4 +1,4 @@
-// GENERATED from Aurora ee458fbf1d95e98c5b3a55c0027a523bb28d7e7f / pinned Naga 6c13013.
+// GENERATED from Aurora ee458fbf1d95e98c5b3a55c0027a523bb28d7e7f + scoped PR6141 e5b5a8bc7f95410e826e55721b830fb8879beae3 / pinned Naga 6c13013.
 // FidelityFX SDK 1.1.4 / MIT: see tools/metal/aurora-evaluation/vendor/aurora/NOTICE.md.
 // language: metal4.0
 #include <metal_stdlib>
@@ -88,11 +88,15 @@ struct Data {
     float lock_contribution;
     char _pad7[8];
 };
-struct type_14 {
-    metal::float4 inner[4];
-};
-struct type_16 {
-    metal::float3 inner[9];
+struct Upsampling {
+    metal::int2 src_input;
+    metal::int2 offset_tl;
+    metal::float2 base_offset;
+    bool flip_col;
+    bool flip_row;
+    bool initial;
+    char _pad6[1];
+    float kernel_bias;
 };
 struct AccumulateOut {
     metal::float4 internal;
@@ -443,8 +447,6 @@ metal::float4 history_sample(
     metal::texture2d<float, metal::access::sample> t5_
 ) {
     metal::float2 pxs = {};
-    type_14 rows = {};
-    int y = 0;
     pxs = (uv_4 * static_cast<metal::float2>(size_4)) - metal::float2(0.5);
     metal::float2 _e8 = pxs;
     metal::float2 frac = metal::fract(_e8);
@@ -452,47 +454,30 @@ metal::float4 history_sample(
     pxs = metal::clamp(_e10, metal::float2(0.0), static_cast<metal::float2>(as_type<metal::int2>(as_type<metal::uint2>(size_4) - as_type<metal::uint2>(metal::int2(1)))));
     metal::float2 _e18 = pxs;
     metal::int2 base_1 = naga_f2i32(metal::floor(_e18));
-    uint2 loop_bound = uint2(4294967295u);
-    bool loop_init = true;
-    while(true) {
-        if (metal::all(loop_bound == uint2(0u))) { break; }
-        loop_bound -= uint2(loop_bound.y == 0u, 1u);
-        if (!loop_init) {
-            int _e56 = y;
-            y = as_type<int>(as_type<uint>(_e56) + as_type<uint>(1));
-        }
-        loop_init = false;
-        int _e24 = y;
-        if (_e24 < 4) {
-        } else {
-            break;
-        }
-        {
-            int _e27 = y;
-            int _e29 = y;
-            metal::float4 _e34 = history_texel(base_1, metal::int2(-1, as_type<int>(as_type<uint>(_e29) - as_type<uint>(1))), size_4, t5_);
-            int _e35 = y;
-            metal::float4 _e40 = history_texel(base_1, metal::int2(0, as_type<int>(as_type<uint>(_e35) - as_type<uint>(1))), size_4, t5_);
-            int _e41 = y;
-            metal::float4 _e46 = history_texel(base_1, metal::int2(1, as_type<int>(as_type<uint>(_e41) - as_type<uint>(1))), size_4, t5_);
-            int _e47 = y;
-            metal::float4 _e52 = history_texel(base_1, metal::int2(2, as_type<int>(as_type<uint>(_e47) - as_type<uint>(1))), size_4, t5_);
-            metal::float4 _e54 = lanczos2_4_(_e34, _e40, _e46, _e52, frac.x);
-            rows.inner[metal::min(unsigned(_e27), 3u)] = _e54;
-        }
-    }
-    metal::float4 _e59 = rows.inner[0];
-    metal::float4 _e61 = rows.inner[1];
-    metal::float4 _e63 = rows.inner[2];
-    metal::float4 _e65 = rows.inner[3];
-    metal::float4 _e67 = lanczos2_4_(_e59, _e61, _e63, _e65, frac.y);
-    metal::float4 _e71 = history_texel(base_1, metal::int2(0, 0), size_4, t5_);
-    metal::float4 _e75 = history_texel(base_1, metal::int2(1, 0), size_4, t5_);
-    metal::float4 _e79 = history_texel(base_1, metal::int2(0, 1), size_4, t5_);
-    metal::float4 _e83 = history_texel(base_1, metal::int2(1, 1), size_4, t5_);
-    metal::float4 mn = metal::min(metal::min(_e71, _e75), metal::min(_e79, _e83));
-    metal::float4 mx = metal::max(metal::max(_e71, _e75), metal::max(_e79, _e83));
-    return metal::clamp(_e67, mn, mx);
+    metal::float4 _e24 = history_texel(base_1, metal::int2(0, 0), size_4, t5_);
+    metal::float4 _e28 = history_texel(base_1, metal::int2(1, 0), size_4, t5_);
+    metal::float4 _e32 = history_texel(base_1, metal::int2(0, 1), size_4, t5_);
+    metal::float4 _e36 = history_texel(base_1, metal::int2(1, 1), size_4, t5_);
+    metal::float4 _e40 = history_texel(base_1, metal::int2(-1, -1), size_4, t5_);
+    metal::float4 _e44 = history_texel(base_1, metal::int2(0, -1), size_4, t5_);
+    metal::float4 _e48 = history_texel(base_1, metal::int2(1, -1), size_4, t5_);
+    metal::float4 _e52 = history_texel(base_1, metal::int2(2, -1), size_4, t5_);
+    metal::float4 _e54 = lanczos2_4_(_e40, _e44, _e48, _e52, frac.x);
+    metal::float4 _e58 = history_texel(base_1, metal::int2(-1, 0), size_4, t5_);
+    metal::float4 _e62 = history_texel(base_1, metal::int2(2, 0), size_4, t5_);
+    metal::float4 _e64 = lanczos2_4_(_e58, _e24, _e28, _e62, frac.x);
+    metal::float4 _e68 = history_texel(base_1, metal::int2(-1, 1), size_4, t5_);
+    metal::float4 _e72 = history_texel(base_1, metal::int2(2, 1), size_4, t5_);
+    metal::float4 _e74 = lanczos2_4_(_e68, _e32, _e36, _e72, frac.x);
+    metal::float4 _e78 = history_texel(base_1, metal::int2(-1, 2), size_4, t5_);
+    metal::float4 _e82 = history_texel(base_1, metal::int2(0, 2), size_4, t5_);
+    metal::float4 _e86 = history_texel(base_1, metal::int2(1, 2), size_4, t5_);
+    metal::float4 _e90 = history_texel(base_1, metal::int2(2, 2), size_4, t5_);
+    metal::float4 _e92 = lanczos2_4_(_e78, _e82, _e86, _e90, frac.x);
+    metal::float4 _e94 = lanczos2_4_(_e54, _e64, _e74, _e92, frac.y);
+    metal::float4 mn = metal::min(metal::min(_e24, _e28), metal::min(_e32, _e36));
+    metal::float4 mx = metal::max(metal::max(_e24, _e28), metal::max(_e32, _e36));
+    return metal::clamp(_e94, mn, mx);
 }
 
 void reproject_history_color(
@@ -529,8 +514,8 @@ void update_lock_status(
     float _e30 = sat(_e27 * 1.0);
     data_2.lock_contribution = _e30;
     int _e36 = fsr.upscale_size.x;
-    int i_1 = as_type<int>(as_type<uint>(as_type<int>(as_type<uint>(params_2.hr_pos.y) * as_type<uint>(_e36))) + as_type<uint>(params_2.hr_pos.x));
-    float _e43 = new_locks[metal::min(unsigned(i_1), (_buffer_sizes.size8 - 0 - 4) / 4)];
+    int i = as_type<int>(as_type<uint>(as_type<int>(as_type<uint>(params_2.hr_pos.y) * as_type<uint>(_e36))) + as_type<uint>(params_2.hr_pos.x));
+    float _e43 = new_locks[metal::min(unsigned(i), (_buffer_sizes.size8 - 0 - 4) / 4)];
     float new_lock = _e43 * (1.0 - metal::max(params_2.shading_change * 0.0, params_2.reactive));
     float _e54 = data_2.lock;
     data_2.lock = metal::max(0.0, metal::min(_e54 + new_lock, LOCK_MAX));
@@ -584,196 +569,123 @@ float upsample_lanczos_weight(
     return _e4;
 }
 
-void compute_upsampled_color_and_weight(
-    Params params_4,
+void upsample(
+    bool first,
+    int col,
+    int row,
+    Upsampling u,
     thread Data& data_4,
+    thread RectificationBox& clip,
     constant FsrParams& fsr,
     metal::texture2d<float, metal::access::sample> t4_
 ) {
-    type_16 samples = {};
-    int idx = 0;
-    int row = 0;
-    int col = {};
     metal::float3 s = {};
-    RectificationBox clip = {};
-    int row_1 = 0;
-    int col_1 = {};
-    bool local_5 = {};
+    metal::int2 cr = metal::int2(u.flip_col ? as_type<int>(as_type<uint>(3) - as_type<uint>(col)) : col, u.flip_row ? as_type<int>(as_type<uint>(3) - as_type<uint>(row)) : row);
+    metal::int2 q_1 = as_type<metal::int2>(as_type<metal::uint2>(as_type<metal::int2>(as_type<metal::uint2>(u.src_input) + as_type<metal::uint2>(u.offset_tl))) + as_type<metal::uint2>(cr));
+    metal::int2 _e23 = fsr.render_size;
+    metal::int2 _e24 = clamp_load(q_1, metal::int2(0), _e23);
+    metal::float3 _e25 = prepared_color(_e24, fsr, t4_);
+    s = _e25;
+    if (u.initial) {
+        metal::float3 _e28 = s;
+        metal::float3 _e29 = ycocg_to_rgb(_e28);
+        metal::float3 _e30 = tonemap(_e29);
+        metal::float3 _e31 = rgb_to_ycocg(_e30);
+        s = _e31;
+    }
+    metal::float2 sample_offset = u.base_offset + (static_cast<metal::float2>(u.offset_tl) + static_cast<metal::float2>(cr));
+    metal::int2 _e40 = fsr.render_size;
+    bool _e41 = is_on_screen(q_1, _e40);
+    float on_screen = static_cast<float>(_e41);
+    if (!(u.initial)) {
+        float _e46 = upsample_lanczos_weight(sample_offset, u.kernel_bias);
+        float w_2 = on_screen * _e46;
+        metal::float3 _e49 = data_4.upsampled_color;
+        metal::float3 _e50 = s;
+        data_4.upsampled_color = _e49 + (_e50 * w_2);
+        float _e54 = data_4.upsampled_weight;
+        data_4.upsampled_weight = _e54 + w_2;
+    }
+    float box_weight = metal::exp(-2.3 * metal::dot(sample_offset, sample_offset)) * on_screen;
+    metal::float3 _e61 = s;
+    box_add_sample(first, clip, _e61, box_weight);
+    return;
+}
+
+void compute_upsampled_color_and_weight(
+    Params params_4,
+    thread Data& data_5,
+    constant FsrParams& fsr,
+    metal::texture2d<float, metal::access::sample> t4_
+) {
+    Upsampling u_1 = {};
+    RectificationBox clip_1 = {};
     metal::float2 dst = static_cast<metal::float2>(params_4.hr_pos) + metal::float2(0.5);
     metal::float2 _e9 = fsr.downscale;
     metal::float2 src = dst * _e9;
-    metal::int2 src_input = naga_f2i32(metal::floor(src));
-    metal::float2 _e19 = fsr.jitter;
-    metal::float2 src_unjittered = (static_cast<metal::float2>(src_input) + metal::float2(0.5)) - _e19;
-    metal::float2 base_offset = src_unjittered - src;
-    bool flip_col = src_unjittered.x > src.x;
-    bool flip_row = src_unjittered.y > src.y;
-    metal::int2 offset_tl = metal::int2(flip_col ? -2 : -1, flip_row ? -2 : -1);
-    bool initial_1 = params_4.accumulation == 0.0;
-    uint2 loop_bound_1 = uint2(4294967295u);
-    bool loop_init_1 = true;
-    while(true) {
-        if (metal::all(loop_bound_1 == uint2(0u))) { break; }
-        loop_bound_1 -= uint2(loop_bound_1.y == 0u, 1u);
-        if (!loop_init_1) {
-            int _e86 = row;
-            row = as_type<int>(as_type<uint>(_e86) + as_type<uint>(1));
-        }
-        loop_init_1 = false;
-        int _e43 = row;
-        if (_e43 < 3) {
-        } else {
-            break;
-        }
-        {
-            col = 0;
-            uint2 loop_bound_2 = uint2(4294967295u);
-            bool loop_init_2 = true;
-            while(true) {
-                if (metal::all(loop_bound_2 == uint2(0u))) { break; }
-                loop_bound_2 -= uint2(loop_bound_2.y == 0u, 1u);
-                if (!loop_init_2) {
-                    int _e83 = col;
-                    col = as_type<int>(as_type<uint>(_e83) + as_type<uint>(1));
-                }
-                loop_init_2 = false;
-                int _e48 = col;
-                if (_e48 < 3) {
-                } else {
-                    break;
-                }
-                {
-                    int _e51 = col;
-                    int _e52 = col;
-                    int _e56 = row;
-                    int _e57 = row;
-                    metal::int2 cr = metal::int2(flip_col ? as_type<int>(as_type<uint>(3) - as_type<uint>(_e52)) : _e51, flip_row ? as_type<int>(as_type<uint>(3) - as_type<uint>(_e57)) : _e56);
-                    metal::int2 _e68 = fsr.render_size;
-                    metal::int2 _e69 = clamp_load(as_type<metal::int2>(as_type<metal::uint2>(as_type<metal::int2>(as_type<metal::uint2>(src_input) + as_type<metal::uint2>(offset_tl))) + as_type<metal::uint2>(cr)), metal::int2(0), _e68);
-                    metal::float3 _e70 = prepared_color(_e69, fsr, t4_);
-                    s = _e70;
-                    if (initial_1) {
-                        metal::float3 _e72 = s;
-                        metal::float3 _e73 = ycocg_to_rgb(_e72);
-                        metal::float3 _e74 = tonemap(_e73);
-                        metal::float3 _e75 = rgb_to_ycocg(_e74);
-                        s = _e75;
-                    }
-                    int _e76 = idx;
-                    metal::float3 _e78 = s;
-                    samples.inner[metal::min(unsigned(_e76), 8u)] = _e78;
-                    int _e80 = idx;
-                    idx = as_type<int>(as_type<uint>(_e80) + as_type<uint>(1));
-                }
-            }
-        }
-    }
-    metal::float2 _e90 = fsr.downscale;
-    float kernel_bias_max = metal::min(1.99, 1.0 + ((metal::float2(1.0) / _e90) - metal::float2(1.0)).x);
+    u_1.src_input = naga_f2i32(metal::floor(src));
+    metal::int2 _e16 = u_1.src_input;
+    metal::float2 _e23 = fsr.jitter;
+    metal::float2 src_unjittered = (static_cast<metal::float2>(_e16) + metal::float2(0.5)) - _e23;
+    u_1.base_offset = src_unjittered - src;
+    u_1.flip_col = src_unjittered.x > src.x;
+    u_1.flip_row = src_unjittered.y > src.y;
+    bool _e37 = u_1.flip_col;
+    bool _e42 = u_1.flip_row;
+    u_1.offset_tl = metal::int2(_e37 ? -2 : -1, _e42 ? -2 : -1);
+    u_1.initial = params_4.accumulation == 0.0;
+    bool initial_1 = u_1.initial;
+    metal::float2 _e55 = fsr.downscale;
+    float kernel_bias_max = metal::min(1.99, 1.0 + ((metal::float2(1.0) / _e55) - metal::float2(1.0)).x);
     float kernel_bias_min = metal::max(1.0, (1.0 + kernel_bias_max) * 0.3);
-    float _e117 = data_4.history_weight;
-    float _e120 = sat(_e117 * 5.0);
-    float kernel_bias_weight = metal::min(1.0 - (params_4.disocclusion * 0.5), metal::min(1.0 - params_4.shading_change, _e120));
-    float kernel_bias = metal::mix(kernel_bias_min, kernel_bias_max, kernel_bias_weight);
-    idx = 0;
-    uint2 loop_bound_3 = uint2(4294967295u);
-    bool loop_init_3 = true;
-    while(true) {
-        if (metal::all(loop_bound_3 == uint2(0u))) { break; }
-        loop_bound_3 -= uint2(loop_bound_3.y == 0u, 1u);
-        if (!loop_init_3) {
-            int _e196 = row_1;
-            row_1 = as_type<int>(as_type<uint>(_e196) + as_type<uint>(1));
-        }
-        loop_init_3 = false;
-        int _e128 = row_1;
-        if (_e128 < 3) {
-        } else {
-            break;
-        }
-        {
-            col_1 = 0;
-            uint2 loop_bound_4 = uint2(4294967295u);
-            bool loop_init_4 = true;
-            while(true) {
-                if (metal::all(loop_bound_4 == uint2(0u))) { break; }
-                loop_bound_4 -= uint2(loop_bound_4.y == 0u, 1u);
-                if (!loop_init_4) {
-                    int _e193 = col_1;
-                    col_1 = as_type<int>(as_type<uint>(_e193) + as_type<uint>(1));
-                }
-                loop_init_4 = false;
-                int _e133 = col_1;
-                if (_e133 < 3) {
-                } else {
-                    break;
-                }
-                {
-                    int _e136 = col_1;
-                    int _e137 = col_1;
-                    int _e141 = row_1;
-                    int _e142 = row_1;
-                    metal::int2 cr_1 = metal::int2(flip_col ? as_type<int>(as_type<uint>(3) - as_type<uint>(_e137)) : _e136, flip_row ? as_type<int>(as_type<uint>(3) - as_type<uint>(_e142)) : _e141);
-                    metal::float2 offset_3 = static_cast<metal::float2>(offset_tl) + static_cast<metal::float2>(cr_1);
-                    metal::float2 sample_offset = base_offset + offset_3;
-                    metal::int2 q_1 = as_type<metal::int2>(as_type<metal::uint2>(as_type<metal::int2>(as_type<metal::uint2>(src_input) + as_type<metal::uint2>(offset_tl))) + as_type<metal::uint2>(cr_1));
-                    metal::int2 _e155 = fsr.render_size;
-                    bool _e156 = is_on_screen(q_1, _e155);
-                    float on_screen = static_cast<float>(_e156);
-                    if (!(initial_1)) {
-                        float _e159 = upsample_lanczos_weight(sample_offset, kernel_bias);
-                        float w_2 = on_screen * _e159;
-                        metal::float3 _e162 = data_4.upsampled_color;
-                        int _e163 = idx;
-                        metal::float3 _e165 = samples.inner[metal::min(unsigned(_e163), 8u)];
-                        data_4.upsampled_color = _e162 + (_e165 * w_2);
-                        float _e169 = data_4.upsampled_weight;
-                        data_4.upsampled_weight = _e169 + w_2;
-                    }
-                    float box_weight = metal::exp(-2.3 * metal::dot(sample_offset, sample_offset)) * on_screen;
-                    int _e176 = row_1;
-                    if (_e176 == 0) {
-                        int _e181 = col_1;
-                        local_5 = _e181 == 0;
-                    } else {
-                        local_5 = false;
-                    }
-                    bool _e185 = local_5;
-                    int _e186 = idx;
-                    metal::float3 _e188 = samples.inner[metal::min(unsigned(_e186), 8u)];
-                    box_add_sample(_e185, clip, _e188, box_weight);
-                    int _e190 = idx;
-                    idx = as_type<int>(as_type<uint>(_e190) + as_type<uint>(1));
-                }
-            }
-        }
-    }
-    box_compute_variance(clip);
-    RectificationBox _e199 = clip;
-    data_4.clip = _e199;
-    float _e201 = data_4.upsampled_weight;
-    float _e203 = data_4.upsampled_weight;
-    data_4.upsampled_weight = _e201 * static_cast<float>(_e203 > EPSILON);
-    float _e209 = data_4.upsampled_weight;
-    if (_e209 > EPSILON) {
-        metal::float3 _e213 = data_4.upsampled_color;
-        float _e215 = data_4.upsampled_weight;
-        data_4.upsampled_color = _e213 / metal::float3(_e215);
-        float _e219 = data_4.upsampled_weight;
-        data_4.upsampled_weight = _e219 * AVERAGE_LANCZOS_WEIGHT_PER_FRAME;
-        metal::float3 _e224 = data_4.upsampled_color;
-        metal::float3 _e227 = data_4.clip.aabb_min;
-        metal::float3 _e230 = data_4.clip.aabb_max;
-        data_4.upsampled_color = metal::clamp(_e224, _e227, _e230);
+    float _e82 = data_5.history_weight;
+    float _e85 = sat(_e82 * 5.0);
+    float kernel_bias_weight = metal::min(1.0 - (params_4.disocclusion * 0.5), metal::min(1.0 - params_4.shading_change, _e85));
+    u_1.kernel_bias = metal::mix(kernel_bias_min, kernel_bias_max, kernel_bias_weight);
+    Upsampling _e94 = u_1;
+    upsample(true, 0, 0, _e94, data_5, clip_1, fsr, t4_);
+    Upsampling _e98 = u_1;
+    upsample(false, 1, 0, _e98, data_5, clip_1, fsr, t4_);
+    Upsampling _e102 = u_1;
+    upsample(false, 2, 0, _e102, data_5, clip_1, fsr, t4_);
+    Upsampling _e106 = u_1;
+    upsample(false, 0, 1, _e106, data_5, clip_1, fsr, t4_);
+    Upsampling _e110 = u_1;
+    upsample(false, 1, 1, _e110, data_5, clip_1, fsr, t4_);
+    Upsampling _e114 = u_1;
+    upsample(false, 2, 1, _e114, data_5, clip_1, fsr, t4_);
+    Upsampling _e118 = u_1;
+    upsample(false, 0, 2, _e118, data_5, clip_1, fsr, t4_);
+    Upsampling _e122 = u_1;
+    upsample(false, 1, 2, _e122, data_5, clip_1, fsr, t4_);
+    Upsampling _e126 = u_1;
+    upsample(false, 2, 2, _e126, data_5, clip_1, fsr, t4_);
+    box_compute_variance(clip_1);
+    RectificationBox _e128 = clip_1;
+    data_5.clip = _e128;
+    float _e130 = data_5.upsampled_weight;
+    float _e132 = data_5.upsampled_weight;
+    data_5.upsampled_weight = _e130 * static_cast<float>(_e132 > EPSILON);
+    float _e138 = data_5.upsampled_weight;
+    if (_e138 > EPSILON) {
+        metal::float3 _e142 = data_5.upsampled_color;
+        float _e144 = data_5.upsampled_weight;
+        data_5.upsampled_color = _e142 / metal::float3(_e144);
+        float _e148 = data_5.upsampled_weight;
+        data_5.upsampled_weight = _e148 * AVERAGE_LANCZOS_WEIGHT_PER_FRAME;
+        metal::float3 _e153 = data_5.upsampled_color;
+        metal::float3 _e156 = data_5.clip.aabb_min;
+        metal::float3 _e159 = data_5.clip.aabb_max;
+        data_5.upsampled_color = metal::clamp(_e153, _e156, _e159);
     }
     if (initial_1) {
-        metal::float3 _e235 = data_4.clip.center;
-        metal::float3 _e236 = ycocg_to_rgb(_e235);
-        metal::float3 _e237 = inverse_tonemap(_e236);
-        metal::float3 _e238 = rgb_to_ycocg(_e237);
-        data_4.upsampled_color = _e238;
-        data_4.upsampled_weight = 1.0;
-        data_4.history_weight = 0.0;
+        metal::float3 _e164 = data_5.clip.center;
+        metal::float3 _e165 = ycocg_to_rgb(_e164);
+        metal::float3 _e166 = inverse_tonemap(_e165);
+        metal::float3 _e167 = rgb_to_ycocg(_e166);
+        data_5.upsampled_color = _e167;
+        data_5.upsampled_weight = 1.0;
+        data_5.history_weight = 0.0;
         return;
     } else {
         return;
@@ -782,7 +694,7 @@ void compute_upsampled_color_and_weight(
 
 void rectify_history(
     Params params_5,
-    thread Data& data_5
+    thread Data& data_6
 ) {
     float _e5 = sat(params_5.velocity_4k / 20.0);
     float _e11 = sat(0.75 - (params_5.farthest_depth_m / 20.0));
@@ -790,20 +702,20 @@ void rectify_history(
     float reactive_factor = metal::pow(params_5.reactive, 0.5);
     float t_1 = metal::max(_e5, metal::max(_e11, metal::max(accumulation_factor, metal::max(reactive_factor, params_5.shading_change))));
     float box_scale = metal::mix(3.0, 1.0, t_1);
-    metal::float3 _e28 = data_5.clip.vec_;
+    metal::float3 _e28 = data_6.clip.vec_;
     metal::float3 scaled = (_e28 * metal::float3(1.7, 1.0, 1.0)) * box_scale;
     metal::float3 clamped_scaled = metal::max(scaled, metal::float3(0.0000001193));
-    metal::float3 _e39 = data_5.history_color;
-    metal::float3 _e42 = data_5.clip.center;
+    metal::float3 _e39 = data_6.history_color;
+    metal::float3 _e42 = data_6.clip.center;
     metal::float3 transformed = (_e39 - _e42) / clamped_scaled;
     if (metal::length(transformed) > 1.0) {
-        metal::float3 _e52 = data_5.clip.center;
+        metal::float3 _e52 = data_6.clip.center;
         metal::float3 final_clamped = (metal::normalize(transformed) * scaled) + _e52;
-        float _e56 = data_5.lock_contribution;
+        float _e56 = data_6.lock_contribution;
         float contribution = (metal::max(params_5.luma_instability, _e56) * params_5.accumulation) * (1.0 - params_5.disocclusion);
-        metal::float3 _e66 = data_5.history_color;
+        metal::float3 _e66 = data_6.history_color;
         float _e67 = sat(contribution);
-        data_5.history_color = metal::mix(final_clamped, _e66, _e67);
+        data_6.history_color = metal::mix(final_clamped, _e66, _e67);
         return;
     } else {
         return;
@@ -811,34 +723,34 @@ void rectify_history(
 }
 
 void accumulate(
-    thread Data& data_6
+    thread Data& data_7
 ) {
-    float _e2 = data_6.history_weight;
-    float _e4 = data_6.history_weight;
-    data_6.history_weight = _e2 * static_cast<float>(_e4 > FP16_MIN);
-    float _e12 = data_6.history_weight;
-    float _e14 = data_6.upsampled_weight;
-    data_6.history_weight = metal::max(EPSILON, _e12 + _e14);
-    metal::float3 _e19 = data_6.upsampled_color;
+    float _e2 = data_7.history_weight;
+    float _e4 = data_7.history_weight;
+    data_7.history_weight = _e2 * static_cast<float>(_e4 > FP16_MIN);
+    float _e12 = data_7.history_weight;
+    float _e14 = data_7.upsampled_weight;
+    data_7.history_weight = metal::max(EPSILON, _e12 + _e14);
+    metal::float3 _e19 = data_7.upsampled_color;
     metal::float3 _e20 = ycocg_to_rgb(_e19);
     metal::float3 _e21 = tonemap(_e20);
     metal::float3 _e22 = rgb_to_ycocg(_e21);
-    data_6.upsampled_color = _e22;
-    metal::float3 _e25 = data_6.history_color;
+    data_7.upsampled_color = _e22;
+    metal::float3 _e25 = data_7.history_color;
     metal::float3 _e26 = ycocg_to_rgb(_e25);
     metal::float3 _e27 = tonemap(_e26);
     metal::float3 _e28 = rgb_to_ycocg(_e27);
-    data_6.history_color = _e28;
-    float _e30 = data_6.upsampled_weight;
-    float _e32 = data_6.history_weight;
+    data_7.history_color = _e28;
+    float _e30 = data_7.upsampled_weight;
+    float _e32 = data_7.history_weight;
     float _e34 = sat(_e30 / _e32);
-    metal::float3 _e37 = data_6.history_color;
-    metal::float3 _e39 = data_6.upsampled_color;
+    metal::float3 _e37 = data_7.history_color;
+    metal::float3 _e39 = data_7.upsampled_color;
     metal::float3 _e41 = ycocg_to_rgb(metal::mix(_e37, _e39, _e34));
-    data_6.history_color = _e41;
-    metal::float3 _e44 = data_6.history_color;
+    data_7.history_color = _e41;
+    metal::float3 _e44 = data_7.history_color;
     metal::float3 _e45 = inverse_tonemap(_e44);
-    data_6.history_color = _e45;
+    data_7.history_color = _e45;
     return;
 }
 
@@ -881,8 +793,8 @@ vertex vs_fsrOutput vs_fsr(
 ) {
     VsOut o = {};
     float x_3 = static_cast<float>((vi << 1u) & 2u);
-    float y_1 = static_cast<float>(vi & 2u);
-    o.clip = metal::float4((x_3 * 2.0) - 1.0, (y_1 * 2.0) - 1.0, 0.0, 1.0);
+    float y = static_cast<float>(vi & 2u);
+    o.clip = metal::float4((x_3 * 2.0) - 1.0, (y * 2.0) - 1.0, 0.0, 1.0);
     VsOut _e22 = o;
     const auto _tmp = _e22;
     return vs_fsrOutput { _tmp.clip };
@@ -896,7 +808,7 @@ struct fs_luma_instabilityOutput {
     metal::float4 instability [[color(1)]];
 };
 fragment fs_luma_instabilityOutput fs_luma_instability(
-  metal::float4 clip_1 [[position]]
+  metal::float4 clip_2 [[position]]
 , constant FsrParams& fsr [[buffer(0)]]
 , metal::sampler lin [[sampler(0)]]
 , metal::texture2d<float, metal::access::sample> dilated_motion_tex [[texture(2)]]
@@ -904,12 +816,11 @@ fragment fs_luma_instabilityOutput fs_luma_instability(
 , metal::texture2d<float, metal::access::sample> t4_ [[texture(4)]]
 , metal::texture2d<float, metal::access::sample> t5_ [[texture(5)]]
 ) {
-    const VsOut in = { clip_1 };
+    const VsOut in = { clip_2 };
     metal::float4 history = metal::float4(0.0);
     float instability = 0.0;
     float max_similarity = {};
     float unstable = 0.0;
-    int i = 1;
     InstabilityOut o_1 = {};
     metal::int2 _e1 = px_of(in);
     uint clamped_lod_e9 = metal::min(uint(0), dilated_motion_tex.get_num_mip_levels() - 1);
@@ -954,58 +865,51 @@ fragment fs_luma_instabilityOutput fs_luma_instability(
             float _e96 = min_divided_by_max_or(current, _e94, 1.0);
             max_similarity = _e96;
             if (_e96 < 1.0) {
-                uint2 loop_bound_5 = uint2(4294967295u);
-                bool loop_init_5 = true;
-                while(true) {
-                    if (metal::all(loop_bound_5 == uint2(0u))) { break; }
-                    loop_bound_5 -= uint2(loop_bound_5.y == 0u, 1u);
-                    if (!loop_init_5) {
-                        int _e121 = i;
-                        i = as_type<int>(as_type<uint>(_e121) + as_type<uint>(1));
-                    }
-                    loop_init_5 = false;
-                    int _e104 = i;
-                    if (_e104 <= 3) {
-                    } else {
-                        break;
-                    }
-                    {
-                        int _e107 = i;
-                        float _e109 = history[metal::min(unsigned(_e107), 3u)];
-                        float diffs1_ = current - _e109;
-                        int _e111 = i;
-                        float _e113 = history[metal::min(unsigned(_e111), 3u)];
-                        float _e114 = min_divided_by_max(current, _e113);
-                        if (metal::sign(diffs0_) == metal::sign(diffs1_)) {
-                            float _e118 = max_similarity;
-                            max_similarity = metal::max(_e118, _e114);
-                        }
-                    }
+                float _e104 = history.y;
+                if (metal::sign(diffs0_) == metal::sign(current - _e104)) {
+                    float _e108 = max_similarity;
+                    float _e110 = history.y;
+                    float _e111 = min_divided_by_max(current, _e110);
+                    max_similarity = metal::max(_e108, _e111);
                 }
-                float _e123 = max_similarity;
-                unstable = static_cast<float>(_e123 > _e96);
+                float _e115 = history.z;
+                if (metal::sign(diffs0_) == metal::sign(current - _e115)) {
+                    float _e119 = max_similarity;
+                    float _e121 = history.z;
+                    float _e122 = min_divided_by_max(current, _e121);
+                    max_similarity = metal::max(_e119, _e122);
+                }
+                float _e126 = history.w;
+                if (metal::sign(diffs0_) == metal::sign(current - _e126)) {
+                    float _e130 = max_similarity;
+                    float _e132 = history.w;
+                    float _e133 = min_divided_by_max(current, _e132);
+                    max_similarity = metal::max(_e130, _e133);
+                }
+                float _e135 = max_similarity;
+                unstable = static_cast<float>(_e135 > _e96);
             }
-            float _e127 = history.x;
-            float _e129 = history.y;
-            float _e131 = history.z;
-            float _e135 = fsr.exposure;
-            history = metal::float4(current, _e127, _e129, _e131) / metal::float4(_e135);
-            float _e138 = unstable;
-            float _e140 = history.w;
-            instability = _e138 * static_cast<float>(_e140 != 0.0);
-            float _e145 = get_4k_velocity(mv_1);
-            float _e148 = sat(_e145 / 20.0);
-            float velocity_weight = 1.0 - _e148;
-            float _e151 = instability;
-            instability = _e151 * (((velocity_weight * (1.0 - _e48)) * (1.0 - _e46)) * (1.0 - _e50));
+            float _e139 = history.x;
+            float _e141 = history.y;
+            float _e143 = history.z;
+            float _e147 = fsr.exposure;
+            history = metal::float4(current, _e139, _e141, _e143) / metal::float4(_e147);
+            float _e150 = unstable;
+            float _e152 = history.w;
+            instability = _e150 * static_cast<float>(_e152 != 0.0);
+            float _e157 = get_4k_velocity(mv_1);
+            float _e160 = sat(_e157 / 20.0);
+            float velocity_weight = 1.0 - _e160;
+            float _e163 = instability;
+            instability = _e163 * (((velocity_weight * (1.0 - _e48)) * (1.0 - _e46)) * (1.0 - _e50));
         }
     }
-    metal::float4 _e164 = history;
-    o_1.luma_history = _e164;
-    float _e166 = instability;
-    o_1.instability = metal::float4(_e166, 0.0, 0.0, 0.0);
-    InstabilityOut _e171 = o_1;
-    const auto _tmp_1 = _e171;
+    metal::float4 _e176 = history;
+    o_1.luma_history = _e176;
+    float _e178 = instability;
+    o_1.instability = metal::float4(_e178, 0.0, 0.0, 0.0);
+    InstabilityOut _e183 = o_1;
+    const auto _tmp_1 = _e183;
     return fs_luma_instabilityOutput { _tmp_1.luma_history, _tmp_1.instability };
 }
 
@@ -1017,7 +921,7 @@ struct fs_accumulateOutput {
     metal::float4 color [[color(1)]];
 };
 fragment fs_accumulateOutput fs_accumulate(
-  metal::float4 clip_2 [[position]]
+  metal::float4 clip_3 [[position]]
 , constant FsrParams& fsr [[buffer(0)]]
 , metal::sampler lin [[sampler(0)]]
 , metal::texture2d<float, metal::access::sample> dilated_motion_tex [[texture(2)]]
@@ -1029,7 +933,7 @@ fragment fs_accumulateOutput fs_accumulate(
 , device type_13& new_locks [[buffer(8)]]
 , constant _mslBufferSizes& _buffer_sizes [[buffer(30)]]
 ) {
-    const VsOut in_1 = { clip_2 };
+    const VsOut in_1 = { clip_3 };
     Params params = {};
     bool local = {};
     Data data = {};
@@ -1148,12 +1052,12 @@ struct fs_rcasOutput {
     metal::float4 member_3 [[color(0)]];
 };
 fragment fs_rcasOutput fs_rcas(
-  metal::float4 clip_3 [[position]]
+  metal::float4 clip_4 [[position]]
 , constant FsrParams& fsr [[buffer(0)]]
 , metal::texture2d<float, metal::access::sample> t4_ [[texture(4)]]
 , metal::texture2d<float, metal::access::sample> t5_ [[texture(5)]]
 ) {
-    const VsOut in_2 = { clip_3 };
+    const VsOut in_2 = { clip_4 };
     float nz = {};
     float lobe = {};
     metal::int2 _e1 = px_of(in_2);

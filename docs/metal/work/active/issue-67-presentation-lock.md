@@ -851,3 +851,29 @@ This supersedes only the earlier keepHalf note above. Promotion order and local
 interpolation pause remain unchanged. Current queue lives in the separate private
 production-promotions-20261215/promotion-state.json; do not resume interpolation
 before allthreeproductionpromotions and GitHubrelease are handled.
+
+
+## Return after production work — 15 December 2026
+
+The ordered interruption is complete. [PR128](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/128)
+promotes arrays, [PR129](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/129)
+promotes both pool fixes for all MetalFX Temporal modes except Aurora, and
+[PR131](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/131) removes all three
+performance experiments including Half SSAO. Issues127/125/130 close. Accepted
+main936b9a7715 and exact [Alpha18 dispatch](release-alpha18-main-20261215.md) are
+recorded; package/publication is still pending. No interpolation repair ships.
+
+Working branch now merges that accepted main into local24a81ad4a6. Stable checkpoint
+`codex/issue-67-checkpoint-20261215` remains exactly24a81ad4a6. Temporal-preparation
+conflicts retain both local typed Spatial admission-reset flags and main's
+automatic pool policy, deleting obsolete setting/configuration tracking and its
+toggle-only invalidation. Generic hard-boundary/history invalidations remain.
+CURRENT/WORK combine observed release and local repair state. No source reset,
+viewer launch, owner-control change or performance round occurred. Post-merge
+qualification has not yet run; this is lineage integration, not a repaired app.
+
+Next: specify real-first copy ownership and fixed independent real deadline,
+including content eligibility across skipped-but-displayed real frames. Two
+read-only agent reviews are checking those contracts before code. The earlier
+failed70042 result and the original unqualified physical-scanout fixture remain
+unchanged. No push/main merge/release authority exists for this working repair.

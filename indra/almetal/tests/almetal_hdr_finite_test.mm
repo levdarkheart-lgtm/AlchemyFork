@@ -76,10 +76,16 @@ std::string unsafe_control(std::string source)
         "        source.sample(linear_sampler, uv).rgb, 65024.0);\n"
         "    destination.write(float4(color, 0.0), position);",
         "    destination.write(float4(source.sample(linear_sampler, uv).rgb, 0.0), position);");
-    replace_once(source,
-        "            ? clamp(sums[coefficient - first][packed_index - 3u * coefficient],\n"
-        "                    -65504.0, 65504.0)",
-        "            ? sums[coefficient - first][packed_index - 3u * coefficient]");
+    // Restore the pre-fix unbounded half conversion for every signed SH
+    // coefficient. The production representation now names all 27 RGB lanes;
+    // each bound must occur exactly once inside this packing helper.
+    for (unsigned coefficient = 0; coefficient < 9; ++coefficient)
+    for (const char channel : {'r', 'g', 'b'})
+    {
+        const auto lane = std::string("c") + std::to_string(coefficient) + "." + channel;
+        replace_once_in_function(source, "static uint4 almetal_scalar_probe_sh_pack(",
+            "clamp(" + lane + ", -65504.0, 65504.0)", lane);
+    }
     replace_once(source,
         "                final_color += almetal_bounded_radiance(\n"
         "                    distance_attenuation * light.color_falloff.rgb * 3.0 * lobe,\n"

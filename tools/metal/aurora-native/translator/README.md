@@ -4,16 +4,23 @@ This is an **offline developer tool**. It is not linked into the viewer and adds
 no Rust, Naga, wgpu or WebGPU runtime dependency to the application.
 
 Source algorithm: Aurora `ee458fbf1d95e98c5b3a55c0027a523bb28d7e7f`, the WGSL
-port of FidelityFX FSR 3.1 from SDK 1.1.4. The four pass modules are concatenated
-with the unmodified pinned `common.wgsl` from the evaluation vendor directory.
+port of FidelityFX FSR 3.1 from SDK 1.1.4, plus only the four shader patches from
+Aurora PR6141 at `e5b5a8bc7f95410e826e55721b830fb8879beae3`. The canonical
+patched pass modules and their unchanged scoped import receipt are in
+[`../wgsl`](../wgsl/README.md). Their complete blobs deliberately differ from the
+PR head because unrelated upstream changes were excluded. The four modules are
+concatenated with the unmodified pinned `common.wgsl` from the evaluation vendor
+directory; `fsr.rs`, native host graph, resources and ABI retain the original base.
 Aurora's notices, GPL licence and AMD's MIT notice remain there. The generated
 files retain provenance comments. They are produced rather than hand edited.
 
-Run from the repository root with the pinned Rust compiler in the evaluation
-record (Rust 1.99.0):
+Run from the repository root with the pinned Cargo dependencies. The retained
+evaluation compiler/toolchain is Rust1.99.0. The scoped import receipt records
+Rust/Cargo1.100.1, which also reproduced the original base bundle byte-identically.
+The same Homebrew compiler can regenerate the production bundle offline:
 
 ```
-cargo run --release --locked --manifest-path tools/metal/aurora-native/translator/Cargo.toml -- "$PWD"
+RUSTC=/opt/homebrew/bin/rustc /opt/homebrew/bin/cargo run --release --locked --offline --manifest-path tools/metal/aurora-native/translator/Cargo.toml -- "$PWD"
 python3 tools/metal/aurora-native/translator/manifest.py --write
 ```
 
@@ -37,7 +44,8 @@ Alchemy's existing completion-owned frame pages for the 208-byte constant ABI,
 not per-world staging buffers.
 
 `indra/almetal/shaders/aurora/*.metal` are the generated inspectable MSL.
-`sources.h` embeds exactly these source bytes for the experimental viewer.
+`sources.h` embeds exactly these source bytes in the single production
+`alAuroraShaders` namespace. No second bundle, selector or fallback is generated.
 The native component compiles each module once during early preparation, using
 `MTLLanguageVersion4_0` and `preserveInvariance=YES`, matching the evaluated
 Metal backend's selected language, invariance and floating-point defaults. Defaults for floating-point compilation remain Metal's

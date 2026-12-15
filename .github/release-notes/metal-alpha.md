@@ -1,25 +1,18 @@
-Alchemy Metal Alpha 17 is an Apple Silicon preview for **macOS 26 or later**.
+Alchemy Metal Alpha 18 is an Apple Silicon preview for **macOS 26 or later**.
 
-## Changes since Alpha 16
+## Changes since Alpha 17
 
-- Adds automatic recovery when visible remote avatars keep missing their mesh
-  bodies, heads, hair or clothes after arrival. Recovery requests are shared and
-  rate-limited per region.
-- If parts still remain missing, **Develop → World → Reset Interest Lists**
-  remains available as a manual recovery action.
+- Uses the optimized Apple GPU shader implementations directly, including the
+  updated Aurora shader modules. No general FPS increase is claimed.
+- Applies the accepted animated-texture pool stabilization and history fixes
+  automatically in MetalFX Temporal 50%, 67% and 75%. Aurora keeps its own policy.
+- Adds optional output sharpening for MetalFX Temporal.
+- Removes Half SSAO, Coarse Exposure Meter and Unshadowed Projector Batching.
+  Full-resolution SSAO, full exposure metering and normal projector rendering
+  remain available.
 
-## Optional rendering controls
-
-Advanced Graphics now offers **SSAO resolution: Full or Half**. Half computes AO
-and its filtering at half width and height, with depth-aware reconstruction; sun
-visibility keeps its full-size target. Full remains the default and reference.
-
-Develop → Render Tests retains **Unshadowed Projector Batching (Performance
-Experiment)** and **Coarse Exposure Meter (Performance Experiment)**. Both are
-OFF by default and retain the reference paths. Eligibility and fallback depend
-on the active view and rendering mode. The coarse meter can change automatic
-exposure, and Half SSAO is a quality trade. No general or combined FPS increase
-is promised for these options.
+Frame interpolation remains an opt-in experiment, disabled by default; its
+presentation pacing is still under investigation.
 
 ## Rendering and installation
 
