@@ -431,3 +431,23 @@ and a negative control remain unrun while owner uses restored70021. The candidat
 will compile into the inactive Deferred Review bundle, preserving running
 Submission Review5521/sourcef0a89 and its profile. No owner On run is requested
 until the actual overlapping regression and hard controls execute successfully.
+
+Pressure candidate9977ee0a8abba1aef455a509254e887fe2d3b1cb builds canonically
+as26.4.0.70037 in the inactive Deferred Review bundle. Its implementation is
+1897ac80a2 plus diagnostics folded into the existing formatter at9977 (no new
+per-frame formatter call). CPU-only temporal-history filter excluding metal
+cases passes21cases/1994assertions. All346Mach-O slices areARM64; deep/strict
+ad-hoc signature, embeddedsource and strictsource925informational/0blocking/
+0scanerrors pass; harness51passes. Preserved running70021's executable hash
+and deep signature are independently unchanged after this build. No new
+physical GPU/performance/owner acceptance or allocation census is claimed.
+
+Candidate executableSHA256e6821ba6fb0d4aa8d95ef969babb7932f3c5e7e3e1d4d29f0ea4388cc098b359;
+builtinmetallib remainsff7eb11e36111bfb2377fab998d49d522d5940420f5d3d6c81db373ea4c5620c.
+NewpressureCTest is registered but unexecuted. A private targeted negative
+control is being prepared by restoring hard history invalidation only at the
+typed pressure branch, retaining the current packet API. It is not labelled a
+complete original536binary. Both control and repaired actual Surface/nativeFX
+fixtures must execute after the owner closes the current viewer, before another
+On review. Owner current scene/navigation/content activity is excluded from the
+earlier matched Home baseline; root has performed no corresponding actions.
