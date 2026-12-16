@@ -31,6 +31,7 @@
 #include "lltracerecording.h"
 #include "lltrace.h"
 #include "llstatsaccumulator.h"
+#include "../almetal/almetalpresentedfps.h"
 
 enum ESimStatID
 {
@@ -172,6 +173,7 @@ extern SimMeasurement<LLUnit<F64, LLUnits::Percent> >   SIM_PERCENTAGE_SCRIPTS_R
                                                         SIM_SKIPPED_CHARACTERS_PERCENTAGE;
 
 extern LLTrace::SampleStatHandle<>      FPS_SAMPLE,
+                                        PRESENTED_FPS,
                                         NUM_IMAGES,
                                         NUM_RAW_IMAGES,
                                         NUM_OBJECTS,
@@ -260,6 +262,15 @@ public:
 
     void updateFrameStats(const F64Seconds time_diff);
 
+    // UI-only rate. Keep render/service timing and adaptive controls separate.
+    void updatePresentedFPS();
+    F64 getPresentedFPS() const noexcept { return mPresentedFPS; }
+    F64 getPresentedFrameMeanMS() const noexcept { return mPresentedFrameMeanMS; }
+    F64 getPresentedFrameMedianMS() const noexcept { return mPresentedFrameMedianMS; }
+    F64 getPresentedFrameJitterMS() const noexcept { return mPresentedFrameJitterMS; }
+    const ALMetalPresentedFPS::IntervalHistory& getPresentedIntervalHistory() const noexcept
+    { return mPresentedIntervalHistory; }
+
     void addToMessage(LLSD &body);
 
     typedef LLStatsAccumulator StatsAccumulator;
@@ -297,6 +308,11 @@ public:
 private:
     LLTrace::Recording              mRecording;
 
+    F64 mPresentedFPS = 0.0;
+    F64 mNextPresentedFPSRefresh = 0.0;
+    bool mPresentedFPSRequested = false;
+    bool mPresentedFPSInitialized = false;
+
     F64Seconds mLastTimeDiff;  // used for time stat updates
     F64Seconds mTotalFrametimeJitter;
 
@@ -313,6 +329,13 @@ private:
     F64 mLastNoramlizedSessionJitter; // used for frame time jitter stats
     F64 mLastNormalizedFrametimeVariance; // Used when submitting jitter stats
     F64 mLastNormalizedPeriodJitter;
+
+    // Cold UI-only storage follows the existing per-frame fields, preserving
+    // their offsets/locality. No interval arrays live on an idle tick's stack.
+    ALMetalPresentedFPS::IntervalHistory mPresentedIntervalHistory;
+    F64 mPresentedFrameMeanMS = std::numeric_limits<F64>::quiet_NaN();
+    F64 mPresentedFrameMedianMS = std::numeric_limits<F64>::quiet_NaN();
+    F64 mPresentedFrameJitterMS = std::numeric_limits<F64>::quiet_NaN();
 
 };
 

@@ -238,6 +238,11 @@ set_source_files_properties(
 )
 
 if(AL_BUILD_TESTS)
+  al_add_test_binary(
+    almetal_presented_fps_tests
+    PROJECT almetal
+    SOURCES tests/almetal_presented_fps_test.cpp
+  )
   if(AL_METAL_BUILTIN_LIBRARY)
     al_add_test_binary(
       almetal_light_map_normal_tests

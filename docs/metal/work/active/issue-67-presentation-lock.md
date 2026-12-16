@@ -1934,3 +1934,204 @@ merge/push. No settings/permissions are changed and no release is dispatched.
 Issue67 remains open with the scoped acceptance, original investigation history
 and remaining mode/allocation/cadence/latency/FPS-math limits. Current70105continues
 running with its existing byte-zero log watcher and retained asset-warning families.
+
+## Minimal single FPS correction — 2026-12-16
+
+Owner reselects PPD850 with one normal FPS display for actual positive native
+presentations, real plus generated, in both interpolation modes. Current main
+b0b4d69ccb contains accepted70105 UI/diagnostic repair and always-eligible AO133.
+New codex/issue-67-presented-fps reuses the clean prior67 checkout/cache, preserving
+the old branch and exact70105 app privately before transition. No70099 recorder,
+extra counters, loop-clock changes or presentation/pacing policy is reintroduced.
+
+Surface owns one fixed1024-timestamp sink and a once-created heap observer for
+ordinary presentation. Existing paired exactly-once callbacks feed the same sink.
+Callback work is an enable/validity filter and two lock-free atomic writes, no
+clock query, application allocation, new lock, retry, logging or dispatch. Native
+handler registration has opaque framework cost; zero total overhead is not claimed.
+UI requests collection only when its FPS controls are visible, queries at8Hz and
+uses a linear bounded scan. Equal positive R/G timestamps count separately; stale,
+zero, invalid and pre-enable events do not count, and a stalled stream expires.
+Counter is a bounded UI rate estimate, not a lossless trace or scanout certificate.
+Old FPS telemetry, frame-time/jitter and input/simulation/adaptive clocks are intact.
+
+Separate agents provide the pure sink/tests and UI routing in exclusive helper
+worktrees; root integrates Surface/CMake/native tests and reviews the combined diff.
+Pure preintegration sink checks passed8cases/755assertions and one million observe
+calls with zero C++new allocations; canonical combined/native/app checks and owner
+review remain pending. No new repair push/merge/release approval is inferred.
+
+Prebuild review removes an unnecessary explicit SampleAccumulator update on every
+idle tick; its held value already survives LLTrace recording handoff. Publication
+now occurs at8Hz. One standard UI SampleStat still participates in existing
+LLTrace recording handoff/bookkeeping; that inherited cost is not claimed zero.
+Actual status-FPS child visibility and parent chains gate collection, including
+mouselook/cinematic hiding; minimized/parent-hidden stats and performance floaters
+do not request it. Main remains untouched. Helper checkouts are removed cleanly
+after their commits are integrated, preserving their branch refs/private tests.
+Canonical sink test passes8cases/755assertions. First metadata check identified a
+stale defect index after PPD850 update; regeneration fixes it and harness passes.
+Strict owned-source audit and host doctor pass; doctor reports two existing SDK27
+Swift capability-property deprecations, not viewer runtime warnings.
+
+### Local qualification and onscreen gap
+
+Canonical configure/build succeeds for alchemy-bin, almetal_tests and the new
+standalone counter target. Reviewapp70118 embeds b5c1de41fb973af7271d770d485e189452b167cf;
+its runtime product source is unchanged by the later fixture/receipt-only edits.
+Five focused CTest entries pass with MTL_DEBUG_LAYER=1 and MTL_SHADER_VALIDATION=1:
+117149 assertions,33 passed cases and2 skipped cases (plus the stray-case guard).
+The ordinary positive-presentation witness and parameterized R-only/paired witness
+cannot establish onscreen evidence: Cocoa reports the contained window occluded.
+CPU callback ownership/reused heap block passes40assertions/2cases without Metal
+validation. Sink tests pass755assertions/8cases in canonical build. ARM64 inspection
+checks346Mach-O files with0bad slices; ad-hoc signature, embedded source/imports,
+compiled feature and sole OpenHT0.27 dependency receipt checks pass. Strict source
+and metadata/harness gates pass. No in-world counter or zero-cost claim follows.
+
+First native witness fails its visibility prerequisite (no positive observations),
+and existing deferred arms skip for the same occlusion. Bounded Cocoa layout and
+transaction pumping from the retained pressure fixture does not establish visibility.
+Temporary floating/all-Spaces/own-host activation attempts are ineffective; one
+setter-return assertion also fails although policy was already Regular. All such
+activation/level/Space changes are removed from the final fixture. An intermediate
+fixture compile misses three AppKit/QuartzCore imports, corrected before final
+checks. The final explicit SKIP matches existing availability handling and retains
+the unproved boundary; every failed build/test log remains private. Static app
+qualification initially rejects synthetic alpha0 syntax; alpha1 passes. Neither
+value dispatches or publishes a release. Actual counter acceptance now needs the
+normal owner viewer run; broader interpolation benefit remains separate/open.
+
+Candidate stays local on codex/issue-67-presented-fps. The70105 archive and original
+binary hashes remain unchanged; helper branches survive cleaned temporary checkouts.
+No code push, main merge or release is authorized by this new task yet.
+
+### Normal run and first owner observations
+
+70118/sourceb5c1de41fb starts with exact kernel/FD/log binding and byte0 watcher;
+actual sole OpenHTJ2K0.27.0 is verified. STATE_STARTED17:34:27, Spatial75 and EDR
+are source-joined. No --autologin flag or UI login input is supplied; login occurs
+without attributing it to a person or saved setting. Owned selection logs On at
+17:33:39, Off17:35:44, On17:36:53. The owner reports a settled24–27FPS/40–50ms
+Off and30+FPS/5–10msOn. Those FPS values are plausible native-presentation estimates;
+no independent HUD/positive-callback capture certifies them yet. The unchanged
+visible frame mean/median/jitter rows still derive from service-loop diagnostics:
+5–10ms must not be presented as native display interval or input latency. At30FPS,
+display interval averages about33ms. A UI-only correction of those rows remains
+separate from preserved internal control clocks; this scope is not silently expanded.
+
+Startup/content warnings and network/material failures are retained/classified
+privately. No renderer ERROR/FATAL or logged logical-main failure/cancellation is
+identified in reviewed bounds; gated callback counts remain unknown. The raw
+watcher stays active for owner use, with later review gaps identified on resumption.
+No code push, main merge, release or whole-interpolation acceptance is inferred.
+
+Owner requests the Metal HUD. Exact running70118 is reidentified and CUA Shift+F9
+adds the MetalHUD menu and visible overlay, with no scene/settings changes.
+One simultaneous screenshot shows HUD29.84FPS/33.51ms frame interval, Stats30FPS
+and topbar31; last logged interpolation selection isOn. This is the first live
+independent HUD agreement at the visible-counter boundary, allowing for different
+averaging/refresh windows. It is not a full pacing/latency/overhead certificate.
+Old UI frame mean13.6ms/median5.4ms still expose the documented service-tick issue.
+Raw session log/watch remains active; no publication/merge approval is inferred.
+
+### FPS owner acceptance and standing publication authority
+
+Owner independently confirms agreement after switching interpolation OFF, then
+explicitly says FPS is correct. The normal single-FPS correction is accepted in
+70118/runtimeb5c1de41fb; broader interpolation and old frame-time rows are not.
+Standing authority covers cleaned FPS-only branch push and a draft PR. Main merge
+and release remain unauthorized. Product runtime is byte/source-identical to the
+owner-testedb5; subsequent commits are tests/receipts only. New owner-directed
+frame-time UI work is filed in existingissue67 before implementation and will use
+a separate follow-up branch preserving this accepted FPS dependency.
+
+FPS-only branch is pushed after owner acceptance under standing authority:
+[DraftPR136](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/136), initially
+head0fa55954e77f296f1ad40486d52214e261883584, baseb0b4d69ccb. Verified actor is
+levdarkheart-lgtm for connector and SSH alias. No main merge or release. The owner
+quits70118 normally at17:45:25 and raw watcher exits17:45:27; entire3451-line log
+matches retained raw bytes. Final review after17:39:50 is retrospective, with no
+collection gap. TextureFetch's pending shutdown entry remains privately source-joined.
+Exact accepted70118 app is APFS-cloned privately and executable hash verified before
+follow-up build. New codex/issue-67-presented-frame-times will preserve the accepted
+FPS dependency and reuse this worktree's own canonical cache; no copied objects.
+
+## Owner-directed presentation frame-time rows — local follow-up
+
+Existingissue67 intake is updated before implementation. Branch
+codex/issue-67-presented-frame-times starts from the published acceptedFPS dependency
+b3f8fee6c11b2b3f7c7492b7d936b6c004bd284a, with its reviewapp70118 preserved and
+normalQuit verified. Root reuses the same owned build cache; no new full buildtree.
+Independent helper worktrees own purecollector/tests and UI/widget paths; root
+serializes Surface/CMake/shared records and combined qualification.
+
+Opt-in UI snapshots compute mean/median of completed native presentation intervals
+whose endpoint lies in(max(enable,now-1s),now], using a retained post-enable
+predecessor when available. Jitter is mean absolute delta of successive selected
+intervals. Equal timestamps remain distinct events and zero intervals. Fewer than
+two timestamps has unknown interval statistics; one interval has unknown jitter.
+Stale/future/pre-enable data does not become fresh output. A completed long gap
+with a fresh endpoint remains observable. Bounded history describes retained
+adjacencies, not lossless cadence or physical unique-scanout/input latency.
+
+The FPS-only path stays linear. Only visible Statistics requests the fixed-array
+sort/history copy at8Hz, using the existing buffer; observer/enable methods and
+collector instance fields are byte-identical to the acceptedFPS source. Surface
+adds a UI-only const snapshot query in the same host clock, preserving oldFPS API.
+No extra native callback, timestamp write, allocation, lock, wait, clock query,
+logging or scheduling change is introduced in render/presentation/control paths.
+The proposed small widget cached-source hook preserves labels, row click/bar/history
+features through retained native sample arrays, while avoiding three new LLTrace
+metrics and their per-recording reset/timer work. Existing internal producers and
+input/animation/adaptive clocks remain unchanged.
+
+Canonical purecollector target passes19cases/1063assertions. A private allocation
+probe reports zero C++new allocations across1M observations and100 FPS/summary/history
+snapshots. Independent source review finds no collector/Surface blocker; UI and
+combined compile/native/app/owner checks remain pending. FPSPR136 documentationCI
+passes; hosted native compile/CPU remains queued. NewUI scope is local and not
+covered by FPS-only publication acceptance; no main merge/release is authorized.
+
+### Combined timing candidate70131
+
+Clean runtime source6b8f6cd4570947450f574ee00cdae699c40d4525 builds canonical
+alchemy-bin/almetal_tests/almetal_presented_fps_tests/llui_tests. Interval CPU tests
+pass19cases/1063assertions; stat-bar tests pass14cases/122assertions, exercising
+production cached-source refresh/history, unavailable values and live prefix changes.
+Three affected CTest entries under actual Metal API/GPU validation pass116394assertions,
+25passed cases and2onscreen fixture skips for occlusion. No positive live timing-row
+acceptance is inferred. ARM64 gate checks346Mach-O images/0invalid; source/imports,
+ad-hoc signature, OpenHT receipt and strict owned-source checks pass. Packaged Metal
+library is byte-identical to the acceptedFPS70118. No shaders/pacing/control code changes.
+
+Review corrects a stale borrowed-history count by reading the stable cache's live
+prefix without provider repoll/copying. It also preserves retained graphs when the
+fresh numeric summary is unknown; unavailable mean/current markers are omitted
+rather than converted fromNaN. Native last-interval bar markers remain distinct
+from the displayed mean/median. Static bound tooltips avoid an extra tooltip-string
+copy; large history buffers follow old hot fields, preserving their offsets/locality.
+Actual row visibility gates sorting so collapsed Basic does not request intervals.
+No three new LLTrace entries are registered, and old timing/adaptive/asset producers
+remain byte-identical. An independent final review finds native/idle paths unchanged;
+normal owner UI/graph/HUD review remains required. New timing scope stays local.
+
+## Combined70131 acceptance and authorized main/release integration — 2026-12-16
+
+Owner accepts70131/runtime6b8f6cd4570947450f574ee00cdae699c40d4525 and explicitly
+requests merge to main, GitHub push and release. PPD850 is verified for the visible
+FPS and frame mean/median/jitter repair. ExistingPR136 will carry the accepted
+combined scope, preserving its FPS dependency and reviewed mainb0b4d69ccb lineage.
+Independent final source review confirms no new callback/observe/enable work in
+the timing follow-up; no scheduling/input/animation/control-clock/shader changes.
+The native timing/history summaries run only at the existing UI cadence when the
+rows are visible. Production source matches accepted6b; later commits are records.
+Canonical build/scoped CPU/native/app gates above pass;2occluded onscreen fixture
+skips remain explicit. Owner acceptance is scoped, not whole-interpolation closure.
+
+Alpha19 notes will describe the intervening accepted interpolation UI/toolbar and
+diagnostic cleanup, automatic eligible AO blur, and normal single-FPS/native timing
+correction. Interpolation remains opt-in/defaultOFF and broader pacing/latency/mode
+qualification stays open in issue67. Hosted publication must pin the final immutable
+main source and derive the version from that source's own revision count. The
+currently running70131 app bundle is left unchanged during publication.

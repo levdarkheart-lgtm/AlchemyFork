@@ -3843,12 +3843,6 @@
       "next_action": "Identify the two rejection calls and verify required-constant API behavior before a scoped fixture or owner repair. Missing required uint7 calls are a source hypothesis; logs do not name the failing call. No repair is selected now."
     },
     {
-      "id": "PPD-850",
-      "title": "Interpolation idle ticks inflate FPS and frame-time statistics",
-      "status": "investigating",
-      "next_action": "Exclude idle-only ticks from rendered-frame FPS and frame-time sampling while preserving input, simulation, networking and UI service. Expose actual real and generated presentation rates separately; retain every presentation timestamp in a bounded capture so matched OFF/ON/OFF pacing and frame-age observations can establish the tested benefit or regression."
-    },
-    {
       "id": "PPD-853",
       "title": "Darwin final-snapshot fixture lacks interpolation cancellation boundary",
       "status": "ready_for_owner",

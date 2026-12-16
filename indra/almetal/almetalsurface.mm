@@ -13,6 +13,7 @@
 #include "almetalsurfacecallback.h"
 #include "almetalsurfacehandoff.h"
 #include "almetalpipeline.h"
+#include "almetalpresentedfps.h"
 
 #import <dispatch/dispatch.h>
 
@@ -110,6 +111,8 @@ namespace
     struct PairedPresentationOwner;
     struct PairedPresentationState
     {
+        // Immutable after state creation; callback lifetime is owned by state.
+        std::shared_ptr<ALMetalPresentedFPS> fps;
         std::mutex mutex;
         std::atomic<unsigned> pending{0};
         bool alive = true;
@@ -223,6 +226,9 @@ namespace
                 if (!generated && std::isfinite(time) && time > 0.) positive_real.store(true, std::memory_order_relaxed);
                 presented_mask.store(prior | bit, std::memory_order_release);
             }
+            // Reuse the required callback after its existing exactly-once
+            // guard. The collector performs only fixed atomic publication.
+            if (state->fps) state->fps->observe(time);
             if (generated) releaseOptionalWatch();
             try
             {
@@ -588,9 +594,11 @@ namespace
         }
     }
 
-    std::shared_ptr<PairedPresentationState> createPairedState(std::uint64_t generation)
+    std::shared_ptr<PairedPresentationState> createPairedState(std::uint64_t generation,
+        const std::shared_ptr<ALMetalPresentedFPS>& fps)
     {
         auto state = std::make_shared<PairedPresentationState>();
+        state->fps = fps;
         state->generation = generation;
         state->wakeup = dispatch_source_create(DISPATCH_SOURCE_TYPE_DATA_ADD, 0, 0, dispatch_get_main_queue());
         state->decision_timer = dispatch_source_create(DISPATCH_SOURCE_TYPE_TIMER, 0, 0, dispatch_get_main_queue());
@@ -771,6 +779,10 @@ struct ALMetalSurface::Impl
     NSView* view = nil;
     CAMetalLayer* layer = nil;
     id<MTLDevice> device = nil;
+    std::shared_ptr<ALMetalPresentedFPS> fps;
+    // Heap block is created once with the Surface, never inside a frame. Metal
+    // retains this same block when ordinary output requests observation.
+    MTLDrawablePresentedHandler fps_presented = nil;
     std::shared_ptr<PairedPresentationState> paired;
     std::unique_ptr<ALMetalDeferredPresenter> deferred;
     std::uint64_t deferred_generation = 0, deferred_unavailable_generation = 0;
@@ -963,6 +975,8 @@ std::unique_ptr<ALMetalSurface> ALMetalSurface::create(
         impl->view = view;
         impl->layer = layer;
         impl->device = native_device;
+        impl->fps = std::make_shared<ALMetalPresentedFPS>();
+        impl->fps_presented = ALMetalSurfaceCallbacks::makeFPSPresentedHandler(impl->fps);
 
         ALMetalSurfaceInfo info;
         info.format = config.format;
@@ -989,6 +1003,29 @@ const ALMetalSurfaceInfo& ALMetalSurface::info() const noexcept
 void* ALMetalSurface::nativeLayer() const noexcept
 {
     return mImpl ? (__bridge void*)mImpl->layer : nullptr;
+}
+
+double ALMetalSurface::presentationFPS(bool enabled) noexcept
+{
+    return presentationStats(enabled).fps;
+}
+
+ALMetalPresentedFPS::Snapshot ALMetalSurface::presentationStats(bool enabled,
+    bool include_intervals, ALMetalPresentedFPS::IntervalHistory* history) const noexcept
+{
+    if (history)
+    {
+        history->interval_samples = 0;
+        history->jitter_samples = 0;
+        history->clipped = false;
+    }
+    if (!mImpl || !mImpl->fps) return {};
+    // Existing UI-cadence query and native host epoch. No new clock query or
+    // interval work is introduced in a presentation callback or service tick.
+    const double now = CACurrentMediaTime();
+    mImpl->fps->setEnabled(enabled, now);
+    return enabled ? mImpl->fps->snapshot(now, include_intervals, history)
+                   : ALMetalPresentedFPS::Snapshot{};
 }
 
 bool ALMetalSurface::resizeFromWindow(std::string* error)
@@ -1386,11 +1423,26 @@ bool ALMetalSurface::presentWithTiming(ALMetalCommandBuffer& command_buffer,
         setError(error, "Metal command buffer has no native handle");
         return false;
     }
-    if (presented_handler)
+    if (presented_handler && mImpl->fps->enabled())
+    {
+        // This functional callback already exists in the real-only recovery
+        // path. Extend it instead of registering another native callback.
+        const auto fps = mImpl->fps;
+        [drawable.mImpl->drawable addPresentedHandler:^(id<MTLDrawable> value) {
+            const double time = value.presentedTime;
+            fps->observe(time);
+            presented_handler(time);
+        }];
+    }
+    else if (presented_handler)
     {
         [drawable.mImpl->drawable addPresentedHandler:^(id<MTLDrawable> value) {
             presented_handler(value.presentedTime);
         }];
+    }
+    else if (mImpl->fps->enabled())
+    {
+        [drawable.mImpl->drawable addPresentedHandler:mImpl->fps_presented];
     }
     // This duration applies to the PREVIOUS drawable. There is no
     // CAMetalDisplayLink in this existing presentation owner.
@@ -1431,7 +1483,7 @@ try
     { setError(error, "Paired presentation requires two distinct current compatible drawables"); return false; }
     if (!mImpl->paired)
     {
-        mImpl->paired = createPairedState(mInfo.generation);
+        mImpl->paired = createPairedState(mInfo.generation, mImpl->fps);
         if (!mImpl->paired) { setError(error, "Could not create the bounded main-owner presentation wakeup"); return false; }
     }
     const auto visibility = presentationVisibility();
@@ -1517,7 +1569,7 @@ ALMetalDeferredPresenter::Result ALMetalSurface::prepareDeferredPresentation(con
     if (!visibility.known || !visibility.visible) return ALMetalDeferredPresenter::Result::skipped;
     if (!mImpl->paired)
     {
-        mImpl->paired = createPairedState(mInfo.generation);
+        mImpl->paired = createPairedState(mInfo.generation, mImpl->fps);
         if (!mImpl->paired) return ALMetalDeferredPresenter::Result::failed;
         presentationVisibility();
     }

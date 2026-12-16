@@ -35,6 +35,11 @@
 #include "message.h"
 #include "llfloaterreg.h"
 #include "llmemory.h"
+#include "llrender.h"
+#include "llstatusbar.h"
+#if LL_DARWIN
+#include "../almetal/almetalsurface.h"
+#endif
 #include "lltimer.h"
 
 #include "llappviewer.h"
@@ -66,6 +71,7 @@
 #include "llcorehttputil.h"
 #include "llinventorymodel.h"
 #include "lltranslate.h"
+#include <cmath>
 #if LL_VELOPACK
 #include "llvelopack.h"
 #endif
@@ -136,6 +142,7 @@ SimMeasurement<LLUnit<F64, LLUnits::Percent> >
                             SIM_SKIPPED_CHARACTERS_PERCENTAGE("simsimpctsteppedcharacters", "", LL_SIM_STAT_PCTSTEPPEDCHARACTERS);
 
 LLTrace::SampleStatHandle<> FPS_SAMPLE("fpssample"),
+                            PRESENTED_FPS("presentedfps"),
                             NUM_IMAGES("numimagesstat"),
                             NUM_RAW_IMAGES("numrawimagesstat"),
                             NUM_MATERIALS("nummaterials"),
@@ -281,6 +288,77 @@ T calcStddev(const std::vector<T>& values)
     return T(std::sqrt(variance));
 }
 
+void LLViewerStats::updatePresentedFPS()
+{
+    // The existing main-thread frame clock gates visibility checks and the
+    // native aggregation. Between refreshes this updater only checks the
+    // cached clock; service ticks never become presentation observations.
+    const F64 now = gFrameTimeSeconds.value();
+    if (now >= mNextPresentedFPSRefresh)
+    {
+        // Stay below LLStatBar's ten-changes/second mean-switch threshold,
+        // including a recording that straddles its one-second history edge.
+        mNextPresentedFPSRefresh = now + 0.125;
+        static LLCachedControl<bool> show_fps(gSavedSettings, "ShowStatusBarFPS", false);
+        const LLView* fps_view = show_fps && gStatusBar
+            ? gStatusBar->findChildView("FPSText", false) : nullptr;
+        const auto visible_floater = [](const LLFloater* floater) {
+            return floater && !floater->isMinimized() && floater->isInVisibleChain();
+        };
+        const LLFloater* statistics = LLFloaterReg::findInstance("stats");
+        const bool statistics_requested = visible_floater(statistics);
+        bool timing_requested = false;
+        if (statistics_requested)
+        {
+            for (const char* name : {"frame_mean", "frame_median", "framet_jitter"})
+            {
+                const LLView* row = statistics->findChildView(name);
+                if (row && row->isInVisibleChain()) { timing_requested = true; break; }
+            }
+        }
+        const bool requested = statistics_requested || (fps_view && fps_view->isInVisibleChain()) ||
+            visible_floater(LLFloaterReg::findInstance("performance"));
+        mPresentedFrameMeanMS = mPresentedFrameMedianMS = mPresentedFrameJitterMS =
+            std::numeric_limits<F64>::quiet_NaN();
+        mPresentedIntervalHistory.interval_samples = mPresentedIntervalHistory.jitter_samples = 0;
+        mPresentedIntervalHistory.clipped = false;
+        if (requested)
+        {
+            F64 fps = 0.;
+            if (timing_requested)
+            {
+#if LL_DARWIN
+                if (const auto* surface = gGL.getMetalPresentationSurface())
+                {
+                    const auto stats = surface->presentationStats(true, true, &mPresentedIntervalHistory);
+                    fps = stats.fps;
+                    if (stats.intervals_valid)
+                    {
+                        mPresentedFrameMeanMS = stats.mean_interval_seconds * 1000.;
+                        mPresentedFrameMedianMS = stats.median_interval_seconds * 1000.;
+                    }
+                    if (stats.jitter_valid) mPresentedFrameJitterMS = stats.mean_jitter_seconds * 1000.;
+                }
+#endif
+            }
+            else fps = gGL.getMetalPresentedFPS(true);
+            mPresentedFPS = std::isfinite(fps) && fps >= 0.0 ? fps : 0.0;
+        }
+        else
+        {
+            if (mPresentedFPSRequested || !mPresentedFPSInitialized)
+                gGL.getMetalPresentedFPS(false);
+            mPresentedFPS = 0.0;
+        }
+        mPresentedFPSRequested = requested;
+        mPresentedFPSInitialized = true;
+        // SampleAccumulator::reset(other) carries the last value across idle
+        // recordings. Publish only at this UI cadence, avoiding a new timer
+        // query/accumulator update on each interpolation service tick.
+        sample(LLStatViewer::PRESENTED_FPS, mPresentedFPS);
+    }
+}
+
 void LLViewerStats::updateFrameStats(const F64Seconds time_diff)
 {
     if (gFrameCount && mLastTimeDiff > (F64Seconds)0.0)
@@ -414,6 +492,8 @@ extern U32  gVisTested;
 void update_statistics()
 {
     LL_PROFILE_ZONE_SCOPED;
+
+    LLViewerStats::instance().updatePresentedFPS();
 
     gTotalWorldData += gVLManager.getTotalBytes();
     gTotalObjectData += gObjectData;

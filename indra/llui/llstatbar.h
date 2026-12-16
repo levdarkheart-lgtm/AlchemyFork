@@ -33,6 +33,7 @@
 
 #include <array>
 #include <string_view>
+#include <limits>
 
 class LLStatBar final : public LLView
 {
@@ -70,6 +71,23 @@ public:
 
     void setStat(const std::string& stat_name);
 
+    // Borrowed cached values/history. The caller owns stable storage; reading
+    // the provider must not sample a clock, allocate, wait or collect statistics.
+    struct CachedSource
+    {
+        F64 value = std::numeric_limits<F64>::quiet_NaN();
+        F64 mean = std::numeric_limits<F64>::quiet_NaN();
+        const F64* history = nullptr; // Oldest to newest, in history units.
+        size_t count = 0;
+        F64 history_scale = 1.0;
+        // Optional live prefix length for a stable buffer refreshed more often
+        // than this widget's held numeric value. UI owner only, no atomics.
+        const size_t* live_count = nullptr;
+    };
+    using CachedSourceProvider = CachedSource (*)();
+    // tooltip, when supplied, is a static string owned by the binding.
+    void setCachedSourceProvider(CachedSourceProvider provider, const char* tooltip = nullptr) noexcept;
+
     void setRange(F32 bar_min, F32 bar_max);
     void getRange(F32& bar_min, F32& bar_max) const { bar_min = mTargetMinBar; bar_max = mTargetMaxBar; }
 
@@ -84,6 +102,14 @@ public:
     static void calcAutoScaleRange(F32& min, F32& max, F32& tick);
 
 private:
+    friend struct LLStatBarTestAccess;
+    void refreshCachedSource(bool refresh, S32 num_frames) noexcept;
+    size_t cachedHistoryCount() const noexcept;
+    bool cachedSourceHasHistory() const noexcept { return cachedHistoryCount() != 0; }
+    bool cachedHistoryValue(size_t age, F32& value) const noexcept;
+    CachedSourceProvider mCachedSourceProvider = nullptr;
+    const char* mCachedSourceTooltip = nullptr;
+    CachedSource mCachedSource;
     // One formatted number. The value line and the tick labels are rebuilt
     // every frame, so they are formatted in place and handed to the font as a
     // view rather than through the allocator.

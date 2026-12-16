@@ -20645,16 +20645,16 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 ## PPD-850 — Interpolation idle ticks inflate FPS and frame-time statistics
 
-- Status: investigating
+- Status: verified
 - Confirmation: reproduced
 - Owner: Issue67 viewer statistics and native presentation metrics
 - Discovered: 2026-12-16
 - Original reference: Owner's 70088/source72b73da9ab screenshot shows 172.9 FPS, mean 9.1 ms and median 5.1 ms while interpolation is enabled. The actual admitted-display log reports about 16 real renders per second with additional generated presentations.
 - Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md). Coalesced outer ticks still execute idle(), update_statistics() increments LLStatViewer::FPS, and object updates sample the tick interval as FRAMETIME. Those input/network service iterations do not render or present a new frame. Private screenshot and exact log retained.
-- Next action: Exclude idle-only ticks from rendered-frame FPS and frame-time sampling while preserving input, simulation, networking and UI service. Expose actual real and generated presentation rates separately; retain every presentation timestamp in a bounded capture so matched OFF/ON/OFF pacing and frame-age observations can establish the tested benefit or regression.
-- Verification: Source chain and live screenshot/log agree before repair. Implementation, focused regression checks, build and owner verification pending. Native positive callbacks are not a physical scanout or input-to-photon guarantee.
-- Owner verification: failed
-- Push approval: not_granted
+- Next action: Integrate owner-accepted70131/runtime6b8f6cd457 via PR136, push main and publish the owner-requested Alpha19. Broader interpolation pacing/latency/mode work remains open under issue67.
+- Verification: Owner accepts minimal70118 FPS agreement with MetalHUD both ON/OFF and accepts combined70131 visible timing correction. Canonical build,19 CPU interval cases/1063assertions,14 widget cases/122assertions and three API/GPU CTest entries (25passed cases/116394assertions,2occluded onscreen fixture skips) pass. App/ARM64/signature/source/OpenHT and static gates pass. Existing callback/observation/enable work and internal control clocks are unchanged by the timing follow-up. Native presentation intervals do not establish unique physical scanout or input-to-photon latency.
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
@@ -20673,6 +20673,42 @@ and additional FPS rows are excluded from the UI-repair branch, which starts fro
 exact70088. Counter-math tests remain valid scoped evidence; they do not activate
 publication approval for the rejected expanded candidate. PPD850 remains open for
 a separately selected minimal correction, with no automatic resumption in PPD851/852.
+
+### Minimal counter reselected — 2026-12-16
+
+Owner explicitly requests this correction after emphasizing latency and performance.
+Issue67 intake is updated before implementation. Branch codex/issue-67-presented-fps
+starts from current origin/main b0b4d69ccb, preserving accepted70105, pool/array and
+always-eligible AO133 lineage. The old67branch and exact70105app are retained;
+its own canonical cache is reused with a new app channel. R/G observation follows
+the existing exactly-once guard, and ordinary frames register a precreated owning
+heap block. Callback work is fixed atomic writes; aggregation is one linear1024-slot
+scan at8Hz, only when FPS UI is requested. Apple registration overhead is not
+claimed allocation-free. Native callbacks are presentation observations, not
+physical unique-scanout or input-to-photon evidence. Tests and owner review pending;
+previous70099 rejection and its evidence remain unchanged. No publication approval.
+
+### FPS scope accepted; frame-time follow-up selected — 2026-12-16
+
+Owner confirms normal FPS agrees with MetalHUD both ON and OFF, then explicitly
+states FPS is correct. This accepts the minimal70118/b5c1de41fb FPS scope and
+activates standing branch-push/PR authority after cleaned scoped checks. No main
+merge is authorized. PPD850 stays investigating for the still-misleading visible
+frame mean/median/jitter rows. Owner now requests those UI rows corrected, with
+performance first: reuse collected timestamps, compute only for visible statistics
+at bounded UI cadence, preserve all internal/control timers and add no native
+callback/observation/lock/wait/clock/log/allocation. Separate follow-up code remains
+local until that behavior is owner-accepted. Original70099 rejection is unchanged.
+
+### Combined timing owner acceptance and integration authority — 2026-12-16
+
+Owner says “its good..merge to main, push to github, and kick off release” for
+70131/runtime6b8f6cd4570947450f574ee00cdae699c40d4525. This accepts the normal
+single FPS plus native presentation mean/median/jitter UI scope and explicitly
+authorizes PR136 main integration and Alpha19 publication. Product source remains
+identical to the owner-tested candidate; later changes record evidence/release notes.
+The two occluded onscreen fixture skips and old70099 rejection remain retained.
+Normalized/internal service metrics and broader issue67 qualifications are unchanged.
 
 ## PPD-851 — Interpolation flickers transparent UI, HUDs and avatar name tags
 

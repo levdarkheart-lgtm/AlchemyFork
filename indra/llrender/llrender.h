@@ -430,6 +430,8 @@ public:
     }
 #endif
 
+    F64 getMetalPresentedFPS(bool enabled) noexcept;
+
     // Refreshes renderer state to the cached values
     // Needed when the render context has changed and invalidated the current state
     void refreshState(void);

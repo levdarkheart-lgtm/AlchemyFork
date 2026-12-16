@@ -14,9 +14,12 @@
 #include "../../llrender/llmetaluicaptureformat.h"
 
 #import <AppKit/NSApplication.h>
+#import <AppKit/NSWindow.h>
+#import <AppKit/NSView.h>
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
+#import <QuartzCore/CATransaction.h>
 #include <SDL3/SDL.h>
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
@@ -215,6 +218,19 @@ struct Platform
         surface.reset(); // The Metal overlay must die before its SDL/Cocoa window.
         window.reset();
     }
+    void pump()
+    {
+        SDL_PumpEvents();
+        NSWindow* native = (__bridge NSWindow*)SDL_GetPointerProperty(
+            SDL_GetWindowProperties(window.get()), SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
+        [native.contentView layoutSubtreeIfNeeded];
+        [native displayIfNeeded];
+        // Catch does not run NSApplication's event loop. Match the existing
+        // interpolation-pressure fixture's bounded layout/transaction pump.
+        [[NSRunLoop currentRunLoop] limitDateForMode:NSDefaultRunLoopMode];
+        [CATransaction flush];
+    }
+
     std::unique_ptr<ALMetalDrawable> acquire(Fixture& f)
     {
         auto drawable = surface->nextDrawable(&f.error);
@@ -388,6 +404,64 @@ TEST_CASE("Actual drawable rendering readback and presentation share one importe
     }
 }
 
+TEST_CASE("Ordinary Surface FPS follows independently observed native presentations",
+          "[surface-resource][surface-resource-platform][surface-resource-fps-native]")
+{
+    @autoreleasepool
+    {
+        using namespace surface_resource;
+        Fixture f;
+        Platform platform(f);
+        REQUIRE(SDL_ShowWindow(platform.window.get()));
+        REQUIRE(SDL_SyncWindow(platform.window.get()));
+        const bool visible = eventually([&] {
+            platform.pump();
+            return platform.surface->presentationVisibility().visible;
+        });
+        if (!visible) SKIP("Ordinary presentation FPS is unproved: contained window is not visible: "
+            << platform.surface->presentationVisibility().reason);
+        const double enabled_before = CACurrentMediaTime();
+        CHECK(platform.surface->presentationFPS(true) == 0.);
+        const double enabled_after = CACurrentMediaTime();
+        auto observed = std::make_shared<std::atomic<unsigned>>(0);
+        for (unsigned index = 0; index != 3; ++index)
+        {
+            auto drawable = platform.acquire(f);
+            REQUIRE(drawable->prepareResourceUse(*f.device, &f.error));
+            auto frame = f.scheduler->beginFrame("FPS native witness", 1000, &f.error);
+            REQUIRE(frame);
+            auto graph = frame->commandBuffer().resourceUsePlan();
+            auto pass = ALMetalRenderPass::createForColorAttachment(*f.device,
+                drawable->nativeTexture(), ALMetalPixelFormat::bgra8_unorm,
+                {}, drawable->resourceView(), &f.error);
+            REQUIRE(pass);
+            f.draw(frame->commandBuffer(), *pass, drawable->width(), drawable->height());
+            // Independent test-only witness. Shipping ordinary present() still
+            // uses its precreated block and receives no functional observer.
+            id<MTLDrawable> native = (__bridge id<MTLDrawable>)drawable->nativeHandle();
+            [native addPresentedHandler:^(id<MTLDrawable> value) {
+                if (value.presentedTime > 0.) observed->fetch_add(1);
+            }];
+            REQUIRE(platform.surface->present(frame->commandBuffer(), *drawable, &f.error));
+            f.completed(*frame, graph);
+            REQUIRE(eventually([&] {
+                platform.pump();
+                return observed->load() == index + 1;
+            }));
+        }
+        REQUIRE(CACurrentMediaTime() - enabled_before < 1.);
+        REQUIRE(eventually([&] {
+            const double before = CACurrentMediaTime();
+            const double fps = platform.surface->presentationFPS(true);
+            const double after = CACurrentMediaTime();
+            return fps >= 3. / (after - enabled_before) - 1e-6 &&
+                   fps <= 3. / (before - enabled_after) + 1e-6;
+        }));
+        CHECK(platform.surface->presentationFPS(false) == 0.);
+        CHECK(platform.surface->presentationFPS(true) == 0.);
+    }
+}
+
 TEST_CASE("Production presented blocks each own their shared owner beyond a reference caller",
           "[surface-resource-pair-owner]")
 {
@@ -444,6 +518,47 @@ TEST_CASE("Production presented blocks each own their shared owner beyond a refe
         CHECK(journal->observations[1].first == !generated_first);
         CHECK(journal->observations[1].second == (generated_first ? 12.52 : 12.5));
     }
+}
+
+TEST_CASE("Ordinary presentation FPS reuses one owning heap block",
+          "[surface-resource-fps-observer]")
+{
+    auto fps = std::make_shared<ALMetalPresentedFPS>();
+    fps->setEnabled(true, 12.);
+    std::weak_ptr<ALMetalPresentedFPS> weak = fps;
+    auto observer = ALMetalSurfaceCallbacks::makeFPSPresentedHandler(fps);
+    REQUIRE(observer != nil);
+    // Copying an already heap-resident block retains that block. The Surface
+    // does not construct an observer for each ordinary drawable registration.
+    MTLDrawablePresentedHandler reused = [observer copy];
+    CHECK(reused == observer);
+    fps.reset();
+    REQUIRE_FALSE(weak.expired());
+    @autoreleasepool
+    {
+        auto first = [ALMetalSurfacePresentedTimestampStub new];
+        first.presentedTime = 12.25;
+        observer(first);
+        auto second = [ALMetalSurfacePresentedTimestampStub new];
+        second.presentedTime = 12.5;
+        reused(second);
+        second.presentedTime = 0.;
+        reused(second); // A dropped/unpresented drawable adds nothing.
+        auto sink = weak.lock();
+        REQUIRE(sink);
+        CHECK(sink->snapshot(13.).samples == 2);
+        CHECK(sink->snapshot(13.).fps == 2.);
+        CHECK(sink->snapshot(14.).fps == 0.); // A stalled display expires.
+        sink->setEnabled(false, 14.);
+        second.presentedTime = 14.25;
+        reused(second);
+        sink->setEnabled(true, 14.5);
+        CHECK(sink->snapshot(15.).samples == 0);
+    }
+    observer = nil;
+    REQUIRE_FALSE(weak.expired());
+    reused = nil;
+    CHECK(weak.expired());
 }
 
 TEST_CASE("Paired Surface registration preserves enabled resource scope before hidden cancellation",
@@ -707,7 +822,7 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
         REQUIRE(SDL_ShowWindow(platform.window.get()));
         REQUIRE(SDL_SyncWindow(platform.window.get()));
         if (!eventually([&] {
-            SDL_PumpEvents();
+            platform.pump();
             return platform.surface->presentationVisibility().visible;
         })) SKIP("Contained deferred Surface is not actually visible; native issue is unproved");
         const auto generation = platform.surface->info().generation;
@@ -747,6 +862,10 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
             // A genuine R-only first world establishes the irreversibly issued
             // predecessor before the paired arm can certify its midpoint.
             const bool present_generated = paired && round != 0;
+            platform.surface->presentationFPS(false);
+            const double enabled_before = CACurrentMediaTime();
+            CHECK(platform.surface->presentationFPS(true) == 0.);
+            const double enabled_after = CACurrentMediaTime();
             if (round == 2 && CACurrentMediaTime() >= first_real_deadline + .4)
                 SKIP("Native callbacks exceeded the pre-timeout retirement window; do not infer one-callback retirement");
             const auto prior = snapshots().size();
@@ -801,7 +920,7 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
             if (present_generated) REQUIRE(eventually([&] { return generated_lease.expired(); }));
             CHECK(snapshots().size() == prior);
             REQUIRE(eventually([&] {
-                SDL_PumpEvents(); platform.surface->presentationVisibility();
+                platform.pump(); platform.surface->presentationVisibility();
                 const auto events = snapshots();
                 const auto count = [&](ALMetalSurfacePairEventKind kind) {
                     return std::count_if(events.begin() + prior, events.end(),
@@ -849,7 +968,7 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
             if (present_generated) CHECK(std::abs(scheduled->real_deadline - scheduled->generated_deadline - .02) < 1.e-9);
             else CHECK(scheduled->generated_deadline == 0.);
             if (round == 0) first_real_deadline = scheduled->real_deadline;
-            unsigned real_count = 0, generated_count = 0;
+            unsigned real_count = 0, generated_count = 0, round_positive = 0;
             for (const auto& event : current)
             {
                 CHECK(event.pair_id == scheduled->pair_id);
@@ -864,9 +983,18 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
                 if (event.kind == ALMetalSurfacePairEventKind::generatedPresented) ++generated_count;
                 if ((event.kind == ALMetalSurfacePairEventKind::realPresented ||
                      event.kind == ALMetalSurfacePairEventKind::generatedPresented) &&
-                    std::isfinite(event.presented_time) && event.presented_time > 0.) ++observed_positive;
+                    std::isfinite(event.presented_time) && event.presented_time > 0.)
+                { ++observed_positive; ++round_positive; }
             }
             CHECK(real_count == 1); CHECK(generated_count == (present_generated ? 1u : 0u));
+            // Compare the shipping sink against the existing independent
+            // R/G event journal, including the functional R-only callback.
+            const double before_fps = CACurrentMediaTime();
+            const double fps = platform.surface->presentationFPS(true);
+            const double after_fps = CACurrentMediaTime();
+            REQUIRE(after_fps - enabled_before < 1.);
+            CHECK(fps >= round_positive / (after_fps - enabled_before) - 1e-6);
+            CHECK(fps <= round_positive / (before_fps - enabled_after) + 1e-6);
             { std::lock_guard lock(journal->mutex);
               CHECK(journal->real_only_callbacks.size() - prior_real_only == (present_generated ? 0u : 1u)); }
             CHECK(platform.surface->deferredPresentationStats().copy_submitted == round + 1);
