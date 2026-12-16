@@ -1791,3 +1791,18 @@ continued owner use, an occlusion/recovery boundary10:27:39 and a visible unknow
 nonpositive timestamp10:27:46 occur outside the accepted initial UI check; fresh
 positive G resumes. Preserve these as unresolved pacing evidence, not UI-fix or
 whole-run clean-scanout claims. Current viewer stays owned by the user.
+
+
+### Scoped publication —16 December
+
+Owner-accepted repair branch codex/issue-67-ui-interpolation is pushed and
+[Draft PR132](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/132) is open
+against main936b9a7715. The PR explicitly includes the70088 presentation lineage
+and keeps the separate70099 counter/metrics candidate excluded. Issue67 is updated
+with the scoped acceptance, original roadmap/history retained, and stays open.
+PPD851/852 publication follows the standing authorization; default-branch merge,
+release and private-evidence upload are not performed. The running app remains
+source7284e5b517; subsequent commits are documentation only. Later visible unknown
+nonpositive callbacks10:28:16/10:29:13/10:29:56 and intervening occlusion/reseeding
+are retained separately from the accepted UI check. Ongoing positive G resumes;
+no general pacing or complete-run failure-free claim is made.
