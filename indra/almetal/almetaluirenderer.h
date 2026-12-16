@@ -459,6 +459,8 @@ public:
     ALMetalDeferredPresenter::Stats deferredPresentationStats() const noexcept;
 
 private:
+    bool replayUIOntoGenerated(ALMetalRenderTarget&, std::string*);
+    friend struct ALMetalUIRendererTestAccess;
     struct Impl;
     explicit ALMetalUIRenderer(std::unique_ptr<Impl> impl);
     bool finishFrame(

@@ -10,6 +10,13 @@
 #include "almetalsurface.h"
 #include <functional>
 
+struct ALMetalInterpolationUIReplay
+{
+    std::shared_ptr<const void> lifetime;
+    ALMetalPixelFormat depth_format = ALMetalPixelFormat::invalid;
+    const char* unavailable_reason = "ordered UI replay is unavailable";
+};
+
 class ALMetalFrameInterpolationBridge
 {
 public:
@@ -22,7 +29,8 @@ public:
     // their next motion predecessor may require generation-only reseeding.
     bool encode(ALMetalSurface&, ALMetalCommandBuffer&, const ALMetalTexture& composited_ui,
                 const ALMetalFrameInterpolationPacket*, std::string*, bool display_admitted = true,
-                ALMetalDeferredPresenter::Ticket* presentation_ticket = nullptr);
+                ALMetalDeferredPresenter::Ticket* presentation_ticket = nullptr,
+                const ALMetalInterpolationUIReplay* ui_replay = nullptr);
     // Present-ready only. A post-budget-gap MetalFX output is ingested into
     // history without exposing a midpoint older than an intervening real UI.
     const ALMetalTexture* generated() const noexcept;
@@ -41,6 +49,10 @@ public:
                 bool presentation_admitted = true) noexcept;
     ALMetalFrameInterpolationStatus status() const;
 private:
+    // Only the UI producer may finish its unpublished generated color/depth.
+    // Presentation consumers continue to receive a const target lease.
+    ALMetalRenderTarget* generatedUIOutput(ALMetalCommandBuffer&) noexcept;
+    friend class ALMetalUIRenderer;
     struct Impl;
     std::unique_ptr<Impl> mImpl;
 };

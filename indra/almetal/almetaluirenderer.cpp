@@ -18,6 +18,7 @@
 #include "almetalsurface.h"
 #include "almetalframeinterpolationbridge.h"
 #include "almetaluisubmissiontransaction.h"
+#include "almetalordereduireplay.h"
 
 #include <algorithm>
 #include <cmath>
@@ -295,6 +296,42 @@ struct ALMetalUIRenderer::Impl
     // world inputs stay borrowed under setFrameBackground's existing contract.
     std::unique_ptr<ALMetalTexture> frame_background_owner;
     const ALMetalTexture* frame_depth = nullptr;
+
+    bool replay_requested = false, replaying = false, replay_storage_failed = false;
+    const char* replay_rejection = nullptr;
+    std::array<std::shared_ptr<ALMetalOrderedUIReplay>, 3> replay_storage;
+    std::shared_ptr<ALMetalOrderedUIReplay> frame_replay;
+
+    void releaseRetiredReplay() noexcept
+    {
+        // Keep reserved CPU capacity, but release source generations once no
+        // producer owns the journal. Completion-held blocks are immutable.
+        for (auto& owner : replay_storage)
+            if (owner && owner.use_count() == 1) owner->reset();
+    }
+
+    void rejectReplay(const char* reason) noexcept
+    {
+        if (!replay_requested || replaying) return;
+        replay_rejection = reason;
+        if (frame_replay) frame_replay->reject(reason);
+    }
+
+    void acquireReplay() noexcept
+    {
+        if (!replay_requested || frame_replay || replay_storage_failed) return;
+        for (auto& owner : replay_storage)
+        {
+            if (owner && owner.use_count() == 1)
+            {
+                frame_replay = owner;
+                frame_replay->reset();
+                if (replay_rejection) frame_replay->reject(replay_rejection);
+                return;
+            }
+        }
+        replay_rejection = "ordered UI replay storage is still in flight";
+    }
 
     void specializeDisplayOutput(ALMetalRenderPipelineDescriptor& descriptor) const
     {
@@ -652,6 +689,9 @@ struct ALMetalUIRenderer::Impl
             {
                 return false;
             }
+            if (frame_replay && !replaying)
+                frame_replay->record(ALMetalOrderedUIReplay::DepthRect{
+                    rects[index], restore, clear_depth, compare});
         }
         return true;
     }
@@ -1542,6 +1582,7 @@ struct ALMetalUIRenderer::Impl
             }
         }
 
+        acquireReplay();
         frame = scheduler->beginFrame("Alchemy production UI frame", UINT32_MAX, error);
         if (!frame)
         {
@@ -2007,6 +2048,7 @@ std::unique_ptr<ALMetalTexture> ALMetalUIRenderer::copyFrameColorPixel(
     std::uint32_t y,
     std::string* error)
 {
+    if (mImpl) mImpl->rejectReplay("ordered UI pixel snapshots require real-only presentation");
     if (!mImpl || mImpl->surface || !mImpl->frame_background)
     {
         setError(error,
@@ -2071,6 +2113,7 @@ bool ALMetalUIRenderer::readFrameColorRGBA8(
     std::size_t bytes_per_row,
     std::string* error)
 {
+    if (mImpl) mImpl->rejectReplay("ordered UI readback requires real-only presentation");
     const bool rgba8 = mImpl &&
         (mImpl->output_format == ALMetalPixelFormat::rgba8_unorm ||
          mImpl->output_format == ALMetalPixelFormat::rgba8_unorm_srgb);
@@ -2106,6 +2149,37 @@ bool ALMetalUIRenderer::readFrameColorRGBA8(
     mImpl->frame_background_owner = std::move(completed);
     mImpl->frame_background = mImpl->frame_background_owner.get();
     return true;
+}
+
+void ALMetalUIRenderer::setInterpolationUIReplayRequested(bool requested) noexcept
+{
+    if (!mImpl) return;
+    if (mImpl->frame)
+    {
+        mImpl->rejectReplay("UI replay request changed inside an active transaction");
+        return;
+    }
+    mImpl->frame_replay.reset();
+    mImpl->releaseRetiredReplay();
+    mImpl->replay_requested = requested;
+    mImpl->replay_rejection = nullptr;
+    if (!requested) { mImpl->replay_storage_failed = false; return; }
+    if (mImpl->replay_storage_failed) return;
+    try
+    {
+        for (auto& owner : mImpl->replay_storage)
+            if (!owner) owner = std::make_shared<ALMetalOrderedUIReplay>();
+    }
+    catch (...)
+    {
+        mImpl->replay_storage_failed = true;
+        mImpl->replay_rejection = "ordered UI replay allocation failed";
+    }
+}
+
+bool ALMetalUIRenderer::interpolationUIReplayRequested() const noexcept
+{
+    return mImpl && mImpl->replay_requested;
 }
 
 bool ALMetalUIRenderer::draw(const ALMetalUIBatch& batch, std::string* error)
@@ -2282,6 +2356,8 @@ bool ALMetalUIRenderer::draw(const ALMetalUIBatch& batch, std::string* error)
         return false;
     }
 
+    if (mImpl->frame_replay && !mImpl->replaying)
+        mImpl->frame_replay->record(batch);
     ++mImpl->frame_batches;
     mImpl->frame_vertices += draw_count;
     return true;
@@ -2583,6 +2659,8 @@ bool ALMetalUIRenderer::drawHUDIndexed(
 
     ++mImpl->frame_batches;
     mImpl->frame_vertices += batch.index_count;
+    if (mImpl->frame_replay && !mImpl->replaying)
+        mImpl->frame_replay->record(batch);
     return true;
 }
 
@@ -2590,6 +2668,7 @@ bool ALMetalUIRenderer::drawSelectionIDs(
     const ALMetalSelectionIDScene& scene,
     std::string* error)
 {
+    if (mImpl) mImpl->rejectReplay("selection UI is not certified for interpolation replay");
     if (!mImpl || mImpl->surface || !scene.batches ||
         scene.batch_count == 0 || scene.width == 0 || scene.height == 0)
     {
@@ -2859,6 +2938,7 @@ bool ALMetalUIRenderer::drawSelectionContour(
     const ALMetalSelectionContourScene& scene,
     std::string* error)
 {
+    if (mImpl) mImpl->rejectReplay("selection contours are not certified for interpolation replay");
     const bool glow = scene.glow_radius != 0u;
     const bool edges = scene.contour_enabled || glow;
     const bool wire = scene.wire_batch_count != 0u;
@@ -3463,6 +3543,67 @@ bool ALMetalUIRenderer::endFrameAndPresent(
     return complete;
 }
 
+bool ALMetalUIRenderer::replayUIOntoGenerated(ALMetalRenderTarget& generated, std::string* error)
+{
+    if (!mImpl || !mImpl->frame || !mImpl->frame_replay || !mImpl->frame_replay->complete())
+    {
+        setError(error, "Generated UI requires a complete ordered real UI transaction");
+        return false;
+    }
+    const bool resume_real = mImpl->encoder != nullptr;
+    if (mImpl->encoder && !mImpl->encoder->end(error)) return false;
+    mImpl->encoder.reset();
+    const auto saved_batches = mImpl->frame_batches;
+    const auto saved_vertices = mImpl->frame_vertices;
+    bool replayed = mImpl->frame_replay && mImpl->frame_replay->complete();
+    if (replayed && mImpl->frame_depth)
+        replayed = generated.copyDepthStencilFrom(mImpl->frame->commandBuffer(),
+            *mImpl->frame_depth, {}, error);
+    ALMetalRenderPassConfig config;
+    config.colors[0].load = ALMetalLoadAction::load;
+    config.colors[0].store = ALMetalStoreAction::store;
+    config.colors[0].linear_storage_view = mImpl->linear_storage_view;
+    config.depth_load = config.stencil_load = ALMetalLoadAction::load;
+    config.depth_store = config.stencil_store = ALMetalStoreAction::store;
+    auto generated_pass = replayed ? generated.makeRenderPass(config, error) : nullptr;
+    mImpl->encoder = generated_pass ? ALMetalRenderEncoder::begin(
+        mImpl->frame->commandBuffer(), *generated_pass,
+        "Alchemy exact generated-frame UI replay", error) : nullptr;
+    replayed = mImpl->encoder != nullptr;
+    mImpl->replaying = true;
+    struct ReplayStateCleanup
+    {
+        Impl& owner;
+        std::uint64_t batches, vertices;
+        ~ReplayStateCleanup()
+        {
+            owner.replaying = false;
+            owner.frame_batches = batches;
+            owner.frame_vertices = vertices;
+        }
+    } restore{*mImpl, saved_batches, saved_vertices};
+    if (replayed)
+    {
+        for (const auto& operation : mImpl->frame_replay->operations())
+        {
+            if (const auto* batch = std::get_if<ALMetalUIBatch>(&operation))
+                replayed = draw(*batch, error);
+            else if (const auto* hud = std::get_if<ALMetalHUDIndexedBatch>(&operation))
+                replayed = drawHUDIndexed(*hud, error);
+            else if (const auto* depth_rect = std::get_if<ALMetalOrderedUIReplay::DepthRect>(&operation))
+                replayed = mImpl->drawDepthRects(&depth_rect->rect, 1,
+                    depth_rect->restore, depth_rect->clear_depth, depth_rect->compare, error);
+            if (!replayed) break;
+        }
+    }
+    if (mImpl->encoder) replayed = mImpl->encoder->end(error) && replayed;
+    mImpl->encoder.reset();
+    // Existing production finish has already ended R. Focused native tests
+    // may exercise the same compositor before finishing their reference UI.
+    if (resume_real) replayed = mImpl->resumeMainPass(error) && replayed;
+    return replayed;
+}
+
 bool ALMetalUIRenderer::finishFrame(
     ALMetalSurface* presentation_surface,
     std::string* error,
@@ -3483,6 +3624,7 @@ try
         // retain their own consumers until completion. Independent offscreen
         // captures do not reset the main presentation stream.
         mImpl->interpolation.reset();
+        mImpl->releaseRetiredReplay();
     }
     if (!interpolation || !interpolation->requested) mImpl->interpolation_unavailable = {};
     if (interpolation && interpolation->requested && !mImpl->interpolation)
@@ -3566,15 +3708,38 @@ try
         interpolation_display_admitted = deferred_reservation == ALMetalDeferredPresenter::Result::queued ||
             deferred_reservation == ALMetalDeferredPresenter::Result::unsupported;
     }
+    ALMetalInterpolationUIReplay ui_replay;
+    ui_replay.depth_format = mImpl->frameDepthFormat();
+    if (mImpl->frame_replay && mImpl->frame_replay->complete())
+        ui_replay.lifetime = mImpl->frame_replay;
+    else
+        ui_replay.unavailable_reason = mImpl->frame_replay
+            ? mImpl->frame_replay->reason()
+            : mImpl->replay_rejection ? mImpl->replay_rejection
+                                     : "ordered UI replay was not recorded";
     if (deferred_reservation == ALMetalDeferredPresenter::Result::failed ||
         (presentation_surface && mImpl->interpolation &&
         !mImpl->interpolation->encode(*presentation_surface, mImpl->frame->commandBuffer(),
             *mImpl->target->colorTexture(0), interpolation, error, interpolation_display_admitted,
-            interpolation && interpolation->requested ? &deferred_ticket : nullptr)))
+            interpolation && interpolation->requested ? &deferred_ticket : nullptr,
+            &ui_replay)))
     {
         mImpl->frame.reset(); mImpl->pass.reset(); mImpl->drawable.reset(); mImpl->generated_drawable.reset(); mImpl->generated_drawable_pass.reset();
         mImpl->frame_background = nullptr; mImpl->frame_depth = nullptr;
         mImpl->selection_frame_palettes.clear(); return false;
+    }
+
+    if (mImpl->interpolation)
+    {
+        auto* generated = mImpl->interpolation->generatedUIOutput(mImpl->frame->commandBuffer());
+        if (generated && !replayUIOntoGenerated(*generated, error))
+        {
+            // A partially encoded pass cannot be committed as real-only.
+            mImpl->frame.reset(); mImpl->pass.reset();
+            mImpl->frame_background = nullptr; mImpl->frame_depth = nullptr;
+            mImpl->selection_frame_palettes.clear();
+            return false;
+        }
     }
 
     const auto append_and_submit_reference = [&] {

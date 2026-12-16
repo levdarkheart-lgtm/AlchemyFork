@@ -351,6 +351,7 @@ if(AL_BUILD_TESTS)
             tests/almetal_deferred_presenter_test.mm
             tests/almetal_interpolation_pressure_test.mm
             tests/almetal_ui_submission_transaction_test.cpp
+            tests/almetal_ordered_ui_replay_test.cpp
             tests/almetal_spatial_scaler_test.mm
             tests/almetal_spatial_presentation_test.mm
             tests/almetal_command_timing_test.mm
@@ -482,6 +483,7 @@ if(AL_BUILD_TESTS)
                               tests/almetal_deferred_presenter_test.mm
                               tests/almetal_interpolation_pressure_test.mm
                               tests/almetal_ui_submission_transaction_test.cpp
+                              tests/almetal_ordered_ui_replay_test.cpp
                               tests/almetal_spatial_scaler_test.mm
                               tests/almetal_spatial_presentation_test.mm
                               PROPERTIES SKIP_PRECOMPILE_HEADERS ON)

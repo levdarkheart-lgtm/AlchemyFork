@@ -46,7 +46,9 @@ struct ALMetalFrameInterpolationBridge::Impl
     {
         ALMetalFrameInterpolationPacket current;
         ALMetalRetainedBackground::Lease previous;
-        std::shared_ptr<const ALMetalRenderTarget> output;
+        std::shared_ptr<ALMetalRenderTarget> output;
+        std::shared_ptr<const void> ordered_ui;
+        const void* producer_identity = nullptr;
         // Late native callbacks retain only this small observation record,
         // never the pool/history/budget leases after Surface retirement.
         std::shared_ptr<Observation> observation = std::make_shared<Observation>();
@@ -133,7 +135,8 @@ ALMetalFrameInterpolationBridge::~ALMetalFrameInterpolationBridge() { settle(fal
 
 bool ALMetalFrameInterpolationBridge::encode(ALMetalSurface& surface, ALMetalCommandBuffer& command,
     const ALMetalTexture& ui, const ALMetalFrameInterpolationPacket* packet, std::string* error,
-    bool display_admitted, ALMetalDeferredPresenter::Ticket* presentation_ticket)
+    bool display_admitted, ALMetalDeferredPresenter::Ticket* presentation_ticket,
+    const ALMetalInterpolationUIReplay* ui_replay)
 try
 {
     auto& p = *mImpl;
@@ -235,6 +238,9 @@ try
     descriptor.output_width = color->width(); descriptor.output_height = color->height();
     descriptor.color_format = descriptor.output_format = color->descriptor().format;
     descriptor.depth_format = depth->descriptor().format;
+    // Production UI is applied exactly after world interpolation. The native
+    // composited-UI unblending route cannot reconstruct our translucent UI.
+    descriptor.composited_ui = ui_replay == nullptr;
     const bool spatial=packet->disposition==ALMetalFrameInterpolationDisposition::spatial_real_packet;
     bool hard_spatial_reset=false;
     bool hard_generic_reset=false;
@@ -280,6 +286,8 @@ try
         p.counters->value.reason=reason;
         return true;
     };
+    if (ui_replay && !ui_replay->lifetime)
+        return deny_generation(ui_replay->unavailable_reason);
     if (presentation_ticket && (!display_admitted ||
         !std::isfinite(presentation_ticket->readyHostTime()) || presentation_ticket->readyHostTime()<=0.))
         return deny_generation("required real snapshot reservation is unavailable; optional generation not encoded");
@@ -337,13 +345,21 @@ try
     target.colors[0].format = descriptor.output_format;
     target.colors[0].shader_read = true;
     target.colors[0].shader_write = alMetalHasUsage(requirements.output_usage, ALMetalTextureUsage::shader_write);
+    if (ui_replay)
+    {
+        target.depth_stencil_format = ui_replay->depth_format;
+        target.depth_stencil_shader_read = ui_replay->depth_format != ALMetalPixelFormat::invalid;
+    }
     target.label = target.colors[0].label = "Alchemy experimental interpolated display frame";
-    std::shared_ptr<const ALMetalRenderTarget> output = p.pool->acquire(target, &local, command.resourceUsePlan());
+    auto output = p.pool->acquire(target, &local, command.resourceUsePlan());
     if (!output) { p.suspend(local.c_str()); return true; }
     auto consumers = std::make_shared<Impl::Consumers>();
     consumers->current = *packet; consumers->previous = previous; consumers->output = output;
+    consumers->producer_identity = command.nativeIdentity();
+    if (ui_replay) consumers->ordered_ui = ui_replay->lifetime;
     if (!command.retainUntilCompletion(consumers, &local)) { p.suspend(local.c_str()); return true; }
-    ALMetalFrameInterpolatorInputs inputs{color, previous->colorTexture(), depth, motion, &ui,
+    ALMetalFrameInterpolatorInputs inputs{color, previous->colorTexture(), depth, motion,
+        ui_replay ? nullptr : &ui,
         output->colorTexture(0)};
     p.encoding_attempted = true;
     if (!p.effect->encode(command, descriptor, inputs, frame, p.encoding, &local))
@@ -418,6 +434,14 @@ ALMetalRealPresentationSchedule ALMetalFrameInterpolationBridge::presentationSch
 
 std::shared_ptr<const void> ALMetalFrameInterpolationBridge::presentationOwner() const noexcept
 { return mImpl->consumers; }
+ALMetalRenderTarget* ALMetalFrameInterpolationBridge::generatedUIOutput(ALMetalCommandBuffer& command) noexcept
+{
+    auto& p = *mImpl;
+    if (!p.presentation_ready || !p.consumers || command.isCommitted() ||
+        p.consumers->producer_identity != command.nativeIdentity()) return nullptr;
+    return p.consumers->output.get();
+}
+
 std::shared_ptr<const ALMetalRenderTarget> ALMetalFrameInterpolationBridge::generatedOwner() const noexcept
 { return mImpl->presentation_ready && mImpl->consumers ? mImpl->consumers->output : nullptr; }
 
