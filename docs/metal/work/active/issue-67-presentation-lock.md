@@ -2115,3 +2115,23 @@ Actual row visibility gates sorting so collapsed Basic does not request interval
 No three new LLTrace entries are registered, and old timing/adaptive/asset producers
 remain byte-identical. An independent final review finds native/idle paths unchanged;
 normal owner UI/graph/HUD review remains required. New timing scope stays local.
+
+## Combined70131 acceptance and authorized main/release integration — 2026-12-16
+
+Owner accepts70131/runtime6b8f6cd4570947450f574ee00cdae699c40d4525 and explicitly
+requests merge to main, GitHub push and release. PPD850 is verified for the visible
+FPS and frame mean/median/jitter repair. ExistingPR136 will carry the accepted
+combined scope, preserving its FPS dependency and reviewed mainb0b4d69ccb lineage.
+Independent final source review confirms no new callback/observe/enable work in
+the timing follow-up; no scheduling/input/animation/control-clock/shader changes.
+The native timing/history summaries run only at the existing UI cadence when the
+rows are visible. Production source matches accepted6b; later commits are records.
+Canonical build/scoped CPU/native/app gates above pass;2occluded onscreen fixture
+skips remain explicit. Owner acceptance is scoped, not whole-interpolation closure.
+
+Alpha19 notes will describe the intervening accepted interpolation UI/toolbar and
+diagnostic cleanup, automatic eligible AO blur, and normal single-FPS/native timing
+correction. Interpolation remains opt-in/defaultOFF and broader pacing/latency/mode
+qualification stays open in issue67. Hosted publication must pin the final immutable
+main source and derive the version from that source's own revision count. The
+currently running70131 app bundle is left unchanged during publication.

@@ -3843,12 +3843,6 @@
       "next_action": "Identify the two rejection calls and verify required-constant API behavior before a scoped fixture or owner repair. Missing required uint7 calls are a source hypothesis; logs do not name the failing call. No repair is selected now."
     },
     {
-      "id": "PPD-850",
-      "title": "Interpolation idle ticks inflate FPS and frame-time statistics",
-      "status": "investigating",
-      "next_action": "Minimal FPS is owner-accepted vsMetalHUD both On/Off and published in draftPR136. Correct only the visible frame mean/median/jitter using the retained native timestamp stream and bounded UI-cadence summaries/history. Preserve internal producers/control timers and existing graph features; no new native callback work or LLTrace metrics for these rows. New scope remains local pending combined checks and owner review."
-    },
-    {
       "id": "PPD-853",
       "title": "Darwin final-snapshot fixture lacks interpolation cancellation boundary",
       "status": "ready_for_owner",

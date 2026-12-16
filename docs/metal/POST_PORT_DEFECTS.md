@@ -20645,15 +20645,15 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 ## PPD-850 — Interpolation idle ticks inflate FPS and frame-time statistics
 
-- Status: investigating
+- Status: verified
 - Confirmation: reproduced
 - Owner: Issue67 viewer statistics and native presentation metrics
 - Discovered: 2026-12-16
 - Original reference: Owner's 70088/source72b73da9ab screenshot shows 172.9 FPS, mean 9.1 ms and median 5.1 ms while interpolation is enabled. The actual admitted-display log reports about 16 real renders per second with additional generated presentations.
 - Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md). Coalesced outer ticks still execute idle(), update_statistics() increments LLStatViewer::FPS, and object updates sample the tick interval as FRAMETIME. Those input/network service iterations do not render or present a new frame. Private screenshot and exact log retained.
-- Next action: Minimal FPS is owner-accepted vsMetalHUD both On/Off and published in draftPR136. Correct only the visible frame mean/median/jitter using the retained native timestamp stream and bounded UI-cadence summaries/history. Preserve internal producers/control timers and existing graph features; no new native callback work or LLTrace metrics for these rows. New scope remains local pending combined checks and owner review.
-- Verification: Source chain and original screenshot/log agree. Minimal70118 local build,755 sink and40 plain callback assertions, five focused API/GPU CTest entries (117149assertions,2onscreen cases skipped), app/ARM64/signature/source/OpenHT and static gates pass. Positive onscreen counter accuracy and owner acceptance remain pending. Native callbacks are not a unique-scanout or input-to-photon guarantee.
-- Owner verification: pending
+- Next action: Integrate owner-accepted70131/runtime6b8f6cd457 via PR136, push main and publish the owner-requested Alpha19. Broader interpolation pacing/latency/mode work remains open under issue67.
+- Verification: Owner accepts minimal70118 FPS agreement with MetalHUD both ON/OFF and accepts combined70131 visible timing correction. Canonical build,19 CPU interval cases/1063assertions,14 widget cases/122assertions and three API/GPU CTest entries (25passed cases/116394assertions,2occluded onscreen fixture skips) pass. App/ARM64/signature/source/OpenHT and static gates pass. Existing callback/observation/enable work and internal control clocks are unchanged by the timing follow-up. Native presentation intervals do not establish unique physical scanout or input-to-photon latency.
+- Owner verification: passed
 - Push approval: granted
 
 ### History
@@ -20699,6 +20699,16 @@ performance first: reuse collected timestamps, compute only for visible statisti
 at bounded UI cadence, preserve all internal/control timers and add no native
 callback/observation/lock/wait/clock/log/allocation. Separate follow-up code remains
 local until that behavior is owner-accepted. Original70099 rejection is unchanged.
+
+### Combined timing owner acceptance and integration authority — 2026-12-16
+
+Owner says “its good..merge to main, push to github, and kick off release” for
+70131/runtime6b8f6cd4570947450f574ee00cdae699c40d4525. This accepts the normal
+single FPS plus native presentation mean/median/jitter UI scope and explicitly
+authorizes PR136 main integration and Alpha19 publication. Product source remains
+identical to the owner-tested candidate; later changes record evidence/release notes.
+The two occluded onscreen fixture skips and old70099 rejection remain retained.
+Normalized/internal service metrics and broader issue67 qualifications are unchanged.
 
 ## PPD-851 — Interpolation flickers transparent UI, HUDs and avatar name tags
 

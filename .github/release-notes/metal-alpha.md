@@ -1,18 +1,21 @@
-Alchemy Metal Alpha 18 is an Apple Silicon preview for **macOS 26 or later**.
+Alchemy Metal Alpha 19 is an Apple Silicon preview for **macOS 26 or later**.
 
-## Changes since Alpha 17
+## Changes since Alpha 18
 
-- Uses the optimized Apple GPU shader implementations directly, including the
-  updated Aurora shader modules. No general FPS increase is claimed.
-- Applies the accepted animated-texture pool stabilization and history fixes
-  automatically in MetalFX Temporal 50%, 67% and 75%. Aurora keeps its own policy.
-- Adds optional output sharpening for MetalFX Temporal.
-- Removes Half SSAO, Coarse Exposure Meter and Unshadowed Projector Batching.
-  Full-resolution SSAO, full exposure metering and normal projector rendering
-  remain available.
+- Updates optional frame interpolation presentation and preserves translucent
+  menus, HUDs and avatar labels on generated frames.
+- Fixes toolbar auto-hide animation when input/network updates occur between
+  rendered frames.
+- Makes the existing FPS displays count presented real and generated frames.
+  Statistics frame mean, median and jitter now use native presentation intervals;
+  animation and adaptive-control clocks retain their existing timing.
+- Uses the validated bounded AO blur automatically in eligible main views,
+  retaining the original path for unsupported views and inputs.
+- Keeps routine verbose renderer diagnostics behind diagnostic controls.
 
-Frame interpolation remains an opt-in experiment, disabled by default; its
-presentation pacing is still under investigation.
+Frame interpolation remains an opt-in experiment, disabled by default. Broader
+mode, pacing and latency qualification remains open; no general FPS or
+input-latency improvement is claimed.
 
 ## Rendering and installation
 
