@@ -3421,6 +3421,19 @@ void LLPipeline::beginMetalWorldGBufferCapture()
                 LL_INFOS("MetalScene") << "Native probe preparation declines: reasons=" << reasons.str()
                     << ", scope=shared_main_probe_frame_data_cumulative_unavailable_only" << LL_ENDL;
             }
+            {
+                constexpr const char* names[]={"admitted","count","projection","sphere","box_bounds",
+                    "depth_key","depth_order","bucket","neighbor_entry","neighbor_missing","overlap_limit"};
+                static_assert(std::size(names)==static_cast<std::size_t>(ALMetalProbeDirectWalkReason::reason_count));
+                std::ostringstream reasons;
+                for (std::size_t index=0;index<terrain_data.direct_probe_declines.size();++index)
+                    if (terrain_data.direct_probe_declines[index]) reasons << names[index] << '='
+                        << terrain_data.direct_probe_declines[index] << ';';
+                LL_INFOS("MetalScene") << "Native direct probe walk: requested/admitted/unavailable="
+                    << terrain_data.direct_probe_requests << '/' << terrain_data.direct_probe_admissions
+                    << '/' << terrain_data.direct_probe_unavailable << ", declines=" << reasons.str()
+                    << ", scope=shared_main_frame_data_cumulative" << LL_ENDL;
+            }
             const auto& lighting_pass = capture.main_lighting_pass;
             LL_INFOS("Metal") << "Native main lighting render-pass: requested/prepared/owner_excluded/encoded/structural_declined/failed_after_prefix/serial_failed/inputs_missing="
                 << lighting_pass.requested << '/' << lighting_pass.prepared << '/' << lighting_pass.owner_excluded << '/' << lighting_pass.encoded << '/' << lighting_pass.declined
@@ -18503,6 +18516,8 @@ void LLPipeline::renderMetalWorldBaseLighting(
     scene.lighting_raster_tile_size = small_lighting_tiles && main_lighting_tile_owner
         ? ALMetalRasterTileSize::tile16 : ALMetalRasterTileSize::automatic;
     scene.automatic_probe_traversal = main_lighting_tile_owner;
+    static LLCachedControl<bool> direct_probe_walk(gSavedSettings,"RenderMetalProbeDirectWalk",false);
+    scene.probe_direct_walk=direct_probe_walk && main_lighting_tile_owner;
     scene.diagnostic_view.face_index = capture.hero_probe_face_capture
         ? capture.hero_probe_face : capture.reflection_probe_face_capture
         ? capture.reflection_probe_face : 0;

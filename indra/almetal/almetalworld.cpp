@@ -1867,10 +1867,15 @@ struct ALMetalWorldFrameData::Impl
         ALMetalProbeCandidatePacket packet{};
         void* library_identity = nullptr;
         std::uint64_t library_epoch = 0;
+        // Null preserves the legacy mode without zeroing/copying tight bytes.
+        // A retained tight record points at its own immutable CPU payload.
+        const ALMetalProbeCandidateTight* tight = nullptr;
         bool matches(const ProbeCandidateKey& other) const noexcept
         {
             return library_identity==other.library_identity && library_epoch==other.library_epoch &&
-                std::memcmp(&packet,&other.packet,sizeof(packet))==0;
+                std::memcmp(&packet,&other.packet,sizeof(packet))==0 &&
+                bool(tight)==bool(other.tight) &&
+                (!tight || std::memcmp(tight,other.tight,sizeof(*tight))==0);
         }
     };
     struct ProbeCandidatePublication
@@ -1884,6 +1889,12 @@ struct ALMetalWorldFrameData::Impl
         std::size_t resident_bytes = 0;
         bool prefix_started = false, encoded = false, completed = false, failed = false;
     };
+    struct TightProbeCandidatePublication : ProbeCandidatePublication
+    {
+        ALMetalProbeCandidateTight owned_tight;
+    };
+    static constexpr std::size_t probe_candidate_tight_offset =
+        (sizeof(ALMetalProbeCandidatePacket)+255u)&~std::size_t(255u);
     static_assert(std::is_trivially_copyable_v<ProbeCandidateKey>);
     static constexpr std::size_t probe_candidate_capacity = 32;
     static constexpr std::size_t probe_candidate_byte_limit = 32u*1024u*1024u;
@@ -2061,7 +2072,8 @@ ALMetalProbeCandidatePreparation ALMetalWorldFrameData::prepareProbeCandidates(
     const ALMetalWorldReflectionProbeConstants& probes,
     std::span<const float,16> projection,
     std::span<const float,16> inverse_projection, bool reverse_z,
-    ALMetalProbeCandidateBinding& binding, std::string* error)
+    ALMetalProbeCandidateBinding& binding, std::string* error,
+    const ALMetalProbeCandidateTight* tight)
 {
     // Reverse depth and the full lighting pack affect the current consumer,
     // not this kernel's packet->mask output. They must never revive stale
@@ -2112,6 +2124,11 @@ ALMetalProbeCandidatePreparation ALMetalWorldFrameData::prepareProbeCandidates(
             return decline(Reason::unsupported_inputs);
         const auto count=std::max(1u,static_cast<std::uint32_t>(probes.config[0]));
         if (packet.config[0]!=count) return decline(Reason::unsupported_inputs);
+        if (tight && (!finiteValues(tight->config,4) ||
+            tight->config[0]<2.f || tight->config[0]>17.f ||
+            tight->config[1]!=static_cast<float>(count) || tight->config[2]<0.f ||
+            std::memcmp(tight->inverse_projection,inverse_projection.data(),16*sizeof(float))))
+            return decline(Reason::unsupported_inputs);
         const auto width=packet.config[1],height=packet.config[2];
         const auto full=[&](const ALMetalProbeCandidateRect& rect) {
             return rect.x_min==0 && rect.y_min==0 && rect.x_max==width && rect.y_max==height;
@@ -2126,20 +2143,24 @@ ALMetalProbeCandidatePreparation ALMetalWorldFrameData::prepareProbeCandidates(
                 (probes.ref_index[index][3]!=0 && !full(rect))) return decline(Reason::invalid_bounds);
             all_full=all_full && full(rect);
         }
-        if (all_full) return decline(Reason::all_full);
+        if (all_full && !tight) return decline(Reason::all_full);
         const std::uint64_t columns=1u+(width-1u)/16u,rows=1u+(height-1u)/16u;
         const std::uint64_t output_bytes=columns*rows*8u*sizeof(std::uint32_t);
         if (output_bytes>Impl::probe_candidate_byte_limit) return decline(Reason::byte_budget);
-        constexpr std::size_t packet_allocation=(sizeof(ALMetalProbeCandidatePacket)+4095u)&~std::size_t(4095u);
+        const std::size_t input_bytes=tight
+            ? Impl::probe_candidate_tight_offset+sizeof(*tight) : sizeof(packet);
+        const std::size_t packet_allocation=(input_bytes+4095u)&~std::size_t(4095u);
         const auto output_allocation=(output_bytes+4095u)&~std::uint64_t(4095u);
         // CPU identity/control-block/cache bookkeeping is resident too.
-        constexpr std::size_t record_allocation=sizeof(Impl::ProbeCandidatePublication)+256u;
+        const std::size_t record_allocation=(tight ? sizeof(Impl::TightProbeCandidatePublication)
+            : sizeof(Impl::ProbeCandidatePublication))+256u;
         const std::uint64_t resident_bytes=packet_allocation+output_allocation+record_allocation;
         if (resident_bytes>Impl::probe_candidate_byte_limit) return decline(Reason::byte_budget);
 
         Impl::ProbeCandidateKey key;
         std::memcpy(&key.packet,&packet,sizeof(packet));
         key.library_identity=library->nativeHandle(); key.library_epoch=library_epoch;
+        key.tight=tight;
         if (mImpl->probe_candidate_library_identity != key.library_identity ||
             mImpl->probe_candidate_library_epoch != key.library_epoch)
         {
@@ -2154,6 +2175,11 @@ ALMetalProbeCandidatePreparation ALMetalWorldFrameData::prepareProbeCandidates(
             binding.native_prefix=!record->completed && record->producer==token;
             if (!command.retainUntilCompletion(record,error)) return false;
             binding.masks=record->masks.get(); binding.grid=record->grid; binding.owner=record;
+            if (record->key.tight)
+            {
+                binding.tight_buffer=record->packet.get();
+                binding.tight_offset=Impl::probe_candidate_tight_offset;
+            }
             return true;
         };
         if (auto record=mImpl->reusableProbeCandidate(key,token))
@@ -2163,11 +2189,14 @@ ALMetalProbeCandidatePreparation ALMetalWorldFrameData::prepareProbeCandidates(
             return ALMetalProbeCandidatePreparation::ready;
         }
         // An explicitly loaded older library remains an ordinary renderer.
-        if (!library->hasFunction("almetal_world_probe_candidate_tiles")) return decline(Reason::library_capability);
+        if (!library->hasFunction(tight ? "almetal_world_probe_candidate_tiles_tight"
+                : "almetal_world_probe_candidate_tiles")) return decline(Reason::library_capability);
         // Only a miss crosses reentrant admission. Preserve the complete
         // borrowed input here independently of the smaller persistent key;
         // callback changes must still invalidate this preparation attempt.
         const auto probe_snapshot = probes;
+        std::optional<ALMetalProbeCandidateTight> tight_snapshot;
+        if (tight) tight_snapshot.emplace(*tight);
         std::array<float,16> projection_snapshot{}, inverse_snapshot{};
         std::copy_n(projection.data(),16,projection_snapshot.data());
         std::copy_n(inverse_projection.data(),16,inverse_snapshot.data());
@@ -2176,7 +2205,8 @@ ALMetalProbeCandidatePreparation ALMetalWorldFrameData::prepareProbeCandidates(
         ALMetalWorldSourcePublicationWork work;
         work.allocation_bytes=resident_bytes;
         work.copied_bytes=2u*sizeof(Impl::ProbeCandidateKey)+sizeof(packet)+
-            sizeof(probe_snapshot)+sizeof(projection_snapshot)+sizeof(inverse_snapshot);
+            sizeof(probe_snapshot)+sizeof(projection_snapshot)+sizeof(inverse_snapshot)+
+            (tight ? 2u*sizeof(*tight) : 0u);
         work.encoded_bytes=output_bytes;
         std::shared_ptr<const void> credit;
         if (!requestSourcePublication(work,credit)) return policy_decline(Reason::admission_denied);
@@ -2190,6 +2220,8 @@ ALMetalProbeCandidatePreparation ALMetalWorldFrameData::prepareProbeCandidates(
             std::memcmp(projection_snapshot.data(),projection.data(),sizeof(projection_snapshot)) ||
             std::memcmp(inverse_snapshot.data(),inverse_projection.data(),sizeof(inverse_snapshot)))
             return policy_decline(Reason::inputs_changed);
+        if (tight && std::memcmp(&*tight_snapshot,tight,sizeof(*tight)))
+            return policy_decline(Reason::inputs_changed);
         if (auto record=mImpl->reusableProbeCandidate(key,token))
         {
             if (!bind(record)) return binding.native_prefix ? failure() : decline(Reason::retention);
@@ -2197,13 +2229,21 @@ ALMetalProbeCandidatePreparation ALMetalWorldFrameData::prepareProbeCandidates(
             return ALMetalProbeCandidatePreparation::ready;
         }
         if (!mImpl->makeProbeCandidateRoom(static_cast<std::size_t>(resident_bytes))) return decline(Reason::residency);
-        auto record=std::make_shared<Impl::ProbeCandidatePublication>();
+        std::shared_ptr<Impl::ProbeCandidatePublication> record;
+        if (tight)
+        {
+            auto owned=std::make_shared<Impl::TightProbeCandidatePublication>();
+            owned->owned_tight=*tight;
+            record=std::move(owned);
+        }
+        else record=std::make_shared<Impl::ProbeCandidatePublication>();
         std::memcpy(&record->key,&key,sizeof(key));
+        if (tight) record->key.tight=&static_cast<Impl::TightProbeCandidatePublication&>(*record).owned_tight;
         record->library=std::move(library);
         record->grid={static_cast<std::uint32_t>(columns),static_cast<std::uint32_t>(rows),width,height};
         record->producer=token; record->resident_bytes=static_cast<std::size_t>(resident_bytes);
         ALMetalBufferDescriptor descriptor;
-        descriptor.length=sizeof(packet); descriptor.storage=ALMetalStorageMode::shared;
+        descriptor.length=input_bytes; descriptor.storage=ALMetalStorageMode::shared;
         descriptor.cpu_cache=ALMetalCpuCacheMode::write_combined;
         descriptor.label="Alchemy immutable probe candidate bounds";
         record->packet=ALMetalBuffer::create(*mImpl->device,descriptor,error);
@@ -2213,6 +2253,8 @@ ALMetalProbeCandidatePreparation ALMetalWorldFrameData::prepareProbeCandidates(
         record->masks=ALMetalBuffer::create(*mImpl->device,descriptor,error);
         if (!record->packet || !record->masks ||
             !record->packet->write(0,&record->key.packet,sizeof(packet),error)) return decline(Reason::allocation);
+        if (tight && !record->packet->write(Impl::probe_candidate_tight_offset,
+                record->key.tight,sizeof(*tight),error)) return decline(Reason::allocation);
         auto slot=std::find_if(mImpl->probe_candidate_residents.begin(),mImpl->probe_candidate_residents.end(),
             [](const auto& weak) {return weak.expired();});
         if (slot==mImpl->probe_candidate_residents.end()) return decline(Reason::residency);
@@ -2225,19 +2267,26 @@ ALMetalProbeCandidatePreparation ALMetalWorldFrameData::prepareProbeCandidates(
         // From this attempt onward failure cannot safely request serial replay.
         binding.native_prefix=true;
         record->prefix_started=true;
-        auto encoder=ALMetalComputeEncoder::begin(command,"Alchemy per-view probe candidate preparation",error);
+        auto encoder=ALMetalComputeEncoder::begin(command,tight
+            ? "Alchemy tight probe candidate preparation" : "Alchemy per-view probe candidate preparation",error);
         if (!encoder) {record->failed=true;return failure();}
         const auto group=std::min(32u,pipeline->maximumTotalThreadsPerThreadgroup());
         const bool encoded=group && encoder->setPipeline(*pipeline,error) &&
             encoder->setBuffer(0,*record->packet,0,error) &&
             encoder->setBuffer(1,*record->masks,0,error) &&
             encoder->setBytes(2,record->grid.data(),sizeof(record->grid),error) &&
-            encoder->dispatch(record->grid[0],record->grid[1],8,group,1,1,error);
+            (!tight || encoder->setBuffer(3,*record->packet,Impl::probe_candidate_tight_offset,error)) &&
+            encoder->dispatch(record->grid[0],record->grid[1],tight ? 1u : 8u,group,1,1,error);
         const bool ended=encoder->end(error);
         if (!encoded || !ended) {record->failed=true;return failure();}
         record->encoded=true;
         mImpl->probe_candidates[mImpl->probe_candidate_count++]=record;
         binding.masks=record->masks.get(); binding.grid=record->grid; binding.owner=record;
+        if (tight)
+        {
+            binding.tight_buffer=record->packet.get();
+            binding.tight_offset=Impl::probe_candidate_tight_offset;
+        }
         ++mImpl->statistics.candidate_preparations;
         mImpl->statistics.published_mask_bytes+=output_bytes;
         return ALMetalProbeCandidatePreparation::ready;
@@ -3477,11 +3526,13 @@ struct ALMetalWorldGBufferRenderer::Impl
     {
         std::unique_ptr<ALMetalRenderPipeline> trace, bounded_trace, base, prepared, sky, points, projectors, high_projectors;
         std::unique_ptr<ALMetalRenderPipeline> automatic_base, automatic_prepared;
+        std::unique_ptr<ALMetalRenderPipeline> direct_prepared, automatic_direct_prepared;
     };
     std::array<SSRTileLightingPipelines, 2> ssr_tile_lighting;
     std::unique_ptr<ALMetalRenderPipeline> ssr_tile_modern_sky;
     std::unique_ptr<ALMetalComputePipeline> ssr_depth_bounds;
     std::unique_ptr<ALMetalComputePipeline> probe_candidate_pipeline;
+    std::unique_ptr<ALMetalComputePipeline> probe_candidate_tight_pipeline;
     std::unique_ptr<ALMetalComputePipeline> brdf_lut_pipeline;
     std::unique_ptr<ALMetalComputePipeline> hero_probe_filter_pipeline;
     std::unique_ptr<ALMetalComputePipeline> probe_gaussian_pipeline;
@@ -6747,6 +6798,15 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
         impl->probe_candidate_pipeline =
             ALMetalComputePipeline::create(device, candidates, &optional_error);
     }
+    if (impl->library->hasFunction("almetal_world_probe_candidate_tiles_tight"))
+    {
+        ALMetalComputePipelineDescriptor candidates;
+        candidates.library=impl->library.get();
+        candidates.function="almetal_world_probe_candidate_tiles_tight";
+        candidates.label="Alchemy tight probe candidate preparation pipeline";
+        std::string optional_error;
+        impl->probe_candidate_tight_pipeline=ALMetalComputePipeline::create(device,candidates,&optional_error);
+    }
 
     ALMetalComputePipelineDescriptor hero_filter_descriptor;
     hero_filter_descriptor.library = impl->library.get();
@@ -8852,7 +8912,7 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
         std::string optional_error;
         const auto tile_pipeline = [&](const ALMetalRenderPipeline& source,
                                        const char* fragment = nullptr, bool writes_ssr = false,
-                                       bool automatic_spheres = false)
+                                       bool automatic_spheres = false, bool direct_walk = false)
             -> std::unique_ptr<ALMetalRenderPipeline>
         {
             auto descriptor = source.descriptor();
@@ -8874,6 +8934,13 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
                 descriptor.fragment_bool_constants.push_back(
                     {automatic_probe_spheres_constant, true});
                 descriptor.label += " (automatic spheres)";
+            }
+            if (direct_walk)
+            {
+                if (!impl->library->hasBoolFunctionConstant(descriptor.fragment_function,11,
+                        "almetal_probe_direct_walk")) return nullptr;
+                descriptor.fragment_bool_constants.push_back({11,true});
+                descriptor.label += " (certified direct probe walk)";
             }
             return ALMetalRenderPipeline::create(device, descriptor, &optional_error);
         };
@@ -8906,6 +8973,13 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
                     "almetal_world_ssr_tile_base_candidates_fragment");
                 tile.automatic_prepared = tile_pipeline(*impl->candidate_base_pipelines[hdr],
                     "almetal_world_ssr_tile_base_candidates_fragment", false, true);
+                if (impl->probe_candidate_tight_pipeline)
+                {
+                    tile.direct_prepared=tile_pipeline(*impl->candidate_base_pipelines[hdr],
+                        "almetal_world_ssr_tile_base_candidates_fragment",false,false,true);
+                    tile.automatic_direct_prepared=tile_pipeline(*impl->candidate_base_pipelines[hdr],
+                        "almetal_world_ssr_tile_base_candidates_fragment",false,true,true);
+                }
             }
             tile.sky = tile_pipeline(*impl->base_light_sky_pipelines[hdr]);
             tile.points = tile_pipeline(*impl->main_local_light_pipelines[hdr]);
@@ -26912,6 +26986,10 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
         candidate_pipeline = mImpl->automatic_traversal_candidate_base_pipelines[pipeline_index].get();
     }
     ALMetalProbeCandidateBinding candidate_binding;
+    const bool direct_requested=scene.probe_direct_walk && use_ssr_tile &&
+        !tile_light_map && scene.diagnostic_view.view_kind==1 && mImpl->frame_data;
+    bool direct_classified=!direct_requested;
+    if (direct_requested) ++mImpl->frame_data->mImpl->statistics.direct_probe_requests;
     if (scene.projection_valid && scene.reflection_probes &&
         scene.constants.environment_config[0] == 0u &&
         probe_constants.config[0] > 1.f && candidate_pipeline &&
@@ -26923,6 +27001,21 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
             scene.constants.config[0] != 0u, input.width, input.height);
         if (mapping.certified)
         {
+            std::optional<ALMetalProbeCandidateTight> tight;
+            const auto* direct_pipeline=automatic_spheres
+                ? ssr_tile.automatic_direct_prepared.get() : ssr_tile.direct_prepared.get();
+            if (direct_requested && direct_pipeline && mImpl->probe_candidate_tight_pipeline)
+            {
+                tight.emplace();
+                const auto reason=alMetalBuildProbeCandidateTight(probe_constants,
+                    std::span<const float,16>(scene.constants.inverse_projection),mapping.pixel_guard,*tight);
+                if (reason!=ALMetalProbeDirectWalkReason::admitted)
+                {
+                    ++mImpl->frame_data->mImpl->statistics.direct_probe_declines[static_cast<std::size_t>(reason)];
+                    direct_classified=true;
+                    tight.reset();
+                }
+            }
             ALMetalProbeCandidateView view;
             std::copy_n(scene.projection, 16, view.projection);
             view.width = input.width; view.height = input.height;
@@ -26938,19 +27031,47 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
             const auto packet = alMetalBuildProbeCandidates(spheres, probe_constants.config[0], view);
             std::string preparation_error;
             const auto prepared = mImpl->frame_data->prepareProbeCandidates(
-                *command, mImpl->probe_candidate_pipeline.get(), mImpl->library,
+                *command, tight ? mImpl->probe_candidate_tight_pipeline.get()
+                    : mImpl->probe_candidate_pipeline.get(), mImpl->library,
                 mImpl->frame_data->builtinLibraryEpoch(), packet, probe_constants,
                 std::span<const float,16>(scene.projection),
                 std::span<const float,16>(scene.constants.inverse_projection),
-                scene.constants.config[0] != 0u, candidate_binding, &preparation_error);
+                scene.constants.config[0] != 0u, candidate_binding, &preparation_error,
+                tight ? &*tight : nullptr);
             if (candidate_binding.native_prefix && native_prefix) *native_prefix = true;
             if (prepared == ALMetalProbeCandidatePreparation::failed)
             {
                 setError(error, preparation_error);
                 return nullptr;
             }
+            if (tight && prepared==ALMetalProbeCandidatePreparation::ready)
+            {
+                // Recheck the exact draw constants after reentrant admission.
+                // Mask reuse never caches this decision. The producer's full
+                // snapshot check handles changes before any native prefix.
+                ALMetalProbeCandidateTight current;
+                const auto reason=alMetalBuildProbeCandidateTight(probe_constants,
+                    std::span<const float,16>(scene.constants.inverse_projection),mapping.pixel_guard,current);
+                if (reason!=ALMetalProbeDirectWalkReason::admitted ||
+                    std::memcmp(&current,&*tight,sizeof(current)) || !candidate_binding.tight_buffer)
+                {
+                    setError(error,"Metal direct probe draw inputs changed after preparation");
+                    return nullptr;
+                }
+                candidate_pipeline=direct_pipeline;
+                ++mImpl->frame_data->mImpl->statistics.direct_probe_admissions;
+                direct_classified=true;
+            }
+        }
+        else if (direct_requested)
+        {
+            ++mImpl->frame_data->mImpl->statistics.direct_probe_declines[
+                static_cast<std::size_t>(ALMetalProbeDirectWalkReason::projection)];
+            direct_classified=true;
         }
     }
+    if (direct_requested && !direct_classified)
+        ++mImpl->frame_data->mImpl->statistics.direct_probe_unavailable;
 
     constexpr std::uint32_t brdf_lut_size = 512;
     const bool generate_brdf_lut = !mImpl->brdf_lut_ready &&
@@ -27090,6 +27211,8 @@ ALMetalWorldGBufferRenderer::renderBaseLightingInternal(
             (encoder->setFragmentBuffer(4, *candidate_binding.masks, 0, error) &&
              encoder->setFragmentBytes(5, candidate_binding.grid.data(),
                                        sizeof(candidate_binding.grid), error))) &&
+        (!candidate_binding.tight_buffer || encoder->setFragmentBuffer(6,
+            *candidate_binding.tight_buffer,candidate_binding.tight_offset,error)) &&
         encoder->setFragmentTexture(0, albedo, error) &&
         encoder->setFragmentTexture(1, specular, error) &&
         encoder->setFragmentTexture(2, normal, error) &&

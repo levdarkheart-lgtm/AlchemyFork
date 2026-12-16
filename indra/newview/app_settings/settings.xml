@@ -8025,6 +8025,13 @@
     <key>Type</key><string>Boolean</string>
     <key>Value</key><integer>0</integer>
   </map>
+  <key>RenderMetalProbeDirectWalk</key>
+  <map>
+    <key>Comment</key><string>Local experiment: certified direct reflection-probe traversal in ordinary main SSR base lighting. Unsupported packs retain the reference path. Disabled until owner evaluation.</string>
+    <key>Persist</key><integer>0</integer>
+    <key>Type</key><string>Boolean</string>
+    <key>Value</key><integer>0</integer>
+  </map>
   <key>RenderMetalSmallLightingTiles</key>
   <map>
     <key>Comment</key><string>Diagnostic 16 by 16 hardware tiles for ordinary main-view BASE and forward lighting. Automatic hardware tiles remain the comparison control. Disabled pending actual-pass cost and owner runtime evaluation.</string>

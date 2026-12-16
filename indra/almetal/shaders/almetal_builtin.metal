@@ -933,6 +933,98 @@ kernel void almetal_world_probe_candidate_tiles(
     masks[output_index] = word;
 }
 
+// Optional per-view data for tighter lists. Published only for depth-reconstructed
+// base lighting whose inverse projection is certified.
+struct ALMetalProbeCandidateTight
+{
+    float4x4 inverse_projection;
+    float4 config;      // outward pixel guard (>= 2), effective count, 0, 0
+    uint4 manual[2];    // bit per probe: ref_index[index].w != 0
+    float4 sphere[256]; // eye-space bounding sphere (boxes too: ref_sphere)
+};
+
+static float3 almetal_probe_tile_ray(
+    float2 pixel, float2 size, constant ALMetalProbeCandidateTight& tight)
+{
+    // Base lighting divides XYZ by max(W, 1e-6) > 0, which cannot change this
+    // direction. The owner admits only inverse projections whose XYZ does not
+    // depend on depth, so one ray covers every depth in the pixel.
+    return normalize((tight.inverse_projection *
+        float4(pixel / size * 2.0 - 1.0, 0.0, 1.0)).xyz);
+}
+
+// One invocation owns all eight words of one 16px tile, because bit 0 of the
+// first word summarizes every probe: set = a hand-placed probe may reach this
+// tile (or unknown); clear = only automatic spheres can. Default probe 0 is
+// evaluated separately by the direct walk and needs no candidate bit.
+kernel void almetal_world_probe_candidate_tiles_tight(
+    constant ALMetalProbeCandidatePacket& packet [[buffer(0)]],
+    device uint* masks [[buffer(1)]],
+    constant uint4& grid [[buffer(2)]],
+    constant ALMetalProbeCandidateTight& tight [[buffer(3)]],
+    uint2 tile [[thread_position_in_grid]])
+{
+    if (any(tile >= grid.xy)) return;
+    const size_t output_index = (size_t(tile.y) * size_t(grid.x) + size_t(tile.x)) * 8u;
+    const bool valid = packet.config.w == 1u &&
+        packet.config.x >= 1u && packet.config.x <= 256u &&
+        all(grid.zw != uint2(0u)) && all(packet.config.yz == grid.zw) &&
+        all(grid.xy == 1u + (grid.zw - 1u) / 16u);
+    if (!valid)
+    {
+        for (uint word = 0u; word < 8u; ++word) masks[output_index + word] = 0xffffffffu;
+        return;
+    }
+
+    const uint2 first = tile * 16u;
+    const uint2 end = first + min(uint2(16u), grid.zw - first);
+    const float2 size = float2(grid.zw);
+    const float2 low = float2(first) - tight.config.x;
+    const float2 high = float2(first + 16u) + tight.config.x;
+    const float3 axis = almetal_probe_tile_ray(float2(first) + 8.0, size, tight);
+    float cosine = min(
+        min(dot(axis, almetal_probe_tile_ray(low, size, tight)),
+            dot(axis, almetal_probe_tile_ray(high, size, tight))),
+        min(dot(axis, almetal_probe_tile_ray(float2(low.x, high.y), size, tight)),
+            dot(axis, almetal_probe_tile_ray(float2(high.x, low.y), size, tight))));
+    // The test below needs every corner well inside 90 degrees of the axis.
+    // Very wide tiles (small targets, extreme FOV) keep the rectangle result.
+    const bool cone_usable = cosine > 0.1;
+    cosine = max(cosine - 1.0e-6, 0.0);
+    const float sine = sqrt(max(1.0 - cosine * cosine, 0.0));
+
+    uint words[8] = {};
+    bool manual = (tight.manual[0].x & 1u) != 0u;
+    for (uint index = 1u; index < packet.config.x; ++index)
+    {
+        const uint4 rectangle = packet.bounds[index];
+        const bool malformed = any(rectangle.xy > rectangle.zw) || any(rectangle.zw > grid.zw);
+        if (!malformed &&
+            !(all(rectangle.xy < rectangle.zw) &&
+              all(rectangle.xy < end) && all(rectangle.zw > first)))
+        {
+            continue;
+        }
+        const float4 sphere = tight.sphere[index];
+        const float radius = abs(sphere.w) * 1.0001 + 0.001;
+        const float distance_squared = dot(sphere.xyz, sphere.xyz);
+        const float along = dot(sphere.xyz, axis);
+        const float across = sqrt(max(distance_squared - along * along, 0.0));
+        // Reject only a proven miss of the widened cone from the eye.
+        if (cone_usable && distance_squared > radius * radius &&
+            (across * cosine - along * sine > radius ||
+             (along < 0.0 && along * cosine + across * sine < 0.0)))
+        {
+            continue;
+        }
+        const uint bit = 1u << (index & 31u);
+        words[index >> 5u] |= bit;
+        manual = manual || (tight.manual[index >> 7u][(index >> 5u) & 3u] & bit) != 0u;
+    }
+    if (manual) words[0] |= 1u;
+    for (uint word = 0u; word < 8u; ++word) masks[output_index + word] = words[word];
+}
+
 struct ALMetalWorldHeroProbeConstants
 {
     float4x4 hero_box;
@@ -6682,14 +6774,27 @@ static float3 almetal_base_dominant_direction(float3 normal, float3 reflection, 
     return normalize(mix(normal, reflection, factor));
 }
 
-template<bool AutomaticSpheres = false, bool AutomaticTapMath = AutomaticSpheres>
+template<bool AutomaticSpheres = false, bool AutomaticTapMath = AutomaticSpheres, bool DirectWalk = false>
 static void almetal_sample_base_probes(bool pbr, float3 position, float3 normal, float glossiness, float environment_intensity,
                                               float3 ambient, bool classic_mode, texturecube_array<float> radiance,
                                               texture2d<uint> irradiance, sampler probe_sampler,
                                               constant ALMetalWorldReflectionProbeConstants& probes, thread float3& ambient_environment,
                                               thread float3& gloss_environment, thread float3& legacy_environment,
-                                              const device uint* candidate_masks = nullptr, size_t candidate_word_offset = 0u)
+                                              const device uint* candidate_masks = nullptr, size_t candidate_word_offset = 0u,
+                                              float direct_depth_guard = 0.0)
 {
+    // Bit 0 clear: no hand-placed probe can reach this tile, so the automatic
+    // evaluation gives the same result even when the pack is mixed.
+    if (DirectWalk && !AutomaticSpheres && candidate_masks &&
+        (candidate_masks[candidate_word_offset] & 1u) == 0u)
+    {
+        almetal_sample_base_probes<true, true, true>(
+            pbr, position, normal, glossiness, environment_intensity, ambient, classic_mode,
+            radiance, irradiance, probe_sampler, probes,
+            ambient_environment, gloss_environment, legacy_environment,
+            candidate_masks, candidate_word_offset, direct_depth_guard);
+        return;
+    }
     const float3           reflection           = normalize(reflect(position, normal));
     const float            perceptual_roughness = 1.0 - glossiness;
     const float3           gloss_direction      = almetal_base_dominant_direction(normal, reflection, perceptual_roughness);
@@ -6705,7 +6810,71 @@ static void almetal_sample_base_probes(bool pbr, float3 position, float3 normal,
     int                    neighbor       = -1;
     int                    neighbor_base  = 0;
     int                    neighbor_count = 0;
-    while (accepted_count < 32)
+    if (DirectWalk)
+    {
+        // Preserve the reference's first accepted pivot and its exact depth
+        // cutoff. Only the neighbour phase is replaced by a direct bit walk.
+        int pivot = -1;
+        while (index < probe_count && accepted_count < 32)
+        {
+            if (probes.ref_params[index].w > -position.z) break;
+            const int candidate = index++;
+            if (candidate_masks &&
+                (candidate_masks[candidate_word_offset + (uint(candidate) >> 5u)] &
+                 (1u << (uint(candidate) & 31u))) == 0u) continue;
+            bool boxed = false;
+            float3 box_position = 0.0;
+            if (!almetal_probe_holds<AutomaticSpheres>(candidate, position, automatic,
+                    boxed, box_position, probes)) continue;
+            if (!AutomaticSpheres && boxed) automatic = false;
+            sums = almetal_base_probe_tap<AutomaticSpheres, AutomaticTapMath>(
+                candidate, position, box_position, normal, ambient, sample_ambient,
+                gloss_direction, gloss_lod, sample_gloss, reflection, sample_legacy,
+                radiance, irradiance, probe_sampler, probes, sums);
+            ++accepted_count;
+            if (probes.ref_index[candidate].y != -1) { pivot = candidate; break; }
+        }
+        // The certificate proves all co-holding locals are neighbours and
+        // that fewer than32 can hold a point. Its outward guard covers every
+        // accepted box/sphere, not merely the stored raw sphere's depth.
+        const uint word_count = (uint(probe_count) + 31u) >> 5u;
+        bool beyond = pivot < 0;
+        for (uint word = 0u; word < word_count && !beyond; ++word)
+        {
+            uint bits = candidate_masks ? candidate_masks[candidate_word_offset + word] : ~0u;
+            if (word == 0u)
+            {
+                bits &= ~1u; // tile flag, not a candidate
+            }
+            while (bits != 0u && accepted_count < 32)
+            {
+                const int candidate = int(word * 32u + ctz(bits));
+                bits &= bits - 1u;
+                if (candidate >= probe_count ||
+                    probes.ref_params[candidate].w > -position.z + direct_depth_guard)
+                {
+                    beyond = true;
+                    break;
+                }
+                if (candidate == pivot) continue;
+                bool   boxed        = false;
+                float3 box_position = 0.0;
+                if (!almetal_probe_holds<AutomaticSpheres>(candidate, position, automatic, boxed, box_position, probes))
+                {
+                    continue;
+                }
+                if (!AutomaticSpheres && boxed)
+                {
+                    automatic = false;
+                }
+                sums = almetal_base_probe_tap<AutomaticSpheres, AutomaticTapMath>(
+                    candidate, position, box_position, normal, ambient, sample_ambient, gloss_direction, gloss_lod, sample_gloss,
+                    reflection, sample_legacy, radiance, irradiance, probe_sampler, probes, sums);
+                ++accepted_count;
+            }
+        }
+    }
+    while (!DirectWalk && accepted_count < 32)
     {
         int candidate;
         if (neighbor < 0)
@@ -13048,6 +13217,7 @@ static float3 almetal_world_pre_water_pbr_local_light(
 
 // Selected for a complete automatic-sphere packet.
 constant bool almetal_automatic_probe_spheres [[function_constant(9)]];
+constant bool almetal_probe_direct_walk [[function_constant(11)]];
 
 static float4 almetal_world_pre_water_pbr_fragment_shade(
     ALMetalWorldPBRVaryings input,
@@ -14206,7 +14376,8 @@ fragment float4 almetal_world_base_light_sky_fragment(
     return float4(almetal_bounded_radiance(sky_color, 65504.0), 0.0);
 }
 
-template<bool TileReflection = false, bool AutomaticSpheres = false, bool AutomaticTapMath = AutomaticSpheres>
+template<bool TileReflection = false, bool AutomaticSpheres = false, bool AutomaticTapMath = AutomaticSpheres,
+         bool DirectWalk = false>
 static float4 almetal_world_base_light_geometry(
     ALMetalWorldLocalLightVaryings input, constant ALMetalWorldBaseLightingConstants& constants,
     constant ALMetalWorldReflectionProbeConstants& probes, constant ALMetalWorldHeroProbeConstants& hero,
@@ -14215,7 +14386,8 @@ static float4 almetal_world_base_light_geometry(
     texturecube_array<float> probe_radiance, texture2d<uint> probe_irradiance, texture2d<float> brdf_lut, texturecube<float> hero_radiance,
     texture2d<float> ssr_scene_color, texture2d<float> ssr_scene_depth, texturecube<float> legacy_environment_map, sampler point_sampler,
     sampler probe_sampler, sampler brdf_sampler, const device uint* candidate_masks = nullptr, size_t candidate_word_offset = 0u,
-    float4 tile_reflection = 0.0, texture2d<float> sampled_light_map = {}, bool sample_light_map = false)
+    float4 tile_reflection = 0.0, texture2d<float> sampled_light_map = {}, bool sample_light_map = false,
+    float direct_depth_guard = 0.0)
 {
     const float depth = depth_texture.sample(
         point_sampler, input.texcoord).r;
@@ -14289,12 +14461,12 @@ static float4 almetal_world_base_light_geometry(
     }
     else
     {
-        almetal_sample_base_probes<AutomaticSpheres, AutomaticTapMath>(
+        almetal_sample_base_probes<AutomaticSpheres, AutomaticTapMath, DirectWalk>(
             pbr, position.xyz, normal, glossiness,
             environment_intensity, ambient, classic_mode,
             probe_radiance, probe_irradiance, probe_sampler, probes,
             irradiance, radiance, legacy_environment,
-            candidate_masks, candidate_word_offset);
+            candidate_masks, candidate_word_offset, direct_depth_guard);
     }
 
     const float3 mirror_direction = normalize(
@@ -14714,6 +14886,7 @@ fragment float4 almetal_world_ssr_tile_base_candidates_fragment(
     sampler brdf_sampler [[sampler(2)]],
     const device uint* candidate_masks [[buffer(4)]],
     constant uint4& candidate_grid [[buffer(5)]],
+    constant ALMetalProbeCandidateTight& direct_config [[buffer(6)]],
     float4 tile_reflection [[color(1), raster_order_group(0)]])
 {
     // Only certified viewport-zero mappings select this entry point. Bounds
@@ -14725,6 +14898,66 @@ fragment float4 almetal_world_ssr_tile_base_candidates_fragment(
     const size_t word_offset =
         (size_t(tile.y) * size_t(candidate_grid.x) + size_t(tile.x)) * 8u;
     const device uint* selected_masks = inside ? candidate_masks : nullptr;
+    if (is_function_constant_defined(almetal_probe_direct_walk) && almetal_probe_direct_walk)
+    {
+        if (is_function_constant_defined(almetal_automatic_probe_spheres) &&
+            almetal_automatic_probe_spheres)
+        {
+            return almetal_world_base_light_geometry<true, true, true, true>(input,
+                                                                 constants,
+                                                                 probes,
+                                                                 hero,
+                                                                 ssr,
+                                                                 albedo_texture,
+                                                                 specular_texture,
+                                                                 normal_texture,
+                                                                 emissive_texture,
+                                                                 depth_texture,
+                                                                 float2(0.0),
+                                                                 probe_radiance,
+                                                                 probe_irradiance,
+                                                                 brdf_lut,
+                                                                 hero_radiance,
+                                                                 ssr_scene_color,
+                                                                 ssr_scene_depth,
+                                                                 legacy_environment_map,
+                                                                 point_sampler,
+                                                                 probe_sampler,
+                                                                 brdf_sampler,
+                                                                 selected_masks,
+                                                                 word_offset,
+                                                                 tile_reflection,
+                                                                 light_map,
+                                                                 true, direct_config.config.z);
+
+        }
+        return almetal_world_base_light_geometry<true, false, false, true>(input,
+                                                       constants,
+                                                       probes,
+                                                       hero,
+                                                       ssr,
+                                                       albedo_texture,
+                                                       specular_texture,
+                                                       normal_texture,
+                                                       emissive_texture,
+                                                       depth_texture,
+                                                       float2(0.0),
+                                                       probe_radiance,
+                                                       probe_irradiance,
+                                                       brdf_lut,
+                                                       hero_radiance,
+                                                       ssr_scene_color,
+                                                       ssr_scene_depth,
+                                                       legacy_environment_map,
+                                                       point_sampler,
+                                                       probe_sampler,
+                                                       brdf_sampler,
+                                                       selected_masks,
+                                                       word_offset,
+                                                       tile_reflection,
+                                                       light_map,
+                                                       true, direct_config.config.z);
+    }
     if (is_function_constant_defined(almetal_automatic_probe_spheres) &&
         almetal_automatic_probe_spheres)
     {
