@@ -3051,6 +3051,11 @@ if(AL_BUILD_TESTS)
     add_test(NAME newview/asset_admission COMMAND alasset_admission_tests)
     set_tests_properties(newview/asset_admission PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
 
+    add_executable(toolbar_autohide_clock_test tests/altoolbarautohideclock_test.cpp)
+    target_link_libraries(toolbar_autohide_clock_test PRIVATE al::flags)
+    add_test(NAME newview/toolbar_autohide_clock COMMAND toolbar_autohide_clock_test)
+    set_tests_properties(newview/toolbar_autohide_clock PROPERTIES TIMEOUT 10 LABELS "alchemy-bin")
+
     set(mesh_input_validation_source "${CMAKE_CURRENT_BINARY_DIR}/mesh_input_validation_generated.cpp")
     add_custom_command(OUTPUT "${mesh_input_validation_source}"
       COMMAND "${Python3_EXECUTABLE}"
