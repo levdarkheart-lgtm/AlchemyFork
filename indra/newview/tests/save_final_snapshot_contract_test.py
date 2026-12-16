@@ -44,7 +44,7 @@ def main():
         output.mkdir(parents=True, exist_ok=True)
         cpp, executable = output / 'actual_final_snapshot.cpp', output / 'actual_final_snapshot'
         cpp.write_text(generated)
-        command = ['clang++', '-std=c++20', '-Wall', '-Wextra', '-Werror',
+        command = ['clang++', '-std=c++20', '-DLL_DARWIN=1', '-Wall', '-Wextra', '-Werror',
                    '-fsanitize=address,undefined', '-fno-omit-frame-pointer', '-g',
                    str(cpp), '-o', str(executable)]
         receipt = {'revision': args.revision or 'working-tree',

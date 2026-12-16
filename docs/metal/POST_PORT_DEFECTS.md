@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-853 -->
+<!-- next-defect-id: PPD-854 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20722,3 +20722,21 @@ reopening exact70088 with MTL_CAPTURE_ENABLED=1; new source/hash/actual decoder 
 byte-zero watcher are verified, and the layer boundary is capturable. No behavioral
 UI composition repair is selected before actual attachment evidence. See the
 [Issue67 ledger](work/active/issue-67-presentation-lock.md) for precise identities.
+
+
+## PPD-853 — Darwin final-snapshot fixture lacks interpolation cancellation boundary
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue67 snapshot fixture maintenance
+- Discovered: 2026-12-16
+- Original reference: Canonical all-target build of UI candidateece6948b20 stops at1713/1826 on undeclared gGL in generated actual_final_snapshot.cpp104.
+- Evidence: [Issue67 UI/build investigation](work/active/issue-67-presentation-lock.md). Both save_final_snapshot_fixture.cpp and its generator are unchanged from owner-selected70088/source72b73da9ab; that baseline saveFinalSnapshot already calls coalesceMetalDisplayForPendingCopies(false) under LL_DARWIN.
+- Next action: Add the explicit synthetic renderer boundary, assert cancellation precedes idle/capture, and compile the standalone fixture with the actual Darwin branch enabled. Preserve production snapshot/cancellation behavior and the failed all-target build.
+- Verification: Actual canonical compile failure is retained privately. Source comparison confirms baseline fixture mismatch; native UI/presentation tests pass independently. Fixture correction and focused checks pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-16: Registered before correction. This is a missing test boundary, not a production UI defect. The standalone command previously left LL_DARWIN undefined while the canonical target defines it, allowing the direct fixture run to miss the unsupported branch.

@@ -3859,6 +3859,12 @@
       "title": "Coalesced idle ticks slow toolbar reveal animation",
       "status": "investigating",
       "next_action": "Use actual elapsed animation time between toolbar updates, preserving normal hover/linger and feature semantics. Validate the timing logic and owner hover behavior in a70088-based review candidate; do not alter global input/simulation timing or add FPS metrics."
+    },
+    {
+      "id": "PPD-853",
+      "title": "Darwin final-snapshot fixture lacks interpolation cancellation boundary",
+      "status": "investigating",
+      "next_action": "Add the explicit synthetic renderer boundary, assert cancellation precedes idle/capture, and compile the standalone fixture with the actual Darwin branch enabled. Preserve production snapshot/cancellation behavior and the failed all-target build."
     }
   ]
 }
