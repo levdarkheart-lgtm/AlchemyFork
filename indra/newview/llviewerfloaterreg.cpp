@@ -355,21 +355,21 @@ LLStatBar::CachedSource presentedFrameMean()
     const auto& stats = LLViewerStats::instance();
     const auto& history = stats.getPresentedIntervalHistory();
     return {stats.getPresentedFrameMeanMS(), stats.getPresentedFrameMeanMS(),
-        history.interval_seconds.data(), history.interval_samples, 1000.};
+        history.interval_seconds.data(), history.interval_samples, 1000., &history.interval_samples};
 }
 LLStatBar::CachedSource presentedFrameMedian()
 {
     const auto& stats = LLViewerStats::instance();
     const auto& history = stats.getPresentedIntervalHistory();
     return {stats.getPresentedFrameMedianMS(), stats.getPresentedFrameMeanMS(),
-        history.interval_seconds.data(), history.interval_samples, 1000.};
+        history.interval_seconds.data(), history.interval_samples, 1000., &history.interval_samples};
 }
 LLStatBar::CachedSource presentedFrameJitter()
 {
     const auto& stats = LLViewerStats::instance();
     const auto& history = stats.getPresentedIntervalHistory();
     return {stats.getPresentedFrameJitterMS(), stats.getPresentedFrameJitterMS(),
-        history.jitter_seconds.data(), history.jitter_samples, 1000.};
+        history.jitter_seconds.data(), history.jitter_samples, 1000., &history.jitter_samples};
 }
 
 class LLFloaterStats final : public LLFloater
@@ -385,6 +385,9 @@ public:
         getChild<LLStatBar>("frame_mean")->setCachedSourceProvider(&presentedFrameMean);
         getChild<LLStatBar>("frame_median")->setCachedSourceProvider(&presentedFrameMedian);
         getChild<LLStatBar>("framet_jitter")->setCachedSourceProvider(&presentedFrameJitter);
+        getChild<LLStatBar>("frame_mean")->setToolTip("Average interval between presented frames over the last second.");
+        getChild<LLStatBar>("frame_median")->setToolTip("Median interval between presented frames over the last second.");
+        getChild<LLStatBar>("framet_jitter")->setToolTip("Average absolute change between consecutive presented-frame intervals over the last second.");
         return true;
     }
 };

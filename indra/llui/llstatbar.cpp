@@ -306,6 +306,11 @@ LLStatBar::LLStatBar(const Params& p)
 
 bool LLStatBar::handleHover(S32 x, S32 y, MASK mask)
 {
+    if (mCachedSourceProvider)
+    {
+        LLToolTipMgr::instance().show(LLToolTip::Params().message(getToolTip()).sticky_rect(calcScreenRect()));
+        return true;
+    }
     switch(mStatType)
     {
     case STAT_COUNT:
@@ -402,17 +407,21 @@ void LLStatBar::refreshCachedSource(bool refresh, S32 num_frames) noexcept
     if (!refresh || !mCachedSourceProvider) return;
     mCachedSource = mCachedSourceProvider();
     if (!mCachedSource.history || !std::isfinite(mCachedSource.history_scale) ||
-        mCachedSource.history_scale <= 0.) mCachedSource.count = 0;
-    mLastDisplayValue = std::isfinite(mCachedSource.value)
+        mCachedSource.history_scale <= 0.) mCachedSource.history = nullptr;
+    const auto displayable = [](F64 value) {
+        return std::isfinite(value) && std::abs(value) <= std::numeric_limits<F32>::max();
+    };
+    mLastDisplayValue = displayable(mCachedSource.value)
         ? F32(mCachedSource.value) : std::numeric_limits<F32>::quiet_NaN();
-    mCachedMean = std::isfinite(mCachedSource.mean) ? F32(mCachedSource.mean) : mLastDisplayValue;
+    mCachedMean = displayable(mCachedSource.mean) ? F32(mCachedSource.mean) : mLastDisplayValue;
     mCachedMin = mCachedMax = 0.f;
     bool have_range = false;
-    const size_t count = llmin(mCachedSource.count, size_t(llmax(num_frames, 0)));
-    for (size_t i = mCachedSource.count - count; i < mCachedSource.count; ++i)
+    const size_t available = cachedHistoryCount();
+    const size_t count = llmin(available, size_t(llmax(num_frames, 0)));
+    for (size_t i = available - count; i < available; ++i)
     {
         const F64 value = mCachedSource.history[i] * mCachedSource.history_scale;
-        if (!std::isfinite(value)) continue;
+        if (!displayable(value)) continue;
         if (!have_range) mCachedMin = mCachedMax = F32(value);
         else { mCachedMin = llmin(mCachedMin, F32(value)); mCachedMax = llmax(mCachedMax, F32(value)); }
         have_range = true;
@@ -422,11 +431,19 @@ void LLStatBar::refreshCachedSource(bool refresh, S32 num_frames) noexcept
     mCachedShowsCurrent = false;
 }
 
+size_t LLStatBar::cachedHistoryCount() const noexcept
+{
+    if (!mCachedSource.history || !std::isfinite(mCachedSource.history_scale) ||
+        mCachedSource.history_scale <= 0.) return 0;
+    return mCachedSource.live_count ? *mCachedSource.live_count : mCachedSource.count;
+}
+
 bool LLStatBar::cachedHistoryValue(size_t age, F32& value) const noexcept
 {
-    if (!mCachedSource.history || age >= mCachedSource.count) return false;
-    const F64 raw = mCachedSource.history[mCachedSource.count - age - 1] * mCachedSource.history_scale;
-    if (!std::isfinite(raw)) return false;
+    const size_t count = cachedHistoryCount();
+    if (age >= count) return false;
+    const F64 raw = mCachedSource.history[count - age - 1] * mCachedSource.history_scale;
+    if (!std::isfinite(raw) || std::abs(raw) > std::numeric_limits<F32>::max()) return false;
     value = F32(raw);
     return true;
 }
@@ -633,7 +650,7 @@ void LLStatBar::draw()
 
         // draw values
         if (!llisnan(display_value) && (mCachedSourceProvider
-            ? mCachedSource.count != 0 : frame_recording->getNumRecordedPeriods() != 0))
+            ? cachedHistoryCount() != 0 : frame_recording->getNumRecordedPeriods() != 0))
         {
             // draw min and max
             S32 begin = (S32) ((min - mCurMinBar) * value_scale);
@@ -660,7 +677,7 @@ void LLStatBar::draw()
             if (mDisplayHistory && (mStat.valid || mCachedSourceProvider))
             {
                 const S32 num_values = mCachedSourceProvider
-                    ? static_cast<S32>(llmin(mCachedSource.count, size_t(S32_MAX)))
+                    ? static_cast<S32>(llmin(cachedHistoryCount(), size_t(S32_MAX)))
                     : static_cast<S32>(frame_recording->getNumRecordedPeriods()) - 1;
                 const F32 max_x = (F32)getRect().getWidth();
                 const F32 max_y = (F32)getRect().getHeight();

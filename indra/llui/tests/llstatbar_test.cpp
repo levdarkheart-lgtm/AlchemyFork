@@ -300,3 +300,30 @@ TEST_CASE("llstatbar: unavailable cached timing stays unknown with no invented h
     CHECK_FALSE(LLStatBarTestAccess::history(bar, 0, value));
     REQUIRE(LLStatBarTestAccess::history(bar, 1, value)); CHECK(value == 10.f);
 }
+
+TEST_CASE("llstatbar: borrowed history length stays current without repolling the provider", "[llstatbar]")
+{
+    ll_test::HeadlessUI::get();
+    LLStatBar::Params params;
+    params.label = "frame (mean)";
+    LLStatBar bar(params);
+    const std::array<F64, 4> seconds{{.01, .02, .03, .04}};
+    size_t live_count = 4;
+    provider_source = {25., 25., seconds.data(), seconds.size(), 1000., &live_count};
+    provider_calls = 0;
+    bar.setCachedSourceProvider(&cachedStatSource);
+    LLStatBarTestAccess::refresh(bar, true, 4);
+    F32 value = -1.f;
+    REQUIRE(LLStatBarTestAccess::history(bar, 0, value)); CHECK(value == 40.f);
+    live_count = 0;
+    CHECK_FALSE(LLStatBarTestAccess::history(bar, 0, value));
+    live_count = 1;
+    REQUIRE(LLStatBarTestAccess::history(bar, 0, value)); CHECK(value == 10.f);
+    CHECK_FALSE(LLStatBarTestAccess::history(bar, 1, value));
+    live_count = 3;
+    REQUIRE(LLStatBarTestAccess::history(bar, 0, value)); CHECK(value == 30.f);
+    CHECK(provider_calls == 1); // No per-draw callback, timer or history copy.
+    provider_source.history_scale = std::numeric_limits<F64>::quiet_NaN();
+    LLStatBarTestAccess::refresh(bar, true, 4);
+    CHECK_FALSE(LLStatBarTestAccess::history(bar, 0, value));
+}

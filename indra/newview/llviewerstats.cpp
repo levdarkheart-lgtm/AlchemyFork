@@ -302,16 +302,26 @@ void LLViewerStats::updatePresentedFPS()
         static LLCachedControl<bool> show_fps(gSavedSettings, "ShowStatusBarFPS", false);
         const LLView* fps_view = show_fps && gStatusBar
             ? gStatusBar->findChildView("FPSText", false) : nullptr;
-        const auto visible_floater = [](const char* name) {
-            const LLFloater* floater = LLFloaterReg::findInstance(name);
+        const auto visible_floater = [](const LLFloater* floater) {
             return floater && !floater->isMinimized() && floater->isInVisibleChain();
         };
-        const bool timing_requested = visible_floater("stats");
-        const bool requested = timing_requested || (fps_view && fps_view->isInVisibleChain()) ||
-            visible_floater("performance");
+        const LLFloater* statistics = LLFloaterReg::findInstance("stats");
+        const bool statistics_requested = visible_floater(statistics);
+        bool timing_requested = false;
+        if (statistics_requested)
+        {
+            for (const char* name : {"frame_mean", "frame_median", "framet_jitter"})
+            {
+                const LLView* row = statistics->findChildView(name);
+                if (row && row->isInVisibleChain()) { timing_requested = true; break; }
+            }
+        }
+        const bool requested = statistics_requested || (fps_view && fps_view->isInVisibleChain()) ||
+            visible_floater(LLFloaterReg::findInstance("performance"));
         mPresentedFrameMeanMS = mPresentedFrameMedianMS = mPresentedFrameJitterMS =
             std::numeric_limits<F64>::quiet_NaN();
         mPresentedIntervalHistory.interval_samples = mPresentedIntervalHistory.jitter_samples = 0;
+        mPresentedIntervalHistory.clipped = false;
         if (requested)
         {
             F64 fps = 0.;

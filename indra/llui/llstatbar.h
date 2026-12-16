@@ -80,6 +80,9 @@ public:
         const F64* history = nullptr; // Oldest to newest, in history units.
         size_t count = 0;
         F64 history_scale = 1.0;
+        // Optional live prefix length for a stable buffer refreshed more often
+        // than this widget's held numeric value. UI owner only, no atomics.
+        const size_t* live_count = nullptr;
     };
     using CachedSourceProvider = CachedSource (*)();
     void setCachedSourceProvider(CachedSourceProvider provider) noexcept;
@@ -100,6 +103,7 @@ public:
 private:
     friend struct LLStatBarTestAccess;
     void refreshCachedSource(bool refresh, S32 num_frames) noexcept;
+    size_t cachedHistoryCount() const noexcept;
     bool cachedHistoryValue(size_t age, F32& value) const noexcept;
     CachedSourceProvider mCachedSourceProvider = nullptr;
     CachedSource mCachedSource;
