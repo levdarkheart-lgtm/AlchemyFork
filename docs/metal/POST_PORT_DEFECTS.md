@@ -20654,7 +20654,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Next action: Owner reselects a minimal single FPS counter: positive native drawable presentations per second, real plus generated, with identical labels and meaning Off/On. Preserve old loop/render/simulation/input/animation/adaptive clocks and diagnostic frame-time/jitter producers. Reuse paired callbacks and one Surface-created ordinary observer; fixed atomic collection, bounded UI-side aggregation only while FPS UI is visible. No expanded70099 recorder, extra rows or pacing changes. Local70118/b5c1de41fb builds and passes focused CPU/API/GPU checks; positive onscreen fixtures are explicitly skipped for Cocoa occlusion. Normal owner counter verification is pending.
 - Verification: Source chain and original screenshot/log agree. Minimal70118 local build,755 sink and40 plain callback assertions, five focused API/GPU CTest entries (117149assertions,2onscreen cases skipped), app/ARM64/signature/source/OpenHT and static gates pass. Positive onscreen counter accuracy and owner acceptance remain pending. Native callbacks are not a unique-scanout or input-to-photon guarantee.
 - Owner verification: pending
-- Push approval: not_granted
+- Push approval: granted
 
 ### History
 
@@ -20687,6 +20687,18 @@ scan at8Hz, only when FPS UI is requested. Apple registration overhead is not
 claimed allocation-free. Native callbacks are presentation observations, not
 physical unique-scanout or input-to-photon evidence. Tests and owner review pending;
 previous70099 rejection and its evidence remain unchanged. No publication approval.
+
+### FPS scope accepted; frame-time follow-up selected — 2026-12-16
+
+Owner confirms normal FPS agrees with MetalHUD both ON and OFF, then explicitly
+states FPS is correct. This accepts the minimal70118/b5c1de41fb FPS scope and
+activates standing branch-push/PR authority after cleaned scoped checks. No main
+merge is authorized. PPD850 stays investigating for the still-misleading visible
+frame mean/median/jitter rows. Owner now requests those UI rows corrected, with
+performance first: reuse collected timestamps, compute only for visible statistics
+at bounded UI cadence, preserve all internal/control timers and add no native
+callback/observation/lock/wait/clock/log/allocation. Separate follow-up code remains
+local until that behavior is owner-accepted. Original70099 rejection is unchanged.
 
 ## PPD-851 — Interpolation flickers transparent UI, HUDs and avatar name tags
 

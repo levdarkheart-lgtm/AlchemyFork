@@ -2034,3 +2034,14 @@ independent HUD agreement at the visible-counter boundary, allowing for differen
 averaging/refresh windows. It is not a full pacing/latency/overhead certificate.
 Old UI frame mean13.6ms/median5.4ms still expose the documented service-tick issue.
 Raw session log/watch remains active; no publication/merge approval is inferred.
+
+### FPS owner acceptance and standing publication authority
+
+Owner independently confirms agreement after switching interpolation OFF, then
+explicitly says FPS is correct. The normal single-FPS correction is accepted in
+70118/runtimeb5c1de41fb; broader interpolation and old frame-time rows are not.
+Standing authority covers cleaned FPS-only branch push and a draft PR. Main merge
+and release remain unauthorized. Product runtime is byte/source-identical to the
+owner-testedb5; subsequent commits are tests/receipts only. New owner-directed
+frame-time UI work is filed in existingissue67 before implementation and will use
+a separate follow-up branch preserving this accepted FPS dependency.
