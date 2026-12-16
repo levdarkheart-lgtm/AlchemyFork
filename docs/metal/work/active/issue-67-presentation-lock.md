@@ -1913,3 +1913,24 @@ The active70105log is preserved/reviewed through11:27:30UTC. Existing material
 retry exhaustions and texture403 chains remain separate unresolved content
 families; no FPS/G-scanout/whole-run zero-failure claim follows from gated counters.
 Owner session remains running with the same PID/watch and continuous monitoring.
+
+
+### Main merge verified —16 December
+
+[PR132](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/132) is merged as
+55ccac2add933b465788bb53a4a675f298d3d328, expected head
+eeb689a079ff965993391b1b36fdc82c18276009, base936b9a7715. Both prospective
+and actual trees arebd7080ab425d7a3d62cf34e68c9df2639cfb3857. Exact Git comparison
+of all indra/tools against the running70105sourcebada2a2240 is empty; main therefore
+contains the same interpolation, UI/toolbar and diagnostic cleanup code, defaultOFF
+and usual FPS display. Local main fast-forwards cleanly. Subsequent receipt edits
+are documentation only and do not require a replacement owner build.
+
+Actor/account and SSH remote are verifiedlevdarkheart-lgtm. Immediately before
+merge, GitHub reports the expected head/base, ready/open/mergeable, no branch
+protection or active rules/required checks. Hosted documentation/tooling succeeds;
+native PR validation is queued, not passed. The owner explicitly authorizes this
+merge/push. No settings/permissions are changed and no release is dispatched.
+Issue67 remains open with the scoped acceptance, original investigation history
+and remaining mode/allocation/cadence/latency/FPS-math limits. Current70105continues
+running with its existing byte-zero log watcher and retained asset-warning families.
