@@ -1714,3 +1714,80 @@ layer. Agent does not log in, change camera/environment or enable interpolation.
 Owner scene readiness is pending. Prepared bounded external captures will inspect
 an OFF control and ON UI producer/MetalFX/real/generated outputs; an available
 capture path alone does not establish artifact attribution or a repair.
+
+
+##70098 UI repair and owner acceptance —16 December
+
+Owner-selected product baseline is72b73da9ab/70088. Current source
+7284e5b51750f89a28ccf270e304b5a94b1f964a builds26.4.0.70098, channel
+Alchemy Interpolation UI Test. The later70099 counter/native-metrics changes are
+excluded. Exact-generation UI/HUD leases are acquired only for selected main
+interpolation capture. Three bounded journals retain ordered draws and localized
+depth operations through the original producer completion. MetalFX generates
+world-only color; the existing UI owner replays exact blend/scissor/matrix/depth
+operations over G before its existing deferred copy. Private G depth starts from
+immutable world depth. Real snapshot placement, queue/slot bounds, scheduling
+and history settlement remain the70088 contract. Incomplete/raw-only/overflowed
+journals, selection/readback and uncertified skinned-debug transactions withhold
+G and preserve real features. No UI alpha approximation or second viewer callback.
+
+Independent review found and fixed exception-state cleanup and retired-journal
+lease retention on Off. The diagnostic sampler label is omitted from snapshots
+to avoid string allocation; sampler render state is retained. CPU journal tests
+pass9cases/4356assertions. New actual-GPU compositor cases compare against a
+separate real renderer: RGBA8/FP16, forward/reverseZ, RGB-only translucent menu,
+AA coverage/foreground opacity, destination-color blending, indexed HUD and
+localized depth clear/restore. Every stored color byte/depth matches; incomplete
+capture controls leave G untouched and real features intact. The9-case retained
+background suite passes30934assertions both plain and with Metal API/GPU validation.
+Ten selected existing presentation/UI/journal CTest suites also pass both ways.
+
+Commands use canonical tools/metal/doctor.sh and tools/metal/build.sh configure,
+build and focused test, Release/tests mode on the M1Max. First native build catches
+a unique_ptr/shared_ptr assignment mismatch, corrected before native qualification.
+The first all-target build stops1713/1826 on a pre-existing Darwin snapshot-fixture
+boundary (PPD853); the correction tests actual cancellation order and explicitly
+enables the Darwin branch. Final7284configure/build pass; its remaining build is
+39.47seconds after the earlier1113.73-second failed compilation. Do not call that
+39.47seconds a clean build. Toolbar32checks and snapshot12cases/72checks pass;
+portable tools289tests pass(one skip). Strict audit has0blocking/0scan errors;
+harness51files and diffcheck pass. ARM64/import/source/OpenHTJ2K receipt/license
+and strict ad-hoc signature checks pass. An initial static verifier invocation
+uses an invalid local-label shape and is preserved; the corrected nominal alpha
+label is utility input only, with no Git tag/release created.
+
+Executable SHA25635e1e913055e662aa181c148f7b677132eca5524839cc2821f8a46079b6da5c7;
+builtin metallib remains0f5bc2baaa0acff13009ba1ad895489402143d109ad0d55acac056e4691dbde2.
+All7858prior70088app entries remain unchanged. Two new helper worktrees are removed
+cleanly after integration; their local commits/branches remain retained.
+
+The review launch10:19:54UTC uses normal AlchemyNext, interpolationOFF override,
+no capture/metrics/Metal-validation environment. PID58756/watch58757 and writerFD3
+bind the byte-zero log; actual OpenHTJ2K0.27.0 is observed10:19:55. Agents do not
+log in, move camera/avatar or change environment. Owner prepares Home/full-screen
+Spatial75/EDR, then enables interpolation. Positive generated presentations are
+observed from10:23:21; by10:24:43 counters are R1272/G1177, encoded1269/withheld0,
+no dropped/cancelled/old/stale in that prefix, and actual2592x1626→3456x2168.
+These counters establish active G, not scanout cadence or input latency.
+
+Owner confirms stationary menu/HUD steady, then toolbar normal and menu/HUD/names
+steady while turning. PPD851/852 are verified for this scoped view/behavior.
+Standing authorization supplies scoped branch/PR publication; issue67 remains open,
+default staysOFF, and merge/release require their separate authorization. Full
+five-view/mode, sustained pacing/latency and allocation qualification are absent.
+Lease acquisition does not copy resources, but later writes may rotate buffers or
+clone leased textures; native pass/encoder overhead is also unmeasured. No zero
+allocation, whole-product or performance-gain certificate is claimed. Continuous
+review of the still-running owner session remains required through eventual Quit.
+
+
+Review preparation retains the owner-requested70088 presentation lineage as the
+baseline, including its supported experimental default-OFF interpolation and
+meaningful native regression/known-failed manual fixtures. No private captures,
+launcher/replay scripts, rejected70099 runtime metrics/UI rows, or new debug menu
+settings are included. Full merge-range review is broader than today’s UI delta;
+the draft PR must state that stacking explicitly and leave issue67 open. During
+continued owner use, an occlusion/recovery boundary10:27:39 and a visible unknown
+nonpositive timestamp10:27:46 occur outside the accepted initial UI check; fresh
+positive G resumes. Preserve these as unresolved pacing evidence, not UI-fix or
+whole-run clean-scanout claims. Current viewer stays owned by the user.

@@ -20645,7 +20645,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 ## PPD-850 — Interpolation idle ticks inflate FPS and frame-time statistics
 
-- Status: ready_for_owner
+- Status: investigating
 - Confirmation: reproduced
 - Owner: Issue67 viewer statistics and native presentation metrics
 - Discovered: 2026-12-16
@@ -20653,7 +20653,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md). Coalesced outer ticks still execute idle(), update_statistics() increments LLStatViewer::FPS, and object updates sample the tick interval as FRAMETIME. Those input/network service iterations do not render or present a new frame. Private screenshot and exact log retained.
 - Next action: Exclude idle-only ticks from rendered-frame FPS and frame-time sampling while preserving input, simulation, networking and UI service. Expose actual real and generated presentation rates separately; retain every presentation timestamp in a bounded capture so matched OFF/ON/OFF pacing and frame-age observations can establish the tested benefit or regression.
 - Verification: Source chain and live screenshot/log agree before repair. Implementation, focused regression checks, build and owner verification pending. Native positive callbacks are not a physical scanout or input-to-photon guarantee.
-- Owner verification: pending
+- Owner verification: failed
 - Push approval: not_granted
 
 ### History
@@ -20665,18 +20665,27 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-16: The first live reduction fails closed on a pre-existing unscoped `presentation_noise` shader-noise metric sharing the collector prefix, and on absent build_id in the launch receipt. Native records and all three windows remain intact. Source attribution to almetalworld.cpp15235 establishes that the noise row is not a drawable callback. Repair only the offline decoder to census and exclude this named unrelated metric; retain strict scope checks for native event rows. Supplement receipt build identity from the independently verified application version and canonical Release configuration, then reduce the same immutable capture without a viewer rerun.
 
 
+### Owner-selected exclusion —2026-12-16
+
+The70099 live comparison finishes, but the owner reports heavier controls and
+explicitly prefers70088 plus the usual single FPS display. Expanded native metrics
+and additional FPS rows are excluded from the UI-repair branch, which starts from
+exact70088. Counter-math tests remain valid scoped evidence; they do not activate
+publication approval for the rejected expanded candidate. PPD850 remains open for
+a separately selected minimal correction, with no automatic resumption in PPD851/852.
+
 ## PPD-851 — Interpolation flickers transparent UI, HUDs and avatar name tags
 
-- Status: investigating
+- Status: verified
 - Confirmation: reproduced
 - Owner: Issue67 UI composition owners
 - Discovered: 2026-12-16
 - Original reference: Owner-selected preserved70088/source72b73da9ab at Home, interpolation ON; two owner screenshots show translucent UI and top-menu regions.
 - Evidence: [Issue67 UI and animation investigation](work/active/issue-67-presentation-lock.md). Raw owner screenshots remain private. Reported symptoms include transparent UI borders/HUD portions flickering, avatar-name flicker and world bleeding through the top menu during camera turns.
-- Next action: Generate world-only G and apply the exact ordered native UI/HUD blend operations after interpolation. Preserve real output and70088 scheduling; bound snapshot storage, retain resource generations and fall back to real-only output if a UI transaction is incomplete.
+- Next action: Publish the owner-accepted scoped repair for review under the standing authorization. Keep interpolation default OFF and issue67 open for broader cadence/latency/allocation/mode qualification; merge remains separately authorized.
 - Verification: Actual70088 capture joins MetalFX current color1559/previous1457/depth1565/motion1563/fullUI7288 to generated1583 and the paired drawable copies. Menu background cb6/re1/draw181 uses source-alpha blending with RGB-only writes. Generated texture already leaks world detail through menu/conversation UI; both final copies exactly match their own input RGB8 PNG after row flip. Earliest inspected incorrect boundary is native generated output. Internal MetalFX kernels and float-alpha values are not claimed. Repair and owner verification remain pending.
-- Owner verification: pending
-- Push approval: not_granted
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
@@ -20693,19 +20702,36 @@ Apple [WWDC25 UI guidance](https://developer.apple.com/videos/play/wwdc2025/211/
 explains the limitations of reversing blended UI and offers separate UI rendering.
 The selected correction replays exact native UI operations onto world-only G;
 it does not approximate destination-dependent blend modes with an alpha overlay.
+### Owner70098 acceptance — 2026-12-16
+
+Source7284e5b517/app70098 is based on exact70088 and excludes the later counter
+candidate. Owner confirms stationary menu/HUD are steady, then toolbar normal
+and menu/HUD/names steady while turning. The same process has actual positive
+real/generated presentations, not an all-real fallback; motion/output is
+2592x1626→3456x2168 with EDR. Selected native suites pass plain/API/GPU validation;
+actual GPU UI fixtures match every RGBA8/FP16 byte and depth in both Z conventions
+(30934assertions/9cases, including two new compositor cases). Canonical all-target
+build,289portable tests(one skip), strict audit and ARM64/import/source/OpenHTJ2K/
+ad-hoc signature checks pass after the retained snapshot-fixture failure is fixed.
+All7858original70088app entries remain unchanged. No general FPS/latency gain,
+whole-frame allocation certificate, five-view or full-mode acceptance is claimed.
+New leases can extend COW retention and the extra UI pass has unmeasured cost.
+Publication approval follows the owner standing authorization for this accepted
+scope; it does not authorize default-branch merge or release.
+
 
 ## PPD-852 — Coalesced idle ticks slow toolbar reveal animation
 
-- Status: investigating
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Issue67 toolbar animation owner
 - Discovered: 2026-12-16
 - Original reference: Owner reports extremely slow auto-hidden bottom-toolbar slide-up with interpolation ON in70088/source72b73da9ab.
 - Evidence: [Issue67 UI and animation investigation](work/active/issue-67-presentation-lock.md). Source LLToolBarView::draw/updateAutoHide runs once per UI draw, while LLSmoothInterpolation::updateInterpolants resets the shared delta every idle tick, including service-only coalesced ticks.
-- Next action: Use actual elapsed animation time between toolbar updates, preserving normal hover/linger and feature semantics. Validate the timing logic and owner hover behavior in a70088-based review candidate; do not alter global input/simulation timing or add FPS metrics.
+- Next action: Include the accepted per-edge elapsed-clock repair in the scoped review branch. Keep global interpolation clocks and the separately reported counter work unchanged.
 - Verification: Source-confirmed time-domain mismatch; the interpolant consumed by a draw includes only the last idle tick, losing intervening elapsed animation time. Conditional arithmetic explains slowdown but no measured slowdown factor or owner repair verification is claimed.
-- Owner verification: pending
-- Push approval: not_granted
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
@@ -20723,17 +20749,25 @@ byte-zero watcher are verified, and the layer boundary is capturable. No behavio
 UI composition repair is selected before actual attachment evidence. See the
 [Issue67 ledger](work/active/issue-67-presentation-lock.md) for precise identities.
 
+### Owner70098 acceptance — 2026-12-16
+
+Owner confirms the hidden toolbar now slides normally with interpolation ON.
+Canonical32-check timing regression passes; source7284e5b517/app70098 preserves
+hover/linger/geometry and global simulation clocks. Name-tag overlap damping
+remains a separate source lead; this acceptance covers toolbar timing and the
+reported name flicker repaired by PPD851, not a new positional-smoothing claim.
+
 
 ## PPD-853 — Darwin final-snapshot fixture lacks interpolation cancellation boundary
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue67 snapshot fixture maintenance
 - Discovered: 2026-12-16
 - Original reference: Canonical all-target build of UI candidateece6948b20 stops at1713/1826 on undeclared gGL in generated actual_final_snapshot.cpp104.
 - Evidence: [Issue67 UI/build investigation](work/active/issue-67-presentation-lock.md). Both save_final_snapshot_fixture.cpp and its generator are unchanged from owner-selected70088/source72b73da9ab; that baseline saveFinalSnapshot already calls coalesceMetalDisplayForPendingCopies(false) under LL_DARWIN.
-- Next action: Add the explicit synthetic renderer boundary, assert cancellation precedes idle/capture, and compile the standalone fixture with the actual Darwin branch enabled. Preserve production snapshot/cancellation behavior and the failed all-target build.
-- Verification: Actual canonical compile failure is retained privately. Source comparison confirms baseline fixture mismatch; native UI/presentation tests pass independently. Fixture correction and focused checks pending.
+- Next action: Retain the fixed fixture and failed build in the issue67 handoff; production snapshot/cancellation behavior remains unchanged.
+- Verification: Added a synthetic renderer boundary and cancellation-before-idle/capture assertion, including repeated calls. Standalone Darwin ASan/UBSan and canonical CTest pass12cases/72checks; complete canonical7284e5b517 build passes. Original1713/1826 compile failure is retained. No production code changes belong to this correction.
 - Owner verification: pending
 - Push approval: not_granted
 
