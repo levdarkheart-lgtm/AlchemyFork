@@ -45,6 +45,19 @@ public:
         double mean_jitter_seconds = 0.;
     };
 
+    // Optional caller-owned plot history. Only the counted prefixes are valid;
+    // calls reset counts/clipped, without clearing or allocating either array.
+    // Entries are chronological retained adjacencies after enable, in seconds.
+    // Unlike the summary, history includes endpoints older than the 1s window.
+    struct IntervalHistory
+    {
+        std::array<double, capacity - 1> interval_seconds{};
+        std::array<double, capacity - 2> jitter_seconds{};
+        std::size_t interval_samples = 0;
+        std::size_t jitter_samples = 0;
+        bool clipped = false;
+    };
+
     ALMetalPresentedFPS() noexcept
     {
         for (auto& timestamp : mTimestamps) timestamp.store(0, std::memory_order_relaxed);
@@ -84,11 +97,19 @@ public:
     // During the first second, use actual time since enable as the denominator.
     // No observations (including a stall) produce zero; there is no loop-FPS
     // fallback. Future, stale, invalid and pre-enable timestamps are excluded.
-    // Only the optional interval path sorts fixed storage. The FPS-only path
+    // Only requested interval summaries/history sort fixed storage. A null
+    // history pointer performs no history copying. The default FPS-only path
     // remains a single linear scan with no timestamp/interval array or sort.
-    Snapshot snapshot(double now, bool include_intervals = false) const noexcept
+    Snapshot snapshot(double now, bool include_intervals = false,
+        IntervalHistory* history = nullptr) const noexcept
     {
-        if (include_intervals) return snapshotWithIntervals(now);
+        if (history)
+        {
+            history->interval_samples = 0;
+            history->jitter_samples = 0;
+            history->clipped = false;
+        }
+        if (include_intervals || history) return snapshotWithIntervals(now, include_intervals, history);
         Snapshot result;
         if (!mEnabled.load(std::memory_order_relaxed) ||
             !std::isfinite(now) || now <= mEnabledAt) return result;
@@ -144,7 +165,8 @@ private:
     // overwrite can remove the first predecessor or intermediate late events;
     // clipped flags full fresh storage, not proof of complete callback coverage.
     // A racing callback may be included on the next sample, as with FPS alone.
-    Snapshot snapshotWithIntervals(double now) const noexcept
+    Snapshot snapshotWithIntervals(double now, bool include_intervals,
+        IntervalHistory* history) const noexcept
     {
         Snapshot result;
         if (!mEnabled.load(std::memory_order_relaxed) ||
@@ -165,13 +187,23 @@ private:
         const auto first = std::upper_bound(timestamps.begin(), timestamps.begin() + count, start);
         result.samples = static_cast<std::size_t>(timestamps.begin() + count - first);
         finishFPS(result, now, result.samples ? *first : now);
+        // Full retained storage indicates a possibly clipped history prefix,
+        // including old plot entries. It is not a complete-history certificate.
+        if (history) history->clipped = count == capacity;
 
         std::array<double, capacity - 1> intervals;
         double previous_interval = 0.;
         for (std::size_t index = 1; index < count; ++index)
         {
-            if (timestamps[index] <= start) continue;
             const double interval = timestamps[index] - timestamps[index - 1];
+            if (history)
+            {
+                if (history->interval_samples)
+                    history->jitter_seconds[history->jitter_samples++] =
+                        std::abs(interval - history->interval_seconds[history->interval_samples - 1]);
+                history->interval_seconds[history->interval_samples++] = interval;
+            }
+            if (!include_intervals || timestamps[index] <= start) continue;
             intervals[result.interval_samples++] = interval;
             result.mean_interval_seconds += (interval - result.mean_interval_seconds) /
                 static_cast<double>(result.interval_samples);

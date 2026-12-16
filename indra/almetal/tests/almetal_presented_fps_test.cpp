@@ -366,3 +366,144 @@ TEST_CASE("Presented interval capacity reports the retained subset without estim
     CHECK(expired.median_interval_seconds == 0.);
     CHECK(expired.mean_jitter_seconds == 0.);
 }
+
+TEST_CASE("Presented plot history keeps chronological intervals and coincident zeros", "[presented-fps]")
+{
+    ALMetalPresentedFPS counter;
+    ALMetalPresentedFPS::IntervalHistory history;
+    counter.setEnabled(true, 100.);
+    for (double time : {100.5, 100.25, 100.75, 100.25, 100.5}) counter.observe(time);
+    const auto summary = counter.snapshot(101., true, &history);
+    CHECK(summary.interval_samples == 4);
+    CHECK(summary.mean_interval_seconds == .125);
+    CHECK(summary.mean_jitter_seconds == .25);
+    CHECK(history.interval_samples == 4);
+    CHECK(history.jitter_samples == 3);
+    CHECK_FALSE(history.clipped);
+    CHECK(history.interval_seconds[0] == 0.);
+    CHECK(history.interval_seconds[1] == .25);
+    CHECK(history.interval_seconds[2] == 0.);
+    CHECK(history.interval_seconds[3] == .25);
+    for (std::size_t index = 0; index != history.jitter_samples; ++index)
+        CHECK(history.jitter_seconds[index] == .25);
+
+    const auto history_only = counter.snapshot(101., false, &history);
+    CHECK(history_only.fps == summary.fps);
+    CHECK(history_only.samples == summary.samples);
+    CHECK(history_only.interval_samples == 0);
+    CHECK_FALSE(history_only.intervals_valid);
+    CHECK_FALSE(history_only.jitter_valid);
+    CHECK(history.interval_samples == 4);
+    CHECK(history.jitter_samples == 3);
+}
+
+TEST_CASE("Presented plot history retains old native intervals independently of fresh summaries", "[presented-fps]")
+{
+    ALMetalPresentedFPS counter;
+    ALMetalPresentedFPS::IntervalHistory history;
+    counter.setEnabled(true, 100.);
+    for (double time : {100.125, 100.25, 105., 105.25}) counter.observe(time);
+    const auto first = counter.snapshot(105., true, &history);
+    CHECK(first.interval_samples == 1);
+    CHECK(first.mean_interval_seconds == 4.75);
+    CHECK_FALSE(first.jitter_valid);
+    CHECK(history.interval_samples == 2);
+    CHECK(history.jitter_samples == 1);
+    CHECK(history.interval_seconds[0] == .125);
+    CHECK(history.interval_seconds[1] == 4.75);
+    CHECK(history.jitter_seconds[0] == 4.625);
+    const auto next = counter.snapshot(105.25, true, &history);
+    CHECK(next.interval_samples == 2);
+    CHECK(next.mean_interval_seconds == 2.5);
+    CHECK(next.mean_jitter_seconds == 4.5);
+    CHECK(history.interval_samples == 3);
+    CHECK(history.jitter_samples == 2);
+    CHECK(history.interval_seconds[2] == .25);
+    CHECK(history.jitter_seconds[1] == 4.5);
+    const auto stalled = counter.snapshot(107., true, &history);
+    CHECK(stalled.samples == 0);
+    CHECK_FALSE(stalled.intervals_valid);
+    CHECK_FALSE(stalled.jitter_valid);
+    CHECK(history.interval_samples == 3);
+    CHECK(history.jitter_samples == 2);
+}
+
+TEST_CASE("Presented plot history resets counts on unavailable clocks and enable epochs", "[presented-fps]")
+{
+    ALMetalPresentedFPS counter;
+    ALMetalPresentedFPS::IntervalHistory history;
+    history.interval_seconds[0] = 123.;
+    history.jitter_seconds[0] = 456.;
+    history.interval_samples = 12;
+    history.jitter_samples = 11;
+    history.clipped = true;
+    counter.snapshot(101., true, &history);
+    CHECK(history.interval_samples == 0);
+    CHECK(history.jitter_samples == 0);
+    CHECK_FALSE(history.clipped);
+    CHECK(history.interval_seconds[0] == 123.); // Counts reset; arrays are not cleared/copied.
+    CHECK(history.jitter_seconds[0] == 456.);
+
+    counter.setEnabled(true, 100.);
+    counter.observe(100.25);
+    counter.observe(100.5);
+    counter.snapshot(101., true, &history);
+    CHECK(history.interval_samples == 1);
+    for (double invalid : {0., 100., std::numeric_limits<double>::quiet_NaN(),
+                           std::numeric_limits<double>::infinity()})
+    {
+        history.interval_samples = 12;
+        history.jitter_samples = 11;
+        history.clipped = true;
+        counter.snapshot(invalid, true, &history);
+        CHECK(history.interval_samples == 0);
+        CHECK(history.jitter_samples == 0);
+        CHECK_FALSE(history.clipped);
+    }
+    counter.setEnabled(false, 102.);
+    counter.snapshot(102., false, &history);
+    CHECK(history.interval_samples == 0);
+    counter.setEnabled(true, 103.);
+    counter.observe(102.75);
+    counter.observe(103.);
+    counter.observe(103.25);
+    counter.observe(105.); // Future timestamps cannot supply a history endpoint.
+    counter.snapshot(103.5, true, &history);
+    CHECK(history.interval_samples == 0);
+    CHECK(history.jitter_samples == 0);
+    counter.observe(103.75);
+    counter.snapshot(104., true, &history);
+    CHECK(history.interval_samples == 1);
+    CHECK(history.interval_seconds[0] == .5);
+    CHECK(history.jitter_samples == 0);
+    CHECK_FALSE(history.clipped);
+}
+
+TEST_CASE("Presented plot history stays bounded after timestamp storage wraps", "[presented-fps]")
+{
+    ALMetalPresentedFPS counter;
+    ALMetalPresentedFPS::IntervalHistory history;
+    counter.setEnabled(true, 100.);
+    for (unsigned index = 1; index <= 2048; ++index) counter.observe(100. + index / 2048.);
+    const auto full = counter.snapshot(101., true, &history);
+    CHECK(full.clipped);
+    CHECK(history.clipped);
+    CHECK(history.interval_samples == history.interval_seconds.size());
+    CHECK(history.jitter_samples == history.jitter_seconds.size());
+    CHECK(std::all_of(history.interval_seconds.begin(), history.interval_seconds.end(),
+        [](double interval) { return interval == 1. / 2048.; }));
+    CHECK(std::all_of(history.jitter_seconds.begin(), history.jitter_seconds.end(),
+        [](double jitter) { return jitter == 0.; }));
+
+    const auto stalled = counter.snapshot(102., true, &history);
+    CHECK_FALSE(stalled.clipped); // Fresh-window capacity and retained-history capacity differ.
+    CHECK_FALSE(stalled.intervals_valid);
+    CHECK(history.clipped);
+    CHECK(history.interval_samples == ALMetalPresentedFPS::capacity - 1);
+    CHECK(history.jitter_samples == ALMetalPresentedFPS::capacity - 2);
+    counter.setEnabled(false, 102.);
+    counter.snapshot(102., true, &history);
+    CHECK_FALSE(history.clipped);
+    CHECK(history.interval_samples == 0);
+    CHECK(history.jitter_samples == 0);
+}
