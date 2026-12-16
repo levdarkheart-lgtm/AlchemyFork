@@ -1,6 +1,6 @@
 # Issues and known limitations
 
-- [Issue133 — automatic bounded AO blur](metal/work/active/issue-133-ao-blur.md): owner accepted exact-output stage improvement and authorized removal of the toggle, main merge and GitHub push; final production build/app/affected GPU checks passed; authorized main promotion pending.
+- [Issue133 — automatic bounded AO blur](metal/work/active/issue-133-ao-blur.md): owner accepted exact-output stage improvement and authorized removal of the toggle, main merge and GitHub push; final production build/app/affected GPU checks passed; merged through PR135/eb06d3a985; issue133 closed.
 Start with the selected GitHub issue and its PPD record, rather than reading the
 entire chronological register. The [PPD register](metal/POST_PORT_DEFECTS.md) owns
 evidence, original failures and owner acceptance; it is retained under its stable

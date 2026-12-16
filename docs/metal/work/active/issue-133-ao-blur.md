@@ -91,3 +91,18 @@ No new viewer run or new FPS study is claimed; the owner's existing70126 remains
 untouched. Two independent source reviews found no blocker. Local raw receipts
 remain private. Documentation-only commits after e230 preserve application/test
 inputs; final prospective main diff is checked before the authorized merge.
+
+
+## Authorized main integration
+
+[PR135](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/135) merged by expected
+head d810546ba8238012552f715c7889fcf42b4a936a as squash eb06d3a985a74890a468b6174389e3d221412f29.
+Before merge: current base e73f046e4c unchanged, prospective merge5de15257db3b
+application/tools tree equals qualified e230e8bb7c, no conflicts, documentation CI
+passes. Branch summary reports protected=false and no enforced required checks;
+repository rulesets empty. Admin protection endpoint is403 for the integration,
+so that endpoint itself is not claimed inspected. Optional hosted native CI is
+queued at merge, not passed or bypassed. All required local native/GPU checks pass.
+Issue133 closes through PR135. Local main fast-forwards and merged application/test
+inputs equal the qualified source. No private evidence, release or unrelated
+experiment is published. Later commits here are receipt-only documentation.
