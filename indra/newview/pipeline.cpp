@@ -5529,6 +5529,11 @@ void LLPipeline::captureMetalTexelDensityFace(
         ALMetalHUDIndexedBatch batch;
         batch.shader = ALMetalHUDShader::debug;
         batch.vertices = buffer->getMetalVertexBuffer();
+        if (gGL.isMetalUIInterpolationReplayRequested())
+        {
+            batch.vertex_lease = buffer->getMetalVertexBufferLease();
+            batch.index_lease = buffer->getMetalIndexBufferLease();
+        }
         batch.position_offset = buffer->getOffset(
             LLVertexBuffer::TYPE_VERTEX);
         batch.vertex_count = buffer->getNumVerts();
@@ -5684,6 +5689,11 @@ void LLPipeline::captureMetalBatchSizeBatch(
             ? ALMetalHUDShader::debug_skinned
             : ALMetalHUDShader::debug;
         batch.vertices = buffer->getMetalVertexBuffer();
+        if (gGL.isMetalUIInterpolationReplayRequested())
+        {
+            batch.vertex_lease = buffer->getMetalVertexBufferLease();
+            batch.index_lease = buffer->getMetalIndexBufferLease();
+        }
         batch.position_offset = buffer->getOffset(
             LLVertexBuffer::TYPE_VERTEX);
         batch.weight_offset = weight_offset;
@@ -7253,6 +7263,11 @@ void LLPipeline::captureMetalLightDebugFace(
         ALMetalHUDIndexedBatch batch;
         batch.shader = ALMetalHUDShader::debug;
         batch.vertices = buffer->getMetalVertexBuffer();
+        if (gGL.isMetalUIInterpolationReplayRequested())
+        {
+            batch.vertex_lease = buffer->getMetalVertexBufferLease();
+            batch.index_lease = buffer->getMetalIndexBufferLease();
+        }
         batch.position_offset = buffer->getOffset(
             LLVertexBuffer::TYPE_VERTEX);
         batch.vertex_count = buffer->getNumVerts();
@@ -11389,7 +11404,8 @@ bool LLPipeline::beginMetalWorldUICompositionCapture()
             LLRender::EMetalUICaptureMode::NATIVE_AUTHORITATIVE,
             LLRender::EMetalUICaptureStorage::FORMAT_NATIVE,
             &capture.world_ui_target,
-            background->descriptor().format == ALMetalPixelFormat::rgba16_float))
+            background->descriptor().format == ALMetalPixelFormat::rgba16_float,
+            gSavedSettings.getBOOL("RenderMetalFrameInterpolation") && hasPresentedMetalStartupWorld()))
     {
         capture.ui_frame_background.reset();
         return false;
@@ -12793,6 +12809,12 @@ void LLPipeline::captureMetalDebugAlphaBatch(
             ? ALMetalHUDShader::highlight_skinned
             : ALMetalHUDShader::highlight;
         batch.vertices = buffer->getMetalVertexBuffer();
+        if (gGL.isMetalUIInterpolationReplayRequested())
+        {
+            batch.vertex_lease = buffer->getMetalVertexBufferLease();
+            batch.index_lease = buffer->getMetalIndexBufferLease();
+            batch.texture_leases[0] = image->getMetalTextureLease();
+        }
         batch.position_offset = buffer->getOffset(
             LLVertexBuffer::TYPE_VERTEX);
         batch.texcoord_offset = buffer->getOffset(

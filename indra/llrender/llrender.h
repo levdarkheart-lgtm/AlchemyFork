@@ -309,6 +309,8 @@ public:
     // composition capture. They are borrowed until end capture returns. The
     // live surface is never affected and existing texture producers pass no
     // inputs, preserving their color-only behavior.
+    // Optional interpolation replay pins published UI resource generations;
+    // an unowned raw binding still renders R but cannot authorize G replay.
     bool beginMetalUITextureCapture(
         ALMetalPixelFormat format,
         LLGLSLShader* alpha_mask_shader,
@@ -319,7 +321,8 @@ public:
         EMetalUICaptureStorage storage =
             EMetalUICaptureStorage::FORMAT_NATIVE,
         std::unique_ptr<ALMetalTexture>* reusable_output = nullptr,
-        bool linear_display = false);
+        bool linear_display = false,
+        bool interpolation_ui_replay = false);
     bool isMetalUITextureCaptureAuthoritative() const noexcept
     {
         return mMetalUICaptureAuthoritative;
@@ -354,6 +357,8 @@ public:
         const ALMetalHUDIndexedBatch& batch,
         ALSampler sampler = ALSamplers::AnisoWrap);
     bool hasMetalUITextureCapture() const noexcept;
+    // Capture-local request only; Off and unrelated texture producers stay false.
+    bool isMetalUIInterpolationReplayRequested() const noexcept;
     // Snapshot and asynchronously read one display pixel at the current ordered
     // offscreen UI boundary. Request coordinates use the GL-compatible
     // lower-left row convention retained by the native world/UI texture.

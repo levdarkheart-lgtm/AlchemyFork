@@ -57,6 +57,11 @@ bool drawHUDDiagnosticTriangles(LLVertexBuffer* buffer, U32 first, U32 count,
     ALMetalHUDIndexedBatch batch;
     batch.shader = ALMetalHUDShader::debug;
     batch.vertices = buffer->getMetalVertexBuffer();
+    if (gGL.isMetalUIInterpolationReplayRequested())
+    {
+        batch.vertex_lease = buffer->getMetalVertexBufferLease();
+        batch.index_lease = buffer->getMetalIndexBufferLease();
+    }
     batch.position_offset = buffer->getOffset(LLVertexBuffer::TYPE_VERTEX);
     batch.vertex_count = buffer->getNumVerts();
     batch.indices = buffer->getMetalIndexBuffer();

@@ -855,7 +855,8 @@ bool LLRender::beginMetalUITextureCapture(
     EMetalUICaptureMode mode,
     EMetalUICaptureStorage storage,
     std::unique_ptr<ALMetalTexture>* reusable_output,
-    bool linear_display)
+    bool linear_display,
+    bool interpolation_ui_replay)
 {
     const bool authoritative =
         mode == EMetalUICaptureMode::NATIVE_AUTHORITATIVE;
@@ -909,6 +910,7 @@ bool LLRender::beginMetalUITextureCapture(
         return false;
     }
     mMetalUICaptureCacheIndex = cache_index;
+    mMetalUICaptureRenderer->setInterpolationUIReplayRequested(interpolation_ui_replay);
     if ((background && !mMetalUICaptureRenderer->setFrameBackground(
                            background, &error)) ||
         (depth && !mMetalUICaptureRenderer->setFrameDepth(depth, &error)))
@@ -1296,6 +1298,12 @@ bool LLRender::drawMetalHUDIndexedBatch(
 bool LLRender::hasMetalUITextureCapture() const noexcept
 {
     return mMetalUICaptureRenderer != nullptr && mMetalUICaptureComplete;
+}
+
+bool LLRender::isMetalUIInterpolationReplayRequested() const noexcept
+{
+    return mMetalUICaptureRenderer &&
+        mMetalUICaptureRenderer->interpolationUIReplayRequested();
 }
 
 bool LLRender::requestMetalUITextureCapturePixel(S32 x, S32 y)
@@ -2960,6 +2968,14 @@ bool LLRender::drawMetalUIBuffer(LLVertexBuffer* buffer, U32 mode, U32 count,
 
     ALMetalUIBatch batch;
     batch.vertices = metal_buffer;
+    if (isMetalUIInterpolationReplayRequested())
+    {
+        batch.vertex_lease = buffer->getMetalVertexBufferLease();
+        if (indexed) batch.index_lease = buffer->getMetalIndexBufferLease();
+        // Raw native bindings remain borrowed. Without their actual owner,
+        // optional replay is withheld while this real draw keeps its contract.
+        if (needs_texture && image) batch.texture_lease = image->getMetalTextureLease();
+    }
     batch.position_offset = buffer->getOffset(LLVertexBuffer::TYPE_VERTEX) +
         static_cast<std::size_t>(first_vertex) * LLVertexBuffer::sTypeSize[LLVertexBuffer::TYPE_VERTEX];
     batch.texcoord_offset = buffer->getOffset(LLVertexBuffer::TYPE_TEXCOORD0) +
