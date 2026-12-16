@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: LGPL-2.1-or-later
  */
 #include "almetalprobecandidates.h"
+#include "almetalworld.h"
 
 #include <algorithm>
 #include <cmath>
@@ -272,4 +273,259 @@ ALMetalProbeBaseMappingCertificate alMetalCertifyBaseProbeMapping(
     result.minimum_projected_denominator = denominator;
     result.certified = true;
     return result;
+}
+
+namespace
+{
+constexpr double direct_double_margin = 128.0 * std::numeric_limits<double>::epsilon();
+constexpr double direct_ftz_guard = 32.0 * std::numeric_limits<float>::min();
+
+float outwardFloat(double value) noexcept
+{
+    return std::nextafter(static_cast<float>(value), std::numeric_limits<float>::infinity());
+}
+
+// Bound every reconstructed coordinate, including the consumer's positive W
+// clamp. This bounds intermediates only: the much tighter self-consistent box
+// bound below supplies the influence envelope. No GPU dot may overflow to NaN
+// (NaN comparisons would otherwise make the box containment test fail open).
+bool directPositionBounds(std::span<const float,16> inverse, double (&bound)[3]) noexcept
+{
+    for (unsigned row = 0; row < 3; ++row)
+    {
+        const double magnitude = std::abs(double(inverse[row])) +
+            std::abs(double(inverse[4 + row])) + std::abs(double(inverse[12 + row]));
+        bound[row] = ((1.0 + float_margin) * magnitude + direct_ftz_guard) /
+            double(0.000001f) * (1.0 + float_margin) + direct_ftz_guard;
+        if (!std::isfinite(bound[row]) || bound[row] > std::numeric_limits<float>::max() / 128.0)
+            return false;
+    }
+    return true;
+}
+
+bool directBoxRadius(const float* matrix, const float* sphere,
+                     const double (&position_bound)[3], double& radius) noexcept
+{
+    for (unsigned i = 0; i < 16; ++i)
+        if (!std::isfinite(matrix[i]) || (matrix[i] != 0.f &&
+            std::abs(matrix[i]) < std::numeric_limits<float>::min())) return false;
+    double m[3][3]{}, t[3]{}, g[3]{}, g_error[3]{};
+    for (unsigned row = 0; row < 3; ++row)
+    {
+        t[row] = matrix[12 + row];
+        double global_magnitude = std::abs(t[row]), center_magnitude = std::abs(t[row]);
+        g[row] = t[row];
+        for (unsigned column = 0; column < 3; ++column)
+        {
+            m[row][column] = matrix[4 * column + row];
+            global_magnitude += std::abs(m[row][column]) * position_bound[column];
+            center_magnitude += std::abs(m[row][column] * sphere[column]);
+            g[row] += m[row][column] * sphere[column];
+        }
+        if (!std::isfinite(global_magnitude) ||
+            global_magnitude > std::numeric_limits<float>::max() / 128.0) return false;
+        g_error[row] = direct_double_margin * (1.0 + center_magnitude);
+    }
+    const double a=m[0][0], b=m[0][1], c=m[0][2], d=m[1][0], e=m[1][1], f=m[1][2],
+                 h=m[2][0], j=m[2][1], k=m[2][2];
+    const double determinant = a*(e*k-f*j)-b*(d*k-f*h)+c*(d*j-e*h);
+    if (!std::isfinite(determinant) || determinant == 0.0) return false;
+    const double inverse[3][3] = {
+        {(e*k-f*j)/determinant,(c*j-b*k)/determinant,(b*f-c*e)/determinant},
+        {(f*h-d*k)/determinant,(a*k-c*h)/determinant,(c*d-a*f)/determinant},
+        {(d*j-e*h)/determinant,(b*h-a*j)/determinant,(a*e-b*d)/determinant}};
+    for (const auto& row : inverse)
+        for (double value : row) if (!std::isfinite(value)) return false;
+
+    // Let delta = eye - sphere.center, A approximate inverse(M), E=I-A*M.
+    // A held f32 box satisfies |delta| <= d + B|delta|, where
+    // B=|E|+gamma|A||M|. A strict row-norm bound proves a finite envelope;
+    // poorly conditioned boxes decline instead of assuming a TRS transform.
+    double residual[3][3]{}, row_b[3]{}, row_d[3]{};
+    double norm_b = 0.0, norm_d = 0.0;
+    for (unsigned row = 0; row < 3; ++row)
+    {
+        for (unsigned column = 0; column < 3; ++column)
+        {
+            double product = 0.0, magnitude = 0.0;
+            for (unsigned inner = 0; inner < 3; ++inner)
+            {
+                product += inverse[row][inner] * m[inner][column];
+                magnitude += std::abs(inverse[row][inner] * m[inner][column]);
+            }
+            residual[row][column] = std::abs((row == column ? 1.0 : 0.0) - product) +
+                direct_double_margin * (1.0 + magnitude);
+            row_b[row] += residual[row][column] + float_margin * magnitude;
+        }
+        for (unsigned inner = 0; inner < 3; ++inner)
+        {
+            double magnitude = std::abs(t[inner]), coefficients = 1.0;
+            for (unsigned column = 0; column < 3; ++column)
+            {
+                magnitude += std::abs(m[inner][column] * sphere[column]);
+                coefficients += std::abs(m[inner][column]);
+            }
+            row_d[row] += std::abs(inverse[row][inner]) *
+                (1.0 + std::abs(g[inner]) + g_error[inner] + float_margin*magnitude + direct_ftz_guard*coefficients);
+        }
+        if (!std::isfinite(row_b[row]) || !std::isfinite(row_d[row])) return false;
+        norm_b = std::max(norm_b, row_b[row]);
+        norm_d = std::max(norm_d, row_d[row]);
+    }
+    if (!std::isfinite(norm_b) || !std::isfinite(norm_d) || norm_b >= 0.125) return false;
+    const double delta_bound = norm_d / (1.0 - norm_b);
+    if (!std::isfinite(delta_bound) || delta_bound > 4.0e6) return false;
+
+    double geometric_radius = 0.0;
+    for (unsigned corner = 0; corner < 8; ++corner)
+    {
+        double square = 0.0;
+        for (unsigned row = 0; row < 3; ++row)
+        {
+            double delta = 0.0;
+            for (unsigned column = 0; column < 3; ++column)
+                delta += inverse[row][column] * (((corner & (1u << column)) ? 1.0 : -1.0) - g[column]);
+            square += delta * delta;
+        }
+        geometric_radius = std::max(geometric_radius, std::sqrt(square));
+    }
+    if (!std::isfinite(geometric_radius) ||
+        geometric_radius > double(sphere[3]) * 1.0001 + 0.001) return false;
+    double error_square = 0.0;
+    for (unsigned row = 0; row < 3; ++row)
+    {
+        double error = 0.0;
+        for (unsigned inner = 0; inner < 3; ++inner)
+        {
+            double magnitude = std::abs(t[inner]), coefficients = 1.0;
+            for (unsigned column = 0; column < 3; ++column)
+            {
+                magnitude += std::abs(m[inner][column]) * (std::abs(double(sphere[column])) + delta_bound);
+                coefficients += std::abs(m[inner][column]);
+            }
+            error += std::abs(inverse[row][inner]) *
+                (float_margin * magnitude + direct_ftz_guard*coefficients + g_error[inner]);
+            error += residual[row][inner] * delta_bound;
+        }
+        error_square += error * error;
+    }
+    radius = geometric_radius + std::sqrt(error_square) +
+        float_margin * (1.0 + geometric_radius) + direct_ftz_guard;
+    return std::isfinite(radius) && radius <= 4.0e6;
+}
+}
+
+ALMetalProbeDirectWalkReason alMetalBuildProbeCandidateTight(
+    const ALMetalWorldReflectionProbeConstants& probes,
+    std::span<const float,16> inverse_projection, double pixel_guard,
+    ALMetalProbeCandidateTight& tight) noexcept
+{
+    using Reason = ALMetalProbeDirectWalkReason;
+    tight = {};
+    const float published = probes.config[0];
+    if (!std::isfinite(published) || published < 1.f || published > 256.f ||
+        std::floor(published) != published) return Reason::count;
+    const auto count = static_cast<std::uint32_t>(published);
+    if (!std::isfinite(pixel_guard) || pixel_guard < 2.0 || pixel_guard > 16.0)
+        return Reason::projection;
+    for (float value : inverse_projection)
+        if (!std::isfinite(value) || (value != 0.f &&
+            std::abs(value) < std::numeric_limits<float>::min())) return Reason::projection;
+    if (inverse_projection[8] != 0.f || inverse_projection[9] != 0.f || inverse_projection[10] != 0.f ||
+        inverse_projection[2] != 0.f || inverse_projection[6] != 0.f || !(inverse_projection[14] < 0.f))
+        return Reason::projection;
+    double position_bound[3]{};
+    if (!directPositionBounds(inverse_projection, position_bound)) return Reason::projection;
+    ALMetalProbeCandidateTight result;
+    std::copy(inverse_projection.begin(), inverse_projection.end(), result.inverse_projection);
+    result.config[0] = outwardFloat(pixel_guard); result.config[1] = published;
+    std::array<std::uint32_t,256> first_cover;
+    first_cover.fill(count);
+    double depth_guard = 0.0, maximum_depth = 0.0;
+    for (std::uint32_t index = 0; index < count; ++index)
+    {
+        if (probes.ref_index[index][3] != 0) result.manual[index >> 5u] |= 1u << (index & 31u);
+        std::copy_n(probes.ref_sphere[index], 4, result.sphere[index]);
+        if (!index) continue; // Reserved default is always evaluated separately.
+        const float* sphere = probes.ref_sphere[index];
+        for (unsigned axis = 0; axis < 4; ++axis)
+            if (!std::isfinite(sphere[axis]) || std::abs(sphere[axis]) > 1.0e6f) return Reason::sphere;
+        if (sphere[3] < 0.f) return Reason::sphere;
+        double radius = sphere[3], error_square = 0.0;
+        if (probes.ref_index[index][3] < 0)
+        {
+            if (!directBoxRadius(probes.ref_box[index], sphere, position_bound, radius)) return Reason::box_bounds;
+        }
+        else
+        {
+            for (unsigned axis = 0; axis < 3; ++axis)
+            {
+                const double error = float_margin * (std::abs(double(sphere[axis])) + radius) +
+                    8.0 * std::sqrt(std::numeric_limits<float>::min());
+                error_square += error * error;
+            }
+            radius += std::sqrt(error_square);
+        }
+        result.sphere[index][3] = outwardFloat(radius);
+        radius = result.sphere[index][3]; // All proofs use the actual published envelope.
+        const float key = probes.ref_params[index][3];
+        const float raw_near = -sphere[2] - sphere[3];
+        if (!std::isfinite(key) || key > raw_near) return Reason::depth_key;
+        if (index > 1 && key < probes.ref_params[index - 1][3]) return Reason::depth_order;
+        const double near_depth = -double(sphere[2]) - radius, far_depth = -double(sphere[2]) + radius;
+        depth_guard = std::max(depth_guard, double(key) - near_depth);
+        maximum_depth = std::max(maximum_depth, std::abs(double(sphere[2])) + radius);
+        const auto first = static_cast<unsigned>(std::clamp(std::floor(near_depth), 0.0, 255.0));
+        const auto last = static_cast<unsigned>(std::clamp(std::floor(far_depth), 0.0, 255.0));
+        for (unsigned bucket = first; bucket <= last; ++bucket)
+            first_cover[bucket] = std::min(first_cover[bucket], index);
+    }
+    for (unsigned bucket = 0; bucket < 256; ++bucket)
+        if (first_cover[bucket] < count &&
+            std::clamp(probes.ref_bucket[bucket][0], 1, static_cast<int>(count + 1u)) >
+                static_cast<int>(first_cover[bucket])) return Reason::bucket;
+    unsigned crowded = 0;
+    for (std::uint32_t index = 1; index < count; ++index)
+    {
+        std::array<std::uint32_t,8> listed{};
+        const auto base = probes.ref_index[index][1], entries = probes.ref_index[index][2];
+        if (base != -1)
+        {
+            if (base < 0 || base > 1023 || entries < 1 || entries > 64 || base * 4 + entries > 4096)
+                return Reason::neighbor_entry;
+            for (int entry = 0; entry < entries; ++entry)
+            {
+                const auto other = probes.ref_neighbor[base * 4 + entry];
+                if (other < 1 || other >= static_cast<int>(count) || other == static_cast<int>(index))
+                    return Reason::neighbor_entry;
+                const auto bit = 1u << (other & 31);
+                if (listed[other >> 5] & bit) return Reason::neighbor_entry;
+                listed[other >> 5] |= bit;
+            }
+        }
+        unsigned touching = 0;
+        for (std::uint32_t other = 1; other < count; ++other)
+        {
+            if (other == index) continue;
+            double square = 0.0;
+            for (unsigned axis = 0; axis < 3; ++axis)
+            {
+                const double delta = double(result.sphere[index][axis]) - result.sphere[other][axis];
+                square += delta * delta;
+            }
+            const double reach = (double(result.sphere[index][3]) + result.sphere[other][3]) *
+                (1.0 + float_margin) + direct_ftz_guard;
+            if (square > reach * reach) continue;
+            ++touching;
+            if (!(listed[other >> 5u] & (1u << (other & 31u)))) return Reason::neighbor_missing;
+        }
+        crowded += touching >= 31;
+    }
+    if (crowded >= 32) return Reason::overlap_limit;
+    // Outward storage plus addition budget: fl(depth+guard) must not put a
+    // held probe's finite key on the rejected side of the suffix cutoff.
+    depth_guard += float_margin * (1.0 + maximum_depth + depth_guard);
+    result.config[2] = outwardFloat(depth_guard);
+    tight = result;
+    return Reason::admitted;
 }
