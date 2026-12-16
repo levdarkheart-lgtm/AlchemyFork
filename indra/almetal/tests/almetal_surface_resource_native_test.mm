@@ -841,6 +841,10 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
             // A genuine R-only first world establishes the irreversibly issued
             // predecessor before the paired arm can certify its midpoint.
             const bool present_generated = paired && round != 0;
+            platform.surface->presentationFPS(false);
+            const double enabled_before = CACurrentMediaTime();
+            CHECK(platform.surface->presentationFPS(true) == 0.);
+            const double enabled_after = CACurrentMediaTime();
             if (round == 2 && CACurrentMediaTime() >= first_real_deadline + .4)
                 SKIP("Native callbacks exceeded the pre-timeout retirement window; do not infer one-callback retirement");
             const auto prior = snapshots().size();
@@ -943,7 +947,7 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
             if (present_generated) CHECK(std::abs(scheduled->real_deadline - scheduled->generated_deadline - .02) < 1.e-9);
             else CHECK(scheduled->generated_deadline == 0.);
             if (round == 0) first_real_deadline = scheduled->real_deadline;
-            unsigned real_count = 0, generated_count = 0;
+            unsigned real_count = 0, generated_count = 0, round_positive = 0;
             for (const auto& event : current)
             {
                 CHECK(event.pair_id == scheduled->pair_id);
@@ -958,9 +962,18 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
                 if (event.kind == ALMetalSurfacePairEventKind::generatedPresented) ++generated_count;
                 if ((event.kind == ALMetalSurfacePairEventKind::realPresented ||
                      event.kind == ALMetalSurfacePairEventKind::generatedPresented) &&
-                    std::isfinite(event.presented_time) && event.presented_time > 0.) ++observed_positive;
+                    std::isfinite(event.presented_time) && event.presented_time > 0.)
+                { ++observed_positive; ++round_positive; }
             }
             CHECK(real_count == 1); CHECK(generated_count == (present_generated ? 1u : 0u));
+            // Compare the shipping sink against the existing independent
+            // R/G event journal, including the functional R-only callback.
+            const double before_fps = CACurrentMediaTime();
+            const double fps = platform.surface->presentationFPS(true);
+            const double after_fps = CACurrentMediaTime();
+            REQUIRE(after_fps - enabled_before < 1.);
+            CHECK(fps >= round_positive / (after_fps - enabled_before) - 1e-6);
+            CHECK(fps <= round_positive / (before_fps - enabled_after) + 1e-6);
             { std::lock_guard lock(journal->mutex);
               CHECK(journal->real_only_callbacks.size() - prior_real_only == (present_generated ? 0u : 1u)); }
             CHECK(platform.surface->deferredPresentationStats().copy_submitted == round + 1);
