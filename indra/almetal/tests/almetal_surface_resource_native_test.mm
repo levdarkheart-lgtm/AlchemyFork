@@ -14,9 +14,12 @@
 #include "../../llrender/llmetaluicaptureformat.h"
 
 #import <AppKit/NSApplication.h>
+#import <AppKit/NSWindow.h>
+#import <AppKit/NSView.h>
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #import <QuartzCore/CAMetalLayer.h>
+#import <QuartzCore/CATransaction.h>
 #include <SDL3/SDL.h>
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/generators/catch_generators.hpp>
@@ -215,6 +218,19 @@ struct Platform
         surface.reset(); // The Metal overlay must die before its SDL/Cocoa window.
         window.reset();
     }
+    void pump()
+    {
+        SDL_PumpEvents();
+        NSWindow* native = (__bridge NSWindow*)SDL_GetPointerProperty(
+            SDL_GetWindowProperties(window.get()), SDL_PROP_WINDOW_COCOA_WINDOW_POINTER, nullptr);
+        [native.contentView layoutSubtreeIfNeeded];
+        [native displayIfNeeded];
+        // Catch does not run NSApplication's event loop. Match the existing
+        // interpolation-pressure fixture's bounded layout/transaction pump.
+        [[NSRunLoop currentRunLoop] limitDateForMode:NSDefaultRunLoopMode];
+        [CATransaction flush];
+    }
+
     std::unique_ptr<ALMetalDrawable> acquire(Fixture& f)
     {
         auto drawable = surface->nextDrawable(&f.error);
@@ -398,7 +414,12 @@ TEST_CASE("Ordinary Surface FPS follows independently observed native presentati
         Platform platform(f);
         REQUIRE(SDL_ShowWindow(platform.window.get()));
         REQUIRE(SDL_SyncWindow(platform.window.get()));
-        SDL_PumpEvents();
+        const bool visible = eventually([&] {
+            platform.pump();
+            return platform.surface->presentationVisibility().visible;
+        });
+        if (!visible) SKIP("Ordinary presentation FPS is unproved: contained window is not visible: "
+            << platform.surface->presentationVisibility().reason);
         const double enabled_before = CACurrentMediaTime();
         CHECK(platform.surface->presentationFPS(true) == 0.);
         const double enabled_after = CACurrentMediaTime();
@@ -424,7 +445,7 @@ TEST_CASE("Ordinary Surface FPS follows independently observed native presentati
             REQUIRE(platform.surface->present(frame->commandBuffer(), *drawable, &f.error));
             f.completed(*frame, graph);
             REQUIRE(eventually([&] {
-                SDL_PumpEvents();
+                platform.pump();
                 return observed->load() == index + 1;
             }));
         }
@@ -801,7 +822,7 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
         REQUIRE(SDL_ShowWindow(platform.window.get()));
         REQUIRE(SDL_SyncWindow(platform.window.get()));
         if (!eventually([&] {
-            SDL_PumpEvents();
+            platform.pump();
             return platform.surface->presentationVisibility().visible;
         })) SKIP("Contained deferred Surface is not actually visible; native issue is unproved");
         const auto generation = platform.surface->info().generation;
@@ -899,7 +920,7 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
             if (present_generated) REQUIRE(eventually([&] { return generated_lease.expired(); }));
             CHECK(snapshots().size() == prior);
             REQUIRE(eventually([&] {
-                SDL_PumpEvents(); platform.surface->presentationVisibility();
+                platform.pump(); platform.surface->presentationVisibility();
                 const auto events = snapshots();
                 const auto count = [&](ALMetalSurfacePairEventKind kind) {
                     return std::count_if(events.begin() + prior, events.end(),

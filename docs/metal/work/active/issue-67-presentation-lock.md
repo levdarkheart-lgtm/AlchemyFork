@@ -1973,3 +1973,35 @@ Canonical sink test passes8cases/755assertions. First metadata check identified 
 stale defect index after PPD850 update; regeneration fixes it and harness passes.
 Strict owned-source audit and host doctor pass; doctor reports two existing SDK27
 Swift capability-property deprecations, not viewer runtime warnings.
+
+### Local qualification and onscreen gap
+
+Canonical configure/build succeeds for alchemy-bin, almetal_tests and the new
+standalone counter target. Reviewapp70118 embeds b5c1de41fb973af7271d770d485e189452b167cf;
+its runtime product source is unchanged by the later fixture/receipt-only edits.
+Five focused CTest entries pass with MTL_DEBUG_LAYER=1 and MTL_SHADER_VALIDATION=1:
+117149 assertions,33 passed cases and2 skipped cases (plus the stray-case guard).
+The ordinary positive-presentation witness and parameterized R-only/paired witness
+cannot establish onscreen evidence: Cocoa reports the contained window occluded.
+CPU callback ownership/reused heap block passes40assertions/2cases without Metal
+validation. Sink tests pass755assertions/8cases in canonical build. ARM64 inspection
+checks346Mach-O files with0bad slices; ad-hoc signature, embedded source/imports,
+compiled feature and sole OpenHT0.27 dependency receipt checks pass. Strict source
+and metadata/harness gates pass. No in-world counter or zero-cost claim follows.
+
+First native witness fails its visibility prerequisite (no positive observations),
+and existing deferred arms skip for the same occlusion. Bounded Cocoa layout and
+transaction pumping from the retained pressure fixture does not establish visibility.
+Temporary floating/all-Spaces/own-host activation attempts are ineffective; one
+setter-return assertion also fails although policy was already Regular. All such
+activation/level/Space changes are removed from the final fixture. An intermediate
+fixture compile misses three AppKit/QuartzCore imports, corrected before final
+checks. The final explicit SKIP matches existing availability handling and retains
+the unproved boundary; every failed build/test log remains private. Static app
+qualification initially rejects synthetic alpha0 syntax; alpha1 passes. Neither
+value dispatches or publishes a release. Actual counter acceptance now needs the
+normal owner viewer run; broader interpolation benefit remains separate/open.
+
+Candidate stays local on codex/issue-67-presented-fps. The70105 archive and original
+binary hashes remain unchanged; helper branches survive cleaned temporary checkouts.
+No code push, main merge or release is authorized by this new task yet.
