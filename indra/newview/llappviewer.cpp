@@ -33,6 +33,7 @@
 #include "alnativeframeplan.h"
 #if LL_DARWIN
 #include "alquietdiagnostics.h"
+#include "alwarningdiagnostics.h"
 #endif
 
 #include "alcrashreporter.h"
@@ -185,6 +186,7 @@
 #include <boost/algorithm/string.hpp>
 #include <boost/throw_exception.hpp>
 #include <chrono>
+#include <optional>
 
 #if LL_WINDOWS
 #   include <share.h> // For _SH_DENYWR in processMarkerFiles
@@ -1365,6 +1367,12 @@ namespace
 {
 namespace QD = ALMetalDiagnosticTelemetry;
 
+bool nativeRoutineDiagnosticsEnabled() noexcept
+{
+    return QD::enabled() || ALMetalDevice::commandTimingEnabled() ||
+        ALWarningDiagnostics::enabled();
+}
+
 // These are observed state bits, not successful presentation or readiness.
 std::uint64_t quiet_diagnostic_flags(LLAppViewer& app) noexcept
 {
@@ -1504,15 +1512,75 @@ bool LLAppViewer::doFrame()
 {
     static LLCachedControl<U32> minimum_headroom_mib(
         gSavedSettings, "RenderMinFreeMainMemoryThreshold", 512);
-    ALNativeFramePlan::MainScope native_frame_plan(gFrameIntervalSeconds.value(),
-        static_cast<U64>(minimum_headroom_mib) * 1024 * 1024,
-        LLStartUp::getStartupState() == STATE_STARTED && !gDisconnected &&
-        !gTeleportDisplay && gAgent.getTeleportState() == LLAgent::TELEPORT_NONE &&
-        !logoutRequestSent() && !LLApp::isExiting());
-    ALNativeFramePlan::observeMainCompletion(
-        gViewerWindow && gViewerWindow->getWindow()
-            ? gViewerWindow->getWindow()->getMetalFrameScheduler() : nullptr,
-        ALNativeFramePlan::MainCompletionPhase::frame_begin);
+    const auto ordinary_native_world = [&] {
+        return LLStartUp::getStartupState() == STATE_STARTED && !gDisconnected && !gTeleportDisplay &&
+            gAgent.getTeleportState() == LLAgent::TELEPORT_NONE && !logoutRequestSent() && !LLApp::isExiting();
+    };
+#if LL_DARWIN
+    // Pump even when no world is admitted: freeing native drawables can depend
+    // on main issuing the prior copy's ready presentation. Hard transitions
+    // cancel the old obligation before any independent snapshot/new scene.
+    const bool display_coalesced = gGL.coalesceMetalDisplayForPendingCopies(
+        ordinary_native_world() && gSavedSettings.getBOOL("RenderMetalFrameInterpolation"));
+#else
+    const bool display_coalesced = false;
+#endif
+    static bool deferred_post_graphics = false;
+    static bool coalesced_since_admission = false;
+    static U64 last_graphics_admission_us = 0;
+    static U64 admitted_graphics_ticks = 0, coalesced_graphics_ticks = 0;
+    const bool routine_diagnostics = nativeRoutineDiagnosticsEnabled();
+    if (routine_diagnostics)
+    {
+        if (display_coalesced) ++coalesced_graphics_ticks;
+        else ++admitted_graphics_ticks;
+    }
+#if LL_DARWIN
+    static bool admission_reported = false, last_interpolation_selected = false;
+    static F64 last_admission_report = 0.;
+    const bool interpolation_selected = gSavedSettings.getBOOL("RenderMetalFrameInterpolation");
+    const F64 report_time = routine_diagnostics ? LLTimer::getTotalSeconds().value() : 0.;
+    if (!admission_reported || interpolation_selected != last_interpolation_selected ||
+        (routine_diagnostics && interpolation_selected && report_time - last_admission_report >= 5.))
+    {
+        if (routine_diagnostics)
+        {
+            LL_INFOS("Metal") << "Interpolation outer admission: selected=" << interpolation_selected
+                << ", ordinary=" << ordinary_native_world() << ", coalesced=" << display_coalesced
+                << ", admitted/coalesced_ticks=" << admitted_graphics_ticks << "/" << coalesced_graphics_ticks
+                << "; ticks are CPU admission observations, not presented frames" << LL_ENDL;
+        }
+        else
+        {
+            LL_INFOS("Metal") << "Frame interpolation selected: " << interpolation_selected << LL_ENDL;
+        }
+        admission_reported = true;
+        last_interpolation_selected = interpolation_selected;
+        last_admission_report = report_time;
+    }
+#endif
+    std::optional<ALNativeFramePlan::MainScope> native_frame_plan;
+    if (!display_coalesced)
+    {
+        const U64 now = LLTimer::getTotalTime();
+        F64 interval = gFrameIntervalSeconds.value();
+        // An idle-only retry is not a new graphics budget. On resumption use
+        // actual admitted-iteration spacing, not the preceding 4ms idle tick.
+        if (coalesced_since_admission && last_graphics_admission_us && now > last_graphics_admission_us)
+            interval = F64(now - last_graphics_admission_us) * 1.e-6;
+        last_graphics_admission_us = now;
+        coalesced_since_admission = false;
+        native_frame_plan.emplace(interval,
+            static_cast<U64>(minimum_headroom_mib) * 1024 * 1024, ordinary_native_world());
+    }
+    else coalesced_since_admission = true;
+    if (routine_diagnostics)
+    {
+        ALNativeFramePlan::observeMainCompletion(
+            gViewerWindow && gViewerWindow->getWindow()
+                ? gViewerWindow->getWindow()->getMetalFrameScheduler() : nullptr,
+            ALNativeFramePlan::MainCompletionPhase::frame_begin);
+    }
     LL_PROFILE_ZONE_SCOPED;
     LL_PROFILE_GPU_ZONE("doFrame");
 
@@ -1661,75 +1729,108 @@ bool LLAppViewer::doFrame()
                 resumeMainloopTimeout("df snapshot n disconnect");
             }
 
-            // Render scene.
+#if LL_DARWIN
+            // Idle may have started teleport/logout or switched the option Off.
+            // Cancel that old output before issuing any new scene. An iteration
+            // which began coalesced still waits until the next fresh budget.
+            gGL.coalesceMetalDisplayForPendingCopies(
+                ordinary_native_world() && gSavedSettings.getBOOL("RenderMetalFrameInterpolation"));
+#endif
+            // Input/network/idle above always run. Copy commitment is a
+            // try-only graphics admission boundary, not a blocking GPU wait.
             if (!LLApp::isExiting() && gViewerWindow)
             {
-                LL_PROFILE_ZONE_NAMED_CATEGORY_APP("df Display");
-                pingMainloopTimeout("Main:Display");
-                gGLActive = true;
-
-#if LL_DARWIN
-                {
-                    ALQuietDiagnosticSpan quiet_display("cpu_display_and_end_frame");
-#endif
-                display();
-                // The frame display() showed, if paced, ends here: the main loop's work in its slack, then the wait.
-                display_end_frame();
-#if LL_DARWIN
-                }
-#endif
-                // Ordinary probes consume the current required-main cost;
-                // destructor records the full outer frame, excluding CPU
-                // spent inside explicitly admitted optional update groups.
-                native_frame_plan.recordRequiredWork();
-                if (ALMetalDiagnosticTelemetry::enabled())
-                {
-                    const auto pressure = ALNativeFrameBudget::instance().snapshot();
-                    const std::uint64_t flags =
-                        (pressure.main_busy ? 1ULL : 0ULL) |
-                        (pressure.main_observations_open ? 2ULL : 0ULL) |
-                        (pressure.required_main_gpu_wait_saturated ? 4ULL : 0ULL) |
-                        (pressure.required_main_pressure_saturated ? 8ULL : 0ULL) |
-                        (pressure.required_main_gpu_wait_unknown_observations ? 16ULL : 0ULL);
-                    ALMetalDiagnosticTelemetry::recordMetrics(
-                        ALMetalDiagnosticTelemetry::currentFrameTag(), "required_main_pressure",
-                        {pressure.frame, pressure.required_main_cpu_ns,
-                         pressure.required_main_gpu_wait_wall_ns,
-                         pressure.required_main_gpu_wait_thread_cpu_ns,
-                         pressure.required_main_gpu_wait_non_cpu_ns,
-                         pressure.required_main_pressure_ns,
-                         pressure.required_main_gpu_wait_observations, flags});
-                }
-                ALNativeFramePlan::observeMainCompletion(
-                    gViewerWindow->getWindow()
-                        ? gViewerWindow->getWindow()->getMetalFrameScheduler() : nullptr,
-                    ALNativeFramePlan::MainCompletionPhase::before_ordinary_probes);
-
-                {
-                    LLPerfStats::RecordSceneTime T(LLPerfStats::StatType_t::RENDER_IDLE);
-                    LL_PROFILE_ZONE_NAMED_CATEGORY_APP("df Snapshot");
-                    pingMainloopTimeout("Main:Snapshot");
-                    // Probes are captured only while the world is drawn: a hidden or minimized window shows none of
-                    // them, so their captures would be GPU work for nothing.
-                    if (!display_window_hidden())
+                const auto run_post_graphics = [&] {
+                    if (routine_diagnostics)
                     {
-#if LL_DARWIN
-                        ALMetalDiagnosticFrameScope quiet_probe_frame({gFrameCount,
-                            QD::ViewKind::ordinary_probe, -1});
-                        ALQuietDiagnosticSpan quiet_probes("cpu_ordinary_probes");
-#endif
-                        gPipeline.mReflectionMapManager.update();
+                        ALNativeFramePlan::observeMainCompletion(
+                            gViewerWindow->getWindow()
+                                ? gViewerWindow->getWindow()->getMetalFrameScheduler() : nullptr,
+                            ALNativeFramePlan::MainCompletionPhase::before_ordinary_probes);
                     }
-                    LLFloaterSnapshot::update(); // take snapshots
-                    LLFloaterSimpleSnapshot::update();
+
+                    {
+                        LLPerfStats::RecordSceneTime T(LLPerfStats::StatType_t::RENDER_IDLE);
+                        LL_PROFILE_ZONE_NAMED_CATEGORY_APP("df Snapshot");
+                        pingMainloopTimeout("Main:Snapshot");
+                        // Probes are captured only while the world is drawn: a hidden or minimized window shows none of
+                        // them, so their captures would be GPU work for nothing.
+                        if (!display_window_hidden())
+                        {
+#if LL_DARWIN
+                            ALMetalDiagnosticFrameScope quiet_probe_frame({gFrameCount,
+                                QD::ViewKind::ordinary_probe, -1});
+                            ALQuietDiagnosticSpan quiet_probes("cpu_ordinary_probes");
+#endif
+                            gPipeline.mReflectionMapManager.update();
+                        }
+                        LLFloaterSnapshot::update(); // take snapshots
+                        LLFloaterSimpleSnapshot::update();
+                        gGLActive = false;
+                    }
+                };
+                if (!display_coalesced)
+                {
+                    LL_PROFILE_ZONE_NAMED_CATEGORY_APP("df Display");
+                    pingMainloopTimeout("Main:Display");
+                    // Give deferred snapshots/probes an explicit open-boundary
+                    // turn. Waiting until after every new UI producer would
+                    // continually close their gate and could starve them.
+                    if (deferred_post_graphics)
+                    {
+                        deferred_post_graphics = false;
+                        gGLActive = true;
+                        run_post_graphics();
+                    }
+                    gGLActive = true;
+#if LL_DARWIN
+                    {
+                        ALQuietDiagnosticSpan quiet_display("cpu_display_and_end_frame");
+#endif
+                    display();
+                    display_end_frame();
+#if LL_DARWIN
+                    }
+#endif
+                    if (native_frame_plan) native_frame_plan->recordRequiredWork();
+                    if (ALMetalDiagnosticTelemetry::enabled())
+                    {
+                        const auto pressure = ALNativeFrameBudget::instance().snapshot();
+                        const std::uint64_t flags =
+                            (pressure.main_busy ? 1ULL : 0ULL) |
+                            (pressure.main_observations_open ? 2ULL : 0ULL) |
+                            (pressure.required_main_gpu_wait_saturated ? 4ULL : 0ULL) |
+                            (pressure.required_main_pressure_saturated ? 8ULL : 0ULL) |
+                            (pressure.required_main_gpu_wait_unknown_observations ? 16ULL : 0ULL);
+                        ALMetalDiagnosticTelemetry::recordMetrics(
+                            ALMetalDiagnosticTelemetry::currentFrameTag(), "required_main_pressure",
+                            {pressure.frame, pressure.required_main_cpu_ns,
+                             pressure.required_main_gpu_wait_wall_ns,
+                             pressure.required_main_gpu_wait_thread_cpu_ns,
+                             pressure.required_main_gpu_wait_non_cpu_ns,
+                             pressure.required_main_pressure_ns,
+                             pressure.required_main_gpu_wait_observations, flags});
+                    }
+#if LL_DARWIN
+                    // This UI producer may just have installed the next copy
+                    // obligation. Do not enqueue ordinary probes/snapshots in
+                    // front of those presentation copies either.
+                    const bool copies_pending = gGL.coalesceMetalDisplayForPendingCopies(
+                        ordinary_native_world() && gSavedSettings.getBOOL("RenderMetalFrameInterpolation"));
+#else
+                    const bool copies_pending = false;
+#endif
+                    if (copies_pending) deferred_post_graphics = true;
+                    else run_post_graphics();
+                }
+                else
+                {
                     gGLActive = false;
                 }
-
                 if (LLViewerStatsRecorder::instanceExists())
-                {
                     LLViewerStatsRecorder::instance().idle();
-                }
             }
+
         }
 
         {
@@ -1745,11 +1846,15 @@ bool LLAppViewer::doFrame()
 
             // yield some time to the os based on command line option
             static LLCachedControl<S32> yield_time(gSavedSettings, "YieldTime", -1);
-            if(yield_time >= 0)
+            // Coalescing bypasses normal frame-end pacing. A bounded CPU
+            // yield prevents a foreground busy loop while still returning to
+            // native events/input frequently; it never waits on GPU work.
+            const S32 iteration_yield = display_coalesced ? llmax(S32(yield_time), S32(4)) : S32(yield_time);
+            if (iteration_yield >= 0)
             {
                 LL_PROFILE_ZONE_NAMED_CATEGORY_APP("Yield");
-                LL_PROFILE_ZONE_NUM(yield_time);
-                ms_sleep(yield_time);
+                LL_PROFILE_ZONE_NUM(iteration_yield);
+                ms_sleep(iteration_yield);
             }
 
             if (gNonInteractive)
@@ -5522,6 +5627,11 @@ void LLAppViewer::badNetworkHandler()
 // is destroyed.
 void LLAppViewer::saveFinalSnapshot()
 {
+#if LL_DARWIN
+    // A final independent capture must not inherit a pending display promise.
+    // Cancellation releases admission, never already submitted GPU readers.
+    gGL.coalesceMetalDisplayForPendingCopies(false);
+#endif
     if (!mSavedFinalSnapshot)
     {
         gSavedSettings.setVector3d("FocusPosOnLogout", gAgentCamera.calcFocusPositionTargetGlobal());

@@ -70,6 +70,12 @@ void LLPipeline::captureMetalWorldHighlightBatch(
         ALMetalHUDIndexedBatch batch;
         batch.shader = ALMetalHUDShader::highlight;
         batch.vertices = buffer->getMetalVertexBuffer();
+        if (gGL.isMetalUIInterpolationReplayRequested())
+        {
+            batch.vertex_lease = buffer->getMetalVertexBufferLease();
+            batch.index_lease = buffer->getMetalIndexBufferLease();
+            batch.texture_leases[0] = image->getMetalTextureLease();
+        }
         batch.position_offset = buffer->getOffset(LLVertexBuffer::TYPE_VERTEX);
         batch.texcoord_offset = buffer->getOffset(
             static_cast<LLVertexBuffer::AttributeType>(texcoord_type));

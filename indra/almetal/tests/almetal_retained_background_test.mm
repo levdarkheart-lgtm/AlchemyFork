@@ -20,7 +20,18 @@
 #include <cmath>
 #include <cstring>
 #include <limits>
+#include <memory>
 #include <vector>
+
+// Invoke the production compositor without exposing or duplicating Impl.
+struct ALMetalUIRendererTestAccess
+{
+    static bool replay(ALMetalUIRenderer& ui, ALMetalRenderTarget& generated,
+                       std::string* error)
+    {
+        return ui.replayUIOntoGenerated(generated, error);
+    }
+};
 
 namespace
 {
@@ -200,6 +211,268 @@ struct Fixture
         }
     }
 };
+}
+
+namespace
+{
+struct UIReplayFixture : Fixture
+{
+    Backing::Context c;
+    std::shared_ptr<ALMetalBuffer> owned_vertices, owned_indices;
+    std::shared_ptr<ALMetalTexture> coverage, white;
+    std::unique_ptr<ALMetalRenderTarget> world, generated;
+    std::unique_ptr<ALMetalUIRenderer> reference;
+    std::vector<std::uint8_t> world_pixels;
+    std::vector<float> world_depth;
+    std::size_t pixel_bytes;
+
+    UIReplayFixture(bool linear, bool reverse)
+        : c(context(reverse, 16, 8)), pixel_bytes(linear ? 8 : 4)
+    {
+        c.color_format = linear ? ALMetalPixelFormat::rgba16_float : ALMetalPixelFormat::rgba8_unorm;
+        c.linear_display = linear;
+        ui = ALMetalUIRenderer::createForTexture(*device, *scheduler, c.color_format, &error, false, linear);
+        reference = ALMetalUIRenderer::createForTexture(*device, *scheduler, c.color_format, &error, false, linear);
+        INFO(error); REQUIRE(ui); REQUIRE(reference);
+        owned_vertices = std::move(vertices);
+        owned_indices = std::move(indices);
+        // The real UI layout: float4 positions, float2 UVs, then uchar4 tint.
+        // Varying sampled alpha plus vertex opacity exercises AA-like edges.
+        std::array<std::uint8_t, 84> bytes{};
+        const float positions[3][4] = {{-1,-1,0,1},{3,-1,0,1},{-1,3,0,1}};
+        const float uv[3][2] = {{0,0},{2,0},{0,2}};
+        const std::uint8_t tint[3][4] = {{255,255,255,192},{255,255,255,192},{255,255,255,192}};
+        std::memcpy(bytes.data(), positions, sizeof(positions));
+        std::memcpy(bytes.data() + 48, uv, sizeof(uv));
+        std::memcpy(bytes.data() + 72, tint, sizeof(tint));
+        REQUIRE(owned_vertices->write(0, bytes.data(), bytes.size(), &error));
+        world = ALMetalRenderTarget::create(*device, descriptor(c), &error);
+        generated = ALMetalRenderTarget::create(*device, descriptor(c), &error);
+        REQUIRE(world); REQUIRE(generated);
+        auto command = device->makeCommandBuffer("UI replay same-world input producer", &error);
+        REQUIRE(command);
+        for (auto* target : {world.get(), generated.get()})
+        {
+            ALMetalRenderPassConfig config;
+            config.colors[0].clear = linear ? ALMetalClearColor{4,2,1,1} : ALMetalClearColor{.25,.5,.75,1};
+            config.depth_store = config.stencil_store = ALMetalStoreAction::store;
+            config.clear_depth = reverse ? .625 : .375;
+            auto pass = target->makeRenderPass(config, &error); REQUIRE(pass);
+            auto encoder = ALMetalRenderEncoder::begin(*command, *pass, "Identical real/generated world clear", &error);
+            REQUIRE(encoder); REQUIRE(encoder->end(&error));
+        }
+        ALMetalTextureDescriptor texture;
+        texture.width = 4; texture.height = 1;
+        texture.format = ALMetalPixelFormat::rgba8_unorm;
+        texture.storage = ALMetalStorageMode::private_gpu;
+        texture.usage = ALMetalTextureUsage::shader_read;
+        coverage = ALMetalTexture::create(*device, texture, &error); REQUIRE(coverage);
+        white = ALMetalTexture::create(*device, texture, &error); REQUIRE(white);
+        const std::array<std::uint8_t,16> alpha_pixels{255,255,255,0, 255,255,255,85, 255,255,255,170, 255,255,255,255};
+        std::array<std::uint8_t,16> white_pixels; white_pixels.fill(255);
+        REQUIRE(coverage->upload(*command,0,0,{},alpha_pixels.data(),16,&error));
+        REQUIRE(white->upload(*command,0,0,{},white_pixels.data(),16,&error));
+        REQUIRE(command->commit(&error));
+        world_pixels = readColor(world->colorTexture(0));
+        world_depth = readDepth(world->depthStencilTexture());
+        CHECK(readColor(generated->colorTexture(0)) == world_pixels);
+        CHECK(readDepth(generated->depthStencilTexture()) == world_depth);
+    }
+    std::vector<std::uint8_t> readColor(const ALMetalTexture* texture)
+    {
+        REQUIRE(texture);
+        std::vector<std::uint8_t> result(c.width*c.height*pixel_bytes);
+        REQUIRE(texture->readback(*device,0,0,{},result.data(),c.width*pixel_bytes,&error));
+        return result;
+    }
+    std::vector<float> readDepth(const ALMetalTexture* texture)
+    {
+        REQUIRE(texture);
+        std::vector<float> result(c.width*c.height);
+        REQUIRE(texture->readback(*device,0,0,{},result.data(),c.width*sizeof(float),&error));
+        return result;
+    }
+    static ALMetalColorWriteMask rgbMask()
+    {
+        return static_cast<ALMetalColorWriteMask>(static_cast<std::uint8_t>(ALMetalColorWriteMask::red) |
+            static_cast<std::uint8_t>(ALMetalColorWriteMask::green) | static_cast<std::uint8_t>(ALMetalColorWriteMask::blue));
+    }
+    ALMetalUIBatch batch(ALMetalScissorRect scissor, std::array<float,4> color)
+    {
+        ALMetalUIBatch value;
+        value.vertices = owned_vertices.get(); value.vertex_lease = owned_vertices;
+        value.vertex_count = 3; value.texcoord_offset = 48; value.color_offset = 72;
+        value.shader = ALMetalUIShader::uniform_color;
+        value.target_width = c.width; value.target_height = c.height;
+        value.viewport = {0,0,double(c.width),double(c.height),0,1}; value.scissor = scissor;
+        value.blend.write_mask = rgbMask();
+        std::copy(color.begin(), color.end(), value.solid_color);
+        for (unsigned i=0;i<4;++i)
+        {
+            value.matrices.modelview_projection[i*4+i]=1;
+            value.matrices.texture0[i*4+i]=1;
+        }
+        return value;
+    }
+    void start(ALMetalUIRenderer& renderer, bool replay)
+    {
+        renderer.setInterpolationUIReplayRequested(replay);
+        REQUIRE(renderer.setFrameBackground(world->colorTexture(0), &error));
+        REQUIRE(renderer.setFrameDepth(world->depthStencilTexture(), &error));
+    }
+    void orderedDraws(ALMetalUIRenderer& renderer)
+    {
+        auto menu = batch({0,6,16,2}, {.1f,.15f,.25f,.6f});
+        REQUIRE(renderer.draw(menu, &error));
+        auto aa = batch({0,3,16,3}, {1,1,1,1});
+        aa.shader = ALMetalUIShader::textured;
+        aa.texture = coverage.get(); aa.texture_lease = coverage;
+        aa.sampler.min_filter = aa.sampler.mag_filter = ALMetalSamplerFilter::nearest;
+        REQUIRE(renderer.draw(aa, &error));
+        auto multiply = batch({8,0,8,3}, {.5f,.75f,.25f,1});
+        multiply.blend.source_rgb = ALMetalBlendFactor::destination_color;
+        multiply.blend.destination_rgb = ALMetalBlendFactor::source_color;
+        REQUIRE(renderer.draw(multiply, &error));
+
+        const ALMetalScissorRect hud_rect{0,0,8,3};
+        auto under = batch(hud_rect, {1,0,0,1});
+        under.blend.enabled = false;
+        under.depth.enabled = true; under.depth.reverse_z = c.reverse_z;
+        under.depth.compare = c.reverse_z ? ALMetalCompareFunction::greater_equal : ALMetalCompareFunction::less_equal;
+        under.matrices.modelview_projection[14] = c.reverse_z ? .75f : -.5f;
+        REQUIRE(renderer.draw(under, &error));
+        REQUIRE(renderer.clearFrameDepthRects(&hud_rect,1,c.reverse_z?0.f:1.f,&error));
+        ALMetalHUDIndexedBatch hud;
+        hud.vertices = owned_vertices.get(); hud.vertex_lease = owned_vertices;
+        hud.indices = owned_indices.get(); hud.index_lease = owned_indices;
+        hud.vertex_count = 3; hud.index_count = 3; hud.texcoord_offset = 48; hud.color_offset = 72;
+        hud.textures[0] = white.get(); hud.texture_leases[0] = white; hud.texture_count = 1;
+        hud.double_sided = true; hud.blend = under.blend; hud.blend.enabled = true;
+        hud.depth = under.depth; hud.depth.write_enabled = true;
+        hud.matrices = under.matrices; hud.target_width = c.width; hud.target_height = c.height;
+        hud.viewport = under.viewport; hud.scissor = {0,0,4,3};
+        hud.matrices.modelview_projection[14] = c.reverse_z ? .875f : -.75f;
+        REQUIRE(renderer.drawHUDIndexed(hud,&error));
+        // This half lies behind the original world: only the ordered localized
+        // clear permits it. The following restore must hide the later probe.
+        hud.scissor = {4,0,4,3};
+        hud.matrices.modelview_projection[14] = c.reverse_z ? .5f : 0.f;
+        REQUIRE(renderer.drawHUDIndexed(hud,&error));
+        REQUIRE(renderer.restoreFrameDepthRects(&hud_rect,1,under.depth.compare,&error));
+        auto hidden_probe = under;
+        hidden_probe.solid_color[0]=0; hidden_probe.solid_color[1]=1; hidden_probe.solid_color[2]=0;
+        hidden_probe.matrices.modelview_projection[14] = c.reverse_z ? .55f : -.1f;
+        REQUIRE(renderer.draw(hidden_probe,&error));
+    }
+    bool changedAt(const std::vector<std::uint8_t>& pixels, unsigned x, unsigned y)
+    {
+        const auto offset=(y*c.width+x)*pixel_bytes;
+        return !std::equal(pixels.begin()+offset,pixels.begin()+offset+pixel_bytes,world_pixels.begin()+offset);
+    }
+};
+}
+
+TEST_CASE("Generated UI replay matches real ordered blend and HUD depth pixels exactly",
+          "[almetal][retained-background][interpolation-ui-replay]")
+{
+    for (bool linear : {false,true}) for (bool reverse : {false,true})
+    {
+        INFO("linear display=" << linear << ", reverse Z=" << reverse);
+        UIReplayFixture f(linear,reverse);
+        f.start(*f.reference,false);
+        f.orderedDraws(*f.reference);
+        REQUIRE(f.reference->endFrame(&f.error));
+        const auto expected=f.readColor(f.reference->outputTexture());
+        const auto expected_depth=f.readDepth(f.reference->outputDepthTexture());
+        CHECK(f.changedAt(expected,1,7)); // RGB-only menu really draws.
+        CHECK_FALSE(f.changedAt(expected,1,4)); // Zero coverage AA texel.
+        CHECK(f.changedAt(expected,5,4)); // Partial coverage plus foreground opacity.
+        CHECK(f.changedAt(expected,12,1)); // Destination-dependent blend.
+        CHECK(f.changedAt(expected,1,1)); CHECK(f.changedAt(expected,6,1)); // Both HUD depth halves.
+        CHECK(expected_depth[1*f.c.width+1] == (reverse ? .875f : .125f));
+        CHECK(expected_depth[1*f.c.width+6] == (reverse ? .625f : .375f));
+        f.start(*f.ui,true);
+        f.orderedDraws(*f.ui);
+        REQUIRE(ALMetalUIRendererTestAccess::replay(*f.ui,*f.generated,&f.error));
+        REQUIRE(f.ui->hasOpenFrame()); // Production helper restores the active real pass.
+        REQUIRE(f.ui->endFrame(&f.error));
+        const auto real=f.readColor(f.ui->outputTexture());
+        const auto generated=f.readColor(f.generated->colorTexture(0));
+        CHECK(real==expected); CHECK(generated==expected); // Every stored byte, including FP16 and alpha.
+        CHECK(f.readDepth(f.ui->outputDepthTexture())==expected_depth);
+        CHECK(f.readDepth(f.generated->depthStencilTexture())==expected_depth);
+        CHECK(f.readColor(f.world->colorTexture(0))==f.world_pixels);
+        CHECK(f.readDepth(f.world->depthStencilTexture())==f.world_depth);
+        for (unsigned p=0;p<f.c.width*f.c.height;++p)
+        {
+            if (!linear) CHECK(real[p*4+3]==255);
+            else
+            {
+                std::uint16_t alpha;
+                std::memcpy(&alpha,real.data()+p*8+6,sizeof(alpha));
+                CHECK(alpha==0x3c00); // RGB-only UI/HUD must preserve world alpha 1.
+            }
+        }
+    }
+}
+
+TEST_CASE("Incomplete generated UI replay keeps real raw and unsupported HUD draws intact",
+          "[almetal][retained-background][interpolation-ui-replay]")
+{
+    for (bool skinned : {false,true})
+    {
+        INFO("unsupported skinned HUD=" << skinned);
+        UIReplayFixture f(false,false);
+        std::shared_ptr<ALMetalBuffer> rigged;
+        std::array<float,16> palette{0,0,0,0, 1,0,0,0, 0,1,0,0, 0,0,1,0};
+        if (skinned)
+        {
+            const float data[24]={-1,-1,0,1, 3,-1,0,1, -1,3,0,1,
+                                 .5f,0,0,0, .5f,0,0,0, .5f,0,0,0};
+            ALMetalBufferDescriptor descriptor; descriptor.length=sizeof(data);
+            descriptor.storage=ALMetalStorageMode::shared;
+            rigged=ALMetalBuffer::create(*f.device,descriptor,&f.error); REQUIRE(rigged);
+            REQUIRE(rigged->write(0,data,sizeof(data),&f.error));
+        }
+        const auto draw=[&](ALMetalUIRenderer& renderer) {
+            auto prefix=f.batch({0,6,16,2},{1,0,0,.5f});
+            REQUIRE(renderer.draw(prefix,&f.error));
+            if (!skinned)
+            {
+                auto raw=f.batch({0,0,16,3},{1,1,1,1}); raw.shader=ALMetalUIShader::textured;
+                raw.texture=f.coverage.get(); // Borrowed native texture, deliberately no replay lease.
+                REQUIRE(renderer.draw(raw,&f.error));
+            }
+            else
+            {
+                ALMetalHUDIndexedBatch hud;
+                hud.shader=ALMetalHUDShader::debug_skinned;
+                hud.vertices=rigged.get(); hud.vertex_lease=rigged;
+                hud.vertex_count=3; hud.weight_offset=48;
+                hud.indices=f.owned_indices.get(); hud.index_lease=f.owned_indices; hud.index_count=3;
+                hud.skin_palette=palette.data(); hud.skin_palette_float_count=palette.size(); hud.skin_joint_count=1;
+                hud.double_sided=true; hud.blend.enabled=false;
+                hud.target_width=f.c.width; hud.target_height=f.c.height;
+                hud.viewport={0,0,double(f.c.width),double(f.c.height),0,1}; hud.scissor={0,0,8,3};
+                for(unsigned i=0;i<4;++i) hud.matrices.modelview_projection[i*4+i]=1;
+                hud.highlight_color[0]=0; hud.highlight_color[1]=1; hud.highlight_color[2]=0;
+                REQUIRE(renderer.drawHUDIndexed(hud,&f.error));
+            }
+            auto suffix=f.batch({8,3,8,3},{0,0,1,1}); suffix.blend.enabled=false;
+            REQUIRE(renderer.draw(suffix,&f.error));
+        };
+        f.start(*f.reference,false); draw(*f.reference); REQUIRE(f.reference->endFrame(&f.error));
+        const auto expected=f.readColor(f.reference->outputTexture());
+        CHECK(f.changedAt(expected,1,7)); CHECK(f.changedAt(expected,12,4));
+        CHECK(f.changedAt(expected,skinned?1:5,1)); // The rejected replay operation still renders its real feature.
+        f.start(*f.ui,true); draw(*f.ui);
+        CHECK_FALSE(ALMetalUIRendererTestAccess::replay(*f.ui,*f.generated,&f.error));
+        CHECK_FALSE(f.error.empty()); f.error.clear();
+        REQUIRE(f.ui->hasOpenFrame()); REQUIRE(f.ui->endFrame(&f.error));
+        CHECK(f.readColor(f.ui->outputTexture())==expected);
+        CHECK(f.readColor(f.generated->colorTexture(0))==f.world_pixels); // No accepted prefix may leak into G.
+        CHECK(f.readDepth(f.generated->depthStencilTexture())==f.world_depth);
+    }
 }
 
 TEST_CASE("almetal: half and double world resolutions preserve color rows and nearest HUD depth",

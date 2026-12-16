@@ -3793,6 +3793,66 @@
       "title": "Reconstruction eligibility fixture cannot locate factored water motion",
       "status": "investigating",
       "next_action": "Preserve actual helper-owner extraction, backward revision comparisons and scope alias; combined build/CI evidence is tracked in [PR126](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/126)."
+    },
+    {
+      "id": "PPD-841",
+      "title": "Interpolation presentation locks the main viewer thread",
+      "status": "investigating",
+      "next_action": "Serialize native pair issuance with the main Surface mutation owner, perform native presented-handler registration/presentation outside application state/event locks, and preserve epoch, cancellation, deadline-tail, pending-pair and lease retirement contracts. Add an actual-path reentrant-call regression before owner retest."
+    },
+    {
+      "id": "PPD-842",
+      "title": "Interpolation reduces real-frame throughput and produces unstable pacing",
+      "status": "ready_for_owner",
+      "next_action": "Preserve the successful 70088/source72b73da9ab owner run and its remaining limits. Generated copies and positive presentation callbacks now progress; owner reports smoother motion. Qualify sustained cadence, source-to-display latency and broader modes before promotion. Interpolation remains default OFF and local. No exact OFF throughput recovery, unique scanout or net output gain is claimed."
+    },
+    {
+      "id": "PPD-843",
+      "title": "Deferred free slots retain observer captures after abandonment",
+      "status": "ready_for_owner",
+      "next_action": "Explicitly empty persistent slot callbacks by swapping into empty local/Ready functions, retain the immediate exactly-once oracle, rebuild and rerun physical native checks before launching."
+    },
+    {
+      "id": "PPD-844",
+      "title": "Interpolation history resets invalidate deferred real display under pressure",
+      "status": "investigating",
+      "next_action": "Retain owner70039/source64586c90c57 responsive presentation progress separately from the failed performance result. Continue PPD845 early display admission and phase timing. The standalone pressure fixture remains failed/unqualified; owner explicitly ended its test-host detour. Preserve hard cancellation, coherent predecessors and ordinary Off behavior."
+    },
+    {
+      "id": "PPD-845",
+      "title": "Optional interpolation work precedes bounded display admission",
+      "status": "investigating",
+      "next_action": "Candidate70040 is owner-rejected as jerky/occasionally freezing, Off recovers. PPD846 tracks the proved split-admission starvation and generation-history/real-epoch recovery contradiction. Keep70040 failed; no repeatOn before corrected transaction proof, and no new test-host detour."
+    },
+    {
+      "id": "PPD-846",
+      "title": "Split display admission starves generation and restarts real display epochs",
+      "status": "investigating",
+      "next_action": "Owner70042 rejects jerky/freezingOn. Generation expiry/copy component passes, but overall pacing remains failed under842. Preserve localcheckpoint; owner orders three separate production promotions/release before returning to real-priority presentation redesign. Do not repeatOn or promote interpolation. Keep existing failed physical-scanout fixture unqualified."
+    },
+    {
+      "id": "PPD-847",
+      "title": "HDR negative fixtures expect rejection of accepted native formats",
+      "status": "open",
+      "next_action": "In separately selected maintenance, reconcile the negative inputs with accepted HDR contracts while retaining positive HDR/lifetime coverage. No repair is selected in interpolation or the completed promotions."
+    },
+    {
+      "id": "PPD-848",
+      "title": "Self-contained function-constant rejection expectations fail on current host",
+      "status": "open",
+      "next_action": "Identify the two rejection calls and verify required-constant API behavior before a scoped fixture or owner repair. Missing required uint7 calls are a source hypothesis; logs do not name the failing call. No repair is selected now."
+    },
+    {
+      "id": "PPD-850",
+      "title": "Interpolation idle ticks inflate FPS and frame-time statistics",
+      "status": "investigating",
+      "next_action": "Exclude idle-only ticks from rendered-frame FPS and frame-time sampling while preserving input, simulation, networking and UI service. Expose actual real and generated presentation rates separately; retain every presentation timestamp in a bounded capture so matched OFF/ON/OFF pacing and frame-age observations can establish the tested benefit or regression."
+    },
+    {
+      "id": "PPD-853",
+      "title": "Darwin final-snapshot fixture lacks interpolation cancellation boundary",
+      "status": "ready_for_owner",
+      "next_action": "Retain the fixed fixture and failed build in the issue67 handoff; production snapshot/cancellation behavior remains unchanged."
     }
   ]
 }

@@ -41,7 +41,9 @@ public:
         capture_failed,
         surface_unavailable,
         surface_submit_failed,
-        submitted
+        submitted,
+        queued,
+        skipped
     };
 
     struct Config

@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-841 -->
+<!-- next-defect-id: PPD-855 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -9027,6 +9027,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-22 current-truth reconciliation: Current Verification/Next action now distinguish the implemented or completed scoped result from retained failures and unexecuted owner/runtime gates. Source/history proof: PPD34820261117 successful healthy replacement history. No new build, viewer run, GPU measurement, owner acceptance or push scope is inferred by this documentation correction.
 
+- 2026-12-15: Issue67 recovery70031/source536fdce807 with interpolationOff reproduces the retained Home capability/attachment/circuit observation family: AIS NotFound52, SimulatorFeatures retry-cap30, attachment expiry18, then last-ping100.946s/circuit dead/logout at13:04:47UTC. No GPU execution failure or On status. Server/session/network/render cause remains unassigned; this is not a valid Off performance baseline. Preserved70021/sourcef0a89b0 was restored with interpolationOff and passes this observed timeout boundary after the next owner login.
+
 ## PPD-349 — Copied checkpoint specifications retain stale version and library metadata
 
 - Status: ready_for_owner
@@ -12311,6 +12313,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 
 - 2026-11-22 current-truth reconciliation: Current Verification/Next action now distinguish the implemented or completed scoped result from retained failures and unexecuted owner/runtime gates. Source/history proof: llappviewer.cpp:5530-5547;actualbody68checks12cases history. No new build, viewer run, GPU measurement, owner acceptance or push scope is inferred by this documentation correction.
+
+- 2026-12-15: Failed issue67 On session70031/source536fdce807 reaches logout13:02:53 with a native final screenshot failure (screen_last.png,0tiles). Capture remains chain_snapshot=false/chain_active=true, but world UI/presentation frame9426 differs from current9428; saveFinalSnapshot returnsfalse before latch/Home copy. No later successful save row. Causality is unassigned. The separate disconnected Off recovery has a successful native snapshot readback. Raw receipts remain private in issue67 evidence.
 
 ## PPD-494 — Atmospheric shader disabled leaves no native lighting target
 
@@ -20455,3 +20459,339 @@ The following811–824 histories are carried forward from published issue68/PR93
 ### History
 
 - 2026-12-15: Registered before repair. This is source-derived test fixture drift during the authorized combined integration, not evidence that native water rendering failed.
+
+
+## PPD-841 — Interpolation presentation locks the main viewer thread
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue67 native presentation owner
+- Discovered: 2026-12-15
+- Original reference: Owner enables retained frame interpolation in build70020/sourceeeb7500 while using Home Spatial75; main rendering/UI stops. Surface/callback/interpolator source is byte-identical to accepted main4198afc14c.
+- Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md); actual-PID LLDB all-thread stacks show main presentationVisibility and a CoreAnimation presented callback waiting on the same Surface state mutex while Metal completion holds it across native presentAtTime and waits in QuartzCore. The private QuartzCore reverse-edge owner is not printed; no exact internal lock identity is invented.
+- Next action: Serialize native pair issuance with the main Surface mutation owner, perform native presented-handler registration/presentation outside application state/event locks, and preserve epoch, cancellation, deadline-tail, pending-pair and lease retirement contracts. Add an actual-path reentrant-call regression before owner retest.
+- Verification: Hang/log/app/source identities captured; bounded LLDB attach/backtrace/detach exits0. Two sample attempts time out15/45seconds without stack output and are retained as failures. Local repair d3f25e8eb2 uses a fixed two-slot completion-to-main handoff and native calls outside application locks. CPU55assertions/5cases and actual-flags syntax pass; old-lock negative control fails3expected assertions. Canonical build/API/GPU and owner continuation remain pending. Owner-approved forced termination and exact70020 recovery with only an interpolationOff session override completed; normal-profile soleOpenHTJ2K0.27.0/log watch verified through subsequent normal Quit.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-15: Registered before repair. Last progress at10:08:56UTC shows501real/2generated submissions,498real/0generated presentations and one old-epoch cancellation; watchdog later expires in RenderGeomDeferred. This is a captured locking failure, separate from the previously repaired null-owner presented-handler crash. The shader-array switch wasOff. Main thread and CoreAnimation callback wait on the same application mutex; native presentation is issued while that mutex is held. Do not equate the inferred QuartzCore reverse edge with a printed native-lock owner.
+
+## PPD-842 — Interpolation reduces real-frame throughput and produces unstable pacing
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Issue67 interpolation submission and presentation owners
+- Discovered: 2026-12-15
+- Original reference: Owner enables candidate70013/source542e34c49a in Home Spatial75/EDR. The PPD841 hang no longer occurs, but owner reports10–12FPS and strange frame(mean) readings; this is not acceptance of the candidate.
+- Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md); actual source-pinned log records positive generated and real presentations, roughly11.4real plus11.2generated callback notifications/second over69seconds, compared with about31.5logged real FPS beforeOn. These callbacks do not certify unique visible display cadence. Repeated two-credit in-flight suspensions/reset/reseeding and variable pair targets/tails remain observed.
+- Next action: Preserve the successful 70088/source72b73da9ab owner run and its remaining limits. Generated copies and positive presentation callbacks now progress; owner reports smoother motion. Qualify sustained cadence, source-to-display latency and broader modes before promotion. Interpolation remains default OFF and local. No exact OFF throughput recovery, unique scanout or net output gain is claimed.
+- Verification: Initial actual-PID LLDB confirms main waiting for the second drawable before producer submission; failed15second sample is retained. Sourcef0a89b0/app70021 splits producer submission and passes seven affected API/GPU suites, but owner still sees11–17FPS and oscillation; Off returns about30FPS. Saved3.912second trace has22.002ms median nontrivial main drawable wait,979.661ms wait in3.335seconds common interior, and12.439ms median named MetalFX GPU Active union. These are different metrics, not additive frame costs. The deferred worker is under combined qualification; see the ledger for complete source, collection gaps and retained failures.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-15: Registered before corrective implementation. Owner's responsive-after-minute answer concerns the freeze only; the subsequent throughput complaint keeps issue67 acceptance and publication open. Viewer FPS counts real main-loop frames; generated callbacks do not increment it. The frame(mean) sample-stat widget may switch between current value and period mean around its rapid-change threshold, but that cannot explain away the real slowdown. Preserve both issues and the executed PPD841 checks.
+
+- 2026-12-15: Owner rejects producer-split70021 pacing and confirms Off recovery. Actual timeline supports moving blocking drawable acquisition off main; it also contains an unclassified large allocation-adjacent gap, so this is not claimed to explain every lost interval. One canonical CPU worker and fixed2 immutable UI slots now separate acquisition/copy from producer admission. Resizing waits by skipping admission until retiring slots are idle, without a main join. Startup authority uses the actual reference route before enabling async admission. No push/main/release authorization or owner acceptance is inferred.
+
+- 2026-12-15: Owner explicitly directs continued work after production promotions. [Selected real-first attempt](work/active/issue-67-presentation-lock.md) uses existing owners with independent R copying, permanent G closure at first R-ready drain, content/epoch guards and a declared50ms real-target allowance. The target no longer derives from slowed FX half-interval; late/native-order constraints remain separate. Local/defaultOff only; no repair or performance acceptance, and no new viewer/host run yet.
+
+- 2026-12-15: Real-first integration source review adds an explicit frozen2/3output-mask requirement: the Bridge otherwise awaits a nonexistent Gcallback after R-only selection and spuriously restarts at500ms. Its current optional-G nonpresentation branch also triggers global restart/cooldown; this attempt separates optional terminal/drop observations from required-real/GPU failure and preserves reversed-positive-order recovery. This is a bounded PPD842 repair, not physical cadence proof.
+
+- 2026-12-15: Real-first70070 built and passed six focused CTests, but four unchanged history-boundary retirement assertions caught an extra Ticket presentation-owner lease. Local acb8e42101 clears that lease on successful acknowledgement; qualified70071 passes all2945 history/observer assertions and six focused suites. The existing native deferred Surface fixture fails paired round1 callback expectation (285/286 assertions); no positive nativeG cadence certificate is inferred. Original standalone/positive oracles remain unchanged. Actual owner On review is next; allocation/native-watch injection and broad acceptance limits remain in the task ledger.
+
+- 2026-12-15: Owner70071 live review fails. Stationary Off logged FPS25.9–26.2; On logged median22.3 and631 positiveR/zeroG callbacks over71s,632Rcopies/zeroGcopies despite603FXencodes. Owner confirms jerky/heavy movement and Off recovery. Source admits R copy only after producerGPU completion, behind future same-queue worlds; G viability is tested after FX. Per-phase wall/GPU envelopes do not isolate active cost. See task ledger for exact counters, failed native fixture, independent log review and selected next investigation. No push/main/release authority or acceptance.
+
+- 2026-12-15: Build70080/source6d7b52df78 completes (297 steps,303.86s), separately named to preserve the running70071 bundle. It encodes prefetched R in the original UI producer before FX, checks G eligibility before generation and holds a bounded fixed opportunity without extending the50ms requested target. Explicit events distinguish GPU readiness from whole-producer completion; early physical scanout remains unproved. Static ARM64/source/signature/OpenHT and source-preservation gates pass; new tests compile but are not executed. Owner explicitly pauses after building until ready. Original/70071 failures, local checkpoints and unaccepted/defaultOff status retained.
+
+- 2026-12-15: Resumed owner70080 run fails at the first prefetched real copy, with repeated readiness-signal rejection. The apparent Off status is a new Bridge's untouched default after preparation short-circuits encoding; it is not evidence that the owner disabled the setting. See PPD849. Owner rejects continued deadline tweaks and asks to rethink presentation integration. Required-real progress must be demonstrated independently of generated output.
+
+- 2026-12-16: Actual70083 review has no G encoding/copy/presentation despite responsive R. OFFbaseline median26.45, ON rendered-loop mean20.7 (notdisplayFPS), laterOFF22.49. Scene workloads differ (projectors19to20, more shadow/probe draws), so a retained-interpolation slowdown is unproved. Owner Midday5s→Shared briefly restores27–30FPS as the main shading-pack probe population drops51to18 then rebuilds52; FPSreturns23–24. Default-probe reset with retained completed default is logged; no postOFFmotion/FX execution witness. Preserve this failed G result and probe-reset confounder.
+
+
+- 2026-12-16: Late-copy70088/source72b73da9ab is built and locally checked: R-first late copy CPUcommit gate, coalesced outer graphics with deferred probe/snapshot turns and bounded idle yield, actual copied-R readiness/50msoptional hold cap. Seven suites pass plain and API/GPU, new queue/pixel-order and claimed-Gclosure regressions pass. Previous70083bundle7858entries unchanged. No live70088 run or output gain; owner review remains pending. See ledger for source, exact commands, resource/capacity caveats and preserved failed controls.
+
+- 2026-12-16: Normal-profile 70088 launch verifies the actual OpenHTJ2K 0.27.0 decoder and Home Spatial 75% / EDR path. First 30-second ON capture ends at 455 real / 441 generated positive callbacks, 452 G encodes and 451/450 submitted/completed G copies; dropped/cancelled/old/stale counters remain zero. Positive within-pair G→R timestamps and intended scheduling are observed, without a complete unique display cadence certificate. Owner reports “OFF — ON felt smoother”; actual OFF occurs 01:10:30 UTC. After the mixed transition period, OFF median 24.2 FPS (five periods) is below the pre-ON 25.35 median (six periods); cause and exact recovery remain unproved. No requested interpolation status or renderer failed-closed transaction follows OFF through 01:11:33. The full session remains open and continuously watched; private capture and owner result retained. No default, push, merge or release promotion.
+
+## PPD-843 — Deferred free slots retain observer captures after abandonment
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Issue67 deferred presentation owner
+- Discovered: 2026-12-15
+- Original reference: Local candidate e3032fc844, almetaldeferredpresenter.mm release() and copy-completion observer transfer; native worker fixture immediate destruction check at deferred_presenter_test347 fails. This candidate has not been run as a viewer.
+- Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md); actual API/GPU run has4cases/283assertions,282pass and one failure: generated weak lease expires while observer destruction remains0 instead of1. Installed libc++ small-buffer std::function move clones without necessarily clearing its source.
+- Next action: Explicitly empty persistent slot callbacks by swapping into empty local/Ready functions, retain the immediate exactly-once oracle, rebuild and rerun physical native checks before launching.
+- Verification: Original candidate fails one immediate assertion in4worker cases; raw receipt/binary are retained. Fixed536fdce807/app70031 passes canonical build and eight API/GPU suites, including the unchanged4-case283assertion worker oracle and actual real-only/generated Surface adapters. No validation errors; owner joint interpolation continuation remains pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-15: Native fixture exposes retained callback while image lease is already retired. Read-only review confirms libc++ source semantics; do not weaken the immediate destruction assertion or substitute a sleep. This record follows the local repair draft and precedes its canonical qualification; chronology is retained explicitly.
+
+## PPD-844 — Interpolation history resets invalidate deferred real display under pressure
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue67 interpolation admission and presentation owners
+- Discovered: 2026-12-15
+- Original reference: Owner reports frozen display in70031/source536fdce807 after enabling interpolation at Home Spatial75/EDR. Main rendering continues about20FPS; only1positive real and0generated presentation callbacks accumulate.
+- Evidence: [Issue67 live failure and source diagnosis](work/active/issue-67-presentation-lock.md); two independent source reviews trace budget-denial preparation to Bridge suspend/CancelGuard and shared Surface epoch invalidation. Deferred worker checks that epoch and silently releases committed real snapshots.
+- Next action: Retain owner70039/source64586c90c57 responsive presentation progress separately from the failed performance result. Continue PPD845 early display admission and phase timing. The standalone pressure fixture remains failed/unqualified; owner explicitly ended its test-host detour. Preserve hard cancellation, coherent predecessors and ordinary Off behavior.
+- Verification: Owner70031 On failure is retained, no performance gain. Source9977ee0a8a/app70037 adds typed coherent Spatial skips and withheld post-gap midpoint. Canonical build,21CPUcases/1994assertions,346ARM64/signature/source/harness pass. Original targeted hard-reset control fails the expected copy assertion; repaired standalone fixture fails one first-burst positive-present assertion, and later faithful Off-prerequisite attempts fail before interpolation. None are counted as a pass. Other8native suites pass49cases/3266064assertions with API/GPU validation. Final source64586c90c57/app70039 is qualified and owner confirms responsive On then recovered Off. Both On phases advance real/generated callbacks; the full8879574-byte startup-to-Goodbye14:15:16UTC log is continuously watched without gaps. Actual display cadence, broad cancellation qualification and performance acceptance remain unproved. Original LLDB timeout/no stacks is retained.
+- Owner verification: failed
+- Push approval: not_granted
+
+### History
+
+- 2026-12-15: Registered before next repair. In-flight active2 denial invalidates motion history and Bridge effect predecessor; denial and following seed reset also cancel the Surface epoch used by real-only display snapshots. The actual live series repeats denial every third submitted real frame, then warmup. Final producer3244real/19generated, positivecallback1real/0generated, deferredqueued2154/skipped1090/copies28/28, stale/cancelled/old0. These observations establish a serious presentation failure despite completed GPU work.
+
+## PPD-845 — Optional interpolation work precedes bounded display admission
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue67 interpolation admission and presentation owners
+- Discovered: 2026-12-15
+- Original reference: Owner70039/source64586c90c57 Home Spatial75/EDR On stays responsive and Off recovers FPS, but the performance goal fails.
+- Evidence: [Issue67 live failure and source diagnosis](work/active/issue-67-presentation-lock.md). Complete immediate Off6 mean31.733FPS versus On6 mean22.633FPS. In the first33seconds,757real producers have318deferred admissions and439rejections; copies316/315 and positive real/generated callbacks315/187. These are callback notifications, not a unique visible refresh measurement. Source encodes MetalFX before deferred slot admission; rejected producers still commit. Of502ready MetalFX outputs,250are withheld after committed real-only budget skips, whether or not those real worlds obtained display admission.
+- Next action: Candidate70040 is owner-rejected as jerky/occasionally freezing, Off recovers. PPD846 tracks the proved split-admission starvation and generation-history/real-epoch recovery contradiction. Keep70040 failed; no repeatOn before corrected transaction proof, and no new test-host detour.
+- Verification: Registered before repair. Eight affected native suites passed API/GPU validation for70039, but the separate pressure scanout fixture remains failed/unqualified. Existing MetalFX busy-union median12.439ms is a per-call workload observation, not an additive frame budget; at58%display rejection the optimistic avoided-work ceiling is about7.2ms per rendered world, not a promised gain. Candidatea042ae120022/app70040 now passes canonical build,8native API/GPU suites(50cases/3266137assertions),21CPUcases/1994assertions,346ARM64/signature/source gates. Early Spatial capacity/terminal reservation and queued-only gap semantics are implemented, but owner70040 rejects their live behavior. The29s run has Offselected6mean32.05FPS/On2mean28.1 but positivecallback deltas only69real/29generated; resets discard many completed snapshots. Phase timing receipt and failed expectations are retained under846. Separate standalone pressure fixture remains failed/unqualified; no performance/cadence/allocation/owner acceptance.
+- Owner verification: failed
+- Push approval: not_granted
+
+### History
+
+- 2026-12-15: Owner confirms70039 stays responsive, then interpolationOff restores FPS. Retain the successful bounded presentation progress separately from the failed performance result. Actual acquisition-versus-GPU slot residency split is unmeasured; do not attribute every rejected frame to drawable acquisition or increase queue depth to hide pressure.
+
+## PPD-846 — Split display admission starves generation and restarts real display epochs
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue67 interpolation admission and presentation owners
+- Discovered: 2026-12-15
+- Original reference: Owner rejects70040/sourcea042ae120022 as jerky and occasionally freezing; interpolationOff recovers. No repeatOn is requested. Region restart is imminent after the normal Quit.
+- Evidence: [Issue67 live failure and source diagnosis](work/active/issue-67-presentation-lock.md). At real producer3, earlydisplaySkip1 coexists with queued3/skipped0: preparation declines motion but terminalUI consumes a freed slot for the same real-only producer. The first time-discontinuity rejection at real32 is immediately followed by missing Bridge predecessor at real33. Real39→59 adds20queued/ready/retired producers while copies stay11/11 and acquisitions12, with stale/drop/cancel0. Source traces soft generation history rejection to shared Surface epoch invalidation before acquisition.
+- Next action: Owner70042 rejects jerky/freezingOn. Generation expiry/copy component passes, but overall pacing remains failed under842. Preserve localcheckpoint; owner orders three separate production promotions/release before returning to real-priority presentation redesign. Do not repeatOn or promote interpolation. Keep existing failed physical-scanout fixture unqualified.
+- Verification: Registered before repair.70040's selected8native suites/50cases pass but miss this liveness counterexample. New4ea9d0143bee/70042 passes canonical build, focused compatible-copy/expiry/no-predecessor/fresh-seed/hardcut/context/Surface GPU control689assertions, plus8native suites(50cases/3266137assertions),21CPUcases/1994assertions and ARM64/signature/source/harness/static gates. Live cadence/performance/owner acceptance and allocation census remain unproved; original scanout fixture remains failed/unqualified.29s timing means(ms,distinct populations) producerwall62.719/nativeGPUinterval11.386, readywait0.0183, acquisitionG12.547/R12.926, copywall52.700/nativeGPUinterval24.050, slot71.114. Nested wall/GPU intervals are not additive or exclusive GPU busy time; they do not explain all epoch-discarded producers. Actual elapsed values/predicate operands are unlogged; the time-discontinuity source guard proves time rejection, not each numeric delta.
+- Owner verification: failed
+- Push approval: not_granted
+
+### History
+
+- 2026-12-15: Keep70040 rejected, even though its real-loop FPS rises to28.1. Positive callback deltas69real/29generated in29s are not acceptable display cadence. No logged GPU/circuit failure; full3422092-byte startup→Goodbye14:33:40 log matches raw watch. One TextureFetch residue-cleanup warning remains PPD482. No new live test before the region restart.
+
+
+## PPD-847 — HDR negative fixtures expect rejection of accepted native formats
+
+- Status: open
+- Confirmation: reproduced
+- Owner: Baseline native fixture maintenance
+- Discovered: 2026-12-15
+- Original reference: Issue127 source39dcd1c729 qualification reports four negative cases/eight assertions expecting RGBA16F rejection from glow combine, display sampling and presentation-reference capture.
+- Evidence: [Issue127 production qualification](work/active/issue-127-apple-gpu-arrays.md), preserved current/earlier raw test logs and source-identical main4198 owner/test files.
+- Next action: In separately selected maintenance, reconcile the negative inputs with accepted HDR contracts while retaining positive HDR/lifetime coverage. No repair is selected in interpolation or the completed promotions.
+- Verification: Earlier almetal_tests binary SHA2563282b5eff8cbf459efa1a4f7f06b6068621911dbfd9d9b586d3e2fa8cb1e4b2a reproduces exactly the same four cases/eight failures with Metal API/GPU validation. Main explicitly permits these HDR formats; the failing capture uses a texture copy rather than promoted shader math. No assertions were relaxed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-15: Preserved as independent baseline debt during issue127, before any future repair. Recorded locally after ordered production promotions; not included in the already dispatched Alpha18 source.
+
+## PPD-848 — Self-contained function-constant rejection expectations fail on current host
+
+- Status: open
+- Confirmation: reproduced
+- Owner: Baseline native fixture maintenance
+- Discovered: 2026-12-15
+- Original reference: Uninstrumented almetal_function_constants_test fails six of431 assertions in two rejection calls on39dcd1c729.
+- Evidence: [Issue127 production qualification](work/active/issue-127-apple-gpu-arrays.md), current/earlier binary logs and unchanged self-contained inline MSL/pipeline/library owners.
+- Next action: Identify the two rejection calls and verify required-constant API behavior before a scoped fixture or owner repair. Missing required uint7 calls are a source hypothesis; logs do not name the failing call. No repair is selected now.
+- Verification: Earlier binary SHA2563282b5eff8cbf459efa1a4f7f06b6068621911dbfd9d9b586d3e2fa8cb1e4b2a reproduces the same six failures. The test compiles local MSL, never promoted builtin/Aurora code. Other425 assertions, including pixel specialization, pass; pipeline/encoder/world-library cache groups pass. No code or expectation changed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-15: Reproduced independently before any future repair; preserved locally with exact limits after issue127/125/130 promotions. Not part of Alpha18 source.
+
+
+
+
+
+## PPD-849 — Shared-event device check rejects interpolation real-frame delivery
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: Issue67 command synchronization and presentation owners
+- Discovered: 2026-12-15
+- Original reference: Owner resumes exact70080/source6d7b52df78 in Home/fullscreen/Spatial75/EDR. Enabling interpolation leaves the displayed scene/UI frozen; the owner cannot disable it through that frozen UI.
+- Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md). At23:38:42 required-real preparation reports `GPU readiness signal requires this device's uncommitted command and shared event`, repeated through occurrence1400 at23:40:31. The actual SDK specifies nil device for MTLSharedEvent; the helper incorrectly requires equality with the command device. The existing producer-order tests fail2/3 with all MTL environment overrides removed, on the same binary whose API/GPU validation run passes. Raw log, sample and source identity remain private.
+- Next action: Remove the invalid device-local requirement for device-independent shared events, retain native type/uncommitted/nonzero/closed-pass checks, and run the actual synchronization tests with validation OFF and ON. Then qualify real-frame presentation takeover/release before requesting another generated-frame review. No deadline tuning or performance/promotion claim.
+- Verification: Plain-Metal negative control on test binary4315fc053ad587c87963bbe6e05b1d150d77f76275a978bc9ee649e4ab292a35 exits42 in0.16s: producer-order2/3 cases fail at prepareReal,53assertions/2failures. Six earlier API/GPU CTests passed; validation-wrapped success does not cover the production environment. Sample has only2 main-thread observations and does not prove a deadlock. Viewer force-stopped after capture at23:40:38; no normal Quit.
+- Owner verification: passed
+- Push approval: not_granted
+
+### History
+
+- 2026-12-15: Local e2b2de3e2d removes only the invalid device equality, checks the MTLSharedEvent protocol and retains existing uncommitted/native-status/nonzero/closed-pass requirements. No queue, deadline, history, shader or resource-retirement behavior changes. New direct GPU signal regression records device nil in plain Metal and nonnil under validation. Same old binary4315fc control passes3/3 with API/GPU validation and fails2/3 plain. Corrected binary024943e7 passes all7selected CTests in each environment (66cases/298887assertions per run); direct signal15assertions also pass each. Canonical295-step build227.84s, ARM64/source/OpenHT/ad-hoc signature and strict source gates pass. Candidate70083/sourcee2b2de3e2d is built but not launched. Real display takeover and user-visible interpolation remain pending; old70080 failure stays retained.
+
+- 2026-12-16: Owner70083 review stays responsive/smooth; no required-real signal rejection or recurring failed-closed loop. This accepts the narrow PPD849 freeze correction only. The first30s contains421completedRcopies/410positiveRcallbacks and zeroG; fullrequested84s ends1129positiveR/G0,1140producerRcopies/onefallback and zeroGencoding/copies. PPD842 remains unresolved; no whole-interpolation promotion follows.
+
+
+## PPD-850 — Interpolation idle ticks inflate FPS and frame-time statistics
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue67 viewer statistics and native presentation metrics
+- Discovered: 2026-12-16
+- Original reference: Owner's 70088/source72b73da9ab screenshot shows 172.9 FPS, mean 9.1 ms and median 5.1 ms while interpolation is enabled. The actual admitted-display log reports about 16 real renders per second with additional generated presentations.
+- Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md). Coalesced outer ticks still execute idle(), update_statistics() increments LLStatViewer::FPS, and object updates sample the tick interval as FRAMETIME. Those input/network service iterations do not render or present a new frame. Private screenshot and exact log retained.
+- Next action: Exclude idle-only ticks from rendered-frame FPS and frame-time sampling while preserving input, simulation, networking and UI service. Expose actual real and generated presentation rates separately; retain every presentation timestamp in a bounded capture so matched OFF/ON/OFF pacing and frame-age observations can establish the tested benefit or regression.
+- Verification: Source chain and live screenshot/log agree before repair. Implementation, focused regression checks, build and owner verification pending. Native positive callbacks are not a physical scanout or input-to-photon guarantee.
+- Owner verification: failed
+- Push approval: not_granted
+
+### History
+
+- 2026-12-16: Registered before corrective implementation. Owner explicitly requests counter repair, separate real/generated FPS and verification of interpolation benefit. Reuse issue67 and its in-flight accepted lineage; no baseline reset or promotion is implied.
+
+- 2026-12-16: Counter/timestamp source c3d656e206 builds 70099 and passes three counter CTest entries, eight selected native suites in plain and API/GPU validation, and 29 offline reducer tests. Initial tooltip type compile failure is fixed and retained. Normal-profile OFF launch verifies the actual decoder and continuous log binding. Live UI correctness and matched OFF/ON/OFF benefit verification remain pending; no counter screenshot or callback-only count is a complete performance certificate.
+
+- 2026-12-16: The first live reduction fails closed on a pre-existing unscoped `presentation_noise` shader-noise metric sharing the collector prefix, and on absent build_id in the launch receipt. Native records and all three windows remain intact. Source attribution to almetalworld.cpp15235 establishes that the noise row is not a drawable callback. Repair only the offline decoder to census and exclude this named unrelated metric; retain strict scope checks for native event rows. Supplement receipt build identity from the independently verified application version and canonical Release configuration, then reduce the same immutable capture without a viewer rerun.
+
+
+### Owner-selected exclusion —2026-12-16
+
+The70099 live comparison finishes, but the owner reports heavier controls and
+explicitly prefers70088 plus the usual single FPS display. Expanded native metrics
+and additional FPS rows are excluded from the UI-repair branch, which starts from
+exact70088. Counter-math tests remain valid scoped evidence; they do not activate
+publication approval for the rejected expanded candidate. PPD850 remains open for
+a separately selected minimal correction, with no automatic resumption in PPD851/852.
+
+## PPD-851 — Interpolation flickers transparent UI, HUDs and avatar name tags
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: Issue67 UI composition owners
+- Discovered: 2026-12-16
+- Original reference: Owner-selected preserved70088/source72b73da9ab at Home, interpolation ON; two owner screenshots show translucent UI and top-menu regions.
+- Evidence: [Issue67 UI and animation investigation](work/active/issue-67-presentation-lock.md). Raw owner screenshots remain private. Reported symptoms include transparent UI borders/HUD portions flickering, avatar-name flicker and world bleeding through the top menu during camera turns.
+- Next action: Publish the owner-accepted scoped repair for review under the standing authorization. Keep interpolation default OFF and issue67 open for broader cadence/latency/allocation/mode qualification; merge remains separately authorized.
+- Verification: Actual70088 capture joins MetalFX current color1559/previous1457/depth1565/motion1563/fullUI7288 to generated1583 and the paired drawable copies. Menu background cb6/re1/draw181 uses source-alpha blending with RGB-only writes. Generated texture already leaks world detail through menu/conversation UI; both final copies exactly match their own input RGB8 PNG after row flip. Earliest inspected incorrect boundary is native generated output. Internal MetalFX kernels and float-alpha values are not claimed. Repair and owner verification remain pending.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-16: Registered before repair. Owner says70088 feels clearly better than70099 and requires these fixes to start from70088. Preserve the later counter candidate and its adverse owner response separately; do not silently carry it into the UI candidate.
+
+### Actual-frame attribution — 2026-12-16
+
+Owner confirms stationary transparent UI/menu flicker in exact70088. OFF and ON
+captures complete; the initial concern that G had no captured producer is resolved
+by captured public MetalFX API/resource identities. The native output has the
+reported world bleed before final presentation. Private API/pipeline/export/census
+receipts are retained; source/index/capture hashes are unchanged after replay.
+Apple [WWDC25 UI guidance](https://developer.apple.com/videos/play/wwdc2025/211/)
+explains the limitations of reversing blended UI and offers separate UI rendering.
+The selected correction replays exact native UI operations onto world-only G;
+it does not approximate destination-dependent blend modes with an alpha overlay.
+### Owner70098 acceptance — 2026-12-16
+
+Source7284e5b517/app70098 is based on exact70088 and excludes the later counter
+candidate. Owner confirms stationary menu/HUD are steady, then toolbar normal
+and menu/HUD/names steady while turning. The same process has actual positive
+real/generated presentations, not an all-real fallback; motion/output is
+2592x1626→3456x2168 with EDR. Selected native suites pass plain/API/GPU validation;
+actual GPU UI fixtures match every RGBA8/FP16 byte and depth in both Z conventions
+(30934assertions/9cases, including two new compositor cases). Canonical all-target
+build,289portable tests(one skip), strict audit and ARM64/import/source/OpenHTJ2K/
+ad-hoc signature checks pass after the retained snapshot-fixture failure is fixed.
+All7858original70088app entries remain unchanged. No general FPS/latency gain,
+whole-frame allocation certificate, five-view or full-mode acceptance is claimed.
+New leases can extend COW retention and the extra UI pass has unmeasured cost.
+Publication approval follows the owner standing authorization for this accepted
+scope; it does not authorize default-branch merge or release.
+
+
+## PPD-852 — Coalesced idle ticks slow toolbar reveal animation
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue67 toolbar animation owner
+- Discovered: 2026-12-16
+- Original reference: Owner reports extremely slow auto-hidden bottom-toolbar slide-up with interpolation ON in70088/source72b73da9ab.
+- Evidence: [Issue67 UI and animation investigation](work/active/issue-67-presentation-lock.md). Source LLToolBarView::draw/updateAutoHide runs once per UI draw, while LLSmoothInterpolation::updateInterpolants resets the shared delta every idle tick, including service-only coalesced ticks.
+- Next action: Include the accepted per-edge elapsed-clock repair in the scoped review branch. Keep global interpolation clocks and the separately reported counter work unchanged.
+- Verification: Source-confirmed time-domain mismatch; the interpolant consumed by a draw includes only the last idle tick, losing intervening elapsed animation time. Conditional arithmetic explains slowdown but no measured slowdown factor or owner repair verification is claimed.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-16: Registered before repair. Separate from PPD851 pixel attribution and PPD850 statistics. Name-tag positional smoothing has a similar display-only consumer; investigate separately without assuming it causes flicker.
+
+
+### Capture and toolbar progress — 2026-12-16
+
+PPD852 local toolbar correction88656d7e9e on the exact70088 product base passes
+canonical doctor/configure and focused32-check CTest; full review app build is
+paused for capture and owner verification remains pending. PPD851 current-session
+capture attach fails without the launch prerequisite. Owner authorizes closing and
+reopening exact70088 with MTL_CAPTURE_ENABLED=1; new source/hash/actual decoder and
+byte-zero watcher are verified, and the layer boundary is capturable. No behavioral
+UI composition repair is selected before actual attachment evidence. See the
+[Issue67 ledger](work/active/issue-67-presentation-lock.md) for precise identities.
+
+### Owner70098 acceptance — 2026-12-16
+
+Owner confirms the hidden toolbar now slides normally with interpolation ON.
+Canonical32-check timing regression passes; source7284e5b517/app70098 preserves
+hover/linger/geometry and global simulation clocks. Name-tag overlap damping
+remains a separate source lead; this acceptance covers toolbar timing and the
+reported name flicker repaired by PPD851, not a new positional-smoothing claim.
+
+
+## PPD-853 — Darwin final-snapshot fixture lacks interpolation cancellation boundary
+
+- Status: ready_for_owner
+- Confirmation: reproduced
+- Owner: Issue67 snapshot fixture maintenance
+- Discovered: 2026-12-16
+- Original reference: Canonical all-target build of UI candidateece6948b20 stops at1713/1826 on undeclared gGL in generated actual_final_snapshot.cpp104.
+- Evidence: [Issue67 UI/build investigation](work/active/issue-67-presentation-lock.md). Both save_final_snapshot_fixture.cpp and its generator are unchanged from owner-selected70088/source72b73da9ab; that baseline saveFinalSnapshot already calls coalesceMetalDisplayForPendingCopies(false) under LL_DARWIN.
+- Next action: Retain the fixed fixture and failed build in the issue67 handoff; production snapshot/cancellation behavior remains unchanged.
+- Verification: Added a synthetic renderer boundary and cancellation-before-idle/capture assertion, including repeated calls. Standalone Darwin ASan/UBSan and canonical CTest pass12cases/72checks; complete canonical7284e5b517 build passes. Original1713/1826 compile failure is retained. No production code changes belong to this correction.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-16: Registered before correction. This is a missing test boundary, not a production UI defect. The standalone command previously left LL_DARWIN undefined while the canonical target defines it, allowing the direct fixture run to miss the unsupported branch.
+
+## PPD-854 — Routine diagnostics perform work on normal frame paths
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue67 diagnostic cleanup
+- Discovered: 2026-12-16
+- Original reference: Owner requests cleanup after the70098 source audit, preserving accepted UI fixes and the usual FPS display.
+- Evidence: [Hot-path audit](work/active/issue-67-hot-path-audit.md) identifies per-frame verbose interpolation status construction, routine synchronous resource censuses, log-only completion polling and shadow-source diagnostic timing. Active paths are proven; CPU/FPS impact is unmeasured. The expanded70099 metrics attempt is excluded.
+- Next action: Publish and merge the owner-accepted70105 scoped UI/diagnostic repair through PR132, honoring the explicit main/push instruction. Keep continuous log review through Quit; broader issue67 qualification remains open.
+- Verification: Local70105/sourcebada2a2240 passes canonical build, ten focused entries plain and API/GPU validation, explicit quiet-controller OFF case14assertions, source/app/ARM64/signature/provenance checks. Owner logs in at Home; normal routine log rows are absent as intended. UI/FPS sources and metallib are preserved. Owner tests and says “seems ok”; scoped acceptance is recorded without a quantitative performance claim.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-16: Registered before repair. Reuse issue67 and its accepted70098/70088 lineage; no baseline reset, FPS-counter changes, idle scheduling rewrite or resource lifetime removal. Owner authorizes local cleanup, build and launch only.
+
+- 2026-12-16: Final70105/sourcebada2a2240 follows two retained build failures (seconds-wrapper conditional, dangling-else). Initial generic controller CTest selector matches no hidden cases; ten intended entries pass and explicit hidden OFF case passes14assertions. No application failure is inferred from that selection error. Package checks preserve all7858original70088entries and70098executable/metallib. Normal-profile run starts11:20:27UTC, actual OpenHT decoder is observed, owner logs in11:20:52. No agent camera/environment/login actions. Logs remain continuously watched; broader PPD842/850 limits and owner test remain open.
+
+- 2026-12-16: Owner accepts70105 with “seems ok”, then explicitly directs committing to main and pushing to GitHub. This authorizes the scoped interpolation/UI/diagnostic stack in PR132; defaultOFF and usual FPS remain. Broader PPD842/850 and asset/material warnings stay open. No release or performance-gain certificate is inferred.

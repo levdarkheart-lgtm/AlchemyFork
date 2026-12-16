@@ -476,6 +476,29 @@ bool ALMetalCommandBuffer::useResource(const ALMetalResourcePlanning::View& view
     setError(error, "Metal resource use could not retain the exact current backing"); return false;
 }
 
+bool ALMetalCommandBuffer::signalSharedEvent(void* native_shared_event, std::uint64_t value, std::string* error)
+{
+    id<MTLSharedEvent> event = (__bridge id<MTLSharedEvent>)native_shared_event;
+    // Shared events are device-independent. MTLEvent.device is nil for a
+    // native MTLSharedEvent, though validation wrappers can expose a device.
+    // Its identity/lifetime is retained by the caller and encoded command;
+    // comparing event.device would reject the normal, unwrapped GPU path.
+    if (!mImpl || !mImpl->command_buffer || mImpl->committed || !event || !value ||
+        ![event conformsToProtocol:@protocol(MTLSharedEvent)] ||
+        mImpl->command_buffer.status >= MTLCommandBufferStatusCommitted)
+    { setError(error, "GPU readiness signal requires an uncommitted command, shared event and nonzero value"); return false; }
+    if (mImpl->resource_plan)
+    {
+        const auto scope = mImpl->resource_plan->stats();
+        if (!scope.valid || scope.retired || scope.submitted || scope.active_pass)
+        { setError(error, "GPU readiness signal requires all typed encoding passes to be closed"); return false; }
+    }
+    @try { [mImpl->command_buffer encodeSignalEvent:event value:value]; }
+    @catch (NSException*)
+    { setError(error, "GPU readiness signal was rejected by the current native encoding state"); return false; }
+    return true;
+}
+
 bool ALMetalCommandBuffer::commit(std::string* error)
 {
     if (!mImpl || !mImpl->command_buffer)

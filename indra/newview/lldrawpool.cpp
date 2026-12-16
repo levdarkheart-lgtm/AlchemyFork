@@ -563,6 +563,7 @@ void LLRenderPass::captureMetalHUDBatch(
 {
     LLVertexBuffer* buffer = params.mVertexBuffer.get();
     ALMetalHUDIndexedBatch batch;
+    const bool replay = gGL.isMetalUIInterpolationReplayRequested();
     batch.shader = pbr_opaque
         ? ALMetalHUDShader::pbr_opaque
         : pbr_alpha ? ALMetalHUDShader::pbr_alpha
@@ -583,6 +584,11 @@ void LLRenderPass::captureMetalHUDBatch(
     if (complete_geometry)
     {
         batch.vertices = buffer->getMetalVertexBuffer();
+        if (replay)
+        {
+            batch.vertex_lease = buffer->getMetalVertexBufferLease();
+            batch.index_lease = buffer->getMetalIndexBufferLease();
+        }
         batch.position_offset = buffer->getOffset(
             LLVertexBuffer::TYPE_VERTEX);
         batch.texcoord_offset = buffer->getOffset(
@@ -616,7 +622,8 @@ void LLRenderPass::captureMetalHUDBatch(
                     sizeof(batch.matrices.texture0));
     }
 
-    const auto metal_texture = [](LLViewerTexture* texture)
+    const auto metal_texture = [replay](LLViewerTexture* texture,
+        std::shared_ptr<const ALMetalTexture>& lease)
         -> ALMetalTexture*
     {
         if (texture)
@@ -657,6 +664,7 @@ void LLRenderPass::captureMetalHUDBatch(
         if (image)
         {
             image->forceUpdateBindStats();
+            if (replay) lease = image->getMetalTextureLease();
         }
         return image ? image->getMetalTexture() : nullptr;
     };
@@ -676,8 +684,8 @@ void LLRenderPass::captureMetalHUDBatch(
             emissive = LLViewerFetchedTexture::sWhiteImagep.get();
         }
         batch.texture_count = 1;
-        batch.textures[0] = metal_texture(base_color);
-        batch.emissive_texture = metal_texture(emissive);
+        batch.textures[0] = metal_texture(base_color, batch.texture_leases[0]);
+        batch.emissive_texture = metal_texture(emissive, batch.emissive_lease);
         LLGLTFMaterial::TextureTransform::Pack packed;
         material->mTextureTransform[
             LLGLTFMaterial::GLTF_TEXTURE_INFO_BASE_COLOR].getPacked(packed);
@@ -710,7 +718,7 @@ void LLRenderPass::captureMetalHUDBatch(
             {
                 texture = LLViewerFetchedTexture::sWhiteImagep.get();
             }
-            batch.textures[index] = metal_texture(texture);
+            batch.textures[index] = metal_texture(texture, batch.texture_leases[index]);
         }
     }
 
@@ -752,6 +760,12 @@ void LLRenderPass::captureMetalHUDEmbossBatch(
     bump_texture->setActive();
     bump_image->forceUpdateBindStats();
     batch.vertices = buffer->getMetalVertexBuffer();
+    if (gGL.isMetalUIInterpolationReplayRequested())
+    {
+        batch.vertex_lease = buffer->getMetalVertexBufferLease();
+        batch.index_lease = buffer->getMetalIndexBufferLease();
+        batch.texture_leases[0] = bump_image->getMetalTextureLease();
+    }
     batch.position_offset = buffer->getOffset(
         LLVertexBuffer::TYPE_VERTEX);
     batch.texcoord_offset = buffer->getOffset(

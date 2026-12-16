@@ -199,6 +199,13 @@ public:
     bool registerExternalBacking(void* native_resource, ALMetalResourcePlanning::View& output,
                                  std::string* error = nullptr) const;
 
+    // Explicit synchronization encoding, after all encoders/passes ended.
+    // A signal proves preceding GPU work reached that point; it does not
+    // complete this command or retire its resource/consumer owners.
+    // MTLSharedEvent is device-independent; its device property may be nil.
+    bool signalSharedEvent(void* native_shared_event, std::uint64_t value,
+                           std::string* error = nullptr);
+
     bool commit(std::string* error = nullptr);
     bool waitUntilCompleted(std::string* error = nullptr);
     bool commitAndWait(std::string* error = nullptr);

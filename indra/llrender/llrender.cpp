@@ -40,9 +40,12 @@
 #include "alprojection.h"
 #include "llcamera.h"
 #include "llthread.h"
+#include "llframetimer.h"
+#include "alwarningdiagnostics.h"
 
 #if LL_DARWIN
 #include "almetaldevice.h"
+#include "almetaldiagnostictelemetry.h"
 #include "almetalresource.h"
 #include "almetalsurface.h"
 #include "almetaluirenderer.h"
@@ -812,6 +815,7 @@ void LLRender::setMetalBackend(ALMetalDevice* device, ALMetalFrameScheduler* sch
     mMetalUICaptureFirstFailure.clear();
     mMetalUIReplacementEnabled = true;
     mMetalUISurfaceFrameSubmitted = false;
+    mMetalUISurfaceFrameDeferred = false;
     if (!device || !scheduler)
     {
         return;
@@ -854,7 +858,8 @@ bool LLRender::beginMetalUITextureCapture(
     EMetalUICaptureMode mode,
     EMetalUICaptureStorage storage,
     std::unique_ptr<ALMetalTexture>* reusable_output,
-    bool linear_display)
+    bool linear_display,
+    bool interpolation_ui_replay)
 {
     const bool authoritative =
         mode == EMetalUICaptureMode::NATIVE_AUTHORITATIVE;
@@ -908,6 +913,7 @@ bool LLRender::beginMetalUITextureCapture(
         return false;
     }
     mMetalUICaptureCacheIndex = cache_index;
+    mMetalUICaptureRenderer->setInterpolationUIReplayRequested(interpolation_ui_replay);
     if ((background && !mMetalUICaptureRenderer->setFrameBackground(
                            background, &error)) ||
         (depth && !mMetalUICaptureRenderer->setFrameDepth(depth, &error)))
@@ -1297,6 +1303,12 @@ bool LLRender::hasMetalUITextureCapture() const noexcept
     return mMetalUICaptureRenderer != nullptr && mMetalUICaptureComplete;
 }
 
+bool LLRender::isMetalUIInterpolationReplayRequested() const noexcept
+{
+    return mMetalUICaptureRenderer &&
+        mMetalUICaptureRenderer->interpolationUIReplayRequested();
+}
+
 bool LLRender::requestMetalUITextureCapturePixel(S32 x, S32 y)
 {
     if (!mMetalDevice || !mMetalUICaptureRenderer ||
@@ -1594,31 +1606,92 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
         (mMetalUICaptureBatches != 0 || mMetalUICaptureUsesDepth);
     bool submitted = false;
     bool surface_submitted = false;
+    bool surface_queued = false, surface_skipped = false;
     if (exact && present_surface && mMetalUISurface)
     {
         submitted = mMetalUICaptureRenderer->endFrameAndPresent(
             *mMetalUISurface, &error, interpolation);
-        const auto status = mMetalUICaptureRenderer->interpolationStatus();
-        mMetalFrameInterpolationStatus = "Frame interpolation: " + status.state;
-        if (!status.reason.empty()) mMetalFrameInterpolationStatus += " — " + status.reason;
-        if (status.requested)
-            mMetalFrameInterpolationStatus += llformat(
-                " | real/generated submitted %llu/%llu; presented %llu/%llu; dropped %llu; pair %.2f/target %.2f ms; cancelled %llu; old callbacks %llu; tail %.2f ms",
-                static_cast<unsigned long long>(status.real_submitted),
-                static_cast<unsigned long long>(status.generated_submitted),
-                static_cast<unsigned long long>(status.real_presented),
-                static_cast<unsigned long long>(status.generated_presented),
-                static_cast<unsigned long long>(status.dropped), status.last_pair_interval*1000.,
-                status.desired_pair_interval*1000.,
-                static_cast<unsigned long long>(status.cancelled),
-                static_cast<unsigned long long>(status.old_epoch_callbacks),
-                status.scheduled_tail_seconds*1000.);
-        if (status.requested && status.last_request_time>0.)
-            mMetalFrameInterpolationStatus += llformat(" | deadline G/R %.6f/%.6f; GPU done/request %.6f/%.6f",
-                status.generated_deadline,status.real_deadline,status.last_gpu_completion_time,status.last_request_time);
-        if (status.requested && !status.last_failure.empty())
-            mMetalFrameInterpolationStatus += " | last display failure: " + status.last_failure;
-        surface_submitted = submitted;
+        // Status is informational only. Sample it at a bounded cadence; full
+        // numeric/timing text belongs to explicitly enabled diagnostics.
+        const bool requested = interpolation && interpolation->requested;
+        const bool detailed = ALMetalDiagnosticTelemetry::enabled() ||
+            ALMetalDevice::commandTimingEnabled() || ALWarningDiagnostics::enabled();
+        const F64 now = LLFrameTimer::getTotalSeconds();
+        if (requested != mMetalFrameInterpolationStatusRequested ||
+            detailed != mMetalFrameInterpolationStatusDetailed ||
+            now >= mMetalFrameInterpolationStatusNextSample)
+        {
+            mMetalFrameInterpolationStatusRequested = requested;
+            mMetalFrameInterpolationStatusDetailed = detailed;
+            mMetalFrameInterpolationStatusNextSample = now + 5.;
+            const auto status = mMetalUICaptureRenderer->interpolationStatus();
+            mMetalFrameInterpolationStatus = "Frame interpolation: " + status.state;
+            if (!status.reason.empty()) mMetalFrameInterpolationStatus += " — " + status.reason;
+            if (status.requested && detailed)
+                mMetalFrameInterpolationStatus += llformat(
+                    " | real/generated submitted %llu/%llu; presented %llu/%llu; dropped %llu; pair %.2f/target %.2f ms; cancelled %llu; old callbacks %llu; tail %.2f ms; generation encoded/withheld %llu/%llu; Spatial budget skips %llu; display early skips %llu; actual generation delta %.3f ms",
+                    static_cast<unsigned long long>(status.real_submitted),
+                    static_cast<unsigned long long>(status.generated_submitted),
+                    static_cast<unsigned long long>(status.real_presented),
+                    static_cast<unsigned long long>(status.generated_presented),
+                    static_cast<unsigned long long>(status.dropped), status.last_pair_interval*1000.,
+                    status.desired_pair_interval*1000.,
+                    static_cast<unsigned long long>(status.cancelled),
+                    static_cast<unsigned long long>(status.old_epoch_callbacks),
+                    status.scheduled_tail_seconds*1000.,
+                    static_cast<unsigned long long>(status.generated_encoded),
+                    static_cast<unsigned long long>(status.generated_withheld),
+                    static_cast<unsigned long long>(status.spatial_budget_skipped),
+                    static_cast<unsigned long long>(status.spatial_display_skipped),
+                    status.last_actual_delta_seconds*1000.);
+            if (status.requested && detailed && status.last_request_time>0.)
+                mMetalFrameInterpolationStatus += llformat(" | deadline G/R %.6f/%.6f; R copy-ready hold cap %.6f; scheduled R excess %.3f ms; copy ready/request %.6f/%.6f; ready/producer done/status at request %u/%u/%u",
+                    status.generated_deadline,status.real_deadline,status.requested_real_deadline,
+                    status.scheduled_real_lateness*1000.,status.last_gpu_completion_time,status.last_request_time,
+                    static_cast<unsigned>(status.copy_readiness_at_request),
+                    static_cast<unsigned>(status.producer_complete_at_request),status.native_status_at_request);
+            if (status.requested && detailed && status.output_width)
+                mMetalFrameInterpolationStatus += llformat(" | admitted motion/output %ux%u/%ux%u",
+                    status.input_width, status.input_height, status.output_width, status.output_height);
+            if (status.requested && !status.last_failure.empty())
+                mMetalFrameInterpolationStatus += " | last display failure: " + status.last_failure;
+            if (status.requested && detailed)
+            {
+                const auto deferred = mMetalUICaptureRenderer->deferredPresentationStats();
+                // Raw cumulative totals and their distinct sample populations let
+                // one owner run separate producer/queue/acquisition/copy residency.
+                // GPU intervals nest inside wall intervals; do not add them.
+                mMetalFrameInterpolationStatus += llformat(" | deferred queued/skipped %llu/%llu; copy transactions submitted/completed %llu/%llu; stale %llu"
+                    "; copy commands R %llu/%llu G %llu/%llu; G closed %llu"
+                    " | deferred timing totals ms pw[%llu]=%.3f pg[%llu]=%.3f rw[%llu]=%.3f ag[%llu]=%.3f ar[%llu]=%.3f au[%llu]=%.3f cw[%llu]=%.3f cg[%llu]=%.3f slot[%llu]=%.3f; acquire max G/R %.3f/%.3f",
+                    static_cast<unsigned long long>(deferred.queued), static_cast<unsigned long long>(deferred.skipped),
+                    static_cast<unsigned long long>(deferred.copy_submitted), static_cast<unsigned long long>(deferred.copy_completed),
+                    static_cast<unsigned long long>(deferred.stale),
+                    static_cast<unsigned long long>(deferred.real_copy_submitted),
+                    static_cast<unsigned long long>(deferred.real_copy_completed),
+                    static_cast<unsigned long long>(deferred.generated_copy_submitted),
+                    static_cast<unsigned long long>(deferred.generated_copy_completed),
+                    static_cast<unsigned long long>(deferred.generated_closed),
+                    static_cast<unsigned long long>(deferred.producer_wall_samples), deferred.producer_wall_seconds*1000.,
+                    static_cast<unsigned long long>(deferred.producer_gpu_samples), deferred.producer_gpu_seconds*1000.,
+                    static_cast<unsigned long long>(deferred.ready_wait_samples), deferred.ready_wait_seconds*1000.,
+                    static_cast<unsigned long long>(deferred.generated_acquire_samples), deferred.generated_acquire_seconds*1000.,
+                    static_cast<unsigned long long>(deferred.real_acquire_samples), deferred.real_acquire_seconds*1000.,
+                    static_cast<unsigned long long>(deferred.unassigned_acquire_samples), deferred.unassigned_acquire_seconds*1000.,
+                    static_cast<unsigned long long>(deferred.copy_wall_samples), deferred.copy_wall_seconds*1000.,
+                    static_cast<unsigned long long>(deferred.copy_gpu_samples), deferred.copy_gpu_seconds*1000.,
+                    static_cast<unsigned long long>(deferred.slot_residence_samples), deferred.slot_residence_seconds*1000.,
+                    deferred.generated_acquire_max_seconds*1000., deferred.real_acquire_max_seconds*1000.);
+                mMetalFrameInterpolationStatus += llformat(" | offscreen producers %llu; deferred slots %u",
+                    static_cast<unsigned long long>(deferred.fallback_real_copies),
+                    deferred.pending_slots);
+            }
+        }
+        const auto presentation = mMetalUICaptureRenderer->presentationResult();
+        surface_submitted = submitted && presentation == ALMetalUIPresentationResult::submitted;
+        surface_queued = submitted && presentation == ALMetalUIPresentationResult::queued;
+        surface_skipped = submitted && presentation == ALMetalUIPresentationResult::skipped;
+        mMetalUISurfaceFrameDeferred = surface_queued || surface_skipped;
         if (surface_submitted)
         {
             mMetalUISurfaceFrameSubmitted = true;
@@ -1635,7 +1708,7 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
         *presented = surface_submitted;
     }
     const bool complete = exact && submitted &&
-                          (!present_surface || surface_submitted);
+                          (!present_surface || surface_submitted || surface_queued || surface_skipped);
     std::unique_ptr<ALMetalTexture> output;
     if (complete)
     {
@@ -1695,7 +1768,8 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
     {
         if (complete)
         {
-            *end_state = EMetalUICaptureEndState::COMPLETE;
+            *end_state = surface_queued ? EMetalUICaptureEndState::PRESENTATION_QUEUED :
+                surface_skipped ? EMetalUICaptureEndState::PRESENTATION_SKIPPED : EMetalUICaptureEndState::COMPLETE;
         }
         else if (!source_success)
         {
@@ -1792,7 +1866,7 @@ void LLRender::setMetalUIReplacementEnabled(bool enabled) noexcept
 bool LLRender::presentMetalTexture(const ALMetalTexture* texture)
 {
     if (!mMetalUIRenderer || !mMetalUISurface || !texture ||
-        mMetalUISurfaceFrameSubmitted || mMetalUIRenderer->hasOpenFrame())
+        (mMetalUISurfaceFrameSubmitted || mMetalUISurfaceFrameDeferred) || mMetalUIRenderer->hasOpenFrame())
     {
         return false;
     }
@@ -1827,6 +1901,34 @@ bool LLRender::setMetalPresentationOpaque(bool opaque)
     return true;
 }
 
+void LLRender::pumpMetalPresentationHandoff()
+{
+    if (mMetalUISurface) mMetalUISurface->pumpPresentationHandoff();
+}
+
+bool LLRender::coalesceMetalDisplayForPendingCopies(bool interpolation_requested,
+                                                   bool independent_capture)
+{
+    if (!mMetalUISurface)
+    {
+        mMetalDeferredDisplayRequested = false;
+        return false;
+    }
+    if (!interpolation_requested && !mMetalDeferredDisplayRequested) return false;
+    // Do this before pumping: an Off/teleport/Quit transition must not issue an
+    // old queued image while the ordinary world waits to detect its new context.
+    const bool cancel = (!interpolation_requested && mMetalDeferredDisplayRequested) ||
+        (independent_capture && mMetalUISurface->displayCopiesAwaitingCommit());
+    if (cancel)
+    {
+        mMetalUISurface->stopDeferredPresentation();
+        mMetalUISurface->cancelPendingPairs("interpolation disabled or ordinary world interrupted");
+    }
+    mMetalDeferredDisplayRequested = interpolation_requested && !cancel;
+    pumpMetalPresentationHandoff();
+    return interpolation_requested && !independent_capture && mMetalUISurface->displayCopiesAwaitingCommit();
+}
+
 bool LLRender::setMetalDisplayOutput(bool edr, std::string* error)
 {
     const auto fail = [&](const std::string& message) {
@@ -1841,7 +1943,7 @@ bool LLRender::setMetalDisplayOutput(bool edr, std::string* error)
     if (previous.format == desired && previous.extended_dynamic_range == edr)
         return true;
     if (mMetalUICaptureRenderer || mMetalUIRenderer->hasOpenFrame() ||
-        mMetalUISurfaceFrameSubmitted || mCount != 0)
+        mMetalUISurfaceFrameSubmitted || mMetalUISurfaceFrameDeferred || mCount != 0)
         return fail("Metal display output cannot change during an open UI transaction");
     for (const auto& cached : mMetalUICaptureCache)
         if (cached && cached->hasOpenFrame())
@@ -1876,8 +1978,11 @@ void LLRender::endFrame(U32 frames_ahead)
     if (mMetalUIRenderer)
     {
         std::string error;
-        if (mMetalUISurfaceFrameSubmitted)
+        if (mMetalUISurfaceFrameSubmitted || mMetalUISurfaceFrameDeferred)
         {
+            // A deferred producer is handled without claiming a display copy
+            // was submitted. Do not acquire another drawable as a fallback.
+            mMetalUISurfaceFrameDeferred = false;
             // presentMetalTexture already submitted this surface frame. A
             // second endFrame would acquire and present a transparent clear
             // over the completed world/UI drawable.
@@ -2880,6 +2985,14 @@ bool LLRender::drawMetalUIBuffer(LLVertexBuffer* buffer, U32 mode, U32 count,
 
     ALMetalUIBatch batch;
     batch.vertices = metal_buffer;
+    if (isMetalUIInterpolationReplayRequested())
+    {
+        batch.vertex_lease = buffer->getMetalVertexBufferLease();
+        if (indexed) batch.index_lease = buffer->getMetalIndexBufferLease();
+        // Raw native bindings remain borrowed. Without their actual owner,
+        // optional replay is withheld while this real draw keeps its contract.
+        if (needs_texture && image) batch.texture_lease = image->getMetalTextureLease();
+    }
     batch.position_offset = buffer->getOffset(LLVertexBuffer::TYPE_VERTEX) +
         static_cast<std::size_t>(first_vertex) * LLVertexBuffer::sTypeSize[LLVertexBuffer::TYPE_VERTEX];
     batch.texcoord_offset = buffer->getOffset(LLVertexBuffer::TYPE_TEXCOORD0) +

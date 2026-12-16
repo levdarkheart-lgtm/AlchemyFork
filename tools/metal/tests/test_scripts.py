@@ -273,6 +273,36 @@ class PerfTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "inconsistent native"):
                 self.perf.load_capture(path)
 
+    def test_deferred_presentation_is_attempted_but_unpublished(self):
+        for state in ("queued", "skipped"):
+            with self.subTest(state=state), tempfile.TemporaryDirectory() as d:
+                path = Path(d) / "capture.csv"
+                self.write_capture(path, "candidate", exact=0,
+                                   presentation_state=state, gl_fallback=0)
+                capture = self.perf.load_capture(path)
+                report = self.perf.summarize_presentation_census(
+                    capture, [s["id"] for s in self.spec["scenarios"]])
+                scene = report["scenes"][0]
+                self.assertEqual(300, scene["requested"])
+                self.assertEqual(300, scene["attempted"])
+                self.assertEqual(0, scene["exact"])
+                self.assertEqual(0, scene["gl_fallback"])
+                self.assertEqual(300, scene["states"][state])
+                with self.assertRaisesRegex(ValueError, "not an exact native"):
+                    self.perf.load_capture(path, candidate=True)
+
+    def test_deferred_presentation_rejects_submission_or_fallback_claims(self):
+        for state in ("queued", "skipped"):
+            for exact, fallback in ((1, 0), (0, 1)):
+                with self.subTest(state=state, exact=exact, fallback=fallback), \
+                        tempfile.TemporaryDirectory() as d:
+                    path = Path(d) / "capture.csv"
+                    self.write_capture(path, "candidate", exact=exact,
+                                       presentation_state=state,
+                                       gl_fallback=fallback)
+                    with self.assertRaisesRegex(ValueError, "inconsistent native"):
+                        self.perf.load_capture(path)
+
 
 class AuditTests(unittest.TestCase):
     def audit_source(self, source, path="indra/llrender/renderer.cpp"):

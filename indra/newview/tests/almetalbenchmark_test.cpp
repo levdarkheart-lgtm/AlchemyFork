@@ -314,46 +314,108 @@ TEST_CASE("ALMetalBenchmark rejects an invalid direct configuration",
 TEST_CASE("ALMetalBenchmark rejects inconsistent presentation telemetry",
           "[ALMetalBenchmark]")
 {
-    benchmark_file output;
-    ALMetalBenchmarkRecorder recorder(output.config(0, 2, false));
-    std::string error;
-    CHECK(recorder.record(frame(60, 600), &error) ==
-          ALMetalBenchmarkRecorder::Result::warming);
-    CHECK(recorder.record(frame(61, 610), &error) ==
-          ALMetalBenchmarkRecorder::Result::recorded);
+    using State = ALMetalBenchmarkRecorder::NativePresentationState;
+    for (const auto state : {State::capture_failed, State::queued, State::skipped})
+    {
+        CAPTURE(static_cast<unsigned>(state));
+        benchmark_file output;
+        ALMetalBenchmarkRecorder recorder(output.config(0, 2, false));
+        std::string error;
+        CHECK(recorder.record(frame(60, 600), &error) ==
+              ALMetalBenchmarkRecorder::Result::warming);
+        CHECK(recorder.record(frame(61, 610), &error) ==
+              ALMetalBenchmarkRecorder::Result::recorded);
 
-    auto inconsistent = frame(62, 620);
-    inconsistent.native_presentation_state =
-        ALMetalBenchmarkRecorder::NativePresentationState::capture_failed;
-    CHECK(recorder.record(inconsistent, &error) ==
-          ALMetalBenchmarkRecorder::Result::failed);
-    CHECK(error.find("presentation telemetry") != std::string::npos);
-    CHECK(recorder.samplesWritten() == 1);
+        auto inconsistent = frame(62, 620);
+        inconsistent.native_presentation_state = state;
+        CHECK(recorder.record(inconsistent, &error) ==
+              ALMetalBenchmarkRecorder::Result::failed);
+        CHECK(error.find("presentation telemetry") != std::string::npos);
+        CHECK(recorder.samplesWritten() == 1);
+    }
 }
 
 TEST_CASE("ALMetalBenchmark accepts an unpublished native-only frame without GL fallback",
           "[ALMetalBenchmark]")
 {
-    benchmark_file output;
-    ALMetalBenchmarkRecorder recorder(output.config(0, 1, false));
-    auto native_only = frame(70, 700, false);
-    native_only.native_presentation_state =
-        ALMetalBenchmarkRecorder::NativePresentationState::capture_failed;
-    native_only.gl_fallback = false;
-    std::string error;
-    CHECK(recorder.record(native_only, &error) ==
-          ALMetalBenchmarkRecorder::Result::warming);
-    native_only.frame_index = 71;
-    native_only.timestamp = ALMetalBenchmarkRecorder::Clock::time_point(
-        std::chrono::milliseconds(710));
-    native_only.metal_command_buffers_committed += 2;
-    native_only.metal_timing_submitted += 2;
-    native_only.metal_timing_completed += 2;
-    native_only.metal_timing_valid += 2;
-    native_only.metal_gpu_time_nanoseconds += 6'000'000;
-    CHECK(recorder.record(native_only, &error) ==
-          ALMetalBenchmarkRecorder::Result::complete);
-    CHECK(error.empty());
+    using State = ALMetalBenchmarkRecorder::NativePresentationState;
+    struct PresentationCase { State state; const char* name; };
+    for (const auto& test : {PresentationCase{State::capture_failed, "capture_failed"},
+                             PresentationCase{State::queued, "queued"},
+                             PresentationCase{State::skipped, "skipped"}})
+    {
+        CAPTURE(test.name);
+        benchmark_file output;
+        ALMetalBenchmarkRecorder recorder(output.config(0, 1, false));
+        auto native_only = frame(70, 700, false);
+        native_only.native_presentation_state = test.state;
+        native_only.gl_fallback = false;
+        std::string error;
+        CHECK(recorder.record(native_only, &error) ==
+              ALMetalBenchmarkRecorder::Result::warming);
+        native_only.frame_index = 71;
+        native_only.timestamp = ALMetalBenchmarkRecorder::Clock::time_point(
+            std::chrono::milliseconds(710));
+        native_only.metal_command_buffers_committed += 2;
+        native_only.metal_timing_submitted += 2;
+        native_only.metal_timing_completed += 2;
+        native_only.metal_timing_valid += 2;
+        native_only.metal_gpu_time_nanoseconds += 6'000'000;
+        CHECK(recorder.record(native_only, &error) ==
+              ALMetalBenchmarkRecorder::Result::complete);
+        CHECK(error.empty());
+        std::ifstream input(output.path());
+        const std::string csv{std::istreambuf_iterator<char>(input), {}};
+        CHECK(csv.find(std::string(",1,1,0,0,") + test.name + '\n') != std::string::npos);
+    }
+}
+
+TEST_CASE("ALMetalBenchmark deferred presentation rejects GL fallback claims",
+          "[ALMetalBenchmark]")
+{
+    using State = ALMetalBenchmarkRecorder::NativePresentationState;
+    for (const auto state : {State::queued, State::skipped})
+    {
+        CAPTURE(static_cast<unsigned>(state));
+        benchmark_file output;
+        ALMetalBenchmarkRecorder recorder(output.config(0, 2, false));
+        std::string error;
+        CHECK(recorder.record(frame(75, 750), &error) ==
+              ALMetalBenchmarkRecorder::Result::warming);
+        CHECK(recorder.record(frame(76, 760), &error) ==
+              ALMetalBenchmarkRecorder::Result::recorded);
+        auto inconsistent = frame(77, 770, false);
+        inconsistent.native_presentation_state = state;
+        CHECK(recorder.record(inconsistent, &error) ==
+              ALMetalBenchmarkRecorder::Result::failed);
+        CHECK(error.find("presentation telemetry") != std::string::npos);
+        CHECK(recorder.samplesWritten() == 1);
+    }
+}
+
+TEST_CASE("ALMetalBenchmark deferred presentation cannot satisfy exact-native qualification",
+          "[ALMetalBenchmark]")
+{
+    using State = ALMetalBenchmarkRecorder::NativePresentationState;
+    for (const auto state : {State::queued, State::skipped})
+    {
+        CAPTURE(static_cast<unsigned>(state));
+        benchmark_file output;
+        ALMetalBenchmarkRecorder recorder(output.config(0, 1));
+        auto deferred = frame(80, 800, false);
+        deferred.native_presentation_state = state;
+        deferred.gl_fallback = false;
+        std::string error;
+        CHECK(recorder.record(deferred, &error) ==
+              ALMetalBenchmarkRecorder::Result::inactive);
+        deferred.frame_index = 81;
+        deferred.timestamp += std::chrono::milliseconds(10);
+        CHECK(recorder.record(deferred, &error) ==
+              ALMetalBenchmarkRecorder::Result::inactive);
+        CHECK(recorder.samplesWritten() == 0);
+        CHECK_FALSE(std::filesystem::exists(output.path()));
+        CHECK(error.empty());
+    }
 }
 
 TEST_CASE("Probe-ready benchmarks run timed warmup in parallel with initialization", "[ALMetalBenchmark]")

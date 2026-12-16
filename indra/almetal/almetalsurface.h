@@ -16,6 +16,7 @@
 #pragma once
 
 #include "almetaldevice.h"
+#include "almetaldeferredpresenter.h"
 
 #include <cstdint>
 #include <functional>
@@ -81,7 +82,7 @@ struct ALMetalPresentationVisibility
 
 enum class ALMetalSurfacePairEventKind
 {
-    scheduled, generatedPresented, realPresented, cancelled, gpuFailed,
+    scheduled, generatedPresented, realPresented, cancelled, gpuFailed, skipped, optionalExpired,
 };
 
 struct ALMetalSurfacePairEvent
@@ -89,14 +90,20 @@ struct ALMetalSurfacePairEvent
     ALMetalSurfacePairEventKind kind = ALMetalSurfacePairEventKind::cancelled;
     std::uint64_t pair_id = 0, surface_generation = 0;
     std::uint64_t generated_drawable_id = 0, real_drawable_id = 0;
-    // Completion callback host observation and actual native GPU timestamps
-    // are distinct; callback delivery may be delayed after GPU execution.
+    // Copy-ready host observation, from a GPU-event notification or terminal
+    // command callback. This is not whole-producer completion or GPU execution
+    // cost; the typed readiness/producer flags distinguish those facts.
     double gpu_completion_time = 0., gpu_start_time = 0., gpu_end_time = 0., request_time = 0.;
     double generated_deadline = 0., real_deadline = 0., presented_time = 0.;
     ALMetalPresentationVisibility visibility;
     double visibility_age_seconds = 0.;
     std::uint32_t native_command_status = 0;
     std::int64_t native_error_code = 0;
+    std::uint32_t expected_mask = 3, observed_mask = 0;
+    double requested_real_deadline = 0., real_lateness = 0.;
+    // Early shared-event proof has no whole-command GPU timestamps. If a fused
+    // producer has completed, its timestamps cover that entire UI/FX command.
+    bool gpu_readiness_proven = false, producer_complete = false;
     bool old_epoch = false;
     std::string reason;
 };
@@ -195,20 +202,46 @@ public:
     // and timestamps, rather than observer delivery order, are authoritative.
     using PairObserver = std::function<void(const ALMetalSurfacePairEvent&)>;
     // Experimental conservative pacing: both copy writes belong to this
-    // uncommitted command. Its successful GPU completion assigns future host
-    // deadlines, generated then real, separated by half_interval. This adds
+    // uncommitted command. Successful GPU completion publishes to a fixed-size
+    // main-owner handoff and returns without waiting. The coalescing main wake
+    // and visibility/acquisition pumps assign future host deadlines, generated
+    // then real, separated by half_interval. Native issue/layer mutation is
+    // main-only and holds no application state/event mutex. Drawable acquisition
+    // can wait up to 100ms for an older submitted pair's handoff, never its own
+    // unsubmitted command. This adds
     // latency and is not proof of actual display spacing. Main-only window
     // observations and generation cancellation outlive this Surface safely.
-    // At most two pairs are retained; source/backing credit remains the
-    // caller's consumers_owner until cancellation or both presentation calls
-    // retire. Normal real-only present() keeps its existing behavior.
+    // At most two pairs are retained. The source/backing owner ends at copy
+    // GPU completion; native presentation ownership remains through callbacks.
+    // A split producer must supply its native completion token, which is
+    // checked without waiting before either copied image can be presented.
+    // Normal real-only present() keeps its existing behavior.
     bool presentPair(ALMetalCommandBuffer& command_buffer,
         ALMetalDrawable& generated, ALMetalDrawable& real, double half_interval,
         std::shared_ptr<const void> consumers_owner, PairObserver observer,
-        std::string* error = nullptr);
+        std::string* error = nullptr,
+        std::shared_ptr<const ALMetalCommandCompletion> producer_completion = {});
+
+    // Main-only nonblocking capture admission. Queued means the producer owns
+    // an immutable UI snapshot write; it is NOT a copy/presentation submission.
+    bool deferredPresentationHasCapacity() const noexcept;
+    ALMetalDeferredPresenter::Result reserveDeferredPresentation(const ALMetalDevice&,
+        ALMetalDeferredPresenter::Ticket&, std::string* error = nullptr);
+    ALMetalDeferredPresenter::Result prepareDeferredRealPresentation(const ALMetalDevice&, ALMetalCommandBuffer&,
+        const ALMetalTexture& real_ui, ALMetalDeferredPresenter::Ticket&, std::string* error = nullptr);
+    bool displayCopiesAwaitingCommit() const noexcept;
+    void pumpPresentationHandoff() noexcept;
+    ALMetalDeferredPresenter::Result deferPresentation(const ALMetalDevice&, ALMetalCommandBuffer&,
+        const ALMetalTexture& real_ui, std::shared_ptr<const ALMetalRenderTarget> generated,
+        double half_interval, PairObserver, std::function<void(double)>,
+        ALMetalDeferredPresenter::Ticket&, std::string* error = nullptr,
+        const ALMetalRealPresentationSchedule& schedule = {});
+    ALMetalDeferredPresenter::Stats deferredPresentationStats() const noexcept;
+    void stopDeferredPresentation() noexcept;
 
 private:
     struct Impl;
+    ALMetalDeferredPresenter::Result prepareDeferredPresentation(const ALMetalDevice&, std::string*);
     bool presentWithTiming(ALMetalCommandBuffer&, ALMetalDrawable&, std::string*,
         double previous_minimum_duration, std::function<void(double)> presented_handler,
         double absolute_host_time);

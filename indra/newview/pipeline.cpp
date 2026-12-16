@@ -99,6 +99,7 @@
 #include "../almetal/almetalworldvisibility.h"
 #include "alnativeframebudget.h"
 #include "alnativeframeplan.h"
+#include "alwarningdiagnostics.h"
 #include <dispatch/dispatch.h>
 #include "../almetal/almetalpipeline.h"
 #include "../almetal/almetalavatarresources.h"
@@ -441,6 +442,27 @@ struct ALViewerMetalShadowSourceCache
 #include "pipeline_cohort_compilation_native.inl"
 namespace
 {
+bool nativeRoutineDiagnosticsEnabled() noexcept
+{
+    return ALMetalDiagnosticTelemetry::enabled() || ALMetalDevice::commandTimingEnabled() ||
+        ALWarningDiagnostics::enabled();
+}
+
+bool nativeShadowDiagnosticsEnabled() noexcept
+{
+    static const bool enabled = []
+    {
+        const char* value = std::getenv("ALCHEMY_METAL_SHADOW_DIAGNOSTICS");
+        return value && value[0] != '\0' && value[0] != '0';
+    }();
+    return enabled;
+}
+
+bool nativeShadowCensusEnabled() noexcept
+{
+    return nativeShadowDiagnosticsEnabled() || nativeRoutineDiagnosticsEnabled();
+}
+
 // Published coarse CPU rejection precedes the ordinary scalar draw path.
 bool nativeSourceRoutingEnabled() noexcept
 {
@@ -3052,7 +3074,9 @@ void LLPipeline::beginMetalWorldGBufferCapture()
         return;
     }
 
-    if (main_world_capture)
+    // Routine census formatting and synchronous log writes are opt-in.
+    if (main_world_capture && (nativeRoutineDiagnosticsEnabled() ||
+            nativeShadowDiagnosticsEnabled() || ALMetalStageTimingScope::current()))
     {
         static U32 last_resource_sample_frame = 0;
         if (last_resource_sample_frame == 0 ||
@@ -3222,7 +3246,7 @@ void LLPipeline::beginMetalWorldGBufferCapture()
                 log_opaque("main_worker", capture.shadow_view_task->shadowIndirectStats());
             const auto log_sources = [](const char* owner, const MetalWorldSimpleCapture* source)
             {
-                if (!source) return;
+                if (!source || !nativeShadowCensusEnabled()) return;
                 const auto& d = source->shadow_source_diagnostics;
                 LL_INFOS("MetalShadowSources")
                     << "Native shadow source census: owner=" << owner
@@ -3483,19 +3507,22 @@ void LLPipeline::beginMetalWorldGBufferCapture()
                 << '/' << frame_plan.native_registered_use_tracking << '/' << frame_plan.native_allocation_estimate_saturated
                 << ", scope=overlapping_allocation_views_not_physical_residency_or_logical_debt" << LL_ENDL;
 
-            const auto main_completion = ALNativeFramePlan::mainCompletionCensus();
-            for (std::size_t phase = 0; phase < main_completion.size(); ++phase)
+            if (nativeRoutineDiagnosticsEnabled())
             {
-                const auto& value = main_completion[phase];
-                LL_INFOS("MetalFramePlan") << "Native main completion: phase="
-                    << (phase == 0 ? "frame_begin" : "before_ordinary_probes")
-                    << ", samples/unavailable/full/peak=" << value.samples << '/' << value.unavailable_samples
-                    << '/' << value.full_samples << '/' << value.peak_in_flight
-                    << ", available=" << value.available
-                    << ", pending/capacity=" << value.latest.in_flight << '/' << value.latest.maximum_in_flight
-                    << ", submitted/completed/failed=" << value.latest.submitted << '/' << value.latest.completed << '/' << value.latest.failed
-                    << ", last_submission/retired=" << value.last_submitted_serial << '/' << value.last_submission_retired
-                    << ", scope=independently_sampled_scheduler_completion_not_scanout" << LL_ENDL;
+                const auto main_completion = ALNativeFramePlan::mainCompletionCensus();
+                for (std::size_t phase = 0; phase < main_completion.size(); ++phase)
+                {
+                    const auto& value = main_completion[phase];
+                    LL_INFOS("MetalFramePlan") << "Native main completion: phase="
+                        << (phase == 0 ? "frame_begin" : "before_ordinary_probes")
+                        << ", samples/unavailable/full/peak=" << value.samples << '/' << value.unavailable_samples
+                        << '/' << value.full_samples << '/' << value.peak_in_flight
+                        << ", available=" << value.available
+                        << ", pending/capacity=" << value.latest.in_flight << '/' << value.latest.maximum_in_flight
+                        << ", submitted/completed/failed=" << value.latest.submitted << '/' << value.latest.completed << '/' << value.latest.failed
+                        << ", last_submission/retired=" << value.last_submitted_serial << '/' << value.last_submission_retired
+                        << ", scope=independently_sampled_scheduler_completion_not_scanout" << LL_ENDL;
+                }
             }
 
             const auto& ordinary = mReflectionMapManager.nativeUpdateAdmissionStats();
@@ -3834,6 +3861,9 @@ void LLPipeline::beginMetalWorldGBufferCapture()
         capture.continuous_world_frame != gFrameCount &&
         capture.world_ui_last_submitted_frame !=
             capture.continuous_world_frame &&
+        !(capture.world_ui_presentation_state_frame == capture.continuous_world_frame &&
+          (capture.world_ui_presentation_state == MetalWorldPresentationState::Queued ||
+           capture.world_ui_presentation_state == MetalWorldPresentationState::Skipped)) &&
         capture.world_ui_continuous_last_failure_frame !=
             capture.continuous_world_frame)
     {
@@ -5526,6 +5556,11 @@ void LLPipeline::captureMetalTexelDensityFace(
         ALMetalHUDIndexedBatch batch;
         batch.shader = ALMetalHUDShader::debug;
         batch.vertices = buffer->getMetalVertexBuffer();
+        if (gGL.isMetalUIInterpolationReplayRequested())
+        {
+            batch.vertex_lease = buffer->getMetalVertexBufferLease();
+            batch.index_lease = buffer->getMetalIndexBufferLease();
+        }
         batch.position_offset = buffer->getOffset(
             LLVertexBuffer::TYPE_VERTEX);
         batch.vertex_count = buffer->getNumVerts();
@@ -5681,6 +5716,11 @@ void LLPipeline::captureMetalBatchSizeBatch(
             ? ALMetalHUDShader::debug_skinned
             : ALMetalHUDShader::debug;
         batch.vertices = buffer->getMetalVertexBuffer();
+        if (gGL.isMetalUIInterpolationReplayRequested())
+        {
+            batch.vertex_lease = buffer->getMetalVertexBufferLease();
+            batch.index_lease = buffer->getMetalIndexBufferLease();
+        }
         batch.position_offset = buffer->getOffset(
             LLVertexBuffer::TYPE_VERTEX);
         batch.weight_offset = weight_offset;
@@ -7250,6 +7290,11 @@ void LLPipeline::captureMetalLightDebugFace(
         ALMetalHUDIndexedBatch batch;
         batch.shader = ALMetalHUDShader::debug;
         batch.vertices = buffer->getMetalVertexBuffer();
+        if (gGL.isMetalUIInterpolationReplayRequested())
+        {
+            batch.vertex_lease = buffer->getMetalVertexBufferLease();
+            batch.index_lease = buffer->getMetalIndexBufferLease();
+        }
         batch.position_offset = buffer->getOffset(
             LLVertexBuffer::TYPE_VERTEX);
         batch.vertex_count = buffer->getNumVerts();
@@ -8780,6 +8825,11 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                         capture.temporal_ticket=0;
                         capture.temporal_submitted=capture.temporal_effective;
                         capture.spatial_motion_submitted=capture.spatial_interpolation_effective;
+                        if (capture.spatial_interpolation_effective)
+                        {
+                            capture.spatial_motion_predecessor=std::move(capture.spatial_motion_pending);
+                            capture.spatial_motion_pending.reset();
+                        }
                         capture.interpolation_last_real_time = capture.interpolation_world_time;
                         capture.temporal_previous_camera_position=capture.temporal_camera_position;
                         capture.temporal_previous_camera_direction=capture.temporal_camera_direction;
@@ -11381,7 +11431,8 @@ bool LLPipeline::beginMetalWorldUICompositionCapture()
             LLRender::EMetalUICaptureMode::NATIVE_AUTHORITATIVE,
             LLRender::EMetalUICaptureStorage::FORMAT_NATIVE,
             &capture.world_ui_target,
-            background->descriptor().format == ALMetalPixelFormat::rgba16_float))
+            background->descriptor().format == ALMetalPixelFormat::rgba16_float,
+            gSavedSettings.getBOOL("RenderMetalFrameInterpolation") && hasPresentedMetalStartupWorld()))
     {
         capture.ui_frame_background.reset();
         return false;
@@ -11452,16 +11503,33 @@ void LLPipeline::endMetalWorldUICompositionCapture()
     LLRender::EMetalUICaptureEndState capture_end_state =
         LLRender::EMetalUICaptureEndState::INACTIVE;
     ALMetalFrameInterpolationPacket interpolation;
-    interpolation.requested = gSavedSettings.getBOOL("RenderMetalFrameInterpolation");
+    const bool interpolation_selected = gSavedSettings.getBOOL("RenderMetalFrameInterpolation");
+    // Startup/teleport authority requires an actual reference real submission
+    // before async display admission. Queued work cannot establish that proof.
+    interpolation.requested = interpolation_selected && hasPresentedMetalStartupWorld();
+    if (interpolation_selected && !interpolation.requested)
+        LL_INFOS_ONCE("Metal") << "Frame interpolation awaits an actual native startup world; reference real presentation remains active" << LL_ENDL;
     if (interpolation.requested)
     {
         interpolation.source_frame = gFrameCount;
         interpolation.world_time_seconds = capture.interpolation_world_time;
         interpolation.camera = capture.interpolation_camera;
         interpolation.color_owner = capture.ui_frame_background;
+        if (interpolation.color_owner)
+        {
+            const auto& context=interpolation.color_owner->context;
+            interpolation.camera.context={context.surface_identity,context.surface_generation,
+                context.output_epoch,context.linear_display};
+        }
         if (!surface_ready || capture.world_ui_chain_snapshot || gSnapshot || gCubeSnapshot ||
             capture.world_ui_chain_debug_color || !isMainWorldPass())
             interpolation.suspension = "this view is real-only";
+        else if ((capture.spatial_generation_budget_skipped || capture.spatial_generation_display_skipped) &&
+            interpolation.color_owner &&
+            interpolation.color_owner->source_frame==gFrameCount && capture.presentation_resolution_mode==2u)
+            interpolation.disposition=capture.spatial_generation_display_skipped
+                ? ALMetalFrameInterpolationDisposition::spatial_display_skip
+                : ALMetalFrameInterpolationDisposition::spatial_budget_skip;
         else if (!capture.motionHistoryActive() || !capture.submittedMotionWorld() ||
             !capture.temporal_motion || !interpolation.color_owner ||
             interpolation.color_owner->source_frame != gFrameCount)
@@ -11490,6 +11558,8 @@ void LLPipeline::endMetalWorldUICompositionCapture()
             if (!admission) interpolation.suspension = "outer frame budget denied generation";
             else
             {
+                if (capture.spatial_interpolation_effective)
+                    interpolation.disposition=ALMetalFrameInterpolationDisposition::spatial_real_packet;
                 interpolation.generation_credit = std::move(admission.credit);
                 // This transfers the actual target lease, not merely an ObjC
                 // texture retain. Next real frame acquires another pool slot.
@@ -11504,14 +11574,14 @@ void LLPipeline::endMetalWorldUICompositionCapture()
     {
         static F64 last_interpolation_report = -10.;
         static std::string last_interpolation_status;
-        const auto& status = gGL.getMetalFrameInterpolationStatusText();
         const auto now = LLFrameTimer::getTotalSeconds();
-        if (now-last_interpolation_report >= 5. ||
-            status.substr(0, status.find(" |")) != last_interpolation_status)
+        if (now - last_interpolation_report >= 5.)
         {
-            LL_INFOS("Metal") << status << LL_ENDL;
+            const auto& status = gGL.getMetalFrameInterpolationStatusText();
+            if (nativeRoutineDiagnosticsEnabled() || status != last_interpolation_status)
+                LL_INFOS("Metal") << status << LL_ENDL;
             last_interpolation_report = now;
-            last_interpolation_status = status.substr(0, status.find(" |"));
+            last_interpolation_status = status;
         }
     }
     capture.world_ui_capture_active = false;
@@ -11529,6 +11599,10 @@ void LLPipeline::endMetalWorldUICompositionCapture()
             capture.world_ui_presentation_state =
                 MetalWorldPresentationState::Submitted;
         }
+        else if (capture_end_state == LLRender::EMetalUICaptureEndState::PRESENTATION_QUEUED)
+            capture.world_ui_presentation_state = MetalWorldPresentationState::Queued;
+        else if (capture_end_state == LLRender::EMetalUICaptureEndState::PRESENTATION_SKIPPED)
+            capture.world_ui_presentation_state = MetalWorldPresentationState::Skipped;
         else if (capture.world_ui_target && !surface_ready)
         {
             capture.world_ui_presentation_state =
@@ -11602,6 +11676,15 @@ void LLPipeline::endMetalWorldUICompositionCapture()
                        "each incomplete frame retains the previous native "
                        "drawable"
                     << LL_ENDL;
+            }
+            else if (capture_end_state == LLRender::EMetalUICaptureEndState::PRESENTATION_QUEUED ||
+                     capture_end_state == LLRender::EMetalUICaptureEndState::PRESENTATION_SKIPPED)
+            {
+                // The exact UI producer committed. Its immutable source is
+                // queued or deliberately skipped; neither proves a current
+                // drawable/startup world or advances last_submitted_frame.
+                gDisplaySwapBuffers = false;
+                capture.world_ui_probe_attempted = false;
             }
             else
             {
@@ -12753,6 +12836,12 @@ void LLPipeline::captureMetalDebugAlphaBatch(
             ? ALMetalHUDShader::highlight_skinned
             : ALMetalHUDShader::highlight;
         batch.vertices = buffer->getMetalVertexBuffer();
+        if (gGL.isMetalUIInterpolationReplayRequested())
+        {
+            batch.vertex_lease = buffer->getMetalVertexBufferLease();
+            batch.index_lease = buffer->getMetalIndexBufferLease();
+            batch.texture_leases[0] = image->getMetalTextureLease();
+        }
         batch.position_offset = buffer->getOffset(
             LLVertexBuffer::TYPE_VERTEX);
         batch.texcoord_offset = buffer->getOffset(
@@ -13778,13 +13867,18 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
     auto& transaction = *mMetalWorldSimpleCapture;
     using SourceDiagnostics = MetalWorldSimpleCapture::ShadowSourceDiagnostics;
     SourceDiagnostics source_diagnostics;
-    source_diagnostics.views = 1;
-    source_diagnostics.admitted_inputs = transaction.spot_shadow_admitted_sources.size();
+    if (nativeShadowCensusEnabled())
+    {
+        source_diagnostics.views = 1;
+        source_diagnostics.admitted_inputs = transaction.spot_shadow_admitted_sources.size();
+    }
     struct SourceDiagnosticScope
     {
         MetalWorldSimpleCapture& capture;
         SourceDiagnostics& local;
-        const std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
+        const bool enabled = nativeShadowCensusEnabled();
+        const std::chrono::steady_clock::time_point start = enabled
+            ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
         const MetalWorldSimpleCapture::ShadowSourceLease* lease = nullptr;
         std::size_t initial_sources = 0, initial_palettes = 0;
         using Stage = SourceDiagnostics::FailureStage;
@@ -13793,7 +13887,7 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
         bool first_failure_recorded = false;
         void rememberFailure() noexcept
         {
-            if (first_failure_recorded || capture.spot_shadow_capture_complete) return;
+            if (!enabled || first_failure_recorded || capture.spot_shadow_capture_complete) return;
             first_failure_recorded = true;
             ++local.failed_stages[static_cast<std::size_t>(active_stage)];
             local.recent_failure_stage = static_cast<U32>(active_stage);
@@ -13804,12 +13898,14 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
         }
         void entering(Stage stage, U32 pass = std::numeric_limits<U32>::max()) noexcept
         {
+            if (!enabled) return;
             rememberFailure();
             if (first_failure_recorded) return;
             active_stage = stage; active_pass = pass;
         }
         ~SourceDiagnosticScope()
         {
+            if (!enabled) return;
             if (lease && capture.shadow_source_lease.get() == lease)
             {
                 if (lease->sources.size() >= initial_sources)
@@ -13855,13 +13951,16 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
         if (!owner.spot_shadow_capture_complete) return;
         const auto [first, count] = owner.spot_shadow_source_ranges[type];
         if (count == 0) return;
-        ++source_diagnostics.families;
-        source_diagnostics.max_family_inputs = std::max<U64>(
-            source_diagnostics.max_family_inputs, count);
+        if (source_scope.enabled)
+        {
+            ++source_diagnostics.families;
+            source_diagnostics.max_family_inputs = std::max<U64>(
+                source_diagnostics.max_family_inputs, count);
+        }
         const bool detached = count >= 8192;
         if (detached)
         {
-            ++source_diagnostics.detached_eligible;
+            if (source_scope.enabled) ++source_diagnostics.detached_eligible;
             owner.spot_shadow_inputs.clear();
             owner.spot_shadow_texture_matrices.clear();
             owner.spot_shadow_inputs.reserve(count);
@@ -13948,21 +14047,26 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
                             owner.shadow_cpu_owners->memberships.push_back(current.membership);
                             owner.shadow_source_lease->retainResource(current.membership->nativeOwner());
                             membership = std::move(current.membership);
-                            ++source_diagnostics.group_hits;
-                            source_diagnostics.group_rows += stamped.count;
+                            if (source_scope.enabled)
+                            {
+                                ++source_diagnostics.group_hits;
+                                source_diagnostics.group_rows += stamped.count;
+                            }
                         }
                         else if (current.defer_preparation)
-                            ++source_diagnostics.group_preparation_deferrals;
+                        {
+                            if (source_scope.enabled) ++source_diagnostics.group_preparation_deferrals;
+                        }
                         else if (stamped.count <= 131072 && ALSceneShadowMembershipNative::currentOwner(stamped))
                         {
                             pending_members.reserve(stamped.count);
                             collect_members = true;
                         }
                     }
-                    catch (const std::bad_alloc&) { source_diagnostics.groupFailure(ALMetalShadowMembershipPublisher::Failure::allocation); }
+                    catch (const std::bad_alloc&) { if (source_scope.enabled) source_diagnostics.groupFailure(ALMetalShadowMembershipPublisher::Failure::allocation); }
                 }
             }
-            ++source_diagnostics.visited_inputs;
+            if (source_scope.enabled) ++source_diagnostics.visited_inputs;
             const auto& info = *owner.spot_shadow_admitted_sources[index];
             source_scope.entering(SourceDiagnostics::FailureStage::publication, type);
             const ALMetalShadowSourceRecord* source = nullptr;
@@ -13974,7 +14078,7 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
                     owner.spot_shadow_coverage, sNativeSceneSources, sNativeSceneSerial, gFrameCount,
                     [&](ALMetalWorldSpotShadowBatch& prototype)
                     {
-                        ++source_diagnostics.build_attempts;
+                        if (source_scope.enabled) ++source_diagnostics.build_attempts;
                         struct SourceBuild
                         {
                             MetalWorldSimpleCapture& capture;
@@ -13996,8 +14100,11 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
                     owner.last_scene_source_failure = publication.failure;
                     fail(); return;
                 }
-                if (publication.reused) ++source_diagnostics.retained_hits;
-                else ++source_diagnostics.records_created;
+                if (source_scope.enabled)
+                {
+                    if (publication.reused) ++source_diagnostics.retained_hits;
+                    else ++source_diagnostics.records_created;
+                }
                 owner.shadow_source_lease->publications.push_back(publication.owner);
                 source = owner.shadow_source_lease->retain(*publication.record);
                 if (collect_members && active_span)
@@ -14018,14 +14125,17 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
                     auto sealed = ALSceneShadowMembershipNative::seal(*membership_cache, stamped, pending_members,
                         sNativeSceneSources, ALNativeFrameBudget::instance(), sNativeSceneSerial, gFrameCount,
                         ALNativeFrameBudget::instance().snapshot().frame);
-                    source_diagnostics.group_sealed += bool(sealed);
-                    source_diagnostics.group_unions += sealed.sealed_resource_union;
-                    if (!sealed) source_diagnostics.groupFailure(sealed.failure);
-                    else if (sealed.outcome == ALMetalShadowMembershipPublisher::Outcome::transient)
-                        ++source_diagnostics.group_transient;
-                    else ++source_diagnostics.group_retained;
+                    if (source_scope.enabled)
+                    {
+                        source_diagnostics.group_sealed += bool(sealed);
+                        source_diagnostics.group_unions += sealed.sealed_resource_union;
+                        if (!sealed) source_diagnostics.groupFailure(sealed.failure);
+                        else if (sealed.outcome == ALMetalShadowMembershipPublisher::Outcome::transient)
+                            ++source_diagnostics.group_transient;
+                        else ++source_diagnostics.group_retained;
+                    }
                 }
-                catch (const std::bad_alloc&) { source_diagnostics.groupFailure(ALMetalShadowMembershipPublisher::Failure::allocation); }
+                catch (const std::bad_alloc&) { if (source_scope.enabled) source_diagnostics.groupFailure(ALMetalShadowMembershipPublisher::Failure::allocation); }
                 pending_members.clear();
             }
             const ALMetalAttachmentPaletteRecord* palette = nullptr;
@@ -14098,7 +14208,7 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
         // Shared preparation admission reserves both synchronous jobs before
         // dispatch. Denial keeps the same required kernel on this owner.
         ALMetalShadowPrepareStats preparation;
-        ++source_diagnostics.detached_calls;
+        if (source_scope.enabled) ++source_diagnostics.detached_calls;
         source_scope.entering(SourceDiagnostics::FailureStage::detached_prepare, type);
         if (!alMetalPrepareShadowBatches(inputs, context, owner.spot_shadow_prepared,
                 ALNativeFrameBudget::instance(), epoch, &owner.spot_shadow_prepare_epoch, true, &preparation, &error))
@@ -14106,9 +14216,12 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
             LL_WARNS_ONCE("Metal") << "Shadow packet preparation failed: " << error << LL_ENDL;
             fail(); return;
         }
-        ++source_diagnostics.detached_completed;
-        if (preparation.dispatched) ++source_diagnostics.detached_dispatched;
-        else ++source_diagnostics.detached_serial;
+        if (source_scope.enabled) ++source_diagnostics.detached_completed;
+        if (source_scope.enabled)
+        {
+            if (preparation.dispatched) ++source_diagnostics.detached_dispatched;
+            else ++source_diagnostics.detached_serial;
+        }
         for (auto& batch : owner.spot_shadow_prepared)
             if (!append_prepared(batch)) return;
         owner.spot_shadow_prepared.clear();
@@ -15414,11 +15527,7 @@ void LLPipeline::endMetalSpotShadowCapture()
     const U32 map = capture.spot_shadow_map;
     const bool directional = capture.spot_shadow_capture_directional;
     capture.spot_shadow_capture_directional = false;
-    static const bool shadow_diagnostics = []
-    {
-        const char* value = std::getenv("ALCHEMY_METAL_SHADOW_DIAGNOSTICS");
-        return value && value[0] != '\0' && value[0] != '0';
-    }();
+    const bool shadow_diagnostics = nativeShadowDiagnosticsEnabled();
     const std::size_t pack_index =
         static_cast<std::size_t>(renderPack());
     const U32 map_bit = 1u << map;
@@ -27571,12 +27680,7 @@ static void bucketShadowCull(LLCullResult& src, LLCamera& cam, LLCullResult& dst
 void LLPipeline::generateSunShadow(LLCamera& camera)
 {
 #if LL_DARWIN
-    static const bool shadow_diagnostics = []
-    {
-        const char* value = std::getenv(
-            "ALCHEMY_METAL_SHADOW_DIAGNOSTICS");
-        return value && value[0] != '\0' && value[0] != '0';
-    }();
+    const bool shadow_diagnostics = nativeShadowDiagnosticsEnabled();
     static std::array<bool,
         static_cast<std::size_t>(ALRenderResourcePlan::Pack::COUNT)>
         diagnosed_shadow_invocations{};

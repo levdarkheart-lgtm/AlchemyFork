@@ -272,7 +272,9 @@ public:
         EMPTY,
         COMMAND_SUBMISSION_FAILED,
         SURFACE_SUBMISSION_FAILED,
-        COMPLETE
+        COMPLETE,
+        PRESENTATION_QUEUED,
+        PRESENTATION_SKIPPED
     };
 
     // Install the window-owned native device and bounded frame scheduler on
@@ -307,6 +309,8 @@ public:
     // composition capture. They are borrowed until end capture returns. The
     // live surface is never affected and existing texture producers pass no
     // inputs, preserving their color-only behavior.
+    // Optional interpolation replay pins published UI resource generations;
+    // an unowned raw binding still renders R but cannot authorize G replay.
     bool beginMetalUITextureCapture(
         ALMetalPixelFormat format,
         LLGLSLShader* alpha_mask_shader,
@@ -317,7 +321,8 @@ public:
         EMetalUICaptureStorage storage =
             EMetalUICaptureStorage::FORMAT_NATIVE,
         std::unique_ptr<ALMetalTexture>* reusable_output = nullptr,
-        bool linear_display = false);
+        bool linear_display = false,
+        bool interpolation_ui_replay = false);
     bool isMetalUITextureCaptureAuthoritative() const noexcept
     {
         return mMetalUICaptureAuthoritative;
@@ -352,6 +357,8 @@ public:
         const ALMetalHUDIndexedBatch& batch,
         ALSampler sampler = ALSamplers::AnisoWrap);
     bool hasMetalUITextureCapture() const noexcept;
+    // Capture-local request only; Off and unrelated texture producers stay false.
+    bool isMetalUIInterpolationReplayRequested() const noexcept;
     // Snapshot and asynchronously read one display pixel at the current ordered
     // offscreen UI boundary. Request coordinates use the GL-compatible
     // lower-left row convention retained by the native world/UI texture.
@@ -406,6 +413,12 @@ public:
     // drawable over this frame.
     bool presentMetalTexture(const ALMetalTexture* texture);
     bool setMetalPresentationOpaque(bool opaque);
+    // Outer viewer owner only. Pump completed presentation work before deciding
+    // whether a new world can enqueue ahead of its required drawable copies.
+    // False selection/hard transitions cancel the optional stream without a wait.
+    bool coalesceMetalDisplayForPendingCopies(bool interpolation_requested,
+                                               bool independent_capture = false);
+    void pumpMetalPresentationHandoff();
     // Frame-boundary transition only. Settle prior submitted presentation work
     // once when changing output interpretation; reject an open UI transaction.
     bool setMetalDisplayOutput(bool edr, std::string* error = nullptr);
@@ -813,6 +826,10 @@ private:
     U64 mMetalUICaptureRendererCreations = 0;
     U64 mMetalUICaptureRendererReuses = 0;
     std::string mMetalFrameInterpolationStatus = "Frame interpolation: off";
+    F64 mMetalFrameInterpolationStatusNextSample = 0.;
+    bool mMetalFrameInterpolationStatusRequested = false;
+    bool mMetalFrameInterpolationStatusDetailed = false;
+    bool mMetalDeferredDisplayRequested = false;
     U32 mMetalUICaptureCacheIndex = METAL_UI_CAPTURE_CACHE_SIZE;
     // Known retained backing dimensions, independent of its current viewport.
     U32 mMetalUICaptureTargetWidth = 0;
@@ -856,6 +873,7 @@ private:
     bool mMetalUICaptureLinearDisplay = false;
     bool mMetalUIReplacementEnabled = true;
     bool mMetalUISurfaceFrameSubmitted = false;
+    bool mMetalUISurfaceFrameDeferred = false;
 #endif
 
     std::vector<LLVector4a> mUIOffset;

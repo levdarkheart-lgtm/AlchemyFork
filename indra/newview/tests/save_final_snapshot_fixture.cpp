@@ -18,10 +18,21 @@ struct LLSnapshotModel { enum { SNAPSHOT_TYPE_COLOR=2,SNAPSHOT_FORMAT_PNG=3 }; }
 struct Input
 {
     bool snapshot_success=true;
-    int idle_calls=0,copies=0,exists_queries=0,home_queries=0;
+    int idle_calls=0,copies=0,exists_queries=0,home_queries=0,display_cancellations=0;
+    bool interpolation_selected=true;
     std::map<std::string,std::string> files;
     std::vector<std::string> events;
 } input;
+struct Renderer
+{
+    bool coalesceMetalDisplayForPendingCopies(bool selected)
+    {
+        ++input.display_cancellations;
+        input.interpolation_selected=selected;
+        input.events.push_back("cancel_display");
+        return false;
+    }
+} gGL;
 struct Settings
 {
     bool hud=true,parcel_owners=true;
@@ -118,7 +129,9 @@ void checkCaptureContract()
     CHECK(c.type==LLSnapshotModel::SNAPSHOT_TYPE_COLOR&&c.format==LLSnapshotModel::SNAPSHOT_FORMAT_PNG);
     CHECK(gAgentCamera.changes==1&&!gAgentCamera.animated);
     CHECK(input.idle_calls==1&&window.cursor_calls==1);
-    CHECK(input.events.size()>=2&&input.events[0]=="idle"&&input.events[1]=="capture");
+    CHECK(input.display_cancellations==1&&!input.interpolation_selected);
+    CHECK(input.events.size()>=3&&input.events[0]=="cancel_display"&&
+          input.events[1]=="idle"&&input.events[2]=="capture");
     CHECK(!gSavedSettings.parcel_owners);
     CHECK(gSavedSettings.positions["FocusPosOnLogout"]==gAgentCamera.calcFocusPositionTargetGlobal());
     CHECK(gSavedSettings.positions["CameraPosOnLogout"]==gAgentCamera.calcCameraPositionTargetGlobal());
@@ -157,6 +170,7 @@ int main()
     app.saveFinalSnapshot();CHECK(window.captures.size()==1&&input.copies==1);
 
     app=reset();app.mSavedFinalSnapshot=true;app.saveFinalSnapshot();
+    CHECK(input.display_cancellations==1&&!input.interpolation_selected);
     CHECK(window.captures.empty()&&input.copies==0&&input.idle_calls==0);
     CHECK(gSavedSettings.positions.empty()&&gSavedSettings.parcel_owners);
     CHECK(gAgentCamera.changes==0&&window.cursor_calls==0&&input.home_queries==0);
