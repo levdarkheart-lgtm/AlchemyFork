@@ -406,6 +406,7 @@ TEST_CASE("Ordinary Surface FPS follows independently observed native presentati
         for (unsigned index = 0; index != 3; ++index)
         {
             auto drawable = platform.acquire(f);
+            REQUIRE(drawable->prepareResourceUse(*f.device, &f.error));
             auto frame = f.scheduler->beginFrame("FPS native witness", 1000, &f.error);
             REQUIRE(frame);
             auto graph = frame->commandBuffer().resourceUsePlan();
