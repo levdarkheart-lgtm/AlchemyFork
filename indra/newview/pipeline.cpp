@@ -14054,7 +14054,9 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
                             }
                         }
                         else if (current.defer_preparation)
+                        {
                             if (source_scope.enabled) ++source_diagnostics.group_preparation_deferrals;
+                        }
                         else if (stamped.count <= 131072 && ALSceneShadowMembershipNative::currentOwner(stamped))
                         {
                             pending_members.reserve(stamped.count);

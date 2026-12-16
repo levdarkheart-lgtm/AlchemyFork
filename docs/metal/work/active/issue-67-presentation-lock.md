@@ -1844,3 +1844,8 @@ between LLTimer's seconds wrapper and a plain double in the new diagnostic timer
 gate. The explicit value conversion corrects it; completed objects remain reusable.
 Original build log/receipt are preserved. No prior executable is used as new-source
 proof; final build/source and focused checks remain pending.
+
+Corrected70104build stops after528.75seconds on -Werror dangling-else in a newly
+gated observational counter. Explicit braces preserve the original membership
+deferral/collection branches. This second failure is retained, and final qualified
+identity must come from the subsequent rebuilt source, not70103/70104 artifacts.
