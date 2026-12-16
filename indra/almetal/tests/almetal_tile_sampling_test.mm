@@ -808,7 +808,7 @@ TEST_CASE("Direct probe walk exercises the main SSR specialization with matching
             pack.ref_index[index][1]=cursor/4;unsigned entries=0;
             for(unsigned other=1;other<count;++other)
                 if(other!=index&&index!=remote&&other!=remote)
-                {pack.ref_neighbor[(cursor+entries)/4][(cursor+entries)%4]=other;++entries;}
+                {pack.ref_neighbor[cursor+entries]=other;++entries;}
             if(entries)pack.ref_index[index][2]=entries;else pack.ref_index[index][1]=-1;
             cursor=(cursor+entries+3u)&~3u;
         }
