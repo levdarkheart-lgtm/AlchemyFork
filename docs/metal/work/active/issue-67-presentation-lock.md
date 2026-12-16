@@ -1423,3 +1423,263 @@ helper owns deferred presenter/Surface/policy plus focused native tests; no help
 canonical build or unrelated edits. Main936b9a7715/Alpha18 and exact70083 bundle
 remain intact. This is local/defaultOff/unaccepted and supplies no publication
 or release authority. Net output gain and live latency remain unknown.
+
+
+## Late-copy 70088 — built and locally checked, awaiting owner
+
+Native helpereac7200c6f integrates as900543ef8e; root integration/source
+`72b73da9abfa314014bb67dea62074312d1a4da6` builds Alchemy Interpolation Late
+Copy Test26.4.0.70088. The single helper worktree was removed cleanly after
+integration; its local branch/commit remain. No helper canonical build or native
+window run occurred. No shader/settings/menu/default changes were made.
+
+The native worker now always snapshots R offscreen, acquires one R drawable and
+commits its copy first, then handles optionalG. Fixed slot encoding claims keep
+the CPU admission obligation closed until actual commit/failure, including a G
+closure or current-selected epoch invalidation racing the last precommit check.
+A prepared but unfinalized producer also releases its reservation correctly.
+The successful Rcopy completion observation anchors optional opportunity; timely
+Gissuesnow thenRone truehalfinterval later within the50ms maximum ownerhold.
+Missing/lateGcloses without delaying R beyond that bounded opportunity. The cap
+is not an end-to-end latency guarantee; irreversible prior native tails and
+GPU-to-main service delay are separately observable.
+
+Root outer admission is before new main/hero/shadow work; ordinary probes and
+snapshots get an explicit deferred turn at the next open boundary, before a new
+UIproducer can close their gate again. Coalesced ticks keep idle/input/network
+and native presentation pumping; they do not call display/endFrame or advance
+rendered-world history. A4msminimum foreground yield prevents busy retries.
+No MainScope is constructed for idle-only retries, so graphics credits and the
+last required-work estimate are not refilled/replaced. The next admitted scope
+uses actual elapsed admission spacing rather than the4ms retry interval; motion
+still uses its own true timestamp. Off/teleport/Quit cancel before pumping; direct
+independent captures cancel a pending old copy obligation before bypassing it.
+Off releases the optional Bridge/cache owner, while native submitted consumers
+retain all GPUreads. On-only pumps at heavy existing stages service ready pairs
+without waiting. New admission logs explicitly distinguish CPUticks from display.
+
+Source review caught and corrected snapshot starvation, unpaced retry, mismatched
+budget-interval operands, cancellation-before-pump and claimed-Gcommit races.
+The original1065line prefix of the history/20-observer fixture remains identical;
+the new producer-prefetch-only case was replaced by actual late-snapshot/history/
+lease assertions. Surface fixture changes remove only obsolete upfront-prefetch
+calls; its native positive/timestamp/expected-mask oracles are untouched. Those
+visible-Surface/standalone/history suites remain unqualified and were not retried.
+No new private native-window test host was run.
+
+Canonical commands `tools/metal/doctor.sh`, `tools/metal/build.sh configure` and
+`tools/metal/build.sh build --target alchemy-bin almetal_tests llcommon_tests`
+pass (tests mode,Release,jobs6,existingissue67tree,sharedpinned public dependencies,
+channelAlchemy Interpolation Late Copy Test). Build1107steps/887.80s; source clean.
+The selected test regex remains
+`almetal_tests/almetal_(frame_interpolator|temporal_history|paired_presentation_policy|surface_handoff|deferred_presenter|ui_submission_transaction|command_timing)_test$`.
+All7suites/68cases/298934assertions pass with allMTL variables removed, then with
+MTL_DEBUG_LAYER=1 andMTL_SHADER_VALIDATION=1 on the same rebuilt executable.
+Actual queue tests gate a submitted producer/Racquisition, keep later-world
+admission closed, then commit the Rcopy before an actual future GPUwriter and
+verify the final pixel order. Blocked optionalGclosure, epoch/encoding claims,
+abandonment, exactSDR/HDRcopies and read leases are covered. This is GPU/order
+correctness, not actual Surface scanout or measured output gain.
+
+Strict source audit0blocking/0scan errors and harness51 pass. Static verify_app,
+ARM64-only package, embedded fullsource, deep strict ad-hoc signature and pinned
+OpenHTJ2K archive/receipt/license/decoder marker checks pass. Runtime decoder proof
+still belongs to the next actual launch. ExecutableSHA256
+5248d0cd89f9f2bf6f6f72b53abbec8a1aadd26c79eb31b6b141f5f74ccd0804;
+builtinmetallib0f5bc2baaa0acff13009ba1ad895489402143d109ad0d55acac056e4691dbde2;
+testexecutablee94188274cc78826a747ddb4941e7a97e697c0b4aee19cc62e826e473fc94525.
+All7858entries of the old70083bundle match its prebuild manifest; no generated
+Ninja reference targets that old app. Evidence is private under late-copy-*.
+
+Remaining bounded caveat: CPUcopy commitment does not imply free native pair
+capacity. A delayedRcallback can leave two Surface credits occupied, producing
+an occasional later UIadmission skip even after the copy gate opens. This is
+unproved cost, not a resource/history failure. Do not add the raw capacity hint
+to the outer gate: stopped/mismatched owners report false, while the suppressed
+preparation path is what rebuilds them, creating a permanent stall. Any later
+capacity policy needs a typed saturated-live-owner state and actual evidence.
+The added nativecopy commands/FXoverlap need whole-owner cost/allocation/latency
+qualification; no allocation/performance/mode-matrix certificate is claimed.
+
+70083 owner session ends normally at00:39:11 after ownerQuit00:39:08. Complete
+32294lines/13778328bytes match its single raw segment; SHA256
+e30c5b7aa4ac18f1c758dce73066533d1267109ddeec4aa7bac1d974e393aa18.
+Later mode/output/UI/probe/retention changes remain separate from the controlled
+ONwindow. No viewer or GPU test process is running.70088 has not been launched.
+Stop here with local/defaultOff candidate; use launch_late_copy_off.py only when
+the owner is ready. First next run must prove actualGencoding/copy/positive native
+presentation plus owner motion/Off recovery, not infer benefit from loopFPS.
+No push/merge/release or whole-interpolation acceptance is granted.
+
+
+## Owner run 70088 — generated presentation and smoother motion
+
+At the owner's request, the guarded launcher opens source
+`72b73da9abfa314014bb67dea62074312d1a4da6`, version 26.4.0.70088, at
+2026-12-16 01:05:00 UTC. PID 2655 owns the verified executable hash recorded
+above; writer FD 3 and byte-zero watcher PID 2656 bind the private session log.
+The actual decoder is OpenHTJ2K 0.27.0. The owner logs in and confirms readiness
+at Home; the displayed pool view and runtime 2592×1626 → 3456×2168, EDR
+RGBA16Float/headroom 16 path are verified. No camera, avatar, environment or
+quality settings are changed by the agent. Interpolation is initially OFF via
+only the temporary launch override.
+
+Six pre-ON logged real-loop FPS periods have median 25.35, range 25.2–25.7.
+The owner enables interpolation; actual requested status starts 01:09:22 UTC.
+The bounded capture ends 01:09:52 after 30.25 seconds, with last status at
+01:09:51: real/generated positive presentation callbacks 455/441, G encoded 452,
+R copies submitted/completed 456/455, G copies 451/450. Dropped, cancelled,
+old-callback and stale-copy counters remain zero. The latest actual pair interval
+is 20.83 ms; observed positive within-pair intervals span 16.67–37.50 ms in the
+sampled status rows. Status holds only the latest completed pair, while printed
+deadlines concern the latest requested pair; those columns must not be joined
+as if they described one pair. Intended source scheduling and positive G→R
+native timestamps establish functional generated output, not uninterrupted
+inter-pair cadence, unique scanout count or an FPS gain. The ordinary FPS widget
+counts real viewer frames and remains insufficient for generated display rate.
+
+The owner reports “OFF — ON felt smoother”. The requested interval continues
+until the actual OFF admission transition at 01:10:30 UTC. A single G closure
+and intermittent capacity skips appear after the bounded 30-second window;
+there is no freeze or repeated transaction failure. Five later OFF FPS periods
+have median 24.2, range 23.6–24.3, after excluding the first mixed transition
+period. This is below the pre-ON median; do not claim exact throughput recovery
+or assign the residual difference to retained interpolation work. No requested
+interpolation status or failed-closed renderer transaction appears after OFF
+through 01:11:33. No environment reset was performed.
+
+Independent review confirms startup continuity and source/runtime identity.
+A single EventPoll HTTP-200 response missing events/id is caller-proven to
+continue polling and has no recurring failure/disconnect in this window.
+Existing material/HTTP retry warning families remain separately recorded;
+no blanket warning exemption or whole-session clean claim follows. Private
+receipts retain the exact baseline, bounded ON telemetry, owner answer and OFF
+recovery. The viewer stays open, interpolation OFF, with continuous log coverage
+required through eventual Quit. No raw private evidence is published.
+
+This owner result is a qualitative improvement in the tested Spatial 75% / EDR
+view. Sustained cadence, latency, per-frame allocation, GPU-validation live mode
+coverage, UI/artifact quality across motion and other modes remain unqualified.
+Earlier failed controls and unchanged native visibility oracles remain retained.
+No code changes, new private host tests, default flip, push, merge or release
+are part of this run. Main and the published release remain unchanged.
+
+
+## Counter correction and benefit verification — owner request, 16 December
+
+Register PPD-850 before repair. Root integrates LLRender, production diagnostics,
+build and task ledgers. A separate counter helper owns viewer statistics/UI and
+its regression tests; a native helper owns Surface presentation observations and
+fixed-storage metrics. Both start from local 22a080c043, preserving 70088 and
+accepted main lineage. Independent helpers do not build or control the viewer.
+The current 70088 app remains intact with its continuous log watcher; the owner
+re-enabled it at 01:16:15. No scene changes are authorized for the agents.
+
+Correctness acceptance: service-only ticks add no rendered-frame FPS/time sample;
+real rendered work retains ordinary elapsed intervals; actual positive native
+real/generated presentations have separate rates and do not manufacture world
+history. Metrics include ordinary OFF output, retain timestamp/order/generation
+and capture overflow coverage, and use bounded storage without callback I/O or
+new per-frame allocations. Preserve cancellation and GPU lease contracts.
+
+Prepare one separately named canonical review app, focused CPU/native tests with
+plain and API/GPU validation, then matched owner-assisted Home/full-screen
+Spatial 75% EDR OFF/ON/OFF recordings with complete presentation intervals and
+source-to-presentation age where actual source timestamps permit it. Record
+camera-pan/stop quality and responsiveness separately. Use bounded live timeline
+only to resolve measured cost/pacing questions. Display callback timestamps do
+not establish physical input-to-photon latency; disclose that limit. No repeated
+private native-window qualification rounds, settings/camera changes, publication
+or promotion are authorized by this request.
+
+
+## Counter and timestamp candidate 70099 — ready for the live comparison
+
+Local source `c3d656e206cceb97db971facdd3730d76e9bb5f5` implements PPD-850.
+Rendered FPS and render intervals now count actual display-frame advancement,
+retain elapsed time across input-only ticks, and use total count / total elapsed
+rather than an unweighted mean of period rates. Input/network/simulation timing
+and world-history ownership remain unchanged. The top bar reports rendered FPS;
+Statistics adds real presented, generated presented and total presented FPS from
+one Surface-owned rolling two-second native positive timestamp population.
+Rates refresh before UI callbacks even after disconnection. Startup/warming or
+saturated windows remain explicit in the statistics contract/tooltips.
+
+The Surface collector covers ordinary OFF output and paired R/G output without
+changing queues, scheduling policy, shaders or lease retirement. Fixed arrays
+bound rolling samples, request deduplication and optional private records; native
+callbacks perform no file I/O or new per-frame C++ container allocation. Native
+callback registration cost and internal framework allocation are not certified
+zero. Records retain native generation, request/source/pair identity, validity,
+actual/requested time and required-R-copy readiness. Matched real source IDs may
+carry a render-admission timestamp; this measures admission age, not physical
+input-to-photon latency. Generated source age remains unknown unless supplied.
+
+An opt-in presentation-only filter uses the existing bounded asynchronous sink
+and retains its source/hash/clock/loss contract. A new offline reducer includes
+all adjacent callback intervals, coincident timestamps, distinct native timestamp
+rates, source repeats, bracketing edge gaps/censored silence and known/unknown age
+coverage. It requires OFF/ON/OFF phase manifests and checks actual mode/extents.
+The authored input-dimension row is explicitly unscoped; it is accepted only with
+one active Surface and matching output dimensions, without inventing a Surface
+join. Camera/environment matching remains an owner declaration. Synthetic tests
+retain a burst followed by a seven-second freeze as adverse, rather than calling
+its short interior gaps a pacing improvement.
+
+Canonical doctor/configure pass. Initial clean e38673908a compilation stops at
+955/1117 steps after 685.3 seconds on a tooltip's required string wrapper. The
+resolved clean c3d656e206 configure/build completes 166 remaining/rebuilt steps in
+158.7 seconds. This is the final 26.4.0.70099 app, channel Alchemy Interpolation
+Metrics Test; the earlier failed build is not executable acceptance evidence.
+The three counter CTest entries pass; all eight selected native suites pass both
+plain Metal and with MTL_DEBUG_LAYER=1 / MTL_SHADER_VALIDATION=1 on one unchanged
+test executable. New reducer tests pass 29/29; existing portable tools pass 289
+(one skip). Harness validates 51 files. Strict audit at e38673908a has zero
+blocking findings/scan errors; the reviewed final delta contains only counter/UI
+refresh, tooltip wrapping and offline Python, with no added graphics API use.
+ARM64/import/source/OpenHTJ2K receipt/license/strict ad-hoc signature checks pass.
+Executable SHA256 `0441b2add45ffafd882c8d6fa130efc2d6f3374f4e055572f28b3d845f52b059`;
+builtin metallib remains `0f5bc2baaa0acff13009ba1ad895489402143d109ad0d55acac056e4691dbde2`.
+All 7858 prior 70088 app entries are unchanged. Three scoped helper worktrees are
+removed cleanly after integration; their committed local branches are retained.
+
+Owner-authorized launch begins 01:56:13 UTC, normal AlchemyNext profile, with only
+interpolation OFF and private presentation-only diagnostics. PID/executable/hash
+and writer FD 3 bind the byte-zero watcher. Actual OpenHTJ2K 0.27.0 decoder is
+observed 01:56:14. No agent login, camera, environment or quality changes occur.
+The exact login window is verified. One early nonpositive drawable timestamp is
+retained with unknown cause, outside the pending owner measurement phases; no
+ERROR/FATAL is seen in the initial scan. Continuous log review remains required
+through Quit. Owner Home/full-screen Spatial 75% EDR preparation and the matched
+live OFF/ON/OFF result remain pending. No performance, latency, UI acceptance,
+physical scanout or whole-interpolation completion claim follows from these checks.
+
+
+## Owner-selected70088 baseline and UI defects — 16 December
+
+The completed70099 matched OFF/ON/OFF comparison records positive native callback
+rates24.97/29.46/23.34 per second, with ON real15.26 and generated14.20.
+ON real render-admission age median137.15ms versus85.88/121.31ms OFF;
+p95 presentation intervals worsen50→58.33→50ms. These are native callbacks,
+not physical scanout or input-to-photon measurements. The owner reports smoother
+motion but heavier controls, then explicitly prefers70088 after a pan/stop test.
+The original reduction failed on unrelated unscoped presentation_noise and missing
+build metadata; the repaired offline reduction uses the same immutable capture,
+retains strict native scope checks and passes30 tests. Preserve failed receipts.
+
+The owner now requests the usual single FPS display and directs the next fixes to
+start from preserved70088/source72b73da9ab, excluding all later counter/metrics
+product changes. Preserve that later branch and raw evidence; do not erase or
+interpret its tests as owner acceptance. Current historical app PID33134 launched
+08:46:53UTC with sole OpenHTJ2K0.27.0 observed08:46:54 and byte-zero continuous
+watch. Its app remains unchanged. No agent camera/environment/avatar movement.
+
+PPD851 records owner transparent UI/HUD/menu/name flicker, including world bleed
+through the top menu on turns. Actual failing-frame/working-control attachment
+attribution is pending. Native generated output consumes a composited UI texture
+and relies on MetalFX UI extraction; source alone does not establish this incident.
+PPD852 independently records a timing bug: display-only toolbar animation consumes
+the last per-idle shared damping delta despite coalesced service ticks. Fix its
+local elapsed-time accounting without global simulation or counter changes.
+Root owns ledgers/integration/capture; the toolbar helper owns only its scoped
+implementation/test paths in an isolated worktree. No publication is approved.

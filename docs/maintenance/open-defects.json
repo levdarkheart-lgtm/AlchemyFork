@@ -3803,8 +3803,8 @@
     {
       "id": "PPD-842",
       "title": "Interpolation reduces real-frame throughput and produces unstable pacing",
-      "status": "investigating",
-      "next_action": "70083 resolves the PPD849 failed-real submission loop but produces zero generated frames. Implement the selected offscreen/late-copy CPU ordering handoff in existing owners: gate later world/probe/shadow submissions until required R and optional G copy commitment/closure; acquire R first without main waits; preserve GPU lifetimes. Use actual R-copy readiness for a bounded optional G opportunity, test both plain and API/GPU, then owner review. No performance/default/push claim."
+      "status": "ready_for_owner",
+      "next_action": "Preserve the successful 70088/source72b73da9ab owner run and its remaining limits. Generated copies and positive presentation callbacks now progress; owner reports smoother motion. Qualify sustained cadence, source-to-display latency and broader modes before promotion. Interpolation remains default OFF and local. No exact OFF throughput recovery, unique scanout or net output gain is claimed."
     },
     {
       "id": "PPD-843",
@@ -3841,6 +3841,24 @@
       "title": "Self-contained function-constant rejection expectations fail on current host",
       "status": "open",
       "next_action": "Identify the two rejection calls and verify required-constant API behavior before a scoped fixture or owner repair. Missing required uint7 calls are a source hypothesis; logs do not name the failing call. No repair is selected now."
+    },
+    {
+      "id": "PPD-850",
+      "title": "Interpolation idle ticks inflate FPS and frame-time statistics",
+      "status": "ready_for_owner",
+      "next_action": "Exclude idle-only ticks from rendered-frame FPS and frame-time sampling while preserving input, simulation, networking and UI service. Expose actual real and generated presentation rates separately; retain every presentation timestamp in a bounded capture so matched OFF/ON/OFF pacing and frame-age observations can establish the tested benefit or regression."
+    },
+    {
+      "id": "PPD-851",
+      "title": "Interpolation flickers transparent UI, HUDs and avatar name tags",
+      "status": "investigating",
+      "next_action": "Attribute the actual real/generated UI composition inputs and outputs against the same70088 OFF control before behavioral renderer repair. Base the candidate on70088, excluding70099 counters/metrics/UI expansion as explicitly directed."
+    },
+    {
+      "id": "PPD-852",
+      "title": "Coalesced idle ticks slow toolbar reveal animation",
+      "status": "investigating",
+      "next_action": "Use actual elapsed animation time between toolbar updates, preserving normal hover/linger and feature semantics. Validate the timing logic and owner hover behavior in a70088-based review candidate; do not alter global input/simulation timing or add FPS metrics."
     }
   ]
 }
