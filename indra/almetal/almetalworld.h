@@ -2399,8 +2399,9 @@ struct ALMetalWorldLightMapScene
     const ALMetalWorldDirectionalShadows* directional_shadows = nullptr;
     const ALMetalTexture* noise_texture = nullptr;
     ALMetalWorldLightMapConstants constants;
-    // Issue 133: reference remains the default; unsupported footprints fall back.
-    bool branchless_blur_experiment = false;
+    // Qualified ordinary main views automatically use bounded AO blur. Other
+    // views and unsupported footprints retain the reference implementation.
+    bool allow_bounded_ao_blur = false;
 };
 
 bool almetalWorldLightMapBranchlessBlurEligible(

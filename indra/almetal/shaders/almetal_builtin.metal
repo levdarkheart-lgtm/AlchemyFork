@@ -13917,7 +13917,7 @@ fragment ALMetalWorldProbeTileLightMapOutput almetal_world_probe_tile_light_map_
     return result;
 }
 
-// Issue 133: selected only after the host certifies a single-fold footprint.
+// Selected automatically after the host certifies a single-fold footprint.
 // Unset/false preserves the reference shader, including modulo mirroring.
 constant bool almetal_ao_blur_branchless [[function_constant(10)]];
 
@@ -14100,7 +14100,7 @@ fragment float2 almetal_world_light_map_blur_fragment(
         light_map, normal_texture, depth_texture, point_sampler);
 }
 
-// Separate executable identity lets an owner Frame Profile attest this arm.
+// Distinct executable identity also identifies the bounded production path.
 fragment float2 almetal_world_light_map_blur_branchless_fragment(
     ALMetalWorldLocalLightVaryings input [[stage_in]],
     constant ALMetalWorldLightMapConstants& constants [[buffer(0)]],

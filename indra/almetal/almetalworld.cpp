@@ -5252,7 +5252,7 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
             light_map_descriptor.fragment_function, 10, "almetal_ao_blur_branchless"))
     {
         light_map_descriptor.fragment_bool_constants.push_back({10, true});
-        light_map_descriptor.label += " (branchless AO experiment)";
+        light_map_descriptor.label += " (bounded branchless AO)";
         impl->branchless_light_map_blur_pipeline = ALMetalRenderPipeline::create(
             device, light_map_descriptor, error);
         if (!impl->branchless_light_map_blur_pipeline) return nullptr;
@@ -24980,7 +24980,7 @@ ALMetalWorldGBufferRenderer::renderLightMap(
     const auto& input = scene.gbuffer->descriptor();
     const auto* normal = scene.gbuffer->colorTexture(2);
     const auto* depth = scene.gbuffer->depthStencilTexture();
-    const auto* blur_pipeline = scene.branchless_blur_experiment &&
+    const auto* blur_pipeline = scene.allow_bounded_ao_blur &&
             almetalWorldLightMapBranchlessBlurEligible(constants) &&
             mImpl->branchless_light_map_blur_pipeline
         ? mImpl->branchless_light_map_blur_pipeline.get()

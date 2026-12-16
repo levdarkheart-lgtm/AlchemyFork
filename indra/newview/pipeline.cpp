@@ -18385,9 +18385,7 @@ bool LLPipeline::renderMetalWorldLightMap(
     constants.config[3] = capture.normal_hdr ? 1u : 0u;
     // This first certificate covers the ordinary main view. Probe, hero,
     // mirror and snapshot views keep their existing reference pipeline.
-    static LLCachedControl<bool> branchless_ao_blur(
-        gSavedSettings, "RenderMetalAOBlurBranchless", false);
-    scene.branchless_blur_experiment = branchless_ao_blur &&
+    scene.allow_bounded_ao_blur =
         isMainWorldPass() && mRT == &mMainRT && !gSnapshot &&
         !gCubeSnapshot && !isMetalProbeFaceCaptureActive();
 

@@ -85,8 +85,6 @@ struct ALMetalStageTimingPipeline
 {
     std::string vertex, fragment, compute;
     std::uintptr_t native_pipeline = 0; // Report-local PSO identity, never dereferenced.
-    // Immutable descriptor specialization, captured only by manual profiles.
-    std::uint64_t fragment_bool_defined = 0, fragment_bool_true = 0;
     bool operator==(const ALMetalStageTimingPipeline&) const = default;
 };
 
@@ -137,11 +135,8 @@ public:
         // counter range may then be resolved; the command's buffer lease stays.
         void abandon() noexcept;
         std::size_t firstSampleIndex() const noexcept;
-        bool isFrameProfile() const noexcept;
         void recordPipeline(const std::string& vertex, const std::string& fragment,
-                            const std::string& compute = {}, std::uintptr_t native_pipeline = 0,
-                            std::uint64_t fragment_bool_defined = 0,
-                            std::uint64_t fragment_bool_true = 0) noexcept;
+                            const std::string& compute = {}, std::uintptr_t native_pipeline = 0) noexcept;
     private:
         struct Impl;
         explicit PreparedPass(std::unique_ptr<Impl> impl);

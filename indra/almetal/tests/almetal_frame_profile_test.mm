@@ -23,12 +23,7 @@ vertex float4 profile_vertex(uint i [[vertex_id]]) {
     return float4(p[i],0,1);
 }
 fragment float4 profile_red() { return float4(1,0,0,1); }
-constant bool profile_blue_enabled [[function_constant(10)]];
-fragment float4 profile_blue() {
-    const bool enabled = is_function_constant_defined(profile_blue_enabled)
-        ? profile_blue_enabled : false;
-    return float4(0,0,enabled ? 1 : 0,1);
-}
+fragment float4 profile_blue() { return float4(0,0,1,1); }
 kernel void profile_compute(device uint* out [[buffer(0)]], uint i [[thread_position_in_grid]]) {
     out[i] = i * 3 + 17;
 }
@@ -54,7 +49,6 @@ struct Fixture
         descriptor.colors[0].format = ALMetalPixelFormat::rgba8_unorm;
         red = ALMetalRenderPipeline::create(*device, descriptor, &error); REQUIRE(red);
         descriptor.fragment_function = "profile_blue";
-        descriptor.fragment_bool_constants.push_back({10, true});
         blue = ALMetalRenderPipeline::create(*device, descriptor, &error); REQUIRE(blue);
         ALMetalComputePipelineDescriptor kernel;
         kernel.library = library.get(); kernel.function = "profile_compute";
@@ -151,9 +145,6 @@ TEST_CASE("Native manual profile measures physical mixed render and compute enco
         CHECK(render.pipelines[0].vertex == "profile_vertex");
         CHECK(render.pipelines[0].fragment == "profile_red");
         CHECK(render.pipelines[1].fragment == "profile_blue");
-        CHECK(render.pipelines[0].fragment_bool_defined == 0);
-        CHECK(render.pipelines[1].fragment_bool_defined == (1ull << 10));
-        CHECK(render.pipelines[1].fragment_bool_true == (1ull << 10));
         CHECK(render.pipelines[0].native_pipeline == reinterpret_cast<std::uintptr_t>(f.red->nativeHandle()));
         CHECK(render.pipelines[1].native_pipeline == reinterpret_cast<std::uintptr_t>(f.blue->nativeHandle()));
         CHECK(compute.pipelines[0].compute == "profile_compute");
