@@ -93,6 +93,11 @@ struct ALMetalUIDepthState
 
 struct ALMetalUIBatch
 {
+    // Optional exact-generation leases for ordered interpolation UI replay.
+    // Borrowed-only callers remain valid for R but cannot admit a replayed G.
+    std::shared_ptr<const ALMetalBuffer> vertex_lease;
+    std::shared_ptr<const ALMetalBuffer> index_lease;
+    std::shared_ptr<const ALMetalTexture> texture_lease;
     const ALMetalBuffer* vertices = nullptr;
     std::size_t position_offset = 0;
     std::size_t texcoord_offset = 0;
@@ -155,6 +160,11 @@ enum class ALMetalHUDShader
 struct ALMetalHUDIndexedBatch
 {
     static constexpr std::size_t max_textures = 32;
+
+    std::shared_ptr<const ALMetalBuffer> vertex_lease;
+    std::shared_ptr<const ALMetalBuffer> index_lease;
+    std::array<std::shared_ptr<const ALMetalTexture>, max_textures> texture_leases{};
+    std::shared_ptr<const ALMetalTexture> emissive_lease;
 
     const ALMetalBuffer* vertices = nullptr;
     std::size_t position_offset = 0;
@@ -402,6 +412,10 @@ public:
         void* bytes,
         std::size_t bytes_per_row,
         std::string* error = nullptr);
+    // Configure only while idle, before the next ordered UI transaction.
+    // Storage is bounded and reused; unavailable replay leaves R untouched.
+    void setInterpolationUIReplayRequested(bool requested) noexcept;
+    bool interpolationUIReplayRequested() const noexcept;
     bool draw(const ALMetalUIBatch& batch, std::string* error = nullptr);
     bool drawHUDIndexed(
         const ALMetalHUDIndexedBatch& batch,

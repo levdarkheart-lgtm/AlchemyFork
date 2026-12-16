@@ -20668,19 +20668,31 @@ The following811–824 histories are carried forward from published issue68/PR93
 ## PPD-851 — Interpolation flickers transparent UI, HUDs and avatar name tags
 
 - Status: investigating
-- Confirmation: reported
+- Confirmation: reproduced
 - Owner: Issue67 UI composition owners
 - Discovered: 2026-12-16
 - Original reference: Owner-selected preserved70088/source72b73da9ab at Home, interpolation ON; two owner screenshots show translucent UI and top-menu regions.
 - Evidence: [Issue67 UI and animation investigation](work/active/issue-67-presentation-lock.md). Raw owner screenshots remain private. Reported symptoms include transparent UI borders/HUD portions flickering, avatar-name flicker and world bleeding through the top menu during camera turns.
-- Next action: Attribute the actual real/generated UI composition inputs and outputs against the same70088 OFF control before behavioral renderer repair. Base the candidate on70088, excluding70099 counters/metrics/UI expansion as explicitly directed.
-- Verification: Runtime source/executable/decoder and continuous log are verified. No actual failing GPU attachment attribution or repair is established yet. Source shows generated output relies on native decompositing of the full UI composite; that is a hypothesis boundary, not incident proof.
+- Next action: Generate world-only G and apply the exact ordered native UI/HUD blend operations after interpolation. Preserve real output and70088 scheduling; bound snapshot storage, retain resource generations and fall back to real-only output if a UI transaction is incomplete.
+- Verification: Actual70088 capture joins MetalFX current color1559/previous1457/depth1565/motion1563/fullUI7288 to generated1583 and the paired drawable copies. Menu background cb6/re1/draw181 uses source-alpha blending with RGB-only writes. Generated texture already leaks world detail through menu/conversation UI; both final copies exactly match their own input RGB8 PNG after row flip. Earliest inspected incorrect boundary is native generated output. Internal MetalFX kernels and float-alpha values are not claimed. Repair and owner verification remain pending.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-16: Registered before repair. Owner says70088 feels clearly better than70099 and requires these fixes to start from70088. Preserve the later counter candidate and its adverse owner response separately; do not silently carry it into the UI candidate.
+
+### Actual-frame attribution — 2026-12-16
+
+Owner confirms stationary transparent UI/menu flicker in exact70088. OFF and ON
+captures complete; the initial concern that G had no captured producer is resolved
+by captured public MetalFX API/resource identities. The native output has the
+reported world bleed before final presentation. Private API/pipeline/export/census
+receipts are retained; source/index/capture hashes are unchanged after replay.
+Apple [WWDC25 UI guidance](https://developer.apple.com/videos/play/wwdc2025/211/)
+explains the limitations of reversing blended UI and offers separate UI rendering.
+The selected correction replays exact native UI operations onto world-only G;
+it does not approximate destination-dependent blend modes with an alpha overlay.
 
 ## PPD-852 — Coalesced idle ticks slow toolbar reveal animation
 
@@ -20698,3 +20710,15 @@ The following811–824 histories are carried forward from published issue68/PR93
 ### History
 
 - 2026-12-16: Registered before repair. Separate from PPD851 pixel attribution and PPD850 statistics. Name-tag positional smoothing has a similar display-only consumer; investigate separately without assuming it causes flicker.
+
+
+### Capture and toolbar progress — 2026-12-16
+
+PPD852 local toolbar correction88656d7e9e on the exact70088 product base passes
+canonical doctor/configure and focused32-check CTest; full review app build is
+paused for capture and owner verification remains pending. PPD851 current-session
+capture attach fails without the launch prerequisite. Owner authorizes closing and
+reopening exact70088 with MTL_CAPTURE_ENABLED=1; new source/hash/actual decoder and
+byte-zero watcher are verified, and the layer boundary is capturable. No behavioral
+UI composition repair is selected before actual attachment evidence. See the
+[Issue67 ledger](work/active/issue-67-presentation-lock.md) for precise identities.

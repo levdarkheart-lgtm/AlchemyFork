@@ -3852,7 +3852,7 @@
       "id": "PPD-851",
       "title": "Interpolation flickers transparent UI, HUDs and avatar name tags",
       "status": "investigating",
-      "next_action": "Attribute the actual real/generated UI composition inputs and outputs against the same70088 OFF control before behavioral renderer repair. Base the candidate on70088, excluding70099 counters/metrics/UI expansion as explicitly directed."
+      "next_action": "Generate world-only G and apply the exact ordered native UI/HUD blend operations after interpolation. Preserve real output and70088 scheduling; bound snapshot storage, retain resource generations and fall back to real-only output if a UI transaction is incomplete."
     },
     {
       "id": "PPD-852",

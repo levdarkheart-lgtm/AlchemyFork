@@ -1683,3 +1683,34 @@ the last per-idle shared damping delta despite coalesced service ticks. Fix its
 local elapsed-time accounting without global simulation or counter changes.
 Root owns ledgers/integration/capture; the toolbar helper owns only its scoped
 implementation/test paths in an isolated worktree. No publication is approved.
+
+
+### 70088 repair branch and capture readiness
+
+Local `codex/issue-67-ui-interpolation` starts at exact72b73da9ab with retained
+current histories copied forward; no70099 counter/native-metrics product code is
+included. Candidate source88656d7e9e changes only toolbar timing, its focused CPU
+regression and canonical test wiring. Each toolbar edge now consumes actual
+elapsed time since its last update using the existing30ms half-life. Root reviewed
+and integrated helper9f67c3fc, then removed its clean worktree and reattached root.
+The local helper branch remains retained. Hover24px,175ms linger, forced visibility,
+sizing and draw scheduling are unchanged. Name-offset damping is a related lead,
+not the attributed source of alternating name-tag pixels; it remains unchanged.
+
+Canonical doctor and configure pass; doctor reports existing SDK deprecations in
+capability reporting. Canonical toolbar target builds and CTest passes32 checks.
+Helper ASan/UBSan32-check pass is retained independently. The whole review build
+has started but is explicitly paused for the owner-assisted GPU capture; it is
+not a finished review executable or owner-verified animation repair.
+
+The first current-process capture preflight fails: gpucapture reports no
+capturable processes / invalidPID33134 because the original session lacked
+MTL_CAPTURE_ENABLED at process launch. No guessed pixel repair follows. Owner
+closes that session, normal Goodbye09:15:25; exact same70088 executable reopens
+09:16:01 as PID68493, source/hash unchanged, with only Metal capture enabled and
+interpolation OFF. OpenHTJ2K0.27.0 is observed09:16:02, continuous byte-zero watcher
+68494 is bound, and gpucapture now exposes the viewer device, queue and overlay
+layer. Agent does not log in, change camera/environment or enable interpolation.
+Owner scene readiness is pending. Prepared bounded external captures will inspect
+an OFF control and ON UI producer/MetalFX/real/generated outputs; an available
+capture path alone does not establish artifact attribution or a repair.
