@@ -1350,3 +1350,76 @@ ordered native UI transaction failure even if logged INFO or status says Off.
 The original failed native/standalone scanout and visibility-gated history suites
 remain unqualified. No live freeze resolution, speedup, default or publication
 acceptance is claimed. Original70080 and all local checkpoints remain retained.
+
+
+## 70083 live result and selected late-copy ordering repair — 2026-12-16
+
+Exact sourcee2b2de3e2d/70083 launched as63061 with watcher63062 and actual
+OpenHTJ2K0.27.0 proof. Owner Home/fullscreen/Spatial75/EDR readiness23:58:58.
+Six OFFperiods23:59:04..54 have median26.45FPS. Bounded30s requested window
+00:00:27..57 hasRcopies422submitted/421completed and410positiveRcallbacks;
+Gencoding, copies andpositives all0. Owner remainsON untilabout00:01:51;
+lastrequested counters1129positiveR/G0,1141/1140Rcopies,1140producerR+1fallback,
+577earlydisplayskips. Two bootstrapdrops/9cancellations/10oldcallbacks stop growing
+by00:00:28. No PPD849 signal failure occurs. Owner says ONstayed smooth and
+disables it. This accepts the narrow failed-real submission fix, not interpolation.
+
+Mean logged ONloopFPS20.7 is not generated displayFPS. Last producer wall mean
+89.396ms/GPUenvelope17.077 (N1140) does not isolate GPUqueue delay; unassigned
+prefetch acquiremean72.855ms (N1140) is another nested/population interval.
+Rcopies progress but earlyevent notification normally loses to whole-command
+notification. Mainreal/Gcopies consume a three-drawable pool; G requires a second
+already-prefetched spare after R consumes the first. Continuous R can starveG.
+Existing generic denial cannot separate all content/tail/clock/capacity causes.
+
+OFFreference publication resumes00:01:54 after bounded stopped-prefetch handoff
+failures at01:51/52. OFF22.489FPS initially, later24.2. No continuing interpolation
+request or Spatial-motion execution witness afterOff. Main lights differ11/19
+points/projectors baseline versus11/20later; main/probe shadow draws and texture
+memory also grow. Owner predicts an environment roundtrip will recover FPS.
+With interpolationOff and camera unchanged, owner performs Middayabout5s then
+Shared. FPSbriefly27.5–30.2; mainpackprobe count51before→18after→52rebuilt, then
+FPSreturns23–24. Native default-probe resets retain the completed default while
+nondefault rows repopulate. Light counts stay11/20across that reset. This supports
+a transient probe-population confounder; no complete readiness census or isolated
+causal GPUtime is available. Later UI/content activity and EDRpause14:34–16:33
+are explicit unmatched boundaries, not comparison evidence. PID63061 remains
+owner-usedOff with continuous watch; do not quit or replace its bundle silently.
+
+Selected repair changes the handoff contract, not shader math or a deadline
+constant. Keep two existing immutable offscreen R/G slots and one canonical GPU
+queue; remove upfront drawable dependency. Actual UIproducer CPUcommit installs
+an existing-Surface/slot-serial copy-commit obligation synchronously. The worker
+acquires and CPUcommits requiredR first, never waiting for G before Rcommit.
+OptionalGcopy commits or closes irrevocably; closure cannot release admission
+while an oldG encoder can still commit behind laterworlds. Stop/hardcancel clears
+admission obligations without retiring live GPUreads. No GPUqueue placeholder,
+mainwait, workerjoin, extraqueue or unbounded event list.
+
+At the outer viewer display boundary, pump native Surface ready/timer handoffs
+before testing the obligation. While pending, coalesce new main/hero/shadow/
+ordinary-probe/snapshot graphics, keep idle/input/network/media/quit progressing,
+and advance no realworld pose/motion/history. Local beginMainFrameBatch failure
+is not a coalescing gate because existing callers submit independent fallbacks.
+After RcopyCPUcommit and Gcommit-or-closure, later graphics may enqueue; they
+cannot bury the presentation copies. Add bounded stage pumps if a long main
+encode would otherwise starve ready presentation service. Count coalesced ticks
+separately; a faster idle loop is not a displayed frame gain.
+
+Optional presentation opportunity starts from actual successful Rcopy readiness,
+with an explicit50ms maximum added ownerhold (still not source-to-display latency).
+Use true source halfinterval and issued-content/native-tail guards. Gmust already
+be copied/timely before its cutoff; otherwise close it and issueR. No RthenoldG.
+GPUready-to-main service delay remains measured separately; no timestamp may be
+fabricated to claim the hold bound. A bounded ordering test must block an actual
+Racquisition with producerA queued, prove futureworldB is not admitted, then
+prove actualRcopyCPUcommit precedes B; Gblocked/closed, cancellation and all
+resource retirement paths retain truthful lifetimes. Run plain and API/GPU.
+Original standalone/native-positive/visibility limits stay unqualified; no retry
+of private physical-window loops.
+
+Root owns app/display/LLRender/UI/Bridge integration and ledgers. A single isolated
+helper owns deferred presenter/Surface/policy plus focused native tests; no helper
+canonical build or unrelated edits. Main936b9a7715/Alpha18 and exact70083 bundle
+remain intact. This is local/defaultOff/unaccepted and supplies no publication
+or release authority. Net output gain and live latency remain unknown.

@@ -20486,7 +20486,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Discovered: 2026-12-15
 - Original reference: Owner enables candidate70013/source542e34c49a in Home Spatial75/EDR. The PPD841 hang no longer occurs, but owner reports10–12FPS and strange frame(mean) readings; this is not acceptance of the candidate.
 - Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md); actual source-pinned log records positive generated and real presentations, roughly11.4real plus11.2generated callback notifications/second over69seconds, compared with about31.5logged real FPS beforeOn. These callbacks do not certify unique visible display cadence. Repeated two-credit in-flight suspensions/reset/reseeding and variable pair targets/tails remain observed.
-- Next action: Owner resumes70080 and reports frozen scene/UI. PPD849 identifies repeated required-real preparation failures before any generated output. Correct the shared-event contract, qualify with validation OFF as well as ON, and establish real-frame takeover/release before further generated-frame timing work. No deadline tuning, private host retry loops, push or acceptance claim.
+- Next action: 70083 resolves the PPD849 failed-real submission loop but produces zero generated frames. Implement the selected offscreen/late-copy CPU ordering handoff in existing owners: gate later world/probe/shadow submissions until required R and optional G copy commitment/closure; acquire R first without main waits; preserve GPU lifetimes. Use actual R-copy readiness for a bounded optional G opportunity, test both plain and API/GPU, then owner review. No performance/default/push claim.
 - Verification: Initial actual-PID LLDB confirms main waiting for the second drawable before producer submission; failed15second sample is retained. Sourcef0a89b0/app70021 splits producer submission and passes seven affected API/GPU suites, but owner still sees11–17FPS and oscillation; Off returns about30FPS. Saved3.912second trace has22.002ms median nontrivial main drawable wait,979.661ms wait in3.335seconds common interior, and12.439ms median named MetalFX GPU Active union. These are different metrics, not additive frame costs. The deferred worker is under combined qualification; see the ledger for complete source, collection gaps and retained failures.
 - Owner verification: failed
 - Push approval: not_granted
@@ -20613,9 +20613,12 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-15: Reproduced independently before any future repair; preserved locally with exact limits after issue127/125/130 promotions. Not part of Alpha18 source.
 
 
+
+- 2026-12-16: Actual70083 review has no G encoding/copy/presentation despite responsive R. OFFbaseline median26.45, ON rendered-loop mean20.7 (notdisplayFPS), laterOFF22.49. Scene workloads differ (projectors19to20, more shadow/probe draws), so a retained-interpolation slowdown is unproved. Owner Midday5s→Shared briefly restores27–30FPS as the main shading-pack probe population drops51to18 then rebuilds52; FPSreturns23–24. Default-probe reset with retained completed default is logged; no postOFFmotion/FX execution witness. Preserve this failed G result and probe-reset confounder.
+
 ## PPD-849 — Shared-event device check rejects interpolation real-frame delivery
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: reproduced
 - Owner: Issue67 command synchronization and presentation owners
 - Discovered: 2026-12-15
@@ -20623,9 +20626,11 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md). At23:38:42 required-real preparation reports `GPU readiness signal requires this device's uncommitted command and shared event`, repeated through occurrence1400 at23:40:31. The actual SDK specifies nil device for MTLSharedEvent; the helper incorrectly requires equality with the command device. The existing producer-order tests fail2/3 with all MTL environment overrides removed, on the same binary whose API/GPU validation run passes. Raw log, sample and source identity remain private.
 - Next action: Remove the invalid device-local requirement for device-independent shared events, retain native type/uncommitted/nonzero/closed-pass checks, and run the actual synchronization tests with validation OFF and ON. Then qualify real-frame presentation takeover/release before requesting another generated-frame review. No deadline tuning or performance/promotion claim.
 - Verification: Plain-Metal negative control on test binary4315fc053ad587c87963bbe6e05b1d150d77f76275a978bc9ee649e4ab292a35 exits42 in0.16s: producer-order2/3 cases fail at prepareReal,53assertions/2failures. Six earlier API/GPU CTests passed; validation-wrapped success does not cover the production environment. Sample has only2 main-thread observations and does not prove a deadlock. Viewer force-stopped after capture at23:40:38; no normal Quit.
-- Owner verification: pending
+- Owner verification: passed
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-15: Local e2b2de3e2d removes only the invalid device equality, checks the MTLSharedEvent protocol and retains existing uncommitted/native-status/nonzero/closed-pass requirements. No queue, deadline, history, shader or resource-retirement behavior changes. New direct GPU signal regression records device nil in plain Metal and nonnil under validation. Same old binary4315fc control passes3/3 with API/GPU validation and fails2/3 plain. Corrected binary024943e7 passes all7selected CTests in each environment (66cases/298887assertions per run); direct signal15assertions also pass each. Canonical295-step build227.84s, ARM64/source/OpenHT/ad-hoc signature and strict source gates pass. Candidate70083/sourcee2b2de3e2d is built but not launched. Real display takeover and user-visible interpolation remain pending; old70080 failure stays retained.
+
+- 2026-12-16: Owner70083 review stays responsive/smooth; no required-real signal rejection or recurring failed-closed loop. This accepts the narrow PPD849 freeze correction only. The first30s contains421completedRcopies/410positiveRcallbacks and zeroG; fullrequested84s ends1129positiveR/G0,1140producerRcopies/onefallback and zeroGencoding/copies. PPD842 remains unresolved; no whole-interpolation promotion follows.

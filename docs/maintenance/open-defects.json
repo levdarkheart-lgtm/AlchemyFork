@@ -3804,7 +3804,7 @@
       "id": "PPD-842",
       "title": "Interpolation reduces real-frame throughput and produces unstable pacing",
       "status": "investigating",
-      "next_action": "Owner resumes70080 and reports frozen scene/UI. PPD849 identifies repeated required-real preparation failures before any generated output. Correct the shared-event contract, qualify with validation OFF as well as ON, and establish real-frame takeover/release before further generated-frame timing work. No deadline tuning, private host retry loops, push or acceptance claim."
+      "next_action": "70083 resolves the PPD849 failed-real submission loop but produces zero generated frames. Implement the selected offscreen/late-copy CPU ordering handoff in existing owners: gate later world/probe/shadow submissions until required R and optional G copy commitment/closure; acquire R first without main waits; preserve GPU lifetimes. Use actual R-copy readiness for a bounded optional G opportunity, test both plain and API/GPU, then owner review. No performance/default/push claim."
     },
     {
       "id": "PPD-843",
@@ -3841,12 +3841,6 @@
       "title": "Self-contained function-constant rejection expectations fail on current host",
       "status": "open",
       "next_action": "Identify the two rejection calls and verify required-constant API behavior before a scoped fixture or owner repair. Missing required uint7 calls are a source hypothesis; logs do not name the failing call. No repair is selected now."
-    },
-    {
-      "id": "PPD-849",
-      "title": "Shared-event device check rejects interpolation real-frame delivery",
-      "status": "ready_for_owner",
-      "next_action": "Remove the invalid device-local requirement for device-independent shared events, retain native type/uncommitted/nonzero/closed-pass checks, and run the actual synchronization tests with validation OFF and ON. Then qualify real-frame presentation takeover/release before requesting another generated-frame review. No deadline tuning or performance/promotion claim."
     }
   ]
 }
