@@ -17,6 +17,7 @@
 
 #include "almetaldevice.h"
 #include "almetaldeferredpresenter.h"
+#include "almetalpresentedfps.h"
 
 #include <cstdint>
 #include <functional>
@@ -161,6 +162,11 @@ public:
     // Collection is disabled when no FPS UI is visible. This never changes
     // display admission, history, completion retirement or presentation timing.
     double presentationFPS(bool enabled) noexcept;
+    // Optional interval work runs only for a visible statistics view. Reuses
+    // the same stored timestamps; native callbacks and frame pacing are unchanged.
+    ALMetalPresentedFPS::Snapshot presentationStats(bool enabled,
+        bool include_intervals = false,
+        ALMetalPresentedFPS::IntervalHistory* history = nullptr) const noexcept;
 
     bool resizeFromWindow(std::string* error = nullptr);
     bool resize(std::uint32_t width, std::uint32_t height, std::string* error = nullptr);

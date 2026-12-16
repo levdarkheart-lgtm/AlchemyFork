@@ -1007,12 +1007,25 @@ void* ALMetalSurface::nativeLayer() const noexcept
 
 double ALMetalSurface::presentationFPS(bool enabled) noexcept
 {
-    if (!mImpl || !mImpl->fps) return 0.;
-    // Called by the UI at most ten times per second, never by a native
-    // callback. This is the same host clock as MTLDrawable::presentedTime.
+    return presentationStats(enabled).fps;
+}
+
+ALMetalPresentedFPS::Snapshot ALMetalSurface::presentationStats(bool enabled,
+    bool include_intervals, ALMetalPresentedFPS::IntervalHistory* history) const noexcept
+{
+    if (history)
+    {
+        history->interval_samples = 0;
+        history->jitter_samples = 0;
+        history->clipped = false;
+    }
+    if (!mImpl || !mImpl->fps) return {};
+    // Existing UI-cadence query and native host epoch. No new clock query or
+    // interval work is introduced in a presentation callback or service tick.
     const double now = CACurrentMediaTime();
     mImpl->fps->setEnabled(enabled, now);
-    return enabled ? mImpl->fps->snapshot(now).fps : 0.;
+    return enabled ? mImpl->fps->snapshot(now, include_intervals, history)
+                   : ALMetalPresentedFPS::Snapshot{};
 }
 
 bool ALMetalSurface::resizeFromWindow(std::string* error)
