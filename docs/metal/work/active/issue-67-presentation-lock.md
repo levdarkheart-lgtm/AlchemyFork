@@ -1849,3 +1849,42 @@ Corrected70104build stops after528.75seconds on -Werror dangling-else in a newly
 gated observational counter. Explicit braces preserve the original membership
 deferral/collection branches. This second failure is retained, and final qualified
 identity must come from the subsequent rebuilt source, not70103/70104 artifacts.
+
+
+### Built and launched70105 diagnostic cleanup —16 December
+
+Product sourcebada2a22407b7a78113864b1c71d6d0cef1cbc31, channelAlchemy Diagnostic
+Cleanup, retains accepted70098UI/toolbar behavior and the usual single FPS display.
+All almetal sources/shaders, viewer statistics, status-bar and stats XUI are identical
+to7284. Final canonical configure/build pass; final incremental build154.57seconds
+follows retained375.84/528.75second failed compilations. Do not call154.57seconds
+clean-build time. Doctor and final strict source audit pass. Ten selected CTest
+entries each pass plain and with Metal API/GPU validation: interpolation, UI
+submission/journal, exact retained UI color/depth, stage timing/frame profiling,
+frame budget/completion census, toolbar clock and graphics preferences. An initial
+eleventh generic quiet-controller selector fails because all its cases are hidden;
+the explicit supported quiet-controller-off case passes14assertions in a fresh
+process. That selector failure is retained, not counted as a pass. Independent log
+review finds no unexpected native validation error/warning.
+
+verify_app.sh, strict deep ad-hoc signature and verify_release.py source/import/
+OpenHT receipt checks pass; the alpha tag argument is a local verifier label only,
+with no tag/release created. Executable SHA256a3f53ae5bd9e2ff90fbdf28e75afcdaff6167c1bdfd067452a7db3ce3d476f89;
+metallib0f5bc2baaa0acff13009ba1ad895489402143d109ad0d55acac056e4691dbde2 unchanged.
+All7858original70088entries and70098executable/metallib remain unchanged.
+
+Old70098quits normally10:59:04UTC with complete8980499-byte log preservation.
+New70105launch11:20:27UTC uses the normalAlchemyNext profile, interpolationOFF
+override, no capture/validation/private telemetry/warning diagnostic environment.
+PID32413/watch32414 bind actual executable and byte-zero private log. Actual sole
+OpenHTJ2K0.27.0 pixel decoder is observed11:20:28; owner logs in at Home11:20:52.
+GUI title/world and the usual FPS panel are observed; no agent login, camera,
+avatar, environment or graphics-setting action. Normal bulk resource/completion
+and verbose timing rows are absent as intended, not proof of zero renderer failures.
+Continuous log review remains active; no whole-session or performance pass claim.
+
+PPD854 is ready_for_owner. Next: owner ON/OFF checks UI/toolbar, movement/controls
+and ordinary use; preserve open broader pacing/FPS-math work. Code remains local;
+PR132remote/main936/release unchanged. Later local documentation does not alter
+product sourcebada2a2240. Private evidence is under the existing issue67 directory,
+subdirectorydiagnostic-cleanup-20261216; raw logs/recordings are not published.

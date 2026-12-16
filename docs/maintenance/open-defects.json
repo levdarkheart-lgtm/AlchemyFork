@@ -3857,8 +3857,8 @@
     {
       "id": "PPD-854",
       "title": "Routine diagnostics perform work on normal frame paths",
-      "status": "investigating",
-      "next_action": "Gate optional collection/reporting using existing diagnostic controls, retain failure/lifecycle reporting and all rendering/ownership behavior, then build and launch an identifiable local review candidate for owner testing."
+      "status": "ready_for_owner",
+      "next_action": "Owner tests70105 interpolation ON/OFF in the usual view, including translucent UI/toolbar behavior and responsiveness; keep continuous log review through Quit. No push/merge/release before applicable owner acceptance."
     }
   ]
 }
