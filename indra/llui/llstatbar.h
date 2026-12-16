@@ -85,7 +85,8 @@ public:
         const size_t* live_count = nullptr;
     };
     using CachedSourceProvider = CachedSource (*)();
-    void setCachedSourceProvider(CachedSourceProvider provider) noexcept;
+    // tooltip, when supplied, is a static string owned by the binding.
+    void setCachedSourceProvider(CachedSourceProvider provider, const char* tooltip = nullptr) noexcept;
 
     void setRange(F32 bar_min, F32 bar_max);
     void getRange(F32& bar_min, F32& bar_max) const { bar_min = mTargetMinBar; bar_max = mTargetMaxBar; }
@@ -106,6 +107,7 @@ private:
     size_t cachedHistoryCount() const noexcept;
     bool cachedHistoryValue(size_t age, F32& value) const noexcept;
     CachedSourceProvider mCachedSourceProvider = nullptr;
+    const char* mCachedSourceTooltip = nullptr;
     CachedSource mCachedSource;
     // One formatted number. The value line and the tick labels are rebuilt
     // every frame, so they are formatted in place and handed to the font as a

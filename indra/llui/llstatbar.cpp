@@ -308,7 +308,7 @@ bool LLStatBar::handleHover(S32 x, S32 y, MASK mask)
 {
     if (mCachedSourceProvider)
     {
-        LLToolTipMgr::instance().show(LLToolTip::Params().message(getToolTip()).sticky_rect(calcScreenRect()));
+        LLToolTipMgr::instance().show(LLToolTip::Params().message(mCachedSourceTooltip ? mCachedSourceTooltip : "Presentation timing.").sticky_rect(calcScreenRect()));
         return true;
     }
     switch(mStatType)
@@ -394,9 +394,10 @@ S32 calc_num_rapid_changes(LLTrace::PeriodicRecording& periodic_recording, const
     return num_rapid_changes;
 }
 
-void LLStatBar::setCachedSourceProvider(CachedSourceProvider provider) noexcept
+void LLStatBar::setCachedSourceProvider(CachedSourceProvider provider, const char* tooltip) noexcept
 {
     mCachedSourceProvider = provider;
+    mCachedSourceTooltip = provider ? tooltip : nullptr;
     mCachedSource = {};
     mHaveAggregates = false;
     mCachedShowsCurrent = false;

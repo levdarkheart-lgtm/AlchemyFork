@@ -382,12 +382,12 @@ public:
         // Resolve the cache owner during view construction, never in the
         // provider's draw-time read path.
         (void)LLViewerStats::instance();
-        getChild<LLStatBar>("frame_mean")->setCachedSourceProvider(&presentedFrameMean);
-        getChild<LLStatBar>("frame_median")->setCachedSourceProvider(&presentedFrameMedian);
-        getChild<LLStatBar>("framet_jitter")->setCachedSourceProvider(&presentedFrameJitter);
-        getChild<LLStatBar>("frame_mean")->setToolTip("Average interval between presented frames over the last second.");
-        getChild<LLStatBar>("frame_median")->setToolTip("Median interval between presented frames over the last second.");
-        getChild<LLStatBar>("framet_jitter")->setToolTip("Average absolute change between consecutive presented-frame intervals over the last second.");
+        getChild<LLStatBar>("frame_mean")->setCachedSourceProvider(&presentedFrameMean,
+            "Average interval between presented frames over the last second.");
+        getChild<LLStatBar>("frame_median")->setCachedSourceProvider(&presentedFrameMedian,
+            "Median interval between presented frames over the last second.");
+        getChild<LLStatBar>("framet_jitter")->setCachedSourceProvider(&presentedFrameJitter,
+            "Average absolute change between consecutive presented-frame intervals over the last second.");
         return true;
     }
 };

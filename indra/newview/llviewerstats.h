@@ -312,10 +312,6 @@ private:
     F64 mNextPresentedFPSRefresh = 0.0;
     bool mPresentedFPSRequested = false;
     bool mPresentedFPSInitialized = false;
-    ALMetalPresentedFPS::IntervalHistory mPresentedIntervalHistory;
-    F64 mPresentedFrameMeanMS = std::numeric_limits<F64>::quiet_NaN();
-    F64 mPresentedFrameMedianMS = std::numeric_limits<F64>::quiet_NaN();
-    F64 mPresentedFrameJitterMS = std::numeric_limits<F64>::quiet_NaN();
 
     F64Seconds mLastTimeDiff;  // used for time stat updates
     F64Seconds mTotalFrametimeJitter;
@@ -333,6 +329,13 @@ private:
     F64 mLastNoramlizedSessionJitter; // used for frame time jitter stats
     F64 mLastNormalizedFrametimeVariance; // Used when submitting jitter stats
     F64 mLastNormalizedPeriodJitter;
+
+    // Cold UI-only storage follows the existing per-frame fields, preserving
+    // their offsets/locality. No interval arrays live on an idle tick's stack.
+    ALMetalPresentedFPS::IntervalHistory mPresentedIntervalHistory;
+    F64 mPresentedFrameMeanMS = std::numeric_limits<F64>::quiet_NaN();
+    F64 mPresentedFrameMedianMS = std::numeric_limits<F64>::quiet_NaN();
+    F64 mPresentedFrameJitterMS = std::numeric_limits<F64>::quiet_NaN();
 
 };
 
