@@ -2206,7 +2206,7 @@ ALMetalProbeCandidatePreparation ALMetalWorldFrameData::prepareProbeCandidates(
         work.allocation_bytes=resident_bytes;
         work.copied_bytes=2u*sizeof(Impl::ProbeCandidateKey)+sizeof(packet)+
             sizeof(probe_snapshot)+sizeof(projection_snapshot)+sizeof(inverse_snapshot)+
-            (tight ? 2u*sizeof(*tight) : 0u);
+            (tight ? 3u*sizeof(*tight) : 0u);
         work.encoded_bytes=output_bytes;
         std::shared_ptr<const void> credit;
         if (!requestSourcePublication(work,credit)) return policy_decline(Reason::admission_denied);
