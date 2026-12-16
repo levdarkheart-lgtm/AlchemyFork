@@ -40,9 +40,12 @@
 #include "alprojection.h"
 #include "llcamera.h"
 #include "llthread.h"
+#include "llframetimer.h"
+#include "alwarningdiagnostics.h"
 
 #if LL_DARWIN
 #include "almetaldevice.h"
+#include "almetaldiagnostictelemetry.h"
 #include "almetalresource.h"
 #include "almetalsurface.h"
 #include "almetaluirenderer.h"
@@ -1608,73 +1611,87 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
     {
         submitted = mMetalUICaptureRenderer->endFrameAndPresent(
             *mMetalUISurface, &error, interpolation);
-        const auto status = mMetalUICaptureRenderer->interpolationStatus();
-        mMetalFrameInterpolationStatus = "Frame interpolation: " + status.state;
-        if (!status.reason.empty()) mMetalFrameInterpolationStatus += " — " + status.reason;
-        if (status.requested)
-            mMetalFrameInterpolationStatus += llformat(
-                " | real/generated submitted %llu/%llu; presented %llu/%llu; dropped %llu; pair %.2f/target %.2f ms; cancelled %llu; old callbacks %llu; tail %.2f ms; generation encoded/withheld %llu/%llu; Spatial budget skips %llu; display early skips %llu; actual generation delta %.3f ms",
-                static_cast<unsigned long long>(status.real_submitted),
-                static_cast<unsigned long long>(status.generated_submitted),
-                static_cast<unsigned long long>(status.real_presented),
-                static_cast<unsigned long long>(status.generated_presented),
-                static_cast<unsigned long long>(status.dropped), status.last_pair_interval*1000.,
-                status.desired_pair_interval*1000.,
-                static_cast<unsigned long long>(status.cancelled),
-                static_cast<unsigned long long>(status.old_epoch_callbacks),
-                status.scheduled_tail_seconds*1000.,
-                static_cast<unsigned long long>(status.generated_encoded),
-                static_cast<unsigned long long>(status.generated_withheld),
-                static_cast<unsigned long long>(status.spatial_budget_skipped),
-                static_cast<unsigned long long>(status.spatial_display_skipped),
-                status.last_actual_delta_seconds*1000.);
-        if (status.requested && status.last_request_time>0.)
-            mMetalFrameInterpolationStatus += llformat(" | deadline G/R %.6f/%.6f; R copy-ready hold cap %.6f; scheduled R excess %.3f ms; copy ready/request %.6f/%.6f; ready/producer done/status at request %u/%u/%u",
-                status.generated_deadline,status.real_deadline,status.requested_real_deadline,
-                status.scheduled_real_lateness*1000.,status.last_gpu_completion_time,status.last_request_time,
-                static_cast<unsigned>(status.copy_readiness_at_request),
-                static_cast<unsigned>(status.producer_complete_at_request),status.native_status_at_request);
-        if (status.requested && status.output_width)
-            mMetalFrameInterpolationStatus += llformat(" | admitted motion/output %ux%u/%ux%u",
-                status.input_width, status.input_height, status.output_width, status.output_height);
-        if (status.requested && !status.last_failure.empty())
-            mMetalFrameInterpolationStatus += " | last display failure: " + status.last_failure;
+        // Status is informational only. Sample it at a bounded cadence; full
+        // numeric/timing text belongs to explicitly enabled diagnostics.
+        const bool requested = interpolation && interpolation->requested;
+        const bool detailed = ALMetalDiagnosticTelemetry::enabled() ||
+            ALMetalDevice::commandTimingEnabled() || ALWarningDiagnostics::enabled();
+        const F64 now = LLFrameTimer::getTotalSeconds();
+        if (requested != mMetalFrameInterpolationStatusRequested ||
+            detailed != mMetalFrameInterpolationStatusDetailed ||
+            now >= mMetalFrameInterpolationStatusNextSample)
+        {
+            mMetalFrameInterpolationStatusRequested = requested;
+            mMetalFrameInterpolationStatusDetailed = detailed;
+            mMetalFrameInterpolationStatusNextSample = now + 5.;
+            const auto status = mMetalUICaptureRenderer->interpolationStatus();
+            mMetalFrameInterpolationStatus = "Frame interpolation: " + status.state;
+            if (!status.reason.empty()) mMetalFrameInterpolationStatus += " — " + status.reason;
+            if (status.requested && detailed)
+                mMetalFrameInterpolationStatus += llformat(
+                    " | real/generated submitted %llu/%llu; presented %llu/%llu; dropped %llu; pair %.2f/target %.2f ms; cancelled %llu; old callbacks %llu; tail %.2f ms; generation encoded/withheld %llu/%llu; Spatial budget skips %llu; display early skips %llu; actual generation delta %.3f ms",
+                    static_cast<unsigned long long>(status.real_submitted),
+                    static_cast<unsigned long long>(status.generated_submitted),
+                    static_cast<unsigned long long>(status.real_presented),
+                    static_cast<unsigned long long>(status.generated_presented),
+                    static_cast<unsigned long long>(status.dropped), status.last_pair_interval*1000.,
+                    status.desired_pair_interval*1000.,
+                    static_cast<unsigned long long>(status.cancelled),
+                    static_cast<unsigned long long>(status.old_epoch_callbacks),
+                    status.scheduled_tail_seconds*1000.,
+                    static_cast<unsigned long long>(status.generated_encoded),
+                    static_cast<unsigned long long>(status.generated_withheld),
+                    static_cast<unsigned long long>(status.spatial_budget_skipped),
+                    static_cast<unsigned long long>(status.spatial_display_skipped),
+                    status.last_actual_delta_seconds*1000.);
+            if (status.requested && detailed && status.last_request_time>0.)
+                mMetalFrameInterpolationStatus += llformat(" | deadline G/R %.6f/%.6f; R copy-ready hold cap %.6f; scheduled R excess %.3f ms; copy ready/request %.6f/%.6f; ready/producer done/status at request %u/%u/%u",
+                    status.generated_deadline,status.real_deadline,status.requested_real_deadline,
+                    status.scheduled_real_lateness*1000.,status.last_gpu_completion_time,status.last_request_time,
+                    static_cast<unsigned>(status.copy_readiness_at_request),
+                    static_cast<unsigned>(status.producer_complete_at_request),status.native_status_at_request);
+            if (status.requested && detailed && status.output_width)
+                mMetalFrameInterpolationStatus += llformat(" | admitted motion/output %ux%u/%ux%u",
+                    status.input_width, status.input_height, status.output_width, status.output_height);
+            if (status.requested && !status.last_failure.empty())
+                mMetalFrameInterpolationStatus += " | last display failure: " + status.last_failure;
+            if (status.requested && detailed)
+            {
+                const auto deferred = mMetalUICaptureRenderer->deferredPresentationStats();
+                // Raw cumulative totals and their distinct sample populations let
+                // one owner run separate producer/queue/acquisition/copy residency.
+                // GPU intervals nest inside wall intervals; do not add them.
+                mMetalFrameInterpolationStatus += llformat(" | deferred queued/skipped %llu/%llu; copy transactions submitted/completed %llu/%llu; stale %llu"
+                    "; copy commands R %llu/%llu G %llu/%llu; G closed %llu"
+                    " | deferred timing totals ms pw[%llu]=%.3f pg[%llu]=%.3f rw[%llu]=%.3f ag[%llu]=%.3f ar[%llu]=%.3f au[%llu]=%.3f cw[%llu]=%.3f cg[%llu]=%.3f slot[%llu]=%.3f; acquire max G/R %.3f/%.3f",
+                    static_cast<unsigned long long>(deferred.queued), static_cast<unsigned long long>(deferred.skipped),
+                    static_cast<unsigned long long>(deferred.copy_submitted), static_cast<unsigned long long>(deferred.copy_completed),
+                    static_cast<unsigned long long>(deferred.stale),
+                    static_cast<unsigned long long>(deferred.real_copy_submitted),
+                    static_cast<unsigned long long>(deferred.real_copy_completed),
+                    static_cast<unsigned long long>(deferred.generated_copy_submitted),
+                    static_cast<unsigned long long>(deferred.generated_copy_completed),
+                    static_cast<unsigned long long>(deferred.generated_closed),
+                    static_cast<unsigned long long>(deferred.producer_wall_samples), deferred.producer_wall_seconds*1000.,
+                    static_cast<unsigned long long>(deferred.producer_gpu_samples), deferred.producer_gpu_seconds*1000.,
+                    static_cast<unsigned long long>(deferred.ready_wait_samples), deferred.ready_wait_seconds*1000.,
+                    static_cast<unsigned long long>(deferred.generated_acquire_samples), deferred.generated_acquire_seconds*1000.,
+                    static_cast<unsigned long long>(deferred.real_acquire_samples), deferred.real_acquire_seconds*1000.,
+                    static_cast<unsigned long long>(deferred.unassigned_acquire_samples), deferred.unassigned_acquire_seconds*1000.,
+                    static_cast<unsigned long long>(deferred.copy_wall_samples), deferred.copy_wall_seconds*1000.,
+                    static_cast<unsigned long long>(deferred.copy_gpu_samples), deferred.copy_gpu_seconds*1000.,
+                    static_cast<unsigned long long>(deferred.slot_residence_samples), deferred.slot_residence_seconds*1000.,
+                    deferred.generated_acquire_max_seconds*1000., deferred.real_acquire_max_seconds*1000.);
+                mMetalFrameInterpolationStatus += llformat(" | offscreen producers %llu; deferred slots %u",
+                    static_cast<unsigned long long>(deferred.fallback_real_copies),
+                    deferred.pending_slots);
+            }
+        }
         const auto presentation = mMetalUICaptureRenderer->presentationResult();
         surface_submitted = submitted && presentation == ALMetalUIPresentationResult::submitted;
         surface_queued = submitted && presentation == ALMetalUIPresentationResult::queued;
         surface_skipped = submitted && presentation == ALMetalUIPresentationResult::skipped;
         mMetalUISurfaceFrameDeferred = surface_queued || surface_skipped;
-        if (status.requested)
-        {
-            const auto deferred = mMetalUICaptureRenderer->deferredPresentationStats();
-            // Raw cumulative totals and their distinct sample populations let
-            // one owner run separate producer/queue/acquisition/copy residency.
-            // GPU intervals nest inside wall intervals; do not add them.
-            mMetalFrameInterpolationStatus += llformat(" | deferred queued/skipped %llu/%llu; copy transactions submitted/completed %llu/%llu; stale %llu"
-                "; copy commands R %llu/%llu G %llu/%llu; G closed %llu"
-                " | deferred timing totals ms pw[%llu]=%.3f pg[%llu]=%.3f rw[%llu]=%.3f ag[%llu]=%.3f ar[%llu]=%.3f au[%llu]=%.3f cw[%llu]=%.3f cg[%llu]=%.3f slot[%llu]=%.3f; acquire max G/R %.3f/%.3f",
-                static_cast<unsigned long long>(deferred.queued), static_cast<unsigned long long>(deferred.skipped),
-                static_cast<unsigned long long>(deferred.copy_submitted), static_cast<unsigned long long>(deferred.copy_completed),
-                static_cast<unsigned long long>(deferred.stale),
-                static_cast<unsigned long long>(deferred.real_copy_submitted),
-                static_cast<unsigned long long>(deferred.real_copy_completed),
-                static_cast<unsigned long long>(deferred.generated_copy_submitted),
-                static_cast<unsigned long long>(deferred.generated_copy_completed),
-                static_cast<unsigned long long>(deferred.generated_closed),
-                static_cast<unsigned long long>(deferred.producer_wall_samples), deferred.producer_wall_seconds*1000.,
-                static_cast<unsigned long long>(deferred.producer_gpu_samples), deferred.producer_gpu_seconds*1000.,
-                static_cast<unsigned long long>(deferred.ready_wait_samples), deferred.ready_wait_seconds*1000.,
-                static_cast<unsigned long long>(deferred.generated_acquire_samples), deferred.generated_acquire_seconds*1000.,
-                static_cast<unsigned long long>(deferred.real_acquire_samples), deferred.real_acquire_seconds*1000.,
-                static_cast<unsigned long long>(deferred.unassigned_acquire_samples), deferred.unassigned_acquire_seconds*1000.,
-                static_cast<unsigned long long>(deferred.copy_wall_samples), deferred.copy_wall_seconds*1000.,
-                static_cast<unsigned long long>(deferred.copy_gpu_samples), deferred.copy_gpu_seconds*1000.,
-                static_cast<unsigned long long>(deferred.slot_residence_samples), deferred.slot_residence_seconds*1000.,
-                deferred.generated_acquire_max_seconds*1000., deferred.real_acquire_max_seconds*1000.);
-            mMetalFrameInterpolationStatus += llformat(" | offscreen producers %llu; deferred slots %u",
-                static_cast<unsigned long long>(deferred.fallback_real_copies),
-                deferred.pending_slots);
-        }
         if (surface_submitted)
         {
             mMetalUISurfaceFrameSubmitted = true;

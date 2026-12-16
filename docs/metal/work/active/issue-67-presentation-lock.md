@@ -1821,3 +1821,20 @@ settings or app changes; no new build/profile/test-host run. Recommended first
 cleanup is optional normal-path diagnostic work, followed by matched CPU/allocation
 observation of retry scheduling and resource registration.70099 remains excluded.
 The audit documentation is local only; PR132/main/release state is unchanged.
+
+
+### Diagnostic cleanup candidate —16 December
+
+Owner selects the first cleanup from the audit, with UI replay/toolbar fixes and
+usual FPS display preserved. PPD854 tracks normal-path optional diagnostic work.
+The candidate samples informational status every5seconds, emits verbose timing
+text only under existing diagnostic controls, gates bulk resource logs and log-only
+completion polls, and gates observational shadow-source timing/censuses. Actual
+presentation result flags, admission, idle scheduling, resource leases, UI replay,
+FPS/statistics and shaders remain unchanged. Shadow diagnostics' existing overlap
+policy retains its exact original environment-only predicate; broader telemetry
+can collect counters without changing rendering policy. Independent review caught
+and corrected that predicate coupling before compilation. Initial registry-order
+and trailing-blank documentation check failures are retained; final checks rerun.
+Canonical build/focused CPU/native checks, static identities and owner launch are
+next. No measured performance result, owner acceptance or new push/merge/release.

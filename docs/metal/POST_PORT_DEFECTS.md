@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-854 -->
+<!-- next-defect-id: PPD-855 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20774,3 +20774,20 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 ### History
 
 - 2026-12-16: Registered before correction. This is a missing test boundary, not a production UI defect. The standalone command previously left LL_DARWIN undefined while the canonical target defines it, allowing the direct fixture run to miss the unsupported branch.
+
+## PPD-854 — Routine diagnostics perform work on normal frame paths
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue67 diagnostic cleanup
+- Discovered: 2026-12-16
+- Original reference: Owner requests cleanup after the70098 source audit, preserving accepted UI fixes and the usual FPS display.
+- Evidence: [Hot-path audit](work/active/issue-67-hot-path-audit.md) identifies per-frame verbose interpolation status construction, routine synchronous resource censuses, log-only completion polling and shadow-source diagnostic timing. Active paths are proven; CPU/FPS impact is unmeasured. The expanded70099 metrics attempt is excluded.
+- Next action: Gate optional collection/reporting using existing diagnostic controls, retain failure/lifecycle reporting and all rendering/ownership behavior, then build and launch an identifiable local review candidate for owner testing.
+- Verification: Pending implementation, focused build/native checks and owner review. No performance gain is claimed.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-16: Registered before repair. Reuse issue67 and its accepted70098/70088 lineage; no baseline reset, FPS-counter changes, idle scheduling rewrite or resource lifetime removal. Owner authorizes local cleanup, build and launch only.

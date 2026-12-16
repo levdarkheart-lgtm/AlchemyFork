@@ -826,6 +826,9 @@ private:
     U64 mMetalUICaptureRendererCreations = 0;
     U64 mMetalUICaptureRendererReuses = 0;
     std::string mMetalFrameInterpolationStatus = "Frame interpolation: off";
+    F64 mMetalFrameInterpolationStatusNextSample = 0.;
+    bool mMetalFrameInterpolationStatusRequested = false;
+    bool mMetalFrameInterpolationStatusDetailed = false;
     bool mMetalDeferredDisplayRequested = false;
     U32 mMetalUICaptureCacheIndex = METAL_UI_CAPTURE_CACHE_SIZE;
     // Known retained backing dimensions, independent of its current viewport.

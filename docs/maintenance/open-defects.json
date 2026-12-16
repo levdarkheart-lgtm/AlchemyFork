@@ -3853,6 +3853,12 @@
       "title": "Darwin final-snapshot fixture lacks interpolation cancellation boundary",
       "status": "ready_for_owner",
       "next_action": "Retain the fixed fixture and failed build in the issue67 handoff; production snapshot/cancellation behavior remains unchanged."
+    },
+    {
+      "id": "PPD-854",
+      "title": "Routine diagnostics perform work on normal frame paths",
+      "status": "investigating",
+      "next_action": "Gate optional collection/reporting using existing diagnostic controls, retain failure/lifecycle reporting and all rendering/ownership behavior, then build and launch an identifiable local review candidate for owner testing."
     }
   ]
 }

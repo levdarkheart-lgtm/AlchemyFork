@@ -99,6 +99,7 @@
 #include "../almetal/almetalworldvisibility.h"
 #include "alnativeframebudget.h"
 #include "alnativeframeplan.h"
+#include "alwarningdiagnostics.h"
 #include <dispatch/dispatch.h>
 #include "../almetal/almetalpipeline.h"
 #include "../almetal/almetalavatarresources.h"
@@ -441,6 +442,27 @@ struct ALViewerMetalShadowSourceCache
 #include "pipeline_cohort_compilation_native.inl"
 namespace
 {
+bool nativeRoutineDiagnosticsEnabled() noexcept
+{
+    return ALMetalDiagnosticTelemetry::enabled() || ALMetalDevice::commandTimingEnabled() ||
+        ALWarningDiagnostics::enabled();
+}
+
+bool nativeShadowDiagnosticsEnabled() noexcept
+{
+    static const bool enabled = []
+    {
+        const char* value = std::getenv("ALCHEMY_METAL_SHADOW_DIAGNOSTICS");
+        return value && value[0] != '\0' && value[0] != '0';
+    }();
+    return enabled;
+}
+
+bool nativeShadowCensusEnabled() noexcept
+{
+    return nativeShadowDiagnosticsEnabled() || nativeRoutineDiagnosticsEnabled();
+}
+
 // Published coarse CPU rejection precedes the ordinary scalar draw path.
 bool nativeSourceRoutingEnabled() noexcept
 {
@@ -3052,7 +3074,9 @@ void LLPipeline::beginMetalWorldGBufferCapture()
         return;
     }
 
-    if (main_world_capture)
+    // Routine census formatting and synchronous log writes are opt-in.
+    if (main_world_capture && (nativeRoutineDiagnosticsEnabled() ||
+            nativeShadowDiagnosticsEnabled() || ALMetalStageTimingScope::current()))
     {
         static U32 last_resource_sample_frame = 0;
         if (last_resource_sample_frame == 0 ||
@@ -3222,7 +3246,7 @@ void LLPipeline::beginMetalWorldGBufferCapture()
                 log_opaque("main_worker", capture.shadow_view_task->shadowIndirectStats());
             const auto log_sources = [](const char* owner, const MetalWorldSimpleCapture* source)
             {
-                if (!source) return;
+                if (!source || !nativeShadowCensusEnabled()) return;
                 const auto& d = source->shadow_source_diagnostics;
                 LL_INFOS("MetalShadowSources")
                     << "Native shadow source census: owner=" << owner
@@ -11547,14 +11571,14 @@ void LLPipeline::endMetalWorldUICompositionCapture()
     {
         static F64 last_interpolation_report = -10.;
         static std::string last_interpolation_status;
-        const auto& status = gGL.getMetalFrameInterpolationStatusText();
         const auto now = LLFrameTimer::getTotalSeconds();
-        if (now-last_interpolation_report >= 5. ||
-            status.substr(0, status.find(" |")) != last_interpolation_status)
+        if (now - last_interpolation_report >= 5.)
         {
-            LL_INFOS("Metal") << status << LL_ENDL;
+            const auto& status = gGL.getMetalFrameInterpolationStatusText();
+            if (nativeRoutineDiagnosticsEnabled() || status != last_interpolation_status)
+                LL_INFOS("Metal") << status << LL_ENDL;
             last_interpolation_report = now;
-            last_interpolation_status = status.substr(0, status.find(" |"));
+            last_interpolation_status = status;
         }
     }
     capture.world_ui_capture_active = false;
@@ -13840,13 +13864,18 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
     auto& transaction = *mMetalWorldSimpleCapture;
     using SourceDiagnostics = MetalWorldSimpleCapture::ShadowSourceDiagnostics;
     SourceDiagnostics source_diagnostics;
-    source_diagnostics.views = 1;
-    source_diagnostics.admitted_inputs = transaction.spot_shadow_admitted_sources.size();
+    if (nativeShadowCensusEnabled())
+    {
+        source_diagnostics.views = 1;
+        source_diagnostics.admitted_inputs = transaction.spot_shadow_admitted_sources.size();
+    }
     struct SourceDiagnosticScope
     {
         MetalWorldSimpleCapture& capture;
         SourceDiagnostics& local;
-        const std::chrono::steady_clock::time_point start = std::chrono::steady_clock::now();
+        const bool enabled = nativeShadowCensusEnabled();
+        const std::chrono::steady_clock::time_point start = enabled
+            ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
         const MetalWorldSimpleCapture::ShadowSourceLease* lease = nullptr;
         std::size_t initial_sources = 0, initial_palettes = 0;
         using Stage = SourceDiagnostics::FailureStage;
@@ -13855,7 +13884,7 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
         bool first_failure_recorded = false;
         void rememberFailure() noexcept
         {
-            if (first_failure_recorded || capture.spot_shadow_capture_complete) return;
+            if (!enabled || first_failure_recorded || capture.spot_shadow_capture_complete) return;
             first_failure_recorded = true;
             ++local.failed_stages[static_cast<std::size_t>(active_stage)];
             local.recent_failure_stage = static_cast<U32>(active_stage);
@@ -13866,12 +13895,14 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
         }
         void entering(Stage stage, U32 pass = std::numeric_limits<U32>::max()) noexcept
         {
+            if (!enabled) return;
             rememberFailure();
             if (first_failure_recorded) return;
             active_stage = stage; active_pass = pass;
         }
         ~SourceDiagnosticScope()
         {
+            if (!enabled) return;
             if (lease && capture.shadow_source_lease.get() == lease)
             {
                 if (lease->sources.size() >= initial_sources)
@@ -13917,13 +13948,16 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
         if (!owner.spot_shadow_capture_complete) return;
         const auto [first, count] = owner.spot_shadow_source_ranges[type];
         if (count == 0) return;
-        ++source_diagnostics.families;
-        source_diagnostics.max_family_inputs = std::max<U64>(
-            source_diagnostics.max_family_inputs, count);
+        if (source_scope.enabled)
+        {
+            ++source_diagnostics.families;
+            source_diagnostics.max_family_inputs = std::max<U64>(
+                source_diagnostics.max_family_inputs, count);
+        }
         const bool detached = count >= 8192;
         if (detached)
         {
-            ++source_diagnostics.detached_eligible;
+            if (source_scope.enabled) ++source_diagnostics.detached_eligible;
             owner.spot_shadow_inputs.clear();
             owner.spot_shadow_texture_matrices.clear();
             owner.spot_shadow_inputs.reserve(count);
@@ -14010,21 +14044,24 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
                             owner.shadow_cpu_owners->memberships.push_back(current.membership);
                             owner.shadow_source_lease->retainResource(current.membership->nativeOwner());
                             membership = std::move(current.membership);
-                            ++source_diagnostics.group_hits;
-                            source_diagnostics.group_rows += stamped.count;
+                            if (source_scope.enabled)
+                            {
+                                ++source_diagnostics.group_hits;
+                                source_diagnostics.group_rows += stamped.count;
+                            }
                         }
                         else if (current.defer_preparation)
-                            ++source_diagnostics.group_preparation_deferrals;
+                            if (source_scope.enabled) ++source_diagnostics.group_preparation_deferrals;
                         else if (stamped.count <= 131072 && ALSceneShadowMembershipNative::currentOwner(stamped))
                         {
                             pending_members.reserve(stamped.count);
                             collect_members = true;
                         }
                     }
-                    catch (const std::bad_alloc&) { source_diagnostics.groupFailure(ALMetalShadowMembershipPublisher::Failure::allocation); }
+                    catch (const std::bad_alloc&) { if (source_scope.enabled) source_diagnostics.groupFailure(ALMetalShadowMembershipPublisher::Failure::allocation); }
                 }
             }
-            ++source_diagnostics.visited_inputs;
+            if (source_scope.enabled) ++source_diagnostics.visited_inputs;
             const auto& info = *owner.spot_shadow_admitted_sources[index];
             source_scope.entering(SourceDiagnostics::FailureStage::publication, type);
             const ALMetalShadowSourceRecord* source = nullptr;
@@ -14036,7 +14073,7 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
                     owner.spot_shadow_coverage, sNativeSceneSources, sNativeSceneSerial, gFrameCount,
                     [&](ALMetalWorldSpotShadowBatch& prototype)
                     {
-                        ++source_diagnostics.build_attempts;
+                        if (source_scope.enabled) ++source_diagnostics.build_attempts;
                         struct SourceBuild
                         {
                             MetalWorldSimpleCapture& capture;
@@ -14058,8 +14095,11 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
                     owner.last_scene_source_failure = publication.failure;
                     fail(); return;
                 }
-                if (publication.reused) ++source_diagnostics.retained_hits;
-                else ++source_diagnostics.records_created;
+                if (source_scope.enabled)
+                {
+                    if (publication.reused) ++source_diagnostics.retained_hits;
+                    else ++source_diagnostics.records_created;
+                }
                 owner.shadow_source_lease->publications.push_back(publication.owner);
                 source = owner.shadow_source_lease->retain(*publication.record);
                 if (collect_members && active_span)
@@ -14080,14 +14120,17 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
                     auto sealed = ALSceneShadowMembershipNative::seal(*membership_cache, stamped, pending_members,
                         sNativeSceneSources, ALNativeFrameBudget::instance(), sNativeSceneSerial, gFrameCount,
                         ALNativeFrameBudget::instance().snapshot().frame);
-                    source_diagnostics.group_sealed += bool(sealed);
-                    source_diagnostics.group_unions += sealed.sealed_resource_union;
-                    if (!sealed) source_diagnostics.groupFailure(sealed.failure);
-                    else if (sealed.outcome == ALMetalShadowMembershipPublisher::Outcome::transient)
-                        ++source_diagnostics.group_transient;
-                    else ++source_diagnostics.group_retained;
+                    if (source_scope.enabled)
+                    {
+                        source_diagnostics.group_sealed += bool(sealed);
+                        source_diagnostics.group_unions += sealed.sealed_resource_union;
+                        if (!sealed) source_diagnostics.groupFailure(sealed.failure);
+                        else if (sealed.outcome == ALMetalShadowMembershipPublisher::Outcome::transient)
+                            ++source_diagnostics.group_transient;
+                        else ++source_diagnostics.group_retained;
+                    }
                 }
-                catch (const std::bad_alloc&) { source_diagnostics.groupFailure(ALMetalShadowMembershipPublisher::Failure::allocation); }
+                catch (const std::bad_alloc&) { if (source_scope.enabled) source_diagnostics.groupFailure(ALMetalShadowMembershipPublisher::Failure::allocation); }
                 pending_members.clear();
             }
             const ALMetalAttachmentPaletteRecord* palette = nullptr;
@@ -14160,7 +14203,7 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
         // Shared preparation admission reserves both synchronous jobs before
         // dispatch. Denial keeps the same required kernel on this owner.
         ALMetalShadowPrepareStats preparation;
-        ++source_diagnostics.detached_calls;
+        if (source_scope.enabled) ++source_diagnostics.detached_calls;
         source_scope.entering(SourceDiagnostics::FailureStage::detached_prepare, type);
         if (!alMetalPrepareShadowBatches(inputs, context, owner.spot_shadow_prepared,
                 ALNativeFrameBudget::instance(), epoch, &owner.spot_shadow_prepare_epoch, true, &preparation, &error))
@@ -14168,9 +14211,12 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
             LL_WARNS_ONCE("Metal") << "Shadow packet preparation failed: " << error << LL_ENDL;
             fail(); return;
         }
-        ++source_diagnostics.detached_completed;
-        if (preparation.dispatched) ++source_diagnostics.detached_dispatched;
-        else ++source_diagnostics.detached_serial;
+        if (source_scope.enabled) ++source_diagnostics.detached_completed;
+        if (source_scope.enabled)
+        {
+            if (preparation.dispatched) ++source_diagnostics.detached_dispatched;
+            else ++source_diagnostics.detached_serial;
+        }
         for (auto& batch : owner.spot_shadow_prepared)
             if (!append_prepared(batch)) return;
         owner.spot_shadow_prepared.clear();
@@ -15476,11 +15522,7 @@ void LLPipeline::endMetalSpotShadowCapture()
     const U32 map = capture.spot_shadow_map;
     const bool directional = capture.spot_shadow_capture_directional;
     capture.spot_shadow_capture_directional = false;
-    static const bool shadow_diagnostics = []
-    {
-        const char* value = std::getenv("ALCHEMY_METAL_SHADOW_DIAGNOSTICS");
-        return value && value[0] != '\0' && value[0] != '0';
-    }();
+    const bool shadow_diagnostics = nativeShadowDiagnosticsEnabled();
     const std::size_t pack_index =
         static_cast<std::size_t>(renderPack());
     const U32 map_bit = 1u << map;
@@ -27633,12 +27675,7 @@ static void bucketShadowCull(LLCullResult& src, LLCamera& cam, LLCullResult& dst
 void LLPipeline::generateSunShadow(LLCamera& camera)
 {
 #if LL_DARWIN
-    static const bool shadow_diagnostics = []
-    {
-        const char* value = std::getenv(
-            "ALCHEMY_METAL_SHADOW_DIAGNOSTICS");
-        return value && value[0] != '\0' && value[0] != '0';
-    }();
+    const bool shadow_diagnostics = nativeShadowDiagnosticsEnabled();
     static std::array<bool,
         static_cast<std::size_t>(ALRenderResourcePlan::Pack::COUNT)>
         diagnosed_shadow_invocations{};

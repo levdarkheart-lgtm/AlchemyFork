@@ -33,6 +33,7 @@
 #include "alnativeframeplan.h"
 #if LL_DARWIN
 #include "alquietdiagnostics.h"
+#include "alwarningdiagnostics.h"
 #endif
 
 #include "alcrashreporter.h"
@@ -1366,6 +1367,12 @@ namespace
 {
 namespace QD = ALMetalDiagnosticTelemetry;
 
+bool nativeRoutineDiagnosticsEnabled() noexcept
+{
+    return QD::enabled() || ALMetalDevice::commandTimingEnabled() ||
+        ALWarningDiagnostics::enabled();
+}
+
 // These are observed state bits, not successful presentation or readiness.
 std::uint64_t quiet_diagnostic_flags(LLAppViewer& app) noexcept
 {
@@ -1522,20 +1529,31 @@ bool LLAppViewer::doFrame()
     static bool coalesced_since_admission = false;
     static U64 last_graphics_admission_us = 0;
     static U64 admitted_graphics_ticks = 0, coalesced_graphics_ticks = 0;
-    if (display_coalesced) ++coalesced_graphics_ticks;
-    else ++admitted_graphics_ticks;
+    const bool routine_diagnostics = nativeRoutineDiagnosticsEnabled();
+    if (routine_diagnostics)
+    {
+        if (display_coalesced) ++coalesced_graphics_ticks;
+        else ++admitted_graphics_ticks;
+    }
 #if LL_DARWIN
     static bool admission_reported = false, last_interpolation_selected = false;
     static F64 last_admission_report = 0.;
     const bool interpolation_selected = gSavedSettings.getBOOL("RenderMetalFrameInterpolation");
-    const F64 report_time = LLTimer::getTotalSeconds();
+    const F64 report_time = routine_diagnostics ? LLTimer::getTotalSeconds() : 0.;
     if (!admission_reported || interpolation_selected != last_interpolation_selected ||
-        (interpolation_selected && report_time - last_admission_report >= 5.))
+        (routine_diagnostics && interpolation_selected && report_time - last_admission_report >= 5.))
     {
-        LL_INFOS("Metal") << "Interpolation outer admission: selected=" << interpolation_selected
-            << ", ordinary=" << ordinary_native_world() << ", coalesced=" << display_coalesced
-            << ", admitted/coalesced_ticks=" << admitted_graphics_ticks << "/" << coalesced_graphics_ticks
-            << "; ticks are CPU admission observations, not presented frames" << LL_ENDL;
+        if (routine_diagnostics)
+        {
+            LL_INFOS("Metal") << "Interpolation outer admission: selected=" << interpolation_selected
+                << ", ordinary=" << ordinary_native_world() << ", coalesced=" << display_coalesced
+                << ", admitted/coalesced_ticks=" << admitted_graphics_ticks << "/" << coalesced_graphics_ticks
+                << "; ticks are CPU admission observations, not presented frames" << LL_ENDL;
+        }
+        else
+        {
+            LL_INFOS("Metal") << "Frame interpolation selected: " << interpolation_selected << LL_ENDL;
+        }
         admission_reported = true;
         last_interpolation_selected = interpolation_selected;
         last_admission_report = report_time;
@@ -1556,10 +1574,13 @@ bool LLAppViewer::doFrame()
             static_cast<U64>(minimum_headroom_mib) * 1024 * 1024, ordinary_native_world());
     }
     else coalesced_since_admission = true;
-    ALNativeFramePlan::observeMainCompletion(
-        gViewerWindow && gViewerWindow->getWindow()
-            ? gViewerWindow->getWindow()->getMetalFrameScheduler() : nullptr,
-        ALNativeFramePlan::MainCompletionPhase::frame_begin);
+    if (routine_diagnostics)
+    {
+        ALNativeFramePlan::observeMainCompletion(
+            gViewerWindow && gViewerWindow->getWindow()
+                ? gViewerWindow->getWindow()->getMetalFrameScheduler() : nullptr,
+            ALNativeFramePlan::MainCompletionPhase::frame_begin);
+    }
     LL_PROFILE_ZONE_SCOPED;
     LL_PROFILE_GPU_ZONE("doFrame");
 
@@ -1720,10 +1741,13 @@ bool LLAppViewer::doFrame()
             if (!LLApp::isExiting() && gViewerWindow)
             {
                 const auto run_post_graphics = [&] {
-                    ALNativeFramePlan::observeMainCompletion(
-                        gViewerWindow->getWindow()
-                            ? gViewerWindow->getWindow()->getMetalFrameScheduler() : nullptr,
-                        ALNativeFramePlan::MainCompletionPhase::before_ordinary_probes);
+                    if (routine_diagnostics)
+                    {
+                        ALNativeFramePlan::observeMainCompletion(
+                            gViewerWindow->getWindow()
+                                ? gViewerWindow->getWindow()->getMetalFrameScheduler() : nullptr,
+                            ALNativeFramePlan::MainCompletionPhase::before_ordinary_probes);
+                    }
 
                     {
                         LLPerfStats::RecordSceneTime T(LLPerfStats::StatType_t::RENDER_IDLE);
