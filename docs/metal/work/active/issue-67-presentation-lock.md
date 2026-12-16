@@ -2056,3 +2056,39 @@ collection gap. TextureFetch's pending shutdown entry remains privately source-j
 Exact accepted70118 app is APFS-cloned privately and executable hash verified before
 follow-up build. New codex/issue-67-presented-frame-times will preserve the accepted
 FPS dependency and reuse this worktree's own canonical cache; no copied objects.
+
+## Owner-directed presentation frame-time rows — local follow-up
+
+Existingissue67 intake is updated before implementation. Branch
+codex/issue-67-presented-frame-times starts from the published acceptedFPS dependency
+b3f8fee6c11b2b3f7c7492b7d936b6c004bd284a, with its reviewapp70118 preserved and
+normalQuit verified. Root reuses the same owned build cache; no new full buildtree.
+Independent helper worktrees own purecollector/tests and UI/widget paths; root
+serializes Surface/CMake/shared records and combined qualification.
+
+Opt-in UI snapshots compute mean/median of completed native presentation intervals
+whose endpoint lies in(max(enable,now-1s),now], using a retained post-enable
+predecessor when available. Jitter is mean absolute delta of successive selected
+intervals. Equal timestamps remain distinct events and zero intervals. Fewer than
+two timestamps has unknown interval statistics; one interval has unknown jitter.
+Stale/future/pre-enable data does not become fresh output. A completed long gap
+with a fresh endpoint remains observable. Bounded history describes retained
+adjacencies, not lossless cadence or physical unique-scanout/input latency.
+
+The FPS-only path stays linear. Only visible Statistics requests the fixed-array
+sort/history copy at8Hz, using the existing buffer; observer/enable methods and
+collector instance fields are byte-identical to the acceptedFPS source. Surface
+adds a UI-only const snapshot query in the same host clock, preserving oldFPS API.
+No extra native callback, timestamp write, allocation, lock, wait, clock query,
+logging or scheduling change is introduced in render/presentation/control paths.
+The proposed small widget cached-source hook preserves labels, row click/bar/history
+features through retained native sample arrays, while avoiding three new LLTrace
+metrics and their per-recording reset/timer work. Existing internal producers and
+input/animation/adaptive clocks remain unchanged.
+
+Canonical purecollector target passes19cases/1063assertions. A private allocation
+probe reports zero C++new allocations across1M observations and100 FPS/summary/history
+snapshots. Independent source review finds no collector/Surface blocker; UI and
+combined compile/native/app/owner checks remain pending. FPSPR136 documentationCI
+passes; hosted native compile/CPU remains queued. NewUI scope is local and not
+covered by FPS-only publication acceptance; no main merge/release is authorized.
