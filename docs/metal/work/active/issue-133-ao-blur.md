@@ -1,4 +1,9 @@
-# Issue 133 — branchless AO blur experiment
+# Issue133 — automatic bounded AO blur
+
+Owner-approved production promotion; the original experiment plan below is retained
+as history and is superseded by the acceptance/qualification records.
+
+## Original experiment plan
 
 Baseline: origin/main e73f046e4cc66c7f758cfef659d0b28d0fad3193.
 Issue: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/133
@@ -56,3 +61,33 @@ FrameProfile fragment identities: eligible main view chooses the optimized shade
 on both axes with exact bytes; excluded view and too-wide footprint choose reference.
 The separately frozen196-case fixture remains unchanged. New canonical build,
 app and affected GPU checks are pending before publication. No release is requested.
+
+
+## Final production qualification — 16 December 2026
+
+Cleaned source `e230e8bb7c18d74d573e3486f3ba5a27f5bd4519`, app26.4.0.70116,
+passes canonical Release build (`AL_METAL_MODE=tests`, own AO build tree, six jobs,
+shared pinned dependency bootstrap) for alchemy-bin, almetal_tests,
+almetal_ao_blur_equivalence_tests and almetal_light_map_normal_tests.
+
+Executed on the physical M1 Max:
+
+- AO exact fixture:196 scenarios,60 optimized/136 reference,16,086 assertions in
+  two cases, both plain and Metal API/Shader Validation runs; all RG8 bytes match.
+- Actual automatic-selection/normal-contract fixture:2,040 assertions in three
+  cases with API/Shader Validation; both axes use the optimized PSO only for
+  admitted main views, and reference for excluded/wide footprints, with exact bytes.
+- Full SSAO rendered contract:9,779 assertions in one case with API/Shader Validation.
+- No error, warning or failure row in these executed test logs. Doctor, harness,
+  strict owned-GL source gate and diff whitespace check pass.
+- ARM64 verification, deep/strict ad-hoc signature, owned imports, embedded source
+  and OpenHTJ2K provenance checks pass. No Developer ID/notarization or release.
+
+Executable SHA256 ad753fec9bb81ef750ac0f8999ec22e5c05693d25ba589437c27a655f80f1e98.
+Production/test/app metallibs all match
+586128a72fec71017d1d7305d1ce8e08b033e3c18ea226833d6fdb94b646d1fa.
+The verification tag is a local validation label only, not a created release.
+No new viewer run or new FPS study is claimed; the owner's existing70126 remains
+untouched. Two independent source reviews found no blocker. Local raw receipts
+remain private. Documentation-only commits after e230 preserve application/test
+inputs; final prospective main diff is checked before the authorized merge.
