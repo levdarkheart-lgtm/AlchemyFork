@@ -388,6 +388,58 @@ TEST_CASE("Actual drawable rendering readback and presentation share one importe
     }
 }
 
+TEST_CASE("Ordinary Surface FPS follows independently observed native presentations",
+          "[surface-resource][surface-resource-platform][surface-resource-fps-native]")
+{
+    @autoreleasepool
+    {
+        using namespace surface_resource;
+        Fixture f;
+        Platform platform(f);
+        REQUIRE(SDL_ShowWindow(platform.window.get()));
+        REQUIRE(SDL_SyncWindow(platform.window.get()));
+        SDL_PumpEvents();
+        const double enabled_before = CACurrentMediaTime();
+        CHECK(platform.surface->presentationFPS(true) == 0.);
+        const double enabled_after = CACurrentMediaTime();
+        auto observed = std::make_shared<std::atomic<unsigned>>(0);
+        for (unsigned index = 0; index != 3; ++index)
+        {
+            auto drawable = platform.acquire(f);
+            auto frame = f.scheduler->beginFrame("FPS native witness", 1000, &f.error);
+            REQUIRE(frame);
+            auto graph = frame->commandBuffer().resourceUsePlan();
+            auto pass = ALMetalRenderPass::createForColorAttachment(*f.device,
+                drawable->nativeTexture(), ALMetalPixelFormat::bgra8_unorm,
+                {}, drawable->resourceView(), &f.error);
+            REQUIRE(pass);
+            f.draw(frame->commandBuffer(), *pass, drawable->width(), drawable->height());
+            // Independent test-only witness. Shipping ordinary present() still
+            // uses its precreated block and receives no functional observer.
+            id<MTLDrawable> native = (__bridge id<MTLDrawable>)drawable->nativeHandle();
+            [native addPresentedHandler:^(id<MTLDrawable> value) {
+                if (value.presentedTime > 0.) observed->fetch_add(1);
+            }];
+            REQUIRE(platform.surface->present(frame->commandBuffer(), *drawable, &f.error));
+            f.completed(*frame, graph);
+            REQUIRE(eventually([&] {
+                SDL_PumpEvents();
+                return observed->load() == index + 1;
+            }));
+        }
+        REQUIRE(CACurrentMediaTime() - enabled_before < 1.);
+        REQUIRE(eventually([&] {
+            const double before = CACurrentMediaTime();
+            const double fps = platform.surface->presentationFPS(true);
+            const double after = CACurrentMediaTime();
+            return fps >= 3. / (after - enabled_before) - 1e-6 &&
+                   fps <= 3. / (before - enabled_after) + 1e-6;
+        }));
+        CHECK(platform.surface->presentationFPS(false) == 0.);
+        CHECK(platform.surface->presentationFPS(true) == 0.);
+    }
+}
+
 TEST_CASE("Production presented blocks each own their shared owner beyond a reference caller",
           "[surface-resource-pair-owner]")
 {
@@ -444,6 +496,47 @@ TEST_CASE("Production presented blocks each own their shared owner beyond a refe
         CHECK(journal->observations[1].first == !generated_first);
         CHECK(journal->observations[1].second == (generated_first ? 12.52 : 12.5));
     }
+}
+
+TEST_CASE("Ordinary presentation FPS reuses one owning heap block",
+          "[surface-resource-fps-observer]")
+{
+    auto fps = std::make_shared<ALMetalPresentedFPS>();
+    fps->setEnabled(true, 12.);
+    std::weak_ptr<ALMetalPresentedFPS> weak = fps;
+    auto observer = ALMetalSurfaceCallbacks::makeFPSPresentedHandler(fps);
+    REQUIRE(observer != nil);
+    // Copying an already heap-resident block retains that block. The Surface
+    // does not construct an observer for each ordinary drawable registration.
+    auto reused = [observer copy];
+    CHECK(reused == observer);
+    fps.reset();
+    REQUIRE_FALSE(weak.expired());
+    @autoreleasepool
+    {
+        auto first = [ALMetalSurfacePresentedTimestampStub new];
+        first.presentedTime = 12.25;
+        observer(first);
+        auto second = [ALMetalSurfacePresentedTimestampStub new];
+        second.presentedTime = 12.5;
+        reused(second);
+        second.presentedTime = 0.;
+        reused(second); // A dropped/unpresented drawable adds nothing.
+        auto sink = weak.lock();
+        REQUIRE(sink);
+        CHECK(sink->snapshot(13.).samples == 2);
+        CHECK(sink->snapshot(13.).fps == 2.);
+        CHECK(sink->snapshot(14.).fps == 0.); // A stalled display expires.
+        sink->setEnabled(false, 14.);
+        second.presentedTime = 14.25;
+        reused(second);
+        sink->setEnabled(true, 14.5);
+        CHECK(sink->snapshot(15.).samples == 0);
+    }
+    observer = nil;
+    REQUIRE_FALSE(weak.expired());
+    reused = nil;
+    CHECK(weak.expired());
 }
 
 TEST_CASE("Paired Surface registration preserves enabled resource scope before hidden cancellation",

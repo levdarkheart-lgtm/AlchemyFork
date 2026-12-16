@@ -1934,3 +1934,29 @@ merge/push. No settings/permissions are changed and no release is dispatched.
 Issue67 remains open with the scoped acceptance, original investigation history
 and remaining mode/allocation/cadence/latency/FPS-math limits. Current70105continues
 running with its existing byte-zero log watcher and retained asset-warning families.
+
+## Minimal single FPS correction — 2026-12-16
+
+Owner reselects PPD850 with one normal FPS display for actual positive native
+presentations, real plus generated, in both interpolation modes. Current main
+b0b4d69ccb contains accepted70105 UI/diagnostic repair and always-eligible AO133.
+New codex/issue-67-presented-fps reuses the clean prior67 checkout/cache, preserving
+the old branch and exact70105 app privately before transition. No70099 recorder,
+extra counters, loop-clock changes or presentation/pacing policy is reintroduced.
+
+Surface owns one fixed1024-timestamp sink and a once-created heap observer for
+ordinary presentation. Existing paired exactly-once callbacks feed the same sink.
+Callback work is an enable/validity filter and two lock-free atomic writes, no
+clock query, application allocation, new lock, retry, logging or dispatch. Native
+handler registration has opaque framework cost; zero total overhead is not claimed.
+UI requests collection only when its FPS controls are visible, queries at8Hz and
+uses a linear bounded scan. Equal positive R/G timestamps count separately; stale,
+zero, invalid and pre-enable events do not count, and a stalled stream expires.
+Counter is a bounded UI rate estimate, not a lossless trace or scanout certificate.
+Old FPS telemetry, frame-time/jitter and input/simulation/adaptive clocks are intact.
+
+Separate agents provide the pure sink/tests and UI routing in exclusive helper
+worktrees; root integrates Surface/CMake/native tests and reviews the combined diff.
+Pure preintegration sink checks passed8cases/755assertions and one million observe
+calls with zero C++new allocations; canonical combined/native/app checks and owner
+review remain pending. No new repair push/merge/release approval is inferred.

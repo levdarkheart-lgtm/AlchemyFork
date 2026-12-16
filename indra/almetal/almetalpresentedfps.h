@@ -84,20 +84,19 @@ public:
         if (!mEnabled.load(std::memory_order_relaxed) ||
             !std::isfinite(now) || now <= mEnabledAt) return result;
 
-        std::array<double, capacity> timestamps;
-        std::size_t count = 0;
+        const double start = std::max(mEnabledAt, now - window_seconds);
+        double oldest = now;
         for (const auto& timestamp : mTimestamps)
         {
             const auto bits = timestamp.load(std::memory_order_relaxed);
             double time;
             std::memcpy(&time, &bits, sizeof(time));
-            if (std::isfinite(time) && time > 0.) timestamps[count++] = time;
+            if (std::isfinite(time) && time > start && time <= now)
+            {
+                ++result.samples;
+                oldest = std::min(oldest, time);
+            }
         }
-        std::sort(timestamps.begin(), timestamps.begin() + count);
-        const double start = std::max(mEnabledAt, now - window_seconds);
-        const auto first = std::upper_bound(timestamps.begin(), timestamps.begin() + count, start);
-        const auto last = std::upper_bound(first, timestamps.begin() + count, now);
-        result.samples = static_cast<std::size_t>(last - first);
         result.fps = std::min(static_cast<double>(result.samples) /
             std::min(window_seconds, now - mEnabledAt), std::numeric_limits<double>::max());
 
@@ -109,7 +108,7 @@ public:
         result.clipped = result.samples == capacity;
         if (result.clipped)
         {
-            const double span = now - *first;
+            const double span = now - oldest;
             if (span > 0.)
             {
                 const double estimate = static_cast<double>(result.samples - 1) / span;

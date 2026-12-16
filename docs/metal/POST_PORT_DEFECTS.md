@@ -20651,7 +20651,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 - Discovered: 2026-12-16
 - Original reference: Owner's 70088/source72b73da9ab screenshot shows 172.9 FPS, mean 9.1 ms and median 5.1 ms while interpolation is enabled. The actual admitted-display log reports about 16 real renders per second with additional generated presentations.
 - Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md). Coalesced outer ticks still execute idle(), update_statistics() increments LLStatViewer::FPS, and object updates sample the tick interval as FRAMETIME. Those input/network service iterations do not render or present a new frame. Private screenshot and exact log retained.
-- Next action: Exclude idle-only ticks from rendered-frame FPS and frame-time sampling while preserving input, simulation, networking and UI service. Expose actual real and generated presentation rates separately; retain every presentation timestamp in a bounded capture so matched OFF/ON/OFF pacing and frame-age observations can establish the tested benefit or regression.
+- Next action: Owner reselects a minimal single FPS counter: positive native drawable presentations per second, real plus generated, with identical labels and meaning Off/On. Preserve old loop/render/simulation/input/animation/adaptive clocks and diagnostic frame-time/jitter producers. Reuse paired callbacks and one Surface-created ordinary observer; fixed atomic collection, bounded UI-side aggregation only while FPS UI is visible. No expanded70099 recorder, extra rows or pacing changes. Local build and native/owner verification are pending.
 - Verification: Source chain and live screenshot/log agree before repair. Implementation, focused regression checks, build and owner verification pending. Native positive callbacks are not a physical scanout or input-to-photon guarantee.
 - Owner verification: failed
 - Push approval: not_granted
@@ -20673,6 +20673,20 @@ and additional FPS rows are excluded from the UI-repair branch, which starts fro
 exact70088. Counter-math tests remain valid scoped evidence; they do not activate
 publication approval for the rejected expanded candidate. PPD850 remains open for
 a separately selected minimal correction, with no automatic resumption in PPD851/852.
+
+### Minimal counter reselected — 2026-12-16
+
+Owner explicitly requests this correction after emphasizing latency and performance.
+Issue67 intake is updated before implementation. Branch codex/issue-67-presented-fps
+starts from current origin/main b0b4d69ccb, preserving accepted70105, pool/array and
+always-eligible AO133 lineage. The old67branch and exact70105app are retained;
+its own canonical cache is reused with a new app channel. R/G observation follows
+the existing exactly-once guard, and ordinary frames register a precreated owning
+heap block. Callback work is fixed atomic writes; aggregation is one linear1024-slot
+scan at8Hz, only when FPS UI is requested. Apple registration overhead is not
+claimed allocation-free. Native callbacks are presentation observations, not
+physical unique-scanout or input-to-photon evidence. Tests and owner review pending;
+previous70099 rejection and its evidence remain unchanged. No publication approval.
 
 ## PPD-851 — Interpolation flickers transparent UI, HUDs and avatar name tags
 

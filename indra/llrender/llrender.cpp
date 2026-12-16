@@ -1972,6 +1972,15 @@ bool LLRender::setMetalDisplayOutput(bool edr, std::string* error)
 }
 #endif
 
+F64 LLRender::getMetalPresentedFPS(bool enabled) noexcept
+{
+#if LL_DARWIN
+    return mMetalUISurface ? mMetalUISurface->presentationFPS(enabled) : 0.;
+#else
+    return 0.;
+#endif
+}
+
 void LLRender::endFrame(U32 frames_ahead)
 {
 #if LL_DARWIN

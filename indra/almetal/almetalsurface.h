@@ -157,6 +157,11 @@ public:
     const ALMetalSurfaceInfo& info() const noexcept;
     void* nativeLayer() const noexcept;
 
+    // UI-thread query, sampled at the caller's existing low refresh cadence.
+    // Collection is disabled when no FPS UI is visible. This never changes
+    // display admission, history, completion retirement or presentation timing.
+    double presentationFPS(bool enabled) noexcept;
+
     bool resizeFromWindow(std::string* error = nullptr);
     bool resize(std::uint32_t width, std::uint32_t height, std::string* error = nullptr);
     bool setDisplaySyncEnabled(bool enabled, std::string* error = nullptr);

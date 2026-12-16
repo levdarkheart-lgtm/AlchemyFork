@@ -10,6 +10,7 @@
 #endif
 
 #import <Metal/MTLDrawable.h>
+#include "almetalpresentedfps.h"
 #include <memory>
 
 namespace ALMetalSurfaceCallbacks
@@ -23,5 +24,15 @@ MTLDrawablePresentedHandler makePresentedHandler(std::shared_ptr<Owner> owner, b
     return ^(id<MTLDrawable> drawable) {
         owner->presented(generated, drawable.presentedTime);
     };
+}
+
+// Create this heap block once per Surface and reuse it for ordinary drawables.
+// It owns only the fixed-size sink, never a Surface or a drawable. Metal's own
+// handler-registration bookkeeping is separate from this callback's storage.
+inline MTLDrawablePresentedHandler makeFPSPresentedHandler(std::shared_ptr<ALMetalPresentedFPS> fps)
+{
+    return [^(id<MTLDrawable> drawable) {
+        fps->observe(drawable.presentedTime);
+    } copy];
 }
 }
