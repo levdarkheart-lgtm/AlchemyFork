@@ -1806,3 +1806,18 @@ source7284e5b517; subsequent commits are documentation only. Later visible unkno
 nonpositive callbacks10:28:16/10:29:13/10:29:56 and intervening occlusion/reseeding
 are retained separately from the accepted UI check. Ongoing positive G resumes;
 no general pacing or complete-run failure-free claim is made.
+
+### Owner-requested hot-path audit —16 December
+
+[Read-only audit](issue-67-hot-path-audit.md) compares main936b9a7715,70088,
+70098/product7284 and the excluded70099 metrics attempt. Confirmed source
+candidates include per-frame diagnostic string construction, periodic synchronous
+normal-run logging, log-only completion polling, repeated full idle processing
+during interpolation service retries, resource-use bookkeeping and early UI replay
+capture. A retained ON window has154 admitted iterations and799 coalesced retries;
+this count is not a CPU-duration or performance measurement. Required lifetime,
+admission and retirement work is distinguished from optional diagnostics. No code,
+settings or app changes; no new build/profile/test-host run. Recommended first
+cleanup is optional normal-path diagnostic work, followed by matched CPU/allocation
+observation of retry scheduling and resource registration.70099 remains excluded.
+The audit documentation is local only; PR132/main/release state is unchanged.
