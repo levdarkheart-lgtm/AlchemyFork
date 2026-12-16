@@ -570,3 +570,24 @@ TEST_CASE("Direct probe manual mask includes default and higher words",
     CHECK(f.tight.manual[0] == 1u); CHECK(f.tight.manual[1] == 2u);
     CHECK(f.tight.manual[2] == 0u);
 }
+
+TEST_CASE("Direct probe admission verifies the selected automatic sphere certificate",
+          "[almetal][probe-candidates][probe-direct-walk]")
+{
+    DirectFixture f;
+    f.probes.config[2] = 1.f;
+    REQUIRE(f.prepare() == DirectReason::admitted);
+    f.probes.config[2] = 0.f;
+    REQUIRE(f.prepare() == DirectReason::admitted);
+    f.probes.config[2] = 1.f;
+    f.box(1,.5f,.5f,.5f);
+    CHECK(f.prepare() == DirectReason::sphere);
+    // The global specialization also changes the separately evaluated default.
+    f.probes.ref_index[1][3] = 0;
+    f.probes.ref_index[0][3] = 1;
+    CHECK(f.prepare() == DirectReason::sphere);
+    f.probes.ref_index[0][3] = -1;
+    CHECK(f.prepare() == DirectReason::sphere);
+    f.probes.config[2] = 0.f;
+    CHECK(f.prepare() == DirectReason::admitted);
+}

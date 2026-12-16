@@ -426,6 +426,12 @@ ALMetalProbeDirectWalkReason alMetalBuildProbeCandidateTight(
     if (!std::isfinite(published) || published < 1.f || published > 256.f ||
         std::floor(published) != published) return Reason::count;
     const auto count = static_cast<std::uint32_t>(published);
+    // Function constant9 changes containment/tap math for EVERY entry,
+    // including default0. Its source certificate must describe this exact
+    // pack; otherwise a box envelope would not match the selected sphere PSO.
+    if (probes.config[2] == 1.f)
+        for (std::uint32_t index = 0; index < count; ++index)
+            if (probes.ref_index[index][3] != 0) return Reason::sphere;
     if (!std::isfinite(pixel_guard) || pixel_guard < 2.0 || pixel_guard > 16.0)
         return Reason::projection;
     for (float value : inverse_projection)
