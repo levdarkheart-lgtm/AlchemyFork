@@ -1192,7 +1192,7 @@ bool ALMetalRenderEncoder::setPipeline(const ALMetalRenderPipeline& pipeline, st
         [mImpl->encoder setRenderPipelineState:pipeline.mImpl->state];
         mImpl->pipeline = handle;
     }
-    if (mImpl->timed_pass)
+    if (mImpl->timed_pass && mImpl->timed_pass->isFrameProfile())
     {
         std::uint64_t defined = 0, enabled = 0;
         for (const auto& value : pipeline.mDescriptor.fragment_bool_constants)

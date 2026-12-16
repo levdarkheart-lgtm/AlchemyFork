@@ -137,6 +137,7 @@ public:
         // counter range may then be resolved; the command's buffer lease stays.
         void abandon() noexcept;
         std::size_t firstSampleIndex() const noexcept;
+        bool isFrameProfile() const noexcept;
         void recordPipeline(const std::string& vertex, const std::string& fragment,
                             const std::string& compute = {}, std::uintptr_t native_pipeline = 0,
                             std::uint64_t fragment_bool_defined = 0,

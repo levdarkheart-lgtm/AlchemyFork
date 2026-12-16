@@ -119,6 +119,11 @@ std::size_t ALMetalStageTimingWindow::PreparedPass::firstSampleIndex() const noe
     return mImpl->record->result.first_sample;
 }
 
+bool ALMetalStageTimingWindow::PreparedPass::isFrameProfile() const noexcept
+{
+    return mImpl->record->profile;
+}
+
 void ALMetalStageTimingWindow::PreparedPass::recordPipeline(
     const std::string& vertex, const std::string& fragment, const std::string& compute,
     std::uintptr_t native_pipeline, std::uint64_t fragment_bool_defined,
