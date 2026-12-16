@@ -3846,7 +3846,7 @@
       "id": "PPD-850",
       "title": "Interpolation idle ticks inflate FPS and frame-time statistics",
       "status": "investigating",
-      "next_action": "Exclude idle-only ticks from rendered-frame FPS and frame-time sampling while preserving input, simulation, networking and UI service. Expose actual real and generated presentation rates separately; retain every presentation timestamp in a bounded capture so matched OFF/ON/OFF pacing and frame-age observations can establish the tested benefit or regression."
+      "next_action": "Owner reselects a minimal single FPS counter: positive native drawable presentations per second, real plus generated, with identical labels and meaning Off/On. Preserve old loop/render/simulation/input/animation/adaptive clocks and diagnostic frame-time/jitter producers. Reuse paired callbacks and one Surface-created ordinary observer; fixed atomic collection, bounded UI-side aggregation only while FPS UI is visible. No expanded70099 recorder, extra rows or pacing changes. Local build and native/owner verification are pending."
     },
     {
       "id": "PPD-853",

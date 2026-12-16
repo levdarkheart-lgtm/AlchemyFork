@@ -508,7 +508,7 @@ TEST_CASE("Ordinary presentation FPS reuses one owning heap block",
     REQUIRE(observer != nil);
     // Copying an already heap-resident block retains that block. The Surface
     // does not construct an observer for each ordinary drawable registration.
-    auto reused = [observer copy];
+    MTLDrawablePresentedHandler reused = [observer copy];
     CHECK(reused == observer);
     fps.reset();
     REQUIRE_FALSE(weak.expired());

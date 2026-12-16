@@ -36,6 +36,7 @@
 #include "llfloaterreg.h"
 #include "llmemory.h"
 #include "llrender.h"
+#include "llstatusbar.h"
 #include "lltimer.h"
 
 #include "llappviewer.h"
@@ -287,8 +288,8 @@ T calcStddev(const std::vector<T>& values)
 void LLViewerStats::updatePresentedFPS()
 {
     // The existing main-thread frame clock gates visibility checks and the
-    // native aggregation. Service-only interpolation ticks only repeat the
-    // held UI sample; they never become presentation observations.
+    // native aggregation. Between refreshes this updater only checks the
+    // cached clock; service ticks never become presentation observations.
     const F64 now = gFrameTimeSeconds.value();
     if (now >= mNextPresentedFPSRefresh)
     {
@@ -296,8 +297,14 @@ void LLViewerStats::updatePresentedFPS()
         // including a recording that straddles its one-second history edge.
         mNextPresentedFPSRefresh = now + 0.125;
         static LLCachedControl<bool> show_fps(gSavedSettings, "ShowStatusBarFPS", false);
-        const bool requested = show_fps || LLFloaterReg::instanceVisible("stats") ||
-            LLFloaterReg::instanceVisible("performance");
+        const LLView* fps_view = show_fps && gStatusBar
+            ? gStatusBar->findChildView("FPSText", false) : nullptr;
+        const auto visible_floater = [](const char* name) {
+            const LLFloater* floater = LLFloaterReg::findInstance(name);
+            return floater && !floater->isMinimized() && floater->isInVisibleChain();
+        };
+        const bool requested = (fps_view && fps_view->isInVisibleChain()) ||
+            visible_floater("stats") || visible_floater("performance");
         if (requested)
         {
             const F64 fps = gGL.getMetalPresentedFPS(true);

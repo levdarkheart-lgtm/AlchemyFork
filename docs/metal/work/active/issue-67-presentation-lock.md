@@ -1960,3 +1960,16 @@ worktrees; root integrates Surface/CMake/native tests and reviews the combined d
 Pure preintegration sink checks passed8cases/755assertions and one million observe
 calls with zero C++new allocations; canonical combined/native/app checks and owner
 review remain pending. No new repair push/merge/release approval is inferred.
+
+Prebuild review removes an unnecessary explicit SampleAccumulator update on every
+idle tick; its held value already survives LLTrace recording handoff. Publication
+now occurs at8Hz. One standard UI SampleStat still participates in existing
+LLTrace recording handoff/bookkeeping; that inherited cost is not claimed zero.
+Actual status-FPS child visibility and parent chains gate collection, including
+mouselook/cinematic hiding; minimized/parent-hidden stats and performance floaters
+do not request it. Main remains untouched. Helper checkouts are removed cleanly
+after their commits are integrated, preserving their branch refs/private tests.
+Canonical sink test passes8cases/755assertions. First metadata check identified a
+stale defect index after PPD850 update; regeneration fixes it and harness passes.
+Strict owned-source audit and host doctor pass; doctor reports two existing SDK27
+Swift capability-property deprecations, not viewer runtime warnings.
