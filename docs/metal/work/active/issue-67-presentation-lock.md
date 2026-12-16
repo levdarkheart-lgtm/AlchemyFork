@@ -2025,3 +2025,12 @@ privately. No renderer ERROR/FATAL or logged logical-main failure/cancellation i
 identified in reviewed bounds; gated callback counts remain unknown. The raw
 watcher stays active for owner use, with later review gaps identified on resumption.
 No code push, main merge, release or whole-interpolation acceptance is inferred.
+
+Owner requests the Metal HUD. Exact running70118 is reidentified and CUA Shift+F9
+adds the MetalHUD menu and visible overlay, with no scene/settings changes.
+One simultaneous screenshot shows HUD29.84FPS/33.51ms frame interval, Stats30FPS
+and topbar31; last logged interpolation selection isOn. This is the first live
+independent HUD agreement at the visible-counter boundary, allowing for different
+averaging/refresh windows. It is not a full pacing/latency/overhead certificate.
+Old UI frame mean13.6ms/median5.4ms still expose the documented service-tick issue.
+Raw session log/watch remains active; no publication/merge approval is inferred.
