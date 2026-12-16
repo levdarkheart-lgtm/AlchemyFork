@@ -2005,3 +2005,23 @@ normal owner viewer run; broader interpolation benefit remains separate/open.
 Candidate stays local on codex/issue-67-presented-fps. The70105 archive and original
 binary hashes remain unchanged; helper branches survive cleaned temporary checkouts.
 No code push, main merge or release is authorized by this new task yet.
+
+### Normal run and first owner observations
+
+70118/sourceb5c1de41fb starts with exact kernel/FD/log binding and byte0 watcher;
+actual sole OpenHTJ2K0.27.0 is verified. STATE_STARTED17:34:27, Spatial75 and EDR
+are source-joined. No --autologin flag or UI login input is supplied; login occurs
+without attributing it to a person or saved setting. Owned selection logs On at
+17:33:39, Off17:35:44, On17:36:53. The owner reports a settled24–27FPS/40–50ms
+Off and30+FPS/5–10msOn. Those FPS values are plausible native-presentation estimates;
+no independent HUD/positive-callback capture certifies them yet. The unchanged
+visible frame mean/median/jitter rows still derive from service-loop diagnostics:
+5–10ms must not be presented as native display interval or input latency. At30FPS,
+display interval averages about33ms. A UI-only correction of those rows remains
+separate from preserved internal control clocks; this scope is not silently expanded.
+
+Startup/content warnings and network/material failures are retained/classified
+privately. No renderer ERROR/FATAL or logged logical-main failure/cancellation is
+identified in reviewed bounds; gated callback counts remain unknown. The raw
+watcher stays active for owner use, with later review gaps identified on resumption.
+No code push, main merge, release or whole-interpolation acceptance is inferred.
