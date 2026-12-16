@@ -251,6 +251,16 @@ if(AL_BUILD_TESTS)
     add_dependencies(almetal_light_map_normal_tests ${AL_METAL_BUILTIN_LIBRARY_TARGET})
     target_compile_definitions(almetal_light_map_normal_tests PRIVATE
       AL_METAL_BUILTIN_LIBRARY_PATH="${AL_METAL_BUILTIN_LIBRARY}")
+    al_add_test_binary(
+      almetal_ao_blur_equivalence_tests
+      PROJECT almetal
+      SOURCES tests/almetal_ao_blur_equivalence_test.mm
+      LIBRARIES almetal alrender llcommon llinventory
+      RESOURCE_LOCK apple_gpu
+    )
+    add_dependencies(almetal_ao_blur_equivalence_tests ${AL_METAL_BUILTIN_LIBRARY_TARGET})
+    target_compile_definitions(almetal_ao_blur_equivalence_tests PRIVATE
+      AL_METAL_BUILTIN_LIBRARY_PATH="${AL_METAL_BUILTIN_LIBRARY}")
   endif()
   # Evaluation of the production native Aurora component. Complete retained
   # replay streams are external evidence, so this is not an ordinary CTest.
