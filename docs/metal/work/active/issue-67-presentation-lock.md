@@ -2135,3 +2135,30 @@ correction. Interpolation remains opt-in/defaultOFF and broader pacing/latency/m
 qualification stays open in issue67. Hosted publication must pin the final immutable
 main source and derive the version from that source's own revision count. The
 currently running70131 app bundle is left unchanged during publication.
+
+## Accepted presentation statistics merged; Alpha19 dispatched — 2026-12-16
+
+PR136 merges by expected-head-guarded squash at
+4f27b7adad0637eba4c24c3fa8beff9d33dc835e, from reviewed head
+4a68d68b71920e262d052fcfac5d363f27bc4fc5 and unchanged baseb0b4d69ccb.
+GitHub main and the clean local main checkout synchronize by fast-forward.
+The complete merged tree equals the reviewed head, and indra/tools/workflow
+source equals owner-tested70131/runtime6b8f6cd457. Independent final review and
+harness pass. Hosted documentation/actionlint pass; optional native CI is still
+in progress at merge. Main is unprotected with no applied rulesets; no protection
+is bypassed. PPD850 is scoped verified; issue67 remains open for broader work.
+
+Owner explicitly authorizes publication. Manual tag-release.yaml dispatch49920308471
+pins source4f27b7adad0637eba4c24c3fa8beff9d33dc835e, alpha_number19,
+release_tag26.4.0.70112-alpha19, channelAlchemy Native Preview and publish=true,
+using workflowrefmain. Version26.4.0/revision70112 derive from that immutable source,
+not the local70131 branch count. Correct Alpha19 release notes are included.
+[Hosted release run](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/49920308471)
+is dispatched; package verification and publication completion remain pending.
+Subsequent receipt-only documentation does not change the pinned release source.
+
+The running70131 app is not rebuilt/replaced. Exact session log is reviewed through
+22:22:00; retained raw prefix matches, retrospective review gap is explicit, and the
+raw watcher continues. No ERROR/FATAL or explicit failed-closed report is identified
+within reviewed bounds. Old-epoch cancellation snapshots and content/UI/network
+warnings remain separately source-joined, not waived or assigned to this repair.
