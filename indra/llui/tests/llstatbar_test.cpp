@@ -233,6 +233,7 @@ struct LLStatBarTestAccess
     static F32 maximum(const LLStatBar& bar) { return bar.mCachedMax; }
     static bool history(const LLStatBar& bar, size_t age, F32& value) { return bar.cachedHistoryValue(age, value); }
     static bool provider(const LLStatBar& bar) { return bar.mCachedSourceProvider != nullptr; }
+    static bool hasHistory(const LLStatBar& bar) { return bar.cachedSourceHasHistory(); }
 };
 
 namespace
@@ -326,4 +327,25 @@ TEST_CASE("llstatbar: borrowed history length stays current without repolling th
     provider_source.history_scale = std::numeric_limits<F64>::quiet_NaN();
     LLStatBarTestAccess::refresh(bar, true, 4);
     CHECK_FALSE(LLStatBarTestAccess::history(bar, 0, value));
+}
+
+TEST_CASE("llstatbar: an unavailable fresh summary retains its native history graph", "[llstatbar]")
+{
+    ll_test::HeadlessUI::get();
+    LLStatBar::Params params;
+    params.label = "frame (mean)";
+    LLStatBar bar(params);
+    const std::array<F64, 2> seconds{{.01, .04}};
+    size_t count = seconds.size();
+    const F64 unknown = std::numeric_limits<F64>::quiet_NaN();
+    provider_source = {unknown, unknown, seconds.data(), count, 1000., &count};
+    bar.setCachedSourceProvider(&cachedStatSource);
+    LLStatBarTestAccess::refresh(bar, true, 20);
+    CHECK(std::isnan(LLStatBarTestAccess::value(bar)));
+    CHECK(std::isnan(LLStatBarTestAccess::mean(bar)));
+    CHECK(LLStatBarTestAccess::hasHistory(bar));
+    F32 value = 0.f;
+    REQUIRE(LLStatBarTestAccess::history(bar, 0, value)); CHECK(value == 40.f);
+    count = 0;
+    CHECK_FALSE(LLStatBarTestAccess::hasHistory(bar));
 }

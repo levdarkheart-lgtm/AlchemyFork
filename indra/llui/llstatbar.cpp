@@ -484,6 +484,8 @@ void LLStatBar::draw()
     {
         refreshCachedSource(refresh_value, num_frames);
         current = mLastDisplayValue;
+        if (mDisplayBar && !mDisplayHistory && !cachedHistoryValue(0, current))
+            current = std::numeric_limits<F32>::quiet_NaN();
     }
     else switch(mStatType)
     {
@@ -650,8 +652,9 @@ void LLStatBar::draw()
         batchRect(bar_rect.mLeft, bar_rect.mTop, bar_rect.mRight, bar_rect.mBottom, LLColor4(0.f, 0.f, 0.f, 0.25f));
 
         // draw values
-        if (!llisnan(display_value) && (mCachedSourceProvider
-            ? cachedHistoryCount() != 0 : frame_recording->getNumRecordedPeriods() != 0))
+        // A missing fresh summary must not erase valid retained history.
+        if (mCachedSourceProvider ? cachedSourceHasHistory()
+            : (!llisnan(display_value) && frame_recording->getNumRecordedPeriods() != 0))
         {
             // draw min and max
             S32 begin = (S32) ((min - mCurMinBar) * value_scale);
@@ -760,7 +763,7 @@ void LLStatBar::draw()
                     }
                 }
             }
-            else
+            else if (!mCachedSourceProvider || std::isfinite(current))
             {
                 S32 begin = (S32) ((current - mCurMinBar) * value_scale) - 1;
                 S32 end = (S32) ((current - mCurMinBar) * value_scale) + 1;
@@ -775,7 +778,8 @@ void LLStatBar::draw()
                 }
             }
 
-            // draw mean bar
+            // draw mean bar; an unavailable cached summary has no marker.
+            if (!mCachedSourceProvider || std::isfinite(mean))
             {
                 const S32 begin = (S32) ((mean - mCurMinBar) * value_scale) - 1;
                 const S32 end = (S32) ((mean - mCurMinBar) * value_scale) + 1;

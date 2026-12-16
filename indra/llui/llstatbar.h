@@ -105,6 +105,7 @@ private:
     friend struct LLStatBarTestAccess;
     void refreshCachedSource(bool refresh, S32 num_frames) noexcept;
     size_t cachedHistoryCount() const noexcept;
+    bool cachedSourceHasHistory() const noexcept { return cachedHistoryCount() != 0; }
     bool cachedHistoryValue(size_t age, F32& value) const noexcept;
     CachedSourceProvider mCachedSourceProvider = nullptr;
     const char* mCachedSourceTooltip = nullptr;
