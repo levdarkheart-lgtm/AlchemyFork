@@ -2092,3 +2092,26 @@ snapshots. Independent source review finds no collector/Surface blocker; UI and
 combined compile/native/app/owner checks remain pending. FPSPR136 documentationCI
 passes; hosted native compile/CPU remains queued. NewUI scope is local and not
 covered by FPS-only publication acceptance; no main merge/release is authorized.
+
+### Combined timing candidate70131
+
+Clean runtime source6b8f6cd4570947450f574ee00cdae699c40d4525 builds canonical
+alchemy-bin/almetal_tests/almetal_presented_fps_tests/llui_tests. Interval CPU tests
+pass19cases/1063assertions; stat-bar tests pass14cases/122assertions, exercising
+production cached-source refresh/history, unavailable values and live prefix changes.
+Three affected CTest entries under actual Metal API/GPU validation pass116394assertions,
+25passed cases and2onscreen fixture skips for occlusion. No positive live timing-row
+acceptance is inferred. ARM64 gate checks346Mach-O images/0invalid; source/imports,
+ad-hoc signature, OpenHT receipt and strict owned-source checks pass. Packaged Metal
+library is byte-identical to the acceptedFPS70118. No shaders/pacing/control code changes.
+
+Review corrects a stale borrowed-history count by reading the stable cache's live
+prefix without provider repoll/copying. It also preserves retained graphs when the
+fresh numeric summary is unknown; unavailable mean/current markers are omitted
+rather than converted fromNaN. Native last-interval bar markers remain distinct
+from the displayed mean/median. Static bound tooltips avoid an extra tooltip-string
+copy; large history buffers follow old hot fields, preserving their offsets/locality.
+Actual row visibility gates sorting so collapsed Basic does not request intervals.
+No three new LLTrace entries are registered, and old timing/adaptive/asset producers
+remain byte-identical. An independent final review finds native/idle paths unchanged;
+normal owner UI/graph/HUD review remains required. New timing scope stays local.
