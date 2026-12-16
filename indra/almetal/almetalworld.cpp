@@ -24962,7 +24962,7 @@ bool almetalWorldLightMapBranchlessBlurEligible(
     for (unsigned axis = 0; axis < 2; ++axis)
     {
         const double size = constants.screen[axis];
-        if (!std::isfinite(size) || size < 1.0 || size > 4194304.0 ||
+        if (!std::isfinite(size) || size < 1.0 || size > 65536.0 ||
             std::floor(size) != size || reach + 1.0 >= size) return false;
     }
     return true;

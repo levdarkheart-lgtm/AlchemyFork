@@ -891,6 +891,11 @@ public:
         auto& profile = mStats["native_frame_profile"];
         profile["status"] = "requested";
         profile["backend"] = "Metal";
+        // Existing frame-clock sample; no extra per-frame observer. With
+        // interpolation OFF this is the wall interval leading into this
+        // display, not a GPU-stage sum or a drawable presentation interval.
+        profile["preceding_main_loop_interval_ms"] = F64(LLFrameTimer::getFrameDeltaTime()) * .001;
+        profile["frame_interpolation_selected"] = gSavedSettings.getBOOL("RenderMetalFrameInterpolation");
         profile["scope"] = "display main, hero and UI; ordinary probes excluded";
         profile["measurement"] = "physical render-stage and compute-encoder elapsed intervals";
         profile["limitations"] = "Overlapping intervals are not summed; no GPU busy time, utilization or per-pipeline duration. Bound MSL identities describe each encoder, including mixed encoders. Blits and raw clear-only encoders are excluded.";

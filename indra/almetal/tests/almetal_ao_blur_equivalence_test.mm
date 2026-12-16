@@ -514,7 +514,7 @@ TEST_CASE("almetal: AO blur host eligibility rejects unsafe constants before spe
     invalid.screen[0] = 0.f; CHECK_FALSE(almetalWorldLightMapBranchlessBlurEligible(invalid));
     invalid = ordinary; invalid.screen[1] = 1.f;
     CHECK_FALSE(almetalWorldLightMapBranchlessBlurEligible(invalid));
-    invalid = ordinary; invalid.screen[0] = float((1u << 22) + 1u);
+    invalid = ordinary; invalid.screen[0] = 65537.f;
     CHECK_FALSE(almetalWorldLightMapBranchlessBlurEligible(invalid));
     invalid = ordinary; invalid.blur[0] = 64.f;
     CHECK_FALSE(almetalWorldLightMapBranchlessBlurEligible(invalid));
