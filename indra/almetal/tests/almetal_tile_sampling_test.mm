@@ -612,7 +612,8 @@ TEST_CASE("Direct probe walk exercises the main SSR specialization with matching
         SKIP("The tile SSR layout requires Apple GPU family 7 or later");
     auto library=f.data->builtinLibrary(&f.error);REQUIRE(library);
     REQUIRE(library->hasFunction("almetal_world_probe_candidate_tiles_tight"));
-    REQUIRE(library->hasBoolFunctionConstant("almetal_world_ssr_tile_base_candidates_fragment",11));
+    REQUIRE(library->hasBoolFunctionConstant("almetal_world_ssr_tile_base_candidates_fragment",11,
+        "almetal_probe_direct_walk"));
     f.data->beginFrame(++f.data_world);
     auto draw=f.receiverBatch(.21f,1.0471975512f);
     if(!pbr)
