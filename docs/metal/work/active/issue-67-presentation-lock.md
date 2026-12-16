@@ -1838,3 +1838,9 @@ and corrected that predicate coupling before compilation. Initial registry-order
 and trailing-blank documentation check failures are retained; final checks rerun.
 Canonical build/focused CPU/native checks, static identities and owner launch are
 next. No measured performance result, owner acceptance or new push/merge/release.
+
+First70103all-target build stops after375.84seconds on an ambiguous conditional
+between LLTimer's seconds wrapper and a plain double in the new diagnostic timer
+gate. The explicit value conversion corrects it; completed objects remain reusable.
+Original build log/receipt are preserved. No prior executable is used as new-source
+proof; final build/source and focused checks remain pending.

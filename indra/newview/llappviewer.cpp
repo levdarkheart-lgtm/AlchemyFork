@@ -1539,7 +1539,7 @@ bool LLAppViewer::doFrame()
     static bool admission_reported = false, last_interpolation_selected = false;
     static F64 last_admission_report = 0.;
     const bool interpolation_selected = gSavedSettings.getBOOL("RenderMetalFrameInterpolation");
-    const F64 report_time = routine_diagnostics ? LLTimer::getTotalSeconds() : 0.;
+    const F64 report_time = routine_diagnostics ? LLTimer::getTotalSeconds().value() : 0.;
     if (!admission_reported || interpolation_selected != last_interpolation_selected ||
         (routine_diagnostics && interpolation_selected && report_time - last_admission_report >= 5.))
     {
