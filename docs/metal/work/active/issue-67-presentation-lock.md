@@ -2045,3 +2045,14 @@ and release remain unauthorized. Product runtime is byte/source-identical to the
 owner-testedb5; subsequent commits are tests/receipts only. New owner-directed
 frame-time UI work is filed in existingissue67 before implementation and will use
 a separate follow-up branch preserving this accepted FPS dependency.
+
+FPS-only branch is pushed after owner acceptance under standing authority:
+[DraftPR136](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/136), initially
+head0fa55954e77f296f1ad40486d52214e261883584, baseb0b4d69ccb. Verified actor is
+levdarkheart-lgtm for connector and SSH alias. No main merge or release. The owner
+quits70118 normally at17:45:25 and raw watcher exits17:45:27; entire3451-line log
+matches retained raw bytes. Final review after17:39:50 is retrospective, with no
+collection gap. TextureFetch's pending shutdown entry remains privately source-joined.
+Exact accepted70118 app is APFS-cloned privately and executable hash verified before
+follow-up build. New codex/issue-67-presented-frame-times will preserve the accepted
+FPS dependency and reuse this worktree's own canonical cache; no copied objects.
