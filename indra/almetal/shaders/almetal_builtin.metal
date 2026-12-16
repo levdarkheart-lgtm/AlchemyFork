@@ -13917,6 +13917,10 @@ fragment ALMetalWorldProbeTileLightMapOutput almetal_world_probe_tile_light_map_
     return result;
 }
 
+// Issue 133: selected only after the host certifies a single-fold footprint.
+// Unset/false preserves the reference shader, including modulo mirroring.
+constant bool almetal_ao_blur_branchless [[function_constant(10)]];
+
 static int almetal_world_light_map_mirror(int value, int size)
 {
     if (value >= -size && value < 2 * size)
@@ -14056,7 +14060,20 @@ static float2 almetal_world_light_map_blur(
             blur.offset;
         const float weight = view_depth > 0.0 &&
             distance * distance <= blur.tolerance ? tap.y : 0.0;
-        if (weight > 0.0)
+        if (is_function_constant_defined(almetal_ao_blur_branchless)
+                ? almetal_ao_blur_branchless : false)
+        {
+            // The old positive-weight predicate also rejects negative taps.
+            // RG8 AO is finite, so an unconditional read with masked zero
+            // preserves rejected taps without a divergent texture-read branch.
+            const float accepted_weight = select(0.0, weight, weight > 0.0);
+            const int2 texel = clamp(select(
+                select(unmirrored, 2 * size - 1 - unmirrored, unmirrored >= size),
+                -1 - unmirrored, unmirrored < 0), int2(0), size - 1);
+            ambient_occlusion += light_map.read(uint2(texel)).g * accepted_weight;
+            defined_weight += accepted_weight;
+        }
+        else if (weight > 0.0)
         {
             const int2 texel(
                 almetal_world_light_map_mirror(unmirrored.x, size.x),
@@ -14071,6 +14088,20 @@ static float2 almetal_world_light_map_blur(
 }
 
 fragment float2 almetal_world_light_map_blur_fragment(
+    ALMetalWorldLocalLightVaryings input [[stage_in]],
+    constant ALMetalWorldLightMapConstants& constants [[buffer(0)]],
+    constant float4& blur_delta [[buffer(1)]],
+    texture2d<float> light_map [[texture(0)]],
+    texture2d<float> normal_texture [[texture(1)]],
+    texture2d<float> depth_texture [[texture(2)]],
+    sampler point_sampler [[sampler(0)]])
+{
+    return almetal_world_light_map_blur(input, constants, blur_delta,
+        light_map, normal_texture, depth_texture, point_sampler);
+}
+
+// Separate executable identity lets an owner Frame Profile attest this arm.
+fragment float2 almetal_world_light_map_blur_branchless_fragment(
     ALMetalWorldLocalLightVaryings input [[stage_in]],
     constant ALMetalWorldLightMapConstants& constants [[buffer(0)]],
     constant float4& blur_delta [[buffer(1)]],

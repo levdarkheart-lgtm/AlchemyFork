@@ -4090,6 +4090,12 @@ function="World.EnvPreset"
          name="Rendering"
          tear_off="true">
             <menu_item_check
+             label="Branchless AO Blur (Performance Experiment)"
+             name="Branchless AO Blur Experiment">
+                <menu_item_check.on_check function="CheckControl" parameter="RenderMetalAOBlurBranchless" />
+                <menu_item_check.on_click function="ToggleControl" parameter="RenderMetalAOBlurBranchless" />
+            </menu_item_check>
+            <menu_item_check
              label="Frame Interpolation (Performance Experiment)"
              name="Frame Interpolation Experiment">
                 <menu_item_check.on_check

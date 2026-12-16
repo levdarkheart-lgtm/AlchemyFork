@@ -2399,7 +2399,12 @@ struct ALMetalWorldLightMapScene
     const ALMetalWorldDirectionalShadows* directional_shadows = nullptr;
     const ALMetalTexture* noise_texture = nullptr;
     ALMetalWorldLightMapConstants constants;
+    // Issue 133: reference remains the default; unsupported footprints fall back.
+    bool branchless_blur_experiment = false;
 };
+
+bool almetalWorldLightMapBranchlessBlurEligible(
+    const ALMetalWorldLightMapConstants& constants) noexcept;
 
 // One retained strip of the WindLight sky dome. The vertex/index buffers are
 // the same immutable mirrors used by the authoritative GL draw; only the
