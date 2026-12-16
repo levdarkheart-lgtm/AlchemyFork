@@ -1533,6 +1533,11 @@ void display_end_frame()
 void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
 {
 #if LL_DARWIN
+    // Also cover direct/recursive capture entry points outside doFrame. An
+    // explicit independent capture cancels the optional old display promise;
+    // an ordinary retry coalesces before frame/history/encoder side effects.
+    if (gGL.coalesceMetalDisplayForPendingCopies(gSavedSettings.getBOOL("RenderMetalFrameInterpolation"),
+            for_snapshot || gSnapshot || gCubeSnapshot)) return;
     auto& benchmark_session = metal_benchmark_session();
     // Declared first so cleanup runs after the observation guard invalidates
     // an early-return sequence, including nested-display failures.
@@ -1928,8 +1933,14 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
             std::optional<ALMetalBenchmarkRecorder::ViewState> before_hero;
             if (ALQueryPool::diagnosticsEnabled()) before_hero = benchmark_view_state();
 #endif
+#if LL_DARWIN
+            if (gSavedSettings.getBOOL("RenderMetalFrameInterpolation")) gGL.pumpMetalPresentationHandoff();
+#endif
             gPipeline.mHeroProbeManager.update();
             gPipeline.mHeroProbeManager.renderProbes();
+#if LL_DARWIN
+            if (gSavedSettings.getBOOL("RenderMetalFrameInterpolation")) gGL.pumpMetalPresentationHandoff();
+#endif
 #if LL_DARWIN
             if (before_hero) benchmark_camera_restoration(
                 sMetalBenchmarkProvenance.hero_restoration, *before_hero);
@@ -2046,6 +2057,9 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
                 { //for some reason, ATI 4800 series will error out if you
                   //try to generate a shadow before the first frame is through
                     gPipeline.generateSunShadow(*LLViewerCamera::getInstance());
+#if LL_DARWIN
+                    if (gSavedSettings.getBOOL("RenderMetalFrameInterpolation")) gGL.pumpMetalPresentationHandoff();
+#endif
                 }
 
                 LLVertexBuffer::unbind();
@@ -2249,7 +2263,13 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
             }
 
             gGL.setColorMask(true, true);
+#if LL_DARWIN
+            if (gSavedSettings.getBOOL("RenderMetalFrameInterpolation")) gGL.pumpMetalPresentationHandoff();
+#endif
             gPipeline.renderGeomDeferred(*LLViewerCamera::getInstance(), true);
+#if LL_DARWIN
+            if (gSavedSettings.getBOOL("RenderMetalFrameInterpolation")) gGL.pumpMetalPresentationHandoff();
+#endif
         }
 
         {

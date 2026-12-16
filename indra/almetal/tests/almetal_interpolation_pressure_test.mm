@@ -1063,97 +1063,90 @@ TEST_CASE("Interpolation observer retires the frozen real-first callback populat
     }
 }
 
-TEST_CASE("Pre-FX generated denial keeps the true predecessor and prepared real copy",
+TEST_CASE("Late snapshots retain the actual FX predecessor and ordered copy readers",
           "[surface-resource-platform][interpolation-history-recovery]")
 {
     @autoreleasepool
     {
         using namespace interpolation_pressure;
-        const bool motion_references_skipped = GENERATE(false, true);
-        CAPTURE(motion_references_skipped);
+        const bool motion_matches_submitted_fx = GENERATE(false, true);
+        CAPTURE(motion_matches_submitted_fx);
         Fixture f(false);
         Worlds worlds(f, 4);
         ALMetalFrameInterpolationBridge bridge(*f.device);
         worlds.seed(bridge);
-        const auto seeded = bridge.presentationSchedule();
-        {
-            ALMetalDeferredPresenter::Ticket warmup;
-            REQUIRE(f.surface->reserveDeferredPresentation(*f.device, warmup, &f.error)
-                == ALMetalDeferredPresenter::Result::queued);
-        }
-        REQUIRE(eventually([&] { return f.surface->deferredPresentationStats().prefetched_available >= 2; }));
-
         ProducerGate gate(*f.device);
-        auto producer = f.device->makeCommandBuffer("Prepared R before known-ineligible FX", &f.error);
+        auto producer = f.device->makeCommandBuffer("Offscreen real and FX before late drawable copies", &f.error);
         REQUIRE(producer); gate.wait(*producer); f.writeUI(*producer, 3);
         ALMetalDeferredPresenter::Ticket ticket;
         REQUIRE(f.surface->prepareDeferredRealPresentation(*f.device, *producer, *f.ui, ticket, &f.error)
             == ALMetalDeferredPresenter::Result::queued);
-        REQUIRE(ticket.producerRealCopyPrepared());
-        const auto cancelled_before = f.surface->deferredPresentationStats().cancelled;
+        CHECK_FALSE(f.surface->displayCopiesAwaitingCommit()); // A reservation is not a committed producer.
         const auto ready = ticket.readyHostTime();
         REQUIRE(std::isfinite(ready)); REQUIRE(ready > 0.);
-        auto denied = worlds.packet(3, 3, 2, 1.20);
-        denied.disposition = ALMetalFrameInterpolationDisposition::spatial_real_packet;
-        denied.camera.delta_seconds = static_cast<float>(1.20 - 1.04);
-        // Its true 160ms interval leaves no G lead in the fixed 50ms target.
-        // No display-source certificate is fabricated for this component.
-        REQUIRE(bridge.encode(*f.surface, *producer, *f.ui, &denied, &f.error, true, &ticket));
-        CHECK(bridge.status().last_actual_delta_seconds > .098);
+        auto first = worlds.packet(3, 3, 2, 1.20);
+        first.disposition = ALMetalFrameInterpolationDisposition::spatial_real_packet;
+        first.camera.delta_seconds = static_cast<float>(1.20 - 1.04);
+        // A 160ms source interval cannot fit G inside the later 50ms hold cap.
+        // It is still a valid FX input: early drawable availability no longer
+        // changes which real packet actually advances the effect's history.
+        REQUIRE(bridge.encode(*f.surface, *producer, *f.ui, &first, &f.error, true, &ticket));
+        REQUIRE(bridge.presentationOwner()); REQUIRE(bridge.generated());
         CHECK(bridge.status().input_width == Fixture::width / 2);
         CHECK(bridge.status().input_height == Fixture::height / 2);
         CHECK(bridge.status().output_width == Fixture::width);
         CHECK(bridge.status().output_height == Fixture::height);
-        CHECK_FALSE(bridge.presentationOwner()); CHECK(bridge.generated() == nullptr);
-        const auto denied_schedule = bridge.presentationSchedule();
-        CHECK(denied_schedule.ready_host_time == ready);
-        CHECK(denied_schedule.content_epoch == seeded.content_epoch);
-        CHECK(denied_schedule.current_source_frame == 3);
-        CHECK(denied_schedule.previous_encoded_source_frame == 2);
-        REQUIRE(f.surface->deferPresentation(*f.device, *producer, *f.ui, {}, 0., {}, {},
-            ticket, &f.error, denied_schedule) == ALMetalDeferredPresenter::Result::queued);
+        const auto first_schedule = bridge.presentationSchedule();
+        CHECK(first_schedule.ready_host_time == ready);
+        CHECK(first_schedule.current_source_frame == 3);
+        CHECK(first_schedule.previous_encoded_source_frame == 2);
+        auto first_generated = bridge.generatedOwner();
+        std::weak_ptr<const ALMetalRenderTarget> first_lease = first_generated;
+        REQUIRE(f.surface->deferPresentation(*f.device, *producer, *f.ui, first_generated,
+            bridge.halfInterval(), {}, {}, ticket, &f.error, first_schedule) == ALMetalDeferredPresenter::Result::queued);
         const auto real_completion = producer->completionToken(); REQUIRE(real_completion);
         REQUIRE(producer->commit(&f.error)); ticket.submitted(); bridge.settle(true, nullptr, true);
+        first_generated.reset();
+        CHECK_FALSE(first_lease.expired());
+        // Follow the same outer gate as the viewer: later world commands may
+        // enqueue only after both prior copies commit or optional G closes.
+        REQUIRE(eventually([&] { f.surface->pumpPresentationHandoff();
+            return !f.surface->displayCopiesAwaitingCommit(); }));
 
-        auto next = f.device->makeCommandBuffer("Actual C motion after denied B generation", &f.error);
+        auto next = f.device->makeCommandBuffer("Actual next motion after late-copy commitment", &f.error);
         REQUIRE(next); f.writeUI(*next, 4);
         ALMetalDeferredPresenter::Ticket next_ticket;
         REQUIRE(f.surface->prepareDeferredRealPresentation(*f.device, *next, *f.ui, next_ticket, &f.error)
             == ALMetalDeferredPresenter::Result::queued);
-        REQUIRE(next_ticket.producerRealCopyPrepared());
-        auto current = worlds.packet(4, 4, motion_references_skipped ? 3 : 2, 1.22);
+        auto current = worlds.packet(4, 4, motion_matches_submitted_fx ? 3 : 2, 1.22);
         current.disposition = ALMetalFrameInterpolationDisposition::spatial_real_packet;
-        current.camera.delta_seconds = static_cast<float>(1.22 - (motion_references_skipped ? 1.20 : 1.04));
+        current.camera.delta_seconds = static_cast<float>(1.22 - (motion_matches_submitted_fx ? 1.20 : 1.04));
         REQUIRE_FALSE(current.camera.reset);
-        // C can retain actual A->C motion or reference skipped B. Neither
-        // changes the last submitted FX color A. The admission gap seeds C
-        // with that real interval; no older midpoint is ingested/displayed.
         REQUIRE(bridge.encode(*f.surface, *next, *f.ui, &current, &f.error, true, &next_ticket));
-        REQUIRE(bridge.presentationOwner()); CHECK(bridge.generated() == nullptr);
-        CHECK(bridge.status().last_actual_delta_seconds == double(current.camera.delta_seconds));
-        CHECK(bridge.presentationSchedule().previous_encoded_source_frame == 2);
-        CHECK(bridge.presentationSchedule().content_epoch > denied_schedule.content_epoch);
-        REQUIRE(f.surface->deferPresentation(*f.device, *next, *f.ui, {}, 0., {}, {},
-            next_ticket, &f.error, bridge.presentationSchedule()) == ALMetalDeferredPresenter::Result::queued);
+        REQUIRE(bridge.presentationOwner());
+        CHECK((bridge.generated() != nullptr) == motion_matches_submitted_fx);
+        CHECK(bridge.presentationSchedule().previous_encoded_source_frame == 3);
+        auto next_generated = bridge.generatedOwner();
+        REQUIRE(f.surface->deferPresentation(*f.device, *next, *f.ui, next_generated,
+            bridge.halfInterval(), {}, {}, next_ticket, &f.error, bridge.presentationSchedule())
+                == ALMetalDeferredPresenter::Result::queued);
         const auto next_completion = next->completionToken(); REQUIRE(next_completion);
         REQUIRE(next->commit(&f.error)); next_ticket.submitted(); bridge.settle(true, nullptr, true);
+        next_generated.reset();
         CHECK_FALSE(real_completion->isComplete()); CHECK_FALSE(next_completion->isComplete());
-        CHECK(f.surface->deferredPresentationStats().real_gpu_readiness == 0);
-        CHECK(bridge.status().generated_encoded == 0);
+        CHECK_FALSE(first_lease.expired());
         gate.release();
-        REQUIRE(eventually([&] { return real_completion->isComplete() && next_completion->isComplete(); }));
+        REQUIRE(eventually([&] { f.surface->pumpPresentationHandoff();
+            return real_completion->isComplete() && next_completion->isComplete(); }));
         CHECK(real_completion->status() == ALMetalCommandStatus::completed);
         CHECK(next_completion->status() == ALMetalCommandStatus::completed);
-        // Whole-command completion can retire these writes before the main
-        // listener runs. Strict early event delivery is independently required
-        // by the deferred A/B test with a gated post-R producer tail.
-        REQUIRE(eventually([&] { return f.surface->deferredPresentationStats().real_copy_completed == 2; }));
-        CHECK(f.surface->deferredPresentationStats().producer_real_copies == 2);
-        CHECK(f.surface->deferredPresentationStats().generated_copy_submitted == 0);
-        CHECK(f.surface->deferredPresentationStats().cancelled == cancelled_before);
-        // Readiness and complete native commands are separate observations.
-        // This component makes no presented-timestamp or visible-cadence claim.
-        f.surface->cancelPendingPairs("Pre-FX admission component finished without scanout qualification");
+        REQUIRE(eventually([&] { f.surface->pumpPresentationHandoff();
+            return f.surface->deferredPresentationStats().real_copy_completed == 2; }));
+        CHECK(f.surface->deferredPresentationStats().fallback_real_copies == 2);
+        f.surface->cancelPendingPairs("Late-copy component finished without scanout qualification");
         f.surface->stopDeferredPresentation();
+        REQUIRE(eventually([&] { f.surface->pumpPresentationHandoff(); return first_lease.expired(); }));
+        // This component qualifies source/copy ownership, not native positive
+        // timestamps or visible cadence. Their unchanged oracles remain separate.
     }
 }

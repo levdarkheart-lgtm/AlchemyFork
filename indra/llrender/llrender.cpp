@@ -1621,7 +1621,7 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
                 static_cast<unsigned long long>(status.spatial_display_skipped),
                 status.last_actual_delta_seconds*1000.);
         if (status.requested && status.last_request_time>0.)
-            mMetalFrameInterpolationStatus += llformat(" | deadline G/R %.6f/%.6f; requested R %.6f; scheduled R lateness %.3f ms; copy ready/request %.6f/%.6f; ready/producer done/status at request %u/%u/%u",
+            mMetalFrameInterpolationStatus += llformat(" | deadline G/R %.6f/%.6f; R copy-ready hold cap %.6f; scheduled R excess %.3f ms; copy ready/request %.6f/%.6f; ready/producer done/status at request %u/%u/%u",
                 status.generated_deadline,status.real_deadline,status.requested_real_deadline,
                 status.scheduled_real_lateness*1000.,status.last_gpu_completion_time,status.last_request_time,
                 static_cast<unsigned>(status.copy_readiness_at_request),
@@ -1663,13 +1663,9 @@ std::unique_ptr<ALMetalTexture> LLRender::endMetalUITextureCapture(
                 static_cast<unsigned long long>(deferred.copy_gpu_samples), deferred.copy_gpu_seconds*1000.,
                 static_cast<unsigned long long>(deferred.slot_residence_samples), deferred.slot_residence_seconds*1000.,
                 deferred.generated_acquire_max_seconds*1000., deferred.real_acquire_max_seconds*1000.);
-            mMetalFrameInterpolationStatus += llformat(" | producer copies R/G %llu/%llu; fallback R %llu; GPU ready R/G %llu/%llu; prefetched/slots %u/%u",
-                static_cast<unsigned long long>(deferred.producer_real_copies),
-                static_cast<unsigned long long>(deferred.producer_generated_copies),
+            mMetalFrameInterpolationStatus += llformat(" | offscreen producers %llu; deferred slots %u",
                 static_cast<unsigned long long>(deferred.fallback_real_copies),
-                static_cast<unsigned long long>(deferred.real_gpu_readiness),
-                static_cast<unsigned long long>(deferred.generated_gpu_readiness),
-                deferred.prefetched_available,deferred.pending_slots);
+                deferred.pending_slots);
         }
         if (surface_submitted)
         {
@@ -1878,6 +1874,34 @@ bool LLRender::setMetalPresentationOpaque(bool opaque)
         return false;
     }
     return true;
+}
+
+void LLRender::pumpMetalPresentationHandoff()
+{
+    if (mMetalUISurface) mMetalUISurface->pumpPresentationHandoff();
+}
+
+bool LLRender::coalesceMetalDisplayForPendingCopies(bool interpolation_requested,
+                                                   bool independent_capture)
+{
+    if (!mMetalUISurface)
+    {
+        mMetalDeferredDisplayRequested = false;
+        return false;
+    }
+    if (!interpolation_requested && !mMetalDeferredDisplayRequested) return false;
+    // Do this before pumping: an Off/teleport/Quit transition must not issue an
+    // old queued image while the ordinary world waits to detect its new context.
+    const bool cancel = (!interpolation_requested && mMetalDeferredDisplayRequested) ||
+        (independent_capture && mMetalUISurface->displayCopiesAwaitingCommit());
+    if (cancel)
+    {
+        mMetalUISurface->stopDeferredPresentation();
+        mMetalUISurface->cancelPendingPairs("interpolation disabled or ordinary world interrupted");
+    }
+    mMetalDeferredDisplayRequested = interpolation_requested && !cancel;
+    pumpMetalPresentationHandoff();
+    return interpolation_requested && !independent_capture && mMetalUISurface->displayCopiesAwaitingCommit();
 }
 
 bool LLRender::setMetalDisplayOutput(bool edr, std::string* error)

@@ -774,15 +774,12 @@ TEST_CASE("Actual deferred Surface adapts real-only and generated copies to main
                     == ALMetalDeferredPresenter::Result::skipped);
                 platform.surface->cancelPendingPairs("contained unbound deferred reservation reset");
             }
-            if (present_generated)
-                REQUIRE(eventually([&] { return platform.surface->deferredPresentationStats().prefetched_available >= 2; }));
             REQUIRE(platform.surface->prepareDeferredRealPresentation(*f.device, frame->commandBuffer(),
                 *real->colorTexture(0), ticket, &f.error) == ALMetalDeferredPresenter::Result::queued);
             ALMetalRealPresentationSchedule schedule;
             schedule.ready_host_time = ticket.readyHostTime();
             schedule.content_epoch = 1; schedule.current_source_frame = round + 1;
             schedule.previous_encoded_source_frame = round;
-            if (present_generated) REQUIRE(platform.surface->reserveDeferredGeneratedPresentation(ticket, schedule, .02));
             std::shared_ptr<const ALMetalRenderTarget> generated;
             if (present_generated)
             {

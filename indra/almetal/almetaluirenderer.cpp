@@ -3476,8 +3476,14 @@ try
     mImpl->presentation_result = ALMetalUIPresentationResult::none;
     mImpl->deferred_reference_reason.clear();
     if (presentation_surface && (!interpolation || !interpolation->requested))
-        // Release unused worker prefetch before the ordinary reference acquire.
+    {
+        // Stop async acquisition before the ordinary reference acquire.
         presentation_surface->stopDeferredPresentation();
+        // Off retires the optional FX/cache owner once; native submitted reads
+        // retain their own consumers until completion. Independent offscreen
+        // captures do not reset the main presentation stream.
+        mImpl->interpolation.reset();
+    }
     if (!interpolation || !interpolation->requested) mImpl->interpolation_unavailable = {};
     if (interpolation && interpolation->requested && !mImpl->interpolation)
     {

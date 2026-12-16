@@ -408,6 +408,12 @@ public:
     // drawable over this frame.
     bool presentMetalTexture(const ALMetalTexture* texture);
     bool setMetalPresentationOpaque(bool opaque);
+    // Outer viewer owner only. Pump completed presentation work before deciding
+    // whether a new world can enqueue ahead of its required drawable copies.
+    // False selection/hard transitions cancel the optional stream without a wait.
+    bool coalesceMetalDisplayForPendingCopies(bool interpolation_requested,
+                                               bool independent_capture = false);
+    void pumpMetalPresentationHandoff();
     // Frame-boundary transition only. Settle prior submitted presentation work
     // once when changing output interpretation; reject an open UI transaction.
     bool setMetalDisplayOutput(bool edr, std::string* error = nullptr);
@@ -815,6 +821,7 @@ private:
     U64 mMetalUICaptureRendererCreations = 0;
     U64 mMetalUICaptureRendererReuses = 0;
     std::string mMetalFrameInterpolationStatus = "Frame interpolation: off";
+    bool mMetalDeferredDisplayRequested = false;
     U32 mMetalUICaptureCacheIndex = METAL_UI_CAPTURE_CACHE_SIZE;
     // Known retained backing dimensions, independent of its current viewport.
     U32 mMetalUICaptureTargetWidth = 0;

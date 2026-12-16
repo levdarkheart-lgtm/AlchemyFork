@@ -69,9 +69,7 @@ struct ALMetalFrameInterpolationBridge::Impl
     bool encoding_attempted = false, cancel_pending_pairs = false;
     bool spatial_real_gap = false, presentation_ready = false;
     bool generic_generation_gap = false;
-    bool pending_generation_skip = false, encoding_reset = false;
-    bool prefetch_generation_gap = false;
-    unsigned fx_seed_submissions = 0;
+    bool pending_generation_skip = false;
     ALMetalFrameInterpolationDisposition pending_disposition = ALMetalFrameInterpolationDisposition::real_packet;
     explicit Impl(const ALMetalDevice& d) : device(d) {}
     void suspend(const char* reason, bool invalidate = true)
@@ -83,7 +81,7 @@ struct ALMetalFrameInterpolationBridge::Impl
             previous_color.reset(); previous_world = 0; previous_source_frame = 0; previous_time = 0.;
             spatial_context.reset();
             generic_context.reset(); generic_generation_gap=false;
-            pending_generation_skip=false; prefetch_generation_gap=false; fx_seed_submissions=0;
+            pending_generation_skip=false;
             spatial_real_gap = false; pending_disposition = ALMetalFrameInterpolationDisposition::real_packet;
         }
         std::lock_guard lock(counters->mutex);
@@ -102,7 +100,7 @@ struct ALMetalFrameInterpolationBridge::Impl
     {
         const bool had_history = previous_color || previous_world;
         if (effect) effect->invalidate();
-        fx_seed_submissions=0; pending_generation_skip=false; prefetch_generation_gap=false;
+        pending_generation_skip=false;
         previous_color.reset(); previous_world = 0; previous_source_frame = 0; previous_time = 0.;
         spatial_real_gap = false; pending_disposition = ALMetalFrameInterpolationDisposition::real_packet;
         // Only optional generation metadata retires here. Issued/copying real
@@ -276,16 +274,15 @@ try
     }
     const auto deny_generation = [&](const char* reason) {
         p.pending_generation_skip=true;
-        p.prefetch_generation_gap=true;
         if (!spatial) p.generic_generation_gap=true;
         std::lock_guard lock(p.counters->mutex);
         p.counters->value.state="generation skipped";
         p.counters->value.reason=reason;
         return true;
     };
-    if (presentation_ticket && (!display_admitted || !presentation_ticket->producerRealCopyPrepared() ||
+    if (presentation_ticket && (!display_admitted ||
         !std::isfinite(presentation_ticket->readyHostTime()) || presentation_ticket->readyHostTime()<=0.))
-        return deny_generation("required real has no confirmed prefetched producer copy/readiness; optional generation not encoded");
+        return deny_generation("required real snapshot reservation is unavailable; optional generation not encoded");
     // A real stream may restart its world serial. Only the exact retained
     // backing check above identifies a UI redraw; an ID collision alone must
     // not suppress a new stream's reset/epoch transaction.
@@ -310,11 +307,9 @@ try
     const bool native_history_valid = p.effect->stats().history_valid;
     if (!native_history_valid)
     {
-        p.fx_seed_submissions=0;
         if (!spatial && p.previous_color && !hard_generic_reset) p.generic_generation_gap=true;
     }
     const bool reset = frame.reset || !p.previous_color || !native_history_valid ||
-        (presentation_ticket && p.prefetch_generation_gap) ||
         p.previous_color->context != packet->color_owner->context ||
         frame.previous_world_id != p.previous_world;
     const bool compatible_generation_reset = !spatial && p.generic_generation_gap && !hard_generic_reset;
@@ -331,17 +326,10 @@ try
         else p.suspend("real-world time discontinuity");
         return true;
     }
-    // Actual seed/ingestion calls cannot expose G. Once both native seed
-    // submissions exist, a displayable midpoint needs a ready native G lease
-    // plus the true content/time proof before paying for optional FX encoding.
-    const bool may_present_generated = !reset && p.fx_seed_submissions>=2 && !p.spatial_real_gap;
-    if (presentation_ticket && may_present_generated)
-    {
-        auto schedule=presentationSchedule();
-        if (!surface.reserveDeferredGeneratedPresentation(*presentation_ticket, schedule,
-                double(frame.delta_seconds)*.5))
-            return deny_generation("no timely prefetched generated opportunity; optional generation not encoded");
-    }
+    // Produce optional output offscreen. Native drawables are acquired later;
+    // their availability must not prevent the effect from forming a coherent
+    // real-frame history. Copy readiness, content and native-tail proof decide
+    // whether that output can actually be displayed.
     if (!p.pool) p.pool = ALMetalRenderTargetPool::create(p.device, 256ULL*1024*1024);
     if (!p.pool) { p.suspend("generated target pool unavailable"); return true; }
     ALMetalRenderTargetDescriptor target;
@@ -357,7 +345,6 @@ try
     if (!command.retainUntilCompletion(consumers, &local)) { p.suspend(local.c_str()); return true; }
     ALMetalFrameInterpolatorInputs inputs{color, previous->colorTexture(), depth, motion, &ui,
         output->colorTexture(0)};
-    const auto resets_before_encode = p.effect->stats().reset_calls;
     p.encoding_attempted = true;
     if (!p.effect->encode(command, descriptor, inputs, frame, p.encoding, &local))
     {
@@ -380,7 +367,6 @@ try
         default: return false;
         }
     }
-    p.encoding_reset = p.effect->stats().reset_calls != resets_before_encode;
     p.consumers = std::move(consumers);
     // A real-only world intervened. Ingest this coherent admitted predecessor
     // pair, but never display its older midpoint after that real world.
@@ -590,9 +576,6 @@ void ALMetalFrameInterpolationBridge::settle(bool committed, const std::string* 
         p.previous_time = p.consumers->current.world_time_seconds;
         p.spatial_real_gap = false; // Only actual producer commitment retires the gap.
         p.generic_generation_gap = false;
-        p.prefetch_generation_gap = false;
-        if (p.encoding_reset) p.fx_seed_submissions=1;
-        else if (p.fx_seed_submissions<2) ++p.fx_seed_submissions;
         std::lock_guard lock(p.counters->mutex);
         ++p.counters->value.real_submitted;
         if (p.encoding.interpolation_ready)
