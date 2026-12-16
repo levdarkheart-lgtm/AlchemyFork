@@ -405,7 +405,7 @@ namespace
                             unsigned watch_index = state.optional.size();
                             for (unsigned index = 0; index != state.optional.size(); ++index)
                                 if (state.optional[index].owner.expired()) { watch_index = index; break; }
-                            const bool planned = ALMetalPairedPresentationPolicy::planRealFirst(now, pair->schedule,
+                            const bool planned = ALMetalPairedPresentationPolicy::planCopyReady(now, pair->event.gpu_completion_time, pair->schedule,
                                 issued, pair->generated_native != nil && watch_index < state.optional.size(), pair->half_interval, deadlines);
                             pair->expected_mask = planned && deadlines.generated_selected ? 3u : 2u;
                             if (pair->expected_mask == 3) state.optional[watch_index] = {pair, pair->pair_id};
@@ -568,8 +568,8 @@ namespace
                     auto issued = state->real_first_issued;
                     issued.last_native_deadline = std::max(issued.last_native_deadline, state->last_issued_real_deadline);
                     ALMetalPairedPresentationPolicy::RealFirstDeadlines candidate;
-                    decision = ALMetalPairedPresentationPolicy::generatedDecisionTime(pair->schedule, pair->half_interval);
-                    wait = decision > now && ALMetalPairedPresentationPolicy::planRealFirst(now, pair->schedule,
+                    decision = ALMetalPairedPresentationPolicy::copyReadyDecisionTime(pair->event.gpu_completion_time, pair->half_interval);
+                    wait = decision > now && ALMetalPairedPresentationPolicy::planCopyReady(now, pair->event.gpu_completion_time, pair->schedule,
                         issued, true, pair->half_interval, candidate) && candidate.generated_selected;
                 }
             }
@@ -1236,7 +1236,7 @@ std::unique_ptr<ALMetalDrawable> ALMetalSurface::nextDrawable(std::string* error
         {
             mImpl->deferred->stop();
             if (mImpl->deferred->acquisitionInFlight())
-            { setError(error, "Ordinary drawable acquisition deferred until stopped prefetch returns"); return nullptr; }
+            { setError(error, "Ordinary drawable acquisition deferred until stopped worker acquisition returns"); return nullptr; }
         }
         if (mImpl->paired && [NSThread isMainThread])
         {
@@ -1561,8 +1561,8 @@ ALMetalDeferredPresenter::Result ALMetalSurface::prepareDeferredPresentation(con
                 auto issued = state->real_first_issued;
                 issued.last_native_deadline = std::max(issued.last_native_deadline, state->last_issued_real_deadline);
                 ALMetalPairedPresentationPolicy::RealFirstDeadlines deadlines;
-                return ALMetalPairedPresentationPolicy::planRealFirst(now, pair->schedule, issued, true,
-                    pair->half_interval, deadlines) && deadlines.generated_selected;
+                return !pair->real_copy_complete || (ALMetalPairedPresentationPolicy::planCopyReady(now,
+                    pair->event.gpu_completion_time, pair->schedule, issued, true, pair->half_interval, deadlines) && deadlines.generated_selected);
             });
         if (!mImpl->deferred)
         {
@@ -1624,27 +1624,13 @@ ALMetalDeferredPresenter::Result ALMetalSurface::prepareDeferredRealPresentation
     return mImpl->deferred->prepareReal(producer, real_ui, ticket, error);
 }
 
-bool ALMetalSurface::reserveDeferredGeneratedPresentation(ALMetalDeferredPresenter::Ticket& ticket,
-    const ALMetalRealPresentationSchedule& schedule, double half_interval) noexcept
+bool ALMetalSurface::displayCopiesAwaitingCommit() const noexcept
+{ return mImpl && mImpl->deferred && mImpl->deferred->copiesAwaitingCommit(); }
+
+void ALMetalSurface::pumpPresentationHandoff() noexcept
 {
-    if (![NSThread isMainThread] || !mImpl || !mImpl->paired || !mImpl->deferred ||
-        !ticket.producerRealCopyPrepared() || !ticket.mPresentation) return false;
-    auto pair = std::static_pointer_cast<PairedPresentationOwner>(ticket.mPresentation);
-    const double now = CACurrentMediaTime();
-    {
-        std::scoped_lock lock(mImpl->paired->mutex, pair->event_mutex);
-        if (!mImpl->paired->alive || pair->bound || pair->retired.load(std::memory_order_acquire)) return false;
-        bool capacity = false;
-        for (const auto& watch : mImpl->paired->optional) capacity |= watch.owner.expired();
-        if (!capacity) return false;
-        auto issued = mImpl->paired->real_first_issued;
-        issued.last_native_deadline = std::max(issued.last_native_deadline, mImpl->paired->last_issued_real_deadline);
-        auto candidate = schedule; candidate.ready_host_time = ticket.readyHostTime();
-        ALMetalPairedPresentationPolicy::RealFirstDeadlines deadlines;
-        if (!ALMetalPairedPresentationPolicy::planRealFirst(now, candidate, issued, true, half_interval, deadlines) ||
-            !deadlines.generated_selected) return false;
-    }
-    return mImpl->deferred->reserveGenerated(ticket);
+    if (![NSThread isMainThread]) return;
+    try { (void)presentationVisibility(); } catch (...) {}
 }
 
 ALMetalDeferredPresenter::Result ALMetalSurface::deferPresentation(const ALMetalDevice& device,
@@ -1661,7 +1647,6 @@ try
     {
         const auto result = prepareDeferredRealPresentation(device, producer, real_ui, ticket, error);
         if (result != ALMetalDeferredPresenter::Result::queued) return result;
-        if (generated) reserveDeferredGeneratedPresentation(ticket, schedule, half_interval);
     }
     auto state = mImpl->paired;
     auto pair = std::static_pointer_cast<PairedPresentationOwner>(ticket.mPresentation);
@@ -1676,18 +1661,7 @@ try
     }
     pair->schedule = schedule;
     pair->schedule.ready_host_time = ticket.readyHostTime();
-    if (ticket.mGeneratedReserved && generated)
-    {
-        const double now = CACurrentMediaTime();
-        std::scoped_lock lock(state->mutex, pair->event_mutex);
-        auto issued = state->real_first_issued;
-        issued.last_native_deadline = std::max(issued.last_native_deadline, state->last_issued_real_deadline);
-        ALMetalPairedPresentationPolicy::RealFirstDeadlines candidate;
-        bool capacity = false; for (const auto& watch : state->optional) capacity |= watch.owner.expired();
-        if (!capacity || !ALMetalPairedPresentationPolicy::planRealFirst(now, pair->schedule, issued, true,
-            half_interval, candidate) || !candidate.generated_selected) ticket.mGeneratedReserved = false;
-    }
-    pair->generated_expected = ticket.mGeneratedReserved && generated != nullptr;
+    pair->generated_expected = generated != nullptr;
     pair->half_interval = half_interval;
     pair->observer = std::move(observer); pair->real_observer = std::move(real_observer);
 

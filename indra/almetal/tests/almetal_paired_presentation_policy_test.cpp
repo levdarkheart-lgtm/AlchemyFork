@@ -348,3 +348,59 @@ TEST_CASE("Generated decision rejects malformed timing without inventing a later
     auto schedule = realSchedule(); schedule.ready_host_time = 0.;
     CHECK(Policy::generatedDecisionTime(schedule, .02) == 0.);
 }
+
+TEST_CASE("Late-copy opportunity starts at actual R readiness and bounds only added owner hold",
+          "[paired-presentation-policy][copy-ready]")
+{
+    using Policy = ALMetalPairedPresentationPolicy;
+    ALMetalRealPresentationSchedule schedule{1., 7, 11, 10, false};
+    Policy::IssuedState issued{9.99, 7, 10};
+    Policy::RealFirstDeadlines result;
+    REQUIRE(Policy::planCopyReady(10., 10., schedule, issued, true, .02, result));
+    CHECK(result.generated_selected);
+    CHECK(std::abs(result.generated - 10.001) < 1.e-12);
+    CHECK(std::abs(result.real - 10.021) < 1.e-12);
+    CHECK(std::abs(result.requested_real - 10.05) < 1.e-12);
+    CHECK(result.real_lateness == 0.);
+    CHECK(std::abs(Policy::copyReadyDecisionTime(10., .02) - 10.029) < 1.e-12);
+    // UI's much older CPU stamp cannot expire or extend this opportunity.
+    schedule.ready_host_time = 0.;
+    REQUIRE(Policy::planCopyReady(10., 10., schedule, issued, true, .02, result));
+    CHECK(result.generated_selected);
+    REQUIRE(Policy::planCopyReady(10.03, 10., schedule, issued, true, .02, result));
+    CHECK_FALSE(result.generated_selected);
+    CHECK(std::abs(result.real - 10.031) < 1.e-12); // R-only is immediate; it does not wait out the cap.
+    REQUIRE(Policy::planCopyReady(10.1, 10., schedule, issued, false, .02, result));
+    CHECK_FALSE(result.generated_selected);
+    CHECK(result.real_lateness > .05); // Truthful main-service delay, never a forged ready stamp.
+}
+
+TEST_CASE("Late-copy generated selection preserves content order and irreversible native tail",
+          "[paired-presentation-policy][copy-ready]")
+{
+    using Policy = ALMetalPairedPresentationPolicy;
+    ALMetalRealPresentationSchedule schedule{1., 7, 11, 10, false};
+    Policy::IssuedState issued{10.04, 7, 10};
+    Policy::RealFirstDeadlines result;
+    REQUIRE(Policy::planCopyReady(10., 10., schedule, issued, true, .02, result));
+    CHECK_FALSE(result.generated_selected); // Native tail would exceed the 50ms hold cap.
+    CHECK(result.real > issued.last_native_deadline);
+    issued.last_native_deadline = 9.99;
+    for (unsigned control = 0; control != 5; ++control)
+    {
+        auto input = schedule;
+        if (control == 0) input.content_epoch = 8;
+        if (control == 1) input.previous_encoded_source_frame = 9;
+        if (control == 2) input.current_source_frame = 10;
+        if (control == 3) input.retained_ui_redraw = true;
+        if (control == 4) input.current_source_frame = 0;
+        REQUIRE(Policy::planCopyReady(10., 10., input, issued, true, .02, result));
+        CHECK_FALSE(result.generated_selected);
+    }
+    schedule.current_source_frame = 9; schedule.content_epoch = 8;
+    CHECK_FALSE(Policy::planCopyReady(10., 10., schedule, issued, true, .02, result));
+    CHECK_FALSE(Policy::planCopyReady(10., 10.01, schedule, issued, false, .02, result));
+    schedule.current_source_frame = 11;
+    CHECK_FALSE(Policy::planCopyReady(10., std::numeric_limits<double>::quiet_NaN(), schedule, issued, false, .02, result));
+    CHECK_FALSE(Policy::planCopyReady(1.e20, 1.e20, schedule, issued, false, .02, result));
+}

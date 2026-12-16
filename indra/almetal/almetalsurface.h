@@ -229,8 +229,8 @@ public:
         ALMetalDeferredPresenter::Ticket&, std::string* error = nullptr);
     ALMetalDeferredPresenter::Result prepareDeferredRealPresentation(const ALMetalDevice&, ALMetalCommandBuffer&,
         const ALMetalTexture& real_ui, ALMetalDeferredPresenter::Ticket&, std::string* error = nullptr);
-    bool reserveDeferredGeneratedPresentation(ALMetalDeferredPresenter::Ticket&,
-        const ALMetalRealPresentationSchedule&, double half_interval) noexcept;
+    bool displayCopiesAwaitingCommit() const noexcept;
+    void pumpPresentationHandoff() noexcept;
     ALMetalDeferredPresenter::Result deferPresentation(const ALMetalDevice&, ALMetalCommandBuffer&,
         const ALMetalTexture& real_ui, std::shared_ptr<const ALMetalRenderTarget> generated,
         double half_interval, PairObserver, std::function<void(double)>,

@@ -78,7 +78,6 @@ public:
         // A reservation is not a GPU writer. A skipped Surface finalization
         // must still abandon it even if the unrelated UI producer committed.
         void submitted() noexcept;
-        bool producerRealCopyPrepared() const noexcept { return mProducerReal; }
         double readyHostTime() const noexcept { return mReadyHostTime; }
 
     private:
@@ -87,7 +86,7 @@ public:
         std::shared_ptr<const ALMetalCommandCompletion> mProducer;
         std::uint32_t mSlot = 0;
         std::uint64_t mSerial = 0;
-        bool mSubmitted = false, mPrepared = false, mProducerReal = false, mGeneratedReserved = false;
+        bool mSubmitted = false, mPrepared = false;
         double mReadyHostTime = 0.;
         friend class ALMetalDeferredPresenter;
         friend class ALMetalSurface;
@@ -102,14 +101,13 @@ public:
     bool hasCapacity() const noexcept;
     Result reserve(Ticket&, std::string*);
     Result prepareReal(ALMetalCommandBuffer&, const ALMetalTexture&, Ticket&, std::string*);
-    bool reserveGenerated(Ticket&) noexcept;
+    bool copiesAwaitingCommit() const noexcept;
     bool acquisitionInFlight() const noexcept;
-    // Main-only, never waits for a slot/drawable. prepareReal encodes an
-    // already-prefetched R copy in the original producer, or an immutable
-    // fallback snapshot. capture finalizes metadata and optional G after FX.
-    // CPU-confirmed submission wakes fallback copying; actual GPU event/command
-    // proof gates issue, and whole-producer completion retains all read leases.
-    // One-call callers prepare and finalize together for source compatibility.
+    // Main-only preparation writes an immutable offscreen R snapshot in the
+    // original UI producer. capture retains G and finalizes current metadata.
+    // submitted() installs the CPU-copy commitment obligation synchronously;
+    // the worker acquires/commits R first, then G independently, without a GPU
+    // completion wait. Source leases retire only on actual native completion.
     Result capture(ALMetalCommandBuffer& producer, const ALMetalTexture& real_ui,
         std::shared_ptr<const ALMetalRenderTarget> generated, double half_interval,
         std::uint64_t epoch, std::uint64_t generation,

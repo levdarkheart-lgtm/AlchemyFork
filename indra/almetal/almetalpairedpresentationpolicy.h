@@ -97,6 +97,41 @@ struct ALMetalPairedPresentationPolicy
         return true;
     }
 
+    // Deferred late-copy opportunity: this clock is the successful R-copy
+    // completion observation, not UI submission or a whole-frame timestamp.
+    static double copyReadyDecisionTime(double real_ready, double half_interval) noexcept
+    {
+        if (!std::isfinite(real_ready) || real_ready <= 0. || !std::isfinite(half_interval) ||
+            half_interval <= 0. || half_interval > maximum_half_interval) return 0.;
+        return real_ready + real_latency_budget - half_interval - scheduling_lead;
+    }
+    static bool planCopyReady(double now, double real_ready,
+        const ALMetalRealPresentationSchedule& schedule, const IssuedState& issued,
+        bool generated_copied, double half_interval, RealFirstDeadlines& result) noexcept
+    {
+        result = {};
+        if (!std::isfinite(now) || now <= 0. || !std::isfinite(real_ready) || real_ready <= 0. ||
+            real_ready > now || !std::isfinite(issued.last_native_deadline) || issued.last_native_deadline < 0. ||
+            (schedule.current_source_frame && issued.source_frame && schedule.current_source_frame < issued.source_frame)) return false;
+        result.requested_real = real_ready + real_latency_budget; // Maximum additional owner hold.
+        result.real = std::max(now + scheduling_lead, issued.last_native_deadline + scheduling_lead);
+        if (!std::isfinite(result.requested_real) || result.requested_real <= real_ready ||
+            !std::isfinite(result.real) || result.real <= now || result.real <= issued.last_native_deadline ||
+            result.real - now > maximum_future_lead) return false;
+        if (generated_copied && !schedule.retained_ui_redraw && schedule.content_epoch &&
+            schedule.content_epoch == issued.content_epoch && issued.source_frame &&
+            schedule.previous_encoded_source_frame == issued.source_frame &&
+            schedule.current_source_frame > issued.source_frame && std::isfinite(half_interval) &&
+            half_interval > 0. && half_interval <= maximum_half_interval)
+        {
+            const double real = result.real + half_interval;
+            if (std::isfinite(real) && real <= result.requested_real)
+            { result.generated = result.real; result.real = real; result.generated_selected = true; }
+        }
+        result.real_lateness = std::max(0., result.real - result.requested_real);
+        return true;
+    }
+
     void reset() noexcept { previous_real_deadline = 0.; }
     static bool unobservedRetirementDue(double now, double last_deadline,
         bool gpu_complete, bool both_callbacks_observed) noexcept
