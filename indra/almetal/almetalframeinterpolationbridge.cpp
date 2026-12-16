@@ -351,7 +351,7 @@ try
         target.depth_stencil_shader_read = ui_replay->depth_format != ALMetalPixelFormat::invalid;
     }
     target.label = target.colors[0].label = "Alchemy experimental interpolated display frame";
-    auto output = p.pool->acquire(target, &local, command.resourceUsePlan());
+    std::shared_ptr<ALMetalRenderTarget> output = p.pool->acquire(target, &local, command.resourceUsePlan());
     if (!output) { p.suspend(local.c_str()); return true; }
     auto consumers = std::make_shared<Impl::Consumers>();
     consumers->current = *packet; consumers->previous = previous; consumers->output = output;
