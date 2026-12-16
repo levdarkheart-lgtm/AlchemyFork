@@ -1888,3 +1888,28 @@ and ordinary use; preserve open broader pacing/FPS-math work. Code remains local
 PR132remote/main936/release unchanged. Later local documentation does not alter
 product sourcebada2a2240. Private evidence is under the existing issue67 directory,
 subdirectorydiagnostic-cleanup-20261216; raw logs/recordings are not published.
+
+
+### Owner acceptance and main publication authority —16 December
+
+Owner reviews70105/productbada2a2240 and reports “seems ok”. Record scoped
+PPD854 acceptance with the retained70098UI/toolbar acceptance. The owner then
+explicitly says “commit this to main” and “push to github”, and confirms that the
+interpolation implementation belongs in this same main result. This authorizes
+PR132's full70088presentation/UI lineage and the accepted diagnostic cleanup,
+keeping interpolation defaultOFF, the usual FPS display and exclusion of70099
+expanded metrics. Product code is exactly the running70105; later changes are docs.
+
+Complete merge-range/file review retains supported/defaultOFF interpolation and
+its meaningful native tests, with no private recordings, scratch hosts or later
+counter implementation. Independent review clears the scoped source. Main936 is
+an ancestor of the tested head, so the prospective merge adds no untested base
+code. Re-run harness/diff checks for the acceptance docs, verify exact remote PR
+head and applicable required checks, then perform the authorized guarded merge.
+GitHub PR132 records the actual merge SHA/check state. Issue67 remains open for
+broader pacing, mode, allocation and FPS-math debt. No release is requested.
+
+The active70105log is preserved/reviewed through11:27:30UTC. Existing material
+retry exhaustions and texture403 chains remain separate unresolved content
+families; no FPS/G-scanout/whole-run zero-failure claim follows from gated counters.
+Owner session remains running with the same PID/watch and continuous monitoring.

@@ -20777,19 +20777,21 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 ## PPD-854 — Routine diagnostics perform work on normal frame paths
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Issue67 diagnostic cleanup
 - Discovered: 2026-12-16
 - Original reference: Owner requests cleanup after the70098 source audit, preserving accepted UI fixes and the usual FPS display.
 - Evidence: [Hot-path audit](work/active/issue-67-hot-path-audit.md) identifies per-frame verbose interpolation status construction, routine synchronous resource censuses, log-only completion polling and shadow-source diagnostic timing. Active paths are proven; CPU/FPS impact is unmeasured. The expanded70099 metrics attempt is excluded.
-- Next action: Owner tests70105 interpolation ON/OFF in the usual view, including translucent UI/toolbar behavior and responsiveness; keep continuous log review through Quit. No push/merge/release before applicable owner acceptance.
-- Verification: Local70105/sourcebada2a2240 passes canonical build, ten focused entries plain and API/GPU validation, explicit quiet-controller OFF case14assertions, source/app/ARM64/signature/provenance checks. Owner logs in at Home; normal routine log rows are absent as intended. UI/FPS sources and metallib are preserved. Owner ON/OFF review and performance result remain pending.
-- Owner verification: pending
-- Push approval: not_granted
+- Next action: Publish and merge the owner-accepted70105 scoped UI/diagnostic repair through PR132, honoring the explicit main/push instruction. Keep continuous log review through Quit; broader issue67 qualification remains open.
+- Verification: Local70105/sourcebada2a2240 passes canonical build, ten focused entries plain and API/GPU validation, explicit quiet-controller OFF case14assertions, source/app/ARM64/signature/provenance checks. Owner logs in at Home; normal routine log rows are absent as intended. UI/FPS sources and metallib are preserved. Owner tests and says “seems ok”; scoped acceptance is recorded without a quantitative performance claim.
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
 - 2026-12-16: Registered before repair. Reuse issue67 and its accepted70098/70088 lineage; no baseline reset, FPS-counter changes, idle scheduling rewrite or resource lifetime removal. Owner authorizes local cleanup, build and launch only.
 
 - 2026-12-16: Final70105/sourcebada2a2240 follows two retained build failures (seconds-wrapper conditional, dangling-else). Initial generic controller CTest selector matches no hidden cases; ten intended entries pass and explicit hidden OFF case passes14assertions. No application failure is inferred from that selection error. Package checks preserve all7858original70088entries and70098executable/metallib. Normal-profile run starts11:20:27UTC, actual OpenHT decoder is observed, owner logs in11:20:52. No agent camera/environment/login actions. Logs remain continuously watched; broader PPD842/850 limits and owner test remain open.
+
+- 2026-12-16: Owner accepts70105 with “seems ok”, then explicitly directs committing to main and pushing to GitHub. This authorizes the scoped interpolation/UI/diagnostic stack in PR132; defaultOFF and usual FPS remain. Broader PPD842/850 and asset/material warnings stay open. No release or performance-gain certificate is inferred.
