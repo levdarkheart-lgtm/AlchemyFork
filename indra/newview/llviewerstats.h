@@ -172,6 +172,7 @@ extern SimMeasurement<LLUnit<F64, LLUnits::Percent> >   SIM_PERCENTAGE_SCRIPTS_R
                                                         SIM_SKIPPED_CHARACTERS_PERCENTAGE;
 
 extern LLTrace::SampleStatHandle<>      FPS_SAMPLE,
+                                        PRESENTED_FPS,
                                         NUM_IMAGES,
                                         NUM_RAW_IMAGES,
                                         NUM_OBJECTS,
@@ -260,6 +261,10 @@ public:
 
     void updateFrameStats(const F64Seconds time_diff);
 
+    // UI-only rate. Keep render/service timing and adaptive controls separate.
+    void updatePresentedFPS();
+    F64 getPresentedFPS() const noexcept { return mPresentedFPS; }
+
     void addToMessage(LLSD &body);
 
     typedef LLStatsAccumulator StatsAccumulator;
@@ -296,6 +301,11 @@ public:
 
 private:
     LLTrace::Recording              mRecording;
+
+    F64 mPresentedFPS = 0.0;
+    F64 mNextPresentedFPSRefresh = 0.0;
+    bool mPresentedFPSRequested = false;
+    bool mPresentedFPSInitialized = false;
 
     F64Seconds mLastTimeDiff;  // used for time stat updates
     F64Seconds mTotalFrametimeJitter;

@@ -317,7 +317,7 @@ void LLStatusBar::refresh()
     if (show_fps && mFPSUpdateTimer.getElapsedTimeF32() > 0.1f)
     {
         mFPSUpdateTimer.reset();
-        F32 fps = (F32)LLTrace::get_frame_recording().getLastRecording().getMean(LLStatViewer::FPS_SAMPLE);
+        F32 fps = (F32)LLViewerStats::instance().getPresentedFPS();
         mTextFPS->setText(fmt::format("{:d}", ll_round(fps)));
     }
 }
