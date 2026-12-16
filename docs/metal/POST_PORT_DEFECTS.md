@@ -20509,6 +20509,8 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 - 2026-12-15: Resumed owner70080 run fails at the first prefetched real copy, with repeated readiness-signal rejection. The apparent Off status is a new Bridge's untouched default after preparation short-circuits encoding; it is not evidence that the owner disabled the setting. See PPD849. Owner rejects continued deadline tweaks and asks to rethink presentation integration. Required-real progress must be demonstrated independently of generated output.
 
+- 2026-12-16: Actual70083 review has no G encoding/copy/presentation despite responsive R. OFFbaseline median26.45, ON rendered-loop mean20.7 (notdisplayFPS), laterOFF22.49. Scene workloads differ (projectors19to20, more shadow/probe draws), so a retained-interpolation slowdown is unproved. Owner Midday5s→Shared briefly restores27–30FPS as the main shading-pack probe population drops51to18 then rebuilds52; FPSreturns23–24. Default-probe reset with retained completed default is logged; no postOFFmotion/FX execution witness. Preserve this failed G result and probe-reset confounder.
+
 ## PPD-843 — Deferred free slots retain observer captures after abandonment
 
 - Status: ready_for_owner
@@ -20614,7 +20616,7 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 
 
-- 2026-12-16: Actual70083 review has no G encoding/copy/presentation despite responsive R. OFFbaseline median26.45, ON rendered-loop mean20.7 (notdisplayFPS), laterOFF22.49. Scene workloads differ (projectors19to20, more shadow/probe draws), so a retained-interpolation slowdown is unproved. Owner Midday5s→Shared briefly restores27–30FPS as the main shading-pack probe population drops51to18 then rebuilds52; FPSreturns23–24. Default-probe reset with retained completed default is logged; no postOFFmotion/FX execution witness. Preserve this failed G result and probe-reset confounder.
+
 
 ## PPD-849 — Shared-event device check rejects interpolation real-frame delivery
 
