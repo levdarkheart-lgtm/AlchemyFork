@@ -32,6 +32,7 @@
 #include "lltoolbar.h"
 #include "llcommandmanager.h"
 #include "llinventory.h"
+#include "altoolbarautohideclock.h"
 
 class LLUICtrlFactory;
 class LLLayoutPanel;
@@ -120,6 +121,7 @@ private:
         S32             offset_x = 0;           // translate currently applied to the toolbar
         S32             offset_y = 0;
         F64             last_active_time = 0.0;  // last time the reveal zone was hovered
+        ALToolbarAutoHideClock animation_clock; // elapsed since this edge actually advanced
     };
 
     void    saveToolbars() const;

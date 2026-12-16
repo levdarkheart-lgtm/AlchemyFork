@@ -32,11 +32,11 @@
 #include "llappviewer.h"
 #include "llbutton.h"
 #include "llclipboard.h"
-#include "llcriticaldamp.h"
 #include "lldir.h"
 #include "lldockablefloater.h"
 #include "lldockcontrol.h"
 #include "llimview.h"
+#include "llframetimer.h"
 #include "lltransientfloatermgr.h"
 #include "lltoolbar.h"
 #include "lltooldraganddrop.h"
@@ -830,7 +830,6 @@ void LLToolBarView::updateAutoHide()
     LLUI::getInstance()->getMousePositionLocal(this, &mouse_x, &mouse_y);
 
     const F64 now = LLFrameTimer::getUptimeSeconds();
-    const F32 interp = LLSmoothInterpolation::getInterpolant(TOOLBAR_AUTO_HIDE_TIME_CONSTANT);
     const bool forced_visible = toolbars_forced_visible();
 
     for (S32 i = LLToolBarEnums::TOOLBAR_FIRST; i <= LLToolBarEnums::TOOLBAR_LAST; i++)
@@ -839,8 +838,15 @@ void LLToolBarView::updateAutoHide()
         AutoHideEdge& edge = mAutoHideEdges[i];
         if (!toolbar || !edge.panel)
         {
+            edge.animation_clock.reset();
             continue;
         }
+
+        // UI draws can be separated by input/network-only idle ticks. Their
+        // shared smoothing delta covers only the latest idle tick; this edge
+        // must instead consume all elapsed time since its own last update.
+        // Keep the clock current even while a visibility override is active.
+        const F32 interp = edge.animation_clock.advance(now, TOOLBAR_AUTO_HIDE_TIME_CONSTANT);
 
         // Translation doesn't change the toolbar's measured girth, so this is
         // safe to read even while an offset is applied.
