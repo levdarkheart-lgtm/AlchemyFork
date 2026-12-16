@@ -801,6 +801,8 @@ static void finish_metal_frame_profile(MetalFrameProfileSession& session, const 
             pipeline["fragment"] = identity.fragment;
             pipeline["compute"] = identity.compute;
             pipeline["native_pipeline_identity"] = std::to_string(identity.native_pipeline);
+            pipeline["fragment_bool_defined_mask"] = std::to_string(identity.fragment_bool_defined);
+            pipeline["fragment_bool_true_mask"] = std::to_string(identity.fragment_bool_true);
             row["bound_pipelines"].append(pipeline);
         }
         if (result.elapsed)

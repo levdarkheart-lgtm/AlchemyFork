@@ -1193,8 +1193,18 @@ bool ALMetalRenderEncoder::setPipeline(const ALMetalRenderPipeline& pipeline, st
         mImpl->pipeline = handle;
     }
     if (mImpl->timed_pass)
+    {
+        std::uint64_t defined = 0, enabled = 0;
+        for (const auto& value : pipeline.mDescriptor.fragment_bool_constants)
+        {
+            if (value.index >= 64) continue;
+            defined |= std::uint64_t{1} << value.index;
+            if (value.value) enabled |= std::uint64_t{1} << value.index;
+        }
         mImpl->timed_pass->recordPipeline(pipeline.mDescriptor.vertex_function,
-            pipeline.mDescriptor.fragment_function, {}, reinterpret_cast<std::uintptr_t>(pipeline.nativeHandle()));
+            pipeline.mDescriptor.fragment_function, {}, reinterpret_cast<std::uintptr_t>(pipeline.nativeHandle()),
+            defined, enabled);
+    }
     return true;
 }
 

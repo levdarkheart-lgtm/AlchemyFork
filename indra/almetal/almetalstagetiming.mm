@@ -121,13 +121,15 @@ std::size_t ALMetalStageTimingWindow::PreparedPass::firstSampleIndex() const noe
 
 void ALMetalStageTimingWindow::PreparedPass::recordPipeline(
     const std::string& vertex, const std::string& fragment, const std::string& compute,
-    std::uintptr_t native_pipeline) noexcept
+    std::uintptr_t native_pipeline, std::uint64_t fragment_bool_defined,
+    std::uint64_t fragment_bool_true) noexcept
 {
     auto& record = *mImpl->record;
     if (!record.profile || record.closed) return;
     try
     {
-        ALMetalStageTimingPipeline identity{vertex, fragment, compute, native_pipeline};
+        ALMetalStageTimingPipeline identity{vertex, fragment, compute, native_pipeline,
+            fragment_bool_defined, fragment_bool_true};
         auto& result = record.result;
         if (std::find(result.pipelines.begin(), result.pipelines.end(), identity) != result.pipelines.end()) return;
         if (result.pipelines.size() == 32 || vertex.size() > 256 || fragment.size() > 256 || compute.size() > 256)
