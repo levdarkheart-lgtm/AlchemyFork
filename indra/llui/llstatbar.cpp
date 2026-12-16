@@ -28,6 +28,7 @@
 #include "linden_common.h"
 
 #include "llstatbar.h"
+#include <cmath>
 
 #include "llmath.h"
 #include "llui.h"
@@ -388,12 +389,56 @@ S32 calc_num_rapid_changes(LLTrace::PeriodicRecording& periodic_recording, const
     return num_rapid_changes;
 }
 
+void LLStatBar::setCachedSourceProvider(CachedSourceProvider provider) noexcept
+{
+    mCachedSourceProvider = provider;
+    mCachedSource = {};
+    mHaveAggregates = false;
+    mCachedShowsCurrent = false;
+}
+
+void LLStatBar::refreshCachedSource(bool refresh, S32 num_frames) noexcept
+{
+    if (!refresh || !mCachedSourceProvider) return;
+    mCachedSource = mCachedSourceProvider();
+    if (!mCachedSource.history || !std::isfinite(mCachedSource.history_scale) ||
+        mCachedSource.history_scale <= 0.) mCachedSource.count = 0;
+    mLastDisplayValue = std::isfinite(mCachedSource.value)
+        ? F32(mCachedSource.value) : std::numeric_limits<F32>::quiet_NaN();
+    mCachedMean = std::isfinite(mCachedSource.mean) ? F32(mCachedSource.mean) : mLastDisplayValue;
+    mCachedMin = mCachedMax = 0.f;
+    bool have_range = false;
+    const size_t count = llmin(mCachedSource.count, size_t(llmax(num_frames, 0)));
+    for (size_t i = mCachedSource.count - count; i < mCachedSource.count; ++i)
+    {
+        const F64 value = mCachedSource.history[i] * mCachedSource.history_scale;
+        if (!std::isfinite(value)) continue;
+        if (!have_range) mCachedMin = mCachedMax = F32(value);
+        else { mCachedMin = llmin(mCachedMin, F32(value)); mCachedMax = llmax(mCachedMax, F32(value)); }
+        have_range = true;
+    }
+    if (!have_range && std::isfinite(mLastDisplayValue)) mCachedMin = mCachedMax = mLastDisplayValue;
+    mCachedDecimalDigits = mDecimalDigits;
+    mCachedShowsCurrent = false;
+}
+
+bool LLStatBar::cachedHistoryValue(size_t age, F32& value) const noexcept
+{
+    if (!mCachedSource.history || age >= mCachedSource.count) return false;
+    const F64 raw = mCachedSource.history[mCachedSource.count - age - 1] * mCachedSource.history_scale;
+    if (!std::isfinite(raw)) return false;
+    value = F32(raw);
+    return true;
+}
+
 void LLStatBar::draw()
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_UI;
 
-    LLTrace::PeriodicRecording& frame_recording = LLTrace::get_frame_recording();
-    LLTrace::Recording& last_frame_recording = frame_recording.getLastRecording();
+    LLTrace::PeriodicRecording* frame_recording = mCachedSourceProvider
+        ? nullptr : &LLTrace::get_frame_recording();
+    LLTrace::Recording* last_frame_recording = frame_recording
+        ? &frame_recording->getLastRecording() : nullptr;
 
     F32         current         = 0;
     const S32   num_frames      = mDisplayHistory
@@ -417,23 +462,28 @@ void LLStatBar::draw()
         mLastDisplayValueTimer.reset();
     }
 
-    switch(mStatType)
+    if (mCachedSourceProvider)
+    {
+        refreshCachedSource(refresh_value, num_frames);
+        current = mLastDisplayValue;
+    }
+    else switch(mStatType)
     {
     case STAT_COUNT:
         {
             const LLTrace::StatType<LLTrace::CountAccumulator>& count_stat = *mStat.countStatp;
 
-            current = (F32)last_frame_recording.getPerSec(count_stat);
+            current = (F32)last_frame_recording->getPerSec(count_stat);
             if (refresh_range)
             {
-                mCachedMin  = (F32)frame_recording.getPeriodMinPerSec(count_stat, num_frames);
-                mCachedMax  = (F32)frame_recording.getPeriodMaxPerSec(count_stat, num_frames);
-                mCachedMean = (F32)frame_recording.getPeriodMeanPerSec(count_stat, num_frames);
+                mCachedMin  = (F32)frame_recording->getPeriodMinPerSec(count_stat, num_frames);
+                mCachedMax  = (F32)frame_recording->getPeriodMaxPerSec(count_stat, num_frames);
+                mCachedMean = (F32)frame_recording->getPeriodMeanPerSec(count_stat, num_frames);
             }
             if (refresh_value)
             {
                 mLastDisplayValue    = mShowMedian
-                                     ? (F32)frame_recording.getPeriodMedianPerSec(count_stat, num_frames)
+                                     ? (F32)frame_recording->getPeriodMedianPerSec(count_stat, num_frames)
                                      : mCachedMean;
                 mCachedDecimalDigits = mDecimalDigits;
                 mCachedShowsCurrent  = false;
@@ -444,12 +494,12 @@ void LLStatBar::draw()
         {
             const LLTrace::StatType<LLTrace::EventAccumulator>& event_stat = *mStat.eventStatp;
 
-            current = (F32)last_frame_recording.getLastValue(event_stat);
+            current = (F32)last_frame_recording->getLastValue(event_stat);
             if (refresh_range)
             {
-                mCachedMin  = (F32)frame_recording.getPeriodMin(event_stat, num_frames);
-                mCachedMax  = (F32)frame_recording.getPeriodMax(event_stat, num_frames);
-                mCachedMean = (F32)frame_recording.getPeriodMean(event_stat, num_frames);
+                mCachedMin  = (F32)frame_recording->getPeriodMin(event_stat, num_frames);
+                mCachedMax  = (F32)frame_recording->getPeriodMax(event_stat, num_frames);
+                mCachedMean = (F32)frame_recording->getPeriodMean(event_stat, num_frames);
             }
             if (refresh_value)
             {
@@ -463,12 +513,12 @@ void LLStatBar::draw()
         {
             const LLTrace::StatType<LLTrace::SampleAccumulator>& sample_stat = *mStat.sampleStatp;
 
-            current = (F32)last_frame_recording.getLastValue(sample_stat);
+            current = (F32)last_frame_recording->getLastValue(sample_stat);
             if (refresh_range)
             {
-                mCachedMin  = (F32)frame_recording.getPeriodMin(sample_stat, num_frames);
-                mCachedMax  = (F32)frame_recording.getPeriodMax(sample_stat, num_frames);
-                mCachedMean = (F32)frame_recording.getPeriodMean(sample_stat, num_frames);
+                mCachedMin  = (F32)frame_recording->getPeriodMin(sample_stat, num_frames);
+                mCachedMax  = (F32)frame_recording->getPeriodMax(sample_stat, num_frames);
+                mCachedMean = (F32)frame_recording->getPeriodMean(sample_stat, num_frames);
             }
             if (refresh_value)
             {
@@ -478,10 +528,10 @@ void LLStatBar::draw()
                 // Which of the three the row shows is decided here and held
                 // until the next refresh. It turns on a count over a window a
                 // second wide, which does not move faster than that anyway.
-                const S32 num_rapid_changes = calc_num_rapid_changes(frame_recording, sample_stat, RAPID_CHANGE_WINDOW);
+                const S32 num_rapid_changes = calc_num_rapid_changes(*frame_recording, sample_stat, RAPID_CHANGE_WINDOW);
                 if (mShowMedian)
                 {
-                    mLastDisplayValue = (F32)frame_recording.getPeriodMedian(sample_stat, num_frames);
+                    mLastDisplayValue = (F32)frame_recording->getPeriodMedian(sample_stat, num_frames);
                 }
                 else if (num_rapid_changes / RAPID_CHANGE_WINDOW.value() > MAX_RAPID_CHANGES_PER_SEC)
                 {
@@ -555,7 +605,7 @@ void LLStatBar::draw()
     tick_label_list_t tick_labels;
     U32               num_tick_labels = 0;
 
-    if (mDisplayBar && mStat.valid)
+    if (mDisplayBar && (mStat.valid || mCachedSourceProvider))
     {
         LLGLSUIDefault gls_ui;
         gGL.getTextureSlot(0)->unbind();
@@ -582,7 +632,8 @@ void LLStatBar::draw()
         batchRect(bar_rect.mLeft, bar_rect.mTop, bar_rect.mRight, bar_rect.mBottom, LLColor4(0.f, 0.f, 0.f, 0.25f));
 
         // draw values
-        if (!llisnan(display_value) && frame_recording.getNumRecordedPeriods() != 0)
+        if (!llisnan(display_value) && (mCachedSourceProvider
+            ? mCachedSource.count != 0 : frame_recording->getNumRecordedPeriods() != 0))
         {
             // draw min and max
             S32 begin = (S32) ((min - mCurMinBar) * value_scale);
@@ -606,9 +657,11 @@ void LLStatBar::draw()
                     ? (F32)(bar_rect.getWidth())
                     : (F32)(bar_rect.getHeight());
 
-            if (mDisplayHistory && mStat.valid)
+            if (mDisplayHistory && (mStat.valid || mCachedSourceProvider))
             {
-                const S32 num_values = static_cast<S32>(frame_recording.getNumRecordedPeriods()) - 1;
+                const S32 num_values = mCachedSourceProvider
+                    ? static_cast<S32>(llmin(mCachedSource.count, size_t(S32_MAX)))
+                    : static_cast<S32>(frame_recording->getNumRecordedPeriods()) - 1;
                 const F32 max_x = (F32)getRect().getWidth();
                 const F32 max_y = (F32)getRect().getHeight();
                 F32 min_value = 0.f,
@@ -620,29 +673,36 @@ void LLStatBar::draw()
                 for (S32 i = 1; i <= max_frame; i++)
                 {
                     F32 offset = ((F32)i / (F32)num_frames) * span;
-                    LLTrace::Recording& recording = frame_recording.getPrevRecording(i);
-
-                    switch(mStatType)
+                    if (mCachedSourceProvider)
                     {
-                        case STAT_COUNT:
-                            min_value       = (F32)recording.getPerSec(*mStat.countStatp);
-                            max_value       = min_value;
-                            num_samples     = recording.getSampleCount(*mStat.countStatp);
-                            break;
-                        case STAT_EVENT:
-                            min_value       = (F32)recording.getMin(*mStat.eventStatp);
-                            max_value       = (F32)recording.getMax(*mStat.eventStatp);
-                            num_samples     = recording.getSampleCount(*mStat.eventStatp);
-                            break;
-                        case STAT_SAMPLE:
-                            min_value       = (F32)recording.getMin(*mStat.sampleStatp);
-                            max_value       = (F32)recording.getMax(*mStat.sampleStatp);
-                            num_samples     = recording.getSampleCount(*mStat.sampleStatp);
-                            break;
-                        default:
-                            break;
+                        num_samples = cachedHistoryValue(size_t(i - 1), min_value) ? 1 : 0;
+                        max_value = min_value;
                     }
+                    else
+                    {
+                        LLTrace::Recording& recording = frame_recording->getPrevRecording(i);
+                        switch(mStatType)
+                        {
+                            case STAT_COUNT:
+                                min_value       = (F32)recording.getPerSec(*mStat.countStatp);
+                                max_value       = min_value;
+                                num_samples     = recording.getSampleCount(*mStat.countStatp);
+                                break;
+                            case STAT_EVENT:
+                                min_value       = (F32)recording.getMin(*mStat.eventStatp);
+                                max_value       = (F32)recording.getMax(*mStat.eventStatp);
+                                num_samples     = recording.getSampleCount(*mStat.eventStatp);
+                                break;
+                            case STAT_SAMPLE:
+                                min_value       = (F32)recording.getMin(*mStat.sampleStatp);
+                                max_value       = (F32)recording.getMax(*mStat.sampleStatp);
+                                num_samples     = recording.getSampleCount(*mStat.sampleStatp);
+                                break;
+                            default:
+                                break;
+                        }
 
+                    }
                     if (!num_samples) continue;
 
                     // These go in as vertices rather than through batchRect, so

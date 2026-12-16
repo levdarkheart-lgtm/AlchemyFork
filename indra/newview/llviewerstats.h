@@ -31,6 +31,7 @@
 #include "lltracerecording.h"
 #include "lltrace.h"
 #include "llstatsaccumulator.h"
+#include "../almetal/almetalpresentedfps.h"
 
 enum ESimStatID
 {
@@ -264,6 +265,11 @@ public:
     // UI-only rate. Keep render/service timing and adaptive controls separate.
     void updatePresentedFPS();
     F64 getPresentedFPS() const noexcept { return mPresentedFPS; }
+    F64 getPresentedFrameMeanMS() const noexcept { return mPresentedFrameMeanMS; }
+    F64 getPresentedFrameMedianMS() const noexcept { return mPresentedFrameMedianMS; }
+    F64 getPresentedFrameJitterMS() const noexcept { return mPresentedFrameJitterMS; }
+    const ALMetalPresentedFPS::IntervalHistory& getPresentedIntervalHistory() const noexcept
+    { return mPresentedIntervalHistory; }
 
     void addToMessage(LLSD &body);
 
@@ -306,6 +312,10 @@ private:
     F64 mNextPresentedFPSRefresh = 0.0;
     bool mPresentedFPSRequested = false;
     bool mPresentedFPSInitialized = false;
+    ALMetalPresentedFPS::IntervalHistory mPresentedIntervalHistory;
+    F64 mPresentedFrameMeanMS = std::numeric_limits<F64>::quiet_NaN();
+    F64 mPresentedFrameMedianMS = std::numeric_limits<F64>::quiet_NaN();
+    F64 mPresentedFrameJitterMS = std::numeric_limits<F64>::quiet_NaN();
 
     F64Seconds mLastTimeDiff;  // used for time stat updates
     F64Seconds mTotalFrametimeJitter;

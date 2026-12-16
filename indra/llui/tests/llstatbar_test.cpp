@@ -27,6 +27,7 @@
 #include "../llstatbar.h"
 
 #include "lltimer.h"
+#include "alheadlessui_fixture.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -218,4 +219,84 @@ namespace
         CHECK(twice.mMin == once.mMin);
         CHECK(twice.mMax == once.mMax);
     }
+}
+
+
+// Exercise the exact cached-source refresh/history path used before drawing;
+// no font draw, GPU state or alternative statistics implementation is involved.
+struct LLStatBarTestAccess
+{
+    static void refresh(LLStatBar& bar, bool due, S32 frames) { bar.refreshCachedSource(due, frames); }
+    static F32 value(const LLStatBar& bar) { return bar.mLastDisplayValue; }
+    static F32 mean(const LLStatBar& bar) { return bar.mCachedMean; }
+    static F32 minimum(const LLStatBar& bar) { return bar.mCachedMin; }
+    static F32 maximum(const LLStatBar& bar) { return bar.mCachedMax; }
+    static bool history(const LLStatBar& bar, size_t age, F32& value) { return bar.cachedHistoryValue(age, value); }
+    static bool provider(const LLStatBar& bar) { return bar.mCachedSourceProvider != nullptr; }
+};
+
+namespace
+{
+unsigned provider_calls = 0;
+LLStatBar::CachedSource provider_source;
+LLStatBar::CachedSource cachedStatSource()
+{
+    ++provider_calls;
+    return provider_source;
+}
+}
+
+TEST_CASE("llstatbar: cached values and native history share one refresh without sampling", "[llstatbar]")
+{
+    ll_test::HeadlessUI::get();
+    LLStatBar::Params params;
+    params.label = "frame (median)";
+    params.unit_label = "ms";
+    params.decimal_digits = 1;
+    LLStatBar bar(params);
+    const std::array<F64, 4> seconds{{.01, .04, 0., .02}};
+    provider_source = {15., 17.5, seconds.data(), seconds.size(), 1000.};
+    provider_calls = 0;
+    bar.setCachedSourceProvider(&cachedStatSource);
+    LLStatBarTestAccess::refresh(bar, true, 3);
+    CHECK(provider_calls == 1);
+    CHECK(LLStatBarTestAccess::value(bar) == 15.f);
+    CHECK(LLStatBarTestAccess::mean(bar) == 17.5f);
+    CHECK(LLStatBarTestAccess::minimum(bar) == 0.f);
+    CHECK(LLStatBarTestAccess::maximum(bar) == 40.f);
+    F32 value = -1.f;
+    REQUIRE(LLStatBarTestAccess::history(bar, 0, value)); CHECK(value == 20.f);
+    REQUIRE(LLStatBarTestAccess::history(bar, 1, value)); CHECK(value == 0.f);
+    REQUIRE(LLStatBarTestAccess::history(bar, 3, value)); CHECK(value == 10.f);
+    CHECK_FALSE(LLStatBarTestAccess::history(bar, 4, value));
+    provider_source.value = 25.;
+    for (unsigned idle = 0; idle < 100; ++idle) LLStatBarTestAccess::refresh(bar, false, 3);
+    CHECK(provider_calls == 1); CHECK(LLStatBarTestAccess::value(bar) == 15.f);
+    LLStatBarTestAccess::refresh(bar, true, 1);
+    CHECK(provider_calls == 2); CHECK(LLStatBarTestAccess::value(bar) == 25.f);
+    CHECK(LLStatBarTestAccess::minimum(bar) == 20.f); CHECK(LLStatBarTestAccess::maximum(bar) == 20.f);
+    bar.setCachedSourceProvider(nullptr);
+    LLStatBarTestAccess::refresh(bar, true, 3);
+    CHECK(provider_calls == 2); CHECK_FALSE(LLStatBarTestAccess::provider(bar));
+}
+
+TEST_CASE("llstatbar: unavailable cached timing stays unknown with no invented history", "[llstatbar]")
+{
+    ll_test::HeadlessUI::get();
+    LLStatBar::Params params;
+    params.label = "jitter";
+    LLStatBar bar(params);
+    provider_source = {};
+    bar.setCachedSourceProvider(&cachedStatSource);
+    LLStatBarTestAccess::refresh(bar, true, 20);
+    CHECK(std::isnan(LLStatBarTestAccess::value(bar)));
+    F32 value = 0.f;
+    CHECK_FALSE(LLStatBarTestAccess::history(bar, 0, value));
+    const std::array<F64, 2> seconds{{.01, std::numeric_limits<F64>::quiet_NaN()}};
+    provider_source = {10., 10., seconds.data(), seconds.size(), 1000.};
+    LLStatBarTestAccess::refresh(bar, true, 20);
+    CHECK(LLStatBarTestAccess::minimum(bar) == 10.f);
+    CHECK(LLStatBarTestAccess::maximum(bar) == 10.f);
+    CHECK_FALSE(LLStatBarTestAccess::history(bar, 0, value));
+    REQUIRE(LLStatBarTestAccess::history(bar, 1, value)); CHECK(value == 10.f);
 }

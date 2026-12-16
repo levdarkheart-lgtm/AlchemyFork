@@ -31,6 +31,9 @@
 #include "llfloaterreg.h"
 #include "llviewerfloaterreg.h"
 
+#include "llstatbar.h"
+#include "llviewerstats.h"
+
 #include "ao.h"
 #include "alapplinks.h"
 #include "alchatbar.h"
@@ -345,6 +348,48 @@ public:
 
 LLFloaterOpenHandler gFloaterOpenHandler;
 
+namespace
+{
+LLStatBar::CachedSource presentedFrameMean()
+{
+    const auto& stats = LLViewerStats::instance();
+    const auto& history = stats.getPresentedIntervalHistory();
+    return {stats.getPresentedFrameMeanMS(), stats.getPresentedFrameMeanMS(),
+        history.interval_seconds.data(), history.interval_samples, 1000.};
+}
+LLStatBar::CachedSource presentedFrameMedian()
+{
+    const auto& stats = LLViewerStats::instance();
+    const auto& history = stats.getPresentedIntervalHistory();
+    return {stats.getPresentedFrameMedianMS(), stats.getPresentedFrameMeanMS(),
+        history.interval_seconds.data(), history.interval_samples, 1000.};
+}
+LLStatBar::CachedSource presentedFrameJitter()
+{
+    const auto& stats = LLViewerStats::instance();
+    const auto& history = stats.getPresentedIntervalHistory();
+    return {stats.getPresentedFrameJitterMS(), stats.getPresentedFrameJitterMS(),
+        history.jitter_seconds.data(), history.jitter_samples, 1000.};
+}
+
+class LLFloaterStats final : public LLFloater
+{
+public:
+    explicit LLFloaterStats(const LLSD& key) : LLFloater(key) {}
+    bool postBuild() override
+    {
+        if (!LLFloater::postBuild()) return false;
+        // Resolve the cache owner during view construction, never in the
+        // provider's draw-time read path.
+        (void)LLViewerStats::instance();
+        getChild<LLStatBar>("frame_mean")->setCachedSourceProvider(&presentedFrameMean);
+        getChild<LLStatBar>("frame_median")->setCachedSourceProvider(&presentedFrameMedian);
+        getChild<LLStatBar>("framet_jitter")->setCachedSourceProvider(&presentedFrameJitter);
+        return true;
+    }
+};
+}
+
 void LLViewerFloaterReg::registerFloaters()
 {
     if (gNonInteractive)
@@ -545,7 +590,7 @@ void LLViewerFloaterReg::registerFloaters()
     LLFloaterReg::add("sell_land", "floater_sell_land.xml", &LLFloaterSellLand::buildFloater);
     LLFloaterReg::add("settings_color", "floater_settings_color.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterSettingsColor>);
     LLFloaterReg::add("settings_debug", "floater_settings_debug.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterSettingsDebug>);
-    LLFloaterReg::add("stats", "floater_stats.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloater>);
+    LLFloaterReg::add("stats", "floater_stats.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterStats>);
     LLFloaterReg::add("start_queue", "floater_script_queue.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterRunQueue>);
     LLFloaterReg::add("scene_load_stats", "floater_scene_load_stats.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterSceneLoadStats>);
     LLFloaterReg::add("stop_queue", "floater_script_queue.xml", (LLFloaterBuildFunc)&LLFloaterReg::build<LLFloaterNotRunQueue>);

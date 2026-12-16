@@ -37,6 +37,9 @@
 #include "llmemory.h"
 #include "llrender.h"
 #include "llstatusbar.h"
+#if LL_DARWIN
+#include "../almetal/almetalsurface.h"
+#endif
 #include "lltimer.h"
 
 #include "llappviewer.h"
@@ -303,11 +306,32 @@ void LLViewerStats::updatePresentedFPS()
             const LLFloater* floater = LLFloaterReg::findInstance(name);
             return floater && !floater->isMinimized() && floater->isInVisibleChain();
         };
-        const bool requested = (fps_view && fps_view->isInVisibleChain()) ||
-            visible_floater("stats") || visible_floater("performance");
+        const bool timing_requested = visible_floater("stats");
+        const bool requested = timing_requested || (fps_view && fps_view->isInVisibleChain()) ||
+            visible_floater("performance");
+        mPresentedFrameMeanMS = mPresentedFrameMedianMS = mPresentedFrameJitterMS =
+            std::numeric_limits<F64>::quiet_NaN();
+        mPresentedIntervalHistory.interval_samples = mPresentedIntervalHistory.jitter_samples = 0;
         if (requested)
         {
-            const F64 fps = gGL.getMetalPresentedFPS(true);
+            F64 fps = 0.;
+            if (timing_requested)
+            {
+#if LL_DARWIN
+                if (const auto* surface = gGL.getMetalPresentationSurface())
+                {
+                    const auto stats = surface->presentationStats(true, true, &mPresentedIntervalHistory);
+                    fps = stats.fps;
+                    if (stats.intervals_valid)
+                    {
+                        mPresentedFrameMeanMS = stats.mean_interval_seconds * 1000.;
+                        mPresentedFrameMedianMS = stats.median_interval_seconds * 1000.;
+                    }
+                    if (stats.jitter_valid) mPresentedFrameJitterMS = stats.mean_jitter_seconds * 1000.;
+                }
+#endif
+            }
+            else fps = gGL.getMetalPresentedFPS(true);
             mPresentedFPS = std::isfinite(fps) && fps >= 0.0 ? fps : 0.0;
         }
         else
