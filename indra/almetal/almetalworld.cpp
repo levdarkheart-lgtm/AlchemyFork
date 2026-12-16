@@ -3447,6 +3447,7 @@ struct ALMetalWorldGBufferRenderer::Impl
     std::unique_ptr<ALMetalRenderPipeline> light_map_pipeline;
     std::unique_ptr<ALMetalRenderPipeline> high_light_map_pipeline;
     std::unique_ptr<ALMetalRenderPipeline> light_map_blur_pipeline;
+    std::unique_ptr<ALMetalRenderPipeline> branchless_light_map_blur_pipeline;
     std::unique_ptr<ALMetalRenderPipeline> modern_sky_pipeline, modern_cube_pipeline, meter_water_pipeline;
     std::array<std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>, 3> modern_star_pipelines;
     std::unique_ptr<ALMetalDepthStencilState> modern_sky_depth, meter_water_depth;
@@ -5244,6 +5245,17 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
     if (!impl->light_map_blur_pipeline)
     {
         return nullptr;
+    }
+    light_map_descriptor.fragment_function =
+        "almetal_world_light_map_blur_branchless_fragment";
+    if (impl->library->hasBoolFunctionConstant(
+            light_map_descriptor.fragment_function, 10, "almetal_ao_blur_branchless"))
+    {
+        light_map_descriptor.fragment_bool_constants.push_back({10, true});
+        light_map_descriptor.label += " (bounded branchless AO)";
+        impl->branchless_light_map_blur_pipeline = ALMetalRenderPipeline::create(
+            device, light_map_descriptor, error);
+        if (!impl->branchless_light_map_blur_pipeline) return nullptr;
     }
     ALMetalRenderPipelineDescriptor display_sample_descriptor;
     display_sample_descriptor.library = impl->library.get();
@@ -24924,6 +24936,38 @@ bool validateWorldLightMap(const ALMetalWorldLightMapScene& scene, std::string* 
 }
 }
 
+bool almetalWorldLightMapBranchlessBlurEligible(
+    const ALMetalWorldLightMapConstants& constants) noexcept
+{
+    // Both blur axes use unit deltas. The denominators can only shrink
+    // their steps. Include the checkerboard origin displacement and one
+    // pixel of rounding margin before selecting single-fold mirroring.
+    // Conservative finite bounds also keep derived positions, tap averages
+    // and weights away from overflow. Unusual settings retain the reference.
+    constexpr float finite_bound = 1000000.f;
+    for (float value : constants.inverse_projection)
+        if (!std::isfinite(value) || std::abs(value) > finite_bound) return false;
+    for (const auto& tap : constants.blur_taps)
+        for (float value : tap)
+            if (!std::isfinite(value) || std::abs(value) > finite_bound) return false;
+    if (!std::isfinite(constants.blur[0]) || constants.blur[0] < 0.f ||
+        constants.blur[0] > finite_bound || !std::isfinite(constants.blur[1]) ||
+        constants.blur[1] < 0.f || constants.blur[1] > finite_bound ||
+        constants.blur_taps[0][1] <= 0.f) return false;
+    double max_offset = 0.0;
+    for (const auto& tap : constants.blur_taps)
+        max_offset = std::max(max_offset, std::abs(double(tap[2])));
+    const double reach = double(constants.blur[0]) *
+        (2.0 * max_offset + 0.25 * std::abs(double(constants.blur_taps[1][2])));
+    for (unsigned axis = 0; axis < 2; ++axis)
+    {
+        const double size = constants.screen[axis];
+        if (!std::isfinite(size) || size < 1.0 || size > 65536.0 ||
+            std::floor(size) != size || reach + 1.0 >= size) return false;
+    }
+    return true;
+}
+
 std::unique_ptr<ALMetalRenderTarget>
 ALMetalWorldGBufferRenderer::renderLightMap(
     const ALMetalWorldLightMapScene& scene,
@@ -24936,6 +24980,11 @@ ALMetalWorldGBufferRenderer::renderLightMap(
     const auto& input = scene.gbuffer->descriptor();
     const auto* normal = scene.gbuffer->colorTexture(2);
     const auto* depth = scene.gbuffer->depthStencilTexture();
+    const auto* blur_pipeline = scene.allow_bounded_ao_blur &&
+            almetalWorldLightMapBranchlessBlurEligible(constants) &&
+            mImpl->branchless_light_map_blur_pipeline
+        ? mImpl->branchless_light_map_blur_pipeline.get()
+        : mImpl->light_map_blur_pipeline.get();
 
     ALMetalRenderTargetDescriptor output_descriptor;
     output_descriptor.width = input.width;
@@ -25046,7 +25095,7 @@ ALMetalWorldGBufferRenderer::renderLightMap(
             blur_encoder->setViewport(viewport, error) &&
             blur_encoder->setScissor(scissor, error) &&
             blur_encoder->setCullMode(ALMetalCullMode::none, error) &&
-            blur_encoder->setPipeline(*mImpl->light_map_blur_pipeline, error) &&
+            blur_encoder->setPipeline(*blur_pipeline, error) &&
             blur_encoder->setFragmentBytes(
                 0, &constants, sizeof(constants), error) &&
             blur_encoder->setFragmentBytes(

@@ -2399,7 +2399,13 @@ struct ALMetalWorldLightMapScene
     const ALMetalWorldDirectionalShadows* directional_shadows = nullptr;
     const ALMetalTexture* noise_texture = nullptr;
     ALMetalWorldLightMapConstants constants;
+    // Qualified ordinary main views automatically use bounded AO blur. Other
+    // views and unsupported footprints retain the reference implementation.
+    bool allow_bounded_ao_blur = false;
 };
+
+bool almetalWorldLightMapBranchlessBlurEligible(
+    const ALMetalWorldLightMapConstants& constants) noexcept;
 
 // One retained strip of the WindLight sky dome. The vertex/index buffers are
 // the same immutable mirrors used by the authoritative GL draw; only the

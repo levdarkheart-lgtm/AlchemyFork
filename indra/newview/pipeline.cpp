@@ -18383,6 +18383,11 @@ bool LLPipeline::renderMetalWorldLightMap(
     constants.config[1] = has_sun_shadow ? 1u : 0u;
     constants.config[2] = has_ssao ? 1u : 0u;
     constants.config[3] = capture.normal_hdr ? 1u : 0u;
+    // This first certificate covers the ordinary main view. Probe, hero,
+    // mirror and snapshot views keep their existing reference pipeline.
+    scene.allow_bounded_ao_blur =
+        isMainWorldPass() && mRT == &mMainRT && !gSnapshot &&
+        !gCubeSnapshot && !isMetalProbeFaceCaptureActive();
 
     if (isMetalProbeFaceCaptureActive() && !has_ssao &&
         capture.renderer->supportsProbeLightingFusion())

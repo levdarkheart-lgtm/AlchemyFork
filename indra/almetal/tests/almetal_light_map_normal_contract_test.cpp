@@ -3,6 +3,7 @@
  */
 #include "../almetalworld.h"
 #include "../almetalpipeline.h"
+#include "../almetalstagetiming.h"
 #include <catch2/catch_test_macros.hpp>
 #include <algorithm>
 #include <array>
@@ -130,7 +131,8 @@ struct Fixture
         const auto y = static_cast<unsigned>(std::lround(oct_y * levels));
         return float(x * (levels + 1) + y) / range;
     }
-    std::vector<Visibility> render(float blue, bool pbr, bool shadow)
+    std::vector<Visibility> render(float blue, bool pbr, bool shadow,
+                                   bool ordinary_main_view = false, float blur_scale = 0.f)
     {
         auto upload = device->makeCommandBuffer("Light-map material-tagged normal payload", &error); REQUIRE(upload);
         auto* normal = const_cast<ALMetalTexture*>(gbuffer->colorTexture(2));
@@ -153,6 +155,7 @@ struct Fixture
         }
         REQUIRE(upload->commitAndWait(&error));
         ALMetalWorldLightMapScene scene;
+        scene.allow_bounded_ao_blur = ordinary_main_view;
         scene.gbuffer = gbuffer.get(); scene.noise_texture = noise.get();
         scene.directional_shadows = shadow ? &shadows : nullptr;
         for (unsigned axis = 0; axis < 4; ++axis) scene.constants.inverse_projection[axis * 5] = 1.f;
@@ -165,6 +168,15 @@ struct Fixture
         scene.constants.ssao[2] = 4.f; scene.constants.ssao[3] = .25f;
         scene.constants.blur_taps[0][0] = scene.constants.blur_taps[0][1] = 1.f;
         scene.constants.blur[1] = .1f; // Zero blur radius preserves the raw SSAO oracle.
+        if (blur_scale > 0.f)
+        {
+            scene.constants.blur[0] = blur_scale;
+            for (unsigned tap = 0; tap < 4; ++tap)
+            {
+                scene.constants.blur_taps[tap][1] = .4f - .1f * tap;
+                scene.constants.blur_taps[tap][2] = float(tap);
+            }
+        }
         auto result = renderer->renderLightMap(scene, &error);
         INFO(error); REQUIRE(result);
         REQUIRE(result->descriptor().width == side);
@@ -174,6 +186,47 @@ struct Fixture
         return pixels;
     }
 };
+}
+
+TEST_CASE("Qualified AO blur is selected automatically and unsafe footprints retain reference",
+          "[almetal][light-map-normal-contract][ao-blur-selection]")
+{
+    for (bool high_precision : {false, true})
+    {
+        CAPTURE(high_precision);
+        Fixture f(high_precision);
+        auto window = ALMetalStageTimingWindow::create(*f.device, 32, &f.error, true);
+        INFO(f.error); REQUIRE(window);
+        auto render = [&](unsigned frame, bool main_view, float radius)
+        {
+            ALMetalStageTimingScope scope(window.get(), frame, 1, -1);
+            return f.render(.5f, false, true, main_view, radius);
+        };
+        const auto reference = render(1, false, 2.1f);
+        CHECK(render(2, true, 2.1f) == reference);
+        const auto wide_reference = render(3, false, 64.f);
+        CHECK(render(4, true, 64.f) == wide_reference);
+        REQUIRE(window->seal(&f.error));
+        f.device->waitUntilIdle();
+        std::vector<ALMetalStageTimingResult> reports;
+        REQUIRE(window->poll(reports, &f.error)); REQUIRE(window->isFinished());
+        std::array<unsigned, 4> blur_passes{};
+        for (const auto& report : reports)
+        {
+            CHECK(report.status == ALMetalStageTimingStatus::complete);
+            for (const auto& pipeline : report.pipelines)
+            {
+                if (pipeline.fragment != "almetal_world_light_map_blur_fragment" &&
+                    pipeline.fragment != "almetal_world_light_map_blur_branchless_fragment") continue;
+                REQUIRE(report.tag.frame >= 1); REQUIRE(report.tag.frame <= 4);
+                ++blur_passes[report.tag.frame - 1];
+                CHECK(pipeline.fragment == (report.tag.frame == 2
+                    ? "almetal_world_light_map_blur_branchless_fragment"
+                    : "almetal_world_light_map_blur_fragment"));
+            }
+        }
+        for (auto count : blur_passes) CHECK(count == 2); // Both physical axes.
+    }
 }
 
 TEST_CASE("Main light-map legacy metadata cannot rotate geometry normals or receiver derivatives",
