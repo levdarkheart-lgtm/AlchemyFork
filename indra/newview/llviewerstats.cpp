@@ -311,10 +311,11 @@ void LLViewerStats::updatePresentedFPS()
         }
         mPresentedFPSRequested = requested;
         mPresentedFPSInitialized = true;
+        // SampleAccumulator::reset(other) carries the last value across idle
+        // recordings. Publish only at this UI cadence, avoiding a new timer
+        // query/accumulator update on each interpolation service tick.
+        sample(LLStatViewer::PRESENTED_FPS, mPresentedFPS);
     }
-    // LLStatBar reads the previous idle recording. Feeding the held value
-    // keeps those recordings populated between the bounded native refreshes.
-    sample(LLStatViewer::PRESENTED_FPS, mPresentedFPS);
 }
 
 void LLViewerStats::updateFrameStats(const F64Seconds time_diff)
