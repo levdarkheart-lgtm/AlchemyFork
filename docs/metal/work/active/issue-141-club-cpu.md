@@ -360,3 +360,67 @@ one bounded5s Metal System Trace+Thread Activity with exact scheduler/kernel
 stacks and GPU execution, then qualify/export/reduce beside the prior trace.
 No Frame Profiles during timing (they disable overlap). No code push/PR/merge or
 release; branch remains local and PPD855/856 await owner evidence.
+
+
+## Combined70157 club timeline — completed
+
+Owner signals settled club view; one5s Metal System Trace+Thread Activity capture
+completes at22:52:53–22:52:59UTC, native TOC5.958084s/time-limit end. Finalization
+107.5s stays within120s. Final trace284815396B, peak apparent native raw8.585GB;
+all bounded exports pass (120s/1GiB, small state32MiB). MainTID9255688 covers
+0..5.958083868s without scheduler gaps/overlaps; GPU10298targetActive rows span
+0.375089291..5.923852958s. Independent2064/2065command joins and10293zero-error
+native latency matches validate units/endpoints; one left-edge command stays
+unmatched. CEF/unknown rows are retained separately, not silently app-owned.
+
+Common0.5–5.5s exact wall: main Running4.378708s/87.57%, Blocked580.005ms, versus
+4.185074s/83.70% and783.974ms before. Shadow joins486.294→275.772ms; final-invocation
+355.423→0. All89 remaining joins are endCapture serial/fallback drains; exact view
+admission/decline reason is not established by call stacks. Shadow-join time with
+no exported viewer/CEF GPU execution412.680→113.730ms. Main Running with no viewer
+GPU work remains1.471s, larger than residual join starvation. CPU preparation,
+especially shadow culling/sorting/packet capture, is the next grounded boundary.
+
+Do not label all waiting as shadows: one261.673ms IOGPU removeResourceFromList
+CPU lock occurs during particle vertex-buffer deallocation/rebuild, and19.206ms
+uses an application resource-planning mutex. The earlier capture had one264ms
+resource-list add CPU lock. These isolated instrumented spikes do not prove
+steady per-frame savings or GPU-completion waiting. Exact same-TID syscall spans
+attribute all steady Blocked wall; full-tail unmatched time remains unknown.
+
+The selected waiting/kernel profile has948 main Running-tagged stack snapshots,
+879 on scheduler Interrupted profiling boundaries and69 on Running. Counts locate
+on-core contexts, not duration or busy-time shares; shadow contexts385 include
+sorting140/capture134/endCapture100/other11. Nonuniform sample weights, neighboring
+samples and waker identity are not substituted for blocked-wall attribution.
+
+Native present-bearing CPU submission cohort93periods/5.240601s gives56.351ms
+mean versus60.514ms earlier; this is instrumented production cadence, not display
+FPS, ordinary-play performance or input latency. GPU union39.155→35.187ms/period,
+lighting fragment13.012→11.027ms, shadow vertex8.619→8.807ms, haze4.553→4.224ms,
+exposure2.296→2.282ms; engine unions overlap. Changes are encouraging, not causal
+A/B proof: common settings/projection match, camera differs0.739m/3.505degrees,
+and a live crowd is observed about an hour later. No new same-login OFF/ON/OFF
+or live per-lamp PSO/depth admission witness was taken. Native fixture selection
+proof remains distinct from this timeline's requested Global controls.
+
+GPU Active union62.595% and Maximum state98.6994% of represented state time do
+not establish whole-device occupancy/MHz;0.666s has no represented pstate. GPU
+budget reciprocity is conditional, not a fixed FPS ceiling. No exposure or further
+rendering change is selected from these observations. Next optional diagnostic
+is existing per-view shadow admission evidence and source attribution of the
+remaining preparation, not more workers or guessed quality reductions.
+
+Normal viewer Quit22:57:15; viewer/watcher/owned exporters absent. Complete
+935816-byte log equals byte-zero watcher copy,235WARN/0ERROR/FATAL;87admission
+rows have failed/canceled/width-denials0. Content/HTTP/cleanup warnings stay
+reviewed/unresolved. Watcher end_reason=process_absent is distinct from actual
+Goodbye/statusstopped. Initial offline unknown-PID/parser and analysis schema/
+syntax errors remain private; native capture was not repeated for them.
+
+Completed private report for another reviewer:
+`/Users/dekstroza/.codex/private/alchemy/issue-141-club-cpu-20261217/followup-shadow-lamps/REPORT.md`.
+Raw run/system-01 contains separate CPU/GPU reports, exact syscall/command joins,
+cohorts, scripts and bounded export receipts. Both proposals are implemented and
+measured locally. Owner visual acceptance and publication remain pending; new
+controls stay default OFF. No push, PR, merge or release occurred.
