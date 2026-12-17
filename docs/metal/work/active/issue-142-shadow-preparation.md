@@ -47,3 +47,49 @@ mode/diagnostic exclusion, occupied slots or task-budget denial. No new saving o
 owner acceptance is claimed. Canonical combined native qualification is next,
 then one owner-prepared club recording with interpolation OFF, Spatial75%, EDR
 and High2 shadows. No private performance rounds, source push or release of142.
+
+## Combined local qualification — build70173
+
+Source73f588fcbb7831b2af59f2f8f9ca782f3644f9c1, canonical tests build on the
+M1 Max/macOS host, existing issue141 build tree and shared receipt-checked deps:
+`tools/metal/doctor.sh`, `tools/metal/build.sh configure` and `build` pass.
+The accepted70157 app is retained separately before replacement. New app is
+`Alchemy Club CPU Review.app`, executable SHA256
+`0afc2cb59ba4768ea33edc4b99c3257f065115d60b75c69e10684568009aa484`.
+
+-24focused CTests pass under `MTL_DEBUG_LAYER=1 MTL_SHADER_VALIDATION=1`, including
+ new small-capture frozen/extracted parity, bridge ASan/UBSan, shadow task/FIFO,
+ publication/prepare and foundation CPU/resource/lamp checks. No focused skips.
+-Full ordinary run exits8:840selected=827pass/12fail/1CoreAudio skip. Exact12names
+ and117failed assertion file/line/expression multiplicities match70157. Three
+ nonassertion normalized failures and the skip match too. Graph874=840ordinary
+ plus34manual/combined exclusions, no missing/unexpected entries; two added suites,
+ none removed. This is baseline parity, not a fully green product suite.
+-`python3 -m unittest discover -s tools/metal/tests -v`:289tests,1skip,pass.
+ Harness51, strictGL source audit and diff checks pass. Small-capture extractor
+ rejects missing/duplicate/reversed markers with no generated output.
+-`verify_app.sh`, strict deep codesign and `verify_release.py` source/import/
+ OpenHT receipt checks pass; built/app metallibs match. Ad-hoc signing only, no
+ notarization or separate dSYM claim. New runtime decoder startup is not yet run.
+-Independent combined source review is clear: no new unconditional per-draw
+ clocks/logging/allocations, no source-identity or FIFO/lease/query weakening.
+
+Retain failed attempts: initial build lacked the existing gCubeSnapshot extern;
+corrected before this build. Private app verifier initially received a malformed
+CFBundleVersion-derived tag; correct normalized source version passes unchanged
+artifact. Added recovery paragraphs exceeded CURRENT/WORK line budgets; compacted
+before successful tooling/harness checks. None is suppressed as a passing attempt.
+
+Private qualification/results/review/comparison and preserved70157 live closure:
+`/Users/dekstroza/.codex/private/alchemy/issue-141-club-cpu-20261217/shadow-preparation/`.
+The quick70157 session quit normally23:25:25UTC; both processes absent, complete
+1556540-byte log equals watcher copy,348warnings/0ERROR-FATAL; watcher terminal
+identity limitation/independent-FD gap are retained in closure-review.json.
+
+Next: start exact70173 for the owner's next club test, same full-screen
+Spatial75%/EDR/High2 view. Overlap, late join and lamp controls ON; interpolation
+and probe direct walk OFF. Enable only bounded existing CPU telemetry so actual
+per-view admission reasons are available without Frame Profile/StageTiming
+disabling overlap, then one short CPU/GPU timeline. No new viewer/capture was
+started during this qualification. Serial cause and saving remain unmeasured;
+owner acceptance pending, local-only142 scope.
