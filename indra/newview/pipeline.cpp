@@ -21816,9 +21816,13 @@ void LLPipeline::updateReverseZ(bool reverse_z)
 
 void LLPipeline::updateCull(LLCamera& logical_camera, LLCullResult& result)
 {
-    LLCamera guarded_camera(logical_camera);
-    const bool temporal_guard=expandMetalTemporalCull(guarded_camera);
-    LLCamera& camera=temporal_guard ? guarded_camera : logical_camera;
+    // Ordinary Spatial/native and shadow/probe sorts use the caller's camera
+    // directly. Only the temporal main route can consume an expanded copy.
+    std::optional<LLCamera> guarded_camera;
+    if (isMainWorldPass() && mResourceInputs.mainResolutionPolicy().usesTemporal())
+        guarded_camera.emplace(logical_camera);
+    const bool temporal_guard = guarded_camera && expandMetalTemporalCull(*guarded_camera);
+    LLCamera& camera = temporal_guard ? *guarded_camera : logical_camera;
     LL_PROFILE_ZONE_SCOPED_CATEGORY_PIPELINE;
     LL_PROFILE_GPU_ZONE("updateCull"); // should always be zero GPU time, but drop a timer to flush stuff out
 
@@ -22511,9 +22515,13 @@ void LLPipeline::markRebuild(LLDrawable *drawablep, LLDrawable::EDrawableFlags f
 void LLPipeline::stateSort(LLCamera& logical_camera, LLCullResult &result)
 {
     // Terrain's secondary visibility backstop must use the same conservative guard band as broad culling.
-    LLCamera guarded_camera(logical_camera);
-    const bool temporal_guard=expandMetalTemporalCull(guarded_camera);
-    LLCamera& camera=temporal_guard ? guarded_camera : logical_camera;
+    // Ordinary Spatial/native and shadow/probe sorts use the caller's camera
+    // directly. Only the temporal main route can consume an expanded copy.
+    std::optional<LLCamera> guarded_camera;
+    if (isMainWorldPass() && mResourceInputs.mainResolutionPolicy().usesTemporal())
+        guarded_camera.emplace(logical_camera);
+    const bool temporal_guard = guarded_camera && expandMetalTemporalCull(*guarded_camera);
+    LLCamera& camera = temporal_guard ? *guarded_camera : logical_camera;
     LL_PROFILE_ZONE_SCOPED_CATEGORY_PIPELINE;
     LL_PROFILE_GPU_ZONE("stateSort");
 
