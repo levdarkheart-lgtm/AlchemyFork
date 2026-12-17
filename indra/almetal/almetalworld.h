@@ -1476,6 +1476,7 @@ struct ALMetalWorldProjectorLightingScene
     float inverse_projection[16]{};
     float specular_exponent = 128.f;
     bool lamp_depth_reject = false;
+    bool unshadowed_projector = false;
     bool reverse_z = false;
     bool hdr = false;
     bool normal_hdr = false;

@@ -3297,6 +3297,9 @@ struct ALMetalWorldGBufferRenderer::Impl
         main_local_light_pipelines, main_projector_light_pipelines;
     std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>
         high_main_projector_light_pipelines;
+    std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>
+        unshadowed_projector_pipelines, high_unshadowed_projector_pipelines,
+        main_unshadowed_projector_pipelines, high_main_unshadowed_projector_pipelines;
     bool fail_main_lighting_after_base = false;
     std::array<std::array<
         std::array<std::unique_ptr<ALMetalRenderPipeline>, 2>, 2>, 2>
@@ -3526,6 +3529,7 @@ struct ALMetalWorldGBufferRenderer::Impl
     struct SSRTileLightingPipelines
     {
         std::unique_ptr<ALMetalRenderPipeline> trace, bounded_trace, base, prepared, sky, points, projectors, high_projectors;
+        std::unique_ptr<ALMetalRenderPipeline> unshadowed_projectors, high_unshadowed_projectors;
         std::unique_ptr<ALMetalRenderPipeline> automatic_base, automatic_prepared;
         std::unique_ptr<ALMetalRenderPipeline> direct_prepared, automatic_direct_prepared;
     };
@@ -6409,6 +6413,30 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
         }
 
 
+        // Optional entry for explicitly selected, qualified unshadowed lamps.
+        // Prebuild every immutable attachment/HDR family outside the frame.
+        if (impl->library->hasFunction("almetal_world_projector_light_unshadowed_fragment"))
+        {
+            auto unshadowed = impl->projector_light_pipelines[hdr]->descriptor();
+            unshadowed.library = impl->library.get();
+            unshadowed.fragment_function = "almetal_world_projector_light_unshadowed_fragment";
+            unshadowed.label += " (unshadowed specialization)";
+            impl->unshadowed_projector_pipelines[hdr] =
+                ALMetalRenderPipeline::create(device, unshadowed, error);
+            if (!impl->unshadowed_projector_pipelines[hdr]) return nullptr;
+            impl->high_unshadowed_projector_pipelines[hdr] = impl->highShadowPipeline(
+                *impl->unshadowed_projector_pipelines[hdr], error);
+            if (!impl->high_unshadowed_projector_pipelines[hdr]) return nullptr;
+            unshadowed.depth_stencil_format = ALMetalPixelFormat::depth32_float_stencil8;
+            unshadowed.label += " (main depth)";
+            impl->main_unshadowed_projector_pipelines[hdr] =
+                ALMetalRenderPipeline::create(device, unshadowed, error);
+            if (!impl->main_unshadowed_projector_pipelines[hdr]) return nullptr;
+            impl->high_main_unshadowed_projector_pipelines[hdr] = impl->highShadowPipeline(
+                *impl->main_unshadowed_projector_pipelines[hdr], error);
+            if (!impl->high_main_unshadowed_projector_pipelines[hdr]) return nullptr;
+        }
+
         // The following owners replace the fragment function and do not
         // accumulate multiple draws into one target.
         descriptor.colors[0].blending_enabled = false;
@@ -8992,6 +9020,11 @@ ALMetalWorldGBufferRenderer::create(const ALMetalDevice& device,
             tile.points = tile_pipeline(*impl->main_local_light_pipelines[hdr]);
             tile.projectors = tile_pipeline(*impl->main_projector_light_pipelines[hdr]);
             tile.high_projectors = tile_pipeline(*impl->high_main_projector_light_pipelines[hdr]);
+            if (impl->main_unshadowed_projector_pipelines[hdr])
+            {
+                tile.unshadowed_projectors = tile_pipeline(*impl->main_unshadowed_projector_pipelines[hdr]);
+                tile.high_unshadowed_projectors = tile_pipeline(*impl->high_main_unshadowed_projector_pipelines[hdr]);
+            }
             if (!tile.trace || !tile.base || !tile.sky || !tile.points ||
                 !tile.projectors || !tile.high_projectors ||
                 (impl->candidate_base_pipelines[hdr] && !tile.prepared))
@@ -13018,6 +13051,13 @@ bool ALMetalWorldGBufferRenderer::encodeProjectorLighting(
                           : mImpl->high_projector_light_pipelines[format])
             : (with_depth ? mImpl->main_projector_light_pipelines[format]
                           : mImpl->projector_light_pipelines[format]));
+    const bool allow_unshadowed = scene.unshadowed_projector && with_depth && scene.reverse_z &&
+        ALMetalLampDepth::certify(scene.inverse_projection, scene.reverse_z).valid;
+    const auto& unshadowed_pipeline = attachments == LightingAttachments::with_ssr_tile
+        ? (high_shadow ? tile.high_unshadowed_projectors : tile.unshadowed_projectors)
+        : (high_shadow ? mImpl->high_main_unshadowed_projector_pipelines[format]
+                       : mImpl->main_unshadowed_projector_pipelines[format]);
+    std::uint64_t unshadowed_draws = 0;
     bool encoded =
         encoder.setViewport(viewport, error) &&
         encoder.setScissor(scissor, error) &&
@@ -13090,9 +13130,11 @@ bool ALMetalWorldGBufferRenderer::encodeProjectorLighting(
             changed_depth = true;
             if (telemetry && accepted) ++depth_draws;
         }
+        const bool specialized = allow_unshadowed && light.shadow_channel < 0 && unshadowed_pipeline;
+        if (telemetry && specialized) ++unshadowed_draws;
         encoded = encoded &&
             encoder.setScissor(light_scissor, error) &&
-            encoder.setPipeline(*pipeline, error) &&
+            encoder.setPipeline(specialized ? *unshadowed_pipeline : *pipeline, error) &&
             encoder.setFragmentBytes(
                 0, &constants, sizeof(constants), error) &&
             encoder.setFragmentTexture(
@@ -13111,6 +13153,10 @@ bool ALMetalWorldGBufferRenderer::encodeProjectorLighting(
         ALMetalDiagnosticTelemetry::recordMetrics(ALMetalDiagnosticTelemetry::currentFrameTag(),
             "projector_lamp_depth", {scene.light_count, depth_draws, certificate.valid,
                 input.width, input.height, 0, 0, 0});
+    if (telemetry && scene.unshadowed_projector)
+        ALMetalDiagnosticTelemetry::recordMetrics(ALMetalDiagnosticTelemetry::currentFrameTag(),
+            "unshadowed_projectors", {scene.light_count, unshadowed_draws, allow_unshadowed,
+                input.width, input.height, high_shadow, 0, 0});
     return encoded;
 }
 
