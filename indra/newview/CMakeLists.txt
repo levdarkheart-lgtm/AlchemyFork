@@ -1847,6 +1847,7 @@ if(AL_BUILD_VIEWER)
     llvlcomposition.h
     llvlmanager.h
     llvoavatar.h
+    llvoavatar_attachment_visibility.inl
     llvoavatarself.h
     llvocache.h
     llvograss.h
@@ -2722,6 +2723,7 @@ if(AL_BUILD_TESTS)
       tests/llviewerassetstats_test.cpp
       tests/llviewercontrollistener_test.cpp
       tests/llvocache_test.cpp
+      tests/llvoavatar_attachment_visibility_test.cpp
       tests/lutcube_test.cpp
       tests/noise_test.cpp
     UNIT
