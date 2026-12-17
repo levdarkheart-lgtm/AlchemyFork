@@ -30,7 +30,7 @@ complete ordinary canonical suite (manual/combined_pending remain explicit
 separate populations), plus affected native and focused correctness checks.
 No performance estimate is acceptance evidence.
 
-Step B is deferred until that run completes. Existing shadow overlap is
+Step B followed completion and triage of that run. Existing shadow overlap is
 nonpersistent/defaultOFF and requires1024 final native batches. Do not lower the
 gate or regroup projector jobs. Real FrameProfile/StageTimingWindow and shadow
 readback diagnostics force serial execution; the live OFF/ON/OFF comparison must
@@ -107,11 +107,28 @@ Capture stops before endMetalSpotShadowCapture joins a previous worker. Owner
 finalization excludes measured serial encode or pure join; invocation owner time
 excludes subsequent telemetry emission, which whole-frame timing must include.
 
-Pure accounting normal and ASan/UBSan checks pass6cases/134assertions. New actual
-shadow-task gate/CPU/query/pixel/retirement checks are prepared for execution in
-the canonical combined build. No Step C, filter, job regrouping or scheduling
-change is included. Review build/focused native checks and owner busy-club
-OFF/ON/OFF remain pending; there is no139live performance claim.
+Pure accounting normal and ASan/UBSan checks pass6cases/134assertions. The final
+canonical build70130/source eb904dc62feea90b43761988c1655aaab4ced921 passes all six
+focused suites with Metal API/GPU validation:41cases/15855assertions across CPU
+accounting, resource-plan native, shadow capture, encoding context, task and world
+diagnostics. The initial new task fixture reused an existing diagnostic filename;
+the writer correctly rejected it under O_EXCL. A test-only correction gives each
+new session a unique file and exposes its error before the fatal assertion. The
+failed receipt is retained; no production contract or assertion was relaxed.
+
+Final app checks pass346ARM64 slices, exact built/test/app metallib equality,
+source/OpenHTJ2K receipt and owned-import gates, deep strict ad-hoc signature,
+51-file harness and strict source audit. The synthetic local alpha tag used by
+verify_release is only a static verifier input; no tag or release was published.
+Executable SHA256 is
+dd97ba3e434d044aa23dea0f37e1d9b37bc128950e7b988facbf333ef53e344f;
+metallib is6248df7251016bcb1670f8e6d0f44280040c207166d5f0f965e8d33fecb39c1a.
+The app remains in build-Darwin-ninja-os-arm64-issue139/newview/Release; a private
+Start Shadow CPU Review.command starts that exact hash with normal profile,
+temporary overlap/interpolation/validation OFF controls and CPU-only recording.
+It copies no credentials and starts the byte-zero watcher for its exact PID/log.
+The two completed helper worktrees were removed after integration; their local
+branches/commits remain. The root review worktree and accepted prior app remain.
 
 ### CPU metric schema
 
@@ -138,6 +155,51 @@ instrumentation,4GPU-stage timing,5below1024,6worker decline,7budget,8native gro
 sets submitted; borrowed parent work can be encoded but not submitted here.
 
 Actual Frame Profile suppresses overlap. Use CPU-only telemetry and native
-presented/whole-frame measures for the club comparison, keeping camera/settings
-and scene settled across OFF/ON/OFF. No performance conclusion from the control
-value alone. A diagnostic launcher and source-pinned local app will be prepared.
+presented/whole-frame measures for the club comparison. No performance conclusion
+comes from the control value alone.
+
+## Owner-operated busy-club comparison, 17 December
+
+Build70130 runs fullscreen3456x2168, Spatial75%, EDR, High2, interpolationOFF and
+certified probe walkOFF. The owner selected one view and operated the overlap
+checkbox. Three35-second arms contain528/584/576complete20-row main invocations;
+one boundary crossing is excluded per arm. Every selected group is complete,
+with no failed/canceled view or accounting decline. All arms contain Step A,
+so this toggle comparison does not isolate its estimated resource-plan saving.
+
+| Median (range), ms unless FPS | OFF1 | ON | OFF2 |
+|---|---:|---:|---:|
+| Main shadow owner wall |36.02 (25.36–54.41)|30.49 (24.22–41.44)|31.77 (19.96–56.65)|
+| Main shadow owner CPU |35.94 (25.36–54.29)|24.58 (18.41–35.32)|31.70 (19.95–56.60)|
+| Existing displayed FPS, sampled1Hz |15 (13–16)|17 (15–18)|16 (13–20)|
+
+ON actually encodes/submits sun1 and both projectors on the worker in all584
+retained invocations. The other views remain serial below the unchanged1024
+native-batch gate. Against the closer OFF2 control, observed main CPU falls7.11ms
+but owner wall only1.29ms. Worker encoding itself is not cheaper. The three
+worker-CPU medians are2.00/3.87/2.48ms; pure join-wall medians1.35/1.95/2.50ms
+consume only about0.007/0.007/0.006ms of main CPU. The final projector wait covers
+nearly its whole encoding duration, limiting wall-time benefit. This is measured
+CPU offload with a smaller elapsed-time benefit, not a firm FPS percentage claim.
+
+Workloads drift despite the same view: sun1 native batches2062/1556/1515,
+projector0=3830/3073/2838 and projector1=2652/2110/2071. ON processes more batches
+than OFF2 in these views. Camera physical fields match exactly across OFF1/ON
+and each arm start; OFF2 ends with a2.4mm translation and unchanged axes. Shared
+union cull is unobserved, not measured0. Private JSON retains all six views' stage
+median/ranges, validity, counts, flags and denials. FPS is the existing rounded
+rolling native-presented display sampled1Hz, not an event-count estimate.
+
+Private evidence is under issue-139-shadow-cpu-20261217/club-20261217T184120Z,
+including comparison.md, shadow-cpu-summary-final.json, arms.json and review.md.
+Telemetry footer declares322contention drops globally,0full/budget/I/O loss;
+loss cannot be assigned per arm and complete groups do not prove zero lost whole
+invocations. Sequence ordering/gaps are not verified loss counts. All184824
+created/committed commands complete,0abandoned/pending at cutoff. Exact viewer
+and watcher exited, normal Goodbye18:49:14. Startup-to-Quit raw review is byte
+complete:289warnings,0ERROR/FATAL. Asset/material/texture/network and animation
+failures, plus unresolved UI warning families, remain explicit in private review.
+
+Overlap remains nonpersistent/defaultOFF. No Step C, filter, threshold, job
+regrouping, shadow push/PR/merge/release is included. Step A's full-suite baseline
+failures and the live workload/coverage limits above remain unresolved evidence.
