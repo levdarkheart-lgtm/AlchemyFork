@@ -424,3 +424,42 @@ Raw run/system-01 contains separate CPU/GPU reports, exact syscall/command joins
 cohorts, scripts and bounded export receipts. Both proposals are implemented and
 measured locally. Owner visual acceptance and publication remain pending; new
 controls stay default OFF. No push, PR, merge or release occurred.
+
+
+## Authorized remaining shadow preparation / serial path work
+
+Owner directs tackling the remaining CPU shadow preparation and serial fallbacks,
+then another grouped recording, and requests70157 for a separate quick test.
+Quick run starts23:10:06UTC, PID18709/watcher18710, source665b390812, exact qualified
+app; continuous byte-zero log review and actual OpenHTJ2K0.27.0 startup confirmed.
+No capture/GPU tests or agent camera/environment action during this owner test.
+Controls are under owner control (read-only snapshot includes interpolation and
+probe walkON); an initial overlap set/get raced an unknown override, so further
+writes stopped. Do not treat this quick session as a matched CPU comparison or
+reset the owner's settings. Wait for owner to finish/close before native checks.
+
+Reuse141/PPD855 and the full local candidate at a27b5ea842. Exclusive temporary
+helper branches/worktrees: issue-141-shadow-serial owns pipeline serial encode /
+lazy temporal cameras / opt-in admission evidence and native shadow-task tests;
+issue-141-shadow-camera owns bridge camera work and source-extracted semantic
+fixture; issue-141-source-lookup owns only private working-set table/owner compares
+and tests. Root owns integration, CMake/build and subsequent direct batch output
+construction after the first pipeline writer hands off. No concurrent pipeline
+writers; no new worker slots, weakened budgets, visibility/quality change or
+per-frame cache. All are Class1 CPU work/order changes; shader math stays70157.
+
+Source confirms serial renderSpotShadow can encode into its already-owned open
+batch without submission. Its FIFO dependency is before commit, so delaying only
+that join can overlap serial CPU encoding. The exact existing denial/map reason
+still needs actual per-view evidence; previous call stacks do not provide it.
+New numeric fields/row use the existing bounded CPU diagnostic stream only when
+explicitly enabled, with no per-draw clocks or unconditional formatted logs.
+
+Other bounded work removals: unused transformed bridge cameras in non-WORLD views;
+lazy allocation-free temporal guard cameras; direct construction of final small-
+family shadow batches; private identity lookup flat table and direct weak/shared
+owner comparison. Do not suppress per-view culling, LRU touches, dirty geometry
+rebuilds or publication pins: source/producer/lease semantics require those.
+No saving is promised from sample counts. One combined canonical qualification
+and owner-prepared recording follows; no private performance benchmark rounds,
+push/PR/merge/release or new capture is authorized before the owner-ready boundary.

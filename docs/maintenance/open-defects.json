@@ -3851,7 +3851,7 @@
     {
       "id": "PPD-855",
       "title": "Final shadow CPU joins precede independent main-view work",
-      "status": "ready_for_owner",
+      "status": "investigating",
       "next_action": "Owner reviews the local70157 combined result; attribute remaining endCapture serial/fallback joins and main shadow preparation using actual per-view batch/admission evidence before another repair. Keep default OFF and local."
     },
     {

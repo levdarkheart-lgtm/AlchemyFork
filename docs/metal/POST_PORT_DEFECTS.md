@@ -20837,7 +20837,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 ## PPD-855 — Final shadow CPU joins precede independent main-view work
 
-- Status: ready_for_owner
+- Status: investigating
 - Confirmation: reproduced
 - Owner: Issue141 club CPU follow-up
 - Discovered: 2026-12-17
@@ -20855,6 +20855,8 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-17: Combined70157/source665b390812 passes canonical build,21 focused CPU/API/GPU suites and app/source/OpenHT/signature gates. Full838 retains825pass/12baseline-family failures/1skip; names and117failed assertion signatures match70141. New exact Class1 and Class2 HDR/display fixtures pass, including actual SSR/projector selection. Viewer/watch launched for the owner-prepared next club timeline; no live performance/owner acceptance or publication is claimed.
 
 - 2026-12-17: Owner-prepared combined70157 club timeline saved/qualified and reduced; normalQuit22:57:15 with complete byte-zero review. Independent CPU/GPU reports and exact joins remain private. Main viewer-GPU gaps now mostly overlap main-thread work; residual shadow preparation/fallback is the next lead. No owner acceptance, push, merge or release inferred.
+
+- 2026-12-17: Owner authorizes next grouped CPU shadow preparation/serial-fallback work and another later recording. Preserve70157 for quick owner use. Source confirms encoding can precede the FIFO hard join while explicit commit remains ordered; bounded camera/packet/lookup work removals and opt-in per-view admission evidence are being prepared. Prior map/denial reason remains unknown until actual counters are collected. No new GPU study or publication.
 
 ## PPD-856 — Lamp fragments execute before zero-contribution distance rejection
 
