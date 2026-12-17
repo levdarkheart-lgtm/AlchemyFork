@@ -792,6 +792,10 @@ struct LLPipeline::MetalWorldSimpleCapture
             ALMetalDiagnosticTelemetry::recordMetrics(record.frame, "cpu_shadow_view_counts",
                 {index, view.flags, view.native_batches, view.logical_batches,
                  view.overlap_denial, valid, record.canceled, token});
+            if (view.flags & ALMetalShadowCPU::observed)
+                ALMetalDiagnosticTelemetry::recordMetrics(record.frame, "cpu_shadow_admission",
+                    {index, view.pending_at_admission, view.free_slots_at_admission,
+                     view.task_decline, view.packet_bytes, view.overlap_denial, record.canceled, token});
             ALMetalDiagnosticTelemetry::recordMetrics(record.frame, "cpu_shadow_view_wall_ns",
                 {index, view.cull.wall_ns, view.capture.wall_ns, view.serial_encode.wall_ns,
                  view.worker_encode.wall_ns, view.join_wait.wall_ns, view.owner_finalize.wall_ns, token});
@@ -16010,6 +16014,16 @@ void LLPipeline::endMetalSpotShadowCapture()
         cpu_view->native_batches = scene.batch_count;
         cpu_view->logical_batches = scene.source_batch_count;
     }
+    if (cpu_view)
+    {
+        cpu_view->pending_at_admission = static_cast<U32>(capture.shadow_encoding_count);
+        cpu_view->free_slots_at_admission = static_cast<U32>(std::count_if(
+            capture.shadow_encoding_slots.begin(), capture.shadow_encoding_slots.end(),
+            [](const auto& slot)
+            { return !slot.settling && !slot.pending && (!slot.task || !slot.task->active()); }));
+        cpu_view->task_decline = std::numeric_limits<U32>::max();
+        cpu_view->packet_bytes = 0;
+    }
     auto& overlap = capture.shadow_overlap_diagnostics;
     ++overlap.considered;
     static LLCachedControl<bool> overlap_requested(gSavedSettings, "RenderMetalShadowViewOverlap", false);
@@ -16082,6 +16096,7 @@ void LLPipeline::endMetalSpotShadowCapture()
             if (snapshot && capture.shadow_cpu_owners && !snapshot->retainCPUOwner(
                     capture.shadow_cpu_owners, capture.shadow_cpu_owners->ownedBytes()))
                 throw std::bad_alloc();
+            if (cpu_view && snapshot) cpu_view->packet_bytes = snapshot->ownedCPUBytes();
             const auto command = capture.renderer->commandBatchCompletion();
             bool started = false;
             if (slot && slot->task && snapshot)
@@ -16104,7 +16119,11 @@ void LLPipeline::endMetalSpotShadowCapture()
                 capture.shadow_visibility_queries.swap(capture.recycled_shadow_queries);
                 settle_visibility.deferred = true;
                 ++overlap.jobs; overlap.queries += scene.visibility_query_count;
-                if (cpu_view) cpu_view->flags |= ALMetalShadowCPU::worker;
+                if (cpu_view)
+                {
+                    cpu_view->flags |= ALMetalShadowCPU::worker;
+                    cpu_view->task_decline = static_cast<U32>(slot->task->lastDecline());
+                }
                 return;
             }
         }
@@ -16115,6 +16134,7 @@ void LLPipeline::endMetalSpotShadowCapture()
             cpu_view->overlap_denial = start_attempted ? 6 : 10;
             if (start_attempted && slot && slot->task)
             {
+                cpu_view->task_decline = static_cast<U32>(slot->task->lastDecline());
                 switch (slot->task->lastDecline())
                 {
                 case ALMetalShadowViewTask::Decline::budget: cpu_view->overlap_denial = 7; break;
