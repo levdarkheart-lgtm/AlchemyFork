@@ -327,6 +327,24 @@ if(AL_BUILD_TESTS)
     VERBATIM)
   add_custom_target(almetal_viewer_sky_handoff
     DEPENDS "${almetal_sky_stage}" "${almetal_sky_serial}" "${almetal_sky_receipt}")
+  set(almetal_small_capture_generated "${CMAKE_CURRENT_BINARY_DIR}/tests/viewer-small-capture")
+  set(almetal_small_capture_current "${almetal_small_capture_generated}/shadow_small_capture_current.inl")
+  set(almetal_small_capture_receipt "${almetal_small_capture_generated}/shadow_small_capture_source.txt")
+  set(almetal_small_capture_extractor "${CMAKE_CURRENT_SOURCE_DIR}/tests/extract_shadow_small_capture.cmake")
+  add_custom_command(
+    OUTPUT "${almetal_small_capture_current}" "${almetal_small_capture_receipt}"
+    COMMAND "${CMAKE_COMMAND}" "-DPIPELINE_SOURCE=${almetal_sky_pipeline}"
+            "-DOUTPUT_DIR=${almetal_small_capture_generated}" -P "${almetal_small_capture_extractor}"
+    DEPENDS "${almetal_sky_pipeline}" "${almetal_small_capture_extractor}"
+    COMMENT "Extracting the viewer small shadow capture for the native regression"
+    VERBATIM)
+  add_custom_target(almetal_viewer_small_capture
+    DEPENDS "${almetal_small_capture_current}" "${almetal_small_capture_receipt}")
+  set_property(SOURCE tests/almetal_shadow_capture_test.mm APPEND
+    PROPERTY OBJECT_DEPENDS "${almetal_small_capture_current}")
+  set_property(SOURCE tests/almetal_shadow_capture_test.mm APPEND
+    PROPERTY COMPILE_DEFINITIONS
+      "AL_METAL_SHADOW_SMALL_CAPTURE_CURRENT=\"${almetal_small_capture_current}\"")
   set(almetal_native_case_fragments
     tests/almetal_empty_light_pass_native.inl
     tests/almetal_probe_lighting_fusion_test.inl
@@ -337,6 +355,7 @@ if(AL_BUILD_TESTS)
     tests/almetal_world_scalar_recipe_test.inl
     tests/almetal_main_lighting_sky_handoff_test.inl
     tests/almetal_lamp_depth_render_test.inl
+    tests/almetal_shadow_small_capture_test.inl
   )
   set_property(SOURCE tests/almetal_main_lighting_renderpass_test.mm APPEND
     PROPERTY OBJECT_DEPENDS "${almetal_sky_stage}" "${almetal_sky_serial}")
@@ -473,7 +492,10 @@ if(AL_BUILD_TESTS)
     # Correctness cases exercise the selected production consumer policy.
     RESOURCE_LOCK apple_gpu
   )
-  add_dependencies(almetal_tests almetal_viewer_sky_handoff)
+  add_dependencies(almetal_tests almetal_viewer_sky_handoff almetal_viewer_small_capture)
+  set_source_files_properties(tests/almetal_shadow_small_capture_reference.inl
+    PROPERTIES HEADER_FILE_ONLY TRUE)
+  target_sources(almetal_tests PRIVATE tests/almetal_shadow_small_capture_reference.inl)
   # This TU owns fixtures and included cases only; it has no direct file-tagged
   # cases and must not create an empty per-file CTest entry.
   target_sources(almetal_tests PRIVATE tests/almetal_world_visibility_test.mm)

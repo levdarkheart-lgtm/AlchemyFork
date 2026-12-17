@@ -503,3 +503,5 @@ TEST_CASE("almetal: early shadow coalescing preserves real GPU raw depth",
         }
     }
 }
+
+#include "almetal_shadow_small_capture_test.inl"
