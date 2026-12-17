@@ -917,14 +917,15 @@ TEST_CASE("Direct probe walk exercises the main SSR specialization with matching
             }
             REQUIRE(square<pack.ref_sphere[1][3]*pack.ref_sphere[1][3]);
 
-            // Keep the main SSR owner and specialized PSO, but turn the trace
-            // contribution off for this signal control: SSR may otherwise
-            // replace the probe's gloss. Exercise all material/depth cells.
-            const auto saved_ssr=ssr.constants.config[1];ssr.constants.config[1]=0;
+            // A valid bound history requires config[1]==1. Zero iterations is
+            // the supported no-hit control: keep that readiness certificate,
+            // the main SSR owner and specialized PSO while preventing SSR
+            // from replacing probe gloss in every material/depth cell.
+            const auto saved_iterations=ssr.constants.trace[0];ssr.constants.trace[0]=0.f;
             const auto local_light=render(true);
             const auto saved_scale=pack.ref_params[1][1];pack.ref_params[1][1]=0.f;
             const auto local_dark=render(true);
-            pack.ref_params[1][1]=saved_scale;ssr.constants.config[1]=saved_ssr;
+            pack.ref_params[1][1]=saved_scale;ssr.constants.trace[0]=saved_iterations;
             CHECK(base_pso(local_light)==base_pso(on));CHECK(base_pso(local_dark)==base_pso(on));
             bool local_contribution=false;
             for(unsigned channel=0;channel<3;++channel)
