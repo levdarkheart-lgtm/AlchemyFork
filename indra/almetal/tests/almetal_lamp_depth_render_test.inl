@@ -80,6 +80,66 @@ std::vector<std::array<float, 4>> lampDisplayed(Inputs& inputs,
     return pixels;
 }
 
+// Real valid probe and frozen raw SSR history owners select the production
+// two-attachment memoryless SSR lamp PSOs, rather than merely compiling them.
+struct LampSSRInputs
+{
+    ALMetalWorldReflectionProbes probes;
+    ALMetalWorldScreenSpaceReflections ssr;
+    explicit LampSSRInputs(Inputs& inputs, bool enabled)
+    {
+        if (!enabled) return;
+        auto& f = inputs.f;
+        const unsigned width = inputs.gbuffer->descriptor().width;
+        const unsigned height = inputs.gbuffer->descriptor().height;
+        ALMetalTextureDescriptor descriptor;
+        descriptor.type = ALMetalTextureType::texture_cube_array;
+        descriptor.width = descriptor.height = descriptor.array_length = 1;
+        descriptor.format = ALMetalPixelFormat::rgba16_float;
+        auto radiance = ALMetalTexture::create(*f.device, descriptor, &f.error); REQUIRE(radiance);
+        descriptor.type = ALMetalTextureType::texture_2d;
+        descriptor.width = 4; descriptor.format = ALMetalPixelFormat::rgba32_uint;
+        auto sh = ALMetalTexture::create(*f.device, descriptor, &f.error); REQUIRE(sh);
+        descriptor.width = width; descriptor.height = height;
+        descriptor.format = ALMetalPixelFormat::rgba8_unorm;
+        auto color = ALMetalTexture::create(*f.device, descriptor, &f.error); REQUIRE(color);
+        descriptor.format = ALMetalPixelFormat::r32_float;
+        auto depth = ALMetalTexture::create(*f.device, descriptor, &f.error); REQUIRE(depth);
+        const std::array<std::uint16_t,4> gray{0x3000u,0x3000u,0x3000u,0x3c00u};
+        std::array<std::uint32_t,16> coefficients{};
+        std::vector<std::uint8_t> history(width*height*4, 64u);
+        std::vector<float> raw_depth(width*height, .75f);
+        auto command = f.device->makeCommandBuffer("Lamp frozen SSR and probe inputs", &f.error); REQUIRE(command);
+        for (unsigned face = 0; face < 6; ++face)
+            REQUIRE(radiance->upload(*command, 0, face, {}, gray.data(), 8, &f.error));
+        REQUIRE(sh->upload(*command, 0, 0, {}, coefficients.data(), 64, &f.error));
+        REQUIRE(color->upload(*command, 0, 0, {}, history.data(), width*4, &f.error));
+        REQUIRE(depth->upload(*command, 0, 0, {}, raw_depth.data(), width*4, &f.error));
+        REQUIRE(command->commitAndWait(&f.error));
+        probes.radiance_texture = radiance.get(); probes.irradiance_texture = sh.get();
+        probes.constants.config[0] = 1.f;
+        probes.constants.ref_sphere[0][3] = 100.f;
+        probes.constants.ref_params[0][0] = probes.constants.ref_params[0][1] = 1.f;
+        probes.constants.ref_params[0][2] = 1.f; probes.constants.ref_params[0][3] = -100.f;
+        probes.constants.ref_index[0][1] = -1;
+        ssr.scene_color = color.get(); ssr.scene_depth = depth.get();
+        // Inverse of the simple native reversed perspective used by these tests.
+        ssr.constants.projection[0] = ssr.constants.projection[5] = 1.f;
+        ssr.constants.projection[11] = -1.f; ssr.constants.projection[14] = 1.f;
+        std::copy_n(inputs.base.constants.inverse_projection, 16, ssr.constants.inverse_projection);
+        sky_test::identity(ssr.constants.inverse_modelview_delta);
+        ssr.constants.screen[0] = width; ssr.constants.screen[1] = ssr.constants.screen[2] = height;
+        ssr.constants.trace[0] = 4; ssr.constants.trace[1] = .1f;
+        ssr.constants.trace[2] = .04f; ssr.constants.trace[3] = .001f;
+        ssr.constants.sampling[0] = 1.f; ssr.constants.sampling[1] = 1.6f;
+        ssr.constants.config[0] = ssr.constants.config[1] = 1u;
+        inputs.base.legacy_environment = nullptr; inputs.base.constants.environment_config[0] = 0;
+        inputs.base.reflection_probes = &probes; inputs.base.screen_space_reflections = &ssr;
+        f.maps.push_back(std::move(radiance)); f.maps.push_back(std::move(sh));
+        f.maps.push_back(std::move(color)); f.maps.push_back(std::move(depth));
+    }
+};
+
 void perspectiveLampInputs(Inputs& inputs)
 {
     // Same exact float inverse is passed to base, points and projectors.
@@ -111,9 +171,9 @@ TEST_CASE("almetal: far-side lamp test preserves actual HDR depth and mixed lamp
         sky_test::Fixture f;
         for (bool hdr : {false, true}) for (bool normal_hdr : {false, true})
         for (bool pbr : {false, true}) for (bool queries : {false, true})
-        for (bool shadowed : {false, true})
+        for (bool shadowed : {false, true}) for (bool tiled : {false, true})
         {
-            CAPTURE(hdr, normal_hdr, pbr, queries, shadowed);
+            CAPTURE(hdr, normal_hdr, pbr, queries, shadowed, tiled);
             Inputs inputs(f, 31, 27, true, hdr, normal_hdr, pbr, queries);
             perspectiveLampInputs(inputs);
             if (shadowed)
@@ -123,6 +183,7 @@ TEST_CASE("almetal: far-side lamp test preserves actual HDR depth and mixed lamp
                 for (unsigned i = 0; i < inputs.projector_recipe.size(); ++i)
                     if (i % 2) inputs.projector_recipe[i].shadow_channel = -1;
             }
+            LampSSRInputs ssr(inputs, tiled);
             const auto original_points = inputs.point_recipe;
             const auto original_projectors = inputs.projector_recipe;
             REQUIRE(ALMetalLampDepth::certify(inputs.base.constants.inverse_projection, true).valid);
@@ -244,10 +305,12 @@ TEST_CASE("almetal: unshadowed projector specialization preserves mixed shadow o
         sky_test::Fixture f;
         for (bool hdr : {false, true}) for (bool normal_hdr : {false, true})
         for (bool pbr : {false, true}) for (unsigned quality : {0u, 1u, 2u})
+        for (bool tiled : {false, true})
         {
-            CAPTURE(hdr, normal_hdr, pbr, quality);
+            CAPTURE(hdr, normal_hdr, pbr, quality, tiled);
             Inputs inputs(f, 31, 27, true, hdr, normal_hdr, pbr);
             perspectiveLampInputs(inputs); inputs.enableShadows();
+            LampSSRInputs ssr(inputs, tiled);
             // Native quality is config.w's low two bits (reverse-Z is config.y).
             inputs.shadows.constants.config[3] = quality;
             for (unsigned i = 0; i < inputs.projector_recipe.size(); ++i)
