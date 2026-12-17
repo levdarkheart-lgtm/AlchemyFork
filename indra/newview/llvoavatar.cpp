@@ -12080,6 +12080,8 @@ bool LLVOAvatar::isImpostor()
     return isVisuallyMuted() || (sLimitNonImpostors && (mUpdatePeriod > 1));
 }
 
+#include "llvoavatar_attachment_visibility.inl"
+
 bool LLVOAvatar::shouldImpostorByRank(const F32 rank_factor) const
 {
     return sLimitNonImpostors && (mVisibilityRank > sMaxNonImpostors * rank_factor);
