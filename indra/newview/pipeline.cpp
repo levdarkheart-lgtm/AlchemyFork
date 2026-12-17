@@ -30,6 +30,7 @@
 #include "llviewerprecompiledheaders.h"
 
 #include "pipeline.h"
+#include "alpointerset.h"
 #include "alworldretentioninputs.h"
 #include "../almetal/almetalworldanimated.h"
 #include "../almetal/almetaldiagnostictelemetry.h"
@@ -669,7 +670,7 @@ struct LLPipeline::MetalWorldSimpleCapture
         std::vector<std::shared_ptr<const void>> publications;
         std::vector<std::shared_ptr<const ALMetalShadowSourceRecord>> sources;
         std::vector<std::shared_ptr<const ALMetalAttachmentPaletteRecord>> palettes;
-        std::unordered_set<const void*> resource_set;
+        ALPointerSet resource_set;
         void retainResource(std::shared_ptr<const void> resource)
         {
             if (!resource) return;
@@ -677,11 +678,11 @@ struct LLPipeline::MetalWorldSimpleCapture
             if (inserted)
             {
                 try { publications.push_back(std::move(resource)); }
-                catch (...) { resource_set.erase(at); throw; }
+                catch (...) { resource_set.eraseLatest(at); throw; }
             }
         }
-        std::unordered_set<const ALMetalShadowSourceRecord*> source_set;
-        std::unordered_set<const ALMetalAttachmentPaletteRecord*> palette_set;
+        ALPointerSet source_set;
+        ALPointerSet palette_set;
         const ALMetalShadowSourceRecord* retain(
             const std::shared_ptr<const ALMetalShadowSourceRecord>& source)
         {
@@ -691,7 +692,7 @@ struct LLPipeline::MetalWorldSimpleCapture
             if (inserted)
             {
                 try { sources.push_back(source); }
-                catch (...) { source_set.erase(at); throw; }
+                catch (...) { source_set.eraseLatest(at); throw; }
             }
             return record;
         }
@@ -704,7 +705,7 @@ struct LLPipeline::MetalWorldSimpleCapture
             if (inserted)
             {
                 try { palettes.push_back(palette); }
-                catch (...) { palette_set.erase(at); throw; }
+                catch (...) { palette_set.eraseLatest(at); throw; }
             }
             return record;
         }
@@ -1260,7 +1261,7 @@ struct LLPipeline::MetalWorldSimpleCapture
     struct WorldResourceLease
     {
         std::vector<std::shared_ptr<const void>> owners;
-        std::unordered_set<const void*> identities;
+        ALPointerSet identities;
         void retain(std::shared_ptr<const void> owner)
         {
             if (!owner) return;
@@ -1268,7 +1269,7 @@ struct LLPipeline::MetalWorldSimpleCapture
             if (inserted)
             {
                 try { owners.push_back(std::move(owner)); }
-                catch (...) { identities.erase(at); throw; }
+                catch (...) { identities.eraseLatest(at); throw; }
             }
         }
     };
