@@ -5,6 +5,7 @@
  */
 #include "../almetalshadowtask.h"
 #include "../almetalshadowprepare.h"
+#include "../almetaldiagnostictelemetry.h"
 #include "llmath.h"
 #include "llmatrix4a.h"
 #import <Metal/Metal.h>
@@ -16,10 +17,12 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <iostream>
 #include <stdexcept>
 #include <thread>
 #include <unordered_set>
+#include <time.h>
 
 namespace
 {
@@ -244,6 +247,34 @@ std::vector<std::uint64_t> queryValues(const std::shared_ptr<ALMetalVisibilityRe
     for (std::size_t i = 0; i < values.size(); ++i) REQUIRE(results->wait(i, values[i]));
     return values;
 }
+struct DiagnosticSession
+{
+    std::filesystem::path directory;
+    std::uint64_t session = 0;
+    DiagnosticSession()
+    {
+        ALMetalDiagnosticTelemetry::stop();
+        char pattern[]="/tmp/almetal-shadow-task-timing-XXXXXX";
+        const auto* path=mkdtemp(pattern);REQUIRE(path);directory=path;
+    }
+    ~DiagnosticSession()
+    {
+        ALMetalDiagnosticTelemetry::stop();
+        std::error_code ignored;std::filesystem::remove_all(directory,ignored);
+    }
+    void enable(bool value)
+    {
+        namespace D=ALMetalDiagnosticTelemetry;
+        if(!value){D::stop();return;}
+        if(D::enabled())return;
+        // Telemetry intentionally refuses to overwrite a completed session.
+        D::Config config;config.path=(directory/("events-"+std::to_string(++session)+".jsonl")).string();
+        config.source_sha="a2bad50f4499a7a5531f5086480c30f117d1a1b1";
+        config.build_id="shadow-task-timing-contract";
+        std::string error;const bool started=D::start(config,&error);INFO(error);
+        REQUIRE(started);REQUIRE(error.empty());
+    }
+};
 }
 
 TEST_CASE("almetal: production shadow task adopts one command while the owner captures the next view",
@@ -311,6 +342,247 @@ TEST_CASE("almetal: production shadow task adopts one command while the owner ca
         REQUIRE(f.renderer->renderSpotShadow(*expected_target, 1, next_reference, &f.error));
         CHECK(f.read(*target, 1) == f.read(*expected_target, 1));
         CHECK_FALSE(task->finish().submitted);
+    }
+}
+
+TEST_CASE("almetal: shadow task CPU observations follow captured diagnostic gates and preserve output",
+          "[almetal][shadow-view-task]")
+{
+    @autoreleasepool
+    {
+        DiagnosticSession diagnostics;
+        Fixture f;Plan plan(f,32);Capture capture;
+        auto expected_target=f.target(),target=f.target();
+        plan.produce(capture,0,true);
+        std::shared_ptr<ALMetalVisibilityResultBatch> reference_queries;
+        REQUIRE(f.renderer->renderSpotShadow(*expected_target,0,capture.scene(),&f.error,&reference_queries));
+        const auto expected=f.read(*expected_target,0);
+        const auto expected_queries=queryValues(reference_queries);
+        REQUIRE(expected_queries.size()==2);REQUIRE(expected_queries[0]>0);CHECK(expected_queries[1]==0);
+        auto task=f.task();
+        const auto idle=task->finish(false);
+        CHECK_FALSE(idle.encode_cpu_valid);CHECK_FALSE(idle.join_wait_valid);CHECK_FALSE(idle.join_wait_cpu_valid);
+        CHECK(idle.encode_cpu_ns==0);CHECK(idle.join_wait_ns==0);CHECK(idle.join_wait_cpu_ns==0);
+        timespec cpu_probe{};
+        const bool cpu_clock_available=clock_gettime(CLOCK_THREAD_CPUTIME_ID,&cpu_probe)==0 &&
+            cpu_probe.tv_sec>=0 && cpu_probe.tv_nsec>=0 && cpu_probe.tv_nsec<1000000000L;
+        for(unsigned mode=0;mode<4;++mode)
+        {
+            // Same-on/off modes check the ordinary contract. The two crossed
+            // modes prove worker eligibility is captured by start, while the
+            // owner independently captures join eligibility at finish.
+            const bool at_start=mode==1||mode==2,at_finish=mode==1||mode==3;
+            const bool submit=mode!=2;
+            CAPTURE(mode,at_start,at_finish,submit,cpu_clock_available);
+            diagnostics.enable(at_start);
+            const std::uint64_t frame=300+mode;
+            REQUIRE(f.renderer->beginShadowFrameBatch(frame,"Shadow task diagnostic timing contract",&f.error));
+            plan.produce(capture,0,true);auto packet=capture.take(f.error);
+            ALNativeFrameBudget budget;ALNativeFrameBudget::FrameInputs inputs;inputs.frame=frame;budget.beginFrame(inputs);
+            const auto commits=ALMetalDevice::committedCommandBufferCount();
+            REQUIRE(task->start(*f.renderer,frame,packet,target,0,&budget,&f.error));
+            REQUIRE_FALSE(packet);REQUIRE(task->active());
+            diagnostics.enable(at_finish);
+            auto outcome=task->finish(submit,&f.error);INFO(f.error);
+            REQUIRE(outcome.encoded);CHECK(outcome.submitted==submit);REQUIRE(outcome.packet);
+            CHECK_FALSE(task->active());CHECK_FALSE(outcome.worker_is_owner);
+            CHECK(outcome.encode_ns>0);CHECK(outcome.encode_finished_ns>=outcome.encode_started_ns);
+            CHECK(outcome.encode_ns==outcome.encode_finished_ns-outcome.encode_started_ns);
+            CHECK(outcome.encode_cpu_valid==(at_start&&cpu_clock_available));
+            CHECK(outcome.join_wait_valid==at_finish);
+            CHECK(outcome.join_wait_cpu_valid==(at_finish&&cpu_clock_available));
+            if(outcome.encode_cpu_valid)CHECK(outcome.encode_cpu_ns>0);
+            else CHECK(outcome.encode_cpu_ns==0);
+            // A completed job can give a measured zero wait; validity, rather
+            // than a positive duration, distinguishes that from disabled data.
+            if(!outcome.join_wait_valid)CHECK(outcome.join_wait_ns==0);
+            if(!outcome.join_wait_cpu_valid)CHECK(outcome.join_wait_cpu_ns==0);
+            CHECK(ALMetalDevice::committedCommandBufferCount()==commits+unsigned(submit));
+            CHECK(budget.snapshot().preparation_in_flight==1);
+            if(submit)
+            {
+                settle(outcome.completion);
+                CHECK(f.read(*target,0)==expected);
+                CHECK(queryValues(outcome.visibility_results)==expected_queries);
+            }
+            else
+            {
+                CHECK_FALSE(outcome.visibility_results);
+                REQUIRE(outcome.completion);CHECK(outcome.completion->isComplete());
+            }
+            outcome.packet.reset();
+            CHECK(budget.snapshot().preparation_in_flight==0);
+            CHECK(budget.snapshot().preparation_bytes_in_flight==0);
+        }
+    }
+}
+
+TEST_CASE("almetal: two shadow slots preserve ordered commands and independent queries while capturing a third view",
+          "[almetal][shadow-view-task][shadow-two-slots]")
+{
+    @autoreleasepool
+    {
+        Fixture f; Plan plan(f, 1158); Capture capture;
+        auto target = f.target(), reference = f.target();
+        std::array<std::vector<float>, 3> expected;
+        std::array<std::vector<std::uint64_t>, 3> expected_queries;
+        const auto produce = [&](unsigned view)
+        {
+            plan.produce(capture, view, true);
+            // Different results catch accidental cross-slot query attachment.
+            if (view == 1) capture.queries[0].center[0] = 4.f;
+        };
+        for (unsigned view = 0; view < 3; ++view)
+        {
+            produce(view);
+            REQUIRE(alMetalShadowViewWorkEligibility(capture.batches.size()) ==
+                    ALMetalShadowViewWorkEligibility::eligible);
+            std::shared_ptr<ALMetalVisibilityResultBatch> results;
+            REQUIRE(f.renderer->renderSpotShadow(*reference, view, capture.scene(), &f.error, &results));
+            expected[view] = f.read(*reference, view); expected_queries[view] = queryValues(results);
+            REQUIRE(expected_queries[view].size() == 2);
+        }
+        REQUIRE(expected_queries[0][0] > 0); REQUIRE(expected_queries[1][0] == 0);
+        auto first = f.task(), second = f.task(), denied = f.task();
+        ALNativeFrameBudget budget; budget.beginFrame(ALNativeFrameBudget::FrameInputs{});
+        std::array<Completion, 3> originals;
+        std::array<std::weak_ptr<const void>, 2> cpu_owners;
+        std::vector<unsigned> settlements;
+        const auto owner_thread = std::this_thread::get_id();
+        const auto begin = [&](unsigned view)
+        {
+            REQUIRE(f.renderer->beginShadowFrameBatch(100, "Two-slot original shadow command", &f.error));
+            originals[view] = f.renderer->commandBatchCompletion();
+            REQUIRE(originals[view]);
+            REQUIRE(f.renderer->observeCommandBatchSettlement([&, view](bool submitted)
+            {
+                CHECK(std::this_thread::get_id() == owner_thread); CHECK(submitted);
+                settlements.push_back(view);
+            }, &f.error));
+            produce(view);
+        };
+        GPUGate gate(*f.device);
+        const auto committed = ALMetalDevice::committedCommandBufferCount();
+        for (unsigned view = 0; view < 2; ++view)
+        {
+            begin(view); auto packet = capture.take(f.error);
+            auto owner = std::make_shared<const std::array<std::byte, 1024>>(); cpu_owners[view] = owner;
+            REQUIRE(packet->retainCPUOwner(owner, sizeof(*owner))); owner.reset();
+            auto& task = view == 0 ? first : second;
+            REQUIRE(task->start(*f.renderer, 100, packet, target, view, &budget, &f.error));
+            REQUIRE_FALSE(packet); CHECK(task->active()); CHECK_FALSE(originals[view]->isComplete());
+        }
+        CHECK(budget.snapshot().preparation_in_flight == 2);
+        CHECK(settlements.empty()); CHECK(f.renderer->shadowEncodingActive());
+        CHECK_FALSE(f.renderer->reloadShaders(&f.error));
+        // The owner can capture a third command without joining either job.
+        begin(2); auto packet = capture.take(f.error); const auto* packet_identity = packet.get();
+        const auto retained = budget.snapshot().preparation_bytes_in_flight;
+        CHECK_FALSE(denied->start(*f.renderer, 100, packet, target, 2, &budget, &f.error));
+        CHECK(denied->lastDecline() == ALMetalShadowViewTask::Decline::budget);
+        CHECK(packet.get() == packet_identity); CHECK(f.renderer->commandBatchCompletion() == originals[2]);
+        CHECK(budget.snapshot().preparation_bytes_in_flight == retained);
+
+        auto a = first->finish(true, &f.error); INFO(f.error); REQUIRE(a.submitted); REQUIRE(a.packet);
+        CHECK(a.completion == originals[0]); CHECK(settlements == std::vector<unsigned>{0});
+        CHECK(f.renderer->commandBatchCompletion() == originals[2]); CHECK(second->active());
+        REQUIRE(a.visibility_results); CHECK(a.visibility_results->status() == ALMetalVisibilityResultBatch::Status::pending);
+        CHECK(budget.snapshot().preparation_in_flight == 2); CHECK_FALSE(cpu_owners[0].expired());
+        REQUIRE(a.packet->recycleBatches(capture.batches));
+        CHECK(budget.snapshot().preparation_in_flight == 2); CHECK_FALSE(cpu_owners[0].expired());
+        REQUIRE(a.packet->recycleQueries(capture.queries)); a.packet.reset();
+        CHECK(budget.snapshot().preparation_in_flight == 1); CHECK(cpu_owners[0].expired());
+        CHECK_FALSE(originals[0]->isComplete());
+        // Reuse only the joined slot; its older native command is still live.
+        REQUIRE(first->start(*f.renderer, 100, packet, target, 2, &budget, &f.error));
+        CHECK(second->active()); CHECK(first->active()); CHECK(budget.snapshot().preparation_in_flight == 2);
+        auto b = second->finish(true, &f.error); REQUIRE(b.submitted); REQUIRE(b.packet);
+        CHECK(b.completion == originals[1]); CHECK(settlements == std::vector<unsigned>{0, 1});
+        REQUIRE(b.visibility_results); CHECK(b.visibility_results != a.visibility_results);
+        CHECK(b.visibility_results->status() == ALMetalVisibilityResultBatch::Status::pending);
+        CHECK_FALSE(cpu_owners[1].expired()); CHECK(f.renderer->shadowEncodingActive());
+        auto c = first->finish(true, &f.error); REQUIRE(c.submitted); REQUIRE(c.packet);
+        CHECK(c.completion == originals[2]); CHECK(settlements == std::vector<unsigned>{0, 1, 2});
+        CHECK_FALSE(f.renderer->shadowEncodingActive()); CHECK_FALSE(f.renderer->commandBatchActive());
+        CHECK(ALMetalDevice::committedCommandBufferCount() == committed + 3);
+        CHECK(budget.snapshot().preparation_in_flight == 2);
+        b.packet.reset(); CHECK(cpu_owners[1].expired()); CHECK(budget.snapshot().preparation_in_flight == 1);
+        c.packet.reset(); CHECK(budget.snapshot().preparation_in_flight == 0);
+        CHECK(budget.snapshot().preparation_bytes_in_flight == 0);
+        for (const auto& completion : originals) CHECK_FALSE(completion->isComplete());
+        gate.release();
+        const std::array results{a.visibility_results, b.visibility_results, c.visibility_results};
+        for (unsigned view = 0; view < 3; ++view)
+        {
+            settle(originals[view]); CHECK(f.read(*target, view) == expected[view]);
+            CHECK(queryValues(results[view]) == expected_queries[view]);
+        }
+        CHECK_FALSE(first->finish(false).packet); CHECK_FALSE(second->finish(false).packet);
+    }
+}
+
+TEST_CASE("almetal: canceling two shadow slots and an open producer cannot submit any prefix or release retained CPU debt early",
+          "[almetal][shadow-view-task][shadow-two-slots]")
+{
+    @autoreleasepool
+    {
+        Fixture f; Plan plan(f, 1158); Capture capture; auto target = f.target();
+        std::array<std::vector<float>, 3> expected;
+        for (unsigned view = 0; view < 3; ++view)
+        {
+            plan.produce(capture, view, true);
+            REQUIRE(f.renderer->renderSpotShadow(*target, view, capture.scene(), &f.error));
+            expected[view] = f.read(*target, view);
+        }
+        auto first = f.task(), second = f.task();
+        ALNativeFrameBudget budget; budget.beginFrame(ALNativeFrameBudget::FrameInputs{});
+        std::array<Completion, 3> originals;
+        std::array<std::weak_ptr<const void>, 2> cpu_owners;
+        std::vector<unsigned> settlements;
+        const auto owner_thread = std::this_thread::get_id();
+        const auto committed = ALMetalDevice::committedCommandBufferCount();
+        for (unsigned view = 0; view < 3; ++view)
+        {
+            REQUIRE(f.renderer->beginShadowFrameBatch(101, "Cancel two shadow slots and producer", &f.error));
+            originals[view] = f.renderer->commandBatchCompletion();
+            REQUIRE(f.renderer->observeCommandBatchSettlement([&, view](bool submitted)
+            {
+                CHECK(std::this_thread::get_id() == owner_thread); CHECK_FALSE(submitted);
+                settlements.push_back(view);
+            }, &f.error));
+            plan.produce(capture, view, true);
+            for (auto& batch : capture.batches) batch.modelview_projection[14] += .25f;
+            // A real encoded prefix belongs to each exact command being
+            // canceled, including the still-open third producer command.
+            REQUIRE(f.renderer->renderSpotShadow(*target, view, capture.scene(), &f.error));
+            if (view == 2) break;
+            auto packet = capture.take(f.error);
+            auto owner = std::make_shared<const std::array<std::byte, 1024>>(); cpu_owners[view] = owner;
+            REQUIRE(packet->retainCPUOwner(owner, sizeof(*owner))); owner.reset();
+            auto& task = view == 0 ? first : second;
+            REQUIRE(task->start(*f.renderer, 101, packet, target, view, &budget, &f.error));
+        }
+        CHECK(budget.snapshot().preparation_in_flight == 2); CHECK(settlements.empty());
+        const auto retained_bytes = budget.snapshot().preparation_bytes_in_flight;
+        auto outcome = first->finish(false, &f.error); REQUIRE(outcome.encoded); CHECK_FALSE(outcome.submitted);
+        REQUIRE(outcome.packet); CHECK_FALSE(outcome.visibility_results); CHECK(outcome.completion == originals[0]);
+        CHECK(settlements == std::vector<unsigned>{0}); CHECK_FALSE(cpu_owners[0].expired());
+        CHECK(budget.snapshot().preparation_bytes_in_flight == retained_bytes);
+        CHECK(f.renderer->commandBatchCompletion() == originals[2]); CHECK(second->active());
+        second.reset(); CHECK(settlements == std::vector<unsigned>{0, 1});
+        CHECK(cpu_owners[1].expired()); CHECK(budget.snapshot().preparation_in_flight == 1);
+        f.renderer->cancelCommandBatch(); CHECK(settlements == std::vector<unsigned>{0, 1, 2});
+        CHECK_FALSE(f.renderer->shadowEncodingActive());
+        Packet::Batches batches; Packet::Queries queries;
+        REQUIRE(outcome.packet->recycleQueries(queries));
+        CHECK(budget.snapshot().preparation_in_flight == 1); CHECK_FALSE(cpu_owners[0].expired());
+        REQUIRE(outcome.packet->recycleBatches(batches)); outcome.packet.reset();
+        CHECK(cpu_owners[0].expired()); CHECK(budget.snapshot().preparation_in_flight == 0);
+        CHECK(budget.snapshot().preparation_bytes_in_flight == 0);
+        CHECK(ALMetalDevice::committedCommandBufferCount() == committed);
+        for (unsigned view = 0; view < 3; ++view)
+        { REQUIRE(originals[view]); CHECK(originals[view]->isComplete()); CHECK(f.read(*target, view) == expected[view]); }
+        CHECK_FALSE(first->finish(false).packet);
     }
 }
 

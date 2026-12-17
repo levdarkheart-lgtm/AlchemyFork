@@ -8046,6 +8046,27 @@
     <key>Type</key><string>Boolean</string>
     <key>Value</key><integer>0</integer>
   </map>
+  <key>RenderMetalShadowLateJoin</key>
+  <map>
+    <key>Comment</key><string>Local experiment: defer successful ordinary main-view shadow joins until required, submitting completed views at main phase boundaries. Requires Shadow View Overlap. Existing cancellation, query and consumer ordering remain authoritative.</string>
+    <key>Persist</key><integer>0</integer>
+    <key>Type</key><string>Boolean</string>
+    <key>Value</key><integer>0</integer>
+  </map>
+  <key>RenderMetalLampDepthReject</key>
+  <map>
+    <key>Comment</key><string>Local experiment: conservatively reject main reverse-Z lamp fragments beyond their sphere reach before shading. Unsupported projection and attachment modes use the reference path.</string>
+    <key>Persist</key><integer>0</integer>
+    <key>Type</key><string>Boolean</string>
+    <key>Value</key><integer>0</integer>
+  </map>
+  <key>RenderMetalUnshadowedProjector</key>
+  <map>
+    <key>Comment</key><string>Local experiment: select a dedicated unshadowed projector fragment function for certified ordinary main lighting. Reference shadow-capable shader remains available; disabled until owner evaluation.</string>
+    <key>Persist</key><integer>0</integer>
+    <key>Type</key><string>Boolean</string>
+    <key>Value</key><integer>0</integer>
+  </map>
   <key>RenderMetalGroupSourceStability</key>
   <map>
     <key>Comment</key><string>Diagnostic delay of optional group compilation until the same publisher revision is observed in two outer frames. Requires GroupSources; required current native rendering remains active.</string>

@@ -753,6 +753,8 @@ private:
     //--------------------------------------------------------------------
 public:
     virtual bool isImpostor();
+    // Current attachment visibility, evaluated independently for each caller.
+    bool        shouldCullAttachment(bool impostor_render);
     bool        shouldImpostor(const F32 rank_factor = 1.0);
     // the rank half of shouldImpostor, for callers that have already
     // established this avatar is neither self nor visually muted

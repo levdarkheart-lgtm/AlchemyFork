@@ -375,6 +375,8 @@ public:
 #if LL_DARWIN
     // Submit one requested avatar profile after current main shadows exist.
     void processMetalAvatarProfiles();
+    // Submit completed deferred shadow views without waiting, at main phases.
+    void finishCompletedMetalShadowEncoding();
 #endif
 
     // generate an impostor for the given avatar

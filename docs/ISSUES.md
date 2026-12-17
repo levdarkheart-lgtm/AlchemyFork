@@ -1,5 +1,7 @@
 # Issues and known limitations
 
+- [Issue141 — accepted70157 performance stack](metal/work/active/issue-141-club-cpu.md): owner completes quick test and explicitly approves main merge/push/release. Application/tools exactly665b390812;21focused/API+GPU/app gates pass, full838 retains12baseline failures/1skip. Later CPU preparation remains local under [Issue142](metal/work/active/issue-142-shadow-preparation.md).
+- [Issue139 — shadow CPU review](metal/work/active/issue-139-shadow-cpu.md): local Step A resource bookkeeping and full suite first, then opt-in per-view CPU observations/defaultOFF overlap build; no Step C or code publication.
 - [Issue137 — certified direct probe walk](metal/work/active/issue-137-probe-direct-walk.md): local default-OFF review build70122 passes canonical build, CPU and focused Metal API/GPU/render/cache checks; autonomous Home OFF/ON/OFF shows about15% sampled presentedFPS gain and5.25–6.06ms less lighting work. Actual activation and matching camera/settings are verified; broad visual/mode checks remain limited. Owner now explicitly authorizes scoped PR/main merge and push, retaining defaultOFF.
 - [Issue133 — automatic bounded AO blur](metal/work/active/issue-133-ao-blur.md): owner accepted exact-output stage improvement and authorized removal of the toggle, main merge and GitHub push; final production build/app/affected GPU checks passed; merged through PR135/eb06d3a985; issue133 closed.
 Start with the selected GitHub issue and its PPD record, rather than reading the

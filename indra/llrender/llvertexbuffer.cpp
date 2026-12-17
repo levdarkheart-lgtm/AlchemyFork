@@ -41,6 +41,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <new>
 #include <utility>
 
 //Next Highest Power Of Two
@@ -69,6 +70,158 @@ namespace
     // wrappers alive independently of LLVertexBuffer until the frame timeline
     // says every possible reader is finished.
     MetalBufferGenerations sRetiredMetalBuffers;
+
+    // Only the fresh immediate producer participates. Pending entries count
+    // against both limits, so delayed CPU packets/GPU work cannot grow this
+    // cache. A miss or full cache keeps the original allocation/retirement.
+    constexpr U32 IMMEDIATE_MIN_BYTES = 256;
+    constexpr U32 IMMEDIATE_CLASSES = 10; // through 128 KiB (4096 vertices)
+    constexpr U32 IMMEDIATE_MAX_BUFFER_BYTES = IMMEDIATE_MIN_BYTES << (IMMEDIATE_CLASSES - 1);
+    constexpr U64 IMMEDIATE_MAX_BYTES = 16 * 1024 * 1024;
+    constexpr U32 IMMEDIATE_MAX_BUFFERS = 2048;
+    struct ImmediateBufferGeneration : MetalBufferGeneration
+    {
+        U64 epoch;
+        ImmediateBufferGeneration(std::shared_ptr<ALMetalBuffer> buffer, U32 frame, U64 generation)
+        : MetalBufferGeneration(std::move(buffer), frame), epoch(generation) {}
+    };
+    using ImmediateBufferGenerations = std::vector<ImmediateBufferGeneration>;
+    struct ImmediateBuffers
+    {
+        ImmediateBufferGenerations pending;
+        ImmediateBufferGenerations ready;
+    };
+    std::array<ImmediateBuffers, IMMEDIATE_CLASSES> sImmediateBuffers;
+    U64 sImmediateBufferBytes = 0;
+    U32 sImmediateBufferCount = 0;
+    U32 sImmediateCollectionFrame = 0;
+    U64 sImmediateDeviceEpoch = 1;
+
+    U32 immediate_buffer_class(U32 size)
+    {
+        U32 index = 0;
+        while (index + 1 < IMMEDIATE_CLASSES && (IMMEDIATE_MIN_BYTES << index) < size) ++index;
+        return index;
+    }
+
+    bool immediate_buffer_writable(const MetalBufferGeneration& generation)
+    {
+        return generation.first.use_count() == 1 &&
+            gGL.frameFences().isComplete(generation.second) &&
+            generation.first->resourceView().canWriteFromCPU();
+    }
+
+    void clear_immediate_buffers(bool drain = false) noexcept
+    {
+        // Detaching a device/authority need not end the open frame: queued
+        // CPU batches can still hold raw wrapper pointers. Keep unresolved
+        // entries, charged against the same bounds, until their readers end.
+        // Only cleanupClass's existing scheduler-drained contract can bypass
+        // those checks. Erasing in place also keeps this noexcept path free
+        // from retirement-container allocations.
+        for (auto& buffers : sImmediateBuffers)
+        {
+            for (auto* entries : {&buffers.pending, &buffers.ready})
+            {
+                std::erase_if(*entries, [drain](const auto& generation)
+                {
+                    if (!drain && !immediate_buffer_writable(generation)) return false;
+                    sImmediateBufferBytes -= generation.first->length();
+                    --sImmediateBufferCount;
+                    return true;
+                });
+                if (entries->empty()) ImmediateBufferGenerations{}.swap(*entries);
+            }
+        }
+        sImmediateCollectionFrame = 0;
+        // Existing owners from a previous authority/device/class lifetime may
+        // still retire later; they must never repopulate the new cache.
+        ++sImmediateDeviceEpoch;
+    }
+
+    bool cache_immediate_buffer(std::shared_ptr<ALMetalBuffer>& buffer,
+                                U32 last_read_frame, U64 epoch)
+    {
+        if (!buffer || epoch != sImmediateDeviceEpoch || !buffer->resourceView() ||
+            sImmediateBufferCount == IMMEDIATE_MAX_BUFFERS ||
+            buffer->length() > IMMEDIATE_MAX_BYTES - sImmediateBufferBytes)
+            return false;
+        const auto index = immediate_buffer_class(buffer->length());
+        if (buffer->length() != (IMMEDIATE_MIN_BYTES << index)) return false;
+        ImmediateBufferGeneration generation{std::move(buffer), last_read_frame, epoch};
+        auto& buffers = sImmediateBuffers[index];
+        auto& destination = immediate_buffer_writable(generation) ? buffers.ready : buffers.pending;
+        const auto bytes = generation.first->length();
+        try { destination.push_back(std::move(generation)); }
+        catch (const std::bad_alloc&)
+        {
+            buffer = std::move(generation.first);
+            return false;
+        }
+        sImmediateBufferBytes += bytes;
+        ++sImmediateBufferCount;
+        return true;
+    }
+
+    std::shared_ptr<ALMetalBuffer> take_immediate_buffer(U32 size)
+    {
+        if (size > IMMEDIATE_MAX_BUFFER_BYTES) return {};
+        // Frame completion changes at frame boundaries. Scan pending entries
+        // once per logical frame, rather than once per UI batch while all of
+        // this frame's readers are still outstanding. Late command/CPU lease
+        // retirement simply becomes eligible at the next frame.
+        const U32 frame = gGL.frameFences().frame();
+        if (sImmediateCollectionFrame != frame)
+        {
+            sImmediateCollectionFrame = frame;
+            for (auto& buffers : sImmediateBuffers)
+            {
+                for (std::size_t at = 0; at < buffers.pending.size();)
+                {
+                    if (immediate_buffer_writable(buffers.pending[at]))
+                    {
+                        if (buffers.pending[at].epoch == sImmediateDeviceEpoch)
+                        {
+                            try { buffers.ready.push_back(std::move(buffers.pending[at])); }
+                            catch (const std::bad_alloc&) { break; }
+                        }
+                        else
+                        {
+                            sImmediateBufferBytes -= buffers.pending[at].first->length();
+                            --sImmediateBufferCount;
+                        }
+                        buffers.pending[at] = std::move(buffers.pending.back());
+                        buffers.pending.pop_back();
+                    }
+                    else ++at;
+                }
+            }
+        }
+        auto& buffers = sImmediateBuffers[immediate_buffer_class(size)];
+        while (!buffers.ready.empty())
+        {
+            auto generation = std::move(buffers.ready.back());
+            buffers.ready.pop_back();
+            // A weak CPU lease or externally encoded reader may have become
+            // live since collection. Recheck before exposing writable bytes.
+            if (!immediate_buffer_writable(generation))
+            {
+                try { buffers.pending.push_back(std::move(generation)); }
+                catch (const std::bad_alloc&)
+                {
+                    // The pop left enough ready capacity to restore it.
+                    buffers.ready.push_back(std::move(generation));
+                    break;
+                }
+                continue;
+            }
+            sImmediateBufferBytes -= generation.first->length();
+            --sImmediateBufferCount;
+            if (generation.epoch != sImmediateDeviceEpoch) continue;
+            return std::move(generation.first);
+        }
+        return {};
+    }
 
     void collect_retired_metal_buffers(bool drain = false)
     {
@@ -505,6 +658,7 @@ void LLVertexBuffer::cleanupClass()
     // gGL.shutdown() drains the scheduler before LLVertexBuffer cleanup, so
     // no native command can still reference a globally retired generation.
     collect_retired_metal_buffers(true);
+    clear_immediate_buffers(true);
 #endif
 }
 
@@ -577,11 +731,13 @@ void LLVertexBuffer::markMetalDirty(bool indices, U32 begin, U32 end)
 
 void LLVertexBuffer::setMetalDevice(ALMetalDevice* device)
 {
+    if (device != sMetalDevice) clear_immediate_buffers();
     sMetalDevice = device;
 }
 
 void LLVertexBuffer::setMetalBufferAuthority(bool enabled) noexcept
 {
+    if (!enabled) clear_immediate_buffers();
     sMetalBufferAuthority.store(enabled, std::memory_order_release);
 }
 
@@ -935,11 +1091,12 @@ void LLVertexBuffer::destroyGLBuffer()
     collect_retired_metal_buffers();
     for (MetalBufferGeneration& generation : mRetiredMetalBuffers)
     {
-        retire_metal_buffer(
-            std::move(generation.first), generation.second);
+        if (!cache_immediate_buffer(generation.first, generation.second, mImmediatePoolEpoch))
+            retire_metal_buffer(std::move(generation.first), generation.second);
     }
     mRetiredMetalBuffers.clear();
-    if (mMetalBufferInitialized)
+    if (!cache_immediate_buffer(mMetalBuffer, mMetalBufferLastReadFrame, mImmediatePoolEpoch) &&
+        mMetalBufferInitialized)
     {
         retire_metal_buffer(
             std::move(mMetalBuffer), mMetalBufferLastReadFrame);
@@ -949,6 +1106,8 @@ void LLVertexBuffer::destroyGLBuffer()
         mMetalBuffer.reset();
     }
     mMetalBufferInitialized = false;
+    mImmediatePoolEpoch = 0;
+    mMetalBufferLastReadFrame = 0;
     mNativeWriteFailureCount = 0;
     mNativeRewriteMask = 0;
     if (had_native_buffer) mNativePublication.withdraw();
@@ -1070,15 +1229,25 @@ bool LLVertexBuffer::allocateNativeSharedBuffer(U32 nverts)
     {
         U32 offsets[TYPE_MAX]{};
         const U32 size = calcOffsets(mTypeMask, offsets, nverts);
-        auto native = allocate_metal_buffer(size, bufferLabel(mLabel, " immediate shared vertices").c_str());
+        const auto label = bufferLabel(mLabel, " immediate shared vertices");
+        // accounting_only registers allocations but records no command uses.
+        // Only enabled supplies the actual-reader proof required for writes.
+        const bool pooling = sMetalDevice->resourcePlanningMode() == ALMetalResourcePlanMode::enabled &&
+            size <= IMMEDIATE_MAX_BUFFER_BYTES;
+        auto native = pooling ? take_immediate_buffer(size) : std::shared_ptr<ALMetalBuffer>{};
+        if (!native)
+            native = allocate_metal_buffer(pooling ? IMMEDIATE_MIN_BYTES << immediate_buffer_class(size) : size,
+                                           label.c_str());
         if (native && native->mappedBytes())
         {
+            native->setLabel(label);
             std::copy(std::begin(offsets), std::end(offsets), std::begin(mOffsets));
             mSize = size;
             mNumVerts = nverts;
             mMetalBuffer = std::move(native);
             mMappedData = static_cast<U8*>(mMetalBuffer->mappedBytes());
             mNativeSharedVertexStorage = true;
+            mImmediatePoolEpoch = pooling ? sImmediateDeviceEpoch : 0;
             ++sMetalUploadStats.direct_shared_allocations;
             touchContents();
             return true;

@@ -145,3 +145,12 @@ private automation/captures are excluded. Frame Profile admission counters remai
 as intentional diagnostics for the certified fallback contract. Production
 sources match qualified app233560 exactly; subsequent changes are tests/docs.
 The normal main issue/PR/check/head-guarded merge workflow is authorized.
+
+## Main integration receipt — 17 December 2026
+
+Owner-authorized PR138 merged reviewed head83581f8a13728a90a9bb7a8b94a8ffe84944730f
+as mainb7dfca2d53ef6bc3d3c9a3e16282f3018398cdea. The complete prospective merge
+tree matched the reviewed head, and all production source matches qualified
+app233560. Hosted documentation passed; optional hosted native compile/CPU was
+queued at merge, with no protected branch or required rules. Main was fetched,
+fast-forwarded and push-verified. Issue137 is closed. No release requested.
