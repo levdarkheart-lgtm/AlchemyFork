@@ -110,23 +110,71 @@ TEST_CASE("almetal: far-side lamp test preserves actual HDR depth and mixed lamp
         sky_test::Fixture f;
         for (bool hdr : {false, true}) for (bool normal_hdr : {false, true})
         for (bool pbr : {false, true}) for (bool queries : {false, true})
+        for (bool shadowed : {false, true})
         {
-            CAPTURE(hdr, normal_hdr, pbr, queries);
+            CAPTURE(hdr, normal_hdr, pbr, queries, shadowed);
             Inputs inputs(f, 31, 27, true, hdr, normal_hdr, pbr, queries);
             perspectiveLampInputs(inputs);
+            if (shadowed)
+            {
+                inputs.enableShadows();
+                inputs.shadows.constants.config[3] = 2u;
+                for (unsigned i = 0; i < inputs.projector_recipe.size(); ++i)
+                    if (i % 2) inputs.projector_recipe[i].shadow_channel = -1;
+            }
+            const auto original_points = inputs.point_recipe;
+            const auto original_projectors = inputs.projector_recipe;
             REQUIRE(ALMetalLampDepth::certify(inputs.base.constants.inverse_projection, true).valid);
             const auto depth = f.read<std::uint32_t>(*inputs.gbuffer->depthStencilTexture());
             const auto stencil = f.stencil(*inputs.gbuffer->depthStencilTexture());
-            for (unsigned mode = 0; mode < 4; ++mode)
+            for (unsigned mode = 0; mode < 7; ++mode)
             {
-                // Eye crossing, no projector follow-up, all-fullscreen batch,
-                // and reconstruction-clamp fallback.
+                // Recreate both lists every time: a previous empty-projector
+                // case must not silently erase the next case's projector work.
+                inputs.point_recipe = original_points;
+                inputs.projector_recipe = original_projectors;
                 CAPTURE(mode);
                 inputs.all_fullscreen_points = mode == 2;
                 if (mode == 1) inputs.projector_recipe.clear();
                 if (mode == 3)
+                {
                     for (auto& light : inputs.point_recipe)
                     { light.position_radius[2] = -2.e6f; light.position_radius[3] = 1.e6f; }
+                    for (auto& light : inputs.projector_recipe)
+                    { light.position_radius[2] = -2.e6f; light.position_radius[3] = 1.e6f; }
+                }
+                if (mode == 4)
+                {
+                    for (auto& light : inputs.point_recipe)
+                    { light.position_radius[2] = 2.f; light.position_radius[3] = .125f; }
+                    for (auto& light : inputs.projector_recipe)
+                    { light.position_radius[2] = 2.f; light.position_radius[3] = .125f; }
+                }
+                if (mode == 5)
+                {
+                    // Centre aligned to an actual covered fragment; the radius
+                    // straddles the exact float Z-distance by adjacent values.
+                    const float x = ((7.5f / 31.f) * 2.f - 1.f) / .75f;
+                    for (unsigned i = 0; i < inputs.point_recipe.size(); ++i)
+                    {
+                        auto& light = inputs.point_recipe[i];
+                        light.position_radius[0] = x; light.position_radius[1] = 0.f;
+                        light.position_radius[2] = -1.f/.75f + 1.f;
+                        light.position_radius[3] = i % 2 ? std::nextafter(1.f, 2.f) : std::nextafter(1.f, 0.f);
+                    }
+                    for (unsigned i = 0; i < inputs.projector_recipe.size(); ++i)
+                    {
+                        auto& light = inputs.projector_recipe[i];
+                        std::copy_n(inputs.point_recipe[i].position_radius, 4, light.position_radius);
+                    }
+                }
+                if (mode == 6)
+                {
+                    // Finite-far perspective still has constant homogeneous Z.
+                    // Its W intercept participates in each light's certificate.
+                    inputs.base.constants.inverse_projection[15] = .001f;
+                }
+                else inputs.base.constants.inverse_projection[15] = 0.f;
                 auto reference = lampVariant(inputs, false, false);
                 auto candidate = lampVariant(inputs, true, false);
                 CHECK(inputs.pixels(*candidate) == inputs.pixels(*reference));
