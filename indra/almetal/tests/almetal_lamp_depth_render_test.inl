@@ -35,6 +35,50 @@ std::unique_ptr<ALMetalRenderTarget> lampVariant(Inputs& inputs, bool depth_reje
     REQUIRE(f.renderer->commitCommandBatch(&f.error)); REQUIRE(f.device->waitUntilIdle(&f.error));
     return target;
 }
+std::vector<std::array<float, 4>> lampDisplayed(Inputs& inputs,
+    const ALMetalRenderTarget& source, float exposure, bool edr)
+{
+    auto& f = inputs.f;
+    ALMetalWorldDisplayPostScene post;
+    post.source = &source; post.hdr = inputs.base.hdr;
+    post.edr_output = edr; post.edr_headroom = 4.f;
+    post.static_exposure = exposure; post.adapted_exposure = 1.f;
+    post.tonemap_type = 1; post.tonemap_mix = .7f;
+    post.dither_amount = 0.f; post.dither_animated = false;
+    auto output = f.renderer->renderDisplayPost(post, &f.error); INFO(f.error); REQUIRE(output);
+    const auto* texture = output->colorTexture(0); REQUIRE(texture);
+    const auto format = texture->descriptor().format;
+    const auto bytes = f.bytes(*texture);
+    const auto count = source.descriptor().width * source.descriptor().height;
+    std::vector<std::array<float,4>> pixels(count);
+    for (unsigned i = 0; i < count; ++i)
+    {
+        if (format == ALMetalPixelFormat::rgba16_float)
+        {
+            for (unsigned c = 0; c < 4; ++c)
+            {
+                std::uint16_t bits; std::memcpy(&bits, bytes.data() + i*8 + c*2, 2);
+                float linear = sky_test::half(bits); REQUIRE(std::isfinite(linear));
+                // Extended-linear display output expressed in sRGB steps.
+                pixels[i][c] = c == 3 ? linear : (linear <= .0031308f ? linear * 12.92f :
+                    1.055f * std::pow(linear, 1.f/2.4f) - .055f);
+            }
+        }
+        else if (format == ALMetalPixelFormat::rgb10a2_unorm)
+        {
+            std::uint32_t value; std::memcpy(&value, bytes.data()+i*4, 4);
+            for (unsigned c = 0; c < 3; ++c) pixels[i][c] = float((value >> (c*10)) & 1023u)/1023.f;
+            pixels[i][3] = float(value >> 30)/3.f;
+        }
+        else
+        {
+            REQUIRE(format == ALMetalPixelFormat::rgba8_unorm);
+            for (unsigned c = 0; c < 4; ++c) pixels[i][c] = bytes[i*4+c]/255.f;
+        }
+    }
+    return pixels;
+}
+
 void perspectiveLampInputs(Inputs& inputs)
 {
     // Same exact float inverse is passed to base, points and projectors.
@@ -127,8 +171,8 @@ TEST_CASE("almetal: unshadowed projector specialization preserves mixed shadow o
             CAPTURE(hdr, normal_hdr, pbr, quality);
             Inputs inputs(f, 31, 27, true, hdr, normal_hdr, pbr);
             perspectiveLampInputs(inputs); inputs.enableShadows();
-            // High quality mask lives in config.w bits 1..2; reverse-Z is bit0.
-            inputs.shadows.constants.config[3] = 1u | (quality << 1u);
+            // Native quality is config.w's low two bits (reverse-Z is config.y).
+            inputs.shadows.constants.config[3] = quality;
             for (unsigned i = 0; i < inputs.projector_recipe.size(); ++i)
                 if (i % 2) inputs.projector_recipe[i].shadow_channel = -1;
             const auto depth = f.read<std::uint32_t>(*inputs.gbuffer->depthStencilTexture());
@@ -162,6 +206,27 @@ TEST_CASE("almetal: unshadowed projector specialization preserves mixed shadow o
                     << " changed_pixels=" << changed_pixels << " max_HDR=" << maximum << '\n';
                 CHECK(f.read<std::uint32_t>(*candidate->depthStencilTexture()) == depth);
                 CHECK(f.stencil(*candidate->depthStencilTexture()) == stencil);
+                for (float exposure : {.25f, 1.f, 4.f}) for (bool edr : {false, true})
+                {
+                    const auto reference_display = lampDisplayed(inputs, *reference, exposure, edr);
+                    const auto candidate_display = lampDisplayed(inputs, *candidate, exposure, edr);
+                    float max_steps = 0.f; std::size_t changed_display_pixels = 0;
+                    for (std::size_t pixel = 0; pixel < reference_display.size(); ++pixel)
+                    {
+                        bool changed = false;
+                        for (unsigned c = 0; c < 3; ++c)
+                        {
+                            const float steps = 255.f * std::abs(reference_display[pixel][c] -
+                                candidate_display[pixel][c]);
+                            max_steps = std::max(max_steps, steps); changed |= steps > 0.f;
+                            CHECK(steps <= 1.f + 1.e-6f);
+                        }
+                        changed_display_pixels += changed;
+                        CHECK(reference_display[pixel][3] == candidate_display[pixel][3]);
+                    }
+                    std::cout << "unshadowed_display_parity exposure=" << exposure << " edr=" << edr
+                        << " changed_pixels=" << changed_display_pixels << " max_steps=" << max_steps << '\n';
+                }
             }
         }
     }
