@@ -114,6 +114,7 @@
 #include "../almetal/almetalshadowcapture.h"
 #include "../almetal/almetalshadowtask.h"
 #include "../almetal/almetalshadowcpu.h"
+#include "../almetal/almetalshadowhandoff.h"
 #include "alhexlattice.h"
 #include "alwaterheightbake.h"
 #include "alterrainsurfacemaps.h"
@@ -736,6 +737,21 @@ struct LLPipeline::MetalWorldSimpleCapture
     std::shared_ptr<ShadowCPUOwners> shadow_cpu_owners;
     ALMetalShadowCPU::Accounting shadow_cpu;
     ALMetalShadowCPU::Token shadow_cpu_active_token = 0;
+    ALMetalShadowCPU::DeferredOwner deferred_shadow_owner;
+    bool shadow_late_join_allowed = false; // Current invocation only; restored by its scope.
+
+    void finishDeferredShadowOwner() noexcept
+    {
+        if (!deferred_shadow_owner.active()) return;
+        // Reentrant publication may settle another FIFO entry. Never retire
+        // the record while either settlement still borrows one of its views.
+        const bool all_settled = !shadow_encoding_count && std::none_of(
+            shadow_encoding_slots.begin(), shadow_encoding_slots.end(),
+            [](const auto& slot) { return slot.settling; });
+        ALMetalShadowCPU::DeferredOwner::Completed completed;
+        if (deferred_shadow_owner.take(all_settled, completed))
+            finishShadowCPU(completed.token, completed.canceled, completed.owner);
+    }
 
     ALMetalShadowCPU::View* shadowCPUView(bool directional, U32 map,
                                          ALMetalShadowCPU::Token token) noexcept
@@ -837,11 +853,17 @@ struct LLPipeline::MetalWorldSimpleCapture
         slot.settling = true;
         struct SettlementScope
         {
+            MetalWorldSimpleCapture& capture;
             ShadowEncodingSlot& slot;
-            ~SettlementScope() { slot.settling = false; }
-        } settlement_scope{slot};
+            ~SettlementScope()
+            {
+                slot.settling = false;
+                capture.finishDeferredShadowOwner();
+            }
+        } settlement_scope{*this, slot};
         auto* cpu_view = shadowCPUView(pending->directional, pending->map, pending->cpu_token);
         const ShadowCPUStamp cpu_started(cpu_view != nullptr);
+        const auto deferred_owner_before = deferred_shadow_owner.measurement();
         const auto start = std::chrono::steady_clock::now();
         std::string error;
         auto outcome = slot.task->finish(submit, &error);
@@ -900,6 +922,7 @@ struct LLPipeline::MetalWorldSimpleCapture
             addShadowCPUTiming(cpu_view->join_wait,
                 {outcome.join_wait_ns, outcome.join_wait_cpu_ns, outcome.join_wait_cpu_valid});
             auto owner = cpu_started.elapsed();
+            deferred_shadow_owner.settled(pending->cpu_token, deferred_owner_before, owner, !submit);
             owner.wall_ns -= std::min(owner.wall_ns, outcome.join_wait_ns);
             owner.cpu_valid = owner.cpu_valid && outcome.join_wait_cpu_valid;
             owner.cpu_ns -= std::min(owner.cpu_ns, outcome.join_wait_cpu_ns);
@@ -910,6 +933,17 @@ struct LLPipeline::MetalWorldSimpleCapture
     void finishShadowEncoding(bool submit = true) noexcept
     {
         while (shadow_encoding_count) finishFirstShadowEncoding(submit);
+        finishDeferredShadowOwner();
+    }
+
+    // Ordinary impostor baking reads only cascades. Preserve FIFO submission
+    // through the last directional entry, leaving later projectors independent.
+    void finishDirectionalShadowEncoding() noexcept
+    {
+        while (std::any_of(shadow_encoding_slots.begin(), shadow_encoding_slots.end(),
+                   [](const auto& slot) { return slot.pending && slot.pending->directional; }))
+            finishFirstShadowEncoding();
+        finishCompletedShadowEncoding();
     }
 
     void finishCompletedShadowEncoding() noexcept
@@ -917,6 +951,7 @@ struct LLPipeline::MetalWorldSimpleCapture
         while (shadow_encoding_count &&
                shadow_encoding_slots[shadow_encoding_order[0]].task->encodingComplete())
             finishFirstShadowEncoding();
+        finishDeferredShadowOwner();
     }
 
     std::size_t availableShadowEncodingSlot() const noexcept
@@ -2805,6 +2840,15 @@ void LLPipeline::finishMetalShadowEncoding(bool submit)
         if (owner) owner->finishShadowEncoding(submit);
 }
 
+void LLPipeline::finishCompletedMetalShadowEncoding()
+{
+    // Only successful independent main handoffs may outlive their scope.
+    // Poll at coarse owner phases; the reference path adds no task polling.
+    for (auto* owner : {mMetalWorldSimpleCapture.get(), mMetalProbeWorldSimpleCapture.get()})
+        if (owner && owner->deferred_shadow_owner.active())
+            owner->finishCompletedShadowEncoding();
+}
+
 void LLPipeline::initializeMetalWorldCaptureDevice(
     MetalWorldSimpleCapture& capture, const ALMetalDevice* device,
     bool main_world_capture)
@@ -3180,7 +3224,19 @@ ALMetalTexture* LLPipeline::metalSkyEnvironment()
 
 void LLPipeline::beginMetalWorldGBufferCapture()
 {
-    finishMetalShadowEncoding();
+    // G-buffer writers do not sample the pending maps. Keep the successful
+    // main handoff alive through this independent work; all owner/device/view
+    // transitions retain the full barrier. An ordinary impostor bake likewise
+    // reads only the directional pack, settled explicitly at bake entry.
+    const auto* shadow_owner = mMetalWorldSimpleCapture.get();
+    const bool independent_writers = shadow_owner && shadow_owner->deferred_shadow_owner.active() &&
+        shadow_owner->device == getViewerMetalDevice() && mRT == &mMainRT &&
+        !gSnapshot && !gCubeSnapshot && !sRenderingHUDs &&
+        !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive &&
+        (isMainWorldPass() || (sImpostorRender && shadow_owner->impostor_bake &&
+                              !shadow_owner->impostor_profile));
+    if (independent_writers) finishCompletedMetalShadowEncoding();
+    else finishMetalShadowEncoding();
     // Bound cache reservations by the actual Apple GPU working-set advice.
     // Observed LLImageGL backings remain image-owned and revoke these sources
     // before replacement/release; preserve their capacity metadata separately.
@@ -4560,7 +4616,15 @@ void LLPipeline::beginMetalWorldImpostorPass()
 void LLPipeline::beginMetalImpostorBakeCapture(
     const LLUUID& avatar_id, U32 width, U32 height, bool for_profile)
 {
-    finishMetalShadowEncoding();
+    const bool independent_bake = !for_profile && mMetalWorldSimpleCapture &&
+        mMetalWorldSimpleCapture->deferred_shadow_owner.active() &&
+        mMetalWorldSimpleCapture->device == getViewerMetalDevice() &&
+        mRT == &mMainRT && !gSnapshot && !gCubeSnapshot && !sRenderingHUDs &&
+        !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive;
+    if (independent_bake)
+        mMetalWorldSimpleCapture->finishDirectionalShadowEncoding();
+    else
+        finishMetalShadowEncoding();
     if (width == 0 || height == 0)
     {
         return;
@@ -13883,7 +13947,17 @@ void LLPipeline::retireMetalHeroProbeResources()
 
 bool LLPipeline::fillMetalImpostorDirectionalShadows()
 {
-    finishMetalShadowEncoding();
+    const bool independent_bake = sImpostorRender && mMetalWorldSimpleCapture &&
+        mMetalWorldSimpleCapture->deferred_shadow_owner.active() &&
+        !mMetalWorldSimpleCapture->impostor_profile &&
+        (mMetalWorldSimpleCapture->impostor_bake || mMetalWorldSimpleCapture->impostor_alpha_active) &&
+        mMetalWorldSimpleCapture->device == getViewerMetalDevice() && mRT == &mMainRT &&
+        !gSnapshot && !gCubeSnapshot && !sRenderingHUDs &&
+        !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive;
+    if (independent_bake)
+        mMetalWorldSimpleCapture->finishDirectionalShadowEncoding();
+    else
+        finishMetalShadowEncoding();
     if (!mMetalWorldSimpleCapture || !mMetalWorldSimpleCapture->device)
     {
         return false;
@@ -18204,6 +18278,10 @@ void LLPipeline::renderMetalWorldProjectorLights(
         static_cast<std::size_t>(std::max(local_light_count, 0)),
         mNearbyLights.size());
     lights.reserve(light_capacity);
+    // Pending private maps deliberately remain unbuilt until owner submission.
+    // Settle before channel classification, not only inside the conditional
+    // fill call: otherwise a pending map can incorrectly become unshadowed.
+    finishMetalShadowEncoding();
     const U32 unbuilt_projector_shadows =
         (unbuiltShadowMaps() >> 4u) & 0x3u;
     bool needs_projector_shadows = false;
@@ -28059,13 +28137,20 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
         U64 previous_group = 0;
         ALMetalShadowCPU::Token cpu_token = 0, previous_cpu_token = 0;
         ShadowCPUStamp cpu_started;
-        bool ready = false;
-        explicit ShadowInvocationScope(MetalWorldSimpleCapture* owner, bool hero, bool probe) : capture(owner)
+        bool ready = false, completed = false, handed_off = false;
+        bool previous_late_join_allowed = false;
+        explicit ShadowInvocationScope(MetalWorldSimpleCapture* owner, bool hero, bool probe,
+                                       bool independent_main) : capture(owner)
         {
             if (!capture || !capture->renderer) return;
             capture->finishShadowEncoding();
             previous = capture->shadow_invocation;
             previous_group = capture->shadow_current_group;
+            previous_late_join_allowed = capture->shadow_late_join_allowed;
+            static LLCachedControl<bool> selected_late_join(gSavedSettings, "RenderMetalShadowLateJoin", false);
+            static LLCachedControl<bool> selected_overlap(gSavedSettings, "RenderMetalShadowViewOverlap", false);
+            capture->shadow_late_join_allowed = independent_main && !hero && !probe &&
+                !capture->renderer->commandBatchActive() && selected_late_join() && selected_overlap();
             if (capture->renderer->commandBatchActive())
                 invocation = std::make_shared<MetalWorldSimpleCapture::ShadowInvocation>();
             else
@@ -28106,16 +28191,31 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
         }
         void finish()
         {
-            capture->finishShadowEncoding();
+            if (capture->shadow_late_join_allowed && !invocation)
+            {
+                // Submit ready work now rather than leaving encoded shadows
+                // idle until lighting. Only a still-running tail is handed off.
+                capture->finishCompletedShadowEncoding();
+                if (capture->shadow_encoding_count)
+                    handed_off = capture->deferred_shadow_owner.defer(cpu_token, cpu_started.elapsed());
+            }
+            if (!handed_off)
+            {
+                capture->finishShadowEncoding();
+                finishCPU(false);
+            }
             if (invocation) invocation->complete = true;
-            finishCPU(false);
+            completed = true;
         }
         ~ShadowInvocationScope()
         {
             if (ready)
             {
-                capture->finishShadowEncoding(false);
-                finishCPU(true); // Partial invocation: include the final canceled join first.
+                if (!handed_off)
+                    capture->finishShadowEncoding(false);
+                if (!completed)
+                    finishCPU(true); // Partial invocation: include the final canceled join first.
+                capture->shadow_late_join_allowed = previous_late_join_allowed;
                 if (cpu_token || previous_cpu_token)
                     capture->shadow_cpu_active_token = previous_cpu_token;
                 capture->shadow_invocation = std::move(previous);
@@ -28123,7 +28223,9 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
             }
         }
     } shadow_transaction(mMetalWorldSimpleCapture.get(), mMetalHeroWorldCaptureActive,
-                         mMetalReflectionWorldCaptureActive || gCubeSnapshot);
+                         mMetalReflectionWorldCaptureActive || gCubeSnapshot,
+                         isMainWorldPass() && mRT == &mMainRT && !gSnapshot &&
+                         !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive);
     if (!shadow_transaction.ready) return;
 
     LLDisableOcclusionCulling no_occlusion;
@@ -29338,6 +29440,9 @@ std::shared_ptr<const ALMetalCommandCompletion> LLPipeline::profileMetalAvatar(
         !mRT->deferredScreen.isComplete())
         return {};
 
+    // This path moves the renderer/capture owner. Unlike an ordinary impostor
+    // bake, it must settle every projector as well as the directional pack.
+    finishMetalShadowEncoding();
     gGL.flush();
     LLGLDisable no_scissor(GL_SCISSOR_TEST);
     LLGLDepthTest depth(GL_TRUE, GL_TRUE, GL_LEQUAL);
@@ -29423,7 +29528,7 @@ void LLPipeline::readAttachmentTimes()
 
 void LLPipeline::processMetalAvatarProfiles()
 {
-    finishMetalShadowEncoding();
+    finishCompletedMetalShadowEncoding();
     // At most one isolated subject per main frame. Requests made before the
     // renderer warms remain queued; no synchronous compilation or GPU wait.
     if (mMetalAvatarProfileRequests.empty() || !isMainWorldPass()) return;
