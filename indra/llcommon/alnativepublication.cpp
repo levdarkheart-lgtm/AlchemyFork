@@ -16,6 +16,7 @@ namespace ALNativePublication
 namespace
 {
 std::atomic<Revision> sIdentity{0};
+constexpr std::size_t index_minimum = 32;
 
 Revision nextIdentity() noexcept
 {
@@ -61,10 +62,38 @@ void Signal::withdraw() noexcept
 void Signal::observe(const std::shared_ptr<Observer>& observer)
 {
     if (!observer) return;
-    if (mNotificationDepth == 0) prune();
-    for (const auto& entry : mObservers)
-        if (sameOwner(entry, observer)) return;
-    mObservers.emplace_back(observer);
+    // Shared fallback images can have every draw in the scene as an observer.
+    // Bound expiry work by calls, including duplicates, rather than scanning
+    // the entire list on every registration or waiting only for list growth.
+    if (mNotificationDepth == 0)
+    {
+        if (mObserveCallsUntilPrune == 0) prune();
+        --mObserveCallsUntilPrune;
+    }
+    if (mIndex.empty())
+    {
+        for (const auto& entry : mObservers)
+            if (sameOwner(entry, observer)) return;
+        if (mObservers.size() < index_minimum)
+        {
+            mObservers.emplace_back(observer);
+            return;
+        }
+        // A duplicate must never allocate, including at the threshold. Build
+        // the index only while adding a new owner, and commit both containers
+        // together so a failed allocation leaves all subscriptions unchanged.
+        decltype(mIndex) index;
+        for (const auto& entry : mObservers) index.insert(entry);
+        index.insert(observer);
+        mObservers.emplace_back(observer);
+        mIndex.swap(index);
+        return;
+    }
+    auto at = mIndex.lower_bound(observer);
+    if (at != mIndex.end() && !observer.owner_before(*at)) return;
+    at = mIndex.emplace_hint(at, observer);
+    try { mObservers.emplace_back(observer); }
+    catch (...) { mIndex.erase(at); throw; }
 }
 
 void Signal::forget(const std::shared_ptr<Observer>& observer) noexcept
@@ -72,6 +101,8 @@ void Signal::forget(const std::shared_ptr<Observer>& observer) noexcept
     if (!observer) return;
     for (auto& entry : mObservers)
         if (sameOwner(entry, observer)) entry.reset();
+    const auto at = mIndex.find(observer);
+    if (at != mIndex.end()) mIndex.erase(at);
     if (mNotificationDepth == 0) prune();
 }
 
@@ -93,6 +124,11 @@ void Signal::prune() noexcept
 {
     mObservers.erase(std::remove_if(mObservers.begin(), mObservers.end(),
         [](const auto& entry) { return entry.expired(); }), mObservers.end());
+    if (mObservers.size() < index_minimum) mIndex.clear();
+    else std::erase_if(mIndex, [](const auto& entry) { return entry.expired(); });
+    // Amortize the next observe-triggered scan over the retained list size.
+    // Duplicate-only traffic also eventually releases expired control blocks.
+    mObserveCallsUntilPrune = std::max(index_minimum, mObservers.size());
 }
 
 State::State() noexcept : mIdentity(nextIdentity()) {}

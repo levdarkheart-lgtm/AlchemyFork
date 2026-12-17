@@ -9,6 +9,7 @@
 #include "alnativepublication.h"
 #include <catch2/catch_test_macros.hpp>
 #include <functional>
+#include <utility>
 
 namespace
 {
@@ -27,6 +28,32 @@ struct DerivedPayload
 {
     explicit DerivedPayload(std::shared_ptr<const void> value) : source(std::move(value)) {}
     std::shared_ptr<const void> source;
+};
+
+// Count allocation lifetimes rather than Observer lifetimes: expired weak
+// subscriptions retain a control block after the Observer itself is destroyed.
+template<class T> struct ControlBlockAllocator
+{
+    using value_type = T;
+    std::size_t* retained;
+    explicit ControlBlockAllocator(std::size_t& count) noexcept : retained(&count) {}
+    template<class U> ControlBlockAllocator(const ControlBlockAllocator<U>& other) noexcept
+        : retained(other.retained) {}
+    T* allocate(std::size_t count)
+    {
+        auto result = std::allocator<T>{}.allocate(count);
+        ++*retained;
+        return result;
+    }
+    void deallocate(T* pointer, std::size_t count) noexcept
+    {
+        --*retained;
+        std::allocator<T>{}.deallocate(pointer, count);
+    }
+    template<class U> bool operator==(const ControlBlockAllocator<U>& other) const noexcept
+    {
+        return retained == other.retained;
+    }
 };
 }
 
@@ -414,4 +441,141 @@ TEST_CASE("Derived publisher subscriptions are weak deduplicated and callback sa
     added.reset();
     CHECK(weak_added.expired());
     source.evict(); // Expired derived publishers do not keep an owner cycle.
+}
+
+TEST_CASE("Native subscription indexing preserves ownership identity across its threshold",
+          "[native-publication]")
+{
+    ALNativePublication::Signal producer;
+    std::vector<std::shared_ptr<Callback>> observers;
+    for (unsigned count = 0; count < 80; ++count)
+    {
+        observers.push_back(std::make_shared<Callback>());
+        producer.observe(observers.back());
+        // Exercise both sides of the index transition, including exactly 32.
+        for (const auto& observer : observers) producer.observe(observer);
+    }
+    struct Pair { Callback first, second; };
+    auto pair = std::make_shared<Pair>();
+    std::shared_ptr<ALNativePublication::Observer> first(pair, &pair->first);
+    std::shared_ptr<ALNativePublication::Observer> alias(pair, &pair->second);
+    producer.observe(first);
+    producer.observe(alias); // Different pointers, one shared owner.
+
+    Callback same_address;
+    const auto no_delete = [](auto*) {};
+    std::shared_ptr<ALNativePublication::Observer> owner_a(&same_address, no_delete);
+    std::shared_ptr<ALNativePublication::Observer> owner_b(&same_address, no_delete);
+    producer.observe(owner_a);
+    producer.observe(owner_b); // Same pointer, different shared owners.
+    producer.didPublish();
+    for (const auto& observer : observers) CHECK(observer->calls == 1);
+    CHECK(pair->first.calls == 1);
+    CHECK(pair->second.calls == 0);
+    CHECK(same_address.calls == 2);
+
+    producer.forget(alias);
+    producer.forget(owner_a);
+    producer.didPublish();
+    CHECK(pair->first.calls == 1);
+    CHECK(pair->second.calls == 0);
+    CHECK(same_address.calls == 3);
+    producer.observe(alias);
+    producer.didPublish();
+    CHECK(pair->first.calls == 1);
+    CHECK(pair->second.calls == 1);
+    CHECK(same_address.calls == 4);
+}
+
+TEST_CASE("Indexed native notification preserves order through nested mutation",
+          "[native-publication]")
+{
+    using ALNativePublication::Phase;
+    using Event = std::pair<unsigned, Phase>;
+    ALNativePublication::Signal producer;
+    std::vector<std::shared_ptr<Callback>> observers;
+    std::vector<Event> actual;
+    for (unsigned id = 0; id <= 80; ++id)
+    {
+        auto observer = std::make_shared<Callback>();
+        observer->callback = [&, id](Phase phase) { actual.emplace_back(id, phase); };
+        observers.push_back(observer);
+        if (id < 80) producer.observe(observer);
+    }
+    std::weak_ptr<Callback> removed = observers[1];
+    bool changed = false;
+    observers[0]->callback = [&](Phase phase)
+    {
+        actual.emplace_back(0, phase);
+        if (changed) return;
+        changed = true;
+        producer.forget(observers[1]);
+        observers[1].reset();
+        producer.forget(observers[2]);
+        producer.observe(observers[2]); // Appended, not called in the outer event.
+        producer.observe(observers[80]);
+        producer.observe(observers[3]); // A duplicate retains its original place.
+        producer.didPublish(); // New subscriptions can join this next event.
+    };
+    producer.willWrite();
+    std::vector<Event> expected{{0, Phase::will_write}, {0, Phase::published}};
+    for (unsigned id = 3; id < 80; ++id) expected.emplace_back(id, Phase::published);
+    expected.emplace_back(2, Phase::published);
+    expected.emplace_back(80, Phase::published);
+    for (unsigned id = 3; id < 80; ++id) expected.emplace_back(id, Phase::will_write);
+    CHECK(actual == expected);
+    CHECK(removed.expired());
+    CHECK(observers[2]->calls == 1);
+    CHECK(observers[80]->calls == 1);
+
+    actual.clear();
+    producer.withdraw();
+    expected = {{0, Phase::withdrawn}};
+    for (unsigned id = 3; id < 80; ++id) expected.emplace_back(id, Phase::withdrawn);
+    expected.emplace_back(2, Phase::withdrawn);
+    expected.emplace_back(80, Phase::withdrawn);
+    CHECK(actual == expected);
+}
+
+TEST_CASE("Repeated native subscriptions eventually reclaim expired ownership blocks",
+          "[native-publication]")
+{
+    for (const unsigned count : {31, 32, 33, 120})
+    {
+        CAPTURE(count);
+        std::size_t retained = 0;
+        {
+            ALNativePublication::Signal producer;
+            std::vector<std::shared_ptr<Callback>> observers;
+            for (unsigned id = 0; id < count; ++id)
+            {
+                observers.push_back(std::allocate_shared<Callback>(
+                    ControlBlockAllocator<Callback>(retained)));
+                producer.observe(observers.back());
+            }
+            auto survivor = observers.front();
+            observers.clear();
+            // No notification, forget or list growth is needed for reclamation.
+            for (unsigned call = 0; call <= 2 * count; ++call) producer.observe(survivor);
+            CHECK(retained == 1);
+            producer.didPublish();
+            CHECK(survivor->calls == 1);
+
+            // Grow an indexed list again after shrinking to the linear path.
+            for (unsigned id = 0; id < 80; ++id)
+            {
+                auto transient = std::allocate_shared<Callback>(
+                    ControlBlockAllocator<Callback>(retained));
+                producer.observe(transient);
+                observers.push_back(std::move(transient));
+            }
+            observers.clear();
+            producer.forget(survivor);
+            CHECK(retained == 1); // Only survivor's strong owner remains.
+            survivor.reset();
+            CHECK(retained == 0);
+            producer.withdraw();
+        }
+        CHECK(retained == 0);
+    }
 }
