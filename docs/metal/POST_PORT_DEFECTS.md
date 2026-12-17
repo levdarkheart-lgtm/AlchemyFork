@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-855 -->
+<!-- next-defect-id: PPD-857 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20833,3 +20833,38 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-16: Owner accepts70105 with “seems ok”, then explicitly directs committing to main and pushing to GitHub. This authorizes the scoped interpolation/UI/diagnostic stack in PR132; defaultOFF and usual FPS remain. Broader PPD842/850 and asset/material warnings stay open. No release or performance-gain certificate is inferred.
 
 - 2026-12-16: PR132 merges expectedheadeeb689a079 into main55ccac2add933b465788bb53a4a675f298d3d328. Prospective and actual merge tree match the accepted branch; application/tools source exactly equals running70105/productbada2a2240. Hosted documentation/tooling passed; native PR validation was queued, with no protected branch or active rules/required checks. Local main fast-forwards cleanly. Broader issue67 stays open; no release.
+
+
+## PPD-855 — Final shadow CPU joins precede independent main-view work
+
+- Status: investigating
+- Confirmation: reproduced
+- Owner: Issue141 club CPU follow-up
+- Discovered: 2026-12-17
+- Original reference: Owner-authorized 70141/f6ed08cc club CPU/GPU timeline and ShadowInvocationScope::finish in indra/newview/pipeline.cpp.
+- Evidence: [Issue141 timeline and source review](work/active/issue-141-club-cpu.md). Native scheduler/syscall intersections prove final shadow drains while no reported viewer/CEF GPU execution occurs during 99.60% of their blocked duration.
+- Next action: Implement a default-off independent main-view deferred join with timely owner-side completed-prefix submission, first-consumer readiness barriers and bounded deferred CPU accounting; queue small views only under existing pending-work/budget safeguards. Qualify then repeat the club timeline.
+- Verification: Original 70141 recording is retained; no corrective evidence yet. A separate driver CPU resource-list lock is not included in the shadow budget. The optimistic 4.7ms estimate is not a measured improvement.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-17: Registered before repair. Owner says to tackle shadow scheduling and lamp work together, then repeat the short CPU/GPU recording. Preserve the existing local CPU candidate, default-off reference and local-only scope. No added worker slots or weakened generation, cancellation, command completion or query ownership.
+
+## PPD-856 — Lamp fragments execute before zero-contribution distance rejection
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue141 lamp GPU follow-up
+- Discovered: 2026-12-17
+- Original reference: 70141/f6ed08cc local/projector lighting and the supplied saved-Home lamp replay proposal.
+- Evidence: [Issue141 lamp source review](work/active/issue-141-club-cpu.md). Current sphere rectangles can cover the screen while the shader rejects far receivers; native main lighting already carries loaded depth. Historical ALDepthBounds removal is source-confirmed, not proof of actual old Apple GL savings.
+- Next action: Add default-off conservative main reverse-Z far-side hardware depth rejection and separate unshadowed-projector specialization. Require exact Class1 color/depth for rejection; retain Class2 display/HDR bounds for specialization, unsupported-mode reference routes and actual full-chain measurements.
+- Verification: Supplied isolated replay claims 4.18→1.91ms with both changes; its raw inputs/results were not supplied and it is not independently reproduced or accepted viewer performance. Production checks not run yet.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-17: Registered before repair. Owner authorizes implementing both proposals together with shadow scheduling, then one new club recording. No cone cropping, light-radius/quality changes, exposure work, publication or fixed FPS promise.

@@ -3847,6 +3847,18 @@
       "title": "Darwin final-snapshot fixture lacks interpolation cancellation boundary",
       "status": "ready_for_owner",
       "next_action": "Retain the fixed fixture and failed build in the issue67 handoff; production snapshot/cancellation behavior remains unchanged."
+    },
+    {
+      "id": "PPD-855",
+      "title": "Final shadow CPU joins precede independent main-view work",
+      "status": "investigating",
+      "next_action": "Implement a default-off independent main-view deferred join with timely owner-side completed-prefix submission, first-consumer readiness barriers and bounded deferred CPU accounting; queue small views only under existing pending-work/budget safeguards. Qualify then repeat the club timeline."
+    },
+    {
+      "id": "PPD-856",
+      "title": "Lamp fragments execute before zero-contribution distance rejection",
+      "status": "investigating",
+      "next_action": "Add default-off conservative main reverse-Z far-side hardware depth rejection and separate unshadowed-projector specialization. Require exact Class1 color/depth for rejection; retain Class2 display/HDR bounds for specialization, unsupported-mode reference routes and actual full-chain measurements."
     }
   ]
 }

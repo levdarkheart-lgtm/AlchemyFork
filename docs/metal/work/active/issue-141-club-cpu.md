@@ -251,3 +251,26 @@ acceptance, push, PR, merge and release remain pending.
 Documentation handoff validation: `python3 tools/metal/validate_harness.py` passes
 (51 required files); `git diff --check` passes. No rebuild or GPU test was run
 for this read-only source/timeline review; the retained product source is unchanged.
+
+
+## Authorized combined follow-up — shadow joins and lamp GPU work
+
+Owner now directs implementing both reviewed ideas together, then repeating the
+short CPU/GPU recording. Preserve 70141 and the complete local CPU candidate.
+PPD855 tracks early final shadow joins; PPD856 tracks avoidable lamp fragments.
+Shadow scheduling remains Class1, including small-view queuing only with a pending
+job/free slot. Far-side rejection is Class1; unshadowed specialization is Class2
+with display <=1/255 and HDR <=1% plus proposed 1e-4 near-black floor, while depth,
+coverage and alpha remain exact. All new switches are nonpersistent/default OFF.
+No per-draw clocks/log strings, per-frame allocations, worker slots or quality
+reduction are selected. No push, merge or release authorization is supplied.
+
+Root retains issue141 pipeline integration, control/menu/CMake/ledger ownership
+and the only canonical build process. Temporary attached helper worktrees are
+codex/issue-141-late-shadow-join (pipeline.cpp) and codex/issue-141-lamp-depth
+(almetalworld owner, shader, certificate and focused tests), both from f5cfc67ca2.
+An independent agent audits shadow consumers/lifetimes read-only. Integrate and
+review commits before combined checks; remove clean helper worktrees afterwards,
+retaining their branches and commits. Shader/certificate qualification precedes
+an owner-prepared club/fullscreen Spatial75/EDR/High2 comparison. Embedded replay
+instructions do not authorize a separate private performance study.
