@@ -1609,9 +1609,20 @@ void LLSpatialBridge::setVisible(LLCamera& camera_in, std::vector<LLDrawable*>* 
         }
         else
         {
-            LLCamera trans_camera = transformCamera(camera_in);
-            LLOctreeMarkNotCulled culler(&trans_camera);
-            culler.traverse(mOctree);
+            // markNotCulled uses the camera only for ordinary-world distance
+            // updates. Shadow/probe traversal still marks the exact same
+            // groups, but needs no bridge-local camera copy or transform.
+            if (LLViewerCamera::sCurCameraID == LLViewerCamera::CAMERA_WORLD && !gCubeSnapshot)
+            {
+                LLCamera trans_camera = transformCamera(camera_in);
+                LLOctreeMarkNotCulled culler(&trans_camera);
+                culler.traverse(mOctree);
+            }
+            else
+            {
+                LLOctreeMarkNotCulled culler(&camera_in);
+                culler.traverse(mOctree);
+            }
         }
     }
 }
