@@ -189,8 +189,9 @@ public:
     // allocate buffer
     bool    allocateBuffer(U32 nverts, U32 nindices);
     // Fresh, nonindexed immediate/UI producer only. Its normal CPU layout is
-    // written directly into shared native storage; unsupported/unavailable
-    // cases retain allocateBuffer's CPU-shadow publication path.
+    // written directly into shared native storage. Small backing stores are
+    // reused only after CPU leases, frames and actual native uses retire;
+    // unsupported/unavailable cases retain CPU-shadow publication.
     bool allocateNativeSharedBuffer(U32 nverts);
 
     // map for data access (see also getFooStrider below)
@@ -284,6 +285,7 @@ public:
         U64 full_uploads = 0, partial_uploads = 0, uploaded_bytes = 0;
         U64 recycled_generations = 0, leased_orphans = 0;
         U64 direct_shared_allocations = 0, direct_shared_publications = 0;
+        U64 direct_shared_reuses = 0;
         U64 direct_shared_written_bytes = 0, direct_shared_preserved_bytes = 0;
         U64 direct_shared_shadow_fallbacks = 0;
         U64 direct_shared_write_failures = 0;
@@ -375,6 +377,7 @@ protected:
     U64 mMetalVertexPublicationRevision = 0;
     U64 mMetalIndexPublicationRevision = 0;
     bool mNativeSharedVertexStorage = false;
+    U64 mImmediatePoolEpoch = 0;
     // Failure bookkeeping must not allocate while recording an OOM. If many
     // disjoint failures exceed this bound, require complete attribute rewrites.
     std::array<std::pair<U32, U32>, 4> mNativeWriteFailures{};

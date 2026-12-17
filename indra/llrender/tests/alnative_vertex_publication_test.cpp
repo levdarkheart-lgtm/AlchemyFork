@@ -32,10 +32,10 @@ struct Fixture
     ALRenderCapabilities old_capabilities = gRenderCapabilities;
     ALMetalDevice* old_device = LLImageGL::getMetalDevice();
     bool old_authority = LLVertexBuffer::isMetalBufferAuthority();
-    Fixture()
+    Fixture(ALMetalResourcePlanMode mode = ALMetalResourcePlanMode::automatic)
     {
         REQUIRE_FALSE(gGLManager.mInited);
-        device = ALMetalDevice::create(&error); INFO(error); REQUIRE(device);
+        device = ALMetalDevice::create(&error, mode); INFO(error); REQUIRE(device);
         gRenderCapabilities.initializeMetal(device->info());
         LLVertexBuffer::setMetalDevice(device.get());
         LLVertexBuffer::setMetalBufferAuthority(true);
@@ -51,10 +51,10 @@ struct Fixture
         LLVertexBuffer::setMetalBufferAuthority(old_authority);
         gRenderCapabilities = old_capabilities;
     }
-    LLPointer<LLVertexBuffer> fresh(U32 mask = layout)
+    LLPointer<LLVertexBuffer> fresh(U32 mask = layout, U32 count = 4)
     {
         LLPointer<LLVertexBuffer> result = new LLVertexBuffer(mask);
-        REQUIRE(result->allocateNativeSharedBuffer(4));
+        REQUIRE(result->allocateNativeSharedBuffer(count));
         return result;
     }
     static void fill(LLVertexBuffer& buffer)
@@ -102,6 +102,172 @@ TEST_CASE("Fresh immediate native shared publication uses the CPU layout without
     const auto native = f.bytes(*buffer->getMetalVertexBuffer());
     CHECK(std::memcmp(native.data(), buffer->getMappedData(), buffer->getSize()) == 0);
     CHECK_FALSE(buffer->allocateNativeSharedBuffer(4));
+}
+
+TEST_CASE("Immediate buffer reuse preserves captured bytes until both CPU leases and frames retire",
+          "[almetal][native-publication][direct-shared][immediate-reuse]")
+{
+    Fixture f(ALMetalResourcePlanMode::enabled);
+    auto first = f.fresh(); Fixture::fill(*first);
+    const auto stamp = first->getContentStamp();
+    auto reader = first->getMetalVertexBufferLease(); REQUIRE(reader);
+    const auto* identity = reader.get(); const auto old = f.bytes(*reader);
+    first = nullptr;
+    gGL.frameFences().release();
+    auto second = f.fresh(); Fixture::fill(*second);
+    CHECK(second->getMetalVertexBuffer() != identity);
+    second->setColorData(&green, 1, 1); second->unmapBuffer();
+    CHECK(f.bytes(*reader) == old);
+    reader.reset();
+    // Keep second live, so only the formerly leased first store can satisfy
+    // this allocation. Completing a logical frame also advances collection.
+    gGL.frameFences().release();
+    const auto created = alMetalResourceAllocationStats().buffers_created;
+    auto reused = f.fresh();
+    CHECK(reused->getMetalVertexBuffer() == identity);
+    CHECK_FALSE(reused->hasPublishedMetalVertexBuffer());
+    CHECK(reused->nativePublication().publishedRevision() == 0);
+    CHECK(reused->getContentStamp() != stamp);
+    CHECK(alMetalResourceAllocationStats().buffers_created == created);
+    Fixture::fill(*reused);
+
+    // A raw captured pointer still belongs to the open logical frame, even
+    // with no independent CPU wrapper lease.
+    const auto* raw = second->getMetalVertexBuffer(); second = nullptr;
+    auto pending = f.fresh(); CHECK(pending->getMetalVertexBuffer() != raw);
+    gGL.frameFences().release();
+    auto complete = f.fresh(); CHECK(complete->getMetalVertexBuffer() == raw);
+}
+
+TEST_CASE("Immediate reuse excludes standalone encoded readers and honors completion or cancellation",
+          "[almetal][native-publication][direct-shared][immediate-reuse]")
+{
+    for (bool cancel : {false, true})
+    {
+        Fixture f(ALMetalResourcePlanMode::enabled);
+        auto source = f.fresh(); Fixture::fill(*source);
+        const auto* identity = source->getMetalVertexBuffer();
+        const auto expected = f.bytes(*identity);
+        ALMetalBufferDescriptor descriptor; descriptor.length = identity->length();
+        auto output = ALMetalBuffer::create(*f.device, descriptor, &f.error); REQUIRE(output);
+        auto command = f.device->makeCommandBuffer("Immediate reuse delayed standalone copy", &f.error);
+        REQUIRE(command);
+        REQUIRE(output->copyFrom(*command, *identity, 0, 0, expected.size(), &f.error));
+        source = nullptr;
+        // This explicitly demonstrates the resource-use gate: no wrapper
+        // lease remains, and logical frame completion cannot settle this
+        // independently owned, still-unsubmitted native command.
+        gGL.frameFences().release();
+        auto other = f.fresh(); Fixture::fill(*other);
+        CHECK(other->getMetalVertexBuffer() != identity);
+        other->setColorData(&blue, 2, 1); other->unmapBuffer();
+        if (cancel) command.reset();
+        else
+        {
+            REQUIRE(command->commitAndWait(&f.error));
+            CHECK(f.bytes(*output) == expected);
+        }
+        gGL.frameFences().release();
+        const auto created = alMetalResourceAllocationStats().buffers_created;
+        auto reused = f.fresh();
+        CHECK(reused->getMetalVertexBuffer() == identity);
+        CHECK(alMetalResourceAllocationStats().buffers_created == created);
+    }
+}
+
+TEST_CASE("Immediate size classes recompute logical planes and never serve ordinary vertex allocations",
+          "[almetal][native-publication][direct-shared][immediate-reuse]")
+{
+    Fixture f(ALMetalResourcePlanMode::enabled);
+    auto small = f.fresh(); Fixture::fill(*small);
+    const auto* identity = small->getMetalVertexBuffer();
+    small = nullptr; gGL.frameFences().release();
+    LLPointer<LLVertexBuffer> ordinary = new LLVertexBuffer(layout);
+    REQUIRE(ordinary->allocateBuffer(4, 0)); Fixture::fill(*ordinary);
+    CHECK_FALSE(ordinary->usesNativeSharedVertexStorage());
+    CHECK(ordinary->getMetalVertexBuffer() != identity);
+    const auto created = alMetalResourceAllocationStats().buffers_created;
+    auto wider = f.fresh(layout, 8);
+    CHECK(wider->getMetalVertexBuffer() == identity);
+    CHECK(wider->getNumVerts() == 8);
+    CHECK(wider->getSize() == 8 * (sizeof(LLVector4a) + sizeof(LLVector2) + sizeof(LLColor4U)));
+    CHECK(alMetalResourceAllocationStats().buffers_created == created);
+    std::array<LLVector4a, 8> positions;
+    std::array<LLVector2, 8> uv;
+    std::array<LLColor4U, 8> colors;
+    for (U32 at = 0; at < positions.size(); ++at)
+    {
+        positions[at].set(at, at + 1, at + 2, at + 3);
+        uv[at].set(at, at + 1); colors[at] = blue;
+    }
+    wider->setPositionData(positions.data()); wider->setTexCoord0Data(uv.data());
+    wider->setColorData(colors.data()); wider->unmapBuffer();
+    const auto bytes = f.bytes(*wider->getMetalVertexBuffer());
+    CHECK(std::memcmp(bytes.data() + wider->getOffset(LLVertexBuffer::TYPE_VERTEX),
+                      positions.data(), sizeof(positions)) == 0);
+    CHECK(std::memcmp(bytes.data() + wider->getOffset(LLVertexBuffer::TYPE_TEXCOORD0),
+                      uv.data(), sizeof(uv)) == 0);
+    CHECK(std::memcmp(bytes.data() + wider->getOffset(LLVertexBuffer::TYPE_COLOR),
+                      colors.data(), sizeof(colors)) == 0);
+}
+
+TEST_CASE("Immediate cache bounds pending bytes and entries and clears across device authority lifetimes",
+          "[almetal][native-publication][direct-shared][immediate-reuse]")
+{
+    Fixture f(ALMetalResourcePlanMode::enabled);
+    for (bool byte_pressure : {false, true})
+    {
+        const auto baseline = alMetalResourceAllocationStats().buffer_bytes_live;
+        const U32 count = byte_pressure ? 4096 : 4;
+        const U32 allocations = byte_pressure ? 129 : 2049;
+        for (U32 at = 0; at < allocations; ++at)
+        {
+            auto buffer = f.fresh(layout, count);
+            REQUIRE(buffer->usesNativeSharedVertexStorage());
+            REQUIRE(buffer->getMetalVertexBuffer()); // unresolved open-frame read
+        }
+        gGL.frameFences().release(); LLVertexBuffer::flushBuffers();
+        CHECK(alMetalResourceAllocationStats().buffer_bytes_live == baseline +
+            (byte_pressure ? 16u * 1024u * 1024u : 2048u * 256u));
+        if (byte_pressure) LLVertexBuffer::setMetalDevice(nullptr);
+        else LLVertexBuffer::setMetalBufferAuthority(false);
+        CHECK(alMetalResourceAllocationStats().buffer_bytes_live == baseline);
+        LLVertexBuffer::setMetalDevice(f.device.get());
+        LLVertexBuffer::setMetalBufferAuthority(true);
+    }
+    // An owner surviving a detach/reattach cannot repopulate the new cache.
+    auto old = f.fresh(); Fixture::fill(*old);
+    std::weak_ptr<const ALMetalBuffer> weak = old->getMetalVertexBufferLease();
+    LLVertexBuffer::setMetalDevice(nullptr);
+    LLVertexBuffer::setMetalDevice(f.device.get());
+    old = nullptr;
+    gGL.frameFences().release(); LLVertexBuffer::flushBuffers();
+    CHECK(weak.expired());
+    auto abandoned = f.fresh();
+    const auto* identity = abandoned->getMetalVertexBuffer();
+    abandoned = nullptr;
+    gGL.frameFences().release();
+    auto reused = f.fresh(); CHECK(reused->getMetalVertexBuffer() == identity);
+    std::weak_ptr<const ALMetalBuffer> cleanup = reused->getMetalVertexBufferLease();
+    reused = nullptr;
+    LLVertexBuffer::cleanupClass();
+    CHECK(cleanup.expired());
+    LLVertexBuffer::initClass(nullptr);
+}
+
+TEST_CASE("Immediate reuse retains original allocation behavior without resource-use proof",
+          "[almetal][native-publication][direct-shared][immediate-reuse]")
+{
+    Fixture f(ALMetalResourcePlanMode::disabled);
+    auto first = f.fresh(); Fixture::fill(*first);
+    std::weak_ptr<const ALMetalBuffer> weak = first->getMetalVertexBufferLease();
+    first = nullptr;
+    gGL.frameFences().release(); LLVertexBuffer::flushBuffers();
+    CHECK(weak.expired());
+    const auto created = alMetalResourceAllocationStats().buffers_created;
+    auto second = f.fresh();
+    CHECK(second->usesNativeSharedVertexStorage());
+    CHECK(alMetalResourceAllocationStats().buffers_created == created + 1);
 }
 
 TEST_CASE("Fresh native shared texture-index writes alias only the position w lanes",

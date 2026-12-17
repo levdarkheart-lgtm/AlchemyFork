@@ -40,6 +40,7 @@ struct Stats
     std::uint64_t logical_aliases = 0, active_commands = 0;
     std::uint64_t uncommitted_uses = 0, submitted_uses = 0;
     std::uint64_t opaque_uncommitted_commands = 0;
+    std::uint64_t opaque_submitted_commands = 0;
     std::uint64_t completed_commands = 0, errored_commands = 0, abandoned_commands = 0;
 };
 struct CommandStats
@@ -101,6 +102,12 @@ public:
     const void* nativeIdentity() const noexcept;
     std::uint64_t generation() const noexcept { return mGeneration; }
     bool canIssueGeneration(const std::shared_ptr<Command>& current = {}) const noexcept;
+    // CPU writes cannot use same-queue ordering: every recorded native user
+    // must actually retire, including submitted opaque commands. False for an
+    // absent view or independent CPU alias. This query does not reserve a
+    // writer lease; the caller must exclude new CPU/encoder admissions until
+    // its write ends (e.g. exclusive render-owner access to a retired store).
+    bool canWriteFromCPU() const noexcept;
     bool issueGeneration(const std::shared_ptr<Command>& current = {}) noexcept;
     // A synchronous same-queue readback may settle submitted writers. It
     // cannot submit somebody else's uncommitted or unknown native producer.

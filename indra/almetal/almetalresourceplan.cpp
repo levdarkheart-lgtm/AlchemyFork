@@ -115,6 +115,13 @@ bool View::canIssueGeneration(const std::shared_ptr<Command>& current) const noe
     std::lock_guard lock(mAllocation->mState->mutex);
     return mayIssueGeneration(current);
 }
+bool View::canWriteFromCPU() const noexcept
+{
+    if (!mAllocation) return false;
+    std::lock_guard lock(mAllocation->mState->mutex);
+    return mayIssueGeneration({}) && mAllocation->mSubmitted == 0 &&
+        mAllocation->mState->stats.opaque_submitted_commands == 0;
+}
 bool View::issueGeneration(const std::shared_ptr<Command>& current) noexcept
 {
     if (!mAllocation) return false;
@@ -271,7 +278,11 @@ bool Command::submitted(std::uint64_t serial) noexcept
     // A very short native command may complete before commit() returns. Its
     // callback has already retired these uses; do not resurrect or subtract twice.
     if (mStats.retired) return true;
-    if (mStats.opaque) --mState->stats.opaque_uncommitted_commands;
+    if (mStats.opaque)
+    {
+        --mState->stats.opaque_uncommitted_commands;
+        ++mState->stats.opaque_submitted_commands;
+    }
     for (auto& use : mUses)
     {
         --use.allocation->mUncommitted; --mState->stats.uncommitted_uses;
@@ -295,6 +306,7 @@ void Command::retire(Outcome outcome) noexcept
         advanceReadEpoch();
         --mState->stats.active_commands;
         if (mStats.opaque && !mStats.submitted) --mState->stats.opaque_uncommitted_commands;
+        if (mStats.opaque && mStats.submitted) --mState->stats.opaque_submitted_commands;
         for (auto& use : mUses)
         {
             if (mStats.submitted)

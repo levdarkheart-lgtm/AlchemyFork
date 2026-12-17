@@ -101,6 +101,61 @@ TEST_CASE("Resource reuse follows actual submission not command creation or GPU 
     CHECK(plan.stats().abandoned_commands == 1);
 }
 
+TEST_CASE("CPU writes require the last actual reader retirement rather than queue ordering",
+          "[metal-resource-plan]")
+{
+    RP::Plan plan; auto view = plan.allocate(owned());
+    CHECK_FALSE(RP::View{}.canWriteFromCPU());
+    CHECK(view.canWriteFromCPU());
+    { auto alias = view; CHECK_FALSE(view.canWriteFromCPU()); }
+    auto first = plan.command(), last = plan.command();
+    use(first, view, RP::Access::read); use(last, view, RP::Access::read);
+    CHECK_FALSE(view.canWriteFromCPU());
+    REQUIRE(first->prepareSubmit()); REQUIRE(first->submitted(1));
+    REQUIRE(last->prepareSubmit()); REQUIRE(last->submitted(2));
+    CHECK(view.canIssueGeneration()); // GPU queue ordering is sufficient here.
+    CHECK_FALSE(view.canWriteFromCPU()); // The CPU cannot use that ordering.
+    first->retire(RP::Outcome::completed);
+    CHECK_FALSE(view.canWriteFromCPU());
+    last->retire(RP::Outcome::error); // Failed native execution still retires readers.
+    CHECK(view.canWriteFromCPU());
+    auto canceled = plan.command(); use(canceled, view, RP::Access::read);
+    CHECK_FALSE(view.canWriteFromCPU());
+    canceled.reset();
+    CHECK(view.canWriteFromCPU());
+    REQUIRE(view.issueGeneration());
+    CHECK(view.canWriteFromCPU());
+}
+
+TEST_CASE("CPU writes exclude opaque native work through submission and terminal retirement",
+          "[metal-resource-plan]")
+{
+    for (const auto outcome : {RP::Outcome::completed, RP::Outcome::error, RP::Outcome::abandoned})
+    {
+        RP::Plan plan; auto view = plan.allocate(owned()); auto command = plan.command();
+        command->markOpaque(); command->markOpaque();
+        CHECK_FALSE(view.canWriteFromCPU());
+        if (outcome != RP::Outcome::abandoned)
+        {
+            REQUIRE(command->prepareSubmit()); REQUIRE(command->submitted(1));
+            CHECK(plan.stats().opaque_submitted_commands == 1);
+            CHECK_FALSE(view.canWriteFromCPU());
+        }
+        command->retire(outcome); command->retire(outcome);
+        CHECK(plan.stats().opaque_submitted_commands == 0);
+        CHECK(plan.stats().opaque_uncommitted_commands == 0);
+        CHECK(view.canWriteFromCPU());
+    }
+    RP::Plan plan; auto view = plan.allocate(owned()); auto command = plan.command();
+    command->markOpaque(); REQUIRE(command->prepareSubmit());
+    std::thread completion([&] { command->retire(RP::Outcome::completed); });
+    completion.join();
+    REQUIRE(command->submitted(1)); // Completion won the commit-publication race.
+    CHECK(plan.stats().opaque_submitted_commands == 0);
+    CHECK(plan.stats().opaque_uncommitted_commands == 0);
+    CHECK(view.canWriteFromCPU());
+}
+
 TEST_CASE("Resource pass uses deduplicate backing while preserving read write and generation scopes",
           "[metal-resource-plan]")
 {
