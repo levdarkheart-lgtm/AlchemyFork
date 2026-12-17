@@ -3488,6 +3488,25 @@ if(AL_BUILD_TESTS)
     target_link_options(cinematic_mouselook_contract_test PRIVATE -fsanitize=address,undefined)
     add_test(NAME "newview/cinematic_mouselook_contract" COMMAND cinematic_mouselook_contract_test)
     set_tests_properties("newview/cinematic_mouselook_contract" PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+    # Execute the real bridge visitor, visibility producer and camera consumer.
+    # Regenerate whenever either production body changes; do not test a stale copy.
+    set(bridge_camera_source "${CMAKE_CURRENT_BINARY_DIR}/bridge_camera_contract_generated.cpp")
+    add_custom_command(OUTPUT "${bridge_camera_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/lldrawable_bridge_camera_test.py"
+        --source-root "${CMAKE_SOURCE_DIR}/.." --emit-source "${bridge_camera_source}"
+      DEPENDS lldrawable.cpp pipeline.cpp tests/lldrawable_bridge_camera_test.py
+        tests/lldrawable_bridge_camera_fixture.cpp
+      VERBATIM)
+    add_executable(bridge_camera_contract_test "${bridge_camera_source}")
+    target_link_libraries(bridge_camera_contract_test PRIVATE al::flags)
+    target_compile_features(bridge_camera_contract_test PRIVATE cxx_std_20)
+    target_compile_options(bridge_camera_contract_test PRIVATE
+      -Wno-unused-parameter -fsanitize=address,undefined
+      -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+    target_link_options(bridge_camera_contract_test PRIVATE -fsanitize=address,undefined)
+    add_test(NAME "newview/bridge_camera_contract" COMMAND bridge_camera_contract_test)
+    set_tests_properties("newview/bridge_camera_contract" PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
     set(world_view_scale_source "${CMAKE_CURRENT_BINARY_DIR}/world_view_scale_contract_generated.cpp")
     add_custom_command(OUTPUT "${world_view_scale_source}"
       COMMAND "${Python3_EXECUTABLE}"

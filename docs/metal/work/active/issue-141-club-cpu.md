@@ -463,3 +463,11 @@ rebuilds or publication pins: source/producer/lease semantics require those.
 No saving is promised from sample counts. One combined canonical qualification
 and owner-prepared recording follows; no private performance benchmark rounds,
 push/PR/merge/release or new capture is authorized before the owner-ready boundary.
+
+
+Working-set validation also reproduces pre-existing PPD857 under an injected
+allocation failure and an exact same-owner/same-serial reentrant rescue during
+clear. Preserve source/failed receipt in private source-lookup/; the flat lookup
+work does not repair it. Normal/current owner, owner-alias/ABA and newer-publication
+reentrant cases remain required passing tests. This is not a new viewer symptom
+or a waiver/closure of that fault corner.

@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-857 -->
+<!-- next-defect-id: PPD-858 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20878,3 +20878,21 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-17: Combined70157/source665b390812 passes canonical build,21 focused CPU/API/GPU suites and app/source/OpenHT/signature gates. Full838 retains825pass/12baseline-family failures/1skip; names and117failed assertion signatures match70141. New exact Class1 and Class2 HDR/display fixtures pass, including actual SSR/projector selection. Viewer/watch launched for the owner-prepared next club timeline; no live performance/owner acceptance or publication is claimed.
 
 - 2026-12-17: Owner-prepared combined70157 club timeline saved/qualified and reduced; normalQuit22:57:15 with complete byte-zero review. Independent CPU/GPU reports and exact joins remain private. Main viewer-GPU gaps now mostly overlap main-thread work; residual shadow preparation/fallback is the next lead. No owner acceptance, push, merge or release inferred.
+
+
+## PPD-857 — Allocation-failed working-set cleanup can evict same-owner reentrant rescue
+
+- Status: open
+- Confirmation: reproduced
+- Owner: Issue141 working-set follow-up
+- Discovered: 2026-12-17
+- Original reference: Baseline a27b5ea842, ALNativeSourceWorkingSet::retain exception cleanup and clear detached-list traversal in indra/llcommon/alnativesourceworkingset.cpp.
+- Evidence: [Issue141 working-set investigation](work/active/issue-141-club-cpu.md). Private fault_probe_initial_same_owner.cpp, fault-debug-run.log and fault-results-initial-same-owner.json reproduce on the unchanged baseline.
+- Next action: Clarify and repair the same-publication/control-block/serial reentrant rescue contract in a separate focused change. Preserve this failed control; do not attribute it to or claim it fixed by the private lookup optimization.
+- Verification: Allocation fails after candidate enters the ordered list but before lookup insertion; a withdrawal callback re-retains the exact same incoming owner/serial, then detached cleanup visits the old candidate and evicts the rescued publisher while a new lookup entry remains until touch. Existing and newer-owner reentrancy tests pass; no corrective evidence for this corner.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-17: Discovered by stronger allocation-fault validation during CPU shadow lookup work. Baseline reproduces; no production repair selected. Newer-owner/serial rescue remains the separately tested existing contract. No native/GPU fault or ordinary-viewer symptom is inferred from this injected allocation failure.

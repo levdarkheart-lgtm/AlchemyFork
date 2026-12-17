@@ -3859,6 +3859,12 @@
       "title": "Lamp fragments execute before zero-contribution distance rejection",
       "status": "ready_for_owner",
       "next_action": "Owner reviews local70157 output/performance. Retain the reference, default-OFF switches and Class1/Class2 gates; additional controlled/per-draw evidence is needed before claiming a certified lamp saving or broad acceptance."
+    },
+    {
+      "id": "PPD-857",
+      "title": "Allocation-failed working-set cleanup can evict same-owner reentrant rescue",
+      "status": "open",
+      "next_action": "Clarify and repair the same-publication/control-block/serial reentrant rescue contract in a separate focused change. Preserve this failed control; do not attribute it to or claim it fixed by the private lookup optimization."
     }
   ]
 }
