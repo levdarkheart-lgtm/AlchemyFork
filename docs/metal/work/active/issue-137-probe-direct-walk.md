@@ -1,7 +1,8 @@
 # Issue137 — certified direct probe walk
 
 Owner-authorized local, default-off Class2 experiment from origin/main
-5dffed958307b28e1ae812626df862f17a1af030. No push or merge is authorized.
+5dffed958307b28e1ae812626df862f17a1af030. The owner explicitly authorizes scoped
+main merge and GitHub push on 17 December after the measured Home result.
 
 Supplied replay suggested up to4.7ms GPU savings after the list-builder cost;
 captured automatic-only input suggested2.6ms. The autonomous Home comparison
@@ -20,7 +21,8 @@ Branch `codex/issue-137-probe-direct-walk` retains the accepted main lineage.
 Build **70122**, source `23356063bf498142064a4c346e2b670597bc267f`, is the
 local Alchemy Probe Walk Review app. Develop → Rendering → **Certified Probe
 Walk (Performance Experiment)** controls nonpersistent `RenderMetalProbeDirectWalk`.
-The default is OFF. No code push, PR, merge or release has been authorized.
+The default remains OFF as tested. The owner now authorizes the scoped issue
+branch/PR/main merge and push; no release or default flip is requested.
 
 This is a Class 2 traversal change. The reference stays available. A fresh CPU
 certificate examines the actual draw's immutable constants, including after
@@ -130,5 +132,16 @@ interpolationOFF are verified. Viewer, watcher and LEAP child all exited.
 
 Still required: owner's displayed EDR image and motion acceptance and any broader
 scene/mode claims. The native fixture checks do not certify every display, probe,
-mirror, snapshot or scaled mode. Default remains OFF; no push or promotion.
+mirror, snapshot or scaled mode. Default remains OFF. The owner now explicitly approves retaining this tested
+option on main and pushing it. This is a promotion decision, not a claim that the
+unexecuted broad visual/mode checks passed. No release is requested.
 Both temporary helper checkouts were removed cleanly; committed branches remain.
+
+## Publication preparation — owner decision
+
+The full proposed merge diff was reviewed against origin/main5dff. Only the
+probe feature, safeguards, regression tests and task documentation are present;
+private automation/captures are excluded. Frame Profile admission counters remain
+as intentional diagnostics for the certified fallback contract. Production
+sources match qualified app233560 exactly; subsequent changes are tests/docs.
+The normal main issue/PR/check/head-guarded merge workflow is authorized.
