@@ -131,9 +131,11 @@ TEST_CASE("Immediate buffer reuse preserves captured bytes until both CPU leases
     CHECK(alMetalResourceAllocationStats().buffers_created == created);
     Fixture::fill(*reused);
 
-    // A raw captured pointer still belongs to the open logical frame, even
-    // with no independent CPU wrapper lease.
-    const auto* raw = second->getMetalVertexBuffer(); second = nullptr;
+    // Use a fresh immediate producer for the raw-pointer frame case. The
+    // second producer above deliberately performs a COW edit, whose ordinary
+    // exact-size replacement is outside these power-of-two cache classes.
+    auto raw_source = f.fresh();
+    const auto* raw = raw_source->getMetalVertexBuffer(); raw_source = nullptr;
     auto pending = f.fresh(); CHECK(pending->getMetalVertexBuffer() != raw);
     gGL.frameFences().release();
     auto complete = f.fresh(); CHECK(complete->getMetalVertexBuffer() == raw);
