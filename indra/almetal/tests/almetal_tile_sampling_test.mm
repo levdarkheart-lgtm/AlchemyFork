@@ -765,10 +765,17 @@ TEST_CASE("Direct probe walk exercises the main SSR specialization with matching
         if(layout==1||layout==3)
         {
             pack.ref_index[2][3]=-1;
-            const float half[3]{.5f,.4f,.5f};
+            // In the admitted mixed layout, leave outer receiver tiles clear
+            // of manual volumes while automatic local1 still contributes.
+            const float half[3]{layout==1?.08f:.5f,layout==1?.08f:.4f,layout==1?.08f:.5f};
             for(unsigned axis=0;axis<3;++axis)pack.ref_box[2][axis*5]=1.f/half[axis];
-            pack.ref_box[2][14]=2.f;pack.ref_box[2][15]=1.f;
+            pack.ref_box[2][14]=1.f/half[2];pack.ref_box[2][15]=1.f;
             pack.ref_index[3][3]=1;
+            if(layout==1)
+            {
+                pack.ref_sphere[2][3]=.14f;pack.ref_params[2][3]=.86f;
+                pack.ref_sphere[3][3]=.1f;pack.ref_params[3][3]=.9f;
+            }
         }
         if(layout>=4)
         {
@@ -852,6 +859,83 @@ TEST_CASE("Direct probe walk exercises the main SSR specialization with matching
             }
             CHECK(nonzero);
             for(unsigned pixel=0;pixel<on.color.size();++pixel)CHECK(on.color[pixel][3]==off.color[pixel][3]);
+        }
+        if(layout==1)
+        {
+            constexpr unsigned witness_x=8,witness_y=TH/2,witness=witness_y*TW+witness_x;
+            const auto mapping=alMetalCertifyBaseProbeMapping(f.projection,f.inverse,reverse,TW,TH);
+            REQUIRE(mapping.certified);
+            ALMetalProbeCandidateTight tight;
+            REQUIRE(alMetalBuildProbeCandidateTight(pack,f.inverse,mapping.pixel_guard,tight)==ALMetalProbeDirectWalkReason::admitted);
+            ALMetalProbeCandidateView view;view.width=TW;view.height=TH;
+            view.raster_mapping_certified=true;view.pixel_guard=mapping.pixel_guard;
+            std::copy(f.projection.begin(),f.projection.end(),view.projection);
+            std::array<ALMetalProbeCandidateSphere,256> spheres{};
+            for(unsigned index=0;index<count;++index)
+            {
+                std::copy_n(pack.ref_sphere[index],4,spheres[index].center_radius);
+                spheres[index].priority=pack.ref_index[index][3];
+            }
+            const auto packet=alMetalBuildProbeCandidates(spheres,pack.config[0],view);
+            REQUIRE(packet.config[3]==1);
+            ALMetalComputePipelineDescriptor kernel_descriptor;
+            kernel_descriptor.library=library.get();kernel_descriptor.function="almetal_world_probe_candidate_tiles_tight";
+            kernel_descriptor.label="Mixed main receiver automatic tile witness";
+            auto kernel=ALMetalComputePipeline::create(*f.device,kernel_descriptor,&f.error);INFO(f.error);REQUIRE(kernel);
+            const std::array<std::uint32_t,4> grid{(TW+15)/16,(TH+15)/16,TW,TH};
+            const auto* packet_buffer=f.buffer(&packet,sizeof(packet));
+            const auto* tight_buffer=f.buffer(&tight,sizeof(tight));
+            std::vector<std::uint32_t> masks(grid[0]*grid[1]*8);
+            ALMetalBufferDescriptor mask_descriptor;mask_descriptor.length=masks.size()*sizeof(masks[0]);
+            mask_descriptor.storage=ALMetalStorageMode::shared;
+            auto mask_buffer=ALMetalBuffer::create(*f.device,mask_descriptor,&f.error);REQUIRE(mask_buffer);
+            auto command=f.device->makeCommandBuffer("Mixed main automatic tile witness",&f.error);REQUIRE(command);
+            auto encoder=ALMetalComputeEncoder::begin(*command,"Mixed main automatic tile witness",&f.error);REQUIRE(encoder);
+            REQUIRE(encoder->setPipeline(*kernel,&f.error));
+            REQUIRE(encoder->setBuffer(0,*packet_buffer,0,&f.error));
+            REQUIRE(encoder->setBuffer(1,*mask_buffer,0,&f.error));
+            REQUIRE(encoder->setBytes(2,grid.data(),sizeof(grid),&f.error));
+            REQUIRE(encoder->setBuffer(3,*tight_buffer,0,&f.error));
+            REQUIRE(encoder->dispatch(grid[0],grid[1],1,8,1,1,&f.error));
+            REQUIRE(encoder->end(&f.error));REQUIRE(command->commitAndWait(&f.error));
+            REQUIRE(mask_buffer->read(0,masks.data(),mask_descriptor.length,&f.error));
+            const auto word=(witness_y/16*grid[0]+witness_x/16)*8;
+            REQUIRE((masks[word]&1u)==0); // Generic FC11 must recurse to automatic evaluation here.
+            REQUIRE((masks[word]&2u)!=0); // A local automatic probe is present, in addition to default0.
+
+            float depth;std::memcpy(&depth,&on.depth[witness],sizeof(depth));
+            const float q[4]{(witness_x+.5f)/TW*2.f-1.f,(witness_y+.5f)/TH*2.f-1.f,
+                reverse?depth:depth*2.f-1.f,1.f};
+            float eye[4]{};
+            for(unsigned row=0;row<4;++row)for(unsigned column=0;column<4;++column)
+                eye[row]=std::fma(f.inverse[column*4+row],q[column],eye[row]);
+            float square=0;
+            for(unsigned row=0;row<3;++row)
+            {
+                const float delta=eye[row]/std::max(eye[3],.000001f)-pack.ref_sphere[1][row];
+                square=std::fma(delta,delta,square);
+            }
+            REQUIRE(square<pack.ref_sphere[1][3]*pack.ref_sphere[1][3]);
+
+            // Keep the main SSR owner and specialized PSO, but turn the trace
+            // contribution off for this signal control: SSR may otherwise
+            // replace the probe's gloss. Exercise all material/depth cells.
+            const auto saved_ssr=ssr.constants.config[1];ssr.constants.config[1]=0;
+            const auto local_light=render(true);
+            const auto saved_scale=pack.ref_params[1][1];pack.ref_params[1][1]=0.f;
+            const auto local_dark=render(true);
+            pack.ref_params[1][1]=saved_scale;ssr.constants.config[1]=saved_ssr;
+            CHECK(base_pso(local_light)==base_pso(on));CHECK(base_pso(local_dark)==base_pso(on));
+            bool local_contribution=false;
+            for(unsigned channel=0;channel<3;++channel)
+            {
+                __fp16 lit,dark;std::memcpy(&lit,&local_light.color[witness][channel],2);
+                std::memcpy(&dark,&local_dark.color[witness][channel],2);
+                REQUIRE(std::isfinite(float(lit)));REQUIRE(std::isfinite(float(dark)));
+                local_contribution|=float(lit)>float(dark)+.0001f;
+            }
+            CHECK(local_contribution);
+            CHECK(local_light.depth==local_dark.depth);CHECK(local_light.stencil==local_dark.stencil);
         }
     }
 }
