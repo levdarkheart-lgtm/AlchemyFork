@@ -95,9 +95,9 @@ passes source, owned imports, compiled feature and sole OpenHTJ2K checks. The al
 tag is a static verifier argument only: no tag/release was created or published.
 No separate dSYM was produced in the Release output; executable UUID is recorded.
 
-## Next owner boundary
+## Planned owner comparison (subsequently executed below)
 
-One grouped comparison remains **NOT RUN**: retained70130/overlapOFF versus
+Original plan: one grouped comparison: retained70130/overlapOFF versus
 70141/overlapON, same club view/settings and one30-second Overview recording per
 arm. Keep interpolation/probe walkOFF and the owner's actual effective settings
 matched. Owner handles login/view; do not move avatar or reset their environment.
@@ -113,3 +113,56 @@ hardware occupancy. No live FPS/CPU saving or owner acceptance is claimed.
 Three completed141 helper worktrees were removed after integration; their branches
 and commits remain. Root candidate and old70130 remain. Local only; issue141 stays
 open pending owner review. No code push/PR/merge/release is authorized.
+
+## Paired club recording — 17 December2026
+
+The owner prepared both normal-profile club sessions. Baseline70130/PID69659
+captured20:57:04.723Z; candidate70141/PID71183 captured21:15:13.638Z, each with
+one30-second external Game Performance Overview recording. Both save/export/
+coverage checks pass: CPU spans30.572/30.514s; native GPU spans29.995/30.379s;
+maximum GPU start gaps about1.02s. Both exact executables and actual startup
+OpenHTJ2K pixel-decoder receipts match their source-pinned identities. The
+private name-only fmt-normalized collector successfully qualified both exports.
+
+Actual controls match Spatial75/EDR/High2/AA3/VSync1 and1728x1084logical root.
+The intended change is overlapOFF→ON, with the other four CPU changes in70141.
+Interpolation/probe walk are OFF during both traces. Candidate session XML alone
+did not set Global overlap; an explicit existing LLViewerControl set/get confirms
+true before owner login/capture. This control is nonpersistent/defaultOFF in source.
+
+Complete-period native bucket cadence is approximately20.137→21.204frames/s;
+frame-weighted native Frame Interval49.6824→47.1827ms. This is an indicative
+sequential live-club pair, not a certified5.3% causal FPS gain. The camera differs
+measurably and capture starts are18m8.915s apart. The candidate's clipped first
+bucket retains pre-record aggregation frames and is excluded from cadence;
+raw21.627computed across that clipped interval is invalid. All raw data remains.
+
+Main sampled CPU weight30.334→26.189s; observe782→138weightedms, publication
+1073→400ms and main native shadow encoding6705→1003ms. Candidate worker stacks
+prove real task/context execution (7622/7620weightedms); baseline has none. Five
+non-main dispatch-thread identities do not establish simultaneous two-slot occupancy.
+Main sampled density is not precise scheduler utilization or blocked-wall time.
+
+Not all individual benefits are established: UI native buffer creation607→679ms
+remains sampled under the fresh producer. Cache lookup/eligibility checks run;
+Spatial opaque-command tracking is a concrete possible reuse blocker, not proved
+miss-by-miss. Avatar/pointer-set gains are not isolated in this grouped pair.
+No generation/completion safeguard was weakened and no further code change is made.
+
+GPU command in-flight median71.719→60.132ms is not hardware occupancy or a hard
+FPS ceiling; drawable wait remains about0.013ms. The remaining limit is not
+attributed from these running-only samples. A short scheduler/CPU/GPU dependency
+timeline is the next diagnostic boundary to separate worker joins, admission and
+actual GPU execution; no extra live recording or GPU replay was started.
+
+Both viewers quit normally. Byte-zero raw logs match706664/1188651bytes, with
+145/177warnings,0ERROR/FATAL and no observed monitoring gap. Content-delivery,
+transport and cleanup warnings remain source-reviewed privately. Candidate owner
+interpolation check occurred after the trace, was restoredOFF, and is excluded
+from comparison; normal Quit21:18:44. Viewer/watcher/bridge PIDs are absent.
+
+Private handoff: `/Users/dekstroza/.codex/private/alchemy/issue-141-club-cpu-20261217/REPORT.md`;
+metrics-pair/REPORT.md, club-cpu-comparison.md and club-ui-buffer-attribution.md
+retain reductions, scope and exact receipts; raw traces reside in the two run
+subdirectories. No raw evidence is committed/uploaded. Owner acceptance and
+publication decision remain pending; issue141 stays open. Code remains local.
