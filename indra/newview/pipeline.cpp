@@ -16139,9 +16139,16 @@ void LLPipeline::endMetalSpotShadowCapture()
         }
         error.clear();
     }
-    // A serial view must not overtake an earlier private command, including
-    // when the toggle, eligibility or packet/budget admission declines.
-    cpu_finalize.finishOtherViews([&] { capture.finishShadowEncoding(); });
+    // GPU submission must remain FIFO, but independent CPU encoding need
+    // not wait for an earlier private encoder. This renderer still owns the
+    // exact current command: renderSpotShadow cannot submit it implicitly.
+    // Borrowed transactions and the reference path retain their early barrier.
+    const bool encode_before_join = capture.shadow_late_join_allowed &&
+        capture.spot_shadow_owns_batch && capture.renderer->commandBatchActive() &&
+        mRT == &mMainRT && !sImpostorRender && !sRenderingHUDs && !gSnapshot && !gCubeSnapshot &&
+        !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive;
+    if (!encode_before_join)
+        cpu_finalize.finishOtherViews([&] { capture.finishShadowEncoding(); });
     const auto encode_cpu_started = cpu_view ? shadowThreadCPUTime() : std::nullopt;
     const auto encode_started = std::chrono::steady_clock::now();
     const bool rendered = capture.renderer->renderSpotShadow(
@@ -16173,6 +16180,10 @@ void LLPipeline::endMetalSpotShadowCapture()
 
     if (capture.spot_shadow_owns_batch)
     {
+        // Encoding succeeded without submitting. Retire preceding private
+        // commands before this command can publish its slice or query results.
+        if (encode_before_join)
+            cpu_finalize.finishOtherViews([&] { capture.finishShadowEncoding(); });
         const bool committed = capture.renderer->commitCommandBatch(&error);
         capture.spot_shadow_owns_batch = false;
         if (!committed)
