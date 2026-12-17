@@ -31,6 +31,12 @@ public:
         bool encoded = false, submitted = false;
         std::uint64_t encode_ns = 0;
         std::uint64_t encode_started_ns = 0, encode_finished_ns = 0;
+        // Optional diagnostic observations, never admission/scheduling inputs.
+        // CPU validity is independent of elapsed-wall validity; zero alone
+        // does not distinguish an unavailable clock from a measured interval.
+        // Worker eligibility is captured at start; join eligibility at finish.
+        std::uint64_t encode_cpu_ns = 0, join_wait_ns = 0, join_wait_cpu_ns = 0;
+        bool encode_cpu_valid = false, join_wait_valid = false, join_wait_cpu_valid = false;
         std::uint64_t retained_cpu_bytes = 0;
         bool worker_is_owner = false;
         std::shared_ptr<ALMetalVisibilityResultBatch> visibility_results;

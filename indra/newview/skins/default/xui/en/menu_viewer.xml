@@ -4096,6 +4096,12 @@ function="World.EnvPreset"
                 <menu_item_check.on_click function="ToggleControl" parameter="RenderMetalProbeDirectWalk" />
             </menu_item_check>
             <menu_item_check
+             label="Shadow View Overlap (Performance Experiment)"
+             name="Shadow View Overlap Experiment">
+                <menu_item_check.on_check function="CheckControl" parameter="RenderMetalShadowViewOverlap" />
+                <menu_item_check.on_click function="ToggleControl" parameter="RenderMetalShadowViewOverlap" />
+            </menu_item_check>
+            <menu_item_check
              label="Frame Interpolation (Performance Experiment)"
              name="Frame Interpolation Experiment">
                 <menu_item_check.on_check

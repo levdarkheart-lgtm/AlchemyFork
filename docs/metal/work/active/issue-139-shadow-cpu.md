@@ -56,6 +56,85 @@ warnings are retained. Own canonical build tree:
 Alchemy Shadow CPU Review, provenance-checked shared decoder/template inputs.
 No build cache or objects are copied from another source worktree.
 
-Pending: focused tests, committed Step A identity, full canonical build/suite,
-Step B implementation and focused checks, identifiable local owner review app.
-No club or Home runtime result is claimed for139.
+## Step A results
+
+Commit a2bad50f4499a7a5531f5086480c30f117d1a1b1 builds native macOS ARM64
+review70128. Focused CPU and ASan/UBSan each pass15cases/1546assertions. Physical
+resource-plan tests pass16cases/2997assertions with Metal API/GPU validation.
+Strict source audit passes3673files/0blocking; canonical Python tooling passes
+289tests with1skip. An initial system-Python invocation lacked yaml; its failed
+environment receipt is retained separately from the successful canonical venv run.
+
+The full standard suite ran832 of866registered tests:819passed,12failed and
+1CoreAudio skip, exit8. Exactly34manual/combined_pending entries were excluded by
+the documented wrapper; they are not claimed passing. All eight native failure
+signatures reproduce exactly on the clean pre-A build (115matched failed
+assertions, no unmatched). Sky-layer and SIMD failures also reproduce before A.
+Baking/quiet-controller empty-filter registrations are byte-identical by source
+comparison; their baseline executables were absent, so those two were not rerun.
+
+Three native failures initially reject missing validation environment. Repeating
+with the required flags runs the actual cases: pressure has3zero-presented-time
+assertions, surface has1callback timeout and Spatial HDR has2640precision
+assertions. All2644 reproduce exactly on pre-A with the same flags. Resource
+owner tests pass in that same envelope. PPD610/800/847/848 retain independent
+quality/fixture debt. The full suite remains failed; no gate is relabeled green,
+no assertion relaxed, no unrelated rendering or fixture repair included.
+
+## Step B implementation
+
+Existing overlap defaultsOFF/nonpersistent and1024final-native-batch threshold
+are unchanged. A Develop → Rendering checkbox exposes that existing control.
+CPU observations activate only with the existing explicit diagnostic telemetry
+sink, not routine warning diagnostics, shadow readback or Frame Profile.
+
+Four fixed accounting slots hold six views each with monotonically unique tokens.
+There are no accounting allocations, clocks, logs or resource leases. A pending
+worker carries its original token/map; final joins update that view, not current
+scratch. Nested/same-address reuse cannot overwrite an unflushed record. Normal
+finish and canceled early exits join before once-only flush. Capacity/drop counters
+make missing diagnostic invocations visible. Default-disabled paths read no new
+clocks and allocate no new objects. Existing optional jobs grow slightly with new
+numeric fields, and their actual sizeof(Job) remains charged to the CPU budget.
+
+Coarse main cull/capture/serial-encode/finalize stages record wall and checked
+CLOCK_THREAD_CPUTIME_ID durations only when opted in. Worker encode CPU and pure
+join wall/CPU return via Outcome; existing encode wall reads are reused. Unknown
+CPU-clock reads stay invalid, not measured0. The union sun cull is recorded once.
+Projector cull includes key/needsDraw work, with retained hits explicit; all-far
+clears, unbuilt, serial, worker, failed and canceled states remain distinct.
+Capture stops before endMetalSpotShadowCapture joins a previous worker. Owner
+finalization excludes measured serial encode or pure join; invocation owner time
+excludes subsequent telemetry emission, which whole-frame timing must include.
+
+Pure accounting normal and ASan/UBSan checks pass6cases/134assertions. New actual
+shadow-task gate/CPU/query/pixel/retirement checks are prepared for execution in
+the canonical combined build. No Step C, filter, job regrouping or scheduling
+change is included. Review build/focused native checks and owner busy-club
+OFF/ON/OFF remain pending; there is no139live performance claim.
+
+### CPU metric schema
+
+Every emitted row keeps the original FrameTag. Durations are nanoseconds. Views
+0–3 are sun cascades;4–5 projectors. All data is fixed numeric, no private pointers.
+
+- cpu_shadow_invocation: owner wall, owner CPU, owner CPU valid, union-cull wall,
+  union-cull CPU, union CPU valid, partial/canceled, captured overlap-request flag.
+- cpu_shadow_accounting: begun, finished, flushed, capacity/duplicate/invalid-key/
+  exhausted declines, reserved0 (cumulative per capture owner).
+- cpu_shadow_view_counts: view, flags, final native batches, logical source batches,
+  overlap denial, CPU-valid mask, partial/canceled, reserved0.
+- cpu_shadow_view_wall_ns / cpu_shadow_view_busy_ns: view, cull, capture, serial
+  encode, worker encode, pure join wait, owner finalize, reserved0 / CPU-valid mask.
+
+Flags bits0–8: observed, retained, clear-only, serial, worker, encoded, submitted,
+failed, canceled. CPU-valid bits0–5 follow the six duration fields. Denial0means
+no denial recorded (inspect flags);1disabled,2borrowed/other view,3readback
+instrumentation,4GPU-stage timing,5below1024,6worker decline,7budget,8native group,
+9adoption,10unavailable context/packet. Only independently observed submission
+sets submitted; borrowed parent work can be encoded but not submitted here.
+
+Actual Frame Profile suppresses overlap. Use CPU-only telemetry and native
+presented/whole-frame measures for the club comparison, keeping camera/settings
+and scene settled across OFF/ON/OFF. No performance conclusion from the control
+value alone. A diagnostic launcher and source-pinned local app will be prepared.

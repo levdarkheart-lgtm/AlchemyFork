@@ -172,6 +172,7 @@ target_sources(
       almetalstagetiming.h
       almetalshadowcapture.h
       almetalshadowtask.h
+      almetalshadowcpu.h
       almetalsculptpreview.h
       almetalsurface.h
       almetaldeferredpresenter.h
@@ -371,6 +372,7 @@ if(AL_BUILD_TESTS)
             tests/almetal_spatial_presentation_test.mm
             tests/almetal_command_timing_test.mm
             tests/almetal_resource_plan_test.cpp
+            tests/almetal_shadow_cpu_test.cpp
             tests/almetal_resource_plan_native_test.mm
 
             tests/almetal_surface_resource_native_test.mm

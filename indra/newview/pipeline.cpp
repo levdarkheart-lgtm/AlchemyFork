@@ -46,6 +46,7 @@
 #include <optional>
 #include <sstream>
 #include <string_view>
+#include <time.h>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -111,6 +112,7 @@
 #include "../almetal/almetalshadowindirect.h"
 #include "../almetal/almetalshadowcapture.h"
 #include "../almetal/almetalshadowtask.h"
+#include "../almetal/almetalshadowcpu.h"
 #include "alhexlattice.h"
 #include "alwaterheightbake.h"
 #include "alterrainsurfacemaps.h"
@@ -463,6 +465,87 @@ bool nativeShadowCensusEnabled() noexcept
     return nativeShadowDiagnosticsEnabled() || nativeRoutineDiagnosticsEnabled();
 }
 
+std::optional<U64> shadowThreadCPUTime() noexcept
+{
+    timespec value{};
+    if (clock_gettime(CLOCK_THREAD_CPUTIME_ID, &value) != 0 || value.tv_sec < 0 ||
+        value.tv_nsec < 0 || value.tv_nsec >= 1000000000L) return std::nullopt;
+    const auto seconds = static_cast<U64>(value.tv_sec);
+    const auto nanos = static_cast<U64>(value.tv_nsec);
+    if (seconds > (std::numeric_limits<U64>::max() - nanos) / 1000000000ULL)
+        return std::nullopt;
+    return seconds * 1000000000ULL + nanos;
+}
+
+// Coarse CPU-only observations. A null destination never reads either clock;
+// normal rendering does not construct records or install presentation callbacks.
+struct ShadowCPUStamp
+{
+    U64 wall = 0;
+    std::optional<U64> cpu;
+    explicit ShadowCPUStamp(bool enabled = false) noexcept
+    {
+        if (enabled)
+        {
+            wall = ALMetalDiagnosticTelemetry::machTimeNs();
+            cpu = shadowThreadCPUTime();
+        }
+    }
+    ALMetalShadowCPU::Timing elapsed() const noexcept
+    {
+        ALMetalShadowCPU::Timing result;
+        if (!wall) return result;
+        const auto end_cpu = shadowThreadCPUTime();
+        const auto end_wall = ALMetalDiagnosticTelemetry::machTimeNs();
+        result.wall_ns = end_wall >= wall ? end_wall - wall : 0;
+        result.cpu_valid = cpu && end_cpu && *end_cpu >= *cpu;
+        if (result.cpu_valid) result.cpu_ns = *end_cpu - *cpu;
+        return result;
+    }
+};
+
+void addShadowCPUTiming(ALMetalShadowCPU::Timing& target,
+                        const ALMetalShadowCPU::Timing& value) noexcept
+{
+    target.cpu_valid = target.wall_ns ? target.cpu_valid && value.cpu_valid : value.cpu_valid;
+    target.wall_ns += value.wall_ns;
+    target.cpu_ns += value.cpu_ns;
+}
+
+struct ShadowCPUStageScope
+{
+    ALMetalShadowCPU::Timing* target;
+    ShadowCPUStamp started;
+    explicit ShadowCPUStageScope(ALMetalShadowCPU::Timing* value) noexcept
+    : target(value), started(value != nullptr) {}
+    ~ShadowCPUStageScope() { if (target) addShadowCPUTiming(*target, started.elapsed()); }
+};
+
+struct ShadowCPUFinalizeScope
+{
+    ALMetalShadowCPU::View* view;
+    ShadowCPUStamp started;
+    ALMetalShadowCPU::Timing serial_before;
+    explicit ShadowCPUFinalizeScope(ALMetalShadowCPU::View* value) noexcept
+    : view(value), started(value != nullptr), serial_before(value ? value->serial_encode : ALMetalShadowCPU::Timing{}) {}
+    ~ShadowCPUFinalizeScope()
+    {
+        if (!view) return;
+        auto elapsed = started.elapsed();
+        const auto serial_wall = view->serial_encode.wall_ns - serial_before.wall_ns;
+        elapsed.wall_ns -= std::min(elapsed.wall_ns, serial_wall);
+        if (serial_wall)
+        {
+            elapsed.cpu_valid = elapsed.cpu_valid && view->serial_encode.cpu_valid;
+            const auto serial_cpu = view->serial_encode.cpu_ns - serial_before.cpu_ns;
+            elapsed.cpu_ns -= std::min(elapsed.cpu_ns, serial_cpu);
+        }
+        addShadowCPUTiming(view->owner_finalize, elapsed);
+        if (!(view->flags & (ALMetalShadowCPU::encoded | ALMetalShadowCPU::worker)))
+            view->flags |= ALMetalShadowCPU::failed;
+    }
+};
+
 // Published coarse CPU rejection precedes the ordinary scalar draw path.
 bool nativeSourceRoutingEnabled() noexcept
 {
@@ -637,6 +720,55 @@ struct LLPipeline::MetalWorldSimpleCapture
         }
     };
     std::shared_ptr<ShadowCPUOwners> shadow_cpu_owners;
+    ALMetalShadowCPU::Accounting shadow_cpu;
+    ALMetalShadowCPU::Token shadow_cpu_active_token = 0;
+
+    ALMetalShadowCPU::View* shadowCPUView(bool directional, U32 map,
+                                         ALMetalShadowCPU::Token token) noexcept
+    {
+        if (!token) return nullptr;
+        auto* record = shadow_cpu.find(token);
+        const auto index = ALMetalShadowCPU::viewIndex(directional, map);
+        return record && index ? &record->views[*index] : nullptr;
+    }
+
+    void finishShadowCPU(ALMetalShadowCPU::Token token, bool canceled,
+                         const ALMetalShadowCPU::Timing& owner) noexcept
+    {
+        if (!token) return;
+        auto* current = shadow_cpu.find(token);
+        if (!current) return;
+        current->owner = owner;
+        if (!shadow_cpu.finish(token, canceled)) return;
+        ALMetalShadowCPU::Record record;
+        if (!shadow_cpu.flush(token, record)) return;
+        // Fixed numeric rows enter the existing bounded CPU writer. No native
+        // pointers, strings, leases, worker output or GPU waits are introduced.
+        ALMetalDiagnosticTelemetry::recordMetrics(record.frame, "cpu_shadow_invocation",
+            {record.owner.wall_ns, record.owner.cpu_ns, record.owner.cpu_valid,
+             record.union_cull.wall_ns, record.union_cull.cpu_ns, record.union_cull.cpu_valid,
+             record.canceled, record.overlap_requested});
+        const auto accounting = shadow_cpu.stats();
+        ALMetalDiagnosticTelemetry::recordMetrics(record.frame, "cpu_shadow_accounting",
+            {accounting.begun, accounting.finished, accounting.flushed, accounting.capacity_declines,
+             accounting.duplicate_declines, accounting.invalid_key_declines, accounting.exhausted_declines, 0});
+        for (std::size_t index = 0; index < record.views.size(); ++index)
+        {
+            const auto& view = record.views[index];
+            const U64 valid = U64(view.cull.cpu_valid) | (U64(view.capture.cpu_valid) << 1) |
+                (U64(view.serial_encode.cpu_valid) << 2) | (U64(view.worker_encode.cpu_valid) << 3) |
+                (U64(view.join_wait.cpu_valid) << 4) | (U64(view.owner_finalize.cpu_valid) << 5);
+            ALMetalDiagnosticTelemetry::recordMetrics(record.frame, "cpu_shadow_view_counts",
+                {index, view.flags, view.native_batches, view.logical_batches,
+                 view.overlap_denial, valid, record.canceled, 0});
+            ALMetalDiagnosticTelemetry::recordMetrics(record.frame, "cpu_shadow_view_wall_ns",
+                {index, view.cull.wall_ns, view.capture.wall_ns, view.serial_encode.wall_ns,
+                 view.worker_encode.wall_ns, view.join_wait.wall_ns, view.owner_finalize.wall_ns, 0});
+            ALMetalDiagnosticTelemetry::recordMetrics(record.frame, "cpu_shadow_view_busy_ns",
+                {index, view.cull.cpu_ns, view.capture.cpu_ns, view.serial_encode.cpu_ns,
+                 view.worker_encode.cpu_ns, view.join_wait.cpu_ns, view.owner_finalize.cpu_ns, valid});
+        }
+    }
     struct ShadowInvocation { bool complete = false; };
     struct ShadowPublication
     {
@@ -650,6 +782,7 @@ struct LLPipeline::MetalWorldSimpleCapture
         U32 map = 0, query_camera = LLViewerCamera::NUM_CAMERAS;
         U64 revision = 0;
         std::size_t encoding_class = 0, query_count = 0;
+        ALMetalShadowCPU::Token cpu_token = 0;
         std::shared_ptr<ShadowInvocation> invocation;
         std::vector<ALQueryTicket> tickets;
         std::function<void(bool)> publish, remember;
@@ -669,6 +802,8 @@ struct LLPipeline::MetalWorldSimpleCapture
     {
         if (!pending_shadow_encoding) return;
         auto pending = std::move(pending_shadow_encoding);
+        auto* cpu_view = shadowCPUView(pending->directional, pending->map, pending->cpu_token);
+        const ShadowCPUStamp cpu_started(cpu_view != nullptr);
         const auto start = std::chrono::steady_clock::now();
         std::string error;
         auto outcome = shadow_view_task->finish(submit, &error);
@@ -715,6 +850,23 @@ struct LLPipeline::MetalWorldSimpleCapture
         }
         if (submit && !outcome.submitted)
             std::fprintf(stderr, "Alchemy Metal shadow overlap failed: %s\n", error.c_str());
+        if (cpu_view)
+        {
+            cpu_view->flags |= ALMetalShadowCPU::worker;
+            if (outcome.encoded) cpu_view->flags |= ALMetalShadowCPU::encoded;
+            if (outcome.submitted) cpu_view->flags |= ALMetalShadowCPU::submitted;
+            if (!submit) cpu_view->flags |= ALMetalShadowCPU::canceled;
+            if (submit && !outcome.submitted) cpu_view->flags |= ALMetalShadowCPU::failed;
+            addShadowCPUTiming(cpu_view->worker_encode,
+                {outcome.encode_ns, outcome.encode_cpu_ns, outcome.encode_cpu_valid});
+            addShadowCPUTiming(cpu_view->join_wait,
+                {outcome.join_wait_ns, outcome.join_wait_cpu_ns, outcome.join_wait_cpu_valid});
+            auto owner = cpu_started.elapsed();
+            owner.wall_ns -= std::min(owner.wall_ns, outcome.join_wait_ns);
+            owner.cpu_valid = owner.cpu_valid && outcome.join_wait_cpu_valid;
+            owner.cpu_ns -= std::min(owner.cpu_ns, outcome.join_wait_cpu_ns);
+            addShadowCPUTiming(cpu_view->owner_finalize, owner);
+        }
     }
 
 
@@ -15500,6 +15652,10 @@ void LLPipeline::endMetalSpotShadowCapture()
         capture.shadow_visibility_capture_active = false;
     }
     capture.finishShadowEncoding();
+    auto* cpu_view = capture.shadowCPUView(capture.spot_shadow_capture_directional,
+        capture.spot_shadow_map, capture.shadow_cpu_active_token);
+    // The preceding join belongs to its saved token, never to this view.
+    ShadowCPUFinalizeScope cpu_finalize(cpu_view);
     std::shared_ptr<ALMetalVisibilityResultBatch> visibility_results;
     struct SettleShadowVisibility
     {
@@ -15688,24 +15844,48 @@ void LLPipeline::endMetalSpotShadowCapture()
     encoding.logical_sources[encoding_class] += scene.source_batch_count;
     encoding.max_logical_sources[encoding_class] = std::max<U64>(
         encoding.max_logical_sources[encoding_class], scene.source_batch_count);
+    if (cpu_view)
+    {
+        cpu_view->flags |= ALMetalShadowCPU::observed;
+        cpu_view->native_batches = scene.batch_count;
+        cpu_view->logical_batches = scene.source_batch_count;
+    }
     auto& overlap = capture.shadow_overlap_diagnostics;
     ++overlap.considered;
     static LLCachedControl<bool> overlap_requested(gSavedSettings, "RenderMetalShadowViewOverlap", false);
     std::unique_ptr<ALMetalCapturedShadowView> snapshot;
-    if (!overlap_requested()) ++overlap.disabled;
+    if (!overlap_requested())
+    {
+        ++overlap.disabled;
+        if (cpu_view) cpu_view->overlap_denial = 1;
+    }
     else if (!capture.spot_shadow_owns_batch || mRT != &mMainRT || sImpostorRender || sRenderingHUDs ||
              gCubeSnapshot || mMetalHeroWorldCaptureActive || mMetalReflectionWorldCaptureActive)
+    {
         ++overlap.borrowed;
-    else if (shadow_diagnostics) ++overlap.diagnostic;
+        if (cpu_view) cpu_view->overlap_denial = 2;
+    }
+    else if (shadow_diagnostics)
+    {
+        ++overlap.diagnostic;
+        if (cpu_view) cpu_view->overlap_denial = 3;
+    }
     // A null-window suppression scope has no counter owner and stays eligible.
     // Real StageTimingWindow mutation/poll/seal is submission-owner-only.
     else if (ALMetalStageTimingScope::current() && ALMetalStageTimingScope::current()->window())
+    {
         ++overlap.timing;
+        if (cpu_view) cpu_view->overlap_denial = 4;
+    }
     else if (alMetalShadowViewWorkEligibility(scene.batch_count) == ALMetalShadowViewWorkEligibility::below_work)
+    {
         ++overlap.below_work;
+        if (cpu_view) cpu_view->overlap_denial = 5;
+    }
     else
     {
         ++overlap.eligible;
+        bool start_attempted = false;
         try
         {
             if (!capture.shadow_view_task ||
@@ -15718,6 +15898,7 @@ void LLPipeline::endMetalSpotShadowCapture()
             }
             auto pending = std::make_unique<MetalWorldSimpleCapture::PendingShadowEncoding>();
             pending->directional = directional; pending->map = map; pending->revision = revision;
+            if (cpu_view) pending->cpu_token = capture.shadow_cpu_active_token;
             pending->invocation = invocation; pending->publish = publish;
             pending->encoding_class = encoding_class; pending->query_count = scene.visibility_query_count;
             pending->query_camera = capture.shadow_visibility_camera;
@@ -15727,9 +15908,15 @@ void LLPipeline::endMetalSpotShadowCapture()
                     capture.shadow_cpu_owners, capture.shadow_cpu_owners->ownedBytes()))
                 throw std::bad_alloc();
             const auto command = capture.renderer->commandBatchCompletion();
-            if (capture.shadow_view_task && snapshot && capture.shadow_view_task->start(
+            bool started = false;
+            if (capture.shadow_view_task && snapshot)
+            {
+                start_attempted = true;
+                started = capture.shadow_view_task->start(
                     *capture.renderer, gFrameCount, snapshot, retained_texture, map,
-                    &ALNativeFrameBudget::instance(), &error))
+                    &ALNativeFrameBudget::instance(), &error);
+            }
+            if (started)
             {
                 pending->tickets.swap(capture.shadow_visibility_tickets);
                 capture.shadow_visibility_camera = LLViewerCamera::NUM_CAMERAS;
@@ -15741,11 +15928,27 @@ void LLPipeline::endMetalSpotShadowCapture()
                 capture.shadow_visibility_queries.swap(capture.recycled_shadow_queries);
                 settle_visibility.deferred = true;
                 ++overlap.jobs; overlap.queries += scene.visibility_query_count;
+                if (cpu_view) cpu_view->flags |= ALMetalShadowCPU::worker;
                 return;
             }
         }
         catch (...) { error.clear(); }
         ++overlap.declined;
+        if (cpu_view)
+        {
+            cpu_view->overlap_denial = start_attempted ? 6 : 10;
+            if (start_attempted && capture.shadow_view_task)
+            {
+                switch (capture.shadow_view_task->lastDecline())
+                {
+                case ALMetalShadowViewTask::Decline::budget: cpu_view->overlap_denial = 7; break;
+                case ALMetalShadowViewTask::Decline::native_group: cpu_view->overlap_denial = 8; break;
+                case ALMetalShadowViewTask::Decline::adoption: cpu_view->overlap_denial = 9; break;
+                case ALMetalShadowViewTask::Decline::unavailable: cpu_view->overlap_denial = 10; break;
+                default: break;
+                }
+            }
+        }
         if (capture.shadow_view_task)
         {
             overlap.budget_denied += capture.shadow_view_task->lastDecline() == ALMetalShadowViewTask::Decline::budget;
@@ -15760,11 +15963,22 @@ void LLPipeline::endMetalSpotShadowCapture()
         }
         error.clear();
     }
+    const auto encode_cpu_started = cpu_view ? shadowThreadCPUTime() : std::nullopt;
     const auto encode_started = std::chrono::steady_clock::now();
     const bool rendered = capture.renderer->renderSpotShadow(
         *retained_texture, map, scene, &error, &visibility_results);
-    encoding.wall_ns[encoding_class] += std::chrono::duration_cast<std::chrono::nanoseconds>(
+    const auto encode_ns = std::chrono::duration_cast<std::chrono::nanoseconds>(
         std::chrono::steady_clock::now() - encode_started).count();
+    encoding.wall_ns[encoding_class] += encode_ns;
+    if (cpu_view)
+    {
+        const auto ended = shadowThreadCPUTime();
+        const bool valid = encode_cpu_started && ended && *ended >= *encode_cpu_started;
+        addShadowCPUTiming(cpu_view->serial_encode,
+            {static_cast<U64>(encode_ns), valid ? *ended - *encode_cpu_started : 0, valid});
+        cpu_view->flags |= ALMetalShadowCPU::serial;
+        if (rendered) cpu_view->flags |= ALMetalShadowCPU::encoded;
+    }
     encoding.encoded[encoding_class] += rendered;
     if (!rendered)
     {
@@ -15784,9 +15998,11 @@ void LLPipeline::endMetalSpotShadowCapture()
         capture.spot_shadow_owns_batch = false;
         if (!committed)
         {
+            if (cpu_view) cpu_view->flags |= ALMetalShadowCPU::failed;
             LL_WARNS("Metal") << "Could not commit streamed shadow view: " << error << LL_ENDL;
             return;
         }
+        if (cpu_view) cpu_view->flags |= ALMetalShadowCPU::submitted;
     }
 
     // One admission receipt per cascade lets runtime profiling distinguish an
@@ -27747,8 +27963,10 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
         std::shared_ptr<MetalWorldSimpleCapture::ShadowInvocation> previous;
         std::shared_ptr<MetalWorldSimpleCapture::ShadowInvocation> invocation;
         U64 previous_group = 0;
+        ALMetalShadowCPU::Token cpu_token = 0, previous_cpu_token = 0;
+        ShadowCPUStamp cpu_started;
         bool ready = false;
-        explicit ShadowInvocationScope(MetalWorldSimpleCapture* owner) : capture(owner)
+        explicit ShadowInvocationScope(MetalWorldSimpleCapture* owner, bool hero, bool probe) : capture(owner)
         {
             if (!capture || !capture->renderer) return;
             capture->finishShadowEncoding();
@@ -27759,19 +27977,59 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
             else
                 capture->shadow_current_group = ++capture->shadow_group_serial;
             capture->shadow_invocation = invocation;
+            previous_cpu_token = capture->shadow_cpu_active_token;
+            const bool collect_cpu = ALMetalDiagnosticTelemetry::enabled();
+            if (collect_cpu || previous_cpu_token)
+            {
+                capture->shadow_cpu_active_token = 0;
+                if (collect_cpu)
+                {
+                    auto tag = ALMetalDiagnosticTelemetry::currentFrameTag();
+                    tag.frame_id = gFrameCount;
+                    tag.view_kind = hero ? ALMetalDiagnosticTelemetry::ViewKind::hero :
+                        probe ? ALMetalDiagnosticTelemetry::ViewKind::ordinary_probe :
+                                ALMetalDiagnosticTelemetry::ViewKind::main;
+                    if (!hero && !probe) tag.view_index = -1;
+                    cpu_token = capture->shadow_cpu.begin(true, this, tag);
+                    capture->shadow_cpu_active_token = cpu_token;
+                    if (auto* record = capture->shadow_cpu.find(cpu_token))
+                    {
+                        static LLCachedControl<bool> selected(gSavedSettings, "RenderMetalShadowViewOverlap", false);
+                        record->overlap_requested = selected();
+                        cpu_started = ShadowCPUStamp(true);
+                    }
+                }
+            }
             ready = true;
         }
-        void finish() { capture->finishShadowEncoding(); if (invocation) invocation->complete = true; }
+        ALMetalShadowCPU::View* view(bool directional, U32 map) noexcept
+        { return capture->shadowCPUView(directional, map, cpu_token); }
+        ALMetalShadowCPU::Record* record() noexcept { return capture->shadow_cpu.find(cpu_token); }
+        void finishCPU(bool canceled) noexcept
+        {
+            if (cpu_token && capture->shadow_cpu.find(cpu_token))
+                capture->finishShadowCPU(cpu_token, canceled, cpu_started.elapsed());
+        }
+        void finish()
+        {
+            capture->finishShadowEncoding();
+            if (invocation) invocation->complete = true;
+            finishCPU(false);
+        }
         ~ShadowInvocationScope()
         {
             if (ready)
             {
                 capture->finishShadowEncoding(false);
+                finishCPU(true); // Partial invocation: include the final canceled join first.
+                if (cpu_token || previous_cpu_token)
+                    capture->shadow_cpu_active_token = previous_cpu_token;
                 capture->shadow_invocation = std::move(previous);
                 capture->shadow_current_group = previous_group;
             }
         }
-    } shadow_transaction(mMetalWorldSimpleCapture.get());
+    } shadow_transaction(mMetalWorldSimpleCapture.get(), mMetalHeroWorldCaptureActive,
+                         mMetalReflectionWorldCaptureActive || gCubeSnapshot);
     if (!shadow_transaction.ready) return;
 
     LLDisableOcclusionCulling no_occlusion;
@@ -28170,7 +28428,11 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
                 sUseOcclusion = 0;
                 // One octree walk for the whole sun shadow. No stateSort here -- each
                 // cascade re-buckets these visible groups and sorts its own render map.
-                updateCull(ucam, sUnionShadowResult);
+                {
+                    auto* cpu_record = shadow_transaction.record();
+                    ShadowCPUStageScope cpu_cull(cpu_record ? &cpu_record->union_cull : nullptr);
+                    updateCull(ucam, sUnionShadowResult);
+                }
                 sUseOcclusion = saved_occlusion;
                 LLPipeline::sShadowRender = saved_shadow_render;
 
@@ -28249,11 +28511,18 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
                 if (shadow_dimensions(j, shadow_width, shadow_height))
                 {
 #if LL_DARWIN
+                    auto* cpu_view = shadow_transaction.view(true, j);
+                    if (cpu_view) cpu_view->flags |= ALMetalShadowCPU::observed | ALMetalShadowCPU::clear_only;
                     // Retain the same explicit far-depth slice instead of
                     // leaving an older native cascade eligible for reuse.
-                    beginMetalDirectionalShadowCapture(
-                        j, shadow_width, shadow_height, 0, true);
+                    {
+                        ShadowCPUStageScope cpu_capture(cpu_view ? &cpu_view->capture : nullptr);
+                        beginMetalDirectionalShadowCapture(
+                            j, shadow_width, shadow_height, 0, true);
+                    }
                     endMetalSpotShadowCapture();
+                    if (cpu_view && !(cpu_view->flags & (ALMetalShadowCPU::encoded | ALMetalShadowCPU::worker)))
+                        cpu_view->flags |= ALMetalShadowCPU::failed;
 #endif
                 }
 
@@ -28570,27 +28839,37 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
             {
                 {
                     static LLCullResult result[4];
-                    if (have_union_cull)
-                    {   // re-bucket the shared union cull down to this cascade's frustum
-                        bucketShadowCull(sUnionShadowResult, shadow_cam, result[j]);
+                    auto* cpu_view = shadow_transaction.view(true, j);
+                    if (cpu_view) cpu_view->flags |= ALMetalShadowCPU::observed;
+                    {
+                        ShadowCPUStageScope cpu_cull(cpu_view ? &cpu_view->cull : nullptr);
+                        if (have_union_cull)
+                        {   // re-bucket the shared union cull down to this cascade's frustum
+                            bucketShadowCull(sUnionShadowResult, shadow_cam, result[j]);
+                        }
+                        sortShadow(
+                            shadow_cam, result[j], !have_union_cull,
+                            sun_occlusion);
                     }
-                    sortShadow(
-                        shadow_cam, result[j], !have_union_cull,
-                        sun_occlusion);
 #if LL_DARWIN
-                    std::size_t native_batches = 0;
-                    bool native_complete = true;
-                    admitMetalShadowSources(
-                        native_batches, native_complete);
-                    beginMetalDirectionalShadowCapture(
-                        j, shadow_width, shadow_height, native_batches,
-                        native_complete, &view[j], &proj[j]);
+                    {
+                        ShadowCPUStageScope cpu_capture(cpu_view ? &cpu_view->capture : nullptr);
+                        std::size_t native_batches = 0;
+                        bool native_complete = true;
+                        admitMetalShadowSources(
+                            native_batches, native_complete);
+                        beginMetalDirectionalShadowCapture(
+                            j, shadow_width, shadow_height, native_batches,
+                            native_complete, &view[j], &proj[j]);
 #endif
 #if LL_DARWIN
-                    captureMetalShadowScene(&shadow_cam, sun_occlusion);
+                        captureMetalShadowScene(&shadow_cam, sun_occlusion);
+                    } // Capture stops before end joins the preceding view.
 #endif
 #if LL_DARWIN
                     endMetalSpotShadowCapture();
+                    if (cpu_view && !(cpu_view->flags & (ALMetalShadowCPU::encoded | ALMetalShadowCPU::worker)))
+                        cpu_view->flags |= ALMetalShadowCPU::failed;
 #endif
                 }
             }
@@ -28774,6 +29053,9 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
 
                 // Culled and sorted every frame, which keeps what the light sees built, and drawn only when the map
                 // holds something other than what the light and its casters draw now.
+                auto* cpu_view = shadow_transaction.view(false, i);
+                if (cpu_view) cpu_view->flags |= ALMetalShadowCPU::observed;
+                const ShadowCPUStamp cpu_cull(cpu_view != nullptr);
                 sortShadow(shadow_cam, result[i], true, 0);
 
                 ALSpotShadowCache::Key key;
@@ -28791,6 +29073,12 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
                     mMetalWorldSimpleCapture->
                         direct_projector_shadow_cache.needsDraw(i, key);
 #endif
+                // This span includes the projector cache-key/needsDraw work.
+                if (cpu_view)
+                {
+                    addShadowCPUTiming(cpu_view->cull, cpu_cull.elapsed());
+                    if (!needs_draw) cpu_view->flags |= ALMetalShadowCPU::retained;
+                }
 
                 if (needs_draw)
                 {
@@ -28798,19 +29086,24 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
                     LL_PROFILE_GPU_ZONE("spot shadow");
 
 #if LL_DARWIN
-                    std::size_t native_batches = 0;
-                    bool native_complete = true;
-                    admitMetalShadowSources(
-                        native_batches, native_complete);
-                    beginMetalSpotShadowCapture(
-                        i, shadow_width, shadow_height, native_batches,
-                        native_complete,
-                        &view[i + 4], &proj[i + 4]);
-                    captureMetalShadowScene();
+                    {
+                        ShadowCPUStageScope cpu_capture(cpu_view ? &cpu_view->capture : nullptr);
+                        std::size_t native_batches = 0;
+                        bool native_complete = true;
+                        admitMetalShadowSources(
+                            native_batches, native_complete);
+                        beginMetalSpotShadowCapture(
+                            i, shadow_width, shadow_height, native_batches,
+                            native_complete,
+                            &view[i + 4], &proj[i + 4]);
+                        captureMetalShadowScene();
+                    } // Do not charge a previous worker's join to this capture.
 #endif
 
 #if LL_DARWIN
                     endMetalSpotShadowCapture();
+                    if (cpu_view && !(cpu_view->flags & (ALMetalShadowCPU::encoded | ALMetalShadowCPU::worker)))
+                        cpu_view->flags |= ALMetalShadowCPU::failed;
 #endif
 
 #if LL_DARWIN

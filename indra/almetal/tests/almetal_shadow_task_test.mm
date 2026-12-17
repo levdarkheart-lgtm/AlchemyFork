@@ -5,6 +5,7 @@
  */
 #include "../almetalshadowtask.h"
 #include "../almetalshadowprepare.h"
+#include "../almetaldiagnostictelemetry.h"
 #include "llmath.h"
 #include "llmatrix4a.h"
 #import <Metal/Metal.h>
@@ -16,10 +17,12 @@
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <iostream>
 #include <stdexcept>
 #include <thread>
 #include <unordered_set>
+#include <time.h>
 
 namespace
 {
@@ -244,6 +247,31 @@ std::vector<std::uint64_t> queryValues(const std::shared_ptr<ALMetalVisibilityRe
     for (std::size_t i = 0; i < values.size(); ++i) REQUIRE(results->wait(i, values[i]));
     return values;
 }
+struct DiagnosticSession
+{
+    std::filesystem::path directory;
+    DiagnosticSession()
+    {
+        ALMetalDiagnosticTelemetry::stop();
+        char pattern[]="/tmp/almetal-shadow-task-timing-XXXXXX";
+        const auto* path=mkdtemp(pattern);REQUIRE(path);directory=path;
+    }
+    ~DiagnosticSession()
+    {
+        ALMetalDiagnosticTelemetry::stop();
+        std::error_code ignored;std::filesystem::remove_all(directory,ignored);
+    }
+    void enable(bool value)
+    {
+        namespace D=ALMetalDiagnosticTelemetry;
+        if(!value){D::stop();return;}
+        if(D::enabled())return;
+        D::Config config;config.path=(directory/"events.jsonl").string();
+        config.source_sha="a2bad50f4499a7a5531f5086480c30f117d1a1b1";
+        config.build_id="shadow-task-timing-contract";
+        std::string error;REQUIRE(D::start(config,&error));INFO(error);REQUIRE(error.empty());
+    }
+};
 }
 
 TEST_CASE("almetal: production shadow task adopts one command while the owner captures the next view",
@@ -311,6 +339,78 @@ TEST_CASE("almetal: production shadow task adopts one command while the owner ca
         REQUIRE(f.renderer->renderSpotShadow(*expected_target, 1, next_reference, &f.error));
         CHECK(f.read(*target, 1) == f.read(*expected_target, 1));
         CHECK_FALSE(task->finish().submitted);
+    }
+}
+
+TEST_CASE("almetal: shadow task CPU observations follow captured diagnostic gates and preserve output",
+          "[almetal][shadow-view-task]")
+{
+    @autoreleasepool
+    {
+        DiagnosticSession diagnostics;
+        Fixture f;Plan plan(f,32);Capture capture;
+        auto expected_target=f.target(),target=f.target();
+        plan.produce(capture,0,true);
+        std::shared_ptr<ALMetalVisibilityResultBatch> reference_queries;
+        REQUIRE(f.renderer->renderSpotShadow(*expected_target,0,capture.scene(),&f.error,&reference_queries));
+        const auto expected=f.read(*expected_target,0);
+        const auto expected_queries=queryValues(reference_queries);
+        REQUIRE(expected_queries.size()==2);REQUIRE(expected_queries[0]>0);CHECK(expected_queries[1]==0);
+        auto task=f.task();
+        const auto idle=task->finish(false);
+        CHECK_FALSE(idle.encode_cpu_valid);CHECK_FALSE(idle.join_wait_valid);CHECK_FALSE(idle.join_wait_cpu_valid);
+        CHECK(idle.encode_cpu_ns==0);CHECK(idle.join_wait_ns==0);CHECK(idle.join_wait_cpu_ns==0);
+        timespec cpu_probe{};
+        const bool cpu_clock_available=clock_gettime(CLOCK_THREAD_CPUTIME_ID,&cpu_probe)==0 &&
+            cpu_probe.tv_sec>=0 && cpu_probe.tv_nsec>=0 && cpu_probe.tv_nsec<1000000000L;
+        for(unsigned mode=0;mode<4;++mode)
+        {
+            // Same-on/off modes check the ordinary contract. The two crossed
+            // modes prove worker eligibility is captured by start, while the
+            // owner independently captures join eligibility at finish.
+            const bool at_start=mode==1||mode==2,at_finish=mode==1||mode==3;
+            const bool submit=mode!=2;
+            CAPTURE(mode,at_start,at_finish,submit,cpu_clock_available);
+            diagnostics.enable(at_start);
+            const std::uint64_t frame=300+mode;
+            REQUIRE(f.renderer->beginShadowFrameBatch(frame,"Shadow task diagnostic timing contract",&f.error));
+            plan.produce(capture,0,true);auto packet=capture.take(f.error);
+            ALNativeFrameBudget budget;ALNativeFrameBudget::FrameInputs inputs;inputs.frame=frame;budget.beginFrame(inputs);
+            const auto commits=ALMetalDevice::committedCommandBufferCount();
+            REQUIRE(task->start(*f.renderer,frame,packet,target,0,&budget,&f.error));
+            REQUIRE_FALSE(packet);REQUIRE(task->active());
+            diagnostics.enable(at_finish);
+            auto outcome=task->finish(submit,&f.error);INFO(f.error);
+            REQUIRE(outcome.encoded);CHECK(outcome.submitted==submit);REQUIRE(outcome.packet);
+            CHECK_FALSE(task->active());CHECK_FALSE(outcome.worker_is_owner);
+            CHECK(outcome.encode_ns>0);CHECK(outcome.encode_finished_ns>=outcome.encode_started_ns);
+            CHECK(outcome.encode_ns==outcome.encode_finished_ns-outcome.encode_started_ns);
+            CHECK(outcome.encode_cpu_valid==(at_start&&cpu_clock_available));
+            CHECK(outcome.join_wait_valid==at_finish);
+            CHECK(outcome.join_wait_cpu_valid==(at_finish&&cpu_clock_available));
+            if(outcome.encode_cpu_valid)CHECK(outcome.encode_cpu_ns>0);
+            else CHECK(outcome.encode_cpu_ns==0);
+            // A completed job can give a measured zero wait; validity, rather
+            // than a positive duration, distinguishes that from disabled data.
+            if(!outcome.join_wait_valid)CHECK(outcome.join_wait_ns==0);
+            if(!outcome.join_wait_cpu_valid)CHECK(outcome.join_wait_cpu_ns==0);
+            CHECK(ALMetalDevice::committedCommandBufferCount()==commits+unsigned(submit));
+            CHECK(budget.snapshot().preparation_in_flight==1);
+            if(submit)
+            {
+                settle(outcome.completion);
+                CHECK(f.read(*target,0)==expected);
+                CHECK(queryValues(outcome.visibility_results)==expected_queries);
+            }
+            else
+            {
+                CHECK_FALSE(outcome.visibility_results);
+                REQUIRE(outcome.completion);CHECK(outcome.completion->isComplete());
+            }
+            outcome.packet.reset();
+            CHECK(budget.snapshot().preparation_in_flight==0);
+            CHECK(budget.snapshot().preparation_bytes_in_flight==0);
+        }
     }
 }
 
