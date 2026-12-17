@@ -20837,16 +20837,16 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 ## PPD-855 — Final shadow CPU joins precede independent main-view work
 
-- Status: investigating
+- Status: verified
 - Confirmation: reproduced
 - Owner: Issue141 club CPU follow-up
 - Discovered: 2026-12-17
 - Original reference: Owner-authorized 70141/f6ed08cc club CPU/GPU timeline and ShadowInvocationScope::finish in indra/newview/pipeline.cpp.
 - Evidence: [Issue141 timeline and source review](work/active/issue-141-club-cpu.md). Native scheduler/syscall intersections prove final shadow drains while no reported viewer/CEF GPU execution occurs during 99.60% of their blocked duration.
-- Next action: Owner reviews the local70157 combined result; attribute remaining endCapture serial/fallback joins and main shadow preparation using actual per-view batch/admission evidence before another repair. Keep default OFF and local.
-- Verification: Canonical build/21 focused API+GPU/app checks pass. Owner club timeline shows final-invocation blocked drain355.423→0ms and total shadow joins486.294→275.772ms per5s; view/crowd drift prevents causal FPS attribution. Remaining joins are endCapture serial/fallback. Owner acceptance remains pending.
-- Owner verification: pending
-- Push approval: not_granted
+- Next action: Preserve owner-accepted70157 on main; attribute remaining endCapture serial/fallback joins and shadow preparation separately under Issue142. Controls remain default OFF.
+- Verification: Canonical build/21 focused API+GPU/app checks pass. Owner club timeline shows final-invocation blocked drain355.423→0ms and total shadow joins486.294→275.772ms per5s; view/crowd drift prevents causal FPS attribution. Remaining joins are endCapture serial/fallback. Owner accepts the70157 scoped stack; newer Issue142 work remains local.
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
@@ -20858,18 +20858,20 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-17: Owner authorizes next grouped CPU shadow preparation/serial-fallback work and another later recording. Preserve70157 for quick owner use. Source confirms encoding can precede the FIFO hard join while explicit commit remains ordered; bounded camera/packet/lookup work removals and opt-in per-view admission evidence are being prepared. Prior map/denial reason remains unknown until actual counters are collected. No new GPU study or publication.
 
+- 2026-12-17: Owner completes70157 quick test and explicitly directs main merge, GitHub push and release of the tested performance stack. Scoped experiment acceptance recorded with current default-OFF/reference guards; no universal quality/FPS or later CPU-preparation acceptance inferred. Remaining preparation work is tracked in Issue142.
+
 ## PPD-856 — Lamp fragments execute before zero-contribution distance rejection
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: source_confirmed
 - Owner: Issue141 lamp GPU follow-up
 - Discovered: 2026-12-17
 - Original reference: 70141/f6ed08cc local/projector lighting and the supplied saved-Home lamp replay proposal.
 - Evidence: [Issue141 lamp source review](work/active/issue-141-club-cpu.md). Current sphere rectangles can cover the screen while the shader rejects far receivers; native main lighting already carries loaded depth. Historical ALDepthBounds removal is source-confirmed, not proof of actual old Apple GL savings.
-- Next action: Owner reviews local70157 output/performance. Retain the reference, default-OFF switches and Class1/Class2 gates; additional controlled/per-draw evidence is needed before claiming a certified lamp saving or broad acceptance.
-- Verification: Actual ordinary/SSR Class1 stored HDR/depth/stencil and Class2 HDR/display fixtures pass,96HDR/576display rows have changed-pixel maximum0 on fixture. Combined owner timeline lighting13.012→11.027ms/diagnostic period is indicative only: camera/crowd drift and missing live per-lamp PSO/depth witnesses prevent isolating the lamp gain. Owner acceptance pending.
-- Owner verification: pending
-- Push approval: not_granted
+- Next action: Preserve owner-accepted70157 with reference, default-OFF switches and Class1/Class2 gates. Controlled/per-draw evidence remains needed for a certified isolated lamp saving or broader modes.
+- Verification: Actual ordinary/SSR Class1 stored HDR/depth/stencil and Class2 HDR/display fixtures pass,96HDR/576display rows have changed-pixel maximum0 on fixture. Combined owner timeline lighting13.012→11.027ms/diagnostic period is indicative only: camera/crowd drift and missing live per-lamp PSO/depth witnesses prevent isolating the lamp gain. Owner accepts the70157 experiment stack with current controls.
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
@@ -20879,12 +20881,14 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-17: Owner-prepared combined70157 club timeline saved/qualified and reduced; normalQuit22:57:15 with complete byte-zero review. Independent CPU/GPU reports and exact joins remain private. Main viewer-GPU gaps now mostly overlap main-thread work; residual shadow preparation/fallback is the next lead. No owner acceptance, push, merge or release inferred.
 
+- 2026-12-17: Owner completes70157 quick test and explicitly directs main merge, GitHub push and release of the tested performance stack. Scoped experiment acceptance recorded with current default-OFF/reference guards; no universal quality/FPS or later CPU-preparation acceptance inferred. Remaining preparation work is tracked in Issue142.
+
 
 ## PPD-857 — Allocation-failed working-set cleanup can evict same-owner reentrant rescue
 
 - Status: open
 - Confirmation: reproduced
-- Owner: Issue141 working-set follow-up
+- Owner: Issue142 working-set follow-up
 - Discovered: 2026-12-17
 - Original reference: Baseline a27b5ea842, ALNativeSourceWorkingSet::retain exception cleanup and clear detached-list traversal in indra/llcommon/alnativesourceworkingset.cpp.
 - Evidence: [Issue141 working-set investigation](work/active/issue-141-club-cpu.md). Private fault_probe_initial_same_owner.cpp, fault-debug-run.log and fault-results-initial-same-owner.json reproduce on the unchanged baseline.

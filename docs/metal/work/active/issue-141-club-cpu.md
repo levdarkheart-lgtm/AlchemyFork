@@ -471,3 +471,22 @@ clear. Preserve source/failed receipt in private source-lookup/; the flat lookup
 work does not repair it. Normal/current owner, owner-alias/ABA and newer-publication
 reentrant cases remain required passing tests. This is not a new viewer symptom
 or a waiver/closure of that fault corner.
+
+## Owner promotion decision — 17 December2026
+
+After the70157 quick test, the owner explicitly requests main merge, GitHub push
+and release of the five performance experiments/fixes. This promotes the tested
+70157 stack: existing Certified Probe Walk (already main), Shadow View Overlap,
+Late Shadow Join, Lamp Depth Rejection and Unshadowed Projector Shader, with their
+current switches/defaults and the measured CPU foundation. Native application,
+shader, test and tool source is exactly665b390812; only retained documentation and
+acceptance state differ. Owner approval is scoped to this tested stack, not a
+claim of whole-product release qualification or causal FPS improvement.
+
+Newer unbuilt CPU preparation work is preserved separately and tracked by
+[Issue142](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/142). It is not in
+this promotion. Preparation branches/local source remain intact for continuation.
+The canonical21 focused/API/GPU and app gates pass; the full838run's12baseline
+failures/1skip remain explicit. No raw captures/private evidence are uploaded.
+Owner separately authorizes public release dispatch after the expected-head main
+merge; actual remote PR/run receipts must be recorded before claiming completion.

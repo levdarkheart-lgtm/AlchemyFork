@@ -203,3 +203,14 @@ failures, plus unresolved UI warning families, remain explicit in private review
 Overlap remains nonpersistent/defaultOFF. No Step C, filter, threshold, job
 regrouping, shadow push/PR/merge/release is included. Step A's full-suite baseline
 failures and the live workload/coverage limits above remain unresolved evidence.
+
+
+## Owner publication acceptance — 17 December2026
+
+The owner completes the combined70157 quick test and explicitly requests main
+merge, GitHub push and release of its performance stack. This includes the139
+resource bookkeeping/counters/overlap foundation qualified with141. Source is
+pinned to665b390812; Step C and later untested CPU preparation are excluded.
+[Issue141](issue-141-club-cpu.md) retains exact qualification and limits;
+[Issue142](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/142) tracks later
+shadow preparation. Defaults/reference/cancellation/completion contracts remain.
