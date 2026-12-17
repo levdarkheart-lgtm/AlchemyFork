@@ -745,13 +745,14 @@ struct LLPipeline::MetalWorldSimpleCapture
         // Fixed numeric rows enter the existing bounded CPU writer. No native
         // pointers, strings, leases, worker output or GPU waits are introduced.
         ALMetalDiagnosticTelemetry::recordMetrics(record.frame, "cpu_shadow_invocation",
-            {record.owner.wall_ns, record.owner.cpu_ns, record.owner.cpu_valid,
-             record.union_cull.wall_ns, record.union_cull.cpu_ns, record.union_cull.cpu_valid,
+            {token, record.owner.wall_ns, record.owner.cpu_ns,
+             record.union_cull.wall_ns, record.union_cull.cpu_ns,
+             U64(record.owner.cpu_valid) | (U64(record.union_cull.cpu_valid) << 1),
              record.canceled, record.overlap_requested});
         const auto accounting = shadow_cpu.stats();
         ALMetalDiagnosticTelemetry::recordMetrics(record.frame, "cpu_shadow_accounting",
             {accounting.begun, accounting.finished, accounting.flushed, accounting.capacity_declines,
-             accounting.duplicate_declines, accounting.invalid_key_declines, accounting.exhausted_declines, 0});
+             accounting.duplicate_declines, accounting.invalid_key_declines, accounting.exhausted_declines, token});
         for (std::size_t index = 0; index < record.views.size(); ++index)
         {
             const auto& view = record.views[index];
@@ -760,13 +761,13 @@ struct LLPipeline::MetalWorldSimpleCapture
                 (U64(view.join_wait.cpu_valid) << 4) | (U64(view.owner_finalize.cpu_valid) << 5);
             ALMetalDiagnosticTelemetry::recordMetrics(record.frame, "cpu_shadow_view_counts",
                 {index, view.flags, view.native_batches, view.logical_batches,
-                 view.overlap_denial, valid, record.canceled, 0});
+                 view.overlap_denial, valid, record.canceled, token});
             ALMetalDiagnosticTelemetry::recordMetrics(record.frame, "cpu_shadow_view_wall_ns",
                 {index, view.cull.wall_ns, view.capture.wall_ns, view.serial_encode.wall_ns,
-                 view.worker_encode.wall_ns, view.join_wait.wall_ns, view.owner_finalize.wall_ns, 0});
+                 view.worker_encode.wall_ns, view.join_wait.wall_ns, view.owner_finalize.wall_ns, token});
             ALMetalDiagnosticTelemetry::recordMetrics(record.frame, "cpu_shadow_view_busy_ns",
                 {index, view.cull.cpu_ns, view.capture.cpu_ns, view.serial_encode.cpu_ns,
-                 view.worker_encode.cpu_ns, view.join_wait.cpu_ns, view.owner_finalize.cpu_ns, valid});
+                 view.worker_encode.cpu_ns, view.join_wait.cpu_ns, view.owner_finalize.cpu_ns, token});
         }
     }
     struct ShadowInvocation { bool complete = false; };

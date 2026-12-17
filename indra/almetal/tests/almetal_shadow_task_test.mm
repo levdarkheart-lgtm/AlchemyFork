@@ -250,6 +250,7 @@ std::vector<std::uint64_t> queryValues(const std::shared_ptr<ALMetalVisibilityRe
 struct DiagnosticSession
 {
     std::filesystem::path directory;
+    std::uint64_t session = 0;
     DiagnosticSession()
     {
         ALMetalDiagnosticTelemetry::stop();
@@ -266,10 +267,12 @@ struct DiagnosticSession
         namespace D=ALMetalDiagnosticTelemetry;
         if(!value){D::stop();return;}
         if(D::enabled())return;
-        D::Config config;config.path=(directory/"events.jsonl").string();
+        // Telemetry intentionally refuses to overwrite a completed session.
+        D::Config config;config.path=(directory/("events-"+std::to_string(++session)+".jsonl")).string();
         config.source_sha="a2bad50f4499a7a5531f5086480c30f117d1a1b1";
         config.build_id="shadow-task-timing-contract";
-        std::string error;REQUIRE(D::start(config,&error));INFO(error);REQUIRE(error.empty());
+        std::string error;const bool started=D::start(config,&error);INFO(error);
+        REQUIRE(started);REQUIRE(error.empty());
     }
 };
 }

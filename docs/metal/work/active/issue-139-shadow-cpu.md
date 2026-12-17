@@ -115,17 +115,20 @@ OFF/ON/OFF remain pending; there is no139live performance claim.
 
 ### CPU metric schema
 
-Every emitted row keeps the original FrameTag. Durations are nanoseconds. Views
+Every emitted row keeps the original FrameTag and its accounting token, so two
+invocations in the same frame can be joined without relying on row adjacency.
+Durations are nanoseconds. Views
 0–3 are sun cascades;4–5 projectors. All data is fixed numeric, no private pointers.
 
-- cpu_shadow_invocation: owner wall, owner CPU, owner CPU valid, union-cull wall,
-  union-cull CPU, union CPU valid, partial/canceled, captured overlap-request flag.
+- cpu_shadow_invocation: token, owner wall, owner CPU, union-cull wall,
+  union-cull CPU, validity mask (owner bit0, union bit1), partial/canceled,
+  captured overlap-request flag.
 - cpu_shadow_accounting: begun, finished, flushed, capacity/duplicate/invalid-key/
-  exhausted declines, reserved0 (cumulative per capture owner).
+  exhausted declines, token (cumulative per capture owner).
 - cpu_shadow_view_counts: view, flags, final native batches, logical source batches,
-  overlap denial, CPU-valid mask, partial/canceled, reserved0.
+  overlap denial, CPU-valid mask, partial/canceled, token.
 - cpu_shadow_view_wall_ns / cpu_shadow_view_busy_ns: view, cull, capture, serial
-  encode, worker encode, pure join wait, owner finalize, reserved0 / CPU-valid mask.
+  encode, worker encode, pure join wait, owner finalize, token.
 
 Flags bits0–8: observed, retained, clear-only, serial, worker, encoded, submitted,
 failed, canceled. CPU-valid bits0–5 follow the six duration fields. Denial0means
