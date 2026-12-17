@@ -18231,6 +18231,15 @@ void LLPipeline::renderMetalWorldLocalLights(
     scene.reverse_z = capture.reverse_z;
     scene.hdr = capture.hdr;
     scene.classic_mode = LLRender::sClassicMode;
+    // Only the ordinary main chain owns the loaded depth attachment used by
+    // these local experiments. The native owner also certifies the exact bound
+    // inverse and retains the reference route for every unsupported case.
+    const bool ordinary_main_lamps = capture.main_lighting_ready &&
+        isMainWorldPass() && mRT == &mMainRT && light_receivers_are_in_front &&
+        !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive &&
+        !sCutoutRender && !sRenderingHUDs && !gSnapshot && !gCubeSnapshot;
+    static LLCachedControl<bool> lamp_depth_reject(gSavedSettings, "RenderMetalLampDepthReject", false);
+    scene.lamp_depth_reject = ordinary_main_lamps && lamp_depth_reject();
 
     if (capture.main_lighting_ready)
     {
@@ -18525,6 +18534,17 @@ void LLPipeline::renderMetalWorldProjectorLights(
     scene.hdr = capture.hdr;
     scene.normal_hdr = capture.normal_hdr;
     scene.classic_mode = LLRender::sClassicMode;
+    // Only the ordinary main chain owns the loaded depth attachment used by
+    // these local experiments. The native owner also certifies the exact bound
+    // inverse and retains the reference route for every unsupported case.
+    const bool ordinary_main_lamps = capture.main_lighting_ready &&
+        isMainWorldPass() && mRT == &mMainRT && light_receivers_are_in_front &&
+        !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive &&
+        !sCutoutRender && !sRenderingHUDs && !gSnapshot && !gCubeSnapshot;
+    static LLCachedControl<bool> lamp_depth_reject(gSavedSettings, "RenderMetalLampDepthReject", false);
+    scene.lamp_depth_reject = ordinary_main_lamps && lamp_depth_reject();
+    static LLCachedControl<bool> unshadowed_projector(gSavedSettings, "RenderMetalUnshadowedProjector", false);
+    scene.unshadowed_projector = ordinary_main_lamps && unshadowed_projector();
 
     if (capture.main_lighting_ready)
     {

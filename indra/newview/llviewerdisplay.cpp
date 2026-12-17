@@ -2077,6 +2077,9 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
                 gGL.loadMatrix(saved_camera.getModelview());
                 gViewerWindow->setup3DViewport();
 #if LL_DARWIN
+                // Ready shadows must reach the GPU during independent main
+                // work; this checkpoint never waits for a CPU shadow worker.
+                gPipeline.finishCompletedMetalShadowEncoding();
                 // updateImpostors restores CAMERA_WORLD; its caller restores
                 // the main camera/matrix stacks before any isolated profile.
                 gPipeline.processMetalAvatarProfiles();
@@ -2122,6 +2125,9 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
                 gGLTFMaterialList.flushMaterials();
             }
         }
+#if LL_DARWIN
+        gPipeline.finishCompletedMetalShadowEncoding();
+#endif
 
         LLGLState::checkStates();
 
@@ -2152,6 +2158,9 @@ void display(bool rebuild, F32 zoom_factor, int subfield, bool for_snapshot)
             }
         }
 
+#if LL_DARWIN
+        gPipeline.finishCompletedMetalShadowEncoding();
+#endif
         LLSceneMonitor::getInstance()->fetchQueryResult();
 
         LLGLState::checkStates();

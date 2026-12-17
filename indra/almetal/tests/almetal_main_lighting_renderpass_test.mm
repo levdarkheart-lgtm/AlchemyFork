@@ -875,3 +875,5 @@ TEST_CASE("almetal: successful world shader reload retains populated lighting ti
         CHECK(inputs.pixels(*rerendered) == expected);
     }
 }
+
+#include "almetal_lamp_depth_render_test.inl"
