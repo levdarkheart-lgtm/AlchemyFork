@@ -10,6 +10,7 @@
 #include <memory>
 #include <optional>
 #include <unordered_map>
+#include <vector>
 
 namespace ALMetalResourcePlanning
 {
@@ -71,6 +72,10 @@ private:
     std::uint64_t mIdentity = 0, mGeneration = 1, mAliases = 0;
     std::uint64_t mUncommitted = 0, mSubmitted = 0;
     std::uint64_t mUncommittedOwner = 0;
+    // Last recorded use, guarded by State::mutex. Valid only while the named
+    // command is still uncommitted; command identities are never reused.
+    std::uint64_t mLastCommand = 0, mLastGeneration = 0;
+    std::uint32_t mLastIndex = 0;
     std::uint64_t mUncommittedWrites = 0, mSubmittedWrites = 0;
     bool mRegistered = false;
     friend class View;
@@ -155,16 +160,20 @@ private:
     struct Hash { std::size_t operator()(const Key&) const noexcept; };
     struct Use
     {
-        // try_emplace constructs this owner only for a new allocation key.
+        // Append this owner only for a new allocation/generation key.
         // Existing uses update access/pass state without shared ownership churn.
-        Use(const std::shared_ptr<Allocation>& backing, std::uint64_t pass)
-        : allocation(backing), first_pass(pass), last_pass(pass) {}
+        Use(const std::shared_ptr<Allocation>& backing, std::uint64_t generation_, std::uint64_t pass)
+        : allocation(backing), generation(generation_), first_pass(pass), last_pass(pass) {}
         std::shared_ptr<Allocation> allocation;
+        std::uint64_t generation = 0;
         unsigned access = 0, pass_kinds = 0;
         std::uint64_t first_pass = 0, last_pass = 0;
     };
     std::shared_ptr<State> mState;
-    std::unordered_map<Key, Use, Hash> mUses;
+    std::vector<Use> mUses;
+    // Built only when another open command also uses one of our allocations.
+    std::unordered_map<Key, std::uint32_t, Hash> mIndex;
+    bool mIndexed = false;
     CommandStats mStats;
     std::uint64_t mActivePass = 0;
     unsigned mPassKind = 0;

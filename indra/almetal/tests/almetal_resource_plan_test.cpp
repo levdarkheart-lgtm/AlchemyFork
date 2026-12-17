@@ -5,6 +5,7 @@
  */
 #include "../almetalresourceplan.h"
 #include <catch2/catch_test_macros.hpp>
+#include <atomic>
 #include <limits>
 #include <new>
 #include <thread>
@@ -349,4 +350,144 @@ TEST_CASE("Changing and unique cached reads preserve every use and release their
     command->retire(RP::Outcome::abandoned);
     CHECK(plan.stats().owned_backings==0); CHECK(plan.stats().logical_aliases==0);
     CHECK(plan.stats().backing_creations==plan.stats().backing_retirements);
+}
+
+TEST_CASE("Interleaved command uses survive growth and retire exact backing owners",
+          "[metal-resource-plan][resource-use-interleaving]")
+{
+    using Result = RP::Command::ReadUseResult;
+    constexpr unsigned shared = 33, total = 257;
+    RP::Plan plan;
+    std::atomic<unsigned> owners_retired{0};
+    std::vector<RP::View> views;
+    for (unsigned index = 0; index < total; ++index)
+    {
+        auto native = std::shared_ptr<const void>(new unsigned(index), [&](const void* value) {
+            // Native-owner destruction must remain outside the registry lock,
+            // including when commands are retained after their GPU retirement.
+            (void)plan.stats();
+            owners_retired.fetch_add(1, std::memory_order_relaxed);
+            delete static_cast<const unsigned*>(value);
+        });
+        views.push_back(plan.allocate(owned(), std::move(native)));
+        REQUIRE(views.back());
+    }
+    auto first = plan.command(), second = plan.command();
+    const auto first_pass = first->beginPass(RP::Pass::render);
+    const auto second_pass = second->beginPass(RP::Pass::compute);
+    REQUIRE(first_pass); REQUIRE(second_pass);
+    RP::Command::ReadUseCache cache;
+    CHECK(first->useCachedRead(views[0], cache) == Result::recorded);
+    for (unsigned index = 0; index < shared; ++index)
+    {
+        REQUIRE(first->use(views[index], RP::Access::read));
+        REQUIRE(second->use(views[index], RP::Access::write));
+        REQUIRE(first->use(views[index], RP::Access::read_write));
+        REQUIRE(second->use(views[index], RP::Access::read_write));
+    }
+    // Both commands remain open while the first gains many distinct uses.
+    // Previously recorded resources must retain their identities and access.
+    for (unsigned index = shared; index < total; ++index)
+        REQUIRE(first->use(views[index], RP::Access::read));
+    CHECK(first->useCachedRead(views[0], cache) == Result::cached);
+    for (unsigned index = shared; index-- > 0;)
+    {
+        REQUIRE(first->use(views[index], RP::Access::read_write));
+        REQUIRE(second->use(views[index], RP::Access::read));
+        REQUIRE(first->use(views[index], RP::Access::read));
+    }
+    CHECK(first->stats().resources == total);
+    CHECK(first->stats().read_resources == total);
+    CHECK(first->stats().write_resources == shared);
+    CHECK(second->stats().resources == shared);
+    CHECK(second->stats().read_resources == shared);
+    CHECK(second->stats().write_resources == shared);
+    CHECK(plan.stats().uncommitted_uses == total + shared);
+    CHECK(plan.stats().logical_aliases == total);
+    views.clear();
+    CHECK(plan.stats().logical_aliases == 0);
+    CHECK(plan.stats().owned_backings == total);
+    CHECK(owners_retired.load() == 0);
+    REQUIRE(first->endPass(first_pass)); REQUIRE(second->endPass(second_pass));
+    // Actual submission order is independent of command creation order.
+    REQUIRE(second->prepareSubmit()); REQUIRE(second->submitted(1));
+    REQUIRE(first->prepareSubmit()); REQUIRE(first->submitted(2));
+    CHECK(plan.stats().uncommitted_uses == 0);
+    CHECK(plan.stats().submitted_uses == total + shared);
+    second->retire(RP::Outcome::error);
+    CHECK(plan.stats().submitted_uses == total);
+    CHECK(plan.stats().owned_backings == total);
+    CHECK(owners_retired.load() == 0);
+    first->retire(RP::Outcome::completed);
+    CHECK(plan.stats().submitted_uses == 0);
+    CHECK(plan.stats().owned_backings == 0);
+    CHECK(owners_retired.load() == total);
+    CHECK(plan.stats().active_commands == 0);
+    CHECK_FALSE(first->beginPass(RP::Pass::render));
+    CHECK_FALSE(second->beginPass(RP::Pass::render));
+    first->retire(RP::Outcome::abandoned); second->retire(RP::Outcome::completed);
+    CHECK(plan.stats().completed_commands == 1);
+    CHECK(plan.stats().errored_commands == 1);
+    CHECK(plan.stats().abandoned_commands == 0);
+    CHECK(plan.stats().backing_creations == plan.stats().backing_retirements);
+}
+
+TEST_CASE("Interleaved generation uses preserve old readers across retirement and resubmission",
+          "[metal-resource-plan][resource-use-interleaving]")
+{
+    constexpr unsigned extra_count = 129;
+    RP::Plan plan;
+    auto view = plan.allocate(owned()); REQUIRE(view);
+    const auto identity = view.identity(), generation = view.generation();
+    auto first = plan.command();
+    use(first, view, RP::Access::write);
+    REQUIRE(view.issueGeneration(first));
+    CHECK(view.identity() == identity); CHECK(view.generation() == generation + 1);
+    const auto first_pass = first->beginPass(RP::Pass::compute); REQUIRE(first_pass);
+    REQUIRE(first->use(view, RP::Access::read));
+    auto second = plan.command();
+    const auto second_pass = second->beginPass(RP::Pass::render); REQUIRE(second_pass);
+    REQUIRE(second->use(view, RP::Access::write));
+    REQUIRE(first->use(view, RP::Access::read_write));
+    std::vector<RP::View> extra;
+    for (unsigned index = 0; index < extra_count; ++index)
+    {
+        extra.push_back(plan.allocate(owned())); REQUIRE(extra.back());
+        REQUIRE(first->use(extra.back(), RP::Access::read));
+    }
+    REQUIRE(second->use(view, RP::Access::read_write));
+    REQUIRE(first->use(view, RP::Access::read));
+    CHECK(first->stats().resources == extra_count + 2);
+    CHECK(first->stats().read_resources == extra_count + 1);
+    CHECK(first->stats().write_resources == 2);
+    CHECK(second->stats().resources == 1);
+    CHECK(plan.stats().uncommitted_uses == extra_count + 3);
+    REQUIRE(second->endPass(second_pass));
+    second->retire(RP::Outcome::abandoned);
+    CHECK(plan.stats().uncommitted_uses == extra_count + 2);
+    // The latest other command has retired; its prior cache state cannot
+    // create another use or conceal the current command's generation pair.
+    REQUIRE(first->use(view, RP::Access::read_write));
+    REQUIRE(first->endPass(first_pass));
+    CHECK(first->stats().resources == extra_count + 2);
+    CHECK_FALSE(view.canIssueGeneration(first)); // Mixed-owner history remains conservative.
+    REQUIRE(first->prepareSubmit()); REQUIRE(first->submitted(1));
+    REQUIRE(view.issueGeneration());
+    CHECK(view.identity() == identity); CHECK(view.generation() == generation + 2);
+    auto latest = plan.command(); use(latest, view, RP::Access::read);
+    CHECK(plan.stats().submitted_uses == extra_count + 2);
+    CHECK(plan.stats().uncommitted_uses == 1);
+    view = {}; extra.clear();
+    CHECK(plan.stats().owned_backings == extra_count + 1);
+    first->retire(RP::Outcome::completed);
+    CHECK(plan.stats().submitted_uses == 0);
+    CHECK(plan.stats().owned_backings == 1); // The latest generation still has a reader.
+    latest->retire(RP::Outcome::error);
+    CHECK(plan.stats().uncommitted_uses == 0);
+    CHECK(plan.stats().owned_backings == 0);
+    CHECK(plan.stats().active_commands == 0);
+    CHECK(plan.stats().completed_commands == 1);
+    CHECK(plan.stats().abandoned_commands == 1);
+    CHECK(plan.stats().errored_commands == 1);
+    CHECK(plan.stats().backing_creations == plan.stats().backing_retirements);
 }
