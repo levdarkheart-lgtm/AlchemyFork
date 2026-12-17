@@ -3,8 +3,9 @@
 Owner-authorized local, default-off Class2 experiment from origin/main
 5dffed958307b28e1ae812626df862f17a1af030. No push or merge is authorized.
 
-Supplied replay suggests up to4.7ms GPU savings after the list-builder cost;
-captured automatic-only input suggests2.6ms. Live Home gains are unproved.
+Supplied replay suggested up to4.7ms GPU savings after the list-builder cost;
+captured automatic-only input suggested2.6ms. The autonomous Home comparison
+below now supplies actual viewer evidence for one stationary view.
 
 Root owns shader/renderer/control/build integration. Separate helper worktrees
 own pure certificate and native tests; only root owns the canonical build.
@@ -76,10 +77,58 @@ not a probe-walk activation witness. The running app was not replaced by the
 subsequent test-only rebuild. GPU checks overlapped part of the session, so its
 FPS is not comparable performance evidence.
 
-Still required: owner Home activation and
-certificate admission/decline frequency with reasons; displayed EDR image and
-motion acceptance; matched off/on/off GPU/frame-interval profiles. The native
-fixture's stored-HDR/depth/stencil checks do not certify every display, probe,
-mirror, snapshot or scaled mode. There is no live performance claim or default
-change. Both temporary helper checkouts were removed cleanly after integration; their
-committed branches remain recoverable.
+## Autonomous Home comparison — 17 December 2026
+
+The owner explicitly authorized login at Home and autonomous measurement while
+absent. The exact same 70122 app ran with normal saved credentials through the
+existing login API. Fullscreen was verified through AX and profile dimensions,
+not inferred from the FullScreen preference. No camera, avatar or environment
+control was used. Saved Spatial75%, EDR, High2 shadows, SMAA3, VSyncON and draw128m
+were retained; interpolation was temporarily forced OFF. Actual main target was
+2592×1626, display3456×2168, EDR headroom16. Initial/final graphics values match.
+
+The existing LEAP APIs set/read the experiment switch and invoke the actual
+Frame Profile menu callback. They add no production code or presentation hook.
+Each OFF/ON/OFF arm has 12s settling, 31 one-second samples spanning30s of the
+existing status-bar native-presented FPS, then four resolved Frame Profiles,
+five seconds apart. No build, test, capture replay or HUD recording overlapped.
+An earlier windowed setup profile is retained and excluded.
+
+| Measurement | OFF before | ON | OFF restored |
+|---|---:|---:|---:|
+| Mean sampled presented FPS | 24.1 | 27.6 | 23.8 |
+| Median sampled FPS (range) | 24 (23–25) | 28 (25–28) | 24 (23–25) |
+| Main lighting fragment ms, median (range) | 22.43 (21.50–23.43) | 17.18 (16.23–17.95) | 23.24 (22.73–23.68) |
+| Approximate cadence ms: 1000 / mean sampled FPS | 41.5 | 36.2 | 41.9 |
+
+ON gains approximately15% sampled presented FPS over the two-arm reference and
+saves5.25–6.06ms in the fused main base/sky/point/projector fragment stage. Both
+OFF arms restore the slower behavior. FPS samples are rounded, rolling-one-second
+positive drawable-presentation counts. Their mean/range are not raw30s frame
+percentiles; reciprocal FPS is approximate cadence, not measured input latency.
+Profile stages may overlap and are not summed into a whole-frame interval.
+
+All12 profiles resolve with zero pending, rejected or unavailable timing encoders.
+Profile contexts match, and camera position/focus/axes/modelview/projection match
+exactly before/after each arm and across all arms. Avatar position is unchanged.
+All four ON profiles bind specialized base PSO502258069504; both OFF arms bind
+502258063360. Whole-enabled-interval direct requests/admissions/unavailable finish
+at2309/2230/79 (96.58% admitted), with no listed certificate decline. Counters also
+include settling/between-window time. Unavailable has multiple possible causes;
+its counter alone does not identify which occurred. The warm ON profiles reuse
+the Tight publication; no Tight compute miss is captured in these four profiles.
+There are no hardware texture-read/fragment-invocation or per-draw measurements.
+
+Private evidence is under the above root, `autonomous-home-20261217T092715Z/`:
+`comparison.md/json`, three arm JSON files, twelve exact copied profiles, launch/
+automation/settings receipts and complete log review. Byte-zero watch covers
+startup09:27:15 through normal RPC Quit/Goodbye09:36:58UTC. Runtime sole decoder
+OpenHTJ2K0.27.0 is verified; zero ERROR/FATAL/logged native GPU failures, all96
+main-admission samples failed0/canceled0. Material/texture failures and unattributed
+HTTP timeouts remain explicit in the private review. Final experimentOFF and
+interpolationOFF are verified. Viewer, watcher and LEAP child all exited.
+
+Still required: owner's displayed EDR image and motion acceptance and any broader
+scene/mode claims. The native fixture checks do not certify every display, probe,
+mirror, snapshot or scaled mode. Default remains OFF; no push or promotion.
+Both temporary helper checkouts were removed cleanly; committed branches remain.
