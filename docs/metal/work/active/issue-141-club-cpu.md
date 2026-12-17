@@ -166,3 +166,88 @@ metrics-pair/REPORT.md, club-cpu-comparison.md and club-ui-buffer-attribution.md
 retain reductions, scope and exact receipts; raw traces reside in the two run
 subdirectories. No raw evidence is committed/uploaded. Owner acceptance and
 publication decision remain pending; issue141 stays open. Code remains local.
+
+
+## Short CPU/GPU timeline and read-only proposal review
+
+Owner authorized a short dependency recording after the grouped pair, then asked
+for critical reviews of Claude's shadow-join and lamp-depth proposals. Embedded
+implementation instructions were treated as proposal text. No product code,
+new performance patch, GPU replay, build or publication was performed.
+
+The unchanged 70141 app/source f6ed08cc9432800dac4cfda619fa854fa050d9bf ran in the
+owner-prepared club/fullscreen Spatial75/EDR/High2/AA3/VSync1 view. Global overlap
+was explicitly verified true before login; interpolation/probe walk remained OFF.
+Startup confirmed actual OpenHTJ2K0.27.0 pixel decoding. PID78166/MainTID9137197.
+Private timeline-investigation/club-candidate-20261217T214552Z/system-02/system.trace
+contains Metal System Trace, Thread Activity and waiting/kernel CPU stacks:
+5s requested, 5.864684s native duration, time-limit end; qualified GPU timestamps
+span more than 5.5s. Native exports, IDs/refs, units, commands/receipts and analysis
+scripts remain private. Exporters and owned viewer/recording helpers have ended.
+
+Failed attempts remain distinct: receipt serialization rejected an infinite camera
+far clip before recording, then the first real attempt exceeded a 2GiB apparent
+raw-file cap and is unqualified. One replacement with 16GiB headroom completed;
+peak apparent raw files were 9.23GB, final trace 270.9MB. Requested 1ms/configured
+5ms profiler warning remains; exact scheduler/syscall spans supply blocked wall
+time, not sampled weights. No additional live recording was needed for review.
+
+In the common 0.5–5.5s window main was Running 83.70%, Blocked 15.68%. Exact
+same-thread syscalls attribute 486.294ms to shadow Dispatch joins, including
+355.423ms final drains. No exported viewer/CEF GPU activity overlaps 99.60% of
+those final-drain waits (353.999ms). All exported GPU-client coverage is not an
+OS-wide idle certificate. A separate 264.257ms IOGPU resource-list CPU lock during
+material-buffer/impostor creation is preserved; it is not established GPU wait
+or repeatable per-frame shadow saving. No blocked intervals were attributed from
+waking-thread identity alone. Source reviews agree a late final join is the first
+worthwhile experiment, but it is not implemented or owner-authorized yet.
+
+Safety review found an unconditional G-buffer join, projector validity inspection
+before its conditional consumer wait, current scope cancellation/CPU-record
+lifetimes, and directional-only impostor boundaries that must be audited together.
+Moving a wait also moves owner-thread command submission: completed FIFO-prefix
+work needs timely nonblocking submission while preserving a hard first-consumer
+wait. A literal consumer-only drain can create a GPU bubble. Small-view worker
+admission changes the 1024-batch policy and belongs after the late-join trial.
+The brief's 4.7ms is an optimistic stall budget, not measured saved frame time.
+
+Native present-bearing production-UI CPU submission periods reproduce the peer's
+39.155ms viewer GPU execution/60.514ms instrumented period and overlapping costs:
+lighting fragment13.012ms, shadow vertex8.619ms, haze4.553ms, exposure2.296ms.
+These are not ordinary-play FPS or additive pass totals. GPU Maximum state covers
+98.69% of represented state time, with 0.767s of the five-second window missing
+state representation. Around 25.5FPS is a conditional same-workload GPU service
+budget, not a fixed ceiling or a promise of late-join results.
+
+The lamp-depth proposal is grounded: conservative far-side sphere rejection can
+skip zero-contribution fragments, retaining legacy shine outside projector cones.
+Production needs a certificate for actual projection/depth/reconstruction-W clamp,
+conservative rounding, loaded depth attachment and restored state; unsupported
+routes fall back. Class1 stored color/depth equality is required. Historical
+ALDepthBounds code/removal is confirmed, but actual old Apple GL extension use and
+savings were not measured. The separate shadowless shader is Class2 because of
+compiler rounding; same-exposure display/HDR gates and exact coverage/depth remain.
+Reported isolated replay 4.18→1.91ms is promising, not independently reproduced
+or a live full-chain gain. Supplied scripts lack raw input/output/timing receipts;
+synthetic cookies and query-mode differences limit inference. Exposure-only
+exclusive GPU time is not a strict removal bound; no new live benefit justifies
+reopening the previously discarded coarse meter. Probe-list declines alone do
+not establish a defect.
+
+Viewer normal Quit21:55:11 is proved by Goodbye/status stopped and process absence.
+Complete 918242-byte log equals the byte-zero watcher copy; 170WARN/0ERROR/FATAL,
+92 admission observations with failed/canceled/width-denials0. Content delivery,
+HTTP500 invitation and cleanup warnings remain reviewed/unresolved. Watcher ended
+with process_identity_unavailable rather than normal_quit_observed; that anomaly
+is recorded separately and no log bytes are lost. No viewer is left running.
+
+Detailed private report:
+`/Users/dekstroza/.codex/private/alchemy/issue-141-club-cpu-20261217/timeline-investigation/REPORT.md`.
+Adjacent source reviews and system-02 CPU/GPU/syscall reductions retain all
+commands, exact joins, limitations and failed attempts. Read-only proposals do
+not grant implementation approval. Current CPU candidate stays local; owner
+acceptance, push, PR, merge and release remain pending.
+
+Documentation handoff validation: `python3 tools/metal/validate_harness.py` passes
+(51 required files); `git diff --check` passes. No rebuild or GPU test was run
+for this read-only source/timeline review; the retained product source is unchanged.
