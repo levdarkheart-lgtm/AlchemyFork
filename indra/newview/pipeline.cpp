@@ -14480,29 +14480,52 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
             }
             if (!detached)
             {
-                // Small families consume the immutable producer tuple directly.
-                // Public native batches retain ordinary validation: comparing a
-                // copied tuple to its certificate cost more than those checks.
-                ALMetalWorldSpotShadowBatch batch;
+                // AL_SHADOW_SMALL_CAPTURE_BEGIN
+                // Build the final row once. The previous small-family route
+                // copied every Values field into a temporary and then either
+                // copied it again or rebuilt an opaque row from that temporary.
+                // Keep its ordinary validation (no stable-source certificate).
                 const auto& prototype = source->prototype();
-                static_cast<ALMetalWorldSpotShadowValues&>(batch) = prototype;
-                batch.borrowPreparedInputs(nullptr, palette, prototype.coverageDataIdentity());
                 LLMatrix4a matrix;
                 source_scope.entering(SourceDiagnostics::FailureStage::matrices, type);
                 if (!getMetalSpotShadowModelviewProjection(info.mModelMatrix, matrix))
                 { fail(); return; }
-                std::memcpy(batch.modelview_projection, matrix.getF32ptr(), sizeof(batch.modelview_projection));
-                if (texture_matrix && info.mTextureMatrix &&
-                    owner.spot_shadow_coverage != ALMetalWorldSpotShadowCoverage::opaque &&
-                    source->prototype().texture_count <= 1)
-                    std::memcpy(batch.texture_matrix, info.mTextureMatrix->mMatrix, sizeof(batch.texture_matrix));
-                if (palette)
+                source_scope.entering(SourceDiagnostics::FailureStage::output_admission, type);
+                if (prototype.coverage == ALMetalWorldSpotShadowCoverage::opaque && !palette)
                 {
-                    batch.skin_palette = palette->data();
-                    batch.skin_palette_float_count = palette->size();
-                    batch.skin_joint_count = palette->jointCount();
+                    ALMetalOpaqueShadowSource opaque;
+                    opaque.vertices = prototype.vertices; opaque.indices = prototype.indices;
+                    opaque.position_offset = prototype.position_offset;
+                    opaque.vertex_count = prototype.vertex_count;
+                    opaque.index_offset = prototype.index_offset; opaque.index_count = prototype.index_count;
+                    opaque.index_type = prototype.index_type;
+                    opaque.modelview_projection = matrix.getF32ptr();
+                    opaque.double_sided = prototype.double_sided; opaque.reverse_z = owner.reverse_z;
+                    if (!owner.spot_shadow_admission.appendOpaque(owner.spot_shadow_batches, opaque))
+                    { fail(); return; }
+                    // A joined range is not certified by either source, and
+                    // unmerged small rows also retained the raw contract.
+                    owner.spot_shadow_batches.back().clearBorrowedInputs();
                 }
-                if (!append_prepared(batch)) return;
+                else
+                {
+                    if (!owner.spot_shadow_admission.admitSeparate()) { fail(); return; }
+                    auto& batch = owner.spot_shadow_batches.emplace_back();
+                    static_cast<ALMetalWorldSpotShadowValues&>(batch) = prototype;
+                    batch.borrowPreparedInputs(nullptr, palette, prototype.coverageDataIdentity());
+                    std::memcpy(batch.modelview_projection, matrix.getF32ptr(), sizeof(batch.modelview_projection));
+                    if (texture_matrix && info.mTextureMatrix &&
+                        owner.spot_shadow_coverage != ALMetalWorldSpotShadowCoverage::opaque &&
+                        prototype.texture_count <= 1)
+                        std::memcpy(batch.texture_matrix, info.mTextureMatrix->mMatrix, sizeof(batch.texture_matrix));
+                    if (palette)
+                    {
+                        batch.skin_palette = palette->data();
+                        batch.skin_palette_float_count = palette->size();
+                        batch.skin_joint_count = palette->jointCount();
+                    }
+                }
+                // AL_SHADOW_SMALL_CAPTURE_END
             }
             else
             {
