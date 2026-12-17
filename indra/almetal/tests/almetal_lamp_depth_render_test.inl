@@ -371,3 +371,40 @@ TEST_CASE("almetal: unshadowed projector specialization preserves mixed shadow o
         }
     }
 }
+
+TEST_CASE("almetal: lamp variant qualification actually selects SSR and both projector executables",
+          "[almetal][main-lighting-renderpass][lamp-depth]")
+{
+    @autoreleasepool
+    {
+        sky_test::Fixture f;
+        Inputs inputs(f, 31, 27, true, true, true, true);
+        perspectiveLampInputs(inputs); inputs.enableShadows();
+        inputs.shadows.constants.config[3] = 2u;
+        for (unsigned i = 0; i < inputs.projector_recipe.size(); ++i)
+            if (i % 2) inputs.projector_recipe[i].shadow_channel = -1;
+        LampSSRInputs ssr(inputs, true);
+        struct TimingRestore
+        {
+            bool before = ALMetalDevice::commandTimingEnabled();
+            TimingRestore() { ALMetalDevice::setCommandTimingEnabled(true); }
+            ~TimingRestore() { ALMetalDevice::setCommandTimingEnabled(before); }
+        } restore;
+        auto window = ALMetalStageTimingWindow::create(*f.device, 16, &f.error, true); REQUIRE(window);
+        {
+            ALMetalStageTimingScope scope(window.get(), 1, 1, -1);
+            auto selected = lampVariant(inputs, true, true); REQUIRE(selected);
+        }
+        REQUIRE(window->seal(&f.error)); std::vector<ALMetalStageTimingResult> results;
+        REQUIRE(window->poll(results, &f.error)); REQUIRE(window->isFinished());
+        std::vector<std::string> fragments;
+        for (const auto& result : results)
+            for (const auto& pipeline : result.pipelines) fragments.push_back(pipeline.fragment);
+        for (const char* entry : {"almetal_world_ssr_tile_base_fragment", "almetal_world_local_light_fragment",
+                "almetal_world_projector_light_fragment", "almetal_world_projector_light_unshadowed_fragment"})
+        {
+            INFO(entry);
+            REQUIRE(std::find(fragments.begin(), fragments.end(), entry) != fragments.end());
+        }
+    }
+}
