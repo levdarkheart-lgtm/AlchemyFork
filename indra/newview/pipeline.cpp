@@ -3429,7 +3429,9 @@ void LLPipeline::beginMetalWorldGBufferCapture()
                 for (std::size_t index=0;index<terrain_data.direct_probe_declines.size();++index)
                     if (terrain_data.direct_probe_declines[index]) reasons << names[index] << '='
                         << terrain_data.direct_probe_declines[index] << ';';
-                LL_INFOS("MetalScene") << "Native direct probe walk: requested/admitted/unavailable="
+                LL_INFOS("MetalScene") << "Native direct probe walk: selected="
+                    << gSavedSettings.getBOOL("RenderMetalProbeDirectWalk")
+                    << ", requested/admitted/unavailable="
                     << terrain_data.direct_probe_requests << '/' << terrain_data.direct_probe_admissions
                     << '/' << terrain_data.direct_probe_unavailable << ", declines=" << reasons.str()
                     << ", scope=shared_main_frame_data_cumulative" << LL_ENDL;
