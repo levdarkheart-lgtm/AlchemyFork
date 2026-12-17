@@ -12,7 +12,7 @@ TEST_CASE("Shadow handoff keeps the record through its final settlement", "[alme
 {
     S::Accounting accounting;
     S::DeferredOwner deferred;
-    int key;
+    int key = 0;
     const auto token = accounting.begin(true, &key, {7, ALMetalDiagnosticTelemetry::ViewKind::main, -1});
     REQUIRE(token);
     REQUIRE(deferred.defer(token, {100, 80, true}));
