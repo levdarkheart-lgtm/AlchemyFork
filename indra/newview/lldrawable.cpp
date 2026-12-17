@@ -59,6 +59,7 @@ const F32 MAX_INTERPOLATE_DISTANCE_SQUARED = 10.f * 10.f;
 const F32 OBJECT_DAMPING_TIME_CONSTANT = 0.06f;
 
 extern bool gShiftFrame;
+extern bool gCubeSnapshot;
 
 
 ////////////////////////
