@@ -274,3 +274,89 @@ review commits before combined checks; remove clean helper worktrees afterwards,
 retaining their branches and commits. Shader/certificate qualification precedes
 an owner-prepared club/fullscreen Spatial75/EDR/High2 comparison. Embedded replay
 instructions do not authorize a separate private performance study.
+
+
+## Combined follow-up qualification — 70157
+
+Final application/test source `665b39081254884e5cca9ee5a4e45248319b5d99`, build
+26.4.0.70157, same canonical tests/Release/channel/build tree as above. Source
+commits 5a075bfd4e/e1d40769ba implement success-only deferred main joins and small
+views behind pending work; aec7c965f1 implements conservative lamp far-depth;
+8582ce24b3 adds the unshadowed shader. Root0ef3c85bda wires coarse display-phase
+submission polls, ordinary-main scene controls, CMake and actual-render fixtures.
+Later test-only commits strengthen shadow/HDR/SSR boundary coverage. Independent
+source reviews find no concrete remaining blocker; both temporary helper
+worktrees were removed cleanly, their branches/commits retained.
+
+All three new controls are nonpersistent/default OFF. Late join also requires
+existing Shadow View Overlap. Owner-held allocation-free deferred accounting
+retains its token through late settlement, excludes intervening unrelated work
+and retires once. Ready FIFO prefixes submit at main phase boundaries; validity
+inspection/real consumers/owner swaps/reload/cancel still settle required jobs.
+Ordinary impostor bakes drain directionals; profiling drains all. Small nonempty
+views queue only behind pending work with an already free slot; unchanged mode,
+preparation/native budgets and serial fallback remain. No worker slots added.
+
+Lamp rejection certifies the exact per-scene inverse and conservative per-light
+or batched bound, including the shader's W clamp and float/storage guard. Main
+reverse-Z depth-attached paths only; unsupported views/projections keep reference.
+Viewport/depth state restore after lamps. Shadowless PSOs are prebuilt across
+ordinary/main/SSR/HDR families; current admission is certified ordinary main,
+reverse-Z, preserving the existing shader for shadowed or unsupported draws.
+There are no new per-frame allocations, per-draw clocks or unconditional logs;
+fixed numeric admission observations use the existing opt-in telemetry only.
+
+Canonical doctor/configure/build pass. First build failed a new fixture's
+uninitialized identity key under -Werror; test-only665b390812 initializes it.
+Original logs/source remain private in attempt-01-compile-failed. No earlier
+binary is used as new-source proof. Twenty-one focused suites pass with Metal
+API and GPU validation (43.73s), including new production handoff, lamp certificate
+and actual ordinary/SSR main lighting comparisons. Standalone helper CPU tests
+also passed, but the canonical run is the integrated evidence.
+
+Class1 HDR/depth/stencil comparisons are byte-identical across tested HDR/normal,
+legacy/PBR, query/no-query, mixed High-shadow/unshadowed, sky, eye/behind-eye,
+radius-adjacent, finite-far, W-clamp and point-batch cases. A following ordinary
+projector draw proves point-lamp state restoration. Actual StageTiming pipeline
+entries witness SSR tile and both projector executables. Class2 comparison has
+96 HDR cases and 576 fixed-exposure SDR/EDR display rows: changed-pixel maximum0,
+HDR maximum0 and display-step maximum0 on this fixture, not a universal exactness
+claim. Existing Class2 tolerance remains display<=1/255, HDR<=1%+1e-4 with exact
+alpha/depth/stencil. Broader owner-scene comparison/heat-map/motion acceptance
+remains pending. Initial JUnit output clips at1024bytes; complete full-suite raw
+CTest output supplies these metrics without a new GPU/performance rerun.
+
+Full ordinary suite:872 registered,34 manual/combined excluded,838 selected:
+825 pass/12 fail/1 CoreAudio skip, exit8. Twelve failure names and all117 failed
+assertion signatures exactly match retained70141 standard-suite evidence; no new
+failure is observed. This is not a green full suite or waiver of baseline defects.
+Harness51 files, strict source3678 files/0blocking, and diff checks pass. No Python
+production tools changed. No private performance replay/rounds were run.
+
+App ARM64/source/OpenHTJ2K/static imports and ad-hoc deep signature checks pass.
+Executable SHA256 `a81d5c73864680119fd8ee5d685399217a410b0c7de3ae86ba52cd77d3b6ef0d`,
+ARM64 UUID `5C33CBA4-62A0-339B-8492-BCB2250AB451`. Built/test/app metallib SHA256
+`53aeb9514a6f02fa94317863b20a246aa9d7c97f521fc163b14a46fe1f789d76` matches. No
+separate dSYM or notarization claim. Exact70141 app is preserved by APFS clone
+under private followup-shadow-lamps/retained-70141 before rebuilding the bundle.
+
+New run starts22:49:18UTC, PID11584/watcher11585, normal profile with remembered
+login (no credential/camera/environment action). Runtime startup proves actual
+OpenHTJ2K0.27.0 pixel decoder; independent lsof proves viewer owns the watched log.
+Explicit Global set/get confirms overlap/latejoin/depth-reject/shadowless ON and
+interpolation/probe-walk OFF before the selected recording. Persist0 source
+controls remain default OFF. Watcher captures from byte zero continuously and
+stays live. Startup/caps/inventory/content/HTTP warnings are source-reviewed and
+retained; no ERROR/FATAL or shadow encode failure observed at the checkpoint.
+Live failure/cancellation/width-denial counters remain0. Runtime lamp certificate
+admission counts have not been independently observed in this external-only run;
+actual shader selection is qualified by the native fixture, not inferred from
+menu state. New live recording, owner acceptance and performance remain pending.
+
+Private evidence/protocol/receipts:
+`/Users/dekstroza/.codex/private/alchemy/issue-141-club-cpu-20261217/followup-shadow-lamps/`.
+Next: owner signals settled same club/fullscreen Spatial75/EDR/High2 view; capture
+one bounded5s Metal System Trace+Thread Activity with exact scheduler/kernel
+stacks and GPU execution, then qualify/export/reduce beside the prior trace.
+No Frame Profiles during timing (they disable overlap). No code push/PR/merge or
+release; branch remains local and PPD855/856 await owner evidence.

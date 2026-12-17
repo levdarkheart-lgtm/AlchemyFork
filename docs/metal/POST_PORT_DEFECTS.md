@@ -20837,7 +20837,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 ## PPD-855 — Final shadow CPU joins precede independent main-view work
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue141 club CPU follow-up
 - Discovered: 2026-12-17
@@ -20852,9 +20852,11 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-17: Registered before repair. Owner says to tackle shadow scheduling and lamp work together, then repeat the short CPU/GPU recording. Preserve the existing local CPU candidate, default-off reference and local-only scope. No added worker slots or weakened generation, cancellation, command completion or query ownership.
 
+- 2026-12-17: Combined70157/source665b390812 passes canonical build,21 focused CPU/API/GPU suites and app/source/OpenHT/signature gates. Full838 retains825pass/12baseline-family failures/1skip; names and117failed assertion signatures match70141. New exact Class1 and Class2 HDR/display fixtures pass, including actual SSR/projector selection. Viewer/watch launched for the owner-prepared next club timeline; no live performance/owner acceptance or publication is claimed.
+
 ## PPD-856 — Lamp fragments execute before zero-contribution distance rejection
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue141 lamp GPU follow-up
 - Discovered: 2026-12-17
@@ -20868,3 +20870,5 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 ### History
 
 - 2026-12-17: Registered before repair. Owner authorizes implementing both proposals together with shadow scheduling, then one new club recording. No cone cropping, light-radius/quality changes, exposure work, publication or fixed FPS promise.
+
+- 2026-12-17: Combined70157/source665b390812 passes canonical build,21 focused CPU/API/GPU suites and app/source/OpenHT/signature gates. Full838 retains825pass/12baseline-family failures/1skip; names and117failed assertion signatures match70141. New exact Class1 and Class2 HDR/display fixtures pass, including actual SSR/projector selection. Viewer/watch launched for the owner-prepared next club timeline; no live performance/owner acceptance or publication is claimed.
