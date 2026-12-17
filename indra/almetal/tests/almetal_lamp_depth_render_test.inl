@@ -9,12 +9,13 @@
 namespace
 {
 std::unique_ptr<ALMetalRenderTarget> lampVariant(Inputs& inputs, bool depth_reject,
-    bool specialized, bool compound = true)
+    bool specialized, bool compound = true, bool projector_depth = true)
 {
     auto& f = inputs.f;
     auto local = inputs.local(inputs.point_recipe);
     auto projector = inputs.projector(inputs.projector_recipe);
-    local.lamp_depth_reject = projector.lamp_depth_reject = depth_reject;
+    local.lamp_depth_reject = depth_reject;
+    projector.lamp_depth_reject = depth_reject && projector_depth;
     projector.unshadowed_projector = specialized;
     REQUIRE(f.renderer->beginCommandBatch("Lamp experimental/reference equality", &f.error));
     std::unique_ptr<ALMetalRenderTarget> target;
@@ -183,6 +184,34 @@ TEST_CASE("almetal: far-side lamp test preserves actual HDR depth and mixed lamp
                 inputs.checkQueries();
             }
         }
+    }
+}
+
+TEST_CASE("almetal: point lamp depth state is restored before a following ordinary projector draw",
+          "[almetal][main-lighting-renderpass][lamp-depth]")
+{
+    @autoreleasepool
+    {
+        sky_test::Fixture f;
+        Inputs inputs(f, 31, 27, true, true, true, false);
+        perspectiveLampInputs(inputs);
+        for (auto& light : inputs.point_recipe)
+        {
+            // Every point lies wholly in front of this receiver. Its admitted
+            // D nearly1 rejects the geometry. A leaked depth state would also
+            // reject the deliberately ordinary, visibly contributing projector.
+            light.position_radius[2] = 0.f; light.position_radius[3] = .125f;
+        }
+        inputs.projector_recipe.resize(1);
+        auto& projector = inputs.projector_recipe[0];
+        projector.position_radius[2] = .5f; projector.position_radius[3] = 3.f;
+        auto reference = lampVariant(inputs, false, false);
+        auto restored = lampVariant(inputs, true, false, true, false);
+        CHECK(inputs.pixels(*restored) == inputs.pixels(*reference));
+        const auto lit = inputs.pixels(*reference);
+        inputs.projector_recipe.clear();
+        auto dark = lampVariant(inputs, false, false);
+        REQUIRE(hasRGBIncrease(lit, inputs.pixels(*dark)));
     }
 }
 
