@@ -12,6 +12,7 @@
 #include "almetal_world_inputs_fixture.h"
 #include "../almetaltemporalworldhistory.h"
 #include "../almetalstagetiming.h"
+#include "../almetalprobecandidates.h"
 #include <catch2/generators/catch_generators.hpp>
 #include <simd/simd.h>
 #include <cmath>
@@ -42,6 +43,7 @@ struct TileSsrFixture : Fixture
     ALMetalWorldScreenSpaceReflectionHistory history;
     const ALMetalTexture* light_map=nullptr;
     unsigned data_world=0;
+    bool reverse_z=true;
 
     const ALMetalTexture* image(ALMetalTextureDescriptor d,const void* bytes,unsigned row)
     {
@@ -56,18 +58,26 @@ struct TileSsrFixture : Fixture
         return value.get();
     }
 
-    explicit TileSsrFixture(bool infinite_history = false)
+    explicit TileSsrFixture(bool infinite_history = false, bool reverse_depth = true)
+        : reverse_z(reverse_depth)
     {
         const float near=.1f,far=10.f,cot=1.f/std::tan(.5f);
         projection[0]=projection[5]=cot; projection[10]=near/(far-near);
         projection[11]=-1.f; projection[14]=far*near/(far-near);
+        if (!reverse_z)
+        {
+            projection[10]=-(far+near)/(far-near);
+            projection[14]=-2.f*far*near/(far-near);
+        }
         if (infinite_history)
         {
             projection[10] = 0.f;
-            projection[14] = near;
+            projection[14] = reverse_z ? near : -2.f*near;
+            projection[10] = reverse_z ? 0.f : -1.f;
             inverse[0] = inverse[5] = 1.f / cot;
-            inverse[11] = 1.f / near;
+            inverse[11] = reverse_z ? 1.f/near : -1.f/(2.f*near);
             inverse[14] = -1.f;
+            inverse[15] = reverse_z ? 0.f : 1.f/(2.f*near);
         }
         else
         {
@@ -127,12 +137,12 @@ struct TileSsrFixture : Fixture
         data->beginFrame(++data_world);
         auto lighting=renderer->prepareTemporalTarget(TW,TH,false,&error);REQUIRE(lighting);
         REQUIRE(renderer->beginCommandBatch("Tile characterization real bright source",&error));
-        auto empty=scene();empty.width=TW;empty.height=TH;empty.hdr=empty.normal_hdr=empty.reverse_z=true;
+        auto empty=scene();empty.width=TW;empty.height=TH;empty.hdr=empty.normal_hdr=true;empty.reverse_z=reverse_z;
         auto g=renderer->render(empty,&error);INFO(error);REQUIRE(g);
         REQUIRE(renderer->resolveTemporalColor(*g,*g,*lighting,&error));
         ALMetalWorldOpaquePostDeferredScene forward;
         forward.gbuffer=g.get();forward.composed_lighting=lighting.get();forward.batches=&draw;forward.batch_count=1;
-        forward.width=TW;forward.height=TH;forward.hdr=forward.reverse_z=true;
+        forward.width=TW;forward.height=TH;forward.hdr=true;forward.reverse_z=reverse_z;
         forward.publish_screen_space_reflection_history=true;
         auto source=renderer->renderOpaquePostDeferred(forward,&error);INFO(error);REQUIRE(source);
         const auto completion=renderer->commandBatchCompletion();REQUIRE(completion);
@@ -140,7 +150,7 @@ struct TileSsrFixture : Fixture
         ALMetalWorldScreenSpaceReflectionCoordinates coordinates;
         std::copy(projection.begin(),projection.end(),coordinates.projection);
         std::copy(inverse.begin(),inverse.end(),coordinates.inverse_projection);
-        identity(coordinates.modelview);coordinates.camera_generation=coordinates.source_world=1;coordinates.reverse_z=true;
+        identity(coordinates.modelview);coordinates.camera_generation=coordinates.source_world=1;coordinates.reverse_z=reverse_z;
         REQUIRE(renderer->updateScreenSpaceReflectionHistory(*source,true,coordinates,history,&error));
         REQUIRE(history.valid());
     }
@@ -176,10 +186,10 @@ struct TileSsrFixture : Fixture
         return draw;
     }
 
-    std::unique_ptr<ALMetalRenderTarget> receiver(ALMetalWorldSimpleBatch draw,const std::array<float,16>& raster)
+    std::unique_ptr<ALMetalRenderTarget> receiver(ALMetalWorldSimpleBatch draw,const std::array<float,16>& raster,bool hdr=true)
     {
         std::copy(raster.begin(),raster.end(),draw.modelview_projection);
-        auto g=scene();g.width=TW;g.height=TH;g.hdr=g.normal_hdr=g.reverse_z=true;
+        auto g=scene();g.width=TW;g.height=TH;g.hdr=hdr;g.normal_hdr=true;g.reverse_z=reverse_z;
         g.material_mip_bias=std::log2(2.f/3.f)-1.f; // Constant 1x1 maps deliberately isolate SSR.
         g.batches=&draw;g.batch_count=1;
         auto target=renderer->render(g,&error);INFO(error);REQUIRE(target);return target;
@@ -587,4 +597,346 @@ TEST_CASE("Memoryless SSR preserves serial main lighting and its published histo
     CHECK(rebound.scene_color == ssr.scene_color);
     CHECK(rebound.scene_depth == ssr.scene_depth);
     CHECK(rebound.constants.config[1] == ssr.constants.config[1]);
+}
+
+TEST_CASE("Direct probe walk exercises the main SSR specialization with matching HDR lighting",
+          "[metal][main-lighting-renderpass][probe-direct-walk]")
+{
+    const bool reverse=GENERATE(false,true);
+    const bool hdr=GENERATE(false,true);
+    const bool classic=GENERATE(false,true);
+    const bool pbr=GENERATE(false,true);
+    CAPTURE(reverse,hdr,classic,pbr);
+    TileSsrFixture f(true,reverse);
+    if(f.device->info().highest_apple_family<7)
+        SKIP("The tile SSR layout requires Apple GPU family 7 or later");
+    auto library=f.data->builtinLibrary(&f.error);REQUIRE(library);
+    REQUIRE(library->hasFunction("almetal_world_probe_candidate_tiles_tight"));
+    REQUIRE(library->hasBoolFunctionConstant("almetal_world_ssr_tile_base_candidates_fragment",11,
+        "almetal_probe_direct_walk"));
+    f.data->beginFrame(++f.data_world);
+    auto draw=f.receiverBatch(.21f,1.0471975512f);
+    if(!pbr)
+    {
+        draw.pbr_slot_count=0;draw.material_slot_count=1;
+        auto& material=draw.materialSlots()[0];
+        material.normal_texture=f.flat;material.specular_texture=f.orm;
+        material.specular_color[0]=.5f;material.specular_color[1]=.7f;
+        material.specular_color[2]=.3f;material.env_intensity=.8f;
+    }
+    auto receiver=f.receiver(draw,f.projection,hdr);REQUIRE(receiver);
+    const auto stamp_stencil=[&]()
+    {
+        ALMetalRenderPassConfig stencil_stamp;
+        for(auto& color:stencil_stamp.colors){color.load=ALMetalLoadAction::load;color.store=ALMetalStoreAction::store;}
+        stencil_stamp.depth_load=ALMetalLoadAction::load;stencil_stamp.depth_store=ALMetalStoreAction::store;
+        stencil_stamp.stencil_load=ALMetalLoadAction::clear;stencil_stamp.stencil_store=ALMetalStoreAction::store;
+        stencil_stamp.clear_stencil=0x5a;
+        auto sentinel_pass=receiver->makeRenderPass(stencil_stamp,&f.error);REQUIRE(sentinel_pass);
+        auto sentinel_command=f.device->makeCommandBuffer("Direct walk stencil sentinel",&f.error);REQUIRE(sentinel_command);
+        auto sentinel_encoder=ALMetalRenderEncoder::begin(*sentinel_command,*sentinel_pass,"Direct walk stencil sentinel",&f.error);
+        REQUIRE(sentinel_encoder);REQUIRE(sentinel_encoder->end(&f.error));REQUIRE(sentinel_command->commitAndWait(&f.error));
+    };
+    stamp_stencil();
+    // Distinct HDR probe layers make missing/extra taps observable. Uniform
+    // single-layer fixtures can pass even when traversal selects the wrong set.
+    ALMetalTextureDescriptor descriptor;
+    descriptor.type=ALMetalTextureType::texture_cube_array;
+    descriptor.width=descriptor.height=1;descriptor.array_length=4;
+    descriptor.format=ALMetalPixelFormat::rgba16_float;
+    auto radiance=ALMetalTexture::create(*f.device,descriptor,&f.error);REQUIRE(radiance);
+    descriptor={};descriptor.width=4;descriptor.height=4;
+    descriptor.format=ALMetalPixelFormat::rgba32_uint;
+    auto irradiance=ALMetalTexture::create(*f.device,descriptor,&f.error);REQUIRE(irradiance);
+    auto upload=f.device->makeCommandBuffer("Direct walk authored HDR probes",&f.error);REQUIRE(upload);
+    std::array<std::uint32_t,64> sh{};
+    const TileHalf colors[4]{{.125f,.25f,.5f,1.f},{4.f,.125f,.25f,1.f},
+        {.25f,2.f,.125f,1.f},{.125f,.25f,3.f,1.f}};
+    for(unsigned layer=0;layer<4;++layer)
+    {
+        for(unsigned face=0;face<6;++face)
+            REQUIRE(radiance->upload(*upload,0,layer*6+face,{},colors[layer].data(),8,&f.error));
+        std::uint16_t halves[4];std::memcpy(halves,colors[layer].data(),sizeof(halves));
+        sh[layer*16]=std::uint32_t(halves[0])|(std::uint32_t(halves[1])<<16);
+        sh[layer*16+1]=halves[2];
+    }
+    REQUIRE(irradiance->upload(*upload,0,0,{},sh.data(),64,&f.error));
+    REQUIRE(upload->commitAndWait(&f.error));
+    f.probes.radiance_texture=radiance.get();f.probes.irradiance_texture=irradiance.get();
+    ALMetalWorldScreenSpaceReflections ssr;
+    ssr.constants.trace[0]=25.f;ssr.constants.trace[1]=.1f;
+    ssr.constants.trace[2]=.04f;ssr.constants.trace[3]=.001f;
+    ssr.constants.sampling[0]=4.f;ssr.constants.sampling[1]=1.6f;
+    float camera_inverse[16];identity(camera_inverse);const double origin[3]{};
+    REQUIRE(f.history.bind(ssr,camera_inverse,origin,&f.error));
+    ALMetalWorldBaseLightingScene base;
+    base.gbuffer=receiver.get();base.light_map=f.light_map;base.reflection_probes=&f.probes;
+    base.screen_space_reflections=&ssr;base.hdr=hdr;
+    base.carry_depth=base.borrow_depth=base.depth_stencil_shader_read=true;
+    base.diagnostic_view.view_kind=1;base.projection_valid=true;
+    std::copy(f.projection.begin(),f.projection.end(),base.projection);
+    std::copy(f.inverse.begin(),f.inverse.end(),base.constants.inverse_projection);
+    base.constants.config[0]=reverse;base.constants.config[1]=classic;
+    base.constants.light_direction[2]=1.f;base.constants.surface[1]=1.f;
+    ALMetalWorldLocalLightingScene local;local.gbuffer=receiver.get();local.hdr=hdr;local.reverse_z=reverse;
+    std::copy(f.inverse.begin(),f.inverse.end(),local.inverse_projection);
+    ALMetalWorldProjectorLightingScene projector;projector.gbuffer=receiver.get();
+    projector.hdr=hdr;projector.normal_hdr=true;projector.reverse_z=reverse;
+    std::copy(f.inverse.begin(),f.inverse.end(),projector.inverse_projection);
+    struct RestoreTiming
+    {
+        bool old=ALMetalDevice::commandTimingEnabled();
+        RestoreTiming(){ALMetalDevice::setCommandTimingEnabled(true);}
+        ~RestoreTiming(){ALMetalDevice::setCommandTimingEnabled(old);}
+    } restore_timing;
+    struct Arm
+    {
+        std::vector<std::array<std::uint16_t,4>> color;
+        std::vector<std::uint32_t> depth;
+        std::vector<std::uint8_t> stencil;
+        std::vector<ALMetalStageTimingResult> passes;
+    };
+    const auto render=[&](bool enabled)
+    {
+        base.probe_direct_walk=enabled;
+        REQUIRE(f.renderer->beginCommandBatch("Main SSR direct walk parity",&f.error));
+        auto timing=ALMetalStageTimingWindow::create(*f.device,16,&f.error,true);REQUIRE(timing);
+        std::unique_ptr<ALMetalRenderTarget> output;
+        {
+            ALMetalStageTimingScope scope(timing.get(),1,1,-1);
+            auto result=f.renderer->renderMainLightingChain(base,nullptr,local,projector,&f.error);
+            INFO(f.error);REQUIRE(result.status==ALMetalWorldLightingChainStatus::encoded);
+            output=std::move(result.target);
+        }
+        auto completion=f.renderer->commandBatchCompletion();REQUIRE(completion);
+        REQUIRE(f.renderer->commitCommandBatch(&f.error));REQUIRE(completion->waitUntilCompleted(&f.error));
+        Arm arm;REQUIRE(timing->seal(&f.error));REQUIRE(timing->poll(arm.passes,&f.error));
+        CHECK(timing->isFinished());REQUIRE(output);
+        arm.color.resize(TW*TH);arm.depth.resize(TW*TH);
+        REQUIRE(output->colorTexture(0)->readback(*f.device,0,0,{},arm.color.data(),TW*8,&f.error));
+        REQUIRE(receiver->depthStencilTexture()->readback(*f.device,0,0,{},arm.depth.data(),TW*4,&f.error));
+        constexpr unsigned stencil_row=(TW+255u)&~255u;
+        id<MTLDevice> native=(__bridge id<MTLDevice>)f.device->nativeHandle();
+        id<MTLBuffer> staging=[native newBufferWithLength:stencil_row*TH options:MTLResourceStorageModeShared];REQUIRE(staging);
+        auto copy=f.device->makeCommandBuffer("Read direct walk stencil",&f.error);REQUIRE(copy);
+        id<MTLBlitCommandEncoder> blit=[(__bridge id<MTLCommandBuffer>)copy->nativeHandle() blitCommandEncoder];REQUIRE(blit);
+        [blit copyFromTexture:(__bridge id<MTLTexture>)receiver->depthStencilTexture()->nativeHandle()
+            sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0,0,0) sourceSize:MTLSizeMake(TW,TH,1)
+            toBuffer:staging destinationOffset:0 destinationBytesPerRow:stencil_row destinationBytesPerImage:stencil_row*TH
+            options:MTLBlitOptionStencilFromDepthStencil];
+        [blit endEncoding];REQUIRE(copy->commitAndWait(&f.error));arm.stencil.resize(TW*TH);
+        for(unsigned y=0;y<TH;++y)std::memcpy(arm.stencil.data()+y*TW,
+            static_cast<const std::uint8_t*>(staging.contents)+y*stencil_row,TW);
+        return arm;
+    };
+    const auto used_kernel=[](const Arm& arm,const char* name)
+    {
+        for(const auto& pass:arm.passes)for(const auto& pipeline:pass.pipelines)
+            if(pipeline.compute==name)return true;
+        return false;
+    };
+    const auto base_pso=[](const Arm& arm)
+    {
+        for(const auto& pass:arm.passes)for(const auto& pipeline:pass.pipelines)
+            if(pipeline.fragment=="almetal_world_ssr_tile_base_candidates_fragment")
+                return pipeline.native_pipeline;
+        return std::uintptr_t{};
+    };
+    for(unsigned layout=0;layout<6;++layout)
+    {
+        CAPTURE(layout);
+        auto& pack=f.probes.constants;pack={};
+        const unsigned count=layout==2?35:layout>=4?4:5;
+        pack.config[0]=float(count);pack.config[2]=layout==0||layout==2?1.f:0.f;
+        for(unsigned axis=0;axis<3;++axis)pack.env_matrix[axis][axis]=1.f;
+        for(unsigned index=0;index<count;++index)
+        {
+            pack.ref_index[index][0]=index%4;pack.ref_index[index][1]=-1;
+            pack.ref_sphere[index][2]=-1.f;
+            pack.ref_sphere[index][3]=index==0?100.f:index==1||layout==2?2.f:index==2?.82f:.7f;
+            pack.ref_params[index][0]=pack.ref_params[index][1]=pack.ref_params[index][2]=1.f;
+            pack.ref_params[index][3]=-pack.ref_sphere[index][2]-pack.ref_sphere[index][3];
+        }
+        // A bounded remote probe keeps today's candidate path active, so OFF
+        // and ON compare the same fragment entry rather than different owners.
+        const unsigned remote=count-1;
+        pack.ref_sphere[remote][0]=20.f;pack.ref_sphere[remote][2]=-4.f;
+        pack.ref_sphere[remote][3]=.1f;pack.ref_params[remote][3]=3.9f;
+        if(layout==1||layout==3)
+        {
+            pack.ref_index[2][3]=-1;
+            // In the admitted mixed layout, leave outer receiver tiles clear
+            // of manual volumes while automatic local1 still contributes.
+            const float half[3]{layout==1?.08f:.5f,layout==1?.08f:.4f,layout==1?.08f:.5f};
+            for(unsigned axis=0;axis<3;++axis)pack.ref_box[2][axis*5]=1.f/half[axis];
+            pack.ref_box[2][14]=1.f/half[2];pack.ref_box[2][15]=1.f;
+            pack.ref_index[3][3]=1;
+            if(layout==1)
+            {
+                pack.ref_sphere[2][3]=.14f;pack.ref_params[2][3]=.86f;
+                pack.ref_sphere[3][3]=.1f;pack.ref_params[3][3]=.9f;
+            }
+        }
+        if(layout>=4)
+        {
+            // The review's admitted loose-box counterexample needs a valid
+            // preceding pivot. Without that pivot the original strict seed
+            // depth stop must remain strict, even inside the outward guard.
+            constexpr float distance=8.99975f;
+            auto geometry=f.geometry;
+            const float xy[4][2]{{-1.05f,-.95f},{1.05f,-.95f},{1.05f,.95f},{-1.05f,.95f}};
+            for(unsigned index=0;index<4;++index)
+            {
+                geometry.positions[index][0]=xy[index][0]*distance/f.projection[0];
+                geometry.positions[index][1]=xy[index][1]*distance/f.projection[5];
+                geometry.positions[index][2]=-distance;geometry.positions[index][3]=1.f;
+                geometry.normals[index][0]=geometry.normals[index][1]=0.f;geometry.normals[index][2]=1.f;
+                geometry.uv[index][0]=index==1||index==2;geometry.uv[index][1]=index>=2;
+                std::fill_n(geometry.colors[index],4,255);
+            }
+            draw.vertices=f.buffer(&geometry,sizeof(geometry));
+            receiver=f.receiver(draw,f.projection,hdr);REQUIRE(receiver);stamp_stencil();
+            base.gbuffer=local.gbuffer=projector.gbuffer=receiver.get();
+            const float cx=((TW/2+.5f)/TW*2.f-1.f)*distance/f.projection[0];
+            const float cy=((TH/2+.5f)/TH*2.f-1.f)*distance/f.projection[5];
+            pack.ref_sphere[1][0]=layout==4?cx:100.f;pack.ref_sphere[1][1]=cy;
+            pack.ref_sphere[1][2]=-10.f;pack.ref_sphere[1][3]=2.f;pack.ref_params[1][3]=8.f;
+            pack.ref_sphere[2][0]=cx;pack.ref_sphere[2][1]=cy;
+            pack.ref_sphere[2][2]=-10.f;pack.ref_sphere[2][3]=1.f;pack.ref_params[2][3]=9.f;
+            pack.ref_index[2][3]=-1;
+            pack.ref_box[2][0]=pack.ref_box[2][5]=10000.f;
+            pack.ref_box[2][10]=1.f/1.0005f;pack.ref_box[2][12]=-cx*10000.f;
+            pack.ref_box[2][13]=-cy*10000.f;pack.ref_box[2][14]=10.f/1.0005f;pack.ref_box[2][15]=1.f;
+            pack.ref_sphere[remote][2]=-20.f;pack.ref_params[remote][3]=19.9f;
+        }
+        unsigned cursor=0;
+        for(unsigned index=1;index<count;++index)
+        {
+            pack.ref_index[index][1]=cursor/4;unsigned entries=0;
+            for(unsigned other=1;other<count;++other)
+                if(other!=index&&index!=remote&&other!=remote)
+                {pack.ref_neighbor[cursor+entries]=other;++entries;}
+            if(entries)pack.ref_index[index][2]=entries;else pack.ref_index[index][1]=-1;
+            cursor=(cursor+entries+3u)&~3u;
+        }
+        for(auto& bucket:pack.ref_bucket)bucket[0]=1;
+        if(layout==3) // missing reciprocal neighbor must decline the entire fast path
+            pack.ref_index[1][2]=1;
+        f.data->beginFrame(++f.data_world);
+        const auto off=render(false);
+        const auto before_on=f.data->stats();
+        const auto on=render(true);
+        const auto after_on=f.data->stats();
+        const auto off_again=render(false);
+        CHECK(off.color==off_again.color);CHECK(off.depth==on.depth);CHECK(off.depth==off_again.depth);
+        CHECK(off.stencil==on.stencil);CHECK(off.stencil==off_again.stencil);
+        CHECK(std::all_of(off.stencil.begin(),off.stencil.end(),[](std::uint8_t value){return value==0x5a;}));
+        REQUIRE(base_pso(off)!=0);REQUIRE(base_pso(on)!=0);
+        const bool admitted=layout<2||layout>=4;
+        CHECK(after_on.direct_probe_requests==before_on.direct_probe_requests+1);
+        CHECK(after_on.direct_probe_admissions==before_on.direct_probe_admissions+unsigned(admitted));
+        if(!admitted)
+        {
+            const auto reason=layout==2?ALMetalProbeDirectWalkReason::overlap_limit:ALMetalProbeDirectWalkReason::neighbor_missing;
+            const auto index=static_cast<std::size_t>(reason);
+            CHECK(after_on.direct_probe_declines[index]==before_on.direct_probe_declines[index]+1);
+        }
+        CHECK((base_pso(off)!=base_pso(on))==admitted);
+        CHECK(used_kernel(on,"almetal_world_probe_candidate_tiles_tight")==admitted);
+        if(!admitted)CHECK(on.color==off.color);
+        else
+        {
+            // A different addition order may round by one stored half step;
+            // inspect unclamped linear HDR, retaining bright values above one.
+            bool nonzero=false;
+            for(unsigned pixel=0;pixel<on.color.size();++pixel)for(unsigned channel=0;channel<3;++channel)
+            {
+                __fp16 a,b;std::memcpy(&a,&on.color[pixel][channel],2);std::memcpy(&b,&off.color[pixel][channel],2);
+                REQUIRE(std::isfinite(float(a)));REQUIRE(std::isfinite(float(b)));
+                REQUIRE(a>=0);REQUIRE(b>=0);
+                CHECK(std::abs(int(on.color[pixel][channel])-int(off.color[pixel][channel]))<=1);
+                nonzero|=b>__fp16(.01f);
+            }
+            CHECK(nonzero);
+            for(unsigned pixel=0;pixel<on.color.size();++pixel)CHECK(on.color[pixel][3]==off.color[pixel][3]);
+        }
+        if(layout==1)
+        {
+            constexpr unsigned witness_x=8,witness_y=TH/2,witness=witness_y*TW+witness_x;
+            const auto mapping=alMetalCertifyBaseProbeMapping(f.projection,f.inverse,reverse,TW,TH);
+            REQUIRE(mapping.certified);
+            ALMetalProbeCandidateTight tight;
+            REQUIRE(alMetalBuildProbeCandidateTight(pack,f.inverse,mapping.pixel_guard,tight)==ALMetalProbeDirectWalkReason::admitted);
+            ALMetalProbeCandidateView view;view.width=TW;view.height=TH;
+            view.raster_mapping_certified=true;view.pixel_guard=mapping.pixel_guard;
+            std::copy(f.projection.begin(),f.projection.end(),view.projection);
+            std::array<ALMetalProbeCandidateSphere,256> spheres{};
+            for(unsigned index=0;index<count;++index)
+            {
+                std::copy_n(pack.ref_sphere[index],4,spheres[index].center_radius);
+                spheres[index].priority=pack.ref_index[index][3];
+            }
+            const auto packet=alMetalBuildProbeCandidates(spheres,pack.config[0],view);
+            REQUIRE(packet.config[3]==1);
+            ALMetalComputePipelineDescriptor kernel_descriptor;
+            kernel_descriptor.library=library.get();kernel_descriptor.function="almetal_world_probe_candidate_tiles_tight";
+            kernel_descriptor.label="Mixed main receiver automatic tile witness";
+            auto kernel=ALMetalComputePipeline::create(*f.device,kernel_descriptor,&f.error);INFO(f.error);REQUIRE(kernel);
+            const std::array<std::uint32_t,4> grid{(TW+15)/16,(TH+15)/16,TW,TH};
+            const auto* packet_buffer=f.buffer(&packet,sizeof(packet));
+            const auto* tight_buffer=f.buffer(&tight,sizeof(tight));
+            std::vector<std::uint32_t> masks(grid[0]*grid[1]*8);
+            ALMetalBufferDescriptor mask_descriptor;mask_descriptor.length=masks.size()*sizeof(masks[0]);
+            mask_descriptor.storage=ALMetalStorageMode::shared;
+            auto mask_buffer=ALMetalBuffer::create(*f.device,mask_descriptor,&f.error);REQUIRE(mask_buffer);
+            auto command=f.device->makeCommandBuffer("Mixed main automatic tile witness",&f.error);REQUIRE(command);
+            auto encoder=ALMetalComputeEncoder::begin(*command,"Mixed main automatic tile witness",&f.error);REQUIRE(encoder);
+            REQUIRE(encoder->setPipeline(*kernel,&f.error));
+            REQUIRE(encoder->setBuffer(0,*packet_buffer,0,&f.error));
+            REQUIRE(encoder->setBuffer(1,*mask_buffer,0,&f.error));
+            REQUIRE(encoder->setBytes(2,grid.data(),sizeof(grid),&f.error));
+            REQUIRE(encoder->setBuffer(3,*tight_buffer,0,&f.error));
+            REQUIRE(encoder->dispatch(grid[0],grid[1],1,8,1,1,&f.error));
+            REQUIRE(encoder->end(&f.error));REQUIRE(command->commitAndWait(&f.error));
+            REQUIRE(mask_buffer->read(0,masks.data(),mask_descriptor.length,&f.error));
+            const auto word=(witness_y/16*grid[0]+witness_x/16)*8;
+            REQUIRE((masks[word]&1u)==0); // Generic FC11 must recurse to automatic evaluation here.
+            REQUIRE((masks[word]&2u)!=0); // A local automatic probe is present, in addition to default0.
+
+            float depth;std::memcpy(&depth,&on.depth[witness],sizeof(depth));
+            const float q[4]{(witness_x+.5f)/TW*2.f-1.f,(witness_y+.5f)/TH*2.f-1.f,
+                reverse?depth:depth*2.f-1.f,1.f};
+            float eye[4]{};
+            for(unsigned row=0;row<4;++row)for(unsigned column=0;column<4;++column)
+                eye[row]=std::fma(f.inverse[column*4+row],q[column],eye[row]);
+            float square=0;
+            for(unsigned row=0;row<3;++row)
+            {
+                const float delta=eye[row]/std::max(eye[3],.000001f)-pack.ref_sphere[1][row];
+                square=std::fma(delta,delta,square);
+            }
+            REQUIRE(square<pack.ref_sphere[1][3]*pack.ref_sphere[1][3]);
+
+            // A valid bound history requires config[1]==1. Zero iterations is
+            // the supported no-hit control: keep that readiness certificate,
+            // the main SSR owner and specialized PSO while preventing SSR
+            // from replacing probe gloss in every material/depth cell.
+            const auto saved_iterations=ssr.constants.trace[0];ssr.constants.trace[0]=0.f;
+            const auto local_light=render(true);
+            const auto saved_scale=pack.ref_params[1][1];pack.ref_params[1][1]=0.f;
+            const auto local_dark=render(true);
+            pack.ref_params[1][1]=saved_scale;ssr.constants.trace[0]=saved_iterations;
+            CHECK(base_pso(local_light)==base_pso(on));CHECK(base_pso(local_dark)==base_pso(on));
+            bool local_contribution=false;
+            for(unsigned channel=0;channel<3;++channel)
+            {
+                __fp16 lit,dark;std::memcpy(&lit,&local_light.color[witness][channel],2);
+                std::memcpy(&dark,&local_dark.color[witness][channel],2);
+                REQUIRE(std::isfinite(float(lit)));REQUIRE(std::isfinite(float(dark)));
+                local_contribution|=float(lit)>float(dark)+.0001f;
+            }
+            CHECK(local_contribution);
+            CHECK(local_light.depth==local_dark.depth);CHECK(local_light.stencil==local_dark.stencil);
+        }
+    }
 }

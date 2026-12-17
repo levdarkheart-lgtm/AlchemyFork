@@ -4090,6 +4090,12 @@ function="World.EnvPreset"
          name="Rendering"
          tear_off="true">
             <menu_item_check
+             label="Certified Probe Walk (Performance Experiment)"
+             name="Certified Probe Walk Experiment">
+                <menu_item_check.on_check function="CheckControl" parameter="RenderMetalProbeDirectWalk" />
+                <menu_item_check.on_click function="ToggleControl" parameter="RenderMetalProbeDirectWalk" />
+            </menu_item_check>
+            <menu_item_check
              label="Frame Interpolation (Performance Experiment)"
              name="Frame Interpolation Experiment">
                 <menu_item_check.on_check

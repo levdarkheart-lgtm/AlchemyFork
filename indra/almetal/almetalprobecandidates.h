@@ -11,6 +11,8 @@
 #include <span>
 #include <type_traits>
 
+struct ALMetalWorldReflectionProbeConstants;
+
 struct ALMetalProbeCandidateSphere
 {
     // Eye-space center/radius and the corresponding ref_index[index].w.
@@ -105,3 +107,38 @@ ALMetalProbeBaseMappingCertificate alMetalCertifyBaseProbeMapping(
     std::span<const float, 16> projection,
     std::span<const float, 16> inverse_projection,
     bool reverse_z, std::uint32_t width, std::uint32_t height) noexcept;
+
+// Optional immutable producer input. sphere radii enclose the actual f32
+// containment tests, including box arithmetic; they are not lighting radii.
+struct alignas(16) ALMetalProbeCandidateTight
+{
+    float inverse_projection[16]{};
+    float config[4]{}; // outward pixel guard, effective count, depth guard, zero
+    std::uint32_t manual[8]{}; // includes reserved default0
+    float sphere[256][4]{};
+};
+static_assert(sizeof(ALMetalProbeCandidateTight) == 4208);
+static_assert(offsetof(ALMetalProbeCandidateTight, inverse_projection) == 0);
+static_assert(offsetof(ALMetalProbeCandidateTight, config) == 64);
+static_assert(offsetof(ALMetalProbeCandidateTight, manual) == 80);
+static_assert(offsetof(ALMetalProbeCandidateTight, sphere) == 112);
+static_assert(std::is_trivially_copyable_v<ALMetalProbeCandidateTight>);
+static_assert(std::is_standard_layout_v<ALMetalProbeCandidateTight>);
+
+enum class ALMetalProbeDirectWalkReason : std::uint8_t
+{
+    admitted, count, projection, sphere, box_bounds, depth_key, depth_order,
+    bucket, neighbor_entry, neighbor_missing, overlap_limit, reason_count
+};
+
+// Pure, fixed-storage admission and packet builder; output is zero on decline.
+// Caller separately certifies BASE raster mapping. Run on the exact immutable
+// constants bound for this draw, after reentrant publication, on EVERY draw:
+// a mask cache hit does not certify current neighbours, boxes, keys or buckets.
+// The consumer preserves the original exact sequential scan until its first
+// accepted neighbour pivot. Only its replacement neighbour phase may use the
+// outward depth guard, enumerate other local IDs once, and reorder additions.
+ALMetalProbeDirectWalkReason alMetalBuildProbeCandidateTight(
+    const ALMetalWorldReflectionProbeConstants& probes,
+    std::span<const float,16> inverse_projection, double pixel_guard,
+    ALMetalProbeCandidateTight& tight) noexcept;

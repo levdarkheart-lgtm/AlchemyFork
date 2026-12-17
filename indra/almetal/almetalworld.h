@@ -16,6 +16,7 @@
 
 #include "almetalworlddiagnostics.h"
 #include "almetalprobeworkload.h"
+#include "almetalprobecandidates.h"
 #include "almetalworldresources.h"
 #include "almetalworlddraws.h"
 #include "almetalworldcohort.h"
@@ -2781,6 +2782,9 @@ struct ALMetalWorldBaseLightingScene
     // traversal in prepared BASE lighting. Other callers retain generic
     // traversal; the published packet certificate and optional PSO still gate it.
     bool automatic_probe_traversal = false;
+    // Local default-off experiment, admitted only for the ordinary main SSR
+    // prepared draw and the exact immutable constants consumed by that draw.
+    bool probe_direct_walk = false;
     // The integrated main-world route continues this owner through local and
     // projector accumulation, then opaque-forward rendering. Carrying the
     // exact G-buffer depth here removes the lighting-composition target and
@@ -2868,6 +2872,10 @@ struct ALMetalWorldFrameDataStats
     std::uint64_t candidate_declines = 0, candidate_failures = 0;
     std::array<std::uint64_t, alMetalProbeCandidateReasonCount> candidate_decline_reasons{};
     std::uint64_t published_mask_bytes = 0;
+    std::uint64_t direct_probe_requests = 0, direct_probe_admissions = 0;
+    std::uint64_t direct_probe_unavailable = 0;
+    std::array<std::uint64_t, static_cast<std::size_t>(ALMetalProbeDirectWalkReason::reason_count)>
+        direct_probe_declines{};
 };
 
 // Immutable draw data shared by main, ordinary probe and hero renderers. Each
@@ -2877,6 +2885,8 @@ enum class ALMetalProbeCandidatePreparation { unavailable, ready, failed };
 struct ALMetalProbeCandidateBinding
 {
     const ALMetalBuffer* masks = nullptr;
+    const ALMetalBuffer* tight_buffer = nullptr;
+    std::size_t tight_offset = 0;
     std::array<std::uint32_t,4> grid{}; // tile columns/rows, viewport width/height
     std::shared_ptr<const void> owner;
     // This command contains (or may have begun) the producing compute prefix.
@@ -2945,7 +2955,8 @@ public:
         const ALMetalWorldReflectionProbeConstants& probes,
         std::span<const float,16> projection,
         std::span<const float,16> inverse_projection, bool reverse_z,
-        ALMetalProbeCandidateBinding& binding, std::string* error = nullptr);
+        ALMetalProbeCandidateBinding& binding, std::string* error = nullptr,
+        const ALMetalProbeCandidateTight* tight = nullptr);
 private:
     struct Impl;
     explicit ALMetalWorldFrameData(std::unique_ptr<Impl> impl);

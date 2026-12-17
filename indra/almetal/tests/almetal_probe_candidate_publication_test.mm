@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <initializer_list>
@@ -124,6 +125,255 @@ template<class Predicate> bool eventually(Predicate predicate)
     while (std::chrono::steady_clock::now() < deadline);
     return predicate();
 }
+}
+
+TEST_CASE("Tight probe tiles retain actual reconstructed receivers and summarize every manual index",
+          "[almetal][probe-candidate-publication][probe-direct-walk]")
+{
+    @autoreleasepool
+    {
+        Fixture f;
+        REQUIRE(f.library->hasFunction("almetal_world_probe_candidate_tiles_tight"));
+        ALMetalComputePipelineDescriptor descriptor;
+        descriptor.library = f.library.get();
+        descriptor.function = "almetal_world_probe_candidate_tiles_tight";
+        descriptor.label = "Tight probe tile conservative coverage";
+        auto pipeline = ALMetalComputePipeline::create(*f.device, descriptor, &f.error);
+        INFO(f.error); REQUIRE(pipeline);
+        // Independent wire-layout oracle, rather than copying the producer's
+        // type: this input exceeds Metal's inline setBytes limit.
+        struct alignas(16) TightInput
+        {
+            float inverse[16]{};
+            float config[4]{};
+            std::uint32_t manual[8]{};
+            float sphere[256][4]{};
+        };
+        static_assert(sizeof(TightInput) == 4208);
+        static_assert(offsetof(TightInput, manual) == 80);
+        static_assert(offsetof(TightInput, sphere) == 112);
+        struct View {unsigned width, height; float tangent;};
+        for (const auto view : {View{65,33,1.f}, View{40,40,10.f}, View{17,19,30.f}})
+            for (const bool reverse : {false,true})
+                for (const bool manual_default : {false,true})
+                {
+                    CAPTURE(view.width,view.height,view.tangent,reverse,manual_default);
+                    TightInput tight;
+                    tight.inverse[0] = tight.inverse[5] = view.tangent;
+                    tight.inverse[11] = reverse ? 10.f : -5.f;
+                    tight.inverse[14] = -1.f;
+                    tight.inverse[15] = reverse ? 0.f : 5.f;
+                    tight.config[0] = 2.f; tight.config[1] = 256.f;
+                    if (manual_default) tight.manual[0] |= 1u;
+                    tight.manual[1] |= 1u; // index32: outside the first word
+                    tight.manual[7] |= 1u << 31; // index255: last possible probe
+                    ALMetalProbeCandidatePacket packet;
+                    packet.config[0]=256; packet.config[1]=view.width;
+                    packet.config[2]=view.height; packet.config[3]=1;
+                    for (auto& rectangle : packet.bounds)
+                        rectangle={0,0,view.width,view.height};
+                    for (unsigned index=1;index<256;++index)
+                    {
+                        auto* sphere=tight.sphere[index];
+                        const float x=(float(index%15)+.5f)/15.f*2.f-1.f;
+                        const float y=(float(index/15)+.5f)/18.f*2.f-1.f;
+                        sphere[0]=x*2.f*view.tangent; sphere[1]=y*2.f*view.tangent;
+                        sphere[2]=-2.f; sphere[3]=.12f;
+                    }
+                    // Inside-eye volumes, a wholly behind-eye volume, and the
+                    // exact extreme-FOV receiver that the revision2 cone lost.
+                    tight.sphere[1][0]=tight.sphere[1][1]=tight.sphere[1][2]=0.f;
+                    tight.sphere[1][3]=5.f;
+                    tight.sphere[2][0]=tight.sphere[2][1]=0.f;
+                    tight.sphere[2][2]=3.f; tight.sphere[2][3]=.5f;
+                    tight.sphere[32][0]=tight.sphere[32][1]=0.f;
+                    tight.sphere[32][2]=-2.f; tight.sphere[32][3]=.2f;
+                    const float witness_x=std::min(16.5f,float(view.width)-.5f);
+                    const float witness_y=std::min(16.5f,float(view.height)-.5f);
+                    tight.sphere[255][0]=(witness_x/view.width*2.f-1.f)*view.tangent*.1f;
+                    tight.sphere[255][1]=(witness_y/view.height*2.f-1.f)*view.tangent*.1f;
+                    tight.sphere[255][2]=-.1f; tight.sphere[255][3]=.001f;
+
+                    const std::array<std::uint32_t,4> grid{
+                        1u+(view.width-1u)/16u,1u+(view.height-1u)/16u,view.width,view.height};
+                    const auto make_buffer=[&](const void* input,std::size_t bytes)
+                    {
+                        ALMetalBufferDescriptor d;d.length=bytes;d.storage=ALMetalStorageMode::shared;
+                        auto buffer=ALMetalBuffer::create(*f.device,d,&f.error);REQUIRE(buffer);
+                        if(input)REQUIRE(buffer->write(0,input,bytes,&f.error));
+                        return buffer;
+                    };
+                    auto input=make_buffer(&tight,sizeof(tight));
+                    auto rectangles=make_buffer(&packet,sizeof(packet));
+                    const std::size_t words=std::size_t(grid[0])*grid[1]*8u;
+                    auto output=make_buffer(nullptr,words*sizeof(std::uint32_t));
+                    const auto dispatch=[&]()
+                    {
+                        auto command=f.command();
+                        auto encoder=ALMetalComputeEncoder::begin(*command,"Tight probe coverage",&f.error);
+                        REQUIRE(encoder); REQUIRE(encoder->setPipeline(*pipeline,&f.error));
+                        REQUIRE(encoder->setBuffer(0,*rectangles,0,&f.error));
+                        REQUIRE(encoder->setBuffer(1,*output,0,&f.error));
+                        REQUIRE(encoder->setBytes(2,grid.data(),sizeof(grid),&f.error));
+                        REQUIRE(encoder->setBuffer(3,*input,0,&f.error));
+                        REQUIRE(encoder->dispatch(grid[0],grid[1],1,8,1,1,&f.error));
+                        REQUIRE(encoder->end(&f.error)); REQUIRE(command->commitAndWait(&f.error));
+                        std::vector<std::uint32_t> masks(words);
+                        REQUIRE(output->read(0,masks.data(),words*sizeof(masks[0]),&f.error));
+                        return masks;
+                    };
+                    const auto masks=dispatch();
+                    for(std::size_t tile=0;tile<words/8;++tile)
+                    {
+                        const bool flagged=(masks[tile*8]&1u)!=0;
+                        const bool manual=manual_default || (masks[tile*8+1]&1u) ||
+                            (masks[tile*8+7]&(1u<<31));
+                        CHECK(flagged==manual);
+                    }
+                    unsigned covered=0,high_manual=0;
+                    for(unsigned y=0;y<view.height;++y)for(unsigned x=0;x<view.width;++x)
+                        for(const float distance : {.1f,2.f,20.f})
+                        {
+                            const float depth=reverse ? .1f/distance : 1.f-.1f/distance;
+                            const float q[4]{(x+.5f)/view.width*2.f-1.f,
+                                (y+.5f)/view.height*2.f-1.f,reverse ? depth : depth*2.f-1.f,1.f};
+                            float eye[4]{};
+                            for(unsigned row=0;row<4;++row)for(unsigned column=0;column<4;++column)
+                                eye[row]=std::fma(tight.inverse[column*4+row],q[column],eye[row]);
+                            for(unsigned row=0;row<3;++row)eye[row]/=std::max(eye[3],.000001f);
+                            const auto offset=(std::size_t(y/16)*grid[0]+x/16)*8;
+                            for(unsigned index=1;index<256;++index)
+                            {
+                                float square=0;
+                                for(unsigned row=0;row<3;++row)
+                                {const float d=eye[row]-tight.sphere[index][row];square=std::fma(d,d,square);}
+                                if(square>tight.sphere[index][3]*tight.sphere[index][3])continue;
+                                ++covered; high_manual+=index==255;
+                                REQUIRE((masks[offset+index/32]&(1u<<(index&31)))!=0);
+                                if(index==32||index==255)REQUIRE((masks[offset]&1u)!=0);
+                            }
+                        }
+                    CHECK(covered>0); CHECK(high_manual>0);
+                    packet.config[3]=0;
+                    REQUIRE(rectangles->write(0,&packet,sizeof(packet),&f.error));
+                    const auto invalid=dispatch();
+                    CHECK(std::all_of(invalid.begin(),invalid.end(),
+                        [](std::uint32_t word){return word==0xffffffffu;}));
+                }
+    }
+}
+
+namespace
+{
+ALMetalProbeCandidateTight publicationTight(Fixture& f)
+{
+    f.probes={};f.probes.config[0]=3.f;
+    f.probes.ref_sphere[0][3]=100.f;f.probes.ref_index[0][1]=-1;
+    f.probes.ref_sphere[1][2]=-2.f;f.probes.ref_sphere[1][3]=.5f;
+    f.probes.ref_sphere[2][2]=-4.f;f.probes.ref_sphere[2][3]=1.f;
+    f.probes.ref_index[1][1]=f.probes.ref_index[2][1]=-1;f.probes.ref_index[2][3]=1;
+    f.probes.ref_params[1][3]=1.5f;f.probes.ref_params[2][3]=3.f;
+    for(auto& bucket:f.probes.ref_bucket)bucket[0]=1;
+    f.projection={};f.inverse={};f.reverse_z=true;
+    f.projection[0]=f.projection[5]=1.f;f.projection[11]=-1.f;f.projection[14]=.1f;
+    f.inverse[0]=f.inverse[5]=1.f;f.inverse[11]=10.f;f.inverse[14]=-1.f;
+    ALMetalProbeCandidateView view;view.width=65;view.height=33;view.raster_mapping_certified=true;
+    std::copy(f.projection.begin(),f.projection.end(),view.projection);
+    std::array<ALMetalProbeCandidateSphere,3> spheres{};
+    for(unsigned index=0;index<3;++index)
+    {
+        std::copy_n(f.probes.ref_sphere[index],4,spheres[index].center_radius);
+        spheres[index].priority=f.probes.ref_index[index][3];
+    }
+    f.packet=alMetalBuildProbeCandidates(spheres,3.f,view);
+    ALMetalProbeCandidateTight tight;
+    REQUIRE(alMetalBuildProbeCandidateTight(f.probes,f.inverse,2.,tight)==ALMetalProbeDirectWalkReason::admitted);
+    return tight;
+}
+std::unique_ptr<ALMetalComputePipeline> tightPublicationPipeline(Fixture& f)
+{
+    ALMetalComputePipelineDescriptor descriptor;descriptor.library=f.library.get();
+    descriptor.function="almetal_world_probe_candidate_tiles_tight";descriptor.label="Tight publication identity";
+    auto pipeline=ALMetalComputePipeline::create(*f.device,descriptor,&f.error);INFO(f.error);REQUIRE(pipeline);
+    return pipeline;
+}
+}
+
+TEST_CASE("Tight probe publication keys every producer input and retains the immutable buffer",
+          "[almetal][probe-candidate-publication][probe-direct-walk]")
+{
+    @autoreleasepool
+    {
+        Fixture f;auto tight=publicationTight(f);auto pipeline=tightPublicationPipeline(f);
+        auto command=f.command();Binding ordinary,first;
+        REQUIRE(f.prepare(*command,ordinary)==Result::ready);
+        const auto prepare=[&](Binding& binding)
+        {
+            return f.data->prepareProbeCandidates(*command,pipeline.get(),f.library,f.library_epoch,
+                f.packet,f.probes,f.projection,f.inverse,true,binding,&f.error,&tight);
+        };
+        REQUIRE(prepare(first)==Result::ready);REQUIRE(first.tight_buffer);REQUIRE(first.owner);
+        CHECK(first.owner!=ordinary.owner);CHECK(first.masks!=ordinary.masks);
+        ALMetalProbeCandidateTight stored;
+        REQUIRE(first.tight_buffer->read(first.tight_offset,&stored,sizeof(stored),&f.error));
+        CHECK(std::memcmp(&stored,&tight,sizeof(tight))==0);
+        Binding hit;const auto allocations=alMetalResourceAllocationStats().buffers_created;
+        REQUIRE(prepare(hit)==Result::ready);CHECK(hit.owner==first.owner);CHECK(hit.tight_buffer==first.tight_buffer);
+        CHECK(alMetalResourceAllocationStats().buffers_created==allocations);
+        const auto original=tight;
+        const auto original_projection=f.projection;
+        for(unsigned mutation=0;mutation<4;++mutation)
+        {
+            CAPTURE(mutation);tight=original;f.projection=original_projection;
+            f.probes.ref_index[0][3]=0;std::copy_n(original.inverse_projection,16,f.inverse.begin());
+            if(mutation==0)
+            {tight.inverse_projection[0]*=1.125f;f.inverse[0]=tight.inverse_projection[0];f.projection[0]=1.f/f.inverse[0];}
+            if(mutation==1)tight.sphere[1][3]+=.00001f; // still conservative; the larger manual probe sets the guard
+            if(mutation==2){tight.manual[0]|=1u;f.probes.ref_index[0][3]=1;}
+            if(mutation==3)tight.config[2]*=2.f;
+            Binding changed;REQUIRE(prepare(changed)==Result::ready);
+            CHECK(changed.owner!=first.owner);CHECK(changed.masks!=first.masks);
+            CHECK(changed.tight_buffer!=first.tight_buffer);
+        }
+        tight=original;f.projection=original_projection;f.probes.ref_index[0][3]=0;
+        std::copy_n(original.inverse_projection,16,f.inverse.begin());
+        Binding restored;REQUIRE(prepare(restored)==Result::ready);CHECK(restored.owner==first.owner);
+        Binding ordinary_again;REQUIRE(f.prepare(*command,ordinary_again)==Result::ready);
+        CHECK(ordinary_again.owner==ordinary.owner);CHECK_FALSE(ordinary_again.tight_buffer);
+        std::weak_ptr<const void> lifetime=first.owner;
+        ordinary={};ordinary_again={};first={};hit={};restored={};f.data.reset();
+        CHECK_FALSE(lifetime.expired());REQUIRE(command->commitAndWait(&f.error));command.reset();
+        CHECK(eventually([&]{return lifetime.expired();}));
+    }
+}
+
+TEST_CASE("Tight producer input mutations during reentrant admission cannot publish stale masks",
+          "[almetal][probe-candidate-publication][probe-direct-walk]")
+{
+    @autoreleasepool
+    {
+        for(unsigned mutation=0;mutation<4;++mutation)
+        {
+            CAPTURE(mutation);Fixture f;auto tight=publicationTight(f);auto pipeline=tightPublicationPipeline(f);
+            auto command=f.command();unsigned callbacks=0;
+            f.data->setSourcePublicationAdmission([&](const ALMetalWorldSourcePublicationWork& work)->std::shared_ptr<const void>
+            {
+                ++callbacks;CHECK(work.allocation_bytes>=sizeof(ALMetalProbeCandidateTight));
+                if(mutation==0)tight.inverse_projection[0]*=1.125f;
+                if(mutation==1)tight.sphere[1][0]+=.01f;
+                if(mutation==2)tight.manual[0]|=1u;
+                if(mutation==3)tight.config[2]*=2.f;
+                return std::make_shared<int>(42);
+            });
+            Binding binding;
+            CHECK(f.data->prepareProbeCandidates(*command,pipeline.get(),f.library,f.library_epoch,
+                f.packet,f.probes,f.projection,f.inverse,true,binding,&f.error,&tight)==Result::unavailable);
+            CHECK(callbacks==1);CHECK(binding.reason==Reason::inputs_changed);
+            CHECK_FALSE(binding.masks);CHECK_FALSE(binding.tight_buffer);CHECK_FALSE(binding.owner);CHECK_FALSE(binding.native_prefix);
+            CHECK(f.data->stats().candidate_preparations==0);CHECK(f.data->stats().candidate_failures==0);
+            REQUIRE(command->commitAndWait(&f.error));
+        }
+    }
 }
 
 TEST_CASE("Probe publication declines before native work for missing or unusable inputs",
