@@ -3847,6 +3847,18 @@
       "title": "Darwin final-snapshot fixture lacks interpolation cancellation boundary",
       "status": "ready_for_owner",
       "next_action": "Retain the fixed fixture and failed build in the issue67 handoff; production snapshot/cancellation behavior remains unchanged."
+    },
+    {
+      "id": "PPD-855",
+      "title": "Final shadow CPU joins precede independent main-view work",
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews the local70157 combined result; attribute remaining endCapture serial/fallback joins and main shadow preparation using actual per-view batch/admission evidence before another repair. Keep default OFF and local."
+    },
+    {
+      "id": "PPD-856",
+      "title": "Lamp fragments execute before zero-contribution distance rejection",
+      "status": "ready_for_owner",
+      "next_action": "Owner reviews local70157 output/performance. Retain the reference, default-OFF switches and Class1/Class2 gates; additional controlled/per-draw evidence is needed before claiming a certified lamp saving or broad acceptance."
     }
   ]
 }

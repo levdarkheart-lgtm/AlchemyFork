@@ -172,6 +172,9 @@ target_sources(
       almetalstagetiming.h
       almetalshadowcapture.h
       almetalshadowtask.h
+      almetalshadowcpu.h
+      almetalshadowhandoff.h
+      almetallampdepth.h
       almetalsculptpreview.h
       almetalsurface.h
       almetaldeferredpresenter.h
@@ -333,6 +336,7 @@ if(AL_BUILD_TESTS)
     tests/almetal_world_published_cpu_visibility_test.inl
     tests/almetal_world_scalar_recipe_test.inl
     tests/almetal_main_lighting_sky_handoff_test.inl
+    tests/almetal_lamp_depth_render_test.inl
   )
   set_property(SOURCE tests/almetal_main_lighting_renderpass_test.mm APPEND
     PROPERTY OBJECT_DEPENDS "${almetal_sky_stage}" "${almetal_sky_serial}")
@@ -371,6 +375,9 @@ if(AL_BUILD_TESTS)
             tests/almetal_spatial_presentation_test.mm
             tests/almetal_command_timing_test.mm
             tests/almetal_resource_plan_test.cpp
+            tests/almetal_shadow_cpu_test.cpp
+            tests/almetal_shadow_handoff_test.cpp
+            tests/almetal_lamp_depth_test.cpp
             tests/almetal_resource_plan_native_test.mm
 
             tests/almetal_surface_resource_native_test.mm

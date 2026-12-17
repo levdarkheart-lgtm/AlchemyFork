@@ -11,6 +11,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <set>
 #include <vector>
 
 namespace ALNativePublication
@@ -71,7 +72,14 @@ private:
     const Revision mIdentity;
     Revision mMutationRevision = 0;
     Revision mPublishedRevision = 0;
+    // Keep notification order separate from the ownership index. Expired weak
+    // entries are reclaimed after notification/forget, or after an amortized
+    // number of observe calls; they need not track the current live count.
     std::vector<std::weak_ptr<Observer>> mObservers;
+    // Used only for long lists. Weak ownership, rather than raw addresses,
+    // preserves deduplication for aliases and prevents pointer ABA.
+    std::set<std::weak_ptr<Observer>, std::owner_less<>> mIndex;
+    std::size_t mObserveCallsUntilPrune = 32;
     unsigned mNotificationDepth = 0;
 };
 

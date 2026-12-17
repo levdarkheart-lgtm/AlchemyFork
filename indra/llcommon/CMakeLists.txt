@@ -126,6 +126,7 @@ target_sources(
       FILES
         alnativeframebudget.h
         alnativepublication.h
+        alpointerset.h
         alnativesourceworkingset.h
         alenumtable.h
         alfilewrite.h
@@ -319,6 +320,7 @@ if(AL_BUILD_TESTS)
       tests/almemorybudget_test.cpp
       tests/alnativeframebudget_test.cpp
       tests/alnativepublication_test.cpp
+      tests/alpointerset_test.cpp
       tests/alnativesourceworkingset_test.cpp
       tests/alrecoverystore_test.cpp
       tests/alregex_test.cpp

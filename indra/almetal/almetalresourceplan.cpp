@@ -115,6 +115,13 @@ bool View::canIssueGeneration(const std::shared_ptr<Command>& current) const noe
     std::lock_guard lock(mAllocation->mState->mutex);
     return mayIssueGeneration(current);
 }
+bool View::canWriteFromCPU() const noexcept
+{
+    if (!mAllocation) return false;
+    std::lock_guard lock(mAllocation->mState->mutex);
+    return mayIssueGeneration({}) && mAllocation->mSubmitted == 0 &&
+        mAllocation->mState->stats.opaque_submitted_commands == 0;
+}
 bool View::issueGeneration(const std::shared_ptr<Command>& current) noexcept
 {
     if (!mAllocation) return false;
@@ -171,9 +178,44 @@ bool Command::useLocked(const View& view, unsigned bits)
 {
     if (!mStats.valid || mStats.retired || mSubmitting || mStats.submitted || !mActivePass ||
         view.mGeneration != view.mAllocation->mGeneration) return false;
-    auto [at, inserted] = mUses.try_emplace(
-        Key{view.identity(), view.mGeneration}, view.mAllocation, mActivePass);
-    auto& use = at->second;
+    Allocation& allocation = *view.mAllocation;
+    std::uint32_t index = 0;
+    bool inserted = false;
+    if (allocation.mLastCommand == mIdentity && allocation.mLastGeneration == view.mGeneration)
+        index = allocation.mLastIndex;
+    else
+    {
+        // This command is uncommitted. With no uncommitted use of the backing
+        // at all, it cannot have recorded one, so no lookup is needed.
+        bool known = false;
+        if (allocation.mUncommitted != 0)
+        {
+            if (!mIndexed)
+            {
+                mIndex.reserve(mUses.size() + 1);
+                for (std::uint32_t i = 0; i < mUses.size(); ++i)
+                    mIndex.emplace(Key{mUses[i].allocation->identity(), mUses[i].generation}, i);
+                mIndexed = true;
+            }
+            if (const auto at = mIndex.find(Key{view.identity(), view.mGeneration}); at != mIndex.end())
+            { index = at->second; known = true; }
+        }
+        if (!known)
+        {
+            if (mUses.size() >= std::numeric_limits<std::uint32_t>::max()) return false;
+            index = static_cast<std::uint32_t>(mUses.size());
+            mUses.emplace_back(view.mAllocation, view.mGeneration, mActivePass);
+            if (mIndexed)
+            {
+                try { mIndex.emplace(Key{view.identity(), view.mGeneration}, index); }
+                catch (...) { mUses.pop_back(); throw; }
+            }
+            inserted = true;
+        }
+        allocation.mLastCommand = mIdentity; allocation.mLastGeneration = view.mGeneration;
+        allocation.mLastIndex = index;
+    }
+    auto& use = mUses[index];
     if (inserted)
     {
         if (use.allocation->mUncommitted == 0) use.allocation->mUncommittedOwner = mIdentity;
@@ -236,8 +278,12 @@ bool Command::submitted(std::uint64_t serial) noexcept
     // A very short native command may complete before commit() returns. Its
     // callback has already retired these uses; do not resurrect or subtract twice.
     if (mStats.retired) return true;
-    if (mStats.opaque) --mState->stats.opaque_uncommitted_commands;
-    for (auto& [key, use] : mUses)
+    if (mStats.opaque)
+    {
+        --mState->stats.opaque_uncommitted_commands;
+        ++mState->stats.opaque_submitted_commands;
+    }
+    for (auto& use : mUses)
     {
         --use.allocation->mUncommitted; --mState->stats.uncommitted_uses;
         if (use.allocation->mUncommitted == 0) use.allocation->mUncommittedOwner = 0;
@@ -252,6 +298,7 @@ void Command::retire(Outcome outcome) noexcept
     // Destroy backing leases after releasing the registry lock: an allocation
     // may be the final owner and its destructor updates this same registry.
     decltype(mUses) retired;
+    decltype(mIndex) retired_index;
     {
         std::lock_guard lock(mState->mutex);
         if (mStats.retired) return;
@@ -259,7 +306,8 @@ void Command::retire(Outcome outcome) noexcept
         advanceReadEpoch();
         --mState->stats.active_commands;
         if (mStats.opaque && !mStats.submitted) --mState->stats.opaque_uncommitted_commands;
-        for (auto& [key, use] : mUses)
+        if (mStats.opaque && mStats.submitted) --mState->stats.opaque_submitted_commands;
+        for (auto& use : mUses)
         {
             if (mStats.submitted)
             {
@@ -277,6 +325,7 @@ void Command::retire(Outcome outcome) noexcept
         else if (outcome == Outcome::error) ++mState->stats.errored_commands;
         else ++mState->stats.abandoned_commands;
         retired.swap(mUses);
+        retired_index.swap(mIndex);
     }
 }
 CommandStats Command::stats() const noexcept
