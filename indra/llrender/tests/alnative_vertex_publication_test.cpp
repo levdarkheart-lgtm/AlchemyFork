@@ -258,16 +258,65 @@ TEST_CASE("Immediate cache bounds pending bytes and entries and clears across de
 TEST_CASE("Immediate reuse retains original allocation behavior without resource-use proof",
           "[almetal][native-publication][direct-shared][immediate-reuse]")
 {
-    Fixture f(ALMetalResourcePlanMode::disabled);
-    auto first = f.fresh(); Fixture::fill(*first);
-    std::weak_ptr<const ALMetalBuffer> weak = first->getMetalVertexBufferLease();
-    first = nullptr;
-    gGL.frameFences().release(); LLVertexBuffer::flushBuffers();
-    CHECK(weak.expired());
-    const auto created = alMetalResourceAllocationStats().buffers_created;
-    auto second = f.fresh();
-    CHECK(second->usesNativeSharedVertexStorage());
-    CHECK(alMetalResourceAllocationStats().buffers_created == created + 1);
+    for (const auto mode : {ALMetalResourcePlanMode::disabled, ALMetalResourcePlanMode::accounting_only})
+    {
+        CAPTURE(static_cast<unsigned>(mode));
+        Fixture f(mode);
+        auto first = f.fresh(); Fixture::fill(*first);
+        // An accounting-only allocation has a registry view but its commands
+        // record no readers. It must keep the original exact-size allocation
+        // path, just as disabled mode does.
+        CHECK(first->getMetalVertexBuffer()->length() == first->getSize());
+        std::weak_ptr<const ALMetalBuffer> weak = first->getMetalVertexBufferLease();
+        first = nullptr;
+        gGL.frameFences().release(); LLVertexBuffer::flushBuffers();
+        CHECK(weak.expired());
+        const auto created = alMetalResourceAllocationStats().buffers_created;
+        auto second = f.fresh();
+        CHECK(second->usesNativeSharedVertexStorage());
+        CHECK(alMetalResourceAllocationStats().buffers_created == created + 1);
+    }
+}
+
+TEST_CASE("Immediate cache detachment preserves unresolved raw frame pointers and rejects old epoch reuse",
+          "[almetal][native-publication][direct-shared][immediate-reuse]")
+{
+    for (bool detach_device : {false, true})
+    {
+        Fixture f(ALMetalResourcePlanMode::enabled);
+        auto source = f.fresh(); Fixture::fill(*source);
+        const auto* raw = source->getMetalVertexBuffer(); REQUIRE(raw);
+        std::weak_ptr<const ALMetalBuffer> weak = source->getMetalVertexBufferLease();
+        const auto expected = f.bytes(*raw);
+        source = nullptr; // Only the pool protects the captured raw wrapper.
+        const auto detach = [&]
+        {
+            if (detach_device) LLVertexBuffer::setMetalDevice(nullptr);
+            else LLVertexBuffer::setMetalBufferAuthority(false);
+        };
+        detach(); REQUIRE_FALSE(weak.expired());
+        // Repeated detach must not allocate a new retirement container or
+        // discard the prior lifetime's still-unencoded captured pointer.
+        LLVertexBuffer::setMetalDevice(f.device.get());
+        LLVertexBuffer::setMetalBufferAuthority(true);
+        detach(); REQUIRE_FALSE(weak.expired());
+        ALMetalBufferDescriptor descriptor; descriptor.length = raw->length();
+        auto output = ALMetalBuffer::create(*f.device, descriptor, &f.error); REQUIRE(output);
+        auto command = f.device->makeCommandBuffer("Detached immediate raw pointer copy", &f.error); REQUIRE(command);
+        REQUIRE(output->copyFrom(*command, *raw, 0, 0, expected.size(), &f.error));
+        LLVertexBuffer::setMetalDevice(f.device.get());
+        LLVertexBuffer::setMetalBufferAuthority(true);
+        gGL.frameFences().release();
+        auto other = f.fresh(); Fixture::fill(*other);
+        CHECK(other->getMetalVertexBuffer() != raw); // Uncommitted native user survives frame completion.
+        CHECK_FALSE(weak.expired());
+        REQUIRE(command->commitAndWait(&f.error)); CHECK(f.bytes(*output) == expected);
+        gGL.frameFences().release();
+        const auto created = alMetalResourceAllocationStats().buffers_created;
+        auto fresh = f.fresh();
+        CHECK(weak.expired()); // Old-epoch stores retire instead of entering the new cache.
+        CHECK(alMetalResourceAllocationStats().buffers_created == created + 1);
+    }
 }
 
 TEST_CASE("Fresh native shared texture-index writes alias only the position w lanes",
