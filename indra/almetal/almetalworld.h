@@ -1428,6 +1428,8 @@ struct ALMetalWorldLocalLightingScene
     std::size_t bounded_light_count = 0;
     float inverse_projection[16]{};
     float specular_exponent = 128.f;
+    // Local default-off experiment; only the main depth-attached owner admits it.
+    bool lamp_depth_reject = false;
     bool reverse_z = false;
     bool hdr = false;
     bool classic_mode = false;
@@ -1473,6 +1475,7 @@ struct ALMetalWorldProjectorLightingScene
     const ALMetalWorldDirectionalShadows* projector_shadows = nullptr;
     float inverse_projection[16]{};
     float specular_exponent = 128.f;
+    bool lamp_depth_reject = false;
     bool reverse_z = false;
     bool hdr = false;
     bool normal_hdr = false;
