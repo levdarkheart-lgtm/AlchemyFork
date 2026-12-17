@@ -16014,6 +16014,12 @@ void LLPipeline::endMetalSpotShadowCapture()
     ++overlap.considered;
     static LLCachedControl<bool> overlap_requested(gSavedSettings, "RenderMetalShadowViewOverlap", false);
     std::unique_ptr<ALMetalCapturedShadowView> snapshot;
+    // Below-threshold dispatch is useful only to avoid an already-required
+    // FIFO wait. Keep the ordinary1024 gate when idle, never dispatch clear-
+    // only maps, and do not wait for a slot just to queue a small view.
+    const bool queue_small_behind_pending = capture.shadow_late_join_allowed &&
+        scene.batch_count != 0 && capture.shadow_encoding_count != 0 &&
+        capture.availableShadowEncodingSlot() < capture.shadow_encoding_slots.size();
     if (!overlap_requested())
     {
         ++overlap.disabled;
@@ -16037,7 +16043,8 @@ void LLPipeline::endMetalSpotShadowCapture()
         ++overlap.timing;
         if (cpu_view) cpu_view->overlap_denial = 4;
     }
-    else if (alMetalShadowViewWorkEligibility(scene.batch_count) == ALMetalShadowViewWorkEligibility::below_work)
+    else if (alMetalShadowViewWorkEligibility(scene.batch_count) == ALMetalShadowViewWorkEligibility::below_work &&
+             !queue_small_behind_pending)
     {
         ++overlap.below_work;
         if (cpu_view) cpu_view->overlap_denial = 5;
