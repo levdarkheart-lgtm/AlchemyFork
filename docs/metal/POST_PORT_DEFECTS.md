@@ -20926,6 +20926,8 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-18: Owner-authorized Class3 default-OFF four-ray candidate70187/sourceb74ec01698 passes four focused API/GPU cases including accepted-library OFF stored-HDR equality and other-material controls, four existing affected GPU suites, CPU/tooling/app gates. Initial forward-depth fixture route expectation failure retained and corrected to the existing reverse-only certificate. Review viewer opened; owner stationary/pan/stop acceptance pending, no measured in-world benefit or push.
 
+- 2026-12-18: Owner provisionally reports less SSR noise. Twelve same-session OFF/ON/OFF profiles give main-lighting fragment medians14.73/12.05/14.81ms, about2.7ms/18% lower ON in this view. Stage cost only, no FPS/frame-interval measurement; full quality acceptance/default flip/publication remain pending.
+
 ## PPD-859 — Media zoom requests are lost before browser creation
 
 - Status: investigating

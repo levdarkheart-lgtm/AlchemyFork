@@ -246,3 +246,22 @@ stop, then check Destinations hover. No source was pushed and both issues/PPDs
 remain pending owner verification. Private REPORT/FINAL and receipts retain exact
 commands, failures, hashes and current session. Unused fresh-build objects are
 removed after preserving its canceled-build log/cache; source/evidence remain.
+
+
+## Owner follow-up and matched timing
+
+Owner confirms Destinations fixed; SSR looks better provisionally and requests
+cost measurement. Same-session owner OFF/ON/OFF, four resolved Frame Profiles per
+arm, no rejected/unavailable encoder results, matching recorded context3456x2168.
+Main combined-lighting fragment-stage medians14.7251/12.0459/14.8093ms, ranges
+14.6628-15.1030 /11.8378-12.3863 /13.3763-15.1823ms. ON saves2.6792-2.7634ms
+(18.19-18.66%) in that stage; OFF median drift0.0842ms. Same bound main pipeline
+identities; uniform arm state is owner-confirmed, not independently read back.
+
+SSR is inside this encoder: do not double-count the saving or label it isolated
+SSR/shader-active time. Frame Profiles have no undisturbed display-frame interval
+and exclude ordinary post-display probes; no whole-frame/FPS gain is inferred.
+All195recorded stage rows, medians/ranges, raw hashes and limits are private under
+timing-comparison/. No builds/tests or new viewer instrumentation ran during the
+arms. Owner may move/use viewer after all12saved; experiment is OFF after final
+control and remains defaultOFF/local. Full motion/other-view quality is pending.
