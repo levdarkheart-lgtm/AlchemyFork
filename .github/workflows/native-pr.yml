@@ -27,9 +27,10 @@ concurrency:
 jobs:
   native-compile-cpu:
     name: Native compile and CPU tests
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 180
     env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       VCPKG_ROOT: ${{ github.workspace }}/vcpkg
       VCPKG_MAX_CONCURRENCY: '3'
       AL_METAL_JOBS: '3'

@@ -1,5 +1,7 @@
 # Issues and known limitations
 
+- [Issue67 — SDK27 release compatibility investigation](metal/work/active/issue-67-sdk27-investigation.md): local release/CI Xcode27.2 pin and packaged SDK>=27 gate; runtime26.0 retained. Same-code SDK27.2 control proves generated presentation; growing callback deficit and net benefit remain open. No hosted build/publication yet.
+
 - [Issue145 — default-off four-ray SSR review](metal/work/active/issue-145-ssr-grain.md): local70187/sourceb74ec01698 is open with the reference path active. Four focused and four existing API/GPU checks, CPU/tooling/app gates pass; owner floor/pan/stop review pending. Preserve accepted PPD628; no in-world gain or publication claim.
 - [Issue146 — Destinations zoom state](metal/work/active/issue-146-media-zoom.md): queued/recreated browser zoom repair is included in local70187. Optimized/sanitizer23-check controls and canonical CPU test pass; owner hover-flicker verification pending.
 - [Issue142 — production CPU preparation and performance defaults](metal/work/active/issue-142-shadow-preparation.md): owner accepts70173 and authorizes merge/push/release, five optimized defaults ON and removal of their Rendering controls. Temporary admission operands/stream removed; reference guards and existing diagnostics retained. Cleaned70176/1163fae49b passes canonical build/29focused CPU/API+GPU/app/default/menu/preset and tooling checks; earlier full840 baseline limits retained. Owner authorizes scoped main/release promotion; no precise FPS claim.

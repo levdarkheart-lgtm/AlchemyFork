@@ -1,7 +1,10 @@
 """Guard bounded CI scope and owner-controlled release publication."""
+import os
 import pathlib
 import re
 import shlex
+import subprocess
+import tempfile
 import unittest
 
 import yaml
@@ -30,13 +33,71 @@ class ManualWorkflowTests(unittest.TestCase):
         release = workflow('tag-release.yaml')
         self.assertEqual(set(release['jobs']), {'release'})
         job = release['jobs']['release']
-        self.assertEqual(job['runs-on'], 'macos-26')
+        self.assertEqual(job['runs-on'], 'xcode-27')
         self.assertNotIn('strategy', job)
         self.assertEqual(release['concurrency']['cancel-in-progress'], 'false')
         artifact = next(step for step in job['steps'] if 'actions/upload-artifact' in step.get('uses', ''))
         self.assertEqual(artifact['if'], '${{ !inputs.publish }}')
         self.assertEqual(artifact['with']['retention-days'], '7')
         self.assertIn('provenance', artifact['with']['path'])
+
+    def test_native_ci_pins_the_qualified_xcode_without_raising_runtime_target(self):
+        for name, job_name in (('tag-release.yaml', 'release'),
+                               ('native-pr.yml', 'native-compile-cpu')):
+            with self.subTest(workflow=name):
+                job = workflow(name)['jobs'][job_name]
+                self.assertEqual(job['runs-on'], 'xcode-27')
+                self.assertEqual(job['env']['DEVELOPER_DIR'],
+                                 '/Applications/Xcode_27.2.app/Contents/Developer')
+                for step in job['steps']:
+                    self.assertNotIn('DEVELOPER_DIR=', step.get('run', ''))
+        target = (ROOT / 'indra/cmake/AlchemyTarget.cmake').read_text()
+        self.assertRegex(target, r'set\(AL_MACOS_DEPLOYMENT_TARGET\s+26\.0\)')
+        release_steps = workflow('tag-release.yaml')['jobs']['release']['steps']
+        toolchain = next(step['run'] for step in release_steps
+                         if step.get('id') == 'toolchain')
+        self.assertIn('-target arm64-apple-macosx26.0', toolchain)
+
+    def test_native_ci_checks_the_actual_sdk_and_fails_closed(self):
+        release_steps = workflow('tag-release.yaml')['jobs']['release']['steps']
+        release_guard = next(step['run'] for step in release_steps
+                             if step.get('id') == 'toolchain')
+        setup = yaml.load((ROOT / '.github/actions/setup-native/action.yaml').read_text(),
+                          Loader=yaml.BaseLoader)
+        setup_guard = setup['runs']['steps'][0]['run']
+        # Execute the shipped shell, without a real toolchain, downloads or native work.
+        stubs = r'''
+uname() { case "$1" in -s) echo Darwin;; -m) echo arm64;; *) return 91;; esac; }
+xcodebuild() { echo 'Xcode 27.2'; }
+sw_vers() { echo 'ProductVersion: 27.3'; }
+xcrun() {
+  case "$*" in
+    '--find metal') echo /mock/metal;;
+    '--sdk macosx --show-sdk-version') printf '%s\n' "$TEST_SDK";;
+    '--sdk macosx --show-sdk-path') echo /mock/MacOSX.sdk;;
+    '--sdk macosx swiftc '*) return 0;;
+    *) return 92;;
+  esac
+}
+git() { echo 0123456789abcdef; }
+xcode-select() { echo 'Unexpected global Xcode selection' >&2; return 93; }
+'''
+        for guard_name, guard in (('release', release_guard), ('setup-native', setup_guard)):
+            for sdk in ('26.5', '26.4', '27.0', '27.2', '27.2.1', '28.0',
+                        '', 'unknown', '27.2-invalid', '27.2\n26.5'):
+                with self.subTest(guard=guard_name, sdk=sdk), tempfile.TemporaryDirectory() as tmp:
+                    env = dict(os.environ, TEST_SDK=sdk, RUNNER_TEMP=tmp,
+                               DEVELOPER_DIR='/mock/Xcode_27.2.app/Contents/Developer',
+                               GITHUB_ENV=str(pathlib.Path(tmp) / 'environment'),
+                               GITHUB_OUTPUT=str(pathlib.Path(tmp) / 'output'))
+                    result = subprocess.run(['/bin/bash', '-c', stubs + guard], env=env,
+                                            capture_output=True, text=True, timeout=10)
+                    supported = sdk in ('27.0', '27.2', '27.2.1', '28.0')
+                    if supported:
+                        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+                    else:
+                        self.assertNotEqual(result.returncode, 0, result.stdout)
+                        self.assertIn('::error::', result.stdout)
 
     def test_harness_installs_numeric_dependency_before_testing(self):
         steps = workflow('metal-harness.yml')['jobs']['validate-harness']['steps']

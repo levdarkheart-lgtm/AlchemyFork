@@ -20482,18 +20482,20 @@ The following811–824 histories are carried forward from published issue68/PR93
 
 ## PPD-842 — Interpolation reduces real-frame throughput and produces unstable pacing
 
-- Status: ready_for_owner
+- Status: investigating
 - Confirmation: reproduced
 - Owner: Issue67 interpolation submission and presentation owners
 - Discovered: 2026-12-15
 - Original reference: Owner enables candidate70013/source542e34c49a in Home Spatial75/EDR. The PPD841 hang no longer occurs, but owner reports10–12FPS and strange frame(mean) readings; this is not acceptance of the candidate.
 - Evidence: [Issue67 presentation-lock investigation](work/active/issue-67-presentation-lock.md); actual source-pinned log records positive generated and real presentations, roughly11.4real plus11.2generated callback notifications/second over69seconds, compared with about31.5logged real FPS beforeOn. These callbacks do not certify unique visible display cadence. Repeated two-credit in-flight suspensions/reset/reseeding and variable pair targets/tails remain observed.
-- Next action: Preserve the successful 70088/source72b73da9ab owner run and its remaining limits. Generated copies and positive presentation callbacks now progress; owner reports smoother motion. Qualify sustained cadence, source-to-display latency and broader modes before promotion. Interpolation remains default OFF and local. No exact OFF throughput recovery, unique scanout or net output gain is claimed.
+- Next action: Follow the current [SDK27 investigation](work/active/issue-67-sdk27-investigation.md): installed70196 builtSDK26.5 rejects required infinite-camera interpolation while source-identical local70187 builtSDK27.2 stays responsive on macOS27.3. Locally implemented Xcode27.2/SDK>=27 release/CI pin and packaged SDK gate; preserve accepted UI/FPS/history contracts, runtime26.0 and defaultOFF. Same-code SDK27.2 control proves generated native presentation. Finish local qualification; hosted execution remains unrun. Then investigate growing generated callback deficit and matched cadence/latency, without assuming this diagnostic run establishes performance.
 - Verification: Initial actual-PID LLDB confirms main waiting for the second drawable before producer submission; failed15second sample is retained. Sourcef0a89b0/app70021 splits producer submission and passes seven affected API/GPU suites, but owner still sees11–17FPS and oscillation; Off returns about30FPS. Saved3.912second trace has22.002ms median nontrivial main drawable wait,979.661ms wait in3.335seconds common interior, and12.439ms median named MetalFX GPU Active union. These are different metrics, not additive frame costs. The deferred worker is under combined qualification; see the ledger for complete source, collection gaps and retained failures.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
+
+- 2026-12-18: Owner authorizes SDK27 release configuration and existing-counter proof. Native/release CI pins Xcode27.2 on xcode-27, requires SDK>=27, preserves deployment26.0; packaged main Mach-O gate rejects actual SDK26.5 Alpha22 and accepts source-identical SDK27.2 control. Exact70187 diagnostic run has478G encoded/submitted,453G+478R positive native presentations/30s, no reported cancellation/drop/old callbacks; generated deficit grows, so full display yield/cadence/latency/net gain remain unproved. No hot-path code added. Diagnostic run normally quit; same SDK27 app restored without diagnostics, interpolationOFF. Local checks/hosted boundary retained in linked ledger; no push/main/release performed.
 
 - 2026-12-15: Registered before corrective implementation. Owner's responsive-after-minute answer concerns the freeze only; the subsequent throughput complaint keeps issue67 acceptance and publication open. Viewer FPS counts real main-loop frames; generated callbacks do not increment it. The frame(mean) sample-stat widget may switch between current value and period mean around its rapid-change threshold, but that cannot explain away the real slowdown. Preserve both issues and the executed PPD841 checks.
 
@@ -20517,6 +20519,8 @@ The following811–824 histories are carried forward from published issue68/PR93
 - 2026-12-16: Late-copy70088/source72b73da9ab is built and locally checked: R-first late copy CPUcommit gate, coalesced outer graphics with deferred probe/snapshot turns and bounded idle yield, actual copied-R readiness/50msoptional hold cap. Seven suites pass plain and API/GPU, new queue/pixel-order and claimed-Gclosure regressions pass. Previous70083bundle7858entries unchanged. No live70088 run or output gain; owner review remains pending. See ledger for source, exact commands, resource/capacity caveats and preserved failed controls.
 
 - 2026-12-16: Normal-profile 70088 launch verifies the actual OpenHTJ2K 0.27.0 decoder and Home Spatial 75% / EDR path. First 30-second ON capture ends at 455 real / 441 generated positive callbacks, 452 G encodes and 451/450 submitted/completed G copies; dropped/cancelled/old/stale counters remain zero. Positive within-pair G→R timestamps and intended scheduling are observed, without a complete unique display cadence certificate. Owner reports “OFF — ON felt smoother”; actual OFF occurs 01:10:30 UTC. After the mixed transition period, OFF median 24.2 FPS (five periods) is below the pre-ON 25.35 median (six periods); cause and exact recovery remain unproved. No requested interpolation status or renderer failed-closed transaction follows OFF through 01:11:33. The full session remains open and continuously watched; private capture and owner result retained. No default, push, merge or release promotion.
+
+- 2026-12-18: Owner macOS27.3 update report reproduces severe ONstalls0–14FPS in installed70196/SDK26.5; OFFrestores responsiveness. Actual log hits compiled-out SDK27 exact-camera guard repeatedly. Short bounded sample succeeds, without proving a permanent old mutex deadlock. Source-identical retained70187/SDK27.2 removes rejection and owner reports ONresponsive. One resolved normal-world FrameProfile lacks interpolation counters, so no generated-rate/scanout/FPSgain claim. Both actual app GameMode declarations present; OS activation unverified. Local investigation only; no new renderer fix/publication.
 
 ## PPD-843 — Deferred free slots retain observer captures after abandonment
 

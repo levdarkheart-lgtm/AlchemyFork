@@ -79,6 +79,27 @@ def bundle_executable(bundle, app):
     return executable, info
 
 
+def validate_viewer_build_version(output):
+    """Check the packaged viewer's SDK, not the verifier host's selected Xcode."""
+    fields = re.findall(r"^\s*(platform|minos|sdk)\s+(\S+)\s*$", output, re.MULTILINE)
+    values = {name: [value for key, value in fields if key == name]
+              for name in ("platform", "minos", "sdk")}
+    require(all(len(items) == 1 for items in values.values()),
+            "Viewer must contain one unambiguous macOS build-version record")
+    record = {name: items[0] for name, items in values.items()}
+    require(record["platform"] == "MACOS", "Viewer build platform must be macOS")
+    versions = {}
+    for name in ("minos", "sdk"):
+        match = re.fullmatch(r"(\d+)\.(\d+)(?:\.(\d+))?", record[name])
+        require(match is not None, f"Invalid viewer build-version {name}")
+        versions[name] = tuple(int(part or 0) for part in match.groups())
+    require(versions["sdk"] >= (27, 0, 0),
+            "Packaged viewer requires SDK 27 or later for exact-camera frame interpolation")
+    require(versions["minos"] == (26, 0, 0),
+            "Viewer deployment target must remain macOS 26.0")
+    return record
+
+
 def validate_openht_receipt(path, report):
     receipt = json.loads(path.read_text())
     require(isinstance(receipt, dict), "OpenHTJ2K receipt must be an object")
@@ -157,6 +178,8 @@ def verify_release(app, source_sha, tag, receipt_path, *, report=None):
             "CFBundleVersion does not match the requested base version and revision")
     require(contains_bytes(main, source_sha.encode("ascii")), "Main executable does not embed requested source SHA")
     report["embedded_source_sha_verified"] = True
+    build_version = command(["xcrun", "vtool", "-show-build", main], report, keep_output=True)
+    report["compiled_toolchain"] = validate_viewer_build_version(build_version)
     receipt = validate_openht_receipt(receipt_path, report)
     bundles = [app]
     for name in ("media_plugin_cef.app", "media_plugin_libvlc.app"):

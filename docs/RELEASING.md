@@ -23,7 +23,10 @@ actual signature identity and `spctl --assess --type execute` for the local poli
 result. These checks do not create a Developer ID signature or notarization.
 
 For an alpha-format package, `verify_release.py` joins source SHA, bundle version,
-owned imports/features, licenses and the actual OpenHTJ2K archive receipt:
+owned imports/features, licenses and the actual OpenHTJ2K archive receipt. It also
+checks the packaged main executable's build-version record: SDK >=27.0 and
+deployment target 26.0. The verifier host's SDK is not evidence of the package's
+compiled SDK:
 
 ```sh
 python3 tools/metal/verify_release.py '/absolute/review/Viewer.app' \
@@ -41,7 +44,17 @@ the complete review identity/cleanup contract.
 
 ## Manual GitHub workflow
 
-`.github/workflows/tag-release.yaml` is **workflow_dispatch only**. It accepts:
+`.github/workflows/tag-release.yaml` is **workflow_dispatch only**. Release and
+native CI select the ARM64 `xcode-27` runner and explicitly pin
+`DEVELOPER_DIR=/Applications/Xcode_27.2.app/Contents/Developer`. Both reject an
+actual selected SDK below 27.0 or an unparseable version. Dependency cache identity
+includes Xcode and SDK, and package verification independently checks the built
+Mach-O. The runtime deployment target remains macOS 26.0. See the
+[official pinned runner manifest](https://github.com/actions/runner-images/blob/693a7c7b38612637b096bdd04dd4df230c3a8e7c/images/macos/xcode-27-arm64-Readme.md)
+for toolchain availability; that manifest is not evidence of a successful workflow
+run with these changes.
+
+The manual workflow accepts:
 
 - `source_ref`: branch/tag/full source SHA; use an immutable SHA for review.
   Its default is `main`, the maintained native baseline after owner-approved
@@ -86,7 +99,7 @@ review branches are eligible for:
 | Check/job | Environment | What it establishes |
 | --- | --- | --- |
 | Documentation and tooling | Ubuntu | Harness/retained evidence, Python tests, shell syntax and strict owned-GL source policy |
-| Native compile and CPU tests | `macos-26` ARM64 | Viewer/Metal library compilation, selected llcommon/HTTP CPU tests, selected C++ static analysis |
+| Native compile and CPU tests | `xcode-27` ARM64, Xcode 27.2 | Viewer/Metal library compilation, selected llcommon/HTTP CPU tests, selected C++ static analysis |
 | actionlint | Ubuntu, changed workflows | Workflow syntax/expressions and embedded shell diagnostics |
 
 The native job is path-filtered to source/build/tooling changes, including the

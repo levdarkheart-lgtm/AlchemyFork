@@ -46,6 +46,15 @@ class ReleaseValidationTests(unittest.TestCase):
         self.write_receipt()
         self.imports = {}
         self.undefined = {}
+        self.build_version = """Load command 11
+      cmd LC_BUILD_VERSION
+ platform MACOS
+    minos 26.0
+      sdk 27.2
+   ntools 1
+     tool LD
+  version 27106.1
+"""
         self.symbols = ("00000001 (__TEXT,__text) external _ZN26LLStreamingAudio_CoreAudioC1Ev\n"
                         "00000002 (__TEXT,__text) external _ZN19LLWebRTCVoiceClientC1Ev\n"
                         "00000003 (__TEXT,__text) external _ZN10open_htj2k18openhtj2k_decoderC1Ev\n"
@@ -72,6 +81,8 @@ class ReleaseValidationTests(unittest.TestCase):
             stdout = self.undefined.get(str(argv[-1]), "") if argv[1] == "-u" else self.symbols
         elif argv[1:3] == ["lipo", "-archs"]:
             stdout = "arm64\n"
+        elif argv[1:3] == ["vtool", "-show-build"]:
+            stdout = self.build_version
         else:
             stdout = "fixture tool version\n"
         return subprocess.CompletedProcess(argv, 0, stdout, "")
@@ -88,6 +99,35 @@ class ReleaseValidationTests(unittest.TestCase):
         self.assertFalse(result["openhtj2k"]["runtime_decoder_verified"])
         self.assertIn("Not recoverable", result["openhtj2k"]["linked_archive_identity"])
         self.assertTrue(result["openhtj2k"]["packaged_license"]["source_match"])
+        self.assertEqual("27.2", result["compiled_toolchain"]["sdk"])
+        self.assertEqual("26.0", result["compiled_toolchain"]["minos"])
+
+    def test_old_packaged_sdk_fails_even_on_newer_verifier_host(self):
+        self.build_version = self.build_version.replace("sdk 27.2", "sdk 26.5")
+        with self.assertRaisesRegex(release.ValidationError, "requires SDK 27"):
+            self.verify()
+
+    def test_minimum_and_newer_sdks_preserve_runtime_26(self):
+        original = self.build_version
+        for sdk in ("27.0", "27.2.1", "28.0"):
+            with self.subTest(sdk=sdk):
+                self.build_version = original.replace("sdk 27.2", "sdk " + sdk)
+                self.assertTrue(self.verify()["success"])
+
+    def test_build_version_must_not_raise_the_runtime_floor(self):
+        self.build_version = self.build_version.replace("minos 26.0", "minos 27.0")
+        with self.assertRaisesRegex(release.ValidationError, "deployment target"):
+            self.verify()
+
+    def test_missing_ambiguous_malformed_or_wrong_platform_sdk_records_fail_closed(self):
+        original = self.build_version
+        for output in ("", original + original,
+                       original.replace("sdk 27.2", "sdk unknown"),
+                       original.replace("platform MACOS", "platform MACCATALYST"),
+                       original.replace("sdk 27.2\n", "")):
+            with self.subTest(output=output), self.assertRaises(release.ValidationError):
+                self.build_version = output
+                self.verify()
 
     def test_malformed_tag_does_not_reach_external_tools(self):
         with patch.object(release.subprocess, "run") as runner:
