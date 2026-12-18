@@ -105,3 +105,23 @@ claimed. Keepowneruse/camera/settings unchanged; no actor relaunch/capture.
 Source-onlyinvestigation/docs validation: harness51anddiffcheckspass. No native
 build/test/GPUrecordingwasneededforunchangedrenderer. PPD858remainsinvestigating;
 all local evidence preserved, owneracceptance/new-codepublication notgranted.
+
+
+## Follow-up and session lifecycle
+
+The owner asked to continue after receiving the launch link. Rechecked the accepted
+PPD628 evidence and current production sampler: the four-ray allocation remains;
+its earlier measured reduction explicitly retained residual grain. Source comparison
+is complete, without a new native build, renderer change or matched runtime test.
+
+The linked 70176 session subsequently exited normally. Its watcher retained the
+safe-quit marker at 2026-12-18T15:34:32Z and no fatal/crash indication. There were
+179 warning rows, including fetch/material failures and other review families;
+no blanket clean-log or SSR causal attribution is made. Private FINAL/REPORT
+receipts now record the exit rather than claiming the watcher still runs.
+
+A bounded follow-up worth evaluating is a more evenly distributed rough-ray set at
+the existing ray count, retaining the current reference. Deterministic sampling is
+not a guarantee against grain, banding or motion instability. Changing only hit
+confidence biases the probe/reflection balance, and a perfect mirror ray changes
+roughness semantics. None is selected or implemented as a verified repair here.
