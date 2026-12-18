@@ -1,0 +1,107 @@
+# Issue145 — angle-dependent SSR peppering
+
+Tracking: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/145
+
+Owner reports18December2026 fine terrace/pool-floor peppering, much stronger
+at shallow camera angles than looking down; SSR-off removes it. Four owner
+screenshots are retained privately with SHA256 receipts. The flower-pot/dog pair
+shows the same floor material. This is a new residual/broader-angle quality
+investigation linked to PPD628, not an automatic reversal of that accepted fix.
+
+Baseline: origin/main490208a262e4ba33825415d33b4f5eea1e2885f6, clean main and
+isolated codex/issue-145-ssr-grain. Owner's screenshots were taken while the
+76331/source73f588fcbb preserved70173 app was running; exact shader blob matches
+main5359aa2e70b131f172127b98ab1e8bd3651a9992. Accepted142/137defaults, four-ray SSR
+floor and execution optimizations are preserved. No new rendering implementation,
+ray budget, camera/avatar/environment change, capture or profile launch performed.
+
+## Existing actual-view evidence
+
+PPD628 already traced this terrace's opaque PBR grain into HDR before
+reconstruction; prior median roughness~0.20075. SSR-off removes it in both Aurora
+and Spatial75%. Minimum-four sampling reduced final high-pass RMS by53.2–53.4%,
+with exact phase-matched GBuffer/depth and residual grain retained. Owner accepted
+69527 and later69872execution changes. Those acceptance/cost limits remain.
+
+## Current source findings
+
+- SSR is calculated in the viewer on its GPU; the simulator is not rendering
+  these reflections. Current surface data and the viewer's colour/depth history
+  feed the local sampler.
+- almetal_builtin.metal7553 multiplies SSR by an explicit view-angle fade. For a
+  front-facing plane it is zero at NdotV>=0.709 and full at NdotV<=0.345, before
+  further PBR Fresnel. Normal variations also vary this factor per pixel. This
+  is consistent with the down/shallow screenshot difference, not yet a current
+  bound-material/per-pixel attribution.
+- The current rough ray set uses per-screen-UV/ray-index sine-hash offsets; the
+  seed is not varied per frame. Hit confidence is hits/totalSamples times fades.
+  With4rays this has5hit-count levels before fades; SSR/probe radiance mix is
+  consumed at the same pixel without an SSR-specific denoising pass.
+- SSR history is a paired raw scene colour/depth copy, not temporally accumulated
+  reflection radiance. Fused/reference and memoryless paths call the same SSR
+  policy; the latter's RGBA32F radiance/confidence resolve is same-pixel.
+- Four-ray floor remains intact: clamp(ceil(cap*roughness),min(4,cap),cap). At the
+  prior~.20075roughness, caps4/8/16 all give4actual rays,32gives7,64gives13. A cap
+  change cannot be described as a literal ray-count test. No budget change made.
+
+Live read-only settings after the owner's toggles: SSRoff, iterations25,
+step0.1, glossy cap4, Standard0, SDR0, interpolationoff, AA3, ProbeDirectWalkon.
+These are current observations, not proof of screenshot-time controls. Owner
+subsequently closed the viewer and requested a start link; the newly qualified
+70176 app link was provided. Do not silently relaunch or move the scene.
+
+## Other viewers and next evidence
+
+Read-only original Alchemy, Firestorm, official viewer and full Aurora Viewer
+source comparison is underway, pinned revisions/URLs to be retained. Distinguish
+full Aurora SSR from the FSR-based Aurora reconstruction imported by this viewer.
+No actual matched other-viewer image comparison is claimed.
+
+Current normal app was launched without MTL_CAPTURE_ENABLED; native GPU trace
+document capture checks this at process launch. No LEAP op exists for raw SSR/
+GBuffer export; snapshots use a separate path. Existing source/archived actual
+frames are reusable for earlier attribution. Before a behavioral repair, verify
+current floor roughness/normal and raw SSR confidence/radiance against its final
+pepper pattern in a matched SSR-on/off frame. A controlled capture-capable restart
+is needed for that new frame, only when coordinated with the owner. No broad
+SystemTrace/per-draw-counter session is selected for this visual question.
+
+Private evidence:
+`/Users/dekstroza/.codex/private/alchemy/issue-145-ssr-grain-20261218/`.
+Owner acceptance/new-code push approval pending; no rendering code changed.
+
+## Completed pinned source comparison
+
+- Firestorm installed7.2.5.81788/tag4ac201fdc56127de27de34567286885f4e75d194 and
+  master7f76b842f6c9dd4cd756d773d5b9b1ab7af89714 share the relevantSSR policy.
+  OfficialSLdevelop6ecec6386d172cf074d7b5ee7cf7ce41a4f3f7d7 has byte-identical
+  SSR/probe/base-light shaders to currentFirestorm. BothdefaultSSRoff and all
+  Macqualitylevels off; installedFSprofilehasnoSSRoverride. This is a plausible
+  explanation for rememberedFSappearance, not a matchedruntimecomparison.
+- FS/official retain randomized4ray sampling and the sameexplicitanglefade, with
+  no dedicatedSSRdenoiser in the inspected route; scenehistory is raw colour/depth.
+  OriginalAlchemydevelop822c6b407d3a3cb4a4a628c60029cf246baac548 still reduces
+  lowroughness budget4 to1ray, and uses different centered independent coefficients.
+  Nativeacceptedfour-rayfloorremainsanimprovementoverthatpolicy.
+- FullAuroraViewer main4ddee3ddcd272b526312c2816fabed76081296ff defaultSSRoffinclHigh.
+  OrdinarySSRusesone deterministic mirror ray/48steps, excludesroughness>0.5 and
+  scalesby(1-2roughness)^2/Fresnel/confidence. No regularSSRdenoiser/history route.
+  This avoids stochastic rough-ray noise through a different approximation.
+  Separate optionalRT uses GGXhistory/moments/denoising and is defaultoff.
+  OurAurora upscalermode imports neitherreflectionimplementation.
+
+ExactsourceURLs, scopedfindings andlimitations are retained in the privateREPORT.
+No actual matched other-viewer images, current GPU materials or new rendering
+performance/quality acceptance are claimed. No behavioural implementation selected.
+
+## Owner-requested latest viewer link
+
+Ownerclosed70173, thenrequestedstartlink. Exactqualified70176app waslinked and
+owneropenedPID98150/source1163fae49b. Actualbinaryhash/writerFD/OpenHTdecoder
+areverified; existingnormal-profilelogscannedfrombytezero,watcher98323continues.
+NoLEAPinthismanualsession. Earliercontinuousreviewbeforewatchattachment isnot
+claimed. Keepowneruse/camera/settings unchanged; no actor relaunch/capture.
+
+Source-onlyinvestigation/docs validation: harness51anddiffcheckspass. No native
+build/test/GPUrecordingwasneededforunchangedrenderer. PPD858remainsinvestigating;
+all local evidence preserved, owneracceptance/new-codepublication notgranted.

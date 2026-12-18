@@ -3853,6 +3853,12 @@
       "title": "Allocation-failed working-set cleanup can evict same-owner reentrant rescue",
       "status": "open",
       "next_action": "Clarify and repair the same-publication/control-block/serial reentrant rescue contract in a separate focused change. Preserve this failed control; do not attribute it to or claim it fixed by the private lookup optimization."
+    },
+    {
+      "id": "PPD-858",
+      "title": "Residual SSR terrace peppering becomes conspicuous at shallow view angles",
+      "status": "investigating",
+      "next_action": "Complete pinned Aurora/Firestorm/official/Alchemy comparison and inspect current bound floor roughness/normal plus raw SSR radiance/confidence in a matched actual frame before behavioral repair. Preserve PPD628 acceptance and owner camera/session; no blind ray-budget, blur or quality change."
     }
   ]
 }

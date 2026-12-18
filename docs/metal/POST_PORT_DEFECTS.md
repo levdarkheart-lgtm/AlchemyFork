@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-858 -->
+<!-- next-defect-id: PPD-859 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20906,3 +20906,20 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 ### History
 
 - 2026-12-17: Discovered by stronger allocation-fault validation during CPU shadow lookup work. Baseline reproduces; no production repair selected. Newer-owner/serial rescue remains the separately tested existing contract. No native/GPU fault or ordinary-viewer symptom is inferred from this injected allocation failure.
+
+## PPD-858 — Residual SSR terrace peppering becomes conspicuous at shallow view angles
+
+- Status: investigating
+- Confirmation: reported
+- Owner: Issue145 main-world reflection quality investigation
+- Discovered: 2026-12-18
+- Original reference: Four owner18December screenshots of terrace/pool-floor tiles at steep and shallow camera pitch, with owner SSR-off control removing grain. Linked earlier accepted PPD628 minimum-four sampling, residual retained.
+- Evidence: [Issue145 source and actual-frame plan](work/active/issue-145-ssr-grain.md). Native source retains randomized rough SSR, explicit angle fade and same-pixel resolve; current screenshot bound material/SSR intermediate still requires proof.
+- Next action: Complete pinned Aurora/Firestorm/official/Alchemy comparison and inspect current bound floor roughness/normal plus raw SSR radiance/confidence in a matched actual frame before behavioral repair. Preserve PPD628 acceptance and owner camera/session; no blind ray-budget, blur or quality change.
+- Verification: Owner reports SSR-off removes the new images' peppering. Prior actual terrace inputs prove SSR-dependent HDR grain and four-ray reduction, not current angle/magnitude. Source angle fade is consistent; no new fix, current GPU capture, other-viewer image parity or causal regression claim.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-18: Registered separately from verified PPD628 so broader-angle/residual investigation does not erase the accepted69527result. Main490208 baseline, current native shader blob matches70173; recent five-performance promotion does not change SSR tracing policy. Owner requests Aurora, Firestorm and official viewer comparison. Rendering implementation unchanged.
