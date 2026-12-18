@@ -154,3 +154,14 @@ tree matched the reviewed head, and all production source matches qualified
 app233560. Hosted documentation passed; optional hosted native compile/CPU was
 queued at merge, with no protected branch or required rules. Main was fetched,
 fast-forwarded and push-verified. Issue137 is closed. No release requested.
+
+## Default promotion —18December2026
+
+After accepting the combined70173 CPU candidate, the owner explicitly includes
+Certified Probe Walk in the five defaultON/remove-Rendering-menu promotions
+under Issue142. Preserve exact per-draw certificate/reference fallback and current
+quality policy: enabling this internal control does not enable SSR/probes where
+quality disables them. Global XML/native defaults become true, no quality-preset
+overrides are added, runtime reference control remains nonpersistent/internal.
+Scope-specific push/main/release authorization is explicit in the owner request;
+final cleaned qualification and remote receipts are tracked in142.

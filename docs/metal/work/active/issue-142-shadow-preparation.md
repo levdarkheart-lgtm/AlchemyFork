@@ -178,3 +178,36 @@ Owner asks to use latest tested viewer during publication, so preserved70173 is
 launched from a separate private app copy with all5ON/interpolationOFF, normal
 profile and byte-zero log watch, without native capture telemetry. Build outputs
 must not replace that running app; no further capture or owner-scene manipulation.
+
+## Cleaned production qualification —70176
+
+Source1163fae49bcfdfe3429dd40ce1805d676c00f896 builds canonical tests channel
+Alchemy Performance Defaults Review70176. Doctor/configure/build pass;29affected
+CPU/API/GPU CTests pass without skips under Metal API+Shader Validation. Selection
+adds direct-probe admission, published ownership and actual SSR HDR parity, plus
+packaged graphics defaults/menu and preset roundtrip to the prior24focused set.
+
+ARM64 app, exact source/import/compiled-feature/OpenHT receipt, matching built/
+packaged metallib and strict deep ad-hoc signature checks pass. No Developer ID/
+notarization or fresh owner runtime of70176 is inferred; owner uses the separate
+70173 copy with all5ON. Native scene API defaults stay conservative; allfive
+production XML and8cached fallback defaults are true.
+
+Python tools289tests/1skip pass with canonical build overrides absent; the first
+attempt inherited the review-channel variable and failed the mocked default-
+channel assertion. That environment failure/log is preserved separately; no
+product/test source change was made for it. Harness51, strictGL source audit and
+diff checks pass. Earlier70173 full840 retains827pass/12exact baseline failures/
+1CoreAudio skip; the cleaned candidate reruns affected checks rather than claiming
+a new full-suite result. No new performance gain or broad mode/image certificate.
+
+Independent final review of complete product diff and cleanup is clear. No new
+unconditional per-draw clocks/logs/allocations, no source-identity/budget/FIFO/
+cancellation/query weakening. Temporary admission row/operands/test are absent
+from final diff; supported139opt-in timing/accounting remains. PPD857 pre-existing
+allocation-fault corner remains open and is not repaired by flat identity lookup.
+
+Owner acceptance covers this selected promotion and default/menu cleanup, with
+explicit branch push/main merge/release authority. Alpha20 succeeded previously;
+next release isAlpha21 from the immutable actual main merge SHA, tag/revision
+derived by the existing workflow. Raw evidence/private helpers stay private.
