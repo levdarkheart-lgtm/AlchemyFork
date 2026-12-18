@@ -9,15 +9,20 @@
 #include <list>
 #include <limits>
 #include <map>
-#include <unordered_map>
+#include <boost/unordered/unordered_flat_map.hpp>
+
+#include <functional>
+#include <type_traits>
 #include <utility>
 #include <vector>
 
 namespace
 {
 using Weak = std::weak_ptr<const void>;
-bool sameOwner(const Weak& a, const Weak& b) noexcept
+template<class A, class B>
+bool sameOwner(const A& a, const B& b) noexcept
 {
+    static_assert(noexcept(a.owner_before(b)) && noexcept(b.owner_before(a)));
     return !a.owner_before(b) && !b.owner_before(a);
 }
 }
@@ -41,7 +46,26 @@ struct ALNativeSourceWorkingSet::Impl
     };
     using Entries = std::list<Entry>;
     Entries entries;
-    std::unordered_map<Identity, Entries::iterator> lookup;
+    struct IdentityHash
+    {
+        std::size_t operator()(Identity value) const noexcept
+        {
+            static_assert(noexcept(std::hash<Identity>{}(value)));
+            return std::hash<Identity>{}(value);
+        }
+    };
+    struct IdentityEqual
+    {
+        bool operator()(Identity a, Identity b) const noexcept { return a == b; }
+    };
+    // Ordering and owning iterators remain in entries, independently of this
+    // private identity index. No lookup iterator/reference survives an owner
+    // callback or insertion: those may reenter and rehash the flat table.
+    // Keys, values and hash/equality are nonthrowing; allocation failure keeps
+    // the existing retain() catch/clear/reentrant-publication contract.
+    static_assert(std::is_nothrow_copy_constructible_v<Entries::iterator>);
+    static_assert(std::is_nothrow_move_constructible_v<Entries::iterator>);
+    boost::unordered_flat_map<Identity, Entries::iterator, IdentityHash, IdentityEqual> lookup;
     std::map<Weak, Accounting, std::owner_less<Weak>> resources;
     std::size_t max_entries;
     std::uint64_t max_bytes;
@@ -81,7 +105,7 @@ struct ALNativeSourceWorkingSet::Impl
         entries.erase(at);
         // Eviction is not a producer mutation. Never erase a newer source that
         // the same State published while an older packet remained in flight.
-        if (owns_identity && sameOwner(publication, Weak(state->publication()))) state->evict();
+        if (owns_identity && sameOwner(publication, state->publication())) state->evict();
     }
 
     std::uint64_t additionalBytes(const std::vector<Resource>& values) const noexcept
@@ -139,7 +163,7 @@ bool ALNativeSourceWorkingSet::retain(
     const auto current = [&]
     {
         return state->revision() == revision && !state->dirty() &&
-            sameOwner(requested, Weak(state->publication()));
+            sameOwner(requested, state->publication());
     };
     if (!current()) return result(false);
     const auto reject = [&]
@@ -314,7 +338,7 @@ bool ALNativeSourceWorkingSet::touch(Identity identity, Serial serial, std::uint
     if (found->second->serial != serial)
     { ++mImpl->statistics.touch_serial_mismatch; return false; }
     auto at = found->second;
-    if (!sameOwner(at->publication, Weak(at->state->publication())))
+    if (!sameOwner(at->publication, at->state->publication()))
     { ++mImpl->statistics.touch_publication_mismatch; mImpl->remove(at); return false; }
     at->frame = frame;
     mImpl->entries.splice(mImpl->entries.end(), mImpl->entries, at);
@@ -351,7 +375,7 @@ void ALNativeSourceWorkingSet::clear() noexcept
     mImpl->bytes = 0;
     mImpl->referenced_bytes = 0;
     for (const auto& entry : previous)
-        if (sameOwner(entry.publication, Weak(entry.state->publication()))) entry.state->evict();
+        if (sameOwner(entry.publication, entry.state->publication())) entry.state->evict();
 }
 
 void ALNativeSourceWorkingSet::setByteBudget(std::uint64_t bytes) noexcept

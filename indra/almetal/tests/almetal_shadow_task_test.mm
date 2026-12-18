@@ -819,6 +819,98 @@ TEST_CASE("almetal: shadow task denial preserves serial fallback and failed pref
     }
 }
 
+TEST_CASE("almetal: serial shadow encodes before joining an adopted view without early submission",
+          "[almetal][shadow-view-task]")
+{
+    @autoreleasepool
+    {
+        Fixture f; Plan plan(f, 64);
+        for (const bool reverse : {false, true}) for (unsigned scenario = 0; scenario < 3; ++scenario)
+        {
+            CAPTURE(reverse, scenario);
+            const std::uint64_t view_group = 1u + 3u * unsigned(reverse) + scenario;
+            auto reference = f.target(), target = f.target();
+            Capture first_capture, serial_capture, initial_capture;
+            plan.produce(first_capture, 0, true); plan.produce(serial_capture, 1, true);
+            plan.produce(initial_capture, 2, false);
+            auto first_scene = first_capture.scene(), serial_scene = serial_capture.scene();
+            auto initial_scene = initial_capture.scene();
+            first_scene.reverse_z = serial_scene.reverse_z = initial_scene.reverse_z = reverse;
+            std::shared_ptr<ALMetalVisibilityResultBatch> first_reference_queries, serial_reference_queries;
+            REQUIRE(f.renderer->renderSpotShadow(*reference, 0, first_scene, &f.error, &first_reference_queries));
+            REQUIRE(f.renderer->renderSpotShadow(*reference, 1, serial_scene, &f.error, &serial_reference_queries));
+            REQUIRE(f.renderer->renderSpotShadow(*target, 1, initial_scene, &f.error));
+            const auto first_pixels = f.read(*reference, 0), serial_pixels = f.read(*reference, 1);
+            const auto first_queries = queryValues(first_reference_queries);
+            const auto serial_queries = queryValues(serial_reference_queries);
+            const auto initial_pixels = f.read(*target, 1);
+            REQUIRE(first_queries.size() == 2); REQUIRE(serial_queries.size() == 2);
+
+            ALNativeFrameBudget budget; ALNativeFrameBudget::FrameInputs frame;
+            frame.frame = view_group; budget.beginFrame(frame);
+            auto task = f.task();
+            std::vector<unsigned> settlement_order;
+            REQUIRE(f.renderer->beginShadowFrameBatch(view_group, "Earlier adopted view before serial CPU work", &f.error));
+            REQUIRE(f.renderer->observeCommandBatchSettlement([&](bool submitted)
+                { CHECK(submitted); settlement_order.push_back(0); }, &f.error));
+            auto packet = Packet::take(first_scene, first_capture.batches,
+                first_capture.bodies, first_capture.queries, &f.error); REQUIRE(packet);
+            REQUIRE(task->start(*f.renderer, view_group, packet, target, 0, &budget, &f.error));
+            REQUIRE(task->active());
+            const auto credit_before_serial = budget.snapshot();
+            REQUIRE(credit_before_serial.preparation_in_flight == 1);
+            const auto before = ALMetalDevice::committedCommandBufferCount();
+            REQUIRE(f.renderer->beginShadowFrameBatch(view_group, "Serial CPU work before earlier join", &f.error));
+            const auto current_command = f.renderer->commandBatchCompletion(); REQUIRE(current_command);
+            REQUIRE(f.renderer->observeCommandBatchSettlement([&](bool submitted)
+                { CHECK(submitted == (scenario == 0)); settlement_order.push_back(submitted ? 1 : 2); }, &f.error));
+            std::shared_ptr<ALMetalVisibilityResultBatch> serial_results;
+            REQUIRE(f.renderer->renderSpotShadow(*target, 1, serial_scene, &f.error, &serial_results));
+            CHECK(task->active()); CHECK(f.renderer->commandBatchActive());
+            CHECK(f.renderer->commandBatchCompletion() == current_command);
+            CHECK(ALMetalDevice::committedCommandBufferCount() == before);
+            CHECK(settlement_order.empty()); // Encoding never publishes either command.
+            CHECK(budget.snapshot().preparation_in_flight == credit_before_serial.preparation_in_flight);
+            CHECK(budget.snapshot().preparation_bytes_in_flight == credit_before_serial.preparation_bytes_in_flight);
+
+            if (scenario == 2)
+            {
+                // A failed later encode must not submit its already-encoded
+                // prefix. This follows the pipeline's owned-command cancel.
+                serial_capture.batches.back().vertices = nullptr;
+                CHECK_FALSE(f.renderer->renderSpotShadow(*target, 2, serial_capture.scene(), &f.error));
+            }
+            if (scenario != 0)
+            {
+                f.renderer->cancelCommandBatch();
+                CHECK(ALMetalDevice::committedCommandBufferCount() == before);
+                CHECK(settlement_order == std::vector<unsigned>{2});
+                CHECK(task->active()); // Canceling current work does not cancel its predecessor.
+            }
+            auto previous = task->finish(true, &f.error);
+            REQUIRE(previous.encoded); REQUIRE(previous.submitted); REQUIRE(previous.packet);
+            CHECK(ALMetalDevice::committedCommandBufferCount() == before + 1);
+            if (scenario == 0)
+            {
+                CHECK(settlement_order == std::vector<unsigned>{0});
+                REQUIRE(f.renderer->commitCommandBatch(&f.error));
+                CHECK(settlement_order == std::vector<unsigned>{0, 1});
+                CHECK(ALMetalDevice::committedCommandBufferCount() == before + 2);
+                settle(current_command);
+                CHECK(queryValues(serial_results) == serial_queries);
+            }
+            else CHECK(settlement_order == std::vector<unsigned>{2, 0});
+            settle(previous.completion);
+            CHECK(queryValues(previous.visibility_results) == first_queries);
+            CHECK(f.read(*target, 0) == first_pixels);
+            CHECK(f.read(*target, 1) == (scenario == 0 ? serial_pixels : initial_pixels));
+            previous.packet.reset();
+            CHECK(budget.snapshot().preparation_in_flight == 0);
+            CHECK(budget.snapshot().preparation_bytes_in_flight == 0);
+        }
+    }
+}
+
 TEST_CASE("almetal: serial and adopted shadow views share original group and invocation admission",
           "[almetal][shadow-view-task]")
 {

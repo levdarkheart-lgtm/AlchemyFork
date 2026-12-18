@@ -3847,6 +3847,12 @@
       "title": "Darwin final-snapshot fixture lacks interpolation cancellation boundary",
       "status": "ready_for_owner",
       "next_action": "Retain the fixed fixture and failed build in the issue67 handoff; production snapshot/cancellation behavior remains unchanged."
+    },
+    {
+      "id": "PPD-857",
+      "title": "Allocation-failed working-set cleanup can evict same-owner reentrant rescue",
+      "status": "open",
+      "next_action": "Clarify and repair the same-publication/control-block/serial reentrant rescue contract in a separate focused change. Preserve this failed control; do not attribute it to or claim it fixed by the private lookup optimization."
     }
   ]
 }

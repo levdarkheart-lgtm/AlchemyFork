@@ -14476,29 +14476,52 @@ void LLPipeline::captureMetalShadowScene(LLCamera* shadow_camera, S32 occlusion)
             }
             if (!detached)
             {
-                // Small families consume the immutable producer tuple directly.
-                // Public native batches retain ordinary validation: comparing a
-                // copied tuple to its certificate cost more than those checks.
-                ALMetalWorldSpotShadowBatch batch;
+                // AL_SHADOW_SMALL_CAPTURE_BEGIN
+                // Build the final row once. The previous small-family route
+                // copied every Values field into a temporary and then either
+                // copied it again or rebuilt an opaque row from that temporary.
+                // Keep its ordinary validation (no stable-source certificate).
                 const auto& prototype = source->prototype();
-                static_cast<ALMetalWorldSpotShadowValues&>(batch) = prototype;
-                batch.borrowPreparedInputs(nullptr, palette, prototype.coverageDataIdentity());
                 LLMatrix4a matrix;
                 source_scope.entering(SourceDiagnostics::FailureStage::matrices, type);
                 if (!getMetalSpotShadowModelviewProjection(info.mModelMatrix, matrix))
                 { fail(); return; }
-                std::memcpy(batch.modelview_projection, matrix.getF32ptr(), sizeof(batch.modelview_projection));
-                if (texture_matrix && info.mTextureMatrix &&
-                    owner.spot_shadow_coverage != ALMetalWorldSpotShadowCoverage::opaque &&
-                    source->prototype().texture_count <= 1)
-                    std::memcpy(batch.texture_matrix, info.mTextureMatrix->mMatrix, sizeof(batch.texture_matrix));
-                if (palette)
+                source_scope.entering(SourceDiagnostics::FailureStage::output_admission, type);
+                if (prototype.coverage == ALMetalWorldSpotShadowCoverage::opaque && !palette)
                 {
-                    batch.skin_palette = palette->data();
-                    batch.skin_palette_float_count = palette->size();
-                    batch.skin_joint_count = palette->jointCount();
+                    ALMetalOpaqueShadowSource opaque;
+                    opaque.vertices = prototype.vertices; opaque.indices = prototype.indices;
+                    opaque.position_offset = prototype.position_offset;
+                    opaque.vertex_count = prototype.vertex_count;
+                    opaque.index_offset = prototype.index_offset; opaque.index_count = prototype.index_count;
+                    opaque.index_type = prototype.index_type;
+                    opaque.modelview_projection = matrix.getF32ptr();
+                    opaque.double_sided = prototype.double_sided; opaque.reverse_z = owner.reverse_z;
+                    if (!owner.spot_shadow_admission.appendOpaque(owner.spot_shadow_batches, opaque))
+                    { fail(); return; }
+                    // A joined range is not certified by either source, and
+                    // unmerged small rows also retained the raw contract.
+                    owner.spot_shadow_batches.back().clearBorrowedInputs();
                 }
-                if (!append_prepared(batch)) return;
+                else
+                {
+                    if (!owner.spot_shadow_admission.admitSeparate()) { fail(); return; }
+                    auto& batch = owner.spot_shadow_batches.emplace_back();
+                    static_cast<ALMetalWorldSpotShadowValues&>(batch) = prototype;
+                    batch.borrowPreparedInputs(nullptr, palette, prototype.coverageDataIdentity());
+                    std::memcpy(batch.modelview_projection, matrix.getF32ptr(), sizeof(batch.modelview_projection));
+                    if (texture_matrix && info.mTextureMatrix &&
+                        owner.spot_shadow_coverage != ALMetalWorldSpotShadowCoverage::opaque &&
+                        prototype.texture_count <= 1)
+                        std::memcpy(batch.texture_matrix, info.mTextureMatrix->mMatrix, sizeof(batch.texture_matrix));
+                    if (palette)
+                    {
+                        batch.skin_palette = palette->data();
+                        batch.skin_palette_float_count = palette->size();
+                        batch.skin_joint_count = palette->jointCount();
+                    }
+                }
+                // AL_SHADOW_SMALL_CAPTURE_END
             }
             else
             {
@@ -16012,7 +16035,7 @@ void LLPipeline::endMetalSpotShadowCapture()
     }
     auto& overlap = capture.shadow_overlap_diagnostics;
     ++overlap.considered;
-    static LLCachedControl<bool> overlap_requested(gSavedSettings, "RenderMetalShadowViewOverlap", false);
+    static LLCachedControl<bool> overlap_requested(gSavedSettings, "RenderMetalShadowViewOverlap", true);
     std::unique_ptr<ALMetalCapturedShadowView> snapshot;
     // Below-threshold dispatch is useful only to avoid an already-required
     // FIFO wait. Keep the ordinary1024 gate when idle, never dispatch clear-
@@ -16139,9 +16162,16 @@ void LLPipeline::endMetalSpotShadowCapture()
         }
         error.clear();
     }
-    // A serial view must not overtake an earlier private command, including
-    // when the toggle, eligibility or packet/budget admission declines.
-    cpu_finalize.finishOtherViews([&] { capture.finishShadowEncoding(); });
+    // GPU submission must remain FIFO, but independent CPU encoding need
+    // not wait for an earlier private encoder. This renderer still owns the
+    // exact current command: renderSpotShadow cannot submit it implicitly.
+    // Borrowed transactions and the reference path retain their early barrier.
+    const bool encode_before_join = capture.shadow_late_join_allowed &&
+        capture.spot_shadow_owns_batch && capture.renderer->commandBatchActive() &&
+        mRT == &mMainRT && !sImpostorRender && !sRenderingHUDs && !gSnapshot && !gCubeSnapshot &&
+        !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive;
+    if (!encode_before_join)
+        cpu_finalize.finishOtherViews([&] { capture.finishShadowEncoding(); });
     const auto encode_cpu_started = cpu_view ? shadowThreadCPUTime() : std::nullopt;
     const auto encode_started = std::chrono::steady_clock::now();
     const bool rendered = capture.renderer->renderSpotShadow(
@@ -16173,6 +16203,10 @@ void LLPipeline::endMetalSpotShadowCapture()
 
     if (capture.spot_shadow_owns_batch)
     {
+        // Encoding succeeded without submitting. Retire preceding private
+        // commands before this command can publish its slice or query results.
+        if (encode_before_join)
+            cpu_finalize.finishOtherViews([&] { capture.finishShadowEncoding(); });
         const bool committed = capture.renderer->commitCommandBatch(&error);
         capture.spot_shadow_owns_batch = false;
         if (!committed)
@@ -18232,13 +18266,13 @@ void LLPipeline::renderMetalWorldLocalLights(
     scene.hdr = capture.hdr;
     scene.classic_mode = LLRender::sClassicMode;
     // Only the ordinary main chain owns the loaded depth attachment used by
-    // these local experiments. The native owner also certifies the exact bound
+    // these conservative lamp paths. The native owner also certifies the exact bound
     // inverse and retains the reference route for every unsupported case.
     const bool ordinary_main_lamps = capture.main_lighting_ready &&
         isMainWorldPass() && mRT == &mMainRT && light_receivers_are_in_front &&
         !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive &&
         !sCutoutRender && !sRenderingHUDs && !gSnapshot && !gCubeSnapshot;
-    static LLCachedControl<bool> lamp_depth_reject(gSavedSettings, "RenderMetalLampDepthReject", false);
+    static LLCachedControl<bool> lamp_depth_reject(gSavedSettings, "RenderMetalLampDepthReject", true);
     scene.lamp_depth_reject = ordinary_main_lamps && lamp_depth_reject();
 
     if (capture.main_lighting_ready)
@@ -18535,15 +18569,15 @@ void LLPipeline::renderMetalWorldProjectorLights(
     scene.normal_hdr = capture.normal_hdr;
     scene.classic_mode = LLRender::sClassicMode;
     // Only the ordinary main chain owns the loaded depth attachment used by
-    // these local experiments. The native owner also certifies the exact bound
+    // these conservative lamp paths. The native owner also certifies the exact bound
     // inverse and retains the reference route for every unsupported case.
     const bool ordinary_main_lamps = capture.main_lighting_ready &&
         isMainWorldPass() && mRT == &mMainRT && light_receivers_are_in_front &&
         !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive &&
         !sCutoutRender && !sRenderingHUDs && !gSnapshot && !gCubeSnapshot;
-    static LLCachedControl<bool> lamp_depth_reject(gSavedSettings, "RenderMetalLampDepthReject", false);
+    static LLCachedControl<bool> lamp_depth_reject(gSavedSettings, "RenderMetalLampDepthReject", true);
     scene.lamp_depth_reject = ordinary_main_lamps && lamp_depth_reject();
-    static LLCachedControl<bool> unshadowed_projector(gSavedSettings, "RenderMetalUnshadowedProjector", false);
+    static LLCachedControl<bool> unshadowed_projector(gSavedSettings, "RenderMetalUnshadowedProjector", true);
     scene.unshadowed_projector = ordinary_main_lamps && unshadowed_projector();
 
     if (capture.main_lighting_ready)
@@ -18937,7 +18971,7 @@ void LLPipeline::renderMetalWorldBaseLighting(
     scene.lighting_raster_tile_size = small_lighting_tiles && main_lighting_tile_owner
         ? ALMetalRasterTileSize::tile16 : ALMetalRasterTileSize::automatic;
     scene.automatic_probe_traversal = main_lighting_tile_owner;
-    static LLCachedControl<bool> direct_probe_walk(gSavedSettings,"RenderMetalProbeDirectWalk",false);
+    static LLCachedControl<bool> direct_probe_walk(gSavedSettings,"RenderMetalProbeDirectWalk",true);
     scene.probe_direct_walk=direct_probe_walk && main_lighting_tile_owner;
     scene.diagnostic_view.face_index = capture.hero_probe_face_capture
         ? capture.hero_probe_face : capture.reflection_probe_face_capture
@@ -21805,9 +21839,13 @@ void LLPipeline::updateReverseZ(bool reverse_z)
 
 void LLPipeline::updateCull(LLCamera& logical_camera, LLCullResult& result)
 {
-    LLCamera guarded_camera(logical_camera);
-    const bool temporal_guard=expandMetalTemporalCull(guarded_camera);
-    LLCamera& camera=temporal_guard ? guarded_camera : logical_camera;
+    // Ordinary Spatial/native and shadow/probe sorts use the caller's camera
+    // directly. Only the temporal main route can consume an expanded copy.
+    std::optional<LLCamera> guarded_camera;
+    if (isMainWorldPass() && mResourceInputs.mainResolutionPolicy().usesTemporal())
+        guarded_camera.emplace(logical_camera);
+    const bool temporal_guard = guarded_camera && expandMetalTemporalCull(*guarded_camera);
+    LLCamera& camera = temporal_guard ? *guarded_camera : logical_camera;
     LL_PROFILE_ZONE_SCOPED_CATEGORY_PIPELINE;
     LL_PROFILE_GPU_ZONE("updateCull"); // should always be zero GPU time, but drop a timer to flush stuff out
 
@@ -22500,9 +22538,13 @@ void LLPipeline::markRebuild(LLDrawable *drawablep, LLDrawable::EDrawableFlags f
 void LLPipeline::stateSort(LLCamera& logical_camera, LLCullResult &result)
 {
     // Terrain's secondary visibility backstop must use the same conservative guard band as broad culling.
-    LLCamera guarded_camera(logical_camera);
-    const bool temporal_guard=expandMetalTemporalCull(guarded_camera);
-    LLCamera& camera=temporal_guard ? guarded_camera : logical_camera;
+    // Ordinary Spatial/native and shadow/probe sorts use the caller's camera
+    // directly. Only the temporal main route can consume an expanded copy.
+    std::optional<LLCamera> guarded_camera;
+    if (isMainWorldPass() && mResourceInputs.mainResolutionPolicy().usesTemporal())
+        guarded_camera.emplace(logical_camera);
+    const bool temporal_guard = guarded_camera && expandMetalTemporalCull(*guarded_camera);
+    LLCamera& camera = temporal_guard ? *guarded_camera : logical_camera;
     LL_PROFILE_ZONE_SCOPED_CATEGORY_PIPELINE;
     LL_PROFILE_GPU_ZONE("stateSort");
 
@@ -28174,8 +28216,8 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
             previous = capture->shadow_invocation;
             previous_group = capture->shadow_current_group;
             previous_late_join_allowed = capture->shadow_late_join_allowed;
-            static LLCachedControl<bool> selected_late_join(gSavedSettings, "RenderMetalShadowLateJoin", false);
-            static LLCachedControl<bool> selected_overlap(gSavedSettings, "RenderMetalShadowViewOverlap", false);
+            static LLCachedControl<bool> selected_late_join(gSavedSettings, "RenderMetalShadowLateJoin", true);
+            static LLCachedControl<bool> selected_overlap(gSavedSettings, "RenderMetalShadowViewOverlap", true);
             capture->shadow_late_join_allowed = independent_main && !hero && !probe &&
                 !capture->renderer->commandBatchActive() && selected_late_join() && selected_overlap();
             if (capture->renderer->commandBatchActive())
@@ -28200,7 +28242,7 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
                     capture->shadow_cpu_active_token = cpu_token;
                     if (auto* record = capture->shadow_cpu.find(cpu_token))
                     {
-                        static LLCachedControl<bool> selected(gSavedSettings, "RenderMetalShadowViewOverlap", false);
+                        static LLCachedControl<bool> selected(gSavedSettings, "RenderMetalShadowViewOverlap", true);
                         record->overlap_requested = selected();
                         cpu_started = ShadowCPUStamp(true);
                     }

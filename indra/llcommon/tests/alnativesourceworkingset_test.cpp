@@ -862,3 +862,80 @@ TEST_CASE("Native source nested admissions attribute only their own capacity rem
     CHECK(census.capacity_evictions == census.capacity_evictions_on_success +
           census.capacity_evictions_on_false + census.capacity_evictions_on_exception);
 }
+
+TEST_CASE("Native source touch follows publication control blocks across alias pointer changes",
+          "[native-source-working-set][publication-lifetime][publication-identity]")
+{
+    ALNativeSourceWorkingSet cache(4, 1024, 100);
+    auto state = std::make_shared<State>();
+    auto storage = std::make_shared<std::array<int, 2>>(std::array<int, 2>{17, 29});
+    const std::shared_ptr<const void> first(storage, &(*storage)[0]);
+    const std::shared_ptr<const void> second(storage, &(*storage)[1]);
+    const std::array<Resource, 1> resources{{{storage, sizeof(*storage)}}};
+    REQUIRE(first.get() != second.get());
+    REQUIRE(state->publish(state->revision(), first));
+    REQUIRE(cache.retain(state, 1, state->publication(), resources, 1));
+    REQUIRE(state->publish(state->revision(), second));
+    CHECK(cache.touch(state->identity(), 1, 2));
+    CHECK(cache.retain(state, 1, state->publication(), resources, 2));
+    CHECK(cache.entryCount() == 1);
+    CHECK(cache.estimatedRetainedBytes() == sizeof(*storage));
+
+    // The address stays the same while ownership changes. Stale ledger
+    // removal must not evict this independently installed replacement.
+    const std::shared_ptr<const void> replacement(second.get(), [](const void*) {});
+    REQUIRE(replacement.get() == second.get());
+    REQUIRE(state->publish(state->revision(), replacement));
+    CHECK_FALSE(cache.touch(state->identity(), 1, 3));
+    CHECK(state->publication().get() == replacement.get());
+    CHECK_FALSE(state->dirty());
+    CHECK(cache.entryCount() == 0);
+    CHECK(cache.estimatedRetainedBytes() == 0);
+}
+
+TEST_CASE("Native source eviction callbacks may grow identity lookup without changing LRU",
+          "[native-source-working-set][publication-reentrancy][residency-budget]")
+{
+    ALNativeSourceWorkingSet cache(2048, 1, 100);
+    auto victim = std::make_shared<State>(), incoming = std::make_shared<State>();
+    auto old_geometry = std::make_shared<int>(17), new_geometry = std::make_shared<int>(29);
+    const std::array<Resource, 1> old_resources{{{old_geometry, 1}}}, new_resources{{{new_geometry, 1}}};
+    const auto victim_packet = publish(victim, old_geometry);
+    const auto incoming_packet = publish(incoming, new_geometry);
+    REQUIRE(cache.retain(victim, 1, victim->publication(), old_resources, 1));
+    constexpr std::size_t count = 1024;
+    std::vector<std::shared_ptr<State>> states;
+    std::vector<std::shared_ptr<const Source>> readers;
+    auto observer = std::make_shared<OnWithdrawal>();
+    observer->action = [&]
+    {
+        cache.setByteBudget(4096);
+        for (std::size_t i = 0; i < count; ++i)
+        {
+            auto nested = std::make_shared<State>();
+            readers.push_back(publish(nested, old_geometry));
+            REQUIRE(cache.retain(nested, 100 + i, nested->publication(), old_resources, 2));
+            states.push_back(std::move(nested));
+        }
+    };
+    victim->observe(observer);
+    // This first needs an eviction. Its callback forces several identity-table
+    // growths before the outer admission resumes and inserts its own entry.
+    REQUIRE(cache.retain(incoming, 2, incoming->publication(), new_resources, 2));
+    REQUIRE(observer->called); REQUIRE_FALSE(observer->error);
+    REQUIRE(states.size() == count);
+    CHECK(cache.entryCount() == count + 1);
+    CHECK(cache.estimatedRetainedBytes() == 2);
+    for (std::size_t i = 0; i < count; ++i)
+        REQUIRE(cache.touch(states[i]->identity(), 100 + i, 2));
+    REQUIRE(cache.touch(incoming->identity(), 2, 2));
+    REQUIRE(cache.touch(states.front()->identity(), 100, 3));
+    cache.setByteBudget(1);
+    // Precise list order, not hash-bucket iteration, chooses the survivors.
+    CHECK(cache.entryCount() == 1); CHECK(cache.estimatedRetainedBytes() == 1);
+    CHECK_FALSE(incoming->publication()); CHECK(states.front()->publication());
+    for (std::size_t i = 1; i < count; ++i) CHECK_FALSE(states[i]->publication());
+    CHECK(victim_packet->geometry == old_geometry);
+    CHECK(incoming_packet->geometry == new_geometry);
+    CHECK(readers.back()->geometry == old_geometry);
+}
