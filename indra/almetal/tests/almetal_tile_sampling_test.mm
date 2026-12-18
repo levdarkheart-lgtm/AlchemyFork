@@ -651,8 +651,11 @@ TEST_CASE("Memoryless SSR preserves serial main lighting and its published histo
                     return pipeline.compute == "almetal_world_ssr_build_bounds";
                 });
             });
-            CHECK(used_bounds == infinite_history);
-            const auto* expected_producer = infinite_history
+            // The production certificate admits only infinite reverse-Z.
+            // Forward depth deliberately retains the unbounded producer.
+            const bool bounded_history = infinite_history && reverse;
+            CHECK(used_bounds == bounded_history);
+            const auto* expected_producer = bounded_history
                 ? "almetal_world_ssr_tile_bounded_producer_fragment"
                 : "almetal_world_ssr_tile_producer_fragment";
             const auto used_producer = std::any_of(passes.begin(), passes.end(), [&](const auto& entry) {
