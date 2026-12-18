@@ -1,8 +1,8 @@
 # Issue67 — release SDK mismatch exposed during macOS27.3 investigation
 
 Baseline origin/mainaec7b4c771a3a73143b853a7b448175001b7bf34. Local branch
-codex/issue-67-sdk27-investigation. This is diagnostic work, not a new interpolation
-implementation or publication. Preserve separate exposure149 and emoji150 work.
+codex/issue-67-sdk27-investigation. Scope now includes the owner-authorized release SDK correction and existing-counter
+verification; no new interpolation implementation or publication. Preserve separate exposure149 and emoji150 work.
 
 ## Observed comparison — 18 December2026
 
@@ -45,8 +45,8 @@ suspension; this is not evidence of a lockup. One owner FrameProfile resolves
 interpolation dispatch/presentation counters. It cannot certify generated scanout,
 unique output rate or FPS benefit. Do not pretend that request proved them.
 
-The local control is left running as the currently useful owner session, ON at
-handoff, with continuous actual-log review. No capture layers/new diagnostic
+That initial local control was left running with continuous actual-log review,
+then normally quit for the bounded counter verification below. No capture layers/new diagnostic
 callbacks/hot-path logging were added. Before later manipulation reverify its
 identity, log and current user preparation. All raw logs, sample, profile and
 identity/SDK receipts remain private under the current diagnostic receipt.
@@ -74,10 +74,10 @@ frame/history/cancellation/lifetime safeguards and default-OFF interpolation.
 Do not fix this by removing the exact-camera guard or passing approximate/infinite
 metadata through the older API.
 
-No product/build-policy fix has yet been implemented in this investigation.
-No code push, main merge or release authorization is implied by the earlier
-SSR/Destinations release request. A future scoped fix needs affected local
-validation and owner acceptance; hosted SDK availability remains to verify.
+The initial investigation stopped before build-policy changes. The owner then
+explicitly authorized the release correction and verification described below.
+No main merge or release authorization is implied by the earlier
+SSR/Destinations release request; no remote operation has been performed here.
 
 ## Game Mode observation
 
@@ -97,3 +97,123 @@ checks and owner visual verification remain pending; it was not used for this
 SDK control. Tone swatches are intentional and were explained to the owner.
 Source/app/evidence and its own continuation receipt remain preserved. Issue149's
 exposure auditfe3ddf3098 is local and untouched.
+
+## Authorized SDK repair and functional proof — 18 December 2026
+
+Owner instruction: fix release configuration to use SDK 27 and verify generated
+frames actually reach presentation, with performance first and no new work on
+time-sensitive paths. This is separate from changing interpolation scheduling,
+quality, statistics UI or the default-OFF setting.
+
+Release/native CI now use ARM64 `xcode-27` with explicit
+`DEVELOPER_DIR=/Applications/Xcode_27.2.app/Contents/Developer`. The shared setup
+and release guard require a parseable SDK >=27.0. Removed a later GITHUB_ENV write
+that would have replaced this pin with the runner's global Xcode selection.
+Dependency caches already include Xcode/SDK. Deployment remains macOS 26.0.
+The package verifier independently checks the main executable's actual
+LC_BUILD_VERSION, rejecting old/ambiguous/malformed/non-macOS records and a raised
+runtime floor. No application, shader, callback, render-loop or presentation-path
+code changed.
+
+Hosted availability is verified from GitHub's published
+[xcode-27 ARM64 manifest](https://github.com/actions/runner-images/blob/693a7c7b38612637b096bdd04dd4df230c3a8e7c/images/macos/xcode-27-arm64-Readme.md).
+This does not prove execution of the changed workflow; no hosted build was run.
+
+The actual installed SDK26.5 Alpha22 fails the revised package verifier with the
+specific SDK27 requirement. The preserved SDK27.2/sourceb74ec01698 app passes the
+same verifier, including ARM64/import/feature/license/OpenHTJ2K/signature gates.
+Its alpha1 argument is only a local format-check label; no tag/release was created.
+Private JSON retains each command/result and actual executable build record.
+
+Owner normally quit the first SDK27 control. Exact same 70187 binary then ran as
+PID12969/watcher12970, normal profile, interpolation initially OFF, sole runtime
+OpenHTJ2K0.27.0 verified. Existing process-latched ALCHEMY_WARNING_DIAGNOSTICS=1
+exposed already-implemented five-second counters; no instrumentation was added.
+Owner enabled interpolation and held the viewer visible/in front. Raw log rows
+and the extracted JSON agree. During22:44:39–22:45:09UTC (30seconds):
+
+| Existing counter | Start | End | Increase |
+| --- | ---: | ---: | ---: |
+| Generated encoded | 320 | 798 | 478 |
+| Generated submitted | 320 | 798 | 478 |
+| Generated positive presentation callbacks | 306 | 759 | 453 |
+| Real positive presentation callbacks | 320 | 798 | 478 |
+| Reported drops/cancellations/old callbacks/withheld | 0 | 0 | 0 |
+
+Source provenance: Bridge increments encoded/submitted only after native effect
+commit/interpolation-ready and presentation-ready respectively. Generated
+presentation requires finite positive CAMetalDrawable.presentedTime propagated
+through the Surface callback and per-pair duplicate suppression. This establishes
+native generated-presentation progress rather than inferring it from a menu,
+responsiveness, encode count or frame-profile stage. Independent source/raw-row
+review confirms the result in multiple intervals.
+
+Limits: the generated submitted-minus-presented deficit grows14→39 in the selected
+interval and continues growing later. Zero reported drops does not mean every
+optional generated submission displayed. Missing callbacks, output quality,
+physical scanout cadence, latency and net FPS benefit remain separate questions.
+The diagnostic process has opt-in work and cannot establish clean performance.
+Approximately16 real +15 generated positive callbacks/second here is functional
+proof, not a gain over the owner's uncaptured24–27FPS baseline. The owner asked
+whether the implementation is optimal; it is not established, and the callback
+deficit is a concrete future investigation lead. A comparable OFF/ON/OFF cadence
+and input-response test is next if selected, without new hot-path monitoring.
+
+The completed diagnostic watcher covers all1,402,729bytes from startup22:43:20
+through Goodbye22:47:21 and kernel exit, no ERROR/FATAL/crash/SDK rejection.
+Independent source-correlated triage confirms28 timeouts are known EventPoll
+requests held30–39seconds: source-expected no-event completion. Actual content
+failures remain13 HTTP403 textures and28 material-load failures across10 assets,
+with6 exhausting retries. They are not decoder/Metal failures or demonstrated
+interpolation regressions. One mirror-radiance warming/unadvertised warning has
+no later readiness witness, and one LLSD parse failure lacks causal attribution.
+Do not call this a warning-free session. Exact private receipts remain retained.
+Owner turned interpolation OFF and quit. Relaunched the same app normally as
+PID13744/watcher13745 at22:47:54, with diagnostic env absent and interpolation OFF
+at launch; actual writer FD, runtime sole OpenHTJ2K decoder and absence of detailed
+counter rows verified. This is the useful owner run, with continuous log watch.
+No capture/API validation layers were enabled for this proof.
+
+## Local qualification and handoff
+
+Integrated CI commit9367c38771 as651706947d; final local commit follows this ledger.
+All change paths are workflow/action, offline package verifier/tests and docs.
+Diff against main has no application/render/shader/presentation edits. Root main
+and the preserved accepted executables are unchanged.
+
+Actual checks:
+
+- Existing `.venv/bin/python -m unittest discover -s tools/metal/tests -v`:
+ 295 tests in20.518seconds, OK,1platform skip. Includes6 workflow tests (20
+ executions of shipped shell SDK guards) and25 package-verifier tests.
+ System Python lacked PyYAML for the first delegated focused attempt; existing
+ project venv resolves that, no dependency installation.
+- `tools/metal/doctor.sh --toolchain-only`: exit0, M1Max/ARM64/macOS27.3,
+ Xcode27.2/SDK27.2 Metal compiler available; explicitly no new GPU device probe.
+- Revised `verify_release.py` on actual70196/SDK26.5: expected exit1 specifically
+ requiring SDK27. Same verifier on sourceb74ec01698/70187/SDK27.2: exit0.
+ No tags/artifacts/releases were created or uploaded.
+- `python3 tools/metal/audit_gl.py --mode strict`: exit0,3678files,
+ 925informational/zero blocking/zero scan errors. Source policy is not runtime proof.
+- `python3 tools/metal/validate_harness.py`: initial stale compact-index failure
+ corrected with canonical `issue_index.py`; then exit0,51required files.
+- `git diff --check`: pass. YAML parsing and actual embedded guard shell execution
+ pass in the workflow tests. `actionlint` unavailable locally, explicitly unrun.
+- No new canonical application build/C++/GPU suite: no native source, shader,
+ build-generator or runtime configuration changed. Existing exact SDK27.2 binary
+ supplied the source-identical runtime control and package qualification. Hosted
+ CI must still build the pinned release configuration; its successful execution
+ is unproved until a separately authorized remote run.
+
+Normal owner run PID13744 retains a byte-zero actual-log watcher and actual
+writer-FD/sole OpenHTJ2K proof; detailed interpolation counters remain absent after
+diagnostic-env removal. Current run is deliberately left useful for the owner.
+Continue its log watch through actual Quit/crash; do not terminate it for this
+handoff. Raw receipts live only in the private issue67 diagnostic directory.
+
+Next selected boundary: review/accept and publish the scoped SDK configuration,
+then execute the hosted build/package check. The broader question of interpolation
+efficiency needs comparable displayed cadence, real throughput and control-response
+measurements, including the growing native-callback deficit. Do not equate this
+proof with optimal scheduling, doubled FPS, lower latency or quality acceptance.
+No remote push, main merge or release has been performed for this SDK repair.

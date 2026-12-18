@@ -3804,7 +3804,7 @@
       "id": "PPD-842",
       "title": "Interpolation reduces real-frame throughput and produces unstable pacing",
       "status": "investigating",
-      "next_action": "Follow the current [SDK27 investigation](work/active/issue-67-sdk27-investigation.md): installed70196 builtSDK26.5 rejects required infinite-camera interpolation while source-identical local70187 builtSDK27.2 stays responsive on macOS27.3. Correct release-toolchain qualification and inspect early unsupported-path admission before further pacing work; preserve all accepted UI/FPS/history contracts and defaultOFF. Full generated presentation rate remains unmeasured in this control."
+      "next_action": "Follow the current [SDK27 investigation](work/active/issue-67-sdk27-investigation.md): installed70196 builtSDK26.5 rejects required infinite-camera interpolation while source-identical local70187 builtSDK27.2 stays responsive on macOS27.3. Locally implemented Xcode27.2/SDK>=27 release/CI pin and packaged SDK gate; preserve accepted UI/FPS/history contracts, runtime26.0 and defaultOFF. Same-code SDK27.2 control proves generated native presentation. Finish local qualification; hosted execution remains unrun. Then investigate growing generated callback deficit and matched cadence/latency, without assuming this diagnostic run establishes performance."
     },
     {
       "id": "PPD-843",

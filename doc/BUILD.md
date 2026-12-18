@@ -7,11 +7,14 @@ viewer uses Metal and OpenHTJ2K for texture pixel decoding. The upstream
 ## Prerequisites
 
 Runtime and build requirements differ. The runtime deployment target is
-**macOS 26.0** (`indra/cmake/AlchemyTarget.cmake`). Building requires **Xcode with
-macOS SDK 26.4 or later**, including its Metal compiler, for native IM translation.
-The transition was checked with Xcode 26.6 / SDK 26.5 on an M1 Max. Use a complete
-Xcode installation, select it with `xcode-select`, accept its license and complete
-first launch. `xcrun --find metal` must succeed; Xcode can install a missing
+**macOS 26.0** (`indra/cmake/AlchemyTarget.cmake`). Full-feature release and CI
+builds require **macOS SDK 27 or later**, including its Metal compiler. Native IM
+translation requires SDK 26.4, but infinite-camera MetalFX interpolation needs
+camera APIs compiled with SDK 27 and available at runtime. An older-SDK binary
+cannot acquire those APIs after an OS update. Xcode 27.2 / SDK 27.2 was checked on
+an M1 Max; hosted jobs pin Xcode 27.2 on the ARM64 `xcode-27` image. Use a complete
+Xcode installation, select it with `DEVELOPER_DIR` or `xcode-select`, accept its
+license and complete first launch. `xcrun --find metal` must succeed; Xcode can install a missing
 MetalToolchain component with `xcodebuild -downloadComponent MetalToolchain`.
 
 Install Homebrew and Python 3.14, then use the same dependency lists as CI:

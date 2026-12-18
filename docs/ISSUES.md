@@ -1,6 +1,6 @@
 # Issues and known limitations
 
-- [Issue67 — SDK27 release compatibility investigation](metal/work/active/issue-67-sdk27-investigation.md): installed70196/SDK26.5 rejects infinite projection and owner ONstalls; source-identical70187/SDK27.2 is responsive on macOS27.3. Release toolchain/early-admission correction pending; current generated rate unmeasured.
+- [Issue67 — SDK27 release compatibility investigation](metal/work/active/issue-67-sdk27-investigation.md): local release/CI Xcode27.2 pin and packaged SDK>=27 gate; runtime26.0 retained. Same-code SDK27.2 control proves generated presentation; growing callback deficit and net benefit remain open. No hosted build/publication yet.
 
 - [Issue145 — default-off four-ray SSR review](metal/work/active/issue-145-ssr-grain.md): local70187/sourceb74ec01698 is open with the reference path active. Four focused and four existing API/GPU checks, CPU/tooling/app gates pass; owner floor/pan/stop review pending. Preserve accepted PPD628; no in-world gain or publication claim.
 - [Issue146 — Destinations zoom state](metal/work/active/issue-146-media-zoom.md): queued/recreated browser zoom repair is included in local70187. Optimized/sanitizer23-check controls and canonical CPU test pass; owner hover-flicker verification pending.
