@@ -217,3 +217,20 @@ efficiency needs comparable displayed cadence, real throughput and control-respo
 measurements, including the growing native-callback deficit. Do not equate this
 proof with optimal scheduling, doubled FPS, lower latency or quality acceptance.
 No remote push, main merge or release has been performed for this SDK repair.
+
+## Scoped main publication authorized
+
+After the local repair and proof, the owner explicitly directs merge/push to main,
+then a separate interpolation performance review. Scoped [PR151](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/151)
+contains this release SDK repair only. Initial pushed headc49781acf3; this final
+receipt-only update records authorization before merge. Main remainsaec7b4c771 at
+review. Actor/repository and branch/ruleset checks verified: no branch protection,
+active rulesets or required checks. Local checks remain as above; hosted docs,
+actionlint and optional native compilation are checked at the actual merge
+boundary. Do not equate queued optional native CI with success or use this as a
+release/publication request. The final guarded merge SHA/check state will be
+retained in the public PR/issue receipt and private integration record.
+
+Issue67/PPD842 remain open for performance, callback deficit, latency and mode/
+quality qualification. The owner selects that performance review next; no new
+scheduler/callback code or counter UI is part of this merge.
