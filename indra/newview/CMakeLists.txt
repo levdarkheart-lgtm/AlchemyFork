@@ -2901,6 +2901,17 @@ if(AL_BUILD_TESTS)
     INCLUDES ${llui_headers}
   )
   if(Python3_Interpreter_FOUND)
+    set(media_zoom_source "${CMAKE_CURRENT_BINARY_DIR}/media_zoom_generated.cpp")
+    add_custom_command(OUTPUT "${media_zoom_source}"
+      COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/media_zoom_source.py"
+        --emit-source "${media_zoom_source}"
+      DEPENDS llviewermedia.cpp tests/media_zoom_source.py tests/media_zoom_fixture.cpp
+      VERBATIM)
+    add_executable(almedia_zoom_tests "${media_zoom_source}")
+    target_link_libraries(almedia_zoom_tests PRIVATE al::flags)
+    add_test(NAME newview/media_zoom COMMAND almedia_zoom_tests)
+    set_tests_properties(newview/media_zoom PROPERTIES TIMEOUT 10 LABELS "alchemy-bin")
+
     set(url_trust_source "${CMAKE_CURRENT_BINARY_DIR}/url_notification_trust_generated.cpp")
     add_custom_command(OUTPUT "${url_trust_source}"
       COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/url_notification_trust_test.py"
