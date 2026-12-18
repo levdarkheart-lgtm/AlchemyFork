@@ -14144,6 +14144,8 @@ or claim a runtime speedup from correcting conservative accounting alone.
 
 - 2026-11-22 current-truth reconciliation: Current Verification/Next action now distinguish the implemented or completed scoped result from retained failures and unexecuted owner/runtime gates. Source/history proof: performance-investigation-20261122.md exactMST joins. No new build, viewer run, GPU measurement, owner acceptance or push scope is inferred by this documentation correction.
 
+- 2026-12-18: Issue142 owner-prepared70173 club timeline records a separate240.711ms addResourceToList/ALMetalBuffer::create block during UI/text LLRender flush. This is native resource allocation under detailed capture, separate from observed-zero shadow-worker joins. The observed domain is consistent with this existing profiler-context record; common cause/capture-OFF recurrence is not established, no new lock/resource repair selected. Private142 CPU report retains exact syscall/scheduler attribution and source.
+
 ## PPD-569 — Early Home GPU replay reports missing-binding insights
 
 - Status: investigating

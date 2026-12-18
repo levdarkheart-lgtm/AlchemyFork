@@ -4,7 +4,7 @@ Tracking: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/142
 
 Owner authorizes the next grouped shadow preparation/serial-admission improvement
 and a later recording. Preserve the accepted70157 stack being promoted in141.
-New work remains local and unqualified: serial encoding before predecessor join,
+New work remains local, with native qualification and the first club recording below: serial encoding before predecessor join,
 unused camera work, small-family packet copies, private working-set lookup, and
 bounded opt-in per-view admission evidence. No new worker slots, weaker budgets,
 quality/visibility reductions or per-frame caches. Do not include this work in
@@ -93,3 +93,52 @@ per-view admission reasons are available without Frame Profile/StageTiming
 disabling overlap, then one short CPU/GPU timeline. No new viewer/capture was
 started during this qualification. Serial cause and saving remain unmeasured;
 owner acceptance pending, local-only142 scope.
+
+## Owner-prepared70173 club test — 18December2026
+
+The owner says ready at the club, same full-screen Spatial75%/EDR/High2 view.
+Exact70173/source73f588fcbb launches13:46:46UTC, PID73157/watcher73158; actual
+OpenHTJ2K0.27 pixel decoder and independent writer-FD binding verified. Initial
+session-file switches read OFF; one explicit live activation of the four selected
+shadow/lamp controls reads back true and is reverified before recording.
+Interpolation/probe walk remain OFF. No agent avatar/camera/environment action.
+
+One5s native recording has5.954096s actual data. Recorder controller hits120s
+finalization deadline; failed receipt retained. Its296371842B trace survives and
+opens, TOC plus9native exports finish exit0. Actual CPU0..5.95409584s is gap/overlap
+free, GPU0.289242458..5.869497291s; independent qualification succeeds. No repeat.
+
+Native common5s window: Running92.67%, Blocked304.877ms, blocked shadow joins0
+(vs70157:87.57%,580.005ms,275.772ms). Viewer-reported GPU Active union73.970%
+(vs62.595%);1.052053s of main Running still has no reported viewer GPU execution.
+CPU production remains the observed primary limit. A separate240.711ms Apple
+resource-list lock is in UI/text buffer creation, not shadow/GPU completion;
+existing PPD568 retains capture-OFF uncertainty and no production lock repair.
+
+139complete main invocations answer actual serial admission: all4sun views have
+median native batches216/583/395/57, below1024, no predecessor and2free slots;
+no task attempted. Both projectors (1971/2590median batches) successfully use
+workers139/139; no budget/native-group/adoption/diagnostic/StageTiming refusals.
+Mean main busy times: cull4.098ms, capture5.197ms, serial encoding1.960ms. Worker
+CPU8.832ms overlaps main. Submicrosecond join timing is below useful precision;
+scheduler/syscall proof finds zero blocked joins. No failed/canceled views.
+
+GPU interior123HasPresent CPU-submission periods average43.613ms vs70157's56.351ms;
+reported GPUunion32.643vs35.187ms/period. These are instrumented command periods,
+not displayFPS/latency. Camera differs2.12556m/10.6297degrees, time/crowd/probes
+differ and70173 adds CPU telemetry; no isolated causal speedup. Two unmatched
+GPU/two unmatched CPU command IDs limit command attribution. Counter global
+losses and256MiB cap after the recording remain documented, complete cohort
+coverage proved. No native GPU compiler/validation/per-draw execution claim.
+
+Owner closes viewer; normalQuit13:56:38UTC, both processes absent. Complete
+2561099B log exactly equals watcher copy;145WARN/0ERROR-FATAL, no sampled native
+execution failures. Asset/material/texture/animation failures and one OpenHTJ2K
+SOT parse failure remain open, not decoder fallback or attributed to this patch.
+
+Private report for another reviewer:
+`/Users/dekstroza/.codex/private/alchemy/issue-141-club-cpu-20261217/shadow-preparation/REPORT.md`.
+Raw run is `club-candidate-20261218T134646Z/`; CPU/GPU/admission/log reports and
+reproducible scripts retain all failed/salvaged stages and collector limitations.
+The remaining larger CPU target is~9.3ms shadow cull/preparation. Owner acceptance
+and any push/PR/main promotion of142 remain pending; no further capture selected.
