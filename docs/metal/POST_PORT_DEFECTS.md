@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-859 -->
+<!-- next-defect-id: PPD-860 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20923,3 +20923,21 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 ### History
 
 - 2026-12-18: Registered separately from verified PPD628 so broader-angle/residual investigation does not erase the accepted69527result. Main490208 baseline, current native shader blob matches70173; recent five-performance promotion does not change SSR tracing policy. Owner requests Aurora, Firestorm and official viewer comparison. Rendering implementation unchanged.
+
+## PPD-859 — Media zoom requests are lost before browser creation
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue146 media browser zoom state
+- Discovered: 2026-12-18
+- Original reference: Native main490208a262, LLViewerMediaImpl::setPageZoomFactor and initializePlugin in indra/newview/llviewermedia.cpp.
+- Evidence: [Issue146](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/146), [local investigation](work/active/issue-146-media-zoom.md). Owner70176 recording shows fixed Destinations floater bounds while embedded content alternates approximately1x/2x during hover. Source independently drops requests made before the plugin exists and can replace a newer requested zoom with the previous plugin's initialization value on recreation.
+- Next action: Root reviews and integrates the small local state repair, qualifies the combined native viewer, then obtains the owner hover check and any necessary actual requested/applied zoom observation. Do not equate the CPU state repair with proof of the recorded flicker's cause.
+- Verification: Product commit5ebe6bd2b3 retains requests before creation and through recreation, without repeating unchanged live requests. Complete source-extracted setter/initializePlugin fixture: unchanged main490 control fails10of23checks, candidate23of23pass in optimized ARM64 and ASan/UBSan builds. Diff check passes. Full viewer/canonical CTest/GPU/live checks not run by this worker. The current session logs distinct guide and welcome-pack media pages on one origin plus shared-daemon registrations, but contain no actual/requested browser zoom values. A shared-origin zoom contention mechanism remains a hypothesis.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-18: Separate issue filed using the verified repository/account after preserving the owner recording privately. No matching earlier defect found; Issue20/PPD656/657 callback/extent repairs remain distinct. Registered before repair. No live UI/process/profile change, capture, viewer build or launch for this intake.
+- 2026-12-18: Local state repair and focused positive/negative controls pass as above. The separate146 branch reserves859while858lives in the concurrent145 branch; standalone harness therefore reports the deliberate register gap and stale compact index. Root must combine the two records and regenerate the index before claiming documentation qualification. No source push or owner visual acceptance.

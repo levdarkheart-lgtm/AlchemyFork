@@ -3859,6 +3859,12 @@
       "title": "Residual SSR terrace peppering becomes conspicuous at shallow view angles",
       "status": "investigating",
       "next_action": "Owner authorizes a default-off Class3 evenly distributed four-ray opaque PBR experiment, keeping the current path for comparison. Reuse applicable PPD628 actual terrace attribution; qualify reference-OFF parity and scoped candidate execution, then owner stationary/pan/stop review. Preserve four-ray count, water/legacy/transparent rules and current session."
+    },
+    {
+      "id": "PPD-859",
+      "title": "Media zoom requests are lost before browser creation",
+      "status": "investigating",
+      "next_action": "Root reviews and integrates the small local state repair, qualifies the combined native viewer, then obtains the owner hover check and any necessary actual requested/applied zoom observation. Do not equate the CPU state repair with proof of the recorded flicker's cause."
     }
   ]
 }

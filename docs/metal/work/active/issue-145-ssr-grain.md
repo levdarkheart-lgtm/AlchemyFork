@@ -184,3 +184,23 @@ build, application identity/decoder/signature checks. Owner stationary/pan/stop
 quality acceptance remains separate. Current70176 is still owner-running; new
 issue145 build tree/app will not overwrite it. Ask for normal closure only when
 the qualified candidate is ready to launch.
+
+
+## Local combined review build
+
+Issue146's separately committed narrow media-zoom repair is included only on
+codex/issue-145-ssr-review-build for the owner's combined review. Independent
+issue145 and issue146 source branches remain separate; no push is authorized.
+The reviewed media change stores pre-plugin zoom requests and retains the latest
+request across browser recreation. Its source-extracted optimized and sanitizer
+CPU fixtures pass23/23, while unchanged main fails10/23. This is a proved state
+repair; Destinations hover-flicker attribution/acceptance is still pending.
+
+The initial fresh issue145 build was explicitly stopped after partial compilation;
+its log is retained, not counted as a passing build. The review build reuses only
+the existing issue141 build in its original physical checkout, switched from clean
+693e960 production lineage to the exact issue145 source, then combined with the
+media fix. Canonical configuration restores VCPKG_MANIFEST_INSTALL=ON, uses the
+receipt-checked shared public dependencies, and stages the distinct Alchemy SSR
+Sampling Review app. No CMake cache or owned objects were copied to another
+worktree. The accepted70176 app's hashes are retained for before/after proof.
