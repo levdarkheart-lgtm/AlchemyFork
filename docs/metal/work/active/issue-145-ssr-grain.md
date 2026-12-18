@@ -125,3 +125,26 @@ the existing ray count, retaining the current reference. Deterministic sampling 
 not a guarantee against grain, banding or motion instability. Changing only hit
 confidence biases the probe/reflection balance, and a perfect mirror ray changes
 roughness semantics. None is selected or implemented as a verified repair here.
+
+
+## Owner Firestorm comparison with SSR ON
+
+The owner supplied the same Home area at roughly the same time in Firestorm and
+native Alchemy, reporting native exposure1 / tone-map mix.75, and explicitly
+confirmed Firestorm SSR ON. Default-OFF presets do not explain this pair. Native
+is visibly brighter across foliage/furniture as well as the grainy terrace.
+Exact camera/extents and Firestorm transfer controls are not all matched, so this
+is not an isolated SSR or normalized FPS comparison. Both originals are retained
+privately with DisplayP3 metadata and SHA256 receipts.
+
+Exposure1 and mix.75 have direct Firestorm counterparts and the ACES Hill curve
+matches. Active automatic exposure and EDR output are not proven for the images;
+native startup explicitly reported auto-adjust OFF. SDR clamp-order differences
+have the opposite sign to the brighter-native hypothesis for equal nonnegative
+HDR inputs. Separate pre-transfer SSR variance from broader illumination/transfer
+before attributing the full discrepancy. No rendering changes have been made.
+
+Owner manually reopened qualified70176 as PID99055. Exact binaryhash/writerFD and
+OpenHTJ2K were verified; existing contents scanned and new continuous watcher99384
+attached. Coverage before attachment is not continuous review. No UI, camera,
+environment, profile or process changes were made by this workflow.
