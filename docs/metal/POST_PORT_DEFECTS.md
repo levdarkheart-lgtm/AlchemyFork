@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-858 -->
+<!-- next-defect-id: PPD-860 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20906,3 +20906,44 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 ### History
 
 - 2026-12-17: Discovered by stronger allocation-fault validation during CPU shadow lookup work. Baseline reproduces; no production repair selected. Newer-owner/serial rescue remains the separately tested existing contract. No native/GPU fault or ordinary-viewer symptom is inferred from this injected allocation failure.
+
+## PPD-858 — Residual SSR terrace peppering becomes conspicuous at shallow view angles
+
+- Status: investigating
+- Confirmation: reported
+- Owner: Issue145 main-world reflection quality investigation
+- Discovered: 2026-12-18
+- Original reference: Four owner18December screenshots of terrace/pool-floor tiles at steep and shallow camera pitch, with owner SSR-off control removing grain. Linked earlier accepted PPD628 minimum-four sampling, residual retained.
+- Evidence: [Issue145 source and actual-frame plan](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/145). Native source retains randomized rough SSR, explicit angle fade and same-pixel resolve; current screenshot bound material/SSR intermediate still requires proof.
+- Next action: Owner authorizes a default-off Class3 evenly distributed four-ray opaque PBR experiment, keeping the current path for comparison. Reuse applicable PPD628 actual terrace attribution; qualify reference-OFF parity and scoped candidate execution, then owner stationary/pan/stop review. Preserve four-ray count, water/legacy/transparent rules and current session.
+- Verification: Owner reports SSR-off removes the new images' peppering. Prior actual terrace inputs prove SSR-dependent HDR grain and four-ray reduction, not current angle/magnitude. Source angle fade is consistent; no new fix, current GPU capture, other-viewer image parity or causal regression claim.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-18: Registered separately from verified PPD628 so broader-angle/residual investigation does not erase the accepted69527result. Main490208 baseline, current native shader blob matches70173; recent five-performance promotion does not change SSR tracing policy. Owner requests Aurora, Firestorm and official viewer comparison. Rendering implementation unchanged.
+
+- 2026-12-18: Owner-authorized Class3 default-OFF four-ray candidate70187/sourceb74ec01698 passes four focused API/GPU cases including accepted-library OFF stored-HDR equality and other-material controls, four existing affected GPU suites, CPU/tooling/app gates. Initial forward-depth fixture route expectation failure retained and corrected to the existing reverse-only certificate. Review viewer opened; owner stationary/pan/stop acceptance pending, no measured in-world benefit or push.
+
+- 2026-12-18: Concurrent145 record retained in the scoped146 register to preserve stable contiguous IDs. SSR implementation is tracked in Issue145; this146 branch includes no SSR product changes.
+
+## PPD-859 — Media zoom requests are lost before browser creation
+
+- Status: verified
+- Confirmation: source_confirmed
+- Owner: Issue146 media browser zoom state
+- Discovered: 2026-12-18
+- Original reference: Native main490208a262, LLViewerMediaImpl::setPageZoomFactor and initializePlugin in indra/newview/llviewermedia.cpp.
+- Evidence: [Issue146](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/146), [local investigation](work/active/issue-146-media-zoom.md). Owner70176 recording shows fixed Destinations floater bounds while embedded content alternates approximately1x/2x during hover. Source independently drops requests made before the plugin exists and can replace a newer requested zoom with the previous plugin's initialization value on recreation.
+- Next action: Publish the owner-accepted scoped146 branch and draft PR under standing authorization; main merge still needs separate explicit owner authorization. Retain the shared-origin mechanism as a hypothesis rather than claiming an isolated runtime causal proof.
+- Verification: Owner confirms “destinations is fixed” on canonical review70187/sourceb74ec01698bf158c931c388a7a22cc666fcade23; scoped media source/fixtures are byte-identical to5ebe6bd2b3. Canonical newview/media_zoom and native preferences/preset checks, ARM64/source/OpenHT/owned-import and strict deep ad-hoc signature gates pass. Complete source-extracted setter/initializePlugin fixture: unchanged main490control fails10of23checks, candidate23of23pass optimized ARM64 and ASan/UBSan. Shared-origin contention remains source-supported without isolated actual-zoom trace; owner acceptance establishes the reported repair, not that causal mechanism.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-18: Separate issue filed using the verified repository/account after preserving the owner recording privately. No matching earlier defect found; Issue20/PPD656/657 callback/extent repairs remain distinct. Registered before repair. No live UI/process/profile change, capture, viewer build or launch for this intake.
+- 2026-12-18: Local state repair and focused positive/negative controls pass as above. The separate146 branch reserves859while858lives in the concurrent145 branch; standalone harness therefore reports the deliberate register gap and stale compact index. Root must combine the two records and regenerate the index before claiming documentation qualification. No source push or owner visual acceptance.
+
+- 2026-12-18: Owner explicitly confirms “destinations is fixed” on review70187/sourceb74ec01698bf158c931c388a7a22cc666fcade23. Scoped media source and fixture are byte-identical to5ebe6bd2b3. Canonical combined build, newview/media_zoom and native preferences/preset checks, ARM64/source/OpenHT/owned-import and strict deep ad-hoc signature gates pass. This accepts the reported Destinations repair, not an isolated proof of shared-origin zoom contention. Standing2026-11-30 authorization now covers scoped branch publication and a draft PR; main merge/release remain unapproved. Concurrent858record and compact index are reconciled for standalone qualification; the earlier failed gap/index check remains in history.

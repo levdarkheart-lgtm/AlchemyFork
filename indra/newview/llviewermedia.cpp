@@ -1995,7 +1995,8 @@ bool LLViewerMediaImpl::initializePlugin(const std::string& media_type)
         // Save the previous media source's last set size before destroying it.
         mMediaWidth = mMediaSource->getSetWidth();
         mMediaHeight = mMediaSource->getSetHeight();
-        mZoomFactor = mMediaSource->getZoomFactor();
+        // mZoomFactor owns the latest request; the plugin getter retains its
+        // initialization value even after set_page_zoom_factor messages.
     }
 
     // Always delete the old media impl first.
@@ -2360,9 +2361,16 @@ void LLViewerMediaImpl::clearCache()
 //////////////////////////////////////////////////////////////////////////////////////////
 void LLViewerMediaImpl::setPageZoomFactor( double factor )
 {
-    if(mMediaSource && factor != mZoomFactor)
+    if (factor == mZoomFactor)
     {
-        mZoomFactor = factor;
+        return;
+    }
+
+    // Hidden preloaded controls request zoom before navigation creates a plugin.
+    // initializePlugin passes this retained value to the new source.
+    mZoomFactor = factor;
+    if (mMediaSource)
+    {
         mMediaSource->set_page_zoom_factor( factor );
     }
 }
