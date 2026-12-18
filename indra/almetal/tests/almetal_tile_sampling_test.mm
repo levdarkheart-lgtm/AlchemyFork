@@ -210,19 +210,21 @@ struct TileSsrFixture : Fixture
         REQUIRE(std::abs(actual_roughness-roughness)<1.f/255.f);
     }
 
-    TileImage consume(const ALMetalRenderTarget& g,const std::array<float,16>& raster,unsigned budget)
+    TileImage consume(const ALMetalRenderTarget& g,const std::array<float,16>& raster,unsigned budget,
+                      bool stratified = false)
     {
         ALMetalWorldScreenSpaceReflections ssr;
         ssr.constants.trace[0]=25.f;ssr.constants.trace[1]=.1f;
         ssr.constants.trace[2]=.04f;ssr.constants.trace[3]=.001f;
         ssr.constants.sampling[0]=float(budget);ssr.constants.sampling[1]=1.6f;
+        ssr.constants.config[2]=stratified;
         std::array<float,16> camera_inverse{};identity(camera_inverse.data());const double origin[3]{};
         REQUIRE(history.bind(ssr,camera_inverse.data(),origin,&error));
         ALMetalWorldBaseLightingScene base;base.gbuffer=&g;base.light_map=light_map;
         base.reflection_probes=&probes;base.hdr=true;base.screen_space_reflections=budget?&ssr:nullptr;
         const auto current_inverse=tileInverse(raster);
         std::copy(current_inverse.begin(),current_inverse.end(),base.constants.inverse_projection);
-        base.constants.config[0]=1;base.constants.light_direction[2]=1.f;base.constants.surface[1]=1.f;
+        base.constants.config[0]=reverse_z;base.constants.light_direction[2]=1.f;base.constants.surface[1]=1.f;
         auto output=renderer->renderBaseLighting(base,&error);INFO(error);REQUIRE(output);
         std::vector<TileHalf> halves(TW*TH);
         REQUIRE(output->colorTexture(0)->readback(*device,0,0,{},halves.data(),TW*8,&error));
@@ -351,12 +353,77 @@ TEST_CASE("Constant PBR receivers characterize rough SSR before reconstruction a
     }
 }
 
+TEST_CASE("Stratified four-ray SSR is deterministic and leaves other ray counts unchanged",
+          "[metal][tile-sampling][ssr-stratified-four]")
+{
+    const bool reverse = GENERATE(false, true);
+    TileSsrFixture f(false, reverse);
+    for (const float angle : {1.0471975512f, 1.1344640138f})
+    {
+        CAPTURE(reverse, angle);
+        auto receiver = f.receiver(f.receiverBatch(.20075f, angle), f.projection);
+        f.checkReceiver(*receiver, .20075f);
+        const auto off = f.consume(*receiver, f.projection, 4, false);
+        const auto on = f.consume(*receiver, f.projection, 4, true);
+        CHECK(on != off);
+        CHECK(f.consume(*receiver, f.projection, 4, true) == on);
+        CHECK(f.consume(*receiver, f.projection, 4, false) == off);
+        const auto no_ssr = f.consume(*receiver, f.projection, 0);
+        CHECK(tileMetrics(on, no_ssr).mae > 1.e-5);
+        const auto reference = f.consume(*receiver, f.projection, 128);
+        const auto before = tileMetrics(off, reference), after = tileMetrics(on, reference);
+        // Characterization, not an acceptance threshold or an in-world result.
+        std::cout << "Four-ray SSR comparison: reverse=" << reverse << " angle=" << angle
+                  << " referenceMAE=" << before.mae << " stratifiedMAE=" << after.mae
+                  << " referenceGrain=" << before.gradient_rms
+                  << " stratifiedGrain=" << after.gradient_rms
+                  << " stratifiedLuminanceBias=" << after.luminance_bias << '\n';
+        for (const unsigned budget : {0u, 1u, 3u})
+        {
+            CAPTURE(budget);
+            CHECK(f.consume(*receiver, f.projection, budget, true) ==
+                  f.consume(*receiver, f.projection, budget, false));
+        }
+        // A larger budget that actually selects six rays retains the reference.
+        auto six = f.receiver(f.receiverBatch(.35f, angle), f.projection);
+        CHECK(f.consume(*six, f.projection, 16, true) ==
+              f.consume(*six, f.projection, 16, false));
+        auto mirror = f.receiver(f.receiverBatch(0.f, angle), f.projection);
+        CHECK(f.consume(*mirror, f.projection, 4, true) ==
+              f.consume(*mirror, f.projection, 4, false));
+    }
+}
+
+TEST_CASE("Stratified SSR disabled preserves the accepted shader library output",
+          "[metal][tile-sampling][.ssr-stratified-reference]")
+{
+    const char* baseline = std::getenv("ALCHEMY_SSR_REFERENCE_LIBRARY");
+    REQUIRE(baseline);
+    REQUIRE(std::filesystem::is_regular_file(baseline));
+    const bool reverse = GENERATE(false, true);
+    TileSsrFixture f(false, reverse);
+    for (const float angle : {1.0471975512f, 1.1344640138f})
+    {
+        CAPTURE(reverse, angle);
+        auto receiver = f.receiver(f.receiverBatch(.20075f, angle), f.projection);
+        const auto candidate = f.consume(*receiver, f.projection, 4, false);
+        REQUIRE(f.renderer->reloadShaders(std::string(baseline), &f.error));
+        const auto accepted = f.consume(*receiver, f.projection, 4, false);
+        CHECK(candidate == accepted);
+        std::array<ALMetalWorldGBufferRenderer*, 1> owners{{f.renderer.get()}};
+        REQUIRE(ALMetalWorldGBufferRenderer::reloadSharedShaders(*f.data, owners, &f.error));
+        CHECK(f.consume(*receiver, f.projection, 4, false) == accepted);
+    }
+}
+
 TEST_CASE("Memoryless SSR preserves serial main lighting and its published history",
           "[metal][main-lighting-renderpass][ssr-tile-parity]")
 {
     const bool infinite_history = GENERATE(false, true);
-    CAPTURE(infinite_history);
-    TileSsrFixture f(infinite_history);
+    const bool stratified = GENERATE(false, true);
+    const bool reverse = GENERATE(false, true);
+    CAPTURE(infinite_history, stratified, reverse);
+    TileSsrFixture f(infinite_history, reverse);
     if (f.device->info().highest_apple_family < 7)
         SKIP("The tile SSR layout requires Apple GPU family 7 or later");
     f.data->beginFrame(++f.data_world);
@@ -429,6 +496,7 @@ TEST_CASE("Memoryless SSR preserves serial main lighting and its published histo
     ssr.constants.trace[3] = .001f;
     ssr.constants.sampling[0] = 4.f;
     ssr.constants.sampling[1] = 1.6f;
+    ssr.constants.config[2] = stratified;
     float camera_inverse[16];
     identity(camera_inverse);
     const double origin[3]{};
@@ -448,7 +516,7 @@ TEST_CASE("Memoryless SSR preserves serial main lighting and its published histo
     base.hdr = base.carry_depth = base.borrow_depth = base.depth_stencil_shader_read = true;
     base.diagnostic_view.view_kind = 1;
     std::copy(f.inverse.begin(), f.inverse.end(), base.constants.inverse_projection);
-    base.constants.config[0] = 1;
+    base.constants.config[0] = reverse;
     base.constants.light_direction[2] = 1.f;
     base.constants.surface[1] = 1.f;
     base.constants.sky[0] = base.constants.sky[1] = 1;
@@ -479,7 +547,8 @@ TEST_CASE("Memoryless SSR preserves serial main lighting and its published histo
     local.lights = &light;
     local.light_count = 1;
     local.additive_pass_count = 2;
-    local.hdr = local.reverse_z = true;
+    local.hdr = true;
+    local.reverse_z = reverse;
     std::copy(f.inverse.begin(), f.inverse.end(), local.inverse_projection);
 
     ALMetalWorldProjectorLight beam;
@@ -502,7 +571,8 @@ TEST_CASE("Memoryless SSR preserves serial main lighting and its published histo
     projector.lights = &beam;
     projector.light_count = 1;
     projector.additive_pass_count = 2;
-    projector.hdr = projector.normal_hdr = projector.reverse_z = true;
+    projector.hdr = projector.normal_hdr = true;
+    projector.reverse_z = reverse;
     std::copy(f.inverse.begin(), f.inverse.end(), projector.inverse_projection);
 
     struct RestoreTiming

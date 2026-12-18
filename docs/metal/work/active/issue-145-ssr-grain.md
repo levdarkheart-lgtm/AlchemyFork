@@ -148,3 +148,39 @@ Owner manually reopened qualified70176 as PID99055. Exact binaryhash/writerFD an
 OpenHTJ2K were verified; existing contents scanned and new continuous watcher99384
 attached. Coverage before attachment is not continuous review. No UI, camera,
 environment, profile or process changes were made by this workflow.
+
+
+## Authorized four-ray quality experiment
+
+Owner explicitly requests evenly distributed four-ray SSR, default off, retaining
+the current path, then a built/running review viewer. Class3 quality experiment;
+no exact-image or performance improvement is promised. Reuse PPD628 actual terrace
+SSR/HDR attribution for this bounded follow-up; current broader-angle magnitude
+remains unqualified. The later Firestorm screenshot pair is out of this scope by
+owner direction.
+
+RenderMetalSSRStratifiedFourRays is nonpersistent/default false and exposed as
+Develop > Rendering > Evenly Distributed Four-Ray SSR (Experiment). Only ordinary
+main-view opaque PBR with exactly four effective rays qualifies. Shared shader
+helpers default ineligible; water, legacy, transparency, mirror rays, other sample
+counts and snapshot/probe/hero/HUD views retain the reference. All reconstruction
+modes consume the same SSR producer. No new pass, texture, CPU readback, per-frame
+allocation or timing diagnostics is introduced.
+
+The candidate uses one normal-anchored orthonormal basis and four points
+(+/-1/sqrt(3), +/-1/sqrt(3)). Coefficient centroid/covariance match the original
+uniform square before normalization; replacing its distribution with one ring is
+a deliberate quality difference. A guarded least-aligned-axis fallback handles
+near-parallel normal/ray basis construction. Angle fade, roughness spread, hit
+confidence, probe fallback, traversal and existing four-ray allocation are retained.
+Fixed orientation can cause structured aliasing or multiple reflected edges;
+identical ray count does not guarantee identical cost.
+
+Validation selected: accepted-library vs candidate OFF exact HDR control; ON
+finite/deterministic/actually changed PBR output, excluded counts/mirror exact;
+forward/reverse depth; memoryless vs fused full-lighting depth/stencil/history
+parity with OFF/ON; focused existing SSR/material/water suites; canonical native
+build, application identity/decoder/signature checks. Owner stationary/pan/stop
+quality acceptance remains separate. Current70176 is still owner-running; new
+issue145 build tree/app will not overwrite it. Ask for normal closure only when
+the qualified candidate is ready to launch.

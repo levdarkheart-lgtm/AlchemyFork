@@ -20915,7 +20915,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Discovered: 2026-12-18
 - Original reference: Four owner18December screenshots of terrace/pool-floor tiles at steep and shallow camera pitch, with owner SSR-off control removing grain. Linked earlier accepted PPD628 minimum-four sampling, residual retained.
 - Evidence: [Issue145 source and actual-frame plan](work/active/issue-145-ssr-grain.md). Native source retains randomized rough SSR, explicit angle fade and same-pixel resolve; current screenshot bound material/SSR intermediate still requires proof.
-- Next action: Complete pinned Aurora/Firestorm/official/Alchemy comparison and inspect current bound floor roughness/normal plus raw SSR radiance/confidence in a matched actual frame before behavioral repair. Preserve PPD628 acceptance and owner camera/session; no blind ray-budget, blur or quality change.
+- Next action: Owner authorizes a default-off Class3 evenly distributed four-ray opaque PBR experiment, keeping the current path for comparison. Reuse applicable PPD628 actual terrace attribution; qualify reference-OFF parity and scoped candidate execution, then owner stationary/pan/stop review. Preserve four-ray count, water/legacy/transparent rules and current session.
 - Verification: Owner reports SSR-off removes the new images' peppering. Prior actual terrace inputs prove SSR-dependent HDR grain and four-ray reduction, not current angle/magnitude. Source angle fade is consistent; no new fix, current GPU capture, other-viewer image parity or causal regression claim.
 - Owner verification: pending
 - Push approval: not_granted
