@@ -27,6 +27,7 @@ constexpr unsigned TW = 96, TH = 64, TP = 18;
 using TilePixel = std::array<float,4>;
 using TileHalf = std::array<__fp16,4>;
 using TileImage = std::vector<TilePixel>;
+using TileBits = std::vector<std::array<std::uint16_t,4>>;
 
 std::array<float,16> tileInverse(const std::array<float,16>& value)
 {
@@ -211,7 +212,7 @@ struct TileSsrFixture : Fixture
     }
 
     TileImage consume(const ALMetalRenderTarget& g,const std::array<float,16>& raster,unsigned budget,
-                      bool stratified = false)
+                      bool stratified = false, TileBits* raw_bits = nullptr)
     {
         ALMetalWorldScreenSpaceReflections ssr;
         ssr.constants.trace[0]=25.f;ssr.constants.trace[1]=.1f;
@@ -228,6 +229,12 @@ struct TileSsrFixture : Fixture
         auto output=renderer->renderBaseLighting(base,&error);INFO(error);REQUIRE(output);
         std::vector<TileHalf> halves(TW*TH);
         REQUIRE(output->colorTexture(0)->readback(*device,0,0,{},halves.data(),TW*8,&error));
+        if (raw_bits)
+        {
+            static_assert(sizeof(TileHalf) == sizeof(TileBits::value_type));
+            raw_bits->resize(halves.size());
+            std::memcpy(raw_bits->data(), halves.data(), halves.size() * sizeof(TileHalf));
+        }
         TileImage result(halves.size());
         for(unsigned i=0;i<halves.size();++i)for(unsigned channel=0;channel<4;++channel)
         {result[i][channel]=halves[i][channel];REQUIRE(std::isfinite(result[i][channel]));}
@@ -391,6 +398,27 @@ TEST_CASE("Stratified four-ray SSR is deterministic and leaves other ray counts 
         auto mirror = f.receiver(f.receiverBatch(0.f, angle), f.projection);
         CHECK(f.consume(*mirror, f.projection, 4, true) ==
               f.consume(*mirror, f.projection, 4, false));
+
+        // Legacy deferred materials can select four rough rays too. Their
+        // default glossiness .5 is below the opaque SSR threshold, so use
+        // .8 and require a real reflection before accepting this control.
+        auto legacy_draw = f.receiverBatch(.20075f, angle);
+        legacy_draw.pbr_slot_count = 0;
+        legacy_draw.material_slot_count = 1;
+        auto& legacy = legacy_draw.materialSlots()[0];
+        legacy.normal_texture = f.flat;
+        legacy.specular_texture = f.orm;
+        legacy.specular_color[0] = .5f;
+        legacy.specular_color[1] = .7f;
+        legacy.specular_color[2] = .3f;
+        legacy.specular_color[3] = .8f;
+        legacy.env_intensity = .8f;
+        auto legacy_receiver = f.receiver(legacy_draw, f.projection);
+        TileBits legacy_off_bits, legacy_on_bits;
+        const auto legacy_off = f.consume(*legacy_receiver, f.projection, 4, false, &legacy_off_bits);
+        f.consume(*legacy_receiver, f.projection, 4, true, &legacy_on_bits);
+        CHECK(legacy_on_bits == legacy_off_bits);
+        CHECK(tileMetrics(legacy_off, f.consume(*legacy_receiver, f.projection, 0)).mae > 1.e-5);
     }
 }
 
@@ -406,13 +434,15 @@ TEST_CASE("Stratified SSR disabled preserves the accepted shader library output"
     {
         CAPTURE(reverse, angle);
         auto receiver = f.receiver(f.receiverBatch(.20075f, angle), f.projection);
-        const auto candidate = f.consume(*receiver, f.projection, 4, false);
+        TileBits candidate, accepted, restored;
+        f.consume(*receiver, f.projection, 4, false, &candidate);
         REQUIRE(f.renderer->reloadShaders(std::string(baseline), &f.error));
-        const auto accepted = f.consume(*receiver, f.projection, 4, false);
+        f.consume(*receiver, f.projection, 4, false, &accepted);
         CHECK(candidate == accepted);
         std::array<ALMetalWorldGBufferRenderer*, 1> owners{{f.renderer.get()}};
         REQUIRE(ALMetalWorldGBufferRenderer::reloadSharedShaders(*f.data, owners, &f.error));
-        CHECK(f.consume(*receiver, f.projection, 4, false) == accepted);
+        f.consume(*receiver, f.projection, 4, false, &restored);
+        CHECK(restored == accepted);
     }
 }
 
