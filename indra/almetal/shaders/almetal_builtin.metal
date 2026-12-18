@@ -7534,6 +7534,7 @@ static float4 almetal_sample_ssr_pattern(
     sampler color_sampler, sampler depth_sampler,
     constant ALMetalWorldScreenSpaceReflectionConstants& ssr,
     float3 receiver_geometric_normal,
+    bool opaque_pbr = false,
     texture2d<float, access::read> nearest_bounds = {},
     uint2 bound_dimensions = 0u)
 {
@@ -7572,25 +7573,62 @@ static float4 almetal_sample_ssr_pattern(
         ? min(4, maximum_samples) : 1;
     const int total_samples = clamp(
         int(ceil(ssr.sampling.x * roughness)), minimum_samples, maximum_samples);
+    const bool stratified_four = opaque_pbr && !transparent &&
+        ssr.config.z == 1u && total_samples == 4;
+    float3 stratified_tangent = 0.0;
+    float3 stratified_bitangent = 0.0;
+    if (stratified_four)
+    {
+        // One common basis keeps the four quadrants balanced. Independent
+        // per-ray bases or pixel rotations would reintroduce clustering/noise.
+        float3 tangent = cross(normal, ray_direction);
+        if (dot(tangent, tangent) < 0.0001)
+        {
+            const float3 a = abs(ray_direction);
+            const float3 axis = a.x <= a.y && a.x <= a.z
+                ? float3(1.0, 0.0, 0.0) : a.y <= a.z
+                ? float3(0.0, 1.0, 0.0) : float3(0.0, 0.0, 1.0);
+            tangent = cross(axis, ray_direction);
+        }
+        stratified_tangent = normalize(tangent);
+        stratified_bitangent = normalize(cross(ray_direction, stratified_tangent));
+    }
     float4 collected = 0.0;
     int hits = 0;
     const float3 source_position_in_history = (ssr.inverse_modelview_delta *
         float4(position, 1.0)).xyz;
     for (int index = 0; index < total_samples; ++index)
     {
-        const float3 poisson = almetal_ssr_poisson[index] * 2.0 - 1.0;
-        const float3 first_basis = normalize(cross(poisson, ray_direction));
-        const float3 second_basis = normalize(
-            cross(ray_direction, first_basis));
-        const float2 coefficients = float2(
-            almetal_ssr_random(
-                rough_sample_seed + float2(0.0, float(index))),
-            almetal_ssr_random(
-                rough_sample_seed + float2(float(index), 0.5))) *
-            2.0 - 1.0;
-        const float3 randomized = ray_direction +
-            (first_basis * coefficients.x +
-             second_basis * coefficients.y) * roughness;
+        float3 randomized;
+        if (stratified_four)
+        {
+            // Quadrant centres scaled to preserve the old uniform square's
+            // coefficient variance (1/3 per axis), before normalization/hits.
+            // This four-point ring is a quality trade, not an exact integral.
+            constexpr float a = 0.57735026919;
+            const float2 coefficients = float2(
+                (index & 1) != 0 ? a : -a,
+                (index & 2) != 0 ? a : -a);
+            randomized = ray_direction +
+                (stratified_tangent * coefficients.x +
+                 stratified_bitangent * coefficients.y) * roughness;
+        }
+        else
+        {
+            const float3 poisson = almetal_ssr_poisson[index] * 2.0 - 1.0;
+            const float3 first_basis = normalize(cross(poisson, ray_direction));
+            const float3 second_basis = normalize(
+                cross(ray_direction, first_basis));
+            const float2 coefficients = float2(
+                almetal_ssr_random(
+                    rough_sample_seed + float2(0.0, float(index))),
+                almetal_ssr_random(
+                    rough_sample_seed + float2(float(index), 0.5))) *
+                2.0 - 1.0;
+            randomized = ray_direction +
+                (first_basis * coefficients.x +
+                 second_basis * coefficients.y) * roughness;
+        }
         float4 hit_color = 0.0;
         float hit_depth = 0.0;
         if (almetal_ssr_trace<UseNearestBound>(
@@ -7626,13 +7664,14 @@ static float4 almetal_sample_ssr(
     texture2d<float> scene_color, texture2d<float> scene_depth,
     sampler color_sampler, sampler depth_sampler,
     constant ALMetalWorldScreenSpaceReflectionConstants& ssr,
+    bool opaque_pbr = false,
     texture2d<float, access::read> nearest_bounds = {},
     uint2 bound_dimensions = 0u)
 {
     return almetal_sample_ssr_pattern<UseNearestBound>(
         gl_screen_position, gl_screen_position, position, normal,
         ray_direction, glossiness, transparent, scene_color, scene_depth,
-        color_sampler, depth_sampler, ssr, float3(0.0),
+        color_sampler, depth_sampler, ssr, float3(0.0), opaque_pbr,
         nearest_bounds, bound_dimensions);
 }
 
@@ -14776,7 +14815,7 @@ static float4 almetal_world_base_light_geometry(
                 gl_fragment_position / ssr.screen.xy,
                 position.xyz, normal, gloss_direction, glossiness, false,
                 ssr_scene_color, ssr_scene_depth,
-                brdf_sampler, point_sampler, ssr);
+                brdf_sampler, point_sampler, ssr, pbr);
         }
         radiance = mix(radiance, ssr_sample.rgb, ssr_sample.a);
         radiance = almetal_finish_hero_probe(
@@ -15024,7 +15063,7 @@ static float4 almetal_world_ssr_tile_reflection(
         gl_fragment_position / ssr.screen.xy,
         position.xyz, normal, gloss_direction, glossiness, false,
         ssr_scene_color, ssr_scene_depth,
-        brdf_sampler, point_sampler, ssr, nearest_bounds, bound_dimensions);
+        brdf_sampler, point_sampler, ssr, pbr, nearest_bounds, bound_dimensions);
 }
 
 struct ALMetalWorldSSRReflection

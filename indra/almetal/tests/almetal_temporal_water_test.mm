@@ -1821,6 +1821,56 @@ TEST_CASE("Water detail traces deterministic jitter cycles through native recons
 #endif
 
 #if ALCHEMY_TEMPORAL_WATER_JITTER_REPAIR
+TEST_CASE("Opaque PBR stratification leaves actual water SSR unchanged",
+          "[almetal][temporal][water][water-ssr-stratified-control]")
+{
+    @autoreleasepool
+    {
+        WaterFixture<> reference, experiment, no_ssr;
+        for (auto* fixture : {&reference, &experiment, &no_ssr})
+        {
+            fixture->authored_fresnel_offset = .5f;
+            fixture->publishWaterSsrSource();
+        }
+        double maximum_contribution = 0;
+        // One complete existing jitter cycle exercises the water helper, whose
+        // transparent=false argument must not qualify it as opaque PBR.
+        for (unsigned frame = 0; frame < WP; ++frame)
+        {
+            CAPTURE(frame);
+            auto reference_ssr = reference.waterSsr(0.f, 4);
+            auto experiment_ssr = experiment.waterSsr(0.f, 4);
+            experiment_ssr.constants.config[2] = 1;
+            const auto render = [](WaterFixture<>& fixture,
+                                   const ALMetalWorldScreenSpaceReflections* ssr)
+            {
+                return fixture.render(false, 0.f, 0.f, true, true, true,
+                                      nullptr, false, false, ssr);
+            };
+            const auto before = render(reference, &reference_ssr);
+            const auto after = render(experiment, &experiment_ssr);
+            const auto absent = render(no_ssr, nullptr);
+            REQUIRE(before.phase == after.phase);
+            REQUIRE(before.phase == absent.phase);
+            REQUIRE(before.jitter == after.jitter);
+            REQUIRE(before.jitter == absent.jitter);
+            REQUIRE(before.raw.size() == WW * WH);
+            REQUIRE(after.raw.size() == before.raw.size());
+            // waterRead expands each stored finite half exactly to a float;
+            // compare bytes to retain signed-zero distinctions as well.
+            CHECK(std::memcmp(after.raw.data(), before.raw.data(),
+                              before.raw.size() * sizeof(WColor)) == 0);
+            CHECK(after.color_depth == before.color_depth);
+            CHECK(after.depth == before.depth);
+            CHECK(waterError(after.raw, before.raw) == 0.);
+            maximum_contribution = std::max(maximum_contribution,
+                                           waterError(before.raw, absent.raw));
+        }
+        CAPTURE(maximum_contribution);
+        REQUIRE(maximum_contribution > 1.e-6);
+    }
+}
+
 TEST_CASE("Actual water rough SSR is compared with a fixed high-budget reference before and after reconstruction",
           "[almetal][temporal][water][water-ssr-detail]")
 {

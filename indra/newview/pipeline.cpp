@@ -13772,6 +13772,12 @@ bool LLPipeline::fillMetalImpostorScreenSpaceReflections()
         RenderScreenSpaceReflectionGlossySamples, 1, 128));
     constants.sampling[1] =
         RenderScreenSpaceReflectionAdaptiveStepMultiplier;
+    static LLCachedControl<bool> stratified_four(
+        gSavedSettings, "RenderMetalSSRStratifiedFourRays", false);
+    constants.config[2] = stratified_four && isMainWorldPass() &&
+        mRT == &mMainRT && !gSnapshot && !gCubeSnapshot &&
+        !sCutoutRender && !sRenderingHUDs &&
+        !capture.hero_probe_face_capture && !capture.reflection_probe_face_capture;
     reflections.constants = constants;
     const auto origin = gAgent.getPosGlobalFromAgent(LLVector3::zero);
     return capture.impostor_ssr_history_target.bind(reflections,

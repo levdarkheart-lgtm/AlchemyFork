@@ -154,7 +154,8 @@ struct alignas(16) ALMetalWorldScreenSpaceReflectionConstants
     float trace[4]{};
     // x = glossy sample count, y = adaptive-step multiplier.
     float sampling[4]{};
-    // x = reverse-Z, y = active scene-history generation.
+    // x = reverse-Z, y = active scene-history generation,
+    // z = opt-in stratified four-ray opaque PBR sampling (0 = reference).
     std::uint32_t config[4]{};
 };
 

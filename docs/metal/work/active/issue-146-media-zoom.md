@@ -92,3 +92,14 @@ publication and open a draft PR with Fixes#146. This supplies push/PR authority;
 main merge, issue closure and release remain separately unapproved. Exact remote
 receipts are retained with the issue/PR and private publication record. No raw
 video, logs, account data or private evidence paths are uploaded.
+
+## Authorized main integration
+
+The owner explicitly requests both changes merged to main, GitHub push and release.
+[PR147](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/147) merges at
+8a53faedec7343c20c8848f0133c14dcb464a495. The prospective treeb99ac5a548 matches
+the reviewed scoped branch and product files equal accepted70187/sourceb74ec01698.
+GitHub documentation/tooling passed; optional hosted native validation is queued,
+with no configured branch protection, rulesets or required checks. Issue146
+closes through the merge. SSR remains a separate optional default-OFF change.
+No raw evidence was published and the running viewer is untouched.
