@@ -14,10 +14,10 @@ alternating approximately1x/2x inside unchanged floater bounds. Mouse hover
 correlates with transitions; it does not prove a direct mouse-triggered resize.
 
 LLMediaCtrl requests the UI page zoom before navigation creates a plugin.
-LLViewerMediaImpl::setPageZoomFactor currently stores the request only if the
-plugin already exists. New media owners default to1x. Hidden preloaded browser
+At baseline, LLViewerMediaImpl::setPageZoomFactor stored the request only if the
+plugin already existed. New media owners default to1x. Hidden preloaded browser
 controls do not execute the draw-time corrective request. initializePlugin also
-copies the previous plugin's initialization zoom over the owner's later request.
+copied the previous plugin's initialization zoom over the owner's later request.
 Its existing newSourceFromMediaType call already passes the owner zoom to creation.
 
 The recorded session has distinct guide/welcome-pack pages on the same origin and
@@ -27,15 +27,15 @@ differ. Actual requested/applied zoom values are not in the log; this mechanism
 is not yet attributed as the owner incident's cause. No DPI/device-scale or
 accelerated-versus-CPU transition is established by the video.
 
-## Authorized change and qualification boundary
+## Initial delegated change and qualification boundary
 
 Retain zoom before plugin creation and across recreation in the existing owner;
 avoid repeated messages for unchanged requests. Do not alter browser contexts,
 cache/cookies, UI scaling, rendering, frame loops or publication ownership.
 Compile and run focused CPU tests using the actual extracted setter and creation
-method; preserve an unchanged-source failing control. No full viewer build,
-GPU/UI/session work, push or merge is authorized in this worker task. Root owns
-review/integration and any later exact-build owner test.
+method; preserve an unchanged-source failing control. The initial worker scope
+excluded full viewer builds, GPU/UI/session work and publication. Root owns
+review/integration and the later exact-build owner test recorded below.
 
 ## Local implementation and checks
 
@@ -61,11 +61,34 @@ git diff --check passes. Exact outputs, commands and unchanged-source control
 remain private. CMake wires target almedia_zoom_tests and CTest newview/media_zoom;
 the canonical target has not been built by this worker.
 
-python3 tools/metal/validate_harness.py currently fails for the separate branch's
+At the initial handoff, python3 tools/metal/validate_harness.py failed for the separate branch's
 reserved859without concurrent145's858and its stale generated compact index.
 This is retained as a failed documentation check, not waived or reported passing.
-Root must resolve both records and regenerate the combined index.
+The publication qualification below resolves both records and regenerates the index.
 
 No doctor, full viewer build, GPU validation, live UI test, launch, push or merge
 was performed by this worker. Root owns combined source/build qualification and
-the owner test; PPD859 remains investigating, owner verification pending.
+the owner test. At that initial handoff, PPD859 remained investigating with owner
+verification pending; acceptance is recorded below.
+
+
+## Owner-accepted combined review — 70187
+
+Root reviewed and integrated product5ebe6bd separately from the SSR experiment.
+Combined review app70187/sourceb74ec01698bf158c931c388a7a22cc666fcade23 passes
+canonical build, newview/media_zoom plus native preferences/preset CTests,
+ARM64/source/OpenHT/owned-import and strict deep ad-hoc signature gates. The
+llviewermedia.cpp and both media fixture files in that source are byte-identical
+to the scoped146 product commit; this branch includes no SSR product changes.
+
+The owner explicitly confirms “destinations is fixed.” PPD859 is now verified
+with owner verification passed for this report. The shared-origin contention
+mechanism remains source-supported, without an isolated actual-zoom trace.
+The earlier missing858/index harness failure is preserved above; the legitimate
+concurrent858 record now links Issue145 and the compact index is regenerated.
+
+Under the owner standing authorization of2026-11-30, complete scoped146 branch
+publication and open a draft PR with Fixes#146. This supplies push/PR authority;
+main merge, issue closure and release remain separately unapproved. Exact remote
+receipts are retained with the issue/PR and private publication record. No raw
+video, logs, account data or private evidence paths are uploaded.
