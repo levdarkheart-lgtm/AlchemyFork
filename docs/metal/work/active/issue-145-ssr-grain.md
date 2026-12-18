@@ -265,3 +265,20 @@ All195recorded stage rows, medians/ranges, raw hashes and limits are private und
 timing-comparison/. No builds/tests or new viewer instrumentation ran during the
 arms. Owner may move/use viewer after all12saved; experiment is OFF after final
 control and remains defaultOFF/local. Full motion/other-view quality is pending.
+
+## Owner-authorized integration and release
+
+After the matched timing result, the owner explicitly requests both the SSR
+experiment and Destinations repair merged to main, pushed and released on GitHub.
+Retain RenderMetalSSRStratifiedFourRays with Value0/Persist0, its Rendering menu
+entry and the existing reference path. This is acceptance of the optional
+experiment; broader residual SSR quality/motion and a default flip remain open
+under PPD858/Issue145. Destinations is owner-verified and merged separately through
+[PR147](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/147), main8a53faedec.
+
+Integrate that base into this review branch. Resolve only register/index/media
+ledger conflicts, retaining source-pinned failures and acceptance. Application,
+test and tooling source must remain byte-identical to owner-testedb74ec01698;
+repeat harness/diff and default/control checks for the documentation integration.
+No rebuild or replacement of the running70187app is needed. Release dispatch
+will pin the final merged immutable main source and keep raw evidence private.
