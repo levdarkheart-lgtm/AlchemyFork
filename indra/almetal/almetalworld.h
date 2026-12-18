@@ -1428,7 +1428,7 @@ struct ALMetalWorldLocalLightingScene
     std::size_t bounded_light_count = 0;
     float inverse_projection[16]{};
     float specular_exponent = 128.f;
-    // Local default-off experiment; only the main depth-attached owner admits it.
+    // Conservative optimization; only the certified main depth-attached owner admits it.
     bool lamp_depth_reject = false;
     bool reverse_z = false;
     bool hdr = false;
@@ -2786,7 +2786,7 @@ struct ALMetalWorldBaseLightingScene
     // traversal in prepared BASE lighting. Other callers retain generic
     // traversal; the published packet certificate and optional PSO still gate it.
     bool automatic_probe_traversal = false;
-    // Local default-off experiment, admitted only for the ordinary main SSR
+    // Certified optimization, admitted only for the ordinary main SSR
     // prepared draw and the exact immutable constants consumed by that draw.
     bool probe_direct_walk = false;
     // The integrated main-world route continues this owner through local and

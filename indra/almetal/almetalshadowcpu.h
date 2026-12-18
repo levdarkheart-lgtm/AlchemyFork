@@ -46,15 +46,6 @@ struct View
     std::uint32_t flags = 0;
     // Owner-defined overlap classification, distinct from success/cancellation.
     std::uint32_t overlap_denial = 0;
-    // Snapshot once at this view's admission boundary, only when diagnostics
-    // owns this record. These are CPU policy operands, never scheduling input.
-    std::uint32_t pending_at_admission = 0, free_slots_at_admission = 0;
-    // Raw ALMetalShadowViewTask::Decline after an actual start attempt.
-    // UINT32_MAX means no task attempt, distinct from successful Decline::none.
-    std::uint32_t task_decline = std::numeric_limits<std::uint32_t>::max();
-    // Captured packet capacity including its CPU-only owner, excluding the
-    // task's private job metadata and independently owned GPU resources.
-    std::uint64_t packet_bytes = 0;
 };
 
 struct Record

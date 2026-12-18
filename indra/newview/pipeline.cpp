@@ -792,10 +792,6 @@ struct LLPipeline::MetalWorldSimpleCapture
             ALMetalDiagnosticTelemetry::recordMetrics(record.frame, "cpu_shadow_view_counts",
                 {index, view.flags, view.native_batches, view.logical_batches,
                  view.overlap_denial, valid, record.canceled, token});
-            if (view.flags & ALMetalShadowCPU::observed)
-                ALMetalDiagnosticTelemetry::recordMetrics(record.frame, "cpu_shadow_admission",
-                    {index, view.pending_at_admission, view.free_slots_at_admission,
-                     view.task_decline, view.packet_bytes, view.overlap_denial, record.canceled, token});
             ALMetalDiagnosticTelemetry::recordMetrics(record.frame, "cpu_shadow_view_wall_ns",
                 {index, view.cull.wall_ns, view.capture.wall_ns, view.serial_encode.wall_ns,
                  view.worker_encode.wall_ns, view.join_wait.wall_ns, view.owner_finalize.wall_ns, token});
@@ -16037,19 +16033,9 @@ void LLPipeline::endMetalSpotShadowCapture()
         cpu_view->native_batches = scene.batch_count;
         cpu_view->logical_batches = scene.source_batch_count;
     }
-    if (cpu_view)
-    {
-        cpu_view->pending_at_admission = static_cast<U32>(capture.shadow_encoding_count);
-        cpu_view->free_slots_at_admission = static_cast<U32>(std::count_if(
-            capture.shadow_encoding_slots.begin(), capture.shadow_encoding_slots.end(),
-            [](const auto& slot)
-            { return !slot.settling && !slot.pending && (!slot.task || !slot.task->active()); }));
-        cpu_view->task_decline = std::numeric_limits<U32>::max();
-        cpu_view->packet_bytes = 0;
-    }
     auto& overlap = capture.shadow_overlap_diagnostics;
     ++overlap.considered;
-    static LLCachedControl<bool> overlap_requested(gSavedSettings, "RenderMetalShadowViewOverlap", false);
+    static LLCachedControl<bool> overlap_requested(gSavedSettings, "RenderMetalShadowViewOverlap", true);
     std::unique_ptr<ALMetalCapturedShadowView> snapshot;
     // Below-threshold dispatch is useful only to avoid an already-required
     // FIFO wait. Keep the ordinary1024 gate when idle, never dispatch clear-
@@ -16119,7 +16105,6 @@ void LLPipeline::endMetalSpotShadowCapture()
             if (snapshot && capture.shadow_cpu_owners && !snapshot->retainCPUOwner(
                     capture.shadow_cpu_owners, capture.shadow_cpu_owners->ownedBytes()))
                 throw std::bad_alloc();
-            if (cpu_view && snapshot) cpu_view->packet_bytes = snapshot->ownedCPUBytes();
             const auto command = capture.renderer->commandBatchCompletion();
             bool started = false;
             if (slot && slot->task && snapshot)
@@ -16142,11 +16127,7 @@ void LLPipeline::endMetalSpotShadowCapture()
                 capture.shadow_visibility_queries.swap(capture.recycled_shadow_queries);
                 settle_visibility.deferred = true;
                 ++overlap.jobs; overlap.queries += scene.visibility_query_count;
-                if (cpu_view)
-                {
-                    cpu_view->flags |= ALMetalShadowCPU::worker;
-                    cpu_view->task_decline = static_cast<U32>(slot->task->lastDecline());
-                }
+                if (cpu_view) cpu_view->flags |= ALMetalShadowCPU::worker;
                 return;
             }
         }
@@ -16157,7 +16138,6 @@ void LLPipeline::endMetalSpotShadowCapture()
             cpu_view->overlap_denial = start_attempted ? 6 : 10;
             if (start_attempted && slot && slot->task)
             {
-                cpu_view->task_decline = static_cast<U32>(slot->task->lastDecline());
                 switch (slot->task->lastDecline())
                 {
                 case ALMetalShadowViewTask::Decline::budget: cpu_view->overlap_denial = 7; break;
@@ -18286,13 +18266,13 @@ void LLPipeline::renderMetalWorldLocalLights(
     scene.hdr = capture.hdr;
     scene.classic_mode = LLRender::sClassicMode;
     // Only the ordinary main chain owns the loaded depth attachment used by
-    // these local experiments. The native owner also certifies the exact bound
+    // these conservative lamp paths. The native owner also certifies the exact bound
     // inverse and retains the reference route for every unsupported case.
     const bool ordinary_main_lamps = capture.main_lighting_ready &&
         isMainWorldPass() && mRT == &mMainRT && light_receivers_are_in_front &&
         !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive &&
         !sCutoutRender && !sRenderingHUDs && !gSnapshot && !gCubeSnapshot;
-    static LLCachedControl<bool> lamp_depth_reject(gSavedSettings, "RenderMetalLampDepthReject", false);
+    static LLCachedControl<bool> lamp_depth_reject(gSavedSettings, "RenderMetalLampDepthReject", true);
     scene.lamp_depth_reject = ordinary_main_lamps && lamp_depth_reject();
 
     if (capture.main_lighting_ready)
@@ -18589,15 +18569,15 @@ void LLPipeline::renderMetalWorldProjectorLights(
     scene.normal_hdr = capture.normal_hdr;
     scene.classic_mode = LLRender::sClassicMode;
     // Only the ordinary main chain owns the loaded depth attachment used by
-    // these local experiments. The native owner also certifies the exact bound
+    // these conservative lamp paths. The native owner also certifies the exact bound
     // inverse and retains the reference route for every unsupported case.
     const bool ordinary_main_lamps = capture.main_lighting_ready &&
         isMainWorldPass() && mRT == &mMainRT && light_receivers_are_in_front &&
         !mMetalHeroWorldCaptureActive && !mMetalReflectionWorldCaptureActive &&
         !sCutoutRender && !sRenderingHUDs && !gSnapshot && !gCubeSnapshot;
-    static LLCachedControl<bool> lamp_depth_reject(gSavedSettings, "RenderMetalLampDepthReject", false);
+    static LLCachedControl<bool> lamp_depth_reject(gSavedSettings, "RenderMetalLampDepthReject", true);
     scene.lamp_depth_reject = ordinary_main_lamps && lamp_depth_reject();
-    static LLCachedControl<bool> unshadowed_projector(gSavedSettings, "RenderMetalUnshadowedProjector", false);
+    static LLCachedControl<bool> unshadowed_projector(gSavedSettings, "RenderMetalUnshadowedProjector", true);
     scene.unshadowed_projector = ordinary_main_lamps && unshadowed_projector();
 
     if (capture.main_lighting_ready)
@@ -18991,7 +18971,7 @@ void LLPipeline::renderMetalWorldBaseLighting(
     scene.lighting_raster_tile_size = small_lighting_tiles && main_lighting_tile_owner
         ? ALMetalRasterTileSize::tile16 : ALMetalRasterTileSize::automatic;
     scene.automatic_probe_traversal = main_lighting_tile_owner;
-    static LLCachedControl<bool> direct_probe_walk(gSavedSettings,"RenderMetalProbeDirectWalk",false);
+    static LLCachedControl<bool> direct_probe_walk(gSavedSettings,"RenderMetalProbeDirectWalk",true);
     scene.probe_direct_walk=direct_probe_walk && main_lighting_tile_owner;
     scene.diagnostic_view.face_index = capture.hero_probe_face_capture
         ? capture.hero_probe_face : capture.reflection_probe_face_capture
@@ -28236,8 +28216,8 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
             previous = capture->shadow_invocation;
             previous_group = capture->shadow_current_group;
             previous_late_join_allowed = capture->shadow_late_join_allowed;
-            static LLCachedControl<bool> selected_late_join(gSavedSettings, "RenderMetalShadowLateJoin", false);
-            static LLCachedControl<bool> selected_overlap(gSavedSettings, "RenderMetalShadowViewOverlap", false);
+            static LLCachedControl<bool> selected_late_join(gSavedSettings, "RenderMetalShadowLateJoin", true);
+            static LLCachedControl<bool> selected_overlap(gSavedSettings, "RenderMetalShadowViewOverlap", true);
             capture->shadow_late_join_allowed = independent_main && !hero && !probe &&
                 !capture->renderer->commandBatchActive() && selected_late_join() && selected_overlap();
             if (capture->renderer->commandBatchActive())
@@ -28262,7 +28242,7 @@ void LLPipeline::generateSunShadow(LLCamera& camera)
                     capture->shadow_cpu_active_token = cpu_token;
                     if (auto* record = capture->shadow_cpu.find(cpu_token))
                     {
-                        static LLCachedControl<bool> selected(gSavedSettings, "RenderMetalShadowViewOverlap", false);
+                        static LLCachedControl<bool> selected(gSavedSettings, "RenderMetalShadowViewOverlap", true);
                         record->overlap_requested = selected();
                         cpu_started = ShadowCPUStamp(true);
                     }

@@ -77,6 +77,25 @@ def verify_packaging(read, advanced):
     assert not retained_native.intersection(tombstones), "selected native controls were retired"
     main_lighting = llsd_map(settings["RenderMetalMainLightingRenderPass"])
     assert main_lighting["Type"].text == "Boolean" and main_lighting["Value"].text == "1", "selected main lighting must stay enabled by default"
+    # These are engine defaults, independent of graphics quality or resolution.
+    # Keep internal reference overrides without exposing experiment menu items.
+    promoted = {"RenderMetalProbeDirectWalk", "RenderMetalShadowViewOverlap",
+                "RenderMetalShadowLateJoin", "RenderMetalLampDepthReject",
+                "RenderMetalUnshadowedProjector"}
+    pipeline = read("indra/newview/pipeline.cpp")
+    for name in promoted:
+        value = llsd_map(settings[name])
+        assert value["Type"].text == "Boolean" and value["Value"].text == "1", f"{name}: production default disabled"
+        assert value["Persist"].text == "0", f"{name}: reference override must not persist"
+        fallbacks = re.findall(r'gSavedSettings,\s*"' + name + r'",\s*(true|false)\)', pipeline)
+        assert fallbacks and set(fallbacks) == {"true"}, f"{name}: native default disagrees with settings"
+    menu = ET.fromstring(read("indra/newview/skins/default/xui/en/menu_viewer.xml"))
+    assert not promoted.intersection(node.get("parameter") for node in menu.iter()), "promoted experiment remains in menu"
+    interpolation = llsd_map(settings["RenderMetalFrameInterpolation"])
+    assert interpolation["Value"].text == "0", "interpolation default must stay off"
+    assert any(node.get("parameter") == "RenderMetalFrameInterpolation" for node in menu.iter()), "interpolation control lost"
+    feature_table = read("indra/newview/featuretable_mac.txt")
+    assert not any(re.search(r"^\s*" + name + r"\s", feature_table, re.M) for name in promoted), "quality profile overrides production optimization"
     commands = llsd_map(ET.fromstring(read("indra/newview/app_settings/cmd_line.xml")).find("map"))
     assert "gpubenchmark" not in commands, "retired automatic benchmark command still advertised"
     # GL-named settings with real native consumers must not be removed by a name sweep.

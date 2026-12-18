@@ -142,3 +142,39 @@ Raw run is `club-candidate-20261218T134646Z/`; CPU/GPU/admission/log reports and
 reproducible scripts retain all failed/salvaged stages and collector limitations.
 The remaining larger CPU target is~9.3ms shadow cull/preparation. Owner acceptance
 and any push/PR/main promotion of142 remain pending; no further capture selected.
+
+## Owner acceptance and production promotion — 18December2026
+
+Owner explicitly directs merging/pushing142, enabling all selected optimizations
+by default, removing their Rendering menu entries and triggering a release.
+Owner clarifies Certified Probe Walk is included. This authorizes promotion of
+the70173 CPU changes plus global defaults for ProbeDirectWalk, ShadowViewOverlap,
+ShadowLateJoin, LampDepthReject and UnshadowedProjector. Interpolation retains its
+defaultOFF and menu. Native scene API defaults stay conservative; current
+per-view projection/ownership/certificate/budget/profiling/quality guards remain.
+
+The five settings and eight native cached fallback literals become true. They
+remain nonpersistent internal reference overrides, with no Rendering menu items.
+No featuretable or quality preset overrides these names. These paths are not tied
+to Spatial75%; native, Spatial, Temporal and Aurora use their existing pre-upscale
+lighting/shadow owners. Probe walk still requires SSR/reflection probes; defaults
+do not enable SSR or shadows where a quality profile disables them. Unsupported
+views/projections/packs continue through the existing reference route.
+
+Publication cleanup removes all temporary142-only admission operands and the
+cpu_shadow_admission stream/test added ind09c9d43e8, now its question is answered.
+Existing139 production opt-in shadow CPU accounting/timings and all cancellation,
+source leases, query retirement and budget guards remain. Actual ordering/tuple/
+working-set/bridge regression fixtures and source-extraction anchors remain;
+these are AL_BUILD_TESTS correctness tests, not private performance experiments.
+No private recording or analysis scripts are in the publication diff.
+
+Existing issue137 and141 acceptance/qualification are preserved. Final cleaned
+configuration requires a canonical build, affected CPU/API/GPU and packaged
+preferences/default/menu checks plus static app/source/OpenHT/signature gates.
+Earlier full840/12exact baseline failures remain explicit; source/menu/default
+cleanup does not establish a newly green full-product suite or a preciseFPSgain.
+Owner asks to use latest tested viewer during publication, so preserved70173 is
+launched from a separate private app copy with all5ON/interpolationOFF, normal
+profile and byte-zero log watch, without native capture telemetry. Build outputs
+must not replace that running app; no further capture or owner-scene manipulation.

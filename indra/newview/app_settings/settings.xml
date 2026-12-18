@@ -8027,10 +8027,10 @@
   </map>
   <key>RenderMetalProbeDirectWalk</key>
   <map>
-    <key>Comment</key><string>Local experiment: certified direct reflection-probe traversal in ordinary main SSR base lighting. Unsupported packs retain the reference path. Disabled until owner evaluation.</string>
+    <key>Comment</key><string>Use certified direct reflection-probe traversal in eligible ordinary main SSR base lighting. Unsupported packs retain the reference path. Internal nonpersistent reference override.</string>
     <key>Persist</key><integer>0</integer>
     <key>Type</key><string>Boolean</string>
-    <key>Value</key><integer>0</integer>
+    <key>Value</key><integer>1</integer>
   </map>
   <key>RenderMetalSmallLightingTiles</key>
   <map>
@@ -8041,31 +8041,31 @@
   </map>
   <key>RenderMetalShadowViewOverlap</key>
   <map>
-    <key>Comment</key><string>Diagnostic one-view CPU overlap: capture the next main shadow view while native encoding consumes the previous owned view. Original shadow submission admission and owner query/cache settlement remain authoritative. Disabled pending complete-path costs.</string>
+    <key>Comment</key><string>Overlap owned shadow CPU encoding with preparation of the next eligible main shadow view. Submission admission, query/cache settlement and bounded resource ownership remain authoritative. Internal nonpersistent reference override.</string>
     <key>Persist</key><integer>0</integer>
     <key>Type</key><string>Boolean</string>
-    <key>Value</key><integer>0</integer>
+    <key>Value</key><integer>1</integer>
   </map>
   <key>RenderMetalShadowLateJoin</key>
   <map>
-    <key>Comment</key><string>Local experiment: defer successful ordinary main-view shadow joins until required, submitting completed views at main phase boundaries. Requires Shadow View Overlap. Existing cancellation, query and consumer ordering remain authoritative.</string>
+    <key>Comment</key><string>Defer successful eligible main-view shadow joins until required, submitting completed views at main phase boundaries. Requires Shadow View Overlap. Existing cancellation, query and consumer ordering remain authoritative. Internal nonpersistent reference override.</string>
     <key>Persist</key><integer>0</integer>
     <key>Type</key><string>Boolean</string>
-    <key>Value</key><integer>0</integer>
+    <key>Value</key><integer>1</integer>
   </map>
   <key>RenderMetalLampDepthReject</key>
   <map>
-    <key>Comment</key><string>Local experiment: conservatively reject main reverse-Z lamp fragments beyond their sphere reach before shading. Unsupported projection and attachment modes use the reference path.</string>
+    <key>Comment</key><string>Conservatively reject eligible main reverse-Z lamp fragments beyond their sphere reach before shading. Unsupported projections and attachment modes retain the reference path. Internal nonpersistent reference override.</string>
     <key>Persist</key><integer>0</integer>
     <key>Type</key><string>Boolean</string>
-    <key>Value</key><integer>0</integer>
+    <key>Value</key><integer>1</integer>
   </map>
   <key>RenderMetalUnshadowedProjector</key>
   <map>
-    <key>Comment</key><string>Local experiment: select a dedicated unshadowed projector fragment function for certified ordinary main lighting. Reference shadow-capable shader remains available; disabled until owner evaluation.</string>
+    <key>Comment</key><string>Use the dedicated unshadowed-projector fragment function for eligible ordinary main lighting. The shadow-capable reference shader remains available for unsupported cases. Internal nonpersistent reference override.</string>
     <key>Persist</key><integer>0</integer>
     <key>Type</key><string>Boolean</string>
-    <key>Value</key><integer>0</integer>
+    <key>Value</key><integer>1</integer>
   </map>
   <key>RenderMetalGroupSourceStability</key>
   <map>
