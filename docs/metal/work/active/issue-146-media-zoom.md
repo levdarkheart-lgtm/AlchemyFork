@@ -69,3 +69,15 @@ Root must resolve both records and regenerate the combined index.
 No doctor, full viewer build, GPU validation, live UI test, launch, push or merge
 was performed by this worker. Root owns combined source/build qualification and
 the owner test; PPD859 remains investigating, owner verification pending.
+
+
+## Combined local review
+
+Root reviewed and integrated product5ebe6bd separately from the SSR experiment.
+Combined app70187/sourceb74ec01698bf158c931c388a7a22cc666fcade23 builds through
+the canonical native path and passes newview/media_zoom plus native graphics and
+preset CTests, ARM64/source/OpenHT/owned-import/ad-hoc signature checks. SSR GPU
+qualification is separate from media incident attribution. PPD858/859 and compact
+index are reconciled on the local review branch; documentation harness passes.
+The normal-profile login screen is open for owner SSR and Destinations hover
+review. No hover-quality acceptance, source push, PR/merge or release is claimed.

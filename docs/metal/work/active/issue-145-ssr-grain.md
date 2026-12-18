@@ -204,3 +204,45 @@ media fix. Canonical configuration restores VCPKG_MANIFEST_INSTALL=ON, uses the
 receipt-checked shared public dependencies, and stages the distinct Alchemy SSR
 Sampling Review app. No CMake cache or owned objects were copied to another
 worktree. The accepted70176 app's hashes are retained for before/after proof.
+
+
+## Qualified owner review70187
+
+Actual application source b74ec01698bf158c931c388a7a22cc666fcade23, combined local
+review branch codex/issue-145-ssr-review-build. Independent SSR branch ends63f056;
+media product commit5ebe6bd remains separate. Canonical incremental Release build
+passes, staged as Alchemy SSR Sampling Review26.4.0.70187; accepted70176binary,
+metallib and Info.plist hashes remain unchanged and its deep signature verifies.
+
+Four focused API+GPU cases pass3,529,328assertions, with no skips: candidate ON
+execution/repeat/restored OFF and excluded counts/legacy, frozen accepted-library
+OFF raw-half equality, memoryless/fused depth/stencil/history parity across both
+depth directions and finite/infinite histories, and real-water18phase isolation.
+Initial run retained8failed route-expectation assertions because the expanded
+fixture wrongly expected bounded traversal for forward depth; production explicitly
+certifies only infinite reverse-Z. Corrected only that expectation, retaining HDR
+and depth gates, then all four cases pass. Four existing SSR coordinate/isolation,
+reflection-policy and water-normal suites pass under API+GPU validation. Three
+CPU CTests (native graphics preferences, preset roundtrip, media zoom) pass.
+289Python checks pass with1skip; harness51/diff/strict owned-graphics audit pass.
+Media generator rejects missing methods without partial output.
+
+All346Mach-O slices are ARM64; embedded source, OpenHT receipt/compiled identity,
+owned imports and ad-hoc deep signature verify. Static package helper received a
+format-only alpha1 label; no tag/release exists or was created. Initial alpha0
+argument rejection is retained separately and is not an application failure.
+No broad full-suite, live FPS, fresh actual terrace GPU capture or owner quality
+acceptance is claimed. Authored constant-material raw-HDR residual-gradient metric
+is about39-40% lower versus the unchanged128budget comparison; that is neither a
+physical oracle nor the owner's scene result, and luminance bias is retained.
+
+Owner closed the preceding70176 session normally. Qualified70187 was launched
+with the normal profile, explicit private logfile and no autologin/preset/graphics
+overrides. PID23712/watcher23713, actual writerFD and OpenHTJ2K0.27 verified;
+login screen and version observed via CUA. Startup has no ERROR/FATAL; warnings
+remain visible and raw logs/private census are retained. The nonpersistent
+experiment starts OFF. Owner should compare the noisy floor stationary, pan and
+stop, then check Destinations hover. No source was pushed and both issues/PPDs
+remain pending owner verification. Private REPORT/FINAL and receipts retain exact
+commands, failures, hashes and current session. Unused fresh-build objects are
+removed after preserving its canceled-build log/cache; source/evidence remain.

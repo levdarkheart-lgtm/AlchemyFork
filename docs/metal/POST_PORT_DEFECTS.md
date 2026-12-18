@@ -20924,6 +20924,8 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-18: Registered separately from verified PPD628 so broader-angle/residual investigation does not erase the accepted69527result. Main490208 baseline, current native shader blob matches70173; recent five-performance promotion does not change SSR tracing policy. Owner requests Aurora, Firestorm and official viewer comparison. Rendering implementation unchanged.
 
+- 2026-12-18: Owner-authorized Class3 default-OFF four-ray candidate70187/sourceb74ec01698 passes four focused API/GPU cases including accepted-library OFF stored-HDR equality and other-material controls, four existing affected GPU suites, CPU/tooling/app gates. Initial forward-depth fixture route expectation failure retained and corrected to the existing reverse-only certificate. Review viewer opened; owner stationary/pan/stop acceptance pending, no measured in-world benefit or push.
+
 ## PPD-859 — Media zoom requests are lost before browser creation
 
 - Status: investigating
@@ -20941,3 +20943,5 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-18: Separate issue filed using the verified repository/account after preserving the owner recording privately. No matching earlier defect found; Issue20/PPD656/657 callback/extent repairs remain distinct. Registered before repair. No live UI/process/profile change, capture, viewer build or launch for this intake.
 - 2026-12-18: Local state repair and focused positive/negative controls pass as above. The separate146 branch reserves859while858lives in the concurrent145 branch; standalone harness therefore reports the deliberate register gap and stale compact index. Root must combine the two records and regenerate the index before claiming documentation qualification. No source push or owner visual acceptance.
+
+- 2026-12-18: Root reconciles PPD858/859 and index on the combined review branch; canonical app70187/sourceb74ec01698 and newview/media_zoom/graphics/preset CTests pass. OpenHT/ARM64/source/import/ad-hoc signature verified; login screen opened with log watch. Actual Destinations hover acceptance remains pending; no source publication.
