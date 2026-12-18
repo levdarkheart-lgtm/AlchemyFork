@@ -282,3 +282,11 @@ test and tooling source must remain byte-identical to owner-testedb74ec01698;
 repeat harness/diff and default/control checks for the documentation integration.
 No rebuild or replacement of the running70187app is needed. Release dispatch
 will pin the final merged immutable main source and keep raw evidence private.
+
+[PR148](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/148) contains only
+SSR product changes against the already merged media base. Root and independent
+review confirm the final application/test/tooling source equals acceptedb74ec01698;
+no temporary production diagnostics are present. Release notes are refreshed for
+Alpha22, including the default-OFF control and bounded timing result. Alpha21
+published successfully from490208; Alpha22 is the next unused number. Final
+merge SHA and workflow dispatch receipt will be retained on Issue145 and privately.

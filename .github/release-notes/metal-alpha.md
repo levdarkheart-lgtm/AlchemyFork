@@ -1,21 +1,20 @@
-Alchemy Metal Alpha 19 is an Apple Silicon preview for **macOS 26 or later**.
+Alchemy Metal Alpha 22 is an Apple Silicon preview for **macOS 26 or later**.
 
-## Changes since Alpha 18
+## Changes since Alpha 21
 
-- Updates optional frame interpolation presentation and preserves translucent
-  menus, HUDs and avatar labels on generated frames.
-- Fixes toolbar auto-hide animation when input/network updates occur between
-  rendered frames.
-- Makes the existing FPS displays count presented real and generated frames.
-  Statistics frame mean, median and jitter now use native presentation intervals;
-  animation and adaptive-control clocks retain their existing timing.
-- Uses the validated bounded AO blur automatically in eligible main views,
-  retaining the original path for unsupported views and inputs.
-- Keeps routine verbose renderer diagnostics behind diagnostic controls.
+- Fixes Destinations content changing scale during hover by retaining requested
+  browser zoom before plugin creation and across plugin recreation.
+- Adds **Develop → Rendering → Evenly Distributed Four-Ray SSR (Experiment)**.
+  This optional sampling pattern reduces peppering on some rough reflective
+  opaque PBR surfaces. It starts OFF each session and retains the original path
+  for comparison; other materials, views and ray counts keep their existing rules.
+- In one matched Home view, four OFF/ON/OFF Frame Profiles per arm measured
+  combined-lighting fragment-stage medians of 14.73 / 12.05 / 14.81 ms. This is
+  about 2.7 ms less stage time with the SSR option ON, not a whole-viewer FPS result.
 
 Frame interpolation remains an opt-in experiment, disabled by default. Broader
-mode, pacing and latency qualification remains open; no general FPS or
-input-latency improvement is claimed.
+SSR motion/material quality and interpolation mode, pacing and latency
+qualification remain open; no general FPS or input-latency improvement is claimed.
 
 ## Rendering and installation
 
