@@ -119,3 +119,14 @@ are verified. World/fullscreen readiness is not inferred solely from launch.
 Owner is asked to test50% then67% with FXAA/SMAA enabled, pan/stop and steady
 menus/HUD, then return interpolationOFF. New feature acceptance remains pending.
 No153branch push/main merge/release; current run and receipts stay private.
+
+## Owner acceptance and scoped main promotion
+
+Owner reports70210 “tested works well” and explicitly authorizes merge to main
+and GitHub push. This accepts the new Spatial50/67 support at product
+`5fffdd60884a5bf4fef5d2b66a3073e9202a9359`; required local checks above passed.
+No further behavior change or repeated owner confirmation is needed. Complete
+cleanup/diff review and expected-head/check verification before merging.
+Interpolation remains experimental/defaultOFF; broader issue67 cadence/latency
+qualification stays separate. This instruction does not request another release.
+Current accepted viewer stays open with its actual log watcher.

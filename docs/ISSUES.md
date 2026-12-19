@@ -1,6 +1,6 @@
 # Issues and known limitations
 
-- [Issue153 — all Spatial interpolation scales](metal/work/active/issue-153-spatial-interpolation.md): separate local50/67 enhancement after accepted PR152/main99dad9e58b and Alpha23dispatch. Preserve supported-mode/fallback/history guards; new feature qualification pending.
+- [Issue153 — all Spatial interpolation scales](metal/work/active/issue-153-spatial-interpolation.md): owner accepts70210 Spatial50/67 support and authorizes main/push. FourCPU/sixAPI+GPU suites and app/tooling gates pass; preserve supported-mode/fallback/history guards.
 
 - [Issue67 supported-mode controls](metal/work/active/issue-67-supported-interpolation.md): native-resolution freeze repair, Advanced Graphics checkbox disabled when unsupported, safe presentation transitions. Includes owner-directed issue145 SSR production cleanup; local qualification pending.
 
