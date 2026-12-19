@@ -13772,9 +13772,9 @@ bool LLPipeline::fillMetalImpostorScreenSpaceReflections()
         RenderScreenSpaceReflectionGlossySamples, 1, 128));
     constants.sampling[1] =
         RenderScreenSpaceReflectionAdaptiveStepMultiplier;
-    static LLCachedControl<bool> stratified_four(
-        gSavedSettings, "RenderMetalSSRStratifiedFourRays", false);
-    constants.config[2] = stratified_four && isMainWorldPass() &&
+    // The main opaque PBR four-ray path always uses evenly distributed
+    // samples. This is a view certificate, not a configurable sampling mode.
+    constants.config[2] = isMainWorldPass() &&
         mRT == &mMainRT && !gSnapshot && !gCubeSnapshot &&
         !sCutoutRender && !sRenderingHUDs &&
         !capture.hero_probe_face_capture && !capture.reflection_probe_face_capture;

@@ -8121,17 +8121,6 @@
     <key>Value</key>
     <integer>25</integer>
   </map>
-  <key>RenderMetalSSRStratifiedFourRays</key>
-  <map>
-    <key>Comment</key>
-    <string>Quality experiment: evenly distributed four-ray SSR on ordinary opaque PBR in the main view. Other materials, views and ray counts retain the reference path.</string>
-    <key>Persist</key>
-    <integer>0</integer>
-    <key>Type</key>
-    <string>Boolean</string>
-    <key>Value</key>
-    <integer>0</integer>
-  </map>
   <key>RenderScreenSpaceReflectionRayStep</key>
   <map>
     <key>Comment</key>

@@ -23,6 +23,7 @@ OBSOLETE = {
     "RenderMetalBatchUnshadowedProjectors",
     "RenderMetalAnimatedAlphaStabilization", "RenderMetalAnimatedAlphaParallaxHistory",
     "RenderMetalAnimatedAlphaReactivity",
+    "RenderMetalSSRStratifiedFourRays",
 }
 
 
@@ -91,6 +92,17 @@ def verify_packaging(read, advanced):
         assert fallbacks and set(fallbacks) == {"true"}, f"{name}: native default disagrees with settings"
     menu = ET.fromstring(read("indra/newview/skins/default/xui/en/menu_viewer.xml"))
     assert not promoted.intersection(node.get("parameter") for node in menu.iter()), "promoted experiment remains in menu"
+    assert not OBSOLETE.intersection(node.get("parameter") for node in menu.iter()), "retired experiment remains in menu"
+    # Sampling is an engine policy in all graphics/reconstruction profiles.
+    # Keep the existing view certificate rather than resurrecting an OFF override.
+    ssr = block(pipeline, "bool LLPipeline::fillMetalImpostorScreenSpaceReflections()")
+    assert "gSavedSettings" not in ssr and "LLCachedControl" not in ssr, "SSR sampling still depends on a setting"
+    certificate = statement(ssr, "constants.config[2] =")
+    assert re.fullmatch(r"constants\.config\[2\]\s*=\s*isMainWorldPass\(\)\s*&&\s*"
+                        r"mRT\s*==\s*&mMainRT\s*&&\s*!gSnapshot\s*&&\s*!gCubeSnapshot\s*&&\s*"
+                        r"!sCutoutRender\s*&&\s*!sRenderingHUDs\s*&&\s*"
+                        r"!capture\.hero_probe_face_capture\s*&&\s*!capture\.reflection_probe_face_capture\s*;",
+                        certificate), "automatic four-ray sampling lost its main-view certificate"
     interpolation = llsd_map(settings["RenderMetalFrameInterpolation"])
     assert interpolation["Value"].text == "0", "interpolation default must stay off"
     assert any(node.get("parameter") == "RenderMetalFrameInterpolation" for node in menu.iter()), "interpolation control lost"

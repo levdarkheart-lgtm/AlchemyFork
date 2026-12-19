@@ -3146,6 +3146,7 @@ bool LLAppViewer::initConfiguration()
             "RenderMetalHalfResolutionSSAO",
             "RenderMetalAnimatedAlphaStabilization", "RenderMetalAnimatedAlphaParallaxHistory",
             "RenderMetalAnimatedAlphaReactivity",
+            "RenderMetalSSRStratifiedFourRays",
             "RenderMetalSSAOResolution", "RenderMetalBatchUnshadowedProjectors",
             "RenderMetalCoarseExposureMeter",
             "RenderMetalSourceDirectCommandBanks", "RenderMetalSourceGpuVisibility",
