@@ -5,7 +5,9 @@
  * SPDX-License-Identifier: LGPL-2.1-only
  */
 #include "almetalframeinterpolator.h"
+#include "alrenderresourceinputs.h"
 #include <catch2/catch_test_macros.hpp>
+#include <catch2/generators/catch_generators.hpp>
 
 #include <array>
 #include <cmath>
@@ -18,8 +20,8 @@ using Failure = ALMetalFrameInterpolatorFailure;
 
 struct Fixture
 {
-    static constexpr unsigned input_width = 128, input_height = 72;
-    static constexpr unsigned output_width = 256, output_height = 144;
+    const unsigned input_width, input_height, output_width, output_height;
+    const bool depth_reversed;
     static constexpr unsigned real_count = 6;
     std::string error;
     std::unique_ptr<ALMetalDevice> device;
@@ -29,7 +31,11 @@ struct Fixture
     std::array<std::unique_ptr<ALMetalTexture>, real_count> colors, interfaces;
     std::unique_ptr<ALMetalTexture> depth, motion, output;
 
-    Fixture()
+    explicit Fixture(unsigned input_w = 128, unsigned input_h = 72,
+                     unsigned output_w = 256, unsigned output_h = 144,
+                     bool reverse = false)
+        : input_width(input_w), input_height(input_h),
+          output_width(output_w), output_height(output_h), depth_reversed(reverse)
     {
         device = ALMetalDevice::create(&error, ALMetalResourcePlanMode::enabled);
         INFO(error);
@@ -101,14 +107,21 @@ struct Fixture
             REQUIRE(interfaces[index]->upload(*command, 0, 0, {}, ui.data(), output_width * 8, &error));
         }
         const auto input_pixels = std::size_t(input_width) * input_height;
-        std::vector<float> depths(input_pixels, .75f);
+        std::vector<float> depths(input_pixels, depth_reversed ? .25f : .75f);
         std::vector<__fp16> vectors(input_pixels * 2, 0.f);
-        // The moving feature advances four output pixels, i.e. two input
-        // pixels. Previous-minus-current motion is negative on that feature.
+        // The feature advances four output pixels. Use the actual rounded
+        // input/output ratio, not the selected percentage or a fixed 2:1 scale.
+        // Previous-minus-current motion is negative on that feature.
         // This is protocol input, not a universal midpoint-image oracle.
-        for (unsigned y = 24; y < 48; ++y)
-            for (unsigned x = 24; x < 48; ++x)
-                vectors[(std::size_t(y) * input_width + x) * 2] = -2.f;
+        for (unsigned y = 0; y < input_height; ++y)
+            for (unsigned x = 0; x < input_width; ++x)
+            {
+                const float output_x = (float(x) + .5f) * output_width / input_width;
+                const float output_y = (float(y) + .5f) * output_height / input_height;
+                if (output_x >= 48.f && output_x < 96.f && output_y >= 48.f && output_y < 96.f)
+                    vectors[(std::size_t(y) * input_width + x) * 2] =
+                        -4.f * float(input_width) / output_width;
+            }
         REQUIRE(depth->upload(*command, 0, 0, {}, depths.data(), input_width * 4, &error));
         REQUIRE(motion->upload(*command, 0, 0, {}, vectors.data(), input_width * 4, &error));
         REQUIRE(command->commitAndWait(&error)); INFO(error);
@@ -130,7 +143,7 @@ struct Fixture
         value.near_plane = .1f; value.far_plane = 100.f;
         value.vertical_fov_degrees = 60.f;
         value.aspect_ratio = float(output_width) / output_height;
-        value.depth_reversed = false; value.reset = reset;
+        value.depth_reversed = depth_reversed; value.reset = reset;
         return value;
     }
 
@@ -257,4 +270,88 @@ TEST_CASE("Frame interpolator seeds twice and preserves real-only transaction hi
     CHECK(final.submitted_calls == 5);
     CHECK(final.abandoned_calls == 1);
     CHECK(final.gpu_failures == 0);
+}
+
+TEST_CASE("Spatial interpolation ratios generate at rounded odd extents and recover after cancellation",
+          "[metal][frame-interpolator][spatial-interpolation-ratios]")
+{
+    @autoreleasepool
+    {
+        using Inputs = ALRenderResourceInputs;
+        using Mode = Inputs::MainResolutionMode;
+        const auto mode = GENERATE(Mode::MetalFX, Mode::MetalFX67, Mode::MetalFX75);
+        const bool reverse = GENERATE(false, true);
+        Inputs inputs;
+        inputs.mWidth = 257; inputs.mHeight = 145; inputs.mMainResolutionMode = mode;
+        const auto size = inputs.mainViewDimensions();
+        CAPTURE(static_cast<unsigned>(mode), reverse, size.mSceneWidth, size.mSceneHeight);
+        CHECK(size.mSceneWidth == (mode == Mode::MetalFX ? 129u : mode == Mode::MetalFX67 ? 172u : 193u));
+        CHECK(size.mSceneHeight == (mode == Mode::MetalFX ? 73u : mode == Mode::MetalFX67 ? 97u : 109u));
+        Fixture fixture(size.mSceneWidth, size.mSceneHeight, size.mOutputWidth, size.mOutputHeight, reverse);
+        REQUIRE(fixture.descriptor.output_width == 257);
+        REQUIRE(fixture.descriptor.output_height == 145);
+        using Encoding = ALMetalFrameInterpolator::Encoding;
+        const auto encode = [&](ALMetalCommandBuffer& command, unsigned current, unsigned previous,
+                                const ALMetalFrameInterpolatorFrame& frame)
+        {
+            REQUIRE(frame.jitter_x == 0.f);
+            REQUIRE(frame.jitter_y == 0.f);
+            REQUIRE(frame.depth_reversed == reverse);
+            const auto submissions = ALMetalDevice::committedCommandBufferCount();
+            Encoding result;
+            REQUIRE(fixture.interpolator->encode(command, fixture.descriptor,
+                fixture.inputs(current, previous), frame, result, &fixture.error));
+            INFO(fixture.error);
+            REQUIRE(result.ticket != 0);
+            CHECK_FALSE(command.isCommitted());
+            CHECK(ALMetalDevice::committedCommandBufferCount() == submissions);
+            return result;
+        };
+        const auto submit = [&](ALMetalCommandBuffer& command, Encoding encoded)
+        {
+            REQUIRE(command.commit(&fixture.error));
+            REQUIRE(fixture.interpolator->submitted(encoded.ticket, &fixture.error));
+            REQUIRE(command.waitUntilCompleted(&fixture.error));
+            INFO(fixture.error);
+            CHECK(fixture.interpolator->stats().history_valid);
+        };
+        for (unsigned current = 0; current != 3; ++current)
+        {
+            auto command = fixture.device->makeCommandBuffer("Spatial ratio seed and generated output", &fixture.error);
+            REQUIRE(command);
+            auto frame = fixture.frame(current + 1, current, current == 0);
+            const auto encoded = encode(*command, current, current ? current - 1 : current, frame);
+            CHECK(encoded.interpolation_ready == (current == 2));
+            submit(*command, encoded);
+        }
+        fixture.checkFiniteOutput();
+        {
+            auto command = fixture.device->makeCommandBuffer("Cancel Spatial ratio generated packet", &fixture.error);
+            REQUIRE(command);
+            const auto encoded = encode(*command, 3, 2, fixture.frame(4, 3));
+            REQUIRE(encoded.interpolation_ready);
+            const auto submissions = ALMetalDevice::committedCommandBufferCount();
+            fixture.interpolator->abandon(encoded.ticket);
+            CHECK_FALSE(fixture.interpolator->stats().history_valid);
+            CHECK_FALSE(fixture.interpolator->submitted(encoded.ticket, &fixture.error));
+            CHECK(ALMetalDevice::committedCommandBufferCount() == submissions);
+            // Destruction abandons the unsubmitted encoded command and its
+            // retained resources; it does not manufacture a displayed frame.
+        }
+        auto retry = fixture.device->makeCommandBuffer("Reseed Spatial ratio after cancellation", &fixture.error);
+        REQUIRE(retry);
+        const auto reseeded = encode(*retry, 4, 2, fixture.frame(5, 3));
+        CHECK_FALSE(reseeded.interpolation_ready);
+        submit(*retry, reseeded);
+        fixture.checkFiniteOutput();
+        const auto final = fixture.interpolator->stats();
+        CHECK(final.creation_successes == 1);
+        CHECK(final.encoded_calls == 5);
+        CHECK(final.submitted_calls == 4);
+        CHECK(final.reset_calls == 2);
+        CHECK(final.abandoned_calls == 1);
+        CHECK(final.gpu_failures == 0);
+        // Native encoding/submission and finite output are component proof.
+        // This fixture has no Surface, presented callbacks or cadence claim.
+    }
 }
