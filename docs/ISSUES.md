@@ -1,5 +1,7 @@
 # Issues and known limitations
 
+- [Issue153 — all Spatial interpolation scales](metal/work/active/issue-153-spatial-interpolation.md): owner-accepted70210; [PR154](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/154) records main promotion. Qualified50/67/75 support preserves effective-mode, fallback and history guards; experimental/defaultOFF.
+
 - [Issue67 supported-mode controls](metal/work/active/issue-67-supported-interpolation.md): native-resolution freeze repair, Advanced Graphics checkbox disabled when unsupported, safe presentation transitions. Includes owner-directed issue145 SSR production cleanup; local qualification pending.
 
 - [Issue67 — SDK27 release compatibility investigation](metal/work/active/issue-67-sdk27-investigation.md): local release/CI Xcode27.2 pin and packaged SDK>=27 gate; runtime26.0 retained. Same-code SDK27.2 control proves generated presentation; growing callback deficit and net benefit remain open. No hosted build/publication yet.

@@ -11095,7 +11095,7 @@ void LLPipeline::encodeMetalWorldOpaquePostDeferredCapture()
                     }
                     else if (capture.spatial_interpolation_effective && capture.spatial_motion_submitted)
                     {
-                        LL_INFOS_ONCE("Metal") << "Spatial75 real-world motion history submitted: "
+                        LL_INFOS_ONCE("Metal") << "Spatial real-world motion history submitted: "
                             "unjittered Spatial AA/color, actual camera/object/avatar transforms and raw depth" << LL_ENDL;
                     }
                     LL_INFOS_ONCE("Metal")
@@ -11857,13 +11857,13 @@ void LLPipeline::endMetalWorldUICompositionCapture()
             interpolation.color_owner->source_frame != gFrameCount)
         {
             interpolation.retained_ui_redraw = (resourceInputs().mainResolutionPolicy().usesTemporal() ||
-                resourceInputs().mMainResolutionMode == ALRenderResourceInputs::MainResolutionMode::MetalFX75) &&
+                resourceInputs().mainResolutionPolicy().usesSpatial()) &&
                 interpolation.color_owner && interpolation.color_owner->source_frame != gFrameCount;
             interpolation.suspension = capture.temporal_fallback.empty()
-                ? "requires fresh real motion from Spatial75, Temporal or Aurora" : capture.temporal_fallback;
+                ? "requires fresh real motion from Spatial, Temporal or Aurora" : capture.temporal_fallback;
         }
         else if (capture.spatial_interpolation_effective && capture.presentation_resolution_mode != 2u)
-            interpolation.suspension = "Spatial75 did not submit the native Spatial image; real-only fallback";
+            interpolation.suspension = "Spatial did not submit the native Spatial image; real-only fallback";
         else if (interpolation.camera.delta_seconds <= 0.f)
             interpolation.suspension = "waiting for real-world time predecessor";
         else

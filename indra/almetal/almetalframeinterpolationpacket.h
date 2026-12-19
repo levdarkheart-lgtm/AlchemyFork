@@ -11,10 +11,10 @@
 enum class ALMetalFrameInterpolationDisposition
 {
     real_packet,
-    // Ordinary Spatial75 admitted motion. Generation-only history expiry can
+    // Ordinary Spatial admitted motion. Generation-only history expiry can
     // reseed this stream without invalidating compatible real presentation.
     spatial_real_packet,
-    // Spatial75 skipped only optional motion/generation admission. Its last
+    // Spatial skipped only optional motion/generation admission. Its last
     // admitted pose/color predecessor remains authoritative; real UI proceeds.
     spatial_budget_skip,
     // The fixed display owner has no capacity. No optional motion/MetalFX

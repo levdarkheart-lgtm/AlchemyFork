@@ -424,7 +424,7 @@ void checkInterpolationAvailability()
         gSavedSettings.resolution_mode = mode;
         setResolutionStatus(mode, effective, true, "");
         gPipeline.interpolation_supported = supported;
-        const bool available = supported && ((mode == 4 && effective == 2) ||
+        const bool available = supported && ((mode >= 2 && mode <= 4 && effective == 2) ||
             (mode >= 5 && mode <= 7 && effective == 3) || (mode == 8 && effective == 4));
         floater.draw();
         CHECK(checkbox.enabled == available);
@@ -432,10 +432,11 @@ void checkInterpolationAvailability()
         CHECK(gSavedSettings.values.at("RenderMetalFrameInterpolation")); // UI refresh must not rewrite preference.
     }
     gPipeline.interpolation_supported = true;
+    for (S32 mode : {2, 3, 4})
     for (bool pending : {false, true})
     {
-        gSavedSettings.resolution_mode = 4;
-        setResolutionStatus(4, 2, !pending, "");
+        gSavedSettings.resolution_mode = mode;
+        setResolutionStatus(mode, 2, !pending, "");
         floater.draw();
         CHECK(checkbox.enabled == !pending);
     }

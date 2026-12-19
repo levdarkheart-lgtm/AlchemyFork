@@ -38,9 +38,8 @@ struct ALMainResolutionControls
 
     bool allowsFrameInterpolation(ALRenderResourceInputs::MainResolutionMode selected) const
     {
-        using Mode = ALRenderResourceInputs::MainResolutionMode;
         const auto policy = ALRenderResourceInputs::mainResolutionPolicy(selected);
-        return (selected == Mode::MetalFX75 && effective == Method::MetalFX) ||
+        return (policy.usesSpatial() && effective == Method::MetalFX) ||
             (policy.usesTemporal() && effective == policy.method);
     }
 };

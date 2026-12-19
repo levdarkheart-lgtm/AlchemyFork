@@ -1,5 +1,7 @@
 /** Temporal motion/coverage fixtures through the production G-buffer and motion replay. */
 #include "almetal_world_inputs_fixture.h"
+#include "almetaltemporalworldhistory.h"
+#include "alrenderresourceinputs.h"
 #include <cmath>
 
 namespace
@@ -57,6 +59,41 @@ MotionPixels motionPixels(Fixture& f, ALMetalWorldSimpleBatch& batch,
     REQUIRE(motion->colorTexture(2)->readback(*f.device, 0, 0, {}, result.depth.data(), side * 4, &f.error));
     return result;
 }
+
+// Match the existing exact G-buffer comparison at the selected rounded size.
+Pixels spatialSourcePixels(Fixture& f, ALMetalRenderTarget& target)
+{
+    const unsigned width = target.descriptor().width, height = target.descriptor().height;
+    Pixels result;
+    for (unsigned slot = 0; slot != 4; ++slot)
+    {
+        const auto format = target.colorTexture(slot)->descriptor().format;
+        const std::size_t bpp = format == ALMetalPixelFormat::rgba16_unorm ? 8 : 4;
+        result.colors[slot].resize(std::size_t(width) * height * bpp);
+        REQUIRE(target.colorTexture(slot)->readback(*f.device, 0, 0, {},
+            result.colors[slot].data(), width * bpp, &f.error));
+    }
+    result.depth.resize(std::size_t(width) * height);
+    result.stencil.resize(std::size_t(width) * height);
+    REQUIRE(target.depthStencilTexture()->readback(*f.device, 0, 0, {},
+        result.depth.data(), width * 4, &f.error));
+    const std::size_t row = (width + 255u) & ~std::size_t(255);
+    id<MTLDevice> native = (__bridge id<MTLDevice>)f.device->nativeHandle();
+    id<MTLBuffer> staging = [native newBufferWithLength:row * height options:MTLResourceStorageModeShared];
+    REQUIRE(staging);
+    auto command = [(__bridge id<MTLCommandQueue>)f.device->nativeCommandQueue() commandBuffer];
+    auto blit = [command blitCommandEncoder]; REQUIRE(blit);
+    [blit copyFromTexture:(__bridge id<MTLTexture>)target.depthStencilTexture()->nativeHandle()
+        sourceSlice:0 sourceLevel:0 sourceOrigin:MTLOriginMake(0, 0, 0) sourceSize:MTLSizeMake(width, height, 1)
+        toBuffer:staging destinationOffset:0 destinationBytesPerRow:row destinationBytesPerImage:row * height
+        options:MTLBlitOptionStencilFromDepthStencil];
+    [blit endEncoding]; [command commit]; [command waitUntilCompleted];
+    REQUIRE(command.status == MTLCommandBufferStatusCompleted);
+    for (unsigned y = 0; y != height; ++y)
+        std::memcpy(result.stencil.data() + std::size_t(y) * width,
+            static_cast<const std::uint8_t*>(staging.contents) + y * row, width);
+    return result;
+}
 }
 
 TEST_CASE("Spatial interpolation reads genuine unjittered motion without changing the real G-buffer", "[almetal][frame-interpolation][spatial-motion]")
@@ -90,6 +127,113 @@ TEST_CASE("Spatial interpolation reads genuine unjittered motion without changin
         __fp16 x; std::memcpy(&x,&pixels[16*side+17][0],sizeof(x));
         CHECK(std::abs(float(x)+2.f)<.02f);
         CHECK(f.read(*gbuffer)==before); // every stored color/depth/stencil byte
+    }
+}
+
+TEST_CASE("Spatial scale changes reseed unjittered submitted poses at rounded input extents",
+          "[almetal][frame-interpolation][spatial-scale-motion]")
+{
+    @autoreleasepool
+    {
+        using Inputs = ALRenderResourceInputs;
+        using Mode = Inputs::MainResolutionMode;
+        for (const bool reverse : {false, true})
+        {
+            Fixture f;
+            ALMetalTemporalWorldHistory history;
+            auto batch = f.batch(0);
+            batch.temporal_instance_id = 681;
+            batch.temporal_generation = 1;
+            std::uint64_t world_id = 0;
+            // Return to 50% after two intervening modes; the old 50% pose must
+            // not reappear simply because its dimensions have been seen before.
+            for (const auto mode : {Mode::MetalFX, Mode::MetalFX67, Mode::MetalFX75, Mode::MetalFX})
+            {
+                Inputs inputs;
+                inputs.mWidth = 257; inputs.mHeight = 145; inputs.mMainResolutionMode = mode;
+                const auto size = inputs.mainViewDimensions();
+                const unsigned width = size.mSceneWidth, height = size.mSceneHeight;
+                CAPTURE(reverse, static_cast<unsigned>(mode), width, height);
+                ALMetalTemporalWorldHistory::FrameInput frame;
+                frame.input_width = width; frame.input_height = height;
+                frame.output_width = size.mOutputWidth; frame.output_height = size.mOutputHeight;
+                frame.mode = static_cast<std::uint32_t>(mode);
+                frame.reverse_z = reverse; frame.jitter_enabled = false;
+                identity(frame.camera_mvp);
+                auto world = f.scene();
+                world.width = width; world.height = height;
+                world.reverse_z = reverse; world.batches = &batch; world.batch_count = 1;
+                // Abandoning a descriptor change must not publish the new mode
+                // or replace the last submitted pose, even on a return to 50%.
+                const auto predecessor = history.committedWorld();
+                frame.world_id = ++world_id;
+                REQUIRE(history.beginFrame(frame, &f.error));
+                REQUIRE(history.resetRequired());
+                REQUIRE(history.stage(world, nullptr, &f.error));
+                history.abandon(frame.world_id);
+                CHECK(history.committedWorld() == predecessor);
+                CHECK_FALSE(history.pending());
+
+                for (unsigned phase = 0; phase != 2; ++phase)
+                {
+                    batch.modelview_projection[12] = phase ? .125f : 0.f;
+                    frame.world_id = ++world_id;
+                    REQUIRE(history.beginFrame(frame, &f.error));
+                    CHECK(history.resetRequired() == (phase == 0));
+                    CHECK((history.jitterPixels() == std::array<float, 2>{0.f, 0.f}));
+                    CHECK(history.jitterPhaseCount() == 1);
+                    REQUIRE(history.stage(world, nullptr, &f.error));
+                    REQUIRE(history.previousOpaque().size() == 1);
+                    CHECK(history.previousOpaque()[0].valid == (phase != 0));
+                    if (phase) CHECK(history.previousOpaque()[0].modelview_projection[12] == 0.f);
+                    world.temporal_jitter_pixels[0] = history.jitterPixels()[0];
+                    world.temporal_jitter_pixels[1] = history.jitterPixels()[1];
+                    auto gbuffer = f.renderer->render(world, &f.error);
+                    INFO(f.error); REQUIRE(gbuffer);
+                    const auto before = spatialSourcePixels(f, *gbuffer);
+                    REQUIRE(f.renderer->beginCommandBatch("Rounded Spatial motion from actual submitted pose", &f.error));
+                    auto opaque = f.renderer->prepareTemporalOpaqueDepth(width, height, &f.error);
+                    REQUIRE(opaque);
+                    REQUIRE(f.renderer->captureTemporalOpaqueDepth(*gbuffer->depthStencilTexture(), *opaque, &f.error));
+                    ALMetalWorldTemporalMotionScene motion;
+                    motion.width = width; motion.height = height; motion.opaque_scene = &world;
+                    motion.reverse_z = reverse; motion.reset = history.resetRequired();
+                    motion.depth = gbuffer->depthStencilTexture(); motion.opaque_depth = opaque->colorTexture(0);
+                    motion.previous_opaque = history.previousOpaque().data();
+                    motion.previous_opaque_count = history.previousOpaque().size();
+                    std::copy(history.clipToPrevious().begin(), history.clipToPrevious().end(), motion.clip_to_previous_clip);
+                    identity(motion.inverse_projection);
+                    motion.jitter_pixels[0] = history.jitterPixels()[0];
+                    motion.jitter_pixels[1] = history.jitterPixels()[1];
+                    auto target = f.renderer->renderTemporalMotion(motion, &f.error);
+                    INFO(f.error); REQUIRE(target);
+                    REQUIRE(f.renderer->commitCommandBatch(&f.error));
+                    REQUIRE(history.commit(frame.world_id, &f.error));
+                    std::vector<std::array<std::uint16_t, 2>> vectors(std::size_t(width) * height);
+                    std::vector<std::uint8_t> reactive(std::size_t(width) * height);
+                    std::vector<float> depth(std::size_t(width) * height);
+                    REQUIRE(target->colorTexture(0)->readback(*f.device, 0, 0, {}, vectors.data(), width * 4, &f.error));
+                    REQUIRE(target->colorTexture(1)->readback(*f.device, 0, 0, {}, reactive.data(), width, &f.error));
+                    REQUIRE(target->colorTexture(2)->readback(*f.device, 0, 0, {}, depth.data(), width * 4, &f.error));
+                    const auto center = std::size_t(height / 2) * width + width / 2;
+                    __fp16 x, y;
+                    std::memcpy(&x, &vectors[center][0], sizeof(x));
+                    std::memcpy(&y, &vectors[center][1], sizeof(y));
+                    CHECK(std::isfinite(float(x))); CHECK(std::isfinite(float(y)));
+                    CHECK(reactive[center] == (phase ? 0u : 255u));
+                    if (phase)
+                    {
+                        CHECK(std::abs(float(x) + .0625f * width) < .02f);
+                        CHECK(std::abs(float(y)) < .02f);
+                        CHECK(std::abs(depth[center] - (reverse ? .25f : .625f)) < 1.e-6f);
+                    }
+                    CHECK(spatialSourcePixels(f, *gbuffer) == before);
+                }
+            }
+            CHECK(history.stats().submitted_worlds == 8);
+            CHECK(history.stats().abandoned_worlds == 4);
+            CHECK(history.stats().resets == 4);
+        }
     }
 }
 

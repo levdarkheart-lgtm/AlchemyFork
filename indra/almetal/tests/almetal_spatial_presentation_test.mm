@@ -222,7 +222,7 @@ TEST_CASE("Spatial selected scales preserve legacy and gamma-only display transf
         using Mode = Inputs::MainResolutionMode;
         const bool legacy = GENERATE(false, true);
         Fixture fixture;
-        constexpr unsigned output_width = 128, output_height = 96;
+        constexpr unsigned output_width = 257, output_height = 145;
         unsigned frame = 0;
         // Return to the first scale with different source pixels: a cached
         // descriptor/output must not replay the earlier selected image.

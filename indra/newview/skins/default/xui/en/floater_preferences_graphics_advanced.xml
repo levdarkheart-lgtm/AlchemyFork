@@ -11,7 +11,7 @@
 
   <string name="main_resolution_pending">Pending next world frame</string>
   <string name="frame_interpolation_available">Generate intermediate display frames. This does not increase simulation speed and can affect latency or image quality.</string>
-  <string name="frame_interpolation_unavailable">Requires macOS 27 or later, supported hardware and an active 75% MetalFX Spatial, MetalFX Temporal or Aurora mode. Unavailable in Standard, Linear, other Spatial scales or a reconstruction fallback. Your preference is retained for supported modes.</string>
+  <string name="frame_interpolation_unavailable">Requires macOS 27 or later, supported hardware and an active MetalFX Spatial, MetalFX Temporal or Aurora mode. Unavailable in Standard, Linear or a reconstruction fallback. Your preference is retained for supported modes.</string>
   <string name="main_resolution_standard">Standard</string>
   <string name="main_resolution_linear">[SCALE]% Linear</string>
   <string name="main_resolution_metalfx">[SCALE]% MetalFX Spatial</string>
