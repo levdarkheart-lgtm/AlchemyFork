@@ -3862,9 +3862,15 @@
     },
     {
       "id": "PPD-860",
-      "title": "Unsupported interpolation mode repeatedly invalidates real presentation",
+      "title": "Emoji picker category buttons omit most glyphs at narrow width",
       "status": "investigating",
-      "next_action": "Gate interpolation by supported effective mode/capability before deferred routing; move its experimental checkbox to Advanced Graphics, disabled when unsupported. Preserve safe real-only transitions, cancellation/history leases and supported Spatial75/Temporal/Aurora."
+      "next_action": "Build/qualify the narrow category-only padding correction, then owner checks minimum/resized picker widths and category selection. Preserve idle/hover/selected font styling, all tone controls and global cluster clipping; no new renderer path or routine diagnostics."
+    },
+    {
+      "id": "PPD-861",
+      "title": "Unsupported interpolation mode repeatedly invalidates real presentation",
+      "status": "ready_for_owner",
+      "next_action": "Owner tests local70204/source1821863947: disabled checkbox for unsupported modes, supported-mode enable/warmup and live supported\u2192Standard transition with continued real output/menu input. Keep local until acceptance; preserve existing cancellation/history and supported paths."
     }
   ]
 }

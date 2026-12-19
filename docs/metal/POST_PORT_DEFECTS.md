@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-861 -->
+<!-- next-defect-id: PPD-862 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20957,19 +20957,42 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-18: Owner explicitly confirms “destinations is fixed” on review70187/sourceb74ec01698bf158c931c388a7a22cc666fcade23. Scoped media source and fixture are byte-identical to5ebe6bd2b3. Canonical combined build, newview/media_zoom and native preferences/preset checks, ARM64/source/OpenHT/owned-import and strict deep ad-hoc signature gates pass. This accepts the reported Destinations repair, not an isolated proof of shared-origin zoom contention. Standing2026-11-30 authorization now covers scoped branch publication and a draft PR; main merge/release remain unapproved. Concurrent858record and compact index are reconciled for standalone qualification; the earlier failed gap/index check remains in history.
 - 2026-12-18: Owner explicitly authorizes both accepted changes on main, push and release. PR147 merges the scoped Destinations repair as8a53faedec7343c20c8848f0133c14dcb464a495; prospective treeb99ac5a548 matches. Hosted documentation passed; optional native CI queued, no configured required checks/rulesets/protection. Local qualification remains source-pinned to accepted70187.
 
-## PPD-860 — Unsupported interpolation mode repeatedly invalidates real presentation
+## PPD-860 — Emoji picker category buttons omit most glyphs at narrow width
 
 - Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue150 emoji picker UI
+- Discovered: 2026-12-18
+- Original reference: Owner screenshot from native Preview70196/aec7b4c771: More opens Choose Emoji with nearly blank category strip; narrow light-bulb remains, grid emoji and tone swatches render.
+- Evidence: [Issue150](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/150), [local investigation](work/active/issue-150-emoji-picker.md). Raw screenshot contains private chat and is retained privately. Source uses EmojiLarge in each equal-width LLButton, subtracting default4px label padding on each side; ordinary grid cells expose their full28px. Whole-cluster font clipping can reject a wide first glyph. This is a concrete source hypothesis, not yet measured native-font attribution.
+- Next action: Build/qualify the narrow category-only padding correction, then owner checks minimum/resized picker widths and category selection. Preserve idle/hover/selected font styling, all tone controls and global cluster clipping; no new renderer path or routine diagnostics.
+- Verification: Owner image confirms missing category icons. Skin-tone circle and five colored swatches are intentional choices. Pinned originalAlchemy822c6b407d has the same layout pattern; no new SSR/interpolation regression is established. Source-only review identifies label-budget discrepancy; native-font positive/negative controls and owner retest pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-18: Registered before behavioral repair. Issue150 isolated from current mainaec7b4c771, preserving separate exposure149 audit. Existing installed70196 owner session identified by kernel path/PID/version/writerFD and viewed read-only; picker currently closed, no user UI/profile changes. Read-only watcher attaches and scans existing log before following; startup was not observed live by this task. No renderer/decoder change, capture or source publication.
+
+- 2026-12-18: Installed-font outline bounds and production COLRv1 CPU painter reproduce only-bulb-fit at20px versus all-category-fit at28px over scales1/1.5/2. Private wider owner screenshot has all category symbols. Owner clarifies the confusing skin-tone blocks; explained as intentional preference swatches, no change selected. Local repair removes only category text padding during button creation; actual viewer/build/font and owner candidate verification pending.
+
+- 2026-12-19: Preserved as a separate in-flight sibling record from local3812829de2 while reserving861for unsupported interpolation. No emoji implementation is included in this branch; owner review remains separate.
+
+## PPD-861 — Unsupported interpolation mode repeatedly invalidates real presentation
+
+- Status: ready_for_owner
 - Confirmation: reproduced
 - Owner: Issue67 supported-mode admission and Advanced Graphics
 - Discovered: 2026-12-19
 - Original reference: Owner selects Normal world resolution at2500m and enables interpolation on accepted SDK27.2 build70187; visible viewer/menu becomes unusable.
 - Evidence: [Issue67 supported-mode repair](work/active/issue-67-supported-interpolation.md). Actual log confirms native3456x2168, missing-motion suspension and repeated old-epoch display cancellations. Source admits deferred real output despite no native-resolution motion producer and repeatedly invalidates its epoch. World submissions/completions continue; thread samples do not establish a permanent GPU deadlock. Raw evidence stays private.
-- Next action: Gate interpolation by supported effective mode/capability before deferred routing; move its experimental checkbox to Advanced Graphics, disabled when unsupported. Preserve safe real-only transitions, cancellation/history leases and supported Spatial75/Temporal/Aurora.
-- Verification: Owner-approved force-quit and exact-build relaunch with interpolationOFF restore a logged-in session; this is recovery, not repair. Local implementation, focused transition/UI/native checks and owner verification remain pending.
+- Next action: Owner tests local70204/source1821863947: disabled checkbox for unsupported modes, supported-mode enable/warmup and live supported→Standard transition with continued real output/menu input. Keep local until acceptance; preserve existing cancellation/history and supported paths.
+- Verification: Local70204/source1821863947 passes canonical build, four CPU CTests, actual-body3556-check transition fixture, API/GPU validation4cases/3529178assertions,295tooling tests(one skip),346ARM64 slices, source/SDK/ad-hoc signature and harness/strict source gates. New in-world review remains pending; recovery of old70187 was not a repair proof.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-19: Registered before repair. Owner explicitly requests supported-mode gating and UI relocation; normal-resolution interpolation is not implemented. Separate motion-cost and pacing investigations remain paused.
+
+- 2026-12-19: Shared committed-mode/capability guard and Advanced Graphics experimental checkbox implemented locally. Device/exact-camera query is cached at init; no new hot-path diagnostics, waits or locks. Unsupported saved ON settings cannot enter deferred output. Owner review remains separate; no main push/merge/release.

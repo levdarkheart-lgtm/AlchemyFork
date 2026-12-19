@@ -43,6 +43,16 @@ events between [main iteration callbacks](https://wiki.libsdl.org/SDL3/SDL_AppEv
    transactions need audited handoffs. A coarse renderer mutex would often move
    the same stall to that mutex. No schedule or FPS estimate is established.
 
+At runtime, safely deferring world admission is the cheapest option: it mostly
+changes scheduling and does not make the GPU finish sooner. Background list
+sorting/filtering moves CPU work with queue/snapshot overhead; icon decode is
+already asynchronous. Independent UI refresh adds GPU composition, presentation
+and shared-memory bandwidth per UI refresh. Retaining a completed world need
+not copy it, but safe buffering can require additional output-sized textures and
+retained resources. A full thread split also adds scene snapshots, synchronization
+and possible latency; UI work can still queue behind a busy GPU. These costs
+need measurement, and no percentage/FPS or engineering-time estimate is claimed.
+
 Graceful Quit saves state, closes editors, sends logout and progresses through
 `idleShutdown`; it requires a functioning application loop. Existing `forceQuit`
 also marks application state rather than independently terminating the process.
