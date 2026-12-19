@@ -29,6 +29,11 @@ def block(source, signature):
     return source[start:end]
 
 
+def statement(source, beginning):
+    start = source.index(beginning)
+    return source[start:source.index(";", start) + 1]
+
+
 def arguments(source, call):
     for match in re.finditer(re.escape(call) + r"\s*\(", source):
         start = match.end()
@@ -80,6 +85,8 @@ def generate(root, revision=None):
     assert "gPipeline.isMetalFrameInterpolationEnabled()" in state, "motion preparation lost shared admission"
     assert "ALMetalFrameInterpolator::supportsInfiniteProjection(*interpolation_device)" in pipeline, (
         "cached capability omits infinite-projection support")
+    methods["spatial_motion"] = statement(state, "const bool spatial_motion =")
+    methods["retained_ui_redraw"] = statement(pipeline, "interpolation.retained_ui_redraw =")
 
     # Snapshot complete production headers, including the actual enum/policy.
     # The compiled candidate cannot drift if an independent edit lands mid-test.
@@ -87,7 +94,8 @@ def generate(root, revision=None):
         "indra/newview/almainresolutionstatus.h", "indra/alrender/alrenderresourceinputs.h",
         "indra/llcommon/stdtypes.h")}
     fixture = Path(__file__).with_name("interpolation_admission_fixture.cpp").read_text()
-    for marker, key in (("// @PIPELINE_METHODS@", "pipeline"), ("// @PRESENTATION_METHODS@", "presentation")):
+    for marker, key in (("// @PIPELINE_METHODS@", "pipeline"), ("// @PRESENTATION_METHODS@", "presentation"),
+                        ("// @SPATIAL_MOTION@", "spatial_motion"), ("// @RETAINED_UI_REDRAW@", "retained_ui_redraw")):
         assert fixture.count(marker) == 1
         fixture = fixture.replace(marker, methods[key])
     hashes = {name: hashlib.sha256(body.encode()).hexdigest()
@@ -108,7 +116,7 @@ def main():
     def run(out):
         out.mkdir(parents=True, exist_ok=True)
         receipt = {"source_root": str(root), "revision": args.revision or "working tree",
-                   "scope": "Actual main-resolution headers, pipeline admission getters and LLRender coalescing; controlled settings/device capability/Surface; no GPU or viewer runtime"}
+                   "scope": "Actual main-resolution headers, pipeline admission getters, Spatial motion and retained-UI predicates, and LLRender coalescing; controlled settings/device capability/Surface; no GPU or viewer runtime"}
         try:
             fixture, headers, hashes = generate(root, args.revision)
         except (ValueError, AssertionError, subprocess.CalledProcessError) as error:

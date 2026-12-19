@@ -192,10 +192,10 @@
     {
         spatial_generation_budget_skipped = false; spatial_generation_display_skipped = false;
         animated_alpha_stabilization_active = false;
-        // Spatial75 gets a genuine unjittered pose/motion stream only for the
+        // Every Spatial scale gets a genuine unjittered pose/motion stream only for the
         // owner-selected interpolation experiment. Its color reconstruction,
         // AA, sampling bias and source routing remain the ordinary Spatial path.
-        const bool spatial_motion = inputs.mMainResolutionMode == ALRenderResourceInputs::MainResolutionMode::MetalFX75 &&
+        const bool spatial_motion = inputs.mainResolutionPolicy().usesSpatial() &&
             gPipeline.isMetalFrameInterpolationEnabled();
         if (!inputs.mainResolutionPolicy().usesTemporal() && !spatial_motion && !temporal_stream_selected)
         { temporal_effective=false; spatial_interpolation_effective=false; temporal_jitter={}; return false; }
