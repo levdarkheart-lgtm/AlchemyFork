@@ -14,7 +14,8 @@ Alchemy Metal Alpha 24 is an Apple Silicon preview for **macOS 26 or later**.
 - Pins hosted native builds to Xcode 27.2 and verifies that the packaged executable
   was compiled with macOS SDK 27 or later. The minimum runtime remains macOS 26.
 
-Frame interpolation remains an opt-in experiment, disabled by default. Broader
+Frame interpolation requires **macOS 27 or later** and remains an opt-in
+experiment, disabled by default. Broader
 SSR motion/material quality and interpolation mode, pacing and latency
 qualification remain open; no general FPS or input-latency improvement is claimed.
 
