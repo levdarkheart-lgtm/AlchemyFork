@@ -10,6 +10,8 @@
   width="800">
 
   <string name="main_resolution_pending">Pending next world frame</string>
+  <string name="frame_interpolation_available">Generate intermediate display frames. This does not increase simulation speed and can affect latency or image quality.</string>
+  <string name="frame_interpolation_unavailable">Requires macOS 27 or later, supported hardware and an active 75% MetalFX Spatial, MetalFX Temporal or Aurora mode. Unavailable in Standard, Linear, other Spatial scales or a reconstruction fallback. Your preference is retained for supported modes.</string>
   <string name="main_resolution_standard">Standard</string>
   <string name="main_resolution_linear">[SCALE]% Linear</string>
   <string name="main_resolution_metalfx">[SCALE]% MetalFX Spatial</string>
@@ -589,6 +591,17 @@
     wrap="true">
       Pending next world frame
   </text>
+  <check_box
+    control_name="RenderMetalFrameInterpolation"
+    enabled="false"
+    follows="left|top"
+    height="16"
+    label="Frame interpolation (Experimental)"
+    layout="topleft"
+    left="30"
+    name="frame interpolation"
+    top_delta="48"
+    width="345" />
   <text
     type="string"
     length="1"
@@ -596,7 +609,7 @@
     height="16"
     layout="topleft"
     name="MeshText"
-    top_delta="48"
+    top_delta="20"
     left="10"
     width="128">
     Mesh

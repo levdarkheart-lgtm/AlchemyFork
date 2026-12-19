@@ -1521,7 +1521,7 @@ bool LLAppViewer::doFrame()
     // on main issuing the prior copy's ready presentation. Hard transitions
     // cancel the old obligation before any independent snapshot/new scene.
     const bool display_coalesced = gGL.coalesceMetalDisplayForPendingCopies(
-        ordinary_native_world() && gSavedSettings.getBOOL("RenderMetalFrameInterpolation"));
+        ordinary_native_world() && gPipeline.isMetalFrameInterpolationEnabled());
 #else
     const bool display_coalesced = false;
 #endif
@@ -1734,7 +1734,7 @@ bool LLAppViewer::doFrame()
             // Cancel that old output before issuing any new scene. An iteration
             // which began coalesced still waits until the next fresh budget.
             gGL.coalesceMetalDisplayForPendingCopies(
-                ordinary_native_world() && gSavedSettings.getBOOL("RenderMetalFrameInterpolation"));
+                ordinary_native_world() && gPipeline.isMetalFrameInterpolationEnabled());
 #endif
             // Input/network/idle above always run. Copy commitment is a
             // try-only graphics admission boundary, not a blocking GPU wait.
@@ -1816,7 +1816,7 @@ bool LLAppViewer::doFrame()
                     // obligation. Do not enqueue ordinary probes/snapshots in
                     // front of those presentation copies either.
                     const bool copies_pending = gGL.coalesceMetalDisplayForPendingCopies(
-                        ordinary_native_world() && gSavedSettings.getBOOL("RenderMetalFrameInterpolation"));
+                        ordinary_native_world() && gPipeline.isMetalFrameInterpolationEnabled());
 #else
                     const bool copies_pending = false;
 #endif
@@ -3146,6 +3146,7 @@ bool LLAppViewer::initConfiguration()
             "RenderMetalHalfResolutionSSAO",
             "RenderMetalAnimatedAlphaStabilization", "RenderMetalAnimatedAlphaParallaxHistory",
             "RenderMetalAnimatedAlphaReactivity",
+            "RenderMetalSSRStratifiedFourRays",
             "RenderMetalSSAOResolution", "RenderMetalBatchUnshadowedProjectors",
             "RenderMetalCoarseExposureMeter",
             "RenderMetalSourceDirectCommandBanks", "RenderMetalSourceGpuVisibility",

@@ -73,6 +73,7 @@ LLFloaterPreferenceGraphicsAdvanced::~LLFloaterPreferenceGraphicsAdvanced()
 bool LLFloaterPreferenceGraphicsAdvanced::postBuild()
 {
     mMainResolutionStatus = getChild<LLTextBox>("main resolution status");
+    mFrameInterpolation = getChild<LLCheckBoxCtrl>("frame interpolation");
     mAntialiasing = getChild<LLComboBox>("fsaa");
     mAntialiasingQuality = getChild<LLComboBox>("fsaa quality");
     mSharpening = getChild<LLSliderCtrl>("RenderSharpness");
@@ -124,6 +125,14 @@ void LLFloaterPreferenceGraphicsAdvanced::refreshMainResolutionStatus()
     const auto choice = ALRenderResourceInputs::mainResolutionModeFromSetting(
         gSavedSettings.getS32("RenderMetalMainResolutionMode"));
     const auto policy = ALRenderResourceInputs::mainResolutionPolicy(choice);
+    const bool interpolation_available = gPipeline.isMetalFrameInterpolationAvailable();
+    mFrameInterpolation->setEnabled(interpolation_available);
+    // Keep the preference for supported modes, but show its actual inactive
+    // state while a different mode or real-only fallback is selected.
+    mFrameInterpolation->setValue(interpolation_available &&
+        gSavedSettings.getBOOL("RenderMetalFrameInterpolation"));
+    mFrameInterpolation->setToolTip(getString(interpolation_available
+        ? "frame_interpolation_available" : "frame_interpolation_unavailable"));
     using Fallback = ALMainResolutionStatus::Fallback;
     const char* fallback_reason = "main_resolution_unavailable";
     switch (status.fallback)
@@ -213,10 +222,9 @@ void LLFloaterPreferenceGraphicsAdvanced::refreshMainResolutionStatus()
         }
     }
     if (tooltip.empty()) tooltip = text;
-    if (gSavedSettings.getBOOL("RenderMetalFrameInterpolation"))
+    if (interpolation_available && gSavedSettings.getBOOL("RenderMetalFrameInterpolation"))
     {
-        // The ordinary viewer FPS counter counts real simulation/rendering.
-        // Expose actual generated/presented counts separately for this trial.
+        // Detailed state stays in the existing tooltip; retain normal FPS.
         tooltip += "\n" + gGL.getMetalFrameInterpolationStatusText();
     }
     if (text != mMainResolutionStatus->getText())

@@ -1,5 +1,16 @@
 # Issue145 — angle-dependent SSR peppering
 
+## Production promotion — owner clarification, 19 December 2026
+
+The owner explicitly requires accepted evenly distributed four-ray sampling as
+the implementation whenever eligible SSR runs. Earlier default-OFF/menu
+descriptions below retain history and are superseded. The issue67/145 combined
+[review ledger](issue-67-supported-interpolation.md) records removal of the
+setting/menu, startup retirement of old saved controls and automatic main-view
+certificate. MSL is unchanged; SSR overall enable and required material/view/
+ray-count exclusions remain. No new FPS claim or broad quality closure follows.
+
+
 Tracking: https://github.com/levdarkheart-lgtm/AlchemyFork/issues/145
 
 Owner reports18December2026 fine terrace/pool-floor peppering, much stronger

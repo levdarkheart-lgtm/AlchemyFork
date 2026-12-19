@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-860 -->
+<!-- next-defect-id: PPD-862 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20919,7 +20919,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Discovered: 2026-12-18
 - Original reference: Four owner18December screenshots of terrace/pool-floor tiles at steep and shallow camera pitch, with owner SSR-off control removing grain. Linked earlier accepted PPD628 minimum-four sampling, residual retained.
 - Evidence: [Issue145 source and actual-frame plan](work/active/issue-145-ssr-grain.md). Native source retains randomized rough SSR, explicit angle fade and same-pixel resolve; current screenshot bound material/SSR intermediate still requires proof.
-- Next action: Retain the owner-accepted optional four-ray experiment with default OFF and the existing comparison path. Broader motion/material/other-view quality and any future default change remain unqualified; preserve four-ray count and water/legacy/transparent controls.
+- Next action: Owner19December explicitly directs production promotion: remove the sampling experiment setting/menu and automatically use accepted evenly distributed four-ray sampling on its eligible main opaque PBR route. Preserve four-ray count and water/legacy/transparent/view controls; broader quality qualification remains distinct.
 - Verification: Owner reports SSR-off removes the new images' peppering. Prior actual terrace inputs prove SSR-dependent HDR grain and four-ray reduction, not current angle/magnitude. Source angle fade is consistent; no new fix, current GPU capture, other-viewer image parity or causal regression claim.
 - Owner verification: pending
 - Push approval: granted
@@ -20933,6 +20933,8 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-18: Owner provisionally reports less SSR noise. Twelve same-session OFF/ON/OFF profiles give main-lighting fragment medians14.73/12.05/14.81ms, about2.7ms/18% lower ON in this view. Stage cost only, no FPS/frame-interval measurement; full quality acceptance/default flip/publication remain pending.
 
 - 2026-12-18: After the measured OFF/ON/OFF comparison, owner explicitly authorizes both changes on main, GitHub push and release. This accepts retaining the optional SSR experiment, default OFF, without claiming complete residual-noise resolution or a default flip. Main application/source equality to tested b74ec01698 is required at integration.
+
+- 2026-12-19: Owner clarifies that main integration must make evenly distributed sampling the implementation, not an OFF switch. Scoped production cleanup is integrated under [Issue67/145 review](work/active/issue-67-supported-interpolation.md); accepted MSL bytes and material/view/ray-count exclusions remain unchanged. Production wiring/UI tests pass; canonical build and owner review pending. Earlier default-OFF retention descriptions are superseded by this explicit direction.
 
 ## PPD-859 — Media zoom requests are lost before browser creation
 
@@ -20954,3 +20956,45 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-18: Owner explicitly confirms “destinations is fixed” on review70187/sourceb74ec01698bf158c931c388a7a22cc666fcade23. Scoped media source and fixture are byte-identical to5ebe6bd2b3. Canonical combined build, newview/media_zoom and native preferences/preset checks, ARM64/source/OpenHT/owned-import and strict deep ad-hoc signature gates pass. This accepts the reported Destinations repair, not an isolated proof of shared-origin zoom contention. Standing2026-11-30 authorization now covers scoped branch publication and a draft PR; main merge/release remain unapproved. Concurrent858record and compact index are reconciled for standalone qualification; the earlier failed gap/index check remains in history.
 - 2026-12-18: Owner explicitly authorizes both accepted changes on main, push and release. PR147 merges the scoped Destinations repair as8a53faedec7343c20c8848f0133c14dcb464a495; prospective treeb99ac5a548 matches. Hosted documentation passed; optional native CI queued, no configured required checks/rulesets/protection. Local qualification remains source-pinned to accepted70187.
+
+## PPD-860 — Emoji picker category buttons omit most glyphs at narrow width
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue150 emoji picker UI
+- Discovered: 2026-12-18
+- Original reference: Owner screenshot from native Preview70196/aec7b4c771: More opens Choose Emoji with nearly blank category strip; narrow light-bulb remains, grid emoji and tone swatches render.
+- Evidence: [Issue150](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/150), [local investigation](work/active/issue-150-emoji-picker.md). Raw screenshot contains private chat and is retained privately. Source uses EmojiLarge in each equal-width LLButton, subtracting default4px label padding on each side; ordinary grid cells expose their full28px. Whole-cluster font clipping can reject a wide first glyph. This is a concrete source hypothesis, not yet measured native-font attribution.
+- Next action: Build/qualify the narrow category-only padding correction, then owner checks minimum/resized picker widths and category selection. Preserve idle/hover/selected font styling, all tone controls and global cluster clipping; no new renderer path or routine diagnostics.
+- Verification: Owner image confirms missing category icons. Skin-tone circle and five colored swatches are intentional choices. Pinned originalAlchemy822c6b407d has the same layout pattern; no new SSR/interpolation regression is established. Source-only review identifies label-budget discrepancy; native-font positive/negative controls and owner retest pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-18: Registered before behavioral repair. Issue150 isolated from current mainaec7b4c771, preserving separate exposure149 audit. Existing installed70196 owner session identified by kernel path/PID/version/writerFD and viewed read-only; picker currently closed, no user UI/profile changes. Read-only watcher attaches and scans existing log before following; startup was not observed live by this task. No renderer/decoder change, capture or source publication.
+
+- 2026-12-18: Installed-font outline bounds and production COLRv1 CPU painter reproduce only-bulb-fit at20px versus all-category-fit at28px over scales1/1.5/2. Private wider owner screenshot has all category symbols. Owner clarifies the confusing skin-tone blocks; explained as intentional preference swatches, no change selected. Local repair removes only category text padding during button creation; actual viewer/build/font and owner candidate verification pending.
+
+- 2026-12-19: Preserved as a separate in-flight sibling record from local3812829de2 while reserving861for unsupported interpolation. No emoji implementation is included in this branch; owner review remains separate.
+
+## PPD-861 — Unsupported interpolation mode repeatedly invalidates real presentation
+
+- Status: verified
+- Confirmation: reproduced
+- Owner: Issue67 supported-mode admission and Advanced Graphics
+- Discovered: 2026-12-19
+- Original reference: Owner selects Normal world resolution at2500m and enables interpolation on accepted SDK27.2 build70187; visible viewer/menu becomes unusable.
+- Evidence: [Issue67 supported-mode repair](work/active/issue-67-supported-interpolation.md). Actual log confirms native3456x2168, missing-motion suspension and repeated old-epoch display cancellations. Source admits deferred real output despite no native-resolution motion producer and repeatedly invalidates its epoch. World submissions/completions continue; thread samples do not establish a permanent GPU deadlock. Raw evidence stays private.
+- Next action: Owner confirms70204/source1821863947 Standard disabled and Spatial75 enable→Standard transition responsive/inactive. Owner explicitly authorizes current changes merged to main, GitHub push and release. Preserve broader interpolation qualification separately; Spatial50/67 extension is a new task.
+- Verification: Local70204/source1821863947 passes canonical build, four CPU CTests, actual-body3556-check transition fixture, API/GPU validation4cases/3529178assertions,295tooling tests(one skip),346ARM64 slices, source/SDK/ad-hoc signature and harness/strict source gates. New in-world review remains pending; recovery of old70187 was not a repair proof.
+- Owner verification: passed
+- Push approval: granted
+
+### History
+
+- 2026-12-19: Registered before repair. Owner explicitly requests supported-mode gating and UI relocation; normal-resolution interpolation is not implemented. Separate motion-cost and pacing investigations remain paused.
+
+- 2026-12-19: Shared committed-mode/capability guard and Advanced Graphics experimental checkbox implemented locally. Device/exact-camera query is cached at init; no new hot-path diagnostics, waits or locks. Unsupported saved ON settings cannot enter deferred output. Owner review remains separate; no main push/merge/release.
+
+- 2026-12-19: Owner confirms Standard checkbox disabled, then Spatial75 enable and return to Standard remain responsive/inactive. Owner authorizes scoped main/push/release, then separate Spatial50/67 enhancement. This verifies PPD861 only; broader842and interpolation cadence/latency remain open.

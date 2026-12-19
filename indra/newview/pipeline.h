@@ -195,6 +195,8 @@ public:
     using MetalMainResolutionStatus = ALMainResolutionStatus;
     const MetalMainResolutionStatus& getMetalMainResolutionStatus() const { return mMetalMainResolutionStatus; }
     ALMainResolutionControls getMetalMainResolutionControls() const;
+    bool isMetalFrameInterpolationAvailable() const;
+    bool isMetalFrameInterpolationEnabled() const;
     struct MetalDisplayOutputStatus
     {
         S32 requested = 0;
@@ -226,6 +228,7 @@ public:
 
 private:
     MetalMainResolutionStatus mMetalMainResolutionStatus;
+    bool mMetalFrameInterpolationSupported = false;
     LLMatrix4a metalWorldProjection(const LLMatrix4a& projection) const;
     bool expandMetalTemporalCull(LLCamera& camera) const;
 

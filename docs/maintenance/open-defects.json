@@ -3858,7 +3858,13 @@
       "id": "PPD-858",
       "title": "Residual SSR terrace peppering becomes conspicuous at shallow view angles",
       "status": "investigating",
-      "next_action": "Retain the owner-accepted optional four-ray experiment with default OFF and the existing comparison path. Broader motion/material/other-view quality and any future default change remain unqualified; preserve four-ray count and water/legacy/transparent controls."
+      "next_action": "Owner19December explicitly directs production promotion: remove the sampling experiment setting/menu and automatically use accepted evenly distributed four-ray sampling on its eligible main opaque PBR route. Preserve four-ray count and water/legacy/transparent/view controls; broader quality qualification remains distinct."
+    },
+    {
+      "id": "PPD-860",
+      "title": "Emoji picker category buttons omit most glyphs at narrow width",
+      "status": "investigating",
+      "next_action": "Build/qualify the narrow category-only padding correction, then owner checks minimum/resized picker widths and category selection. Preserve idle/hover/selected font styling, all tone controls and global cluster clipping; no new renderer path or routine diagnostics."
     }
   ]
 }

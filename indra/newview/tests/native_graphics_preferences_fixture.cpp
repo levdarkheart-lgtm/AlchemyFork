@@ -134,6 +134,12 @@ struct
     } display_output;
     const DisplayOutputStatus& getMetalDisplayOutputStatus() const { return display_output; }
 #if HAS_RECONSTRUCTION_CONTROLS
+    bool interpolation_supported = true;
+    bool isMetalFrameInterpolationAvailable() const
+    {
+        return interpolation_supported && getMetalMainResolutionControls().allowsFrameInterpolation(
+            ALRenderResourceInputs::mainResolutionModeFromSetting(gSavedSettings.resolution_mode));
+    }
     ALMainResolutionStatus status;
     bool inputs_pending = false;
     const ALMainResolutionStatus& getMetalMainResolutionStatus() const { return status; }
@@ -197,6 +203,7 @@ public:
         mComplexityModeChangedSignal, mLODFactorChangedSignal, mNumImpostorsChangedSignal;
     unsigned callbacks = 0;
     LLTextBox* mMainResolutionStatus = nullptr;
+    LLCheckBoxCtrl* mFrameInterpolation = getChild<LLCheckBoxCtrl>("frame interpolation");
 #if HAS_RECONSTRUCTION_CONTROLS
     LLComboBox* mAntialiasing = getChild<LLComboBox>("fsaa");
     LLComboBox* mAntialiasingQuality = getChild<LLComboBox>("fsaa quality");
@@ -404,6 +411,37 @@ void checkResolutionStatus()
 }
 #endif
 #if HAS_RECONSTRUCTION_CONTROLS
+void checkInterpolationAvailability()
+{
+    LLFloaterPreferenceGraphicsAdvanced floater;
+    floater.mMainResolutionStatus = &floater.controls.at("main resolution status");
+    auto& checkbox = floater.controls.at("frame interpolation");
+    gSavedSettings.values = {{"RenderDisableVintageMode", true}, {"RenderMetalFrameInterpolation", true}};
+    for (S32 mode = 0; mode != 9; ++mode)
+    for (S32 effective = 0; effective != 5; ++effective)
+    for (bool supported : {false, true})
+    {
+        gSavedSettings.resolution_mode = mode;
+        setResolutionStatus(mode, effective, true, "");
+        gPipeline.interpolation_supported = supported;
+        const bool available = supported && ((mode == 4 && effective == 2) ||
+            (mode >= 5 && mode <= 7 && effective == 3) || (mode == 8 && effective == 4));
+        floater.draw();
+        CHECK(checkbox.enabled == available);
+        CHECK(checkbox.value == (available ? 1 : 0));
+        CHECK(gSavedSettings.values.at("RenderMetalFrameInterpolation")); // UI refresh must not rewrite preference.
+    }
+    gPipeline.interpolation_supported = true;
+    for (bool pending : {false, true})
+    {
+        gSavedSettings.resolution_mode = 4;
+        setResolutionStatus(4, 2, !pending, "");
+        floater.draw();
+        CHECK(checkbox.enabled == !pending);
+    }
+    gSavedSettings.values["RenderMetalFrameInterpolation"] = false;
+}
+
 void checkReconstructionControlAvailability()
 {
     LLFloaterPreferenceGraphicsAdvanced floater;
@@ -594,6 +632,7 @@ int main()
     // @RESOLUTION_STATUS_TESTS@
 #if HAS_RECONSTRUCTION_CONTROLS
     checkReconstructionControlAvailability();
+    checkInterpolationAvailability();
 #endif
     // Startup classification uses the initialized native identity, not an
     // automatic bandwidth workload or saved benchmark/workaround state.

@@ -137,6 +137,8 @@ void selection_and_status_identity()
         ALMainResolutionStatus status{choice, static_cast<S32>(methods[choice]), true, 1, 1, 2, 2, 0.f, Cause::Unavailable};
         CHECK(status.controlsFor(selected, false).effective == methods[choice]);
         CHECK(status.controlsFor(selected, false).allowsAuroraSharpening() == (choice == 8));
+        CHECK(status.controlsFor(selected, false).allowsFrameInterpolation(selected) == (choice >= 4));
+        CHECK(!status.controlsFor(selected, true).allowsFrameInterpolation(selected));
         CHECK(!status.controlsFor(selected, true).allowsAuroraSharpening());
         CHECK(status.controlsFor(selected, false).allowsMetalFXTemporalSharpening() == (choice >= 5 && choice <= 7));
         CHECK(!status.controlsFor(selected, true).allowsMetalFXTemporalSharpening());

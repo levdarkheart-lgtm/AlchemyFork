@@ -196,7 +196,7 @@
         // owner-selected interpolation experiment. Its color reconstruction,
         // AA, sampling bias and source routing remain the ordinary Spatial path.
         const bool spatial_motion = inputs.mMainResolutionMode == ALRenderResourceInputs::MainResolutionMode::MetalFX75 &&
-            gSavedSettings.getBOOL("RenderMetalFrameInterpolation");
+            gPipeline.isMetalFrameInterpolationEnabled();
         if (!inputs.mainResolutionPolicy().usesTemporal() && !spatial_motion && !temporal_stream_selected)
         { temporal_effective=false; spatial_interpolation_effective=false; temporal_jitter={}; return false; }
         abandonTemporalFrame();
@@ -430,7 +430,7 @@
         interpolation_world_time = F64(LLFrameTimer::getTotalTime())*1.e-6;
         interpolation_budget_frame = ALNativeFrameBudget::instance().snapshot().frame;
         interpolation_camera = {};
-        if (gSavedSettings.getBOOL("RenderMetalFrameInterpolation"))
+        if (gPipeline.isMetalFrameInterpolationEnabled())
         {
             auto& current = interpolation_camera;
             current.world_id = frame.world_id;
