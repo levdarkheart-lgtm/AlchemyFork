@@ -146,3 +146,20 @@ checkbox becomes inactive. Recheck supported-mode warmup on return. Confirm SSR
 experiment entry is gone and accepted sampling remains active when SSR is on.
 Keep this candidate local, PPD861 and issue67 open until owner verification.
 No new push, default-branch merge or release has been performed.
+
+## Owner-requested launch
+
+Owner closes70187 normally; actual log ends Goodbye/stopped and kernel PID is
+absent before replacement. Owner explicitly requests the repaired viewer.
+Review70204 is directly launched with normal AlchemyNext profile, interpolation
+OFF and last location selected; no cache/preset substitution or capture/Metal
+validation environment. Exact binary hash is checked before launch. New byte-zero
+watcher starts immediately; actual writer FD, sole OpenHTJ2K0.27.0 runtime decoder
+and OFF startup override are verified. NoERROR/FATAL at startup. Libpng ICC/
+interlace stderr warnings are retained without an invented image attribution.
+
+Native startup frames progress, but login/world/dimensions are not inferred.
+Owner is asked to log in and confirm Standard mode disables the new checkbox.
+Supported-mode warmup/enable and return to Standard remain the next owner test.
+The active watcher/normal-profile receipt remain private; do not relaunch
+another viewer or discard the current run. No source publication.
