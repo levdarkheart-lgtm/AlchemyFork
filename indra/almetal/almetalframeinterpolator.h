@@ -105,6 +105,9 @@ public:
         bool interpolation_ready = false;
     };
     static bool supported(const ALMetalDevice&) noexcept;
+    // The viewer uses infinite projection and requires the exact-camera APIs.
+    // Device support alone does not establish that SDK/runtime contract.
+    static bool supportsInfiniteProjection(const ALMetalDevice&) noexcept;
     static std::unique_ptr<ALMetalFrameInterpolator> create(
         const ALMetalDevice&, std::string* error = nullptr);
     ~ALMetalFrameInterpolator();

@@ -4089,16 +4089,7 @@ function="World.EnvPreset"
          label="Rendering"
          name="Rendering"
          tear_off="true">
-            <menu_item_check
-             label="Frame Interpolation (Performance Experiment)"
-             name="Frame Interpolation Experiment">
-                <menu_item_check.on_check
-                 function="CheckControl"
-                 parameter="RenderMetalFrameInterpolation" />
-                <menu_item_check.on_click
-                 function="ToggleControl"
-                 parameter="RenderMetalFrameInterpolation" />
-            </menu_item_check>
+
             <menu
              create_jump_keys="true"
              label="Far Plane"

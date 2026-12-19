@@ -165,6 +165,15 @@ bool ALMetalFrameInterpolator::supported(const ALMetalDevice& device) noexcept
     return false;
 }
 
+bool ALMetalFrameInterpolator::supportsInfiniteProjection(const ALMetalDevice& device) noexcept
+{
+    (void)device;
+#if __MAC_OS_X_VERSION_MAX_ALLOWED >= 270000
+    if (@available(macOS 27.0, *)) return supported(device);
+#endif
+    return false;
+}
+
 std::unique_ptr<ALMetalFrameInterpolator> ALMetalFrameInterpolator::create(
     const ALMetalDevice& device, std::string* error)
 {

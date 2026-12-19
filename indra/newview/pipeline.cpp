@@ -2038,6 +2038,12 @@ void LLPipeline::init()
 {
     refreshCachedSettings();
 
+    // Native capability is stable for this pipeline/device lifetime. Never
+    // query MetalFX from the time-sensitive display admission loop.
+    const auto* interpolation_device = getViewerMetalDevice();
+    mMetalFrameInterpolationSupported = interpolation_device &&
+        ALMetalFrameInterpolator::supportsInfiniteProjection(*interpolation_device);
+
     mRT = &mMainRT;
 
     // Every target the plan names takes its name for debuggers: main.gbuffer, probe.shadow.sun0.
@@ -11748,7 +11754,7 @@ bool LLPipeline::beginMetalWorldUICompositionCapture()
             LLRender::EMetalUICaptureStorage::FORMAT_NATIVE,
             &capture.world_ui_target,
             background->descriptor().format == ALMetalPixelFormat::rgba16_float,
-            gSavedSettings.getBOOL("RenderMetalFrameInterpolation") && hasPresentedMetalStartupWorld()))
+            isMetalFrameInterpolationEnabled() && hasPresentedMetalStartupWorld()))
     {
         capture.ui_frame_background.reset();
         return false;
@@ -11819,7 +11825,7 @@ void LLPipeline::endMetalWorldUICompositionCapture()
     LLRender::EMetalUICaptureEndState capture_end_state =
         LLRender::EMetalUICaptureEndState::INACTIVE;
     ALMetalFrameInterpolationPacket interpolation;
-    const bool interpolation_selected = gSavedSettings.getBOOL("RenderMetalFrameInterpolation");
+    const bool interpolation_selected = isMetalFrameInterpolationEnabled();
     // Startup/teleport authority requires an actual reference real submission
     // before async display admission. Queued work cannot establish that proof.
     interpolation.requested = interpolation_selected && hasPresentedMetalStartupWorld();
@@ -19276,6 +19282,20 @@ ALMainResolutionControls LLPipeline::getMetalMainResolutionControls() const
     return mMetalMainResolutionStatus.controlsFor(
         ALRenderResourceInputs::mainResolutionModeFromSetting(selected()),
         mRenderInputRequests.pending());
+}
+
+bool LLPipeline::isMetalFrameInterpolationAvailable() const
+{
+    static LLCachedControl<S32> selected(gSavedSettings, "RenderMetalMainResolutionMode");
+    return mMetalFrameInterpolationSupported &&
+        getMetalMainResolutionControls().allowsFrameInterpolation(
+            ALRenderResourceInputs::mainResolutionModeFromSetting(selected()));
+}
+
+bool LLPipeline::isMetalFrameInterpolationEnabled() const
+{
+    static LLCachedControl<bool> selected(gSavedSettings, "RenderMetalFrameInterpolation");
+    return selected && isMetalFrameInterpolationAvailable();
 }
 
 bool LLPipeline::prepareMetalDisplayOutput(bool for_snapshot)

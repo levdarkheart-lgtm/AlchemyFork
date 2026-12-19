@@ -105,7 +105,10 @@ def verify_packaging(read, advanced):
                         certificate), "automatic four-ray sampling lost its main-view certificate"
     interpolation = llsd_map(settings["RenderMetalFrameInterpolation"])
     assert interpolation["Value"].text == "0", "interpolation default must stay off"
-    assert any(node.get("parameter") == "RenderMetalFrameInterpolation" for node in menu.iter()), "interpolation control lost"
+    assert not any(node.get("parameter") == "RenderMetalFrameInterpolation" for node in menu.iter()), "interpolation still exposed in Rendering"
+    checkbox = advanced.find(".//check_box[@control_name='RenderMetalFrameInterpolation']")
+    assert checkbox is not None, "interpolation checkbox missing from Advanced Graphics"
+    assert checkbox.get("enabled") == "false" and "(Experimental)" in checkbox.get("label", ""), "interpolation must start disabled and be labelled experimental"
     feature_table = read("indra/newview/featuretable_mac.txt")
     assert not any(re.search(r"^\s*" + name + r"\s", feature_table, re.M) for name in promoted), "quality profile overrides production optimization"
     commands = llsd_map(ET.fromstring(read("indra/newview/app_settings/cmd_line.xml")).find("map"))

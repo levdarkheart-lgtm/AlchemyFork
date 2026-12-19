@@ -3147,6 +3147,29 @@ if(AL_BUILD_TESTS)
     target_link_options(reconstruction_eligibility_test PRIVATE -fsanitize=address,undefined)
     add_test(NAME newview/reconstruction_eligibility COMMAND reconstruction_eligibility_test)
     set_tests_properties(newview/reconstruction_eligibility PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+    set(interpolation_admission_dir "${CMAKE_CURRENT_BINARY_DIR}/interpolation_admission")
+    set(interpolation_admission_source "${interpolation_admission_dir}/actual.cpp")
+    add_custom_command(OUTPUT "${interpolation_admission_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/interpolation_admission_test.py"
+        --output-dir "${interpolation_admission_dir}"
+        --emit-source "${interpolation_admission_source}"
+      DEPENDS pipeline.cpp pipeline_temporal_state_native.inl llappviewer.cpp llviewerdisplay.cpp
+        ../llrender/llrender.cpp almainresolutionstatus.h ../alrender/alrenderresourceinputs.h
+        ../llcommon/stdtypes.h tests/interpolation_admission_test.py tests/interpolation_admission_fixture.cpp
+      BYPRODUCTS "${interpolation_admission_dir}/include/almainresolutionstatus.h"
+        "${interpolation_admission_dir}/include/alrenderresourceinputs.h"
+        "${interpolation_admission_dir}/include/stdtypes.h"
+      VERBATIM)
+    add_executable(interpolation_admission_test "${interpolation_admission_source}")
+    target_link_libraries(interpolation_admission_test PRIVATE al::flags llcommon)
+    target_include_directories(interpolation_admission_test PRIVATE "${interpolation_admission_dir}/include")
+    target_compile_features(interpolation_admission_test PRIVATE cxx_std_20)
+    target_compile_options(interpolation_admission_test PRIVATE
+      -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+    target_link_options(interpolation_admission_test PRIVATE -fsanitize=address,undefined)
+    add_test(NAME newview/interpolation_admission COMMAND interpolation_admission_test)
+    set_tests_properties(newview/interpolation_admission PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
     set(graphics_preset_roundtrip_source "${CMAKE_CURRENT_BINARY_DIR}/graphics_preset_roundtrip_generated.cpp")
     add_custom_command(OUTPUT "${graphics_preset_roundtrip_source}"
       COMMAND "${Python3_EXECUTABLE}"

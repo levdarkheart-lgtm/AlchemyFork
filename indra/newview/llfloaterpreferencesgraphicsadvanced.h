@@ -30,6 +30,7 @@
 #include "llfloater.h"
 
 class LLComboBox;
+class LLCheckBoxCtrl;
 class LLSliderCtrl;
 class LLTextBox;
 
@@ -71,6 +72,7 @@ protected:
     boost::signals2::connection mLODFactorChangedSignal;
     boost::signals2::connection mNumImpostorsChangedSignal;
     LLTextBox* mMainResolutionStatus = nullptr;
+    LLCheckBoxCtrl* mFrameInterpolation = nullptr;
     LLComboBox* mAntialiasing = nullptr;
     LLComboBox* mAntialiasingQuality = nullptr;
     LLSliderCtrl* mSharpening = nullptr;
