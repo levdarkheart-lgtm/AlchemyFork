@@ -1,6 +1,6 @@
 # Issues and known limitations
 
-- [Issue153 — all Spatial interpolation scales](metal/work/active/issue-153-spatial-interpolation.md): owner accepts70210 Spatial50/67 support and authorizes main/push. FourCPU/sixAPI+GPU suites and app/tooling gates pass; preserve supported-mode/fallback/history guards.
+- [Issue153 — all Spatial interpolation scales](metal/work/active/issue-153-spatial-interpolation.md): owner-accepted70210; [PR154](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/154) records main promotion. Qualified50/67/75 support preserves effective-mode, fallback and history guards; experimental/defaultOFF.
 
 - [Issue67 supported-mode controls](metal/work/active/issue-67-supported-interpolation.md): native-resolution freeze repair, Advanced Graphics checkbox disabled when unsupported, safe presentation transitions. Includes owner-directed issue145 SSR production cleanup; local qualification pending.
 

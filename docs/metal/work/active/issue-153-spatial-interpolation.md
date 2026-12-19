@@ -130,3 +130,15 @@ cleanup/diff review and expected-head/check verification before merging.
 Interpolation remains experimental/defaultOFF; broader issue67 cadence/latency
 qualification stays separate. This instruction does not request another release.
 Current accepted viewer stays open with its actual log watcher.
+
+
+## Publication record
+
+[PR154](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/154) is the
+owner-authorized main promotion record for this accepted scope. The complete
+proposed diff passes independent cleanup review: three Spatial admission gates
+and explanatory text, with meaningful CPU/GPU regression coverage. There are no
+new shaders, scheduling/counter changes or hot-path diagnostics. The final PR
+head differs from owner-tested product5fffdd6088 only in documentation; GitHub
+records the guarded merge and issue153 closure. Broader issue67 remains open.
+The accepted70210 app and active session are retained.
