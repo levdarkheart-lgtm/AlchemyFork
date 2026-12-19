@@ -1,16 +1,18 @@
-Alchemy Metal Alpha 22 is an Apple Silicon preview for **macOS 26 or later**.
+Alchemy Metal Alpha 24 is an Apple Silicon preview for **macOS 26 or later**.
 
-## Changes since Alpha 21
+## Changes since Alpha 22
 
-- Fixes Destinations content changing scale during hover by retaining requested
-  browser zoom before plugin creation and across plugin recreation.
-- Adds **Develop → Rendering → Evenly Distributed Four-Ray SSR (Experiment)**.
-  This optional sampling pattern reduces peppering on some rough reflective
-  opaque PBR surfaces. It starts OFF each session and retains the original path
-  for comparison; other materials, views and ray counts keep their existing rules.
-- In one matched Home view, four OFF/ON/OFF Frame Profiles per arm measured
-  combined-lighting fragment-stage medians of 14.73 / 12.05 / 14.81 ms. This is
-  about 2.7 ms less stage time with the SSR option ON, not a whole-viewer FPS result.
+- Frame interpolation now supports **50%, 67% and 75% MetalFX Spatial**. It uses
+  the existing motion/depth path and preserves the interface at native resolution.
+- Moves **Frame interpolation (Experimental)** to **Preferences → Graphics →
+  Advanced**. The checkbox is available only when the effective rendering path
+  and device support it; Standard and other unsupported paths keep it disabled.
+  Changing to an unsupported mode safely deactivates interpolation.
+- Uses the accepted evenly distributed four-ray SSR sampling automatically on
+  eligible opaque PBR surfaces. The experiment switch is removed; other materials,
+  views and ray counts keep their existing rules.
+- Pins hosted native builds to Xcode 27.2 and verifies that the packaged executable
+  was compiled with macOS SDK 27 or later. The minimum runtime remains macOS 26.
 
 Frame interpolation remains an opt-in experiment, disabled by default. Broader
 SSR motion/material quality and interpolation mode, pacing and latency
