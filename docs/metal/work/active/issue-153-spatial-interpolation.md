@@ -82,3 +82,40 @@ Hosted documentation/tooling for PR152 has since passed. Its native job and
 Alpha23 package/publication remain in_progress at the latest observation. The
 source review app70204 remains open with actual continuous log watch. No new
 153source push, mode change or viewer replacement is performed.
+
+## Qualified local review70210
+
+Canonical app/native tests build passes at product
+`5fffdd60884a5bf4fef5d2b66a3073e9202a9359`; later notes are documentation only.
+Executable SHA256 `b217aae5cc31aa77adfe3b97a60918db744b7a6c4b49fcc0f65a9df00825e7b7`.
+Builtin metallib SHA256 `677927b0c4c6043115fabf1e5c6e6cec2a67f0b11477cea00922c8eef6995ead`
+is byte-identical to accepted70204; source MSL is unchanged. Actual SDK27.3 /
+minOS26.0. The accepted70204 executable is preserved unchanged.
+
+Four canonical CTests pass: native graphics preferences, reconstruction
+eligibility, interpolation admission and graphics preset roundtrip. Actual
+Metal API and GPU validation pass **6 cases /5,632,512 assertions** with filters
+`[spatial-interpolation-ratios]`, `[spatial-scale-motion]`, `[spatial-motion]`,
+`[frame-interpolator]`, `[resolution-selection][legacy-display]`. This covers
+all ratios/bothZ/odd extents/abandon/reseed/history and unchanged real output.
+No generated presentation/cadence or FPS-gain claim follows from offscreen tests.
+
+295tooling tests pass(one existing skip); harness51requiredfiles and strict
+source3678files/0blocking/0scanerrors pass. App check346ARM64 slices and
+`codesign --verify --deep --strict` pass; signature is ad-hoc, not notarization.
+No test threshold was weakened and no native compile/GPU failure occurred.
+
+Owner70204 actually quits at10:37:32UTC with Goodbye/stopped and kernel absence;
+this is verified before new launch. A provisional private concurrency flag is
+corrected: the10:46GPU run happened after that Quit, not alongside the owner
+viewer. Accepted run has complete retained log coverage, noERROR/FATAL; asset/
+HTTP warnings remain unresolved evidence, not blanket-expected.
+
+70210 is opened after observed Quit with normal saved AlchemyNext profile,
+interpolationOFF and last location; no graphics/cache/preset substitution,
+Metal capture/validation or diagnostic environment. New byte-zero watcher,
+exact writerFD, binary hash, runtime sole OpenHTJ2K0.27.0 and OFF startup override
+are verified. World/fullscreen readiness is not inferred solely from launch.
+Owner is asked to test50% then67% with FXAA/SMAA enabled, pan/stop and steady
+menus/HUD, then return interpolationOFF. New feature acceptance remains pending.
+No153branch push/main merge/release; current run and receipts stay private.
