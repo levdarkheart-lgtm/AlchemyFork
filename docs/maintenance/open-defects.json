@@ -3865,12 +3865,6 @@
       "title": "Emoji picker category buttons omit most glyphs at narrow width",
       "status": "investigating",
       "next_action": "Build/qualify the narrow category-only padding correction, then owner checks minimum/resized picker widths and category selection. Preserve idle/hover/selected font styling, all tone controls and global cluster clipping; no new renderer path or routine diagnostics."
-    },
-    {
-      "id": "PPD-861",
-      "title": "Unsupported interpolation mode repeatedly invalidates real presentation",
-      "status": "ready_for_owner",
-      "next_action": "Owner tests local70204/source1821863947: disabled checkbox for unsupported modes, supported-mode enable/warmup and live supported\u2192Standard transition with continued real output/menu input. Keep local until acceptance; preserve existing cancellation/history and supported paths."
     }
   ]
 }

@@ -20980,19 +20980,21 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 ## PPD-861 — Unsupported interpolation mode repeatedly invalidates real presentation
 
-- Status: ready_for_owner
+- Status: verified
 - Confirmation: reproduced
 - Owner: Issue67 supported-mode admission and Advanced Graphics
 - Discovered: 2026-12-19
 - Original reference: Owner selects Normal world resolution at2500m and enables interpolation on accepted SDK27.2 build70187; visible viewer/menu becomes unusable.
 - Evidence: [Issue67 supported-mode repair](work/active/issue-67-supported-interpolation.md). Actual log confirms native3456x2168, missing-motion suspension and repeated old-epoch display cancellations. Source admits deferred real output despite no native-resolution motion producer and repeatedly invalidates its epoch. World submissions/completions continue; thread samples do not establish a permanent GPU deadlock. Raw evidence stays private.
-- Next action: Owner tests local70204/source1821863947: disabled checkbox for unsupported modes, supported-mode enable/warmup and live supported→Standard transition with continued real output/menu input. Keep local until acceptance; preserve existing cancellation/history and supported paths.
+- Next action: Owner confirms70204/source1821863947 Standard disabled and Spatial75 enable→Standard transition responsive/inactive. Owner explicitly authorizes current changes merged to main, GitHub push and release. Preserve broader interpolation qualification separately; Spatial50/67 extension is a new task.
 - Verification: Local70204/source1821863947 passes canonical build, four CPU CTests, actual-body3556-check transition fixture, API/GPU validation4cases/3529178assertions,295tooling tests(one skip),346ARM64 slices, source/SDK/ad-hoc signature and harness/strict source gates. New in-world review remains pending; recovery of old70187 was not a repair proof.
-- Owner verification: pending
-- Push approval: not_granted
+- Owner verification: passed
+- Push approval: granted
 
 ### History
 
 - 2026-12-19: Registered before repair. Owner explicitly requests supported-mode gating and UI relocation; normal-resolution interpolation is not implemented. Separate motion-cost and pacing investigations remain paused.
 
 - 2026-12-19: Shared committed-mode/capability guard and Advanced Graphics experimental checkbox implemented locally. Device/exact-camera query is cached at init; no new hot-path diagnostics, waits or locks. Unsupported saved ON settings cannot enter deferred output. Owner review remains separate; no main push/merge/release.
+
+- 2026-12-19: Owner confirms Standard checkbox disabled, then Spatial75 enable and return to Standard remain responsive/inactive. Owner authorizes scoped main/push/release, then separate Spatial50/67 enhancement. This verifies PPD861 only; broader842and interpolation cadence/latency remain open.

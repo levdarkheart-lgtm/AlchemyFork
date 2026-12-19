@@ -163,3 +163,17 @@ Owner is asked to log in and confirm Standard mode disables the new checkbox.
 Supported-mode warmup/enable and return to Standard remain the next owner test.
 The active watcher/normal-profile receipt remain private; do not relaunch
 another viewer or discard the current run. No source publication.
+
+## Owner acceptance and publication authorization
+
+Owner confirms Standard disables the checkbox. Owner then confirms Spatial75
+enables it and the live return to Standard remains responsive with interpolation
+inactive/disabled. This accepts the reported PPD861 repair in70204/source1821863947.
+Existing SSR ON appearance/cost acceptance and explicit production direction
+cover the unchanged accepted four-ray sampling policy; no new FPS claim.
+
+Owner explicitly authorizes these current changes merged to main, GitHub push
+and a release, then a separate task for Spatial50/67 interpolation. PPD861 is
+verified; broader interpolation issue67/PPD842 remain open. Publication is now
+scoped/authorized; verify expected head and required checks immediately before
+merging. No50/67 source extension is included in this accepted candidate.
