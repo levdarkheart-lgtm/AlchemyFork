@@ -20,6 +20,7 @@
 #include <map>
 #include <memory>
 #include <set>
+#include <sstream>
 #include <string>
 #include <utility>
 #include <vector>
@@ -28,14 +29,20 @@ using S32 = std::int32_t;
 using U32 = std::uint32_t;
 using U64 = std::uint64_t;
 constexpr S32 MAX_MSG_BUF_SIZE = 1024;
-enum EInstantMessage { IM_NOTHING_SPECIAL, IM_SESSION_INVITE, IM_SESSION_GROUP_START, IM_SESSION_CONFERENCE_START, IM_SESSION_SEND };
+enum EInstantMessage { IM_SESSION_P2P_INVITE, IM_NOTHING_SPECIAL, IM_SESSION_INVITE, IM_SESSION_GROUP_START, IM_SESSION_CONFERENCE_START, IM_SESSION_SEND };
 struct LLUUID
 {
     int value = 0;
     bool notNull() const { return value != 0; }
     bool isNull() const { return value == 0; }
     friend auto operator<=>(const LLUUID&, const LLUUID&) = default;
+    static const LLUUID null;
 };
+const LLUUID LLUUID::null{};
+std::ostream& operator<<(std::ostream& stream, const LLUUID& id) { return stream << id.value; }
+#define LL_WARNS(...) std::ostringstream{}
+#define LL_INFOS(...) std::ostringstream{}
+#define LL_ENDL std::endl
 const LLUUID gAgentID{11};
 using uuid_vec_t = std::vector<LLUUID>;
 
@@ -167,7 +174,7 @@ struct Send
     EInstantMessage dialog;
 };
 std::vector<Send> sends;
-std::function<void()> during_send;
+std::function<void()> during_send, during_new_session;
 struct LLIMModel
 {
     struct LLIMSession
@@ -177,6 +184,10 @@ struct LLIMModel
         bool mTextIMPossible = true;
         bool mSessionInitialized = true;
         EInstantMessage mType = IM_NOTHING_SPECIAL;
+        LLUUID mSessionID;
+        std::string mName = "Controlled conference";
+        int voice_initializations = 0;
+        void initVoiceChannel(const LLSD&) { ++voice_initializations; }
         uuid_vec_t mInitialTargetIDs{{23}};
         std::deque<LLSD> mMsgs;
         LLSpeakerMgr* mSpeakers = nullptr;
@@ -185,9 +196,35 @@ struct LLIMModel
         bool isAdHocSessionType() const { return mSessionType == ADHOC_SESSION; }
     };
     LLIMSession* session = nullptr;
+    bool routed_sessions = false;
+    std::map<LLUUID, LLIMSession*> sessions;
+    LLIMSession* matched_conference = nullptr;
+    std::unique_ptr<LLIMSession> created_session;
+    int new_sessions = 0, match_lookups = 0;
     static LLIMModel& instance() { static LLIMModel model; return model; }
     static LLIMModel* getInstance() { return &instance(); }
-    LLIMSession* findIMSession(const LLUUID&) { return session; }
+    LLIMSession* findIMSession(const LLUUID& id)
+    {
+        if (!routed_sessions) return session;
+        const auto found = sessions.find(id);
+        return found == sessions.end() ? nullptr : found->second;
+    }
+    LLIMSession* findAdHocIMSession(const uuid_vec_t&) { ++match_lookups; return matched_conference; }
+    std::string getName(const LLUUID& id) { auto* found = findIMSession(id); return found ? found->mName : ""; }
+    void newSession(const LLUUID& id, const std::string& name, EInstantMessage dialog,
+                    const LLUUID&, const uuid_vec_t& ids, const LLSD&)
+    {
+        ++new_sessions;
+        created_session = std::make_unique<LLIMSession>();
+        created_session->mSessionID = id;
+        created_session->mName = name;
+        created_session->mType = dialog;
+        created_session->mSessionType = LLIMSession::ADHOC_SESSION;
+        created_session->mSessionInitialized = false;
+        created_session->mInitialTargetIDs = ids;
+        sessions[id] = created_session.get();
+        if (during_new_session) during_new_session();
+    }
     LLVoiceChannel* getVoiceChannel(const LLUUID&) { return nullptr; }
     static void sendMessage(const std::string& wire, const LLUUID& session,
                             const LLUUID& recipient, EInstantMessage dialog,
@@ -241,8 +278,20 @@ void al_native_im_translate_segments(U64 request, const char* pieces, const char
 bool al_native_im_translation_available() { return true; }
 void al_native_im_translation_setup(const char*, const char*) {}
 std::string nativeIMProtectedMessage(const std::string& body) { return body; }
-struct IMMgr { void leaveSession(const LLUUID&) {} } im_manager;
-IMMgr* gIMMgr = &im_manager;
+struct LLIMMgr
+{
+    LLUUID next_session_id{500};
+    int activated = 0, started = 0;
+    void leaveSession(const LLUUID& id) { if (LLIMModel::instance().routed_sessions) LLIMModel::instance().sessions.erase(id); }
+    static LLIMMgr* getInstance();
+    LLUUID computeSessionID(EInstantMessage, const LLUUID&) { return next_session_id; }
+    void notifyObserverSessionActivated(const LLUUID&, const std::string&, const LLUUID&) { ++activated; }
+    void notifyObserverSessionVoiceOrIMStarted(const LLUUID&) { ++started; }
+    void noteMutedUsers(const LLUUID&, const uuid_vec_t&) {}
+    LLUUID addSession(const std::string&, EInstantMessage, const LLUUID&, const uuid_vec_t&, const LLSD&, const LLUUID&);
+} im_manager;
+LLIMMgr* LLIMMgr::getInstance() { return &im_manager; }
+LLIMMgr* gIMMgr = &im_manager;
 namespace LLNotificationsUtil
 {
 S32 getSelectedOption(const LLSD&, const LLSD& response) { return response.asInteger(); }
@@ -285,10 +334,26 @@ public:
     U32 mNativeIMSettingsCloseFrame = 0, mNativeIMSettingsPressFrame = 0, mNativeIMSettingsReleaseFrame = 0;
     History history;
     History* mChatHistory = &history;
-    int reloads = 0, updates = 0, readiness_refreshes = 0;
+    int reloads = 0, updates = 0, readiness_refreshes = 0, rekeys = 0, floater_initializations = 0;
     inline static LLFloaterIMSession* active_floater = nullptr;
-    static LLFloaterIMSession* findInstance(const LLUUID&) { return active_floater; }
-    void setKey(const LLUUID&) {}
+    inline static std::map<LLUUID, LLFloaterIMSession*> registry;
+    static LLFloaterIMSession* findInstance(const LLUUID& id)
+    {
+        if (!LLIMModel::instance().routed_sessions) return active_floater;
+        const auto found = registry.find(id);
+        return found == registry.end() ? nullptr : found->second;
+    }
+    void setKey(const LLUUID& id)
+    {
+        ++rekeys;
+        if (!LLIMModel::instance().routed_sessions) return;
+        for (auto it = registry.begin(); it != registry.end();)
+            if (it->second == this) it = registry.erase(it); else ++it;
+        registry[id] = this;
+    }
+    LLSD getKey() const { return mSessionID; }
+    U64 getNativeIMSessionGeneration() const { return mSessionCloseGeneration; }
+    void initIMFloater() { ++floater_initializations; }
     template <class T> T* getChild(const std::string& name) { return controls.getChild<T>(name); }
     std::string getString(const std::string& key) const { return key; }
     void setNativeIMTranslationStatus(const std::string& next) { status = next; }
@@ -318,6 +383,8 @@ public:
 
 // @PRODUCTION_SESSION_METHODS@
 
+// @PRODUCTION_IM_MANAGER_METHOD@
+
 int checks = 0, failures = 0;
 void check(bool condition, const char* description)
 {
@@ -340,7 +407,17 @@ void resetBoundaries()
 {
     callbacks.clear(); translations.clear(); canceled.clear(); sends.clear();
     during_send = {};
+    during_new_session = {};
     start_conference = {};
+    auto& model = LLIMModel::instance();
+    model.routed_sessions = false;
+    model.sessions.clear();
+    model.matched_conference = nullptr;
+    model.created_session.reset();
+    model.new_sessions = model.match_lookups = 0;
+    LLFloaterIMSession::registry.clear();
+    im_manager.next_session_id = {500};
+    im_manager.activated = im_manager.started = 0;
     RlvActions::allow = true;
     RlvActions::denied.clear();
     gDisconnected = false;
@@ -754,6 +831,131 @@ int main()
           ordinary_gap.mQueuedMsgsForInit.array[1]["message"].asString() == "Blocked" &&
           ordinary_gap.mQueuedMsgsForInit.array[1]["local_original"].asString().empty(),
           "Restricted ordinary send with no model retains the existing blocked queue behavior");
+
+    // Exercise the real manager owner of conference deduplication/reuse, not
+    // a replacement startConference callback. Map/notification/registry effects
+    // are captured boundaries; all branching and rebinding stays production.
+    for (const bool computed_existing : {false, true})
+    {
+        resetBoundaries();
+        LLFloaterIMSession previous, existing;
+        configure(previous, Session::P2P_SESSION, {22});
+        if (!enable(previous)) continue;
+        configure(existing, Session::ADHOC_SESSION, {77});
+        if (!enable(existing)) continue;
+        existing.mNativeIMOutgoing->setValue("de");
+        existing.mNativeIMSource->setValue("es");
+        existing.mNativeIMIncoming->setValue("it");
+        existing.mNativeIMIncomingEnabled->setValue(false);
+        existing.owned_session.mSessionID = {77};
+        auto& model = LLIMModel::instance();
+        model.routed_sessions = true;
+        model.sessions = {{{22}, &previous.owned_session}, {{77}, &existing.owned_session}};
+        model.matched_conference = &existing.owned_session;
+        LLFloaterIMSession::registry = {{{22}, &previous}, {{77}, &existing}};
+        im_manager.next_session_id = computed_existing ? LLUUID{77} : LLUUID{500};
+        previous.onClose(false);
+        const auto selected = im_manager.addSession("Conference", IM_SESSION_CONFERENCE_START,
+                                                    {23}, {{23}, {24}}, LLSD(), {22});
+        check(selected == LLUUID{77} && model.new_sessions == 0 && im_manager.activated == 1,
+              "Actual manager activates the existing conference rather than creating a duplicate");
+        check(previous.mSessionID == LLUUID{22} && previous.rekeys == 0 && previous.mSession == nullptr &&
+              LLFloaterIMSession::findInstance({22}) == &previous,
+              "Existing conference selection never rekeys the old direct-chat floater");
+        check(existing.mSession == &existing.owned_session && existing.mSessionID == LLUUID{77} &&
+              existing.rekeys == 0 && existing.floater_initializations == 0 &&
+              existing.mNativeIMOutgoing->getValue().asString() == "de" &&
+              existing.mNativeIMSource->getValue().asString() == "es" &&
+              existing.mNativeIMIncoming->getValue().asString() == "it" &&
+              !existing.mNativeIMIncomingEnabled->getValue().asBoolean(),
+              "Existing conference retains its independent source, send and receive choices");
+        check(existing.owned_session.voice_initializations == 1 &&
+              model.match_lookups == (computed_existing ? 0 : 1),
+              "Actual manager uses participant dedup only when the computed session is absent");
+    }
+
+    resetBoundaries();
+    LLFloaterIMSession newly_promoted;
+    configure(newly_promoted, Session::P2P_SESSION, {22});
+    if (enable(newly_promoted))
+    {
+        auto& model = LLIMModel::instance();
+        model.routed_sessions = true;
+        model.sessions[{22}] = &newly_promoted.owned_session;
+        LLFloaterIMSession::registry[{22}] = &newly_promoted;
+        newly_promoted.onClose(false);
+        bool rekeyed_before_observers = false;
+        during_new_session = [&] {
+            rekeyed_before_observers = LLFloaterIMSession::findInstance({500}) == &newly_promoted &&
+                newly_promoted.mSession == nullptr;
+        };
+        const auto selected = im_manager.addSession("New conference", IM_SESSION_CONFERENCE_START,
+                                                    {23}, {{23}, {24}}, LLSD(), {22});
+        check(selected == LLUUID{500} && model.new_sessions == 1 && im_manager.started == 1 &&
+              rekeyed_before_observers,
+              "New conference rekeys the retained floater before creation observers can duplicate it");
+        check(newly_promoted.mSession == model.created_session.get() &&
+              newly_promoted.mSessionID == selected && !newly_promoted.mIsP2PChat &&
+              !newly_promoted.mSessionInitialized && newly_promoted.floater_initializations == 1,
+              "Actual manager binds the new model and initializes its floater before returning");
+        check(newly_promoted.mNativeIMOutgoing->getValue().asString() == "fr" &&
+              newly_promoted.mNativeIMSource->getValue().asString() == "en" &&
+              newly_promoted.mNativeIMIncoming->getValue().asString() == "ja" &&
+              newly_promoted.mNativeIMIncomingEnabled->getValue().asBoolean(),
+              "Only the explicit new conference carries the originating chat's language choices");
+        newly_promoted.editor.text = "New conference initialization draft";
+        newly_promoted.translateOutgoingIM(newly_promoted.editor.text);
+        check(translations.size() == 1, "Immediately bound conference can translate before server initialization");
+        if (!translations.empty()) complete(translations.back().id, "Translated new conference draft");
+        check(sends.empty() && newly_promoted.mQueuedMsgsForInit.array.size() == 1 &&
+              newly_promoted.mQueuedMsgsForInit.array[0]["message"].asString() == "Translated new conference draft" &&
+              newly_promoted.mQueuedMsgsForInit.array[0]["local_original"].asString() == "New conference initialization draft",
+              "New conference queues translated wire text and its original without an untranslated fallback");
+    }
+
+    for (const bool rebind_in_observer : {false, true})
+    {
+        resetBoundaries();
+        LLFloaterIMSession interrupted;
+        Session replacement;
+        replacement.mSessionID = {88};
+        replacement.mSessionType = Session::ADHOC_SESSION;
+        replacement.mType = IM_SESSION_INVITE;
+        configure(interrupted, Session::P2P_SESSION, {22});
+        if (!enable(interrupted)) continue;
+        auto& model = LLIMModel::instance();
+        model.routed_sessions = true;
+        model.sessions = {{{22}, &interrupted.owned_session}, {{88}, &replacement}};
+        LLFloaterIMSession::registry[{22}] = &interrupted;
+        interrupted.onClose(false);
+        during_new_session = [&] {
+            if (rebind_in_observer) interrupted.initIMSession({88});
+            else interrupted.onClose(false);
+        };
+        im_manager.addSession("Interrupted conference", IM_SESSION_CONFERENCE_START,
+                             {23}, {{23}, {24}}, LLSD(), {22});
+        check(interrupted.floater_initializations == 0 &&
+              (rebind_in_observer ? interrupted.mSession == &replacement && interrupted.mSessionID == LLUUID{88}
+                                  : interrupted.mSession == nullptr && !model.sessions.contains({500})),
+              "Observer close or session replacement prevents the manager from rebinding a retired floater");
+        check(interrupted.mNativeIMOutgoing->getValue().asString() == "fr" &&
+              interrupted.mNativeIMIncoming->getValue().asString() == "ja",
+              "Observer retirement never overwrites retained language choices");
+    }
+
+    resetBoundaries();
+    auto destroyed_during_creation = std::make_unique<LLFloaterIMSession>();
+    configure(*destroyed_during_creation, Session::P2P_SESSION, {22});
+    auto& destruction_model = LLIMModel::instance();
+    destruction_model.routed_sessions = true;
+    destruction_model.sessions[{22}] = &destroyed_during_creation->owned_session;
+    LLFloaterIMSession::registry[{22}] = destroyed_during_creation.get();
+    destroyed_during_creation->onClose(false);
+    during_new_session = [&] { destroyed_during_creation.reset(); };
+    const auto destruction_selected = im_manager.addSession("Destroyed conference", IM_SESSION_CONFERENCE_START,
+                                                            {23}, {{23}, {24}}, LLSD(), {22});
+    check(destruction_selected == LLUUID{500} && !destroyed_during_creation && destruction_model.new_sessions == 1,
+          "Actual manager's weak handle tolerates floater destruction by a creation observer");
 
     std::cout << "Native IM actual session methods: " << checks << " checks, " << failures << " failures\n";
     return failures ? EXIT_FAILURE : EXIT_SUCCESS;
