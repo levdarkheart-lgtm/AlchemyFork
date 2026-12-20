@@ -3869,14 +3869,14 @@
     {
       "id": "PPD-862",
       "title": "Conference reuse rebinds the direct-chat floater before deduplication",
-      "status": "investigating",
-      "next_action": "Defer reused-floater rebinding until after existing-conference selection; preserve independent chat settings, cancellation and normal routing. Qualify new/reused/deduplicated promotion paths."
+      "status": "ready_for_owner",
+      "next_action": "Owner tests new and existing-conference promotion in70220; preserve independent chat settings and draft/request retirement. Source changes remain local until acceptance."
     },
     {
       "id": "PPD-863",
       "title": "Incoming translation row identity becomes stale during server-history merge",
-      "status": "investigating",
-      "next_action": "Use stable private message identity surviving history copies/reindexing, retaining session/generation/sender/text guards; qualify repeated identical messages, merge/reorder, cancellation and close."
+      "status": "ready_for_owner",
+      "next_action": "Owner checks multi-sender translation and history behavior in70220; source uses exact-row tokens plus session/generation/sender/text guards. Group native translation was previously disabled; this record tracks the required extension safety boundary, not a claimed old-build live group failure."
     }
   ]
 }

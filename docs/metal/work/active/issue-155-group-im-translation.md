@@ -80,3 +80,48 @@ immediate binding/translated-only init queue and synchronous observer replacemen
 or destruction. The isolated manager-body baseline386bd compiles and fails5
 expected assertions. Current source passes135session checks plus173echo checks.
 CMake regenerates this source when either floater or model/manager source changes.
+
+## Review build70220 — source62dbd6af1c
+
+Canonical configure succeeds in tests mode using the accepted dependency cache;
+canonical build targets alchemy-bin, native translation policy/echo/session/bridge
+and newview_tests finish exit0. All application objects are newly compiled from
+this worktree. The initial Codex-child build was CPU-throttled; two controlled
+scheduling resumptions retained completed objects in the same build tree. Final
+one-shot launch job used the same build.sh command,8jobs and ordinary app resource
+class, and exited0. The private launch service was removed afterward. No global
+scheduler, app setting or owner's viewer process was changed.
+
+`build.sh test -R '^(newview/native_im_translation_(policy|bridge|live|echo|session)|newview_tests/alnativeimtranslationhandle_test)$' --parallel 1 -V`
+passes6/6 in38.60s:716policy checks,342bridge checks,342live checks,
+14real weak-handle assertions/2cases,173actualsend/echo and135actualsession/
+manager checks. Installed on-device English/Spanish/Japanese translations and
+source detection succeed without downloads, accounts or real IM recipients.
+This is targeted coverage, not an execution of all877registered tests.
+
+`verify_release.py` validates embedded source62dbd6af1c, SDK27.3/deployment26.0,
+owned native imports, compiled feature identity and actual OpenHTJ2K archive/
+license receipt. Its alpha1 argument is a local format check, not a created tag
+or release. `codesign --verify --deep --strict` passes; display proves ad-hoc
+signature/TeamIdentifier absent, not DeveloperID/notarization. Local spctl exits3
+(rejected); no distribution/Gatekeeper acceptance claim. Main Mach-O UUID is
+retained privately; no dSYM was generated. Built-in metallib SHA256
+677927b0c4c6043115fabf1e5c6e6cec2a67f0b11477cea00922c8eef6995ead
+is byte-identical to accepted70210. Executable SHA256:
+f7e6a74bdf9871dbf25e0a9da72e85e769d4e182cffa15ae2cc2aecdde63542b.
+`verify_app.sh` passes:346Mach-O files checked,0non-ARM64 slices. This completes the targeted static app checks; runtime and public distribution gates remain separate.
+
+App: build-Darwin-ninja-os-arm64-group-translation/newview/Release/Alchemy Group
+Translation Review.app. Owner explicitly keeps the installed Native Preview
+running; candidate is not launched and no live conversation/profile change is
+claimed. Next owner check: open the candidate after closing the current viewer,
+confirm Send in/Receive in choices in a conference, add a person to a translated
+direct IM and check both senders' incoming annotations. Fresh real group IM and
+history/pending-close behavior remain owner acceptance boundaries. Group outgoing
+originals display live; persisted transcript history retains raw sent text.
+No code push, PR, main merge, release or private-evidence upload is authorized.
+
+Final metadata validation initially reported the derived compact index stale after
+the PPD next-action/status update. Canonical issue_index.py regenerated its646
+unresolved records; only the two issue155records are retained as changed bytes.
+This was a documentation/index mismatch, not a source/test failure.

@@ -1,6 +1,6 @@
 # Issues and known limitations
 
-- [Issue155 — group/conference IM translation](metal/work/active/issue-155-group-im-translation.md): owner-requested incoming/outgoing per-chat language support; PPD862/863 lifecycle guards registered; local implementation and validation pending.
+- [Issue155 — group/conference IM translation](metal/work/active/issue-155-group-im-translation.md): local70220/source62dbd6af1c extends per-chat controls and promotion continuity; six focused native/CPU and app gates pass, real conversation acceptance pending; PPD862/863 ready for owner.
 
 - [Issue153 — all Spatial interpolation scales](metal/work/active/issue-153-spatial-interpolation.md): owner-accepted70210; [PR154](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/154) records main promotion. Qualified50/67/75 support preserves effective-mode, fallback and history guards; experimental/defaultOFF.
 
