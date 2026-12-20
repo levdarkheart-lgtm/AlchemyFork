@@ -3210,6 +3210,27 @@ if(AL_BUILD_TESTS)
     target_link_options(alnativeimtranslationecho_test PRIVATE -fsanitize=address,undefined)
     add_test(NAME newview/native_im_translation_echo COMMAND alnativeimtranslationecho_test)
     set_tests_properties(newview/native_im_translation_echo PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
+
+    # Exercise production session/promotion methods with controlled asynchronous
+    # translation replies; no real messages or model downloads are performed.
+    set(native_im_session_source "${CMAKE_CURRENT_BINARY_DIR}/native_im_session_generated.cpp")
+    add_custom_command(OUTPUT "${native_im_session_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/alnativeimtranslationsession_test.py"
+        --emit-source "${native_im_session_source}"
+      DEPENDS llfloaterimsession.cpp alnativeimtranslationpolicy.h
+        tests/alnativeimtranslationsession_test.py tests/alnativeimtranslationsession_test.cpp
+      VERBATIM)
+    add_executable(alnativeimtranslationsession_test "${native_im_session_source}")
+    target_link_libraries(alnativeimtranslationsession_test PRIVATE al::flags)
+    target_compile_features(alnativeimtranslationsession_test PRIVATE cxx_std_23)
+    target_include_directories(alnativeimtranslationsession_test PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+    target_compile_options(alnativeimtranslationsession_test PRIVATE
+      -Wno-unused-parameter -fsanitize=address,undefined
+      -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+    target_link_options(alnativeimtranslationsession_test PRIVATE -fsanitize=address,undefined)
+    add_test(NAME newview/native_im_translation_session COMMAND alnativeimtranslationsession_test)
+    set_tests_properties(newview/native_im_translation_session PROPERTIES TIMEOUT 60 LABELS "alchemy-bin")
     # Generate only the current producer/completion bodies; the normal target
     # supplies real LLFile and dependencies for Ninja and Xcode alike.
     set(cache_write_contract_source "${CMAKE_CURRENT_BINARY_DIR}/lltexturecache_write_contract_generated.cpp")

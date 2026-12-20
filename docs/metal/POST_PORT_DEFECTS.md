@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-862 -->
+<!-- next-defect-id: PPD-864 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20998,3 +20998,39 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-19: Shared committed-mode/capability guard and Advanced Graphics experimental checkbox implemented locally. Device/exact-camera query is cached at init; no new hot-path diagnostics, waits or locks. Unsupported saved ON settings cannot enter deferred output. Owner review remains separate; no main push/merge/release.
 
 - 2026-12-19: Owner confirms Standard checkbox disabled, then Spatial75 enable and return to Standard remain responsive/inactive. Owner authorizes scoped main/push/release, then separate Spatial50/67 enhancement. This verifies PPD861 only; broader842and interpolation cadence/latency remain open.
+
+
+## PPD-862 — Conference reuse rebinds the direct-chat floater before deduplication
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue155 session promotion
+- Discovered: 2026-12-20
+- Original reference: LLIMMgr::addSession computes a temporary session ID and rebinds/reloads the reused floater before findAdHocIMSession can select an already-existing conference. A deduplicated route can leave the original floater bound to the unused temporary ID.
+- Evidence: [Issue155](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/155), [task ledger](work/active/issue-155-group-im-translation.md). Source baseline386bd16f3c; independent lifecycle review before repair.
+- Next action: Defer reused-floater rebinding until after existing-conference selection; preserve independent chat settings, cancellation and normal routing. Qualify new/reused/deduplicated promotion paths.
+- Verification: Source confirmation only. Focused failing controls, repaired CPU checks, canonical build and owner conversation acceptance remain pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-20: Registered before behavioral repair during the owner-requested extension of native translation to conference/group IM. No live test message, viewer/profile change or source publication.
+
+
+## PPD-863 — Incoming translation row identity becomes stale during server-history merge
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue155 translated group history
+- Discovered: 2026-12-20
+- Original reference: LLFloaterIMSession incoming callbacks retain an index/sender/original identity while LLIMSession::addMessagesFromServerHistory can rewrite indices. A pending group translation may miss its row or match a different identical older message after history merge.
+- Evidence: [Issue155](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/155), [task ledger](work/active/issue-155-group-im-translation.md). Source baseline386bd16f3c; independent lifecycle review before repair.
+- Next action: Use stable private message identity surviving history copies/reindexing, retaining session/generation/sender/text guards; qualify repeated identical messages, merge/reorder, cancellation and close.
+- Verification: Source confirmation only. Focused failing controls, repaired CPU checks, canonical build and owner conversation acceptance remain pending.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-20: Registered before behavioral repair during the owner-requested extension of native translation to conference/group IM. No live test message, viewer/profile change or source publication.
