@@ -49,7 +49,7 @@ unrestricted ordinary initialization queuing retains its original behavior.
 Independent production review found and corrected candidate-only post-signal
 borrowed argument access, ordinary null-model/RLVa factoring, and stale cancelling
 status; toolbar kind changes are cached rather than reconfigured each draw.
-Focused actual-source C++23 ASan/UBSan fixtures pass110session +173send/echo
+Focused actual-source C++23 ASan/UBSan fixtures pass135session +173send/echo
 checks against integrated production bytes. Out-of-order senders, disturbed
 scroll restoration, language/session/close changes, promotion, model replacement,
 raw transcripts, fragment echo metadata and pending reply limits are covered.
@@ -62,10 +62,21 @@ null sender data. Preserve it as defensive contract evidence, not runtime proof.
 XML parses; strict owned-graphics audit and harness pass. Initial harness run
 failed only because the new PPD records preceded the next-defect-id update;
 next ID is now864. Doctor succeeds on M1Max/macOS27.3/Xcode27.3, retaining existing
-Swift deprecation warnings for isLowPower/isRemovable. Canonical tests-mode
-configuration is preparing pinned dependencies in the new group-translation
-build tree, using normal public vcpkg caches and the verified existing pinned
-OpenHTJ2K bootstrap. No old CMake cache/application objects are copied. Canonical
-build, CTests, app/source/decoder/signature checks and owner chat test remain.
+Swift deprecation warnings for isLowPower/isRemovable. Canonical tests-mode dependency preparation started normally but was deliberately
+stopped (exit143) before compiling the viewer, after confirming all46manifest,
+registry, triplet/toolchain and overlay inputs match accepted70210. The interrupted
+installed tree/log is retained. The isolated build now reuses an APFS clone of
+that accepted installed public vcpkg cache with AL_VCPKG_INSTALL=OFF; its212status
+records are byte-identical. This is cache reuse, not fresh bootstrap evidence.
+The separately pinned OpenHTJ2K receipt gate remains active. No old CMake cache
+or application objects are copied. Canonical build, CTests, app/source/decoder/
+signature checks and owner chat test remain.
 Current installed Native Preview owner session is left untouched; no IM sent.
 Private evidence: ~/.codex/private/alchemy/issue-155-group-im-translation-20261220.
+
+The actual LLIMMgr::addSession fixture extension is integrated fromdfcbbf8828
+as7dadcdcfb4. It adds25checks for dedup isolation, genuinely new conference
+immediate binding/translated-only init queue and synchronous observer replacement
+or destruction. The isolated manager-body baseline386bd compiles and fails5
+expected assertions. Current source passes135session checks plus173echo checks.
+CMake regenerates this source when either floater or model/manager source changes.

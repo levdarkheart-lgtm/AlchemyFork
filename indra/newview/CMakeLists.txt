@@ -3218,7 +3218,7 @@ if(AL_BUILD_TESTS)
       COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/alnativeimtranslationsession_test.py"
         --emit-source "${native_im_session_source}"
-      DEPENDS llfloaterimsession.cpp alnativeimtranslationpolicy.h
+      DEPENDS llfloaterimsession.cpp llimview.cpp alnativeimtranslationpolicy.h
         tests/alnativeimtranslationsession_test.py tests/alnativeimtranslationsession_test.cpp
       VERBATIM)
     add_executable(alnativeimtranslationsession_test "${native_im_session_source}")
