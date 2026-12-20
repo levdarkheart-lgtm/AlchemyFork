@@ -1722,9 +1722,55 @@ void LLIMModel::proccessOnlineOfflineNotification(
     addMessage(session_id, SYSTEM_FROM, LLUUID::null, utf8_text);
 }
 
+void LLIMModel::LLIMSession::recordNativeIMSentMessage(const std::string& text, const std::string& original)
+{
+    const F64 now = LLTimer::getTotalSeconds();
+    mNativeIMSentEchoes.remove_if([now](const NativeIMSentEcho& echo) { return echo.expires <= now; });
+    std::list<std::string> pieces;
+    if (text.size() <= MAX_MSG_STR_LEN) pieces.push_back(text);
+    else utf8str_split(pieces, text, MAX_MSG_STR_LEN, ' ');
+    bool first = true;
+    for (const auto& piece : pieces)
+    {
+        // The entire original belongs to the first returned packet. Later
+        // packets retain their sent wording, without duplicating that original.
+        mNativeIMSentEchoes.push_back({piece,
+            first ? al::native_im_translation::formatOutgoingEcho(original, piece) : piece, now + 60.0});
+        first = false;
+        if (mNativeIMSentEchoes.size() > 128) mNativeIMSentEchoes.pop_front();
+    }
+}
+
+bool LLIMModel::LLIMSession::consumeNativeIMSentEcho(const std::string& text, std::string& local_echo)
+{
+    const F64 now = LLTimer::getTotalSeconds();
+    mNativeIMSentEchoes.remove_if([now](const NativeIMSentEcho& echo) { return echo.expires <= now; });
+    for (auto it = mNativeIMSentEchoes.begin(); it != mNativeIMSentEchoes.end(); ++it)
+    {
+        if (it->text != text) continue;
+        local_echo = std::move(it->localEcho);
+        mNativeIMSentEchoes.erase(it);
+        return true;
+    }
+    return false;
+}
+
 void LLIMModel::addMessage(const LLUUID& session_id, const std::string& from, const LLUUID& from_id,
                            const std::string& utf8_text, bool log2file /* = true */, bool is_region_msg, /* = false */ U32 time_stamp /* = 0 */)
 {
+    // Consume only live self echoes from this model session. This survives a
+    // settings change after sending, without synthesizing another history row.
+    if (from_id == gAgentID && !is_region_msg && from != SYSTEM_FROM && from != INTERACTIVE_SYSTEM_FROM)
+    {
+        auto* session = findIMSession(session_id);
+        std::string local_echo;
+        if (session && !session->isP2PSessionType() && session->consumeNativeIMSentEcho(utf8_text, local_echo))
+        {
+            processAddingMessage(session_id, from, from_id, utf8_text, log2file, is_region_msg, time_stamp, local_echo);
+            return;
+        }
+    }
+
     LLFloaterIMSession* floater = LLFloaterIMSession::findInstance(session_id);
     if (floater && floater->usesNativeIMTranslation())
     {
@@ -1732,14 +1778,27 @@ void LLIMModel::addMessage(const LLUUID& session_id, const std::string& from, co
         // Native translation is an asynchronous annotation of this chat only;
         // local echoes also bypass the global translator to retain the sent text.
         const LLHandle<LLFloater> floater_handle = floater->getHandle();
-        processAddingMessage(session_id, from, from_id, utf8_text, log2file, is_region_msg, time_stamp);
+        const auto close_generation = floater->getNativeIMSessionGeneration();
+        // Voice/system callers can pass session members. Dispatch can delete
+        // that owner, so retain every value needed by the continuation.
+        const LLUUID live_session_id = session_id;
+        const LLUUID sender_id = from_id;
+        const std::string sender = from;
+        const std::string original = utf8_text;
+        auto* session = findIMSession(live_session_id);
+        if (!session) return;
+        const auto message_token = std::to_string(++session->mNativeIMNextMessage);
+        // Install identity before synchronous listeners can append/reindex rows.
+        processAddingMessage(live_session_id, sender, sender_id, original, log2file, is_region_msg, time_stamp, {}, message_token);
 
         // Message listeners can close the conversation while processing it.
         floater = static_cast<LLFloaterIMSession*>(floater_handle.get());
-        if (floater && floater->usesNativeIMTranslation() && from_id.notNull()
-            && from != SYSTEM_FROM && from != INTERACTIVE_SYSTEM_FROM)
+        if (floater && floater->getKey().asUUID() == live_session_id &&
+            floater->getNativeIMSessionGeneration() == close_generation &&
+            floater->usesNativeIMTranslation() && sender_id.notNull()
+            && sender != SYSTEM_FROM && sender != INTERACTIVE_SYSTEM_FROM)
         {
-            floater->translateIncomingIM(from, from_id, utf8_text, is_region_msg);
+            floater->translateIncomingIM(sender, sender_id, original, is_region_msg, message_token);
         }
         return;
     }
@@ -1760,11 +1819,20 @@ void LLIMModel::addMessage(const LLUUID& session_id, const std::string& from, co
 }
 
 void LLIMModel::processAddingMessage(const LLUUID& session_id, const std::string& from, const LLUUID& from_id,
-    const std::string& utf8_text, bool log2file, bool is_region_msg, U32 time_stamp)
+    const std::string& utf8_text, bool log2file, bool is_region_msg, U32 time_stamp,
+    const std::string& local_echo, const std::string& native_message_token)
 {
     LLIMSession* session = addMessageSilently(session_id, from, from_id, utf8_text, log2file, is_region_msg, time_stamp);
     if (!session)
         return;
+
+    // Keep the returned wire text in transcripts/server-history matching.
+    // Bilingual self text is live display metadata, installed before listeners.
+    if (!session->mMsgs.empty())
+    {
+        if (!local_echo.empty()) session->mMsgs.front()["native_im_local_echo"] = local_echo;
+        if (!native_message_token.empty()) session->mMsgs.front()["native_im_translation_token"] = native_message_token;
+    }
 
     //good place to add some1 to recent list
     //other places may be called from message history.
@@ -1963,6 +2031,11 @@ void LLIMModel::sendMessage(const std::string& utf8_text,
     // floater, so own the IDs used by subsequent speaker/recent-people updates.
     const LLUUID im_session_id = im_session_id_arg;
     const LLUUID other_participant_id = other_participant_id_arg;
+    if (!local_original.empty() && dialog != IM_NOTHING_SPECIAL && !gDisconnected && gAgent.getRegion())
+    {
+        auto* session = LLIMModel::getInstance()->findIMSession(im_session_id);
+        if (session && !session->isP2PSessionType()) session->recordNativeIMSentMessage(utf8_text, local_original);
+    }
     std::string name;
     bool sent = false;
     LLAgentUI::buildFullname(name);
@@ -3536,19 +3609,6 @@ LLUUID LLIMMgr::addSession(
 
     LLUUID session_id = computeSessionID(dialog,other_participant_id);
 
-    if (floater_id.notNull())
-    {
-        LLFloaterIMSession* im_floater = LLFloaterIMSession::findInstance(floater_id);
-
-        if (im_floater)
-        {
-            // The IM floater should be initialized with a new session_id
-            // so that it is found by that id when creating a chiclet in LLFloaterIMSession::onIMChicletCreated,
-            // and a new floater is not created.
-            im_floater->initIMSession(session_id);
-            im_floater->reloadMessages();
-        }
-    }
     LLIMModel::LLIMSession *session = LLIMModel::getInstance()->findIMSession(session_id);
 
     bool new_session = (session == NULL);
@@ -3566,10 +3626,35 @@ LLUUID LLIMMgr::addSession(
         }
     }
 
+    // Reuse a P2P floater only for a genuinely new conference. An existing
+    // matching chat already owns its controls/settings and must keep them.
+    LLHandle<LLFloater> reused_floater;
+    U64 reused_generation = 0;
+    if (new_session && floater_id.notNull())
+    {
+        if (auto* im_floater = LLFloaterIMSession::findInstance(floater_id))
+        {
+            reused_floater = im_floater->getHandle();
+            // Rekey before observers create a chiclet, avoiding a second floater.
+            im_floater->initIMSession(session_id);
+            reused_generation = im_floater->getNativeIMSessionGeneration();
+            im_floater->reloadMessages();
+        }
+    }
+
     //Notify observers that a session was added
     if (new_session)
     {
         LLIMModel::getInstance()->newSession(session_id, name, dialog, other_participant_id, ids, voiceChannelInfo);
+        auto* im_floater = static_cast<LLFloaterIMSession*>(reused_floater.get());
+        if (im_floater && im_floater->getKey().asUUID() == session_id &&
+            im_floater->getNativeIMSessionGeneration() == reused_generation)
+        {
+            // The model did not exist at rekey time. Bind it immediately so a
+            // selected native send cannot fall through as untranslated text.
+            im_floater->initIMSession(session_id);
+            im_floater->initIMFloater();
+        }
     }
     //Notifies observers that the session was already added
     else
