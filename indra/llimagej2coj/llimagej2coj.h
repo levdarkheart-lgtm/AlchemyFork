@@ -43,6 +43,11 @@ protected:
     virtual bool initEncode(LLImageJ2C &base, LLImageRaw &raw_image, int blocks_size = -1, int precincts_size = -1, int levels = 0);
     virtual std::string getEngineInfo() const;
     virtual std::string getCacheInfo() const;
+
+private:
+    // Captured at the first pixel decode under the image's existing data lock.
+    bool mDecodeBackendCaptured = false;
+    bool mDecodeUsePNJ2K = false;
 };
 
 #endif

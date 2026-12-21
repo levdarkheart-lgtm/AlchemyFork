@@ -32,14 +32,68 @@
 #include "llimagej2coj.h"
 
 #include <algorithm>
+#include <array>
+#include <atomic>
+#include <memory>
 #include <vector>
 
 #include "decoder.hpp"
 #include <limits>
 #include <stdexcept>
 
+#if defined(AL_EXPERIMENTAL_PNJ2K) && AL_EXPERIMENTAL_PNJ2K
+#include "pnj2k.h"
+#endif
+
 // this is defined so that we get static linking.
 #include "openjpeg.h"
+
+namespace
+{
+constexpr U8 DECODE_PNJ2K = 1;
+constexpr U8 DECODE_FROZEN = 2;
+std::atomic<U8> sDecodeBackend{0};
+
+bool freezeDecodeBackend()
+{
+    return (sDecodeBackend.fetch_or(DECODE_FROZEN, std::memory_order_relaxed) & DECODE_PNJ2K) != 0;
+}
+}
+
+// The startup setting is deliberately not consulted from a frame/update loop.
+bool LLImageJ2C::setUsePNJ2K(bool enabled)
+{
+    if (enabled && !isPNJ2KAvailable()) return false;
+    U8 state = sDecodeBackend.load(std::memory_order_relaxed);
+    for (;;)
+    {
+        if (bool(state & DECODE_PNJ2K) == enabled) return true;
+        if (state & DECODE_FROZEN) return false;
+        const U8 desired = enabled ? DECODE_PNJ2K : 0;
+        if (sDecodeBackend.compare_exchange_weak(state, desired, std::memory_order_relaxed)) return true;
+    }
+}
+
+bool LLImageJ2C::isUsingPNJ2K()
+{
+    return (sDecodeBackend.load(std::memory_order_relaxed) & DECODE_PNJ2K) != 0;
+}
+
+bool LLImageJ2C::isPNJ2KAvailable()
+{
+#if defined(AL_EXPERIMENTAL_PNJ2K) && AL_EXPERIMENTAL_PNJ2K
+    return true;
+#else
+    return false;
+#endif
+}
+
+const char* LLImageJ2C::getRawCacheSuffix()
+{
+    // Compressed bytes keep getCacheInfo(); only decoded preview pixels need
+    // their own namespace. Establishing that namespace also binds the backend.
+    return freezeDecodeBackend() ? ".pnj2k-0.3.0-float-v1" : "";
+}
 
 // Factory function: see declaration in llimagej2c.cpp
 LLImageJ2CImpl* fallbackCreateLLImageJ2CImpl()
@@ -49,6 +103,10 @@ LLImageJ2CImpl* fallbackCreateLLImageJ2CImpl()
 
 std::string LLImageJ2COJ::getEngineInfo() const
 {
+    if (LLImageJ2C::isUsingPNJ2K())
+    {
+        return std::string("pnj2k 0.3.0 floating-point decode (Experimental); ") + getCacheInfo();
+    }
     return std::string("OpenHTJ2K 0.27.0 decode; ") + getCacheInfo();
 }
 
@@ -778,9 +836,162 @@ bool LLImageJ2COJ::initEncode(LLImageJ2C &base, LLImageRaw &raw_image, int block
     return false;
 }
 
+#if defined(AL_EXPERIMENTAL_PNJ2K) && AL_EXPERIMENTAL_PNJ2K
+namespace
+{
+U8 decodePNJ2KPixels(const U8* bytes, size_t byte_count, U8 requested_discard,
+                    LLImageRaw& raw_image, S32 first_channel, S32 max_channel_count)
+{
+    static const bool matching_abi = pnj2k_abi_version() == PNJ2K_ABI_VERSION;
+    if (!matching_abi) throw std::runtime_error("pnj2k C ABI mismatch");
+    std::unique_ptr<pnj2k_decoder, decltype(&pnj2k_decoder_free)>
+        decoder(pnj2k_decoder_new(nullptr), pnj2k_decoder_free);
+    if (!decoder) throw std::runtime_error("pnj2k decoder allocation failed");
+    const auto check = [&](pnj2k_status status)
+    {
+        if (status != PNJ2K_OK)
+        {
+            const char* message = pnj2k_decoder_last_error(decoder.get());
+            throw std::runtime_error(message && *message ? message : pnj2k_status_message(status));
+        }
+    };
+
+    pnj2k_parse_params parse{};
+    parse.struct_size = sizeof(parse);
+    // Keep the viewer's component limit, including five-channel bakes and the
+    // four auxiliary channels of an eight-component image. Remaining PNJ limits
+    // bound hostile layouts/sample memory before any pixel allocation.
+    parse.max_components = MAX_IMAGE_COMPONENTS;
+    pnj2k_codestream* parsed = nullptr;
+    check(pnj2k_codestream_parse(decoder.get(), bytes, byte_count, &parse, &parsed));
+    std::unique_ptr<pnj2k_codestream, decltype(&pnj2k_codestream_free)>
+        stream(parsed, pnj2k_codestream_free);
+    pnj2k_info info{};
+    info.struct_size = sizeof(info);
+    check(pnj2k_codestream_info(stream.get(), &info));
+    if (U32(first_channel) >= info.components)
+        throw std::runtime_error("Requested first_channel beyond decoded components");
+    const U32 channels = llmin<U32>(info.components - U32(first_channel), U32(max_channel_count));
+    if (!channels || channels > MAX_IMAGE_COMPONENTS)
+        throw std::runtime_error("Invalid decoded component count");
+
+    pnj2k_decode_params params{};
+    params.struct_size = sizeof(params);
+    params.reduce = llmin<U32>(requested_discard, info.max_reduce);
+    params.first_component = U32(first_channel);
+    params.component_count = channels;
+    params.flags = PNJ2K_FLOATING_POINT;
+    params.threads = 1; // ImageDecode owns concurrency; no codec worker pool.
+
+    bool direct_pixels = channels <= 4;
+    for (U32 c = 0; c < channels; ++c)
+    {
+        pnj2k_component component{};
+        component.struct_size = sizeof(component);
+        check(pnj2k_codestream_component(stream.get(), U32(first_channel) + c, &component));
+        direct_pixels = direct_pixels && component.precision == 8 && !component.is_signed;
+    }
+
+    const auto resize = [&](U32 width, U32 height)
+    {
+        const U64 size = U64(width) * height * channels;
+        if (!width || !height || width > std::numeric_limits<U16>::max() ||
+            height > std::numeric_limits<U16>::max() || size > MAX_IMAGE_DATA_SIZE)
+            throw std::runtime_error("Decoded dimensions exceed raw image limits");
+        if (!raw_image.resize(U16(width), U16(height), S8(channels)) || !raw_image.getData())
+            throw std::runtime_error("Raw image allocation failed");
+    };
+
+    if (direct_pixels)
+    {
+        constexpr U32 formats[] = {PNJ2K_FORMAT_AUTO, PNJ2K_FORMAT_GRAY8,
+            PNJ2K_FORMAT_GRAY_ALPHA8, PNJ2K_FORMAT_RGB8, PNJ2K_FORMAT_RGBA8};
+        params.format = formats[channels];
+        params.flags |= PNJ2K_FLIP_ROWS;
+        pnj2k_image image{};
+        image.struct_size = sizeof(image);
+        check(pnj2k_codestream_image_info(decoder.get(), stream.get(), &params, &image));
+        if (image.format != params.format || image.stride != size_t(image.width) * channels ||
+            image.size != image.stride * image.height)
+            throw std::runtime_error("Unexpected pnj2k output layout");
+        resize(image.width, image.height);
+        // The synchronous call borrows the locked LLImageRaw allocation. No
+        // callback or decoder-owned pixel pointer survives this function.
+        image.pixels = raw_image.getData();
+        image.size = raw_image.getDataSize();
+        check(pnj2k_codestream_decode(decoder.get(), stream.get(), bytes, byte_count, &params, &image));
+        if (image.pixels != raw_image.getData() || image.release || image.capacity)
+            throw std::runtime_error("Unexpected pnj2k output ownership");
+    }
+    else
+    {
+        // The pixel-format API scales non-eight-bit samples. Preserve the
+        // viewer's existing integer-to-U8 conversion and arbitrary channel
+        // slices through PNJ's unscaled integer planes instead.
+        // Query each component's shape before allocating/decoding planes: the
+        // interleaved API itself cannot describe more than four components.
+        U32 expected_width = 0, expected_height = 0;
+        for (U32 c = 0; c < channels; ++c)
+        {
+            pnj2k_decode_params shape_params = params;
+            shape_params.first_component = U32(first_channel) + c;
+            shape_params.component_count = 1;
+            shape_params.format = PNJ2K_FORMAT_GRAY8;
+            pnj2k_image shape{};
+            shape.struct_size = sizeof(shape);
+            check(pnj2k_codestream_image_info(decoder.get(), stream.get(), &shape_params, &shape));
+            if (c == 0)
+            {
+                expected_width = shape.width;
+                expected_height = shape.height;
+            }
+            else if (shape.width != expected_width || shape.height != expected_height)
+                throw std::runtime_error("Requested components have incompatible dimensions");
+        }
+        resize(expected_width, expected_height);
+        pnj2k_planes* decoded = nullptr;
+        check(pnj2k_codestream_decode_planes(decoder.get(), stream.get(), bytes, byte_count, &params, &decoded));
+        std::unique_ptr<pnj2k_planes, decltype(&pnj2k_planes_free)> planes(decoded, pnj2k_planes_free);
+        if (pnj2k_planes_count(planes.get()) != channels)
+            throw std::runtime_error("Unexpected pnj2k plane count");
+        std::array<pnj2k_plane, MAX_IMAGE_COMPONENTS> layout{};
+        for (U32 c = 0; c < channels; ++c)
+        {
+            auto& plane = layout[c];
+            plane.struct_size = sizeof(plane);
+            check(pnj2k_planes_get(planes.get(), c, &plane));
+            const size_t sample_size = plane.sample_type == PNJ2K_SAMPLES_I32 ? sizeof(S32) : sizeof(S64);
+            if (!plane.samples || (plane.sample_type != PNJ2K_SAMPLES_I32 && plane.sample_type != PNJ2K_SAMPLES_I64) ||
+                plane.stride < size_t(plane.width) * sample_size ||
+                plane.width != expected_width || plane.height != expected_height)
+                throw std::runtime_error("Requested components have incompatible dimensions or sample types");
+        }
+        const U32 width = layout[0].width, height = layout[0].height;
+        U8* raw = raw_image.getData();
+        for (U32 y = 0; y < height; ++y)
+            for (U32 x = 0; x < width; ++x)
+                for (U32 c = 0; c < channels; ++c)
+                {
+                    const auto& plane = layout[c];
+                    const auto* row = static_cast<const U8*>(plane.samples) + size_t(height - 1 - y) * plane.stride;
+                    raw[(size_t(y) * width + x) * channels + c] = plane.sample_type == PNJ2K_SAMPLES_I32
+                        ? U8(reinterpret_cast<const S32*>(row)[x]) : U8(reinterpret_cast<const S64*>(row)[x]);
+                }
+    }
+    return U8(params.reduce);
+}
+}
+#endif
+
 bool LLImageJ2COJ::decodeImpl(LLImageJ2C &base, LLImageRaw &raw_image, F32 decode_time, S32 first_channel, S32 max_channel_count)
 {
     LLImageDataLockPair lock(&base, &raw_image);
+
+    if (!mDecodeBackendCaptured)
+    {
+        mDecodeUsePNJ2K = freezeDecodeBackend();
+        mDecodeBackendCaptured = true;
+    }
 
     /* Extract metadata */
     /* ---------------- */
@@ -830,14 +1041,6 @@ bool LLImageJ2COJ::decodeImpl(LLImageJ2C &base, LLImageRaw &raw_image, F32 decod
 
     // Keep the original per-call byte limit and raw-image contract. The outer
     // ImageDecode pool owns parallelism; each codec stays on its calling thread.
-    static const bool announced = []
-    {
-        LL_INFOS("Texture") << "JPEG2000 pixel decoder: OpenHTJ2K 0.27.0; "
-                            << "one caller thread per image" << LL_ENDL;
-        return true;
-    }();
-    (void)announced;
-
     try
     {
         const S32 data_size = base.getDataSize();
@@ -848,6 +1051,28 @@ bool LLImageJ2COJ::decodeImpl(LLImageJ2C &base, LLImageRaw &raw_image, F32 decod
         }
 
         const U8 requested_discard = llmin<U8>(U8(base.mDiscardLevel), 31);
+#if defined(AL_EXPERIMENTAL_PNJ2K) && AL_EXPERIMENTAL_PNJ2K
+        if (mDecodeUsePNJ2K)
+        {
+            static const bool announced = []
+            {
+                LL_INFOS("Texture") << "JPEG2000 pixel decoder: pnj2k 0.3.0 floating-point (Experimental); "
+                                    << "one caller thread per image" << LL_ENDL;
+                return true;
+            }();
+            (void)announced;
+            base.setDiscardLevel(decodePNJ2KPixels(base.getData(), size_t(max_bytes), requested_discard,
+                                                  raw_image, first_channel, max_channel_count));
+            return true;
+        }
+#endif
+        static const bool announced = []
+        {
+            LL_INFOS("Texture") << "JPEG2000 pixel decoder: OpenHTJ2K 0.27.0; "
+                                << "one caller thread per image" << LL_ENDL;
+            return true;
+        }();
+        (void)announced;
         open_htj2k::openhtj2k_decoder decoder(base.getData(), size_t(max_bytes), requested_discard, 1);
         decoder.parse();
         const U8 effective_discard = llmin(requested_discard, decoder.get_max_safe_reduce_NL());
@@ -919,9 +1144,10 @@ bool LLImageJ2COJ::decodeImpl(LLImageJ2C &base, LLImageRaw &raw_image, F32 decod
     }
     catch (const std::exception& error)
     {
-        base.setLastError(std::string("OpenHTJ2K decode failed: ") + error.what());
+        const char* engine = mDecodeUsePNJ2K ? "pnj2k" : "OpenHTJ2K";
+        base.setLastError(std::string(engine) + " decode failed: " + error.what());
         base.decodeFailed();
-        LL_DEBUGS("Texture") << "OpenHTJ2K decode failed: " << error.what() << LL_ENDL;
+        LL_DEBUGS("Texture") << engine << " decode failed: " << error.what() << LL_ENDL;
     }
     return true; // done; LLImageJ2C deletes raw data when decodeFailed() was set
 }
