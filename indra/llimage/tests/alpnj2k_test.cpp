@@ -1,6 +1,6 @@
-// Local opt-in decoder through the actual LLImageJ2C implementation.
+// Production PNJ2K decoder through the actual LLImageJ2C implementation.
 // OpenJPEG is used only by the viewer's encoder/header parser. The comparison
-// decoder is the retained OpenHTJ2K implementation, never an error fallback.
+// decoder is a test-only OpenHTJ2K reference, never a production fallback.
 #include "linden_common.h"
 #include "llimagej2c.h"
 #include "decoder.hpp"
@@ -19,47 +19,6 @@
 
 namespace
 {
-struct Startup
-{
-    bool available = false;
-    bool defaultOpenHT = false;
-    bool selected = false;
-    bool sameSelectionAccepted = false;
-    bool lateChangeRejected = false;
-    std::string engine;
-    std::string cache;
-    std::string rawSuffix;
-};
-
-// This suite has its own executable. Other llimage_tests keep the unchanged
-// default backend; no test-only reset or mutable production selector is needed.
-const Startup& startup()
-{
-    static const Startup value = []
-    {
-        Startup out;
-        out.available = LLImageJ2C::isPNJ2KAvailable();
-        out.defaultOpenHT = !LLImageJ2C::isUsingPNJ2K();
-        // Constructing an image or querying metadata must not lock selection.
-        LLPointer<LLImageJ2C> beforeSelection = new LLImageJ2C;
-        out.cache = LLImageJ2C::getCacheInfo();
-        out.selected = LLImageJ2C::setUsePNJ2K(true);
-        out.engine = LLImageJ2C::getEngineInfo();
-        out.rawSuffix = LLImageJ2C::getRawCacheSuffix(); // cache binding freezes it
-        out.sameSelectionAccepted = LLImageJ2C::setUsePNJ2K(true);
-        out.lateChangeRejected = !LLImageJ2C::setUsePNJ2K(false);
-        return out;
-    }();
-    return value;
-}
-
-void requireSelected()
-{
-    REQUIRE(startup().available);
-    REQUIRE(startup().selected);
-    REQUIRE(LLImageJ2C::isUsingPNJ2K());
-}
-
 struct Encoded
 {
     U16 width = 0;
@@ -264,22 +223,8 @@ std::vector<U8> channelSubset(const Encoded& input, S32 first, S32 count)
 }
 }
 
-TEST_CASE("PNJ2K startup selection is explicit immutable and cache-separated", "[alpnj2k]")
-{
-    requireSelected();
-    CHECK(startup().defaultOpenHT);
-    CHECK(startup().sameSelectionAccepted);
-    CHECK(startup().lateChangeRejected);
-    CHECK(startup().engine.find("pnj2k 0.3.0") != std::string::npos);
-    CHECK(startup().rawSuffix == ".pnj2k-0.3.0-float-v1");
-    CHECK(startup().cache.find("OpenJPEG") == 0);
-    CHECK(startup().cache.size() < 32);
-    CHECK(LLImageJ2C::isUsingPNJ2K());
-}
-
 TEST_CASE("PNJ2K preserves bottom-up primary bake auxiliary and channel subsets", "[alpnj2k]")
 {
-    requireSelected();
     for (S32 components : {1, 2, 3, 4, 5, 8})
     {
         const auto input = encodeTexture(components, true);
@@ -303,7 +248,6 @@ TEST_CASE("PNJ2K preserves bottom-up primary bake auxiliary and channel subsets"
 
 TEST_CASE("PNJ2K preserves the retained integer-to-U8 conversion for twelve-bit samples", "[alpnj2k]")
 {
-    requireSelected();
     for (bool isSigned : {false, true})
     {
         const auto input = encodeTwelveBit(isSigned);
@@ -317,7 +261,6 @@ TEST_CASE("PNJ2K preserves the retained integer-to-U8 conversion for twelve-bit 
 
 TEST_CASE("PNJ2K complete reduced output agrees with OpenHTJ2K", "[alpnj2k]")
 {
-    requireSelected();
     for (bool reversible : {false, true})
         for (S32 components : {3, 4, 5})
         {
@@ -338,7 +281,6 @@ TEST_CASE("PNJ2K complete reduced output agrees with OpenHTJ2K", "[alpnj2k]")
 
 TEST_CASE("PNJ2K honours progressive byte limits and later full refinement", "[alpnj2k]")
 {
-    requireSelected();
     const auto input = encodeTexture(4, false, 256, 128);
     const auto layout = ALJ2CLayout::parse(input.bytes.data(), S32(input.bytes.size()));
     REQUIRE(layout.isValid());
@@ -376,7 +318,6 @@ TEST_CASE("PNJ2K honours progressive byte limits and later full refinement", "[a
 
 TEST_CASE("PNJ2K rejects malformed dimensions channels and recovers per request", "[alpnj2k]")
 {
-    requireSelected();
     const auto input = encodeTexture(4, true);
     for (auto range : {std::array<S32, 2>{-1, 4}, {8, 4}, {0, 0}, {0, -1}})
     {
@@ -400,12 +341,10 @@ TEST_CASE("PNJ2K rejects malformed dimensions channels and recovers per request"
     const auto valid = decodePNJ(input.bytes);
     REQUIRE(valid.success);
     CHECK(valid.pixels == input.pixels);
-    CHECK_FALSE(LLImageJ2C::setUsePNJ2K(false));
 }
 
 TEST_CASE("PNJ2K image requests can run concurrently without shared decoder state", "[alpnj2k]")
 {
-    requireSelected();
     const auto input = encodeTexture(5, true, 128, 64);
     struct WorkerResult { bool passed = true; bool threw = false; };
     std::array<WorkerResult, 4> results;

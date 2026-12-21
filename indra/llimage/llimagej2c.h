@@ -84,12 +84,7 @@ public:
     // Stable disk encoding compatibility, independent of decoder diagnostics.
     static std::string getCacheInfo();
 
-    // Review-build decoder selection. Configure before texture/cache workers
-    // start. Binding the raw-cache namespace or decoding pixels freezes it;
-    // changing it then requires a restart. There is no failure fallback.
-    static bool setUsePNJ2K(bool enabled);
-    static bool isUsingPNJ2K();
-    static bool isPNJ2KAvailable();
+    // Stable decoded-preview compatibility, separate from compressed bytes.
     static const char* getRawCacheSuffix();
 
 protected:
