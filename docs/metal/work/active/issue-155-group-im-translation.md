@@ -126,7 +126,7 @@ the PPD next-action/status update. Canonical issue_index.py regenerated its646
 unresolved records; only the two issue155records are retained as changed bytes.
 This was a documentation/index mismatch, not a source/test failure.
 
-## Owner-authorized publication — 20 December 2026
+## Owner-authorized publication — 21 December 2026
 
 Owner explicitly requests "merge to main and push, kick off release" for this
 scope. This authorizes branch/PR/main promotion and Alpha25 workflow publication;
@@ -144,4 +144,12 @@ code changes after qualification. Main has no required branch status checks at
 this preflight; verify exact PR head/base, rules and check state immediately before
 merge. Recalculate release revision from the exact merged SHA; dispatch the active
 manual workflow with channel Alchemy Native Preview, alpha25 and publish=true.
-PR/main/release receipts remain pending. Owner's current viewer remains running.
+[PR156](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/156) tracks this
+promotion; its base is unchanged386bd16f3c. No branch protection or rulesets
+require remote checks at preflight. Recheck exact head/base and CI before merge.
+The issue records actual main/release receipts after dispatch. Runtime group/
+history confirmation remains pending; no new viewer run is needed for publication.
+
+Publication preflight occurred2026-12-21 UTC; the earlier publication-preparation
+commit used the prior implementation date in its authorization annotation. This
+entry and the PPD fields correct that date without changing qualified code.

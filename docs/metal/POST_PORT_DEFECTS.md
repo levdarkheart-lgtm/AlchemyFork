@@ -21012,7 +21012,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Verification: Canonical70220/source62dbd6af1c build and six focused native CTests pass; actual session/manager135 and send/echo173 checks run under ASan/UBSan. Independent review passed. Owner conversation acceptance remains pending.
 - Owner verification: pending
 - Push approval: granted
-- Owner authorization: Scoped main merge/push and release explicitly authorized on2026-12-20; no separate live IM result reported.
+- Owner authorization: Scoped main merge/push and release explicitly authorized on2026-12-21; no separate live IM result reported.
 - Local candidate:70220/source62dbd6af1c; exact app and private validation receipts are retained in the task ledger.
 
 ### History
@@ -21032,7 +21032,7 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - Verification: Canonical70220/source62dbd6af1c build and six focused native CTests pass; actual session/manager135 and send/echo173 checks run under ASan/UBSan. Independent review passed. Owner conversation acceptance remains pending.
 - Owner verification: pending
 - Push approval: granted
-- Owner authorization: Scoped main merge/push and release explicitly authorized on2026-12-20; no separate live IM result reported.
+- Owner authorization: Scoped main merge/push and release explicitly authorized on2026-12-21; no separate live IM result reported.
 - Local candidate:70220/source62dbd6af1c; exact app and private validation receipts are retained in the task ledger.
 
 ### History
@@ -21041,4 +21041,4 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-20: Both lifecycle repairs and group/conference support compile in70220. Native on-device and exact-source checks pass; owner keeps current viewer running, so the candidate remains unlaunched and no real IM test or source publication is claimed.
 
-- 2026-12-20: Owner authorizes scoped main/push/Alpha25 publication after qualified70220 handoff. Runtime group/history confirmation is not inferred from that instruction; status remains ready_for_owner.
+- 2026-12-21: Owner authorizes scoped main/push/Alpha25 publication after qualified70220 handoff. Runtime group/history confirmation is not inferred from that instruction; status remains ready_for_owner.
