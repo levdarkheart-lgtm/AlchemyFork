@@ -513,3 +513,27 @@ menu experiment. Root exclusively owns the budget/settings/startup integration;
 agents review contracts read-only. Focused native CPU tests, canonical build,
 app verification and actual setting-change smoke precede the owner handoff.
 No push/main merge/release is requested by this message.
+
+### Debug Setting candidate verified
+
+[Setting report](../../research/issue-157-upload-setting-20261221.md): source
+fb26627e07/app70250 provides persistent RenderMetalTextureUploadsPerFrame,
+default32/range1–64. Both count-policy guards and source/runtime callback review
+pass; no frame/admission/completion code gains settings reads or diagnostics.
+The temporary recorder/environment selector is absent from the product diff.
+Invalid temporary CLI normalization preserves the saved layer.
+
+Canonical build and budget CTest pass6,714assertions/65cases. Actual isolated
+login-screen32→64→16→1→64→32 and saved16/temporary0→1 checks pass with setter
+logs, PNJ identity and normal process exits. Both watcher final classifications
+fail on fast-Quit identity loss; preserve the failed private aggregates. Exact
+byte-zero log copies through Goodbye, live PID/FD identity and parent exit0/
+kernel absence independently qualify the narrow setting checks/full log retention.
+Warnings remain retained, not blanket accepted. No new world/FPS/GPU claim.
+
+346ARM64/source/PNJ/SDK27.3/minOS26/signature, strict source audit and harness/
+diff checks pass. Shader bundle equals prior70257. Copy retained as Upload Budget
+Review70250 in Applications. Original70235 login PID8275/watch8277 restored,
+actual PNJ/noERROR/FATAL/no world login; normal profile/cache unchanged.
+Candidate remains local on codex/issue-157-upload-debug-setting; no source push,
+main merge or release authorization. PPD864 remains separate/open/unfixed.
