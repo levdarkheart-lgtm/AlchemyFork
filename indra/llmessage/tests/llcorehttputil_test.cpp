@@ -29,6 +29,8 @@
 #include "httpresponse.h"
 #include "llcoros.h"
 #include "llevents.h"
+#include "_httpopcancel.h"
+#include "_httprequestqueue.h"
 
 #include <boost/fiber/operations.hpp>
 #include <catch2/catch_test_macros.hpp>
@@ -105,5 +107,63 @@ namespace
 
         deliver(*handler);
         CHECK(heard.isUndefined());
+    }
+
+    TEST_CASE("llcorehttputil: cancellation targets the suspended request once", "[llcorehttputil]")
+    {
+        struct Service
+        {
+            Service() { LLCore::HttpRequest::createService(); }
+            ~Service() { LLCore::HttpRequest::destroyService(); }
+        } service;
+
+        auto request = std::make_shared<LLCore::HttpRequest>();
+        LLCoreHttpUtil::HttpCoroutineAdapter adapter(
+            "llcorehttputil cancellation", LLCore::HttpRequest::DEFAULT_POLICY_ID,
+            LLCoreHttpUtil::HttpCoroutineAdapter::Destination::Outside);
+        LLSD result;
+        bool completed = false;
+
+        // The real adapter queues a GET and suspends on its reply pump. No
+        // service thread is started: inspect the real request queue instead of
+        // making a network request or racing a fast server response.
+        LLCoros::instance().launch("llcorehttputil cancellation",
+                                   [&]
+                                   {
+                                       result = adapter.getAndSuspend(request, "http://127.0.0.1/cancel");
+                                       completed = true;
+                                   });
+        auto* queue = LLCore::HttpRequestQueue::instanceOf();
+        auto original = queue->fetchOp(false);
+        REQUIRE(original);
+        CHECK_FALSE(completed);
+
+        // Retire the real operation even if a later assertion fails, then let
+        // its waiter finish before the adapter and local state leave scope.
+        struct Completion
+        {
+            LLCore::HttpOperation::ptr_t operation;
+            LLCore::HttpRequest::ptr_t request;
+            bool& completed;
+            ~Completion()
+            {
+                operation->cancel();
+                request->update(0);
+                for (unsigned turn = 0; turn < 8 && !completed; ++turn)
+                {
+                    boost::this_fiber::yield();
+                }
+            }
+        } completion{original, request, completed};
+
+        adapter.cancelSuspendedOperation();
+        auto cancellation = std::dynamic_pointer_cast<LLCore::HttpOpCancel>(queue->fetchOp(false));
+        REQUIRE(cancellation);
+        CHECK(cancellation->mHandle == original->getHandle());
+        CHECK(cancellation->mHandle != LLCORE_HTTP_HANDLE_INVALID);
+
+        // State is retired by cancellation, even before its completion arrives.
+        adapter.cancelSuspendedOperation();
+        CHECK_FALSE(queue->fetchOp(false));
     }
 }
