@@ -250,3 +250,32 @@ from OpenHT by more than1 before full bytes arrive, as the earlier report shows.
 No push, PR, main merge or release. PPD864 remains open/unfixed. Next action is
 owner Home/teleport/bake/preview testing in this exact70235 candidate; read its
 ongoing normal-watch before new captures or changes.
+
+## Owner-authorized autonomous Home measurement
+
+Owner then authorizes logging in at Home and measuring improvement, explicitly
+asking not to get stuck with UI. [Live report](../../research/issue-157-home-pnj-20261221.md)
+records actual remembered-login warm-up and OpenHT→PNJ→OpenHT runs on the same
+70235 binary. Startup/login/environment calls use supported viewer APIs, never
+credentials or OS input. Home is verified privately without recording pose or
+avatar counts. Each session has continuous log watch and safeQuit; raw caches
+are preserved/moved between measured runs, compressed data retained. The measured
+PNJ raw cache is restored afterward. No renderer/upload/source change.
+
+Fixed arrival90 cohorts show8.68/4.90/9.36ms mean admitted decode-call wall,
+1,339/271/1,808ms wait and11,303/11,533/11,382completed calls. PNJ is45.7% lower
+per-call wall and82.8% lower wait than the reference midpoint. Raw work differs,
+reference drift7.9%; this is approximate confirmation of the earlier identical
+corpus result, not a claim of equal assets or CPU-usage reduction. First sampled
+quiet tail is34/33/35seconds: no resolved total loading-tail improvement. All
+arms have10texture403 outcomes, no observed decode/error/fatal markers and no
+sampled memory/thermal/ahead clamp. Downstream publication pacing is plausible
+but the specific quota/denial cause is unproved; none is changed.
+
+The Mac remains locked. All arms are maximized1728x958logical, selectedSpatial75,
+autoEDR,High2,far160,FIOFF; nativefullscreen/effective reconstruction/displayed
+FPS and activeMidday readback are not verified. Thus no visible completion or
+FPS gain is claimed. Private evidence: issue-157-home-20261221. Ready session
+PID2708/watcher2710 restores PNJ normal-profile login, AutoLoginFALSE guard;
+read ready-run.json/ready-watch before continuing. Owner partial-preview visual
+acceptance and unlocked/fullscreen performance remain. PPD864 stays open.

@@ -1,6 +1,6 @@
 # Issues and known limitations
 
-- [Issue157 — scene revisit/cache and PNJ trial](metal/work/active/issue-157-scene-revisit.md): local70235/sourceca6b166e379e has startup-selected PNJ/restart checkbox and safe preview-cache identity. Seven image CTests,308tool tests/1skip and package/source gates pass; actual startup selects/decodesPNJ. Normal PID98741/watcher98743 waits for owner login; Mac locked, visual/in-world acceptance pending. Nothing pushed; PPD864 remains unfixed.
+- [Issue157 — scene revisit/cache and PNJ trial](metal/work/active/issue-157-scene-revisit.md): qualified local70235/sourceca6b166e379e. Autonomous Home OpenHT/PNJ/OpenHT shows45.7% lower decode-call wall/82.8% lower admission wait, but no resolved loading-tail win(34/33/35s). Locked/maximized, no displayed-FPS/fullscreen claim. PNJ ready PID2708/watch2710; visual acceptance pending, main unchanged, PPD864unfixed.
 
 - [Issue155 — group/conference IM translation](metal/work/active/issue-155-group-im-translation.md): local70220/source62dbd6af1c extends per-chat controls and promotion continuity; six focused native/CPU and app gates pass, real conversation acceptance pending; PPD862/863 ready for owner.
 
