@@ -343,6 +343,17 @@ TEST_CASE("PNJ2K honours progressive byte limits and later full refinement", "[a
     const auto layout = ALJ2CLayout::parse(input.bytes.data(), S32(input.bytes.size()));
     REQUIRE(layout.isValid());
     REQUIRE(S32(input.bytes.size()) > layout.mHeaderLength + 32);
+    // A legal main header can arrive before SOT (for example with long comment
+    // or component headers). Preserve the retained decoder's success contract
+    // at this boundary; absence of packet bytes must not expose later bytes.
+    std::vector<U8> mainHeader(input.bytes.begin(), input.bytes.begin() + layout.mHeaderLength);
+    Decoded headerReference;
+    try { headerReference = decodeOpenHT(mainHeader, 2); }
+    catch (const std::exception&) {} // rejected input remains a rejected control
+    const auto headerActual = decodePNJ(input.bytes, 2, 0, 4, layout.mHeaderLength);
+    CHECK(headerActual.success == headerReference.success);
+    if (headerReference.success) compareLayout(headerActual, headerReference);
+    else CHECK(headerActual.pixels.empty());
     for (S32 cut : {std::max(layout.mHeaderLength + 32, S32(input.bytes.size() / 4)),
                     S32(input.bytes.size() / 2), S32(input.bytes.size() - 2)})
     {
