@@ -11,9 +11,15 @@ DEPS="$(cd "$DEPS" && pwd -P)"
 # globally installed vcpkg or a private dependency archive.
 git submodule update --init --recursive
 if [[ ! -x vcpkg/vcpkg ]]; then ./vcpkg/bootstrap-vcpkg.sh -disableMetrics; fi
-tools/metal/build_openhtj2k.sh --source-dir "$DEPS/openhtj2k/source" \
-  --build-dir "$DEPS/openhtj2k/build" --receipt "$DEPS/openhtj2k/build-receipt.json" \
+tools/metal/build_pnj2k.sh --source-dir "$DEPS/pnj2k/source" \
+  --build-dir "$DEPS/pnj2k/build" --receipt "$DEPS/pnj2k/build-receipt.json" \
   --jobs "${AL_METAL_JOBS:-3}"
+# OpenHTJ2K is a CPU-test oracle only and is never linked into the viewer.
+if [[ "${AL_METAL_MODE:-development}" == tests ]]; then
+  tools/metal/build_openhtj2k.sh --source-dir "$DEPS/openhtj2k/source" \
+    --build-dir "$DEPS/openhtj2k/build" --receipt "$DEPS/openhtj2k/build-receipt.json" \
+    --jobs "${AL_METAL_JOBS:-3}"
+fi
 TEMPLATE_REVISION=9e1954e67f9ff99e0a6335457cda92a9f84a02a1
 TEMPLATE_SOURCE="$DEPS/master-message-template"
 if [[ ! -d "$TEMPLATE_SOURCE" ]]; then

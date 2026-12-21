@@ -1,11 +1,7 @@
-# Explicit local review candidate. The normal product still selects OpenHTJ2K.
+# Required production CPU texture pixel decoder; no runtime decoder selection.
 include_guard(GLOBAL)
-option(AL_EXPERIMENTAL_PNJ2K "Build the startup-selectable PNJ2K local review decoder" OFF)
-if(NOT AL_EXPERIMENTAL_PNJ2K)
-  return()
-endif()
 if(NOT APPLE OR NOT CMAKE_OSX_ARCHITECTURES STREQUAL "arm64")
-  message(FATAL_ERROR "The PNJ2K review candidate requires native macOS ARM64")
+  message(FATAL_ERROR "PNJ2K requires native macOS ARM64")
 endif()
 set(AL_PNJ2K_SOURCE_DIR "" CACHE PATH "Clean pinned PNJ2K source checkout")
 set(AL_PNJ2K_LIBRARY "" CACHE FILEPATH "ARM64 Release PNJ2K static archive")
@@ -37,8 +33,10 @@ endif()
 file(SHA256 "${AL_PNJ2K_LIBRARY}" pnj_archive_sha256)
 file(SHA256 "${pnj_header}" pnj_header_sha256)
 file(SHA256 "${AL_PNJ2K_SOURCE_DIR}/Cargo.lock" pnj_lock_sha256)
+file(SHA256 "${AL_PNJ2K_SOURCE_DIR}/LICENSE-MIT" pnj_mit_sha256)
+file(SHA256 "${AL_PNJ2K_SOURCE_DIR}/LICENSE-APACHE" pnj_apache_sha256)
 file(READ "${AL_PNJ2K_BUILD_RECEIPT}" pnj_receipt)
-foreach(field schema_version source_revision source_clean success architecture target configuration deployment_target source_dir library_path library_sha256 header_sha256 cargo_lock_sha256 version abi_version crate_type cpu_tuning features native_static_libs)
+foreach(field schema_version source_revision source_clean success architecture target configuration deployment_target source_dir library_path library_sha256 header_sha256 cargo_lock_sha256 version abi_version crate_type cpu_tuning features native_static_libs rustc_release cargo_release license_mit_sha256 license_apache_sha256)
   string(JSON pnj_receipt_${field} ERROR_VARIABLE pnj_error GET "${pnj_receipt}" "${field}")
   if(pnj_error)
     message(FATAL_ERROR "PNJ2K build receipt has an invalid or missing ${field}")
@@ -62,6 +60,10 @@ if(NOT pnj_receipt_schema_version STREQUAL "1" OR
     NOT pnj_receipt_deployment_target STREQUAL "26.0" OR
     NOT pnj_receipt_version STREQUAL "0.3.0" OR NOT pnj_receipt_abi_version STREQUAL "7" OR
     NOT pnj_receipt_crate_type STREQUAL "staticlib" OR
+    NOT pnj_receipt_rustc_release STREQUAL "1.100.1" OR
+    NOT pnj_receipt_cargo_release STREQUAL "1.100.1" OR
+    NOT pnj_receipt_license_mit_sha256 STREQUAL pnj_mit_sha256 OR
+    NOT pnj_receipt_license_apache_sha256 STREQUAL pnj_apache_sha256 OR
     NOT pnj_receipt_cpu_tuning STREQUAL "generic-arm64-runtime-simd" OR
     NOT pnj_features_type STREQUAL "ARRAY" OR NOT pnj_native_type STREQUAL "ARRAY" OR
     NOT pnj_features_length EQUAL 0 OR NOT pnj_native_length EQUAL 3 OR
@@ -95,6 +97,5 @@ find_package(Threads REQUIRED)
 add_library(ll::pnj2k STATIC IMPORTED GLOBAL)
 set_target_properties(ll::pnj2k PROPERTIES IMPORTED_LOCATION "${AL_PNJ2K_LIBRARY}"
   INTERFACE_INCLUDE_DIRECTORIES "${AL_PNJ2K_SOURCE_DIR}/crates/pnj2k-capi/include"
-  INTERFACE_COMPILE_DEFINITIONS AL_EXPERIMENTAL_PNJ2K=1
   INTERFACE_LINK_LIBRARIES "Threads::Threads;c;m")
-message(STATUS "Local review JPEG2000 decoder available: PNJ2K 0.3.0 ABI7 (${pnj_revision}); no automatic fallback")
+message(STATUS "Required JPEG2000 pixel decode: PNJ2K 0.3.0 ABI7 (${pnj_revision}); no automatic fallback")

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local review dependency only. Never alters the pinned upstream checkout.
+# Required production decoder dependency. Never alters the pinned upstream checkout.
 set -euo pipefail
 exec python3 - "$@" <<'PY'
 import argparse
@@ -18,7 +18,8 @@ REVISION = "79ea20a8f5e14b0086538a2f9615972b3724b388"
 REPOSITORY = "https://github.com/AlchemyViewer/pnj2k.git"
 TARGET = "aarch64-apple-darwin"
 VERSION, ABI = "0.3.0", 7
-parser = argparse.ArgumentParser(description="Build the pinned ARM64 PNJ2K local-review static library.")
+RUST_RELEASE = "1.100.1"
+parser = argparse.ArgumentParser(description="Build the pinned ARM64 PNJ2K production static library.")
 parser.add_argument("--source-dir", type=Path, required=True)
 parser.add_argument("--build-dir", type=Path, required=True)
 parser.add_argument("--receipt", type=Path, required=True)
@@ -95,6 +96,15 @@ try:
     environment["RUSTC"] = record["rustc"]
     record["rustc_version"] = run([record["rustc"], "--version", "--verbose"], quiet=True).stdout.strip()
     record["cargo_version"] = run(["cargo", "--version"], quiet=True).stdout.strip()
+    rust_release = re.search(r"^release: (\S+)$", record["rustc_version"], re.M)
+    cargo_release = re.fullmatch(r"cargo (\S+) \(.*\)", record["cargo_version"])
+    if (not rust_release or rust_release[1] != RUST_RELEASE or
+            not cargo_release or cargo_release[1] != RUST_RELEASE):
+        raise RuntimeError(f"PNJ2K requires Rust/Cargo {RUST_RELEASE} to match the packaged runtime notices; "
+                           "provision that exact toolchain and place its bin directory first in PATH")
+    record.update(rustc_release=rust_release[1], cargo_release=cargo_release[1],
+                  license_mit_sha256=sha(source / "LICENSE-MIT"),
+                  license_apache_sha256=sha(source / "LICENSE-APACHE"))
     record["sdk_version"] = run(["xcrun", "--sdk", "macosx", "--show-sdk-version"], quiet=True).stdout.strip()
     record["xcode_version"] = run(["xcodebuild", "-version"], quiet=True).stdout.strip()
     command = ["cargo", "rustc", "--manifest-path", source / "Cargo.toml", "--locked", "--release",

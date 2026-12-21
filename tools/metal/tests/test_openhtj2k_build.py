@@ -1,4 +1,4 @@
-"""Exercise the production CMake receipt gate with isolated external-tool fixtures."""
+"""Exercise the CPU-test reference CMake receipt gate with isolated external-tool fixtures."""
 import hashlib
 import json
 import os
@@ -15,7 +15,7 @@ REVISION = "72ea0450d2b522a88e7dbb9c1a9c164fb029c1f2"
 
 @unittest.skipUnless(shutil.which("cmake"), "CMake is required for the actual receipt gate")
 class OpenHTReceiptGateTests(unittest.TestCase):
-    def configure(self, change=None, *, legacy=False, dirty=False, decoder=None):
+    def configure(self, change=None, *, legacy=False, dirty=False):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory).resolve()
             source, tools = base / "source", base / "bin"
@@ -40,16 +40,12 @@ class OpenHTReceiptGateTests(unittest.TestCase):
             project = base / "project"
             project.mkdir()
             content = "cmake_minimum_required(VERSION 4.0)\nproject(OpenHTReceipt LANGUAGES CXX)\n"
-            if decoder is not None:
-                content += f'set(AL_EXPERIMENTAL_OPENHTJ2K {decoder} CACHE BOOL "Retired decoder selector")\n'
             content += (f'set(AL_OPENHTJ2K_SOURCE_DIR "{source}")\n'
                        f'set(AL_OPENHTJ2K_LIBRARY "{library}")\n')
             if not legacy: content += f'set(AL_OPENHTJ2K_BUILD_RECEIPT "{receipt_path}")\n'
             content += f'include("{GATE}")\n'
-            content += ('if(DEFINED AL_EXPERIMENTAL_OPENHTJ2K)\n'
-                        '  message(FATAL_ERROR "Retired decoder selector was not removed")\nendif()\n'
-                        'if(NOT TARGET ll::openhtj2k)\n'
-                        '  message(FATAL_ERROR "Required OpenHTJ2K target is missing")\nendif()\n')
+            content += ('if(NOT TARGET ll::openhtj2k)\n'
+                        '  message(FATAL_ERROR "Required OpenHTJ2K reference target is missing")\nendif()\n')
             (project / "CMakeLists.txt").write_text(content)
             environment = dict(os.environ, PATH=str(tools) + os.pathsep + os.environ["PATH"])
             result = subprocess.run(["cmake", "-S", str(project), "-B", str(base / "build")],
@@ -60,52 +56,33 @@ class OpenHTReceiptGateTests(unittest.TestCase):
         code, output = self.configure()
         self.assertEqual(0, code, output)
 
-    def test_openhtj2k_is_required_without_a_selector(self):
-        code, output = self.configure(decoder=None)
-        self.assertEqual(0, code, output)
-        self.assertIn("OpenHTJ2K 0.27.0", output)
-
-    def test_disabling_required_pixel_decoder_is_rejected(self):
-        code, output = self.configure(decoder="OFF")
-        self.assertNotEqual(0, code)
-        self.assertIn("requires OpenHTJ2K texture pixel decoding", output)
-
-    def test_retired_on_cache_is_migrated_and_removed(self):
-        code, output = self.configure(decoder="ON")
-        self.assertEqual(0, code, output)
-        self.assertIn("Migrating retired AL_EXPERIMENTAL_OPENHTJ2K=ON", output)
-
-    @unittest.skipUnless(shutil.which("c++"), "C++ preprocessor is required")
-    def test_direct_compile_has_no_selector_and_rejects_retired_off(self):
+    def test_pnj_is_the_only_production_decoder_and_openht_is_test_only(self):
         source = (ROOT / "indra/llimagej2coj/llimagej2coj.cpp").read_text()
-        prefix = source[:source.index('#include "linden_common.h"')]
-        for definitions, succeeds in (([], True), (["-DAL_EXPERIMENTAL_OPENHTJ2K=0"], False),
-                                       (["-DAL_EXPERIMENTAL_OPENHTJ2K=1"], True)):
-            with self.subTest(definitions=definitions):
-                result = subprocess.run(["c++", "-E", "-x", "c++", *definitions, "-"],
-                                        input=prefix, capture_output=True, text=True)
-                self.assertEqual(succeeds, result.returncode == 0, result.stderr)
-                if not succeeds:
-                    self.assertIn("requires OpenHTJ2K", result.stderr)
-
-    def test_pixel_decoder_and_packaged_license_have_no_alternate_selection(self):
-        source = (ROOT / "indra/llimagej2coj/llimagej2coj.cpp").read_text()
-        self.assertIn('#include "decoder.hpp"', source)
+        self.assertIn('#include "pnj2k.h"', source)
+        self.assertNotIn('#include "decoder.hpp"', source)
+        self.assertNotIn("open_htj2k::", source)
         self.assertNotIn("opj_decode(", source)
         self.assertNotIn("opj_end_decompress(", source)
         self.assertIn("opj_read_header(", source)
         self.assertIn("opj_encode(", source)
         build = (ROOT / "indra/llimagej2coj/CMakeLists.txt").read_text()
-        self.assertIn("include(OpenHTJ2K)", build)
-        self.assertIn("target_link_libraries(llimagej2coj PRIVATE ll::openhtj2k)", build)
-        self.assertNotIn("AL_EXPERIMENTAL_OPENHTJ2K", build)
+        self.assertIn("include(PNJ2K)", build)
+        self.assertIn("ll::pnj2k", build)
+        self.assertNotIn("OpenHTJ2K", build)
+        self.assertNotIn("AL_EXPERIMENTAL_PNJ2K", build)
+        tests = (ROOT / "indra/llimage/CMakeLists.txt").read_text()
+        self.assertIn("include(OpenHTJ2K)", tests)
+        self.assertIn("ll::openhtj2k", tests)
+        self.assertLess(tests.index("if(AL_BUILD_TESTS)"), tests.index("include(OpenHTJ2K)"))
         notices = json.loads((ROOT / "indra/cmake/attribution.json").read_text())
-        # Notices have a stable dependencies array; find the actual package record.
         records = next(value for value in notices.values() if isinstance(value, list) and
-                       any(isinstance(row, dict) and row.get("name") == "OpenHTJ2K" for row in value))
-        self.assertNotIn("when", next(row for row in records if row.get("name") == "OpenHTJ2K"))
+                       any(isinstance(row, dict) and row.get("name") == "PNJ2K" for row in value))
+        self.assertNotIn("when", next(row for row in records if row.get("name") == "PNJ2K"))
+        self.assertFalse(any(row.get("name") == "OpenHTJ2K" for row in records if isinstance(row, dict)))
         install = (ROOT / "indra/cmake/ViewerInstall.cmake").read_text()
-        self.assertNotIn("if(AL_EXPERIMENTAL_OPENHTJ2K)", install)
+        self.assertIn('PNJ2K.txt', install)
+        self.assertNotIn('OpenHTJ2K.txt', install)
+        self.assertNotIn('if(AL_EXPERIMENTAL_PNJ2K)', install)
 
     def test_changed_archive_digest_is_rejected(self):
         code, output = self.configure(lambda receipt: receipt.update(library_sha256="0" * 64))

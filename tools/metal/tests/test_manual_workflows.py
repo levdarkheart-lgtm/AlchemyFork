@@ -99,6 +99,54 @@ xcode-select() { echo 'Unexpected global Xcode selection' >&2; return 93; }
                         self.assertNotEqual(result.returncode, 0, result.stdout)
                         self.assertIn('::error::', result.stdout)
 
+    def test_native_ci_provisions_exact_pnj_toolchain_without_changing_global_default(self):
+        setup = yaml.load((ROOT / '.github/actions/setup-native/action.yaml').read_text(),
+                          Loader=yaml.BaseLoader)
+        provision = next(step['run'] for step in setup['runs']['steps']
+                         if 'toolchain install' in step.get('run', ''))
+        self.assertIn('brew "rustup"', (ROOT / 'tools/metal/Brewfile').read_text())
+        with tempfile.TemporaryDirectory() as temporary:
+            base = pathlib.Path(temporary)
+            rustbin = base / 'rustup/bin'
+            rustbin.mkdir(parents=True)
+            toolchain = base / 'toolchain/bin'
+            toolchain.mkdir(parents=True)
+            for executable in ('rustc', 'cargo'):
+                path = toolchain / executable
+                path.write_text(f'#!/bin/sh\nprintf "%s\\n" "{executable} 1.100.1 (fixture)"\n')
+                path.chmod(0o755)
+            rustup = rustbin / 'rustup'
+            rustup.write_text('#!/bin/bash\nset -eu\n'
+                              'printf "%s\\n" "$*" >> "$TEST_CALLS"\n'
+                              'case "$*" in\n'
+                              ' "toolchain install 1.100.1 --profile minimal --no-self-update") exit 0;;\n'
+                              ' "which --toolchain 1.100.1 rustc") printf "%s\\n" "$TEST_RUSTC";;\n'
+                              ' *) exit 91;;\nesac\n')
+            rustup.chmod(0o755)
+            stubs = 'brew() { printf "%s\\n" "$TEST_RUSTUP_PREFIX"; }\n'
+            environment = dict(os.environ, TEST_RUSTUP_PREFIX=str(base / 'rustup'),
+                               TEST_RUSTC=str(toolchain / 'rustc'), TEST_CALLS=str(base / 'calls'),
+                               GITHUB_PATH=str(base / 'github-path'))
+            result = subprocess.run(['/bin/bash', '-c', stubs + provision], env=environment,
+                                    capture_output=True, text=True, timeout=10)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertEqual(str(toolchain), (base / 'github-path').read_text().strip())
+            self.assertEqual(['toolchain install 1.100.1 --profile minimal --no-self-update',
+                              'which --toolchain 1.100.1 rustc'], (base / 'calls').read_text().splitlines())
+
+    def test_release_requires_production_pnj_provenance(self):
+        release = workflow('tag-release.yaml')['jobs']['release']
+        package = next(step['run'] for step in release['steps']
+                       if step.get('id') == 'package')
+        self.assertIn('--pnj-receipt "$AL_METAL_DEPS_DIR/pnj2k/build-receipt.json"', package)
+        self.assertNotIn('--openht-receipt', package)
+        for name, job in (('native-pr.yml', 'native-compile-cpu'), ('tag-release.yaml', 'release')):
+            steps = workflow(name)['jobs'][job]['steps']
+            cache = next(step for step in steps if 'actions/cache' in step.get('uses', '') and 'with' in step)
+            self.assertIn('pnj79ea20-rust1.100.1', cache['with']['key'])
+            self.assertIn('tools/metal/build_pnj2k.sh', cache['with']['key'])
+            self.assertIn('indra/cmake/PNJ2K.cmake', cache['with']['key'])
+
     def test_harness_installs_numeric_dependency_before_testing(self):
         steps = workflow('metal-harness.yml')['jobs']['validate-harness']['steps']
         install = next(i for i, step in enumerate(steps) if 'pip install' in step.get('run', ''))
@@ -124,6 +172,7 @@ xcode-select() { echo 'Unexpected global Xcode selection' >&2; return 93; }
             'reconstruction_eligibility_test',
             'llprimitive_tests', 'llcircuit_test', 'lltinygltfhelper_tests',
             'seated_crossing_kill_contract_test', 'inventory_focus_contract_test',
+            'llimage_tests', 'alpnj2k_test',
         ])
         selection = next(shlex.split(step['run']) for step in job['steps']
                          if step.get('run', '').startswith('tools/metal/build.sh test -R'))
@@ -136,6 +185,7 @@ xcode-select() { echo 'Unexpected global Xcode selection' >&2; return 93; }
             'newview/voice_provisioning_contract', 'newview/voice_channel_lifetime_contract',
             'newview/conference_invitation_contract', 'newview/seated_crossing_kill_contract',
             'newview/inventory_focus_contract',
+            'llimage_tests/alopenhtj2k_test', 'alpnj2k_test/alpnj2k_test',
         )
         for name in ('llcommon_tests/llsd', 'llcorehttp_tests/httprequest') + exact_tests:
             self.assertIsNotNone(re.search(pattern, name), name)

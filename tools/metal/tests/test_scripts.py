@@ -30,8 +30,8 @@ class BuildWrapperTests(unittest.TestCase):
             capture = task / "configure-arguments.json"
             candidate = task / "isolated candidate"
             deps = task / "public deps"
-            (deps / "openhtj2k").mkdir(parents=True)
-            (deps / "openhtj2k/build-receipt.json").write_text("{}")
+            (deps / "pnj2k").mkdir(parents=True)
+            (deps / "pnj2k/build-receipt.json").write_text("{}")
             (deps / "master-message-template").mkdir()
             (deps / "master-message-template/message_template.msg").write_text("fixture")
             scripts = {
@@ -51,6 +51,7 @@ class BuildWrapperTests(unittest.TestCase):
                 "AL_BUILD_WRAPPER_TEST_ROOT": str(task),
                 "AL_BUILD_WRAPPER_CAPTURE": str(capture),
                 "AL_METAL_PRESET": "ninja-os-arm64",
+                "AL_METAL_MODE": "development",
                 "AL_METAL_BUILD_DIR": str(candidate),
                 "AL_METAL_DEPS_DIR": str(deps),
             })
@@ -62,7 +63,24 @@ class BuildWrapperTests(unittest.TestCase):
                           "configure must not modify the preset's existing viewer build")
             self.assertEqual(str(candidate), arguments[arguments.index("-B") + 1])
             self.assertIn('-DAL_CHANNEL:STRING=Alchemy Native Development', arguments)
-            self.assertIn('-DAL_OPENHTJ2K_BUILD_RECEIPT=' + str((deps / 'openhtj2k/build-receipt.json').resolve()), arguments)
+            self.assertIn('-DAL_PNJ2K_SOURCE_DIR=' + str((deps / 'pnj2k/source').resolve()), arguments)
+            self.assertIn('-DAL_PNJ2K_LIBRARY=' + str((deps / 'pnj2k/build/target/aarch64-apple-darwin/release/libpnj2k_capi.a').resolve()), arguments)
+            self.assertIn('-DAL_PNJ2K_BUILD_RECEIPT=' + str((deps / 'pnj2k/build-receipt.json').resolve()), arguments)
+            self.assertFalse(any('OPENHTJ2K' in argument for argument in arguments))
+            self.assertFalse(any('EXPERIMENTAL_PNJ2K' in argument for argument in arguments))
+            # The comparison decoder is needed by CPU tests only.
+            environment['AL_METAL_MODE'] = 'tests'
+            missing = subprocess.run(["bash", str(TOOLS / "build.sh"), "configure"],
+                                     env=environment, capture_output=True, text=True)
+            self.assertNotEqual(0, missing.returncode)
+            self.assertIn('OpenHTJ2K CPU-test reference', missing.stderr)
+            (deps / 'openhtj2k').mkdir()
+            (deps / 'openhtj2k/build-receipt.json').write_text('{}')
+            subprocess.run(["bash", str(TOOLS / "build.sh"), "configure"],
+                           env=environment, check=True, capture_output=True, text=True)
+            test_arguments = json.loads(capture.read_text())
+            self.assertIn('-DAL_BUILD_TESTS=ON', test_arguments)
+            self.assertIn('-DAL_OPENHTJ2K_BUILD_RECEIPT=' + str((deps / 'openhtj2k/build-receipt.json').resolve()), test_arguments)
             self.assertIn('-DVCPKG_TARGET_TRIPLET=arm64-osx-alchemy-release', arguments)
             self.assertIn('-DAL_ENABLE_PROPRIETARY=OFF', arguments)
 

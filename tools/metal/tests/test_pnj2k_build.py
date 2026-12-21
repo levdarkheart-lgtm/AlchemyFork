@@ -1,4 +1,4 @@
-"""Exercise the real optional PNJ2K CMake receipt gate with tool fixtures.
+"""Exercise the required PNJ2K CMake receipt gate with tool fixtures.
 
 No codec is built or linked here. The fake Git/lipo tools isolate the gate's
 source/receipt decisions; the actual ARM64 archive is qualified by the native
@@ -20,7 +20,7 @@ REVISION = "79ea20a8f5e14b0086538a2f9615972b3724b388"
 
 @unittest.skipUnless(shutil.which("cmake"), "CMake is required for the actual receipt gate")
 class PNJReceiptGateTests(unittest.TestCase):
-    def configure(self, change=None, *, enabled=True, dirty=False,
+    def configure(self, change=None, *, dependency_present=True, retired_switch=None, dirty=False,
                   actual_revision=REVISION, actual_arch="arm64", abi=7,
                   archive=b"!<arch>\nPNJ2K receipt gate fixture",
                   receipt_present=True, remove_field=None,
@@ -34,6 +34,8 @@ class PNJReceiptGateTests(unittest.TestCase):
             header.write_text(f"#define PNJ2K_ABI_VERSION {abi}\n")
             lock = source / "Cargo.lock"
             lock.write_text("version = 4\n# fixture only\n")
+            (source / "LICENSE-MIT").write_text("MIT fixture\n")
+            (source / "LICENSE-APACHE").write_text("Apache fixture\n")
             library = base / "libpnj2k_capi.a"
             library.write_bytes(archive)
             digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
@@ -45,7 +47,10 @@ class PNJReceiptGateTests(unittest.TestCase):
                            header_sha256=digest(header), cargo_lock_sha256=digest(lock),
                            version="0.3.0", abi_version=7, crate_type="staticlib",
                            cpu_tuning="generic-arm64-runtime-simd", features=[],
-                           native_static_libs=["-lSystem", "-lc", "-lm"])
+                           native_static_libs=["-lSystem", "-lc", "-lm"],
+                           rustc_release="1.100.1", cargo_release="1.100.1",
+                           license_mit_sha256=digest(source / "LICENSE-MIT"),
+                           license_apache_sha256=digest(source / "LICENSE-APACHE"))
             if change:
                 change(receipt)
             if remove_field:
@@ -69,18 +74,17 @@ class PNJReceiptGateTests(unittest.TestCase):
             content = ("cmake_minimum_required(VERSION 4.0)\n"
                        "project(PNJReceiptGate LANGUAGES CXX)\n"
                        f"set(APPLE {'TRUE' if platform else 'FALSE'})\n"
-                       f'set(CMAKE_OSX_ARCHITECTURES "{architectures}")\n'
-                       f"set(AL_EXPERIMENTAL_PNJ2K {'ON' if enabled else 'OFF'})\n")
-            if enabled:
+                       f'set(CMAKE_OSX_ARCHITECTURES "{architectures}")\n')
+            if retired_switch is not None:
+                content += f"set(AL_EXPERIMENTAL_PNJ2K {retired_switch})\n"
+            if dependency_present:
                 content += (f'set(AL_PNJ2K_SOURCE_DIR "{source}")\n'
                             f'set(AL_PNJ2K_LIBRARY "{library}")\n')
                 if receipt_present:
                     content += f'set(AL_PNJ2K_BUILD_RECEIPT "{receipt_path}")\n'
             content += f'include("{GATE}")\n'
-            content += ("if(AL_EXPERIMENTAL_PNJ2K AND NOT TARGET ll::pnj2k)\n"
-                        ' message(FATAL_ERROR "Enabled PNJ2K target missing")\nendif()\n'
-                        "if(NOT AL_EXPERIMENTAL_PNJ2K AND TARGET ll::pnj2k)\n"
-                        ' message(FATAL_ERROR "Disabled PNJ2K target exists")\nendif()\n')
+            content += ('if(NOT TARGET ll::pnj2k)\n'
+                        ' message(FATAL_ERROR "Required PNJ2K target missing")\nendif()\n')
             (project / "CMakeLists.txt").write_text(content)
             environment = dict(os.environ, PATH=str(tools) + os.pathsep + os.environ["PATH"])
             result = subprocess.run(["cmake", "-S", str(project), "-B", str(base / "build")],
@@ -93,12 +97,16 @@ class PNJReceiptGateTests(unittest.TestCase):
         self.assertTrue(called)
         self.assertIn("PNJ2K 0.3.0 ABI7", output)
 
-    def test_disabled_candidate_requires_no_dependency_or_external_tools(self):
-        code, output, called = self.configure(enabled=False, dirty=True,
-                                              actual_arch="x86_64", platform=False)
-        self.assertEqual(0, code, output)
-        self.assertFalse(called)
-        self.assertNotIn("Local review JPEG2000 decoder available", output)
+    def test_dependency_is_required_without_a_selector(self):
+        code, output, _ = self.configure(dependency_present=False)
+        self.assertNotEqual(0, code)
+        self.assertIn("AL_PNJ2K_SOURCE_DIR", output)
+        for retired in ("ON", "OFF"):
+            with self.subTest(retired=retired):
+                code, output, called = self.configure(retired_switch=retired)
+                self.assertEqual(0, code, output)
+                self.assertTrue(called)
+                self.assertIn("Required JPEG2000 pixel decode", output)
 
     def test_receipt_is_mandatory(self):
         code, output, _ = self.configure(receipt_present=False)
@@ -123,6 +131,8 @@ class PNJReceiptGateTests(unittest.TestCase):
             "header_sha256": "0" * 64, "cargo_lock_sha256": "0" * 64,
             "version": "0.3.1", "abi_version": 8, "crate_type": "cdylib",
             "cpu_tuning": "native", "features": ["parallel"],
+            "rustc_release": "1.100.0", "cargo_release": "1.101.0",
+            "license_mit_sha256": "0" * 64, "license_apache_sha256": "0" * 64,
         }
         for field, value in changes.items():
             with self.subTest(field=field):
@@ -164,6 +174,8 @@ class PNJReceiptGateTests(unittest.TestCase):
         for mutate in (
             lambda source, library: library.write_bytes(library.read_bytes() + b"changed"),
             lambda source, library: (source / "Cargo.lock").write_text("changed\n"),
+            lambda source, library: (source / "LICENSE-MIT").write_text("changed\n"),
+            lambda source, library: (source / "LICENSE-APACHE").write_text("changed\n"),
             lambda source, library: (source / "crates/pnj2k-capi/include/pnj2k.h").write_text(
                 "#define PNJ2K_ABI_VERSION 7\n// changed header bytes\n"),
         ):

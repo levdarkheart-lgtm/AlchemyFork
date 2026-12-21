@@ -25,23 +25,35 @@ class ReleaseValidationTests(unittest.TestCase):
         self.base = Path(self.temporary.name).resolve()
         self.app = self.base / "Alchemy Metal.app"
         self.main = self.bundle(self.app, "Alchemy Metal")
-        self.main.write_bytes(b"fixture " + SOURCE.encode() + b" OpenHTJ2K 0.27.0 decode; ")
+        self.main.write_bytes(b"fixture " + SOURCE.encode() + b" pnj2k 0.3.0 floating-point decode; ")
         self.cef = self.bundle(self.app / "Contents/Resources/media_plugin_cef.app", "media_plugin_cef")
         self.vlc = self.bundle(self.app / "Contents/Resources/media_plugin_libvlc.app", "media_plugin_libvlc")
         self.source = self.base / "source"
         self.source.mkdir()
-        self.license = self.source / "LICENSE"
-        self.license.write_text("Pinned BSD-3-Clause license fixture\n")
-        notice = self.app / "Contents/Resources/licenses/OpenHTJ2K.txt"
+        (self.source / "LICENSE-MIT").write_text("MIT License\n")
+        (self.source / "LICENSE-APACHE").write_text("Apache License\n")
+        (self.source / "Cargo.lock").write_text("version = 4\n")
+        header = self.source / "crates/pnj2k-capi/include/pnj2k.h"
+        header.parent.mkdir(parents=True)
+        header.write_text("#define PNJ2K_ABI_VERSION 7\n")
+        notice = self.app / "Contents/Resources/licenses/PNJ2K.txt"
         notice.parent.mkdir(parents=True)
-        notice.write_bytes(self.license.read_bytes())
-        self.library = self.base / "libopenhtj2k.a"
+        notice.write_bytes(release.PNJ_NOTICES.read_bytes())
+        self.library = self.base / "libpnj2k_capi.a"
         self.library.write_bytes(b"!<arch>\nfixture native archive")
-        self.receipt = dict(schema_version=1, source_revision=release.OPENHT_REVISION,
+        digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
+        self.receipt = dict(schema_version=1, source_revision=release.PNJ_REVISION,
                             architecture="arm64", configuration="Release", deployment_target="26.0",
-                            portable_tuning="apple-m1", source_clean=True, success=True,
+                            target="aarch64-apple-darwin", version="0.3.0", abi_version=7,
+                            cpu_tuning="generic-arm64-runtime-simd", features=[], crate_type="staticlib",
+                            native_static_libs=["-lSystem", "-lc", "-lm"],
+                            rustc_release="1.100.1", cargo_release="1.100.1",
+                            source_clean=True, success=True,
                             source_dir=str(self.source), library_path=str(self.library),
-                            library_sha256=hashlib.sha256(self.library.read_bytes()).hexdigest())
+                            library_sha256=digest(self.library), header_sha256=digest(header),
+                            cargo_lock_sha256=digest(self.source / "Cargo.lock"),
+                            license_mit_sha256=digest(self.source / "LICENSE-MIT"),
+                            license_apache_sha256=digest(self.source / "LICENSE-APACHE"))
         self.receipt_path = self.base / "build-receipt.json"
         self.write_receipt()
         self.imports = {}
@@ -57,7 +69,8 @@ class ReleaseValidationTests(unittest.TestCase):
 """
         self.symbols = ("00000001 (__TEXT,__text) external _ZN26LLStreamingAudio_CoreAudioC1Ev\n"
                         "00000002 (__TEXT,__text) external _ZN19LLWebRTCVoiceClientC1Ev\n"
-                        "00000003 (__TEXT,__text) external _ZN10open_htj2k18openhtj2k_decoderC1Ev\n"
+                        "00000003 (__TEXT,__text) external _pnj2k_codestream_decode\n"
+                        "00000005 (__TEXT,__text) external _pnj2k_codestream_decode_planes\n"
                         "00000004 (__TEXT,__text) external _opj_encode\n")
 
     def write_receipt(self):
@@ -95,10 +108,10 @@ class ReleaseValidationTests(unittest.TestCase):
         result = self.verify()
         self.assertTrue(result["success"])
         self.assertEqual(3, len(result["owned_bundles"]))
-        self.assertTrue(result["openhtj2k"]["archive_hash_verified"])
-        self.assertFalse(result["openhtj2k"]["runtime_decoder_verified"])
-        self.assertIn("Not recoverable", result["openhtj2k"]["linked_archive_identity"])
-        self.assertTrue(result["openhtj2k"]["packaged_license"]["source_match"])
+        self.assertTrue(result["pnj2k"]["archive_hash_verified"])
+        self.assertFalse(result["pnj2k"]["runtime_decoder_verified"])
+        self.assertIn("Not recoverable", result["pnj2k"]["linked_archive_identity"])
+        self.assertTrue(result["pnj2k"]["packaged_license"]["source_match"])
         self.assertEqual("27.2", result["compiled_toolchain"]["sdk"])
         self.assertEqual("26.0", result["compiled_toolchain"]["minos"])
 
@@ -183,7 +196,7 @@ class ReleaseValidationTests(unittest.TestCase):
 
     def test_compiled_music_voice_decoder_and_encoder_evidence_required(self):
         original = self.symbols
-        for marker in ("LLStreamingAudio_CoreAudio", "LLWebRTCVoiceClient", "openhtj2k_decoder", "_opj_encode"):
+        for marker in ("LLStreamingAudio_CoreAudio", "LLWebRTCVoiceClient", "_pnj2k_codestream_decode", "_pnj2k_codestream_decode_planes", "_opj_encode"):
             with self.subTest(marker=marker):
                 self.symbols = "\n".join(line for line in original.splitlines() if marker not in line)
                 with self.assertRaisesRegex(release.ValidationError, "Missing compiled"):
@@ -197,7 +210,7 @@ class ReleaseValidationTests(unittest.TestCase):
 
     def test_unused_decoder_or_wrong_engine_marker_cannot_pass(self):
         self.main.write_bytes(b"fixture " + SOURCE.encode())
-        with self.assertRaisesRegex(release.ValidationError, "selected OpenHTJ2K"):
+        with self.assertRaisesRegex(release.ValidationError, "selected PNJ2K"):
             self.verify()
 
     def test_duplicate_owned_host_is_rejected(self):
@@ -209,13 +222,33 @@ class ReleaseValidationTests(unittest.TestCase):
         original = self.receipt.copy()
         for change in (dict(schema_version=True), dict(source_revision="b" * 40),
                        dict(architecture="x86_64"), dict(source_clean="true"),
-                       dict(success=False), dict(portable_tuning="native"),
+                       dict(success=False), dict(cpu_tuning="native"), dict(abi_version=True),
+                       dict(abi_version=8), dict(features=["parallel"]), dict(rustc_release="1.100.0"),
+                       dict(cargo_release="1.101.0"), dict(native_static_libs=["-lc", "-lm"]),
                        dict(deployment_target="25.0")):
             with self.subTest(change=change):
                 self.receipt = dict(original, **change); self.write_receipt()
                 with self.assertRaises(release.ValidationError):
                     self.verify()
         self.receipt = original; self.write_receipt()
+
+    def test_test_reference_decoder_must_not_ship(self):
+        self.symbols += "00000006 (__TEXT,__text) external _ZN10open_htj2k18openhtj2k_decoderC1Ev\n"
+        with self.assertRaisesRegex(release.ValidationError, "Test-only OpenHTJ2K"):
+            self.verify()
+
+    def test_digest_fields_and_actual_source_inputs_are_checked(self):
+        original = self.receipt.copy()
+        for field in ("library_sha256", "header_sha256", "cargo_lock_sha256",
+                      "license_mit_sha256", "license_apache_sha256"):
+            with self.subTest(field=field):
+                self.receipt = dict(original, **{field: "invalid"}); self.write_receipt()
+                with self.assertRaisesRegex(release.ValidationError, "invalid"):
+                    self.verify()
+        self.receipt = original; self.write_receipt()
+        (self.source / "Cargo.lock").write_text("changed\n")
+        with self.assertRaisesRegex(release.ValidationError, "source Cargo.lock digest"):
+            self.verify()
 
     def test_tampered_available_archive_is_rejected(self):
         self.library.write_bytes(b"!<arch>\nchanged archive")
@@ -226,13 +259,13 @@ class ReleaseValidationTests(unittest.TestCase):
         self.library.unlink()
         result = self.verify()
         self.assertTrue(result["success"])
-        self.assertFalse(result["openhtj2k"]["archive_hash_verified"])
-        self.assertIn("unavailable", result["openhtj2k"]["archive_verification_limit"])
+        self.assertFalse(result["pnj2k"]["archive_hash_verified"])
+        self.assertIn("unavailable", result["pnj2k"]["archive_verification_limit"])
 
     def test_missing_or_wrong_bundled_license_is_rejected(self):
-        notice = self.app / "Contents/Resources/licenses/OpenHTJ2K.txt"
+        notice = self.app / "Contents/Resources/licenses/PNJ2K.txt"
         notice.unlink()
-        with self.assertRaisesRegex(release.ValidationError, "Missing packaged OpenHTJ2K license"):
+        with self.assertRaisesRegex(release.ValidationError, "Missing packaged PNJ2K license"):
             self.verify()
         notice.write_text("another license\n")
         with self.assertRaisesRegex(release.ValidationError, "license differs"):
@@ -253,7 +286,7 @@ class ReleaseValidationTests(unittest.TestCase):
     def test_cli_preserves_failure_receipt(self):
         output = self.base / "receipt/validation.json"
         code = release.main([str(self.app), "--source-sha", SOURCE, "--tag", "bad-tag",
-                             "--openht-receipt", str(self.receipt_path), "--output", str(output)])
+                             "--pnj-receipt", str(self.receipt_path), "--output", str(output)])
         self.assertEqual(1, code)
         record = json.loads(output.read_text())
         self.assertFalse(record["success"])
