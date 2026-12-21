@@ -537,3 +537,30 @@ Review70250 in Applications. Original70235 login PID8275/watch8277 restored,
 actual PNJ/noERROR/FATAL/no world login; normal profile/cache unchanged.
 Candidate remains local on codex/issue-157-upload-debug-setting; no source push,
 main merge or release authorization. PPD864 remains separate/open/unfixed.
+
+## Owner-approved main promotion and Alpha27
+
+Owner explicitly directs main merge, GitHub push and release after the review
+viewer launch. This supplies scoped acceptance/publication authorization for
+the persistent32-default Debug Setting. [PR160](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/160)
+tracks the clean promotion; the product tree remains identical to qualified
+fb26627e07/application70250. An independent complete product-diff review finds
+no blocking issue, no probe/environment selector and no new hot-path work.
+
+The normal-profile owner session PID10948 starts with actual budget32 before
+world entry, actual PNJ pixel decode and native failed/canceled counters0 in
+the reviewed interval. It later exits with Goodbye/noERROR/FATAL; the watcher
+retains its final identity-unavailable classification. No manual64 trial,
+new measured gain or clean-warning claim is inferred from this session.
+Shared texture/material403s, event-poll and UI warnings remain separate.
+
+Required local checks remain valid because only documentation changes after
+the qualified product source; rerun the documentation harness/diff checks.
+Immediately before merge verify expected PR head, current base, prospective
+tree and actual required checks/rules. Alpha27 is the next available published
+number after successful Alpha26. Dispatch tag-release.yaml from main with the
+immutable merged SHA, matching version/tag, Alchemy Native Preview and publish
+true. The unchanged workflow pins Xcode27.2; local SDK27.3 interpolation behavior
+is not released by changing that pin. Preserve actual merge/dispatch receipts
+privately and in Issue157; kickoff is distinct from hosted package/publication
+success. PPD864 is not repaired or closed by this scoped promotion.

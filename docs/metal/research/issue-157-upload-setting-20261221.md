@@ -68,3 +68,17 @@ The original70235 normal-profile login viewer is restored as PID8275/watch8277,
 with actual PNJ, no diagnostic environment and no world entry; its profile/cache
 were untouched by the isolated checks. Main remains unchanged, and PPD864 stays
 open/unfixed. Owner review of this new candidate precedes publication.
+
+## Owner acceptance and publication authorization
+
+After the review viewer launch, the owner explicitly requests main merge,
+GitHub push and release. [PR160](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/160)
+promotes this accepted scope. The actual owner session confirms default32 and
+PNJ before world entry and later logs Goodbye with noERROR/FATAL; no manual64
+comparison or additional loading-speed result is inferred. An independent
+product-diff review approves the unchanged qualified source and cleanup.
+
+This authorization supersedes the earlier local-only restriction for the Debug
+Setting. Alpha27 uses the PR's immutable merge source and unchanged Xcode27.2
+release workflow. Actual merge/run receipts are retained in Issue157; package
+success is not inferred from dispatch. The separate PPD864 defect remains open.
