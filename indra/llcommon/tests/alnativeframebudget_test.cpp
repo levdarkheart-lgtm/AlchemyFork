@@ -345,6 +345,119 @@ TEST_CASE("Native frame budget keeps upload credits until their final completion
     CHECK(budget.snapshot().retired == 3);
 }
 
+TEST_CASE("Native upload count defaults to32 and signed live values stay bounded",
+          "[native-frame-budget][upload-setting]")
+{
+    Budget defaults;
+    defaults.beginFrame(frame(1));
+    for (unsigned i = 0; i != 32; ++i)
+        REQUIRE(defaults.tryAcquire(Budget::Work::upload, 1));
+    CHECK(defaults.tryAcquire(Budget::Work::upload, 1).reason == Budget::Reason::frame_work);
+
+    const std::pair<std::int32_t, unsigned> cases[] = {
+        {std::numeric_limits<std::int32_t>::min(), 1}, {-1, 1}, {0, 1},
+        {1, 1}, {16, 16}, {32, 32}, {64, 64}, {65, 64},
+        {std::numeric_limits<std::int32_t>::max(), 64}};
+    for (const auto& [requested, expected] : cases)
+    {
+        INFO("requested upload count=" << requested);
+        Budget budget;
+        CHECK(budget.setUploadsPerFrame(requested) == expected);
+        CHECK_FALSE(budget.snapshot().initialized);
+        budget.beginFrame(frame(1));
+        for (unsigned i = 0; i != expected; ++i)
+            REQUIRE(budget.tryAcquire(Budget::Work::upload, 1));
+        CHECK(budget.tryAcquire(Budget::Work::upload, 1).reason == Budget::Reason::frame_work);
+        CHECK(budget.snapshot().retired == expected);
+    }
+}
+
+TEST_CASE("Live upload edits never refill the frame or revoke held credits",
+          "[native-frame-budget][upload-setting]")
+{
+    auto limits = small();
+    limits.uploads_in_flight = 4;
+    limits.upload_bytes_per_frame = limits.upload_bytes_in_flight = 64;
+    Budget budget(limits);
+    budget.beginFrame(frame(10));
+    auto held = budget.tryAcquire(Budget::Work::upload, 8);
+    REQUIRE(held);
+    REQUIRE(budget.tryAcquire(Budget::Work::upload, 8));
+    CHECK(budget.tryAcquire(Budget::Work::upload, 1).reason == Budget::Reason::frame_work);
+
+    const auto before = budget.snapshot();
+    CHECK(budget.setUploadsPerFrame(1) == 1);
+    CHECK(budget.tryAcquire(Budget::Work::upload, 1).reason == Budget::Reason::frame_work);
+    CHECK(budget.setUploadsPerFrame(4) == 4);
+    const auto after = budget.snapshot();
+    CHECK(after.uploads_this_frame == before.uploads_this_frame);
+    CHECK(after.upload_bytes_this_frame == before.upload_bytes_this_frame);
+    CHECK(after.uploads_in_flight == before.uploads_in_flight);
+    CHECK(after.upload_bytes_in_flight == before.upload_bytes_in_flight);
+    CHECK(after.admitted == before.admitted);
+    CHECK(after.retired == before.retired);
+    REQUIRE(budget.tryAcquire(Budget::Work::upload, 8));
+    REQUIRE(budget.tryAcquire(Budget::Work::upload, 8));
+    CHECK(budget.snapshot().uploads_this_frame == 4);
+    budget.setUploadsPerFrame(4);
+    budget.beginFrame(frame(10));
+    budget.beginFrame(frame(9));
+    CHECK(budget.tryAcquire(Budget::Work::upload, 1).reason == Budget::Reason::frame_work);
+    budget.setUploadsPerFrame(1);
+    budget.beginFrame(frame(11));
+    REQUIRE(budget.tryAcquire(Budget::Work::upload, 8));
+    CHECK(budget.tryAcquire(Budget::Work::upload, 1).reason == Budget::Reason::frame_work);
+    CHECK(budget.snapshot().uploads_in_flight == 1);
+    held.credit.reset();
+    CHECK(budget.snapshot().uploads_in_flight == 0);
+    CHECK(budget.snapshot().retired == budget.snapshot().admitted);
+    budget.beginDrain();
+    budget.setUploadsPerFrame(64);
+    CHECK(budget.snapshot().draining);
+}
+
+TEST_CASE("A64 upload allowance retains independent in-flight and byte bounds",
+          "[native-frame-budget][upload-setting]")
+{
+    Budget budget;
+    budget.setUploadsPerFrame(64);
+    budget.beginFrame(frame(1));
+    std::vector<Budget::Lease> held;
+    for (unsigned i = 0; i != 32; ++i)
+    {
+        auto upload = budget.tryAcquire(Budget::Work::upload, 1);
+        REQUIRE(upload);
+        held.push_back(upload.credit);
+    }
+    CHECK(budget.tryAcquire(Budget::Work::upload, 1).reason == Budget::Reason::in_flight);
+    held.clear();
+    for (unsigned i = 0; i != 32; ++i)
+        REQUIRE(budget.tryAcquire(Budget::Work::upload, 1));
+    CHECK(budget.tryAcquire(Budget::Work::upload, 1).reason == Budget::Reason::frame_work);
+    CHECK(budget.snapshot().uploads_this_frame == 64);
+
+    constexpr auto MiB = std::uint64_t{1024} * 1024;
+    for (Budget::Frame f : {2, 3})
+    {
+        budget.beginFrame(frame(f));
+        for (unsigned i = 0; i != 2; ++i)
+        {
+            auto upload = budget.tryAcquire(Budget::Work::upload, 16 * MiB);
+            REQUIRE(upload);
+            held.push_back(upload.credit);
+        }
+        const auto expected = f == 2 ? Budget::Reason::frame_work : Budget::Reason::in_flight;
+        CHECK(budget.tryAcquire(Budget::Work::upload, 1).reason == expected);
+    }
+    budget.beginFrame(frame(4));
+    CHECK(budget.snapshot().uploads_in_flight == 4);
+    CHECK(budget.snapshot().upload_bytes_in_flight == 64 * MiB);
+    CHECK(budget.tryAcquire(Budget::Work::upload, 1).reason == Budget::Reason::in_flight);
+    held.clear();
+    CHECK(budget.snapshot().retired == budget.snapshot().admitted);
+    REQUIRE(budget.tryAcquire(Budget::Work::upload, 1));
+}
+
 TEST_CASE("Native frame budget progresses oversized uploads without permitting concurrent byte overflow",
           "[native-frame-budget]")
 {

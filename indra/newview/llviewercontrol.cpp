@@ -35,6 +35,7 @@
 // Library includes
 #include "alrendercapabilities.h"
 #include "alfarplane.h"
+#include "alnativeframebudget.h"
 #include "llwindow.h"   // getGamma()
 
 // For Listeners
@@ -941,6 +942,25 @@ void setting_setup_signal_listener(LLControlGroup& group, const std::string& set
     {
         callback();
     });
+}
+
+void settings_setup_native_upload_budget()
+{
+    const auto apply = [](const LLSD& value)
+    {
+        const auto count = static_cast<S32>(
+            ALNativeFrameBudget::instance().setUploadsPerFrame(value.asInteger()));
+        if (count != value.asInteger())
+        {
+            // The budget lock is released before this single correcting signal.
+            gSavedSettings.setS32("RenderMetalTextureUploadsPerFrame", count);
+            return;
+        }
+        LL_INFOS("Texture") << "Native texture uploads per frame: " << count
+            << " (RenderMetalTextureUploadsPerFrame)" << LL_ENDL;
+    };
+    setting_setup_signal_listener(gSavedSettings, "RenderMetalTextureUploadsPerFrame", apply);
+    apply(gSavedSettings.getS32("RenderMetalTextureUploadsPerFrame"));
 }
 
 void settings_setup_listeners()

@@ -43,6 +43,8 @@ bool toggle_show_favorites_panel(const LLSD& newvalue);
 // These functions found in llcontroldef.cpp *TODO: clean this up!
 //setting variables are declared in this function
 void settings_setup_listeners();
+// Apply the loaded upload limit and listen for changes before startup workers.
+void settings_setup_native_upload_budget();
 
 // for the graphics settings
 void create_graphics_group(LLControlGroup& group);

@@ -824,6 +824,9 @@ bool LLAppViewer::init()
 
     LL_INFOS("InitInfo") << "Configuration initialized." << LL_ENDL ;
 
+    // Seed streaming admission before any startup workers can acquire credit.
+    settings_setup_native_upload_budget();
+
     //set the max heap size.
     initMaxHeapSize() ;
     LLCoros::instance().setStackSize(gSavedSettings.getS32("CoroutineStackSize"));

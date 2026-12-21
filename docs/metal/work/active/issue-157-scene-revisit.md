@@ -350,3 +350,166 @@ SDK27.3/minOS26.0. Local alpha26 format is a verifier input, not a published tag
 Final documentation/notice/CI-only commits preserve runtime source; canonical
 incremental reconfigure/build will refresh the final embedded identity before
 pushing. Existing70235 owner-ready viewer is not overwritten or restarted.
+
+## Loading-tail cause follow-up — 21 December 2026
+
+After PNJ promotion, owner clarifies that the requested analysis must explain why
+the queue drains slowly, rather than only identify a backlog. Continue Issue157
+locally from main632ce6150e on codex/issue-157-upload-tail. No further production
+behavior/default/quota change or publication is authorized by this investigation.
+The PNJ promotion/release remains separate and unchanged.
+
+Read-only source/saved-log review confirms current queued logical input bytes,
+not a cumulative/RAM counter;996images/295MiB remain with decoder sampled idle at
++23s. All three arms have decoder idle and queuedbytes0 by+28s. The quoted33–35s
+is phase of the10s create-count sampler, not precise load/visible completion.
+The native asynchronous path clears that FIFO before GPU/publication completion;
+its zero synchronous-finalized counter is expected, not failure evidence.
+
+All arms post approximately486–505uploads/s during the busy10s interval, close to
+16posts/frame at roughly30real frames/s. This fits the source count quota, but
+normal logs lack actual denial causes/creation wall exits. Main scheduling gives
+2–5ms/frame shared among fastcache/fetch/create with a33% creation floor;32inflight/
+64MiB,32MiB/frame, one upload worker and the1ms main reply queue are independent
+possible bounds. New pertexture demand/raw-result consumption also waits behind
+mNeedsCreateTexture until publication, so decode may idle between refinement
+cohorts. Do not assign dominance from these source limits alone.
+
+A temporary local-only fixed-memory counter probe will record actual outer-frame
+admission and denial reasons, elapsed creation exits and worker progress in one
+bounded Home arrival. It changes no limits, uses no per-frame file writes and
+outputs only private numeric evidence at Quit. Disabled normal/release app and
+current production main stay untouched. Root owns integration/build/session and
+agent owns exclusive probe paths in its isolated worktree. Current ready70235
+PID2708/watch2710 remains preserved until the owned diagnostic session is ready.
+
+### Actual cause measured
+
+[Upload-tail result](../../research/issue-157-upload-tail-cause-20261221.md): local
+probe74015e7800/build70250 runs at Home with unchanged policy. All756backlogged
+outer frames have admission refusal:691alreadyuse16slots (91.4%); remaining65
+cannot fit the next texture under32MiB/frame (8.6%). Inflight refusals coincide
+with those frame constraints. Zero elapsed-creation exits, no memory denial,
+12,436admitted=retired.5,645numeric records/finalsummary have no overflow and
+source/executable/runtime PNJ identity is verified. This is an actual branch
+measurement, not the former source-only capacity estimate. Prior33–35s is
+publication sampling phase; saved queuedbytes are0by+28s inallarms.
+
+Canonical native build,6,301admission assertions/62cases, privateASan/UBSan
+recorder/owner controls and app/source/PNJ/signature gates pass. Initial mistyped
+requested SHA is retained as a failed verification, then exactGitSHA passes.
+Normal95s diagnostic quits safely; original previews/preferences and original
+70235login viewer restored as PID62017/watch62018, no probe env. No ERROR/FATAL.
+Main632ce6150e/PNJ release stays unchanged; no probe/code publication or policy
+change. Further quota tuning needs separate bounded load/latency comparison.
+
+## Owner-authorized 16/32 experiment — 21 December 2026
+
+Owner asks why work stopped after recommending a doubled allowance. Continue
+locally on codex/issue-157-upload-allowance from5c53c53462. Test16(default) versus
+32uploads per outerframe with identical32MiB/frame,32inflight/64MiB, memory and
+lease/retirement bounds. Startup-only local environment selection, gated by the
+existing private recorder, avoids per-frame settings lookups. No new UI or
+production default change; no push/main/release authorization for this experiment.
+
+Use the same qualified PNJ executable for16/32/16 Home arms, explicit count each
+launch and actual CSV limit as activationproof. Preserve cold derived previews
+while each viewer is closed; keep compressed cache and normal savedprofile.
+Runtime sampler records actual outer-frame pacing and queue stages. Locked/
+maximized setup cannot prove displayedFPS, visiblecompletion or controlfeel;
+report those limits instead of treating loopcadence as physicalpresentation.
+
+Root owns integration/canonicalbuild/normalprofile sessions; exclusive agent
+implements only singletonstartup policy selection in alnativeframebudget.cpp.
+Separate read-only agents prepare reducer/protocol; only one buildtree owner.
+Preserve original70235loginPID62017/watch62018 until the comparison is ready;
+restore original app/preferences/previews after all captures. No camera/avatars
+or private destination/account data is published. This is a bounded comparison,
+not a new broad GPU profile campaign.
+
+### 16/32/16 comparison completed
+
+[Result](../../research/issue-157-upload-allowance-20261221.md): same70253/source
+7ea692a157/SHA37d2ba8e runs effective16/32/16 with all byte/inflight safeguards
+unchanged. Bulk FIFO quiet27.89/20.03/28.38s:32is8.1s/28.8% sooner, with close
+workload (+0.44%posts/+1.58%input versuscontrolmidpoint). But active-FIFO mean
+interval33.79/37.60/34.29ms; p9550.81/58.19/51.04ms; slow>50ms5.77/10/5.77%.
+Matched post/byte-progress checks retain the cadence difference; earlier quality
+convergence alone cannot dismiss it. Settled penalty is much smaller0.63ms/1.6%.
+This is a faster-loading candidate with a temporary cadence tradeoff, not a
+production free win. Keep16normaldefault;32andrecorderremainlocal/unpushed.
+
+All uploads retire:12,366/12,457/12,449. All arms Home/PNJ/settings/safeQuit pass,
+0ERROR/FATAL/noCSVoverflow; native budget6,301assertions/62cases, privateASan11,
+reducer10checks,346ARM64/source/signature/strictsource gates pass. Initial private
+normal-exit wrapper fault is retained and corrected without repeating A16.
+Locked/maximized setup does not prove displayedFPS/visiblecompletion/controlfeel.
+Qualified app copied to Applications as Upload Allowance Review70253 (default16;
+32requires explicitstartupenv). Original70235loginPID75453/watch75454, original
+PNJ previews and storedFI1 restored; diagnostics absent. Main632ce6150e unchanged.
+
+## Owner priority clarification and 64 test — 21 December 2026
+
+Owner explains that scene usability/loading speed takes precedence over temporary
+frame-interval cost while the scene is incomplete, and explicitly instructs not
+to change defaults. Preserve the32measurement and its costs; do not reject it
+solely for the temporary cadence tradeoff or silently promote a new default.
+Owner now asks how64instead32 loads. Continue a local same-executable32/64/32
+comparison; default stays16, with unchanged32MiB/frame,32inflight/64MiB, memory,
+lease and retirement protections.64perframe is distinct from64concurrent uploads:
+credits may retire within an outerframe, so measure rather than infer no effect.
+
+Use the bounded95s Home protocol and private numeric recorder, cold derived
+previews each closed arm, compressed cache retained, no pose/avatar counting.
+Prioritize queue-drain progress and report pacing separately, not as an automatic
+veto. No production settings, new default, push/merge/release is authorized.
+Root owns integration/build/sessions; agent edits only the startup whitelist.
+The original70235loginPID75453/watch75454 is retained until candidate readiness,
+then restored with preferences/previews after the owned test sessions.
+
+### 32/64/32 completed
+
+[Result](../../research/issue-157-upload-64-20261221.md): exact app70257/source
+ea6e1c2d5e/SHAdfb4cce6 uses32/64/32 with unchanged32MiB/frame,32inflight/64MiB.
+First6kposts13.51/10.23/13.78s and2GiB11.56/8.36/11.66s support faster early
+logical loading at64 (~25–28% sooner versus controlmidpoint).64is actually
+exercised in74ordinaryframes between+1.14and+8.58s, reaching64;2,155admissions
+are above32/frame while concurrent bound stays32. BulkFIFO20.69/20.34/25.97s,
+with Csettledmean18.8%above A: no reliable finaltail/settledFPS claim. No new
+capture is needed to answer the bounded earlyprogress question.
+
+All three actualPNJ/Home/settings, finalretirement, normalQuit and CSV guards
+pass;0ERROR/FATAL/nooverflow. One Bshutdown TextureFetch delete-list warning is
+retained with sourcecontext; shared HTTP403/missingmaterial warnings continue.
+Canonical build/6,301assertions/62cases,13private actual-owner ASanstartupcases
+plus freeze/retirement controls,19reducer checks,346ARM64/source/PNJ/signature
+and strictsource audit pass. No shader/physicaldisplay/visiblecompletion claim.
+
+Original70235login app restored PID83436/watch83439, exact originalSHA/source
+verified, no recorder/countenv, actualPNJ and0ERROR/FATAL. OriginalPNJpreviews
+and storedFI1restored; no settingwrite required. Previous16/32/16evidence is
+unchanged. Branch codex/issue-157-upload-64 is local/unpushed; main632ce6150e and
+default16are unchanged per ownerinstruction. Future policy implementation or
+publication needs a scoped ownerdecision and removal of privateprobes. PPD864
+remains independent/open/unfixed.
+
+## Owner-authorized Debug Setting — 21 December 2026
+
+Owner requests a real Debug Setting with default32 after the bounded32/64/32
+comparison. New local branch codex/issue-157-upload-debug-setting starts from
+currentorigin/main632ce6150e. All measured branches/evidence remain preserved;
+only sanitized investigation records are carried forward. The new production
+diff excludes the temporary recorder, environment selector and per-frame probe.
+
+Expose persistent S32 RenderMetalTextureUploadsPerFrame, default32/range1–64.
+Apply loaded configuration before startup workers and subsequent changes through
+an existing control signal; no per-frame LLSD/settings read. Signed normalization
+precedes conversion. A narrow setter uses the existing budget mutex and changes
+only the per-frame count limit, never current usage, bytes, live credits or drain.
+Raising can use remaining allowance immediately; lowering cannot revoke work or
+refill the current frame. Byte/inflight/memory/generation/retirement safeguards
+remain untouched. This is a supported advanced tuning control, not a new Rendering
+menu experiment. Root exclusively owns the budget/settings/startup integration;
+agents review contracts read-only. Focused native CPU tests, canonical build,
+app verification and actual setting-change smoke precede the owner handoff.
+No push/main merge/release is requested by this message.
