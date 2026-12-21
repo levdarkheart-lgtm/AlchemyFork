@@ -14,7 +14,7 @@ GitHub155 filed before substantive implementation. Integration branch
 codex/issue-155-group-im-translation starts currentorigin/main
 386bd16f3c8e995e2d4414f15e98534b86507f5d, retaining accepted70210/product5fff and
 permanentSSR/UI/FPS behavior. Separate core/tests worktrees own exclusive paths;
-root owns build/CMake/docs and integration. No push/main merge/release authorized.
+root owns build/CMake/docs and integration. At intake, push/main merge/release were not authorized.
 The prior issue140analysis branch and all unaccepted experiments remain separate.
 
 ## Necessary lifecycle defects registered before repair
@@ -119,9 +119,29 @@ confirm Send in/Receive in choices in a conference, add a person to a translated
 direct IM and check both senders' incoming annotations. Fresh real group IM and
 history/pending-close behavior remain owner acceptance boundaries. Group outgoing
 originals display live; persisted transcript history retains raw sent text.
-No code push, PR, main merge, release or private-evidence upload is authorized.
+At the review-build handoff, no code push, PR, main merge, release or private-evidence upload had been authorized.
 
 Final metadata validation initially reported the derived compact index stale after
 the PPD next-action/status update. Canonical issue_index.py regenerated its646
 unresolved records; only the two issue155records are retained as changed bytes.
 This was a documentation/index mismatch, not a source/test failure.
+
+## Owner-authorized publication — 20 December 2026
+
+Owner explicitly requests "merge to main and push, kick off release" for this
+scope. This authorizes branch/PR/main promotion and Alpha25 workflow publication;
+no additional real-conversation runtime result was reported. Keep PPD862/863
+ready_for_owner rather than inventing observed group/history acceptance.
+Independent final cleanup review of0bb3db53cb against main386bd16f3c finds no
+temporary instrumentation, abandoned paths, generated artifacts or raw private
+evidence; source/tests/CMake/XML equal qualified70220/source62dbd6af1c.
+
+Alpha24 release source67e090f331 differs from main386 only in release notes, so
+its accepted product lineage is retained. Alpha25 notes correct the stale Alpha22
+notes on main, describe group/conference translation, and retain current Spatial
+interpolation/support controls and automatic four-ray SSR behavior. No product
+code changes after qualification. Main has no required branch status checks at
+this preflight; verify exact PR head/base, rules and check state immediately before
+merge. Recalculate release revision from the exact merged SHA; dispatch the active
+manual workflow with channel Alchemy Native Preview, alpha25 and publish=true.
+PR/main/release receipts remain pending. Owner's current viewer remains running.

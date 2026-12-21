@@ -3870,7 +3870,7 @@
       "id": "PPD-862",
       "title": "Conference reuse rebinds the direct-chat floater before deduplication",
       "status": "ready_for_owner",
-      "next_action": "Owner tests new and existing-conference promotion in70220; preserve independent chat settings and draft/request retirement. Source changes remain local until acceptance."
+      "next_action": "Owner checks new and existing-conference promotion after the authorized70220-source promotion; preserve independent chat settings and draft/request retirement. Separate runtime confirmation is still pending."
     },
     {
       "id": "PPD-863",
