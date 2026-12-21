@@ -169,7 +169,7 @@ whole-viewer gain needs matched uncaptured/qualified measurements and quality.
 
 ## Runtime and visual boundaries
 
-Before runtime collection verify actual OpenHTJ2K pixel decoder identity, alongside
+Before runtime collection verify actual pnj2k pixel decoder identity, alongside
 build provenance; OpenJPEG header parsing/encoding is separate. Inspect the actual
 reconstruction execution/fallback, not just `RenderMetalMainResolutionMode` intent.
 Effective controls are necessary but do not prove the selected GPU path executed.

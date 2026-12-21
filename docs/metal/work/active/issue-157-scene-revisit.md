@@ -279,3 +279,40 @@ FPS gain is claimed. Private evidence: issue-157-home-20261221. Ready session
 PID2708/watcher2710 restores PNJ normal-profile login, AutoLoginFALSE guard;
 read ready-run.json/ready-watch before continuing. Owner partial-preview visual
 acceptance and unlocked/fullscreen performance remain. PPD864 stays open.
+
+## Owner-authorized production promotion — 21 December 2026
+
+Owner explicitly directs: "Merge it and make it default and push to GitHub and
+kick off release." This supersedes the earlier OpenHT-only/trial-only boundary
+for the PNJ promotion, not for unrelated cache repair. PNJ becomes the required
+sole production pixel decoder; OpenJPEG header/encoding stays separate. OpenHT
+is retained only as an independent CPU-test reference. Remove trial selectors,
+settings, UI and optional build paths rather than retaining a dormant experiment.
+The qualified PNJ floating-point helper and one-thread-per-request behavior stay
+unchanged. Keep the existing PNJ preview suffix, 1056-byte UUID-tagged slots,
+1024-byte pixel capacity and legacy-preview preservation before shared slot edits.
+PPD864 remains open and is not repaired or closed by this decoder promotion.
+
+The Home tail does not contradict the component gain. At +18 seconds in the PNJ
+arm, decode waiting/active are both sampled zero while 928MiB raw publication
+work is queued. This is a sampled idle period, not final decode completion;
+additional arrivals/refinements continue. At +23 seconds creation has996pending.
+The remaining creation/upload/publication owners have frame, byte, completion
+and main-thread wall budgets, but the normal logs do not reveal which bound
+limits this run. The16-upload quota is a source fact, not a proved runtime cause.
+First sampledquiet34/33/35s comes from roughly10s publication sampling and cannot
+resolve a small tail improvement or visible completion. Do not promise end-to-end
+load/FPS benefit or modify upload quotas from this evidence alone.
+
+Integration includes required pinnedPNJ0.3.0/ABI7 and Rust1.100.1 receipts, full
+PNJ/Rust notices, ordinary build/CI/release wiring and active product policy.
+Fresh dependency rebuild42.01s produces exactly the accepted archive SHA256
+1fbc78a92734301907e910107b599e513d6c7a507a4d007b427df2aea4d8245e.
+Private actual-source cache re-extraction passes27production-only ASan/UBSan
+checks; disabling only UUID identity comparison fails at stale-slot rejection.
+Production core helper is byte-identical to the qualified trial. Independent
+native core checks pass669assertions/9cases; canonical combined build/testing,
+package verification, final merge-diff review and publication remain pending.
+Doctor passes on M1Max/macOS27.3/Xcode27.3; its two deprecated Swift device-property
+warnings are retained. The owner-ready70235 app/PID2708 and watcher2710 are
+preserved; Mac remains locked and no new visual/fullscreen acceptance is claimed.

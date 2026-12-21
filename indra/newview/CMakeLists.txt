@@ -2399,12 +2399,6 @@ if(AL_BUILD_VIEWER)
     "Referring agency recorded in settings_install.xml"
   )
   set(settings_install "")
-  if(AL_EXPERIMENTAL_PNJ2K)
-    # Explicitly opting into the review build starts the first PNJ trial ON.
-    # A saved checkbox choice can override it on subsequent review launches.
-    string(APPEND settings_install
-      "  <key>ImageDecodePNJ2K</key>\n  <map>\n    <key>Comment</key><string>PNJ2K review build default; restart to change decoder.</string>\n    <key>Persist</key><integer>1</integer>\n    <key>Type</key><string>Boolean</string>\n    <key>Value</key><integer>1</integer>\n  </map>\n")
-  endif()
   if(AL_SOURCEID)
     string(
       APPEND settings_install

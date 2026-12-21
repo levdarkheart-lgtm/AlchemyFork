@@ -1,18 +1,6 @@
-# Sole required CPU texture pixel decoder. Receipt/archive/source checks apply
-# to every build; decoder selection is not a configuration option.
+# Pinned independent decoder for CPU compatibility tests only. Never linked
+# into the product or selected as a runtime fallback.
 include_guard(GLOBAL)
-if(DEFINED AL_EXPERIMENTAL_OPENHTJ2K)
-  if(NOT AL_EXPERIMENTAL_OPENHTJ2K)
-    message(FATAL_ERROR "This viewer requires OpenHTJ2K texture pixel decoding; the retired AL_EXPERIMENTAL_OPENHTJ2K option cannot be OFF")
-  endif()
-  message(STATUS "Migrating retired AL_EXPERIMENTAL_OPENHTJ2K=ON; OpenHTJ2K is unconditionally required")
-  unset(AL_EXPERIMENTAL_OPENHTJ2K CACHE)
-  unset(AL_EXPERIMENTAL_OPENHTJ2K)
-endif()
-if(AL_USE_KDU)
-  message(FATAL_ERROR "OpenHTJ2K pixel decoding requires the open-source JPEG2000 header/encoding implementation")
-endif()
-
 set(AL_OPENHTJ2K_SOURCE_DIR "" CACHE PATH "Pinned OpenHTJ2K source checkout")
 set(AL_OPENHTJ2K_LIBRARY "" CACHE FILEPATH "Pinned ARM64 Release OpenHTJ2K static archive")
 set(AL_OPENHTJ2K_BUILD_RECEIPT "" CACHE FILEPATH "Receipt from tools/metal/build_openhtj2k.sh")
@@ -74,4 +62,4 @@ set_target_properties(ll::openhtj2k PROPERTIES
   INTERFACE_INCLUDE_DIRECTORIES "${AL_OPENHTJ2K_SOURCE_DIR}/source/core/interface;${AL_OPENHTJ2K_SOURCE_DIR}/source/core/common"
   INTERFACE_COMPILE_DEFINITIONS OHTJ2K_STATIC
   INTERFACE_LINK_LIBRARIES Threads::Threads)
-message(STATUS "Required JPEG2000 pixel decode: OpenHTJ2K 0.27.0 (${openht_revision}); encoder/header: OpenJPEG")
+message(STATUS "JPEG2000 test reference: OpenHTJ2K 0.27.0 (${openht_revision})")

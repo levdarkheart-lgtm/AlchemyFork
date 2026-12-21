@@ -1280,17 +1280,6 @@
   <text follows="left|top" font="SansSerifSmall" height="42" layout="topleft"
     left="420" name="display output status" top_delta="22" width="355" wrap="true">SDR</text>
   <!-- End of Tone Mapping Settings-->
-  <check_box
-    control_name="ImageDecodePNJ2K"
-    follows="left|top"
-    height="16"
-    label="pnj2k texture decoding (Experimental; restart)"
-    layout="topleft"
-    left="420"
-    name="pnj2k texture decoder"
-    tool_tip="Restart to apply. Untick and restart to compare with OpenHTJ2K. This review uses a separate raw-preview cache."
-    top="579"
-    width="355" />
   <!-- End of Advanced Settings block -->
 	<view_border
       bevel_style="in"

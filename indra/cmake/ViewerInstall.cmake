@@ -620,28 +620,11 @@ install(
   COMPONENT viewer
 )
 
-# OpenHTJ2K is built outside vcpkg, whose generated notices cover the other
-# dependencies. Install its full pinned-source licence before signing.
-set(al_openhtj2k_license "${AL_OPENHTJ2K_SOURCE_DIR}/LICENSE")
-if(NOT EXISTS "${al_openhtj2k_license}" OR IS_DIRECTORY "${al_openhtj2k_license}")
-  message(FATAL_ERROR "OpenHTJ2K licence is missing: ${al_openhtj2k_license}")
-endif()
-set_property(
-  TARGET ${AL_VIEWER_BINARY_NAME}
-  APPEND PROPERTY LINK_DEPENDS "${al_openhtj2k_license}"
-)
-install(
-  FILES "${al_openhtj2k_license}"
-  DESTINATION "${AL_INSTALL_DATADIR}/licenses"
-  RENAME OpenHTJ2K.txt
-  COMPONENT viewer
-)
-if(AL_EXPERIMENTAL_PNJ2K)
-  set(al_pnj2k_notices "${INDRA_SOURCE_DIR}/cmake/licenses/PNJ2K-NOTICES.txt")
-  set_property(TARGET ${AL_VIEWER_BINARY_NAME} APPEND PROPERTY LINK_DEPENDS "${al_pnj2k_notices}")
-  install(FILES "${al_pnj2k_notices}" DESTINATION "${AL_INSTALL_DATADIR}/licenses"
-    RENAME PNJ2K.txt COMPONENT viewer)
-endif()
+# Required native codec and statically linked Rust runtime notices.
+set(al_pnj2k_notices "${INDRA_SOURCE_DIR}/cmake/licenses/PNJ2K-NOTICES.txt")
+set_property(TARGET ${AL_VIEWER_BINARY_NAME} APPEND PROPERTY LINK_DEPENDS "${al_pnj2k_notices}")
+install(FILES "${al_pnj2k_notices}" DESTINATION "${AL_INSTALL_DATADIR}/licenses"
+  RENAME PNJ2K.txt COMPONENT viewer)
 
 install(FILES "${al_newview_dir}/cube.dae" DESTINATION "${AL_INSTALL_DATADIR}" COMPONENT viewer)
 install(

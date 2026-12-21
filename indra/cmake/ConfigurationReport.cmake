@@ -218,7 +218,7 @@ function(al_configuration_report)
     _al_report_row("Spellcheck" "Hunspell")
   endif()
 
-  _al_report_row("JPEG2000" "OpenHTJ2K pixel decode; OpenJPEG header/encode")
+  _al_report_row("JPEG2000" "pnj2k pixel decode; OpenJPEG header/encode")
 
   if(AL_USE_TRACY)
     set(tracy)

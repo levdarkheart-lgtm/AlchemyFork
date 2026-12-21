@@ -824,16 +824,6 @@ bool LLAppViewer::init()
 
     LL_INFOS("InitInfo") << "Configuration initialized." << LL_ENDL ;
 
-    // Select once before image workers or raw-preview cache paths exist. A UI
-    // change applies next launch; active requests never change decoder midway.
-    const bool pnj2k_requested = LLImageJ2C::isPNJ2KAvailable() &&
-        gSavedSettings.getBOOL("ImageDecodePNJ2K");
-    if (!LLImageJ2C::setUsePNJ2K(pnj2k_requested))
-    {
-        LL_WARNS("InitInfo") << "Texture decoder selection was already frozen." << LL_ENDL;
-        return false;
-    }
-
     //set the max heap size.
     initMaxHeapSize() ;
     LLCoros::instance().setStackSize(gSavedSettings.getS32("CoroutineStackSize"));

@@ -16,7 +16,7 @@ EVENTS = {
     "startup": re.compile(r"Started logging to|\bVersion:"),
     "shutdown": re.compile(r"Goodbye|App Shutdown|Exiting application", re.I),
     "teleport": re.compile(r"teleport", re.I),
-    "decoder_mention": re.compile(r"OpenHTJ2K|OpenJPEG|Kakadu"),
+    "decoder_mention": re.compile(r"[Pp][Nn][Jj]2[Kk]|OpenHTJ2K|OpenJPEG|Kakadu"),
     "crash_metadata": re.compile(r"^(Exception Type|Termination Reason|Crashed Thread):"),
 }
 
