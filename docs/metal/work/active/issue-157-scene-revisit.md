@@ -162,3 +162,35 @@ limits, not passing tests. Root prepares a new named app without replacing any
 accepted executable. Public PNJ/Rust/runtime notices are packaged conditionally.
 
 New private evidence root: ~/.codex/private/alchemy/issue-157-pnj-viewer-20261221.
+
+## Combined qualification checkpoint
+
+Canonical llimage/PNJ targets compile. Seven ordinary CTests pass in3.36s:
+existing image/layout/scheduler/OpenHT groups, the new PNJ642assertion/7case
+group and the stray-case checks. The new decoder tests use actual LLImageJ2C,
+not an adapter-only substitute. They preserve byte-prefix/refinement behavior,
+orientation, primary/auxiliary bake data, signed/unsigned12bit and8channel output,
+malformed/resource-limit failures and concurrent independent requests.
+
+Private actual-source fast-cache control passes42checks underASan/UBSan, real
+private files and documented image/filesystem adapters; disabling UUID comparison
+fails the intended reused-slot assertion. Final candidate source is re-extracted
+after dimension/product guards. The PNJ slot is1056bytes versus legacy1040,
+retaining the same1024pixel-byte capacity and16x16RGBA preview size. Earlier
+draft's reduced1008byte capacity and constructor/namespace freeze gap were
+review findings corrected before final package qualification. Backup/fail-closed,
+readonly, corrupted headers and adjacent-slot isolation are covered. This is
+not a full service-thread/GPU test; PPD864 remains independent and unfixed.
+
+The first broad tooling run used global Python, failing to import the YAML-based
+workflow test; its303test/1error/1skip result is retained. Using the existing
+documented main.venv passes308tests with1skip, including all13new provenance
+gate methods. No global package install or interpreter configuration changes.
+Strict owned graphics audit passes3678files/0blocking/925informational rows;
+this is a lexical boundary check, not runtime GPU proof. Canonical full viewer
+build and source/package/startup checks are still running at this checkpoint.
+
+The old owner session is absent at intake. Its previous watcher ended at12:44:36
+with process_absent, no safeQuit or fatal marker; a normal Quit is not inferred.
+No owner viewer was closed by this task. New review startup will get its own
+exact identity and continuous log watch.

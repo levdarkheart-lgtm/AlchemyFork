@@ -2218,7 +2218,8 @@ LLPointer<LLImageRaw> LLTextureCache::readFromFastCache(const LLUUID& id, S32& d
             }
         }
 
-        const U64 image_bytes = head[0] > 0 && head[1] > 0 && head[2] > 0 && head[2] <= MAX_IMAGE_COMPONENTS
+        const U64 image_bytes = head[0] > 0 && head[0] <= TEXTURE_FAST_CACHE_DATA_SIZE &&
+            head[1] > 0 && head[1] <= TEXTURE_FAST_CACHE_DATA_SIZE && head[2] > 0 && head[2] <= MAX_IMAGE_COMPONENTS
             ? U64(head[0]) * U64(head[1]) * U64(head[2]) : 0;
         if(image_bytes == 0
            || image_bytes > TEXTURE_FAST_CACHE_DATA_SIZE
