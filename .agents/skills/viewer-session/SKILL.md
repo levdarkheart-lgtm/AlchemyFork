@@ -39,7 +39,7 @@ Every test session uses **native fullscreen and World → Environment → Midday
 unless the owner selects another setup. Verify live fullscreen/drawable size and
 Midday each run rather than assuming saved settings applied. When the owner has
 prepared Home/camera/settings and says ready, preserve that preparation and
-proceed without another setup question. Keep exact app/PID/source/OpenHTJ2K and
+proceed without another setup question. Keep exact app/PID/source/PNJ2K and
 actual-profile evidence; never label a normal-profile session isolated or claim
 that the isolated-only preflight attests it. The isolated workflow below remains
 for tasks that actually require isolation.
@@ -60,7 +60,9 @@ answer a specific question or validate a candidate, not restart general profilin
 2. `python3 tools/metal/viewer_session.py identity --binary "$APP"` resolves
    CFBundleExecutable and SHA256. Match this identity with source/build/shader
    provenance, using `viewer-build` when verification is needed. A Git SHA alone
-   does not identify the executable or actual sole OpenHTJ2K pixel decoder.
+   does not identify the executable or actual sole production PNJ2K pixel decoder.
+   Verify the engine-info/runtime decoder identity before collecting evidence;
+   OpenHTJ2K is a test/benchmark reference, not a runtime viewer option.
 3. For isolated login-screen smoke use `launch-smoke --binary "$APP"
    --expected-sha256 "$HASH" --run-dir "$RUN"`, first with `--dry-run`.
    RUN must be new and absolute. It creates a private `profile` and sets

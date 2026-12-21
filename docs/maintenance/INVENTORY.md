@@ -20,7 +20,7 @@ and skills observed on this Mac without committing private raw contents.
 | Feature matrix, scenarios, release invariant JSON | Retained qualification assets | Preserve unknowns and open gates; runtime/owner proof remains distinct from source checks |
 | Existing continuity, metal-port, original-reference, gpu-validation skills | Reusable skills | Scoped to maintenance task triggers, current canonical guides and actual tool dependencies |
 | Viewer-session, diagnostics, capture, visual review, build/package, upstream intake procedures | Reusable skills/scripts | Shared under `.agents/skills/`; deterministic behavior belongs under `tools/metal/` |
-| `tools/metal/build.sh`, `build_openhtj2k.sh`, doctor, app/release verification | Reusable scripts | Canonical native build/provenance path; public pinned dependency bootstrap shared with CI |
+| `tools/metal/build.sh`, `build_pnj2k.sh`, doctor, app/release verification | Reusable scripts | Canonical native PNJ2K build/provenance path; public pinned dependency bootstrap shared with CI; OpenHTJ2K helper retained for tests/benchmarks only |
 | `tools/metal/quiet_capture.py`, `capture.sh`, settings, diagnostic/trace/perf helpers | Reusable scripts with bounded claims | CLI contracts determine capability; `capture.sh` tool listing is not recording proof |
 | Texture decode and Aurora evaluation/native tools, media fixtures | Reusable focused tooling + historical evidence | Preserve lineage, synthetic fixtures and exact quality limits; do not infer normal-frame behavior from component timing |
 | `tools/metal/validate_harness.py`, `tools/metal/tests/` | Maintained validation | Current structure/references/commands plus retained evidence/PPD integrity |
@@ -65,8 +65,8 @@ Mac asset inventory and which generalized procedures were actually exercised.
 Late active-instruction audit (PPD-671) found the retained DEPENDENCIES JPEG2000
 claim/bare preset and BACKLOG standing mission contradicted maintained policy.
 Original bodies remain indexed in the archive; active files now route to the
-canonical public bootstrap, sole OpenHTJ2K decoder and selected task. REPO_FACTS/
-REFERENCES are explicitly historical and INSTRUMENTATION points to current
+canonical public bootstrap, current sole production decoder policy and selected
+task. REPO_FACTS/REFERENCES are explicitly historical and INSTRUMENTATION points to current
 bounded collection. No hardware contract or failed research conclusion is removed.
 
 The previously untracked Home causal report is retained privately with a

@@ -84,6 +84,9 @@ public:
     // Stable disk encoding compatibility, independent of decoder diagnostics.
     static std::string getCacheInfo();
 
+    // Stable decoded-preview compatibility, separate from compressed bytes.
+    static const char* getRawCacheSuffix();
+
 protected:
     friend class LLImageJ2CImpl;
     friend class LLImageJ2COJ;

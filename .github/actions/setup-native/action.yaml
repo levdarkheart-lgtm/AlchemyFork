@@ -23,3 +23,14 @@ runs:
         set -euo pipefail
         brew bundle --file tools/metal/Brewfile
         python3 -m pip install -r tools/metal/build-requirements.txt
+    - name: Provision the pinned PNJ2K Rust toolchain
+      shell: bash
+      run: |
+        set -euo pipefail
+        rustup="$(brew --prefix rustup)/bin/rustup"
+        "$rustup" toolchain install 1.100.1 --profile minimal --no-self-update
+        rustc="$("$rustup" which --toolchain 1.100.1 rustc)"
+        toolchain_bin="$(dirname "$rustc")"
+        "$toolchain_bin/rustc" --version --verbose
+        "$toolchain_bin/cargo" --version
+        printf '%s\n' "$toolchain_bin" >> "$GITHUB_PATH"

@@ -6,7 +6,8 @@ target_sources(llimagej2coj PRIVATE llimagej2coj.cpp PUBLIC FILE_SET HEADERS FIL
 
 target_link_libraries(llimagej2coj PRIVATE al::flags PUBLIC llimage llcommon ll::openjpeg)
 
-include(OpenHTJ2K)
-target_link_libraries(llimagej2coj PRIVATE ll::openhtj2k)
+# Required production pixel decoder; OpenJPEG remains header parsing/encoding.
+include(PNJ2K)
+target_link_libraries(llimagej2coj PRIVATE ll::pnj2k)
 
 target_precompile_headers(llimagej2coj REUSE_FROM llprecompiled)

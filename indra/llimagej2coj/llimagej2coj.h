@@ -1,6 +1,6 @@
 /**
  * @file llimagej2coj.h
- * @brief This is an implementation of JPEG2000 encode/decode using OpenJPEG.
+ * @brief PNJ2K pixel decoding with OpenJPEG header parsing and encoding.
  *
  * $LicenseInfo:firstyear=2006&license=viewerlgpl$
  * Second Life Viewer Source Code

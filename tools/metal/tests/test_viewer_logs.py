@@ -13,7 +13,7 @@ class LogCensusTests(unittest.TestCase):
     def test_census_omits_raw_sensitive_text_by_default(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / 'private-account.log'
-            source.write_text('Version: Alchemy\nWARNING # Texture: private-avatar /Users/person/private token=secret\nOpenHTJ2K decoder\nERROR: connection\n')
+            source.write_text('Version: Alchemy\nWARNING # Texture: private-avatar /Users/person/private token=secret\npnj2k decoder\nERROR: connection\n')
             result = logs.summarize(source, 4096)
         self.assertEqual({'WARNING': 1, 'ERROR': 1}, result['severity_counts'])
         self.assertEqual(1, result['event_mentions']['decoder_mention'])

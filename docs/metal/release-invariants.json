@@ -47,7 +47,7 @@
       "coverage": {
         "AGENTS.md": [
           "Preserve the supported Alchemy features, UI, media and voice",
-          "OpenHTJ2K is the \\*\\*sole texture pixel decoder"
+          "PNJ2K is the \\*\\*sole production texture pixel decoder"
         ],
         "docs/metal/VALIDATION.md": [
           "feature-matrix.csv.*is the functional contract",

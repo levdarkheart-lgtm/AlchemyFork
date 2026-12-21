@@ -119,11 +119,8 @@ TEST_CASE("llwebrtc: linked voice wrapper preserves standard-library base catche
 }
 
 TEST_CASE("llwebrtc: linked voice wrapper preserves five-channel decode failure and recovery",
-          "[llwebrtc][exception-abi][alopenhtj2k]")
+          "[llwebrtc][exception-abi][alj2cdecoder]")
 {
-    if (LLImageJ2C::getEngineInfo().find("OpenHTJ2K 0.27.0 decode; ") != 0)
-        SKIP("This codec-boundary regression requires the OpenHTJ2K build");
-
     exerciseLinkedVoiceWrapper();
     std::vector<U8> pixels;
     auto image = fiveChannelTexture(pixels);
@@ -149,9 +146,9 @@ TEST_CASE("llwebrtc: linked voice wrapper preserves five-channel decode failure 
     image->setDiscardLevel(0);
     LLPointer<LLImageRaw> rejected = new LLImageRaw;
     bool returned = false, decoded = true;
-    // This deliberately enters the real codec's runtime_error path. The
-    // production boundary must handle it even with both voice-wrapper objects
-    // linked, returning an ordinary image failure instead of escaping.
+    // This deliberately enters PNJ2K's invalid-channel failure boundary. With
+    // both voice-wrapper objects linked, rejection must still return an ordinary
+    // image failure without an exception escaping the production adapter.
     const auto escaped = captureAsStandardException([&]
     {
         decoded = image->decodeChannels(rejected, 0.f, 8, 4);

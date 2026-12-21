@@ -23,16 +23,17 @@ LLPointer<LLImageJ2C> losslessTexture(S32 components, std::vector<U8>& pixels)
 }
 }
 
-TEST_CASE("OpenHTJ2K reports the decoder without changing disk encoding identity", "[alopenhtj2k]")
+TEST_CASE("PNJ2K reports the decoder without changing disk encoding identity", "[alj2cdecoder]")
 {
     const auto engine=LLImageJ2C::getEngineInfo(), cache=LLImageJ2C::getCacheInfo();
-    CHECK(engine.find("OpenHTJ2K 0.27.0 decode; ")==0);
+    CHECK(engine.find("pnj2k 0.3.0 floating-point decode; ")==0);
     CHECK(cache.find("OpenJPEG")==0);
     CHECK(cache.size()<32);
     CHECK(engine!=cache);
+    CHECK(std::string(LLImageJ2C::getRawCacheSuffix())==".pnj2k-0.3.0-float-v1");
 }
 
-TEST_CASE("OpenHTJ2K preserves bottom-up primary and baked auxiliary channels", "[alopenhtj2k]")
+TEST_CASE("PNJ2K preserves bottom-up primary and baked auxiliary channels", "[alj2cdecoder]")
 {
     for (S32 components : {1,2,3,4,5,8}) {
         CAPTURE(components);
@@ -57,7 +58,7 @@ TEST_CASE("OpenHTJ2K preserves bottom-up primary and baked auxiliary channels", 
     }
 }
 
-TEST_CASE("OpenHTJ2K rejects an invalid channel and can decode a later valid request", "[alopenhtj2k]")
+TEST_CASE("PNJ2K rejects an invalid channel and can decode a later valid request", "[alj2cdecoder]")
 {
     std::vector<U8> pixels;
     auto j2c=losslessTexture(4,pixels);

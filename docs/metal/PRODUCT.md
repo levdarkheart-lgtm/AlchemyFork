@@ -11,6 +11,7 @@ Deliver a usable, performant, self-built Second Life viewer derived from Alchemy
 5. **Efficiency:** achieve real measured advantages on representative workloads. Use Apple GPU tile-based architecture, explicit resource residency, compute, and unified-memory-aware transfers where appropriate; avoid unnecessary CPU copies, pipeline recompilation, full-frame synchronization and oversubscription. Performance must include quality and functional correctness.
 6. **Scope discipline:** no general cross-platform graphics engine, dual backend, unrelated application rewrite or speculative Neural Engine integration. Existing SDL3 event/windowing is acceptable with native Metal presentation. AppKit may be used where required, not as a mandatory UI rewrite.
 7. **Security:** never commit credentials, tokens, unredacted user data, SL session keys or sensitive captures. Do not run authenticated actions automatically without necessary access.
+8. **Texture decoding:** pinned PNJ2K is the sole production pixel decoder, built from public source with the required matching archive receipt. OpenJPEG handles header parsing and encoding; OpenHTJ2K is a test/benchmark reference only. No runtime decoder selector or decode fallback ships in the viewer.
 
 ## Completion (ALL required)
 - Independently build and launch the **release-candidate fork** on real arm64 macOS; inspect Mach-O architecture and non-system runtime dependencies.

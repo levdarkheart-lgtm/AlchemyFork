@@ -10,3 +10,6 @@ brew "nasm"
 brew "pkgconf"
 brew "unzip"
 brew "zip"
+
+# rustup provisions the exact PNJ2K runtime toolchain without a global default.
+brew "rustup"

@@ -22,7 +22,7 @@ capture was removed. [Repository inventory](INVENTORY.md) and
 | macOS window/session setup through live accessibility/GUI control | `viewer-session`: exact PID binding, request-driven window/fullscreen operation, actual dimension verification, attended login where required. No remembered GUI coordinates or display assumptions were copied. |
 | `screencapture`, `sips`, `ffmpeg` | macOS/displayed-output capture and optional offline image/video inspection. Verify actual tool capabilities and window identity. `ffmpeg` is optional; ImageMagick was absent on this Mac during inventory. No image score implies owner acceptance. |
 | Xcode Instruments Game Performance Overview template | Discovered from selected Xcode, validated by recorder against instrument IDs and nonrolling retention; do not copy a personal Xcode path into repository configuration. Detailed Metal captures use Xcode or explicit instrumented capture boundaries. |
-| `doctor.sh`, `build.sh`, `build_openhtj2k.sh`, `verify_app.sh`, `verify_release.py`, CTest and package tools | Canonical BUILD/RELEASING and `viewer-build`; preserve actual OpenHTJ2K archive provenance, ARM64/signature/source identity and truthful signing status. |
+| `doctor.sh`, `build.sh`, `build_pnj2k.sh`, `verify_app.sh`, `verify_release.py`, CTest and package tools | Canonical BUILD/RELEASING and `viewer-build`; preserve actual pnj2k archive provenance, ARM64/signature/source identity and truthful signing status. |
 
 The personal launcher source inspected before consolidation has SHA256
 `c7b7897d698189c1840221d1f9f5ab58ccde2d52d06957f76f7f2a363beccf78`;

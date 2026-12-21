@@ -22,7 +22,7 @@ requires the SDL native window, and excludes the dependency's OpenGL example.
 | Render policy | `indra/alrender/`: value-based resource inputs/plans, water field/height policy and other shared render semantics; actual native GPU allocation/commands live in native owners |
 | UI and user features | `indra/llui/`, `newview/`, `llappearance/`, `llcharacter/`, `llinventory/`, `llprimitive/`; preserve widgets, XUI, avatar/content behavior and editing |
 | Network, assets and CPU workers | `llcommon/`, `llcorehttp/`, `llmessage/`, `llfilesystem/`, `llimage/`: explicit request identity, cancellation, main-thread adoption and bounded ownership |
-| Texture codec | `indra/llimagej2coj/llimagej2coj.cpp`: OpenHTJ2K pixel decode; OpenJPEG main-header parsing and encoding only |
+| Texture codec | `indra/llimagej2coj/llimagej2coj.cpp`: pinned PNJ2K floating-point pixel decode; OpenJPEG main-header parsing and encoding only |
 | Media, audio and voice | `llplugin/`, `media_plugins/`, `llaudio/`, `llwebrtc/`; foreign CEF/media libraries and subprocesses have separate package/runtime qualification |
 | Language tools | `indra/alscript/`: LSL/SLua analysis and studio support; `indra/lscript/` is the test-only Linden compiler/VM reference |
 
@@ -134,11 +134,13 @@ clear. Offline compilation and runtime source reload use distinct entry points;
 PPD-629 retains the runtime dialect issue. Do not infer runtime reload success from
 an offline metallib build.
 
-OpenHTJ2K 0.27 is the sole texture pixel decoder. Its required source/archive and
-provenance checks are part of the canonical build. `getEngineInfo()` and the runtime
+PNJ2K 0.3.0 / C ABI 7 is the sole production texture pixel decoder. The canonical
+build requires its pinned source, ARM64 floating-point archive, Rust 1.100.1 inputs
+and matching provenance receipt. `getEngineInfo()` and the runtime
 `JPEG2000 pixel decoder` log identify actual decode, separately from OpenJPEG
-header/encoding support. Neither the source SHA nor an installed OpenHTJ2K archive
-alone proves the running viewer's decoder identity.
+header/encoding support. Neither the source SHA nor an installed archive alone
+proves the running viewer's decoder identity. OpenHTJ2K is retained only as a
+test/benchmark reference, never a production runtime choice or decode fallback.
 
 ## Evidence and limits
 

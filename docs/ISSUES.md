@@ -1,5 +1,7 @@
 # Issues and known limitations
 
+- [Issue157 — PNJ production promotion and cache follow-up](metal/work/active/issue-157-scene-revisit.md): owner authorizes requiredPNJ, main/push/release. Cleaned source build/11focused native tests and310tooling tests(1skip) pass; app/source/PNJ/notice/SDK/signature gates pass; guarded publication pending. Home decode-call wall45.7% lower/wait82.8% lower; no resolved whole-load improvement, decoded-image backlog remains. PPD864 stays open/unfixed.
+
 - [Issue155 — group/conference IM translation](metal/work/active/issue-155-group-im-translation.md): local70220/source62dbd6af1c extends per-chat controls and promotion continuity; six focused native/CPU and app gates pass, real conversation acceptance pending; PPD862/863 ready for owner.
 
 - [Issue153 — all Spatial interpolation scales](metal/work/active/issue-153-spatial-interpolation.md): owner-accepted70210; [PR154](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/154) records main promotion. Qualified50/67/75 support preserves effective-mode, fallback and history guards; experimental/defaultOFF.

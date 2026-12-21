@@ -14,7 +14,8 @@ import re
 import subprocess
 import sys
 
-OPENHT_REVISION = "72ea0450d2b522a88e7dbb9c1a9c164fb029c1f2"
+PNJ_REVISION = "79ea20a8f5e14b0086538a2f9615972b3724b388"
+PNJ_NOTICES = Path(__file__).resolve().parents[2] / "indra/cmake/licenses/PNJ2K-NOTICES.txt"
 TAG_PATTERN = re.compile(r"^([0-9]+\.[0-9]+\.[0-9]+)\.([0-9]+)-alpha([1-9][0-9]*)$")
 FORBIDDEN_LIBRARY = re.compile(r"OpenGL|OpenGLES|Vulkan|MoltenVK|libGL\.|libvulkan\.", re.IGNORECASE)
 FORBIDDEN_SYMBOL = re.compile(r"\b_(?:gl[A-Z]\w*|CGL\w*|agl[A-Z]\w*|SDL_GL\w*|vk[A-Z]\w*)\b")
@@ -100,36 +101,56 @@ def validate_viewer_build_version(output):
     return record
 
 
-def validate_openht_receipt(path, report):
+def validate_pnj_receipt(path, report):
     receipt = json.loads(path.read_text())
-    require(isinstance(receipt, dict), "OpenHTJ2K receipt must be an object")
-    expected = dict(source_revision=OPENHT_REVISION, architecture="arm64", configuration="Release",
-                    deployment_target="26.0", portable_tuning="apple-m1")
+    require(isinstance(receipt, dict), "PNJ2K receipt must be an object")
+    expected = dict(source_revision=PNJ_REVISION, architecture="arm64", configuration="Release",
+                    deployment_target="26.0", target="aarch64-apple-darwin", version="0.3.0",
+                    crate_type="staticlib", cpu_tuning="generic-arm64-runtime-simd",
+                    rustc_release="1.100.1", cargo_release="1.100.1")
     require(type(receipt.get("schema_version")) is int and receipt["schema_version"] == 1,
-            "Unsupported OpenHTJ2K receipt schema")
+            "Unsupported PNJ2K receipt schema")
+    require(type(receipt.get("abi_version")) is int and receipt["abi_version"] == 7,
+            "PNJ2K receipt must describe C ABI7")
     for name, value in expected.items():
-        require(receipt.get(name) == value, f"OpenHTJ2K receipt {name} does not match {value}")
+        require(receipt.get(name) == value, f"PNJ2K receipt {name} does not match {value}")
     require(receipt.get("source_clean") is True and receipt.get("success") is True,
-            "OpenHTJ2K receipt must describe a successful clean build")
+            "PNJ2K receipt must describe a successful clean build")
+    require(receipt.get("features") == [], "PNJ2K receipt must use the reviewed empty feature set")
+    native = receipt.get("native_static_libs")
+    require(isinstance(native, list) and len(native) == 3 and
+            all(isinstance(item, str) for item in native) and set(native) == {"-lSystem", "-lc", "-lm"},
+            "PNJ2K receipt must use the reviewed system-only native link dependencies")
     for name in ("source_dir", "library_path"):
         require(isinstance(receipt.get(name), str) and Path(receipt[name]).is_absolute(),
-                f"OpenHTJ2K receipt {name} must be absolute")
-    require(isinstance(receipt.get("library_sha256"), str) and
-            re.fullmatch(r"[0-9a-f]{64}", receipt["library_sha256"]),
-            "OpenHTJ2K receipt has an invalid archive digest")
+                f"PNJ2K receipt {name} must be absolute")
+    for name in ("library_sha256", "header_sha256", "cargo_lock_sha256",
+                 "license_mit_sha256", "license_apache_sha256"):
+        require(isinstance(receipt.get(name), str) and re.fullmatch(r"[0-9a-f]{64}", receipt[name]),
+                f"PNJ2K receipt has an invalid {name} digest")
     record = dict(receipt_path=str(path), receipt_sha256=sha256(path), receipt=receipt,
                   archive_present=False, archive_hash_verified=False,
                   linked_archive_identity="Not recoverable from final Mach-O; build-time CMake receipt gate supplies link provenance",
                   runtime_decoder_verified=False)
-    report["openhtj2k"] = record
+    report["pnj2k"] = record
+    source = Path(receipt["source_dir"])
+    record["source_files_verified"] = []
+    for relative, field in (("crates/pnj2k-capi/include/pnj2k.h", "header_sha256"),
+                            ("Cargo.lock", "cargo_lock_sha256"),
+                            ("LICENSE-MIT", "license_mit_sha256"),
+                            ("LICENSE-APACHE", "license_apache_sha256")):
+        original = source / relative
+        if original.is_file():
+            require(sha256(original) == receipt[field], f"PNJ2K source {relative} digest differs from receipt")
+            record["source_files_verified"].append(relative)
     library = Path(receipt["library_path"])
     if library.is_file():
         record["archive_present"] = True
-        require(sha256(library) == receipt["library_sha256"], "OpenHTJ2K archive digest does not match receipt")
+        require(sha256(library) == receipt["library_sha256"], "PNJ2K archive digest does not match receipt")
         with library.open("rb") as stream:
-            require(stream.read(8) == b"!<arch>\n", "OpenHTJ2K library is not a static archive")
+            require(stream.read(8) == b"!<arch>\n", "PNJ2K library is not a static archive")
         architectures = command(["xcrun", "lipo", "-archs", library], report).strip()
-        require(architectures == "arm64", "OpenHTJ2K archive is not ARM64-only")
+        require(architectures == "arm64", "PNJ2K archive is not ARM64-only")
         record["archive_hash_verified"] = True
     else:
         record["archive_verification_limit"] = "Original build-time archive is unavailable on this machine"
@@ -137,19 +158,20 @@ def validate_openht_receipt(path, report):
 
 
 def validate_license(app, receipt, report):
-    notice = app / "Contents/Resources/licenses/OpenHTJ2K.txt"
-    require(not notice.is_symlink() and notice.is_file(), "Missing packaged OpenHTJ2K license: Resources/licenses/OpenHTJ2K.txt")
-    expected = receipt.get("license_sha256")
-    source_license = Path(receipt["source_dir"]) / "LICENSE"
-    if source_license.is_file():
-        source_digest = sha256(source_license)
-        require(expected is None or expected == source_digest, "OpenHTJ2K receipt license digest differs from source LICENSE")
-        expected = source_digest
-    require(isinstance(expected, str) and re.fullmatch(r"[0-9a-f]{64}", expected),
-            "Cannot establish pinned OpenHTJ2K source license digest")
+    notice = app / "Contents/Resources/licenses/PNJ2K.txt"
+    require(not notice.is_symlink() and notice.is_file(), "Missing packaged PNJ2K license: Resources/licenses/PNJ2K.txt")
+    require(PNJ_NOTICES.is_file(), "Missing reviewed PNJ2K and Rust runtime notices")
     actual = sha256(notice)
-    require(actual == expected, "Packaged OpenHTJ2K license differs from pinned source LICENSE")
-    report["openhtj2k"]["packaged_license"] = dict(path=str(notice), sha256=actual, source_match=True)
+    require(actual == sha256(PNJ_NOTICES), "Packaged PNJ2K license differs from reviewed source/runtime notices")
+    # The full reviewed notice includes PNJ2K, its dependencies and the pinned Rust
+    # standard library. The dependency receipt separately attests upstream licenses.
+    content = notice.read_bytes()
+    for name in ("LICENSE-MIT", "LICENSE-APACHE"):
+        original = Path(receipt["source_dir"]) / name
+        if original.is_file():
+            require(original.read_bytes() in content, f"Packaged PNJ2K notices omit upstream {name}")
+    report["pnj2k"]["packaged_license"] = dict(path=str(notice), sha256=actual,
+                                                source_match=True, rust_release=receipt["rustc_release"])
 
 
 def verify_release(app, source_sha, tag, receipt_path, *, report=None):
@@ -180,7 +202,7 @@ def verify_release(app, source_sha, tag, receipt_path, *, report=None):
     report["embedded_source_sha_verified"] = True
     build_version = command(["xcrun", "vtool", "-show-build", main], report, keep_output=True)
     report["compiled_toolchain"] = validate_viewer_build_version(build_version)
-    receipt = validate_openht_receipt(receipt_path, report)
+    receipt = validate_pnj_receipt(receipt_path, report)
     bundles = [app]
     for name in ("media_plugin_cef.app", "media_plugin_libvlc.app"):
         matches = [path for path in app.rglob(name) if path.is_dir() and not path.is_symlink()]
@@ -203,17 +225,19 @@ def verify_release(app, source_sha, tag, receipt_path, *, report=None):
     symbols = command(["nm", "-m", main], report)
     defined = "\n".join(line for line in symbols.splitlines() if "(undefined)" not in line)
     markers = {"native_music": "LLStreamingAudio_CoreAudio", "webrtc_voice": "LLWebRTCVoiceClient",
-               "openht_decoder": "openhtj2k_decoder", "openjpeg_encoder": "_opj_encode"}
+               "pnj_decoder": "_pnj2k_codestream_decode", "pnj_planes_decoder": "_pnj2k_codestream_decode_planes",
+               "openjpeg_encoder": "_opj_encode"}
     report["compiled_features"] = {}
     for feature, marker in markers.items():
         lines = [line for line in defined.splitlines() if marker in line]
-        if feature == "openjpeg_encoder":
-            lines = [line for line in lines if re.search(r"\b_opj_encode\b", line)]
+        if feature in ("openjpeg_encoder", "pnj_decoder", "pnj_planes_decoder"):
+            lines = [line for line in lines if re.search(r"\b" + re.escape(marker) + r"\b", line)]
         report["compiled_features"][feature] = dict(defined_symbol_count=len(lines), examples=lines[:3])
         require(lines, f"Missing compiled {feature} symbol evidence")
-    selected_marker = b"OpenHTJ2K 0.27.0 decode;"
-    require(contains_bytes(main, selected_marker), "Missing selected OpenHTJ2K decoder engine-info marker")
-    report["compiled_features"]["openht_engine_info_marker"] = selected_marker.decode()
+    require("openhtj2k_decoder" not in defined, "Test-only OpenHTJ2K decoder must not be linked into the viewer")
+    selected_marker = b"pnj2k 0.3.0 floating-point decode;"
+    require(contains_bytes(main, selected_marker), "Missing selected PNJ2K decoder engine-info marker")
+    report["compiled_features"]["pnj_engine_info_marker"] = selected_marker.decode()
     validate_license(app, receipt, report)
     report["tool_versions"] = {
         "xcode": command(["xcodebuild", "-version"], report, optional=True).strip(),
@@ -230,12 +254,12 @@ def main(argv=None):
     parser.add_argument("app", type=Path)
     parser.add_argument("--source-sha", required=True)
     parser.add_argument("--tag", required=True)
-    parser.add_argument("--openht-receipt", required=True, type=Path)
+    parser.add_argument("--pnj-receipt", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args(argv)
     report = {}
     try:
-        verify_release(args.app, args.source_sha, args.tag, args.openht_receipt, report=report)
+        verify_release(args.app, args.source_sha, args.tag, args.pnj_receipt, report=report)
     except (ValidationError, OSError, ValueError, plistlib.InvalidFileException) as error:
         report.update(success=False, error=str(error))
     args.output.parent.mkdir(parents=True, exist_ok=True)

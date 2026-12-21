@@ -73,7 +73,10 @@ jobs:
         uses: actions/cache@v6
         with:
           path: .cache/vcpkg-binaries
-          key: native-arm64-${{ steps.toolchain.outputs.identity }}-${{ hashFiles('indra/vcpkg*.json', 'indra/cmake/ports/**', 'indra/cmake/triplets/**', 'tools/metal/build-requirements.txt') }}
+          key: native-arm64-pnj79ea20-rust1.100.1-${{ steps.toolchain.outputs.identity }}-${{ hashFiles('indra/vcpkg*.json', 'indra/cmake/ports/**', 'indra/cmake/triplets/**', 'tools/metal/build-requirements.txt', 'tools/metal/build_pnj2k.sh', 'tools/metal/bootstrap_native.sh', 'tools/metal/build.sh', 'indra/cmake/PNJ2K.cmake', '.github/actions/setup-native/action.yaml', 'tools/metal/Brewfile') }}
+          restore-keys: |
+            native-arm64-pnj79ea20-rust1.100.1-${{ steps.toolchain.outputs.identity }}-
+            native-arm64-${{ steps.toolchain.outputs.identity }}-
       - name: Bootstrap and configure
         run: |
           set -euo pipefail
@@ -81,9 +84,9 @@ jobs:
           tools/metal/build.sh bootstrap
           tools/metal/build.sh configure
       - name: Compile viewer, Metal library and selected CPU tests
-        run: tools/metal/build.sh build --target alchemy-bin llcommon_tests llcorehttp_tests seed_capability_grant_contract_test avatar_attachment_recovery_test reconstruction_eligibility_test llprimitive_tests llcircuit_test lltinygltfhelper_tests seated_crossing_kill_contract_test inventory_focus_contract_test
+        run: tools/metal/build.sh build --target alchemy-bin llcommon_tests llcorehttp_tests seed_capability_grant_contract_test avatar_attachment_recovery_test reconstruction_eligibility_test llprimitive_tests llcircuit_test lltinygltfhelper_tests seated_crossing_kill_contract_test inventory_focus_contract_test llimage_tests alpnj2k_test
       - name: Run selected CPU tests
-        run: tools/metal/build.sh test -R '^(llcommon_tests|llcorehttp_tests)/|^(llprimitive_tests/llmodel_test|llcircuit_test/llcircuit_test|lltinygltfhelper_tests/lltinygltfhelper_test)$|^newview/(seed_capability_grant_contract|avatar_attachment_recovery|reconstruction_eligibility|voice_provisioning_contract|voice_channel_lifetime_contract|conference_invitation_contract|seated_crossing_kill_contract|inventory_focus_contract)$'
+        run: tools/metal/build.sh test -R '^(llcommon_tests|llcorehttp_tests)/|^(llprimitive_tests/llmodel_test|llcircuit_test/llcircuit_test|lltinygltfhelper_tests/lltinygltfhelper_test)$|^newview/(seed_capability_grant_contract|avatar_attachment_recovery|reconstruction_eligibility|voice_provisioning_contract|voice_channel_lifetime_contract|conference_invitation_contract|seated_crossing_kill_contract|inventory_focus_contract)$|^(llimage_tests/alopenhtj2k_test|alpnj2k_test/alpnj2k_test)$'
       - name: Static analysis against native compilation database
         env:
           CLANG_TIDY: ${{ steps.llvm.outputs.clang_tidy }}

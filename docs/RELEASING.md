@@ -23,7 +23,7 @@ actual signature identity and `spctl --assess --type execute` for the local poli
 result. These checks do not create a Developer ID signature or notarization.
 
 For an alpha-format package, `verify_release.py` joins source SHA, bundle version,
-owned imports/features, licenses and the actual OpenHTJ2K archive receipt. It also
+owned imports/features, licenses and the actual pinned PNJ2K archive receipt. It also
 checks the packaged main executable's build-version record: SDK >=27.0 and
 deployment target 26.0. The verifier host's SDK is not evidence of the package's
 compiled SDK:
@@ -31,7 +31,7 @@ compiled SDK:
 ```sh
 python3 tools/metal/verify_release.py '/absolute/review/Viewer.app' \
   --source-sha FULL_SOURCE_SHA --tag VERSION.REVISION-alphaN \
-  --openht-receipt "$PWD/.cache/alchemy-deps/openhtj2k/build-receipt.json" \
+  --pnj-receipt "$PWD/.cache/alchemy-deps/pnj2k/build-receipt.json" \
   --output /absolute/review/build-provenance.json
 ```
 
@@ -41,6 +41,12 @@ application verification and actual signing status. Hash the distributed archive
 and verify the extracted copy again. Keep account data, sessions and captures out
 of public packages. Use [viewer-build](../.agents/skills/viewer-build/SKILL.md) for
 the complete review identity/cleanup contract.
+
+PNJ2K is the sole production pixel decoder; OpenJPEG remains responsible for
+header parsing and encoding. The required receipt records the pinned PNJ2K source,
+Rust 1.100.1 build inputs and archive identity. Package checks also verify the
+decoder marker and packaged dependency notices. OpenHTJ2K is a test/benchmark
+reference only, with no runtime selector or decode fallback in the viewer.
 
 ## Manual GitHub workflow
 
@@ -78,7 +84,7 @@ Publication requires a separate explicit owner decision and `publish=true` for
 the reviewed source/tag/channel. The workflow checks existing tag identity and
 refuses an existing release, builds pinned public dependencies, validates source
 and version before compilation, builds one ARM64 package, verifies owned graphics
-imports and  OpenHTJ2K, checks strict codesign integrity, verifies ZIP extraction,
+imports and PNJ2K, checks strict codesign integrity, verifies ZIP extraction,
 and produces checksums/provenance. Publication creates a tag only if absent,
 creates a draft prerelease with those exact assets, then publishes it. It never
 moves an existing tag or overwrites an existing release. This is an alpha release

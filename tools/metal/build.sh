@@ -34,13 +34,28 @@ CHANNEL="${AL_METAL_CHANNEL:-Alchemy Native Development}"
 case "$ACTION" in
   bootstrap) exec tools/metal/bootstrap_native.sh "$@" ;;
   configure)
-    [[ -f "$DEPS/openhtj2k/build-receipt.json" && -f "$DEPS/master-message-template/message_template.msg" ]] || {
+    [[ -f "$DEPS/pnj2k/build-receipt.json" && -f "$DEPS/master-message-template/message_template.msg" ]] || {
       echo 'Missing public dependency bootstrap. Run tools/metal/build.sh bootstrap first.' >&2; exit 2;
     }
     DEPS="$(cd "$DEPS" && pwd -P)"
     tests=OFF
     package=OFF
-    [[ "$MODE" != tests ]] || tests=ON
+    dependency_arguments=(
+      "-DAL_PNJ2K_SOURCE_DIR=$DEPS/pnj2k/source"
+      "-DAL_PNJ2K_LIBRARY=$DEPS/pnj2k/build/target/aarch64-apple-darwin/release/libpnj2k_capi.a"
+      "-DAL_PNJ2K_BUILD_RECEIPT=$DEPS/pnj2k/build-receipt.json"
+    )
+    if [[ "$MODE" == tests ]]; then
+      tests=ON
+      [[ -f "$DEPS/openhtj2k/build-receipt.json" ]] || {
+        echo 'Missing OpenHTJ2K CPU-test reference. Run AL_METAL_MODE=tests tools/metal/build.sh bootstrap first.' >&2; exit 2;
+      }
+      dependency_arguments+=(
+        "-DAL_OPENHTJ2K_SOURCE_DIR=$DEPS/openhtj2k/source"
+        "-DAL_OPENHTJ2K_LIBRARY=$DEPS/openhtj2k/build/libopenhtj2k.a"
+        "-DAL_OPENHTJ2K_BUILD_RECEIPT=$DEPS/openhtj2k/build-receipt.json"
+      )
+    fi
     [[ "$MODE" != release ]] || package=ON
     # Release-only dependency triplet is intentional: all supported modes use
     # optimized ports. AL_METAL_CONFIG=Debug needs a separate custom build.
@@ -54,9 +69,7 @@ case "$ACTION" in
       -DAL_ENABLE_RELEASE_DEBUG_LOGGING=OFF -DAL_USE_SENTRY=OFF \
       -DAL_CHANNEL:STRING="$CHANNEL" -DAL_GRID=agni \
       -DAL_TEMPLATE_VERIFIER_MASTER_URL="file://$DEPS/master-message-template/message_template.msg" \
-      -DAL_OPENHTJ2K_SOURCE_DIR="$DEPS/openhtj2k/source" \
-      -DAL_OPENHTJ2K_LIBRARY="$DEPS/openhtj2k/build/libopenhtj2k.a" \
-      -DAL_OPENHTJ2K_BUILD_RECEIPT="$DEPS/openhtj2k/build-receipt.json" "$@"
+      "${dependency_arguments[@]}" "$@"
     ;;
   build|test|package)
     [[ -f "$BUILD_DIR/CMakeCache.txt" ]] || { echo "Missing configured build: $BUILD_DIR" >&2; exit 2; }

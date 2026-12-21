@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-864 -->
+<!-- next-defect-id: PPD-865 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -21042,3 +21042,22 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-20: Both lifecycle repairs and group/conference support compile in70220. Native on-device and exact-source checks pass; owner keeps current viewer running, so the candidate remains unlaunched and no real IM test or source publication is claimed.
 
 - 2026-12-21: Owner authorizes scoped main/push/Alpha25 publication after qualified70220 handoff. Runtime group/history confirmation is not inferred from that instruction; status remains ready_for_owner.
+
+## PPD-864 — Lazy texture purge debits a stale body size after progressive rewrite
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue157 scene-loading/cache investigation
+- Discovered: 2026-12-21
+- Original reference: Native main1cbad870fd; LLTextureCache::purgeTexturesLazy retains an Entry snapshot across service admissions, validates only UUID/index before LLTextureCache::removeEntry subtracts snapshot.mBodySize. A normal same-UUID/index doWrite can have replaced that body with a different size.
+- Evidence: [Issue157](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/157), [source/log investigation](research/issue-157-scene-revisit-20261221.md), [task ledger](work/active/issue-157-scene-revisit.md). Private actual-source control extracts14unchanged production methods and uses real synthetic index/body files through documented boundary adapters.
+- Next action: Repair the size/identity accounting boundary locally, preserving header locking, stale-slot checks, write retirement and error paths; re-run the positive/interleaved-rewrite controls and relevant real cache tests before owner review. No production fix is present yet.
+- Verification: Baseline positive15/15checks pass. Interleaved normal100→200byte body rewrite passes23checks/fails1: total400B while map/index/files contain300B after purge. ASan/UBSan report no errors. Sequential component control is not a full worker-thread/viewer test or proof of occurrence in the owner's session.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-21: Registered before behavioral repair during read-only issue157 investigation. A subsequent openAndReadEntries rebuild resets the total, including at the next lazy collection; monotonic session-long accumulation is not claimed. Inflated totals can request collection early, but live unnecessary eviction and the reported subjective revisit slowdown remain unproved. Inherited read-recency policy is separate. Viewer/cache/settings remain unchanged.
+
+- 2026-12-21: Owner authorizes PNJ decoder promotion/main/release after the Home comparison. This leaves the stale purge debit unchanged; decoder gains do not prove the subjective revisit cause or resolve PPD864. Keep this record and Issue157 open for the independent accounting repair.

@@ -1,7 +1,7 @@
 # Build the native macOS viewer
 
 This fork builds **only on Apple Silicon macOS**, natively as ARM64. The supported
-viewer uses Metal and OpenHTJ2K for texture pixel decoding. The upstream
+viewer uses Metal and pinned PNJ2K for texture pixel decoding. The upstream
 [cross-platform guide is archived](../docs/archive/upstream-build-20261129.md).
 
 ## Prerequisites
@@ -26,14 +26,29 @@ source .venv/bin/activate
 python3 -m pip install -r tools/metal/build-requirements.txt
 ```
 
+PNJ2K requires `rustc` and `cargo` **1.100.1**. The Homebrew list includes `rustup`;
+install the pinned toolchain and select its binaries for this shell without
+changing the global default:
+
+```sh
+PNJ_RUSTUP="$(brew --prefix rustup)/bin/rustup"
+"$PNJ_RUSTUP" toolchain install 1.100.1 --profile minimal --no-self-update
+PNJ_RUST_BIN="$(dirname "$("$PNJ_RUSTUP" which --toolchain 1.100.1 rustc)")"
+export PATH="$PNJ_RUST_BIN:$PATH"
+```
+
+An existing exact-version `rustc`/`cargo` pair is also accepted. The decoder helper
+checks both versions and records them; it does not install Rust or change the
+machine's selected toolchain.
+
 The tested frontend versions are CMake 4.4.4, Ninja 1.13.2 and Python 3.14.6;
 Python dependencies are pinned in the requirements files. Ordinary Homebrew
 build tools are listed by package name; record the actual compiler, SDK and
 dependency inputs with each build. Static analysis has a separate exact LLVM
 version contract: use [QUALITY](../docs/QUALITY.md) for its provisioning and
 controlled upgrade procedure rather than assuming a floating LLVM package is
-baseline-compatible. Rust, .NET, private
-vcpkg registry credentials and proprietary SDKs are unnecessary for this path.
+baseline-compatible. .NET, private vcpkg registry credentials and proprietary SDKs
+are unnecessary for this path.
 Allow substantial disk space and time for the first build: vcpkg prepares pinned
 public ports. It compiles many from source and extracts vendor ARM64 binaries
 for ports such as CEF; their versions and archive hashes are pinned in the
@@ -72,13 +87,19 @@ tools/metal/build.sh build
 The source's submodule pins select vcpkg and Dullahan.
 
 `bootstrap` downloads public source inputs and builds the accepted decoder in
-`.cache/alchemy-deps/`. It uses the existing provenance-producing
-`build_openhtj2k.sh`: clean OpenHTJ2K revision
-`72ea0450d2b522a88e7dbb9c1a9c164fb029c1f2`, M1 tuning, ARM64-only static archive,
-macOS 26.0 deployment target and a receipt checked by CMake. A source SHA alone
-cannot authenticate an arbitrary decoder archive. The message-template checkout
-is pinned at `9e1954e67f9ff99e0a6335457cda92a9f84a02a1`. No decode fallback exists;
-OpenJPEG header parsing and encoding remain separate supported functions.
+`.cache/alchemy-deps/`. `build_pnj2k.sh` builds PNJ2K 0.3.0 / C ABI 7 at clean
+revision `79ea20a8f5e14b0086538a2f9615972b3724b388`, using the pinned Rust toolchain,
+floating-point decode and ARM64 runtime SIMD selection. Its ARM64-only static
+archive targets macOS 26.0. CMake validates the source, archive and receipt at
+`DEPS/pnj2k/build-receipt.json`, where `DEPS` is `AL_METAL_DEPS_DIR` or the default
+`.cache/alchemy-deps`. A source SHA alone cannot authenticate an arbitrary decoder
+archive. The message-template checkout is pinned at
+`9e1954e67f9ff99e0a6335457cda92a9f84a02a1`.
+
+PNJ2K is required for every production profile, with no runtime decoder selector
+or fallback. OpenJPEG header parsing and encoding remain separate supported
+functions. The tests profile additionally builds pinned OpenHTJ2K as a
+test/benchmark reference; it is not linked into the production viewer.
 
 The default is Ninja, Release configuration, channel `Alchemy Native Development`,
 with optimized release-only vcpkg ports. The build directory is
@@ -125,7 +146,7 @@ custom CMake build if needed. Additional CMake arguments follow `configure`.
 required for a compilation database used by [static analysis](../docs/QUALITY.md).
 
 `AL_METAL_BUILD_DIR`, `AL_METAL_DEPS_DIR`, `AL_METAL_CHANNEL`, `AL_METAL_JOBS`
-(default 3, decoder accepts 1–8) and `AL_METAL_PACKAGE_DIR` override paths, channel,
+(default 3, decoder bootstrap accepts 1–4) and `AL_METAL_PACKAGE_DIR` override paths, channel,
 parallelism and local package output. Paths are resolved from the repository root;
 quote paths containing spaces. Never reuse a cache that configured another source
 worktree. For changed dependency pins, re-run bootstrap and configure; keep old
@@ -151,7 +172,7 @@ private decoder archive to bypass the receipt gate.
 
 ## Troubleshooting and evidence
 
-A missing OpenHTJ2K path/receipt means bootstrap was omitted or `AL_METAL_DEPS_DIR`
+A missing PNJ2K path/receipt means bootstrap was omitted or `AL_METAL_DEPS_DIR`
 differs between commands. A changed/dirty pinned source fails closed; inspect it
 before choosing a new empty dependency directory. Do not select another decoder.
 A missing submodule needs `git submodule update --init --recursive`. A failed

@@ -76,4 +76,12 @@ if(AL_BUILD_TESTS)
     BENCH_SOURCES tests/alg1decode_corpus_test.cpp
     LIBRARIES llimage ll::openjpeg
   )
+  # Independent reference codec is linked only into this compatibility test.
+  include(OpenHTJ2K)
+  al_add_test_binary(
+    alpnj2k_test
+    PROJECT llimage
+    SOURCES tests/alpnj2k_test.cpp
+    LIBRARIES llimage ll::openjpeg ll::openhtj2k
+  )
 endif()

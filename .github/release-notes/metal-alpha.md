@@ -1,19 +1,19 @@
-Alchemy Metal Alpha 25 is an Apple Silicon preview for **macOS 26 or later**.
+Alchemy Metal Alpha 26 is an Apple Silicon preview for **macOS 26 or later**.
 
-## Changes since Alpha 24
+## Changes since Alpha 25
 
-- Adds native Apple translation to group and conference IMs, with the same
-  **Send in**, **Receive in** and **Write in** choices as direct IMs.
-- Keeps your language choices when you add a participant to a direct IM.
-  Incoming messages from each participant are detected and translated separately.
-- Preserves drafts when translation cannot finish and prevents late results from
-  sending into a different conversation. Original incoming messages stay visible.
-- Your outgoing original and its translation appear together in the live group
-  conversation. Saved group transcripts retain the text that was sent.
+- Uses **pnj2k 0.3.0** as the required texture pixel decoder, with no experimental
+  switch or automatic decoder fallback. OpenJPEG continues header parsing and
+  encoding; the compressed texture cache remains compatible.
+- Keeps decoded previews in a separate, UUID-validated cache. Legacy previews
+  are preserved before shared cache slots can change.
+- In a Home comparison on M1 Max, decode-call wall time fell about **46%** and
+  decoder admission wait fell about **83%**. The sampled loading queues settled
+  at roughly 33–35 seconds with either decoder: no end-to-end loading-time or FPS
+  gain is claimed. Decoded images still waited for downstream creation/upload.
 
-Translation uses installed on-device Apple language models and remains optional
-for each conversation. Use **Languages…** in the chat's translation controls when
-a needed model is missing.
+Group and conference IM translation from Alpha 25 is retained, including per-chat
+language choices and continuity when adding participants to a direct IM.
 
 ## Rendering and installation
 
@@ -37,7 +37,7 @@ Spatial or Temporal. Scaled modes keep the interface at native resolution and
 retain full-size shadow budgets. Experimental 67% Aurora Temporal has its own
 sharpening control. Unsupported views report their effective fallback.
 
-This preview uses native Metal rendering and OpenHTJ2K for texture pixel decoding.
+This preview uses native Metal rendering and pnj2k for texture pixel decoding.
 Parcel music, WebRTC and media functionality are retained. Hosted packages use
 Xcode 27.2 and verify SDK 27 or later; the minimum runtime remains macOS 26.
 
