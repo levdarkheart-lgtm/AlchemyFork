@@ -24,7 +24,7 @@ class PNJReceiptGateTests(unittest.TestCase):
                   actual_revision=REVISION, actual_arch="arm64", abi=7,
                   archive=b"!<arch>\nPNJ2K receipt gate fixture",
                   receipt_present=True, remove_field=None,
-                  platform=True, architectures="arm64", post_write=None):
+                  platform=True, architectures="arm64", post_write=None, kakadu=False):
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory).resolve()
             source, tools = base / "source", base / "bin"
@@ -75,6 +75,7 @@ class PNJReceiptGateTests(unittest.TestCase):
                        "project(PNJReceiptGate LANGUAGES CXX)\n"
                        f"set(APPLE {'TRUE' if platform else 'FALSE'})\n"
                        f'set(CMAKE_OSX_ARCHITECTURES "{architectures}")\n')
+            content += f"set(AL_USE_KDU {'ON' if kakadu else 'OFF'})\n"
             if retired_switch is not None:
                 content += f"set(AL_EXPERIMENTAL_PNJ2K {retired_switch})\n"
             if dependency_present:
@@ -90,6 +91,12 @@ class PNJReceiptGateTests(unittest.TestCase):
             result = subprocess.run(["cmake", "-S", str(project), "-B", str(base / "build")],
                                     env=environment, capture_output=True, text=True, timeout=30)
             return result.returncode, result.stdout + result.stderr, calls.exists()
+
+    def test_unsupported_header_encoding_backend_is_rejected(self):
+        code, output, called = self.configure(kakadu=True)
+        self.assertNotEqual(0, code)
+        self.assertIn("requires the open-source JPEG2000 header/encoding", output)
+        self.assertFalse(called)
 
     def test_explicit_matching_native_release_is_accepted(self):
         code, output, called = self.configure()
