@@ -7,8 +7,8 @@
 - Authorization: owner explicitly requests main merge, GitHub push and release after qualified70264 handoff (21December2026). This authorizes publication of the six-fix scope; no additional live-feature test result is asserted. Existing viewer stays untouched without log monitoring by explicit override.
 - Validation plan: meaningful focused failure/reentrancy/lifetime/clipboard controls, relevant native CPU suites, canonical native build, app/source/decoder/signature checks, harness/strict graphics audit. No FPS claim or performance campaign.
 - Host: M1 Max ARM64/macOS27.3/Xcode27.3. Release pin remains Xcode27.2; local SDK27.3 interpolation regression remains separate.
-- Status: all six repairs qualified in combined70264; owner authorizes scoped main/push/release. Promotion in progress.
-- Remaining: guarded PR/main integration and immutable-source release dispatch; retain any unexecuted live-feature coverage. Raw evidence stays private.
+- Status: merged through PR162 at8af53cf14c; local/GitHub main synchronized. Owner-authorized Alpha28 dispatched from immutable8af53cf14c, publication still in progress.
+- Remaining: hosted native/release outcome and retained unexecuted live-feature coverage. Do not redispatch Alpha28; raw evidence stays private.
 
 ## Integrated changes and reference contracts
 
@@ -58,3 +58,11 @@ The canonical build, affected tests and packaged-app checks are complete. Do not
 - Fresh origin/main remains `3d0cfdf386cefe8e899239ab26458b93476f10d3`; it is the recorded/tested base. Full proposed diff reviewed for scope and temporary code before publication. No temporary production diagnostics, experiments or unused branches were added; retained fixtures are regression coverage. Independent review recorded separately.
 - Application/tool/build inputs remain byte-identical to qualified70264/source5e09d9ade6. Later changes are evidence/authorization records only; no repeated native build or viewer run required for those text changes.
 - Repository actor is levdarkheart-lgtm. Main has no branch protection or applied rulesets at preflight; required hosted checks are absent. Optional hosted checks and actual merge/release dispatch will be reported distinctly from local test results.
+
+## Merge and release receipts
+
+- [PR162](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/162) merged with expected-head guard `9461216e7bc3dcdaefd8f2e1ff3bc696ab09196a` into main `8af53cf14cf228c881d5e08e52b852c34dbeb97d`; Issue161 auto-closed. Actual merged tree `f2311b95de807e95b9bb45fb39c62412a91b90a7` equals the reviewed PR head/prospective merge tree. Production/build/tool inputs equal qualified70264/source5e09d9ade6. Local main fast-forwarded cleanly to the same SHA; existing app untouched.
+- Fresh protection404 and empty rulesets plus required-check query establish no configured required checks. Optional PR checks were queued at merge; documentation/tooling subsequently passed, native compile/CPU remains pending at this receipt. They are not relabeled local or hosted passes.
+- Next-unused Alpha28 checked against releases, tags and dispatch history. Actual command: `gh workflow run tag-release.yaml --repo levdarkheart-lgtm/AlchemyFork --ref main -f source_ref=8af53cf14cf228c881d5e08e52b852c34dbeb97d -f alpha_number=28 -f channel='Alchemy Native Preview' -F publish=true`. No explicit release_tag override; source count70267 derives expected `26.4.0.70267-alpha28`.
+- [Release run50926548227](https://github.com/levdarkheart-lgtm/AlchemyFork/actions/runs/50926548227) exists and is **in_progress** with the exact source SHA/title. Source/header/package gates and existing Xcode27.2 pin remain in the dispatched workflow. Publication/package completion is not yet established. Do not create a duplicate run or claim the release is available before completion.
+- This receipt update changes documentation only; no source build, viewer launch, settings change or log collection. Private sanitized API/dispatch/app/qualification receipts remain under `issue-161-upstream-six/promotion-alpha28/` and its parent. Runtime PPD owner verification remains pending even though implementation issue is shipped/closed.
