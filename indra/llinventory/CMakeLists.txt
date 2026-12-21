@@ -66,6 +66,7 @@ if(AL_BUILD_TESTS)
       tests/llparcel_test.cpp
       tests/llpermissions_test.cpp
       tests/llsaleinfo_test.cpp
+      tests/llsettingsblender_test.cpp
       tests/llsettingssky_test.cpp
       tests/lluserrelations_test.cpp
     # The asset type table's lookups, and the inventory reader that makes them.

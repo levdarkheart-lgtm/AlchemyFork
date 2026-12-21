@@ -762,6 +762,8 @@ bool LLSettingsBase::Validator::verifyStringLength(LLSD &value, U32, S32 length)
 void LLSettingsBlender::update(const LLSettingsBase::BlendFactor& blendf)
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_ENVIRONMENT;
+    // Completion may release the last external owner before this call updates the target.
+    const ptr_t hold = shared_from_this();
     F64 res = setBlendFactor(blendf);
     llassert(res >= 0.0 && res <= 1.0);
     (void)res;
@@ -770,11 +772,14 @@ void LLSettingsBlender::update(const LLSettingsBase::BlendFactor& blendf)
 
 F64 LLSettingsBlender::setBlendFactor(const LLSettingsBase::BlendFactor& blendf_in)
 {
+    ptr_t hold;
     LLSettingsBase::TrackPosition blendf = (F32)blendf_in;
     llassert(!std::isnan(blendf));
     if (blendf >= 1.0)
     {
-        triggerComplete();
+        // Looping blenders call this during construction with a factor below 1.
+        // Acquire shared ownership only on completion, and keep it through the member reads below.
+        hold = triggerComplete();
     }
     blendf = llclamp(blendf, 0.0f, 1.0f);
 
@@ -791,7 +796,7 @@ F64 LLSettingsBlender::setBlendFactor(const LLSettingsBase::BlendFactor& blendf_
     return blendf;
 }
 
-void LLSettingsBlender::triggerComplete()
+LLSettingsBlender::ptr_t LLSettingsBlender::triggerComplete()
 {
     LL_PROFILE_ZONE_SCOPED_CATEGORY_ENVIRONMENT;
     if (mTarget)
@@ -799,6 +804,7 @@ void LLSettingsBlender::triggerComplete()
     LLSettingsBlender::ptr_t hold = shared_from_this();   // prevents this from deleting too soon
     mTarget->update();
     mOnFinished(shared_from_this());
+    return hold;
 }
 
 //-------------------------------------------------------------------------
@@ -817,6 +823,7 @@ bool LLSettingsBlenderTimeDelta::applyTimeDelta(const LLSettingsBase::Seconds& t
 
     if (mTimeSpent > mBlendSpan)
     {
+        // Completion can release this blender; do not access members afterward.
         triggerComplete();
         return false;
     }
