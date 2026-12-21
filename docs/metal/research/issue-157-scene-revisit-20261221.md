@@ -143,5 +143,91 @@ Owner additionally requests testing [pnj2k](https://github.com/AlchemyViewer/pnj
 Pinned source main79ea20a8f5e14b0086538a2f9615972b3724b388 is a separate native
 ARM64-capable Rust codec, version0.3.0/CABI7, MIT OR Apache-2.0. Its published
 claims are not a measured comparison with our pinned OpenHTJ2K on M1Max.
-Independent local build/correctness/performance results will be appended; no
-application integration, performance claim or decoder replacement is made here.
+The independent local build/correctness/performance results follow. No
+application integration, whole-viewer speedup or decoder replacement is claimed.
+
+### Completed independent comparison
+
+**pnj2k is worth a local viewer trial.** On this M1Max, its equivalent standalone
+decode-to-U8 batches take44–47% less time than the installed OpenHTJ2K baseline,
+approximately1.8–1.9times the throughput. This does not establish a scene-loading
+or FPS gain, and it does not yet qualify a production decoder replacement.
+
+The upstream clone remains clean. `cargo build --locked --release --target
+aarch64-apple-darwin -p pnj2k-capi -p pnj2k-cli` succeeds with private build/cache
+paths; Rust1.100.1, upstream release codegen-units1/thinLTO/runtime NEON dispatch,
+no Rayon/mimalloc or oracle decoder. C++ adapters link the CAPI static library and
+the existing pinned ARM64 OpenHTJ2K archive. OpenHT source72ea0450d2b522a88e7dbb9c1a9c164fb029c1f2,
+archive SHA2566eb4385d291e3eebf666dd76a44bfaa418562a2d84336eba9fb6a6393e29360a,
+is the installed Release/NEON/apple-m1-tuned baseline. PNJ uses its upstream
+generic ARM64 release configuration, not target-cpu=native. Exact commands,
+compiler/linker output, hashes and architecture receipts remain private. The
+only adapter linker warnings are duplicate-lSystem notices; build exits are0.
+
+A bounded read-only current-cache extraction supplies96complete textures
+(43RGB/53RGBA,26reversible/70irreversible,4–2048pixels) and24naturally partial
+textures (13RGB/11RGBA). It reads32,779,947source bytes in0.50s, checks selected
+entry/prefix/body stability and makes no cache writes. Copies are anonymous,
+local and never uploaded. The balanced size/component sample is not weighted
+by this scene's texture frequency. Eighteen tracked public raw streams add
+separate compatibility coverage. All138copied streams match their hashes/sizes;
+all manifests and legal-present-header reduction bounds validate. The historical
+November192/48corpus was not found and is not claimed as reused. First-version
+extractor/parser guards were corrected and peer-reviewed before cache access.
+
+Every request gets a fresh decoder with one codec caller; outer concurrency is
+1or4. Both adapters produce top-down unsigned8interleaved pixels. The OpenHT
+adapter uses the same safe input-copy/invoke_line_based interface as current
+production. PNJ gets caller-owned output and no extra colour-conversion flags.
+File reads, hashes and pixel dumps are outside measured rounds; output allocation,
+normalization and worker creation/join are included. No production hot path or
+diagnostic instrumentation is added.
+
+Serial order per workload is OpenHT→PNJdefault→PNJforced-float→OpenHT, each
+1warmup plus3measured rounds. Each command is bounded120s. The existing viewer
+continues running, so CPU load is not isolated; no simultaneous codec builds or
+other comparison runs compete. pmset reports no recorded thermal/performance
+warning at either boundary, which is not continuous clock/frequency proof.
+
+| Workload | Outer workers | OpenHT before/after median batch | PNJ default | PNJ forced float |
+| --- | ---: | ---: | ---: | ---: |
+| 96full-resolution requests | 1 | 3,672.8/3,664.4ms | 2,053.6ms | 2,015.4ms |
+| 96full-resolution requests | 4 | 1,094.2/1,022.6ms | 559.9ms | 557.2ms |
+| 384mixed-resolution requests | 1 | 6,046.6/6,046.5ms | 3,259.4ms | 3,252.2ms |
+| 384mixed-resolution requests | 4 | 1,570.9/1,569.9ms | 845.6ms | 848.7ms |
+
+Mixed means independent requests for full and reduced resolutions of the same
+96complete inputs, not reuse of one decoder across refinement. Time reductions
+use the midpoint of the two OpenHT medians. Control drift is0.23%,6.55%,0.002%
+and0.06% respectively; even the faster full/four-worker control remains far
+slower than PNJ. All16timing commands exit0 with zero decode failures. No timing
+claim is made for partial inputs while reconstruction equivalence remains open.
+
+### Output compatibility and remaining boundary
+
+Separate9command correctness runs cover384complete+96partial+72public requests
+per codec. All552requests per codec decode successfully with matching layouts.
+Both PNJ modes exactly match104complete reversible requests and4partial
+reversible requests. Complete lossy output differs in8,014of402,289,360bytes,
+always by1. Public lossy maximum is also1; default changes5,049bytes versus43
+for forced float. These are differences from OpenHT, not an external truth oracle.
+
+Partial lossy output differs more: maximum51, with30of96partial requests/12of24
+images exceeding1;16requests/6images exceed8;2requests/1image exceed32. Maxima
+at reductions0/1/2/3 are51/40/26/24. Forced float reduces changed bytes from
+3,568,124to2,542,620of108,288,640 but does not remove those larger differences.
+PNJ documents rollback of incomplete coding contributions; OpenHT exhausted
+arithmetic bytes are filled differently. That is a plausible reconstruction-policy
+explanation, not proof either output is wrong. Partial textures are ordinary
+viewer input, so this needs explicit review before adoption.
+
+Before a local viewer trial, qualify5component bake/auxiliary channel ranges,
+row orientation, progressive byte limits and status semantics; maintain existing
+cancellation/exact-generation ownership and completion retirement. Decide fast
+raw-cache compatibility explicitly so old previews cannot mask a new decoder.
+Malformed/truncated/resource-limit checks, Rust/toolchain/static-library/license
+packaging and other supported Apple Silicon SIMD paths remain. No additional
+decoder fallback is proposed. Only the installed OpenHTJ2K pixel route remains
+in the product. A faster codec will not repair HTTP403 responses or remove the
+native downstream publication budget; measure useful visible loading only after
+an independently qualified viewer integration.

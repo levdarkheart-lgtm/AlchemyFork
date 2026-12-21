@@ -60,9 +60,10 @@ numeric extraction with sample endpoints, log-watch receipts, source audits,
 read-only cache metadata and cache-purge-control receipts/source/binaries/logs.
 Raw logs, names, locations, asset identifiers and decoded pixels stay private.
 
-Next: finish the standalone pnj2k comparison, then report its actual benefit and
-compatibility limits. A bounded PPD864 repair can be evaluated independently of
-codec replacement. Read-recency is an intentional inherited approximate policy;
+Next: evaluate a local pnj2k viewer trial after progressive/bake/lifetime/cache
+compatibility checks; the completed standalone comparison below shows worthwhile
+CPU throughput. A bounded PPD864 repair can be evaluated independently of codec
+replacement. Read-recency is an intentional inherited approximate policy;
 changing it needs an explicit retention contract and representative IO evidence.
 Do not treat decoder speed alone as end-to-end revisit improvement. Preserve
 generation/cancellation/retirement contracts and add no per-frame instrumentation.
@@ -79,3 +80,34 @@ recovery limits after adding this task. Reflowing existing prose without semanti
 changes resolves them; both the failed and passing logs remain private. No
 native application or shipping tool is changed, so no viewer rebuild or full
 native suite is claimed for this documentation checkpoint.
+
+## Standalone pnj2k result
+
+Pinned79ea20a8f5 source builds cleanly on ARM64. Bounded read-only extraction
+supplies96complete/24naturalpartial cached textures and18public compatibility
+streams; all138private copies pass hash/size/manifest checks. Nine correctness
+commands cover552requests per codec, matching layouts with no failures.
+Complete reversible output is exact; complete lossy maximum byte difference1.
+Partial previews differ by up to51 and remain a real integration boundary.
+
+Root-controlled serial OpenHT/PNJdefault/PNJfloat/OpenHT arms use1warmup/3measured
+rounds,1or4outer workers, one codec caller per image and identical preloaded
+inputs. All16commands exit0 without decode failures. Full96and mixed384request
+batches improve44–47% in wall time, about1.8–1.9times throughput. The report
+retains before/after medians, control drift, configurations and limits. The
+running viewer is preserved; these are CPU batch measurements, not isolated
+scene-load or FPS results. No comparative decode runs overlap builds/each other.
+
+Private pnj2k/ retains upstream source, MIT/Apache notices, build receipts/hashes,
+adapters, correctness dumps/comparisons, corpus stability receipts and all timing
+commands/rounds/thermal boundary text. Root independently checks all9correctness
+exits,552request layouts and reversible exactness, plus all16timing results.
+No shipping source, settings, decoder default or GPU code changes. No product
+build, owner acceptance, push or release. PPD864 is registered and remains unfixed.
+
+Final documentation harness again passes51required files and diff checks pass.
+The first investigation checkpoint is local288b299eaf; the decoder result is
+retained in a second scoped local documentation commit. Issue157 contains only
+sanitized findings. Continuous watcher54302 remains attached to owner46201;
+future Quit/crash and later log content require continued review, not inferred
+success. No owner action is required to preserve this already-running session.
