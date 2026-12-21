@@ -465,6 +465,7 @@ void LLMaterialMgr::onGetAllResponse(bool success, const LLSD& content, const LL
     {
         // *TODO: is there any kind of error handling we can do here?
         LL_WARNS("Materials")<< "failed"<<LL_ENDL;
+        onGetAllFailed(region_id);
         return;
     }
 
@@ -482,6 +483,7 @@ void LLMaterialMgr::onGetAllResponse(bool success, const LLSD& content, const LL
     if (uzip_result != LLUZipHelper::ZR_OK)
     {
         LL_WARNS("Materials") << "Cannot unzip LLSD binary content: " << uzip_result << LL_ENDL;
+        onGetAllFailed(region_id);
         return;
     }
 
@@ -526,6 +528,14 @@ void LLMaterialMgr::onGetAllResponse(bool success, const LLSD& content, const LL
     LL_DEBUGS("Materials")<< "recording that getAll has been done for region id " << region_id << LL_ENDL;
     mGetAllRequested.insert(region_id); // prevents subsequent getAll requests for this region
     mGetAllPending.erase(region_id);    // Invalidates region_id
+}
+
+void LLMaterialMgr::onGetAllFailed(const LLUUID& region_id)
+{
+    // Let individual material requests proceed after a failed regional fetch.
+    mGetAllRequested.insert(region_id);
+    mGetAllPending.erase(region_id);
+    mGetAllCallbacks.erase(region_id);
 }
 
 void LLMaterialMgr::onPutResponse(bool success, const LLSD& content)
@@ -818,13 +828,16 @@ void LLMaterialMgr::processGetAllQueue()
     {
         getall_queue_t::iterator itRegion = loopRegion++;
 
-        const LLUUID& region_id = *itRegion;
+        const LLUUID region_id = *itRegion;
+
+        // launch() runs the coroutine immediately. Its early exits may clear
+        // this region's queues, so publish pending state and retire this entry
+        // before handing control to it.
+        mGetAllQueue.erase(itRegion);
+        mGetAllPending[region_id] = LLFrameTimer::getTotalSeconds();
 
         LLCoros::instance().launch("LLMaterialMgr::processGetAllQueueCoro", boost::bind(&LLMaterialMgr::processGetAllQueueCoro,
             this, region_id));
-
-        mGetAllPending.insert(std::pair<LLUUID, F64>(region_id, LLFrameTimer::getTotalSeconds()));
-        mGetAllQueue.erase(itRegion);   // Invalidates region_id
     }
 }
 
