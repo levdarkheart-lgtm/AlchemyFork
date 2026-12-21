@@ -1,6 +1,6 @@
 # Issues and known limitations
 
-- [Issue157 — scene revisit/cache and decoder investigation](metal/work/active/issue-157-scene-revisit.md): four-hour70220 log shows arrival backlogs/texture403 failures; PPD864 reproduces stale purge accounting without live slowdown attribution. Standalone pnj2k cuts equivalent CPU batches44–47%; complete output qualifies narrowly, partial-preview differences/integration remain. Viewer unchanged; local report only.
+- [Issue157 — scene revisit/cache and PNJ trial](metal/work/active/issue-157-scene-revisit.md): local70235/sourceca6b166e379e has startup-selected PNJ/restart checkbox and safe preview-cache identity. Seven image CTests,308tool tests/1skip and package/source gates pass; actual startup selects/decodesPNJ. Normal PID98741/watcher98743 waits for owner login; Mac locked, visual/in-world acceptance pending. Nothing pushed; PPD864 remains unfixed.
 
 - [Issue155 — group/conference IM translation](metal/work/active/issue-155-group-im-translation.md): local70220/source62dbd6af1c extends per-chat controls and promotion continuity; six focused native/CPU and app gates pass, real conversation acceptance pending; PPD862/863 ready for owner.
 

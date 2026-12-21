@@ -194,3 +194,59 @@ The old owner session is absent at intake. Its previous watcher ended at12:44:36
 with process_absent, no safeQuit or fatal marker; a normal Quit is not inferred.
 No owner viewer was closed by this task. New review startup will get its own
 exact identity and continuous log watch.
+
+## Review70235 ready for owner — sourceca6b166e379e
+
+Canonical final configure selects the existing documented venv:879tests register
+and Python-peer/LLcompiler prerequisites are enabled. This corrects the earlier
+global-Python coverage gap; it does not claim all879tests were run. Both canonical
+viewer builds finish exit0. Final candidate source is
+ca6b166e379efdedf763974dc73737a16265176d; only handoff documentation changes after
+that executable. Seven image CTests/1660assertions pass, tooling308/1skip passes,
+normal-OFF actual core compilation has no PNJ includes/PCH and no PNJ undefined
+symbols, and the final42check cache control passes ASan/UBSan with a meaningful
+UUID-disabled failing control. No full native suite or in-world load/FPS study.
+
+Local70235 app is copied by APFS clone to
+/Users/dekstroza/Applications/Alchemy PNJ2K Texture Review 70235.app, outside the
+worktree. Executable SHA256aef0d44e636c8a353676aec532a3ff6528d7b444edf18b2d660f841d2c859e09.
+ARM64 inspection passes346MachO files. Source/SDK>=27/owned imports/required
+OpenHT reference receipt and compiled features pass verify_release's local
+26.4.0.70235-alpha1 format check; no such release/tag is created. PNJ CAPI defined
+symbols and exact packaged PNJ/Rust notices are independently checked. Deep
+strict ad-hoc signature passes on source and copied app; no DeveloperID or
+notarization claim. Binary/metallib hashes and MachO UUID are in review-app.json.
+
+Isolated startup PID98578 used private profile/cache/session settings only.
+Logs confirm selected pnj2k0.3.0floating-point and actual JPEG2000 pixels decoded
+through PNJ, plus native opaque startup/login-frame presentation. No ERROR/FATAL.
+Fresh-profile optional settings, empty cache directories/first header writes,
+missing CA/favorites and an invalid default proxy setting are retained; source
+shows proxy resets toNone, bundled120certificates load, and image publication
+continues. These are isolated first-run/configuration warnings, not asserted
+PNJ decoder failures or a whole-product clean-log pass. Owned SIGTERM helper
+closes the smoke normally, kernel exit is verified and watcher records safeQuit.
+
+Mac is locked; the CUA attempt cannot observe the UI. No unlock bypass or repeated
+clicking is attempted. Normal-profile exact-binary session PID98741 is then
+started with only a temporary AutoLoginFALSE guard and a private logfile. No
+profile/cache/graphics override. Watcher98743 continuously reviews from startup.
+Actual openFD proves normal AlchemyNext PNJ raw cache and selected logfile.
+Selected engine and actual pixel decoder both announcePNJ; legacy preview
+backup succeeds; no ERROR/FATAL through initial handoff. Remaining normal warnings
+are missing optional crash settings, unknown prior-duration log time for this
+new logfile and channel classified asTest. Visual login readiness/fullscreen,
+in-world appearance, partial preview acceptance and net loading benefit await
+owner. User logs in on return; do not auto-login or start another viewer.
+
+Compare at Preferences→Graphics→Advanced→pnj2k texture decoding: untick and
+restart for OpenHT. The setting is restart-only. The first legacy return rebuilds
+derived previews, so a warm-up matters for a later matched timing test. Ordinary
+compressed-cache budget/eviction policy still applies; no full compressed-cache
+purge was added. Backups preserve original preview bytes and remain private;
+cleanup is a later acceptance boundary. PNJ partial reconstruction may differ
+from OpenHT by more than1 before full bytes arrive, as the earlier report shows.
+
+No push, PR, main merge or release. PPD864 remains open/unfixed. Next action is
+owner Home/teleport/bake/preview testing in this exact70235 candidate; read its
+ongoing normal-watch before new captures or changes.
