@@ -8007,6 +8007,14 @@
     <key>Type</key><string>S32</string>
     <key>Value</key><integer>0</integer>
   </map>
+  <key>RenderMetalTextureUploadsPerFrame</key>
+  <map>
+    <key>Comment</key>
+    <string>Maximum texture uploads started per frame (1–64; default 32). Higher values may load scenes sooner with larger loading-time bursts. Takes effect immediately; byte, in-flight and memory safeguards still apply.</string>
+    <key>Persist</key><integer>1</integer>
+    <key>Type</key><string>S32</string>
+    <key>Value</key><integer>32</integer>
+  </map>
   <key>RenderMetalMainResolutionMode</key>
   <map>
     <key>Comment</key>

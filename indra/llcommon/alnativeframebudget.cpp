@@ -198,6 +198,14 @@ ALNativeFrameBudget& ALNativeFrameBudget::instance()
     return budget;
 }
 
+unsigned ALNativeFrameBudget::setUploadsPerFrame(std::int32_t count)
+{
+    const auto effective = static_cast<unsigned>(std::clamp(count, 1, 64));
+    std::lock_guard lock(mState->mutex);
+    mState->limits.uploads_per_frame = effective;
+    return effective;
+}
+
 void ALNativeCohortCompilationAdmission::notePending(Frame frame) noexcept
 {
     if (!mPendingSince) mPendingSince = frame;

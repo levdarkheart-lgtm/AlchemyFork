@@ -25,7 +25,7 @@ public:
     enum class Reason { admitted, progress, frame_work, in_flight, memory_pressure, draining, invalid_budget };
     struct Limits
     {
-        unsigned uploads_per_frame = 16;
+        unsigned uploads_per_frame = 32;
         unsigned uploads_in_flight = 32;
         std::uint64_t upload_bytes_per_frame = 32ULL * 1024 * 1024;
         std::uint64_t upload_bytes_in_flight = 64ULL * 1024 * 1024;
@@ -213,6 +213,11 @@ public:
     ALNativeFrameBudget& operator=(const ALNativeFrameBudget&) = delete;
     static ALNativeFrameBudget& instance();
     DecodeEstimate beginDecodeEstimate(std::uint64_t bytes, bool known = true);
+
+    // Live advanced setting, clamped to 1..64 before unsigned conversion.
+    // Changes only the ceiling: never refills this frame, revokes credits or
+    // changes byte/in-flight/memory limits. Returns the effective count.
+    unsigned setUploadsPerFrame(std::int32_t count);
 
     // Duplicate/nested or stale frame starts cannot refill the current plan.
     void beginFrame(const FrameInputs&);
