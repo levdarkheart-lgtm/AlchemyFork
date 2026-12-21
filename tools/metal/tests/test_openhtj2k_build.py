@@ -76,8 +76,8 @@ class OpenHTReceiptGateTests(unittest.TestCase):
         self.assertLess(tests.index("if(AL_BUILD_TESTS)"), tests.index("include(OpenHTJ2K)"))
         notices = json.loads((ROOT / "indra/cmake/attribution.json").read_text())
         records = next(value for value in notices.values() if isinstance(value, list) and
-                       any(isinstance(row, dict) and row.get("name") == "PNJ2K" for row in value))
-        self.assertNotIn("when", next(row for row in records if row.get("name") == "PNJ2K"))
+                       any(isinstance(row, dict) and row.get("name") == "pnj2k and Rust runtime" for row in value))
+        self.assertNotIn("when", next(row for row in records if row.get("name") == "pnj2k and Rust runtime"))
         self.assertFalse(any(row.get("name") == "OpenHTJ2K" for row in records if isinstance(row, dict)))
         install = (ROOT / "indra/cmake/ViewerInstall.cmake").read_text()
         self.assertIn('PNJ2K.txt', install)
