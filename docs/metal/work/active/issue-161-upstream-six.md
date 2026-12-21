@@ -32,9 +32,12 @@
 - Three private exact-body fixtures with external boundary substitutes pass ASan/UBSan: RLVa69, toast26, clipboard12 checks. Original controls fail at the expected disabled-cleanup condition, deleted-offer read and null clipboard key. These are **not full linked UI classes/live inventory/server acceptance**. Independent final RLVa/toast consequence review found no blocker.
 - Strict owned-graphics source audit: **0 blocking /0 scan errors** (925 informational compatibility findings). Source audit is not runtime/foreign API proof.
 - Harness passes after regenerating the compact defect index and folding two unchanged historical lines to retain the WORK180-line limit. Initial stale-index/line-limit failures are retained.
-- Initial tooling invocation used system Python without PyYAML and ran while WORK exceeded its limit; failed receipt retained. Re-run uses documented venv after correction; result pending.
+- Initial tooling invocation used system Python without PyYAML and ran while WORK exceeded its limit; failed receipt retained. Documented venv re-run after correction: **311 tests OK /1 optional skip**.
 
 Private evidence: `/Users/dekstroza/.codex/private/alchemy/issue-161-upstream-six/` (build/test logs, source-pinned upstream reviews, sanitizer commands and failing controls). No private recordings or user data uploaded.
+
+- Additional actual canonical HTTP-TU old-code control fails the two expected handle assertions; repaired actual queued-request test passes. Harness return42 differs from plain Catch2 expected2; original wrapper mismatch retained.
+- Regional-material actual-class/source-backed fixture under ASan/UBSan: **4 cases /46 assertions pass**. Unmodified HTTP/unzip failure controls each fail6 retirement assertions; immediate-dispatch control reproduces use-after-free when copying the invalidated region UUID. Synthetic app/world boundary is explicit; real LLSD, materials, signals and coroutines remain. macOS sanitizer abort−6 versus wrapper expected1 is retained, not counted as repaired-code failure.
 
 ## Remaining boundary
 
