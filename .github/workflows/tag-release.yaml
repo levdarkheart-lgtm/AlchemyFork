@@ -149,9 +149,10 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ${{ runner.temp }}/vcpkg-binaries
-          key: apple-arm64-vcpkg-pnj79ea20-rust1.100.1-${{ steps.toolchain.outputs.cache_key }}-${{ hashFiles('indra/vcpkg*.json', 'indra/cmake/ports/**', 'indra/cmake/triplets/**', '.github/actions/setup-native/action.yaml', 'tools/metal/Brewfile', 'tools/metal/build-requirements.txt', 'tools/metal/build_pnj2k.sh', 'tools/metal/bootstrap_native.sh', 'tools/metal/build.sh', 'indra/cmake/PNJ2K.cmake', '.github/actions/setup-native/action.yaml', 'tools/metal/Brewfile') }}
+          key: apple-arm64-vcpkg-pnj79ea20-rust1.100.1-${{ steps.toolchain.outputs.cache_key }}-${{ hashFiles('indra/vcpkg*.json', 'indra/cmake/ports/**', 'indra/cmake/triplets/**', '.github/actions/setup-native/action.yaml', 'tools/metal/Brewfile', 'tools/metal/build-requirements.txt', 'tools/metal/build_pnj2k.sh', 'tools/metal/bootstrap_native.sh', 'tools/metal/build.sh', 'indra/cmake/PNJ2K.cmake') }}
           restore-keys: |
             apple-arm64-vcpkg-pnj79ea20-rust1.100.1-${{ steps.toolchain.outputs.cache_key }}-
+            apple-arm64-vcpkg-${{ steps.toolchain.outputs.cache_key }}-
 
       - name: Bootstrap pinned public native dependencies
         shell: bash

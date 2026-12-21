@@ -1,6 +1,6 @@
 pnj2k 0.3.0 (79ea20a8f5e14b0086538a2f9615972b3724b388) and statically linked runtime notices
 
-The application uses pnj2k only in an explicitly enabled local review build.
+The application uses pnj2k as its required production texture pixel decoder.
 
 
 ==== pnj2k / LICENSE-MIT ====

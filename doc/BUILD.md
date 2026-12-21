@@ -146,7 +146,7 @@ custom CMake build if needed. Additional CMake arguments follow `configure`.
 required for a compilation database used by [static analysis](../docs/QUALITY.md).
 
 `AL_METAL_BUILD_DIR`, `AL_METAL_DEPS_DIR`, `AL_METAL_CHANNEL`, `AL_METAL_JOBS`
-(default 3, decoder accepts 1–8) and `AL_METAL_PACKAGE_DIR` override paths, channel,
+(default 3, decoder bootstrap accepts 1–4) and `AL_METAL_PACKAGE_DIR` override paths, channel,
 parallelism and local package output. Paths are resolved from the repository root;
 quote paths containing spaces. Never reuse a cache that configured another source
 worktree. For changed dependency pins, re-run bootstrap and configure; keep old
