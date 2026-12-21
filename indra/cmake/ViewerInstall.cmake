@@ -636,6 +636,12 @@ install(
   RENAME OpenHTJ2K.txt
   COMPONENT viewer
 )
+if(AL_EXPERIMENTAL_PNJ2K)
+  set(al_pnj2k_notices "${INDRA_SOURCE_DIR}/cmake/licenses/PNJ2K-NOTICES.txt")
+  set_property(TARGET ${AL_VIEWER_BINARY_NAME} APPEND PROPERTY LINK_DEPENDS "${al_pnj2k_notices}")
+  install(FILES "${al_pnj2k_notices}" DESTINATION "${AL_INSTALL_DATADIR}/licenses"
+    RENAME PNJ2K.txt COMPONENT viewer)
+endif()
 
 install(FILES "${al_newview_dir}/cube.dae" DESTINATION "${AL_INSTALL_DATADIR}" COMPONENT viewer)
 install(

@@ -231,6 +231,7 @@ private:
     responder_list_t mCompletedList;
 
     bool mReadOnly;
+    const bool mPNJFastCache;
 
     // HEADERS (Include first mip)
     std::filesystem::path mHeaderEntriesFilePath;

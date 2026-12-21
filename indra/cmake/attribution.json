@@ -95,6 +95,15 @@
       "license": "BSD-3-Clause",
       "homepage": "https://github.com/osamu620/OpenHTJ2K",
       "text": "cmake/licenses/OpenHTJ2K-LICENSE.txt"
+    },
+    {
+      "name": "pnj2k and Rust runtime",
+      "version": "0.3.0 (79ea20a8f5e1); Rust 1.100.1",
+      "holder": "Copyright 2026 Rye; fearless_simd/thiserror authors; Rust Project contributors and third-party authors",
+      "license": "(MIT OR Apache-2.0) AND Unicode-3.0 AND (Apache-2.0 WITH LLVM-exception)",
+      "homepage": "https://github.com/AlchemyViewer/pnj2k",
+      "when": "AL_EXPERIMENTAL_PNJ2K",
+      "text": "cmake/licenses/PNJ2K-NOTICES.txt"
     }
   ]
 }

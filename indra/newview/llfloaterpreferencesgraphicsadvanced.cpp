@@ -34,6 +34,7 @@
 #include "llfeaturemanager.h"
 #include "llfloaterpreference.h"
 #include "llfloaterreg.h"
+#include "llimagej2c.h"
 #include "llnotificationsutil.h"
 #include "llrender.h"
 #include "llsliderctrl.h"
@@ -72,6 +73,9 @@ LLFloaterPreferenceGraphicsAdvanced::~LLFloaterPreferenceGraphicsAdvanced()
 
 bool LLFloaterPreferenceGraphicsAdvanced::postBuild()
 {
+    auto* pnj2k = getChild<LLCheckBoxCtrl>("pnj2k texture decoder");
+    pnj2k->setVisible(LLImageJ2C::isPNJ2KAvailable());
+    pnj2k->setEnabled(LLImageJ2C::isPNJ2KAvailable());
     mMainResolutionStatus = getChild<LLTextBox>("main resolution status");
     mFrameInterpolation = getChild<LLCheckBoxCtrl>("frame interpolation");
     mAntialiasing = getChild<LLComboBox>("fsaa");

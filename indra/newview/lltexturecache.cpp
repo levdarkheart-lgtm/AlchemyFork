@@ -818,6 +818,7 @@ LLTextureCache::LLTextureCache(bool threaded)
       mFastCacheMutex(),
       mHeaderAPRFile(NULL),
       mReadOnly(true), //do not allow to change the texture cache until setReadOnly() is called.
+      mPNJFastCache(LLImageJ2C::getRawCacheSuffix()[0] != '\0'),
       mTexturesSizeTotal(0),
       mDoPurge(false),
       mFastCachep(NULL),
@@ -981,7 +982,10 @@ void LLTextureCache::setDirNames(ELLPath location)
     mHeaderEntriesFilePath = fsyspath(gDirUtilp->getExpandedFilename(location, textures_dirname, entries_filename));
 
     mTexturesDirPath = fsyspath(gDirUtilp->getExpandedFilename(location, textures_dirname));
-    mFastCacheFilePath = fsyspath(gDirUtilp->getExpandedFilename(location, textures_dirname, fast_cache_filename));
+    // Compressed codestreams are shared. Decoder-specific raw previews stay
+    // separate, without invalidating either decoder's existing cache bytes.
+    const std::string raw_filename = std::string(fast_cache_filename) + LLImageJ2C::getRawCacheSuffix();
+    mFastCacheFilePath = fsyspath(gDirUtilp->getExpandedFilename(location, textures_dirname, raw_filename));
 }
 
 void LLTextureCache::purgeCache(ELLPath location, bool remove_dir)
@@ -1042,6 +1046,24 @@ S64 LLTextureCache::initCache(ELLPath location, S64 max_size, bool texture_cache
             << " Textures size: " << sCacheMaxTexturesSize / (1024 * 1024) << " MB" << LL_ENDL;
 
     setDirNames(location);
+
+    if (mPNJFastCache && !mReadOnly)
+    {
+        // Legacy viewers cannot validate a raw preview against its UUID. Keep
+        // their old file as a backup before shared compressed slots can change.
+        // Returning to a legacy viewer recreates previews from compressed data.
+        const auto legacy = mTexturesDirPath / fast_cache_filename;
+        if (LLFile::isfile(legacy))
+        {
+            auto backup = legacy;
+            backup += ".before-pnj2k-" + LLUUID::generateNewID().asString();
+            if (LLFile::rename(legacy, backup) != 0)
+            {
+                LL_ERRS("TextureCache") << "Cannot preserve legacy raw previews for PNJ2K review; shared cache was not opened." << LL_ENDL;
+            }
+            LL_INFOS("TextureCache") << "PNJ2K review preserved legacy raw previews; compressed cache remains shared." << LL_ENDL;
+        }
+    }
 
     if(texture_cache_mismatch)
     {
@@ -2185,15 +2207,27 @@ LLPointer<LLImageRaw> LLTextureCache::readFromFastCache(const LLUUID& id, S32& d
             return nullptr;
         }
 
-        S32 image_size = head[0] * head[1] * head[2];
-        if(image_size <= 0
-           || image_size > TEXTURE_FAST_CACHE_DATA_SIZE
+        if (mPNJFastCache)
+        {
+            LLUUID recorded_id;
+            if (mFastCachep->read(recorded_id.mData, UUID_BYTES, ec) != UUID_BYTES || ec || recorded_id != id)
+            {
+                closeFastCache();
+                return nullptr; // The shared header slot was reused by another run.
+            }
+        }
+
+        const U64 image_bytes = head[0] > 0 && head[1] > 0 && head[2] > 0 && head[2] <= MAX_IMAGE_COMPONENTS
+            ? U64(head[0]) * U64(head[1]) * U64(head[2]) : 0;
+        if(image_bytes == 0
+           || image_bytes > U64(TEXTURE_FAST_CACHE_DATA_SIZE - (mPNJFastCache ? UUID_BYTES : 0))
            || head[3] < 0) //invalid
         {
             closeFastCache();
             return NULL;
         }
         discardlevel = head[3];
+        const S32 image_size = S32(image_bytes);
 
         data = (U8*)ll_aligned_malloc_16(image_size);
         if(mFastCachep->read(data, image_size, ec) != image_size || ec)
@@ -2234,7 +2268,8 @@ bool LLTextureCache::writeToFastCache(LLUUID image_id, S32 id, LLPointer<LLImage
     S32 i = 0 ;
 
     // Search for a discard level that will fit into fast cache
-    while(((w >> i) * (h >> i) * c) > TEXTURE_FAST_CACHE_DATA_SIZE)
+    const S32 preview_overhead = TEXTURE_FAST_CACHE_ENTRY_OVERHEAD + (mPNJFastCache ? UUID_BYTES : 0);
+    while(((w >> i) * (h >> i) * c) > TEXTURE_FAST_CACHE_ENTRY_SIZE - preview_overhead)
     {
         ++i ;
     }
@@ -2265,12 +2300,16 @@ bool LLTextureCache::writeToFastCache(LLUUID image_id, S32 id, LLPointer<LLImage
     memcpy(mFastCachePadBuffer + sizeof(S32), &h, sizeof(S32));
     memcpy(mFastCachePadBuffer + sizeof(S32) * 2, &c, sizeof(S32));
     memcpy(mFastCachePadBuffer + sizeof(S32) * 3, &discardlevel, sizeof(S32));
+    if (mPNJFastCache)
+    {
+        memcpy(mFastCachePadBuffer + TEXTURE_FAST_CACHE_ENTRY_OVERHEAD, image_id.mData, UUID_BYTES);
+    }
 
     S32 copy_size = w * h * c;
     if(copy_size > 0) //valid
     {
-        copy_size = llmin(copy_size, TEXTURE_FAST_CACHE_ENTRY_SIZE - TEXTURE_FAST_CACHE_ENTRY_OVERHEAD);
-        memcpy(mFastCachePadBuffer + TEXTURE_FAST_CACHE_ENTRY_OVERHEAD, raw->getData(), copy_size);
+        copy_size = llmin(copy_size, TEXTURE_FAST_CACHE_ENTRY_SIZE - preview_overhead);
+        memcpy(mFastCachePadBuffer + preview_overhead, raw->getData(), copy_size);
     }
     S32 offset = id * TEXTURE_FAST_CACHE_ENTRY_SIZE;
 

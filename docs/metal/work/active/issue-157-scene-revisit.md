@@ -111,3 +111,54 @@ retained in a second scoped local documentation commit. Issue157 contains only
 sanitized findings. Continuous watcher54302 remains attached to owner46201;
 future Quit/crash and later log content require continued review, not inferred
 success. No owner action is required to preserve this already-running session.
+
+## Owner-authorized local viewer trial — 21 December 2026
+
+Owner now says "Hook it up so I can test the viewer when I come home". This
+explicitly authorizes the local PNJ decoder trial as an exception to the normal
+OpenHT-only product policy; it does not authorize replacing main's default,
+automatic decoder fallback, unrelated PPD864 repair, push or release. Main is
+still1cbad870fd. The original issue157 worktree directory had been removed before
+this turn; its branch/commits and private evidence survived. The same branch is
+restored at73e8106cd3, rather than recreating or losing the investigation.
+
+Core changes e119da02ba and pinned-dependency9fed8520ca are integrated from
+exclusive worktrees; tests67c6e4cd7d/a77418dea2/9d633159c0/8a4e65aabb cover startup
+selection, data/channel/lifetime behavior and negative provenance controls.
+Root owns shared CMake/newview/settings/cache/packaging. Selection is frozen
+before cache/workers, no per-frame setting reads, no automatic fallback. Normal
+build option is OFF and defaults to OpenHT; opting into the named PNJ review
+build supplies its initial ON install default. Advanced Graphics has a restart
+checkbox to compare the two; active requests never switch backend.
+
+PNJ uses forced-floating-point, one caller per image and current byte/discard,
+comment, bottom-up channel and error contracts. A narrow integer-plane path
+preserves8channel and non8bit U8cast behavior without another pixel decoder.
+Existing generation/cancellation/completion owners are unchanged. Private early
+actual-source image binary passes642assertions/7cases, including5component bake
+auxiliary channels,8channel and12bit data, prefix/refinement and4concurrent lanes.
+It reuses old common test-support/dependency objects, so is not canonical build
+qualification. Thirteen actual CMake gate tests pass; canonical checks follow.
+
+Cache review rejected filename-only namespacing before a viewer build: raw
+records use shared compressed-header slot numbers, so an inactive decoder's
+file could refer to a reassigned slot. PNJ records now include the UUID and reject
+stale slot identities. Before PNJ can mutate the shared index, legacy raw previews
+are moved to a uniquely named backup; return to a legacy viewer regenerates
+derived previews. Compressed cache data and normal preferences are retained.
+Startup fails closed if that preservation cannot be performed. No cache purge or
+automatic restoration of potentially stale preview slots is introduced.
+
+M1Max/macOS27.3/Xcode27.3 doctor passes. A new source-owned tests build uses an
+APFS clone of the accepted212record installed public vcpkg package cache only;
+no old CMake cache or app objects are copied. Source inputs/installed status match;
+this is package-cache reuse, not fresh bootstrap evidence. PNJ is rebuilt with
+explicit deployment26.0, pinned source79ea20a8f5 and ARM64 Release staticlib hash
+1fbc78a92734301907e910107b599e513d6c7a507a4d007b427df2aea4d8245e.
+Canonical configure succeeds; it reports874registered tests, Python-peer tests
+disabled because this Python lacks llsd/yaml, and an unused VCPKG_INSTALL_OPTIONS
+warning because installation is intentionally OFF. These are coverage/config
+limits, not passing tests. Root prepares a new named app without replacing any
+accepted executable. Public PNJ/Rust/runtime notices are packaged conditionally.
+
+New private evidence root: ~/.codex/private/alchemy/issue-157-pnj-viewer-20261221.
