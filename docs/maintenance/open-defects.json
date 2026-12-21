@@ -3883,6 +3883,42 @@
       "title": "Lazy texture purge debits a stale body size after progressive rewrite",
       "status": "investigating",
       "next_action": "Repair the size/identity accounting boundary locally, preserving header locking, stale-slot checks, write retirement and error paths; re-run the positive/interleaved-rewrite controls and relevant real cache tests before owner review. No production fix is present yet."
+    },
+    {
+      "id": "PPD-865",
+      "title": "Regional material failure and synchronous coroutine launch leave invalid request state",
+      "status": "ready_for_owner",
+      "next_action": "Promote the owner-authorized six-fix scope through guarded PR/main merge and immutable-source release. Preserve pending live owner verification; no incident attribution or visual result is inferred."
+    },
+    {
+      "id": "PPD-866",
+      "title": "Coroutine HTTP cancellation clears the handle before cancelling it",
+      "status": "ready_for_owner",
+      "next_action": "Promote the owner-authorized six-fix scope through guarded PR/main merge and immutable-source release. Preserve pending live owner verification; no incident attribution or visual result is inferred."
+    },
+    {
+      "id": "PPD-867",
+      "title": "Settings blender callers outlive the completion callback self-reference",
+      "status": "ready_for_owner",
+      "next_action": "Promote the owner-authorized six-fix scope through guarded PR/main merge and immutable-source release. Preserve pending live owner verification; no incident attribution or visual result is inferred."
+    },
+    {
+      "id": "PPD-868",
+      "title": "RLVa runtime disable runs cleanup after disabling the handler",
+      "status": "ready_for_owner",
+      "next_action": "Promote the owner-authorized six-fix scope through guarded PR/main merge and immutable-source release. Preserve pending live owner verification; no incident attribution or visual result is inferred."
+    },
+    {
+      "id": "PPD-869",
+      "title": "Group notice attachment handler reads an offer after its response may delete it",
+      "status": "ready_for_owner",
+      "next_action": "Promote the owner-authorized six-fix scope through guarded PR/main merge and immutable-source release. Preserve pending live owner verification; no incident attribution or visual result is inferred."
+    },
+    {
+      "id": "PPD-870",
+      "title": "Classic texture clipboard carries a null PBR key into material permission checks",
+      "status": "ready_for_owner",
+      "next_action": "Promote the owner-authorized six-fix scope through guarded PR/main merge and immutable-source release. Preserve pending live owner verification; no incident attribution or visual result is inferred."
     }
   ]
 }

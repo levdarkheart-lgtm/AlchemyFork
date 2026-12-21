@@ -1,5 +1,7 @@
 # Maintenance transition work
 
+[Issue161 — six upstream correctness repairs](../metal/work/active/issue-161-upstream-six.md): owner authorizes main/push/release after qualified70264/source5e09d9ade6.113selected CPU CTests,311tools(1skip), sanitizer and app gates pass. Guarded promotion in progress; current viewer untouched and live-feature verification remains pending.
+
 [Issue157 — accepted upload Debug Setting](../metal/work/active/issue-157-scene-revisit.md): owner accepts70250/sourcefb26627e07 and authorizes main/push/release via [PR160](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/160). Default32/range1–64/live control retains all guards; no temporary recorder or hot-path settings reads.65budget cases/6,714assertions, actual setting/persistence checks and app/audit gates pass; watcher classification limitations remain recorded. Owner session confirms PNJ/default32 and safe Quit. Alpha27 uses immutable merge source/publish=true with existing SDK27.2 release pin; actual remote receipts are retained in Issue157. PPD864 remains independently open/unfixed.
 
 [Issue155 — group/conference IM translation](../metal/work/active/issue-155-group-im-translation.md): local70220/source62dbd6af1c builds and passes6focused native/CPU suites plus ARM64/source/OpenHT/signature gates; PPD862/863 ready for owner. Same controls and retained promotion choices; group originals display live/raw sent history is preserved. Owner authorizes scoped PR/main push and Alpha25 release; [PR156](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/156) tracks promotion. Current viewer stays running; separate live IM acceptance remains unreported. [Issue153 — all Spatial interpolation scales](../metal/work/active/issue-153-spatial-interpolation.md): owner accepts70210/source5fffdd6088. [PR154](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/154) records authorized main/push after independent cleanup review and local qualification. Preserve accepted app/watch and prior SSR/UI/FPS behavior; broader issue67 stays open.
@@ -29,9 +31,7 @@ Current: [Alpha15 release](../metal/work/active/release-alpha15-main-20261209.md
 
 ## Issues61/86 — merged through PR87
 
-[PR87](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/87) merged accepted69825/code70e as main12be5c9111;
-issues61/86 are closed. [Terrain](../metal/work/active/issue-86-terrain-shadow-readiness.md)
-and [HDR](../metal/work/active/issue-61-hdr-feature-compatibility.md) retain source,
+[PR87](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/87) merged accepted69825/code70e as main12be5c9111; issues61/86 are closed. [Terrain](../metal/work/active/issue-86-terrain-shadow-readiness.md) and [HDR](../metal/work/active/issue-61-hdr-feature-compatibility.md) retain source,
 checks, original rejection and live evidence. Native code matches the tested
 candidate. Base/head/prospective tree and cleanup passed; guarded merge succeeded.
 Keep800/#88precision,806/#89input and807/#90projector open;

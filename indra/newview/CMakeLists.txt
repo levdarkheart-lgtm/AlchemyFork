@@ -3037,6 +3037,24 @@ if(AL_BUILD_TESTS)
       LIBRARIES llcommon ll::tinygltf
     )
 
+    # Compile the regional material owner's current methods with controlled
+    # app/world boundaries; real coroutines, materials, signals and zip remain.
+    set(regional_material_source "${CMAKE_CURRENT_BINARY_DIR}/llmaterialmgr_test.cpp")
+    add_custom_command(OUTPUT "${regional_material_source}"
+      COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/llmaterialmgr_source.py"
+        --emit-source "${regional_material_source}"
+      DEPENDS llmaterialmgr.cpp llmaterialmgr.h
+        tests/llmaterialmgr_source.py tests/llmaterialmgr_fixture.cpp
+      VERBATIM)
+    al_add_test_binary(alregional_material_tests
+      PROJECT ${test_project}
+      SOURCES "${regional_material_source}"
+      LIBRARIES llprimitive)
+    target_compile_options(alregional_material_tests PRIVATE
+      -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer)
+    target_link_options(alregional_material_tests PRIVATE -fsanitize=address,undefined)
+
     set(texture_scheduling_source "${CMAKE_CURRENT_BINARY_DIR}/texture_scheduling_generated.cpp")
     add_custom_command(OUTPUT "${texture_scheduling_source}"
       COMMAND "${Python3_EXECUTABLE}"
