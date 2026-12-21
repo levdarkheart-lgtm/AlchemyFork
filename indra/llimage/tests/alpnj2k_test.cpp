@@ -4,12 +4,15 @@
 #include "linden_common.h"
 #include "llimagej2c.h"
 #include "decoder.hpp"
+#include "openjpeg.h"
 
 #include <catch2/catch_test_macros.hpp>
 
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <cstring>
+#include <memory>
 #include <stdexcept>
 #include <thread>
 #include <vector>
@@ -84,6 +87,81 @@ Encoded encodeTexture(S32 components, bool reversible, U16 width = 64, U16 heigh
     REQUIRE(image->getDataSize() > 0);
     result.bytes.assign(image->getData(), image->getData() + image->getDataSize());
     return result;
+}
+
+struct EncoderOutput
+{
+    std::vector<U8> bytes;
+    size_t position = 0;
+};
+
+OPJ_SIZE_T writeEncoded(void* data, OPJ_SIZE_T count, void* context)
+{
+    auto& output = *static_cast<EncoderOutput*>(context);
+    const size_t next = output.position + count;
+    if (next > output.bytes.size()) output.bytes.resize(next);
+    std::memcpy(output.bytes.data() + output.position, data, count);
+    output.position = next;
+    return count;
+}
+
+OPJ_BOOL seekEncoded(OPJ_OFF_T offset, void* context)
+{
+    if (offset < 0) return OPJ_FALSE;
+    auto& output = *static_cast<EncoderOutput*>(context);
+    output.position = size_t(offset);
+    if (output.position > output.bytes.size()) output.bytes.resize(output.position);
+    return OPJ_TRUE;
+}
+
+OPJ_OFF_T skipEncoded(OPJ_OFF_T count, void* context)
+{
+    auto& output = *static_cast<EncoderOutput*>(context);
+    if (count < 0 && U64(-count) > output.position) return -1;
+    if (!seekEncoded(OPJ_OFF_T(output.position) + count, context)) return -1;
+    return count;
+}
+
+std::vector<U8> encodeTwelveBit(bool isSigned)
+{
+    opj_cparameters_t parameters;
+    opj_set_default_encoder_parameters(&parameters);
+    parameters.cod_format = OPJ_CODEC_J2K;
+    parameters.cp_disto_alloc = 1;
+    parameters.tcp_numlayers = 1;
+    parameters.tcp_rates[0] = 0.f; // reversible, all coding passes
+    parameters.numresolution = 4;
+    parameters.tcp_mct = 0;
+    opj_image_cmptparm_t component{};
+    component.dx = component.dy = 1;
+    component.w = 64;
+    component.h = 32;
+    component.prec = 12;
+    component.sgnd = isSigned;
+    std::unique_ptr<opj_image_t, decltype(&opj_image_destroy)> image(
+        opj_image_create(1, &component, OPJ_CLRSPC_GRAY), opj_image_destroy);
+    REQUIRE(image);
+    image->x1 = 64;
+    image->y1 = 32;
+    for (U32 y = 0; y < 32; ++y)
+        for (U32 x = 0; x < 64; ++x)
+            image->comps[0].data[y * 64 + x] = S32((x * 53 + y * 29) % 4096) - (isSigned ? 2048 : 0);
+    std::unique_ptr<opj_codec_t, decltype(&opj_destroy_codec)> codec(
+        opj_create_compress(OPJ_CODEC_J2K), opj_destroy_codec);
+    std::unique_ptr<opj_stream_t, decltype(&opj_stream_destroy)> stream(
+        opj_stream_create(OPJ_J2K_STREAM_CHUNK_SIZE, OPJ_FALSE), opj_stream_destroy);
+    REQUIRE(codec);
+    REQUIRE(stream);
+    EncoderOutput output;
+    opj_stream_set_user_data(stream.get(), &output, nullptr);
+    opj_stream_set_write_function(stream.get(), writeEncoded);
+    opj_stream_set_seek_function(stream.get(), seekEncoded);
+    opj_stream_set_skip_function(stream.get(), skipEncoded);
+    REQUIRE(opj_setup_encoder(codec.get(), &parameters, image.get()));
+    REQUIRE(opj_start_compress(codec.get(), image.get(), stream.get()));
+    REQUIRE(opj_encode(codec.get(), stream.get()));
+    REQUIRE(opj_end_compress(codec.get(), stream.get()));
+    return output.bytes;
 }
 
 struct Decoded
@@ -192,7 +270,7 @@ TEST_CASE("PNJ2K startup selection is explicit immutable and cache-separated", "
     CHECK(startup().defaultOpenHT);
     CHECK(startup().sameSelectionAccepted);
     CHECK(startup().lateChangeRejected);
-    CHECK(startup().engine.find("PNJ2K") != std::string::npos);
+    CHECK(startup().engine.find("pnj2k 0.3.0") != std::string::npos);
     CHECK(startup().rawSuffix == ".pnj2k-0.3.0-float-v1");
     CHECK(startup().cache.find("OpenJPEG") == 0);
     CHECK(startup().cache.size() < 32);
@@ -208,7 +286,7 @@ TEST_CASE("PNJ2K preserves bottom-up primary bake auxiliary and channel subsets"
         for (S32 first : {0, 1, 4})
         {
             if (first >= components) continue;
-            for (S32 count : {1, 4})
+            for (S32 count : {1, 4, 8})
             {
                 CAPTURE(components, first, count);
                 const auto actual = decodePNJ(input.bytes, 0, first, count);
@@ -220,6 +298,20 @@ TEST_CASE("PNJ2K preserves bottom-up primary bake auxiliary and channel subsets"
                 CHECK(actual.comment == "issue157-pnj2k-test");
             }
         }
+    }
+}
+
+TEST_CASE("PNJ2K preserves the retained integer-to-U8 conversion for twelve-bit samples", "[alpnj2k]")
+{
+    requireSelected();
+    for (bool isSigned : {false, true})
+    {
+        const auto input = encodeTwelveBit(isSigned);
+        CAPTURE(isSigned);
+        const auto actual = decodePNJ(input);
+        const auto reference = decodeOpenHT(input, 0);
+        compareLayout(actual, reference);
+        CHECK(actual.pixels == reference.pixels);
     }
 }
 
