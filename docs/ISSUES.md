@@ -1,5 +1,7 @@
 # Issues and known limitations
 
+- [Issue157 — scene revisit/cache and decoder investigation](metal/work/active/issue-157-scene-revisit.md): existing four-hour70220 log shows arrival backlogs and texture403 failures without sampled general memory/thermal limits. PPD864 reproduces stale lazy-purge size accounting; live slowdown causality remains unproved. Private pnj2k/OpenHT comparison in progress; viewer stays unchanged.
+
 - [Issue155 — group/conference IM translation](metal/work/active/issue-155-group-im-translation.md): local70220/source62dbd6af1c extends per-chat controls and promotion continuity; six focused native/CPU and app gates pass, real conversation acceptance pending; PPD862/863 ready for owner.
 
 - [Issue153 — all Spatial interpolation scales](metal/work/active/issue-153-spatial-interpolation.md): owner-accepted70210; [PR154](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/154) records main promotion. Qualified50/67/75 support preserves effective-mode, fallback and history guards; experimental/defaultOFF.
