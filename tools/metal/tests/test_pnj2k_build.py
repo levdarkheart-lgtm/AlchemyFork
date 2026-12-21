@@ -205,5 +205,53 @@ class PNJReceiptGateTests(unittest.TestCase):
                 self.assertIn("native macOS ARM64", output)
 
 
+class PNJBuildHelperTests(unittest.TestCase):
+    def test_wrong_rust_or_cargo_retires_stale_success_before_build(self):
+        # Execute the shipped helper body; only the host identity and tools are
+        # fixtures so this failure/cleanup contract is also checked on Linux CI.
+        helper = ROOT / "tools/metal/build_pnj2k.sh"
+        payload = helper.read_text().split("<<'PY'\n", 1)[1].rsplit("\nPY", 1)[0]
+        for rust_version, cargo_version in (("1.100.0", "1.100.1"), ("1.100.1", "1.101.0")):
+            with self.subTest(rust=rust_version, cargo=cargo_version), tempfile.TemporaryDirectory() as temporary:
+                base = Path(temporary).resolve()
+                source, tools = base / "source", base / "bin"
+                tools.mkdir()
+                header = source / "crates/pnj2k-capi/include/pnj2k.h"
+                header.parent.mkdir(parents=True)
+                header.write_text("#define PNJ2K_ABI_VERSION 7\n")
+                (source / "Cargo.lock").write_text("version = 4\n")
+                for name in ("LICENSE-MIT", "LICENSE-APACHE"):
+                    (source / name).write_text(name + " fixture\n")
+                scripts = {
+                    "git": "import sys\n" + f"print({REVISION!r} if 'rev-parse' in sys.argv else '')\n",
+                    "rustc": f"print('rustc {rust_version} (fixture)\\nrelease: {rust_version}')\n",
+                    "cargo": "import sys\nassert sys.argv[1:] == ['--version']\n" +
+                             f"print('cargo {cargo_version} (fixture)')\n",
+                }
+                for name, body in scripts.items():
+                    tool = tools / name
+                    tool.write_text("#!/usr/bin/env python3\n" + body)
+                    tool.chmod(0o755)
+                wrapper = base / "helper.py"
+                wrapper.write_text("import platform\nplatform.system = lambda: 'Darwin'\n"
+                                   "platform.machine = lambda: 'arm64'\n" +
+                                   f"exec(compile({payload!r}, {str(helper)!r}, 'exec'))\n")
+                receipt = base / "receipt.json"
+                receipt.write_text('{"success": true, "previous": "must not survive failed rebuild"}')
+                environment = dict(os.environ, PATH=str(tools) + os.pathsep + os.environ["PATH"])
+                result = subprocess.run([shutil.which("python3"), str(wrapper),
+                                         "--source-dir", str(source), "--build-dir", str(base / "build"),
+                                         "--receipt", str(receipt)], env=environment,
+                                        capture_output=True, text=True, timeout=15)
+                self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+                self.assertIn("requires Rust/Cargo 1.100.1", result.stderr)
+                self.assertFalse(receipt.exists(), "Failed rebuild must not retain an earlier success receipt")
+                attempt = json.loads(receipt.with_name("receipt.json.attempt.json").read_text())
+                self.assertFalse(attempt["success"])
+                self.assertIn("requires Rust/Cargo", attempt["error"])
+                self.assertFalse(any(command["argv"][1:2] == ["rustc"] for command in attempt["commands"]))
+
+
+
 if __name__ == "__main__":
     unittest.main()

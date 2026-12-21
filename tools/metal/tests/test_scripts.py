@@ -84,6 +84,52 @@ class BuildWrapperTests(unittest.TestCase):
             self.assertIn('-DVCPKG_TARGET_TRIPLET=arm64-osx-alchemy-release', arguments)
             self.assertIn('-DAL_ENABLE_PROPRIETARY=OFF', arguments)
 
+    def test_bootstrap_uses_pnj_normally_and_openht_only_for_test_reference(self):
+        with tempfile.TemporaryDirectory() as directory:
+            task = Path(directory).resolve()
+            tools = task / "tools/metal"
+            tools.mkdir(parents=True)
+            (tools / "bootstrap_native.sh").write_bytes((TOOLS / "bootstrap_native.sh").read_bytes())
+            commands = task / "bin"
+            commands.mkdir()
+            deps = task / "deps"
+            template = deps / "master-message-template"
+            template.mkdir(parents=True)
+            (template / "message_template.msg").write_text("fixture\n")
+            vcpkg = task / "vcpkg/vcpkg"
+            vcpkg.parent.mkdir()
+            vcpkg.write_text("#!/bin/sh\nexit 0\n")
+            vcpkg.chmod(0o755)
+            scripts = {
+                "uname": '#!/bin/sh\ncase "$1" in -s) echo Darwin;; -m) echo arm64;; esac\n',
+                "git": '#!/bin/sh\ncase "$*" in *rev-parse*) echo 9e1954e67f9ff99e0a6335457cda92a9f84a02a1;; esac\n',
+            }
+            for name, contents in scripts.items():
+                tool = commands / name
+                tool.write_text(contents)
+                tool.chmod(0o755)
+            for helper in ("build_pnj2k.sh", "build_openhtj2k.sh"):
+                tool = tools / helper
+                tool.write_text('#!/bin/sh\nprintf "%s %s\\n" "' + helper + '" "$*" >> "$TEST_HELPER_CALLS"\n')
+                tool.chmod(0o755)
+            for mode in ("development", "release", "tests"):
+                with self.subTest(mode=mode):
+                    calls = task / (mode + '-calls')
+                    environment = dict(os.environ, PATH=str(commands) + os.pathsep + os.environ["PATH"],
+                                       AL_METAL_DEPS_DIR=str(deps), AL_METAL_MODE=mode,
+                                       AL_METAL_JOBS="2", TEST_HELPER_CALLS=str(calls))
+                    result = subprocess.run(["bash", str(tools / "bootstrap_native.sh")],
+                                            env=environment, capture_output=True, text=True, timeout=10)
+                    self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+                    lines = calls.read_text().splitlines()
+                    self.assertEqual(2 if mode == "tests" else 1, len(lines))
+                    self.assertEqual('build_pnj2k.sh --source-dir ' + str(deps / 'pnj2k/source') +
+                                     ' --build-dir ' + str(deps / 'pnj2k/build') +
+                                     ' --receipt ' + str(deps / 'pnj2k/build-receipt.json') + ' --jobs 2', lines[0])
+                    if mode == "tests":
+                        self.assertTrue(lines[1].startswith('build_openhtj2k.sh --source-dir '))
+
+
 
 class PerfTests(unittest.TestCase):
     def setUp(self):
