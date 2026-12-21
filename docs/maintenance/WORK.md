@@ -31,9 +31,7 @@ Current: [Alpha15 release](../metal/work/active/release-alpha15-main-20261209.md
 
 ## Issues61/86 — merged through PR87
 
-[PR87](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/87) merged accepted69825/code70e as main12be5c9111;
-issues61/86 are closed. [Terrain](../metal/work/active/issue-86-terrain-shadow-readiness.md)
-and [HDR](../metal/work/active/issue-61-hdr-feature-compatibility.md) retain source,
+[PR87](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/87) merged accepted69825/code70e as main12be5c9111; issues61/86 are closed. [Terrain](../metal/work/active/issue-86-terrain-shadow-readiness.md) and [HDR](../metal/work/active/issue-61-hdr-feature-compatibility.md) retain source,
 checks, original rejection and live evidence. Native code matches the tested
 candidate. Base/head/prospective tree and cleanup passed; guarded merge succeeded.
 Keep800/#88precision,806/#89input and807/#90projector open;
