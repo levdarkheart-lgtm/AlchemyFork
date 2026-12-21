@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-865 -->
+<!-- next-defect-id: PPD-871 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -21061,3 +21061,105 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-21: Registered before behavioral repair during read-only issue157 investigation. A subsequent openAndReadEntries rebuild resets the total, including at the next lazy collection; monotonic session-long accumulation is not claimed. Inflated totals can request collection early, but live unnecessary eviction and the reported subjective revisit slowdown remain unproved. Inherited read-recency policy is separate. Viewer/cache/settings remain unchanged.
 
 - 2026-12-21: Owner authorizes PNJ decoder promotion/main/release after the Home comparison. This leaves the stale purge debit unchanged; decoder gains do not prove the subjective revisit cause or resolve PPD864. Keep this record and Issue157 open for the independent accounting repair.
+
+## PPD-865 — Regional material failure and synchronous coroutine launch leave invalid request state
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue161 upstream correctness batch
+- Discovered: 2026-12-21
+- Original reference: Second Life d53110efb8ff1da8dae85330ee42201526142219; llmaterialmgr.cpp failure returns leave pending requests for 20 minutes, and coroutine launch precedes queue retirement. Preserve accepted full-list 256 MiB/batch 1 MiB limits.
+- Evidence: [Issue161](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
+- Next action: Implement the bounded upstream adaptation locally, run focused regression/native checks and prepare one combined owner review candidate.
+- Verification: Source review only; implementation and corrective tests not yet run.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-21: Registered before repair. Owner requests the six reviewed fixes together; current viewer and its log/settings remain untouched. Local review scope only.
+
+## PPD-866 — Coroutine HTTP cancellation clears the handle before cancelling it
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue161 upstream correctness batch
+- Discovered: 2026-12-21
+- Original reference: Second Life cbcd9d3db9ee6bb85d50fb2f1afea30fb8bff4a4; llcorehttputil.cpp cleanState resets mYieldingHandle before requestCancel reads it. Preserve cleanup-before-cancel reentrancy.
+- Evidence: [Issue161](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
+- Next action: Implement the bounded upstream adaptation locally, run focused regression/native checks and prepare one combined owner review candidate.
+- Verification: Source review only; implementation and corrective tests not yet run.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-21: Registered before repair. Owner requests the six reviewed fixes together; current viewer and its log/settings remain untouched. Local review scope only.
+
+## PPD-867 — Settings blender callers outlive the completion callback self-reference
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue161 upstream correctness batch
+- Discovered: 2026-12-21
+- Original reference: Second Life fadff5300e2fbb338441dddd3ab084f7d2071812; llsettingsbase.cpp update/setBlendFactor resume member access after triggerComplete may release the last owner. Keep looping constructor initialization below completion.
+- Evidence: [Issue161](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
+- Next action: Implement the bounded upstream adaptation locally, run focused regression/native checks and prepare one combined owner review candidate.
+- Verification: Source review only; implementation and corrective tests not yet run.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-21: Registered before repair. Owner requests the six reviewed fixes together; current viewer and its log/settings remain untouched. Local review scope only.
+
+## PPD-868 — RLVa runtime disable runs cleanup after disabling the handler
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue161 upstream correctness batch
+- Discovered: 2026-12-21
+- Original reference: Alchemy PR715 head8d01d7849708e721ea7a6bf88de9328fc0a38f76; rlvhandler.cpp setEnabled(false) clears m_fEnabled before cleanup, which also asserts an exit/disconnect-only condition despite the runtime toggle.
+- Evidence: [Issue161](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
+- Next action: Implement the bounded upstream adaptation locally, run focused regression/native checks and prepare one combined owner review candidate.
+- Verification: Source review only; implementation and corrective tests not yet run.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-21: Registered before repair. Owner requests the six reviewed fixes together; current viewer and its log/settings remain untouched. Local review scope only.
+
+## PPD-869 — Group notice attachment handler reads an offer after its response may delete it
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue161 upstream correctness batch
+- Discovered: 2026-12-21
+- Original reference: Alchemy PR723 head849455c33df858621b0713754059bd57a332eeff; lltoastgroupnotifypanel.cpp reads mInventoryOffer->mType after forceResponse can delete the nonpersistent offer. Scope excludes stale-notice recovery/autosave/autoaccept.
+- Evidence: [Issue161](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
+- Next action: Implement the bounded upstream adaptation locally, run focused regression/native checks and prepare one combined owner review candidate.
+- Verification: Source review only; implementation and corrective tests not yet run.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-21: Registered before repair. Owner requests the six reviewed fixes together; current viewer and its log/settings remain untouched. Local review scope only.
+
+## PPD-870 — Classic texture clipboard carries a null PBR key into material permission checks
+
+- Status: investigating
+- Confirmation: source_confirmed
+- Owner: Issue161 upstream correctness batch
+- Discovered: 2026-12-21
+- Original reference: Alchemy PR721 headb0c717a0b2c2fb5fe40cca5dfd44d9f7e0fcac7d; llpanelface.cpp writes null pbr unconditionally, while paste treats presence as a material. Preserve valid PBR permissions and classic paste clearing destination PBR.
+- Evidence: [Issue161](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
+- Next action: Implement the bounded upstream adaptation locally, run focused regression/native checks and prepare one combined owner review candidate.
+- Verification: Source review only; implementation and corrective tests not yet run.
+- Owner verification: pending
+- Push approval: not_granted
+
+### History
+
+- 2026-12-21: Registered before repair. Owner requests the six reviewed fixes together; current viewer and its log/settings remain untouched. Local review scope only.
