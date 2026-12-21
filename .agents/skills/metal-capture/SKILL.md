@@ -34,7 +34,7 @@ only the relevant [instrumentation](../../../docs/metal/INSTRUMENTATION.md) sect
    measures coarse live GPU families; bounded Metal System Trace diagnoses command
    overlap; a complete-display `.gputrace` locates resources/pipelines. Counter
    replay changes overlap and is not live FPS evidence.
-2. Verify `viewer-session` identity, sole OpenHTJ2K pixel decoding and effective
+2. Verify `viewer-session` identity, sole production PNJ2K pixel decoding and effective
    settings. Define duration, raw/export byte ceilings, startup/finalization/export
    deadlines and one retry boundary before collecting. Suspend builds/tests during
    measured comparisons. Respect owner login/camera/recording scope.

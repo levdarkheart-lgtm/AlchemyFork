@@ -13,15 +13,18 @@ old private CMake cache or copied dependency archive.
 
 - Check clean/dirty source and worktree ownership; record the exact source revision
   and any dirty build inputs. Run `tools/metal/doctor.sh`, then canonical build mode.
-  OpenHTJ2K is the sole pixel decoder; bootstrap its pinned public source and retain
-  provenance using the supported helper. OpenJPEG parsing/encoding is separate.
+  PNJ2K is the sole production pixel decoder; bootstrap its pinned public source
+  with Rust 1.100.1 and retain the required `DEPS/pnj2k/build-receipt.json` using
+  the supported helper. OpenJPEG parsing/encoding is separate; OpenHTJ2K is a
+  test/benchmark reference only. Do not add a runtime decoder selector or fallback.
 - Run applicable Python/harness/CPU tests and Metal compiler/device tests by their
   actual execution capability. A compilation-only or login-only result does not
   establish rendered parity, broad C++ regressions or GPU performance.
 - `tools/metal/verify_app.sh "$APP"` checks Mach-O ARM64 slices only.
-  Use `verify_release.py --help` for the separate owned-import/source/tag/
-  OpenHTJ2K receipt checks. Run explicit `codesign --verify --deep --strict` and
-  `codesign -dvv` checks as described in RELEASING for actual signing status. Record executable, built-in metallib and relevant dSYM
+  Use `verify_release.py --help` for separate owned-import/source/tag checks and
+  the required `--pnj-receipt DEPS/pnj2k/build-receipt.json`. Run explicit
+  `codesign --verify --deep --strict` and `codesign -dvv` checks as described in
+  RELEASING for actual signing status. Record executable, built-in metallib and relevant dSYM
   UUID/hash, actual package contents, signing and notarization status. Never infer
   Developer ID/notarization from successful ad-hoc codesign verification.
 - Discover app identity from CFBundleExecutable, bundle/channel and source fields;

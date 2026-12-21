@@ -17,9 +17,11 @@ actual upstream/default refs instead of assuming a branch name.
 2. Search current PPDs/issues and retained acceptance before editing. Register a
    confirmed new defect or reported regression with stable ID and evidence. Use
    `original-viewer-reference` when original renderer semantics are material.
-3. Preserve native Metal/macOS ARM64 ownership, sole OpenHTJ2K pixel decoding and
-   retained non-rendering features. Exclude retired GL/Vulkan/translation backend
-   assumptions; adapt the behavior at existing native ownership boundaries. Do not
+3. Preserve native Metal/macOS ARM64 ownership, sole production PNJ2K pixel decoding
+   and retained non-rendering features. OpenJPEG parsing/encoding and test-only
+   OpenHTJ2K references are separate; do not introduce a runtime decoder choice.
+   Exclude retired GL/Vulkan/translation backend assumptions; adapt the behavior
+   at existing native ownership boundaries. Do not
    copy a rendering fallback or unrelated platform rewrite to obtain the fix.
 4. Implement on an isolated branch/worktree with exclusive shared-file ownership.
    Retain lineage through a history-preserving cherry-pick when suitable, or record

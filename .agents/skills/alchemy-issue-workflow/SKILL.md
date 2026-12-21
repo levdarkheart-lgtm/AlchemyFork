@@ -42,8 +42,8 @@ do not change global authentication to switch accounts.
 
 5. Implement the bounded change in existing owners. Assign parallel edits
    exclusive paths/worktrees and serialize shared files and builds. Keep the
-   native Metal/macOS ARM64, sole OpenHTJ2K decoder and feature-retention constraints
-   from `AGENTS.md`. Use the relevant build/session/renderer skills when needed;
+   native Metal/macOS ARM64, sole production PNJ2K decoder and feature-retention
+   constraints from `AGENTS.md`. Use the relevant build/session/renderer skills when needed;
    ordinary issue work does not imply a broad port or performance investigation.
    For an unexplained owner rendering report, use repository-root
    `.agents/skills/visual-regression/SKILL.md` for the attribution gate and

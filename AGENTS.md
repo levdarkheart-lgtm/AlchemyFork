@@ -12,9 +12,10 @@ a reviewable handoff, without making the owner coordinate internal subtasks.
   An upstream viewer may be an external comparison executable.
 - Preserve the supported Alchemy features, UI, media and voice. Audit foreign
   subprocesses separately; do not infer their API behavior from the owned renderer.
-- OpenHTJ2K is the **sole texture pixel decoder**. OpenJPEG header parsing and
-  encoding remain separate. Do not configure or propose an OpenJPEG/Kakadu decode
-  fallback. Verify actual decoder identity before runtime evidence collection.
+- Pinned PNJ2K is the **sole production texture pixel decoder**. OpenJPEG header
+  parsing and encoding remain separate; OpenHTJ2K is a test/benchmark reference
+  only. Do not configure a runtime decoder selector or a decode fallback. Verify
+  actual decoder identity before runtime evidence collection.
 - Prefer explicit implementations in existing owners. Preserve generation leases,
   cancellation, completion retirement and frame/history transaction contracts.
   Avoid unrelated subsystem rewrites and speculative graphics frameworks.
