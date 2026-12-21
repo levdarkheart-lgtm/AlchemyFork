@@ -103,8 +103,10 @@ Decoded decodePNJ(const std::vector<U8>& bytes, S32 discard = 0,
                   S32 first = 0, S32 count = 4, S32 maxBytes = 0)
 {
     LLPointer<LLImageJ2C> image = new LLImageJ2C;
-    if (!image->copyData(const_cast<U8*>(bytes.data()), S32(bytes.size())))
+    auto* storage = image->allocateData(S32(bytes.size()));
+    if (!storage)
         throw std::runtime_error("Unable to allocate encoded fixture");
+    std::copy(bytes.begin(), bytes.end(), storage);
     image->updateData();
     image->setDiscardLevel(discard);
     image->setMaxBytes(maxBytes);
