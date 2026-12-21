@@ -109,10 +109,11 @@ public:
     void sendMsgFromInputEditor(bool ooc_chat = false);
     void sendMsg(const std::string& msg, const std::string& local_original = {});
 
-    // Native translation belongs to this live P2P conversation only.
+    // Native translation belongs to this live conversation only.
     bool usesNativeIMTranslation() const;
+    U64 getNativeIMSessionGeneration() const { return mSessionCloseGeneration; }
     void translateIncomingIM(const std::string& from, const LLUUID& from_id,
-                             const std::string& original, bool is_region_msg);
+                             const std::string& original, bool is_region_msg, const std::string& message_token);
 
     // callback for LLIMModel on new messages
     // route to specific floater if it is visible
@@ -160,6 +161,9 @@ public:
     bool handleKeyHere(KEY key, MASK mask) override;
 private:
 
+    bool supportsNativeIMTranslation() const;
+    bool canSendIMToSession() const;
+    bool canSendNativeIM() const;
     void initNativeIMTranslation();
     void updateNativeIMTranslationLayout();
     void showNativeIMTranslationSettings();
@@ -176,6 +180,7 @@ private:
     LLComboBox* mNativeIMOutgoing = nullptr;
     LLPanel* mNativeIMSettingsPanel = nullptr;
     LLButton* mNativeIMSettingsButton = nullptr;
+    S32 mNativeIMLayoutSessionType = -1;
     ALPopoverSlot mNativeIMSettingsPopover;
     U32 mNativeIMSettingsCloseFrame = std::numeric_limits<U32>::max();
     U32 mNativeIMSettingsPressFrame = std::numeric_limits<U32>::max();

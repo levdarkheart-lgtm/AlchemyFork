@@ -53,7 +53,7 @@ Their successful tests/measurements in retained histories do not claim installat
 on the usual branch. PPD-583 records that explicit tooling exclusion; accepted
 Maintenance69445/Scheduling69450 closures and all historical failures remain.
 
-<!-- next-defect-id: PPD-862 -->
+<!-- next-defect-id: PPD-864 -->
 
 ## PPD-001 — Projector preflight can block the entire world frame
 
@@ -20998,3 +20998,47 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 - 2026-12-19: Shared committed-mode/capability guard and Advanced Graphics experimental checkbox implemented locally. Device/exact-camera query is cached at init; no new hot-path diagnostics, waits or locks. Unsupported saved ON settings cannot enter deferred output. Owner review remains separate; no main push/merge/release.
 
 - 2026-12-19: Owner confirms Standard checkbox disabled, then Spatial75 enable and return to Standard remain responsive/inactive. Owner authorizes scoped main/push/release, then separate Spatial50/67 enhancement. This verifies PPD861 only; broader842and interpolation cadence/latency remain open.
+
+
+## PPD-862 — Conference reuse rebinds the direct-chat floater before deduplication
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue155 session promotion
+- Discovered: 2026-12-20
+- Original reference: LLIMMgr::addSession computes a temporary session ID and rebinds/reloads the reused floater before findAdHocIMSession can select an already-existing conference. A deduplicated route can leave the original floater bound to the unused temporary ID.
+- Evidence: [Issue155](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/155), [task ledger](work/active/issue-155-group-im-translation.md). Source baseline386bd16f3c; independent lifecycle review before repair.
+- Next action: Owner checks new and existing-conference promotion after the authorized70220-source promotion; preserve independent chat settings and draft/request retirement. Separate runtime confirmation is still pending.
+- Verification: Canonical70220/source62dbd6af1c build and six focused native CTests pass; actual session/manager135 and send/echo173 checks run under ASan/UBSan. Independent review passed. Owner conversation acceptance remains pending.
+- Owner verification: pending
+- Push approval: granted
+- Owner authorization: Scoped main merge/push and release explicitly authorized on2026-12-21; no separate live IM result reported.
+- Local candidate:70220/source62dbd6af1c; exact app and private validation receipts are retained in the task ledger.
+
+### History
+
+- 2026-12-20: Registered before behavioral repair during the owner-requested extension of native translation to conference/group IM. No live test message, viewer/profile change or source publication.
+
+
+## PPD-863 — Incoming translation row identity becomes stale during server-history merge
+
+- Status: ready_for_owner
+- Confirmation: source_confirmed
+- Owner: Issue155 translated group history
+- Discovered: 2026-12-20
+- Original reference: LLFloaterIMSession incoming callbacks retain an index/sender/original identity while LLIMSession::addMessagesFromServerHistory can rewrite indices. A pending group translation may miss its row or match a different identical older message after history merge.
+- Evidence: [Issue155](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/155), [task ledger](work/active/issue-155-group-im-translation.md). Source baseline386bd16f3c; independent lifecycle review before repair.
+- Next action: Owner checks multi-sender translation and history behavior in70220; source uses exact-row tokens plus session/generation/sender/text guards. Group native translation was previously disabled; this record tracks the required extension safety boundary, not a claimed old-build live group failure.
+- Verification: Canonical70220/source62dbd6af1c build and six focused native CTests pass; actual session/manager135 and send/echo173 checks run under ASan/UBSan. Independent review passed. Owner conversation acceptance remains pending.
+- Owner verification: pending
+- Push approval: granted
+- Owner authorization: Scoped main merge/push and release explicitly authorized on2026-12-21; no separate live IM result reported.
+- Local candidate:70220/source62dbd6af1c; exact app and private validation receipts are retained in the task ledger.
+
+### History
+
+- 2026-12-20: Registered before behavioral repair during the owner-requested extension of native translation to conference/group IM. No live test message, viewer/profile change or source publication.
+
+- 2026-12-20: Both lifecycle repairs and group/conference support compile in70220. Native on-device and exact-source checks pass; owner keeps current viewer running, so the candidate remains unlaunched and no real IM test or source publication is claimed.
+
+- 2026-12-21: Owner authorizes scoped main/push/Alpha25 publication after qualified70220 handoff. Runtime group/history confirmation is not inferred from that instruction; status remains ready_for_owner.

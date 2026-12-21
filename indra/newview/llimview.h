@@ -119,6 +119,10 @@ public:
 
         LLUUID generateOutgoingAdHocHash() const;
 
+        // Group/conference sends are echoed by the server, unlike P2P sends.
+        void recordNativeIMSentMessage(const std::string& text, const std::string& original);
+        bool consumeNativeIMSentEcho(const std::string& text, std::string& local_echo);
+
         //*TODO make private
         /** ad-hoc sessions involve sophisticated chat history file naming schemes */
         void buildHistoryFileName();
@@ -149,6 +153,15 @@ public:
         S32 mNumUnread;
 
         chat_message_list_t mMsgs;
+        U64 mNativeIMNextMessage = 0;
+
+        struct NativeIMSentEcho
+        {
+            std::string text;
+            std::string localEcho;
+            F64 expires;
+        };
+        std::list<NativeIMSentEcho> mNativeIMSentEchoes;
 
         LLVoiceChannel* mVoiceChannel;
         LLIMSpeakerMgr* mSpeakers;
@@ -250,7 +263,9 @@ public:
                     const std::string& utf8_text,
                     bool log2file,
                     bool is_region_msg,
-                    U32 time_stamp);
+                    U32 time_stamp,
+                    const std::string& local_echo = {},
+                    const std::string& native_message_token = {});
 
     /**
      * Similar to addMessage(...) above but won't send a signal about a new message added

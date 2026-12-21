@@ -162,7 +162,7 @@ void LLFloaterIMSession::updateNativeIMTranslationButton()
 
 void LLFloaterIMSession::showNativeIMTranslationSettings()
 {
-    if (!mNativeIMSettingsPanel || !mIsP2PChat || !mSession ||
+    if (!mNativeIMSettingsPanel || !supportsNativeIMTranslation() ||
         !isInVisibleChain() || !isMessagePaneExpanded()) return;
     if (mNativeIMSettingsPopover.isOpen())
     {
@@ -194,9 +194,47 @@ void LLFloaterIMSession::showNativeIMTranslationSettings()
     refreshNativeIMLanguageReadiness();
 }
 
+bool LLFloaterIMSession::supportsNativeIMTranslation() const
+{
+    return mSession && mSessionID.notNull() &&
+        ((mSession->isP2PSessionType() && mOtherParticipantUUID.notNull()) ||
+         mSession->isGroupSessionType() || mSession->isAdHocSessionType());
+}
+
+bool LLFloaterIMSession::canSendIMToSession() const
+{
+    if (!RlvActions::hasBehaviour(RLV_BHVR_SENDIM) && !RlvActions::hasBehaviour(RLV_BHVR_SENDIMTO)) return true;
+    const auto* session = LLIMModel::instance().findIMSession(mSessionID);
+    if (!session) return false;
+    switch (session->mSessionType)
+    {
+        case LLIMModel::LLIMSession::P2P_SESSION:
+            return RlvActions::canSendIM(mOtherParticipantUUID);
+        case LLIMModel::LLIMSession::GROUP_SESSION:
+            return RlvActions::canSendIM(mSessionID);
+        case LLIMModel::LLIMSession::ADHOC_SESSION:
+        {
+            if (!session->mSpeakers) return false;
+            LLSpeakerMgr::speaker_list_t speakers;
+            session->mSpeakers->getSpeakerList(&speakers, true);
+            for (const auto& speaker : speakers)
+                if (speaker->mID != gAgentID && !RlvActions::canSendIM(speaker->mID)) return false;
+            return true;
+        }
+        default:
+            return false;
+    }
+}
+
+bool LLFloaterIMSession::canSendNativeIM() const
+{
+    return supportsNativeIMTranslation() && !gDisconnected && mSession->mTextIMPossible &&
+        mInputEditor && mInputEditor->getEnabled() && canSendIMToSession();
+}
+
 bool LLFloaterIMSession::usesNativeIMTranslation() const
 {
-    return mIsP2PChat && mSession && mOtherParticipantUUID.notNull() && mNativeIMOutgoing
+    return supportsNativeIMTranslation() && mNativeIMOutgoing
         && (!mNativeIMOutgoing->getValue().asString().empty()
             || mNativeIMIncomingEnabled->getValue().asBoolean());
 }
@@ -206,7 +244,7 @@ void LLFloaterIMSession::initNativeIMTranslation()
     mNativeIMSettingsPanel = getChild<LLPanel>("native_im_translation_panel");
     mNativeIMSettingsButton = getChild<LLButton>("native_im_translation_btn");
     updateNativeIMTranslationLayout();
-    if (!mIsP2PChat || mOtherParticipantUUID.isNull()) return;
+    if (!supportsNativeIMTranslation()) return;
 
     mNativeIMOutgoing = getChild<LLComboBox>("native_im_outgoing");
     mNativeIMSource = getChild<LLComboBox>("native_im_source");
@@ -284,18 +322,24 @@ bool LLFloaterIMSession::nativeIMLanguageMenuOpen() const
 
 void LLFloaterIMSession::refreshNativeIMLanguageReadiness()
 {
-    if (!mNativeIMOutgoing || !mSession || !mIsP2PChat || mNativeIMLanguagesRequest
+    if (!mNativeIMOutgoing || !supportsNativeIMTranslation() || mNativeIMLanguagesRequest
         || !al_native_im_translation_available()) return;
     mNativeIMReadinessTimer.setTimerExpirySec(4.f);
     auto source = mNativeIMSource->getValue().asString();
     if (source == "@auto") source.clear();
-    const auto peer = mNativeIMOutgoing->getValue().asString();
+    // A group can contain several source languages. Its send target says
+    // nothing about the next speaker, so incoming readiness stays detected.
+    const auto peer = mSession->isP2PSessionType() ? mNativeIMOutgoing->getValue().asString() : "";
     // LLHandle downcasts reinterpret the UI base address. This class has a
     // preceding observer base, so retrieve the base handle and adjust with C++.
     const LLHandle<LLFloater> handle = getHandle();
-    mNativeIMLanguagesRequest = nativeIMRequest([handle](const LLSD& result) {
+    const auto session_id = mSessionID;
+    const auto close_generation = mSessionCloseGeneration;
+    const auto request = sNativeIMNextRequest + 1;
+    mNativeIMLanguagesRequest = nativeIMRequest([handle, session_id, close_generation, request](const LLSD& result) {
         auto* self = static_cast<LLFloaterIMSession*>(handle.get());
-        if (!self || !self->mSession || !self->mIsP2PChat) return;
+        if (!self || !self->supportsNativeIMTranslation() || self->mSessionID != session_id ||
+            self->mSessionCloseGeneration != close_generation || self->mNativeIMLanguagesRequest != request) return;
         self->mNativeIMLanguagesRequest = 0;
         if (!result["ok"].asBoolean())
         {
@@ -396,26 +440,51 @@ void LLFloaterIMSession::updateNativeIMReadinessStatus()
 void LLFloaterIMSession::updateNativeIMTranslationLayout()
 {
     if (!mNativeIMSettingsButton) return;
-    const bool eligible = mIsP2PChat && mOtherParticipantUUID.notNull();
+    const bool eligible = supportsNativeIMTranslation();
     mNativeIMSettingsButton->setVisible(eligible);
     if (!eligible || !isMessagePaneExpanded())
     {
         mNativeIMSettingsPopover.close();
         if (!eligible) return;
     }
-    // At the container's original narrow-pane minimum, fit all five actions
-    // into the original 144-pixel toolbar instead of overlapping the close UI.
-    auto* toolbar = getChild<LLPanel>("p2p_toolbar");
+    const bool group = mSession->isGroupSessionType();
+    if (mNativeIMLayoutSessionType != static_cast<S32>(mSession->mSessionType))
+    {
+        // One persistent button/settings owner follows session-kind changes.
+        // Child lookup, reparenting and visibility changes run only here.
+        auto* toolbar = getChild<LLPanel>(group ? "group_toolbar" : "p2p_toolbar");
+        if (mNativeIMSettingsButton->getParent() != toolbar)
+        {
+            mNativeIMSettingsPopover.close();
+            toolbar->addChild(mNativeIMSettingsButton);
+        }
+        if (mExtendedButtonPanel != toolbar && mExtendedButtonPanel) mExtendedButtonPanel->setVisible(false);
+        mExtendedButtonPanel = toolbar;
+        toolbar->setVisible(true);
+        auto* peer_toolbar = getChild<LLPanel>("p2p_toolbar");
+        for (const auto* name : {"profile_btn", "teleport_btn", "chat_history_btn", "pay_btn"})
+            peer_toolbar->getChild<LLUICtrl>(name)->setVisible(mSession->isP2PSessionType());
+        mNativeIMLayoutSessionType = static_cast<S32>(mSession->mSessionType);
+    }
+    auto* toolbar = mExtendedButtonPanel;
+
+    // At the original narrow-pane minimum, retain every group/P2P action
+    // beside translation. Conferences need only the translation action.
     auto* right_edge = getChild<LLButton>(getChild<LLButton>("close_btn")->getVisible()
         ? "close_btn" : "expand_collapse_btn");
     const S32 space = right_edge->getRect().mLeft - toolbar->getRect().mLeft - 2;
     const bool compact = space < 177;
     const S32 gap = compact ? 1 : 2;
     S32 left = 0;
-    for (const auto* name : {"profile_btn", "teleport_btn", "chat_history_btn", "pay_btn", "native_im_translation_btn"})
+    const char* const group_actions[] = {"profile_btn", "chat_history_btn", "view_notices_btn", "snooze_group_btn", "native_im_translation_btn"};
+    const char* const p2p_actions[] = {"profile_btn", "teleport_btn", "chat_history_btn", "pay_btn", "native_im_translation_btn"};
+    const auto& actions = group ? group_actions : p2p_actions;
+    for (const auto* name : actions)
     {
         auto* control = toolbar->getChild<LLUICtrl>(name);
-        const S32 width = std::string_view(name) == "teleport_btn" ? (compact ? 38 : 44) : (compact ? 25 : 31);
+        if (!control->getVisible()) continue;
+        const bool flyout = std::string_view(name) == "teleport_btn" || std::string_view(name) == "snooze_group_btn";
+        const S32 width = flyout ? (compact ? 38 : 44) : (compact ? 25 : 31);
         LLRect rect = control->getRect();
         rect.mLeft = left;
         rect.mRight = left + width;
@@ -465,17 +534,21 @@ void LLFloaterIMSession::cancelNativeIMTranslation()
     }
     nativeIMCancel(mNativeIMSendRequest.id());
     mNativeIMSendRequest.cancel();
+    if (mNativeIMSettingsPanel)
+        mNativeIMSettingsPanel->getChild<LLButton>("native_im_cancel")->setEnabled(false);
     for (const auto request : mNativeIMReceiveRequests) nativeIMCancel(request);
     mNativeIMReceiveRequests.clear();
 }
 
 bool LLFloaterIMSession::translateOutgoingIM(const std::string& message)
 {
-    if (!mNativeIMOutgoing || !mIsP2PChat || !mSession) return false;
+    if (!mNativeIMOutgoing) return false;
     if (mNativeIMSendRequest.pending()) return true;
     const auto target = mNativeIMOutgoing->getValue().asString();
     if (target.empty()) return false;
-    if (!RlvActions::canSendIM(mOtherParticipantUUID))
+    // A selected native send never falls through untranslated while a promoted
+    // floater is between its temporary key and the newly created model.
+    if (!canSendNativeIM())
     {
         setNativeIMTranslationStatus(getString("native_im_blocked"));
         return true;
@@ -488,9 +561,12 @@ bool LLFloaterIMSession::translateOutgoingIM(const std::string& message)
     const LLHandle<LLFloater> handle = getHandle();
     // Capture the operation ID as well as the weak handle: chat UUIDs are reused.
     const auto request = sNativeIMNextRequest + 1;
-    nativeIMRequest([handle, request, prepared, draft](const LLSD& result) {
+    const auto session_id = mSessionID;
+    const auto close_generation = mSessionCloseGeneration;
+    nativeIMRequest([handle, request, session_id, close_generation, prepared, draft](const LLSD& result) {
         auto* self = static_cast<LLFloaterIMSession*>(handle.get());
-        if (!self || !self->mSession || !self->mNativeIMSendRequest.finish(request)) return;
+        if (!self || !self->supportsNativeIMTranslation() || self->mSessionID != session_id ||
+            self->mSessionCloseGeneration != close_generation || !self->mNativeIMSendRequest.finish(request)) return;
         self->mInputEditor->setReadOnly(false);
         self->mNativeIMSettingsPanel->getChild<LLButton>("native_im_cancel")->setEnabled(false);
         if (self->mInputEditor->getText() != draft)
@@ -520,15 +596,15 @@ bool LLFloaterIMSession::translateOutgoingIM(const std::string& message)
             return;
         }
         // Re-enter the existing send path, including its current RLVa checks.
-        if (gDisconnected || !RlvActions::canSendIM(self->mOtherParticipantUUID))
+        if (!self->canSendNativeIM())
         {
             self->setNativeIMTranslationStatus(self->getString("native_im_blocked"));
             return;
         }
-        const auto close_generation = self->mSessionCloseGeneration;
         self->sendMsg(prepared.assemble(translated), prepared.assemble(prepared.body));
         self = static_cast<LLFloaterIMSession*>(handle.get());
-        if (!self || !self->mSession || self->mSessionCloseGeneration != close_generation) return;
+        if (!self || !self->mSession || self->mSessionID != session_id ||
+            self->mSessionCloseGeneration != close_generation) return;
         if (self->mInputEditor->getText() == draft) self->mInputEditor->setText(LLStringUtil::null);
         self->setNativeIMTranslationStatus(self->getString(self->mSessionInitialized ? "native_im_sent" : "native_im_queued"));
     });
@@ -543,14 +619,17 @@ bool LLFloaterIMSession::translateOutgoingIM(const std::string& message)
 }
 
 void LLFloaterIMSession::translateIncomingIM(const std::string& from, const LLUUID& from_id,
-                                            const std::string& original, bool is_region_msg)
+                                            const std::string& original, bool is_region_msg, const std::string& message_token)
 {
     if (!usesNativeIMTranslation() || !mNativeIMIncomingEnabled->getValue().asBoolean()
-        || from_id != mOtherParticipantUUID || from_id == gAgentID || is_region_msg
+        || from_id.isNull() || from_id == gAgentID || is_region_msg
+        || (mSession->isP2PSessionType() && from_id != mOtherParticipantUUID)
         || mSession->mMsgs.empty()) return;
-    auto& message = mSession->mMsgs.front();
-    if (message["message"].asString() != original || message["from_id"].asUUID() != from_id) return;
-    const S32 index = message["index"].asInteger();
+    const auto message = std::find_if(mSession->mMsgs.begin(), mSession->mMsgs.end(), [&](const LLSD& item) {
+        return item["native_im_translation_token"].asString() == message_token &&
+            item["message"].asString() == original && item["from_id"].asUUID() == from_id;
+    });
+    if (message_token.empty() || message == mSession->mMsgs.end()) return;
     if (mNativeIMReceiveRequests.size() >= 32)
     {
         setNativeIMTranslationStatus(getString("native_im_busy"));
@@ -560,9 +639,13 @@ void LLFloaterIMSession::translateIncomingIM(const std::string& from, const LLUU
     const auto prepared = al::native_im_translation::prepareMessage(original);
     const LLHandle<LLFloater> handle = getHandle();
     const auto request = sNativeIMNextRequest + 1;
-    nativeIMRequest([handle, request, index, original, from_id, prepared](const LLSD& result) {
+    const auto session_id = mSessionID;
+    const auto close_generation = mSessionCloseGeneration;
+    // The model's token travels with this exact row through history merges.
+    nativeIMRequest([handle, request, session_id, close_generation, message_token, original, from_id, prepared](const LLSD& result) {
         auto* self = static_cast<LLFloaterIMSession*>(handle.get());
-        if (!self || !self->mSession || !self->mNativeIMReceiveRequests.erase(request)) return;
+        if (!self || !self->supportsNativeIMTranslation() || self->mSessionID != session_id ||
+            self->mSessionCloseGeneration != close_generation || !self->mNativeIMReceiveRequests.erase(request)) return;
         if (!result["ok"].asBoolean())
         {
             const auto error = result["error_code"].asString();
@@ -582,8 +665,8 @@ void LLFloaterIMSession::translateIncomingIM(const std::string& from, const LLUU
         if (translated == prepared.body) return;
         for (auto& item : self->mSession->mMsgs)
         {
-            if (item["index"].asInteger() == index && item["from_id"].asUUID() == from_id
-                && item["message"].asString() == original)
+            if (item["native_im_translation_token"].asString() == message_token &&
+                item["from_id"].asUUID() == from_id && item["message"].asString() == original)
             {
                 item["native_im_translation"] = prepared.assemble(translated);
                 // The original remains the transcript and notification text.
@@ -891,55 +974,10 @@ void LLFloaterIMSession::sendMsg(const std::string& msg, const std::string& loca
     std::string utf8_text = utf8str_truncate(msg, (MAX_MSG_BUF_SIZE * 5) - 1);
     std::string original = local_original;
 
-    if ( (RlvActions::hasBehaviour(RLV_BHVR_SENDIM)) || (RlvActions::hasBehaviour(RLV_BHVR_SENDIMTO)) )
+    if (!canSendIMToSession())
     {
-        const LLIMModel::LLIMSession* pIMSession = LLIMModel::instance().findIMSession(mSessionID);
-        RLV_ASSERT(pIMSession);
-
-        bool fRlvFilter = !pIMSession;
-        if (pIMSession)
-        {
-            switch (pIMSession->mSessionType)
-            {
-                case LLIMModel::LLIMSession::P2P_SESSION:   // One-on-one IM
-                    fRlvFilter = !RlvActions::canSendIM(mOtherParticipantUUID);
-                    break;
-                case LLIMModel::LLIMSession::GROUP_SESSION: // Group chat
-                    fRlvFilter = !RlvActions::canSendIM(mSessionID);
-                    break;
-                case LLIMModel::LLIMSession::ADHOC_SESSION: // Conference chat: allow if all participants can be sent an IM
-                    {
-                        if (!pIMSession->mSpeakers)
-                        {
-                            fRlvFilter = true;
-                            break;
-                        }
-
-                        LLSpeakerMgr::speaker_list_t speakers;
-                        pIMSession->mSpeakers->getSpeakerList(&speakers, true);
-                        for (LLSpeakerMgr::speaker_list_t::const_iterator itSpeaker = speakers.begin();
-                                itSpeaker != speakers.end(); ++itSpeaker)
-                        {
-                            const LLSpeaker* pSpeaker = *itSpeaker;
-                            if ( (gAgent.getID() != pSpeaker->mID) && (!RlvActions::canSendIM(pSpeaker->mID)) )
-                            {
-                                fRlvFilter = true;
-                                break;
-                            }
-                        }
-                    }
-                    break;
-                default:
-                    fRlvFilter = true;
-                    break;
-            }
-        }
-
-        if (fRlvFilter)
-        {
-            utf8_text = RlvStrings::getString(RlvStringKeys::Blocked::SendIm);
-            original.clear();
-        }
+        utf8_text = RlvStrings::getString(RlvStringKeys::Blocked::SendIm);
+        original.clear();
     }
 // [/RLVa:KB]
 
@@ -980,11 +1018,24 @@ LLFloaterIMSession::~LLFloaterIMSession()
 
 void LLFloaterIMSession::initIMSession(const LLUUID& session_id)
 {
+    auto* session = LLIMModel::getInstance()->findIMSession(session_id);
+    const bool owner_changed = mSessionID != session_id || mSession != session;
+    const bool cancelled_send = owner_changed && mNativeIMSendRequest.pending();
+    // An initialized conference can replace its temporary UUID, and a removed
+    // model can be recreated with the same UUID. Retain choices/valid init text,
+    // but retire every operation belonging to the previous session owner.
+    if (owner_changed)
+    {
+        ++mSessionCloseGeneration;
+        // Closing the popup invokes UI callbacks; none may inspect an old owner.
+        mSession = nullptr;
+        cancelNativeIMTranslation();
+    }
     // Change the floater key to bind it to a new session.
     setKey(session_id);
 
     mSessionID = session_id;
-    mSession = LLIMModel::getInstance()->findIMSession(mSessionID);
+    mSession = LLIMModel::getInstance()->findIMSession(session_id);
 
     if (mSession)
     {
@@ -992,6 +1043,8 @@ void LLFloaterIMSession::initIMSession(const LLUUID& session_id)
         mSessionInitialized = mSession->mSessionInitialized;
         mDialog = mSession->mType;
     }
+    if (cancelled_send && mNativeIMSettingsPanel)
+        setNativeIMTranslationStatus(getString("native_im_cancelled"));
 }
 
 void LLFloaterIMSession::initIMFloater()
@@ -1048,6 +1101,14 @@ bool LLFloaterIMSession::postBuild()
         mExtendedButtonPanel->getChild<LLUICtrl>("chat_history_btn")->setCommitCallback(boost::bind(&LLFloaterIMSession::GearDoToSelectedGroup, this, "chat_history"));
         mExtendedButtonPanel->getChild<LLUICtrl>("view_notices_btn")->setCommitCallback(boost::bind(&LLFloaterIMSession::GearDoToSelectedGroup, this, "view_notices"));
         mExtendedButtonPanel->getChild<LLUICtrl>("snooze_group_btn")->setCommitCallback(boost::bind(&LLFloaterIMSession::onSnoozeGroupClicked, this, _1));
+    }
+    else if (mSession && mSession->isAdHocSessionType())
+    {
+        mExtendedButtonPanel = getChild<LLPanel>("p2p_toolbar");
+        mExtendedButtonPanel->reshape(31, mExtendedButtonPanel->getRect().getHeight());
+        mExtendedButtonPanel->setVisible(true);
+        for (const auto* name : {"profile_btn", "teleport_btn", "chat_history_btn", "pay_btn"})
+            mExtendedButtonPanel->getChild<LLUICtrl>(name)->setVisible(false);
     }
 // [/SL:KB]
 
@@ -1337,7 +1398,10 @@ LLFloaterIMSession* LLFloaterIMSession::getInstance(const LLUUID& session_id)
 
 void LLFloaterIMSession::onClose(bool app_quitting)
 {
+    const bool cancelled_send = mNativeIMSendRequest.pending();
     cancelNativeIMTranslation();
+    if (cancelled_send && mNativeIMSettingsPanel)
+        setNativeIMTranslationStatus(getString("native_im_cancelled"));
     mQueuedMsgsForInit.clear();
     ++mSessionCloseGeneration;
     setTyping(false);
@@ -1551,7 +1615,8 @@ void LLFloaterIMSession::updateMessages()
             std::string time = msg["time"].asString();
             LLUUID from_id = msg["from_id"].asUUID();
             std::string from = msg["from"].asString();
-            std::string message = msg["message"].asString();
+            std::string message = msg.has("native_im_local_echo")
+                ? msg["native_im_local_echo"].asString() : msg["message"].asString();
             if (msg.has("native_im_translation"))
             {
                 message += "\n" + getString("native_im_translation_label") + " " + msg["native_im_translation"].asString();
@@ -1843,7 +1908,7 @@ void LLFloaterIMSession::processSessionUpdate(const LLSD& session_update)
 void LLFloaterIMSession::draw()
 {
     updateNativeIMTranslationLayout();
-    if (mNativeIMOutgoing && mSession && mIsP2PChat && isInVisibleChain()
+    if (mNativeIMOutgoing && supportsNativeIMTranslation() && isInVisibleChain()
         && mNativeIMSettingsPopover.isOpen())
     {
         applyNativeIMLanguageReadiness();
