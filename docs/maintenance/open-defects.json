@@ -3887,38 +3887,38 @@
     {
       "id": "PPD-865",
       "title": "Regional material failure and synchronous coroutine launch leave invalid request state",
-      "status": "investigating",
-      "next_action": "Implement the bounded upstream adaptation locally, run focused regression/native checks and prepare one combined owner review candidate."
+      "status": "ready_for_owner",
+      "next_action": "Owner tests combined local review70264/source5e09d9ade6 when convenient. Keep proposed code local; no owner acceptance, push/main/release approval or live incident attribution is inferred."
     },
     {
       "id": "PPD-866",
       "title": "Coroutine HTTP cancellation clears the handle before cancelling it",
-      "status": "investigating",
-      "next_action": "Implement the bounded upstream adaptation locally, run focused regression/native checks and prepare one combined owner review candidate."
+      "status": "ready_for_owner",
+      "next_action": "Owner tests combined local review70264/source5e09d9ade6 when convenient. Keep proposed code local; no owner acceptance, push/main/release approval or live incident attribution is inferred."
     },
     {
       "id": "PPD-867",
       "title": "Settings blender callers outlive the completion callback self-reference",
-      "status": "investigating",
-      "next_action": "Implement the bounded upstream adaptation locally, run focused regression/native checks and prepare one combined owner review candidate."
+      "status": "ready_for_owner",
+      "next_action": "Owner tests combined local review70264/source5e09d9ade6 when convenient. Keep proposed code local; no owner acceptance, push/main/release approval or live incident attribution is inferred."
     },
     {
       "id": "PPD-868",
       "title": "RLVa runtime disable runs cleanup after disabling the handler",
-      "status": "investigating",
-      "next_action": "Implement the bounded upstream adaptation locally, run focused regression/native checks and prepare one combined owner review candidate."
+      "status": "ready_for_owner",
+      "next_action": "Owner tests combined local review70264/source5e09d9ade6 when convenient. Keep proposed code local; no owner acceptance, push/main/release approval or live incident attribution is inferred."
     },
     {
       "id": "PPD-869",
       "title": "Group notice attachment handler reads an offer after its response may delete it",
-      "status": "investigating",
-      "next_action": "Implement the bounded upstream adaptation locally, run focused regression/native checks and prepare one combined owner review candidate."
+      "status": "ready_for_owner",
+      "next_action": "Owner tests combined local review70264/source5e09d9ade6 when convenient. Keep proposed code local; no owner acceptance, push/main/release approval or live incident attribution is inferred."
     },
     {
       "id": "PPD-870",
       "title": "Classic texture clipboard carries a null PBR key into material permission checks",
-      "status": "investigating",
-      "next_action": "Implement the bounded upstream adaptation locally, run focused regression/native checks and prepare one combined owner review candidate."
+      "status": "ready_for_owner",
+      "next_action": "Owner tests combined local review70264/source5e09d9ade6 when convenient. Keep proposed code local; no owner acceptance, push/main/release approval or live incident attribution is inferred."
     }
   ]
 }

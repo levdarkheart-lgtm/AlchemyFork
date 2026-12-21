@@ -21064,14 +21064,14 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 ## PPD-865 — Regional material failure and synchronous coroutine launch leave invalid request state
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue161 upstream correctness batch
 - Discovered: 2026-12-21
 - Original reference: Second Life d53110efb8ff1da8dae85330ee42201526142219; llmaterialmgr.cpp failure returns leave pending requests for 20 minutes, and coroutine launch precedes queue retirement. Preserve accepted full-list 256 MiB/batch 1 MiB limits.
 - Evidence: [Issue161](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
-- Next action: Implement the bounded upstream adaptation locally, run focused regression/native checks and prepare one combined owner review candidate.
-- Verification: Source review only; implementation and corrective tests not yet run.
+- Next action: Owner tests combined local review70264/source5e09d9ade6 when convenient. Keep proposed code local; no owner acceptance, push/main/release approval or live incident attribution is inferred.
+- Verification: Sanitized actual-class/source-backed material controls pass4cases/46assertions; original failure states fail6assertions each and original immediate dispatch reproduces use-after-free. Canonical combined affected34CTest entries pass. Full-region and batch caps retained. Canonical build70264/source5e09d9ade6,113selected CPU CTest entries total,311tooling tests(1skip), harness/strict audit and app ARM64/source/PNJ/SDK/ad-hoc signature checks pass. No viewer run or broad GPU/performance claim.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -21079,16 +21079,18 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-21: Registered before repair. Owner requests the six reviewed fixes together; current viewer and its log/settings remain untouched. Local review scope only.
 
+- 2026-12-21: Bounded upstream adaptation integrated with all six fixes; positive and original failing controls retained privately. Separately named70264app prepared without touching current viewer/settings/log. Ready for owner; not verified/closed or published.
+
 ## PPD-866 — Coroutine HTTP cancellation clears the handle before cancelling it
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue161 upstream correctness batch
 - Discovered: 2026-12-21
 - Original reference: Second Life cbcd9d3db9ee6bb85d50fb2f1afea30fb8bff4a4; llcorehttputil.cpp cleanState resets mYieldingHandle before requestCancel reads it. Preserve cleanup-before-cancel reentrancy.
 - Evidence: [Issue161](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
-- Next action: Implement the bounded upstream adaptation locally, run focused regression/native checks and prepare one combined owner review candidate.
-- Verification: Source review only; implementation and corrective tests not yet run.
+- Next action: Owner tests combined local review70264/source5e09d9ade6 when convenient. Keep proposed code local; no owner acceptance, push/main/release approval or live incident attribution is inferred.
+- Verification: Actual public adapter/real queue cancellation case passes within23llmessage CTest entries; a private relink of the old complete HTTP TU fails exactly the two handle checks. Cleanup-before-cancel ordering preserved. Canonical build70264/source5e09d9ade6,113selected CPU CTest entries total,311tooling tests(1skip), harness/strict audit and app ARM64/source/PNJ/SDK/ad-hoc signature checks pass. No viewer run or broad GPU/performance claim.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -21096,16 +21098,18 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-21: Registered before repair. Owner requests the six reviewed fixes together; current viewer and its log/settings remain untouched. Local review scope only.
 
+- 2026-12-21: Bounded upstream adaptation integrated with all six fixes; positive and original failing controls retained privately. Separately named70264app prepared without touching current viewer/settings/log. Ready for owner; not verified/closed or published.
+
 ## PPD-867 — Settings blender callers outlive the completion callback self-reference
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue161 upstream correctness batch
 - Discovered: 2026-12-21
 - Original reference: Second Life fadff5300e2fbb338441dddd3ab084f7d2071812; llsettingsbase.cpp update/setBlendFactor resume member access after triggerComplete may release the last owner. Keep looping constructor initialization below completion.
 - Evidence: [Issue161](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
-- Next action: Implement the bounded upstream adaptation locally, run focused regression/native checks and prepare one combined owner review candidate.
-- Verification: Source review only; implementation and corrective tests not yet run.
+- Next action: Owner tests combined local review70264/source5e09d9ade6 when convenient. Keep proposed code local; no owner acceptance, push/main/release approval or live incident attribution is inferred.
+- Verification: Actual production TU and5Catch2 cases/30assertions pass ASan/UBSan; original and missing-outer-hold controls each reproduce use-after-free. Canonical inventory9CTest entries pass; constructor and timed-completion controls retained. Canonical build70264/source5e09d9ade6,113selected CPU CTest entries total,311tooling tests(1skip), harness/strict audit and app ARM64/source/PNJ/SDK/ad-hoc signature checks pass. No viewer run or broad GPU/performance claim.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -21113,16 +21117,18 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-21: Registered before repair. Owner requests the six reviewed fixes together; current viewer and its log/settings remain untouched. Local review scope only.
 
+- 2026-12-21: Bounded upstream adaptation integrated with all six fixes; positive and original failing controls retained privately. Separately named70264app prepared without touching current viewer/settings/log. Ready for owner; not verified/closed or published.
+
 ## PPD-868 — RLVa runtime disable runs cleanup after disabling the handler
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue161 upstream correctness batch
 - Discovered: 2026-12-21
 - Original reference: Alchemy PR715 head8d01d7849708e721ea7a6bf88de9328fc0a38f76; rlvhandler.cpp setEnabled(false) clears m_fEnabled before cleanup, which also asserts an exit/disconnect-only condition despite the runtime toggle.
 - Evidence: [Issue161](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
-- Next action: Implement the bounded upstream adaptation locally, run focused regression/native checks and prepare one combined owner review candidate.
-- Verification: Source review only; implementation and corrective tests not yet run.
+- Next action: Owner tests combined local review70264/source5e09d9ade6 when convenient. Keep proposed code local; no owner acceptance, push/main/release approval or live incident attribution is inferred.
+- Verification: Actual unchanged setEnabled/cleanup bodies with explicit external boundary substitutes pass69ASan/UBSan checks including three active-restriction toggle cycles. Original runtime/disabled-clear controls fail; independent consequence review passes. Full linked live RLVa remains unexecuted. Canonical build70264/source5e09d9ade6,113selected CPU CTest entries total,311tooling tests(1skip), harness/strict audit and app ARM64/source/PNJ/SDK/ad-hoc signature checks pass. No viewer run or broad GPU/performance claim.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -21130,16 +21136,18 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-21: Registered before repair. Owner requests the six reviewed fixes together; current viewer and its log/settings remain untouched. Local review scope only.
 
+- 2026-12-21: Bounded upstream adaptation integrated with all six fixes; positive and original failing controls retained privately. Separately named70264app prepared without touching current viewer/settings/log. Ready for owner; not verified/closed or published.
+
 ## PPD-869 — Group notice attachment handler reads an offer after its response may delete it
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue161 upstream correctness batch
 - Discovered: 2026-12-21
 - Original reference: Alchemy PR723 head849455c33df858621b0713754059bd57a332eeff; lltoastgroupnotifypanel.cpp reads mInventoryOffer->mType after forceResponse can delete the nonpersistent offer. Scope excludes stale-notice recovery/autosave/autoaccept.
 - Evidence: [Issue161](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
-- Next action: Implement the bounded upstream adaptation locally, run focused regression/native checks and prepare one combined owner review candidate.
-- Verification: Source review only; implementation and corrective tests not yet run.
+- Next action: Owner tests combined local review70264/source5e09d9ade6 when convenient. Keep proposed code local; no owner acceptance, push/main/release approval or live incident attribution is inferred.
+- Verification: Actual unchanged handler/type-predicate bodies with explicit boundary substitutes pass26ASan/UBSan checks for self-deleting and persistent offers; old handler reproduces use-after-free. Same accept/notification policy retained. Full live group attachment receipt remains unexecuted. Canonical build70264/source5e09d9ade6,113selected CPU CTest entries total,311tooling tests(1skip), harness/strict audit and app ARM64/source/PNJ/SDK/ad-hoc signature checks pass. No viewer run or broad GPU/performance claim.
 - Owner verification: pending
 - Push approval: not_granted
 
@@ -21147,19 +21155,23 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 
 - 2026-12-21: Registered before repair. Owner requests the six reviewed fixes together; current viewer and its log/settings remain untouched. Local review scope only.
 
+- 2026-12-21: Bounded upstream adaptation integrated with all six fixes; positive and original failing controls retained privately. Separately named70264app prepared without touching current viewer/settings/log. Ready for owner; not verified/closed or published.
+
 ## PPD-870 — Classic texture clipboard carries a null PBR key into material permission checks
 
-- Status: investigating
+- Status: ready_for_owner
 - Confirmation: source_confirmed
 - Owner: Issue161 upstream correctness batch
 - Discovered: 2026-12-21
 - Original reference: Alchemy PR721 headb0c717a0b2c2fb5fe40cca5dfd44d9f7e0fcac7d; llpanelface.cpp writes null pbr unconditionally, while paste treats presence as a material. Preserve valid PBR permissions and classic paste clearing destination PBR.
 - Evidence: [Issue161](https://github.com/levdarkheart-lgtm/AlchemyFork/issues/161), [task ledger](work/active/issue-161-upstream-six.md); reviewed against native main3d0cfdf386. No owner incident or performance attribution is claimed.
-- Next action: Implement the bounded upstream adaptation locally, run focused regression/native checks and prepare one combined owner review candidate.
-- Verification: Source review only; implementation and corrective tests not yet run.
+- Next action: Owner tests combined local review70264/source5e09d9ade6 when convenient. Keep proposed code local; no owner acceptance, push/main/release approval or live incident attribution is inferred.
+- Verification: Full actual copy body with explicit boundary substitutes passes12ASan/UBSan checks; old producer writes the null PBR key. Downstream paste/permission bodies are unchanged; live inventory permissions and destination material clearing remain owner tests. Canonical build70264/source5e09d9ade6,113selected CPU CTest entries total,311tooling tests(1skip), harness/strict audit and app ARM64/source/PNJ/SDK/ad-hoc signature checks pass. No viewer run or broad GPU/performance claim.
 - Owner verification: pending
 - Push approval: not_granted
 
 ### History
 
 - 2026-12-21: Registered before repair. Owner requests the six reviewed fixes together; current viewer and its log/settings remain untouched. Local review scope only.
+
+- 2026-12-21: Bounded upstream adaptation integrated with all six fixes; positive and original failing controls retained privately. Separately named70264app prepared without touching current viewer/settings/log. Ready for owner; not verified/closed or published.

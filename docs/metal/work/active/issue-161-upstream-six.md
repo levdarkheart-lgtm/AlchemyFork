@@ -7,8 +7,8 @@
 - Authorization: implement all six as one local review candidate with separate commits. No source push/main/release authorization yet. Owner uses existing viewer without log monitoring by explicit override; do not touch it.
 - Validation plan: meaningful focused failure/reentrancy/lifetime/clipboard controls, relevant native CPU suites, canonical native build, app/source/decoder/signature checks, harness/strict graphics audit. No FPS claim or performance campaign.
 - Host: M1 Max ARM64/macOS27.3/Xcode27.3. Release pin remains Xcode27.2; local SDK27.3 interpolation regression remains separate.
-- Status: all six repairs integrated locally; final native build and combined regression qualification in progress.
-- Remaining: implement, integrate/review, qualify and prepare identifiable app for owner. Keep raw evidence private.
+- Status: all six repairs integrated and qualified locally; combined review70264 ready for owner.
+- Remaining: owner feature review; keep code local until scoped acceptance/publication authorization. Raw evidence stays private.
 
 ## Integrated changes and reference contracts
 
@@ -39,6 +39,15 @@ Private evidence: `/Users/dekstroza/.codex/private/alchemy/issue-161-upstream-si
 - Additional actual canonical HTTP-TU old-code control fails the two expected handle assertions; repaired actual queued-request test passes. Harness return42 differs from plain Catch2 expected2; original wrapper mismatch retained.
 - Regional-material actual-class/source-backed fixture under ASan/UBSan: **4 cases /46 assertions pass**. Unmodified HTTP/unzip failure controls each fail6 retirement assertions; immediate-dispatch control reproduces use-after-free when copying the invalidated region UUID. Synthetic app/world boundary is explicit; real LLSD, materials, signals and coroutines remain. macOS sanitizer abort−6 versus wrapper expected1 is retained, not counted as repaired-code failure.
 
+## Final native qualification and delivery
+
+- Exact build input: `5e09d9ade6efa191b051808c6a00c7abfd587adb`; numeric review **70264**. Final canonical command uses the recorded environment and `build --target alchemy-bin llinventory_tests alregional_material_tests llmessage_tests`; exit0. Two sequential canonical builds converge on this exact source, with no copied application objects/cache. Existing public installed dependencies only were reused.
+- Final ordinary CPU selection `^(llinventory_tests|llmessage_tests|alregional_material_tests)/`: **34/34 pass** (inventory9, message23, material2entries). Together with common/corehttp79, **113 distinct selected CTest entries pass**. New material owner target is ASan/UBSan-enabled. Broader CTest/GPU/live feature population not run for this bounded CPU/UI batch.
+- Source generator current and original inputs compile/run; missing-source input fails without creating generated output. `git diff --check`, final harness and strict source gate pass. Final build warnings are duplicate static-library link arguments and the existing Catch2 copyright-holder metadata warning; doctor also reports existing SDK device-property deprecations. No warnings are described as runtime evidence.
+- Separately copied app: `/Users/dekstroza/Applications/Alchemy Upstream Fixes Review 70264.app`. `verify_app.sh`: **346ARM64 slices /0invalid**. `verify_release.py` verifies embedded source, owned imports/features, PNJ pinned receipt/archive and SDK27.3. Qualification-only tag input `26.4.0.70264-alpha1` creates no tag/release. Deep strict codesign passes, **ad-hoc**, no Developer ID/notarization. dSYM not built.
+- Executable SHA256: `e8e47f00264ce872ce7665a8d7d52cb748911c50f741f3b4b0d3421a62609805`; UUID `84E2EF7C-5A08-377E-AC45-52ED25CFBC14`. Packaged built-in metallib SHA256: `677927b0c4c6043115fabf1e5c6e6cec2a67f0b11477cea00922c8eef6995ead`. Private delivery/package receipts retain exact commands, host/toolchain and hashes.
+- Review app was **not launched**. Existing viewer, cache/settings and session log were not read or altered. Local SDK27.3 interpolation regression remains separate; no interpolation requalification is claimed. Release/CI still pins Xcode27.2.
+
 ## Remaining boundary
 
-Finish canonical viewer/inventory/material target build, run combined affected CPU cases and app ARM64/source/PNJ/signature gates, then prepare a separately named app. Do not start/close/monitor the owner's existing viewer. Owner review of real RLVa toggles, group attachment receipt, classic/PBR paste and environment transitions remains distinct from automated proof. Proposed code stays local; push/main/release not authorized.
+The canonical build, affected tests and packaged-app checks are complete. Do not start/close/monitor the owner's existing viewer. Owner review of real RLVa toggles, group attachment receipt, classic/PBR paste and environment transitions remains distinct from automated proof. Proposed code stays local; push/main/release not authorized.
