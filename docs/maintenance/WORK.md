@@ -1,6 +1,6 @@
 # Maintenance transition work
 
-[Issue161 — six upstream correctness repairs](../metal/work/active/issue-161-upstream-six.md): combined local70264/source5e09d9ade6 qualifies all six CPU/UI repairs;113selected CPU CTests,311tools(1skip), sanitizer controls and app gates pass. PPD865–870 ready for owner. Separate app not launched; current viewer untouched. No code publication authorization.
+[Issue161 — six upstream correctness repairs](../metal/work/active/issue-161-upstream-six.md): owner authorizes main/push/release after qualified70264/source5e09d9ade6.113selected CPU CTests,311tools(1skip), sanitizer and app gates pass. Guarded promotion in progress; current viewer untouched and live-feature verification remains pending.
 
 [Issue157 — accepted upload Debug Setting](../metal/work/active/issue-157-scene-revisit.md): owner accepts70250/sourcefb26627e07 and authorizes main/push/release via [PR160](https://github.com/levdarkheart-lgtm/AlchemyFork/pull/160). Default32/range1–64/live control retains all guards; no temporary recorder or hot-path settings reads.65budget cases/6,714assertions, actual setting/persistence checks and app/audit gates pass; watcher classification limitations remain recorded. Owner session confirms PNJ/default32 and safe Quit. Alpha27 uses immutable merge source/publish=true with existing SDK27.2 release pin; actual remote receipts are retained in Issue157. PPD864 remains independently open/unfixed.
 

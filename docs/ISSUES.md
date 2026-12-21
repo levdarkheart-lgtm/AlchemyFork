@@ -1,6 +1,6 @@
 # Issues and known limitations
 
-- [Issue161 — six upstream correctness repairs](metal/work/active/issue-161-upstream-six.md): combined local70264/source5e09d9ade6 ready for owner. PPD865–870;113selected CPU CTests,311tools(1skip), sanitizer controls and app/source/PNJ/signature gates pass. Current viewer untouched; code not published.
+- [Issue161 — six upstream correctness repairs](metal/work/active/issue-161-upstream-six.md): owner authorizes main/push/release after qualified70264/source5e09d9ade6. PPD865–870;113selected CPU CTests,311tools(1skip), sanitizer controls and app gates pass. Scoped promotion in progress; live-feature results remain pending.
 
 - [Issue157 — PNJ production promotion and cache follow-up](metal/work/active/issue-157-scene-revisit.md): owner authorizes requiredPNJ, main/push/release. Cleaned source build/11focused native tests and310tooling tests(1skip) pass; app/source/PNJ/notice/SDK/signature gates pass; guarded publication pending. Home decode-call wall45.7% lower/wait82.8% lower; no resolved whole-load improvement, decoded-image backlog remains. PPD864 stays open/unfixed.
 

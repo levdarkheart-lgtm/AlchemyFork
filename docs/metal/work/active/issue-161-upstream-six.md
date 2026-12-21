@@ -4,11 +4,11 @@
 - Baseline: origin/main `3d0cfdf386cefe8e899239ab26458b93476f10d3`, fetched21December2026. Clean main; owner-accepted upload32/PNJ/translation/interpolation/SSR lineage is retained.
 - Branch: `codex/issue-161-upstream-six`; isolated worktree. Root owns integration, shared ledgers and the only build tree.
 - Scope: PPD865materials,866HTTP cancel,867blender lifetime,868RLVa disable,869toast lifetime only,870classic texture clipboard. Upstream identities and adaptation boundaries are in each PPD record. Three Alchemy changes are from open/unmerged PRs; no blanket upstream merge.
-- Authorization: implement all six as one local review candidate with separate commits. No source push/main/release authorization yet. Owner uses existing viewer without log monitoring by explicit override; do not touch it.
+- Authorization: owner explicitly requests main merge, GitHub push and release after qualified70264 handoff (21December2026). This authorizes publication of the six-fix scope; no additional live-feature test result is asserted. Existing viewer stays untouched without log monitoring by explicit override.
 - Validation plan: meaningful focused failure/reentrancy/lifetime/clipboard controls, relevant native CPU suites, canonical native build, app/source/decoder/signature checks, harness/strict graphics audit. No FPS claim or performance campaign.
 - Host: M1 Max ARM64/macOS27.3/Xcode27.3. Release pin remains Xcode27.2; local SDK27.3 interpolation regression remains separate.
-- Status: all six repairs integrated and qualified locally; combined review70264 ready for owner.
-- Remaining: owner feature review; keep code local until scoped acceptance/publication authorization. Raw evidence stays private.
+- Status: all six repairs qualified in combined70264; owner authorizes scoped main/push/release. Promotion in progress.
+- Remaining: guarded PR/main integration and immutable-source release dispatch; retain any unexecuted live-feature coverage. Raw evidence stays private.
 
 ## Integrated changes and reference contracts
 
@@ -50,4 +50,11 @@ Private evidence: `/Users/dekstroza/.codex/private/alchemy/issue-161-upstream-si
 
 ## Remaining boundary
 
-The canonical build, affected tests and packaged-app checks are complete. Do not start/close/monitor the owner's existing viewer. Owner review of real RLVa toggles, group attachment receipt, classic/PBR paste and environment transitions remains distinct from automated proof. Proposed code stays local; push/main/release not authorized.
+The canonical build, affected tests and packaged-app checks are complete. Do not start/close/monitor the owner's existing viewer. Owner review of real RLVa toggles, group attachment receipt, classic/PBR paste and environment transitions remains distinct from automated proof. Owner explicitly authorizes scoped source push, main merge and release after handoff. Runtime/feature confirmation remains unreported; preserve this distinction through publication.
+
+## Owner-authorized promotion — 21 December 2026
+
+- Owner instruction: “merge to main, push to github and kick off release”. Covers only this six-fix batch and its regression/record updates. PPD865–870 retain pending live owner verification; publication authorization does not invent a test result.
+- Fresh origin/main remains `3d0cfdf386cefe8e899239ab26458b93476f10d3`; it is the recorded/tested base. Full proposed diff reviewed for scope and temporary code before publication. No temporary production diagnostics, experiments or unused branches were added; retained fixtures are regression coverage. Independent review recorded separately.
+- Application/tool/build inputs remain byte-identical to qualified70264/source5e09d9ade6. Later changes are evidence/authorization records only; no repeated native build or viewer run required for those text changes.
+- Repository actor is levdarkheart-lgtm. Main has no branch protection or applied rulesets at preflight; required hosted checks are absent. Optional hosted checks and actual merge/release dispatch will be reported distinctly from local test results.
