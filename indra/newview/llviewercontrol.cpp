@@ -953,7 +953,9 @@ void settings_setup_native_upload_budget()
         if (count != value.asInteger())
         {
             // The budget lock is released before this single correcting signal.
-            gSavedSettings.setS32("RenderMetalTextureUploadsPerFrame", count);
+            // A temporary command-line override must not replace a saved choice.
+            auto control = gSavedSettings.getControl("RenderMetalTextureUploadsPerFrame");
+            control->setValue(count, !control->hasUnsavedValue());
             return;
         }
         LL_INFOS("Texture") << "Native texture uploads per frame: " << count
