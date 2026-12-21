@@ -21059,3 +21059,5 @@ reported name flicker repaired by PPD851, not a new positional-smoothing claim.
 ### History
 
 - 2026-12-21: Registered before behavioral repair during read-only issue157 investigation. A subsequent openAndReadEntries rebuild resets the total, including at the next lazy collection; monotonic session-long accumulation is not claimed. Inflated totals can request collection early, but live unnecessary eviction and the reported subjective revisit slowdown remain unproved. Inherited read-recency policy is separate. Viewer/cache/settings remain unchanged.
+
+- 2026-12-21: Owner authorizes PNJ decoder promotion/main/release after the Home comparison. This leaves the stale purge debit unchanged; decoder gains do not prove the subjective revisit cause or resolve PPD864. Keep this record and Issue157 open for the independent accounting repair.

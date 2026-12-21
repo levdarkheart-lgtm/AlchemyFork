@@ -316,3 +316,37 @@ package verification, final merge-diff review and publication remain pending.
 Doctor passes on M1Max/macOS27.3/Xcode27.3; its two deprecated Swift device-property
 warnings are retained. The owner-ready70235 app/PID2708 and watcher2710 are
 preserved; Mac remains locked and no new visual/fullscreen acceptance is claimed.
+
+### Cleaned-candidate validation
+
+Canonical tests-mode configure and full default build pass on c5b6c1c6d4/
+review70242;11ordinary affected CTests pass2165assertions/68cases, including image
+worker lifetime, codestream layout/scheduler, PNJ compatibility and voice-linked
+codec failure/recovery. Configuration registers879tests; only the11affected tests are executed here.
+No renderer/shader function changed, so no new physical GPU or in-world visual
+qualification is claimed. The qualified Home trial's exact PNJ helper is retained.
+
+Final tooling runs310tests successfully with1skip. An initial run retained one
+attribution-label assertion error, fixed before the complete successful rerun.
+Real actionlint1.7.12 and ShellCheck0.12.0 pass all workflows and the three native
+setup scripts. Strict owned-graphics audit scans3678files,0blocking/925informational.
+Full prospective merge-diff review removes trial controls and diagnostics.
+Verbatim Rust COPYRIGHT-library HTML contains indentation on blank lines; the
+single bundled third-party notice has a whitespace attribute to preserve those
+original bytes. Owned-source whitespace checks remain active. Pinned PNJ/Rust
+notice verification still requires exact content hashes.
+
+Product/default changes and required checks are owner-authorized for publication;
+PPD864 remains separately unresolved under this issue, not silently closed by the
+PR. No upload quota, scene scheduling, renderer or low-latency frame-loop work is
+added. Private production evidence: issue-157-production-20261221; captures, raw
+logs, personal settings and cache contents remain private.
+
+The cleaned review70242/sourcec5b6c1c6d4 app passes346ARM64 MachO slices,
+strict deep ad-hoc codesign and the actual release verifier with its mandatory
+PNJ receipt: both decode entry points/engine marker present, OpenHT decoder
+symbols absent, full PNJ/Rust notices exact, embedded source correct, compiled
+SDK27.3/minOS26.0. Local alpha26 format is a verifier input, not a published tag.
+Final documentation/notice/CI-only commits preserve runtime source; canonical
+incremental reconfigure/build will refresh the final embedded identity before
+pushing. Existing70235 owner-ready viewer is not overwritten or restarted.

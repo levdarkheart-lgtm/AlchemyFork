@@ -3,6 +3,9 @@
 # Unified diffs require a one-space prefix on blank context lines.
 *.patch -whitespace
 
+# Preserve verbatim third-party license/HTML whitespace in the bundled notices.
+indra/cmake/licenses/PNJ2K-NOTICES.txt -whitespace
+
 # Images
 *.bmp binary
 *.BMP binary
