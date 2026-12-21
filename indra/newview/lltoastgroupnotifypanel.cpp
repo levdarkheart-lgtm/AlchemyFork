@@ -193,8 +193,6 @@ void LLToastGroupNotifyPanel::onClickOk()
 void LLToastGroupNotifyPanel::onClickAttachment()
 {
     if (mInventoryOffer != NULL) {
-        mInventoryOffer->forceResponse(IOR_ACCEPT);
-
         LLTextBox * pAttachLink = getChild<LLTextBox> ("attachment");
         static const LLUIColor textColor = LLUIColorTable::instance().getColor(
                 "GroupNotifyDimmedTextColor");
@@ -209,6 +207,8 @@ void LLToastGroupNotifyPanel::onClickAttachment()
             LLNotifications::instance().add("AttachmentSaved", LLSD(), LLSD());
         }
 
+        // A nonpersistent offer may delete itself while responding.
+        mInventoryOffer->forceResponse(IOR_ACCEPT);
         mInventoryOffer = NULL;
     }
 }
